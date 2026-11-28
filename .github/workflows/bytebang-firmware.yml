@@ -1,0 +1,51 @@
+name: BYTEBANG firmware qualification
+
+on:
+  push:
+    branches: [mission/bytebang-tv-001]
+    paths:
+      - specimens/bytebang-tv-001/**
+      - requirements-bytebang-build.txt
+      - tools/bytebang_package.py
+      - .github/workflows/bytebang-firmware.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: esp8266
+            environment: esp8266_i2s_internal
+          - project: esp32s3
+            environment: i2s
+          - project: esp32s3
+            environment: spi
+          - project: esp32s3
+            environment: radio_disabled
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-bytebang-build.txt
+      - name: Install pinned build frontend
+        run: python -m pip install -r requirements-bytebang-build.txt
+      - name: Build exact specimen
+        working-directory: specimens/bytebang-tv-001/${{ matrix.project }}
+        run: pio run -e ${{ matrix.environment }}
+      - name: Package firmware, symbols and source receipts
+        run: python tools/bytebang_package.py firmware --project ${{ matrix.project }} --environment ${{ matrix.environment }} --output dist/${{ matrix.project }}-${{ matrix.environment }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bytebang-${{ matrix.project }}-${{ matrix.environment }}-${{ github.sha }}
+          path: dist/${{ matrix.project }}-${{ matrix.environment }}/
+          if-no-files-found: error
+          retention-days: 30

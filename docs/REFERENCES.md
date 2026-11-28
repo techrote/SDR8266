@@ -17,3 +17,23 @@ Initial reference snapshots inspected during repository bootstrap on 2026-11-28.
 Internal ADC rate, estimator output cadence, host-delivered complex sample rate and usable bandwidth are different. A narrowband I/Q receiver is not evidence of a wideband general-purpose SDR. Serial capture artifacts and finite decodes are not proof of continuous signal fidelity. Independent spectral instrumentation is necessary to establish emissions; one receiving board cannot establish regulatory compliance. Full-duplex, arbitrary constellation support and exact calibrated amplitude remain unverified.
 
 Record upstream license text and path-specific rights before importing; no repository-wide license asserted. Do not redistribute third-party recordings or private data. Refer to original source and use deterministic generated fixtures for this project.
+
+## BYTEBANG-TV-001 reference increment
+
+Inspected on 2026-11-28. These supplement the original register and do not rewrite
+its historical snapshots. Newly executed models are identified separately from
+upstream physical claims.
+
+| Reference | Pinned source | Actual use / limit |
+|---|---|---|
+| cnlohr/channel3 | [51b556d72f6ca67b1a6512b9ccf24c2bfe7bc5b8](https://github.com/cnlohr/channel3/tree/51b556d72f6ca67b1a6512b9ccf24c2bfe7bc5b8) | MIT source audit; no source imported. PAL line-count support retains NTSC chroma tables and coarse pulse constants. See [audit](bytebang/CHANNEL3.md). |
+| WiDAC research branch | [03925cb6125583e7a7e0748d489a5e483239e11f](https://github.com/techrote/WiDAC-ESP32S3-SDR/tree/03925cb6125583e7a7e0748d489a5e483239e11f) | Finite direct-PHY, clock/payload/acquisition evidence inspected; no historical result claimed as new reproduction. See [comparison](bytebang/WIDAC.md). |
+| Diviner Visions | [7b1b37eec6ac126f334a0b008d91135071ea60fa](https://github.com/techrote/cyd-diviner/tree/7b1b37eec6ac126f334a0b008d91135071ea60fa) | MIT reviewed; broad scene concepts independently reimplemented, no code/fonts/assets copied. PR #7 remains historical evidence. |
+| CYD SYNTH VIBEWARE | [bf08fb5a38a7fa692026af3bfb08943fb72506ef](https://github.com/techrote/cyd-SYNTH-VIBEWARE/tree/bf08fb5a38a7fa692026af3bfb08943fb72506ef) | No asserted repository-wide reuse licence; PHOSPHOR/PHASESPACE directions independently implemented. |
+| ITU-R BT.470-6 | [1998 edition](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.470-6-199811-S!!PDF-E.pdf) | Published timing/chroma constants as mathematical references; no broadcast or electrical compliance claim. |
+| ESP-IDF 5.4.0 | [67c1de1eebe095d554d281952fde63c16ee2dca0](https://github.com/espressif/esp-idf/tree/67c1de1eebe095d554d281952fde63c16ee2dca0) | S3 I2S/SPI/native USB driver contracts; pins and peripheral settings documented per specimen. |
+| PlatformIO espressif32 6.10.0 | [4d72e44ebe60c2fde58496f9a72a0e0dd4861cf7](https://github.com/platformio/platform-espressif32/tree/4d72e44ebe60c2fde58496f9a72a0e0dd4861cf7) | Independently compiled environment with resolved dependency receipt; helper package host availability checked. |
+
+The owner's SDR dongle is not identified. Its tuning range, effective bandwidth
+and capture modes cannot be inferred from the word SDR. Those facts must be
+verified from its actual model/revision before any physical measurement plan.

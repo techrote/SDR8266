@@ -1,0 +1,119 @@
+{
+  "schema": "bytebang.adverse/1",
+  "mission": "BYTEBANG-TV-001",
+  "evidence_class": "NATIVE_EXECUTED",
+  "source_state": "uncommitted implementation during integration; final source retained in PR history",
+  "cases": [
+    {
+      "id": "CAPTURE-RATE-TYPE",
+      "observed": "CLI render saved packed data but decoder refused invalid digital sample rate after replay.",
+      "cause": "Interchange manifest normalizes numeric rate to float; independent TV decoder requires an integer nominal bit clock.",
+      "correction": "Decoder adapter validates integral rate then converts to int, retaining rejection of fractional clocks.",
+      "regression": "tests/bytebang/test_cli.py render/verify/replay path",
+      "physical_effect": "None; simulation only"
+    },
+    {
+      "id": "PAL64-SYNC-LATTICE",
+      "observed": "64x48 PLASMA PAL625 sigma-delta frame0 failed horizontal sync stable-line-lattice check in integration.",
+      "reproduce": "python tools/bytebang.py render --profile pal625 --width 64 --height 48 --output <new-directory>",
+      "status_at_detection": "FAIL; referred to DSP implementation owner without weakening assertions",
+      "regression": "tests/bytebang/test_cli.py test_render_verify_replay_and_corruption",
+      "physical_effect": "None; simulation only",
+      "cause": "Quantized pulse centres made the median cadence one sample too long (1281 instead of 1280 at 20 MHz).",
+      "correction": "Use the local cadence cluster as a coarse estimate, then fit independently observed normal-sync edge ordinals globally and verify the complete horizontal lattice; final tolerance and missing-sync checks retained.",
+      "resolution": "PASS in six-resolution campaign and regression"
+    },
+    {
+      "id": "TAL-RAMP-BOUNDARY",
+      "observed": "Independent TAL ramp exceeded the 5 LSB criterion (6.5 LSB maximum).",
+      "cause": "Declared reconstruction filter mixed neighbouring pixel boundaries.",
+      "correction": "For sufficiently wide pixels trim only the known filter transient and report that trim; narrow-pixel bandwidth loss remains measured.",
+      "regression": "independent analytic decoder fixtures",
+      "physical_effect": "None"
+    },
+    {
+      "id": "TUI-CUSTOM-TAL-HINTS",
+      "observed": "Replay of custom TAL acquired sync but showed approximately 70.65 LSB image RMSE.",
+      "cause": "TUI omitted custom receiver aperture/raster hints.",
+      "correction": "Pass explicit TvConfig receiver hints through replay; source identity and scene/header labels corrected.",
+      "regression": "tests/bytebang/test_cli.py custom TAL replay/capture"
+    },
+    {
+      "id": "SERIAL-ADMISSION-AND-STATE",
+      "observed": "Review found port-open before argument/receipt admission, START acknowledgement without backend success, and accepted no-progress stopped traces.",
+      "correction": "Validate and reserve evidence before port open; require exact chip/backend, known run state, zero reported fault counters, positive completed-DMA count and verified STOPPED; preserve failures and request stop in cleanup.",
+      "regression": "tests/bytebang/test_device.py and test_cli.py"
+    },
+    {
+      "id": "DEVICE-CONFIG-SILENT-LOSS",
+      "observed": "Shared CLI flags could silently ignore custom TAL geometry or run configuration.",
+      "correction": "Reject unsupported geometry before port open; explicit run config is sent on the same identified connection before ARM and recorded.",
+      "regression": "tests/bytebang/test_cli.py"
+    },
+    {
+      "id": "FIRMWARE-CONTROL-REVIEW",
+      "observed": "Stale ARM state, embedded control-byte parsing, ISR division/publication and asynchronous stop/control edge cases found during independent review.",
+      "correction": "See exact findings, source blobs and tests in docs/bytebang/INDEPENDENT-FIRMWARE-REVIEW.md; no criterion weakened.",
+      "regression": "production core/parser fixtures and ASan/UBSan jobs"
+    },
+    {
+      "id": "ESP8266-HALT-TIME-AND-IRQ-ORDER",
+      "observed": "Deferred halt cleanup could extend software elapsed time; interrupt unmask before final I2S enable could re-enable after a pending fault.",
+      "correction": "Production helper latches first halt; enable I2S while interrupt masked and unmask last.",
+      "regression": "seven native core methods, second specialist review; new target build required"
+    },
+    {
+      "id": "S3-NINJA-PACKAGE",
+      "observed": "First hosted S3 build failed before compilation because Ninja 1.9.0 had no Linux x86-64 archive.",
+      "source": "beeea433ca48be26b314eec179984bafdbf99eab",
+      "run": "https://github.com/techrote/SDR8266/actions/runs/46157088167",
+      "correction": "Pin registry-verified Linux Ninja 1.7.1.",
+      "subsequent_success": "https://github.com/techrote/SDR8266/actions/runs/46158413346"
+    },
+    {
+      "id": "EXECUTOR-INTERRUPTION",
+      "observed": "Execution environment became temporarily unavailable during local build setup.",
+      "resolution": "Working files survived recovery; critical changes were also preserved as Git objects. Final S3 compilation moved to hosted CI.",
+      "physical_effect": "No device was used"
+    },
+    {
+      "id": "RELEASE-PROVENANCE",
+      "observed": "Dirty source could be packaged; an extracted toolkit could overstate cleanliness or inherit an unrelated outer Git identity.",
+      "correction": "Release packaging rejects dirty source; embedded hashes are validated and extracted-file integrity remains NOT_CHECKED. Actual ZIP extraction exercises CLI/TUI and native core helpers.",
+      "regression": "tests/bytebang/test_packaging.py"
+    },
+    {
+      "id": "PAL-LOW-RATE-DECODER",
+      "observed": "The 2 Mbit/s model fails sync acquisition because the 8-bit reconstruction window blurs short pulses.",
+      "resolution": "Retained negative fixture; no universal low-rate decoder claim. Firmware acceptance is a separate geometry/driver bound.",
+      "regression": "tests/bytebang/test_decoder.py"
+    },
+    {
+      "id": "PAL-COLOUR-PDM-NO-BURST",
+      "observed": "PAL distributed-word PDM at 40 Mbit/s does not acquire the analytic colour burst; PAL SD1 at 20 Mbit/s has 79.73 LSB RGB RMSE.",
+      "resolution": "Retain NO_BURST and quantitative error; ACQUIRED is not quality PASS. TAL 1 MHz comparison is separately labelled nonstandard.",
+      "reproduce": "python research/bytebang/dsp/qualify.py <new-output-json>"
+    },
+    {
+      "id": "TAL8M-CLOCK-FIT-BIAS",
+      "observed": "The custom TAL 96x72, 80us, 8Mbit/s documentation example failed stable-line-lattice acquisition. Actual line length was 640 bits; a selected interval cluster biased the estimate to 641.",
+      "cause": "Quantized sync edge jitter was asymmetric within the modal local cluster; excluded compensating intervals made the one-bit error accumulate across the frame.",
+      "correction": "Fit line period globally over independently measured normal-sync edge ordinals, retaining the original final residue tolerance and missing-sync/field criteria.",
+      "regression": "tests/bytebang/test_decoder.py: exact profile at frames0/7/23, and rejection of a sync shifted by12bits; all90 integration cases pass.",
+      "physical_effect": "None; software decoder only"
+    },
+    {
+      "id": "WINDOWS-SERIAL-FIXTURE-POLL-COUNT",
+      "observed": "Windows host CI at05508adb failed two newly added finite-run fixtures; Linux passed. The flat fake reply queue assumed a single100ms poll and exposed a future STOP acknowledgement before STOP was sent.",
+      "run": "https://github.com/techrote/SDR8266/actions/runs/46160182574",
+      "correction": "Use command-responsive finite-run serial fixtures supporting any number of STATUS polls; exercise multiple polls explicitly. Production state/progress/stop gates and all assertions remain unchanged.",
+      "evidence_boundary": "This was a host test-fixture defect. No physical run occurred and no firmware source changed."
+    },
+    {
+      "id": "FIRMWARE-ARTIFACT-NOTICES",
+      "observed": "Artifact inspection found the ESP8266 dependency notice and supplied LGPL text present in Git but omitted from the compiled ZIP.",
+      "correction": "Firmware packaging includes existing specimen notices/licence texts and an explicit immutable source URL. S3 bundles the pinned principal ESP-IDF licence and scoped dependency notice. Final artifacts are regenerated and checked after download.",
+      "scope": "Packaging/provenance correction; firmware implementation unchanged."
+    }
+  ]
+}
