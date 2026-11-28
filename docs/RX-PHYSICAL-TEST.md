@@ -119,3 +119,13 @@ python tools/sdr8266.py ap-fixture --board B --port COM24 --action status
 ```
 
 The final experiment intentionally used an already owned 2.4 GHz SoftAP beacon, not custom-PHY transmission. Board B was then restored with the checksum-verified TX toneburst 0.1.1 image and its explicit status probe passed with radio off. Both board originals remain preserved in the private, hash-verified backup store.
+
+## RX 0.1.4 role-reversed peer test
+
+To check whether the fixed custom-tone response depended on the original receiver board, the roles were reversed twice. Board B / COM24 ran RX IQ_EST 0.1.4 while Board A / COM21 ran the same fixed TX 0.1.1 profile. The captures were finite 4,096-result blocks with 1,024 raw E4 values each. Across the two interleaved three-pair sets, all 12 captures passed IQ/E4 framing and integrity, with zero CRC errors, sequence gaps or estimated drops; all six source-stop/readback checks passed.
+
+Board B's minimum active / maximum baseline IQ_EST RMS ratios were 9.597× and 10.750× (19.642 dB and 20.628 dB relative). All six active captures exceeded the controller's 2× criterion. This is **PASS for relative peer-estimator response on the second receiver board**, while signal classification, receiver sensitivity/selectivity, gain/AGC attribution, absolute amplitude and calibrated performance remain **INCONCLUSIVE**.
+
+Raw E4 did not provide repeatable pulse timing. In the first set, a baseline-p99 threshold produced long-segment counts 1, 4, 1; the four segments in the middle capture had unequal 6.69, 11.48, 16.26 and 9.56 ms durations. In the repeated set, all three active records showed one long 66.0–66.9 ms segment. E4 remains uncalibrated and the four programmed 10 ms on-gates and gaps remain **INCONCLUSIVE**. See the [detailed TX report](TX-PHYSICAL-TEST.md), the two [Board B receiver comparisons](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110809Z.comparison.json) and [repeat](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110942Z.comparison.json), and the corresponding [E4 analyses](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110809Z.comparison.e4-envelope.json) and [repeat analysis](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110942Z.comparison.e4-envelope.json).
+
+Afterward the original assignments were restored: [Board A RX 0.1.4 radio off](../evidence/physical/rx/board-a-restored-after-role-reversal-20261128T111109Z.json) and [Board B TX 0.1.1 radio off](../evidence/physical/tx/board-b-restored-after-role-reversal-20261128T111128Z.json).

@@ -180,3 +180,24 @@ python tools/analyze_tx_e4_envelope.py evidence/physical/tx/board-a-rx-board-b-t
 ```
 
 This fixed repeat does not replace the missing independent RF power/spectrum measurement, does not establish physical four-pulse timing, and does not demonstrate continuous transmission capability.
+
+## Role-reversed RX replication — Board B receiver
+
+At 2026-11-28 11:08 and 11:09 UTC, the same fixed profile was repeated with Board A / COM21 running TX toneburst 0.1.1 and Board B / COM24 running RX IQ_EST 0.1.4. No waveform or frequency parameter changed: the source remained channel 1 / 2,412 MHz with four 10 ms gates and 10 ms gaps, ASK input code 63 and APWR input code 0, within the authorized 2.4 GHz ISM scope.
+
+Two separate three-pair interleaved comparisons produced 12 captures. Each capture contained 4,096 IQ results plus 1,024 paired raw E4 values; all IQ/E4 frames validated with zero CRC errors, sequence gaps or estimated drops. Board A's source-stop and shutdown readbacks passed 6/6. The relative IQ_EST contrasts were:
+
+| Run | Pairwise active / baseline RMS | Minimum active / maximum baseline |
+|---|---|---:|
+| 11:08 UTC | 15.698×, 11.431×, 14.704× | 9.597× (19.642 dB) |
+| 11:09 UTC | 12.684×, 10.902×, 13.705× | 10.750× (20.628 dB) |
+
+This supports repeatable relative peer response on both RX specimens under the fixed setup: Board A previously measured 15.370× with TX on Board B; Board B now measured 9.597× and 10.750× with TX on Board A. It does not isolate receiver AGC/gain, calibrate sensitivity, independently classify the tone, or measure RF power.
+
+The E4 timing result was not repeatable. In the first run, the pooled baseline p99 / 3× thresholds were 598,785 / 1,796,356 raw-window-mean codes. Long segments at p99 were 1, 4 and 1 across the three active captures; the single four-segment trace lasted 6.69, 11.48, 16.26 and 9.56 ms. The pooled active/baseline raw-median ratio was 126.89×. In the repeated run, thresholds were 704,012 / 2,112,035; all three active traces contained one 66.0–66.9 ms segment and the pooled median ratio was 17.85×. The sparse raw register trace therefore remains **INCONCLUSIVE** for the four 10 ms gates and gaps. Raw E4 is an undocumented, uncalibrated code, not energy, amplitude, RSSI or power.
+
+Receipts: [11:08 comparison](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110809Z.comparison.json), [11:08 E4 analysis](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110809Z.comparison.e4-envelope.json), [11:09 comparison](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110942Z.comparison.json), [11:09 E4 analysis](../evidence/physical/tx/board-b-rx-board-a-toneburst-ch1-20261128T110942Z.comparison.e4-envelope.json). The checksummed capture/metadata/wire sidecars are in [the physical TX evidence directory](../evidence/physical/tx). Board A source and Board B receiver post-run states are [here](../evidence/physical/tx/board-a-after-role-reversal-toneburst-20261128T110859Z.json), [here](../evidence/physical/rx/board-b-after-role-reversal-toneburst-20261128T110859Z.json), [here](../evidence/physical/tx/board-a-after-role-reversal-toneburst-20261128T111028Z.json), and [here](../evidence/physical/rx/board-b-after-role-reversal-toneburst-20261128T111028Z.json).
+
+The roles were then restored with the checksum-verified RX 0.1.4 and TX 0.1.1 images. Final read-only probes report Board A RX 0.1.4 radio off and Board B TX 0.1.1 radio off: [Board A](../evidence/physical/rx/board-a-restored-after-role-reversal-20261128T111109Z.json), [Board B](../evidence/physical/tx/board-b-restored-after-role-reversal-20261128T111128Z.json). The prior versions and the source's fixed fail-closed gate path remain preserved.
+
+The role-reversed controller and alias checks pass 79 pinned host tests; hosted Windows checks, all four ESP8266 firmware builds, image receipt validation and artifact upload passed on [run 46138355854](https://github.com/techrote/SDR8266/actions/runs/46138355854). This remains relative functional receiver evidence, not a compliance or spectrum result.
