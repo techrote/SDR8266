@@ -278,6 +278,60 @@ class TxControlTests(unittest.TestCase):
         self.assertEqual(fake.writes, [b"INFO\n"])
         capture.assert_not_called()
 
+    def test_short_pilot_baseline_keeps_capture_receipt_and_does_not_arm_tx(self):
+        fake = FakeSerial(info={
+            **tx_info(),
+            "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot",
+        })
+
+        def capture(*_args, **kwargs):
+            prefix = Path(kwargs["output_prefix"])
+            iq = np.full(1024, 0.01 + 0j, dtype=np.complex64)
+            write_cf32(prefix.with_suffix(".cf32"), iq, 1000.0, {
+                "sample_rate_hz": 1000.0, "gap_count": 0, "dropped_samples": 0,
+            })
+            e4 = np.full(256, 10000, dtype="<u4")
+            e4_path = append_suffix(prefix, ".e4u32")
+            e4_path.write_bytes(e4.tobytes())
+            e4_hash = hashlib.sha256(e4_path.read_bytes()).hexdigest()
+            e4_meta_path = append_suffix(prefix, ".e4u32.json")
+            e4_meta_path.write_text(json.dumps({"raw_sha256": e4_hash}) + "\n", encoding="utf-8")
+            receipt = {
+                "result": "PASS",
+                "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
+                "e4_series": {
+                    "sample_count": int(e4.size),
+                    "sample_rate_hz_derived": 500.0,
+                    "raw_sha256": e4_hash,
+                    "metadata_sha256": hashlib.sha256(e4_meta_path.read_bytes()).hexdigest(),
+                },
+            }
+            append_suffix(prefix, ".capture.json").write_text(
+                json.dumps(receipt) + "\n", encoding="utf-8")
+            return receipt
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake), \
+             patch("sdr8266.txcontrol.capture_rx", side_effect=capture):
+            with self.assertRaises(CustomTxCaptureError) as raised:
+                capture_custom_envelope_pilot(
+                    "COM24", "COM21", "Board B", "Board A", Path(temp) / "pilot", repeats=1,
+                )
+            error = raised.exception
+            self.assertIsNone(error.source_control)
+            self.assertEqual(len(error.baseline), 1)
+            saved = error.baseline[0]
+            self.assertTrue(saved["transmitter_state_verified_off"])
+            self.assertEqual(saved["pilot_analysis"], None)
+            self.assertEqual(saved["pilot_analysis_failure"]["type"], "ValueError")
+            self.assertIn("too short", saved["pilot_analysis_failure"]["message"])
+            capture_path = Path(temp) / "pilot-baseline-01.capture.json"
+            persisted = json.loads(capture_path.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["pilot_analysis_failure"], saved["pilot_analysis_failure"])
+            self.assertEqual(fake.writes, [b"INFO\n"])
+
     def test_ask_frame_starts_after_receiver_prepare_and_decodes_fixed_payload(self):
         frame_stop = (
             b"TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "

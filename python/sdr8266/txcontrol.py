@@ -1026,13 +1026,26 @@ def capture_custom_envelope_pilot(
                     f"envelope-pilot baseline {index} failed: {exc}", baseline_receipts, None, exc,
                 ) from exc
             baseline["transmitter_state_verified_off"] = True
-            baseline["pilot_analysis"], baseline_analysis = _analyze_pilot_metrics(
-                baseline_prefix, baseline,
-            )
             baseline["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
+            baseline_receipts.append(baseline)
+            try:
+                baseline["pilot_analysis"], baseline_analysis = _analyze_pilot_metrics(
+                    baseline_prefix, baseline,
+                )
+            except Exception as exc:
+                baseline["pilot_analysis"] = None
+                baseline["pilot_analysis_failure"] = {
+                    "type": type(exc).__name__,
+                    "message": str(exc),
+                }
+                append_suffix(baseline_prefix, ".capture.json").write_text(
+                    json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                raise CustomTxCaptureError(
+                    f"envelope-pilot baseline {index} analysis failed: {exc}",
+                    baseline_receipts, None, exc,
+                ) from exc
             append_suffix(baseline_prefix, ".capture.json").write_text(
                 json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-            baseline_receipts.append(baseline)
             baseline_analyses.append(baseline_analysis)
 
             source_control: dict[str, Any] = {

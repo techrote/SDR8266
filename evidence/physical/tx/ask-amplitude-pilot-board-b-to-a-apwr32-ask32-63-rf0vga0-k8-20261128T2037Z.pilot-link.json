@@ -1,0 +1,18 @@
+{
+  "baseline_captures": [],
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T203550Z",
+  "device_alias": "Board A",
+  "failure": {
+    "capture_error": null,
+    "message": "capture is too short to contain the complete fixed envelope pilot",
+    "type": "ValueError"
+  },
+  "mission": "SDR8266-RX-001 / SDR8266-TX-001",
+  "receipt_file": "evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k8-20261128T2037Z.pilot-link.json",
+  "result": "FAIL",
+  "scope": "Fixed envelope-pilot controller failed. If the source was armed, issue an independent TX STATUS or ESTOP check before any further radio operation.",
+  "software_version": "0.1.0",
+  "source_control": null,
+  "source_device_alias": "Board B"
+}

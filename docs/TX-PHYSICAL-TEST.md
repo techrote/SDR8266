@@ -558,3 +558,21 @@ No framed payload, calibrated output power, RF spectrum, occupied bandwidth, EIR
 ## Hosted qualification — commit 0186483
 
 The documented 147-test Windows host suite, compileall, diff checks and local PlatformIO TX build pass. Hosted Windows host/offline qualification and all four ESP8266 firmware builds passed on [Actions run 46186631141](https://github.com/techrote/SDR8266/actions/runs/46186631141). The [firmware](https://github.com/techrote/SDR8266/actions/runs/46186631141/artifacts/15279509218) and [host replay](https://github.com/techrote/SDR8266/actions/runs/46186631141/artifacts/15280210093) bundles remain available until 2026-12-28.
+
+## Estimator-window follow-up — 2026-11-28 20:35–20:42 UTC
+
+The three-pair k=8 attempt was blocked by capture length before any source arm or TX start. A 4,096-result radio-off capture lasted 0.7381 s at 5,581.5 IQ_EST results/s (1,024 E4 records at a derived 1,395.4/s), too short to contain the full 1.6 s pilot. The corrected [receive-only failure receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k8-no-tx-20261128T2042Z.pilot-link.json) now retains that baseline and its explicit analysis failure; the [capture receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k8-no-tx-20261128T2042Z-baseline-01.capture.json) confirms the source stayed off. No RF stimulus was used in this k=8 attempt.
+
+The k=12 comparison completed three matched radio-off / active pairs with 4,096 IQ_EST results per capture. Capture duration was about 7.03 s (E4 cadence about 145.7/s), enough to include the complete 1.6 s source schedule. All six captures passed framing/checksum validation, all three TX schedules completed, and all three shutdown readbacks passed. Symbol-update lateness was 19, 21 and 21 microseconds.
+
+| Pair | E4 active | E4 baseline | E4 active-minus-baseline | CF32 active | CF32 baseline | CF32 active-minus-baseline |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.991062 | 0.844331 | 0.146731 | 0.124229 | 0.340623 | -0.216395 |
+| 2 | 0.995217 | 0.688356 | 0.306862 | 0.508983 | 0.513822 | -0.004839 |
+| 3 | 0.984986 | 0.680160 | 0.304827 | 0.557793 | 0.408183 | 0.149610 |
+
+The fixed detector requires active E4 correlation ≥0.80 and an active-over-baseline margin ≥0.20 in every pair. E4 met both gates only in pairs 2 and 3, because the first radio-off baseline itself correlated at 0.844331. CF32 magnitude failed the gates in all three pairs. The overall k=12 pilot result is **INCONCLUSIVE**, despite passing capture integrity and all source-control checks. This baseline correlation weakens the source-specific interpretation of the k=10 result; neither setting has produced complex-I/Q symbol recovery or framed payload.
+
+The [k=12 comparison receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k12-20261128T2040Z.pilot-link.json) links all baseline/active samples and controller readbacks. The final status-only probes after both runs again confirmed Board A RX 0.1.9 radio off with AGC restored and Board B TX 0.1.11 radio off with shutdown checks passing: [Board A](../evidence/physical/rx/board-a-final-radio-recheck-20261128.json), [Board B](../evidence/physical/tx/board-b-final-radio-recheck-20261128.json).
+
+A host-controller evidence fix now retains a captured radio-off baseline and its analysis failure before aborting a pilot that cannot fit in the finite capture. The regression test also verifies that no TX ARM command is sent in that case. The full native host suite passes 148 tests. The next physical design should use a second fixed, balanced pattern with low correlation to the current 10101010 sequence, and compare both source patterns against interleaved source-off baselines before calling E4 response source-specific.
