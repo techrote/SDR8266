@@ -70,8 +70,11 @@ class SDRWorkbench:
         self._capture_button: ttk.Button | None = None
         self.capture_busy = False
         self.capture_action_button: ttk.Button | None = None
+        self._source_action_buttons: list[ttk.Button] = []
         self._capture_status_var: tk.StringVar | None = None
         self._capture_port_combos: list[ttk.Combobox] = []
+        self._verify_id_button: ttk.Button | None = None
+        self._identity_generation = 0
         self._wav_tmp = Path(tempfile.gettempdir()) / "sdr8266-workbench-monitor.wav"
         self.mode_var = tk.StringVar(value="NFM")
         self.offset_var = tk.StringVar(value="0")
@@ -98,8 +101,11 @@ class SDRWorkbench:
         ttk.Label(title, text="Receive-only", foreground="#555555").grid(row=0, column=1, padx=(8, 10), sticky="e")
         self.capture_action_button = ttk.Button(title, text="Capture…", command=self.open_capture_dialog)
         self.capture_action_button.grid(row=0, column=2, padx=2)
-        ttk.Button(title, text="Open IQ…", command=self.load_file).grid(row=0, column=3, padx=2)
-        ttk.Button(title, text="Synthetic", command=self.make_synthetic).grid(row=0, column=4, padx=2)
+        open_iq_button = ttk.Button(title, text="Open IQ…", command=self.load_file)
+        open_iq_button.grid(row=0, column=3, padx=2)
+        synthetic_button = ttk.Button(title, text="Synthetic", command=self.make_synthetic)
+        synthetic_button.grid(row=0, column=4, padx=2)
+        self._source_action_buttons = [open_iq_button, synthetic_button]
         ttk.Button(title, text="Save IQ…", command=self.save_iq).grid(row=0, column=5, padx=2)
         ttk.Button(title, text="Save WAV…", command=self.save_audio).grid(row=0, column=6, padx=2)
         ttk.Button(title, text="Receipt…", command=self.save_receipt).grid(row=0, column=7, padx=2)
@@ -112,7 +118,8 @@ class SDRWorkbench:
         self.port_combo.grid(row=0, column=1, padx=2)
         ttk.Button(device, text="Refresh", command=self.refresh_ports).grid(row=0, column=2, padx=2)
         ttk.Label(device, text="Diagnostic link · 115200 8N1").grid(row=0, column=3, padx=(10, 4))
-        ttk.Button(device, text="Verify ID", command=self.connect_device).grid(row=0, column=4, padx=2)
+        self._verify_id_button = ttk.Button(device, text="Verify ID", command=self.connect_device)
+        self._verify_id_button.grid(row=0, column=4, padx=2)
         ttk.Button(device, text="Clear ID", command=self.disconnect_device).grid(row=0, column=5, padx=2)
         self.device_state_label = ttk.Label(device, text="Offline · replay ready", foreground="#3a6b41")
         self.device_state_label.grid(row=0, column=6, padx=(12, 0), sticky="w")
@@ -289,6 +296,30 @@ class SDRWorkbench:
             self._capture_button = None
             self._capture_port_combos = []
 
+    def _set_capture_busy(self, busy: bool) -> None:
+        """Protect the active I/Q input while a background capture is pending."""
+        self.capture_busy = busy
+        state = "disabled" if busy else "normal"
+        controls = [self.capture_action_button, *self._source_action_buttons,
+                    self._capture_button]
+        for control in controls:
+            if control is None:
+                continue
+            try:
+                if control.winfo_exists():
+                    control.configure(state=state)
+            except tk.TclError:
+                continue
+
+    def _set_verify_id_enabled(self, enabled: bool) -> None:
+        if self._verify_id_button is None:
+            return
+        try:
+            if self._verify_id_button.winfo_exists():
+                self._verify_id_button.configure(state="normal" if enabled else "disabled")
+        except tk.TclError:
+            pass
+
     def _start_owned_capture(self, dialog: tk.Toplevel,
                              rx_board: tk.StringVar, rx_port: tk.StringVar,
                              source_board: tk.StringVar, source_port: tk.StringVar,
@@ -310,11 +341,7 @@ class SDRWorkbench:
             messagebox.showerror("Invalid capture", "Choose a sample count and IQ_EST window.", parent=dialog)
             return
 
-        self.capture_busy = True
-        if self._capture_button and self._capture_button.winfo_exists():
-            self._capture_button.configure(state="disabled")
-        if self.capture_action_button:
-            self.capture_action_button.configure(state="disabled")
+        self._set_capture_busy(True)
         self._capture_status_var.set(
             "CAPTURING · source start is operator-attested; verifying RX identity and acquiring a finite block…"
         )
@@ -344,15 +371,7 @@ class SDRWorkbench:
 
     def _finish_owned_capture(self, dialog: tk.Toplevel, receipt: dict[str, Any],
                               receiver_alias: str, requested: int, window_k: int) -> None:
-        self.capture_busy = False
-        if self.capture_action_button:
-            self.capture_action_button.configure(state="normal")
-        if self._capture_button:
-            try:
-                if self._capture_button.winfo_exists():
-                    self._capture_button.configure(state="normal")
-            except tk.TclError:
-                pass
+        self._set_capture_busy(False)
         result = str(receipt.get("result", "FAIL"))
         message = receipt.get("failure", {}).get("message", "")
         if result in {"PASS", "INCONCLUSIVE"} and receipt.get("complex_file") and receipt.get("receipt_file"):
@@ -401,11 +420,16 @@ class SDRWorkbench:
             messagebox.showerror("RX capture failed", message or "No complete I/Q capture was produced.", parent=self.root)
 
     def connect_device(self) -> None:
+        if self.serial_state == "connecting":
+            return
         port = self.port_var.get().strip()
         if not port:
             messagebox.showinfo("No CH340 board", "Replay and synthetic analysis remain available without a connected board.")
             return
+        self._identity_generation += 1
+        request_generation = self._identity_generation
         self.serial_state = "connecting"
+        self._set_verify_id_enabled(False)
         self.device_state_label.configure(text="Connecting…", foreground="#8a6d1d")
         self.status_var.set("Checking selected CH340 port · one INFO request, then close")
         self._log(f"Opening explicitly selected {port} at 115200 8N1 for one INFO request.")
@@ -413,14 +437,34 @@ class SDRWorkbench:
         def worker() -> None:
             try:
                 info, exchange = self.identify_exchange(port, 115200)
-                self.root.after(0, lambda: self._connect_result(info, exchange, None))
             except Exception as exc:
-                self.root.after(0, lambda error=str(exc): self._connect_result(None, None, error))
+                info, exchange, error = None, None, str(exc)
+            else:
+                error = None
+            try:
+                self.root.after(0, lambda: self._connect_result(
+                    request_generation, port, info, exchange, error
+                ))
+            except tk.TclError:
+                return
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def _connect_result(self, info: dict[str, Any] | None,
+    def _connect_result(self, request_generation: int, requested_port: str,
+                        info: dict[str, Any] | None,
                         exchange: dict[str, Any] | None, error: str | None) -> None:
+        if (request_generation != self._identity_generation
+                or self.serial_state != "connecting"):
+            return
+        if requested_port.casefold() != self.port_var.get().strip().casefold():
+            self.serial_state = "offline"
+            self._set_verify_id_enabled(True)
+            self.device_state_label.configure(text="Port changed · identity not applied",
+                                              foreground="#8a6d1d")
+            self.status_var.set("Selected COM port changed · ignored the stale identity reply")
+            self._log(f"Ignored stale identity reply from {requested_port}; selected port changed.")
+            return
+        self._set_verify_id_enabled(True)
         if error:
             self.serial_state = "error"
             self.serial_info = None
@@ -440,13 +484,17 @@ class SDRWorkbench:
         self._refresh_diagnostics()
 
     def disconnect_device(self) -> None:
+        self._identity_generation += 1
         self.serial_info = None
         self.serial_state = "offline"
+        self._set_verify_id_enabled(True)
         self.device_state_label.configure(text="Offline · replay ready", foreground="#3a6b41")
         self.status_var.set("Replay mode · no board required")
         self._log("Cleared the displayed identity; the serial port was already closed and no RF control was sent.")
 
     def load_file(self) -> None:
+        if self.capture_busy:
+            return
         path = filedialog.askopenfilename(title="Open complex I/Q capture",
                                          filetypes=(("SDR8266 CF32", "*.cf32"),
                                                     ("Complex samples", "*.cfile *.iq"),
@@ -468,6 +516,8 @@ class SDRWorkbench:
             messagebox.showerror("Cannot open capture", str(exc))
 
     def make_synthetic(self) -> None:
+        if self.capture_busy:
+            return
         self.rate = 24000.0
         self.iq, self.metadata = self.fixtures.make_fixture("nfm", self.rate, 2.0, 1000.0, 8266)
         self.source_name = "Original synthetic NFM · 1 kHz + 1.5 kHz audio"
