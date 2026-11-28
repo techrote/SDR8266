@@ -1,0 +1,146 @@
+{
+  "absolute_rf_measurement": false,
+  "active_captures": [
+    {
+      "capture_index": 1,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.123136,
+      "envelope_block_count": 124,
+      "envelope_p50_dimensionless": 0.12253064704283378,
+      "envelope_p99_dimensionless": 0.12876571922057453,
+      "high_segments": [
+        {
+          "duration_ms": 67.0,
+          "end_ms": 67.0,
+          "start_ms": 0.0
+        }
+      ],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.09055873963448226,
+      "sample_count": 4096,
+      "windows_above_threshold": 67
+    },
+    {
+      "capture_index": 2,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.123136,
+      "envelope_block_count": 124,
+      "envelope_p50_dimensionless": 0.12218362734855107,
+      "envelope_p99_dimensionless": 0.12417776594442047,
+      "high_segments": [
+        {
+          "duration_ms": 67.0,
+          "end_ms": 67.0,
+          "start_ms": 0.0
+        }
+      ],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.09005928163387866,
+      "sample_count": 4096,
+      "windows_above_threshold": 67
+    },
+    {
+      "capture_index": 3,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.123136,
+      "envelope_block_count": 124,
+      "envelope_p50_dimensionless": 0.12160499691150004,
+      "envelope_p99_dimensionless": 0.12522662789642697,
+      "high_segments": [
+        {
+          "duration_ms": 67.0,
+          "end_ms": 67.0,
+          "start_ms": 0.0
+        }
+      ],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.09006995979697,
+      "sample_count": 4096,
+      "windows_above_threshold": 67
+    }
+  ],
+  "analysis": "non-overlapping complex RMS envelope thresholded relative to radio-off baseline captures",
+  "baseline_captures": [
+    {
+      "capture_index": 1,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.123136,
+      "envelope_block_count": 124,
+      "envelope_p50_dimensionless": 0.004239525885341135,
+      "envelope_p99_dimensionless": 0.007174759213742215,
+      "high_segments": [],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.00430686152803556,
+      "sample_count": 4096,
+      "windows_above_threshold": 0
+    },
+    {
+      "capture_index": 2,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.123136,
+      "envelope_block_count": 124,
+      "envelope_p50_dimensionless": 0.00392661217661851,
+      "envelope_p99_dimensionless": 0.008736760674063928,
+      "high_segments": [],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.0045392456860609675,
+      "sample_count": 4096,
+      "windows_above_threshold": 0
+    },
+    {
+      "capture_index": 3,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.123136,
+      "envelope_block_count": 124,
+      "envelope_p50_dimensionless": 0.004911229872030408,
+      "envelope_p99_dimensionless": 0.006215263948265437,
+      "high_segments": [],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.004571000121299603,
+      "sample_count": 4096,
+      "windows_above_threshold": 0
+    }
+  ],
+  "baseline_p99_dimensionless": 0.007936629109428918,
+  "block_ms": 1.0,
+  "claim_class": "NATIVE-EXECUTED",
+  "expected_pattern": {
+    "gap_ms": 10.0,
+    "pulse_count": 4,
+    "pulse_ms": 10.0,
+    "tolerance_ms": 2.0
+  },
+  "experiment": "posthoc-fixed-toneburst-estimator-envelope",
+  "input_claim_class": "PHYSICAL",
+  "inputs": {
+    "active": [
+      "evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-active-01.cf32",
+      "evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-active-02.cf32",
+      "evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-active-03.cf32"
+    ],
+    "baseline": [
+      "evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-baseline-01.cf32",
+      "evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-baseline-02.cf32",
+      "evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-baseline-03.cf32"
+    ]
+  },
+  "limits": [
+    "CF32 contains uncalibrated ESP8266 IQ_EST window means, not raw ADC samples.",
+    "Estimator/AGC temporal response has not been characterized independently.",
+    "No RF power, spectrum, or physical gate waveform was measured."
+  ],
+  "mission": "SDR8266-TX-001",
+  "receiver": "Board A RX IQ_EST 0.1.3",
+  "result": "INCONCLUSIVE",
+  "rf_gate_timing_conclusion": "The estimator envelope does not resolve the requested pulse pattern. This is inconclusive about physical RF gate timing because IQ_EST estimator/AGC response is not independently characterized.",
+  "sample_rate_hz": 33264.03326403326,
+  "source": "Board B TX toneburst 0.1.1, fixed channel 1 / 2412 MHz",
+  "threshold_dimensionless": 0.023809887328286754,
+  "threshold_multiplier": 3.0
+}
