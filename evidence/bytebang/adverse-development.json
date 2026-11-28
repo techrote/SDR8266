@@ -108,6 +108,12 @@
       "run": "https://github.com/techrote/SDR8266/actions/runs/46160182574",
       "correction": "Use command-responsive finite-run serial fixtures supporting any number of STATUS polls; exercise multiple polls explicitly. Production state/progress/stop gates and all assertions remain unchanged.",
       "evidence_boundary": "This was a host test-fixture defect. No physical run occurred and no firmware source changed."
+    },
+    {
+      "id": "FIRMWARE-ARTIFACT-NOTICES",
+      "observed": "Artifact inspection found the ESP8266 dependency notice and supplied LGPL text present in Git but omitted from the compiled ZIP.",
+      "correction": "Firmware packaging includes existing specimen notices/licence texts and an explicit immutable source URL. S3 bundles the pinned principal ESP-IDF licence and scoped dependency notice. Final artifacts are regenerated and checked after download.",
+      "scope": "Packaging/provenance correction; firmware implementation unchanged."
     }
   ]
 }

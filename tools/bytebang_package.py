@@ -22,8 +22,10 @@ def digest(path):
 def identity():
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
-    return {"commit": git("rev-parse", "HEAD"), "tree": git("rev-parse", "HEAD^{tree}"),
-            "dirty": bool(git("status", "--porcelain")), "repository": "techrote/SDR8266"}
+    commit = git("rev-parse", "HEAD")
+    return {"commit": commit, "tree": git("rev-parse", "HEAD^{tree}"),
+            "dirty": bool(git("status", "--porcelain")), "repository": "techrote/SDR8266",
+            "source_url": "https://github.com/techrote/SDR8266/tree/" + commit}
 
 
 def firmware(args):
@@ -44,7 +46,8 @@ def firmware(args):
             raise RuntimeError(f"required build output missing: {source}")
         shutil.copy2(source, target / name)
         rows.append({"path": name, "bytes": source.stat().st_size, "sha256": digest(source)})
-    for name in ("platformio.ini", "sdkconfig.defaults", "partitions.csv", "README.md"):
+    for name in ("platformio.ini", "sdkconfig.defaults", "partitions.csv", "README.md", "NOTICE.md",
+                 "LICENSE-LGPL-2.1.txt", "LICENSE-ESP-IDF-APACHE-2.0.txt"):
         if (project / name).is_file():
             shutil.copy2(project / name, target / name)
     effective = project / ("sdkconfig." + args.environment)
