@@ -94,11 +94,6 @@ def analyze_envelope_groups(
     sample_rates = [float(metadata["sample_rate_hz"]) for _, metadata in all_captures]
     if not all(np.isfinite(rate) and rate > 0 for rate in sample_rates):
         raise ValueError("every capture requires a finite positive sample rate")
-    reference_rate = sample_rates[0]
-    if any(abs(rate - reference_rate) > reference_rate * 1e-6
-           for rate in sample_rates[1:]):
-        raise ValueError("capture sample rates do not match")
-
     baseline_envelopes = [rms_envelope(iq, rate, block_ms)
                           for (iq, _), rate in zip(baseline_captures, sample_rates)]
     pooled_baseline = np.concatenate(baseline_envelopes)
@@ -114,6 +109,7 @@ def analyze_envelope_groups(
             rows.append({
                 "capture_index": index,
                 "sample_count": int(np.asarray(iq).size),
+                "sample_rate_hz": float(rate),
                 "rms_dimensionless": float(np.sqrt(np.mean(np.abs(iq) ** 2))),
                 "envelope_block_count": int(envelope.size),
                 "envelope_p50_dimensionless": float(np.percentile(envelope, 50.0)),
@@ -134,12 +130,21 @@ def analyze_envelope_groups(
     baseline_summary = summarize(baseline_captures, baseline_rates)
     active_summary = summarize(active_captures, active_rates)
     all_match = all(row["matches_expected_gate_pattern"] for row in active_summary)
+    same_rate = (max(sample_rates) - min(sample_rates)) <= min(sample_rates) * 1e-6
     return {
         "claim_class": "NATIVE-EXECUTED",
         "input_claim_class": "PHYSICAL",
         "result": "PASS" if all_match else "INCONCLUSIVE",
         "analysis": "non-overlapping complex RMS envelope thresholded relative to radio-off baseline captures",
-        "sample_rate_hz": reference_rate,
+        "sample_rate_hz": sample_rates[0] if same_rate else None,
+        "sample_rate_hz_range": {
+            "minimum": float(min(sample_rates)),
+            "maximum": float(max(sample_rates)),
+        },
+        "sample_rates_hz": {
+            "baseline": [float(rate) for rate in baseline_rates],
+            "active": [float(rate) for rate in active_rates],
+        },
         "block_ms": float(block_ms),
         "baseline_p99_dimensionless": baseline_p99,
         "threshold_multiplier": float(threshold_multiplier),

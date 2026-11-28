@@ -30,10 +30,11 @@ def load_group(paths: Sequence[Path]) -> list[tuple[object, dict[str, object]]]:
     for path in paths:
         iq, metadata = read_cf32(path)
         sidecar = path.with_suffix(path.suffix + ".json")
-        if metadata.get("sample_count") != 4096:
-            raise ValueError(f"expected a 4096-result capture: {path}")
-        if metadata.get("estimator_window_k") != 10:
-            raise ValueError(f"expected k=10 capture metadata: {path}")
+        if int(metadata.get("sample_count", 0)) < 1:
+            raise ValueError(f"capture sample count must be positive: {path}")
+        window_k = metadata.get("estimator_window_k")
+        if not isinstance(window_k, int) or not 8 <= window_k <= 12:
+            raise ValueError(f"capture must include valid estimator window k metadata: {path}")
         if int(metadata.get("sequence_gaps", 0)) != 0 or int(metadata.get("crc_errors", 0)) != 0:
             raise ValueError(f"capture integrity failed: {path}")
         metadata["input_file"] = path.resolve().relative_to(ROOT).as_posix()
@@ -47,12 +48,40 @@ def load_group(paths: Sequence[Path]) -> list[tuple[object, dict[str, object]]]:
 def analyze(baseline_paths: Sequence[Path], active_paths: Sequence[Path]) -> dict[str, object]:
     baseline = load_group(baseline_paths)
     active = load_group(active_paths)
+    all_metadata = [metadata for _, metadata in baseline + active]
+    for field in ("sample_count", "estimator_window_k", "sample_decimation"):
+        values = {metadata.get(field) for metadata in all_metadata}
+        if len(values) != 1:
+            raise ValueError(f"baseline and active captures must share {field}")
+    receiver_identities = {
+        (metadata.get("device_alias"),
+         (metadata.get("firmware") or {}).get("firmware"),
+         (metadata.get("firmware") or {}).get("version"))
+        for metadata in all_metadata
+    }
+    if len(receiver_identities) != 1:
+        raise ValueError("baseline and active captures must use the same receiver identity")
+    device_alias, firmware_name, firmware_version = next(iter(receiver_identities))
+    receiver_firmware = all_metadata[0].get("firmware") or {}
+    source_labels = sorted({str(metadata.get("owned_source_label", "")) for _, metadata in active})
+    source_labels = [label for label in source_labels if label]
     result = analyze_envelope_groups(baseline, active)
     result.update({
         "mission": "SDR8266-TX-001",
         "experiment": "posthoc-fixed-toneburst-estimator-envelope",
-        "receiver": "Board A RX IQ_EST 0.1.3",
-        "source": "Board B TX toneburst 0.1.1, fixed channel 1 / 2412 MHz",
+        "receiver": {
+            "device_alias": device_alias,
+            "firmware": firmware_name,
+            "version": firmware_version,
+            "chip": receiver_firmware.get("chip"),
+            "cpu_mhz": receiver_firmware.get("cpu_mhz"),
+        },
+        "source_descriptions": source_labels,
+        "capture_configuration": {
+            "sample_count": all_metadata[0].get("sample_count"),
+            "estimator_window_k": all_metadata[0].get("estimator_window_k"),
+            "sample_decimation": all_metadata[0].get("sample_decimation"),
+        },
         "inputs": {
             "baseline": [metadata["input_file"] for _, metadata in baseline],
             "active": [metadata["input_file"] for _, metadata in active],

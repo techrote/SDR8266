@@ -719,3 +719,32 @@ To exercise emergency recovery with a noncenter TX setting, Board B / COM24 firs
 The firmware confirmed `pll_offset_units=4` in its arm/start responses. When ESTOP was handled it reported `previous_active=1`, `previous_gate_active=1`, `previous_pll_offset_units=4`, and `pll_offset_center_restore_issued=1`. Gate-off, PBUS teardown, manual-mode-off and Wi-Fi-off checks passed. Final INFO reported offset zero and center-restore issuance; a separate status query passed with radio off and shutdown checks passing. The [active-stop receipt](../evidence/physical/tx/board-b-active-estop-20261128T231351Z.json) and [post-test status](../evidence/physical/tx/board-b-tx-toneburst-status-20261128T231355Z.json) retain the responses.
 
 The host controller now accepts `tx-active-estop --pll-offset-units N` only for bounded integer N from −12 to +12. For nonzero values it fails qualification unless the stop response identifies the prior offset and center-restore issuance, and final INFO reports center. Native tests cover valid restoration and fail-closed handling when restoration is missing. This physical run is **PASS for the firmware-observed active-gate stop and offset-center restore path at +4 on TX 0.1.13**. It does not measure radiated frequency, RF blanking time, power, spectrum, occupied bandwidth, EIRP or compliance. Reproduce in the same authorized bounded test context with `python tools/sdr8266.py tx-active-estop --board B --port COM24 --pll-offset-units 4`.
+
+## Short-window current-firmware RX/TX comparison — 2026-11-28 23:27 UTC
+
+Board A / COM21 was identified as ESP8266EX RX IQ_EST 0.1.10 with startup radio-off; Board B / COM24 was identified as ESP8266EX fixed TX 0.1.13 with radio-off and TX PLL offset zero. The three-pair comparison used Board A channel 1, `k=10`, decimation 1 and 2,048 results per baseline/active capture. Board B remained on its fixed 2412 MHz channel-1, four 10 ms gated bursts with 10 ms gaps, ASK 63 and APWR code 32. The settings and stimulus were held identical across all pairs; the controls are not RF calibrated.
+
+All six captures passed integrity checks with 64/64 valid paired IQ/E4 records, zero CRC errors, sequence gaps or estimated drops. The conservative minimum-active / maximum-baseline IQ_EST RMS ratio was **33.069× (30.389 dB relative)**. Pairwise ratios were 138.393×, 33.316× and 160.236×. Baseline and active rate estimates differed: baseline medians were 25.823–26.720 kresults/s, while all active medians were 24.495 kresults/s. Cycle-counter acquisition durations were 78.764–81.849 ms for baselines and 84.895–85.337 ms for active captures.
+
+| Pair | Baseline rate (kresults/s) | Active rate (kresults/s) | Baseline / active cycle duration (ms) | Active / baseline RMS |
+|---:|---:|---:|---:|---:|
+| 1 | 26.578 | 24.495 | 79.223 / 84.895 | 138.393× |
+| 2 | 25.823 | 24.495 | 81.849 / 85.337 | 33.316× |
+| 3 | 26.720 | 24.495 | 78.764 / 85.195 | 160.236× |
+
+The short CF32 captures contain a strong relative response, but their spectral/envelope signature did not independently classify the transmitted pulse train. Replaying all three baseline/active pairs through the updated [burst-envelope analyzer](../tools/analyze_tx_envelope.py) measured a baseline-derived threshold of 0.023657 and one contiguous high segment per active capture, 65, 66 and 65 ms from capture start. It did not resolve four separate 10 ms pulses or their 10 ms gaps. The envelope result is **INCONCLUSIVE** for physical pulse timing because the IQ_EST estimator/AGC response is not independently characterized.
+
+The transmitter had self-timed out by the time the host STOP was processed in all three pairs (`previous_active=0`, `previous_gate_active=0`). Shutdown readbacks passed; this comparison does not test an in-gate stop. The captures themselves were shorter than 100 ms, but host/controller transfer overhead means the source timeout still preceded STOP. No calibrated carrier frequency, RF power, spectrum, occupied bandwidth, EIRP, compliance or payload decode was established.
+
+The [comparison receipt](../evidence/physical/tx/short-window-board-a-rx1010-board-b-tx0113-k10-2048-20261128T2327Z.comparison.json) links every raw wire, CF32, E4 and metadata capture. The [envelope analysis receipt](../evidence/physical/tx/short-window-board-a-rx1010-board-b-tx0113-k10-2048-20261128T2327Z.envelope.json) records per-capture sample rates and segment results. Post-test status-only probes again reported Board A radio off with AGC restored ([RX receipt](../evidence/physical/rx/board-a-after-short-window-20261128T2335Z.json)) and Board B radio off with TX shutdown checks passed ([TX receipt](../evidence/physical/tx/board-b-tx-toneburst-status-20261128T233514Z.json)).
+
+Reproduce the capture and analysis with:
+
+```powershell
+$prefix = "evidence/physical/tx/short-window-board-a-rx1010-board-b-tx0113-k10-2048-retest"
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 2048 --channel 1 --window-k 10 --rx-pll-offset-units 0 --tx-pll-offset-units 0 --output $prefix
+.\.venv\Scripts\python.exe tools/analyze_tx_envelope.py `
+  --baseline "$prefix-baseline-01.cf32" --baseline "$prefix-baseline-02.cf32" --baseline "$prefix-baseline-03.cf32" `
+  --active "$prefix-active-01.cf32" --active "$prefix-active-02.cf32" --active "$prefix-active-03.cf32" `
+  --output "$prefix.envelope.json"
+```
