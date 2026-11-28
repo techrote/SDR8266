@@ -156,3 +156,26 @@ The latest 13-channel experiment is reported in the [balanced 13-channel TX/RX p
 ## Focused repeat of the channel-5 response
 
 A subsequent balanced repeat compared receiver channels 1, 5 and 11, with four off/on pairs per channel. It used the same fixed Board B toneburst on channel 1 / 2412 MHz. The conservative relative IQ_EST ratios were 14.813× on channel 1, 2.925× on channel 5 and 1.295× on channel 11. All 24 captures passed framing and all 12 source stops passed firmware shutdown checks. This repeats channel 5's off-channel relative excess while keeping channel-11 response below the conservative 2× screen. Because IQ_EST, receiver gain/AGC and ambient RF are uncalibrated or uncontrolled, receiver selectivity remains INCONCLUSIVE. See the [full TX/RX report](TX-PHYSICAL-TEST.md#focused-repeat-of-receiver-channels-1-5-and-11), both [machine analyses](../evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-ch1-vs5-20261128T1355Z.analysis.json) and [1 versus 11](../evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-ch1-vs11-20261128T1355Z.analysis.json). Both boards ended radio-off.
+
+## Current-session ESP8266 radio check 2026-11-28 14:51 to 14:53 UTC
+
+The COM ports reappeared and were reidentified without touching the separate Espressif native-USB device on COM23. COM21 and COM24 enumerate as CH340 bridges, and their live firmware replies identify Board A as ESP8266EX RX IQ_EST 0.1.4 and Board B as ESP8266EX fixed TX toneburst 0.1.1; both report 4 MiB flash and 80 MHz. Preflight probes at [14:51:05](../evidence/physical/rx/board-a-preflight-only-20261128T145105Z.json), [14:52:16](../evidence/physical/rx/board-a-preflight-only-20261128T145216Z.json) and [14:53:39](../evidence/physical/rx/board-a-preflight-only-20261128T145339Z.json) checked identity and radio-off state without transmission.
+
+One first interleaved baseline/active pair at receiver channel 1, k=10, and 4,096 IQ_EST results measured an active/off estimator-RMS ratio of 24.410× (27.751 dB relative). The [comparison receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-first-radio-test-20261128T145148Z.comparison.json) links its baseline and active capture receipts.
+
+A three-pair repeat at the same settings returned pairwise active/off RMS ratios of 23.855×, 20.225× and 24.407×. The conservative minimum-active / maximum-baseline contrast was 20.225× (26.118 dB relative). All six IQ/E4 captures passed: 128/128 frames each, with zero CRC errors, sequence gaps or estimated drops. All three source stop/readback checks passed, followed by fresh radio-off and identity probes on both boards. The [three-pair comparison receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-repeat-radio-test-20261128T145235Z.comparison.json) links all capture receipts, CF32 samples, E4 series and UART wire files. In its first active capture, the measured cycle counter implies 33,458.8 IQ_EST results/s and a 122.4 ms acquisition span; these are finite estimator results, not raw ADC samples or continuous streaming.
+
+This is **PASS for repeatable relative peer-estimator response** for the fixed source/receiver setup. It does not qualify calibrated sensitivity, selectivity, RF power, spectrum, occupied bandwidth, pulse timing or compliance. Receiver gain/AGC and ambient RF were not independently controlled. ASK/APWR values remain undocumented controls, and the receiver is not a spectrum analyzer.
+
+Reproduce after checking the board identities and expected radio-off state:
+
+    .\.venv\Scripts\python.exe tools/sdr8266.py ports
+    .\.venv\Scripts\python.exe tools/sdr8266.py rx-info --board A --port COM21
+    .\.venv\Scripts\python.exe tools/sdr8266.py tx-fixture --board B --port COM24 --action status
+    $run = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ")
+    $output = "evidence/physical/tx/board-a-rx014-board-b-toneburst-repeat-radio-test-$run"
+    .\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --channel 1 --window-k 10 --output $output
+    .\.venv\Scripts\python.exe tools/sdr8266.py rx-info --board A --port COM21
+    .\.venv\Scripts\python.exe tools/sdr8266.py tx-fixture --board B --port COM24 --action status
+
+The host controller refuses to overwrite existing artifacts, uses only the fixed 2412 MHz profile, stops the source after every pair, and requires shutdown readbacks before reporting the comparison.

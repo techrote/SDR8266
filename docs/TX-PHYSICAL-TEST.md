@@ -470,4 +470,14 @@ This offline command verifies the balanced receipt groups again without touching
     $out111 = "evidence/physical/tx/focused-channel-1-vs-11-reanalysis-$run.json"
     .\\.venv\\Scripts\\python.exe tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 5 --output $out15 @group15
     .\\.venv\\Scripts\\python.exe tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 11 --output $out111 @group111
+
+## Current-session 2412 MHz receiver and source check 2026-11-28 14:51 to 14:53 UTC
+
+After the ESP8266 ports reappeared, the host confirmed COM21 / Board A on RX IQ_EST 0.1.4 and COM24 / Board B on fixed TX toneburst 0.1.1. Both are ESP8266EX with 4 MiB flash. A separate COM23 native-USB Espressif device was left untouched. The first off/on pair and the following three-pair repeat stayed on receiver/source channel 1 / 2412 MHz. The firmware emitted only its fixed four-gate tone pattern; no payload or arbitrary waveform was used.
+
+The first pair had a 24.410× active/off estimator-RMS ratio (27.751 dB relative). In the three-pair repeat, pairwise ratios were 23.855×, 20.225× and 24.407×. The conservative minimum-active / maximum-baseline contrast was 20.225× (26.118 dB relative), so the repeat passed the project's 2× relative-response screen. All six captures had 128/128 valid IQ/E4 frames with zero CRC errors, sequence gaps or estimated drops. Source stop/readback passed 3/3. Separate post-run probes confirmed RX 0.1.4 and TX 0.1.1, with both boards radio-off.
+
+The detailed [first-pair receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-first-radio-test-20261128T145148Z.comparison.json) and [three-pair receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-repeat-radio-test-20261128T145235Z.comparison.json) preserve the measured contrasts and link the raw captures. The [Board A](../evidence/physical/rx/board-a-preflight-only-20261128T145339Z.json) and [Board B](../evidence/physical/tx/board-b-preflight-only-20261128T145339Z.json) post-run probes are radio-off checks only.
+
+This is a repeatable relative ESP8266 peer-estimator response under the fixed setup. It is not a calibrated RF measurement: receiver gain/AGC and ambient RF remain uncontrolled, the estimator scale is uncalibrated, and ASK/APWR are undocumented codes. Firmware-reported gate/PBUS/manual-mode/Wi-Fi shutdown checks passed after each source session, while ROM TX-clock readback is unavailable. No absolute output power, EIRP, spectrum, occupied-bandwidth, pulse-timing or compliance claim follows.
 Commit 95b7e79 passed the Windows 112-test host suite and offline qualification, then built all four ESP8266 specimens, validated image receipts and uploaded artifacts. Both hosted runs passed: [push 46153100929](https://github.com/techrote/SDR8266/actions/runs/46153100929) and [PR 46153106282](https://github.com/techrote/SDR8266/actions/runs/46153106282). PR #9 remains Draft/HOLD.

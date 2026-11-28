@@ -29,6 +29,8 @@ jobs:
           python tools/qualify_offline.py "dist\transmission-link.json"
       - name: Run multi-frame synthetic link campaign
         run: python tools/qualify_link_campaign.py --output-dir dist --receipt dist/link-campaign.json
+      - name: Run independent DSP impairment qualification
+        run: python tools/qualify_dsp_impairments.py --output-dir "dist\dsp-independent" --receipt "dist\dsp-impairment-qualification.json"
       - uses: actions/upload-artifact@v4
         with:
           name: sdr8266-host-replay-${{ github.sha }}

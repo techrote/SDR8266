@@ -386,3 +386,17 @@ BER is 0/888 over the CRC-valid payload bits. The 376 bits from the erased and C
 Issue #7's asynchronous finite-capture flow now disables the Open IQ, Synthetic and Capture actions until completion, with matching guards in the input-replacement methods. Device identity requests cannot overlap; Clear ID invalidates an outstanding response, and replies for a different currently selected COM port are discarded. Four focused UI-state tests exercise these transitions. **Screenshot-level layout verification at the standard and minimum window sizes remains NOT-RUN**, as does continuous I/Q streaming.
 
 No hardware or RF was used in this continuation. The two ESP8266 boards remain on RX IQ_EST 0.1.4 / COM21 and fixed TX toneburst 0.1.1 / COM24, with the 14:17 UTC radio-off probes linked in the hardware table above.
+
+## Current-session physical radio repeat — 2026-11-28 14:51–14:53 UTC
+
+The owner boards reappeared on COM21 and COM24 as CH340 devices. Live protocol probes confirmed Board A as ESP8266EX RX IQ_EST 0.1.4 and Board B as ESP8266EX fixed TX toneburst 0.1.1, both 4 MiB / 80 MHz. COM23's unrelated native-USB Espressif device was not opened or modified. Preflight reported both ESP8266 radios off.
+
+The fixed 2412 MHz channel-1 profile produced a 24.410× relative IQ_EST RMS contrast in a first off/on pair, then 23.855×, 20.225× and 24.407× in a three-pair interleaved repeat. The conservative repeat contrast was 20.225× (26.118 dB relative). All six 4,096-result captures passed framing and checksum validation with no CRC errors, sequence gaps or estimated drops; all three source-stop readbacks passed. Afterward, both board identity probes again passed and reported radio off.
+
+This is **PASS for repeatable relative peer-estimator response** in this exact configuration. It is not a calibrated RF measurement. The IQ_EST signal scale, ASK/APWR controls and actual output power are uncalibrated; the receiver gain/AGC and ambient RF were not independently controlled. The raw comparisons, acquisition receipts, CF32/E4 samples and serial streams are linked in the [RX physical report](RX-PHYSICAL-TEST.md) and [TX physical report](TX-PHYSICAL-TEST.md). The physical framed-payload link remains NOT-RUN.
+
+## Independent DSP impairment qualification — 2026-11-28 15:06 UTC
+
+A new host-only oracle constructs AM, NFM, USB, LSB and CW signals from equations and exact complex tones, independently of the project fixture/modulator path. For 24 kHz, one-second inputs, all 23 applicable recovery gates passed correlation ≥0.98 and gain-fitted SNR ≥20 dB across ideal, seeded 30 dB noise, known corrected 37 Hz offset, 8-bit quantization, and the valid DC-mean-correction cases. Each mode also retains component clipping, a 3 rad phase jump and a zero-filled 64-sample gap for measurement.
+
+The qualification preserves a negative result: whole-record mean subtraction removes wanted coherent carrier energy in zero-IF AM and NFM. Those two DC-correction cases are explicitly measurement-only, with AM at 0.00050 correlation / −66.05 dB SNR and NFM at 0.94213 / 8.98 dB. The I/Q imbalance remains uncorrected in this scenario. The exact USB/LSB oracle reports an opposite-sideband leakage floor near −257.46 dBc in double precision; this is not a physical rejection measurement. The full [DSP report](DSP-QUALIFICATION.md) and hash-linked [receipt](../evidence/dsp/impairment-qualification.json) include all 40 mode/scenario results and the generated CF32/WAV files. No hardware or RF was used.

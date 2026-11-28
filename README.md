@@ -60,6 +60,10 @@ python tools/sdr8266.py link-replay "$prefix.cf32" --sps 6 `
 
 The CRC-valid full-frame refinement recovers sample offset 5, estimates 359.9992 Hz for the 360 Hz injected offset, validates CRC and matches all 48 expected bits. The [refined CF32 capture](evidence/offline/bpsk-fullframe-cfo-20261128T1325Z.cf32), [simulation receipt](evidence/offline/bpsk-fullframe-cfo-20261128T1325Z.simulation.json) and [replay receipt](evidence/offline/bpsk-fullframe-cfo-20261128T1325Z.replay.json) are retained. The estimate uses synthetic samples and nominal sample-rate metadata; it is not an RF frequency measurement. Physical framed communication between the ESP8266 boards has not been run.
 
+## Offline DSP impairment qualification
+
+The independent DSP qualification covers 23 gated AM, NFM, USB, LSB and CW cases with analytic input oracles, noise, known frequency offset, quantization and DC/IQ disturbance. All 23 pass their correlation and gain-fitted SNR thresholds. Clipping, a phase jump and a zero-filled gap remain measurement-only; the report also preserves the failure of whole-record mean subtraction on zero-IF AM/NFM. Run tools/qualify_dsp_impairments.py and read the [DSP report](docs/DSP-QUALIFICATION.md) and [machine receipt](evidence/dsp/impairment-qualification.json). This is host synthetic evidence with no RF or hardware use.
+
 ## Related work
 
 - [WiDAC-ESP32S3-SDR](https://github.com/techrote/WiDAC-ESP32S3-SDR)

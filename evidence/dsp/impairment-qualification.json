@@ -1,0 +1,1869 @@
+{
+  "artifacts": {
+    "am_iq": {
+      "bytes": 192000,
+      "path": "research/fixtures/dsp-independent/am-independent-ideal.cf32",
+      "sha256": "cbe0edddd2e4f4191ac53e447b031e4b3f571ecd5bf628d7a9dfc1a26e3fdd2c"
+    },
+    "am_iq_metadata": {
+      "bytes": 730,
+      "path": "research/fixtures/dsp-independent/am-independent-ideal.cf32.json",
+      "sha256": "53fd775e787c2f1bb817e29b1eefe8f3f4aa93d65079c6cd9301a7a3517be567"
+    },
+    "am_oracle_wav": {
+      "bytes": 48044,
+      "path": "research/fixtures/dsp-independent/am-oracle.wav",
+      "sha256": "dfd4c80d508d5c8547776a8e7e2bdd6337558a63f1cea44aac56a8c3aabc7118"
+    },
+    "am_recovered_wav": {
+      "bytes": 47916,
+      "path": "research/fixtures/dsp-independent/am-ideal-recovered.wav",
+      "sha256": "d68cef5c42f12509bad29d6f9a994149e73f46fb55cc571d7ca23f9bdaa578fd"
+    },
+    "cw_iq": {
+      "bytes": 192000,
+      "path": "research/fixtures/dsp-independent/cw-independent-ideal.cf32",
+      "sha256": "ed89fc094751660f278bdd66d50e1c997b76251662c3e699bd76ac715aa1bc3f"
+    },
+    "cw_iq_metadata": {
+      "bytes": 850,
+      "path": "research/fixtures/dsp-independent/cw-independent-ideal.cf32.json",
+      "sha256": "b9b154c7249e0898d7ae808e23da491f16bfc81adb73f8743105e85db7c991b8"
+    },
+    "cw_oracle_wav": {
+      "bytes": 48044,
+      "path": "research/fixtures/dsp-independent/cw-oracle.wav",
+      "sha256": "5fc4356b7a030537392ad47f6fa8a5b64c99933b25c832afc31fbb7e77ac04ef"
+    },
+    "cw_recovered_wav": {
+      "bytes": 47916,
+      "path": "research/fixtures/dsp-independent/cw-ideal-recovered.wav",
+      "sha256": "006b07969f6572d1be7502643a315fb5fcf09589279b0d2e740974b1aea7e676"
+    },
+    "lsb_iq": {
+      "bytes": 192000,
+      "path": "research/fixtures/dsp-independent/lsb-independent-ideal.cf32",
+      "sha256": "73091fb23756d771a55e409db5d660c5eeb1e13bed84c6f63c3d5fd5257f1b96"
+    },
+    "lsb_iq_metadata": {
+      "bytes": 757,
+      "path": "research/fixtures/dsp-independent/lsb-independent-ideal.cf32.json",
+      "sha256": "09b511baa28bfee61b71180fc33f885bdda4ac38a1495bfc55177e91c449c20f"
+    },
+    "lsb_oracle_wav": {
+      "bytes": 48044,
+      "path": "research/fixtures/dsp-independent/lsb-oracle.wav",
+      "sha256": "dfd4c80d508d5c8547776a8e7e2bdd6337558a63f1cea44aac56a8c3aabc7118"
+    },
+    "lsb_recovered_wav": {
+      "bytes": 47916,
+      "path": "research/fixtures/dsp-independent/lsb-ideal-recovered.wav",
+      "sha256": "7748cfaa42da103f435f488c6ecaba237b73ea4c450f57f1815fcb8985a03621"
+    },
+    "nfm_iq": {
+      "bytes": 192000,
+      "path": "research/fixtures/dsp-independent/nfm-independent-ideal.cf32",
+      "sha256": "b85c3f4416c688b3ab2868375ce5bc8b9bdce4849ee09169f6dae28f6f12ca2d"
+    },
+    "nfm_iq_metadata": {
+      "bytes": 772,
+      "path": "research/fixtures/dsp-independent/nfm-independent-ideal.cf32.json",
+      "sha256": "9d0be57a56855e4836a59069098fad45569f39e7e73e3979ef3ca15a2fc406fe"
+    },
+    "nfm_oracle_wav": {
+      "bytes": 48044,
+      "path": "research/fixtures/dsp-independent/nfm-oracle.wav",
+      "sha256": "dfd4c80d508d5c8547776a8e7e2bdd6337558a63f1cea44aac56a8c3aabc7118"
+    },
+    "nfm_recovered_wav": {
+      "bytes": 47916,
+      "path": "research/fixtures/dsp-independent/nfm-ideal-recovered.wav",
+      "sha256": "73479c70cb18e1122e81c4300fa0ac3c94d8825e617f3bd9c522e332ef92e398"
+    },
+    "usb_iq": {
+      "bytes": 192000,
+      "path": "research/fixtures/dsp-independent/usb-independent-ideal.cf32",
+      "sha256": "ca14b63690e91b098982e8c12cc79aa8fcd0ccfe74fae059092035a1411b8316"
+    },
+    "usb_iq_metadata": {
+      "bytes": 757,
+      "path": "research/fixtures/dsp-independent/usb-independent-ideal.cf32.json",
+      "sha256": "04c7656f4b4e4e1ce75ad780460bdec64b25b2b1b4e27390f798bab1089738e4"
+    },
+    "usb_oracle_wav": {
+      "bytes": 48044,
+      "path": "research/fixtures/dsp-independent/usb-oracle.wav",
+      "sha256": "dfd4c80d508d5c8547776a8e7e2bdd6337558a63f1cea44aac56a8c3aabc7118"
+    },
+    "usb_recovered_wav": {
+      "bytes": 47916,
+      "path": "research/fixtures/dsp-independent/usb-ideal-recovered.wav",
+      "sha256": "7748cfaa42da103f435f488c6ecaba237b73ea4c450f57f1815fcb8985a03621"
+    }
+  },
+  "claim_class": "NATIVE-EXECUTED / DERIVED-SIMULATED",
+  "configuration": {
+    "duration_s": 1.0,
+    "modes": [
+      "AM",
+      "NFM",
+      "USB",
+      "LSB",
+      "CW"
+    ],
+    "sample_rate_hz": 24000.0,
+    "scenario_count_per_mode": 8,
+    "seed": 8266
+  },
+  "mission": "SDR8266-DSP-001",
+  "modes": {
+    "AM": {
+      "oracle": {
+        "audio_peak": 0.7937764430189446,
+        "carrier_amplitude": 1.0,
+        "modulation_index": 0.7,
+        "oracle": "independent closed-form construction; no fixtures.make_fixture or *_modulate call",
+        "tone_frequencies_hz": [
+          600.0,
+          1400.0
+        ]
+      },
+      "scenarios": [
+        {
+          "artifacts": {
+            "iq": "research/fixtures/dsp-independent/am-independent-ideal.cf32",
+            "oracle_wav": "research/fixtures/dsp-independent/am-oracle.wav",
+            "recovered_wav": "research/fixtures/dsp-independent/am-ideal-recovered.wav"
+          },
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "ideal"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.701190192115466,
+            "correlation": 0.9999998791752007,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.00014722969239453702,
+            "snr_db_after_gain_fit": 66.16813843484752
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "ideal"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "awgn_30db",
+            "seed": 8267,
+            "snr_db": 30.0
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.7015596991806947,
+            "correlation": 0.9994779268916002,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.009686834691062815,
+            "snr_db_after_gain_fit": 29.80898476918246
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "awgn_30db"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 37.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "host_tune_correction_hz": 37.0,
+            "injected_cfo_hz": 37.0,
+            "scenario": "cfo_37hz_corrected"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.701190192115466,
+            "correlation": 0.9999998791752007,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.00014722969239453688,
+            "snr_db_after_gain_fit": 66.16813843484753
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "cfo_37hz_corrected"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "disposition_reason": "The zero-IF AM carrier and the NFM coherent carrier component overlap DC. Subtracting the whole-record complex mean also removes valid signal energy, so this generic estimator is not a valid recovery gate for these modes.",
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "correction": "subtract complex block mean",
+            "dc_mean_before_correction": [
+              1.1049999999999998,
+              0.08402700928493843
+            ],
+            "dc_offset_corrected": true,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "injected_dc_offset": [
+              0.08,
+              0.05
+            ],
+            "iq_gain_error": 0.025,
+            "iq_imbalance_corrected": false,
+            "iq_phase_error_degrees": 2.0,
+            "measurement_only_reason": "The zero-IF AM carrier and the NFM coherent carrier component overlap DC. Subtracting the whole-record complex mean also removes valid signal energy, so this generic estimator is not a valid recovery gate for these modes.",
+            "scenario": "dc_offset_corrected_mild_iq_imbalance"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.0001693969903652627,
+            "correlation": 0.000498363166669454,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.14518648569536072,
+            "snr_db_after_gain_fit": -66.04908018667439
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "dc_offset_corrected_mild_iq_imbalance"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "component_bits": 8,
+            "dropped_samples": 0,
+            "full_scale": 1.6334256856189244,
+            "gap_count": 0,
+            "quantizer": "independent symmetric round-to-nearest and saturation",
+            "scenario": "quantized_8bit"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.7015948149699619,
+            "correlation": 0.9999899924327758,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0013407116403559472,
+            "snr_db_after_gain_fit": 46.98634968859568
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "quantized_8bit"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "clipped_complex_sample_count": 20200,
+            "component_limit": 0.65,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "component_clip_0_65"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.05688275220407084,
+            "correlation": 0.6449660259575307,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.02878880774811052,
+            "snr_db_after_gain_fit": -1.4735316952268296
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "component_clip_0_65"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "phase_jump_rad": 3.0,
+            "scenario": "phase_jump_3rad",
+            "split_sample": 12000
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.701190192115466,
+            "correlation": 0.999999879175201,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0001472296923945369,
+            "snr_db_after_gain_fit": 66.16813843484753
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "phase_jump_3rad"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "AM"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 64,
+            "gap_count": 1,
+            "gap_policy": "zero-filled interval retained in timing; no interpolation",
+            "gap_start_sample": 12000,
+            "scenario": "zero_filled_gap_64"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.7011929311538938,
+            "correlation": 0.9999551252386756,
+            "evaluated_audio_samples": 22592,
+            "evaluated_duration_s": 0.9413333333333334,
+            "excluded_gap_regions": 1,
+            "rmse_after_gain_fit": 0.0028372568280093206,
+            "snr_db_after_gain_fit": 40.46938618574095
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "zero_filled_gap_64"
+        }
+      ]
+    },
+    "CW": {
+      "oracle": {
+        "audio_peak": 0.7937764430189446,
+        "beat_hz": 700.0,
+        "keyed_symbols": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "keying_unit_s": 0.1,
+        "oracle": "independent closed-form construction; no fixtures.make_fixture or *_modulate call",
+        "tone_frequencies_hz": [
+          600.0,
+          1400.0
+        ]
+      },
+      "scenarios": [
+        {
+          "artifacts": {
+            "iq": "research/fixtures/dsp-independent/cw-independent-ideal.cf32",
+            "oracle_wav": "research/fixtures/dsp-independent/cw-oracle.wav",
+            "recovered_wav": "research/fixtures/dsp-independent/cw-ideal-recovered.wav"
+          },
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "ideal"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9989175397420936,
+            "correlation": 0.9994881138758285,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.01578752141075953,
+            "snr_db_after_gain_fit": 29.89463083570807
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "ideal"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "awgn_30db",
+            "seed": 8671,
+            "snr_db": 30.0
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9775378964140232,
+            "correlation": 0.99943750746329,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.016195938315220162,
+            "snr_db_after_gain_fit": 29.484866884518397
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "awgn_30db"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 37.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "host_tune_correction_hz": 37.0,
+            "injected_cfo_hz": 37.0,
+            "scenario": "cfo_37hz_corrected"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9989175397420936,
+            "correlation": 0.9994881138758285,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.01578752141075953,
+            "snr_db_after_gain_fit": 29.89463083570807
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "cfo_37hz_corrected"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "correction": "subtract complex block mean",
+            "dc_mean_before_correction": [
+              0.07999999999999967,
+              0.050000000000000176
+            ],
+            "dc_offset_corrected": true,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "injected_dc_offset": [
+              0.08,
+              0.05
+            ],
+            "iq_gain_error": 0.025,
+            "iq_imbalance_corrected": false,
+            "iq_phase_error_degrees": 2.0,
+            "scenario": "dc_offset_corrected_mild_iq_imbalance"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9989692363590463,
+            "correlation": 0.999480149464284,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.015910784476181758,
+            "snr_db_after_gain_fit": 29.827527534175076
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "dc_offset_corrected_mild_iq_imbalance"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "component_bits": 8,
+            "dropped_samples": 0,
+            "full_scale": 1.0500000000000003,
+            "gap_count": 0,
+            "quantizer": "independent symmetric round-to-nearest and saturation",
+            "scenario": "quantized_8bit"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9990336060653107,
+            "correlation": 0.9994876785368912,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.015796073641470967,
+            "snr_db_after_gain_fit": 29.89093606463588
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "quantized_8bit"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "clipped_complex_sample_count": 14400,
+            "component_limit": 0.65,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "component_clip_0_65"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.7683487238549207,
+            "correlation": 0.9994898330052524,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.012123042518600257,
+            "snr_db_after_gain_fit": 29.90925202828199
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "component_clip_0_65"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "phase_jump_rad": 3.0,
+            "scenario": "phase_jump_3rad",
+            "split_sample": 12000
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9989175397420936,
+            "correlation": 0.9994881138758285,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.01578752141075953,
+            "snr_db_after_gain_fit": 29.89463083570807
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "phase_jump_3rad"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 1200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "CW"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 64,
+            "gap_count": 1,
+            "gap_policy": "zero-filled interval retained in timing; no interpolation",
+            "gap_start_sample": 12000,
+            "scenario": "zero_filled_gap_64"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9988947457731626,
+            "correlation": 0.9994773320234908,
+            "evaluated_audio_samples": 22592,
+            "evaluated_duration_s": 0.9413333333333334,
+            "excluded_gap_regions": 1,
+            "rmse_after_gain_fit": 0.015898746048945037,
+            "snr_db_after_gain_fit": 29.804035207563558
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "zero_filled_gap_64"
+        }
+      ]
+    },
+    "LSB": {
+      "ideal_opposite_sideband_to_desired_dBc": -257.4613616724131,
+      "oracle": {
+        "audio_peak": 0.7937764430189446,
+        "complex_tones_hz": [
+          600.0,
+          1400.0
+        ],
+        "oracle": "independent closed-form construction; no fixtures.make_fixture or *_modulate call",
+        "sideband": "LSB",
+        "tone_frequencies_hz": [
+          600.0,
+          1400.0
+        ]
+      },
+      "scenarios": [
+        {
+          "artifacts": {
+            "iq": "research/fixtures/dsp-independent/lsb-independent-ideal.cf32",
+            "oracle_wav": "research/fixtures/dsp-independent/lsb-oracle.wav",
+            "recovered_wav": "research/fixtures/dsp-independent/lsb-ideal-recovered.wav"
+          },
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "ideal"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017002744506658,
+            "correlation": 0.9999998791752007,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0002103281319921802,
+            "snr_db_after_gain_fit": 66.16813843484817
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "ideal"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "awgn_30db",
+            "seed": 8570,
+            "snr_db": 30.0
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0018594968119638,
+            "correlation": 0.9999111219386105,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.005705773772186428,
+            "snr_db_after_gain_fit": 37.501175292619315
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "awgn_30db"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 37.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "host_tune_correction_hz": 37.0,
+            "injected_cfo_hz": 37.0,
+            "scenario": "cfo_37hz_corrected"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017002744506658,
+            "correlation": 0.9999998791752007,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0002103281319921803,
+            "snr_db_after_gain_fit": 66.16813843484817
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "cfo_37hz_corrected"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "correction": "subtract complex block mean",
+            "dc_mean_before_correction": [
+              0.07999999999999997,
+              0.04999999999999968
+            ],
+            "dc_offset_corrected": true,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "injected_dc_offset": [
+              0.08,
+              0.05
+            ],
+            "iq_gain_error": 0.025,
+            "iq_imbalance_corrected": false,
+            "iq_phase_error_degrees": 2.0,
+            "scenario": "dc_offset_corrected_mild_iq_imbalance"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0267427813119323,
+            "correlation": 0.999999879175201,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0002155863352919846,
+            "snr_db_after_gain_fit": 66.16813843484817
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "dc_offset_corrected_mild_iq_imbalance"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "component_bits": 8,
+            "dropped_samples": 0,
+            "full_scale": 1.0,
+            "gap_count": 0,
+            "quantizer": "independent symmetric round-to-nearest and saturation",
+            "scenario": "quantized_8bit"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0010623747359468,
+            "correlation": 0.9999973952492629,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0009759477413507028,
+            "snr_db_after_gain_fit": 52.832021379024845
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "quantized_8bit"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "clipped_complex_sample_count": 6400,
+            "component_limit": 0.65,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "component_clip_0_65"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9641792940204297,
+            "correlation": 0.9988718872697809,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.019578672149850866,
+            "snr_db_after_gain_fit": 26.458821205727673
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "component_clip_0_65"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "phase_jump_rad": 3.0,
+            "scenario": "phase_jump_3rad",
+            "split_sample": 12000
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 3,
+            "best_fit_gain": 0.043743660913443755,
+            "correlation": 0.043669620247466484,
+            "evaluated_audio_samples": 22909,
+            "evaluated_duration_s": 0.9545416666666666,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.42746523973884915,
+            "snr_db_after_gain_fit": -27.188121635854728
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "phase_jump_3rad"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "LSB"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 64,
+            "gap_count": 1,
+            "gap_policy": "zero-filled interval retained in timing; no interpolation",
+            "gap_start_sample": 12000,
+            "scenario": "zero_filled_gap_64"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017003483373825,
+            "correlation": 0.99999987913969,
+            "evaluated_audio_samples": 22592,
+            "evaluated_duration_s": 0.9413333333333334,
+            "excluded_gap_regions": 1,
+            "rmse_after_gain_fit": 0.0002103415856122731,
+            "snr_db_after_gain_fit": 66.16686222502578
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "zero_filled_gap_64"
+        }
+      ]
+    },
+    "NFM": {
+      "oracle": {
+        "audio_peak": 0.7937764430189446,
+        "instantaneous_frequency_equation": "deviation_hz * audio(t)",
+        "oracle": "independent closed-form construction; no fixtures.make_fixture or *_modulate call",
+        "peak_deviation_hz": 1200.0,
+        "tone_frequencies_hz": [
+          600.0,
+          1400.0
+        ]
+      },
+      "scenarios": [
+        {
+          "artifacts": {
+            "iq": "research/fixtures/dsp-independent/nfm-independent-ideal.cf32",
+            "oracle_wav": "research/fixtures/dsp-independent/nfm-oracle.wav",
+            "recovered_wav": "research/fixtures/dsp-independent/nfm-ideal-recovered.wav"
+          },
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "ideal"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017002744506658,
+            "correlation": 0.999999879175201,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.00021032813199219278,
+            "snr_db_after_gain_fit": 66.16813843484765
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "ideal"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "awgn_30db",
+            "seed": 8368,
+            "snr_db": 30.0
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0019150434652184,
+            "correlation": 0.9997478497914267,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.009612230963253565,
+            "snr_db_after_gain_fit": 32.97146387270049
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "awgn_30db"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 37.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "host_tune_correction_hz": 37.0,
+            "injected_cfo_hz": 37.0,
+            "scenario": "cfo_37hz_corrected"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017002744506658,
+            "correlation": 0.9999998791752007,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.000210328131992171,
+            "snr_db_after_gain_fit": 66.16813843484854
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "cfo_37hz_corrected"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "disposition_reason": "The zero-IF AM carrier and the NFM coherent carrier component overlap DC. Subtracting the whole-record complex mean also removes valid signal energy, so this generic estimator is not a valid recovery gate for these modes.",
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "correction": "subtract complex block mean",
+            "dc_mean_before_correction": [
+              0.428099906270082,
+              0.6699571874930804
+            ],
+            "dc_offset_corrected": true,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "injected_dc_offset": [
+              0.08,
+              0.05
+            ],
+            "iq_gain_error": 0.025,
+            "iq_imbalance_corrected": false,
+            "iq_phase_error_degrees": 2.0,
+            "measurement_only_reason": "The zero-IF AM carrier and the NFM coherent carrier component overlap DC. Subtracting the whole-record complex mean also removes valid signal energy, so this generic estimator is not a valid recovery gate for these modes.",
+            "scenario": "dc_offset_corrected_mild_iq_imbalance"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.7812808643034277,
+            "correlation": 0.9421338215541446,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.270731181175936,
+            "snr_db_after_gain_fit": 8.975212361578327
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "dc_offset_corrected_mild_iq_imbalance"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "component_bits": 8,
+            "dropped_samples": 0,
+            "full_scale": 1.0500000000000003,
+            "gap_count": 0,
+            "quantizer": "independent symmetric round-to-nearest and saturation",
+            "scenario": "quantized_8bit"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0019245417162128,
+            "correlation": 0.9999971749079689,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0010172641190928902,
+            "snr_db_after_gain_fit": 52.47935563865411
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "quantized_8bit"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "clipped_complex_sample_count": 24000,
+            "component_limit": 0.65,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "component_clip_0_65"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.031594549124463,
+            "correlation": 0.9882142797592379,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0682549362734252,
+            "snr_db_after_gain_fit": 16.198829337248224
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "component_clip_0_65"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "phase_jump_rad": 3.0,
+            "scenario": "phase_jump_3rad",
+            "split_sample": 12000
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0022462079154553,
+            "correlation": 0.9980771061361304,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.026586465235837433,
+            "snr_db_after_gain_fit": 24.137606304618483
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "phase_jump_3rad"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "NFM"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 64,
+            "gap_count": 1,
+            "gap_policy": "zero-filled interval retained in timing; no interpolation",
+            "gap_start_sample": 12000,
+            "scenario": "zero_filled_gap_64"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.001700342927368,
+            "correlation": 0.9999998791464949,
+            "evaluated_audio_samples": 22592,
+            "evaluated_duration_s": 0.9413333333333334,
+            "excluded_gap_regions": 1,
+            "rmse_after_gain_fit": 0.0002103356628613581,
+            "snr_db_after_gain_fit": 66.1671067568791
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "zero_filled_gap_64"
+        }
+      ]
+    },
+    "USB": {
+      "ideal_opposite_sideband_to_desired_dBc": -257.46140438458673,
+      "oracle": {
+        "audio_peak": 0.7937764430189446,
+        "complex_tones_hz": [
+          600.0,
+          1400.0
+        ],
+        "oracle": "independent closed-form construction; no fixtures.make_fixture or *_modulate call",
+        "sideband": "USB",
+        "tone_frequencies_hz": [
+          600.0,
+          1400.0
+        ]
+      },
+      "scenarios": [
+        {
+          "artifacts": {
+            "iq": "research/fixtures/dsp-independent/usb-independent-ideal.cf32",
+            "oracle_wav": "research/fixtures/dsp-independent/usb-oracle.wav",
+            "recovered_wav": "research/fixtures/dsp-independent/usb-ideal-recovered.wav"
+          },
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "ideal"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017002744506658,
+            "correlation": 0.9999998791752007,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0002103281319921802,
+            "snr_db_after_gain_fit": 66.16813843484817
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "ideal"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "awgn_30db",
+            "seed": 8469,
+            "snr_db": 30.0
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0015250329190382,
+            "correlation": 0.9999119932584901,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.005675837305329325,
+            "snr_db_after_gain_fit": 37.543967287930435
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "awgn_30db"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 37.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "host_tune_correction_hz": 37.0,
+            "injected_cfo_hz": 37.0,
+            "scenario": "cfo_37hz_corrected"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.001700274450666,
+            "correlation": 0.9999998791752012,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.00021032813199218074,
+            "snr_db_after_gain_fit": 66.16813843484815
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "cfo_37hz_corrected"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "correction": "subtract complex block mean",
+            "dc_mean_before_correction": [
+              0.07999999999999997,
+              0.05000000000000034
+            ],
+            "dc_offset_corrected": true,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "injected_dc_offset": [
+              0.08,
+              0.05
+            ],
+            "iq_gain_error": 0.025,
+            "iq_imbalance_corrected": false,
+            "iq_phase_error_degrees": 2.0,
+            "scenario": "dc_offset_corrected_mild_iq_imbalance"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0267427813119323,
+            "correlation": 0.999999879175201,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0002155863352919846,
+            "snr_db_after_gain_fit": 66.16813843484817
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "dc_offset_corrected_mild_iq_imbalance"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "RECOVER",
+          "filter_delay_samples_trimmed": 64,
+          "gate": {
+            "correlation_ge_0_98": true,
+            "snr_ge_20_db": true
+          },
+          "gate_pass": true,
+          "impairment": {
+            "component_bits": 8,
+            "dropped_samples": 0,
+            "full_scale": 1.0,
+            "gap_count": 0,
+            "quantizer": "independent symmetric round-to-nearest and saturation",
+            "scenario": "quantized_8bit"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0010623747359468,
+            "correlation": 0.9999973952492629,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.0009759477413507028,
+            "snr_db_after_gain_fit": 52.832021379024845
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "quantized_8bit"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "clipped_complex_sample_count": 6400,
+            "component_limit": 0.65,
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "scenario": "component_clip_0_65"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 0.9641792940204297,
+            "correlation": 0.9988718872697809,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.019578672149850866,
+            "snr_db_after_gain_fit": 26.458821205727673
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "component_clip_0_65"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 0,
+            "gap_count": 0,
+            "phase_jump_rad": 3.0,
+            "scenario": "phase_jump_3rad",
+            "split_sample": 12000
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": -3,
+            "best_fit_gain": 0.04363990936848751,
+            "correlation": 0.043571996711348156,
+            "evaluated_audio_samples": 22912,
+            "evaluated_duration_s": 0.9546666666666667,
+            "excluded_gap_regions": 0,
+            "rmse_after_gain_fit": 0.4274459921527481,
+            "snr_db_after_gain_fit": -27.20759775683979
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "phase_jump_3rad"
+        },
+        {
+          "demodulator": {
+            "beat_hz": 700.0,
+            "cutoff_hz": 2200.0,
+            "deviation_hz": 1200.0,
+            "fir_taps": 129,
+            "host_tune_offset_hz": 0.0,
+            "mode": "USB"
+          },
+          "expected_disposition": "MEASURE_ONLY",
+          "filter_delay_samples_trimmed": 64,
+          "gate": null,
+          "gate_pass": null,
+          "impairment": {
+            "dropped_samples": 64,
+            "gap_count": 1,
+            "gap_policy": "zero-filled interval retained in timing; no interpolation",
+            "gap_start_sample": 12000,
+            "scenario": "zero_filled_gap_64"
+          },
+          "input_sample_count": 24000,
+          "metrics": {
+            "alignment_lag_samples": 0,
+            "best_fit_gain": 1.0017003483373825,
+            "correlation": 0.99999987913969,
+            "evaluated_audio_samples": 22592,
+            "evaluated_duration_s": 0.9413333333333334,
+            "excluded_gap_regions": 1,
+            "rmse_after_gain_fit": 0.0002103415856122731,
+            "snr_db_after_gain_fit": 66.16686222502578
+          },
+          "oracle_class": "INDEPENDENT_ANALYTIC",
+          "scenario": "zero_filled_gap_64"
+        }
+      ]
+    }
+  },
+  "quality_gates": {
+    "AM/awgn_30db": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "AM/cfo_37hz_corrected": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "AM/component_clip_0_65": {
+      "measurement_only": true
+    },
+    "AM/dc_offset_corrected_mild_iq_imbalance": {
+      "measurement_only": true
+    },
+    "AM/ideal": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "AM/phase_jump_3rad": {
+      "measurement_only": true
+    },
+    "AM/quantized_8bit": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "AM/zero_filled_gap_64": {
+      "measurement_only": true
+    },
+    "CW/awgn_30db": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "CW/cfo_37hz_corrected": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "CW/component_clip_0_65": {
+      "measurement_only": true
+    },
+    "CW/dc_offset_corrected_mild_iq_imbalance": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "CW/ideal": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "CW/phase_jump_3rad": {
+      "measurement_only": true
+    },
+    "CW/quantized_8bit": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "CW/zero_filled_gap_64": {
+      "measurement_only": true
+    },
+    "LSB/awgn_30db": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "LSB/cfo_37hz_corrected": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "LSB/component_clip_0_65": {
+      "measurement_only": true
+    },
+    "LSB/dc_offset_corrected_mild_iq_imbalance": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "LSB/ideal": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "LSB/phase_jump_3rad": {
+      "measurement_only": true
+    },
+    "LSB/quantized_8bit": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "LSB/zero_filled_gap_64": {
+      "measurement_only": true
+    },
+    "NFM/awgn_30db": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "NFM/cfo_37hz_corrected": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "NFM/component_clip_0_65": {
+      "measurement_only": true
+    },
+    "NFM/dc_offset_corrected_mild_iq_imbalance": {
+      "measurement_only": true
+    },
+    "NFM/ideal": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "NFM/phase_jump_3rad": {
+      "measurement_only": true
+    },
+    "NFM/quantized_8bit": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "NFM/zero_filled_gap_64": {
+      "measurement_only": true
+    },
+    "USB/awgn_30db": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "USB/cfo_37hz_corrected": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "USB/component_clip_0_65": {
+      "measurement_only": true
+    },
+    "USB/dc_offset_corrected_mild_iq_imbalance": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "USB/ideal": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "USB/phase_jump_3rad": {
+      "measurement_only": true
+    },
+    "USB/quantized_8bit": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_db": true
+    },
+    "USB/zero_filled_gap_64": {
+      "measurement_only": true
+    }
+  },
+  "receipt_file": "evidence/dsp/impairment-qualification.json",
+  "result": "PASS",
+  "rf_or_hardware_used": false,
+  "schema": "sdr8266-dsp-impairment-qualification-v1",
+  "scope": "AM, NFM, USB, LSB and keyed CW are generated from direct equations or exact complex tones, not the project fixture/modulator functions. Each mode is measured with ideal input, seeded 30 dB AWGN, a known corrected 37 Hz offset, a mild DC offset plus residual I/Q imbalance, independent 8-bit quantization, component clipping, a 3 rad phase jump and a zero-filled 64-sample gap. Recovery gates apply to ideal/noise/CFO-corrected/quantized inputs and to mean-DC-corrected USB/LSB/CW. Zero-IF AM/NFM mean correction is measurement-only because the correction removes coherent carrier energy along with injected DC offset. Clipping, phase-jump and gap effects are also measurement-only. Results are synthetic and do not qualify physical RF, blind carrier estimation or embedded ESP8266 demodulation."
+}
