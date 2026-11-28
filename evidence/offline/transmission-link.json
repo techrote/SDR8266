@@ -1,0 +1,93 @@
+{
+  "claim_class": "NATIVE-EXECUTED / DERIVED-SIMULATED",
+  "fail_closed_controller_mock": {
+    "bad_ack_rejected": true,
+    "claim_class": "NATIVE-EXECUTED-MOCK",
+    "explicit_ack_arm_enabled_mock_output": true,
+    "hardware_backend_present": false,
+    "heartbeat_seen": true,
+    "heartbeat_timeout_disarmed": true,
+    "physical_tx_claim": false,
+    "startup_off": true,
+    "stop_reason": "heartbeat timeout"
+  },
+  "mission": "SDR8266-OFFLINE-001",
+  "quantized_waveform_models": {
+    "AM": {
+      "claim_class": "DERIVED/SIMULATED",
+      "clipped_components": 0,
+      "component_bits": 4,
+      "iq_evm_rms_percent": 6.520062474700801,
+      "largest_phase_step_rad": 0.0,
+      "model": "AM",
+      "phase_steps_over_0_9pi": 0,
+      "quantization_snr_db": 23.71496485748483,
+      "rf_or_hardware_used": false
+    },
+    "CW": {
+      "claim_class": "DERIVED/SIMULATED",
+      "clipped_components": 0,
+      "component_bits": 4,
+      "iq_evm_rms_percent": 5.5743259846055135,
+      "largest_phase_step_rad": 3.141592653589793,
+      "model": "CW",
+      "phase_steps_over_0_9pi": 2,
+      "quantization_snr_db": 25.07615274985759,
+      "rf_or_hardware_used": false
+    },
+    "LSB": {
+      "claim_class": "DERIVED/SIMULATED",
+      "clipped_components": 0,
+      "component_bits": 4,
+      "iq_evm_rms_percent": 7.0020045478517545,
+      "largest_phase_step_rad": 0.44610554894340365,
+      "model": "SSB",
+      "phase_steps_over_0_9pi": 0,
+      "quantization_snr_db": 23.095552229870794,
+      "rf_or_hardware_used": false
+    },
+    "NFM": {
+      "claim_class": "DERIVED/SIMULATED",
+      "clipped_components": 0,
+      "component_bits": 4,
+      "iq_evm_rms_percent": 5.566496109423695,
+      "largest_phase_step_rad": 0.44610554894340365,
+      "model": "NFM",
+      "phase_steps_over_0_9pi": 0,
+      "quantization_snr_db": 25.08836180271431,
+      "rf_or_hardware_used": false
+    },
+    "USB": {
+      "claim_class": "DERIVED/SIMULATED",
+      "clipped_components": 0,
+      "component_bits": 4,
+      "iq_evm_rms_percent": 7.0020045478517545,
+      "largest_phase_step_rad": 0.44610554894340365,
+      "model": "SSB",
+      "phase_steps_over_0_9pi": 0,
+      "quantization_snr_db": 23.095552229870794,
+      "rf_or_hardware_used": false
+    }
+  },
+  "result": "PASS",
+  "scope": "Synthetic baseband and inert mock only. No ESP8266, RF backend, emitted waveform, spectrum or compliance measurement.",
+  "synthetic_link": {
+    "channel": {
+      "cfo_hz": 0.4,
+      "phase_rad": 1.2,
+      "seed": 8266,
+      "snr_db": 22.0,
+      "timing_offset_samples": 3
+    },
+    "claim_class": "DERIVED/SIMULATED",
+    "decoded_payload_equal": true,
+    "frame_crc_valid": true,
+    "payload_bytes": 99,
+    "payload_sha256": "f37759d0adbc17e995fb61af1472bbb6cf2ee3e2e1ea84135332ea06afb8ac72",
+    "preamble_bit_errors": 0,
+    "result": "PASS",
+    "rf_or_hardware_used": false,
+    "sequence": 7,
+    "timing_offset_recovered_samples": 3
+  }
+}

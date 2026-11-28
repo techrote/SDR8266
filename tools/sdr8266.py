@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""CLI for deterministic SDR8266 fixtures, analysis, DSP and serial diagnostics."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+
+from sdr8266 import __version__, digital, dsp, fixtures
+from sdr8266.formats import read_cf32, write_cf32, write_wav
+from sdr8266.rxwire import RxCaptureAttemptError, capture_rx, identify_rx
+from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
+
+
+def _json(value: object) -> None:
+    print(json.dumps(value, indent=2, sort_keys=True))
+
+
+def _window_geometry(value: str) -> str:
+    match = re.fullmatch(r"(\d{3,4})x(\d{3,4})", value)
+    if not match:
+        raise argparse.ArgumentTypeError("geometry must be WIDTHxHEIGHT")
+    width, height = map(int, match.groups())
+    if width < 900 or height < 580:
+        raise argparse.ArgumentTypeError("workbench minimum size is 900x580")
+    return value
+
+
+def command_ports(_args: argparse.Namespace) -> int:
+    ports = candidates()
+    _json({"authorized_bridge_class": "CH340 VID_1A86:PID_7523", "ports": ports,
+           "warning": "Bridge identity alone does not identify a chip. INFO verifies the SDR8266 diagnostic firmware."})
+    return 0
+
+
+def command_info(args: argparse.Namespace) -> int:
+    info = identify(args.port, args.baud)
+    _json({key: value for key, value in info.items()
+           if key not in {"chip_id", "flash_chip_id"}})
+    return 0
+
+
+def command_rx_info(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        info = identify_rx(args.port)
+        receipt = {
+            "mission": "SDR8266-RX-001",
+            "claim_class": "PHYSICAL",
+            "created_utc": now,
+            "device_alias": f"Board {args.board}",
+            "result": "PASS",
+            "firmware": {key: value for key, value in info.items()
+                         if key not in {"chip_id", "flash_chip_id"}},
+            "physical_capture_started": False,
+            "rf_stimulus_used": False,
+            "scope": "One-shot firmware identity and startup radio=off report only; no RX capture or RF stimulus.",
+        }
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-RX-001",
+            "claim_class": "PHYSICAL",
+            "created_utc": now,
+            "device_alias": f"Board {args.board}",
+            "result": "FAIL",
+            "physical_capture_started": False,
+            "rf_stimulus_used": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "scope": "Identity/startup probe failed; no RX capture or RF stimulus.",
+        }
+    _json(receipt)
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return 0 if receipt["result"] == "PASS" else 2
+
+
+def command_bench(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "transport" / f"board-{args.board.lower()}-{args.baud}-{now}"
+    try:
+        receipt = benchmark(args.port, f"Board {args.board}", args.bytes, args.seed,
+                            args.baud, prefix, args.timeout)
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-FOUND-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "bridge": "CH340 USB-to-UART",
+            "baud": args.baud,
+            "data_bits": 8,
+            "stop_bits": 2 if args.baud >= 921600 else 1,
+            "requested_payload_bytes": args.bytes,
+            "received_payload_bytes": 0,
+            "frames_valid": 0,
+            "result": "FAIL",
+            "physical_payload_test_started": False if isinstance(exc, TransportSetupError) else None,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "created_utc": now,
+            "software_version": __version__,
+            "notes": "Failed or incomplete attempt retained; do not interpret as a throughput measurement.",
+        }
+        prefix.parent.mkdir(parents=True, exist_ok=True)
+        prefix.with_suffix(".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        _json(receipt)
+        return 2
+    receipt["created_utc"] = now
+    receipt["software_version"] = __version__
+    if receipt.get("receipt_file"):
+        Path(prefix.with_suffix(".json")).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(receipt)
+    return 0 if receipt["result"] == "PASS" else 2
+
+
+def command_rx_capture(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx" / f"board-{args.board.lower()}-ch{args.channel}-k{args.k}-{now}"
+    try:
+        receipt = capture_rx(args.port, f"Board {args.board}", args.channel,
+                             args.samples, args.k, args.source_label, prefix,
+                             timeout_s=args.timeout)
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-RX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "channel": args.channel,
+            "window_k": args.k,
+            "requested_samples": args.samples,
+            "received_samples": 0,
+            "result": "FAIL",
+            "physical_capture_started": exc.capture_started if isinstance(exc, RxCaptureAttemptError) else None,
+            "capture_stage": exc.stage if isinstance(exc, RxCaptureAttemptError) else "unknown",
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "created_utc": now,
+            "scope": "Failed receive attempt; acquisition state is reported at the last verified protocol stage. Not a calibrated RF measurement.",
+        }
+        prefix.parent.mkdir(parents=True, exist_ok=True)
+        prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        _json(receipt)
+        return 2
+    receipt["created_utc"] = now
+    prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(receipt)
+    return 0 if receipt["result"] == "PASS" else 2
+
+
+def command_fixture(args: argparse.Namespace) -> int:
+    path = Path(args.output) if args.output else ROOT / "research" / "fixtures" / f"{args.kind}.cf32"
+    iq, metadata = fixtures.make_fixture(args.kind, args.sample_rate, args.duration,
+                                         args.tone, args.seed)
+    data_path, manifest_path = write_cf32(path, iq, args.sample_rate, metadata)
+    result: dict[str, object] = {
+        "result": "PASS",
+        "fixture": args.kind,
+        "complex_file": str(data_path),
+        "metadata_file": str(manifest_path),
+        "sample_count": int(iq.size),
+        "sample_rate_hz": args.sample_rate,
+        "duration_s": float(iq.size / args.sample_rate),
+        "sha256": hashlib.sha256(data_path.read_bytes()).hexdigest(),
+        "metadata": metadata,
+    }
+    if args.wav:
+        audio, delay = dsp.demodulate(iq, args.sample_rate, args.kind.upper(),
+                                      cutoff_hz=args.cutoff,
+                                      deviation_hz=float(metadata.get("deviation_hz", min(1500.0, args.sample_rate * 0.1))),
+                                      beat_hz=float(metadata.get("tone_hz", args.tone)),
+                                      taps=args.taps)
+        wav_path = write_wav(args.wav, audio, args.sample_rate)
+        result["audio_wav"] = str(wav_path)
+        result["filter_delay_samples_trimmed"] = delay
+        result["wav_sha256"] = hashlib.sha256(wav_path.read_bytes()).hexdigest()
+    if args.reference_wav:
+        reference = fixtures.procedural_audio(args.sample_rate, args.duration, args.tone)
+        reference_path = write_wav(args.reference_wav, reference, args.sample_rate)
+        result["reference_wav"] = str(reference_path)
+        result["reference_wav_sha256"] = hashlib.sha256(reference_path.read_bytes()).hexdigest()
+    _json(result)
+    return 0
+
+
+def command_analyze(args: argparse.Namespace) -> int:
+    iq, metadata = read_cf32(args.path)
+    fs = float(metadata["sample_rate_hz"])
+    hz, db = dsp.spectrum(iq, fs, min(args.fft_size, iq.size))
+    peak = int(np.argmax(db))
+    guard = max(1, len(db) // 100)
+    noise = np.concatenate((db[:max(0, peak - guard)], db[min(len(db), peak + guard + 1):]))
+    report = {
+        "result": "PASS",
+        "claim_class": "NATIVE-EXECUTED",
+        "file": str(Path(args.path)),
+        "sample_rate_hz": fs,
+        "sample_count": int(iq.size),
+        "duration_s": float(iq.size / fs),
+        "format": metadata.get("format"),
+        "dc_i": float(np.mean(iq).real),
+        "dc_q": float(np.mean(iq).imag),
+        "rms_linear": dsp.rms(iq),
+        "strongest_bin_hz": float(hz[peak]),
+        "strongest_bin_dbfs": float(db[peak]),
+        "median_spectrum_dbfs_excluding_peak_guard": float(np.median(noise)) if noise.size else None,
+        "gap_count": int(metadata.get("gap_count", 0)),
+        "dropped_samples": int(metadata.get("dropped_samples", 0)),
+        "metadata": metadata,
+    }
+    _json(report)
+    return 0
+
+
+def command_demod(args: argparse.Namespace) -> int:
+    iq, metadata = read_cf32(args.input)
+    fs = float(metadata["sample_rate_hz"])
+    deviation = args.deviation or float(metadata.get("deviation_hz", min(2500.0, fs * 0.1)))
+    beat = args.beat or float(metadata.get("tone_hz", 700.0))
+    audio, delay = dsp.demodulate(iq, fs, args.mode, offset_hz=args.offset,
+                                  cutoff_hz=args.cutoff, deviation_hz=deviation,
+                                  beat_hz=beat, taps=args.taps)
+    path = write_wav(args.output, audio, fs, peak=args.peak)
+    _json({"result": "PASS", "claim_class": "NATIVE-EXECUTED", "input": args.input,
+           "output_wav": str(path), "mode": args.mode.upper(), "sample_rate_hz": fs,
+           "audio_samples": int(audio.size), "filter_delay_samples_trimmed": delay,
+           "wav_peak_fraction_full_scale": args.peak,
+           "wav_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+           "source_gaps": int(metadata.get("gap_count", 0)),
+           "source_dropped_samples": int(metadata.get("dropped_samples", 0))})
+    return 0
+
+
+def command_link(args: argparse.Namespace) -> int:
+    payload = bytes.fromhex(args.payload_hex) if args.payload_hex else bytes(range(64)) + b"SDR8266"
+    tx = digital.encode_frame(payload, args.sequence, args.sps, args.sample_rate)
+    rx = digital.channel(tx, args.sample_rate, args.snr, args.cfo,
+                         args.phase, args.timing_offset, args.seed)
+    decoded = digital.decode_frame(rx, args.sps)
+    report = {
+        "result": "PASS" if decoded.frame_valid and decoded.payload == payload else "FAIL",
+        "claim_class": "DERIVED/SIMULATED",
+        "sequence": decoded.sequence,
+        "payload_bytes": len(payload),
+        "payload_sha256": hashlib.sha256(payload).hexdigest(),
+        "frame_valid": decoded.frame_valid,
+        "payload_equal": decoded.payload == payload,
+        "preamble_bit_errors": decoded.bit_errors,
+        "timing_offset_recovered_samples": decoded.sample_offset,
+        "channel": {"snr_db": args.snr, "cfo_hz": args.cfo,
+                    "phase_rad": args.phase, "timing_offset_samples": args.timing_offset,
+                    "seed": args.seed},
+        "sample_rate_hz": args.sample_rate,
+        "samples_per_symbol": args.sps,
+        "duration_s": float(rx.size / args.sample_rate),
+        "note": "Synthetic baseband link only; no board or RF was used.",
+    }
+    _json(report)
+    return 0 if report["result"] == "PASS" else 2
+
+
+def command_tx_model(args: argparse.Namespace) -> int:
+    iq, metadata = fixtures.make_fixture(args.kind, args.sample_rate, args.duration,
+                                         args.tone, args.seed)
+    # Fixture peak is normalized to one for comparison against a symmetric DAC-like range.
+    peak = max(float(np.max(np.abs(iq))), 1e-15)
+    normalized = iq / peak
+    quantized = dsp.quantize_iq(normalized, args.bits, 1.0)
+    error = quantized - normalized
+    phase_count, largest_phase_step = dsp.phase_jumps(quantized)
+    report = {
+        "result": "PASS",
+        "claim_class": "DERIVED/SIMULATED",
+        "modeled_modulation": metadata.get("modulation"),
+        "quantizer_bits_per_component": args.bits,
+        "sample_rate_hz": args.sample_rate,
+        "sample_count": int(iq.size),
+        "evm_rms_percent": float(dsp.rms(error) / max(dsp.rms(normalized), 1e-15) * 100.0),
+        "quantization_snr_db": dsp.snr_db(normalized, quantized),
+        "clipped_component_count": int(np.count_nonzero((np.abs(normalized.real) > 1.0) | (np.abs(normalized.imag) > 1.0))),
+        "large_phase_steps_over_0_9pi": phase_count,
+        "largest_phase_step_rad": largest_phase_step,
+        "firmware_or_rf_emission": False,
+        "note": "Offline quantization model only; no RF output, power, spectrum mask or compliance is inferred.",
+    }
+    _json(report)
+    return 0
+
+
+def command_workbench(args: argparse.Namespace) -> int:
+    from workbench import launch
+    launch(ROOT, args.geometry)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    ports = sub.add_parser("ports", help="list enumerated CH340 candidates")
+    ports.set_defaults(func=command_ports)
+
+    info = sub.add_parser("info", help="verify the connected diagnostic board identity")
+    info.add_argument("--port", required=True, help="explicit serial port, such as COM21")
+    info.add_argument("--baud", type=int, default=115200)
+    info.set_defaults(func=command_info)
+
+    bench = sub.add_parser("bench", help="run a bounded deterministic serial transport test")
+    bench.add_argument("--board", choices=("A", "B"), required=True)
+    bench.add_argument("--port", required=True)
+    bench.add_argument("--baud", type=int, default=115200)
+    bench.add_argument("--bytes", type=int, default=262144)
+    bench.add_argument("--seed", type=int, default=8266)
+    bench.add_argument("--timeout", type=float, default=30.0)
+    bench.add_argument("--output", help="receipt prefix; omit to use evidence/physical/transport")
+    bench.set_defaults(func=command_bench)
+
+    rx = sub.add_parser("rx-capture", help="capture a finite IQ_EST block from the RX specimen")
+    rx.add_argument("--board", choices=("A", "B"), required=True)
+    rx.add_argument("--port", required=True, help="explicit enumerated CH340 port")
+    rx.add_argument("--source-label", required=True, help="operator attestation for an owned authorized RF fixture")
+    rx.add_argument("--channel", type=int, required=True, choices=range(1, 14))
+    rx.add_argument("--samples", type=int, default=1024)
+    rx.add_argument("--k", type=int, default=10, choices=range(8, 13))
+    rx.add_argument("--timeout", type=float, default=60.0)
+    rx.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
+    rx.set_defaults(func=command_rx_capture)
+
+    rx_info = sub.add_parser("rx-info", help="verify RX candidate identity and radio-disabled startup")
+    rx_info.add_argument("--board", choices=("A", "B"), required=True)
+    rx_info.add_argument("--port", required=True)
+    rx_info.add_argument("--output", help="write sanitized startup receipt to this path")
+    rx_info.set_defaults(func=command_rx_info)
+
+    fixture = sub.add_parser("fixture", help="generate original reproducible complex I/Q")
+    fixture.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")
+    fixture.add_argument("--sample-rate", type=float, default=24000.0)
+    fixture.add_argument("--duration", type=float, default=1.0)
+    fixture.add_argument("--tone", type=float, default=1000.0)
+    fixture.add_argument("--seed", type=int, default=8266)
+    fixture.add_argument("--output")
+    fixture.add_argument("--wav", help="also demodulate into conservative PCM16 WAV")
+    fixture.add_argument("--reference-wav", help="also export the original procedural audio for comparison")
+    fixture.add_argument("--cutoff", type=float, default=3000.0)
+    fixture.add_argument("--taps", type=int, default=129)
+    fixture.set_defaults(func=command_fixture)
+
+    analyze = sub.add_parser("analyze", help="report IQ rates, DC, level and strongest spectral bin")
+    analyze.add_argument("path")
+    analyze.add_argument("--fft-size", type=int, default=8192)
+    analyze.set_defaults(func=command_analyze)
+
+    demod = sub.add_parser("demod", help="reconstruct audio from an SDR8266 CF32 capture")
+    demod.add_argument("input")
+    demod.add_argument("output")
+    demod.add_argument("--mode", choices=("AM", "NFM", "USB", "LSB", "CW"), required=True)
+    demod.add_argument("--offset", type=float, default=0.0)
+    demod.add_argument("--cutoff", type=float, default=3000.0)
+    demod.add_argument("--deviation", type=float)
+    demod.add_argument("--beat", type=float)
+    demod.add_argument("--taps", type=int, default=129)
+    demod.add_argument("--peak", type=float, default=0.5)
+    demod.set_defaults(func=command_demod)
+
+    link = sub.add_parser("link", help="run a framed synthetic BPSK link with seeded impairments")
+    link.add_argument("--payload-hex")
+    link.add_argument("--sequence", type=int, default=1)
+    link.add_argument("--sample-rate", type=float, default=24000.0)
+    link.add_argument("--sps", type=int, default=8)
+    link.add_argument("--snr", type=float, default=22.0)
+    link.add_argument("--cfo", type=float, default=0.4)
+    link.add_argument("--phase", type=float, default=1.2)
+    link.add_argument("--timing-offset", type=int, default=3)
+    link.add_argument("--seed", type=int, default=8266)
+    link.set_defaults(func=command_link)
+
+    model = sub.add_parser("tx-model", help="compare an offline waveform with a component quantizer")
+    model.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")
+    model.add_argument("--bits", type=int, choices=range(2, 17), default=4)
+    model.add_argument("--sample-rate", type=float, default=24000.0)
+    model.add_argument("--duration", type=float, default=1.0)
+    model.add_argument("--tone", type=float, default=1000.0)
+    model.add_argument("--seed", type=int, default=8266)
+    model.set_defaults(func=command_tx_model)
+
+    gui = sub.add_parser("workbench", help="open the replay-first Windows SDR workbench")
+    gui.add_argument("--geometry", type=_window_geometry, default="1180x760",
+                     help="initial window size (minimum 900x580), e.g. 1180x760")
+    gui.set_defaults(func=command_workbench)
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

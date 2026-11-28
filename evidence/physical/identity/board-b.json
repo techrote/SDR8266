@@ -1,0 +1,25 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-28T05:04:00Z",
+  "device_alias": "Board B",
+  "initial_port": "COM24",
+  "usb_uart": {
+    "bridge": "CH340",
+    "product_id": "7523",
+    "vendor_id": "1A86"
+  },
+  "chip": "ESP8266EX",
+  "crystal_mhz": 26,
+  "flash_bytes": 4194304,
+  "flash_capacity_result": "PASS",
+  "carrier_model": "unknown",
+  "original_flash_backup": {
+    "size_bytes": 4194304,
+    "sha256_verified": true,
+    "stored_outside_repository": true,
+    "public_digest_withheld": true
+  },
+  "current_firmware": "original firmware retained; not flashed",
+  "stable_unique_identifiers": "recorded in private local manifest; omitted here",
+  "result": "PASS"
+}

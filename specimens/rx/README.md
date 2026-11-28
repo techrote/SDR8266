@@ -1,0 +1,50 @@
+# RX IQ_EST specimen (candidate)
+
+This independent, receive-only candidate reconstructs the documented ESP8266
+IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
+complex mean near the selected Wi-Fi channel's LO. It does not claim wideband
+40 MS/s output, calibrated amplitude, continuous acquisition or physical RX
+qualification.
+
+## Pinned build
+
+- PlatformIO Espressif 8266 `4.2.1`
+- Arduino ESP8266 core `3.1.2` (`framework-arduinoespressif8266@3.30102.0`)
+- `esp12e` 4 MiB board profile, 80 MHz CPU, 40 MHz flash clock, DOUT
+- Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
+- Sample window `2^k` internal ADC conversions, with `k=8..12`
+
+Build with `pio run` from this directory. This specimen remains independent
+from the foundation diagnostic. Flashing/executing its RX command requires the
+same identified-board and verified-backup discipline.
+
+## Startup and physical capture gate
+
+Boot disables the Wi-Fi interface and requests PHY sleep. No RX starts at boot.
+There are no TX routines, Wi-Fi association, scans, or packet operations. A
+finite receiver capture requires the explicit commands `RX ARM OWNED_FIXTURE`
+then `RX CAPTURE <channel 1..13> <samples 64..4096> <k 8..12>` within 15 s.
+The operator must use an authorized owner-controlled RF source. This specimen
+must not be used to capture ambient third-party communications. It is not
+physically tested in this campaign while no controlled RF source is available.
+
+The ARM text is an operator checkpoint, not a technical proof of source identity.
+The host tool requires a nonempty source label and keeps exact identity/source
+metadata in the capture receipt.
+
+## Sample meaning and wire format
+
+The implementation binds ROM `rom_iq_est_enable/disable` and reads the documented
+I/Q sum registers. It sign-extends and right-shifts each sum by `k`, yielding
+signed 16-bit estimator codes with the reported x64 window-mean scale. These are
+relative integer codes, not calibrated volts, dBm or sensitivity. The firmware
+records one 32-bit ESP cycle counter per I/Q pair. Frames are `S26B`, kind 2,
+64 records per packet, with sequence, header timestamp and CRC-32. A missing
+frame or sample is visible to the host; cycle-counter differences establish the
+observed cadence after physical capture.
+
+No physical capture has been executed: channel cadence, effective I/Q rate,
+noise, DC, image response, frequency stability and host-delivered RX goodput are
+all BLOCKED pending an authorized owned RF stimulus. The reported upstream
+40 MS/s internal ADC rate and approximate 35.7 k complex samples/s at `k=10`
+remain EXTERNAL findings until this board is tested with such a source.

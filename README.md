@@ -2,7 +2,7 @@
 
 Experimental narrowband software-defined radio research on two owner-supplied ESP8266 development boards, using their onboard RF paths and ordinary USB-to-UART connections. Initial development requires no soldering or additional wiring.
 
-**Status: research bootstrap. No firmware build, physical RX, custom TX or two-board RF link is qualified.**
+**Status: initial implementation in Draft/HOLD.** Board A is physically characterized for identity and serial transport, the radio-disabled diagnostic is installed, and offline DSP plus an RX IQ_EST candidate build are available. Physical IQ acquisition, custom transmission, and any RF link remain unqualified or blocked as detailed in the [implementation handover](docs/INITIAL-IMPLEMENTATION.md).
 
 ## Start here
 
@@ -11,6 +11,7 @@ Experimental narrowband software-defined radio research on two owner-supplied ES
 - [Roadmap](docs/ROADMAP.md) — staged dependencies and deliverables.
 - [Reference register](docs/REFERENCES.md) — upstream provenance and evidence limitations.
 - [Evidence contract](docs/EVIDENCE.md) — reproducibility and qualification.
+- [Initial implementation handover](docs/INITIAL-IMPLEMENTATION.md) — measured status, artifacts, recovery and next gates.
 
 | Issue | Mission | Priority |
 |---|---|---|
@@ -29,7 +30,11 @@ Experimental narrowband software-defined radio research on two owner-supplied ES
 - Windows capture/replay and useful visual/audio tools; ESP8266 has no native USB Audio Class interface.
 - Separately gated research into custom native-radio TX and half-duplex two-board links. Do not equate a successful decode with RF compliance or continuous operation.
 
-No nonstandard physical RF emission is authorized by this repository setup. Start with radio-disabled diagnostics and synthetic/offline DSP. Receive experiments use only authorized, owner-controlled fixtures and do not capture or decode third-party communications. Custom TX requires explicit owner approval, a verified lawful contained test setup, independent RF measurement and fail-closed controls. Consult current [Ofcom SRD requirements](https://www.ofcom.org.uk/spectrum/radio-equipment/short-range-devices?language=en). Two bare boards alone are not a compliance lab.
+Physical custom RF emission remains blocked until the contained test fixture and independent RF measurement path are verified. Start with radio-disabled diagnostics and synthetic/offline DSP. Receive experiments use only authorized, owner-controlled fixtures and do not capture or decode third-party communications. Custom TX also requires the applicable rules and tested fail-closed stop controls. Consult current [Ofcom SRD requirements](https://www.ofcom.org.uk/spectrum/radio-equipment/short-range-devices?language=en). Two bare boards alone are not a compliance lab.
+
+## Run the initial implementation
+
+Create a Python 3.12 environment, install `requirements.txt`, then run `python tools/sdr8266.py workbench` for the replay-first Windows GUI. Use `python tools/qualify_dsp.py` to regenerate synthetic CF32/WAV fixtures and a DSP receipt, or `python -m unittest discover -v` for the native host checks. Firmware builds are pinned in `specimens/foundation` and `specimens/rx`; install `requirements-build.txt` to obtain the pinned PlatformIO and esptool frontends. See the handover before flashing or issuing any receiver command.
 
 ## Related work
 

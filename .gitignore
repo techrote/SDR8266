@@ -2,6 +2,9 @@
 .pio/
 build/
 dist/
+# Checked-in build receipts are evidence, not local compiler output.
+!evidence/build/
+!evidence/build/*.json
 __pycache__/
 *.py[cod]
 .venv/

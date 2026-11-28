@@ -12,11 +12,23 @@ The two-board plan is an investigation, not an assertion that all reported ESP82
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; actual custom RF requires #5 physical approval |
 | M4 | #8 COMPARE | Replayed evidence, comparison with WiDAC/S3, curated specimens | First relevant evidence |
 
-## First Luna Max execution
-Start #2 and #4, inspect the pinned references, establish an offline build environment and deterministic sample fixtures. When owner confirms physical board identities and flash permissions, bring up A; keep B unchanged until a distinct experiment needs it. Develop #3 and #7 using offline data while physical access is blocked. Prioritize usable capture/replay, objective sample measurements, and a real Windows receiver workbench. Work on #5 offline feasibility only until physical TX admission is proven. Do not spend the initial mission building a universal SDR runtime or pursuing an open-air demonstration.
+## Initial implementation status — 2026-11-28
+
+| Issue | Current disposition | Evidence |
+|---|---|---|
+| #2 FOUNDATION | PASS: both boards identified and privately backed up; Board A radio-disabled diagnostic installed; Board A deterministic serial passes through 460800 baud | [Initial handover](INITIAL-IMPLEMENTATION.md), [build receipts](../evidence/build), [physical transport receipts](../evidence/physical/transport) |
+| #3 RX | TARGET-BUILD PASS; Board A startup identity/radio-off probe PASS; PHYSICAL ACQUISITION BLOCKED without an authorized owned RF source | [RX specimen](../specimens/rx), [startup receipt](../evidence/physical/rx/board-a-rx-startup-0.1.0.json), [handover](INITIAL-IMPLEMENTATION.md) |
+| #4 DSP | PASS for offline synthetic modulation, demodulation, fixture formats and reconstruction gates | [DSP receipt](../evidence/dsp/offline-qualification.json) |
+| #5 TX | PASS for offline waveform quantization and inert interlock mock; physical RF BLOCKED pending contained fixture and independent measurement | [Offline receipt](../evidence/offline/transmission-link.json) |
+| #6 LINK | PASS for deterministic synthetic BPSK with CRC, timing, phase, CFO and seeded noise; physical RF link BLOCKED | [Offline receipt](../evidence/offline/transmission-link.json) |
+| #7 WORKBENCH | Native Windows replay-first application implemented; board identity only, no live I/Q stream | [Workbench](../tools/workbench.py), [handover](INITIAL-IMPLEMENTATION.md) |
+| #8 COMPARE | NOT-RUN as a matched physical experiment; external ESP32-S3 reports remain contextual | [Reference register](REFERENCES.md) |
+
+## Follow-on progression
+The initial campaign has identified and privately backed up both boards, installed and verified the radio-disabled foundation diagnostic on A, and preserved B with its original contents. A temporary RX-candidate startup probe also passed; the diagnostic was restored afterward. Continue with replayable RX validation and offline DSP/workbench improvements while physical RF acquisition and custom TX remain gated on the controlled fixture and measurement paths in the issue checklists. Prioritize evidence from exact board captures and preserve failed results; do not turn upstream estimator rates or synthetic calculations into local measurements.
 
 ## Experimental allocation
-A: initial diagnostic then RX candidate. B: unchanged control, then independent replication or separately approved test source/link peer. Both use their existing serial USB connections; no electrical inter-board links. A/B allocations are proposals, not detected device identities. Where a safe owned stimulus cannot be supplied, report unqualified physical RX rather than claiming demodulation of unrelated traffic. Where an approved RF fixture cannot be supplied, retain physical TX/LINK BLOCKED.
+A: foundation diagnostic is currently installed; the RX candidate was used for a startup probe and then replaced with the diagnostic again. B remains on its original firmware after private backup. Both use their existing serial USB connections; no electrical inter-board links. A/B allocations are proposals, not detected device identities. Where a safe owned stimulus cannot be supplied, report unqualified physical RX rather than claiming demodulation of unrelated traffic. Where an approved RF fixture cannot be supplied, retain physical TX/LINK BLOCKED.
 
 ## Milestone handovers
 For every milestone record exact source and toolchain, build/run results, artifacts, observed versus modeled measurements, failed attempts, installed board firmware (if applicable), and a concise next-mission checklist. Owner reviews Draft/HOLD prior to integration. Follow-up missions are driven by real evidence, not arbitrary specimen count.

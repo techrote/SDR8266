@@ -1,0 +1,53 @@
+name: SDR8266 qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install host dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile and test host code
+        run: |
+          python -m compileall -q python tools tests
+          python -m unittest discover -v
+      - name: Run offline link and transmitter model
+        run: python tools/qualify_offline.py "$env:RUNNER_TEMP\sdr8266-offline-receipt.json"
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Install pinned build frontends
+        run: python -m pip install -r requirements-build.txt
+      - name: Build foundation diagnostic
+        working-directory: specimens/foundation
+        run: pio run
+      - name: Build receive-only IQ_EST candidate
+        working-directory: specimens/rx
+        run: pio run
+      - name: Validate images and create receipts
+        run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdr8266-firmware-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
