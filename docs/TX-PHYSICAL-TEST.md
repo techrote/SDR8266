@@ -470,3 +470,4 @@ This offline command verifies the balanced receipt groups again without touching
     $out111 = "evidence/physical/tx/focused-channel-1-vs-11-reanalysis-$run.json"
     .\\.venv\\Scripts\\python.exe tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 5 --output $out15 @group15
     .\\.venv\\Scripts\\python.exe tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 11 --output $out111 @group111
+Commit 95b7e79 passed the Windows 112-test host suite and offline qualification, then built all four ESP8266 specimens, validated image receipts and uploaded artifacts. Both hosted runs passed: [push 46153100929](https://github.com/techrote/SDR8266/actions/runs/46153100929) and [PR 46153106282](https://github.com/techrote/SDR8266/actions/runs/46153106282). PR #9 remains Draft/HOLD.

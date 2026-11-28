@@ -8,7 +8,7 @@ The latest physical screen visits receiver channels 1–13 in forward/reverse ba
 
 A focused, reverse-balanced repeat of channels 1, 5 and 11 used four active/off pairs per channel. Relative IQ_EST ratios were 14.813×, 2.925× and 1.295×; channel 5's response repeated, while channel 11 remained inconclusive under the conservative 2× screen. Receiver selectivity remains INCONCLUSIVE. The [report and preflight-tested runner](docs/TX-PHYSICAL-TEST.md#focused-repeat-of-receiver-channels-1-5-and-11) and [analysis receipts](docs/EVIDENCE.md) include the retained data and limitations.
 
-The BPSK decoder now refines CFO over the full CRC-valid frame: the canonical synthetic 0.4 Hz offset estimates 0.4011 Hz, and the 360 Hz fixture estimates 359.9992 Hz. The physical framed-link gate remains NOT-RUN. Commit 191fb90 passed 112 native tests, offline qualification and hosted Windows plus all four ESP8266 firmware jobs ([push](https://github.com/techrote/SDR8266/actions/runs/46151377932), [PR](https://github.com/techrote/SDR8266/actions/runs/46151382526)); the latest handover contains the result links.
+The BPSK decoder now refines CFO over the full CRC-valid frame: the canonical synthetic 0.4 Hz offset estimates 0.4011 Hz, and the 360 Hz fixture estimates 359.9992 Hz. The physical framed-link gate remains NOT-RUN. Commit 95b7e79 passed 112 host tests, offline qualification, all four ESP8266 firmware builds, image validation and artifact upload on [push run 46153100929](https://github.com/techrote/SDR8266/actions/runs/46153100929) and [PR run 46153106282](https://github.com/techrote/SDR8266/actions/runs/46153106282).
 
 ## Start here
 
