@@ -120,7 +120,7 @@ class TxControlTests(unittest.TestCase):
 
     def run_comparison(self, fake, capture_side_effect, root, repeats=1,
                        source_board="B", receiver_board="A", sample_count=4096,
-                       receiver_channel=1):
+                       receiver_channel=1, receiver_window_k=10):
         source_port = "COM21" if source_board == "A" else "COM24"
         receiver_port = "COM21" if receiver_board == "A" else "COM24"
         with patch("sdr8266.txcontrol.validate_candidate"), \
@@ -129,7 +129,7 @@ class TxControlTests(unittest.TestCase):
             return capture_custom_toneburst_comparison(
                 source_port, receiver_port, f"Board {source_board}", f"Board {receiver_board}",
                 root / "tone-test", repeats=repeats, sample_count=sample_count,
-                receiver_channel=receiver_channel)
+                receiver_channel=receiver_channel, receiver_window_k=receiver_window_k)
 
     def test_comparison_rejects_same_board_alias_before_serial_io(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -156,6 +156,15 @@ class TxControlTests(unittest.TestCase):
                     capture_custom_toneburst_comparison(
                         "COM24", "COM21", "Board B", "Board A",
                         Path(temp) / "bad-channel", repeats=1, receiver_channel=14)
+            validate.assert_not_called()
+
+    def test_comparison_rejects_out_of_range_receiver_window_before_serial_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("sdr8266.txcontrol.validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "receiver window k"):
+                    capture_custom_toneburst_comparison(
+                        "COM24", "COM21", "Board B", "Board A",
+                        Path(temp) / "bad-window", repeats=1, receiver_window_k=13)
             validate.assert_not_called()
 
     def test_comparison_records_reversed_esp8266_roles(self):
@@ -195,6 +204,36 @@ class TxControlTests(unittest.TestCase):
         self.assertEqual(captured_counts, [768, 768])
         self.assertEqual(captured_channels, [6, 6])
         self.assertEqual(receipt["source_controls"][0]["configuration"]["receiver_channel"], 6)
+
+    def test_comparison_propagates_receiver_window_k_to_both_captures_and_receipt(self):
+        fake = FakeSerial([
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
+        ])
+        captured_windows = []
+
+        def capture(*_args, **kwargs):
+            prefix = Path(kwargs["output_prefix"])
+            sample_count = kwargs["sample_count"]
+            captured_windows.append(kwargs["window_k"])
+            value = 0.001 if kwargs.get("before_capture") is None else 0.01
+            write_cf32(append_suffix(prefix, ".cf32"), np.full(sample_count, value + 0j), 35700.0, {
+                "sample_rate_hz": 35700.0,
+                "duration_s": sample_count / 35700.0,
+                "scale": "dimensionless",
+            })
+            if kwargs.get("before_capture") is not None:
+                kwargs["before_capture"]()
+            return {"result": "PASS", "frame_stats": {"crc_errors": 0, "sequence_gaps": 0}}
+
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = self.run_comparison(fake, capture, Path(temp), receiver_window_k=8)
+
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["receiver_window_k"], 8)
+        self.assertEqual(captured_windows, [8, 8])
+        self.assertEqual(receipt["source_controls"][0]["configuration"]["receiver_window_k"], 8)
 
     def test_fixed_test_starts_only_after_receiver_prepare_and_passes_relative_contrast(self):
         fake = FakeSerial([

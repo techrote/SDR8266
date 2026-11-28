@@ -336,3 +336,55 @@ Representative full spectrum receipts include [channel-1 active pair 1](../evide
 ```powershell
 .\.venv\Scripts\python.exe tools/sdr8266.py analyze evidence/physical/tx/<capture>.cf32 --fft-size 4096 --output evidence/physical/tx/<capture>.cf32.analysis.json
 ```
+
+## Balanced receiver window-k screen at matched acquisition duration
+
+The comparison host now exposes a bounded `--window-k` setting (8–12) so the estimator can be characterized without changing either firmware image or the fixed source profile. A preliminary six-pair fixed-sample screen used 4,096 results at `k=8` and `k=12`. Since those settings have very different estimator cadences, these blocks spanned about 43 ms and 437 ms respectively; their RMS contrasts are not a matched-duration comparison and may sample different fractions of the 70 ms source pattern. The ratios in acquisition order were 21.634×, 4.419×, 4.053×, 16.080×, 17.862× and 4.761×. Its [six comparison receipts](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-01-k8.comparison.json) ([2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-02-k12.comparison.json), [3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-03-k12.comparison.json), [4](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-04-k8.comparison.json), [5](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-05-k8.comparison.json), [6](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-06-k12.comparison.json)) and pre/post status probes are retained; all six comparisons passed integrity and stop checks. That screen motivated the duration-matched repeat.
+
+The follow-up used Board A / COM21 with RX IQ_EST 0.1.4 and Board B / COM24 with fixed TX toneburst 0.1.1, all at receiver/source channel 1 / 2412 MHz. The balanced order was **8, 12, 10, 10, 12, 8**. Sample counts were selected to deliver roughly 40 ms per capture: 3,792 at `k=8`, 1,338 at `k=10`, and 375 at `k=12`. Thus the internal estimator window lengths were 256, 1,024 and 4,096 conversions respectively, while the result cadence changed with `k`.
+
+| RX window k | Estimator conversions/result | Results/capture | Observed IQ_EST cadence | Capture span from cycle counters | Active/baseline RMS ratios (two pairs) |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 256 | 3,792 | 94,786.730 results/s | 40.180–40.183 ms | 17.245×, 17.950× |
+| 10 | 1,024 | 1,338 | 33,458.804 results/s | 40.056–40.059 ms | 26.246×, 31.552× |
+| 12 | 4,096 | 375 | 9,380.863 results/s | 39.929–39.933 ms | 15.680×, 10.077× |
+
+All 12 physical IQ/E4 captures passed: no CRC errors, sequence gaps or estimated drops. All six source stops passed the firmware shutdown checks. Timestamp spans sum to 39.929–40.183 ms across captures; the separate result-count / median-cadence estimates are 39.975–40.006 ms. Both measures remain within the 0.2 ms matched-duration tolerance and are kept distinct in the [derived screen receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-window-k-screen-20261128T123043Z.json). The analyzer validates capture metadata and wire/E4 hashes, records the CF32 data hashes, and links each pair. The [six comparison receipts](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-01-k8-n3792.comparison.json) ([2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-02-k12-n375.comparison.json), [3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-03-k10-n1338.comparison.json), [4](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-04-k10-n1338.comparison.json), [5](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-05-k12-n375.comparison.json), [6](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-06-k8-n3792.comparison.json)) retain the interleaved measurements and their raw `.s26wire`, `.cf32` and `.e4u32` artifacts. Final status probes again report [Board A RX 0.1.4 radio off](../evidence/physical/rx/board-a-after-matched-k-screen-20261128T123043Z.json) and [Board B TX 0.1.1 radio off with shutdown checks passing](../evidence/physical/tx/board-b-after-matched-k-screen-20261128T123043Z.json); pre-run identity/idle probes are retained beside them.
+
+The observed `k=10` ratios were highest in this small screen, but only two pairs were run at each setting. Treat that as a characterization lead, not an optimal-window conclusion: receiver gain/AGC and unrelated channel changes were not independently excluded, the estimator output is not raw ADC I/Q, and the uncalibrated relative RMS values do not establish sensitivity or source power. Physical gate timing, RF spectrum, absolute power and compliance remain **INCONCLUSIVE**.
+
+Reproduce the balanced acquisition using freshly identified boards, a new output prefix and radio-off prechecks:
+
+```powershell
+$rxPre = .\.venv\Scripts\python.exe tools/sdr8266.py rx-info --board A --port COM21
+if ($LASTEXITCODE -ne 0) { throw "Board A RX precheck failed" }
+$txPre = .\.venv\Scripts\python.exe tools/sdr8266.py tx-fixture --board B --port COM24 --action status
+if ($LASTEXITCODE -ne 0) { throw "Board B TX precheck failed" }
+$run = [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'")
+$settings = @(@(8,3792), @(12,375), @(10,1338), @(10,1338), @(12,375), @(8,3792))
+for ($i = 0; $i -lt $settings.Count; $i++) {
+  $n = '{0:D2}' -f ($i + 1)
+  $k = $settings[$i][0]
+  $samples = $settings[$i][1]
+  $prefix = "evidence/physical/tx/rx-window-k-$run-$n-k$k-n$samples"
+  .\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test `
+    --board A --port COM21 --source-board B --source-port COM24 `
+    --channel 1 --window-k $k --samples $samples --repeats 1 --output $prefix
+  if ($LASTEXITCODE -ne 0) { throw "Pair $n failed; inspect its stop and status receipts before continuing" }
+}
+$rxPost = .\.venv\Scripts\python.exe tools/sdr8266.py rx-info --board A --port COM21
+if ($LASTEXITCODE -ne 0) { throw "Board A RX postcheck failed" }
+$txPost = .\.venv\Scripts\python.exe tools/sdr8266.py tx-fixture --board B --port COM24 --action status
+if ($LASTEXITCODE -ne 0) { throw "Board B TX postcheck failed" }
+```
+
+Pass those six `.comparison.json` paths, in acquisition order, to [analyze_rx_window_k_screen.py](../tools/analyze_rx_window_k_screen.py) to regenerate a hash-verified summary. The analyzer requires the balanced plan, clean paired captures, the fixed 2.4 GHz ISM source profile and verified active-source stops; its PASS means the evidence was internally consistent, not that a calibrated receiver-performance gate passed.
+
+For the output naming used above, the analysis command is:
+
+```powershell
+$comparisons = @(Get-ChildItem "evidence/physical/tx/rx-window-k-$run-*.comparison.json" | Sort-Object Name | Select-Object -ExpandProperty FullName)
+if ($comparisons.Count -ne 6) { throw "Expected six comparison receipts; inspect the run outputs" }
+.\.venv\Scripts\python.exe tools/analyze_rx_window_k_screen.py @comparisons `
+  --output "evidence/physical/tx/rx-window-k-$run.window-k-screen.json"
+```

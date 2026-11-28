@@ -416,6 +416,7 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
             repeats=args.repeats,
             sample_count=args.samples,
             receiver_channel=args.channel,
+            receiver_window_k=args.window_k,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -750,6 +751,8 @@ def build_parser() -> argparse.ArgumentParser:
                          help="receiver IQ_EST results per capture (64..4096)")
     tx_test.add_argument("--channel", type=int, choices=range(1, 14), default=1,
                          help="receiver Wi-Fi channel (source remains fixed on channel 1 / 2412 MHz)")
+    tx_test.add_argument("--window-k", type=int, choices=range(8, 13), default=10,
+                         help="RX IQ_EST window exponent (8..12; default 10)")
     tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
     tx_test.set_defaults(func=command_tx_toneburst_test)
 

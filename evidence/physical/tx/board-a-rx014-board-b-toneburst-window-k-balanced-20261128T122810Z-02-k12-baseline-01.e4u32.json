@@ -1,0 +1,18 @@
+{
+  "claim_class": "PHYSICAL",
+  "device_alias": "Board A",
+  "e4_sample_rate_hz_derived": 2345.215759849906,
+  "endianness": "little",
+  "estimator_channel": 1,
+  "estimator_window_k": 12,
+  "format": "SDR8266-E4U32-v1",
+  "iq_sample_indices": "0, stride, 2*stride, ...",
+  "iq_sample_rate_hz_observed": 9380.863039399625,
+  "iq_sample_stride": 4,
+  "paired_iq_file": "board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-02-k12-baseline-01.cf32",
+  "raw_file": "board-a-rx014-board-b-toneburst-window-k-balanced-20261128T122810Z-02-k12-baseline-01.e4u32",
+  "raw_sha256": "a2167f8a2a20d5e57e3829434d8b35637e285f1f8481935a7f0069be57b11721",
+  "register": "0x600005E4",
+  "sample_count": 1024,
+  "scale": "raw 32-bit register values; not calibrated RF power"
+}
