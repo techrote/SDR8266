@@ -407,3 +407,33 @@ $comparisons = $screen1 + $screen2
 .\.venv\Scripts\python.exe tools/analyze_rx_window_k_screen.py @comparisons `
   --output evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-window-k-two-screen-20261128T123043Z.json
 ```
+
+## Balanced 13-channel receiver screen — 2026-11-28 13:30–13:36 UTC
+
+This bounded screen used only the identified ESP8266 boards: Board A / COM21 on RX IQ_EST 0.1.4 and Board B / COM24 on fixed TX toneburst 0.1.1. The transmitter stayed on channel 1 / 2412 MHz and emitted its fixed four 10 ms gates with 10 ms gaps. The receiver used `k=10` and 2,560 IQ_EST results per capture, tuned through channels 1–13. Each channel was measured once in a balanced order and once in its exact reverse:
+
+`1, 13, 2, 12, 3, 11, 4, 10, 5, 9, 6, 8, 7` followed by `7, 8, 6, 9, 5, 10, 4, 11, 3, 12, 2, 13, 1`.
+
+All 26 interleaved baseline/active comparisons passed their 52 IQ/E4 capture integrity checks, with zero CRC errors, sequence gaps or estimated drops. All 26 bounded transmitter stops passed. The hash-checking analyzer also verified every CF32 length, raw serial wire hash, E4 data/metadata hash, fixed source profile, and the Board A/Board B post-test radio-off receipts. Reproduce the full experiment with `.\tools\run_tx_13_channel_sweep.ps1`; `-PreflightOnly` performs identity and radio-off probes without starting an RF test. Reanalyze the retained receipts with `tools/analyze_tx_13_channel_sweep.py`.
+
+| Receiver channel | Pair ratios (pass A, pass B) | Conservative min-active / max-baseline | 2× screen |
+|---:|---:|---:|---|
+| 1 | 28.863×, 27.549× | 27.549× | PASS |
+| 2 | 0.986×, 1.205× | 0.890× | INCONCLUSIVE |
+| 3 | 0.970×, 1.116× | 0.949× | INCONCLUSIVE |
+| 4 | 0.949×, 1.526× | 0.949× | INCONCLUSIVE |
+| 5 | 8.504×, 4.081× | 4.081× | PASS |
+| 6 | 1.332×, 3.151× | 1.332× | INCONCLUSIVE |
+| 7 | 1.085×, 1.038× | 1.032× | INCONCLUSIVE |
+| 8 | 1.223×, 1.155× | 1.155× | INCONCLUSIVE |
+| 9 | 1.365×, 3.913× | 1.365× | INCONCLUSIVE |
+| 10 | 1.444×, 1.998× | 1.444× | INCONCLUSIVE |
+| 11 | 1.969×, 6.895× | 1.845× | INCONCLUSIVE |
+| 12 | 1.079×, 1.353× | 1.036× | INCONCLUSIVE |
+| 13 | 2.015×, 2.089× | 1.976× | INCONCLUSIVE |
+
+The conservative source-channel response was 27.549×. The largest off-channel conservative response was channel 5 at 4.081×, so the source-channel ratio was 6.751× above that off-channel stratum. The overall classification is **PRELIMINARY_ON_CHANNEL_EXCESS** for this relative estimator screen; receiver selectivity and bandwidth remain **INCONCLUSIVE**. Channel 5 and 11 changed substantially between the two passes, so these results do not establish a smooth tuning response.
+
+The [machine-readable analysis receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-13-channel-sweep-20261128T1330Z.analysis.json) links all 26 comparisons, 52 capture receipts and their raw file hashes. The [pre-screen Board A](../evidence/physical/rx/board-a-before-channel-sweep-20261128T1325Z.json), [pre-screen Board B](../evidence/physical/tx/board-b-before-channel-sweep-20261128T1325Z.json), [post-screen Board A](../evidence/physical/rx/board-a-after-13-channel-screen-20261128T1336Z.json) and [post-screen Board B](../evidence/physical/tx/board-b-after-13-channel-screen-20261128T1336Z.json) probes verify the expected ESP8266 firmware and radio-off state. Both devices remained radio-off after the sweep.
+
+This is an uncalibrated ESP8266 IQ_EST peer response, not a spectrum or power measurement. Receiver gain/AGC and ambient channel activity were not independently controlled. ASK 63 and APWR input code 0 are undocumented settings, not dBm. No calibrated RF power, EIRP, occupied-bandwidth, spectral-mask, sensitivity or compliance claim follows from this screen.

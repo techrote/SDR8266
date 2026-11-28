@@ -101,3 +101,28 @@ The hash-linked [stratified analysis](../evidence/physical/tx/board-a-rx014-boar
 Both boards passed final radio-off probes: [Board A](../evidence/physical/rx/board-a-after-alternating-channel-screen-20261128T1153Z.json), [Board B](../evidence/physical/tx/board-b-after-alternating-channel-screen-20261128T1153Z.json). The [TX report](TX-PHYSICAL-TEST.md#balanced-receiver-channel-continuation) links reproduction commands and the raw comparison series. The stratified analyzer validates capture result/state/profile fields and computes a within-channel min-active/max-baseline ratio; it does not claim receiver selectivity from those relative values.
 
 The analysis code and 87-test host suite on commit [`579ae93`](https://github.com/techrote/SDR8266/commit/579ae93) passed locally with `compileall` and `git diff --check`. Hosted Windows host/offline qualification and all four ESP8266 builds, image receipt validation, and artifact upload passed on [push run 46142398036](https://github.com/techrote/SDR8266/actions/runs/46142398036) and [PR run 46142404882](https://github.com/techrote/SDR8266/actions/runs/46142404882). The implementation PR remains open Draft/HOLD.
+
+
+## Balanced physical receiver-channel screen — 2026-11-28 13:30 UTC
+
+The source was the fixed Board B / COM24 toneburst specimen on 2412 MHz; Board A / COM21 RX IQ_EST 0.1.4 was tuned through channels 1–13 twice in forward and exact reverse order. The [analysis receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-13-channel-sweep-20261128T1330Z.analysis.json) verifies 26 comparison receipts, all 52 capture receipts and raw artifact hashes, fixed source-profile and final radio-off status. All capture/framing checks passed and all 26 source-stop checks were verified.
+
+| Receiver channel | Conservative active/off IQ_EST RMS ratio | Screen disposition |
+|---:|---:|---|
+| 1 | 27.549× | PASS for relative estimator contrast |
+| 2 | 0.890× | INCONCLUSIVE |
+| 3 | 0.949× | INCONCLUSIVE |
+| 4 | 0.949× | INCONCLUSIVE |
+| 5 | 4.081× | PASS for relative estimator contrast |
+| 6 | 1.332× | INCONCLUSIVE |
+| 7 | 1.032× | INCONCLUSIVE |
+| 8 | 1.155× | INCONCLUSIVE |
+| 9 | 1.365× | INCONCLUSIVE |
+| 10 | 1.444× | INCONCLUSIVE |
+| 11 | 1.845× | INCONCLUSIVE |
+| 12 | 1.036× | INCONCLUSIVE |
+| 13 | 1.976× | INCONCLUSIVE |
+
+This supports only PRELIMINARY_ON_CHANNEL_EXCESS in this uncalibrated IQ_EST response. The channel-1 conservative response is 6.751× the largest off-channel conservative response (channel 5). Receiver selectivity and bandwidth remain INCONCLUSIVE because channel 5 and channel 11 varied substantially between passes, receiver gain/AGC and ambient activity were not controlled, and there is no calibrated RF reference. ASK 63 and APWR code 0 are undocumented inputs, not measured power. See the [physical method and limitations](TX-PHYSICAL-TEST.md#balanced-13-channel-receiver-screen), the [reproduction runner](../tools/run_tx_13_channel_sweep.ps1), and the [post-test Board A](../evidence/physical/rx/board-a-after-13-channel-screen-20261128T1336Z.json) and [Board B](../evidence/physical/tx/board-b-after-13-channel-screen-20261128T1336Z.json) radio-off probes.
+
+The CRC-valid full-frame BPSK CFO estimator refinement is documented in the [offline link report](INITIAL-IMPLEMENTATION.md#bounded-13-channel-esp8266-screen-and-latest-handover). Synthetic estimates are 0.401100349 Hz for a 0.4 Hz injection and 359.999223 Hz for a 360 Hz injection, with valid CRC and zero compared-bit errors. No physical framed link is qualified.
