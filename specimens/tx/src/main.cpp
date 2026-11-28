@@ -1,0 +1,451 @@
+// Bounded ESP8266 internal test-tone experiment, off at reset.
+// Method provenance: upstream SP8ESA/ESP8266_2.4GHz_SSB_TRX at a5bc0f3
+// describes the internal test-tone register and ROM TX controls; its PHY
+// sequence is based on kaboom748/esp8266_WLAN_PHY at 33fd145 (MIT). This
+// specimen independently implements only a fixed, short gated tone burst.
+
+#include <Arduino.h>
+#include <ESP8266WiFi.h>
+#include <Ticker.h>
+#include <user_interface.h>
+
+#ifndef SDR_FIRMWARE_VERSION
+#define SDR_FIRMWARE_VERSION "dev"
+#endif
+
+namespace {
+constexpr uint8_t kChannel = 1;
+constexpr uint16_t kCenterMHz = 2412;
+constexpr uint16_t kToneCode = 0;
+constexpr uint8_t kAsk = 63;
+constexpr uint8_t kAnalogScaleCode = 0;
+constexpr uint8_t kPulseCount = 4;
+constexpr uint16_t kPulseMs = 10;
+constexpr uint16_t kGapMs = 10;
+constexpr uint16_t kSdkTimerGateDeadlineMs = 100;
+constexpr uint32_t kArmWindowMs = 5000;
+constexpr uint32_t kGateMask = 0x00040000u;
+constexpr uint32_t kKMask = 0x000003FFu;
+constexpr uint32_t kScaleMask = 0x0003FC00u;
+constexpr uint32_t kScaleShift = 10u;
+constexpr uint32_t kTone1 = 0x600005B8u;
+constexpr uint32_t kPbusCommand = 0x60000594u;
+constexpr uint32_t kPbusStatus = 0x600005A0u;
+constexpr uint32_t kRxControl = 0x60009B08u;
+constexpr uint32_t kRxStopMask = 0x08000000u;
+constexpr uint32_t kRomSetTxClock = 0x4000650Cu;
+constexpr uint32_t kRomSetAnalogScale = 0x4000678Cu;
+
+using SetTxClockFn = void (*)(int);
+using SetAnalogScaleFn = uint8_t (*)(uint8_t);
+SetTxClockFn setTxClock = reinterpret_cast<SetTxClockFn>(kRomSetTxClock);
+SetAnalogScaleFn setAnalogScale = reinterpret_cast<SetAnalogScaleFn>(kRomSetAnalogScale);
+
+Ticker sdkTimerGate;
+volatile bool sdkTimerGateFired = false;
+bool phyReady = false;
+bool manualMode = false;
+bool txPathActive = false;
+bool txArmed = false;
+bool txActive = false;
+bool gateActive = false;
+bool shutdownChecksPassed = false;
+bool toneGateOffReadback = false;
+bool pbusTeardownOk = true;
+bool manualModeOffReadback = true;
+bool wifiOffReadback = false;
+bool wifiForceSleepCallOk = false;
+bool txClockDisableIssued = false;
+bool pulseOn = false;
+uint8_t pulseIndex = 0;
+uint8_t analogScaleReturnCode = 0;
+uint32_t armDeadlineMs = 0;
+uint32_t pulseDeadlineMs = 0;
+uint32_t txStartedMs = 0;
+
+inline void memw() { __asm__ volatile("memw" ::: "memory"); }
+inline uint32_t readRegister(uint32_t address) {
+  return *reinterpret_cast<volatile uint32_t *>(address);
+}
+inline void writeRegister(uint32_t address, uint32_t value) {
+  *reinterpret_cast<volatile uint32_t *>(address) = value;
+}
+
+inline uint8_t askCode(uint8_t ask) {
+  return static_cast<uint8_t>(0u - ask);
+}
+
+bool setGate(bool enabled) {
+  if (!phyReady && enabled) return false;
+  uint32_t value = readRegister(kTone1);
+  value = (value & ~kGateMask) | (enabled ? kGateMask : 0u);
+  writeRegister(kTone1, value);
+  memw();
+  gateActive = (readRegister(kTone1) & kGateMask) != 0;
+  return gateActive == enabled;
+}
+
+bool clearToneGate() {
+  uint32_t value = readRegister(kTone1) & ~kGateMask;
+  writeRegister(kTone1, value);
+  memw();
+  toneGateOffReadback = (readRegister(kTone1) & kGateMask) == 0;
+  gateActive = !toneGateOffReadback;
+  return toneGateOffReadback;
+}
+
+// Ticker runs in the ESP8266 system callback context. This callback only
+// clears the hardware tone gate; the main loop then completes PHY teardown.
+void hardGateOff() {
+  clearToneGate();
+  sdkTimerGateFired = true;
+}
+
+bool pbusWrite(uint8_t select, uint8_t bank, uint16_t value) {
+  uint32_t command = readRegister(kPbusCommand);
+  command &= 0xFFFF0001u;
+  command |= static_cast<uint32_t>(bank & 3u) << 14;
+  command |= static_cast<uint32_t>(value & 0x1FFu) << 5;
+  command |= static_cast<uint32_t>(select & 7u) << 2;
+  command |= 2u;
+  writeRegister(kPbusCommand, command);
+  memw();
+
+  const uint32_t start = micros();
+  while (readRegister(kPbusStatus) & 0x80000000u) {
+    if (static_cast<uint32_t>(micros() - start) > 2500u) {
+      command = readRegister(kPbusCommand) & ~2u;
+      writeRegister(kPbusCommand, command);
+      memw();
+      return false;
+    }
+    delay(0);
+  }
+  command = readRegister(kPbusCommand) & ~2u;
+  writeRegister(kPbusCommand, command);
+  memw();
+  return true;
+}
+
+bool enterManualMode() {
+  uint32_t value = readRegister(kRxControl) | kRxStopMask;
+  writeRegister(kRxControl, value);
+  memw();
+  value = readRegister(kPbusCommand) | 1u;
+  writeRegister(kPbusCommand, value);
+  memw();
+  manualMode = true;
+  return (readRegister(kRxControl) & kRxStopMask) != 0 &&
+         (readRegister(kPbusCommand) & 1u) != 0;
+}
+
+bool leaveManualMode() {
+  uint32_t value = readRegister(kPbusCommand) & ~1u;
+  writeRegister(kPbusCommand, value);
+  memw();
+  value = readRegister(kRxControl) & ~kRxStopMask;
+  writeRegister(kRxControl, value);
+  memw();
+  manualModeOffReadback = (readRegister(kPbusCommand) & 1u) == 0 &&
+                          (readRegister(kRxControl) & kRxStopMask) == 0;
+  manualMode = !manualModeOffReadback;
+  return manualModeOffReadback;
+}
+
+bool txPathOn() {
+  if (!pbusWrite(2, 1, 1)) return false;
+  txPathActive = true;
+  if (!pbusWrite(7, 1, 95)) return false;
+  if (!pbusWrite(1, 1, 127)) return false;
+  return pbusWrite(6, 1, 127);
+}
+
+bool txPathOff() {
+  const bool a = pbusWrite(6, 1, 0);
+  const bool b = pbusWrite(1, 1, 12);
+  const bool c = pbusWrite(2, 1, 0);
+  txPathActive = !(a && b && c);
+  return !txPathActive;
+}
+
+bool programToneOff() {
+  uint32_t value = readRegister(kTone1);
+  value &= ~(kKMask | kScaleMask | kGateMask);
+  value |= static_cast<uint32_t>(kToneCode) & kKMask;
+  value |= static_cast<uint32_t>(askCode(kAsk)) << kScaleShift;
+  writeRegister(kTone1, value);
+  memw();
+  gateActive = false;
+  return (readRegister(kTone1) & (kKMask | kScaleMask | kGateMask)) ==
+         (static_cast<uint32_t>(kToneCode) | (static_cast<uint32_t>(askCode(kAsk)) << kScaleShift));
+}
+
+bool phyStart() {
+  if (phyReady) return true;
+  WiFi.persistent(false);
+  if (!WiFi.mode(WIFI_STA)) return false;
+  wifi_station_set_auto_connect(0);
+  wifi_station_disconnect();
+  if (!wifi_set_sleep_type(NONE_SLEEP_T)) return false;
+  delay(100);
+  if (!wifi_set_channel(kChannel)) return false;
+  delay(40);
+  if (wifi_get_channel() != kChannel) return false;
+  wifiOffReadback = false;
+  shutdownChecksPassed = false;
+  phyReady = true;
+  setGate(false);
+  return true;
+}
+
+bool radioOff() {
+  txArmed = false;
+  armDeadlineMs = 0;
+  bool ok = clearToneGate();
+  pbusTeardownOk = true;
+  manualModeOffReadback = !manualMode;
+  setTxClock(0);
+  txClockDisableIssued = true;
+  if (phyReady) {
+    ok = clearToneGate() && ok;
+  }
+  if (phyReady && (manualMode || txPathActive)) {
+    pbusTeardownOk = txPathOff();
+    ok = pbusTeardownOk && ok;
+  }
+  if (manualMode) {
+    manualModeOffReadback = leaveManualMode();
+    ok = manualModeOffReadback && ok;
+  } else {
+    manualModeOffReadback = (readRegister(kPbusCommand) & 1u) == 0 &&
+                            (readRegister(kRxControl) & kRxStopMask) == 0;
+    ok = manualModeOffReadback && ok;
+  }
+  txActive = false;
+  pulseOn = false;
+  sdkTimerGate.detach();
+  sdkTimerGateFired = false;
+  WiFi.disconnect(true);
+  const bool modeCallOk = WiFi.mode(WIFI_OFF);
+  wifiForceSleepCallOk = WiFi.forceSleepBegin();
+  delay(3);
+  wifiOffReadback = modeCallOk && WiFi.getMode() == WIFI_OFF;
+  toneGateOffReadback = (readRegister(kTone1) & kGateMask) == 0;
+  gateActive = !toneGateOffReadback;
+  ok = wifiOffReadback && toneGateOffReadback && pbusTeardownOk &&
+       manualModeOffReadback && ok;
+  shutdownChecksPassed = ok;
+  if (ok) phyReady = false;
+  return ok;
+}
+
+bool stopTx(const char *reason) {
+  const bool wasActive = txActive;
+  const bool previousGateActive = gateActive;
+  const bool offOk = radioOff();
+  Serial.printf("TX_STOPPED reason=%s radio=%s shutdown_checks_passed=%u gate_off_readback=%u "
+                "pbus_teardown_ok=%u manual_mode_off_readback=%u wifi_off_readback=%u "
+                "tx_clock_disable_issued=%u tx_clock_readback=false previous_active=%u "
+                "previous_gate_active=%u\n",
+                reason, offOk ? "off" : "fault", offOk ? 1u : 0u,
+                toneGateOffReadback ? 1u : 0u, pbusTeardownOk ? 1u : 0u,
+                manualModeOffReadback ? 1u : 0u, wifiOffReadback ? 1u : 0u,
+                txClockDisableIssued ? 1u : 0u, wasActive ? 1u : 0u,
+                previousGateActive ? 1u : 0u);
+  return offOk;
+}
+
+void printInfo(const char *type) {
+  const char *state = txActive ? "tx" : txArmed ? "armed" : shutdownChecksPassed ? "off" : "fault";
+  Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-toneburst\","
+                "\"version\":\"%s\",\"protocol\":1,\"chip\":\"ESP8266EX\","
+                "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u,"
+                "\"radio\":\"%s\",\"channel\":%u,\"center_mhz\":%u,"
+                "\"tx_window_ms\":%u,\"ask\":%u,\"apwr_code\":%u,"
+                "\"shutdown_checks_passed\":%s,\"tone_gate_off_readback\":%s,"
+                "\"pbus_teardown_ok\":%s,\"manual_mode_off_readback\":%s,"
+                "\"wifi_off_readback\":%s,\"wifi_force_sleep_call_ok\":%s,"
+                "\"tx_clock_disable_issued\":%s,"
+                "\"tx_clock_readback\":false}\n",
+                type, SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
+                ESP.getFreeHeap(), state, txActive || txArmed ? kChannel : 0,
+                txActive || txArmed ? kCenterMHz : 0,
+                txActive ? kSdkTimerGateDeadlineMs : 0, kAsk, kAnalogScaleCode,
+                shutdownChecksPassed ? "true" : "false",
+                toneGateOffReadback ? "true" : "false",
+                pbusTeardownOk ? "true" : "false",
+                manualModeOffReadback ? "true" : "false",
+                wifiOffReadback ? "true" : "false",
+                wifiForceSleepCallOk ? "true" : "false",
+                txClockDisableIssued ? "true" : "false");
+}
+
+void armTx() {
+  if (txActive || txArmed) {
+    Serial.println("ERR TX_BUSY");
+    return;
+  }
+  if (!radioOff()) {
+    Serial.println("ERR TX_PREPARE_SHUTDOWN_UNVERIFIED radio=fault");
+    return;
+  }
+  if (!phyStart()) {
+    const bool offOk = radioOff();
+    (void)offOk;
+    Serial.println("ERR TX_PHY_INIT");
+    return;
+  }
+  // A single fixed-frequency setup: no user-settable channel, K, ASK or APWR.
+  if (!programToneOff()) {
+    const bool offOk = radioOff();
+    (void)offOk;
+    Serial.println("ERR TX_TONE_GATE_UNVERIFIED");
+    return;
+  }
+  setTxClock(0);
+  txArmed = true;
+  armDeadlineMs = millis() + kArmWindowMs;
+  Serial.printf("TX_ARMED channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
+                "arm_ms=%lu radio=armed\n",
+                kChannel, kCenterMHz, kToneCode, kAsk, kAnalogScaleCode,
+                static_cast<unsigned long>(kArmWindowMs));
+}
+
+void startTx() {
+  if (!txArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
+    const bool offOk = radioOff();
+    (void)offOk;
+    Serial.println("ERR TX_NOT_ARMED");
+    return;
+  }
+  txArmed = false;
+  armDeadlineMs = 0;
+  if (!setGate(false) || !enterManualMode()) {
+    const bool offOk = stopTx("manual-mode-init-failure");
+    (void)offOk;
+    Serial.println("ERR TX_MANUAL_MODE_INIT");
+    return;
+  }
+  if (!txPathOn()) {
+    const bool offOk = stopTx("pbus-init-failure");
+    (void)offOk;
+    Serial.println("ERR TX_PATH_INIT");
+    return;
+  }
+  analogScaleReturnCode = setAnalogScale(kAnalogScaleCode);
+  setTxClock(1);
+  txClockDisableIssued = false;
+  if (!programToneOff()) {
+    const bool offOk = stopTx("tone-setup-readback-failure");
+    (void)offOk;
+    Serial.println("ERR TX_TONE_SETUP_READBACK");
+    return;
+  }
+
+  txActive = true;
+  pulseIndex = 0;
+  pulseOn = false;
+  sdkTimerGateFired = false;
+  pulseDeadlineMs = millis();
+  txStartedMs = pulseDeadlineMs;
+  // The host receives the acknowledgement before the gate is opened. The
+  // The 100 ms SDK timer callback also clears the tone gate if the main loop
+  // stalls; it is not a separately verified hardware timer.
+  Serial.printf("TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=%u "
+                "channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
+                "analog_scale_return_code=%u measured_rf_power=false\n",
+                kSdkTimerGateDeadlineMs, kChannel, kCenterMHz, kToneCode, kAsk,
+                kAnalogScaleCode, analogScaleReturnCode);
+  Serial.flush();
+  sdkTimerGate.once_ms(kSdkTimerGateDeadlineMs, hardGateOff);
+  pulseOn = true;
+  pulseDeadlineMs = millis() + kPulseMs;
+  if (!setGate(true)) {
+    const bool offOk = stopTx("tone-gate-on-readback-failure");
+    (void)offOk;
+  }
+}
+
+void updateBurst() {
+  if (!txActive) return;
+  if (sdkTimerGateFired || static_cast<uint32_t>(millis() - txStartedMs) >= kSdkTimerGateDeadlineMs) {
+    stopTx("hard-timeout");
+    return;
+  }
+  if (static_cast<int32_t>(millis() - pulseDeadlineMs) < 0) return;
+  if (pulseOn) {
+    if (!setGate(false)) {
+      const bool offOk = stopTx("tone-gate-off-readback-failure");
+      (void)offOk;
+      return;
+    }
+    pulseOn = false;
+    if (pulseIndex + 1u >= kPulseCount) {
+      stopTx("pattern-complete");
+      return;
+    }
+    pulseDeadlineMs = millis() + kGapMs;
+  } else {
+    ++pulseIndex;
+    pulseOn = true;
+    pulseDeadlineMs = millis() + kPulseMs;
+    if (!setGate(true)) {
+      const bool offOk = stopTx("tone-gate-on-readback-failure");
+      (void)offOk;
+      return;
+    }
+  }
+}
+
+void handleCommand(String command) {
+  command.trim();
+  if (command == "INFO") {
+    printInfo("info");
+  } else if (command == "TX ARM LOW_POWER_ISM_2412") {
+    armTx();
+  } else if (command == "TX START") {
+    startTx();
+  } else if (command == "TX STOP" || command == "TX ESTOP") {
+    const bool offOk = stopTx(command == "TX ESTOP" ? "emergency-stop" : "operator-stop");
+    if (!offOk) Serial.println("ERR TX_SHUTDOWN_UNVERIFIED radio=fault");
+  } else {
+    Serial.println("ERR UNKNOWN_COMMAND");
+  }
+}
+}  // namespace
+
+void setup() {
+  Serial.begin(115200, SERIAL_8N1);
+  Serial.setDebugOutput(false);
+  Serial.setTimeout(25);
+  clearToneGate();
+  setTxClock(0);
+  txClockDisableIssued = true;
+  WiFi.persistent(false);
+  const bool modeOk = WiFi.mode(WIFI_OFF);
+  wifiForceSleepCallOk = WiFi.forceSleepBegin();
+  delay(5);
+  wifiOffReadback = modeOk && WiFi.getMode() == WIFI_OFF;
+  toneGateOffReadback = (readRegister(kTone1) & kGateMask) == 0;
+  manualModeOffReadback = (readRegister(kPbusCommand) & 1u) == 0 &&
+                          (readRegister(kRxControl) & kRxStopMask) == 0;
+  shutdownChecksPassed = wifiOffReadback && toneGateOffReadback && manualModeOffReadback;
+  Serial.printf("TX_BOOT radio=%s mode=one-shot shutdown_checks_passed=%u gate_off_readback=%u wifi_off_readback=%u\n",
+                shutdownChecksPassed ? "off" : "fault", shutdownChecksPassed ? 1u : 0u,
+                toneGateOffReadback ? 1u : 0u, wifiOffReadback ? 1u : 0u);
+  printInfo("hello");
+}
+
+void loop() {
+  if (txArmed && static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
+    const bool offOk = radioOff();
+    Serial.printf("TX_ARM_EXPIRED radio=%s shutdown_checks_passed=%u\n",
+                  offOk ? "off" : "fault", offOk ? 1u : 0u);
+  }
+  updateBurst();
+  if (Serial.available() > 0) {
+    handleCommand(Serial.readStringUntil('\n'));
+  }
+  updateBurst();
+  delay(1);
+}

@@ -6,15 +6,18 @@ import re
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import serial
 
 from .rxwire import RxCaptureAttemptError, capture_rx
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
 
+FIXTURE_WINDOW_MS = 30_000
+MAX_SESSION_MS = FIXTURE_WINDOW_MS - 2_000
+
 _STARTED = re.compile(
-    r"AP_STARTED window_ms=10000 channel=13 center_mhz=2472 "
+    rf"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 "
     r"tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0"
 )
 
@@ -59,22 +62,97 @@ def _read_ap_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
     raise TimeoutError("no AP fixture INFO response; no radio command was sent")
 
 
-def operate_ap_fixture(port: str, device_alias: str, action: str) -> dict[str, Any]:
-    """Read identity or start/stop the fixed one-shot fixture session."""
-    if action not in {"status", "start", "stop"}:
-        raise ValueError("action must be status, start or stop")
+def operate_ap_fixture(port: str, device_alias: str, action: str,
+                       session_ms: int = 24_000,
+                       on_started: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """Read identity or operate the fixed one-shot fixture session.
+
+    ``session`` keeps the source UART open while a separate receiver captures,
+    then requests shutdown before the firmware's independent 30-second bound.
+    """
+    if action not in {"status", "start", "stop", "session", "timeout"}:
+        raise ValueError("action must be status, start, stop, session or timeout")
+    if action == "session" and not 1_000 <= int(session_ms) <= MAX_SESSION_MS:
+        raise ValueError(f"session duration must be in 1000..{MAX_SESSION_MS} ms")
     validate_candidate(port)
     with _connect(port, DEFAULT_BAUD, timeout=0.25) as ser:
         info = _read_ap_info(ser)
         response = None
-        if action == "start":
+        session_details = None
+        if action in {"start", "session", "timeout"}:
             if info.get("radio") != "off":
                 raise RuntimeError("AP fixture must report radio=off before start")
             ser.reset_input_buffer()
             ser.write(b"AP START\n")
-            response = _read_matching_line(ser, ("AP_STARTED ", "ERR "), 4.0)
-            if not _STARTED.fullmatch(response):
-                raise RuntimeError(f"AP start was not verified: {response!r}")
+            start_response = _read_matching_line(ser, ("AP_STARTED ", "ERR "), 4.0)
+            if not _STARTED.fullmatch(start_response):
+                raise RuntimeError(f"AP start was not verified: {start_response!r}")
+            if action == "start":
+                response = start_response
+            elif action == "session":
+                if on_started is not None:
+                    on_started(start_response)
+                started_at = time.monotonic()
+                deadline = started_at + int(session_ms) / 1000.0
+                timeout_response = None
+                while time.monotonic() < deadline:
+                    line = ser.readline().decode("ascii", errors="replace").strip()
+                    if line == "AP_STOPPED reason=timeout radio=off":
+                        timeout_response = line
+                        break
+                elapsed_ms = int((time.monotonic() - started_at) * 1000)
+                if timeout_response is None:
+                    ser.reset_input_buffer()
+                    ser.write(b"AP STOP\n")
+                    stop_response = _read_matching_line(ser, ("AP_STOPPED ", "ERR "), 2.0)
+                    if stop_response != "AP_STOPPED reason=operator radio=off":
+                        raise RuntimeError(f"AP session stop was not verified: {stop_response!r}")
+                    timeout_response = stop_response
+                    stop_reason = "operator"
+                else:
+                    stop_reason = "timeout"
+                session_details = {
+                    "requested_session_ms": int(session_ms),
+                    "observed_session_ms": elapsed_ms,
+                    "stop_reason": stop_reason,
+                    "source_uart_held_open": True,
+                    "start_response": start_response,
+                    "stop_response": timeout_response,
+                }
+                response = session_details
+            else:
+                if on_started is not None:
+                    on_started(start_response)
+                started_at = time.monotonic()
+                deadline = started_at + (FIXTURE_WINDOW_MS + 2_000) / 1000.0
+                timeout_response = None
+                while time.monotonic() < deadline:
+                    line = ser.readline().decode("ascii", errors="replace").strip()
+                    if line == "AP_STOPPED reason=timeout radio=off":
+                        timeout_response = line
+                        break
+                elapsed_ms = int((time.monotonic() - started_at) * 1000)
+                if timeout_response is not None:
+                    post_timeout_info = _read_ap_info(ser)
+                    radio_off = post_timeout_info.get("radio") == "off"
+                    stop_reason = "timeout"
+                else:
+                    # Fail safe if the firmware's own deadline was missed.
+                    ser.reset_input_buffer()
+                    ser.write(b"AP STOP\n")
+                    timeout_response = _read_matching_line(ser, ("AP_STOPPED ", "ERR "), 2.0)
+                    radio_off = timeout_response == "AP_STOPPED reason=operator radio=off"
+                    stop_reason = "host-emergency-stop"
+                session_details = {
+                    "requested_session_ms": FIXTURE_WINDOW_MS,
+                    "observed_session_ms": elapsed_ms,
+                    "stop_reason": stop_reason,
+                    "source_uart_held_open": True,
+                    "start_response": start_response,
+                    "stop_response": timeout_response,
+                    "radio_off_readback": radio_off,
+                }
+                response = session_details
         elif action == "stop":
             ser.reset_input_buffer()
             ser.write(b"AP STOP\n")
@@ -91,12 +169,13 @@ def operate_ap_fixture(port: str, device_alias: str, action: str) -> dict[str, A
         "action": action,
         "firmware": public_info,
         "response": response,
+        "session": session_details,
         "source": {
             "type": "standard-802.11-softap-beacon",
             "ssid": "SDR8266-RX-TEST",
             "channel": 13,
             "center_frequency_hz": 2_472_000_000,
-            "maximum_active_window_ms": 10_000,
+            "maximum_active_window_ms": FIXTURE_WINDOW_MS,
             "output_power_limit_setting_dbm": 0,
             "client_slots": 0,
             "user_payload": False,
@@ -110,6 +189,15 @@ def operate_ap_fixture(port: str, device_alias: str, action: str) -> dict[str, A
         receipt["source_active"] = True
     else:
         receipt["source_active"] = False
+    if action in {"session", "timeout"}:
+        receipt["result"] = (
+            "PASS" if session_details and (
+                (action == "session" and session_details["stop_reason"] == "operator")
+                or (action == "timeout" and session_details["stop_reason"] == "timeout"
+                    and session_details["radio_off_readback"])
+            )
+            else "FAIL" if action == "timeout" else "INCONCLUSIVE"
+        )
     return receipt
 
 
@@ -133,7 +221,7 @@ def capture_with_owned_fixture(source_port: str, receiver_port: str,
     if source_port.casefold() == receiver_port.casefold():
         raise ValueError("source and receiver must be distinct serial ports")
     if not 0 < timeout_s <= 8.0:
-        raise ValueError("capture transfer timeout must be in (0, 8] seconds for the 10 second fixture window")
+        raise ValueError("capture transfer timeout must be in (0, 8] seconds for the bounded fixture window")
     validate_candidate(source_port)
     validate_candidate(receiver_port)
     prefix = Path(output_prefix)
@@ -144,7 +232,7 @@ def capture_with_owned_fixture(source_port: str, receiver_port: str,
         "start_response": None,
         "stop_response": None,
         "stop_verified": False,
-        "automatic_stop_ms": 10_000,
+        "automatic_stop_ms": FIXTURE_WINDOW_MS,
     }
     capture_error: Exception | None = None
     capture_started: bool | None = False
@@ -197,7 +285,7 @@ def capture_with_owned_fixture(source_port: str, receiver_port: str,
         "channel": 13,
         "center_frequency_hz": 2_472_000_000,
         "configured_output_power_limit_dbm": 0,
-        "maximum_active_window_ms": 10_000,
+        "maximum_active_window_ms": FIXTURE_WINDOW_MS,
         "client_slots": 0,
         "user_payload": False,
         "eirp_or_spectrum_measured": False,

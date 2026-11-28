@@ -20,12 +20,22 @@ from sdr8266 import __version__, digital, dsp, fixtures
 from sdr8266.apfixture import (OwnedFixtureCaptureError, capture_with_owned_fixture,
                                operate_ap_fixture)
 from sdr8266.formats import read_cf32, write_cf32, write_wav
+from sdr8266.interoperability import import_s3_indexed_i8
 from sdr8266.rxwire import RxCaptureAttemptError, capture_rx, identify_rx
 from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
+from sdr8266.txcontrol import (CustomTxCaptureError, capture_custom_toneburst_comparison,
+                               operate_tx_fixture, test_active_estop)
 
 
 def _json(value: object) -> None:
     print(json.dumps(value, indent=2, sort_keys=True))
+
+
+def _portable_path(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
 
 
 def _window_geometry(value: str) -> str:
@@ -171,9 +181,15 @@ def command_rx_capture(args: argparse.Namespace) -> int:
 
 def command_ap_fixture(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx-source" / f"board-b-ap-fixture-{args.action}-{now}.json"
+    output = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx-source" / f"board-{args.board.lower()}-ap-fixture-{args.action}-{now}.json"
     try:
-        receipt = operate_ap_fixture(args.port, f"Board {args.board}", args.action)
+        def report_session_start(response: str) -> None:
+            print(response, flush=True)
+
+        receipt = operate_ap_fixture(
+            args.port, f"Board {args.board}", args.action,
+            session_ms=args.session_ms, on_started=report_session_start,
+        )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
         result_code = 0
@@ -199,15 +215,17 @@ def command_ap_fixture(args: argparse.Namespace) -> int:
         }
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
     output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    receipt["receipt_file"] = str(output)
     _json(receipt)
     return result_code
 
 
 def command_rx_fixture_capture(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx" / f"board-a-owned-ap-ch13-k{args.k}-{now}"
+    if args.board == args.source_board:
+        raise ValueError("receiver and owned AP source must be different identified boards")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx" / f"board-{args.board.lower()}-owned-ap-from-{args.source_board.lower()}-ch13-k{args.k}-{now}"
     try:
         receipt = capture_with_owned_fixture(
             source_port=args.source_port,
@@ -244,10 +262,114 @@ def command_rx_fixture_capture(args: argparse.Namespace) -> int:
         }
     output = prefix.with_suffix(".capture.json")
     output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
     output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    receipt["receipt_file"] = str(output)
     _json(receipt)
     return 0 if receipt.get("result") == "PASS" else 2
+
+
+def command_tx_fixture(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" / f"board-b-tx-toneburst-{args.action}-{now}.json"
+    try:
+        receipt = operate_tx_fixture(args.port, f"Board {args.board}", args.action)
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+        result_code = 0
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-TX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "action": args.action,
+            "result": "FAIL",
+            "created_utc": now,
+            "software_version": __version__,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "scope": "Status/ESTOP operation failed; no host start operation was attempted.",
+        }
+        result_code = 2
+    output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(receipt)
+    return result_code
+
+
+def command_tx_active_estop(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = (Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" /
+              f"board-{args.board.lower()}-active-estop-{now}.json")
+    try:
+        receipt = test_active_estop(args.port, f"Board {args.board}")
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+        result_code = 0 if receipt["result"] == "PASS" else 2
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-TX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "action": "one-fixed-tone-active-estop",
+            "result": "FAIL",
+            "created_utc": now,
+            "software_version": __version__,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "scope": "Active-stop test controller failed; final firmware state must be checked separately.",
+        }
+        result_code = 2
+    output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(receipt)
+    return result_code
+
+
+def command_tx_toneburst_test(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" / f"board-a-rx-board-b-toneburst-ch1-{now}"
+    try:
+        receipt = capture_custom_toneburst_comparison(
+            source_port=args.source_port,
+            receiver_port=args.port,
+            source_alias=f"Board {args.source_board}",
+            receiver_alias=f"Board {args.board}",
+            output_prefix=prefix,
+            repeats=args.repeats,
+        )
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+        output = prefix.with_suffix(".comparison.json")
+        result_code = 0 if receipt["result"] == "PASS" else 2
+    except Exception as exc:
+        output = prefix.with_suffix(".comparison.json")
+        receipt = {
+            "mission": "SDR8266-TX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "source_device_alias": f"Board {args.source_board}",
+            "result": "FAIL",
+            "created_utc": now,
+            "software_version": __version__,
+            "baseline_receipts": getattr(exc, "baseline", []),
+            "source_control": getattr(exc, "source_control", None),
+            "failure": {
+                "type": type(exc).__name__,
+                "message": str(exc),
+                "capture_error": ({
+                    "type": type(exc.capture_error).__name__,
+                    "message": str(exc.capture_error),
+                    "partial_artifacts": getattr(exc.capture_error, "partial_artifacts", None),
+                } if isinstance(exc, CustomTxCaptureError) and exc.capture_error else None),
+            },
+            "scope": "Bounded owner-controlled TX comparison failed; receiver data remains relative and uncalibrated.",
+        }
+        result_code = 2
+    output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(receipt)
+    return result_code
 
 
 def command_fixture(args: argparse.Namespace) -> int:
@@ -292,10 +414,18 @@ def command_analyze(args: argparse.Namespace) -> int:
     peak = int(np.argmax(db))
     guard = max(1, len(db) // 100)
     noise = np.concatenate((db[:max(0, peak - guard)], db[min(len(db), peak + guard + 1):]))
+
+    def portable_path(value: str | Path) -> str:
+        resolved = Path(value).resolve()
+        try:
+            return resolved.relative_to(ROOT.resolve()).as_posix()
+        except ValueError:
+            return Path(value).name
+
     report = {
         "result": "PASS",
         "claim_class": "NATIVE-EXECUTED",
-        "file": str(Path(args.path)),
+        "file": portable_path(args.path),
         "sample_rate_hz": fs,
         "sample_count": int(iq.size),
         "duration_s": float(iq.size / fs),
@@ -320,8 +450,14 @@ def command_analyze(args: argparse.Namespace) -> int:
     if args.output:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
+        report["receipt_file"] = portable_path(output)
         output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        report["receipt_file"] = str(output)
+    _json(report)
+    return 0
+
+
+def command_import_s3_i8(args: argparse.Namespace) -> int:
+    report = import_s3_indexed_i8(args.input, args.integrity, args.erasures, args.output)
     _json(report)
     return 0
 
@@ -446,29 +582,63 @@ def build_parser() -> argparse.ArgumentParser:
     rx_info.add_argument("--output", help="write sanitized startup receipt to this path")
     rx_info.set_defaults(func=command_rx_info)
 
-    ap = sub.add_parser("ap-fixture", help="operate the bounded Board B standard-Wi-Fi RX source")
-    ap.add_argument("--board", choices=("B",), required=True,
-                    help="the owned test source is assigned to Board B")
+    ap = sub.add_parser("ap-fixture", help="operate the bounded owned standard-Wi-Fi RX source")
+    ap.add_argument("--board", choices=("A", "B"), required=True,
+                    help="explicitly identify the board currently running the AP fixture")
     ap.add_argument("--port", required=True, help="explicit currently enumerated CH340 port")
-    ap.add_argument("--action", choices=("status", "start", "stop"), required=True)
+    ap.add_argument("--action", choices=("status", "start", "stop", "session", "timeout"), required=True)
+    ap.add_argument("--session-ms", type=int, default=24_000,
+                    help="for session only, hold source UART open for 1000..28000 ms before explicit stop")
     ap.add_argument("--output", help="write sanitized physical action receipt")
     ap.set_defaults(func=command_ap_fixture)
 
     rx_fixture = sub.add_parser(
         "rx-fixture-capture",
-        help="start Board B's bounded owned Wi-Fi source and capture it on Board A",
+        help="start one board's bounded owned Wi-Fi source and capture it on the other",
     )
-    rx_fixture.add_argument("--board", choices=("A",), required=True,
-                            help="the receiver candidate is assigned to Board A")
-    rx_fixture.add_argument("--port", required=True, help="Board A's current CH340 port")
-    rx_fixture.add_argument("--source-board", choices=("B",), required=True,
-                            help="the owned standard-Wi-Fi source is assigned to Board B")
-    rx_fixture.add_argument("--source-port", required=True, help="Board B's current CH340 port")
+    rx_fixture.add_argument("--board", choices=("A", "B"), required=True,
+                            help="the identified receiver board")
+    rx_fixture.add_argument("--port", required=True, help="receiver board's current CH340 port")
+    rx_fixture.add_argument("--source-board", choices=("A", "B"), required=True,
+                            help="the other identified board running the owned standard-Wi-Fi fixture")
+    rx_fixture.add_argument("--source-port", required=True, help="source board's current CH340 port")
     rx_fixture.add_argument("--samples", type=_rx_sample_count, default=1024)
     rx_fixture.add_argument("--k", type=int, default=12, choices=range(8, 13))
     rx_fixture.add_argument("--timeout", type=float, default=8.0)
     rx_fixture.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx_fixture.set_defaults(func=command_rx_fixture_capture)
+
+    tx = sub.add_parser("tx-fixture", help="verify or emergency-stop the fixed Board B TX specimen")
+    tx.add_argument("--board", choices=("B",), required=True,
+                    help="the fixed TX specimen is assigned to Board B")
+    tx.add_argument("--port", required=True, help="Board B's current CH340 port")
+    tx.add_argument("--action", choices=("status", "estop"), required=True)
+    tx.add_argument("--output", help="write a sanitized physical status/stop receipt")
+    tx.set_defaults(func=command_tx_fixture)
+
+    tx_stop = sub.add_parser(
+        "tx-active-estop",
+        help="run one fixed burst and immediately queue TX ESTOP to exercise active shutdown",
+    )
+    tx_stop.add_argument("--board", choices=("B",), required=True,
+                         help="the fixed TX specimen is assigned to Board B")
+    tx_stop.add_argument("--port", required=True, help="Board B's current CH340 port")
+    tx_stop.add_argument("--output", help="write the single-run physical stop receipt")
+    tx_stop.set_defaults(func=command_tx_active_estop)
+
+    tx_test = sub.add_parser(
+        "tx-toneburst-test",
+        help="compare Board A RX baselines with Board B's fixed, bounded 2412 MHz toneburst",
+    )
+    tx_test.add_argument("--board", choices=("A",), required=True,
+                         help="the receiver candidate is assigned to Board A")
+    tx_test.add_argument("--port", required=True, help="Board A's current CH340 port")
+    tx_test.add_argument("--source-board", choices=("B",), required=True,
+                         help="the fixed TX specimen is assigned to Board B")
+    tx_test.add_argument("--source-port", required=True, help="Board B's current CH340 port")
+    tx_test.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
+    tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
+    tx_test.set_defaults(func=command_tx_toneburst_test)
 
     fixture = sub.add_parser("fixture", help="generate original reproducible complex I/Q")
     fixture.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")
@@ -488,6 +658,16 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--fft-size", type=int, default=8192)
     analyze.add_argument("--output", help="write the analysis receipt as JSON")
     analyze.set_defaults(func=command_analyze)
+
+    import_s3 = sub.add_parser(
+        "import-s3-i8",
+        help="convert a gap-free ESP32-S3 indexed I/-Q int8 capture to workbench CF32",
+    )
+    import_s3.add_argument("--input", required=True, help="indexed interleaved signed-I8 I/-Q file")
+    import_s3.add_argument("--integrity", required=True, help="paired IQ integrity JSON")
+    import_s3.add_argument("--erasures", required=True, help="paired IQ erasure JSON")
+    import_s3.add_argument("--output", required=True, help="output .cf32 path")
+    import_s3.set_defaults(func=command_import_s3_i8)
 
     demod = sub.add_parser("demod", help="reconstruct audio from an SDR8266 CF32 capture")
     demod.add_argument("input")

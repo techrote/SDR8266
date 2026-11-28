@@ -35,6 +35,7 @@ class SDRWorkbench:
         from sdr8266 import dsp, fixtures
         from sdr8266.formats import read_cf32, write_cf32, write_wav
         from sdr8266.serialbench import candidates, identify_exchange
+        from sdr8266.workbench_capture import capture_with_operator_source
 
         self.dsp = dsp
         self.fixtures = fixtures
@@ -43,9 +44,10 @@ class SDRWorkbench:
         self.write_wav = write_wav
         self.list_candidates = candidates
         self.identify_exchange = identify_exchange
+        self.capture_with_operator_source = capture_with_operator_source
         self.repo_root = repo_root
         self.root = tk.Tk()
-        self.root.title("SDR8266 · Narrowband Research Workbench")
+        self.root.title("SDR8266 · RX Research Workbench")
         self.root.geometry(geometry)
         self.root.minsize(900, 580)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -53,6 +55,8 @@ class SDRWorkbench:
         self.rate = 24000.0
         self.metadata: dict[str, Any] = {}
         self.source_name = "No capture loaded"
+        self.data_origin = "SYNTHETIC"
+        self.capture_receipt: dict[str, Any] | None = None
         self.audio = np.empty(0, dtype=np.float64)
         self.audio_delay = 0
         self.last_report: dict[str, Any] = {}
@@ -62,6 +66,12 @@ class SDRWorkbench:
         self.logs: list[str] = []
         self._diagnostics: tk.Toplevel | None = None
         self._diag_text: tk.Text | None = None
+        self._capture_dialog: tk.Toplevel | None = None
+        self._capture_button: ttk.Button | None = None
+        self.capture_busy = False
+        self.capture_action_button: ttk.Button | None = None
+        self._capture_status_var: tk.StringVar | None = None
+        self._capture_port_combos: list[ttk.Combobox] = []
         self._wav_tmp = Path(tempfile.gettempdir()) / "sdr8266-workbench-monitor.wav"
         self.mode_var = tk.StringVar(value="NFM")
         self.offset_var = tk.StringVar(value="0")
@@ -85,13 +95,15 @@ class SDRWorkbench:
         title.grid(row=0, column=0, sticky="ew")
         title.columnconfigure(0, weight=1)
         ttk.Label(title, text="SDR8266", font=("Segoe UI", 16, "bold")).grid(row=0, column=0, sticky="w")
-        ttk.Label(title, text="Narrowband research workbench · receive-only", foreground="#555555").grid(row=0, column=1, padx=(8, 10), sticky="e")
-        ttk.Button(title, text="Open IQ…", command=self.load_file).grid(row=0, column=2, padx=2)
-        ttk.Button(title, text="Synthetic", command=self.make_synthetic).grid(row=0, column=3, padx=2)
-        ttk.Button(title, text="Save IQ…", command=self.save_iq).grid(row=0, column=4, padx=2)
-        ttk.Button(title, text="Save WAV…", command=self.save_audio).grid(row=0, column=5, padx=2)
-        ttk.Button(title, text="Receipt…", command=self.save_receipt).grid(row=0, column=6, padx=2)
-        ttk.Button(title, text="Diagnostics", command=self.toggle_diagnostics).grid(row=0, column=7, padx=(6, 0))
+        ttk.Label(title, text="Receive-only", foreground="#555555").grid(row=0, column=1, padx=(8, 10), sticky="e")
+        self.capture_action_button = ttk.Button(title, text="Capture…", command=self.open_capture_dialog)
+        self.capture_action_button.grid(row=0, column=2, padx=2)
+        ttk.Button(title, text="Open IQ…", command=self.load_file).grid(row=0, column=3, padx=2)
+        ttk.Button(title, text="Synthetic", command=self.make_synthetic).grid(row=0, column=4, padx=2)
+        ttk.Button(title, text="Save IQ…", command=self.save_iq).grid(row=0, column=5, padx=2)
+        ttk.Button(title, text="Save WAV…", command=self.save_audio).grid(row=0, column=6, padx=2)
+        ttk.Button(title, text="Receipt…", command=self.save_receipt).grid(row=0, column=7, padx=2)
+        ttk.Button(title, text="Diagnostics", command=self.toggle_diagnostics).grid(row=0, column=8, padx=(6, 0))
 
         device = ttk.LabelFrame(root, text="Device · USB-to-UART", padding=(7, 4))
         device.grid(row=1, column=0, sticky="ew", padx=8, pady=(3, 2))
@@ -153,7 +165,240 @@ class SDRWorkbench:
         self.port_combo.configure(values=ports)
         if self.port_var.get() not in ports:
             self.port_var.set(ports[0] if ports else "")
+        self._refresh_capture_ports(ports)
         self._log(f"Found {len(ports)} CH340 bridge candidate(s); no other COM class is shown.")
+
+    def _refresh_capture_ports(self, ports: list[str] | None = None) -> None:
+        if ports is None:
+            ports = [item["port"] for item in self.list_candidates()]
+        for combo in self._capture_port_combos:
+            try:
+                if combo.winfo_exists():
+                    current = combo.get()
+                    combo.configure(values=ports)
+                    if current not in ports:
+                        combo.set(ports[0] if ports else "")
+            except tk.TclError:
+                continue
+
+    def open_capture_dialog(self) -> None:
+        if self._capture_dialog and self._capture_dialog.winfo_exists():
+            self._capture_dialog.lift()
+            return
+        ports = [item["port"] for item in self.list_candidates()]
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Finite RX capture · owned beacon")
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.columnconfigure(2, weight=1)
+        dialog.columnconfigure(5, weight=1)
+        self._capture_dialog = dialog
+        self._capture_port_combos = []
+
+        rx_board = tk.StringVar(value="A")
+        source_board = tk.StringVar(value="B")
+        preferred_rx = "COM21" if "COM21" in ports else (ports[0] if ports else "")
+        preferred_source = "COM24" if "COM24" in ports else (
+            next((port for port in ports if port != preferred_rx), "")
+        )
+        rx_port = tk.StringVar(value=preferred_rx)
+        source_port = tk.StringVar(value=preferred_source)
+        sample_count = tk.StringVar(value="1024")
+        window_k = tk.StringVar(value="12")
+        source_started = tk.BooleanVar(value=False)
+        source_instructions_var = tk.StringVar()
+        self._capture_status_var = tk.StringVar(
+            value="Ready · the GUI controls only the receiver."
+        )
+
+        def update_source_instructions(*_args: object) -> None:
+            source_instructions_var.set(
+                f"Start a bounded external source session, then capture within 24 s: "
+                f"python tools/sdr8266.py ap-fixture --board {source_board.get()} "
+                f"--port {source_port.get() or '<COM port>'} --action session --session-ms 24000. "
+                "Wait for AP_STARTED; the CLI holds the source UART and this screen never opens it."
+            )
+
+        source_board.trace_add("write", update_source_instructions)
+        source_port.trace_add("write", update_source_instructions)
+        update_source_instructions()
+
+        ttk.Label(dialog, text="Receiver").grid(row=0, column=0, padx=(10, 5), pady=(10, 4), sticky="w")
+        ttk.Combobox(dialog, textvariable=rx_board, width=4, values=("A", "B"),
+                     state="readonly").grid(row=0, column=1, padx=2, pady=(10, 4))
+        rx_combo = ttk.Combobox(dialog, textvariable=rx_port, width=10, values=ports,
+                                state="readonly")
+        rx_combo.grid(row=0, column=2, padx=2, pady=(10, 4), sticky="w")
+        self._capture_port_combos.append(rx_combo)
+
+        ttk.Label(dialog, text="Owned source").grid(row=1, column=0, padx=(10, 5), pady=4, sticky="w")
+        ttk.Combobox(dialog, textvariable=source_board, width=4, values=("A", "B"),
+                     state="readonly").grid(row=1, column=1, padx=2, pady=4)
+        source_combo = ttk.Combobox(dialog, textvariable=source_port, width=10, values=ports,
+                                    state="readonly")
+        source_combo.grid(row=1, column=2, padx=2, pady=4, sticky="w")
+        self._capture_port_combos.append(source_combo)
+
+        ttk.Label(dialog, text="Samples").grid(row=0, column=3, padx=(14, 4), pady=(10, 4))
+        ttk.Combobox(dialog, textvariable=sample_count, width=7,
+                     values=("256", "1024", "2048", "4096"), state="readonly").grid(
+                         row=0, column=4, padx=2, pady=(10, 4))
+        ttk.Label(dialog, text="k").grid(row=0, column=5, padx=(9, 3), pady=(10, 4))
+        ttk.Combobox(dialog, textvariable=window_k, width=4,
+                     values=("8", "9", "10", "11", "12"), state="readonly").grid(
+                         row=0, column=6, padx=(1, 10), pady=(10, 4))
+        ttk.Label(dialog, text="CH13 · 2472 MHz · bounded owned fixture",
+                  foreground="#555555").grid(row=1, column=3, columnspan=4,
+                                               padx=(14, 10), pady=4, sticky="w")
+
+        ttk.Label(dialog, textvariable=source_instructions_var, wraplength=640,
+                  foreground="#555555").grid(row=2, column=0, columnspan=7,
+                                               padx=10, pady=(7, 3), sticky="w")
+        ttk.Checkbutton(
+            dialog, text="I verified AP_STARTED and the external CLI is holding the source UART",
+            variable=source_started,
+        ).grid(row=3, column=0, columnspan=7, padx=10, pady=(3, 2), sticky="w")
+        ttk.Label(dialog, textvariable=self._capture_status_var, wraplength=600,
+                  foreground="#444444").grid(row=4, column=0, columnspan=7,
+                                               padx=10, pady=(3, 5), sticky="w")
+        actions = ttk.Frame(dialog)
+        actions.grid(row=5, column=0, columnspan=7, padx=10, pady=(3, 10), sticky="e")
+        ttk.Button(actions, text="Refresh ports",
+                   command=lambda: self._refresh_capture_ports()).pack(side="left", padx=(0, 8))
+        self._capture_button = ttk.Button(
+            actions, text="Capture RX", command=lambda: self._start_owned_capture(
+                dialog, rx_board, rx_port, source_board, source_port,
+                sample_count, window_k, source_started
+            )
+        )
+        self._capture_button.pack(side="left", padx=2)
+        ttk.Button(actions, text="Close", command=dialog.destroy).pack(side="left", padx=(2, 0))
+        dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
+        dialog.bind("<Destroy>", self._capture_dialog_closed, add="+")
+        dialog.update_idletasks()
+        width = max(620, dialog.winfo_reqwidth())
+        height = dialog.winfo_reqheight()
+        x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - width) // 2)
+        y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - height) // 2)
+        dialog.geometry(f"{width}x{height}+{x}+{y}")
+        dialog.grab_set()
+
+    def _capture_dialog_closed(self, event: tk.Event) -> None:
+        if event.widget is self._capture_dialog:
+            self._capture_dialog = None
+            self._capture_button = None
+            self._capture_port_combos = []
+
+    def _start_owned_capture(self, dialog: tk.Toplevel,
+                             rx_board: tk.StringVar, rx_port: tk.StringVar,
+                             source_board: tk.StringVar, source_port: tk.StringVar,
+                             sample_count: tk.StringVar, window_k: tk.StringVar,
+                             source_started: tk.BooleanVar) -> None:
+        if self.capture_busy:
+            return
+        receiver_alias, source_alias = rx_board.get().strip(), source_board.get().strip()
+        receiver_com, source_com = rx_port.get().strip(), source_port.get().strip()
+        if receiver_alias == source_alias:
+            messagebox.showerror("Select two boards", "The receiver and owned source must be different boards.", parent=dialog)
+            return
+        if not receiver_com or not source_com or receiver_com.casefold() == source_com.casefold():
+            messagebox.showerror("Select two ports", "Choose separate currently enumerated CH340 ports.", parent=dialog)
+            return
+        try:
+            count, k = int(sample_count.get()), int(window_k.get())
+        except ValueError:
+            messagebox.showerror("Invalid capture", "Choose a sample count and IQ_EST window.", parent=dialog)
+            return
+
+        self.capture_busy = True
+        if self._capture_button and self._capture_button.winfo_exists():
+            self._capture_button.configure(state="disabled")
+        if self.capture_action_button:
+            self.capture_action_button.configure(state="disabled")
+        self._capture_status_var.set(
+            "CAPTURING · source start is operator-attested; verifying RX identity and acquiring a finite block…"
+        )
+        self.status_var.set("FINITE RX · no source port access or RF control · receiver serial port closes after capture")
+        self._log(f"Started finite owned-source capture: Board {receiver_alias} RX / Board {source_alias} beacon, {count} results, k={k}.")
+
+        def worker() -> None:
+            try:
+                receipt = self.capture_with_operator_source(
+                    self.repo_root, receiver_alias, receiver_com, source_alias,
+                    source_com, source_started.get(), count, k, 8.0,
+                )
+            except Exception as exc:
+                receipt = {"result": "FAIL", "failure": {
+                    "type": type(exc).__name__, "message": str(exc),
+                }}
+            try:
+                self.root.after(0, lambda: self._finish_owned_capture(
+                    dialog, receipt, receiver_alias, count, k
+                ))
+            except tk.TclError:
+                # A closed UI cannot cancel a physical operation already in
+                # progress; the source firmware retains its 30-second bound.
+                return
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _finish_owned_capture(self, dialog: tk.Toplevel, receipt: dict[str, Any],
+                              receiver_alias: str, requested: int, window_k: int) -> None:
+        self.capture_busy = False
+        if self.capture_action_button:
+            self.capture_action_button.configure(state="normal")
+        if self._capture_button:
+            try:
+                if self._capture_button.winfo_exists():
+                    self._capture_button.configure(state="normal")
+            except tk.TclError:
+                pass
+        result = str(receipt.get("result", "FAIL"))
+        message = receipt.get("failure", {}).get("message", "")
+        if result in {"PASS", "INCONCLUSIVE"} and receipt.get("complex_file") and receipt.get("receipt_file"):
+            try:
+                receipt_path = self.repo_root / Path(receipt["receipt_file"])
+                iq_path = receipt_path.parent / receipt["complex_file"]
+                iq, metadata = self.read_cf32(iq_path)
+                self.iq = iq
+                self.metadata = metadata
+                self.metadata["capture_receipt_file"] = receipt["receipt_file"]
+                self.rate = float(metadata["sample_rate_hz"])
+                self.source_name = f"Board {receiver_alias} · owned finite RX · {iq.size:,} samples"
+                self.data_origin = "CAPTURE REPLAY" if result == "PASS" else "CAPTURE REPLAY · INCONCLUSIVE"
+                self.capture_receipt = receipt
+                self.serial_info = None
+                self.serial_state = "offline"
+                self.last_exchange = {
+                    "operation": "finite RX with owned standard-Wi-Fi beacon fixture",
+                    "serial_ports_closed_after_capture": True,
+                    "capture_receipt": receipt,
+                }
+                self._log(f"Capture {result.lower()}: {iq.size:,}/{requested:,} results loaded; source start was operator-attested; the workbench sent no source commands; {receipt.get('receipt_file')}.")
+                self.apply()
+                status = f"{result} · {iq.size:,}/{requested:,} results · {self.rate:,.1f} results/s · saved receipt {Path(receipt['receipt_file']).name}"
+                if message:
+                    status += f" · {message}"
+            except Exception as exc:
+                result = "FAIL"
+                message = f"capture saved but could not load I/Q: {exc}"
+                self._log(message)
+                status = message
+        else:
+            self.capture_receipt = receipt
+            self.data_origin = "REPLAY"
+            status = f"{result} · no complete I/Q block loaded"
+            if message:
+                status += f" · {message}"
+            self.status_var.set(status)
+            self._log(f"Finite capture {result.lower()}: {message or 'see physical receipt in diagnostics'}")
+        try:
+            if dialog.winfo_exists() and self._capture_status_var is not None:
+                self._capture_status_var.set(status)
+        except tk.TclError:
+            pass
+        if result not in {"PASS", "INCONCLUSIVE"}:
+            messagebox.showerror("RX capture failed", message or "No complete I/Q capture was produced.", parent=self.root)
 
     def connect_device(self) -> None:
         port = self.port_var.get().strip()
@@ -214,6 +459,8 @@ class SDRWorkbench:
             self.metadata = metadata
             self.rate = float(metadata["sample_rate_hz"])
             self.source_name = Path(path).name
+            self.data_origin = "REPLAY"
+            self.capture_receipt = None
             self._log(f"Loaded {self.source_name}: {iq.size} complex samples at {self.rate:g} samples/s.")
             self.apply()
         except Exception as exc:
@@ -224,6 +471,8 @@ class SDRWorkbench:
         self.rate = 24000.0
         self.iq, self.metadata = self.fixtures.make_fixture("nfm", self.rate, 2.0, 1000.0, 8266)
         self.source_name = "Original synthetic NFM · 1 kHz + 1.5 kHz audio"
+        self.data_origin = "SYNTHETIC"
+        self.capture_receipt = None
         self.mode_var.set("NFM")
         self.deviation_var.set("1500")
         self.cutoff_var.set("3000")
@@ -314,8 +563,7 @@ class SDRWorkbench:
         self.processing_var.set(f"DSP {elapsed_ms:.1f} ms · audio {audio.size} samples · FIR delay {self.audio_delay}")
         gaps = int(self.metadata.get("gap_count", 0))
         dropped = int(self.metadata.get("dropped_samples", 0))
-        source_class = "IDENTIFIED DIAGNOSTIC" if self.serial_state == "identified-diagnostic" else "REPLAY"
-        self.status_var.set(f"{source_class} · {self.source_name} · {self.rate / 1000:g} kS/s · {self.iq.size:,} samples · gaps {gaps} · dropped {dropped}")
+        self.status_var.set(f"{self.data_origin} · {self.source_name} · {self.rate / 1000:g} kS/s · {self.iq.size:,} samples · gaps {gaps} · dropped {dropped}")
         self.last_report = {
             "source": self.source_name,
             "mode": self.mode_var.get(),
@@ -329,7 +577,8 @@ class SDRWorkbench:
             "audio_samples": int(audio.size),
             "filter_delay_samples_trimmed": self.audio_delay,
             "dsp_update_ms": elapsed_ms,
-            "claim_class": "NATIVE-EXECUTED",
+            "data_origin": self.data_origin,
+            "claim_class": self.metadata.get("claim_class", "NATIVE-EXECUTED"),
         }
         self._refresh_diagnostics()
 
@@ -379,6 +628,7 @@ class SDRWorkbench:
             "created_local": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "source_metadata": self.metadata,
             "measurement": self.last_report,
+            "physical_capture_receipt": self.capture_receipt,
             "firmware_info": ({k: v for k, v in self.serial_info.items()
                                if k not in {"chip_id", "flash_chip_id"}}
                               if self.serial_info else None),
@@ -426,6 +676,7 @@ class SDRWorkbench:
                                        if k not in {"chip_id", "flash_chip_id"}}
                                       if self.serial_info else None),
             "last_serial_exchange": self.last_exchange,
+            "physical_capture_receipt": self.capture_receipt,
             "logs_last_120": self.logs[-120:],
         }
 
@@ -463,6 +714,13 @@ class SDRWorkbench:
         self._diag_text.configure(state="disabled")
 
     def close(self) -> None:
+        if self.capture_busy:
+            messagebox.showinfo(
+                "Capture in progress",
+                "The finite receiver operation is still running. Its owned source has a 30-second firmware stop bound; wait for the capture or failure receipt before closing.",
+                parent=self.root,
+            )
+            return
         self.stop_audio()
         try:
             self._wav_tmp.unlink(missing_ok=True)

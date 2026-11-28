@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.apfixture import (OwnedFixtureCaptureError,
-                               capture_with_owned_fixture, operate_ap_fixture)
+                               FIXTURE_WINDOW_MS, MAX_SESSION_MS,
+                               capture_with_owned_fixture,
+                               operate_ap_fixture)
 from sdr8266.rxwire import RxCaptureAttemptError
 
 
@@ -58,12 +60,12 @@ class ApFixtureTests(unittest.TestCase):
 
     def test_start_requires_off_and_records_bounded_channel_without_private_ids(self):
         fake = FakeSerial(fixture_info(), [
-            "AP_STARTED window_ms=10000 channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0"
+            f"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0"
         ])
         receipt = self.run_operation(fake, "start")
         self.assertEqual(receipt["result"], "PASS")
         self.assertEqual(receipt["source"]["center_frequency_hz"], 2_472_000_000)
-        self.assertEqual(receipt["source"]["maximum_active_window_ms"], 10_000)
+        self.assertEqual(receipt["source"]["maximum_active_window_ms"], 30_000)
         self.assertNotIn("chip_id", receipt["firmware"])
         self.assertIn(b"AP START\n", fake.writes)
 
@@ -80,9 +82,91 @@ class ApFixtureTests(unittest.TestCase):
             FakeSerial(fixture_info("ap"), ["AP_STOPPED reason=operator radio=off"]), "stop")
         self.assertFalse(stopped["source_active"])
 
+    def test_session_holds_source_uart_open_and_stops_before_firmware_bound(self):
+        class SessionSerial(FakeSerial):
+            def readline(self):
+                if self.writes and self.writes[-1] == b"INFO\n":
+                    self.writes[-1] = b"INFO\n (answered)"
+                    return json.dumps(self.info).encode("utf-8") + b"\r\n"
+                if self.writes and self.writes[-1] == b"AP START\n":
+                    self.writes[-1] = b"AP START\n (answered)"
+                    return (f"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 "
+                            "tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0\r\n").encode()
+                if self.writes and self.writes[-1] == b"AP STOP\n":
+                    self.writes[-1] = b"AP STOP\n (answered)"
+                    return b"AP_STOPPED reason=operator radio=off\r\n"
+                return b""
+
+        fake = SessionSerial(fixture_info())
+        started = []
+        with patch("sdr8266.apfixture.validate_candidate"), \
+             patch("sdr8266.apfixture._connect", return_value=fake):
+            receipt = operate_ap_fixture(
+                "COM24", "Board B", "session", session_ms=1_000,
+                on_started=started.append,
+            )
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertFalse(receipt["source_active"])
+        self.assertTrue(receipt["session"]["source_uart_held_open"])
+        self.assertEqual(receipt["session"]["stop_reason"], "operator")
+        self.assertIn("window_ms=30000", started[0])
+        self.assertLess(fake.writes.index(b"AP START\n (answered)"),
+                        fake.writes.index(b"AP STOP\n (answered)"))
+
+    def test_session_duration_stays_inside_firmware_timeout_margin(self):
+        for invalid in (999, MAX_SESSION_MS + 1):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "session duration"):
+                operate_ap_fixture("COM24", "Board B", "session", session_ms=invalid)
+
+    def test_timeout_action_requires_and_records_firmware_deadline(self):
+        class TimeoutSerial(FakeSerial):
+            def readline(self):
+                if self.writes and self.writes[-1] == b"INFO\n":
+                    self.writes[-1] = b"INFO\n (answered)"
+                    return json.dumps(self.info).encode("utf-8") + b"\r\n"
+                if self.writes and self.writes[-1] == b"AP START\n":
+                    self.writes[-1] = b"AP START\n (answered)"
+                    return (f"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 "
+                            "tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0\r\n").encode()
+                return b"AP_STOPPED reason=timeout radio=off\r\n"
+
+        fake = TimeoutSerial(fixture_info())
+        with patch("sdr8266.apfixture.validate_candidate"), \
+             patch("sdr8266.apfixture._connect", return_value=fake):
+            receipt = operate_ap_fixture("COM24", "Board B", "timeout")
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["session"]["stop_reason"], "timeout")
+        self.assertTrue(receipt["session"]["radio_off_readback"])
+        self.assertEqual(sum(write.startswith(b"INFO\n") for write in fake.writes), 2)
+
+    def test_timeout_miss_triggers_emergency_stop_and_fails_timeout_gate(self):
+        class FallbackSerial(FakeSerial):
+            def readline(self):
+                if self.writes and self.writes[-1] == b"INFO\n":
+                    self.writes[-1] = b"INFO\n (answered)"
+                    return json.dumps(self.info).encode("utf-8") + b"\r\n"
+                if self.writes and self.writes[-1] == b"AP START\n":
+                    self.writes[-1] = b"AP START\n (answered)"
+                    return (f"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 "
+                            "tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0\r\n").encode()
+                if self.writes and self.writes[-1] == b"AP STOP\n":
+                    self.writes[-1] = b"AP STOP\n (answered)"
+                    return b"AP_STOPPED reason=operator radio=off\r\n"
+                return b""
+
+        fake = FallbackSerial(fixture_info())
+        with patch("sdr8266.apfixture.validate_candidate"), \
+             patch("sdr8266.apfixture._connect", return_value=fake), \
+             patch("sdr8266.apfixture.time.monotonic",
+                   side_effect=[0.0, 0.0, 10.0, 10.0, 10.1, 43.0, 43.0, 43.0, 43.0]):
+            receipt = operate_ap_fixture("COM24", "Board B", "timeout")
+        self.assertEqual(receipt["result"], "FAIL")
+        self.assertEqual(receipt["session"]["stop_reason"], "host-emergency-stop")
+        self.assertIn(b"AP STOP\n (answered)", fake.writes)
+
     def test_capture_holds_source_connection_until_verified_stop(self):
         fake = FakeSerial(fixture_info(), [
-            "AP_STARTED window_ms=10000 channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0",
+            f"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0",
             "AP_STOPPED reason=operator radio=off",
         ])
         with tempfile.TemporaryDirectory() as temp, \
@@ -101,7 +185,7 @@ class ApFixtureTests(unittest.TestCase):
 
     def test_capture_failure_still_stops_source(self):
         fake = FakeSerial(fixture_info(), [
-            "AP_STARTED window_ms=10000 channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0",
+            f"AP_STARTED window_ms={FIXTURE_WINDOW_MS} channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0",
             "AP_STOPPED reason=operator radio=off",
         ])
         with patch("sdr8266.apfixture.validate_candidate"), \

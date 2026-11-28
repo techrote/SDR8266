@@ -1,6 +1,6 @@
 // Bounded standard-Wi-Fi source for controlled ESP8266 RX experiments.
 // Startup is radio-off; one operator command starts a hidden, clientless AP
-// beacon for 10 seconds at a 0 dBm SDK output-power limit on channel 13.
+// beacon for 30 seconds at a 0 dBm SDK output-power limit on channel 13.
 
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
@@ -12,7 +12,7 @@
 
 namespace {
 constexpr uint8_t kChannel = 13;
-constexpr uint32_t kWindowMs = 10000;
+constexpr uint32_t kWindowMs = 30000;
 constexpr float kOutputPowerLimitDbm = 0.0f;
 constexpr char kSsid[] = "SDR8266-RX-TEST";
 constexpr uint8_t kMaxClients = 0;

@@ -1,0 +1,27 @@
+{
+  "action": "status",
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T062625Z",
+  "device_alias": "Board B",
+  "firmware": {
+    "apwr_code": 0,
+    "ask": 63,
+    "center_mhz": 0,
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-tx-toneburst",
+    "flash_bytes": 4194304,
+    "heap_free": 51352,
+    "protocol": 1,
+    "radio": "off",
+    "tx_window_ms": 0,
+    "type": "hello",
+    "version": "0.1.0"
+  },
+  "radio_off_verified": true,
+  "response": null,
+  "result": "PASS",
+  "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+  "software_version": "0.1.0"
+}

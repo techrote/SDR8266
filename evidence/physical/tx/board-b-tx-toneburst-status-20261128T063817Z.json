@@ -1,0 +1,14 @@
+{
+  "action": "status",
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T063817Z",
+  "device_alias": "Board B",
+  "failure": {
+    "message": "TX specimen is not in its verified firmware-off state",
+    "type": "RuntimeError"
+  },
+  "mission": "SDR8266-TX-001",
+  "result": "FAIL",
+  "scope": "Status/ESTOP operation failed; no host start operation was attempted.",
+  "software_version": "0.1.0"
+}

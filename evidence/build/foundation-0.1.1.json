@@ -1,10 +1,10 @@
 {
   "bytes": 280304,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-28T06:06:09.865261+00:00",
+  "created_utc": "2026-11-28T07:34:07.686611+00:00",
   "firmware_file": "sdr8266-foundation-0.1.1.bin",
   "image_header_and_checksum": "PASS",
-  "platformio_core": "6.2.0.post1",
+  "platformio_core": "6.2.0",
   "result": "PASS",
   "settings": {
     "board_profile": "esp12e",

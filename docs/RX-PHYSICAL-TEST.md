@@ -1,0 +1,70 @@
+# Physical RX replication
+
+**Disposition:** PASS for bounded IQ_EST acquisition and serial integrity on both boards. Source-specific signal attribution, calibrated sensitivity, receiver bandwidth and absolute RF levels remain INCONCLUSIVE.
+
+## Setup and method
+
+On 2026-11-28, both identified ESP8266EX boards were run with RX IQ_EST firmware 0.1.1 and the same bounded owned-source fixture firmware 0.1.1. The source was a hidden, clientless standard 802.11 SoftAP beacon on channel 13 (2,472 MHz), configured with a 0 dBm SDK output-power setting and a 10-second automatic stop. It carried no user payload. The SDK setting is not an EIRP measurement. No custom-PHY transmission or third-party traffic decoding was involved.
+
+Each receiver requested 1,024 complex estimator results at `k=12`, so each result represents a 4,096-conversion IQ_EST window. Receiver and source roles were swapped between runs. The source start and stop acknowledgments were checked, and each receiver reported radio off before framed serial transfer. Both post-run source status checks reported inactive/radio-off. Board A's normal RX 0.1.1 role and Board B's normal TX 0.1.1 role were restored after the experiment; Board B's TX status passed its idle shutdown checks.
+
+## Results
+
+| Measurement | Board A receiver / Board B source | Board B receiver / Board A source |
+|---|---:|---:|
+| Run receipt | [capture](../evidence/physical/rx/board-a-owned-ap-from-b-ch13-k12-20261128T065208Z.capture.json) | [capture](../evidence/physical/rx/board-b-owned-ap-from-a-ch13-k12-20261128T064932Z.capture.json) |
+| Firmware | RX 0.1.1 / AP fixture 0.1.1 | RX 0.1.1 / AP fixture 0.1.1 |
+| Requested / received complex results | 1,024 / 1,024 | 1,024 / 1,024 |
+| Valid / expected frames | 16 / 16 | 16 / 16 |
+| CRC errors / sequence gaps / estimated drops | 0 / 0 / 0 | 0 / 0 / 0 |
+| Median cadence | 8,475 cycles/result; 9,439.528 results/s | 8,475 cycles/result; 9,439.528 results/s |
+| First-to-last estimator duration | 0.108419 s | 0.108419 s |
+| RMS interval jitter | 0.9311% | 0.9311% |
+| Framed host delivery | 92.13 kbit/s over 0.7391 s | 92.13 kbit/s over 0.7391 s |
+| Host command elapsed | 3.433 s | 3.436 s |
+| Analysis | [report](../evidence/physical/rx/board-a-owned-ap-from-b-ch13-k12-20261128T065208Z.analysis.json) | [report](../evidence/physical/rx/board-b-owned-ap-from-a-ch13-k12-20261128T064932Z.analysis.json) |
+
+The repeated cycle count and sample cadence are the replicated result. The relative CF32 RMS values differ (0.00473 on A and 0.00682 on B), but the source board changed with the receiver, and source output, geometry, orientation, multipath and timing were not calibrated or interleaved. Do not interpret that difference as receiver sensitivity or a board-to-board gain result. The estimator codes and CF32 values are relative, dimensionless values; they are not volts, dBm, calibrated noise floor or a raw ADC stream.
+
+The strongest spectral bin was at DC in both short captures. This does not establish an RF-carrier offset or signal detection: the fixture is a beacon with a changing packet waveform, and these brief IQ_EST records are not independently calibrated. No packet payload was decoded. The experiment confirms that both specimens can perform the finite acquisition and deliver a complete framed block under this owned-source condition.
+
+## Reproduction
+
+With the known boards attached to their current ports, and after re-identifying them following any disconnect or enumeration change:
+
+```powershell
+python tools/sdr8266.py rx-info --board A --port COM21
+python tools/sdr8266.py ap-fixture --board B --port COM24 --action status
+python tools/sdr8266.py rx-fixture-capture --board A --port COM21 --source-board B --source-port COM24 --samples 1024 --k 12 --timeout 8
+python tools/sdr8266.py rx-info --board B --port COM24
+python tools/sdr8266.py ap-fixture --board A --port COM21 --action status
+```
+
+Reverse A and B for the reciprocal capture, with RX 0.1.1 on the selected receiver and AP fixture 0.1.1 on the other board. The controller enforces distinct serial ports and identified board aliases, verifies the source startup state, applies a bounded start, runs the finite receiver command, and requests source stop in a `finally` block. Confirm radio-off after each capture. Do not use the AP fixture as a custom-transmission test or make calibrated RF claims from it.
+
+The raw `.s26wire`, `.cf32` and `.cf32.json` files are retained beside the capture receipts. The raw stream hashes are recorded in the receipts; the CF32 sidecars provide the representation and capture metadata.
+
+## Windows workbench finite capture
+
+The Windows GUI now performs a finite receiver capture without taking control of the RF source. Fixture 0.1.2 starts on Board B from the separate CLI session command; that process prints its verified `AP_STARTED` response and holds COM24 open through the capture. The GUI opens only Board A's COM21 receiver port, records the operator's attestation, runs one capture, and loads the resulting CF32 data into the spectrum and waterfall replay view. The external session requests `AP STOP` after 24 seconds, while fixture firmware retains a 30-second automatic stop.
+
+For the 2026-11-28 run, the GUI capture receipt timestamp is 07:24:14.878 UTC. The separate Board B session receipt records `AP_STARTED`, an observed 24,093 ms UART-held interval, and `AP_STOPPED reason=operator radio=off`; the capture timestamp falls inside that acknowledged session. The GUI did not query or write to COM24. These paired receipts support source-on timing during acquisition, but they do not by themselves establish signal-specific detection or calibrated receiver performance.
+
+| Measurement | Result |
+|---|---:|
+| Firmware | RX IQ_EST 0.1.1 / AP fixture 0.1.2 |
+| Requested / received results | 1,024 / 1,024 |
+| Valid / expected frames | 16 / 16 |
+| CRC errors / gaps / estimated drops | 0 / 0 / 0 |
+| Median cadence | 8,475 cycles/result; 9,439.528 results/s |
+| Acquisition interval / RMS interval jitter | 0.108419 s / 0.9311% |
+| Serial frame delivery / framed goodput | 0.73915 s / 92.13 kbit/s |
+| GUI capture command duration | 3.429 s |
+| Relative CF32 RMS | 0.003949 (dimensionless estimator scale) |
+| Strongest bin / median spectrum | DC, −52.31 dBFS / −89.40 dBFS |
+
+Artifacts: [GUI capture receipt](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.capture.json), [analysis](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.analysis.json), [session start/stop receipt](../evidence/physical/rx-source/board-b-ap-fixture-session-20261128T072356Z.json), [CF32 samples](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.cf32), and [framed stream](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.s26wire).
+
+The strongest spectral bin is still DC and the estimator scale remains uncalibrated. The GUI operation therefore qualifies finite capture, framing and replay integration; signal-specific detection, calibrated sensitivity/bandwidth and continuous live streaming remain INCONCLUSIVE or NOT-RUN. The earlier 10-second GUI trial is preserved at [the failed source-timing attempt](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T070645955630Z.capture.json) and [the successful finite capture without a source-session receipt](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T071043846607Z.capture.json); source-on attribution for those trials remains INCONCLUSIVE.
+
+To reproduce the GUI path, run `python tools/sdr8266.py ap-fixture --board B --port COM24 --action session --session-ms 24000` in a separate terminal, wait for `AP_STARTED`, attest to the UART-held session in the workbench dialog, and capture on Board A / COM21. This external CLI session holds the source UART open and performs the explicit stop; it does not grant RF control to the GUI. Use `--action timeout` separately to observe and record the firmware's 30-second shutdown and radio-off readback.

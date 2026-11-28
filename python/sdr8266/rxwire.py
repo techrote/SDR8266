@@ -7,7 +7,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import serial
@@ -149,7 +149,8 @@ def identify_rx(port: str) -> dict[str, Any]:
 
 def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
-               timeout_s: float = 60.0) -> dict[str, Any]:
+               timeout_s: float = 60.0, prepare_receiver: bool = False,
+               before_capture: Callable[[], None] | None = None) -> dict[str, Any]:
     """Capture finite IQ_EST samples after explicit source label and firmware arm."""
     stage = "host-validation"
     capture_started: bool | None = False
@@ -177,10 +178,20 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             info = _rx_info(ser)
             ser.reset_input_buffer()
             stage = "arm-request"
-            ser.write(b"RX ARM OWNED_FIXTURE\n")
-            arm = ser.readline().decode("ascii", errors="replace").strip()
-            if not arm.startswith("RX_ARMED "):
-                raise RuntimeError(f"RX arm rejected: {arm!r}")
+            if prepare_receiver:
+                ser.write(f"RX PREPARE {channel}\n".encode("ascii"))
+                arm = ser.readline().decode("ascii", errors="replace").strip()
+                expected = f"RX_PREPARED channel={channel} window_ms=15000 radio=rx-idle"
+                if arm != expected:
+                    raise RuntimeError(f"RX prepare rejected: {arm!r}")
+            else:
+                ser.write(b"RX ARM OWNED_FIXTURE\n")
+                arm = ser.readline().decode("ascii", errors="replace").strip()
+                if not arm.startswith("RX_ARMED "):
+                    raise RuntimeError(f"RX arm rejected: {arm!r}")
+            if before_capture is not None:
+                stage = "pre-capture-control"
+                before_capture()
             stage = "capture-request"
             # The device may receive all or part of this command even if the
             # host write/response fails, so the state is unknown until RX_BEGIN
@@ -274,6 +285,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "estimator_window_samples": 1 << window_k,
         "estimator_code_scale": "signed estimator i16 = window mean ×64; cf32 = i16/32768; not calibrated RF amplitude",
         "owned_source_label": label,
+        "receiver_prepared_before_capture": prepare_receiver,
         "cycle_counter_cpu_mhz": cpu_mhz,
         "cycle_counter_u32": [int(cycles[0]), int(cycles[-1])],
         "wire_file": wire_path.name,

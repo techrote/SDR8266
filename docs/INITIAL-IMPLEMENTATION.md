@@ -3,7 +3,7 @@
 **Campaign date:** 2026-11-28
 **Branch:** `campaign/initial-implementation`
 **Disposition:** reviewable implementation; no automatic merge.
-**Scope:** two-board foundation/transport replication, physical IQ_EST receive capture from a controlled owned Wi-Fi source, offline DSP, and a replay-first Windows instrument.
+**Scope:** two-board foundation/transport replication, physical IQ_EST receive capture from a controlled owned Wi-Fi source, offline DSP, and a Windows workbench with replay plus finite receiver capture.
 
 ## Hardware identity and preservation
 
@@ -14,7 +14,7 @@
 
 The exact carrier board/module brand and revision are not identifiable from the bridge/chip responses alone. Stable unique chip IDs, MAC addresses, flash IDs, and the original backup hashes are retained in private local storage and intentionally omitted from the repository. Both full-flash backups are outside Git at `C:\cyd-diviner\private-backups\SDR8266\`; each file is 4,194,304 bytes and its SHA-256 was checked against a private manifest. No driver, soldering, OTP, security fuse, or other board was touched. COM22/COM23 ESP32-S3 boards were left alone.
 
-Both boards initially ran foundation diagnostic 0.1.1 with Wi-Fi disabled. After preserving and rechecking the private originals, Board A received the receive-only IQ_EST specimen and Board B the bounded standard-Wi-Fi source fixture. Their most recent one-shot INFO probes identify the intended ESP8266EX devices and report radio `off`. Board B's fixture sends no beacon until `AP START`; its firmware then caps the session at 10 seconds and supports `AP STOP`. The current firmware assignments are also recorded in [`board-a.json`](../evidence/physical/identity/board-a.json) and [`board-b.json`](../evidence/physical/identity/board-b.json). The exact carrier board/module brand and revision remain unknown.
+Both boards initially ran foundation diagnostic 0.1.1 with Wi-Fi disabled. After preserving and rechecking the private originals, Board A received the receive-only IQ_EST specimen and Board B the bounded standard-Wi-Fi source fixture. Their most recent one-shot INFO probes identify the intended ESP8266EX devices and report radio `off`. Board B's fixture sends no beacon until `AP START`; firmware 0.1.1 capped the session at 10 seconds. New fixture 0.1.2 extends that operator-started session to 30 seconds for the GUI handoff and retains `AP STOP` plus an automatic radio-off timeout. The current firmware assignments are also recorded in [`board-a.json`](../evidence/physical/identity/board-a.json) and [`board-b.json`](../evidence/physical/identity/board-b.json). The exact carrier board/module brand and revision remain unknown.
 
 ## Toolchain and firmware
 
@@ -44,7 +44,7 @@ Both boards initially ran foundation diagnostic 0.1.1 with Wi-Fi disabled. After
 - This is a receive-only experimental candidate using the upstream-described ROM IQ_EST calls and sum registers. It is **not** raw ADC FIFO capture. It collects a bounded 64–4096 estimator results, stores one 32-bit cycle count and signed I/Q codes per result, shuts down the radio, then emits CRC-framed serial data.
 - `k=8..12` controls the estimator window `2^k`; `channel=1..13`. The estimator codes are signed window means ×64 according to the reconstructed path; host normalization is only a dimensionless scale. No volts, dBm, sensitivity, calibrated bandwidth, or 40 MS/s stream is claimed.
 - Board A's startup identity check passed before receive acquisition and again after it. It reports 18,936 bytes free heap at startup and radio `off`; the firmware starts disabled, requires an explicit `RX ARM OWNED_FIXTURE`, acquires a finite block, and calls radio-off before serial transfer.
-- The fixed host path `rx-fixture-capture` starts Board B's source while holding its serial connection open, runs an explicit Board A capture on channel 13, and requests source stop in a `finally` path. The source itself is limited to one 10-second hidden, clientless standard Wi-Fi AP session per boot. The configured 0 dBm SDK power limit is not an EIRP measurement.
+- The fixed host path `rx-fixture-capture` starts Board B's source while holding its serial connection open, runs an explicit Board A capture on channel 13, and requests source stop in a `finally` path. Fixture 0.1.1 used a 10-second limit; fixture 0.1.2 uses a 30-second limit for the workbench operator handoff. Both are hidden, clientless standard Wi-Fi AP sessions, one per boot. The configured 0 dBm SDK power limit is not an EIRP measurement.
 
 ### Bounded owned-source fixture 0.1.1
 
@@ -81,9 +81,9 @@ Each successful run moved 262,144 deterministic payload bytes in 1,093 CRC-frame
 
 The two boards share the same bridge class and firmware, but their host paths differ at 921,600 baud: Board B completed two clean 8N2 runs while Board A failed the identity transition twice. This is a path-specific result, not evidence that every CH340 board supports 921,600. The 1.5 Mbps Board B failure restored the target to 115200; a subsequent INFO handshake passed. Successful 115,200–460,800 runs showed no heap loss in before/after INFO reports. Receipts and raw streams are in [`evidence/physical/transport`](../evidence/physical/transport). The stream is deterministic diagnostic data, not I/Q.
 
-## Transmission authorization and regulatory scope
+## Transmission authorization and regulatory scope at initial handover
 
-On 2026-11-28 the owner authorized receive capture and custom transmission restricted to low-power operation in the 2.4 GHz ISM band. No custom-PHY transmission has been physically executed. The AP source above is ordinary standard Wi-Fi and does not exercise that custom transmission path. Current Ofcom IR2030 includes different power, power-density and interference-mitigation conditions for 2.4 GHz wideband-data and SRD equipment; a frequency allocation or software power setting alone does not qualify a modified PHY. A second ESP8266 provides functional relative detection evidence only, not calibrated EIRP or an independent spectral-mask measurement. See [Ofcom IR2030](https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf).
+On 2026-11-28 the owner authorized receive capture and custom transmission restricted to low-power operation in the 2.4 GHz ISM band. At the time of this initial handover, no custom-PHY transmission had been physically executed. The AP source above was ordinary standard Wi-Fi and did not exercise that custom transmission path. Current Ofcom IR2030 includes category-specific power, power-density and spectrum-access conditions; a band allocation or software power setting alone does not qualify a modified PHY. See the current [Ofcom IR2030](https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf).
 
 ## DSP, modem, and waveform evidence
 
@@ -148,7 +148,57 @@ Use `com24-original-4m.bin` only after positively reidentifying Board B. Verify 
 2. Repeat the controlled RX capture with a second owned-source level/geometry condition only after the measurement method is defined; retain the 0 dBm setting as relative, not calibrated.
 3. Characterize estimator response, DC, repeatability, frequency offsets, clipping, images and thermal behavior without decoding third-party traffic.
 4. Replicate RX acquisition on Board B or reverse A/B roles to measure board-to-board cadence and relative noise.
-5. Improve the Windows workbench so it opens the physical CF32 capture and clearly identifies its estimator scale, cadence, gaps and limitations.
+5. Extend the Windows workbench from bounded finite capture to an optional measured live block stream only after receiver transport deadlines, buffering and cancellation have separate evidence.
 6. Continue issue #5's bounded custom-PHY work under the owner's low-power 2.4 GHz ISM authorization; separate offline modeling, fail-closed interlock qualification and physical functional detection. Do not claim calibrated power or compliance from the peer receiver.
 7. Exercise physical two-board link only after the TX specimen and receive-side detector are characterized, and report it as a functional link rather than a compliance measurement.
 8. Add matched comparison data only when same-condition ESP8266 and ESP32-family captures and configurations exist.
+
+## Campaign continuation — 2026-11-28 06:24 UTC
+
+This section updates the point-in-time initial handover above; its earlier qualification matrix remains a record of the first tranche.
+
+- Board A runs `sdr8266-rx-iqest` 0.1.1, with the bounded receive-prepare state. Its image is 280,128 bytes, SHA-256 `5541DC6652A77E18B77596EC6CFD0FAD847BDCC6A17E37097A14E02B4FE2AE5F`.
+- Board B currently runs `sdr8266-tx-toneburst` 0.1.1. It starts radio-off and provides one explicit, fixed, gated tone command on channel 1 / 2412 MHz. Its image is 278,048 bytes, SHA-256 `C958AE81D2EE328EFA504288573A59FC5610B483F02B0BC0F655737C4167A092`.
+- The RX and TX images were built from pinned ESP8266 dependencies, checksum-validated, written with esptool verification, and boot-checked. Original full-flash backups remain private and verified.
+- Three matched receiver-off baselines and three active receiver-prepared toneburst captures on TX 0.1.0 had 64/64 valid frames each, zero CRC errors or sequence gaps, and a minimum 19.6118× complex-RMS increase (25.8503 dB relative). The receiver contrast is not interleaved and did not exclude gain/AGC or unrelated channel changes; the post-capture stop came after the pattern had ended.
+- TX 0.1.1 then passed one back-to-back START/ESTOP run: firmware reported `previous_active=1` and `previous_gate_active=1`, passed gate/PBUS/manual-mode/Wi-Fi shutdown checks and reported final radio-off. The ROM TX-clock state has no readback. The 100 ms gate callback uses an ESP8266 SDK timer, not a separate hardware timer.
+- These runs qualify relative receiver RMS contrast and the target's firmware-observed gate-stop sequence under these conditions. They do not measure RF power, EIRP, spectrum, occupied bandwidth or compliance; the physical link is not a data link.
+- The detailed raw record is [TX-PHYSICAL-TEST.md](TX-PHYSICAL-TEST.md); machine receipts are the [three-run comparison](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T062419Z.comparison.json) and the [active-gate stop check](../evidence/physical/tx/board-b-active-estop-20261128T064132Z.json).
+
+The first TX 0.1.1 status check failed closed because a force-sleep helper returned false even while Wi-Fi mode and the tone gate read back off; the failure receipt is retained, and no START was issued. The check was corrected to use Wi-Fi mode readback for the firmware-off state while recording the helper return separately. Current Board A RX and Board B TX status checks pass.
+
+The next board experiment is matched IQ_EST receiver replication on Board B using the owned standard-Wi-Fi fixture on Board A, with each board's idle baseline and cadence recorded. Issue #7 remains replay-first: add live finite capture only after a device-selected, owner-fixture-only interaction path is designed and exercised. Issue #6 remains NOT-RUN physically; tone detection is not framed modem traffic.
+
+## Campaign continuation — 2026-11-28 07:30 UTC
+
+This continuation supersedes the earlier “next board experiment” and replay-first statements above. It records the subsequent finite-capture and AP-fixture work; it does not change the initial handover's historical measurements.
+
+- Board A is running RX IQ_EST 0.1.1 and reports radio-off outside capture. Board B has been restored to TX toneburst 0.1.1 and reports radio-off with its gate, PBUS teardown, manual mode, and Wi-Fi shutdown checks passing. The Board B restore used the checksum-validated 278,048-byte image and esptool's write hash verification. Its original 4 MiB backup still matches the private manifest.
+- The current two-board assignment and sanitized one-shot status receipts are summarized in [board-roles-20261128T073240Z.json](../evidence/physical/identity/board-roles-20261128T073240Z.json); the original unique device identifiers and backup digests remain private.
+- New AP fixture 0.1.2 builds for the pinned ESP8266 target at 274,208 bytes, SHA-256 `39BA23C333B5265D504B8AB052E13B6928F0007177B3E6678157928005DC6955`. It is radio-off at startup, supports explicit start/stop, and limits the standard channel-13 beacon session to 30 seconds with the core power-limit setting at 0 dBm. That setting is not a measured EIRP.
+- The physical `timeout` check on Board B observed `AP_STARTED`, then `AP_STOPPED reason=timeout radio=off` after 30,093 ms; the follow-up INFO readback reported radio off. See [the timeout receipt](../evidence/physical/rx-source/board-b-ap-fixture-timeout-20261128T072801Z.json). Board B was then restored to TX firmware and its idle status passed.
+- Issue #7 now performs a finite receiver-only capture directly from the Windows workbench. The external AP session held the source UART open for 24,093 ms and acknowledged both start and explicit stop; the GUI touched only Board A/COM21. The capture timestamp fell within that externally receipted interval. It returned 1,024/1,024 results, 16/16 valid frames, zero CRC/gaps/drops, 8,475 cycles/result, 9,439.528 results/s and 92.13 kbit/s framed transfer. The spectrum/waterfall loaded from the measured block. This is PASS for finite capture/replay integration; source-specific RF detection, calibrated performance and continuous streaming remain INCONCLUSIVE or NOT-RUN.
+- The [GUI capture receipt](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.capture.json), [analysis](../evidence/physical/rx/workbench-board-a-owned-ap-from-b-ch13-k12-20261128T072414878488Z.analysis.json), and [source session receipt](../evidence/physical/rx-source/board-b-ap-fixture-session-20261128T072356Z.json) cross-reference the physical run. The CF32 RMS and spectrum values are dimensionless IQ_EST outputs, not calibrated RF amplitude. No packet data were decoded.
+- The workbench now directs the operator to run `ap-fixture --action session --session-ms 24000` separately. That command prints `AP_STARTED`, keeps the source UART open while the GUI operates only the receiver, sends `AP STOP` after the bounded session, and relies on the board's 30-second timer if the host path fails.
+
+### Current issue disposition update
+
+| Issue | Current disposition | Next evidence gate |
+|---|---|---|
+| #2 Foundation | PASS for identity, backup, pinned builds and measured serial performance on both boards | Retain device-port reidentification in every recovery procedure |
+| #3 RX | PASS for finite IQ_EST framing/cadence replication and GUI capture on A; calibrated performance/signal-specific detection INCONCLUSIVE | Interleave source-on/off baselines; quantify estimator response and board variation without third-party traffic |
+| #4 DSP | PASS for deterministic offline modulation/demodulation and audio quality gates | Continue algorithm edge cases and latency/memory measurements |
+| #5 TX | PASS for bounded fixed-tone relative detection and one active-gate ESTOP; RF power/spectrum/compliance INCONCLUSIVE | Improve independent detection/interleaving and inspect credible upstream modulation mechanisms before claiming modes |
+| #6 Link | PASS only for synthetic BPSK; physical framed link NOT-RUN | Develop receive-side frame detector and offline-to-target fixed-point path before a bounded A/B payload experiment |
+| #7 Workbench | PASS for replay/DSP plus finite physical capture; continuous stream NOT-RUN | Measure UI queueing and receiver block cancellation before adding streaming |
+| #8 Compare | NOT-RUN as a matched workload | Capture same-fixture, same-analysis ESP32-family evidence before quantitative comparison |
+
+## Campaign continuation — 2026-11-28 07:45 UTC
+
+This section supersedes the 07:30 Issue #8 row: the comparison is now PARTIAL, with external physical S3 data replayed locally. It remains a source-scoped comparison, not a matched platform benchmark.
+
+- The comparison uses the read-only owner capture at [cyd-diviner revision `771064d`](https://github.com/techrote/cyd-diviner/tree/771064d419c4391f8252a31107606f4a801e8186). Its 23 ksymbol/s cohort produced three finite two-second ESP32-S3 captures at configured 16 MS/s input / 128 decimation (125 k complex samples/s). Each delivered 250,126–250,128 samples across 489 valid IQ frames, with zero CRC errors, gaps or target drops. The hashed archive and per-run source manifests are recorded in the [comparison receipt](../evidence/comparison/esp8266-vs-esp32s3-20261128.json); raw S3 data remains in the related project.
+- `python tools/sdr8266.py import-s3-i8` now validates paired integrity/erasure metadata, checks zero gaps and clean finite termination, converts signed `I,-Q` to canonical CF32 `I,Q`, and records input/output SHA-256. Gap-placeholder captures fail closed. Four importer tests plus one metadata-consistency test pass.
+- The clean 250,126-sample S3 capture imported and passed full-record analysis; converted output hash is `95BF8E40430EEB84BB8D5C1AF298F0FDD1AEDCD45C9F438E701EA2F430651487`. The 250 kS/s S3 calibration cohort also retains a counterexample: 245,248 missing samples and 450 gap events in its first two-second run.
+- The measured S3 125 kS/s and ESP8266 9.44 k estimator results/s are not directly comparable. ESP8266 outputs one estimator window statistic per 4,096 internal conversions; the S3 output is decimated signed-eight-bit I/Q. Neither result establishes calibrated RF bandwidth or sensitivity.
+- Same-stimulus receive response, matched transport, calibrated RF metrics, and identical on-target DSP/heap benchmarks remain NOT-RUN. See [COMPARATIVE-INVESTIGATION.md](COMPARATIVE-INVESTIGATION.md) for boundaries, exact comparison table, replay instructions and continuation gates.

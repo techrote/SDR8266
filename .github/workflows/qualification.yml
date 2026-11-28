@@ -46,6 +46,9 @@ jobs:
       - name: Build bounded owned-source fixture
         working-directory: specimens/ap-fixture
         run: pio run
+      - name: Build fail-closed native TX toneburst candidate
+        working-directory: specimens/tx
+        run: pio run
       - name: Validate images and create receipts
         run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
       - uses: actions/upload-artifact@v4

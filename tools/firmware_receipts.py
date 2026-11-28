@@ -19,6 +19,7 @@ TARGETS = (
     ("foundation", "diag", "foundation"),
     ("rx", "rx", "rx-iqest"),
     ("ap-fixture", "apfixture", "ap-fixture"),
+    ("tx", "toneburst", "tx-toneburst"),
 )
 
 

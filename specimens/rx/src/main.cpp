@@ -51,6 +51,7 @@ static_assert(sizeof(IqRecord) == 8, "IQ record must stay 8 bytes");
 
 static IqRecord captureBuffer[kMaxSamples];
 static bool radioActive = false;
+static uint8_t radioChannel = 0;
 static bool rxArmed = false;
 static uint32_t armDeadlineMs = 0;
 
@@ -92,6 +93,7 @@ void printInfo(const char *type) {
 void radioOff() {
   rxArmed = false;
   radioActive = false;
+  radioChannel = 0;
   WiFi.mode(WIFI_OFF);
   WiFi.forceSleepBegin();
   delay(3);
@@ -107,11 +109,12 @@ bool radioReceiveOnly(uint8_t channel) {
   if (!wifi_set_channel(channel)) return false;
   delay(40);
   radioActive = true;
+  radioChannel = channel;
   return true;
 }
 
 bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
-  if (!radioReceiveOnly(channel)) {
+  if ((!radioActive || radioChannel != channel) && !radioReceiveOnly(channel)) {
     radioOff();
     Serial.println("ERR RX_PHY_INIT");
     return false;
@@ -178,6 +181,25 @@ void handleCommand(String command) {
     armDeadlineMs = millis() + kArmWindowMs;
     Serial.printf("RX_ARMED window_ms=%lu fixture_ack=required\n",
                   static_cast<unsigned long>(kArmWindowMs));
+    return;
+  }
+  if (command.startsWith("RX PREPARE ")) {
+    unsigned channel = 0;
+    if (sscanf(command.c_str() + 11, "%u", &channel) != 1 ||
+        channel < 1 || channel > 13) {
+      radioOff();
+      Serial.println("ERR RX_PREPARE_RANGE channel=1..13");
+      return;
+    }
+    rxArmed = true;
+    armDeadlineMs = millis() + kArmWindowMs;
+    if (!radioReceiveOnly(static_cast<uint8_t>(channel))) {
+      radioOff();
+      Serial.println("ERR RX_PREPARE_PHY");
+      return;
+    }
+    Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle\n",
+                  channel, static_cast<unsigned long>(kArmWindowMs));
     return;
   }
   if (command == "RX DISARM") {

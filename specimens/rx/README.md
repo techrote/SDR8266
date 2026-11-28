@@ -30,7 +30,13 @@ physically tested in this campaign while no controlled RF source is available.
 
 The ARM text is an operator checkpoint, not a technical proof of source identity.
 The host tool requires a nonempty source label and keeps exact identity/source
-metadata in the capture receipt.
+metadata in the capture receipt. Physical finite captures using the bounded,
+owner-controlled standard-Wi-Fi fixture passed on both campaign boards at
+9,439.528 IQ_EST results/s for `k=12`; see
+[`RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md). This result qualifies
+finite acquisition and framing only. Source attribution, calibrated sensitivity,
+absolute RF level, wideband performance and continuous streaming remain
+unqualified.
 
 ## Sample meaning and wire format
 
@@ -43,8 +49,11 @@ records one 32-bit ESP cycle counter per I/Q pair. Frames are `S26B`, kind 2,
 frame or sample is visible to the host; cycle-counter differences establish the
 observed cadence after physical capture.
 
-No physical capture has been executed: channel cadence, effective I/Q rate,
-noise, DC, image response, frequency stability and host-delivered RX goodput are
-all BLOCKED pending an authorized owned RF stimulus. The reported upstream
-40 MS/s internal ADC rate and approximate 35.7 k complex samples/s at `k=10`
-remain EXTERNAL findings until this board is tested with such a source.
+The two-board physical captures observed exactly 8,475 CPU cycles per IQ_EST
+result and 9,439.528 results/s at `k=12` on both boards; the 8,512-byte framed
+block arrived at approximately 92.13 kbit/s with no observed gaps or CRC
+errors. These finite owned-source captures do not qualify calibrated noise,
+DC, image response, frequency stability, source-specific detection, continuous
+acquisition or continuous host goodput. The reported upstream 40 MS/s internal
+ADC rate and approximate 35.7 k complex results/s at `k=10` remain EXTERNAL
+findings and must not be conflated with the measured IQ_EST output cadence.
