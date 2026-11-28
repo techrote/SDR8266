@@ -1,8 +1,9 @@
-// Bounded ESP8266 internal test-tone experiment, off at reset.
+// Bounded ESP8266 internal test-tone experiments, off at reset.
 // Method provenance: upstream SP8ESA/ESP8266_2.4GHz_SSB_TRX at a5bc0f3
 // describes the internal test-tone register and ROM TX controls; its PHY
 // sequence is based on kaboom748/esp8266_WLAN_PHY at 33fd145 (MIT). This
-// specimen independently implements only a fixed, short gated tone burst.
+// specimen independently implements a fixed toneburst and finite OOK frame
+// using the tone slot's digital scale field and gate.
 
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
@@ -18,11 +19,20 @@ constexpr uint8_t kChannel = 1;
 constexpr uint16_t kCenterMHz = 2412;
 constexpr uint16_t kToneCode = 0;
 constexpr uint8_t kAsk = 63;
-constexpr uint8_t kAnalogScaleCode = 0;
+constexpr uint8_t kAnalogScaleCode = 127;
 constexpr uint8_t kPulseCount = 4;
 constexpr uint16_t kPulseMs = 10;
 constexpr uint16_t kGapMs = 10;
-constexpr uint16_t kSdkTimerGateDeadlineMs = 100;
+constexpr uint16_t kToneburstHardDeadlineMs = 100;
+constexpr uint16_t kAskFrameHardDeadlineMs = 1400;
+constexpr uint16_t kAskSymbolMs = 30;
+constexpr uint32_t kAskSymbolUs = static_cast<uint32_t>(kAskSymbolMs) * 1000u;
+constexpr uint32_t kAskFrameDurationUs = 1200000u;
+constexpr uint32_t kMaxAskSymbolLatenessUs = 500u;
+constexpr uint8_t kAskFrame[] = {0x55, 0xD3, 0x01, 0xA5, 0xF5};
+constexpr uint8_t kAskFrameBitCount = sizeof(kAskFrame) * 8u;
+constexpr uint8_t kAskMark = 127;
+constexpr uint8_t kAskSpace = 128;  // sentinel: tone gate off
 constexpr uint32_t kArmWindowMs = 5000;
 constexpr uint32_t kGateMask = 0x00040000u;
 constexpr uint32_t kKMask = 0x000003FFu;
@@ -62,6 +72,13 @@ uint8_t analogScaleReturnCode = 0;
 uint32_t armDeadlineMs = 0;
 uint32_t pulseDeadlineMs = 0;
 uint32_t txStartedMs = 0;
+enum class TxMode : uint8_t { kNone, kToneburst, kOokFrame };
+TxMode txMode = TxMode::kNone;
+uint32_t askFrameStartedUs = 0;
+uint32_t askFrameSymbolUpdates = 0;
+uint32_t askFrameMaxSymbolLatenessUs = 0;
+uint8_t askFrameBitIndex = 0;
+uint8_t askFrameBitsStarted = 0;
 
 inline void memw() { __asm__ volatile("memw" ::: "memory"); }
 inline uint32_t readRegister(uint32_t address) {
@@ -75,6 +92,10 @@ inline uint8_t askCode(uint8_t ask) {
   return static_cast<uint8_t>(0u - ask);
 }
 
+inline bool askFrameBit(uint8_t index) {
+  return ((kAskFrame[index / 8u] >> (7u - (index % 8u))) & 1u) != 0;
+}
+
 bool setGate(bool enabled) {
   if (!phyReady && enabled) return false;
   uint32_t value = readRegister(kTone1);
@@ -83,6 +104,24 @@ bool setGate(bool enabled) {
   memw();
   gateActive = (readRegister(kTone1) & kGateMask) != 0;
   return gateActive == enabled;
+}
+
+bool setAskLevel(uint8_t ask) {
+  if (!phyReady) return false;
+  uint32_t value = readRegister(kTone1);
+  value = (value & ~(kScaleMask | kGateMask)) |
+          (static_cast<uint32_t>(askCode(ask)) << kScaleShift) |
+          kGateMask;
+  writeRegister(kTone1, value);
+  memw();
+  const uint32_t actual = readRegister(kTone1);
+  gateActive = (actual & kGateMask) != 0;
+  const uint32_t expected = (static_cast<uint32_t>(askCode(ask)) << kScaleShift) | kGateMask;
+  return (actual & (kScaleMask | kGateMask)) == expected;
+}
+
+bool setAskFrameBit(uint8_t index) {
+  return askFrameBit(index) ? setAskLevel(kAskMark) : setGate(false);
 }
 
 bool clearToneGate() {
@@ -222,6 +261,7 @@ bool radioOff() {
     ok = manualModeOffReadback && ok;
   }
   txActive = false;
+  txMode = TxMode::kNone;
   pulseOn = false;
   sdkTimerGate.detach();
   sdkTimerGateFired = false;
@@ -242,23 +282,32 @@ bool radioOff() {
 bool stopTx(const char *reason) {
   const bool wasActive = txActive;
   const bool previousGateActive = gateActive;
+  const char *mode = txMode == TxMode::kOokFrame ? "fixed-ook-frame" :
+                     txMode == TxMode::kToneburst ? "toneburst" : "none";
+  const uint8_t frameBitsStarted = askFrameBitsStarted;
+  const uint32_t frameSymbolUpdates = askFrameSymbolUpdates;
+  const uint32_t frameMaxSymbolLatenessUs = askFrameMaxSymbolLatenessUs;
   const bool offOk = radioOff();
   Serial.printf("TX_STOPPED reason=%s radio=%s shutdown_checks_passed=%u gate_off_readback=%u "
                 "pbus_teardown_ok=%u manual_mode_off_readback=%u wifi_off_readback=%u "
                 "tx_clock_disable_issued=%u tx_clock_readback=false previous_active=%u "
-                "previous_gate_active=%u\n",
+                "previous_gate_active=%u tx_mode=%s frame_bits_started=%u frame_symbol_updates=%lu "
+                "frame_max_symbol_lateness_us=%lu\n",
                 reason, offOk ? "off" : "fault", offOk ? 1u : 0u,
                 toneGateOffReadback ? 1u : 0u, pbusTeardownOk ? 1u : 0u,
                 manualModeOffReadback ? 1u : 0u, wifiOffReadback ? 1u : 0u,
                 txClockDisableIssued ? 1u : 0u, wasActive ? 1u : 0u,
-                previousGateActive ? 1u : 0u);
+                previousGateActive ? 1u : 0u, mode, frameBitsStarted,
+                static_cast<unsigned long>(frameSymbolUpdates),
+                static_cast<unsigned long>(frameMaxSymbolLatenessUs));
   return offOk;
 }
 
 void printInfo(const char *type) {
   const char *state = txActive ? "tx" : txArmed ? "armed" : shutdownChecksPassed ? "off" : "fault";
-  Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-toneburst\","
+  Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-fixed-2412\","
                 "\"version\":\"%s\",\"protocol\":1,\"chip\":\"ESP8266EX\","
+                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame\","
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u,"
                 "\"radio\":\"%s\",\"channel\":%u,\"center_mhz\":%u,"
                 "\"tx_window_ms\":%u,\"ask\":%u,\"apwr_code\":%u,"
@@ -270,7 +319,9 @@ void printInfo(const char *type) {
                 type, SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
                 ESP.getFreeHeap(), state, txActive || txArmed ? kChannel : 0,
                 txActive || txArmed ? kCenterMHz : 0,
-                txActive ? kSdkTimerGateDeadlineMs : 0, kAsk, kAnalogScaleCode,
+                txActive ? (txMode == TxMode::kOokFrame ? kAskFrameHardDeadlineMs
+                                                        : kToneburstHardDeadlineMs) : 0,
+                kAsk, kAnalogScaleCode,
                 shutdownChecksPassed ? "true" : "false",
                 toneGateOffReadback ? "true" : "false",
                 pbusTeardownOk ? "true" : "false",
@@ -311,7 +362,7 @@ void armTx() {
                 static_cast<unsigned long>(kArmWindowMs));
 }
 
-void startTx() {
+void startTx(bool fixedFrame) {
   if (!txArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
     const bool offOk = radioOff();
     (void)offOk;
@@ -343,21 +394,49 @@ void startTx() {
   }
 
   txActive = true;
+  txMode = fixedFrame ? TxMode::kOokFrame : TxMode::kToneburst;
   pulseIndex = 0;
   pulseOn = false;
   sdkTimerGateFired = false;
   pulseDeadlineMs = millis();
-  txStartedMs = pulseDeadlineMs;
-  // The host receives the acknowledgement before the gate is opened. The
-  // The 100 ms SDK timer callback also clears the tone gate if the main loop
-  // stalls; it is not a separately verified hardware timer.
-  Serial.printf("TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=%u "
-                "channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
-                "analog_scale_return_code=%u measured_rf_power=false\n",
-                kSdkTimerGateDeadlineMs, kChannel, kCenterMHz, kToneCode, kAsk,
-                kAnalogScaleCode, analogScaleReturnCode);
+  askFrameSymbolUpdates = 0;
+  askFrameMaxSymbolLatenessUs = 0;
+  askFrameBitIndex = 0;
+  askFrameBitsStarted = 0;
+  if (fixedFrame) {
+    Serial.printf("TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=%u "
+                  "symbol_ms=%u ask_mark=%u ask_space=%u space_gate=off gate=OOK "
+                  "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
+                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u "
+                  "analog_scale_return_code=%u measured_rf_power=false\n",
+                  kAskFrameBitCount, kAskSymbolMs, kAskMark, kAskSpace,
+                  static_cast<unsigned long>(kMaxAskSymbolLatenessUs),
+                  kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
+                  kAnalogScaleCode, analogScaleReturnCode);
+  } else {
+    Serial.printf("TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=%u "
+                  "channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
+                  "analog_scale_return_code=%u measured_rf_power=false\n",
+                  kToneburstHardDeadlineMs, kChannel, kCenterMHz, kToneCode, kAsk,
+                  kAnalogScaleCode, analogScaleReturnCode);
+  }
   Serial.flush();
-  sdkTimerGate.once_ms(kSdkTimerGateDeadlineMs, hardGateOff);
+  // Start both software and SDK hard-stop intervals after the host ACK is
+  // physically drained, so each bounded waveform keeps its hard-stop margin.
+  if (fixedFrame) {
+    if (!setAskFrameBit(0)) {
+      const bool offOk = stopTx("frame-initial-level-readback-failure");
+      (void)offOk;
+      return;
+    }
+    askFrameStartedUs = micros();
+    askFrameBitsStarted = 1;
+    txStartedMs = millis();
+    sdkTimerGate.once_ms(kAskFrameHardDeadlineMs, hardGateOff);
+    return;
+  }
+  txStartedMs = millis();
+  sdkTimerGate.once_ms(kToneburstHardDeadlineMs, hardGateOff);
   pulseOn = true;
   pulseDeadlineMs = millis() + kPulseMs;
   if (!setGate(true)) {
@@ -367,8 +446,8 @@ void startTx() {
 }
 
 void updateBurst() {
-  if (!txActive) return;
-  if (sdkTimerGateFired || static_cast<uint32_t>(millis() - txStartedMs) >= kSdkTimerGateDeadlineMs) {
+  if (!txActive || txMode != TxMode::kToneburst) return;
+  if (sdkTimerGateFired || static_cast<uint32_t>(millis() - txStartedMs) >= kToneburstHardDeadlineMs) {
     stopTx("hard-timeout");
     return;
   }
@@ -397,6 +476,40 @@ void updateBurst() {
   }
 }
 
+void updateAskFrame() {
+  if (!txActive || txMode != TxMode::kOokFrame) return;
+  const uint32_t elapsedUs = static_cast<uint32_t>(micros() - askFrameStartedUs);
+  if (elapsedUs >= kAskFrameDurationUs) {
+    if (elapsedUs - kAskFrameDurationUs > kMaxAskSymbolLatenessUs) {
+      stopTx("frame-timing-overrun");
+    } else {
+      stopTx("frame-complete");
+    }
+    return;
+  }
+  if (sdkTimerGateFired || static_cast<uint32_t>(millis() - txStartedMs) >= kAskFrameHardDeadlineMs) {
+    stopTx("hard-timeout");
+    return;
+  }
+  const uint8_t bitIndex = static_cast<uint8_t>(elapsedUs / kAskSymbolUs);
+  if (bitIndex == askFrameBitIndex) return;
+  const uint32_t symbolLatenessUs = elapsedUs % kAskSymbolUs;
+  if (symbolLatenessUs > kMaxAskSymbolLatenessUs) {
+    stopTx("frame-timing-overrun");
+    return;
+  }
+  if (!setAskFrameBit(bitIndex)) {
+    stopTx("frame-level-readback-failure");
+    return;
+  }
+  askFrameBitIndex = bitIndex;
+  ++askFrameSymbolUpdates;
+  ++askFrameBitsStarted;
+  if (symbolLatenessUs > askFrameMaxSymbolLatenessUs) {
+    askFrameMaxSymbolLatenessUs = symbolLatenessUs;
+  }
+}
+
 void handleCommand(String command) {
   command.trim();
   if (command == "INFO") {
@@ -404,7 +517,9 @@ void handleCommand(String command) {
   } else if (command == "TX ARM LOW_POWER_ISM_2412") {
     armTx();
   } else if (command == "TX START") {
-    startTx();
+    startTx(false);
+  } else if (command == "TX START ASK_FRAME") {
+    startTx(true);
   } else if (command == "TX STOP" || command == "TX ESTOP") {
     const bool offOk = stopTx(command == "TX ESTOP" ? "emergency-stop" : "operator-stop");
     if (!offOk) Serial.println("ERR TX_SHUTDOWN_UNVERIFIED radio=fault");
@@ -447,5 +562,10 @@ void loop() {
     handleCommand(Serial.readStringUntil('\n'));
   }
   updateBurst();
-  delay(1);
+  updateAskFrame();
+  if (txActive && txMode == TxMode::kOokFrame) {
+    yield();
+  } else {
+    delay(1);
+  }
 }

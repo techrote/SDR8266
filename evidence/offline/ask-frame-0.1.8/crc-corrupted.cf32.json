@@ -1,0 +1,15 @@
+{
+  "capture_mode": "synthetic-fixed-ook-frame",
+  "case": "crc-corrupted",
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 1.2605042016806722,
+  "fixed_frame_hex": "55d301a5f5",
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "rf_hardware_used": false,
+  "sample_count": 45000,
+  "sample_rate_hz": 35700.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude"
+}

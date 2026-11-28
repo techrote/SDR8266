@@ -1,0 +1,21 @@
+{
+  "bytes": 282400,
+  "claim_class": "TARGET-BUILD",
+  "created_utc": "2026-11-28T18:36:41.251915+00:00",
+  "firmware_file": "sdr8266-rx-iqest-0.1.8.bin",
+  "image_header_and_checksum": "PASS",
+  "platformio_core": "6.2.0",
+  "result": "PASS",
+  "settings": {
+    "board_profile": "esp12e",
+    "cpu_hz": "80000000L",
+    "flash_hz": "40000000L",
+    "flash_mode": "dout",
+    "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+    "platform": "espressif8266@4.2.1"
+  },
+  "sha256": "C68B236DEC084D6030C79CE6F09EC7D36E0B80B8EED7C3E03A0D3B7779C3C7EE",
+  "specimen": "rx-iqest-0.1.8",
+  "standalone_esptool": "4.14.0",
+  "xtensa_toolchain_pin": "toolchain-xtensa@2.100300.220621"
+}

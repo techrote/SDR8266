@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import time
 from pathlib import Path
@@ -13,18 +14,28 @@ import serial
 
 from .artifacts import append_suffix
 from .formats import read_cf32
+from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
+                  decode_ask_envelope, decode_ask_frame)
 from .rxwire import RxCaptureAttemptError, capture_rx
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
 
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
 _START_COMMAND = b"TX START\n"
+_ASK_START_COMMAND = b"TX START ASK_FRAME\n"
 _ESTOP_COMMAND = b"TX ESTOP\n"
-_ARM_ACK = "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed"
+_ARM_ACK = "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed"
 _START_PREFIX = (
     "TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 "
-    "center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code="
+    "center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code="
 )
 _STOP_PREFIX = "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 "
+_ASK_START_PREFIX = (
+    "TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
+    "ask_mark=127 ask_space=128 space_gate=off gate=OOK max_symbol_lateness_us=500 "
+    "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=127 "
+    "analog_scale_return_code="
+)
+_FRAME_STOP_PREFIX = "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
 
 
 def _safe_shutdown(info: dict[str, Any]) -> bool:
@@ -38,13 +49,32 @@ def _safe_shutdown(info: dict[str, Any]) -> bool:
             and info.get("tx_clock_readback") is False)
 
 
-def _shutdown_response_passed(line: str) -> bool:
+def _shutdown_fields_passed(line: str) -> bool:
     required = (
         "radio=off", "shutdown_checks_passed=1", "gate_off_readback=1",
         "pbus_teardown_ok=1", "manual_mode_off_readback=1", "wifi_off_readback=1",
         "tx_clock_disable_issued=1", "tx_clock_readback=false",
     )
-    return line.startswith(_STOP_PREFIX) and all(token in line for token in required)
+    return line.startswith("TX_STOPPED ") and all(token in line for token in required)
+
+
+def _shutdown_response_passed(line: str) -> bool:
+    return line.startswith(_STOP_PREFIX) and _shutdown_fields_passed(line)
+
+
+def _frame_completion_passed(line: str) -> bool:
+    if not (line.startswith(_FRAME_STOP_PREFIX) and _shutdown_fields_passed(line)):
+        return False
+    fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
+    try:
+        return (fields.get("tx_mode") == "fixed-ook-frame"
+                and fields.get("previous_active") == "1"
+                and fields.get("previous_gate_active") == "1"
+                and fields.get("frame_bits_started") == "40"
+                and fields.get("frame_symbol_updates") == "39"
+                and int(fields.get("frame_max_symbol_lateness_us", "-1")) <= 500)
+    except ValueError:
+        return False
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -81,10 +111,18 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 continue
             if info.get("type") not in {"hello", "info"}:
                 continue
-            if info.get("firmware") != "sdr8266-tx-toneburst":
-                raise RuntimeError("connected firmware is not the bounded TX toneburst specimen")
-            if info.get("version") != "0.1.1":
-                raise RuntimeError("TX toneburst firmware version is not the reviewed 0.1.1 build")
+            firmware_version = (info.get("firmware"), info.get("version"))
+            if firmware_version not in {
+                ("sdr8266-tx-toneburst", "0.1.1"),
+                ("sdr8266-tx-fixed-2412", "0.1.2"),
+                ("sdr8266-tx-fixed-2412", "0.1.3"),
+                ("sdr8266-tx-fixed-2412", "0.1.4"),
+                ("sdr8266-tx-fixed-2412", "0.1.5"),
+                ("sdr8266-tx-fixed-2412", "0.1.6"),
+                ("sdr8266-tx-fixed-2412", "0.1.7"),
+                ("sdr8266-tx-fixed-2412", "0.1.8"),
+            }:
+                raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
                 raise RuntimeError("TX specimen did not identify as ESP8266EX")
             if info.get("radio") not in {"off", "armed", "tx", "fault"}:
@@ -117,6 +155,50 @@ def _capture_metrics(prefix: Path) -> dict[str, float]:
         "mean_magnitude_relative": float(abs(mean_iq)),
         "p95_magnitude_relative": float(np.percentile(np.abs(iq), 95)),
     }
+
+
+def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
+                        prefix: Path, capture_receipt: dict[str, Any]
+                        ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Decode IQ magnitude and, when present, the independently stored E4 series."""
+    decodes = {
+        "complex_iq_magnitude": decode_ask_frame(
+            iq, float(iq_metadata["sample_rate_hz"])
+        )
+    }
+    e4_receipt = capture_receipt.get("e4_series")
+    if isinstance(e4_receipt, dict):
+        e4_path = append_suffix(prefix, ".e4u32")
+        e4_meta_path = append_suffix(prefix, ".e4u32.json")
+        e4_raw = e4_path.read_bytes()
+        e4_meta_raw = e4_meta_path.read_bytes()
+        if hashlib.sha256(e4_raw).hexdigest() != e4_receipt.get("raw_sha256"):
+            raise ValueError("E4 ASK input hash does not match the capture receipt")
+        if hashlib.sha256(e4_meta_raw).hexdigest() != e4_receipt.get("metadata_sha256"):
+            raise ValueError("E4 ASK metadata hash does not match the capture receipt")
+        e4_metadata = json.loads(e4_meta_raw)
+        e4_values = np.frombuffer(e4_raw, dtype="<u4")
+        if e4_values.size != int(e4_receipt.get("sample_count", -1)):
+            raise ValueError("E4 ASK sample count does not match the capture receipt")
+        if e4_metadata.get("raw_sha256") != e4_receipt.get("raw_sha256"):
+            raise ValueError("E4 ASK sidecar raw hash does not match the capture receipt")
+        decodes["e4_raw_register"] = decode_ask_envelope(
+            e4_values, float(e4_receipt["sample_rate_hz_derived"])
+        )
+
+    candidates = [
+        (name, result) for name, result in decodes.items()
+    ]
+    selected_name, selected = max(
+        candidates,
+        key=lambda pair: (
+            pair[1].get("result") == "PASS",
+            pair[1].get("frame_detected", False),
+            pair[0] == "e4_raw_register",
+        ),
+    )
+    selected = {**selected, "metric_source": selected_name}
+    return selected, decodes
 
 
 def operate_tx_fixture(port: str, device_alias: str, action: str) -> dict[str, Any]:
@@ -385,7 +467,7 @@ def capture_custom_toneburst_comparison(
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz gated custom toneburst; receiver channel "
                         f"{receiver_channel}; receiver k={receiver_window_k}; four 10 ms pulses; "
-                        "ASK code 63, APWR input code 0; neither is calibrated power"
+                        "ASK code 63, APWR input code 127; neither is calibrated power"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
                     prepare_receiver=True,
@@ -497,3 +579,281 @@ def capture_custom_toneburst_comparison(
                                    encoding="utf-8")
         comparison["receipt_file"] = _evidence_path(comparison_path)
         return comparison
+
+
+def capture_custom_ask_frame(
+    source_port: str,
+    receiver_port: str,
+    source_alias: str,
+    receiver_alias: str,
+    output_prefix: str | Path,
+    repeats: int = 3,
+    sample_count: int = 4096,
+    receiver_window_k: int = 10,
+) -> dict[str, Any]:
+    """Send only the fixed 1.2 s 2412 MHz OOK frame and decode receiver IQ_EST."""
+    if source_alias.casefold() == receiver_alias.casefold():
+        raise ValueError("TX source and receiver must use distinct board aliases")
+    if source_port.casefold() == receiver_port.casefold():
+        raise ValueError("TX source and receiver must use distinct serial ports")
+    if not 1 <= repeats <= 3:
+        raise ValueError("repeat count must be in 1..3")
+    if not isinstance(sample_count, int) or isinstance(sample_count, bool) or not 64 <= sample_count <= 4096:
+        raise ValueError("receiver sample count must be in 64..4096")
+    if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
+        raise ValueError("receiver window k must be in 8..12")
+
+    prefix = Path(output_prefix)
+    comparison_path = append_suffix(prefix, ".ask-link.json")
+    capture_prefixes = [
+        prefix.with_name(f"{prefix.name}-{role}-{index:02d}")
+        for index in range(1, repeats + 1)
+        for role in ("baseline", "active")
+    ]
+    if comparison_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing evidence: {comparison_path}")
+    for capture_prefix in capture_prefixes:
+        for suffix in (".capture.json", ".cf32", ".cf32.json", ".e4u32",
+                       ".e4u32.json", ".s26wire", ".partial.s26wire"):
+            candidate = append_suffix(capture_prefix, suffix)
+            if candidate.exists():
+                raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")
+
+    validate_candidate(source_port)
+    validate_candidate(receiver_port)
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    baseline_receipts: list[dict[str, Any]] = []
+    active_receipts: list[dict[str, Any]] = []
+    baseline_metrics: list[dict[str, float]] = []
+    active_metrics: list[dict[str, float]] = []
+    source_controls: list[dict[str, Any]] = []
+
+    with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
+        initial_info = _read_tx_info(source_ser)
+        if (initial_info.get("firmware"), initial_info.get("version")) != (
+            "sdr8266-tx-fixed-2412", "0.1.8"
+        ):
+            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.8")
+        if not _safe_shutdown(initial_info):
+            raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
+
+        for index in range(1, repeats + 1):
+            baseline_prefix = prefix.with_name(f"{prefix.name}-baseline-{index:02d}")
+            try:
+                baseline = capture_rx(
+                    receiver_port, receiver_alias, channel=1, sample_count=sample_count,
+                    window_k=receiver_window_k,
+                    owned_source_label=(
+                        f"{source_alias} TX specimen verified radio-off; receiver channel 1 baseline; "
+                        "fixed OOK source channel 1 / 2412 MHz"
+                    ),
+                    output_prefix=baseline_prefix, timeout_s=8.0, prepare_receiver=True,
+                    decimation=16,
+                )
+            except Exception as exc:
+                raise CustomTxCaptureError(
+                    f"ASK-link baseline {index} failed: {exc}", baseline_receipts, None, exc,
+                ) from exc
+            baseline["transmitter_state_verified_off"] = True
+            baseline_iq, baseline_meta = read_cf32(append_suffix(baseline_prefix, ".cf32"))
+            baseline["ask_decode"], baseline["ask_decodes"] = _decode_ask_metrics(
+                baseline_iq, baseline_meta, baseline_prefix, baseline,
+            )
+            baseline["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
+            append_suffix(baseline_prefix, ".capture.json").write_text(
+                json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            baseline_receipts.append(baseline)
+            baseline_metrics.append(_capture_metrics(baseline_prefix))
+
+            source_control: dict[str, Any] = {
+                "device_alias": source_alias,
+                "firmware": None,
+                "arm_command_sent": False,
+                "arm_response": None,
+                "start_command_sent": False,
+                "start_response": None,
+                "start_verified": False,
+                "frame_stop_response": None,
+                "estop_command_sent": False,
+                "estop_response": None,
+                "frame_complete_verified": False,
+                "stop_verified": False,
+                "final_info": None,
+                "configuration": {
+                    "band_scope": "2.4 GHz ISM only",
+                    "channel": 1,
+                    "center_frequency_hz": 2_412_000_000,
+                    "tone_code": 0,
+                    "apwr_code": 127,
+                    "mode": "fixed gated OOK using the internal 2412 MHz test tone",
+                    "ask_mark": 127,
+                    "ask_space": 128,
+                    "tone_gate": "enabled for marks; disabled for spaces",
+                    "space_is_attenuated_carrier": False,
+                    "frame_hex": FIXED_FRAME.hex(),
+                    "symbol_rate_bps": SYMBOL_RATE_BPS,
+                    "symbol_duration_s": FRAME_DURATION_S / 40,
+                    "frame_duration_s": FRAME_DURATION_S,
+                    "hard_gate_deadline_ms": 1400,
+                    "maximum_symbol_lateness_us": 500,
+                    "absolute_rf_power_measured": False,
+                    "receiver_sample_count": sample_count,
+                    "receiver_window_k": receiver_window_k,
+                    "receiver_decimation": 16,
+                },
+            }
+            source_controls.append(source_control)
+            active_prefix = prefix.with_name(f"{prefix.name}-active-{index:02d}")
+            active_receipt: dict[str, Any] | None = None
+            capture_error: Exception | None = None
+
+            def start_source() -> None:
+                source_control["firmware"] = _public_info(_read_tx_info(source_ser))
+                if not _safe_shutdown(source_control["firmware"]):
+                    raise RuntimeError("TX source did not remain radio-off before arm")
+                source_ser.reset_input_buffer()
+                source_control["arm_command_sent"] = True
+                source_ser.write(_ARM_COMMAND)
+                source_control["arm_response"] = _read_line(source_ser, 3.0, "TX_ARMED ")
+                if source_control["arm_response"] != _ARM_ACK:
+                    raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
+                source_control["start_command_sent"] = True
+                source_ser.write(_ASK_START_COMMAND)
+                source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
+                if not (source_control["start_response"].startswith(_ASK_START_PREFIX)
+                        and source_control["start_response"].endswith(" measured_rf_power=false")):
+                    raise RuntimeError(f"fixed OOK frame start was not verified: {source_control['start_response']!r}")
+                source_control["start_verified"] = True
+
+            try:
+                active_receipt = capture_rx(
+                    receiver_port, receiver_alias, channel=1, sample_count=sample_count,
+                    window_k=receiver_window_k,
+                    owned_source_label=(
+                        f"{source_alias} fixed 2412 MHz OOK frame {FIXED_FRAME.hex()}; "
+                        f"40 bits at {SYMBOL_RATE_BPS:g} bit/s; 1.2 s bounded frame; "
+                        "owner-authorized 2.4 GHz ISM experiment"
+                    ),
+                    output_prefix=active_prefix, timeout_s=8.0, prepare_receiver=True,
+                    before_capture=start_source, decimation=16,
+                )
+            except Exception as exc:
+                capture_error = exc
+            finally:
+                if source_control["arm_command_sent"]:
+                    try:
+                        source_control["frame_stop_response"] = _read_line(
+                            source_ser, 0.5, "TX_STOPPED ")
+                        source_control["frame_complete_verified"] = _frame_completion_passed(
+                            source_control["frame_stop_response"]
+                        )
+                        if not _shutdown_fields_passed(source_control["frame_stop_response"]):
+                            source_control["estop_command_sent"] = True
+                            source_ser.write(_ESTOP_COMMAND)
+                            source_control["estop_response"] = _read_line(
+                                source_ser, 2.0, "TX_STOPPED ")
+                        final_info = _read_tx_info(source_ser)
+                        source_control["final_info"] = _public_info(final_info)
+                        stop_line_passed = (
+                            _shutdown_fields_passed(source_control["frame_stop_response"])
+                            or _shutdown_response_passed(source_control["estop_response"] or "")
+                        )
+                        source_control["stop_verified"] = stop_line_passed and _safe_shutdown(final_info)
+                    except Exception as stop_error:
+                        source_control["stop_failure"] = {
+                            "type": type(stop_error).__name__,
+                            "message": str(stop_error),
+                        }
+
+            if capture_error is not None:
+                raise CustomTxCaptureError(
+                    f"ASK-link active capture {index} failed: {capture_error}",
+                    baseline_receipts, source_control, capture_error,
+                ) from capture_error
+
+            assert active_receipt is not None
+            active_iq, active_meta = read_cf32(append_suffix(active_prefix, ".cf32"))
+            active_receipt["ask_decode"], active_receipt["ask_decodes"] = _decode_ask_metrics(
+                active_iq, active_meta, active_prefix, active_receipt,
+            )
+            active_receipt["transmission_control"] = source_control
+            active_receipt["receipt_file"] = _evidence_path(append_suffix(active_prefix, ".capture.json"))
+            append_suffix(active_prefix, ".capture.json").write_text(
+                json.dumps(active_receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            active_receipts.append(active_receipt)
+            active_metrics.append(_capture_metrics(active_prefix))
+            if not source_control["stop_verified"] or not source_control["frame_complete_verified"]:
+                raise CustomTxCaptureError(
+                    f"ASK source {index} did not report a complete frame and verified shutdown; "
+                    "further frame attempts are blocked",
+                    baseline_receipts, source_control,
+                )
+
+    capture_integrity = all(
+        item.get("result") == "PASS"
+        and item.get("frame_stats", {}).get("crc_errors") == 0
+        and item.get("frame_stats", {}).get("sequence_gaps") == 0
+        for item in baseline_receipts + active_receipts
+    )
+    all_frame_decodes = all(
+        item.get("ask_decode", {}).get("result") == "PASS" for item in active_receipts
+    )
+    source_stops = all(item.get("stop_verified") for item in source_controls)
+    complete_frames = all(item.get("frame_complete_verified") for item in source_controls)
+    baseline_rms = [item["rms_relative"] for item in baseline_metrics]
+    active_rms = [item["rms_relative"] for item in active_metrics]
+    contrast = min(active_rms) / max(max(baseline_rms), 1e-20)
+    if not capture_integrity or not source_stops:
+        result = "FAIL"
+    elif all_frame_decodes and complete_frames:
+        result = "PASS"
+    else:
+        result = "INCONCLUSIVE"
+
+    comparison = {
+        "mission": "SDR8266-LINK-001",
+        "claim_class": "PHYSICAL",
+        "result": result,
+        "device_alias": receiver_alias,
+        "source_device_alias": source_alias,
+        "receiver_firmware": active_receipts[-1].get("firmware"),
+        "source_firmware": source_controls[-1].get("firmware"),
+        "receiver_channel": 1,
+        "source_channel": 1,
+        "source_center_frequency_hz": 2_412_000_000,
+        "fixed_frame_hex": FIXED_FRAME.hex(),
+        "symbol_rate_bps": SYMBOL_RATE_BPS,
+        "frame_duration_s": FRAME_DURATION_S,
+        "receiver_sample_count": sample_count,
+        "receiver_window_k": receiver_window_k,
+        "receiver_sample_decimation": 16,
+        "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
+        "active_captures": [item["receipt_file"] for item in active_receipts],
+        "baseline_results": [item["ask_decode"]["result"] for item in baseline_receipts],
+        "active_decode_results": [item["ask_decode"]["result"] for item in active_receipts],
+        "baseline_decode_metrics": [item["ask_decode"].get("metric_source") for item in baseline_receipts],
+        "active_decode_metrics": [item["ask_decode"].get("metric_source") for item in active_receipts],
+        "active_decoder_results": [
+            {name: result["result"] for name, result in item.get("ask_decodes", {}).items()}
+            for item in active_receipts
+        ],
+        "decoded_payload_bytes": [item["ask_decode"].get("decoded_bytes") for item in active_receipts],
+        "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
+        "fixed_ook_frame_decoding": "PASS" if all_frame_decodes else "INCONCLUSIVE",
+        "automatic_frame_completion": "PASS" if complete_frames else "INCONCLUSIVE",
+        "source_shutdown_checks": "PASS" if source_stops else "FAIL",
+        "active_to_max_baseline_iq_estimator_rms_ratio": contrast,
+        "source_controls": source_controls,
+        "scope": (
+            "A fixed 40-bit OOK envelope was issued through the ESP8266 internal tone-slot "
+            "digital scale field and tone gate at channel 1 / 2412 MHz, then searched "
+            "in a finite IQ_EST capture using a fixed preamble, sync word, sequence, payload and CRC-8. "
+            "The host verified transport framing and "
+            "firmware shutdown reports. Estimator amplitude is uncalibrated; no RF spectrum, "
+            "carrier frequency, output power, EIRP or regulatory-compliance measurement is made. "
+            "This evidence qualifies only the two-board setup and this finite test frame."
+        ),
+    }
+    comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    comparison["receipt_file"] = _evidence_path(comparison_path)
+    return comparison

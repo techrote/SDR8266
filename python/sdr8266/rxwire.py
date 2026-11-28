@@ -32,6 +32,12 @@ _RX_BEGIN_E4_SERIES = re.compile(
     rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+) "
     rb"e4_series_count=(\d+) e4_series_stride=(\d+) iq_frames=(\d+) e4_frames=(\d+)\r?\n"
 )
+_RX_BEGIN_DECIMATED_E4_SERIES = re.compile(
+    rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64 "
+    rb"decimation=(\d+) raw_sample_count=(\d+) "
+    rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+) "
+    rb"e4_series_count=(\d+) e4_series_stride=(\d+) iq_frames=(\d+) e4_frames=(\d+)\r?\n"
+)
 
 
 class RxCaptureAttemptError(RuntimeError):
@@ -130,10 +136,11 @@ def decode_e4_energy_frames(frames: list[Frame],
 
 def parse_rx_begin(line: bytes) -> dict[str, Any]:
     """Parse both legacy and E4-augmented finite-capture headers."""
+    match_decimated = _RX_BEGIN_DECIMATED_E4_SERIES.fullmatch(line)
     match_series = _RX_BEGIN_E4_SERIES.fullmatch(line)
     match_e4 = _RX_BEGIN_E4.fullmatch(line)
     match_v1 = _RX_BEGIN_V1.fullmatch(line)
-    match = match_series or match_e4 or match_v1
+    match = match_decimated or match_series or match_e4 or match_v1
     if match is None:
         raise ValueError(f"invalid RX_BEGIN line: {line!r}")
     fields = list(map(int, match.groups()))
@@ -143,18 +150,34 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
         "channel": fields[2],
         "window_k": fields[3],
         "cpu_mhz": fields[4],
+        "decimation": 1,
+        "raw_sample_count": fields[1],
         "records_per_frame": 64,
         "e4_metrics": None,
     }
-    if match_series is not None:
+    if match_decimated is not None:
+        decimation, raw_sample_count = fields[5:7]
+        if (decimation not in (4, 16)
+                or raw_sample_count != result["sample_count"] * decimation):
+            raise ValueError("RX_BEGIN decimation fields are inconsistent")
+        result["decimation"] = decimation
+        result["raw_sample_count"] = raw_sample_count
+        series_fields = fields[7:]
+    elif match_series is not None:
+        series_fields = fields[5:]
+    else:
+        series_fields = None
+    if series_fields is not None:
         (e4_count, e4_mean, e4_min, e4_max, e4_series_count,
-         e4_series_stride, iq_frames, e4_frames) = fields[5:]
+         e4_series_stride, iq_frames, e4_frames) = series_fields
         expected_frames_per_kind = (result["sample_count"] + 63) // 64
         expected_series_count = (
             (result["sample_count"] + e4_series_stride - 1) // e4_series_stride
             if e4_series_stride > 0 else -1
         )
-        if (e4_count != result["sample_count"] or e4_min > e4_mean
+        expected_e4_count = (result["raw_sample_count"] if result["decimation"] > 1
+                             else result["sample_count"])
+        if (e4_count != expected_e4_count or e4_min > e4_mean
                 or e4_mean > e4_max or e4_series_stride != 4
                 or e4_series_count != expected_series_count
                 or iq_frames != expected_frames_per_kind
@@ -174,6 +197,12 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
             "e4_series_available": True,
             "e4_series_count": e4_series_count,
             "e4_series_stride": e4_series_stride,
+            "sample_decimation": result["decimation"],
+            "raw_acquisition_sample_count": result["raw_sample_count"],
+            "series_value_processing": (
+                f"arithmetic mean of {result['decimation']} raw E4 register reads"
+                if result["decimation"] > 1 else "single raw E4 register read"
+            ),
             "e4_scale": "raw 32-bit register values; physical-power calibration not established",
         }
     elif match_e4 is not None:
@@ -202,6 +231,28 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
     return result
 
 
+def parse_rx_prepared(line: str, channel: int,
+                      firmware: dict[str, Any]) -> dict[str, Any]:
+    """Validate the receiver-on preparation response and its gain readback."""
+    prefix = f"RX_PREPARED channel={channel} window_ms=15000 radio=rx-idle"
+    profile = firmware.get("rx_gain_capture_profile")
+    if profile is None:
+        if line != prefix:
+            raise ValueError(f"unexpected RX_PREPARED response: {line!r}")
+        return {"gain_profile": "not-reported", "readback_verified": False}
+    rf = firmware.get("rx_gain_capture_rf")
+    vga = firmware.get("rx_gain_capture_vga")
+    expected = f"{prefix} gain_profile={profile} rf={rf} vga={vga} readback=1"
+    if line != expected:
+        raise ValueError(f"RX gain profile was not verified: {line!r}")
+    return {
+        "gain_profile": profile,
+        "rf_gain_code": int(rf),
+        "vga_gain_code": int(vga),
+        "readback_verified": True,
+    }
+
+
 def _rx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
     ser.reset_input_buffer()
     for _ in range(3):
@@ -218,6 +269,10 @@ def _rx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                     raise RuntimeError("RX specimen did not identify as ESP8266EX")
                 if info.get("radio") != "off":
                     raise RuntimeError("RX specimen did not report radio=off after startup")
+                if ("rx_gain_state" in info and
+                        (info.get("rx_gain_state") != "agc"
+                         or info.get("rx_gain_restore_ok") is not True)):
+                    raise RuntimeError("RX specimen did not verify the startup AGC/off state")
                 return info
     raise TimeoutError("RX specimen identity was not verified; no capture started")
 
@@ -270,7 +325,8 @@ def _retain_partial_wire(prefix: str | Path, wire: bytearray,
 
 def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: float,
                      sample_stride: int, device_alias: str, channel: int,
-                     window_k: int) -> dict[str, Any]:
+                     window_k: int, output_sample_count: int,
+                     decimation: int = 1) -> dict[str, Any]:
     """Write a raw E4 sidecar with enough metadata to align it to CF32/IQ records."""
     prefix_path = Path(prefix)
     data_path = append_suffix(prefix_path, ".e4u32")
@@ -292,6 +348,15 @@ def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: flo
         "iq_sample_indices": "0, stride, 2*stride, ...",
         "iq_sample_rate_hz_observed": float(sample_rate_hz),
         "e4_sample_rate_hz_derived": float(sample_rate_hz / sample_stride),
+        "sample_decimation": int(decimation),
+        "raw_acquisition_sample_count": int(output_sample_count * decimation),
+        "raw_register_reads_represented_by_series": int(
+            min(little_endian.size * sample_stride, output_sample_count) * decimation
+        ),
+        "series_value_processing": (
+            f"arithmetic mean of {decimation} raw E4 register reads"
+            if decimation > 1 else "single raw E4 register read"
+        ),
         "estimator_channel": int(channel),
         "estimator_window_k": int(window_k),
         "paired_iq_file": append_suffix(prefix_path, ".cf32").name,
@@ -345,7 +410,8 @@ def disarm_rx(port: str, attempts: int = 3) -> dict[str, Any]:
 def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
-               before_capture: Callable[[], None] | None = None) -> dict[str, Any]:
+               before_capture: Callable[[], None] | None = None,
+               decimation: int = 1) -> dict[str, Any]:
     """Capture finite IQ_EST samples after explicit source label and firmware arm."""
     stage = "host-validation"
     capture_started: bool | None = False
@@ -354,6 +420,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             raise ValueError("channel must be 1..13 and sample count 64..4096")
         if not 8 <= window_k <= 12:
             raise ValueError("window k must be 8..12")
+        if decimation not in (1, 4, 16):
+            raise ValueError("sample decimation must be 1, 4, or 16")
         label = owned_source_label.strip()
         if not label:
             raise ValueError("an owned, authorized RF source label is required")
@@ -376,6 +444,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     capture_host_start = time.perf_counter()
     frame_delivery_start: float | None = None
     frame_delivery_end: float | None = None
+    receiver_preparation: dict[str, Any] | None = None
     try:
         stage = "device-identity"
         with _connect(port, 115200, timeout=0.25) as ser:
@@ -385,14 +454,20 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 raise ValueError(
                     f"requested {sample_count} results exceeds this firmware's {device_max_samples}-result bound"
                 )
+            device_max_decimation = int(info.get("max_decimation", 1))
+            if decimation > device_max_decimation:
+                raise ValueError(
+                    f"requested decimation {decimation} exceeds this firmware's {device_max_decimation}x bound"
+                )
             ser.reset_input_buffer()
             stage = "arm-request"
             if prepare_receiver:
                 ser.write(f"RX PREPARE {channel}\n".encode("ascii"))
                 arm = ser.readline().decode("ascii", errors="replace").strip()
-                expected = f"RX_PREPARED channel={channel} window_ms=15000 radio=rx-idle"
-                if arm != expected:
-                    raise RuntimeError(f"RX prepare rejected: {arm!r}")
+                try:
+                    receiver_preparation = parse_rx_prepared(arm, channel, info)
+                except ValueError as exc:
+                    raise RuntimeError(f"RX prepare rejected: {arm!r}") from exc
             else:
                 ser.write(b"RX ARM OWNED_FIXTURE\n")
                 arm = ser.readline().decode("ascii", errors="replace").strip()
@@ -406,7 +481,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             # host write/response fails, so the state is unknown until RX_BEGIN
             # or an explicit device rejection resolves it.
             capture_started = None
-            ser.write(f"RX CAPTURE {channel} {sample_count} {window_k}\n".encode("ascii"))
+            command_name = "RX CAPTURE_DECIMATED" if decimation > 1 else "RX CAPTURE"
+            suffix = f" {decimation}" if decimation > 1 else ""
+            ser.write(f"{command_name} {channel} {sample_count} {window_k}{suffix}\n".encode("ascii"))
             deadline = time.monotonic() + 10.0
             line = b""
             while time.monotonic() < deadline:
@@ -431,7 +508,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             e4_metrics = begin["e4_metrics"]
             expected_iq_frames = begin["iq_frames"]
             expected_e4_frames = begin["e4_frames"]
-            if announced_samples != sample_count or ch != channel or k != window_k:
+            if (announced_samples != sample_count or ch != channel or k != window_k
+                    or begin["decimation"] != decimation
+                    or begin["raw_sample_count"] != sample_count * decimation):
                 raise RuntimeError("RX_BEGIN settings did not match the request")
             expected_iq_bytes = sample_count * RX_RECORD_DTYPE.itemsize
             expected_e4_bytes = begin["e4_series_count"] * E4_RECORD_DTYPE.itemsize
@@ -491,7 +570,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         )
     except Exception as exc:
         failure = RxCaptureAttemptError(str(exc), "capture-validation", True)
-        setattr(failure, "partial_sample_count", got_bytes // RX_RECORD_DTYPE.itemsize)
+        setattr(failure, "partial_sample_count", got_iq_bytes // RX_RECORD_DTYPE.itemsize)
         _retain_partial_wire(output_prefix, wire, parser, failure)
         raise failure from exc
     gaps = parser.stats.sequence_gaps
@@ -533,6 +612,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             e4_file_metadata = _write_e4_series(
                 prefix, e4_series, metrics["sample_rate_hz_observed_median"],
                 begin["e4_series_stride"], device_alias, channel, window_k,
+                sample_count, decimation,
             )
         except Exception as exc:
             raise RxCaptureAttemptError(str(exc), "artifact-write", True) from exc
@@ -546,11 +626,14 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "estimator_channel": channel,
         "estimator_window_k": window_k,
         "estimator_window_samples": 1 << window_k,
+        "sample_decimation": decimation,
+        "raw_acquisition_sample_count": sample_count * decimation,
         "estimator_code_scale": "signed estimator i16 = window mean ×64; cf32 = i16/32768; not calibrated RF amplitude",
         "estimator_energy_metric": e4_metrics,
         "estimator_energy_series": e4_file_metadata,
         "owned_source_label": label,
         "receiver_prepared_before_capture": prepare_receiver,
+        "receiver_preparation": receiver_preparation,
         "cycle_counter_cpu_mhz": cpu_mhz,
         "cycle_counter_u32": [int(cycles[0]), int(cycles[-1])],
         "wire_file": wire_path.name,
@@ -586,9 +669,15 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         ) else "INCONCLUSIVE",
         "claim_class": "PHYSICAL",
         "device_alias": device_alias,
+        "firmware": {
+            key: value for key, value in info.items()
+            if key not in {"chip_id", "flash_chip_id"}
+        },
         "channel": channel,
         "window_k": window_k,
         "requested_samples": sample_count,
+        "sample_decimation": decimation,
+        "raw_acquisition_sample_count": sample_count * decimation,
         "received_samples": int(iq.size),
         "raw_wire_file": wire_path.name,
         "raw_wire_sha256": wire_sha,
@@ -604,6 +693,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "measurements": metrics,
         "e4_series": e4_file_metadata,
         "owned_source_label": label,
+        "receiver_preparation": receiver_preparation,
         "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
     }
     if not end_acknowledged:

@@ -167,3 +167,15 @@ Offline 4,096-point spectra for all six CF32 files are retained beside each capt
 ## Final host and geometry rerun — 2026-11-28 16:00 UTC
 
 After the stale failed-capture result path was covered, the complete Windows host suite passed 124 tests, Python compileall passed for the modified workbench and geometry runner, and `git diff --check` passed. The latest [Tk geometry receipt](../evidence/ui/workbench-layout-20261128T160048Z.json) records a PASS at 1180×760 and 900×580 using the final workbench source hash, with no serial ports opened and no audio played. This is geometry qualification only; screenshot-level visual inspection remains NOT-RUN.
+
+
+
+## Latest ESP8266 identity and fixed OOK receiver result — 2026-11-28 18:11–18:29 UTC
+
+A live serial recheck found COM21 and COM24 as CH340 ports. Firmware protocol identity confirmed ESP8266EX devices with 4 MiB flash and 80 MHz CPUs: Board A runs RX IQ_EST 0.1.8, Board B runs fixed TX 0.1.8. Both reported radio off; RX gain had returned to AGC and the transmitter shutdown checks passed. The exact [Board A](../evidence/physical/rx/board-a-recheck-20261128.json) and [Board B](../evidence/physical/tx/board-b-recheck-20261128.json) receipts are retained.
+
+A bounded channel-1 / 2412 MHz 40-bit OOK frame was emitted under the owner's custom-transmission authorization, exclusively in the 2.4 GHz ISM setup. The 1.2 s source frame completed with all 39 symbol updates, 22 microseconds maximum observed lateness, and passing shutdown checks. All finite capture transport integrity checks passed. Relative IQ_EST RMS contrast was 3.246×, but no sync or CRC-valid payload was recovered; individual OOK symbols were not resolved in the raw E4 series. The result is **INCONCLUSIVE** for physical framed reception. The shorter k=8 acquisition covered only about 24 of 40 symbols and provides no full-frame CRC disposition.
+
+The fixed-gain RF0/VGA5 and RF0/VGA0 ASK trials were also INCONCLUSIVE for data reception. VGA5 drove the E4 estimator near its upper range; VGA0 produced partial preamble/sync evidence but no CRC-valid frame. The reports preserve that failure separately from passing transport, firmware timing, and radio-off checks. See the [TX physical report](TX-PHYSICAL-TEST.md#fixed-gain-receiver-and-bounded-ook-frame--2026-11-28-18111825-utc) and the four hash-linked [physical comparison receipts](../evidence/physical/link).
+
+The current executable images are [RX 0.1.8](../dist/sdr8266-rx-iqest-0.1.8.bin) with [build receipt](../evidence/build/rx-iqest-0.1.8.json) and [TX 0.1.8](../dist/sdr8266-tx-fixed-2412-0.1.8.bin) with [build receipt](../evidence/build/tx-fixed-2412-0.1.8.json). Output power and spectrum are uncalibrated; no EIRP or compliance claim is supported.

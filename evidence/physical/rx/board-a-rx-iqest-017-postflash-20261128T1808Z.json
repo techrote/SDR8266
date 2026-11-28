@@ -1,0 +1,14 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-28T18:09:47.421053+00:00",
+  "device_alias": "Board A",
+  "failure": {
+    "message": "could not open port 'COM21': PermissionError(13, 'Access is denied.', None, 5)",
+    "type": "SerialException"
+  },
+  "mission": "SDR8266-RX-001",
+  "physical_capture_started": false,
+  "result": "FAIL",
+  "rf_stimulus_used": false,
+  "scope": "Identity/startup probe failed; no RX capture or RF stimulus."
+}

@@ -514,3 +514,21 @@ The [comparison receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst
 
 The firmware tone source is fixed at ASK 63 / APWR input code 0, neither calibrated as power. Receiver gain/AGC and ambient RF activity remain uncontrolled. Firmware shutdown readbacks passed; ROM TX-clock readback is unavailable. There is no external measurement of output power, pulse timing, frequency, occupied bandwidth, EIRP, spectrum or compliance.
 Commit 95b7e79 passed the Windows 112-test host suite and offline qualification, then built all four ESP8266 specimens, validated image receipts and uploaded artifacts. Both hosted runs passed: [push 46153100929](https://github.com/techrote/SDR8266/actions/runs/46153100929) and [PR 46153106282](https://github.com/techrote/SDR8266/actions/runs/46153106282). PR #9 remains Draft/HOLD.
+
+
+
+## Fixed-gain receiver and bounded OOK frame — 2026-11-28 18:11–18:25 UTC
+
+Board A / COM21 received on channel 1 while Board B / COM24 ran the bounded source on channel 1 / 2412 MHz. The owner-authorized custom RF tests were confined to the 2.4 GHz ISM test setup. The fixed gain firmware restored AGC and radio-off state after each capture.
+
+At RF0/VGA5 with the prior continuous-carrier 2ASK frame, transport and transmitter completion/shutdown passed, but the E4 series was near saturation and neither metric decoded the frame. At RF0/VGA0, the IQ_EST active/baseline RMS ratio was 3.566×. The E4 trace remained near its upper range; a partial preamble/sync candidate had one sync error, but no complete CRC-valid frame was recovered. These two fixed-gain captures are INCONCLUSIVE for received data.
+
+TX 0.1.8 then sent the fixed 40-bit frame 55d301a5f5 using gated OOK: 30 ms symbols, ASK 127 for marks, and the tone gate off for spaces. This is 33.333 bit/s and a 1.2 s frame. Board B reported 39 symbol updates, maximum lateness 22 microseconds, automatic frame completion, and all shutdown readbacks passing. The full k=10 finite capture passed transport integrity and showed a 3.246× relative IQ_EST RMS contrast, but neither complex-IQ magnitude nor E4 yielded a sync candidate or CRC. The E4 series stayed high over most of the commanded frame; it did not resolve individual symbols in this setup. The k=8 follow-up captured only about 0.74 s, approximately the first 24 of 40 symbols, so it cannot qualify full-frame reception or CRC; it also did not resolve sync.
+
+The frame-link result is **INCONCLUSIVE**. It establishes a source-correlated receive-estimator response, verified finite source timing and verified shutdown, but not demodulated payload delivery. The current TX firmware starts radio-off, requires explicit arm and frame-start commands, and applies a 1.4 s hard gate deadline. Its ASK and APWR controls have no calibrated output-power interpretation. No RF spectrum, occupied bandwidth, absolute output power, EIRP or compliance measurement was made.
+
+The [VGA5 comparison](../evidence/physical/link/board-b-to-board-a-2ask-2412-33bps-fixedgain-20261128T1811Z.ask-link.json), [VGA0 2ASK comparison](../evidence/physical/link/board-b-to-board-a-2ask-2412-33bps-rf0vga0-20261128T1816Z.ask-link.json), [full OOK capture](../evidence/physical/link/board-b-to-board-a-ook-2412-33bps-rf0vga0-20261128T1823Z.ask-link.json), and [short OOK capture](../evidence/physical/link/board-b-to-board-a-ook-2412-33bps-rf0vga0-k8-20261128T1824Z.ask-link.json) preserve receipts and raw capture links. The current [RX build receipt](../evidence/build/rx-iqest-0.1.8.json) and [TX build receipt](../evidence/build/tx-fixed-2412-0.1.8.json) identify the artifacts.
+
+## Live ESP8266 identity and radio-off check — 2026-11-28 18:29 UTC
+
+The host enumerated COM21 and COM24 as the two connected CH340 serial ports. Protocol identity probes confirmed Board A as ESP8266EX / RX IQ_EST 0.1.8 and Board B as ESP8266EX / fixed TX 0.1.8, each with 4 MiB flash and an 80 MHz CPU. Board A reported radio off with AGC restored; Board B reported radio off with gate/PBUS/manual-mode/Wi-Fi shutdown checks passing. No other port was opened. The [Board A receipt](../evidence/physical/rx/board-a-recheck-20261128.json) and [Board B receipt](../evidence/physical/tx/board-b-recheck-20261128.json) record this identity-only check. No capture or RF stimulus was started during the recheck.

@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -12,17 +13,20 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.formats import write_cf32
 from sdr8266.artifacts import append_suffix
-from sdr8266.txcontrol import (CustomTxCaptureError, _safe_shutdown,
+from sdr8266.txcontrol import (CustomTxCaptureError, _decode_ask_metrics,
+                               _frame_completion_passed, _safe_shutdown,
                                _shutdown_response_passed,
+                               capture_custom_ask_frame,
                                capture_custom_toneburst_comparison,
                                operate_tx_fixture, test_active_estop)
+from sdr8266.ask import FIXED_FRAME, synthesize_ask_capture
 
 
 def tx_info(radio="off"):
     return {
         "type": "info",
-        "firmware": "sdr8266-tx-toneburst",
-        "version": "0.1.1",
+        "firmware": "sdr8266-tx-fixed-2412",
+        "version": "0.1.8",
         "chip": "ESP8266EX",
         "radio": radio,
         "shutdown_checks_passed": radio == "off",
@@ -62,17 +66,204 @@ class FakeSerial:
                 b"previous_active=1 previous_gate_active=1\r\n")
             self.replies.insert(0,
                 b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 "
-                b"channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 "
+                b"channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 "
                 b"analog_scale_return_code=0 measured_rf_power=false\r\n")
+        elif payload == b"TX START ASK_FRAME\n":
+            self.replies.insert(0,
+                b"TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
+                b"ask_mark=127 ask_space=128 space_gate=off gate=OOK max_symbol_lateness_us=500 "
+                b"sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 "
+                b"apwr_code=127 analog_scale_return_code=0 "
+                b"measured_rf_power=false\r\n")
 
     def readline(self):
         return self.replies.pop(0) if self.replies else b""
 
 
 class TxControlTests(unittest.TestCase):
+    def test_ask_metrics_use_hash_verified_e4_and_keep_iq_result(self):
+        sample_rate_hz = 511.443549418233
+        iq = synthesize_ask_capture(
+            sample_rate_hz,
+            sample_count=1024,
+            frame_start_s=0.05,
+            symbol_duration_s=0.03012,
+            carrier_hz=0.0,
+            amplitude=1.0,
+            noise_rms=0.015,
+            seed=113,
+        )
+        e4 = np.rint(np.abs(iq) * 1_000_000).astype("<u4")
+        raw = e4.tobytes()
+        raw_hash = hashlib.sha256(raw).hexdigest()
+        metadata_raw = json.dumps({"raw_sha256": raw_hash}).encode("utf-8")
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "capture"
+            append_suffix(prefix, ".e4u32").write_bytes(raw)
+            append_suffix(prefix, ".e4u32.json").write_bytes(metadata_raw)
+            receipt = {"e4_series": {
+                "raw_sha256": raw_hash,
+                "metadata_sha256": hashlib.sha256(metadata_raw).hexdigest(),
+                "sample_count": int(e4.size),
+                "sample_rate_hz_derived": sample_rate_hz,
+            }}
+            selected, decodes = _decode_ask_metrics(
+                np.zeros(1024, dtype=np.complex64),
+                {"sample_rate_hz": sample_rate_hz}, prefix, receipt,
+            )
+            self.assertEqual(selected["result"], "PASS", selected)
+            self.assertEqual(selected["metric_source"], "e4_raw_register")
+            self.assertEqual(decodes["complex_iq_magnitude"]["result"], "FAIL")
+            self.assertEqual(decodes["e4_raw_register"]["decoded_bytes"], "d301a5f5")
+
+            append_suffix(prefix, ".e4u32").write_bytes(raw[:-4] + b"\x00\x00\x00\x00")
+            with self.assertRaisesRegex(ValueError, "input hash"):
+                _decode_ask_metrics(
+                    np.zeros(1024, dtype=np.complex64),
+                    {"sample_rate_hz": sample_rate_hz}, prefix, receipt,
+                )
+
+    def test_frame_completion_requires_all_bits_symbol_timing_gate_and_shutdown(self):
+        complete = (
+            "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+            "gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+            "wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+            "previous_active=1 previous_gate_active=1 tx_mode=fixed-ook-frame "
+            "frame_bits_started=40 frame_symbol_updates=39 frame_max_symbol_lateness_us=500"
+        )
+        self.assertTrue(_frame_completion_passed(complete))
+        self.assertFalse(_frame_completion_passed(complete.replace("frame_bits_started=40", "frame_bits_started=39")))
+        self.assertFalse(_frame_completion_passed(complete.replace("frame_symbol_updates=39", "frame_symbol_updates=38")))
+        self.assertFalse(_frame_completion_passed(complete.replace("frame_max_symbol_lateness_us=500", "frame_max_symbol_lateness_us=501")))
+        self.assertFalse(_frame_completion_passed(complete.replace("pbus_teardown_ok=1", "pbus_teardown_ok=0")))
+        self.assertFalse(_frame_completion_passed(complete.replace("previous_gate_active=1", "previous_gate_active=0")))
+
+    def test_ask_frame_starts_after_receiver_prepare_and_decodes_fixed_payload(self):
+        frame_stop = (
+            b"TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+            b"gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+            b"wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+            b"previous_active=1 previous_gate_active=1 tx_mode=fixed-ook-frame "
+            b"frame_bits_started=40 frame_symbol_updates=39 frame_max_symbol_lateness_us=200\r\n"
+        )
+        fake = FakeSerial([
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            frame_stop,
+        ])
+        capture_order = []
+
+        def capture(*_args, **kwargs):
+            self.assertTrue(kwargs["prepare_receiver"])
+            prefix = Path(kwargs["output_prefix"])
+            before_capture = kwargs.get("before_capture")
+            if before_capture is None:
+                capture_order.append("radio-off-baseline")
+                iq = synthesize_ask_capture(35700.0, amplitude=0.0, noise_rms=0.0005, seed=83)
+            else:
+                capture_order.append("receiver-prepared")
+                before_capture()
+                capture_order.append("fixed-frame-started")
+                iq = synthesize_ask_capture(35700.0, noise_rms=0.004, seed=84)
+            write_cf32(append_suffix(prefix, ".cf32"), iq, 35700.0, {
+                "sample_rate_hz": 35700.0,
+                "duration_s": len(iq) / 35700.0,
+                "scale": "dimensionless",
+            })
+            return {
+                "result": "PASS",
+                "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
+                "scope": "synthetic mock IQ_EST capture",
+            }
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake), \
+             patch("sdr8266.txcontrol.capture_rx", side_effect=capture):
+            receipt = capture_custom_ask_frame(
+                "COM24", "COM21", "Board B", "Board A", Path(temp) / "ask",
+                repeats=1,
+            )
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["active_decode_results"], ["PASS"])
+        self.assertEqual(receipt["decoded_payload_bytes"], ["d301a5f5"])
+        self.assertEqual(receipt["receiver_capture_integrity"], "PASS")
+        self.assertEqual(receipt["fixed_ook_frame_decoding"], "PASS")
+        self.assertEqual(receipt["fixed_frame_hex"], FIXED_FRAME.hex())
+        self.assertEqual(capture_order, [
+            "radio-off-baseline", "receiver-prepared", "fixed-frame-started",
+        ])
+        self.assertIn(b"TX START ASK_FRAME\n", fake.writes)
+        self.assertNotIn(b"TX START\n", fake.writes)
+        self.assertIn(b"TX ARM LOW_POWER_ISM_2412\n", fake.writes)
+
+    def test_transport_integrity_stays_pass_when_frame_decode_fails(self):
+        frame_stop = (
+            b"TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+            b"gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+            b"wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+            b"previous_active=1 previous_gate_active=1 tx_mode=fixed-ook-frame "
+            b"frame_bits_started=40 frame_symbol_updates=39 frame_max_symbol_lateness_us=200\r\n"
+        )
+        fake = FakeSerial([
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            frame_stop,
+        ])
+
+        def capture(*_args, **kwargs):
+            prefix = Path(kwargs["output_prefix"])
+            before_capture = kwargs.get("before_capture")
+            if before_capture is not None:
+                before_capture()
+            iq = synthesize_ask_capture(35700.0, amplitude=0.0, noise_rms=0.0005, seed=91)
+            write_cf32(append_suffix(prefix, ".cf32"), iq, 35700.0, {
+                "sample_rate_hz": 35700.0,
+                "duration_s": len(iq) / 35700.0,
+                "scale": "dimensionless",
+            })
+            return {
+                "result": "PASS",
+                "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
+                "scope": "synthetic mock IQ_EST capture",
+            }
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake), \
+             patch("sdr8266.txcontrol.capture_rx", side_effect=capture), \
+             patch("sdr8266.txcontrol.decode_ask_frame", return_value={
+                 "result": "FAIL", "reason": "no OOK frame in capture"
+             }):
+            receipt = capture_custom_ask_frame(
+                "COM24", "COM21", "Board B", "Board A", Path(temp) / "ask-decode-fail",
+                repeats=1,
+            )
+            active_capture_path = append_suffix(
+                Path(temp) / "ask-decode-fail-active-01", ".capture.json")
+            active_capture = json.loads(active_capture_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(receipt["result"], "INCONCLUSIVE")
+        self.assertEqual(receipt["receiver_capture_integrity"], "PASS")
+        self.assertEqual(receipt["active_decode_results"], ["FAIL"])
+        self.assertEqual(active_capture["result"], "PASS")
+        self.assertEqual(active_capture["ask_decode"]["result"], "FAIL")
+
+    def test_ask_frame_requires_distinct_boards_before_serial_io(self):
+        with patch("sdr8266.txcontrol.validate_candidate") as validate, \
+             patch("sdr8266.txcontrol._connect") as connect:
+            with self.assertRaisesRegex(ValueError, "distinct board aliases"):
+                capture_custom_ask_frame(
+                    "COM24", "COM21", "Board B", "Board B", "ask-link")
+            with self.assertRaisesRegex(ValueError, "distinct serial ports"):
+                capture_custom_ask_frame(
+                    "COM24", "COM24", "Board B", "Board A", "ask-link")
+        validate.assert_not_called()
+        connect.assert_not_called()
+
     def test_active_stop_queues_estop_after_one_fixed_start_and_checks_gate(self):
         fake = FakeSerial([
-            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
         ])
         with patch("sdr8266.txcontrol.validate_candidate"), \
              patch("sdr8266.txcontrol._connect", return_value=fake):
@@ -169,8 +360,8 @@ class TxControlTests(unittest.TestCase):
 
     def test_comparison_records_reversed_esp8266_roles(self):
         fake = FakeSerial([
-            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
-            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code=0 measured_rf_power=false\r\n",
             b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
         ])
 
@@ -207,8 +398,8 @@ class TxControlTests(unittest.TestCase):
 
     def test_comparison_propagates_receiver_window_k_to_both_captures_and_receipt(self):
         fake = FakeSerial([
-            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
-            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code=0 measured_rf_power=false\r\n",
             b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
         ])
         captured_windows = []
@@ -237,8 +428,8 @@ class TxControlTests(unittest.TestCase):
 
     def test_fixed_test_starts_only_after_receiver_prepare_and_passes_relative_contrast(self):
         fake = FakeSerial([
-            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
-            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code=0 measured_rf_power=false\r\n",
             b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
         ])
         capture_order = []
@@ -281,8 +472,8 @@ class TxControlTests(unittest.TestCase):
 
     def test_failed_source_stop_blocks_next_interleaved_baseline(self):
         fake = FakeSerial([
-            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
-            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code=0 measured_rf_power=false\r\n",
             b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=0 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
         ])
         capture_order = []
@@ -323,8 +514,8 @@ class TxControlTests(unittest.TestCase):
 
     def test_capture_failure_after_start_still_issues_estop(self):
         fake = FakeSerial([
-            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
-            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code=0 measured_rf_power=false\r\n",
             b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
         ])
 
