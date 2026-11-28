@@ -1,0 +1,23 @@
+# Build and local tooling
+.pio/
+build/
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+# Private data and captures (publish intentional sanitized evidence explicitly)
+private/
+backups/
+captures-local/
+*.flashdump
+*.pcap
+*.pcapng
+# Local IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
