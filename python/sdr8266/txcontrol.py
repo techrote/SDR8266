@@ -19,13 +19,16 @@ from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
 from .rxwire import (RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED, RxCaptureAttemptError,
                      capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
-from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS,
+from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS, PILOT_PATTERNS,
                     PILOT_SYMBOL_DURATION_S, analyze_fixed_envelope_pilot)
 
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
 _START_COMMAND = b"TX START\n"
 _ASK_START_COMMAND = b"TX START ASK_FRAME\n"
-_PILOT_START_COMMAND = b"TX START ENVELOPE_PILOT\n"
+_PILOT_START_COMMANDS = {
+    "10101010": b"TX START ENVELOPE_PILOT\n",
+    "11001100": b"TX START ENVELOPE_PILOT_11001100\n",
+}
 _ESTOP_COMMAND = b"TX ESTOP\n"
 _ARM_ACK = "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed"
 _START_PREFIX = (
@@ -40,12 +43,6 @@ _ASK_START_PREFIX = (
     "analog_scale_return_code="
 )
 _FRAME_STOP_PREFIX = "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
-_PILOT_START_PREFIX = (
-    "TX_STARTING mode=fixed-envelope-pilot pattern_bits=10101010 symbols=8 "
-    "symbol_ms=200 total_ms=1600 ask_mark=32 ask_space=63 space_gate=on gate=ASK "
-    "max_symbol_lateness_us=5000 sdk_timer_gate_deadline_ms=1800 "
-    "channel=1 center_mhz=2412 tone_k=0 apwr_code=32 analog_scale_return_code="
-)
 _PILOT_STOP_PREFIX = (
     "TX_STOPPED reason=envelope-pilot-complete radio=off shutdown_checks_passed=1 "
 )
@@ -90,12 +87,13 @@ def _frame_completion_passed(line: str) -> bool:
         return False
 
 
-def _pilot_completion_passed(line: str) -> bool:
+def _pilot_completion_passed(line: str, expected_pattern_bits: str = PILOT_PATTERN_BITS) -> bool:
     if not (line.startswith(_PILOT_STOP_PREFIX) and _shutdown_fields_passed(line)):
         return False
     fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
     try:
         return (fields.get("tx_mode") == "fixed-envelope-pilot"
+                and fields.get("pilot_pattern_bits") == expected_pattern_bits
                 and fields.get("previous_active") == "1"
                 and fields.get("previous_gate_active") == "1"
                 and fields.get("frame_bits_started") == "8"
@@ -103,6 +101,15 @@ def _pilot_completion_passed(line: str) -> bool:
                 and int(fields.get("frame_max_symbol_lateness_us", "-1")) <= 5000)
     except ValueError:
         return False
+
+
+def _pilot_start_prefix(pattern_bits: str) -> str:
+    return (
+        f"TX_STARTING mode=fixed-envelope-pilot pattern_bits={pattern_bits} symbols=8 "
+        "symbol_ms=200 total_ms=1600 ask_mark=32 ask_space=63 space_gate=on gate=ASK "
+        "max_symbol_lateness_us=5000 sdk_timer_gate_deadline_ms=1800 "
+        "channel=1 center_mhz=2412 tone_k=0 apwr_code=32 analog_scale_return_code="
+    )
 
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -154,6 +161,7 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.9"),
                 ("sdr8266-tx-fixed-2412", "0.1.10"),
                 ("sdr8266-tx-fixed-2412", "0.1.11"),
+                ("sdr8266-tx-fixed-2412", "0.1.12"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -166,12 +174,14 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
 
 def _require_current_tx_profile(info: dict[str, Any]) -> None:
     """Only permit active TX with the reviewed APWR32/ASK63 fixed profile."""
-    if ((info.get("firmware"), info.get("version")) !=
-            ("sdr8266-tx-fixed-2412", "0.1.11")
+    if ((info.get("firmware"), info.get("version")) not in {
+            ("sdr8266-tx-fixed-2412", "0.1.11"),
+            ("sdr8266-tx-fixed-2412", "0.1.12"),
+        }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
             or info.get("apwr_code") != 32):
-        raise RuntimeError("active TX requires ESP8266 fixed TX 0.1.11 with APWR32/ASK63")
+        raise RuntimeError("active TX requires reviewed ESP8266 fixed TX 0.1.11 or 0.1.12 with APWR32/ASK63")
 
 
 def _read_line(ser: serial.Serial, timeout_s: float, prefix: str) -> str:
@@ -244,14 +254,17 @@ def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
     return selected, decodes
 
 
-def _analyze_pilot_metrics(prefix: Path, capture_receipt: dict[str, Any]
-                           ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
-    """Measure the fixed ASK amplitude pattern independently in IQ magnitude and E4."""
+def _analyze_pilot_metrics(
+    prefix: Path,
+    capture_receipt: dict[str, Any],
+    selected_pattern_bits: str = PILOT_PATTERN_BITS,
+) -> tuple[dict[str, Any], dict[str, dict[str, dict[str, Any]]]]:
+    """Score both reviewed patterns independently in complex magnitude and E4."""
+    if selected_pattern_bits not in PILOT_PATTERNS:
+        raise ValueError(f"unsupported pilot pattern {selected_pattern_bits!r}")
     iq, iq_metadata = read_cf32(append_suffix(prefix, ".cf32"))
-    analyses = {
-        "complex_iq_magnitude": analyze_fixed_envelope_pilot(
-            np.abs(iq), float(iq_metadata["sample_rate_hz"]),
-        )
+    envelopes = {
+        "complex_iq_magnitude": (np.abs(iq), float(iq_metadata["sample_rate_hz"])),
     }
     e4_receipt = capture_receipt.get("e4_series")
     if isinstance(e4_receipt, dict):
@@ -269,14 +282,21 @@ def _analyze_pilot_metrics(prefix: Path, capture_receipt: dict[str, Any]
             raise ValueError("E4 pilot sample count does not match the capture receipt")
         if e4_metadata.get("raw_sha256") != e4_receipt.get("raw_sha256"):
             raise ValueError("E4 pilot sidecar raw hash does not match the capture receipt")
-        analyses["e4_raw_register"] = analyze_fixed_envelope_pilot(
+        envelopes["e4_raw_register"] = (
             e4_values, float(e4_receipt["sample_rate_hz_derived"]),
         )
+    analyses_by_pattern = {
+        pattern_bits: {
+            metric_name: analyze_fixed_envelope_pilot(envelope, sample_rate, pattern_bits)
+            for metric_name, (envelope, sample_rate) in envelopes.items()
+        }
+        for pattern_bits in PILOT_PATTERNS
+    }
     selected_name, selected = max(
-        analyses.items(),
+        analyses_by_pattern[selected_pattern_bits].items(),
         key=lambda pair: pair[1]["absolute_correlation"],
     )
-    return {**selected, "metric_source": selected_name}, analyses
+    return {**selected, "metric_source": selected_name}, analyses_by_pattern
 
 
 def operate_tx_fixture(port: str, device_alias: str, action: str) -> dict[str, Any]:
@@ -713,10 +733,11 @@ def capture_custom_ask_frame(
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
-        if (initial_info.get("firmware"), initial_info.get("version")) != (
-            "sdr8266-tx-fixed-2412", "0.1.11"
-        ):
-            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.11")
+        if (initial_info.get("firmware"), initial_info.get("version")) not in {
+            ("sdr8266-tx-fixed-2412", "0.1.11"),
+            ("sdr8266-tx-fixed-2412", "0.1.12"),
+        }:
+            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.11 or 0.1.12")
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
@@ -957,8 +978,11 @@ def capture_custom_envelope_pilot(
     sample_count: int = 4096,
     receiver_window_k: int = 10,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
+    pattern_bits: str = PILOT_PATTERN_BITS,
 ) -> dict[str, Any]:
-    """Measure a fixed 10101010, 200 ms ASK amplitude pilot on the peer IQ_EST receiver."""
+    """Measure one reviewed 200 ms ASK pattern and score both candidate patterns."""
+    if pattern_bits not in _PILOT_START_COMMANDS:
+        raise ValueError(f"pattern_bits must be one of {tuple(_PILOT_START_COMMANDS)}")
     if source_alias.casefold() == receiver_alias.casefold():
         raise ValueError("TX source and receiver must use distinct board aliases")
     if source_port.casefold() == receiver_port.casefold():
@@ -993,16 +1017,19 @@ def capture_custom_envelope_pilot(
     prefix.parent.mkdir(parents=True, exist_ok=True)
     baseline_receipts: list[dict[str, Any]] = []
     active_receipts: list[dict[str, Any]] = []
-    baseline_analyses: list[dict[str, dict[str, Any]]] = []
-    active_analyses: list[dict[str, dict[str, Any]]] = []
+    baseline_analyses: list[dict[str, dict[str, dict[str, Any]]]] = []
+    active_analyses: list[dict[str, dict[str, dict[str, Any]]]] = []
     source_controls: list[dict[str, Any]] = []
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
-        if (initial_info.get("firmware"), initial_info.get("version")) != (
-            "sdr8266-tx-fixed-2412", "0.1.11"
-        ) or "fixed-envelope-pilot" not in str(initial_info.get("capabilities", "")).split(","):
-            raise RuntimeError("envelope pilot requires reviewed TX fixed-waveform firmware 0.1.11")
+        required_capability = f"fixed-envelope-pilot-{pattern_bits}"
+        if ((initial_info.get("firmware"), initial_info.get("version")) !=
+                ("sdr8266-tx-fixed-2412", "0.1.12")
+                or required_capability not in str(initial_info.get("capabilities", "")).split(",")):
+            raise RuntimeError(
+                f"envelope pilot {pattern_bits} requires reviewed TX 0.1.12 capability {required_capability}"
+            )
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the envelope-pilot experiment")
@@ -1014,7 +1041,7 @@ def capture_custom_envelope_pilot(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
                     window_k=receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} TX 0.1.11 verified radio-off; fixed envelope-pilot baseline; "
+                        f"{source_alias} TX 0.1.12 verified radio-off; {pattern_bits} pilot baseline; "
                         "receiver channel 1 / 2412 MHz"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0,
@@ -1030,8 +1057,9 @@ def capture_custom_envelope_pilot(
             baseline_receipts.append(baseline)
             try:
                 baseline["pilot_analysis"], baseline_analysis = _analyze_pilot_metrics(
-                    baseline_prefix, baseline,
+                    baseline_prefix, baseline, pattern_bits,
                 )
+                baseline["pilot_pattern_analyses"] = baseline_analysis
             except Exception as exc:
                 baseline["pilot_analysis"] = None
                 baseline["pilot_analysis_failure"] = {
@@ -1066,7 +1094,7 @@ def capture_custom_envelope_pilot(
                     "band_scope": "2.4 GHz ISM only",
                     "channel": 1,
                     "center_frequency_hz": 2_412_000_000,
-                    "pattern_bits": PILOT_PATTERN_BITS,
+                    "pattern_bits": pattern_bits,
                     "symbol_duration_s": PILOT_SYMBOL_DURATION_S,
                     "symbol_count": 8,
                     "active_duration_s": 1.6,
@@ -1100,10 +1128,12 @@ def capture_custom_envelope_pilot(
                 if source_control["arm_response"] != _ARM_ACK:
                     raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
                 source_control["start_command_sent"] = True
-                source_ser.write(_PILOT_START_COMMAND)
+                source_ser.write(_PILOT_START_COMMANDS[pattern_bits])
                 source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
-                if not (source_control["start_response"].startswith(_PILOT_START_PREFIX)
-                        and source_control["start_response"].endswith(" measured_rf_power=false")):
+                if not (
+                    source_control["start_response"].startswith(_pilot_start_prefix(pattern_bits))
+                    and source_control["start_response"].endswith(" measured_rf_power=false")
+                ):
                     raise RuntimeError(f"fixed envelope-pilot start was not verified: {source_control['start_response']!r}")
                 source_control["start_ack_received_monotonic_s"] = time.perf_counter()
 
@@ -1112,7 +1142,7 @@ def capture_custom_envelope_pilot(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
                     window_k=receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} fixed 2412 MHz ASK amplitude pilot {PILOT_PATTERN_BITS}; "
+                        f"{source_alias} fixed 2412 MHz ASK amplitude pilot {pattern_bits}; "
                         "eight 200 ms states with gate held on; bounded owner-authorized 2.4 GHz ISM experiment"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
@@ -1128,7 +1158,7 @@ def capture_custom_envelope_pilot(
                             source_ser, 3.0, "TX_STOPPED ",
                         )
                         source_control["pilot_completion_verified"] = _pilot_completion_passed(
-                            source_control["pilot_completion_response"],
+                            source_control["pilot_completion_response"], pattern_bits,
                         )
                         if not _shutdown_fields_passed(source_control["pilot_completion_response"]):
                             source_control["estop_command_sent"] = True
@@ -1170,8 +1200,9 @@ def capture_custom_envelope_pilot(
                 ) from capture_error
             assert active_receipt is not None
             active_receipt["pilot_analysis"], active_analysis = _analyze_pilot_metrics(
-                active_prefix, active_receipt,
+                active_prefix, active_receipt, pattern_bits,
             )
+            active_receipt["pilot_pattern_analyses"] = active_analysis
             active_receipt["transmission_control"] = source_control
             active_receipt["receipt_file"] = _evidence_path(append_suffix(active_prefix, ".capture.json"))
             append_suffix(active_prefix, ".capture.json").write_text(
@@ -1198,21 +1229,31 @@ def capture_custom_envelope_pilot(
         zip(baseline_analyses, active_analyses), start=1,
     ):
         metric_results: dict[str, dict[str, Any]] = {}
-        for name, active_metric in active_analysis.items():
-            baseline_metric = baseline_analysis.get(name)
+        for name, active_metric in active_analysis[pattern_bits].items():
+            baseline_metric = baseline_analysis[pattern_bits].get(name)
             if baseline_metric is None:
                 continue
+            alternative_pattern_bits = next(
+                candidate for candidate in PILOT_PATTERNS if candidate != pattern_bits
+            )
+            alternative_metric = active_analysis[alternative_pattern_bits][name]
             active_corr = float(active_metric["absolute_correlation"])
             baseline_corr = float(baseline_metric["absolute_correlation"])
+            alternative_corr = float(alternative_metric["absolute_correlation"])
             metric_results[name] = {
+                "expected_pattern_bits": pattern_bits,
                 "active_absolute_correlation": active_corr,
                 "baseline_absolute_correlation": baseline_corr,
                 "active_minus_baseline_correlation": active_corr - baseline_corr,
+                "alternative_pattern_bits": alternative_pattern_bits,
+                "active_alternative_pattern_correlation": alternative_corr,
+                "active_minus_alternative_pattern_correlation": active_corr - alternative_corr,
                 "active_polarity": active_metric["polarity"],
                 "baseline_polarity": baseline_metric["polarity"],
                 "pattern_detected": (
                     active_corr >= PILOT_CORRELATION_THRESHOLD
                     and active_corr - baseline_corr >= 0.20
+                    and active_corr - alternative_corr >= 0.20
                 ),
             }
         pair_results.append({
@@ -1239,7 +1280,8 @@ def capture_custom_envelope_pilot(
         "receiver_channel": 1,
         "source_channel": 1,
         "source_center_frequency_hz": 2_412_000_000,
-        "pilot_pattern_bits": PILOT_PATTERN_BITS,
+        "pilot_pattern_bits": pattern_bits,
+        "scored_pattern_bits": list(PILOT_PATTERNS),
         "symbol_duration_s": PILOT_SYMBOL_DURATION_S,
         "symbol_count": 8,
         "active_duration_s": 1.6,
@@ -1255,6 +1297,7 @@ def capture_custom_envelope_pilot(
         "pattern_detection_thresholds": {
             "absolute_correlation_minimum": PILOT_CORRELATION_THRESHOLD,
             "active_minus_baseline_correlation_minimum": 0.20,
+            "active_minus_alternative_pattern_correlation_minimum": 0.20,
             "all_pairs_required": True,
         },
         "pair_results": pair_results,
@@ -1262,11 +1305,13 @@ def capture_custom_envelope_pilot(
         "source_shutdown_checks": "PASS" if source_stops else "FAIL",
         "source_controls": source_controls,
         "scope": (
-            "A fixed 10101010 ASK amplitude pilot was issued for eight 200 ms states at channel 1 / 2412 MHz. "
+            f"A fixed {pattern_bits} ASK amplitude pilot was issued for eight 200 ms states at channel 1 / 2412 MHz. "
+            "The capture was scored against both 10101010 and 11001100 patterns to expose cross-pattern matches. "
             "The controller requires explicit ARM and START, the target starts radio-off, and a 1.8 s "
             "hardware gate deadline plus automatic 1.6 s completion bound the source. ASK 32/63 changes "
             "with the tone gate held on. The host checks "
-            "a 0.80 fixed-pattern correlation and 0.20 active-over-baseline margin on every pair. "
+            "a 0.80 fixed-pattern correlation, 0.20 active-over-baseline margin, and 0.20 "
+            "expected-over-alternative-pattern margin on every pair. "
             "This is an envelope/amplitude-response test, not payload decoding. IQ_EST and E4 levels are "
             "uncalibrated; no absolute RF power, spectrum, bandwidth, EIRP or compliance claim is made."
         ),

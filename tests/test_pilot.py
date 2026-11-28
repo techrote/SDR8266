@@ -7,19 +7,22 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.pilot import (PILOT_PATTERN, analyze_fixed_envelope_pilot)
+from sdr8266.pilot import (PILOT_ORTHOGONAL_PATTERN_BITS, PILOT_PATTERNS,
+                           PILOT_PATTERN, analyze_fixed_envelope_pilot)
 
 
 def make_pilot(sample_rate_hz=1000.0, start_s=0.011, period_samples=201.0,
-               amplitude=18.0, noise_rms=1.0, seed=8266, corrupt_index=None):
+               amplitude=18.0, noise_rms=1.0, seed=8266, corrupt_index=None,
+               pattern_bits="10101010"):
     rng = np.random.default_rng(seed)
     count = 2200
     values = 100.0 + rng.normal(0.0, noise_rms, count)
+    pattern = PILOT_PATTERNS[pattern_bits]
     for sample in range(count):
         elapsed = sample - start_s * sample_rate_hz
         symbol = int(elapsed // period_samples)
-        if 0 <= symbol < PILOT_PATTERN.size:
-            mark = int(PILOT_PATTERN[symbol])
+        if 0 <= symbol < pattern.size:
+            mark = int(pattern[symbol])
             if symbol == corrupt_index:
                 mark = 1 - mark
             values[sample] += amplitude * mark
@@ -48,6 +51,21 @@ class PilotAnalysisTests(unittest.TestCase):
         )
         self.assertFalse(result["pattern_correlated"], result)
         self.assertLess(result["absolute_correlation"], 0.80)
+
+    def test_orthogonal_balanced_pattern_is_recovered_and_distinguished(self):
+        values = make_pilot(pattern_bits=PILOT_ORTHOGONAL_PATTERN_BITS)
+        selected = analyze_fixed_envelope_pilot(
+            values, 1000.0, PILOT_ORTHOGONAL_PATTERN_BITS,
+        )
+        cross_pattern = analyze_fixed_envelope_pilot(values, 1000.0, "10101010")
+        self.assertTrue(selected["pattern_correlated"], selected)
+        self.assertGreaterEqual(selected["absolute_correlation"], 0.95)
+        self.assertEqual(selected["pilot_pattern_bits"], PILOT_ORTHOGONAL_PATTERN_BITS)
+        self.assertLess(cross_pattern["absolute_correlation"], 0.20, cross_pattern)
+
+    def test_pattern_selector_rejects_unreviewed_sequences(self):
+        with self.assertRaisesRegex(ValueError, "pattern_bits must be one of"):
+            analyze_fixed_envelope_pilot(np.ones(2200), 1000.0, "11110000")
 
     def test_too_short_and_nonfinite_inputs_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "too short"):

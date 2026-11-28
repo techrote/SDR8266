@@ -37,8 +37,11 @@ constexpr uint8_t kAskMark = kAsk;
 constexpr uint8_t kAskSpace = 128;  // sentinel: tone gate off
 constexpr uint16_t kPilotSymbolMs = 200;
 constexpr uint32_t kPilotSymbolUs = static_cast<uint32_t>(kPilotSymbolMs) * 1000u;
-constexpr uint8_t kPilotPattern[] = {1, 0, 1, 0, 1, 0, 1, 0};
-constexpr uint8_t kPilotSymbolCount = sizeof(kPilotPattern) / sizeof(kPilotPattern[0]);
+constexpr uint8_t kPilotPattern10101010[] = {1, 0, 1, 0, 1, 0, 1, 0};
+constexpr uint8_t kPilotPattern11001100[] = {1, 1, 0, 0, 1, 1, 0, 0};
+constexpr uint8_t kPilotSymbolCount = sizeof(kPilotPattern10101010) / sizeof(kPilotPattern10101010[0]);
+static_assert(sizeof(kPilotPattern11001100) / sizeof(kPilotPattern11001100[0]) == kPilotSymbolCount,
+              "fixed pilot patterns must have equal lengths");
 constexpr uint8_t kPilotAskMark = 32;
 constexpr uint8_t kPilotAskSpace = 63;
 constexpr uint32_t kPilotDurationUs = kPilotSymbolUs * kPilotSymbolCount;
@@ -90,6 +93,8 @@ uint32_t askFrameSymbolUpdates = 0;
 uint32_t askFrameMaxSymbolLatenessUs = 0;
 uint8_t askFrameBitIndex = 0;
 uint8_t askFrameBitsStarted = 0;
+const uint8_t *activePilotPattern = kPilotPattern10101010;
+const char *activePilotPatternBits = "10101010";
 
 inline void memw() { __asm__ volatile("memw" ::: "memory"); }
 inline uint32_t readRegister(uint32_t address) {
@@ -139,7 +144,7 @@ bool setEnvelopePilotSymbol(uint8_t index) {
   if (index >= kPilotSymbolCount) return false;
   // Keep the tone gate enabled and use supported digital ASK levels for both
   // states. The physical level difference remains uncalibrated.
-  return setAskLevel(kPilotPattern[index] ? kPilotAskMark : kPilotAskSpace);
+  return setAskLevel(activePilotPattern[index] ? kPilotAskMark : kPilotAskSpace);
 }
 
 bool clearToneGate() {
@@ -306,19 +311,20 @@ bool stopTx(const char *reason) {
   const uint8_t frameBitsStarted = askFrameBitsStarted;
   const uint32_t frameSymbolUpdates = askFrameSymbolUpdates;
   const uint32_t frameMaxSymbolLatenessUs = askFrameMaxSymbolLatenessUs;
+  const char *pilotPatternBits = txMode == TxMode::kEnvelopePilot ? activePilotPatternBits : "none";
   const bool offOk = radioOff();
   Serial.printf("TX_STOPPED reason=%s radio=%s shutdown_checks_passed=%u gate_off_readback=%u "
                 "pbus_teardown_ok=%u manual_mode_off_readback=%u wifi_off_readback=%u "
                 "tx_clock_disable_issued=%u tx_clock_readback=false previous_active=%u "
                 "previous_gate_active=%u tx_mode=%s frame_bits_started=%u frame_symbol_updates=%lu "
-                "frame_max_symbol_lateness_us=%lu\n",
+                "frame_max_symbol_lateness_us=%lu pilot_pattern_bits=%s\n",
                 reason, offOk ? "off" : "fault", offOk ? 1u : 0u,
                 toneGateOffReadback ? 1u : 0u, pbusTeardownOk ? 1u : 0u,
                 manualModeOffReadback ? 1u : 0u, wifiOffReadback ? 1u : 0u,
                 txClockDisableIssued ? 1u : 0u, wasActive ? 1u : 0u,
                 previousGateActive ? 1u : 0u, mode, frameBitsStarted,
                 static_cast<unsigned long>(frameSymbolUpdates),
-                static_cast<unsigned long>(frameMaxSymbolLatenessUs));
+                static_cast<unsigned long>(frameMaxSymbolLatenessUs), pilotPatternBits);
   return offOk;
 }
 
@@ -326,7 +332,7 @@ void printInfo(const char *type) {
   const char *state = txActive ? "tx" : txArmed ? "armed" : shutdownChecksPassed ? "off" : "fault";
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-fixed-2412\","
                 "\"version\":\"%s\",\"protocol\":1,\"chip\":\"ESP8266EX\","
-                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot\","
+                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100\","
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u,"
                 "\"radio\":\"%s\",\"channel\":%u,\"center_mhz\":%u,"
                 "\"tx_window_ms\":%u,\"ask\":%u,\"apwr_code\":%u,"
@@ -382,9 +388,13 @@ void armTx() {
                 static_cast<unsigned long>(kArmWindowMs));
 }
 
-void startTx(TxMode requestedMode) {
+void startTx(TxMode requestedMode, bool orthogonalPilot = false) {
   const bool fixedFrame = requestedMode == TxMode::kOokFrame;
   const bool envelopePilot = requestedMode == TxMode::kEnvelopePilot;
+  if (envelopePilot) {
+    activePilotPattern = orthogonalPilot ? kPilotPattern11001100 : kPilotPattern10101010;
+    activePilotPatternBits = orthogonalPilot ? "11001100" : "10101010";
+  }
   if (!txArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
     const bool offOk = radioOff();
     (void)offOk;
@@ -436,12 +446,12 @@ void startTx(TxMode requestedMode) {
                   kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
                   kAnalogScaleCode, analogScaleReturnCode);
   } else if (envelopePilot) {
-    Serial.printf("TX_STARTING mode=fixed-envelope-pilot pattern_bits=10101010 symbols=%u "
+    Serial.printf("TX_STARTING mode=fixed-envelope-pilot pattern_bits=%s symbols=%u "
                   "symbol_ms=%u total_ms=%lu ask_mark=%u ask_space=%u space_gate=on gate=ASK "
                   "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
                   "channel=%u center_mhz=%u tone_k=%u apwr_code=%u "
                   "analog_scale_return_code=%u measured_rf_power=false\n",
-                  kPilotSymbolCount, kPilotSymbolMs,
+                  activePilotPatternBits, kPilotSymbolCount, kPilotSymbolMs,
                   static_cast<unsigned long>(kPilotDurationUs / 1000u),
                   kPilotAskMark, kPilotAskSpace,
                   static_cast<unsigned long>(kMaxPilotSymbolLatenessUs),
@@ -589,6 +599,8 @@ void handleCommand(String command) {
     startTx(TxMode::kOokFrame);
   } else if (command == "TX START ENVELOPE_PILOT") {
     startTx(TxMode::kEnvelopePilot);
+  } else if (command == "TX START ENVELOPE_PILOT_11001100") {
+    startTx(TxMode::kEnvelopePilot, true);
   } else if (command == "TX STOP" || command == "TX ESTOP") {
     const bool offOk = stopTx(command == "TX ESTOP" ? "emergency-stop" : "operator-stop");
     if (!offOk) Serial.println("ERR TX_SHUTDOWN_UNVERIFIED radio=fault");

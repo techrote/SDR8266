@@ -1,9 +1,9 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Disposition:** Latest TX 0.1.11 ASK amplitude-pilot screen PASS for E4 envelope correlation on 3/3 pairs; CF32 magnitude pilot detection and framed payload reception remain INCONCLUSIVE; calibrated RF output, spectrum and compliance remain NOT-RUN.
-**Runs:** 2026-11-28 06:24–20:15 UTC
-**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.11, Board B
+**Disposition:** TX 0.1.12 fixed-pattern extension produced PASS for the 10101010 E4 pattern-specific envelope screen in 3/3 pairs. The orthogonal 11001100 follow-up is INCONCLUSIVE in 2/3 pairs because one radio-off baseline also correlated strongly. CF32 magnitude and framed payload reception remain INCONCLUSIVE; calibrated RF output, spectrum and compliance remain NOT-RUN.
+**Runs:** 2026-11-28 06:24–21:07 UTC
+**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.12, Board B
 **Receiver specimens:** `sdr8266-rx-iqest` 0.1.1–0.1.9, Boards A and B
 
 ## Fixed test configuration
@@ -12,7 +12,7 @@ The Board B specimen starts with the radio off. A host must verify the firmware 
 
 - Channel 1, 2412 MHz, within the owner-authorized 2.4 GHz ISM band.
 - One fixed internal test tone (`tone_code=0`).
-- Current TX 0.1.11 setup uses APWR input code 32 and ASK code 63; the ASK pilot switches between codes 32 and 63 while holding the tone gate on. These are raw controls, not calibrated RF power.
+- Current TX 0.1.12 setup uses APWR input code 32 and ASK code 63; the fixed pilot switches between ASK codes 32 and 63 while holding the tone gate on. TX 0.1.12 supports only the reviewed `10101010` and `11001100` eight-symbol sequences. These are raw controls, not calibrated RF power.
 - Four 10 ms tone gates separated by three 10 ms gaps, with a 100 ms ESP8266 SDK timer callback that clears the tone-gate register. This callback is not a separately verified hardware timer and does not prove a hard deadline if interrupts/system work are blocked.
 - A five-second arm expiry, operator stop and emergency-stop command. On completion, timeout or stop, the firmware clears and reads back the tone gate, requests TX-clock disable, performs PBUS teardown commands, checks manual mode and Wi-Fi mode, and reports whether those firmware shutdown checks passed. The ROM TX-clock state has no readback.
 - Reset starts with the tone gate cleared, a TX-clock disable call issued, and Wi-Fi mode checked as off.
@@ -574,5 +574,40 @@ The k=12 comparison completed three matched radio-off / active pairs with 4,096 
 The fixed detector requires active E4 correlation ≥0.80 and an active-over-baseline margin ≥0.20 in every pair. E4 met both gates only in pairs 2 and 3, because the first radio-off baseline itself correlated at 0.844331. CF32 magnitude failed the gates in all three pairs. The overall k=12 pilot result is **INCONCLUSIVE**, despite passing capture integrity and all source-control checks. This baseline correlation weakens the source-specific interpretation of the k=10 result; neither setting has produced complex-I/Q symbol recovery or framed payload.
 
 The [k=12 comparison receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k12-20261128T2040Z.pilot-link.json) links all baseline/active samples and controller readbacks. The final status-only probes after both runs again confirmed Board A RX 0.1.9 radio off with AGC restored and Board B TX 0.1.11 radio off with shutdown checks passing: [Board A](../evidence/physical/rx/board-a-final-radio-recheck-20261128.json), [Board B](../evidence/physical/tx/board-b-final-radio-recheck-20261128.json).
+
+## Two-pattern discriminator follow-up — 2026-11-28 21:03–21:07 UTC
+
+TX firmware 0.1.12 adds two fixed eight-symbol ASK pilot choices, both at 200 ms/symbol, APWR input 32 and ASK 32/63 with the internal tone gate held on. The new `11001100` sequence is balanced and orthogonal at its symbol centers to the original `10101010` sequence. The host scores both patterns in every CF32-magnitude and E4 capture; a pair now needs absolute correlation ≥0.80, an active-over-baseline margin ≥0.20, and an expected-over-alternative-pattern margin ≥0.20. The two patterns use separate command strings and the firmware echoes the selected sequence in its start and completion responses.
+
+Board B / COM24 (ESP8266EX, TX 0.1.12) drove Board A / COM21 (ESP8266EX, RX 0.1.9). Both were reidentified before the run; TX startup remained radio-off. The fixed channel-1 / 2412 MHz configuration and RF0/VGA0 receiver profile were unchanged. Each of the two screens collected three matched radio-off / active pairs at `k=12`, 4,096 IQ_EST results per capture (about 7.03 s), with a fixed 1.6 s source schedule. All 12 captures passed transport integrity; all six source schedules completed and passed firmware gate/PBUS/manual-mode/Wi-Fi shutdown checks. Board A restored AGC and Board B reported TX off after both screens.
+
+| Selected TX pattern | E4 active correlations | Radio-off E4 correlations | Active correlation to other pattern | Pattern-specific pairs | CF32 active correlations | Disposition |
+|---|---|---|---|---:|---|---|
+| `11001100` | 0.998, 0.997, 0.995 | 0.534, 0.598, 0.860 | 0.094, 0.047, 0.163 (`10101010`) | 2/3 | 0.132, 0.611, 0.676 | INCONCLUSIVE; pair 3 baseline margin was 0.134 |
+| `10101010` | 0.997, 0.963, 0.965 | 0.426, 0.425, 0.427 | 0.095, 0.228, 0.044 (`11001100`) | 3/3 | 0.493, 0.221, 0.445 | PASS for E4 pattern-specific envelope response |
+
+For 10101010, the active-over-baseline E4 margins were 0.571, 0.538 and 0.537; active-over-alternative margins were 0.902, 0.736 and 0.921. The expected pattern was therefore favored in every active capture. For 11001100, the expected pattern was also favored over the alternative in all three active captures, but its third radio-off baseline correlated at 0.860, preventing the required baseline margin. In both runs, complex-I/Q magnitude failed to show a pattern; neither run decoded symbols into a payload. The differing baseline behavior demonstrates that the E4 gate remains sensitive to uncontrolled estimator variation and that its pass applies only to the fixed setup and sequence tested.
+
+The [11001100 receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k12-pattern11001100-20261128T2103Z.pilot-link.json) and [10101010 receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-rf0vga0-k12-pattern10101010-20261128T2105Z.pilot-link.json) link every capture receipt, `.s26wire`, CF32, E4 sidecar, metadata hash and source-control response. The [TX 0.1.12 build receipt](../evidence/build/tx-fixed-2412-0.1.12.json) identifies a 280,736-byte image with SHA-256 `63D7F6DF1DCF996744F5E5E666E87BF58FCFEAB3E123AA78027FA12CA653792C`; the [distributable image](../dist/tx-0.1.12/sdr8266-tx-fixed-2412-0.1.12.bin) and per-version checksum manifest are retained. Fresh final status probes report Board A RX 0.1.9/radio-off with AGC restored and Board B TX 0.1.12/radio-off with shutdown checks passing: [Board A](../evidence/physical/rx/board-a-post-pattern10101010-20261128.json), [Board B](../evidence/physical/tx/board-b-post-pattern10101010-20261128.json).
+
+The receiver is an uncalibrated internal estimator, not a calibrated spectrum instrument. ASK/APWR values are raw controls with no numerical power meaning. No RF power, spectrum, occupied bandwidth, EIRP or compliance measurement was made; physical framed reception remains NOT-QUALIFIED.
+
+## Re-enumeration, idle baseline, and replicated pattern test — 2026-11-28 21:14–21:19 UTC
+
+Windows re-enumeration again found the two target CH340 ports at COM21 and COM24. One-shot firmware probes identified Board A as ESP8266EX / RX IQ_EST 0.1.9 / 4 MiB / 80 MHz and Board B as ESP8266EX / fixed TX 0.1.12 / 4 MiB / 80 MHz. Both reported radio off; Board A had restored AGC and Board B passed its shutdown readbacks. No other serial device was opened. The identity receipts are [Board A at 21:16](../evidence/physical/rx/board-a-recheck-status-20261128T2116Z.json) and [Board B at 21:16](../evidence/physical/tx/board-b-recheck-status-20261128T2116Z.json).
+
+Before transmitting, three additional 4,096-result captures were collected with both owner boards idle. All 384 IQ/E4 records passed framing, with zero CRC errors, gaps or estimated drops. Offline replay passed sidecar hash checks. The idle IQ-magnitude correlation with 10101010 ranged from -0.464 to +0.807, while the 11001100 IQ-magnitude correlation ranged from 0.548 to 0.728. Idle E4 correlations ranged from -0.488 to +0.468 for 10101010 and -0.508 to +0.380 for 11001100. These radio-off records demonstrate that unconstrained CF32-magnitude correlation can produce a high pilot-like score; they do not establish a signal source. The [three-capture offline analysis](../evidence/physical/rx/pilot-radio-off-baseline-screen-20261128T21.analysis.json) links each raw capture.
+
+Board B then transmitted the fixed 10101010 ASK pilot to Board A in three matched radio-off/active pairs at channel 1 / 2412 MHz. The eight-symbol 1.6 s schedule retained the existing 1.8 s gate deadline, explicit ARM/START, ASK 32/63, APWR input 32 and RF0/VGA0 receiver setting. Every capture passed transport integrity; all three source schedules completed and passed shutdown checks. E4 met the absolute, baseline-margin and alternative-pattern thresholds in every pair:
+
+| Pair | E4 active | E4 off baseline | Active-minus-baseline | Active-minus-alternative | CF32 magnitude active |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.990826 | 0.334141 | 0.656684 | 0.835984 | 0.233430 |
+| 2 | 0.989303 | 0.501036 | 0.488267 | 0.874927 | 0.500777 |
+| 3 | 0.998934 | 0.594434 | 0.404500 | 0.964600 | 0.533917 |
+
+This repeats **PASS for 10101010-specific E4 envelope response in this fixed two-board setup**. CF32 magnitude did not detect the expected sequence in any pair; its active correlations were below 0.80 and did not consistently exceed the radio-off baseline. No symbols or payload were recovered. The [pilot comparison receipt](../evidence/physical/tx/ask-amplitude-pilot-recheck-board-b-to-a-apwr32-ask32-63-rf0vga0-k12-pattern10101010-20261128T2118Z.pilot-link.json) retains all samples and controller responses. Final status probes again reported both radios off, receiver AGC restored and transmitter shutdown checks passing: [Board A](../evidence/physical/rx/board-a-post-pilot-recheck-20261128T2118Z.json), [Board B](../evidence/physical/tx/board-b-post-pilot-recheck-20261128T2118Z.json).
+
+The repeated E4 result and idle CF32 false-match reinforce that the internal E4 detector register responds reproducibly to the selected ASK envelope, but this is not yet a recovered complex-I/Q stream or a digital communication link. ASK and APWR remain raw uncalibrated controls. This test makes no absolute RF power, spectrum, bandwidth, EIRP or compliance claim.
 
 A host-controller evidence fix now retains a captured radio-off baseline and its analysis failure before aborting a pilot that cannot fit in the finite capture. The regression test also verifies that no TX ARM command is sent in that case. The full native host suite passes 148 tests. The next physical design should use a second fixed, balanced pattern with low correlation to the current 10101010 sequence, and compare both source patterns against interleaved source-off baselines before calling E4 response source-specific.

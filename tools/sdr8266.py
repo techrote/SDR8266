@@ -518,7 +518,7 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
 def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "link" / (
-        f"board-{args.source_board.lower()}-to-board-{args.board.lower()}-pilot-2412-{now}"
+        f"board-{args.source_board.lower()}-to-board-{args.board.lower()}-pilot-{args.pattern_bits}-2412-{now}"
     )
     output = append_suffix(prefix, ".pilot-link.json")
     try:
@@ -532,6 +532,7 @@ def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
             sample_count=args.samples,
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
+            pattern_bits=args.pattern_bits,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -971,13 +972,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     tx_pilot = sub.add_parser(
         "tx-envelope-pilot",
-        help="measure the fixed 1.6 s 2412 MHz 10101010 ASK amplitude pilot on the peer ESP8266 RX",
+        help="measure a fixed 1.6 s 2412 MHz ASK pilot on the peer ESP8266 RX",
     )
     tx_pilot.add_argument("--board", choices=("A", "B"), required=True,
                            help="receiver board; it must differ from --source-board")
     tx_pilot.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_pilot.add_argument("--source-board", choices=("A", "B"), required=True,
-                          help="source board running fixed TX envelope-pilot firmware 0.1.11")
+                          help="source board running fixed TX envelope-pilot firmware 0.1.12")
     tx_pilot.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_pilot.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_pilot.add_argument("--samples", type=_rx_sample_count, default=4096,
@@ -986,6 +987,9 @@ def build_parser() -> argparse.ArgumentParser:
     tx_pilot.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                           default="sp8esa-rf0-vga0",
                           help="receiver gain mode for matched off/on captures")
+    tx_pilot.add_argument("--pattern-bits", choices=("10101010", "11001100"),
+                          default="10101010",
+                          help="fixed ASK pattern selected by the transmitter")
     tx_pilot.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_pilot.set_defaults(func=command_tx_envelope_pilot)
 
