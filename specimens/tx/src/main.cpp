@@ -10,6 +10,9 @@
 #include <Ticker.h>
 #include <user_interface.h>
 
+extern "C" void set_rf_freq_offset(int xtal, int mhz, int off);
+extern "C" uint8_t chip6_phy_init_ctrl[];
+
 #ifndef SDR_FIRMWARE_VERSION
 #define SDR_FIRMWARE_VERSION "dev"
 #endif
@@ -19,6 +22,7 @@ constexpr uint8_t kChannel = 1;
 constexpr uint16_t kCenterMHz = 2412;
 constexpr uint16_t kToneCode = 0;
 constexpr uint8_t kAsk = 63;
+constexpr int32_t kMaxPllOffsetUnits = 12;
 // Raw starting controls from the upstream fixed-tone bench example. These
 // codes are not calibrated RF power; any output-level claim needs an RF meter.
 constexpr uint8_t kAnalogScaleCode = 32;
@@ -86,6 +90,8 @@ uint8_t analogScaleReturnCode = 0;
 uint32_t armDeadlineMs = 0;
 uint32_t pulseDeadlineMs = 0;
 uint32_t txStartedMs = 0;
+int32_t txPllOffsetUnits = 0;
+bool txPllOffsetRestoreIssued = false;
 enum class TxMode : uint8_t { kNone, kToneburst, kOokFrame, kEnvelopePilot };
 TxMode txMode = TxMode::kNone;
 uint32_t askFrameStartedUs = 0;
@@ -102,6 +108,21 @@ inline uint32_t readRegister(uint32_t address) {
 }
 inline void writeRegister(uint32_t address, uint32_t value) {
   *reinterpret_cast<volatile uint32_t *>(address) = value;
+}
+
+bool applyTxPllOffset(int32_t offsetUnits) {
+  if (offsetUnits < -kMaxPllOffsetUnits || offsetUnits > kMaxPllOffsetUnits ||
+      chip6_phy_init_ctrl[1] > 2u) {
+    return false;
+  }
+  if (offsetUnits != 0) {
+    set_rf_freq_offset(chip6_phy_init_ctrl[1], kCenterMHz,
+                       static_cast<int>(offsetUnits));
+    delay(20);
+  }
+  txPllOffsetUnits = offsetUnits;
+  txPllOffsetRestoreIssued = false;
+  return true;
 }
 
 inline uint8_t askCode(uint8_t ask) {
@@ -283,6 +304,12 @@ bool radioOff() {
                             (readRegister(kRxControl) & kRxStopMask) == 0;
     ok = manualModeOffReadback && ok;
   }
+  if (phyReady && txPllOffsetUnits != 0 && chip6_phy_init_ctrl[1] <= 2u) {
+    set_rf_freq_offset(chip6_phy_init_ctrl[1], kCenterMHz, 0);
+    delay(20);
+    txPllOffsetUnits = 0;
+    txPllOffsetRestoreIssued = true;
+  }
   txActive = false;
   txMode = TxMode::kNone;
   pulseOn = false;
@@ -305,6 +332,7 @@ bool radioOff() {
 bool stopTx(const char *reason) {
   const bool wasActive = txActive;
   const bool previousGateActive = gateActive;
+  const int32_t previousPllOffsetUnits = txPllOffsetUnits;
   const char *mode = txMode == TxMode::kOokFrame ? "fixed-ook-frame" :
                      txMode == TxMode::kEnvelopePilot ? "fixed-envelope-pilot" :
                      txMode == TxMode::kToneburst ? "toneburst" : "none";
@@ -317,14 +345,17 @@ bool stopTx(const char *reason) {
                 "pbus_teardown_ok=%u manual_mode_off_readback=%u wifi_off_readback=%u "
                 "tx_clock_disable_issued=%u tx_clock_readback=false previous_active=%u "
                 "previous_gate_active=%u tx_mode=%s frame_bits_started=%u frame_symbol_updates=%lu "
-                "frame_max_symbol_lateness_us=%lu pilot_pattern_bits=%s\n",
+                "frame_max_symbol_lateness_us=%lu pilot_pattern_bits=%s "
+                "previous_pll_offset_units=%ld pll_offset_center_restore_issued=%u\n",
                 reason, offOk ? "off" : "fault", offOk ? 1u : 0u,
                 toneGateOffReadback ? 1u : 0u, pbusTeardownOk ? 1u : 0u,
                 manualModeOffReadback ? 1u : 0u, wifiOffReadback ? 1u : 0u,
                 txClockDisableIssued ? 1u : 0u, wasActive ? 1u : 0u,
                 previousGateActive ? 1u : 0u, mode, frameBitsStarted,
                 static_cast<unsigned long>(frameSymbolUpdates),
-                static_cast<unsigned long>(frameMaxSymbolLatenessUs), pilotPatternBits);
+                static_cast<unsigned long>(frameMaxSymbolLatenessUs), pilotPatternBits,
+                static_cast<long>(previousPllOffsetUnits),
+                txPllOffsetRestoreIssued ? 1u : 0u);
   return offOk;
 }
 
@@ -333,6 +364,9 @@ void printInfo(const char *type) {
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-fixed-2412\","
                 "\"version\":\"%s\",\"protocol\":1,\"chip\":\"ESP8266EX\","
                 "\"capabilities\":\"fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100\","
+                "\"tx_pll_offset_supported\":true,\"tx_pll_offset_max_units\":%ld,"
+                "\"tx_pll_offset_units\":%ld,\"tx_pll_offset_unit_hz\":976.5625,"
+                "\"tx_pll_offset_center_restore_issued\":%s,"
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u,"
                 "\"radio\":\"%s\",\"channel\":%u,\"center_mhz\":%u,"
                 "\"tx_window_ms\":%u,\"ask\":%u,\"apwr_code\":%u,"
@@ -341,7 +375,10 @@ void printInfo(const char *type) {
                 "\"wifi_off_readback\":%s,\"wifi_force_sleep_call_ok\":%s,"
                 "\"tx_clock_disable_issued\":%s,"
                 "\"tx_clock_readback\":false}\n",
-                type, SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
+                type, SDR_FIRMWARE_VERSION,
+                static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(txPllOffsetUnits),
+                txPllOffsetRestoreIssued ? "true" : "false",
+                ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
                 ESP.getFreeHeap(), state, txActive || txArmed ? kChannel : 0,
                 txActive || txArmed ? kCenterMHz : 0,
                 txActive ? (txMode == TxMode::kOokFrame ? kAskFrameHardDeadlineMs :
@@ -357,9 +394,13 @@ void printInfo(const char *type) {
                 txClockDisableIssued ? "true" : "false");
 }
 
-void armTx() {
+void armTx(int32_t pllOffsetUnits = 0) {
   if (txActive || txArmed) {
     Serial.println("ERR TX_BUSY");
+    return;
+  }
+  if (pllOffsetUnits < -kMaxPllOffsetUnits || pllOffsetUnits > kMaxPllOffsetUnits) {
+    Serial.println("ERR TX_PLL_OFFSET_RANGE units=-12..12");
     return;
   }
   if (!radioOff()) {
@@ -370,6 +411,12 @@ void armTx() {
     const bool offOk = radioOff();
     (void)offOk;
     Serial.println("ERR TX_PHY_INIT");
+    return;
+  }
+  if (!applyTxPllOffset(pllOffsetUnits)) {
+    const bool offOk = radioOff();
+    (void)offOk;
+    Serial.println("ERR TX_PLL_OFFSET_INIT");
     return;
   }
   // A single fixed-frequency setup: no user-settable channel, K, ASK or APWR.
@@ -383,9 +430,13 @@ void armTx() {
   txArmed = true;
   armDeadlineMs = millis() + kArmWindowMs;
   Serial.printf("TX_ARMED channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
-                "arm_ms=%lu radio=armed\n",
+                "arm_ms=%lu radio=armed",
                 kChannel, kCenterMHz, kToneCode, kAsk, kAnalogScaleCode,
                 static_cast<unsigned long>(kArmWindowMs));
+  if (txPllOffsetUnits != 0) {
+    Serial.printf(" pll_offset_units=%ld", static_cast<long>(txPllOffsetUnits));
+  }
+  Serial.println();
 }
 
 void startTx(TxMode requestedMode, bool orthogonalPilot = false) {
@@ -439,30 +490,39 @@ void startTx(TxMode requestedMode, bool orthogonalPilot = false) {
     Serial.printf("TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=%u "
                   "symbol_ms=%u ask_mark=%u ask_space=%u space_gate=off gate=OOK "
                   "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
-                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u "
-                  "analog_scale_return_code=%u measured_rf_power=false\n",
+                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u",
                   kAskFrameBitCount, kAskSymbolMs, kAskMark, kAskSpace,
                   static_cast<unsigned long>(kMaxAskSymbolLatenessUs),
                   kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
-                  kAnalogScaleCode, analogScaleReturnCode);
+                  kAnalogScaleCode);
+    if (txPllOffsetUnits != 0) {
+      Serial.printf(" pll_offset_units=%ld", static_cast<long>(txPllOffsetUnits));
+    }
+    Serial.printf(" analog_scale_return_code=%u measured_rf_power=false\n", analogScaleReturnCode);
   } else if (envelopePilot) {
     Serial.printf("TX_STARTING mode=fixed-envelope-pilot pattern_bits=%s symbols=%u "
                   "symbol_ms=%u total_ms=%lu ask_mark=%u ask_space=%u space_gate=on gate=ASK "
                   "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
-                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u "
-                  "analog_scale_return_code=%u measured_rf_power=false\n",
+                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u",
                   activePilotPatternBits, kPilotSymbolCount, kPilotSymbolMs,
                   static_cast<unsigned long>(kPilotDurationUs / 1000u),
                   kPilotAskMark, kPilotAskSpace,
                   static_cast<unsigned long>(kMaxPilotSymbolLatenessUs),
                   kPilotHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
-                  kAnalogScaleCode, analogScaleReturnCode);
+                  kAnalogScaleCode);
+    if (txPllOffsetUnits != 0) {
+      Serial.printf(" pll_offset_units=%ld", static_cast<long>(txPllOffsetUnits));
+    }
+    Serial.printf(" analog_scale_return_code=%u measured_rf_power=false\n", analogScaleReturnCode);
   } else {
     Serial.printf("TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=%u "
-                  "channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
-                  "analog_scale_return_code=%u measured_rf_power=false\n",
+                  "channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u",
                   kToneburstHardDeadlineMs, kChannel, kCenterMHz, kToneCode, kAsk,
-                  kAnalogScaleCode, analogScaleReturnCode);
+                  kAnalogScaleCode);
+    if (txPllOffsetUnits != 0) {
+      Serial.printf(" pll_offset_units=%ld", static_cast<long>(txPllOffsetUnits));
+    }
+    Serial.printf(" analog_scale_return_code=%u measured_rf_power=false\n", analogScaleReturnCode);
   }
   Serial.flush();
   // Start both software and SDK hard-stop intervals after the host ACK is
@@ -592,7 +652,19 @@ void handleCommand(String command) {
   if (command == "INFO") {
     printInfo("info");
   } else if (command == "TX ARM LOW_POWER_ISM_2412") {
-    armTx();
+    armTx(0);
+  } else if (command.startsWith("TX ARM LOW_POWER_ISM_2412 OFFSET ")) {
+    long offsetUnits = 0;
+    char extra = '\0';
+    constexpr char kOffsetArmPrefix[] = "TX ARM LOW_POWER_ISM_2412 OFFSET ";
+    const int fields = sscanf(command.c_str() + sizeof(kOffsetArmPrefix) - 1,
+                              "%ld %c", &offsetUnits, &extra);
+    if (fields != 1 || offsetUnits < -kMaxPllOffsetUnits ||
+        offsetUnits > kMaxPllOffsetUnits) {
+      Serial.println("ERR TX_PLL_OFFSET_RANGE units=-12..12");
+    } else {
+      armTx(static_cast<int32_t>(offsetUnits));
+    }
   } else if (command == "TX START") {
     startTx(TxMode::kToneburst);
   } else if (command == "TX START ASK_FRAME") {

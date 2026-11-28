@@ -7,6 +7,9 @@
 #include <stdio.h>
 #include <string.h>
 
+extern "C" void set_rf_freq_offset(int xtal, int mhz, int off);
+extern "C" uint8_t chip6_phy_init_ctrl[];
+
 #ifndef SDR_SERIAL_BAUD
 #define SDR_SERIAL_BAUD 115200
 #endif
@@ -21,6 +24,7 @@ constexpr uint8_t kIqEnergyKind = 3;
 constexpr uint16_t kSamplesPerFrame = 64;
 constexpr uint16_t kMaxSamples = 4096;
 constexpr uint8_t kMaxDecimation = 16;
+constexpr int32_t kMaxPllOffsetUnits = 12;
 constexpr uint8_t kE4SampleStride = 4;
 constexpr uint16_t kMaxE4Samples =
     (kMaxSamples + kE4SampleStride - 1u) / kE4SampleStride;
@@ -64,6 +68,7 @@ static IqRecord captureBuffer[kMaxSamples];
 static uint32_t energyCaptureBuffer[kMaxE4Samples];
 static bool radioActive = false;
 static uint8_t radioChannel = 0;
+static int32_t rxPllOffsetUnits = 0;
 static bool rxArmed = false;
 static bool wifiModeCallOk = false;
 static bool wifiForceSleepCallOk = false;
@@ -115,6 +120,23 @@ bool restoreRxAgc() {
   return rxGainRestoreOk;
 }
 
+int channelCenterMHz(uint8_t channel) {
+  return static_cast<int>(2412u + 5u * (channel - 1u));
+}
+
+bool applyRxPllOffset(uint8_t channel, int32_t offsetUnits) {
+  if (offsetUnits < -kMaxPllOffsetUnits || offsetUnits > kMaxPllOffsetUnits) {
+    return false;
+  }
+  if (offsetUnits == rxPllOffsetUnits) return true;
+  if (chip6_phy_init_ctrl[1] > 2u) return false;
+  set_rf_freq_offset(chip6_phy_init_ctrl[1], channelCenterMHz(channel),
+                     static_cast<int>(offsetUnits));
+  delay(20);
+  rxPllOffsetUnits = offsetUnits;
+  return true;
+}
+
 bool setFixedRxGain() {
   using PbusDebugModeFn = void (*)(void);
   using PbusReadFn = uint32_t (*)(uint32_t, uint32_t);
@@ -148,6 +170,8 @@ void printInfo(const char *type) {
                 "\"rx_gain_capture_profile\":\"%s\","
                 "\"rx_gain_supported_profiles\":[\"%s\",\"%s\"],"
                 "\"rx_gain_capture_rf\":%u,\"rx_gain_capture_vga\":%u,"
+                "\"rx_pll_offset_supported\":true,\"rx_pll_offset_max_units\":%ld,"
+                "\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":%ld,"
                 "\"rx_gain_state\":\"%s\",\"rx_gain_restore_ok\":%s,"
                 "\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\","
                 "\"e4_register\":\"0x600005E4\","
@@ -159,6 +183,7 @@ void printInfo(const char *type) {
                 radio, radioActive ? wifi_get_channel() : 0, kMaxSamples,
                 kMaxDecimation, kRxGainProfile, kRxGainProfileAgc, kRxGainProfile,
                 kRxRfGain, kRxVgaGain,
+                static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(rxPllOffsetUnits),
                 rxGainFixed ? "fixed" : (rxGainStateKnown ? "agc" : "unknown"),
                 rxGainRestoreOk ? "true" : "false",
                 opmode, opmode == NULL_MODE ? "true" : "false",
@@ -169,6 +194,12 @@ void printInfo(const char *type) {
 }
 
 bool radioOff() {
+  if (radioActive && rxPllOffsetUnits != 0 && radioChannel >= 1 && radioChannel <= 13 &&
+      chip6_phy_init_ctrl[1] <= 2u) {
+    set_rf_freq_offset(chip6_phy_init_ctrl[1], channelCenterMHz(radioChannel), 0);
+    delay(20);
+    rxPllOffsetUnits = 0;
+  }
   const bool gainRestored = restoreRxAgc();
   wifiModeCallOk = WiFi.mode(WIFI_OFF);
   wifiForceSleepCallOk = WiFi.forceSleepBegin();
@@ -193,6 +224,7 @@ bool radioReceiveOnly(uint8_t channel, const char *gainProfile) {
   if (!wifi_set_channel(channel)) return false;
   delay(40);
   if (wifi_get_channel() != channel) return false;
+  rxPllOffsetUnits = 0;
   radioActive = true;
   radioChannel = wifi_get_channel();
   if (strcmp(gainProfile, kRxGainProfileAgc) == 0) {
@@ -205,7 +237,7 @@ bool radioReceiveOnly(uint8_t channel, const char *gainProfile) {
 }
 
 bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
-             uint8_t decimation, const char *gainProfile) {
+             uint8_t decimation, const char *gainProfile, int32_t pllOffsetUnits) {
   energyMean = 0;
   energyMin = 0;
   energyMax = 0;
@@ -215,6 +247,11 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
       !radioReceiveOnly(channel, gainProfile)) {
     const bool off = radioOff();
     Serial.printf("ERR RX_PHY_INIT radio=%s\n", off ? "off" : "unknown");
+    return false;
+  }
+  if (!applyRxPllOffset(channel, pllOffsetUnits)) {
+    const bool off = radioOff();
+    Serial.printf("ERR RX_PLL_OFFSET radio=%s\n", off ? "off" : "unknown");
     return false;
   }
   const uint32_t n = (1UL << windowK) - 1UL;
@@ -272,15 +309,16 @@ void sendFrame(uint8_t kind, uint32_t sequence, const uint8_t *payload,
 }
 
 void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
-             uint8_t decimation, const char *gainProfile) {
+             uint8_t decimation, const char *gainProfile, int32_t pllOffsetUnits) {
   rxArmed = false;
-  if (!acquire(channel, sampleCount, windowK, decimation, gainProfile)) return;
+  if (!acquire(channel, sampleCount, windowK, decimation, gainProfile, pllOffsetUnits)) return;
 
   const uint16_t frameCount = (sampleCount + kSamplesPerFrame - 1U) / kSamplesPerFrame;
   if (decimation == 1) {
     Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
                   "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
-                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u\n",
+                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
+                  "pll_offset_units=%ld\n",
                   static_cast<unsigned>(frameCount * 2u), sampleCount, channel,
                   windowK, ESP.getCpuFreqMHz(),
                   static_cast<unsigned long>(energyCount),
@@ -288,12 +326,14 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
                   static_cast<unsigned long>(energyMin),
                   static_cast<unsigned long>(energyMax),
                   static_cast<unsigned>((sampleCount + kE4SampleStride - 1u) / kE4SampleStride),
-                  kE4SampleStride, frameCount, frameCount);
+                  kE4SampleStride, frameCount, frameCount,
+                  static_cast<long>(pllOffsetUnits));
   } else {
     Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
                   "decimation=%u raw_sample_count=%lu "
                   "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
-                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u\n",
+                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
+                  "pll_offset_units=%ld\n",
                   static_cast<unsigned>(frameCount * 2u), sampleCount, channel,
                   windowK, ESP.getCpuFreqMHz(), decimation,
                   static_cast<unsigned long>(sampleCount * decimation),
@@ -302,7 +342,8 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
                   static_cast<unsigned long>(energyMin),
                   static_cast<unsigned long>(energyMax),
                   static_cast<unsigned>((sampleCount + kE4SampleStride - 1u) / kE4SampleStride),
-                  kE4SampleStride, frameCount, frameCount);
+                  kE4SampleStride, frameCount, frameCount,
+                  static_cast<long>(pllOffsetUnits));
   }
   Serial.flush();
   for (uint16_t frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
@@ -345,13 +386,15 @@ void handleCommand(String command) {
   if (command.startsWith("RX PREPARE ")) {
     unsigned channel = 0;
     char requestedProfile[32] = "";
+    int pllOffsetUnits = 0;
     char extra = '\0';
-    const int fields = sscanf(command.c_str() + 11, "%u %31s %c",
-                              &channel, requestedProfile, &extra);
-    if ((fields != 1 && fields != 2) ||
-        channel < 1 || channel > 13) {
+    const int fields = sscanf(command.c_str() + 11, "%u %31s %d %c",
+                              &channel, requestedProfile, &pllOffsetUnits, &extra);
+    if (fields < 1 || fields > 3 || channel < 1 || channel > 13 ||
+        (fields == 3 && (pllOffsetUnits < -kMaxPllOffsetUnits ||
+                         pllOffsetUnits > kMaxPllOffsetUnits))) {
       radioOff();
-      Serial.println("ERR RX_PREPARE_RANGE channel=1..13");
+      Serial.println("ERR RX_PREPARE_RANGE channel=1..13 pll_offset_units=-12..12");
       return;
     }
     if (fields == 1 || strcmp(requestedProfile, kRxGainProfile) == 0) {
@@ -370,15 +413,22 @@ void handleCommand(String command) {
       Serial.println("ERR RX_PREPARE_PHY");
       return;
     }
+    if (!applyRxPllOffset(static_cast<uint8_t>(channel), pllOffsetUnits)) {
+      radioOff();
+      Serial.println("ERR RX_PREPARE_PLL_OFFSET");
+      return;
+    }
     if (strcmp(rxCaptureGainProfile, kRxGainProfileAgc) == 0) {
       Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle "
-                    "gain_profile=agc gain_state=agc readback=1\n",
-                    radioChannel, static_cast<unsigned long>(kArmWindowMs));
+                    "gain_profile=agc gain_state=agc readback=1 pll_offset_units=%ld\n",
+                    radioChannel, static_cast<unsigned long>(kArmWindowMs),
+                    static_cast<long>(rxPllOffsetUnits));
     } else {
       Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle "
-                    "gain_profile=%s rf=%u vga=%u readback=1\n",
+                    "gain_profile=%s rf=%u vga=%u readback=1 pll_offset_units=%ld\n",
                     radioChannel, static_cast<unsigned long>(kArmWindowMs),
-                    kRxGainProfile, kRxRfGain, kRxVgaGain);
+                    kRxGainProfile, kRxRfGain, kRxVgaGain,
+                    static_cast<long>(rxPllOffsetUnits));
     }
     return;
   }
@@ -396,15 +446,19 @@ void handleCommand(String command) {
     unsigned channel = 0;
     unsigned samples = 0;
     unsigned windowK = 0;
-    const int fields = sscanf(command.c_str() + 11, "%u %u %u", &channel, &samples, &windowK);
-    if (fields != 3 || channel < 1 || channel > 13 || samples < 64 ||
-        samples > kMaxSamples || windowK < 8 || windowK > 12) {
+    int pllOffsetUnits = 0;
+    char extra = '\0';
+    const int fields = sscanf(command.c_str() + 11, "%u %u %u %d %c",
+                              &channel, &samples, &windowK, &pllOffsetUnits, &extra);
+    if ((fields != 3 && fields != 4) || channel < 1 || channel > 13 || samples < 64 ||
+        samples > kMaxSamples || windowK < 8 || windowK > 12 ||
+        pllOffsetUnits < -kMaxPllOffsetUnits || pllOffsetUnits > kMaxPllOffsetUnits) {
       radioOff();
-      Serial.println("ERR RX_RANGE channel=1..13 samples=64..4096 k=8..12");
+      Serial.println("ERR RX_RANGE channel=1..13 samples=64..4096 k=8..12 pll_offset_units=-12..12");
       return;
     }
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
-            static_cast<uint8_t>(windowK), 1, rxCaptureGainProfile);
+            static_cast<uint8_t>(windowK), 1, rxCaptureGainProfile, pllOffsetUnits);
     return;
   }
   if (command.startsWith("RX CAPTURE_DECIMATED ")) {
@@ -417,18 +471,22 @@ void handleCommand(String command) {
     unsigned samples = 0;
     unsigned windowK = 0;
     unsigned decimation = 0;
-    const int fields = sscanf(command.c_str() + 21, "%u %u %u %u",
-                              &channel, &samples, &windowK, &decimation);
-    if (fields != 4 || channel < 1 || channel > 13 || samples < 64 ||
+    int pllOffsetUnits = 0;
+    char extra = '\0';
+    const int fields = sscanf(command.c_str() + 21, "%u %u %u %u %d %c",
+                              &channel, &samples, &windowK, &decimation,
+                              &pllOffsetUnits, &extra);
+    if ((fields != 4 && fields != 5) || channel < 1 || channel > 13 || samples < 64 ||
         samples > kMaxSamples || windowK < 8 || windowK > 12 ||
-        (decimation != 4 && decimation != kMaxDecimation)) {
+        (decimation != 4 && decimation != kMaxDecimation) ||
+        pllOffsetUnits < -kMaxPllOffsetUnits || pllOffsetUnits > kMaxPllOffsetUnits) {
       radioOff();
-      Serial.println("ERR RX_RANGE channel=1..13 samples=64..4096 k=8..12 decimation=4|16");
+      Serial.println("ERR RX_RANGE channel=1..13 samples=64..4096 k=8..12 decimation=4|16 pll_offset_units=-12..12");
       return;
     }
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
             static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation),
-            rxCaptureGainProfile);
+            rxCaptureGainProfile, pllOffsetUnits);
     return;
   }
   Serial.println("ERR UNKNOWN_COMMAND");

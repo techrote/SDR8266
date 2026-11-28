@@ -663,3 +663,42 @@ Get-ChildItem "$prefix-*.cf32" | ForEach-Object { .\.venv\Scripts\python.exe too
 ```
 
 This screen is **PASS** for relative IQ_EST RMS contrast only. It does not establish exact carrier frequency, useful receiver bandwidth, calibrated sensitivity, transmit power, occupied spectrum, EIRP or compliance. The next research step is to add a fail-closed, receive-only fractional-PLL offset control, then test small positive/negative offsets with the same bounded source and compare expected sign reversal in complex baseband.
+
+## Bounded fractional-PLL offset screen — 2026-11-28
+
+The RX and TX specimens now expose separate signed fractional-PLL settings, limited to ±12 integer steps after channel selection. The pinned upstream API unit is 1/1024 MHz (976.5625 Hz). Board A / COM21 ran RX IQ_EST 0.1.10; Board B / COM24 ran fixed TX 0.1.13. Before flashing, both boards were reidentified as ESP8266EX / 4 MiB and both private original flash backups re-matched their private manifest sizes and hashes. Esptool readback verification passed; after the test, Board A reported RX/radio off with AGC restored and Board B reported TX/radio off with shutdown checks passing: [final Board A probe](../evidence/physical/rx/board-a-after-pll-offset-tests-20261128T2302Z.json), [final Board B probe](../evidence/physical/tx/board-b-after-pll-offset-tests-20261128T2302Z.json).
+
+The source remained the fixed four-pulse, 10 ms-on / 10 ms-off toneburst on channel 1 / 2412 MHz, with ASK input 63 and APWR input 32. The receiver captured 4,096 IQ_EST outputs at `k=10`, decimation 1. Five separate screens were run: both offsets centered, RX −4 / +4 while TX stayed centered, and TX −4 / +4 while RX stayed centered. Each screen interleaved three radio-off baselines with three active captures. All 30 captures had 128/128 valid paired IQ/E4 frames, zero CRC errors, sequence gaps or estimated drops. All source shutdown checks passed and the comparison controller accepted every active/off pair at the minimum 2× relative-RMS gate.
+
+| Screen | Requested RX / TX offset | Median active strongest bin | Median circular shift from center | Minimum active / max baseline RMS | Result |
+|---|---|---:|---:|---:|---|
+| Center control | 0 / 0 | +8.47 kHz | reference | 17.54× | PASS |
+| RX negative | −4 / 0 | −12.07 kHz (near Nyquist) | +4.31 kHz | 22.69× | PASS |
+| RX positive | +4 / 0 | +4.46 kHz | −3.97 kHz | 27.88× | PASS |
+| TX negative | 0 / −4 | +4.50 kHz | −3.95 kHz | 22.54× | PASS |
+| TX positive | 0 / +4 | −12.26 kHz (near Nyquist) | +4.11 kHz | 15.17× | PASS |
+
+The median observed circular shifts are close to the nominal ±3.906 kHz setting. Receiver offset moves the captured relative baseband feature with the opposite sign; transmitter offset moves it with the requested sign. The RX −4 and TX +4 strongest bins wrap to the negative Nyquist edge at the measured 24.6–24.9 kresult/s cadence. The [derived receipt](../evidence/physical/tx/pll-offset-rx-tx-screen-20261128.json) records all 15 active strongest bins, per-capture measured cadence, pair ratios and source control receipts. Its method normalizes each peak to that capture's measured sample rate and compares circular frequency, so Nyquist wrapping is explicit. Recompute from the raw-linked comparison and CF32 receipts with:
+
+```powershell
+.\.venv\Scripts\python.exe tools/analyze_pll_offset_screen.py `
+  --center evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z.comparison.json `
+  --rx-minus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z.comparison.json `
+  --rx-plus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z.comparison.json `
+  --tx-minus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z.comparison.json `
+  --tx-plus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z.comparison.json `
+  --output evidence/physical/tx/pll-offset-rx-tx-screen-20261128.json
+```
+
+The first RX −4 attempt stopped before transmitter arm because firmware printed the PLL state after receiver shutdown had already reset the variable to zero. That failure is retained in [its comparison receipt](../evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-20261128T2242Z.comparison.json). RX firmware now reports the applied request captured before shutdown; the corrected build was flashed and the successful RX −4 comparison recorded every requested and reported offset as −4.
+
+Each 4,096-result capture outlasted the TX specimen's 100 ms toneburst deadline. The source had already timed out when host STOP arrived, so replies showed `previous_active=0` and `previous_gate_active=0`. For nonzero TX offsets, both `TX_STOPPED` and final INFO reported center-restore issuance. This verifies the bounded schedule, timeout and firmware shutdown path, but it does not qualify an operator ESTOP while an active gate is on. The offset function has no frequency readback. Results are relative IQ_EST baseband observations only: they do not measure the RF carrier, and they provide no calibrated RF power, spectrum, EIRP or compliance result. ASK/APWR values remain uncalibrated raw controls.
+
+Reproduce one direction at a time with the already identified boards and verify the radio-off status probes before use:
+
+```powershell
+$prefix = "evidence/physical/tx/rx-offset-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --channel 1 --window-k 10 --rx-pll-offset-units 4 --output $prefix
+```
+
+For the TX setting use `--rx-pll-offset-units 0 --tx-pll-offset-units 4`; use `-4` for the opposite direction. Do not enable both offsets in the same attribution run. The exact image hashes and build resources are in the [RX 0.1.10 receipt/image](../evidence/build/rx-iqest-0.1.10.json) / [binary](../dist/rx-0.1.10/sdr8266-rx-iqest-0.1.10.bin) and [TX 0.1.13 receipt/image](../evidence/build/tx-fixed-2412-0.1.13.json) / [binary](../dist/tx-0.1.13/sdr8266-tx-fixed-2412-0.1.13.bin). The firmware update, validation and current board assignment are summarized in the [implementation handover](INITIAL-IMPLEMENTATION.md#fractional-pll-receiver-and-transmitter-screen--2026-11-28).

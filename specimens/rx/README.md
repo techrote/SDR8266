@@ -1,4 +1,4 @@
-# RX IQ_EST specimen (candidate, 0.1.8)
+# RX IQ_EST specimen (candidate, 0.1.10)
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
@@ -14,7 +14,7 @@ qualification.
 - Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
 - Sample window `2^k` internal ADC conversions, with `k=8..12`
 - Optional 4:1 or 16:1 box-average decimation before storing finite output samples
-- Build receipt: [`evidence/build/rx-iqest-0.1.8.json`](../../evidence/build/rx-iqest-0.1.8.json)
+- Build receipt: [`evidence/build/rx-iqest-0.1.10.json`](../../evidence/build/rx-iqest-0.1.10.json)
 
 Build with `pio run` from this directory. This specimen remains independent
 from the foundation diagnostic. Flashing/executing its RX command requires the
@@ -26,14 +26,22 @@ Boot disables the Wi-Fi interface and requests PHY sleep. RX 0.1.8 records the
 SDK mode and helper results separately; the SDK opmode readback decides whether
 the software radio state is off. No RX starts at boot.
 There are no TX routines, Wi-Fi association, scans, or packet operations. A
-finite receiver capture requires the explicit commands `RX ARM OWNED_FIXTURE`
-then `RX CAPTURE <channel 1..13> <samples 64..4096> <k 8..12>` within 15 s.
+finite receiver capture requires an explicit `RX PREPARE` or
+`RX ARM OWNED_FIXTURE` followed by `RX CAPTURE <channel 1..13> <samples
+64..4096> <k 8..12> [pll_offset_units -12..12]` within 15 s.
 For a longer finite acquisition with the same bounded buffers, use
-`RX CAPTURE_DECIMATED <channel 1..13> <output samples 64..4096> <k 8..12> <4|16>`.
+`RX CAPTURE_DECIMATED <channel 1..13> <output samples 64..4096> <k 8..12>
+<4|16> [pll_offset_units -12..12]`.
 That mode averages adjacent IQ_EST windows and reports both the decimated
 output count and raw acquisition count. It lowers the delivered sample rate
 and increases the capture duration by the selected factor; the result is still
 a finite IQ_EST stream, not a raw ADC stream.
+The optional signed PLL offset is applied only after the Wi-Fi channel has
+been selected and the receiver has been prepared. Its integer unit is
+1/1024 MHz (976.5625 Hz); this firmware bounds requests to ±12 units. The
+`RX_BEGIN` receipt records the requested step. The PLL API has no readback, so
+the field is configuration metadata rather than a measured LO frequency. A
+nonzero offset is returned to channel center before the receiver is shut down.
 The operator must use an authorized owner-controlled RF source. This specimen
 must not be used to capture ambient third-party communications.
 

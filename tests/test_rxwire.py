@@ -34,6 +34,23 @@ class RxWireTests(unittest.TestCase):
         parsed = parse_rx_prepared(response, 1, firmware)
         self.assertEqual(parsed["gain_profile"], "sp8esa-rf0-vga0")
         self.assertTrue(parsed["readback_verified"])
+        self.assertIsNone(parsed["pll_offset_units"])
+        offset_firmware = {
+            **firmware,
+            "rx_pll_offset_supported": True,
+            "rx_pll_offset_max_units": 12,
+        }
+        offset_response = response + " pll_offset_units=-4"
+        self.assertEqual(
+            parse_rx_prepared(offset_response, 1, offset_firmware, pll_offset_units=-4)[
+                "pll_offset_units"
+            ],
+            -4,
+        )
+        with self.assertRaisesRegex(ValueError, "was not verified"):
+            parse_rx_prepared(offset_response, 1, offset_firmware, pll_offset_units=4)
+        with self.assertRaisesRegex(ValueError, "does not report fractional-PLL"):
+            parse_rx_prepared(response, 1, firmware, pll_offset_units=4)
         with self.assertRaisesRegex(ValueError, "not verified"):
             parse_rx_prepared(response.replace("readback=1", "readback=0"), 1, firmware)
         agc_firmware = {
@@ -46,7 +63,8 @@ class RxWireTests(unittest.TestCase):
         )
         self.assertEqual(
             parse_rx_prepared(agc_response, 1, agc_firmware, requested_profile="agc"),
-            {"gain_profile": "agc", "gain_state": "agc", "readback_verified": True},
+            {"gain_profile": "agc", "gain_state": "agc", "readback_verified": True,
+             "pll_offset_units": None},
         )
         with self.assertRaisesRegex(ValueError, "AGC profile was not verified"):
             parse_rx_prepared(
@@ -59,7 +77,8 @@ class RxWireTests(unittest.TestCase):
             parse_rx_prepared(
                 "RX_PREPARED channel=1 window_ms=15000 radio=rx-idle", 1, {},
             ),
-            {"gain_profile": "not-reported", "readback_verified": False},
+            {"gain_profile": "not-reported", "readback_verified": False,
+             "pll_offset_units": None},
         )
 
     def make_frames(self, cycles: np.ndarray, i: np.ndarray, q: np.ndarray) -> list[Frame]:
@@ -244,12 +263,14 @@ class RxWireTests(unittest.TestCase):
             b"RX_BEGIN frames=2 sample_count=64 channel=1 k=10 cpu_mhz=80 scale=x64 "
             b"decimation=16 raw_sample_count=1024 e4_count=1024 e4_mean_u32=140 "
             b"e4_min_u32=3 e4_max_u32=275 e4_series_count=16 e4_series_stride=4 "
-            b"iq_frames=1 e4_frames=1\r\n"
+            b"iq_frames=1 e4_frames=1"
         )
         info = {
-            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.8",
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.10",
             "protocol": 1, "radio": "off", "channel": 0, "max_samples": 4096,
             "max_decimation": 16,
+            "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
+            "rx_pll_offset_unit_hz": 976.5625,
             "rx_gain_capture_profile": "sp8esa-rf0-vga0",
             "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
             "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
@@ -272,18 +293,19 @@ class RxWireTests(unittest.TestCase):
                 self.commands.append(command)
                 if command == "INFO":
                     self.lines.append(json.dumps(info).encode("utf-8") + b"\r\n")
-                elif command == "RX PREPARE 1":
+                elif command == "RX PREPARE 1 sp8esa-rf0-vga0 4":
                     self.lines.append(
                         b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
-                        b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1\r\n"
+                        b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 pll_offset_units=4\r\n"
                     )
                 elif command == "RX PREPARE 1 agc":
                     self.lines.append(
                         b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
-                        b"gain_profile=agc gain_state=agc readback=1\r\n"
+                        b"gain_profile=agc gain_state=agc readback=1 pll_offset_units=0\r\n"
                     )
-                elif command == "RX CAPTURE_DECIMATED 1 64 10 16":
-                    self.lines.append(begin)
+                elif command.startswith("RX CAPTURE_DECIMATED 1 64 10 16"):
+                    offset = int(command.rsplit(" ", 1)[1]) if command.count(" ") == 6 else 0
+                    self.lines.append(begin + f" pll_offset_units={offset}\r\n".encode("ascii"))
                     self.binary.extend(b"".join(payloads) + b"RX_END radio=off\r\n")
                 return len(data)
 
@@ -321,13 +343,18 @@ class RxWireTests(unittest.TestCase):
                     "COM21", "Board A", channel=1, sample_count=64, window_k=10,
                     owned_source_label="synthetic integration fixture",
                     output_prefix=prefix, prepare_receiver=True, decimation=16,
+                    pll_offset_units=4,
                 )
-            self.assertIn("RX CAPTURE_DECIMATED 1 64 10 16", fake.commands)
+            self.assertIn("RX PREPARE 1 sp8esa-rf0-vga0 4", fake.commands)
+            self.assertIn("RX CAPTURE_DECIMATED 1 64 10 16 4", fake.commands)
             self.assertEqual(receipt["result"], "PASS")
-            self.assertEqual(receipt["firmware"]["version"], "0.1.8")
+            self.assertEqual(receipt["firmware"]["version"], "0.1.10")
+            self.assertEqual(receipt["requested_pll_offset_units"], 4)
+            self.assertEqual(receipt["reported_pll_offset_units"], 4)
             self.assertEqual(receipt["receiver_preparation"], {
                 "gain_profile": "sp8esa-rf0-vga0", "rf_gain_code": 0,
                 "vga_gain_code": 0, "readback_verified": True,
+                "pll_offset_units": 4,
             })
             self.assertEqual(receipt["sample_decimation"], 16)
             self.assertEqual(receipt["raw_acquisition_sample_count"], 1024)
@@ -335,6 +362,7 @@ class RxWireTests(unittest.TestCase):
                                    80_000_000 / (16 * 2240))
             sidecar = json.loads(Path(str(prefix) + ".e4u32.json").read_text())
             self.assertEqual(sidecar["raw_acquisition_sample_count"], 1024)
+            self.assertEqual(sidecar["requested_pll_offset_units"], 4)
             self.assertEqual(sidecar["raw_register_reads_represented_by_series"], 1024)
             self.assertIn("mean of 16 raw E4", sidecar["series_value_processing"])
 
@@ -354,6 +382,7 @@ class RxWireTests(unittest.TestCase):
             self.assertTrue(agc_receipt["receiver_prepared_before_capture"])
             self.assertEqual(agc_receipt["receiver_preparation"], {
                 "gain_profile": "agc", "gain_state": "agc", "readback_verified": True,
+                "pll_offset_units": 0,
             })
 
     def test_decimated_rx_begin_requires_matching_raw_iq_and_e4_counts(self) -> None:
@@ -509,13 +538,15 @@ class RxWireTests(unittest.TestCase):
         parsed = parse_rx_begin(
             b"RX_BEGIN frames=128 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
             b"e4_count=4096 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500 "
-            b"e4_series_count=1024 e4_series_stride=4 iq_frames=64 e4_frames=64\r\n"
+            b"e4_series_count=1024 e4_series_stride=4 iq_frames=64 e4_frames=64 "
+            b"pll_offset_units=-4\r\n"
         )
         self.assertEqual(parsed["frames"], 128)
         self.assertEqual(parsed["iq_frames"], 64)
         self.assertEqual(parsed["e4_frames"], 64)
         self.assertEqual(parsed["e4_series_count"], 1024)
         self.assertEqual(parsed["e4_series_stride"], 4)
+        self.assertEqual(parsed["pll_offset_units"], -4)
         with self.assertRaisesRegex(ValueError, "inconsistent"):
             parse_rx_begin(
                 b"RX_BEGIN frames=128 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
@@ -528,6 +559,7 @@ class RxWireTests(unittest.TestCase):
             b"RX_BEGIN frames=16 sample_count=1024 channel=13 k=12 cpu_mhz=80 scale=x64\r\n"
         )
         self.assertIsNone(parsed["e4_metrics"])
+        self.assertIsNone(parsed["pll_offset_units"])
         self.assertEqual(parsed["records_per_frame"], 64)
 
 

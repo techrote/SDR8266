@@ -10,10 +10,19 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.txanalysis import analyze_tx_e4_envelope
+from sdr8266.txanalysis import (
+    analyze_tx_e4_envelope,
+    circular_frequency_delta_cycles,
+)
 
 
 class TxAnalysisTests(unittest.TestCase):
+    def test_circular_frequency_delta_keeps_signed_shift_across_nyquist(self):
+        self.assertAlmostEqual(circular_frequency_delta_cycles(0.34, -0.49), 0.17)
+        self.assertAlmostEqual(circular_frequency_delta_cycles(0.34, 0.18), -0.16)
+        with self.assertRaisesRegex(ValueError, "finite"):
+            circular_frequency_delta_cycles(float("nan"), 0.1)
+
     def add_capture(self, root: Path, name: str, values: np.ndarray) -> str:
         tx_dir = root / "evidence" / "physical" / "tx"
         tx_dir.mkdir(parents=True, exist_ok=True)

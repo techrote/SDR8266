@@ -202,7 +202,8 @@ def command_rx_capture(args: argparse.Namespace) -> int:
                              args.samples, args.k, args.source_label, prefix,
                              timeout_s=args.timeout, prepare_receiver=True,
                              decimation=args.decimation,
-                             gain_profile=args.gain_profile)
+                             gain_profile=args.gain_profile,
+                             pll_offset_units=args.pll_offset_units)
     except Exception as exc:
         receipt = {
             "mission": "SDR8266-RX-001",
@@ -212,6 +213,7 @@ def command_rx_capture(args: argparse.Namespace) -> int:
             "window_k": args.k,
             "requested_samples": args.samples,
             "sample_decimation": args.decimation,
+            "requested_pll_offset_units": args.pll_offset_units,
             "receiver_gain_profile_requested": args.gain_profile,
             "received_samples": getattr(exc, "partial_sample_count", 0),
             "result": "FAIL",
@@ -425,6 +427,8 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
             sample_count=args.samples,
             receiver_channel=args.channel,
             receiver_window_k=args.window_k,
+            receiver_pll_offset_units=args.rx_pll_offset_units,
+            source_pll_offset_units=args.tx_pll_offset_units,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -857,6 +861,8 @@ def build_parser() -> argparse.ArgumentParser:
     rx.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                     default="sp8esa-rf0-vga0",
                     help="receiver gain mode (AGC or verified minimum RF0/VGA0)")
+    rx.add_argument("--pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                    help="bounded receive LO offset from channel center in 1/1024 MHz steps")
     rx.add_argument("--timeout", type=float, default=60.0)
     rx.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx.set_defaults(func=command_rx_capture)
@@ -947,6 +953,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="receiver Wi-Fi channel (source remains fixed on channel 1 / 2412 MHz)")
     tx_test.add_argument("--window-k", type=int, choices=range(8, 13), default=10,
                          help="RX IQ_EST window exponent (8..12; default 10)")
+    tx_test.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                         help="receiver LO offset in 1/1024 MHz steps; test separately from TX offset")
+    tx_test.add_argument("--tx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                         help="transmitter LO offset in 1/1024 MHz steps; test separately from RX offset")
     tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
     tx_test.set_defaults(func=command_tx_toneburst_test)
 

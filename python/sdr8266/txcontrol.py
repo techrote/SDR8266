@@ -16,8 +16,8 @@ from .artifacts import append_suffix
 from .formats import read_cf32
 from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
                   decode_ask_envelope, decode_ask_frame)
-from .rxwire import (RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED, RxCaptureAttemptError,
-                     capture_rx)
+from .rxwire import (MAX_RX_PLL_OFFSET_UNITS, RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED,
+                     RX_PLL_OFFSET_UNIT_HZ, RxCaptureAttemptError, capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
 from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS, PILOT_PATTERNS,
                     PILOT_SYMBOL_DURATION_S, analyze_fixed_complex_envelope_pilot,
@@ -34,7 +34,7 @@ _ESTOP_COMMAND = b"TX ESTOP\n"
 _ARM_ACK = "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed"
 _START_PREFIX = (
     "TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 "
-    "center_mhz=2412 tone_k=0 ask=63 apwr_code=32 analog_scale_return_code="
+    "center_mhz=2412 tone_k=0 ask=63 apwr_code=32"
 )
 _STOP_PREFIX = "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 "
 _ASK_START_PREFIX = (
@@ -163,6 +163,7 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.10"),
                 ("sdr8266-tx-fixed-2412", "0.1.11"),
                 ("sdr8266-tx-fixed-2412", "0.1.12"),
+                ("sdr8266-tx-fixed-2412", "0.1.13"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -178,11 +179,12 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
     if ((info.get("firmware"), info.get("version")) not in {
             ("sdr8266-tx-fixed-2412", "0.1.11"),
             ("sdr8266-tx-fixed-2412", "0.1.12"),
+            ("sdr8266-tx-fixed-2412", "0.1.13"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
             or info.get("apwr_code") != 32):
-        raise RuntimeError("active TX requires reviewed ESP8266 fixed TX 0.1.11 or 0.1.12 with APWR32/ASK63")
+        raise RuntimeError("active TX requires reviewed ESP8266 fixed TX 0.1.11+ with APWR32/ASK63")
 
 
 def _read_line(ser: serial.Serial, timeout_s: float, prefix: str) -> str:
@@ -193,6 +195,12 @@ def _read_line(ser: serial.Serial, timeout_s: float, prefix: str) -> str:
         if last.startswith(prefix) or last.startswith("ERR "):
             return last
     return last
+
+
+def _reported_pll_offset_units(line: str) -> int | None:
+    fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
+    raw = fields.get("pll_offset_units")
+    return int(raw) if raw is not None else None
 
 
 def _public_info(info: dict[str, Any]) -> dict[str, Any]:
@@ -470,6 +478,8 @@ def capture_custom_toneburst_comparison(
     sample_count: int = 4096,
     receiver_channel: int = 1,
     receiver_window_k: int = 10,
+    receiver_pll_offset_units: int = 0,
+    source_pll_offset_units: int = 0,
 ) -> dict[str, Any]:
     """Capture paired radio-off baselines and fixed short bursts on two boards."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -485,6 +495,14 @@ def capture_custom_toneburst_comparison(
     if (not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool)
             or not 8 <= receiver_window_k <= 12):
         raise ValueError("receiver window k must be in 8..12")
+    for name, value in (("receiver", receiver_pll_offset_units), ("source", source_pll_offset_units)):
+        if (not isinstance(value, int) or isinstance(value, bool)
+                or abs(value) > MAX_RX_PLL_OFFSET_UNITS):
+            raise ValueError(
+                f"{name} PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+            )
+    if receiver_pll_offset_units and source_pll_offset_units:
+        raise ValueError("test RX and TX PLL offsets separately to preserve attribution")
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".comparison.json")
     capture_prefixes = [
@@ -513,6 +531,11 @@ def capture_custom_toneburst_comparison(
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the comparison")
+        if source_pll_offset_units:
+            supported = initial_info.get("tx_pll_offset_supported") is True
+            maximum = int(initial_info.get("tx_pll_offset_max_units", 0))
+            if not supported or abs(source_pll_offset_units) > maximum:
+                raise RuntimeError("TX firmware does not support the requested bounded PLL offset")
 
         active_source_controls: list[dict[str, Any]] = []
         def capture_baseline(index: int) -> None:
@@ -528,10 +551,12 @@ def capture_custom_toneburst_comparison(
                     window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} TX specimen verified radio-off; receiver channel "
-                        f"{receiver_channel} baseline; fixed TX source channel 1"
+                        f"{receiver_channel} baseline at RX PLL offset {receiver_pll_offset_units}; "
+                        f"fixed TX source channel 1 at TX PLL offset {source_pll_offset_units}"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0,
                     prepare_receiver=True,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -564,6 +589,11 @@ def capture_custom_toneburst_comparison(
                     "channel": 1,
                     "receiver_channel": receiver_channel,
                     "receiver_window_k": receiver_window_k,
+                    "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "source_pll_offset_units": source_pll_offset_units,
+                    "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
+                    "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
+                    "source_pll_offset_hz_requested": source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
                     "center_frequency_hz": 2_412_000_000,
                     "tone_code": 0,
                     "pattern": "four 10 ms gated bursts separated by 10 ms gaps",
@@ -583,16 +613,30 @@ def capture_custom_toneburst_comparison(
                 if not _safe_shutdown(source_control["firmware"]):
                     raise RuntimeError("TX source did not remain radio-off before arm")
                 source_ser.reset_input_buffer()
+                arm_command = (
+                    _ARM_COMMAND if source_pll_offset_units == 0 else
+                    f"TX ARM LOW_POWER_ISM_2412 OFFSET {source_pll_offset_units}\n".encode("ascii")
+                )
+                source_control["arm_command"] = arm_command.decode("ascii").strip()
                 source_control["arm_command_sent"] = True
-                source_ser.write(_ARM_COMMAND)
+                source_ser.write(arm_command)
                 source_control["arm_response"] = _read_line(source_ser, 3.0, "TX_ARMED ")
-                if source_control["arm_response"] != _ARM_ACK:
+                arm_offset = _reported_pll_offset_units(source_control["arm_response"])
+                if (not source_control["arm_response"].startswith(_ARM_ACK)
+                        or (arm_offset is not None and arm_offset != source_pll_offset_units)
+                        or (source_pll_offset_units != 0 and arm_offset != source_pll_offset_units)):
                     raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
                 source_control["start_command_sent"] = True
                 source_ser.write(_START_COMMAND)
                 source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
+                source_start_offset = _reported_pll_offset_units(source_control["start_response"])
                 if not (source_control["start_response"].startswith(_START_PREFIX)
-                        and source_control["start_response"].endswith(" measured_rf_power=false")):
+                        and "analog_scale_return_code=" in source_control["start_response"]
+                        and source_control["start_response"].endswith(" measured_rf_power=false")
+                        and (source_start_offset is None
+                             or source_start_offset == source_pll_offset_units)
+                        and (source_pll_offset_units == 0
+                             or source_start_offset == source_pll_offset_units)):
                     raise RuntimeError(f"TX start was not verified: {source_control['start_response']!r}")
                 source_control["start_verified"] = True
 
@@ -602,12 +646,14 @@ def capture_custom_toneburst_comparison(
                     window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz gated custom toneburst; receiver channel "
-                        f"{receiver_channel}; receiver k={receiver_window_k}; four 10 ms pulses; "
+                        f"{receiver_channel}, k={receiver_window_k}, RX PLL offset {receiver_pll_offset_units}, "
+                        f"TX PLL offset {source_pll_offset_units}; four 10 ms pulses; "
                         "ASK code 63, APWR input code 32; neither is calibrated power"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
                     prepare_receiver=True,
                     before_capture=start_source,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -619,11 +665,16 @@ def capture_custom_toneburst_comparison(
                         source_ser.write(_ESTOP_COMMAND)
                         source_control["stop_response"] = _read_line(
                             source_ser, 2.0, "TX_STOPPED ")
+                        source_control["pll_offset_center_restore_issued"] = (
+                            "pll_offset_center_restore_issued=1" in source_control["stop_response"]
+                        )
                         final_info = _read_tx_info(source_ser)
                         source_control["final_info"] = _public_info(final_info)
                         source_control["stop_verified"] = (
                             _shutdown_response_passed(source_control["stop_response"])
                             and _safe_shutdown(final_info)
+                            and (source_pll_offset_units == 0
+                                 or source_control["pll_offset_center_restore_issued"])
                         )
                     except Exception as stop_error:
                         source_control["stop_failure"] = {

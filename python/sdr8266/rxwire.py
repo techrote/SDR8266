@@ -20,6 +20,8 @@ from .serialbench import _connect, validate_candidate
 RX_RECORD_DTYPE = np.dtype([("cycles", "<u4"), ("i", "<i2"), ("q", "<i2")])
 E4_RECORD_DTYPE = np.dtype("<u4")
 MAX_RX_SAMPLES = 4096
+MAX_RX_PLL_OFFSET_UNITS = 12
+RX_PLL_OFFSET_UNIT_HZ = 1_000_000 / 1024
 RX_GAIN_PROFILE_FIXED = "sp8esa-rf0-vga0"
 RX_GAIN_PROFILE_AGC = "agc"
 RX_GAIN_PROFILES = (RX_GAIN_PROFILE_FIXED, RX_GAIN_PROFILE_AGC)
@@ -139,6 +141,11 @@ def decode_e4_energy_frames(frames: list[Frame],
 
 def parse_rx_begin(line: bytes) -> dict[str, Any]:
     """Parse both legacy and E4-augmented finite-capture headers."""
+    pll_offset_units: int | None = None
+    offset_suffix = re.fullmatch(rb"(.*) pll_offset_units=(-?\d+)\r?\n", line)
+    if offset_suffix is not None:
+        line = offset_suffix.group(1) + b"\n"
+        pll_offset_units = int(offset_suffix.group(2))
     match_decimated = _RX_BEGIN_DECIMATED_E4_SERIES.fullmatch(line)
     match_series = _RX_BEGIN_E4_SERIES.fullmatch(line)
     match_e4 = _RX_BEGIN_E4.fullmatch(line)
@@ -157,6 +164,7 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
         "raw_sample_count": fields[1],
         "records_per_frame": 64,
         "e4_metrics": None,
+        "pll_offset_units": pll_offset_units,
     }
     if match_decimated is not None:
         decimation, raw_sample_count = fields[5:7]
@@ -235,9 +243,14 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
 
 
 def parse_rx_prepared(line: str, channel: int, firmware: dict[str, Any],
-                      requested_profile: str = RX_GAIN_PROFILE_FIXED) -> dict[str, Any]:
+                      requested_profile: str = RX_GAIN_PROFILE_FIXED,
+                      pll_offset_units: int = 0) -> dict[str, Any]:
     """Validate the receiver-on preparation response and its gain readback."""
     prefix = f"RX_PREPARED channel={channel} window_ms=15000 radio=rx-idle"
+    offset_supported = firmware.get("rx_pll_offset_supported") is True
+    if pll_offset_units != 0 and not offset_supported:
+        raise ValueError("receiver firmware does not report fractional-PLL offset support")
+    offset_suffix = f" pll_offset_units={pll_offset_units}" if offset_supported else ""
     supported = firmware.get("rx_gain_supported_profiles")
     if supported is not None and requested_profile not in supported:
         raise ValueError(f"receiver firmware does not support gain profile {requested_profile!r}")
@@ -245,23 +258,28 @@ def parse_rx_prepared(line: str, channel: int, firmware: dict[str, Any],
         raise ValueError(f"receiver firmware does not report support for gain profile {requested_profile!r}")
     profile = firmware.get("rx_gain_capture_profile")
     if profile is None:
-        if requested_profile != RX_GAIN_PROFILE_FIXED or line != prefix:
+        if requested_profile != RX_GAIN_PROFILE_FIXED or line != prefix + offset_suffix:
             raise ValueError(f"unexpected RX_PREPARED response: {line!r}")
-        return {"gain_profile": "not-reported", "readback_verified": False}
+        return {
+            "gain_profile": "not-reported",
+            "readback_verified": False,
+            "pll_offset_units": pll_offset_units if offset_supported else None,
+        }
     if requested_profile == RX_GAIN_PROFILE_AGC:
-        expected = f"{prefix} gain_profile=agc gain_state=agc readback=1"
+        expected = f"{prefix} gain_profile=agc gain_state=agc readback=1{offset_suffix}"
         if line != expected:
             raise ValueError(f"RX AGC profile was not verified: {line!r}")
         return {
             "gain_profile": RX_GAIN_PROFILE_AGC,
             "gain_state": "agc",
             "readback_verified": True,
+            "pll_offset_units": pll_offset_units if offset_supported else None,
         }
     if requested_profile != RX_GAIN_PROFILE_FIXED or profile != RX_GAIN_PROFILE_FIXED:
         raise ValueError(f"receiver firmware cannot verify gain profile {requested_profile!r}")
     rf = firmware.get("rx_gain_capture_rf")
     vga = firmware.get("rx_gain_capture_vga")
-    expected = f"{prefix} gain_profile={profile} rf={rf} vga={vga} readback=1"
+    expected = f"{prefix} gain_profile={profile} rf={rf} vga={vga} readback=1{offset_suffix}"
     if line != expected:
         raise ValueError(f"RX gain profile was not verified: {line!r}")
     return {
@@ -269,6 +287,7 @@ def parse_rx_prepared(line: str, channel: int, firmware: dict[str, Any],
         "rf_gain_code": int(rf),
         "vga_gain_code": int(vga),
         "readback_verified": True,
+        "pll_offset_units": pll_offset_units if offset_supported else None,
     }
 
 
@@ -345,7 +364,7 @@ def _retain_partial_wire(prefix: str | Path, wire: bytearray,
 def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: float,
                      sample_stride: int, device_alias: str, channel: int,
                      window_k: int, output_sample_count: int,
-                     decimation: int = 1) -> dict[str, Any]:
+                     decimation: int = 1, pll_offset_units: int = 0) -> dict[str, Any]:
     """Write a raw E4 sidecar with enough metadata to align it to CF32/IQ records."""
     prefix_path = Path(prefix)
     data_path = append_suffix(prefix_path, ".e4u32")
@@ -378,6 +397,8 @@ def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: flo
         ),
         "estimator_channel": int(channel),
         "estimator_window_k": int(window_k),
+        "requested_pll_offset_units": int(pll_offset_units),
+        "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
         "paired_iq_file": append_suffix(prefix_path, ".cf32").name,
         "scale": "raw 32-bit register values; not calibrated RF power",
     }
@@ -431,7 +452,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
                before_capture: Callable[[], None] | None = None,
                decimation: int = 1,
-               gain_profile: str = RX_GAIN_PROFILE_FIXED) -> dict[str, Any]:
+               gain_profile: str = RX_GAIN_PROFILE_FIXED,
+               pll_offset_units: int = 0) -> dict[str, Any]:
     """Capture finite IQ_EST samples after explicit source label and firmware arm."""
     stage = "host-validation"
     capture_started: bool | None = False
@@ -444,6 +466,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             raise ValueError("sample decimation must be 1, 4, or 16")
         if gain_profile not in RX_GAIN_PROFILES:
             raise ValueError(f"gain profile must be one of {RX_GAIN_PROFILES}")
+        if (not isinstance(pll_offset_units, int) or isinstance(pll_offset_units, bool)
+                or abs(pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+            raise ValueError(f"PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}")
         label = owned_source_label.strip()
         if not label:
             raise ValueError("an owned, authorized RF source label is required")
@@ -467,7 +492,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     frame_delivery_start: float | None = None
     frame_delivery_end: float | None = None
     receiver_preparation: dict[str, Any] | None = None
-    receiver_prepared = prepare_receiver or gain_profile == RX_GAIN_PROFILE_AGC
+    receiver_prepared = (
+        prepare_receiver or gain_profile == RX_GAIN_PROFILE_AGC or pll_offset_units != 0
+    )
     try:
         stage = "device-identity"
         with _connect(port, 115200, timeout=0.25) as ser:
@@ -492,15 +519,28 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 raise ValueError(
                     f"requested decimation {decimation} exceeds this firmware's {device_max_decimation}x bound"
                 )
+            if pll_offset_units != 0:
+                supported = info.get("rx_pll_offset_supported") is True
+                maximum = int(info.get("rx_pll_offset_max_units", 0))
+                if not supported or abs(pll_offset_units) > maximum:
+                    raise ValueError(
+                        "receiver firmware does not support the requested bounded PLL offset"
+                    )
             ser.reset_input_buffer()
             stage = "arm-request"
-            if receiver_prepared:
-                profile_suffix = "" if gain_profile == RX_GAIN_PROFILE_FIXED else f" {gain_profile}"
-                ser.write(f"RX PREPARE {channel}{profile_suffix}\n".encode("ascii"))
+            if receiver_prepared or pll_offset_units != 0:
+                profile_suffix = (
+                    f" {gain_profile}"
+                    if gain_profile != RX_GAIN_PROFILE_FIXED or pll_offset_units != 0
+                    else ""
+                )
+                pll_suffix = f" {pll_offset_units}" if pll_offset_units != 0 else ""
+                ser.write(f"RX PREPARE {channel}{profile_suffix}{pll_suffix}\n".encode("ascii"))
                 arm = ser.readline().decode("ascii", errors="replace").strip()
                 try:
                     receiver_preparation = parse_rx_prepared(
                         arm, channel, info, requested_profile=gain_profile,
+                        pll_offset_units=pll_offset_units,
                     )
                 except ValueError as exc:
                     raise RuntimeError(f"RX prepare rejected: {arm!r}") from exc
@@ -519,6 +559,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             capture_started = None
             command_name = "RX CAPTURE_DECIMATED" if decimation > 1 else "RX CAPTURE"
             suffix = f" {decimation}" if decimation > 1 else ""
+            if pll_offset_units != 0:
+                suffix += f" {pll_offset_units}"
             ser.write(f"{command_name} {channel} {sample_count} {window_k}{suffix}\n".encode("ascii"))
             deadline = time.monotonic() + 10.0
             line = b""
@@ -548,6 +590,13 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                     or begin["decimation"] != decimation
                     or begin["raw_sample_count"] != sample_count * decimation):
                 raise RuntimeError("RX_BEGIN settings did not match the request")
+            applied_offset = begin["pll_offset_units"]
+            if applied_offset is None:
+                applied_offset = 0
+            if applied_offset != pll_offset_units:
+                raise RuntimeError(
+                    f"RX_BEGIN PLL offset {applied_offset} did not match requested {pll_offset_units} units"
+                )
             expected_iq_bytes = sample_count * RX_RECORD_DTYPE.itemsize
             expected_e4_bytes = begin["e4_series_count"] * E4_RECORD_DTYPE.itemsize
             got_iq_bytes = 0
@@ -648,7 +697,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             e4_file_metadata = _write_e4_series(
                 prefix, e4_series, metrics["sample_rate_hz_observed_median"],
                 begin["e4_series_stride"], device_alias, channel, window_k,
-                sample_count, decimation,
+                sample_count, decimation, pll_offset_units,
             )
         except Exception as exc:
             raise RxCaptureAttemptError(str(exc), "artifact-write", True) from exc
@@ -662,6 +711,10 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "estimator_channel": channel,
         "estimator_window_k": window_k,
         "estimator_window_samples": 1 << window_k,
+        "requested_pll_offset_units": pll_offset_units,
+        "reported_pll_offset_units": begin["pll_offset_units"],
+        "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
+        "requested_pll_offset_hz": pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
         "sample_decimation": decimation,
         "raw_acquisition_sample_count": sample_count * decimation,
         "estimator_code_scale": "signed estimator i16 = window mean ×64; cf32 = i16/32768; not calibrated RF amplitude",
@@ -712,6 +765,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         },
         "channel": channel,
         "window_k": window_k,
+        "requested_pll_offset_units": pll_offset_units,
+        "reported_pll_offset_units": begin["pll_offset_units"],
+        "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
         "requested_samples": sample_count,
         "sample_decimation": decimation,
         "raw_acquisition_sample_count": sample_count * decimation,

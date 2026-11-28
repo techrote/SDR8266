@@ -638,7 +638,8 @@ class TxControlTests(unittest.TestCase):
 
     def run_comparison(self, fake, capture_side_effect, root, repeats=1,
                        source_board="B", receiver_board="A", sample_count=4096,
-                       receiver_channel=1, receiver_window_k=10):
+                       receiver_channel=1, receiver_window_k=10,
+                       receiver_pll_offset_units=0, source_pll_offset_units=0):
         source_port = "COM21" if source_board == "A" else "COM24"
         receiver_port = "COM21" if receiver_board == "A" else "COM24"
         with patch("sdr8266.txcontrol.validate_candidate"), \
@@ -647,7 +648,9 @@ class TxControlTests(unittest.TestCase):
             return capture_custom_toneburst_comparison(
                 source_port, receiver_port, f"Board {source_board}", f"Board {receiver_board}",
                 root / "tone-test", repeats=repeats, sample_count=sample_count,
-                receiver_channel=receiver_channel, receiver_window_k=receiver_window_k)
+                receiver_channel=receiver_channel, receiver_window_k=receiver_window_k,
+                receiver_pll_offset_units=receiver_pll_offset_units,
+                source_pll_offset_units=source_pll_offset_units)
 
     def test_comparison_rejects_same_board_alias_before_serial_io(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -798,6 +801,48 @@ class TxControlTests(unittest.TestCase):
         self.assertLess(fake.writes.index(b"TX ARM LOW_POWER_ISM_2412\n"),
                         fake.writes.index(b"TX START\n"))
         self.assertIn(b"TX ESTOP\n", fake.writes)
+
+    def test_bounded_source_pll_offset_is_reported_before_start_and_stop(self):
+        info = {**tx_info(), "version": "0.1.13", "tx_pll_offset_supported": True,
+                "tx_pll_offset_max_units": 12, "tx_pll_offset_unit_hz": 976.5625}
+        fake = FakeSerial([
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
+            b"arm_ms=5000 radio=armed pll_offset_units=4\r\n",
+            b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 "
+            b"channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 pll_offset_units=4 "
+            b"analog_scale_return_code=0 measured_rf_power=false\r\n",
+            b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 "
+            b"gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+            b"wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+            b"previous_active=0 previous_gate_active=0 previous_pll_offset_units=4 "
+            b"pll_offset_center_restore_issued=1\r\n",
+        ], info=info)
+
+        def capture(*_args, **kwargs):
+            prefix = Path(kwargs["output_prefix"])
+            sample_count = kwargs["sample_count"]
+            value = 0.001 if kwargs.get("before_capture") is None else 0.01
+            write_cf32(append_suffix(prefix, ".cf32"), np.full(sample_count, value + 0j), 35700.0, {
+                "sample_rate_hz": 35700.0,
+                "duration_s": sample_count / 35700.0,
+                "scale": "dimensionless",
+            })
+            if kwargs.get("before_capture") is not None:
+                kwargs["before_capture"]()
+            return {"result": "PASS", "frame_stats": {"crc_errors": 0, "sequence_gaps": 0}}
+
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = self.run_comparison(
+                fake, capture, Path(temp), sample_count=64, source_pll_offset_units=4,
+            )
+        source = receipt["source_controls"][0]
+        self.assertIn(b"TX ARM LOW_POWER_ISM_2412 OFFSET 4\n", fake.writes)
+        self.assertEqual(source["configuration"]["source_pll_offset_units"], 4)
+        self.assertEqual(source["configuration"]["source_pll_offset_hz_requested"], 3906.25)
+        self.assertEqual(source["arm_response"].split()[-1], "pll_offset_units=4")
+        self.assertIn("pll_offset_units=4", source["start_response"])
+        self.assertIn("pll_offset_center_restore_issued=1", source["stop_response"])
+        self.assertTrue(source["stop_verified"])
 
     def test_failed_source_stop_blocks_next_interleaved_baseline(self):
         fake = FakeSerial([

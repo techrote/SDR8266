@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from . import dsp
+from .formats import read_cf32
 
 
 def _safe_child(parent: Path, value: str, description: str) -> Path:
@@ -18,6 +22,159 @@ def _safe_child(parent: Path, value: str, description: str) -> Path:
     if parent.resolve() not in path.parents:
         raise ValueError(f"{description} path escapes its parent directory")
     return path
+
+
+def circular_frequency_delta_cycles(reference_cycles: float,
+                                    observed_cycles: float) -> float:
+    """Return the signed observed-minus-reference frequency modulo one cycle/sample."""
+    if not math.isfinite(reference_cycles) or not math.isfinite(observed_cycles):
+        raise ValueError("normalized frequencies must be finite")
+    delta = observed_cycles - reference_cycles
+    return (delta + 0.5) % 1.0 - 0.5
+
+
+def _load_pll_offset_group(repository_root: Path, label: str,
+                           comparison_ref: str | Path,
+                           expected_rx_units: int,
+                           expected_tx_units: int) -> dict[str, Any]:
+    comparison_path = _safe_child(repository_root, str(comparison_ref), "comparison receipt")
+    comparison_bytes = comparison_path.read_bytes()
+    comparison = json.loads(comparison_bytes)
+    if (comparison.get("result") != "PASS"
+            or comparison.get("receiver_capture_integrity") != "PASS"
+            or comparison.get("source_stops_verified") is not True):
+        raise ValueError(f"{label}: physical comparison did not pass capture and stop checks")
+    controls = comparison.get("source_controls", [])
+    if not controls:
+        raise ValueError(f"{label}: comparison has no transmitter control receipts")
+    expected_configuration = {
+        "receiver_pll_offset_units": expected_rx_units,
+        "source_pll_offset_units": expected_tx_units,
+    }
+    for control in controls:
+        config = control.get("configuration", {})
+        if any(config.get(key) != value for key, value in expected_configuration.items()):
+            raise ValueError(f"{label}: requested RX/TX PLL offsets do not match the screen design")
+        if control.get("stop_verified") is not True:
+            raise ValueError(f"{label}: source stop was not verified")
+        if expected_tx_units and control.get("pll_offset_center_restore_issued") is not True:
+            raise ValueError(f"{label}: transmitter PLL center restore was not reported")
+
+    capture_refs = comparison.get("active_captures", [])
+    if len(capture_refs) < 1:
+        raise ValueError(f"{label}: comparison has no active capture receipts")
+    peaks = []
+    for capture_ref in capture_refs:
+        capture_path = _safe_child(repository_root, capture_ref, "active capture receipt")
+        capture_bytes = capture_path.read_bytes()
+        capture = json.loads(capture_bytes)
+        if capture.get("result") != "PASS":
+            raise ValueError(f"{capture_ref}: active capture did not pass")
+        stats = capture.get("frame_stats", {})
+        if (stats.get("crc_errors") != 0 or stats.get("sequence_gaps") != 0
+                or stats.get("dropped_samples_estimate") != 0
+                or stats.get("valid") != stats.get("expected")):
+            raise ValueError(f"{capture_ref}: active capture framing or gap checks failed")
+        if (capture.get("requested_pll_offset_units") != expected_rx_units
+                or capture.get("reported_pll_offset_units") != expected_rx_units):
+            raise ValueError(f"{capture_ref}: receiver offset metadata does not match the test case")
+        complex_path = _safe_child(capture_path.parent, capture["complex_file"], "CF32 samples")
+        iq, metadata = read_cf32(complex_path)
+        metadata_path = _safe_child(capture_path.parent, capture["metadata_file"], "CF32 metadata")
+        metadata_bytes = metadata_path.read_bytes()
+        expected_metadata_sha256 = capture.get("metadata_sha256")
+        metadata_sha256 = hashlib.sha256(metadata_bytes).hexdigest()
+        if expected_metadata_sha256 is not None and expected_metadata_sha256 != metadata_sha256:
+            raise ValueError(f"{capture_ref}: CF32 metadata SHA-256 mismatch")
+        sample_rate = float(metadata["sample_rate_hz"])
+        frequencies, levels = dsp.spectrum(iq, sample_rate, min(4096, iq.size))
+        peak_index = int(np.argmax(levels))
+        peak_hz = float(frequencies[peak_index])
+        peaks.append({
+            "capture_receipt": capture_path.relative_to(repository_root).as_posix(),
+            "capture_receipt_sha256": hashlib.sha256(capture_bytes).hexdigest(),
+            "cf32_file": complex_path.relative_to(repository_root).as_posix(),
+            "cf32_metadata_sha256": metadata_sha256,
+            "sample_count": int(iq.size),
+            "sample_rate_hz": sample_rate,
+            "strongest_bin_hz": peak_hz,
+            "normalized_peak_cycles_per_sample": peak_hz / sample_rate,
+            "relative_iq_rms": float(np.sqrt(np.mean(np.abs(iq) ** 2))),
+        })
+    return {
+        "label": label,
+        "comparison_file": comparison_path.relative_to(repository_root).as_posix(),
+        "comparison_sha256": hashlib.sha256(comparison_bytes).hexdigest(),
+        "requested_receiver_pll_offset_units": expected_rx_units,
+        "requested_transmitter_pll_offset_units": expected_tx_units,
+        "requested_frequency_offset_hz": (expected_rx_units or expected_tx_units) * 976.5625,
+        "minimum_active_to_max_baseline_rms_ratio": comparison.get(
+            "minimum_active_to_max_baseline_ratio"
+        ),
+        "active_capture_count": len(peaks),
+        "active_spectral_peaks": peaks,
+        "median_sample_rate_hz": float(np.median([p["sample_rate_hz"] for p in peaks])),
+        "median_normalized_peak_cycles_per_sample": float(np.median(
+            [p["normalized_peak_cycles_per_sample"] for p in peaks]
+        )),
+    }
+
+
+def analyze_pll_offset_screen(comparison_files: dict[str, str | Path],
+                              repository_root: str | Path | None = None) -> dict[str, Any]:
+    """Summarize centered and signed RX/TX PLL offset captures without RF calibration claims."""
+    required = {
+        "center": (0, 0),
+        "rx_minus4": (-4, 0),
+        "rx_plus4": (4, 0),
+        "tx_minus4": (0, -4),
+        "tx_plus4": (0, 4),
+    }
+    if set(comparison_files) != set(required):
+        raise ValueError(f"comparison files must contain exactly: {', '.join(required)}")
+    root = Path(repository_root).resolve() if repository_root else Path.cwd().resolve()
+    groups = {
+        label: _load_pll_offset_group(root, label, comparison_files[label], *offsets)
+        for label, offsets in required.items()
+    }
+    center_cycles = groups["center"]["median_normalized_peak_cycles_per_sample"]
+    for label, group in groups.items():
+        samples = group["active_spectral_peaks"]
+        deltas = [
+            circular_frequency_delta_cycles(
+                center_cycles, sample["normalized_peak_cycles_per_sample"]
+            )
+            for sample in samples
+        ]
+        group["measured_circular_frequency_shift_hz"] = [
+            delta * sample["sample_rate_hz"] for delta, sample in zip(deltas, samples)
+        ]
+        group["median_measured_circular_frequency_shift_hz"] = float(np.median(
+            group["measured_circular_frequency_shift_hz"]
+        ))
+        group["measured_shift_to_requested_offset_ratio"] = (
+            group["median_measured_circular_frequency_shift_hz"] /
+            group["requested_frequency_offset_hz"]
+            if group["requested_frequency_offset_hz"] else None
+        )
+    return {
+        "schema": "sdr8266-pll-offset-screen-v1",
+        "claim_class": "DERIVED_FROM_PHYSICAL_CAPTURE",
+        "result": "PASS",
+        "method": (
+            "For each active finite CF32 capture, compute the strongest 4096-point Hann-windowed "
+            "spectral bin and normalize it by that capture's measured IQ_EST output rate. Compare "
+            "the normalized bin to the centered median using circular frequency difference, "
+            "which retains signed shifts across the Nyquist wrap."
+        ),
+        "limitations": [
+            "PLL API setting is reported configuration; the ESP8266 provides no offset readback here.",
+            "Frequency values are relative IQ_EST baseband bins, not calibrated RF carrier measurements.",
+            "ASK/APWR codes are uncalibrated; no RF power, spectrum, EIRP or compliance measurement was made.",
+            "Baseline and active captures share each receiver setting; ambient RF and gain-state variation are not independently excluded.",
+        ],
+        "groups": groups,
+    }
 
 
 def _load_capture_series(repository_root: Path, receipt_ref: str,

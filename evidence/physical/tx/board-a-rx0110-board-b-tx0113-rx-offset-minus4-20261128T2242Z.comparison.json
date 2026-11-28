@@ -1,0 +1,22 @@
+{
+  "baseline_receipts": [],
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T223825Z",
+  "device_alias": "Board A",
+  "failure": {
+    "capture_error": {
+      "message": "RX_BEGIN PLL offset 0 did not match requested -4 units",
+      "partial_artifacts": null,
+      "type": "RxCaptureAttemptError"
+    },
+    "message": "TX comparison baseline 1 failed: RX_BEGIN PLL offset 0 did not match requested -4 units",
+    "type": "CustomTxCaptureError"
+  },
+  "mission": "SDR8266-TX-001",
+  "receipt_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-20261128T2242Z.comparison.json",
+  "result": "FAIL",
+  "scope": "Bounded owner-controlled TX comparison failed; receiver data remains relative and uncalibrated.",
+  "software_version": "0.1.0",
+  "source_control": null,
+  "source_device_alias": "Board B"
+}

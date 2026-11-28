@@ -1,4 +1,4 @@
-# Bounded ESP8266 fixed-waveform specimen 0.1.8
+# Bounded ESP8266 fixed-waveform specimen 0.1.13
 
 This independent ESP8266 candidate keeps its radio off at reset. Physical
 operation requires an explicit arm command and one explicit start command. It
@@ -9,20 +9,22 @@ arbitrary frequency, tone code, ASK level, payload, or waveform.
 The OOK frame is `55 d3 01 a5 f5`: an alternating preamble, sync byte, fixed
 sequence, fixed payload byte, and CRC-8/ATM over the sync, sequence, and payload.
 It sends 40 bits at 33.33 bit/s for 1.2 s, with each symbol held for 30 ms.
-Logic 1 opens the tone gate at digital ASK code 127 (the maximum documented
-attenuation setting); logic 0 closes the gate. This lowers the active digital
-scale relative to the earlier ASK70 profile and makes the symbol states fully
-on/off. These register inputs are experimental settings, not calibrated RF
-power or dBm.
+Logic 1 opens the tone gate at digital ASK code 63; logic 0 closes the gate.
+These register inputs are experimental settings, not calibrated RF power or
+dBm.
 
-Both modes use channel 1, tone code 0, and fixed APWR input code 127. The tone
-burst uses ASK code 63; the frame uses ASK127 on and tone-gate off for spaces. The APWR and
-ASK values are undocumented or empirical firmware inputs here, not calibrated
-output-power values. APWR 127 was used in the earlier empirical setup after both
-APWR 0 and 127 attempts at 500 bit/s failed to show a decoded symbol envelope
-on the peer IQ_EST capture. The upstream 100 bit/s raw-data result used three
-bits per ASK symbol held for 30 ms. This binary test sends one bit per 30 ms
-symbol, or about 33.33 raw bit/s; the earlier ASK attempts are retained.
+Both modes use channel 1, tone code 0, and fixed APWR input code 32. The tone
+burst uses ASK code 63; the frame uses ASK63 on and tone-gate off for spaces.
+APWR and ASK remain uncalibrated controls, not power values.
+
+For controlled PLL research the operator may arm with
+`TX ARM LOW_POWER_ISM_2412 OFFSET <units>`, where the signed value is bounded
+to -12..12 steps of 1/1024 MHz (976.5625 Hz). The default arm command keeps the
+channel-center LO. The offset is applied only after channel 1 is selected and
+before the explicit start; TX remains disabled at boot and while armed. On
+stop or timeout the firmware issues a return to channel center before Wi-Fi
+shutdown. The PHY function has no frequency readback, so this offset is a
+requested setting, not a measured carrier frequency.
 
 The transmitter changes the digital scale field or tone gate in tone slot
 `0x600005B8` at each 30 ms symbol boundary and verifies the readback. A main-loop
