@@ -16,7 +16,7 @@ from sdr8266.artifacts import append_suffix
 from sdr8266.txcontrol import (CustomTxCaptureError, _decode_ask_metrics,
                                _pilot_metric_detection_summary,
                                _frame_completion_passed, _pilot_completion_passed, _safe_shutdown,
-                               _shutdown_response_passed,
+                               _shutdown_response_passed, _ARM_ACK,
                                capture_custom_ask_frame,
                                capture_custom_envelope_pilot,
                                capture_custom_toneburst_comparison,
@@ -49,6 +49,8 @@ class FakeSerial:
         self.replies = list(replies)
         self.info = info or tx_info()
         self.writes = []
+        self.arm_offset_units = 0
+        self.restore_offset_on_stop = True
 
     def __enter__(self):
         return self
@@ -63,12 +65,24 @@ class FakeSerial:
         self.writes.append(payload)
         if payload == b"INFO\n":
             self.replies.insert(0, json.dumps(self.info).encode("ascii") + b"\r\n")
+        elif payload.startswith(b"TX ARM LOW_POWER_ISM_2412 OFFSET "):
+            self.arm_offset_units = int(payload.decode("ascii").split()[-1])
+            self.info["tx_pll_offset_units"] = self.arm_offset_units
         elif payload == b"TX START\nTX ESTOP\n":
-            self.replies.insert(0,
-                b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 "
-                b"gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
-                b"wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
-                b"previous_active=1 previous_gate_active=1\r\n")
+            offset_stop = (
+                f" previous_pll_offset_units={self.arm_offset_units} "
+                f"pll_offset_center_restore_issued={int(self.restore_offset_on_stop)}"
+                if self.arm_offset_units else ""
+            )
+            self.replies.insert(0, (
+                "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 "
+                "gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+                "wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+                f"previous_active=1 previous_gate_active=1{offset_stop}\r\n"
+            ).encode("ascii"))
+            if self.arm_offset_units and self.restore_offset_on_stop:
+                self.info["tx_pll_offset_units"] = 0
+                self.info["tx_pll_offset_center_restore_issued"] = True
             self.replies.insert(0,
                 b"TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 "
                 b"channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
@@ -598,6 +612,61 @@ class TxControlTests(unittest.TestCase):
         self.assertEqual(receipt["result"], "PASS")
         self.assertTrue(receipt["active_gate_stop_demonstrated"])
         self.assertIn(b"TX START\nTX ESTOP\n", fake.writes)
+
+    def test_active_stop_with_bounded_pll_offset_requires_center_restore(self):
+        offset_info = {
+            **tx_info(),
+            "version": "0.1.13",
+            "tx_pll_offset_supported": True,
+            "tx_pll_offset_max_units": 12,
+            "tx_pll_offset_unit_hz": 976.5625,
+            "tx_pll_offset_units": 0,
+            "tx_pll_offset_center_restore_issued": False,
+        }
+        fake = FakeSerial([
+            f"{_ARM_ACK} pll_offset_units=4\r\n".encode("ascii"),
+        ], info=offset_info)
+        with patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake):
+            receipt = test_active_estop("COM24", "Board B", pll_offset_units=4)
+        source = receipt["source_control"]
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertTrue(source["active_state_seen_at_stop"])
+        self.assertTrue(source["tone_gate_seen_on_at_stop"])
+        self.assertTrue(source["pll_offset_center_restore_verified"])
+        self.assertIn(b"TX ARM LOW_POWER_ISM_2412 OFFSET 4\n", fake.writes)
+        self.assertIn(b"TX START\nTX ESTOP\n", fake.writes)
+
+    def test_active_stop_fails_if_nonzero_pll_offset_is_not_restored(self):
+        offset_info = {
+            **tx_info(),
+            "version": "0.1.13",
+            "tx_pll_offset_supported": True,
+            "tx_pll_offset_max_units": 12,
+            "tx_pll_offset_unit_hz": 976.5625,
+            "tx_pll_offset_units": 0,
+            "tx_pll_offset_center_restore_issued": False,
+        }
+        fake = FakeSerial([
+            f"{_ARM_ACK} pll_offset_units=-4\r\n".encode("ascii"),
+        ], info=offset_info)
+        fake.restore_offset_on_stop = False
+        with patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake):
+            receipt = test_active_estop("COM24", "Board B", pll_offset_units=-4)
+        self.assertEqual(receipt["result"], "FAIL")
+        self.assertTrue(receipt["active_gate_stop_demonstrated"])
+        self.assertFalse(receipt["source_control"]["pll_offset_center_restore_verified"])
+
+    def test_active_stop_rejects_invalid_pll_offset_before_serial_io(self):
+        with patch("sdr8266.txcontrol.validate_candidate") as validate, \
+             patch("sdr8266.txcontrol._connect") as connect:
+            with self.assertRaisesRegex(ValueError, "PLL offset units"):
+                test_active_estop("COM24", "Board B", pll_offset_units=13)
+            with self.assertRaisesRegex(ValueError, "PLL offset units"):
+                test_active_estop("COM24", "Board B", pll_offset_units=True)
+        validate.assert_not_called()
+        connect.assert_not_called()
 
     def test_shutdown_parser_requires_gate_pbus_wifi_and_manual_readbacks(self):
         complete = (

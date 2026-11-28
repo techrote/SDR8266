@@ -387,7 +387,9 @@ def command_tx_active_estop(args: argparse.Namespace) -> int:
     output = (Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" /
               f"board-{args.board.lower()}-active-estop-{now}.json")
     try:
-        receipt = test_active_estop(args.port, f"Board {args.board}")
+        receipt = test_active_estop(
+            args.port, f"Board {args.board}", pll_offset_units=args.pll_offset_units,
+        )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
         result_code = 0 if receipt["result"] == "PASS" else 2
@@ -933,6 +935,8 @@ def build_parser() -> argparse.ArgumentParser:
     tx_stop.add_argument("--board", choices=("A", "B"), required=True,
                          help="board currently running the fixed TX specimen")
     tx_stop.add_argument("--port", required=True, help="TX board's current CH340 port")
+    tx_stop.add_argument("--pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                         help="optional bounded TX PLL setting; require center restore during ESTOP")
     tx_stop.add_argument("--output", help="write the single-run physical stop receipt")
     tx_stop.set_defaults(func=command_tx_active_estop)
 

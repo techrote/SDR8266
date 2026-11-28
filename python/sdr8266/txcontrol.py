@@ -375,10 +375,16 @@ def operate_tx_fixture(port: str, device_alias: str, action: str) -> dict[str, A
     }
 
 
-def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
-    """Run one fixed burst and queue ESTOP behind START to exercise active shutdown."""
+def test_active_estop(port: str, device_alias: str, pll_offset_units: int = 0) -> dict[str, Any]:
+    """Run one fixed burst, queue ESTOP, and verify offset restore when requested."""
+    if (not isinstance(pll_offset_units, int) or isinstance(pll_offset_units, bool)
+            or abs(pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
     validate_candidate(port)
     control: dict[str, Any] = {
+        "requested_pll_offset_units": pll_offset_units,
         "arm_command_sent": False,
         "arm_response": None,
         "start_and_estop_sent_together": False,
@@ -387,6 +393,7 @@ def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
         "shutdown_checks_passed": False,
         "active_state_seen_at_stop": False,
         "tone_gate_seen_on_at_stop": False,
+        "pll_offset_center_restore_verified": None,
         "tx_clock_readback_available": False,
         "final_info": None,
     }
@@ -398,10 +405,24 @@ def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
             _require_current_tx_profile(initial_info)
             if not _safe_shutdown(initial_info):
                 raise RuntimeError("TX specimen must be in verified firmware-off state before active-stop test")
+            if pll_offset_units:
+                supported = initial_info.get("tx_pll_offset_supported") is True
+                maximum = int(initial_info.get("tx_pll_offset_max_units", 0))
+                if not supported or abs(pll_offset_units) > maximum:
+                    raise RuntimeError("TX firmware does not support the requested bounded PLL offset")
             control["arm_command_sent"] = True
-            ser.write(_ARM_COMMAND)
+            arm_command = (
+                _ARM_COMMAND if pll_offset_units == 0 else
+                f"TX ARM LOW_POWER_ISM_2412 OFFSET {pll_offset_units}\n".encode("ascii")
+            )
+            control["arm_command"] = arm_command.decode("ascii").strip()
+            ser.write(arm_command)
             control["arm_response"] = _read_line(ser, 3.0, "TX_ARMED ")
-            if control["arm_response"] != _ARM_ACK:
+            expected_arm_ack = (
+                _ARM_ACK if pll_offset_units == 0 else
+                f"{_ARM_ACK} pll_offset_units={pll_offset_units}"
+            )
+            if control["arm_response"] != expected_arm_ack:
                 raise RuntimeError(f"TX arm was not verified: {control['arm_response']!r}")
 
             control["start_and_estop_sent_together"] = True
@@ -423,6 +444,16 @@ def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
                 control["shutdown_checks_passed"] = _shutdown_response_passed(retry)
             final_info = _read_tx_info(ser)
             control["final_info"] = _public_info(final_info)
+            if pll_offset_units:
+                stop_fields = dict(
+                    token.split("=", 1) for token in control["stop_response"].split() if "=" in token
+                )
+                control["pll_offset_center_restore_verified"] = (
+                    stop_fields.get("previous_pll_offset_units") == str(pll_offset_units)
+                    and stop_fields.get("pll_offset_center_restore_issued") == "1"
+                    and final_info.get("tx_pll_offset_units") == 0
+                    and final_info.get("tx_pll_offset_center_restore_issued") is True
+                )
         except Exception as exc:
             failure = f"{type(exc).__name__}: {exc}"
             try:
@@ -445,6 +476,8 @@ def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
         result = "FAIL" if not safe_final else "INCONCLUSIVE"
     elif not control["shutdown_checks_passed"]:
         result = "FAIL"
+    elif pll_offset_units and control["pll_offset_center_restore_verified"] is not True:
+        result = "FAIL"
     elif active_stop:
         result = "PASS"
     else:
@@ -462,7 +495,8 @@ def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
         "scope": (
             "At most one explicit fixed 2412 MHz toneburst; START and ESTOP are sent back-to-back. "
             "A PASS means firmware reported it was in TX with the tone gate on when stop was handled, "
-            "then gate/PBUS/manual-mode/Wi-Fi shutdown checks passed. The ROM TX-clock state has no "
+            "then gate/PBUS/manual-mode/Wi-Fi shutdown checks passed. A nonzero PLL offset additionally "
+            "requires firmware stop and final INFO receipts to confirm center restore. The ROM TX-clock state has no "
             "readback; no RF power, spectrum or compliance measurement is made."
         ),
     }
