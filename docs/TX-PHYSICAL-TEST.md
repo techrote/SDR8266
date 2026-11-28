@@ -324,3 +324,15 @@ for ($i = 0; $i -lt $channels.Count; $i++) {
 ```
 
 Pass the six generated `.comparison.json` paths to `tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 11 --output <new-analysis.json>`. Each physical comparison has bounded fixed-pattern TX only; the firmware begins radio-off and the host sends ESTOP after capture.
+
+### Complex I/Q spectral inspection
+
+Each of the 12 captured complex files was also analyzed independently with the existing 4,096-point Hann spectrum command. The measured IQ_EST cadence was 33,458.804 samples/s, giving 8.169 Hz FFT-bin spacing. All three channel-1 source-on captures had their strongest complex-baseband bin between **7,180.25 and 7,482.49 Hz**, at −24.81 to −24.67 dBFS on the normalized CF32 scale. Their strongest bins were 54.8–55.8 dB above each capture's median non-peak spectral bin. All three matched channel-1 baselines had their strongest bin at DC; all three channel-11 source-on captures also had their strongest bin at DC rather than in the 7.18–7.48 kHz range.
+
+This is **PASS for a repeatable source-correlated narrowband feature in Board A's complex IQ_EST stream under the channel-1 test configuration**. It is stronger evidence than a block RMS contrast alone, but the source tone and I/Q feature were not independently measured with a spectrum analyzer. It does not establish absolute RF frequency: the observed peak varied by about 302 Hz between captures, well above the FFT-bin spacing, and the cause is unresolved. The dBFS scale is normalized estimator output, not RF amplitude or power; receiver selectivity, sensitivity and frequency stability remain **INCONCLUSIVE**.
+
+Representative full spectrum receipts include [channel-1 active pair 1](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-01-ch1-active-01.cf32.analysis.json), [pair 4](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-active-01.cf32.analysis.json), [pair 5](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-active-01.cf32.analysis.json), and [channel-11 active pair 2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-02-ch11-active-01.cf32.analysis.json), [pair 3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-active-01.cf32.analysis.json), [pair 6](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-06-ch11-active-01.cf32.analysis.json). The three matched channel-1 radio-off analysis receipts are retained beside their captures as `*-ch1-baseline-01.cf32.analysis.json`; the channel-11 baseline receipts are retained the same way. Reproduce an individual result from its saved raw complex file with:
+
+```powershell
+.\.venv\Scripts\python.exe tools/sdr8266.py analyze evidence/physical/tx/<capture>.cf32 --fft-size 4096 --output evidence/physical/tx/<capture>.cf32.analysis.json
+```
