@@ -6,6 +6,8 @@ Experimental narrowband software-defined radio research on two owner-supplied ES
 
 The latest physical screen visits receiver channels 1–13 in forward/reverse balanced order against Board B's fixed 2412 MHz tone. All 52 captures and 26 source-stop checks passed. Conservative IQ_EST response was 27.549× on source channel 1 and 4.081× on the strongest off-channel stratum (channel 5); channel-to-channel results varied, so receiver selectivity remains INCONCLUSIVE. No calibrated power or spectrum measurement is available. The [raw captures, checksums and analysis](docs/TX-PHYSICAL-TEST.md#balanced-13-channel-receiver-screen) are retained; both radios are off afterward.
 
+A focused, reverse-balanced repeat of channels 1, 5 and 11 used four active/off pairs per channel. Relative IQ_EST ratios were 14.813×, 2.925× and 1.295×; channel 5's response repeated, while channel 11 remained inconclusive under the conservative 2× screen. Receiver selectivity remains INCONCLUSIVE. The [report and preflight-tested runner](docs/TX-PHYSICAL-TEST.md#focused-repeat-of-receiver-channels-1-5-and-11) and [analysis receipts](docs/EVIDENCE.md) include the retained data and limitations.
+
 The BPSK decoder now refines CFO over the full CRC-valid frame: the canonical synthetic 0.4 Hz offset estimates 0.4011 Hz, and the 360 Hz fixture estimates 359.9992 Hz. The physical framed-link gate remains NOT-RUN. Commit 191fb90 passed 112 native tests, offline qualification and hosted Windows plus all four ESP8266 firmware jobs ([push](https://github.com/techrote/SDR8266/actions/runs/46151377932), [PR](https://github.com/techrote/SDR8266/actions/runs/46151382526)); the latest handover contains the result links.
 
 ## Start here

@@ -126,3 +126,17 @@ The source was the fixed Board B / COM24 toneburst specimen on 2412 MHz; Board A
 This supports only PRELIMINARY_ON_CHANNEL_EXCESS in this uncalibrated IQ_EST response. The channel-1 conservative response is 6.751× the largest off-channel conservative response (channel 5). Receiver selectivity and bandwidth remain INCONCLUSIVE because channel 5 and channel 11 varied substantially between passes, receiver gain/AGC and ambient activity were not controlled, and there is no calibrated RF reference. ASK 63 and APWR code 0 are undocumented inputs, not measured power. See the [physical method and limitations](TX-PHYSICAL-TEST.md#balanced-13-channel-receiver-screen), the [reproduction runner](../tools/run_tx_13_channel_sweep.ps1), and the [post-test Board A](../evidence/physical/rx/board-a-after-13-channel-screen-20261128T1336Z.json) and [Board B](../evidence/physical/tx/board-b-after-13-channel-screen-20261128T1336Z.json) radio-off probes.
 
 The CRC-valid full-frame BPSK CFO estimator refinement is documented in the [offline link report](INITIAL-IMPLEMENTATION.md#bounded-13-channel-esp8266-screen-and-latest-handover). Synthetic estimates are 0.401100349 Hz for a 0.4 Hz injection and 359.999223 Hz for a 360 Hz injection, with valid CRC and zero compared-bit errors. No physical framed link is qualified.
+
+## Focused physical channel repeat — 2026-11-28 13:55 UTC
+
+A repeat on receiver channels 1, 5 and 11 used four radio-off/active pairs per channel, ordered 1,5,11,11,5,1. Board A / COM21 ran RX IQ_EST 0.1.4 and Board B / COM24 ran the fixed 2412 MHz TX toneburst. All 24 IQ/E4 captures passed framing, all 12 source stops passed, and both final radio-off probes passed.
+
+| Receiver channel | Conservative relative IQ_EST ratio | Pair count | Screen |
+|---:|---:|---:|---|
+| 1 | 14.813× | 4 | PASS for relative estimator contrast |
+| 5 | 2.925× | 4 | PASS for relative estimator contrast |
+| 11 | 1.295× | 4 | INCONCLUSIVE |
+
+Channel 5 again exceeded the 2× contrast threshold in all four pairs; channel 11 varied, and its conservative aggregate remained below 2×. The independent [1-versus-5 analysis](../evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-ch1-vs5-20261128T1355Z.analysis.json) gives a 5.064× ratio between the conservative channel groups. The [1-versus-11 analysis](../evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-ch1-vs11-20261128T1355Z.analysis.json) gives 11.439×. These are relative uncalibrated estimator responses, not selective passbands. Receiver selectivity, bandwidth, sensitivity and RF level remain INCONCLUSIVE.
+
+The [physical procedure](TX-PHYSICAL-TEST.md#focused-repeat-of-receiver-channels-1-5-and-11), [runner](../tools/run_tx_focus_channel_screen.ps1), six comparison receipts and 24 capture sets are retained in evidence/physical/tx. The [Board A](../evidence/physical/rx/board-a-after-focused-channel-screen-20261128T1400Z.json) and [Board B](../evidence/physical/tx/board-b-after-focused-channel-screen-20261128T1400Z.json) post-test probes report radio off.

@@ -437,3 +437,36 @@ The conservative source-channel response was 27.549×. The largest off-channel c
 The [machine-readable analysis receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-13-channel-sweep-20261128T1330Z.analysis.json) links all 26 comparisons, 52 capture receipts and their raw file hashes. The [pre-screen Board A](../evidence/physical/rx/board-a-before-channel-sweep-20261128T1325Z.json), [pre-screen Board B](../evidence/physical/tx/board-b-before-channel-sweep-20261128T1325Z.json), [post-screen Board A](../evidence/physical/rx/board-a-after-13-channel-screen-20261128T1336Z.json) and [post-screen Board B](../evidence/physical/tx/board-b-after-13-channel-screen-20261128T1336Z.json) probes verify the expected ESP8266 firmware and radio-off state. Both devices remained radio-off after the sweep.
 
 This is an uncalibrated ESP8266 IQ_EST peer response, not a spectrum or power measurement. Receiver gain/AGC and ambient channel activity were not independently controlled. ASK 63 and APWR input code 0 are undocumented settings, not dBm. No calibrated RF power, EIRP, occupied-bandwidth, spectral-mask, sensitivity or compliance claim follows from this screen.
+
+## Focused repeat of receiver channels 1, 5 and 11 — 2026-11-28 13:55–14:00 UTC
+
+To investigate the off-channel response in the 13-channel screen, Board A / COM21 RX IQ_EST 0.1.4 and Board B / COM24 fixed TX toneburst 0.1.1 repeated four active/off pairs on receiver channels 1, 5 and 11. Board B remained on channel 1 / 2412 MHz with its existing four-gate toneburst. Channel order was 1, 5, 11, 11, 5, 1; each block collected two pairs using 4,096 estimator results per capture at k=10. The fixed transmitted source profile was unchanged.
+
+Across the six comparison receipts, all 24 finite captures passed framing with zero CRC errors, sequence gaps or estimated drops. All 12 source stops had gate/PBUS/manual-mode/Wi-Fi shutdown readbacks. One channel-11 comparison returned INCONCLUSIVE because its conservative pair ratio was below the command's 2× screen; its capture integrity and source stop both passed. The reverse channel-11 block and the remaining calls completed. The reproduction runner checks receipt result against exit status and accepts such an INCONCLUSIVE measurement only when capture and stop checks pass. Both final Board A and Board B status probes report radio off.
+
+| Receiver channel | Pairwise active/off ratios | Conservative min-active / max-baseline | Relative to channel 1 |
+|---:|---:|---:|---:|
+| 1 | 16.803×, 24.368×, 21.032×, 15.688× | 14.813× | reference |
+| 5 | 5.712×, 3.495×, 8.116×, 3.354× | 2.925× | channel 1 / channel 5 = 5.064× |
+| 11 | 3.480×, 1.577×, 3.722×, 4.110× | 1.295× | channel 1 / channel 11 = 11.439× |
+
+The four channel-5 pairs all exceeded 2× in this relative estimator comparison. Channel 11 had mixed pairwise response and its conservative ratio remained below 2×. The independent channel-1-to-5 and channel-1-to-11 analyses are [here](../evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-ch1-vs5-20261128T1355Z.analysis.json) and [here](../evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-ch1-vs11-20261128T1355Z.analysis.json). They include comparison receipt hashes and aggregate only within each receiver channel.
+
+This repeat preserves a preliminary relative source-channel excess observation, not a calibrated receiver-selectivity result. IQ_EST is an uncalibrated estimator; gain/AGC and ambient RF activity were not independently controlled. The fixed firmware ASK and APWR codes are undocumented and do not measure RF power. No absolute power, sensitivity, bandwidth, spectrum, EIRP or compliance claim follows.
+
+The six comparison receipts and 24 linked capture sets are retained under the board-a-rx014-board-b-toneburst-focus-20261128T1355Z prefix in evidence/physical/tx. The final [Board A](../evidence/physical/rx/board-a-after-focused-channel-screen-20261128T1400Z.json) and [Board B](../evidence/physical/tx/board-b-after-focused-channel-screen-20261128T1400Z.json) receipts verify radio-off status. Reproduce with [run_tx_focus_channel_screen.ps1](../tools/run_tx_focus_channel_screen.ps1); the executed [Board A](../evidence/physical/rx/board-a-preflight-only-20261128T140206Z.json) and [Board B](../evidence/physical/tx/board-b-preflight-only-20261128T140206Z.json) preflight receipts verify identity and radio-off state without starting RF. The script accepts -PreflightOnly for the same no-RF check. The offline analyzer can be run on the six comparison receipts with analyze_tx_channel_screen.py using the same channel groups described in the machine receipts.
+
+## Reanalyze the focused comparison receipts
+
+This offline command verifies the balanced receipt groups again without touching either board. It writes fresh timestamped derived summaries.
+
+    $comparisons = @(Get-ChildItem evidence/physical/tx -Filter 'board-a-rx014-board-b-toneburst-focus-20261128T1355Z-*.comparison.json' | Sort-Object Name)
+    if ($comparisons.Count -ne 6) { throw "Expected six comparison receipts" }
+    $paths = @($comparisons | ForEach-Object { $_.FullName })
+    $group15 = @($paths[0], $paths[1], $paths[4], $paths[5])
+    $group111 = @($paths[0], $paths[2], $paths[3], $paths[5])
+    $run = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ")
+    $out15 = "evidence/physical/tx/focused-channel-1-vs-5-reanalysis-$run.json"
+    $out111 = "evidence/physical/tx/focused-channel-1-vs-11-reanalysis-$run.json"
+    .\\.venv\\Scripts\\python.exe tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 5 --output $out15 @group15
+    .\\.venv\\Scripts\\python.exe tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 11 --output $out111 @group111
