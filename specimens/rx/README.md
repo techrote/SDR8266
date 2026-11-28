@@ -1,4 +1,4 @@
-# RX IQ_EST specimen (candidate)
+# RX IQ_EST specimen (candidate, 0.1.3)
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
@@ -13,6 +13,7 @@ qualification.
 - `esp12e` 4 MiB board profile, 80 MHz CPU, 40 MHz flash clock, DOUT
 - Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
 - Sample window `2^k` internal ADC conversions, with `k=8..12`
+- Build receipt: [`evidence/build/rx-iqest-0.1.3.json`](../../evidence/build/rx-iqest-0.1.3.json)
 
 Build with `pio run` from this directory. This specimen remains independent
 from the foundation diagnostic. Flashing/executing its RX command requires the
@@ -20,23 +21,30 @@ same identified-board and verified-backup discipline.
 
 ## Startup and physical capture gate
 
-Boot disables the Wi-Fi interface and requests PHY sleep. No RX starts at boot.
+Boot disables the Wi-Fi interface and requests PHY sleep. RX 0.1.3 records the
+SDK mode and helper results separately; the SDK opmode readback decides whether
+the software radio state is off. No RX starts at boot.
 There are no TX routines, Wi-Fi association, scans, or packet operations. A
 finite receiver capture requires the explicit commands `RX ARM OWNED_FIXTURE`
 then `RX CAPTURE <channel 1..13> <samples 64..4096> <k 8..12>` within 15 s.
 The operator must use an authorized owner-controlled RF source. This specimen
-must not be used to capture ambient third-party communications. It is not
-physically tested in this campaign while no controlled RF source is available.
+must not be used to capture ambient third-party communications.
 
 The ARM text is an operator checkpoint, not a technical proof of source identity.
 The host tool requires a nonempty source label and keeps exact identity/source
-metadata in the capture receipt. Physical finite captures using the bounded,
-owner-controlled standard-Wi-Fi fixture passed on both campaign boards at
-9,439.528 IQ_EST results/s for `k=12`; see
+metadata in the capture receipt. Earlier RX 0.1.1 finite captures using the
+bounded owner-controlled standard-Wi-Fi fixture passed on both campaign boards
+at 9,439.528 IQ_EST results/s for `k=12`; see
 [`RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md). This result qualifies
 finite acquisition and framing only. Source attribution, calibrated sensitivity,
 absolute RF level, wideband performance and continuous streaming remain
 unqualified.
+
+RX 0.1.3 was physically exercised in a two-board response screen using the
+campaign's own bounded channel-13 beacon fixture. Both boards delivered all
+planned finite frames at 9,365.488 results/s for `k=12` with no CRC errors or
+sequence gaps. Signal-specific channel response remains inconclusive; see the
+pair receipts and limitations in [`RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md).
 
 ## Sample meaning and wire format
 

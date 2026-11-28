@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.rxwire import RxCaptureAttemptError
+from sdr8266.artifacts import append_suffix
 from sdr8266.workbench_capture import capture_with_operator_source
 
 
@@ -31,13 +32,13 @@ class WorkbenchCaptureTests(unittest.TestCase):
                 self.assertEqual(port, "COM21")
                 prefix = Path(kwargs["output_prefix"])
                 prefix.parent.mkdir(parents=True, exist_ok=True)
-                (prefix.with_suffix(".cf32")).write_bytes(b"complex")
-                (prefix.with_suffix(".cf32.json")).write_text("{}\n", encoding="utf-8")
+                append_suffix(prefix, ".cf32").write_bytes(b"complex")
+                append_suffix(prefix, ".cf32.json").write_text("{}\n", encoding="utf-8")
                 return {
                     "result": "PASS",
                     "device_alias": "Board A",
-                    "complex_file": prefix.with_suffix(".cf32").name,
-                    "metadata_file": prefix.with_suffix(".cf32.json").name,
+                    "complex_file": append_suffix(prefix, ".cf32").name,
+                    "metadata_file": append_suffix(prefix, ".cf32.json").name,
                     "received_samples": 1024,
                     "sample_count": 1024,
                     "frame_stats": {"valid": 16, "expected": 16, "crc_errors": 0},

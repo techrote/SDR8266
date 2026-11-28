@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 import serial
 
+from .artifacts import append_suffix
 from .formats import read_cf32
 from .rxwire import RxCaptureAttemptError, capture_rx
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
@@ -108,7 +109,7 @@ def _public_info(info: dict[str, Any]) -> dict[str, Any]:
 
 
 def _capture_metrics(prefix: Path) -> dict[str, float]:
-    iq, _metadata = read_cf32(prefix.with_suffix(".cf32"))
+    iq, _metadata = read_cf32(append_suffix(prefix, ".cf32"))
     power = np.abs(iq) ** 2
     mean_iq = np.mean(iq)
     return {
@@ -255,9 +256,22 @@ def capture_custom_toneburst_comparison(
         raise ValueError("TX source and receiver must use distinct serial ports")
     if not 1 <= repeats <= 3:
         raise ValueError("repeat count must be in 1..3")
+    prefix = Path(output_prefix)
+    comparison_path = append_suffix(prefix, ".comparison.json")
+    capture_prefixes = [
+        prefix.with_name(f"{prefix.name}-{role}-{index:02d}")
+        for index in range(1, repeats + 1)
+        for role in ("baseline", "active")
+    ]
+    if comparison_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing evidence: {comparison_path}")
+    for capture_prefix in capture_prefixes:
+        for suffix in (".capture.json", ".cf32", ".cf32.json", ".s26wire", ".partial.s26wire"):
+            candidate = append_suffix(capture_prefix, suffix)
+            if candidate.exists():
+                raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")
     validate_candidate(source_port)
     validate_candidate(receiver_port)
-    prefix = Path(output_prefix)
     prefix.parent.mkdir(parents=True, exist_ok=True)
     baseline_receipts: list[dict[str, Any]] = []
     active_receipts: list[dict[str, Any]] = []
@@ -293,8 +307,8 @@ def capture_custom_toneburst_comparison(
                     baseline_receipts, None, exc,
                 ) from exc
             receipt["transmitter_state_verified_off"] = True
-            receipt["receipt_file"] = _evidence_path(baseline_prefix.with_suffix(".capture.json"))
-            baseline_prefix.with_suffix(".capture.json").write_text(
+            receipt["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
+            append_suffix(baseline_prefix, ".capture.json").write_text(
                 json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             baseline_receipts.append(receipt)
             baseline_metrics.append(_capture_metrics(baseline_prefix))
@@ -389,11 +403,11 @@ def capture_custom_toneburst_comparison(
                 ) from capture_error
             assert active_receipt is not None
             active_receipt["transmission_control"] = source_control
-            active_receipt["receipt_file"] = _evidence_path(active_prefix.with_suffix(".capture.json"))
+            active_receipt["receipt_file"] = _evidence_path(append_suffix(active_prefix, ".capture.json"))
             if not source_control["stop_verified"]:
                 active_receipt["result"] = "INCONCLUSIVE"
                 active_receipt["scope"] += " Firmware shutdown checks were not all verified."
-            active_prefix.with_suffix(".capture.json").write_text(
+            append_suffix(active_prefix, ".capture.json").write_text(
                 json.dumps(active_receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             active_receipts.append(active_receipt)
             active_metrics.append(_capture_metrics(active_prefix))
@@ -460,7 +474,6 @@ def capture_custom_toneburst_comparison(
                 "ROM TX-clock state has no readback. No calibrated EIRP, spectrum, bandwidth or compliance claim."
             ),
         }
-        comparison_path = prefix.with_suffix(".comparison.json")
         comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n",
                                    encoding="utf-8")
         comparison["receipt_file"] = _evidence_path(comparison_path)

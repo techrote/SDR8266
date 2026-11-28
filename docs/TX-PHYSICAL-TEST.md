@@ -1,10 +1,10 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Disposition:** PASS for relative estimator-RMS contrast and for the firmware-observed active gate-stop check; INCONCLUSIVE for calibrated RF output or compliance.
-**Runs:** 2026-11-28 06:24:19–06:41:32 UTC
-**Source specimens:** `sdr8266-tx-toneburst` 0.1.0 (contrast run) and 0.1.1 (active-stop run), Board B
-**Receiver specimen:** `sdr8266-rx-iqest` 0.1.1, Board A
+**Disposition:** Latest 0.1.1 fixed-profile run PASS for relative estimator-RMS contrast and 3/3 firmware source-stop checks; separate active-gate stop PASS for 1/1 firmware-observed check; INCONCLUSIVE for calibrated RF output or compliance.
+**Runs:** 2026-11-28 06:24:19–09:40 UTC
+**Source specimens:** `sdr8266-tx-toneburst` 0.1.0 and 0.1.1, Board B
+**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1 and 0.1.3, Board A
 
 ## Fixed test configuration
 
@@ -104,9 +104,9 @@ The relevant current UK reference is [Ofcom IR 2030, published 23 October 2026](
 ## Next steps
 
 1. Preserve this fixed tone specimen and its evidence as a bounded capability demonstration.
-2. Continue Issue #3 by replicating the receive measurement on Board B with the owned, payload-free AP fixture, then compare cadence and radio-off baseline across boards.
-3. Continue Issue #7 by integrating this real capture format into the replay workbench and improve explicit estimator-unit/gap display. Live, continuous RX remains separate work.
-4. Do not expand the transmitter to arbitrary waveforms or data payloads until an independent method can bound RF output and spectral behavior. Continue offline modulation and link work meanwhile.
+2. Continue Issue #3 with longer controlled receiver characterization and independent RF instrumentation if available; the channel-response screen below did not qualify signal-specific response.
+3. Continue Issue #7 with receive-side replay and measurement display. Continuous I/Q streaming remains a separate measured gate.
+4. Keep further physical TX trials within the owner-authorized low-power 2.4 GHz ISM scope and the fixed bounded profile until RF power and spectral behavior can be measured independently. Continue offline modulation and link work meanwhile.
 
 ## Physical run command
 
@@ -123,3 +123,17 @@ python tools/sdr8266.py tx-active-estop --board B --port COM24
 ```
 
 It queues ESTOP immediately behind the same fixed START, and confirms the firmware observed an active gate before shutdown. `tx-fixture --action status` is read-only. `--action estop` can only stop; it has no start path.
+
+## RX 0.1.3 / TX 0.1.1 interleaved toneburst repeat
+
+At 2026-11-28 09:40 UTC, the host ran three baseline/active pairs on Board A / COM21 (RX IQ_EST 0.1.3) and Board B / COM24 (TX toneburst 0.1.1). The profile remained fixed at channel 1 / 2412 MHz in the owner-authorized 2.4 GHz ISM band. Each receiver block contained 4,096 IQ_EST results at `k=10`. Every one of the six captures passed with 64/64 valid frames, zero CRC errors and zero sequence gaps; the three explicit source-stop checks passed.
+
+| Pair | Relative IQ_EST RMS active / baseline |
+|---:|---:|
+| 1 | 21.027× |
+| 2 | 19.840× |
+| 3 | 19.705× |
+
+The [comparison receipt](../evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z.comparison.json) reports a 19.702× minimum active / maximum baseline ratio (25.890 dB relative), with active RMS minimum 0.0900593 and baseline RMS maximum 0.00457100 in dimensionless estimator units. All capture paths were unique and hashed after a host output naming fix. A preceding run using the dotted firmware-version prefix is retained as **INCONCLUSIVE** under [`attempts/20261128T093508Z-prefix-collision`](../evidence/physical/tx/attempts/20261128T093508Z-prefix-collision/); its six logical references aliased to one output stem, so it is excluded from the qualified comparison.
+
+The new run supports repeatable relative response under this fixed configuration. The Board A IQ_EST device is not a calibrated spectrum analyzer; ASK/APWR are undocumented controls and do not quantify output power. The tone signature was not independently classified, and no absolute RF power, spectrum, occupied bandwidth, EIRP, or compliance measurement was made. Receiver gain/AGC and unrelated channel changes were not independently excluded. Because each receiver capture outlasted the 100 ms SDK gate deadline, the post-capture ESTOP responses did not observe an active gate; the separate [active-gate ESTOP receipt](../evidence/physical/tx/board-b-active-estop-20261128T064132Z.json) remains the active-stop evidence. After the test, Board A RX 0.1.3 and Board B TX 0.1.1 both reported radio off: [Board A](../evidence/physical/rx/board-a-after-fixed-toneburst-20261128T0941Z.json), [Board B](../evidence/physical/tx/board-b-after-fixed-toneburst-20261128T0941Z.json).

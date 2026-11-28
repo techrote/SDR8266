@@ -13,6 +13,7 @@ from typing import Any
 import serial
 from serial.tools import list_ports
 
+from .artifacts import append_suffix
 from .protocol import FrameParser, KIND_TRANSPORT, encode_frame
 
 CH340_VID = 0x1A86
@@ -253,9 +254,9 @@ def benchmark(port: str, device_alias: str, byte_count: int = 262144, seed: int 
     if output_prefix is not None:
         prefix = Path(output_prefix)
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        wire_path = prefix.with_suffix(".s26wire")
-        payload_path = prefix.with_suffix(".payload.bin")
-        receipt_path = prefix.with_suffix(".json")
+        wire_path = append_suffix(prefix, ".s26wire")
+        payload_path = append_suffix(prefix, ".payload.bin")
+        receipt_path = append_suffix(prefix, ".json")
         wire_path.write_bytes(bytes(wire))
         payload_path.write_bytes(bytes(payload))
         receipt["wire_file"] = wire_path.name

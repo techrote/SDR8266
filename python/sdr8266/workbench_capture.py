@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .artifacts import append_suffix
 from .rxwire import RxCaptureAttemptError, capture_rx
 from .serialbench import validate_candidate
 
@@ -55,7 +56,7 @@ def capture_with_operator_source(repo_root: str | Path, receiver_board: str,
         f"workbench-board-{receiver_board.lower()}-owned-ap-from-"
         f"{source_board.lower()}-ch13-k{window_k}-{stamp}"
     )
-    capture_path = prefix.with_suffix(".capture.json")
+    capture_path = append_suffix(prefix, ".capture.json")
     receipt: dict[str, Any]
     failure: dict[str, Any] | None = None
 

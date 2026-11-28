@@ -23,6 +23,7 @@ constexpr uint32_t kArmWindowMs = 15000;
 constexpr uint32_t kMaxPayload = kSamplesPerFrame * 8U;
 constexpr uint32_t kIqSumI = 0x600005DCu;
 constexpr uint32_t kIqSumQ = 0x600005E0u;
+constexpr uint32_t kIqEnergy = 0x600005E4u;
 
 using IqEnableFn = void (*)(uint32_t mode, uint32_t n);
 using IqDisableFn = void (*)(void);
@@ -53,7 +54,15 @@ static IqRecord captureBuffer[kMaxSamples];
 static bool radioActive = false;
 static uint8_t radioChannel = 0;
 static bool rxArmed = false;
+static bool wifiModeCallOk = false;
+static bool wifiForceSleepCallOk = false;
+static uint8_t lastSdkOpmode = 0xff;
 static uint32_t armDeadlineMs = 0;
+static uint32_t energyMean = 0;
+static uint32_t energyMin = 0;
+static uint32_t energyMax = 0;
+static uint32_t energyCount = 0;
+static uint64_t energySum = 0;
 
 uint32_t crc32Update(uint32_t crc, const uint8_t *data, size_t size) {
   for (size_t i = 0; i < size; ++i) {
@@ -80,23 +89,40 @@ int16_t saturateI16(int32_t value) {
 }
 
 void printInfo(const char *type) {
+  const uint8_t opmode = wifi_get_opmode();
+  lastSdkOpmode = opmode;
+  const char *radio = radioActive && opmode == STATION_MODE ? "rx-idle"
+      : (!radioActive && opmode == NULL_MODE ? "off" : "unknown");
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-rx-iqest\","
                 "\"version\":\"%s\",\"protocol\":%u,\"radio\":\"%s\","
+                "\"channel\":%u,\"max_samples\":%u,"
+                "\"record_format\":\"iq-est-i16-iq-v1+e4-stats-v1\","
+                "\"e4_register\":\"0x600005E4\","
+                "\"sdk_opmode\":%u,\"sdk_mode_off_readback\":%s,"
+                "\"wifi_mode_call_ok\":%s,\"wifi_force_sleep_call_ok\":%s,"
                 "\"chip\":\"ESP8266EX\",\"chip_id\":\"%06lx\","
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u}\n",
                 type, SDR_FIRMWARE_VERSION, kProtocolVersion,
-                radioActive ? "rx-idle" : "off",
+                radio, radioActive ? wifi_get_channel() : 0, kMaxSamples,
+                opmode, opmode == NULL_MODE ? "true" : "false",
+                wifiModeCallOk ? "true" : "false",
+                wifiForceSleepCallOk ? "true" : "false",
                 static_cast<unsigned long>(ESP.getChipId()), ESP.getCpuFreqMHz(),
                 ESP.getFlashChipSize(), ESP.getFreeHeap());
 }
 
-void radioOff() {
-  rxArmed = false;
-  radioActive = false;
-  radioChannel = 0;
-  WiFi.mode(WIFI_OFF);
-  WiFi.forceSleepBegin();
+bool radioOff() {
+  wifiModeCallOk = WiFi.mode(WIFI_OFF);
+  wifiForceSleepCallOk = WiFi.forceSleepBegin();
   delay(3);
+  lastSdkOpmode = wifi_get_opmode();
+  const bool sdkModeOff = lastSdkOpmode == NULL_MODE;
+  rxArmed = false;
+  radioActive = !sdkModeOff;
+  radioChannel = sdkModeOff ? 0 : wifi_get_channel();
+  // `forceSleepBegin()` may fail after WIFI_OFF has already been selected.
+  // Gate radio state on the SDK opmode readback; report helper results apart.
+  return sdkModeOff;
 }
 
 bool radioReceiveOnly(uint8_t channel) {
@@ -108,15 +134,21 @@ bool radioReceiveOnly(uint8_t channel) {
   delay(50);
   if (!wifi_set_channel(channel)) return false;
   delay(40);
+  if (wifi_get_channel() != channel) return false;
   radioActive = true;
-  radioChannel = channel;
+  radioChannel = wifi_get_channel();
   return true;
 }
 
 bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
+  energyMean = 0;
+  energyMin = 0;
+  energyMax = 0;
+  energyCount = 0;
+  energySum = 0;
   if ((!radioActive || radioChannel != channel) && !radioReceiveOnly(channel)) {
-    radioOff();
-    Serial.println("ERR RX_PHY_INIT");
+    const bool off = radioOff();
+    Serial.printf("ERR RX_PHY_INIT radio=%s\n", off ? "off" : "unknown");
     return false;
   }
   const uint32_t n = (1UL << windowK) - 1UL;
@@ -124,6 +156,7 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
     iqEstimatorEnable(0, n);
     const int32_t sumI = static_cast<int32_t>(*reinterpret_cast<volatile uint32_t *>(kIqSumI));
     const int32_t sumQ = static_cast<int32_t>(*reinterpret_cast<volatile uint32_t *>(kIqSumQ));
+    const uint32_t energy = *reinterpret_cast<volatile uint32_t *>(kIqEnergy);
     const uint32_t cycles = ESP.getCycleCount();
     iqEstimatorDisable();
     captureBuffer[index].cycle_count = cycles;
@@ -131,10 +164,21 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
     // yields the reported window mean in x64 estimator codes, not volts/dBm.
     captureBuffer[index].i_estimator_x64 = saturateI16(sumI >> windowK);
     captureBuffer[index].q_estimator_x64 = saturateI16(sumQ >> windowK);
+    if (index == 0) {
+      energyMin = energy;
+      energyMax = energy;
+    } else {
+      if (energy < energyMin) energyMin = energy;
+      if (energy > energyMax) energyMax = energy;
+    }
+    energySum += energy;
     if ((index & 255U) == 255U) ESP.wdtFeed();
   }
-  radioOff();
-  return true;
+  energyCount = sampleCount;
+  energyMean = static_cast<uint32_t>(energySum / sampleCount);
+  const bool off = radioOff();
+  if (!off) Serial.println("ERR RX_SHUTDOWN radio=unknown");
+  return off;
 }
 
 void sendFrame(uint32_t sequence, const uint8_t *payload, uint16_t payloadLength,
@@ -152,8 +196,13 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
   if (!acquire(channel, sampleCount, windowK)) return;
 
   const uint16_t frameCount = (sampleCount + kSamplesPerFrame - 1U) / kSamplesPerFrame;
-  Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64\n",
-                frameCount, sampleCount, channel, windowK, ESP.getCpuFreqMHz());
+  Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
+                "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu\n",
+                frameCount, sampleCount, channel, windowK, ESP.getCpuFreqMHz(),
+                static_cast<unsigned long>(energyCount),
+                static_cast<unsigned long>(energyMean),
+                static_cast<unsigned long>(energyMin),
+                static_cast<unsigned long>(energyMax));
   Serial.flush();
   for (uint16_t frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
     const uint16_t first = frameIndex * kSamplesPerFrame;
@@ -167,7 +216,8 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
     if ((frameIndex & 7U) == 7U) yield();
   }
   Serial.flush();
-  Serial.println("RX_END radio=off");
+  const bool sdkOff = wifi_get_opmode() == NULL_MODE;
+  Serial.printf("RX_END radio=%s\n", sdkOff ? "off" : "unknown");
 }
 
 void handleCommand(String command) {
@@ -199,12 +249,12 @@ void handleCommand(String command) {
       return;
     }
     Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle\n",
-                  channel, static_cast<unsigned long>(kArmWindowMs));
+                  radioChannel, static_cast<unsigned long>(kArmWindowMs));
     return;
   }
   if (command == "RX DISARM") {
-    radioOff();
-    Serial.println("RX_DISARMED radio=off");
+    const bool off = radioOff();
+    Serial.printf("RX_DISARMED radio=%s\n", off ? "off" : "unknown");
     return;
   }
   if (command.startsWith("RX CAPTURE ")) {
@@ -236,9 +286,7 @@ void setup() {
   Serial.setDebugOutput(false);
   Serial.setTimeout(25);
   WiFi.persistent(false);
-  WiFi.mode(WIFI_OFF);
-  WiFi.forceSleepBegin();
-  delay(5);
+  radioOff();
   printInfo("hello");
 }
 

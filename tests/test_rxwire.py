@@ -1,6 +1,8 @@
 import unittest
 import sys
+import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -8,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.protocol import Frame, FrameParser, KIND_IQ_CF32, KIND_TRANSPORT, encode_frame
+from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
-                            _read_rx_end, capture_rx,
+                            _read_rx_end, capture_rx, parse_rx_begin,
                             decode_iq_estimator_frames)
 
 
@@ -58,6 +61,21 @@ class RxWireTests(unittest.TestCase):
         self.assertEqual(caught.exception.stage, "host-validation")
         self.assertIs(caught.exception.capture_started, False)
 
+    def test_existing_artifact_for_dotted_prefix_is_rejected_before_device_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "receiver.rx-0.1.3"
+            append_suffix(prefix, ".cf32").write_bytes(b"preserve")
+            with patch("sdr8266.rxwire.validate_candidate") as validate:
+                with self.assertRaises(RxCaptureAttemptError) as caught:
+                    capture_rx(
+                        "COM21", "Board A", channel=13, sample_count=64,
+                        window_k=8, owned_source_label="owned test source",
+                        output_prefix=prefix,
+                    )
+            self.assertEqual(caught.exception.stage, "artifact-preflight")
+            self.assertIs(caught.exception.capture_started, False)
+            validate.assert_not_called()
+
     def test_rx_end_line_is_recovered_when_coalesced_with_last_binary_read(self) -> None:
         class NoReadNeeded:
             def readline(self):
@@ -78,6 +96,38 @@ class RxWireTests(unittest.TestCase):
         self.assertTrue(verified)
         self.assertEqual(line, "RX_END radio=off")
         self.assertTrue(wire.endswith(b"RX_END radio=off\r\n"))
+
+    def test_rx_end_line_with_terminator_split_from_final_binary_read(self) -> None:
+        class SplitTerminator:
+            def readline(self):
+                return b"\n"
+
+        wire = bytearray(b"S26B-binary-frame\r\nRX_END radio=off")
+        verified, line = _read_rx_end(SplitTerminator(), wire)
+        self.assertTrue(verified)
+        self.assertEqual(line, "RX_END radio=off")
+        self.assertTrue(wire.endswith(b"RX_END radio=off\n"))
+
+    def test_rx_begin_parses_raw_e4_aggregate_and_rejects_inconsistent_counts(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=64 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
+            b"e4_count=4096 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500\r\n"
+        )
+        self.assertEqual(parsed["channel"], 13)
+        self.assertEqual(parsed["e4_metrics"]["e4_mean_raw_u32"], 200)
+        self.assertIn("not established", parsed["e4_metrics"]["e4_scale"])
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            parse_rx_begin(
+                b"RX_BEGIN frames=64 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
+                b"e4_count=4095 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500\r\n"
+            )
+
+    def test_rx_begin_keeps_legacy_capture_format(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=16 sample_count=1024 channel=13 k=12 cpu_mhz=80 scale=x64\r\n"
+        )
+        self.assertIsNone(parsed["e4_metrics"])
+        self.assertEqual(parsed["records_per_frame"], 64)
 
 
 if __name__ == "__main__":

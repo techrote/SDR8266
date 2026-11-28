@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.formats import write_cf32
+from sdr8266.artifacts import append_suffix
 from sdr8266.txcontrol import (CustomTxCaptureError, _safe_shutdown,
                                _shutdown_response_passed,
                                capture_custom_toneburst_comparison,
@@ -138,7 +139,7 @@ class TxControlTests(unittest.TestCase):
             before_capture = kwargs.get("before_capture")
             capture_order.append("active" if before_capture is not None else "baseline")
             value = 0.001 if before_capture is None else 0.01
-            write_cf32(prefix.with_suffix(".cf32"), np.full(4096, value + 0j), 35700.0, {
+            write_cf32(append_suffix(prefix, ".cf32"), np.full(4096, value + 0j), 35700.0, {
                 "sample_rate_hz": 35700.0,
                 "duration_s": 4096 / 35700.0,
                 "scale": "dimensionless",
@@ -148,7 +149,7 @@ class TxControlTests(unittest.TestCase):
             return {
                 "result": "PASS",
                 "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
-                "receipt_file": str(prefix.with_suffix(".capture.json")),
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
                 "scope": "synthetic mock",
             }
 
@@ -180,7 +181,7 @@ class TxControlTests(unittest.TestCase):
             prefix = Path(kwargs["output_prefix"])
             before_capture = kwargs.get("before_capture")
             capture_order.append("active" if before_capture is not None else "baseline")
-            write_cf32(prefix.with_suffix(".cf32"), np.full(4096, 0.01 + 0j), 35700.0, {
+            write_cf32(append_suffix(prefix, ".cf32"), np.full(4096, 0.01 + 0j), 35700.0, {
                 "sample_rate_hz": 35700.0, "duration_s": 4096 / 35700.0,
                 "scale": "dimensionless",
             })
@@ -190,7 +191,7 @@ class TxControlTests(unittest.TestCase):
                 "result": "PASS",
                 "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
                 "scope": "mock finite receiver capture",
-                "receipt_file": str(prefix.with_suffix(".capture.json")),
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
             }
 
         with tempfile.TemporaryDirectory() as temp:
@@ -212,7 +213,7 @@ class TxControlTests(unittest.TestCase):
                 before_capture()
                 raise RuntimeError("simulated receiver failure")
             prefix = Path(kwargs["output_prefix"])
-            write_cf32(prefix.with_suffix(".cf32"), np.ones(4096, dtype=np.complex64), 35700.0, {
+            write_cf32(append_suffix(prefix, ".cf32"), np.ones(4096, dtype=np.complex64), 35700.0, {
                 "sample_rate_hz": 35700.0,
                 "duration_s": 4096 / 35700.0,
                 "scale": "dimensionless",
@@ -220,7 +221,7 @@ class TxControlTests(unittest.TestCase):
             return {
                 "result": "PASS",
                 "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
-                "receipt_file": str(prefix.with_suffix(".capture.json")),
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
             }
 
         with tempfile.TemporaryDirectory() as temp:

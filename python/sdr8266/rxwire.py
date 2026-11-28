@@ -12,12 +12,20 @@ from typing import Any, Callable
 import numpy as np
 import serial
 
+from .artifacts import append_suffix
 from .formats import write_cf32
 from .protocol import Frame, FrameParser, KIND_IQ_CF32
 from .serialbench import _connect, validate_candidate
 
 RX_RECORD_DTYPE = np.dtype([("cycles", "<u4"), ("i", "<i2"), ("q", "<i2")])
 MAX_RX_SAMPLES = 4096
+_RX_BEGIN_V1 = re.compile(
+    rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64\r?\n"
+)
+_RX_BEGIN_E4 = re.compile(
+    rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64 "
+    rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+)\r?\n"
+)
 
 
 class RxCaptureAttemptError(RuntimeError):
@@ -78,6 +86,39 @@ def decode_iq_estimator_frames(frames: list[Frame], cpu_mhz: float,
     return iq_code.astype(np.complex128), cycles.astype(np.uint32), metrics
 
 
+def parse_rx_begin(line: bytes) -> dict[str, Any]:
+    """Parse both legacy and E4-augmented finite-capture headers."""
+    match_e4 = _RX_BEGIN_E4.fullmatch(line)
+    match_v1 = _RX_BEGIN_V1.fullmatch(line)
+    match = match_e4 or match_v1
+    if match is None:
+        raise ValueError(f"invalid RX_BEGIN line: {line!r}")
+    fields = list(map(int, match.groups()))
+    result: dict[str, Any] = {
+        "frames": fields[0],
+        "sample_count": fields[1],
+        "channel": fields[2],
+        "window_k": fields[3],
+        "cpu_mhz": fields[4],
+        "records_per_frame": 64,
+        "e4_metrics": None,
+    }
+    if match_e4 is not None:
+        e4_count, e4_mean, e4_min, e4_max = fields[5:]
+        if (e4_count != result["sample_count"] or e4_min > e4_mean
+                or e4_mean > e4_max):
+            raise ValueError("RX_BEGIN E4 statistics are inconsistent")
+        result["e4_metrics"] = {
+            "e4_register": "0x600005E4",
+            "e4_count": e4_count,
+            "e4_mean_raw_u32": e4_mean,
+            "e4_min_raw_u32": e4_min,
+            "e4_max_raw_u32": e4_max,
+            "e4_scale": "raw 32-bit register aggregate; physical-power calibration not established",
+        }
+    return result
+
+
 def _rx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
     ser.reset_input_buffer()
     for _ in range(3):
@@ -113,6 +154,10 @@ def _read_rx_end(ser: serial.Serial, wire: bytearray,
         if not last:
             continue
         wire.extend(last)
+        raw_wire = bytes(wire)
+        for ending in (b"\r\n", b"\n"):
+            if raw_wire.endswith(marker + ending):
+                return True, marker.decode("ascii")
         line = last.strip()
         if line.startswith(marker):
             return True, line.decode("ascii", errors="replace")
@@ -123,7 +168,7 @@ def _retain_partial_wire(prefix: str | Path, wire: bytearray,
                          parser: FrameParser, error: Exception) -> None:
     if not wire:
         return
-    path = Path(prefix).with_suffix(".partial.s26wire")
+    path = append_suffix(prefix, ".partial.s26wire")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = bytes(wire)
@@ -147,6 +192,30 @@ def identify_rx(port: str) -> dict[str, Any]:
         return _rx_info(ser)
 
 
+def disarm_rx(port: str, attempts: int = 3) -> dict[str, Any]:
+    """Explicitly request RX shutdown, then require firmware and SDK mode readback off."""
+    if not 1 <= attempts <= 5:
+        raise ValueError("disarm attempts must be in 1..5")
+    validate_candidate(port)
+    with _connect(port, 115200, timeout=0.25) as ser:
+        responses = []
+        for _attempt in range(attempts):
+            ser.reset_input_buffer()
+            ser.write(b"RX DISARM\n")
+            response = ser.readline().decode("ascii", errors="replace").strip()
+            responses.append(response)
+            if response == "RX_DISARMED radio=off":
+                info = _rx_info(ser)
+                return {
+                    "result": "PASS",
+                    "responses": responses,
+                    "firmware": {key: value for key, value in info.items()
+                                 if key not in {"chip_id", "flash_chip_id"}},
+                    "sdk_opmode_readback": "off",
+                }
+        raise RuntimeError(f"RX radio-off was not verified after DISARM attempts: {responses!r}")
+
+
 def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
@@ -162,6 +231,14 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         label = owned_source_label.strip()
         if not label:
             raise ValueError("an owned, authorized RF source label is required")
+        prefix = Path(output_prefix)
+        stage = "artifact-preflight"
+        for suffix in (".partial.s26wire", ".s26wire", ".cf32", ".cf32.json", ".capture.json"):
+            artifact = append_suffix(prefix, suffix)
+            if artifact.exists():
+                raise FileExistsError(
+                    f"refusing to overwrite existing capture artifact {artifact.name}"
+                )
         stage = "device-validation"
         validate_candidate(port)
     except Exception as exc:
@@ -176,6 +253,11 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         stage = "device-identity"
         with _connect(port, 115200, timeout=0.25) as ser:
             info = _rx_info(ser)
+            device_max_samples = int(info.get("max_samples", MAX_RX_SAMPLES))
+            if sample_count > device_max_samples:
+                raise ValueError(
+                    f"requested {sample_count} results exceeds this firmware's {device_max_samples}-result bound"
+                )
             ser.reset_input_buffer()
             stage = "arm-request"
             if prepare_receiver:
@@ -210,10 +292,16 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             if line.startswith(b"RX_BEGIN "):
                 capture_started = True
                 stage = "capture-transfer"
-            match = re.fullmatch(rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64\r?\n", line)
-            if match is None:
-                raise RuntimeError(f"RX capture did not begin: {line!r}")
-            expected_frames, announced_samples, ch, k, cpu_mhz = map(int, match.groups())
+            try:
+                begin = parse_rx_begin(line)
+            except ValueError as exc:
+                raise RuntimeError(f"RX capture did not begin: {line!r}") from exc
+            expected_frames = begin["frames"]
+            announced_samples = begin["sample_count"]
+            ch = begin["channel"]
+            k = begin["window_k"]
+            cpu_mhz = begin["cpu_mhz"]
+            e4_metrics = begin["e4_metrics"]
             if announced_samples != sample_count or ch != channel or k != window_k:
                 raise RuntimeError("RX_BEGIN settings did not match the request")
             expected_bytes = sample_count * RX_RECORD_DTYPE.itemsize
@@ -262,6 +350,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         raise failure from exc
     gaps = parser.stats.sequence_gaps
     dropped_estimate = gaps * 64
+    if e4_metrics is not None:
+        metrics.update(e4_metrics)
     frame_bytes_expected = expected_bytes + expected_frames * 20
     frame_delivery_elapsed_s = (
         frame_delivery_end - frame_delivery_start
@@ -269,8 +359,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         else None
     )
     wire_sha = hashlib.sha256(wire).hexdigest()
-    prefix = Path(output_prefix)
-    wire_path = prefix.with_suffix(".s26wire")
+    wire_path = append_suffix(prefix, ".s26wire")
     wire_path.parent.mkdir(parents=True, exist_ok=True)
     wire_path.write_bytes(bytes(wire))
     metadata: dict[str, Any] = {
@@ -284,6 +373,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "estimator_window_k": window_k,
         "estimator_window_samples": 1 << window_k,
         "estimator_code_scale": "signed estimator i16 = window mean ×64; cf32 = i16/32768; not calibrated RF amplitude",
+        "estimator_energy_metric": e4_metrics,
         "owned_source_label": label,
         "receiver_prepared_before_capture": prepare_receiver,
         "cycle_counter_cpu_mhz": cpu_mhz,
@@ -309,7 +399,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         **metrics,
     }
     try:
-        iq_path, metadata_path = write_cf32(prefix.with_suffix(".cf32"), iq,
+        iq_path, metadata_path = write_cf32(append_suffix(prefix, ".cf32"), iq,
                                             metrics["sample_rate_hz_observed_median"], metadata)
     except Exception as exc:
         raise RxCaptureAttemptError(str(exc), "artifact-write", True) from exc
@@ -335,7 +425,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     if not end_acknowledged:
         receipt["scope"] += " All sample frames were received, but the RX_END protocol line was not verified."
     try:
-        prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     except Exception as exc:
         raise RxCaptureAttemptError(str(exc), "receipt-write", True) from exc
     return receipt

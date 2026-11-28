@@ -17,7 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266 import __version__, digital, dsp, fixtures
-from sdr8266.apfixture import (OwnedFixtureCaptureError, capture_with_owned_fixture,
+from sdr8266.artifacts import append_suffix
+from sdr8266.apfixture import (ChannelResponseExperimentError,
+                               OwnedFixtureCaptureError,
+                               capture_channel_response,
+                               capture_with_owned_fixture,
                                operate_ap_fixture)
 from sdr8266.compute_bench import run_compute_benchmark, write_receipt as write_compute_receipt
 from sdr8266.formats import read_cf32, write_cf32, write_wav
@@ -57,6 +61,19 @@ def _rx_sample_count(value: str) -> int:
     if not 64 <= count <= 4096:
         raise argparse.ArgumentTypeError("sample count must be in 64..4096")
     return count
+
+
+def _rx_channel_list(value: str) -> tuple[int, ...]:
+    try:
+        channels = tuple(int(part.strip()) for part in value.split(","))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("channels must be comma-separated integers") from exc
+    if (len(channels) < 2 or len(channels) > 8 or len(set(channels)) != len(channels)
+            or 13 not in channels or any(not 1 <= channel <= 13 for channel in channels)):
+        raise argparse.ArgumentTypeError(
+            "channels must contain channel 13 and at least one distinct channel in 1..13"
+        )
+    return channels
 
 
 def command_ports(_args: argparse.Namespace) -> int:
@@ -135,13 +152,13 @@ def command_bench(args: argparse.Namespace) -> int:
             "notes": "Failed or incomplete attempt retained; do not interpret as a throughput measurement.",
         }
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        prefix.with_suffix(".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         _json(receipt)
         return 2
     receipt["created_utc"] = now
     receipt["software_version"] = __version__
     if receipt.get("receipt_file"):
-        Path(prefix.with_suffix(".json")).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
 
@@ -198,11 +215,11 @@ def command_rx_capture(args: argparse.Namespace) -> int:
             "scope": "Failed receive attempt; acquisition state is reported at the last verified protocol stage. Not a calibrated RF measurement.",
         }
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         _json(receipt)
         return 2
     receipt["created_utc"] = now
-    prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
 
@@ -288,12 +305,43 @@ def command_rx_fixture_capture(args: argparse.Namespace) -> int:
             "software_version": __version__,
             "scope": "Owned-source finite receiver attempt; values are relative and are not calibrated RF measurements.",
         }
-    output = prefix.with_suffix(".capture.json")
+    output = append_suffix(prefix, ".capture.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
     output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     _json(receipt)
     return 0 if receipt.get("result") == "PASS" else 2
+
+
+def command_rx_channel_response(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else (
+        ROOT / "evidence" / "physical" / "rx"
+        / f"board-a-ap-channel-response-{now}"
+    )
+    try:
+        report = capture_channel_response(
+            source_port=args.source_port,
+            receiver_port=args.port,
+            source_alias=f"Board {args.source_board}",
+            receiver_alias=f"Board {args.board}",
+            output_prefix=prefix,
+            channels=args.channels,
+            repeats=args.repeats,
+            sample_count=args.samples,
+            window_k=args.k,
+            timeout_s=args.timeout,
+        )
+    except ChannelResponseExperimentError as exc:
+        _json({"result": "FAIL", "report_file": _portable_path(exc.report_path),
+               "report": exc.report})
+        return 2
+    except Exception as exc:
+        _json({"result": "FAIL", "failure": {"type": type(exc).__name__,
+                                                 "message": str(exc)}})
+        return 2
+    _json({**report, "report_file": _portable_path(append_suffix(prefix, ".response.json"))})
+    return 0 if report["result"] == "PASS" else 2
 
 
 def command_tx_fixture(args: argparse.Namespace) -> int:
@@ -367,10 +415,10 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
-        output = prefix.with_suffix(".comparison.json")
+        output = append_suffix(prefix, ".comparison.json")
         result_code = 0 if receipt["result"] == "PASS" else 2
     except Exception as exc:
-        output = prefix.with_suffix(".comparison.json")
+        output = append_suffix(prefix, ".comparison.json")
         receipt = {
             "mission": "SDR8266-TX-001",
             "claim_class": "PHYSICAL",
@@ -645,6 +693,25 @@ def build_parser() -> argparse.ArgumentParser:
     rx_fixture.add_argument("--timeout", type=float, default=8.0)
     rx_fixture.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx_fixture.set_defaults(func=command_rx_fixture_capture)
+
+    rx_response = sub.add_parser(
+        "rx-channel-response",
+        help="interleave owned-source-off/on IQ_EST captures across tuned ESP8266 channels",
+    )
+    rx_response.add_argument("--board", choices=("A", "B"), default="A")
+    rx_response.add_argument("--port", required=True,
+                             help="receiver board's current CH340 port")
+    rx_response.add_argument("--source-board", choices=("A", "B"), default="B")
+    rx_response.add_argument("--source-port", required=True,
+                             help="source board running AP fixture 0.1.4 on its current CH340 port")
+    rx_response.add_argument("--channels", type=_rx_channel_list, default=(13, 12, 8, 1),
+                             help="comma-separated receiver tuning channels; must include 13")
+    rx_response.add_argument("--repeats", type=int, choices=range(1, 5), default=2)
+    rx_response.add_argument("--samples", type=_rx_sample_count, default=4096)
+    rx_response.add_argument("--k", type=int, default=12, choices=range(8, 13))
+    rx_response.add_argument("--timeout", type=float, default=5.0)
+    rx_response.add_argument("--output", help="experiment prefix; existing evidence is never overwritten")
+    rx_response.set_defaults(func=command_rx_channel_response)
 
     tx = sub.add_parser("tx-fixture", help="verify or emergency-stop the fixed Board B TX specimen")
     tx.add_argument("--board", choices=("B",), required=True,
