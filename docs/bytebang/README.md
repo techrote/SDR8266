@@ -2,6 +2,8 @@
 
 BYTEBANG-TV-001 is an implemented research candidate under [Draft/HOLD PR #11](https://github.com/techrote/SDR8266/pull/11). It produces packed one-bit television waveforms, decodes them independently, renders procedural scenes, compares encoders and supplies separately compiled ESP8266/S3 streaming specimens. All current signal imagery and fidelity measurements are software reconstructions. No board was flashed during this mission.
 
+The [final delivery report](DELIVERY.md) provides the qualified source, exact CI/artifact links, image hashes and numerical findings.
+
 ## Install and run the host lab
 
 Use Python 3.12. The downloadable host toolkit in the PR's Actions artifacts contains the same CLI and source; it does not need an ESP SDK. Install dependencies in an isolated environment.

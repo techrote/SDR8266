@@ -8,6 +8,7 @@ The existing native-radio campaign remains independently reviewed in [Draft PR #
 
 ## Start here
 
+- [Final BYTEBANG delivery report](docs/bytebang/DELIVERY.md) — qualified revision, six downloadable artifacts, results and remaining gates.
 - [BYTEBANG lab quick start](docs/bytebang/README.md) — Windows/Linux CLI, TUI, waveform capture, replay, colour and audio.
 - [Architecture and capability map](docs/bytebang/ARCHITECTURE.md) — portable algorithms and distinct streaming backends.
 - [Physical evaluation](docs/bytebang/PHYSICAL-EVALUATION.md) — exact USB-only owner procedure and outstanding observation gates.

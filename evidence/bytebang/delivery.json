@@ -1,0 +1,640 @@
+{
+  "additional_models": {
+    "aperture_budgets": 20,
+    "audio_cases": 20,
+    "colour_cases": 18,
+    "encoder_benchmark_rows_per_host": 12,
+    "radio_cases": 21
+  },
+  "adverse_register": "evidence/bytebang/adverse-development.json",
+  "artifact_retention_date": "2026-12-28",
+  "automatic_merge": false,
+  "baseline_main": "ce0f142a07321713e706df0a68db29c8c7ce99e3",
+  "ci": {
+    "firmware": {
+      "environments": 4,
+      "result": "PASS",
+      "run_id": 46160828430,
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828430"
+    },
+    "host": {
+      "linux_tests": 96,
+      "result": "PASS",
+      "run_id": 46160828379,
+      "sanitizers": {
+        "kinds": [
+          "AddressSanitizer",
+          "UndefinedBehaviorSanitizer"
+        ],
+        "portable_core_cases": 7,
+        "production_s3_parser": true,
+        "result": "PASS"
+      },
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828379",
+      "windows_tests": 96
+    }
+  },
+  "disposition": "DRAFT_HOLD",
+  "download_validation": {
+    "all_advertised_images_and_manifests_verified": true,
+    "archives_verified": 6,
+    "extracted_windows_toolkit": {
+      "python": "3.12.14",
+      "result": "PASS",
+      "scope": "Actual downloaded Windows-built portable ZIP extracted and tested on Linux; native Windows execution separately covered by hosted CI",
+      "test_host": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "tests": 96
+    },
+    "firmware_notices_verified": true
+  },
+  "existing_native_radio": {
+    "head_at_initial_inspection": "addc86357907578551789488d550e3f708fea266",
+    "head_observed_at_closure": "891aeef5b47036192a5c6ee627a86c9119743f80",
+    "modified_or_merged_by_this_mission": false,
+    "pr": "https://github.com/techrote/SDR8266/pull/9"
+  },
+  "firmware_artifacts": [
+    {
+      "artifact_bytes": 1643831,
+      "artifact_id": 15270150549,
+      "artifact_name": "bytebang-esp32s3-i2s-f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+      "artifact_sha256": "3000919e5fcaa00bd572cb5cfa74684bc3fe2330bc0ba86d66892d038dae2943",
+      "job_id": 141027529386,
+      "linker_reported_ram_limit_bytes": 327680,
+      "linker_static_ram_bytes": 12672,
+      "linker_stats": [
+        "RAM:   [          ]   3.9% (used 12672 bytes from 327680 bytes)",
+        "Flash: [==        ]  23.4% (used 245554 bytes from 1048576 bytes)"
+      ],
+      "notices_verified": true,
+      "receipt": {
+        "analogue_output": "NOT_RUN",
+        "build_configuration_sha256": "1f1658a122b56a1de39abfde1df6594f1b4431c57353e508575ae61ee1044a4e",
+        "device_execution": "NOT_RUN",
+        "digital_output": "NOT_RUN",
+        "environment": "i2s",
+        "evidence_class": "COMPILED",
+        "flash_layout": [
+          {
+            "file": "bootloader.bin",
+            "offset": "0x0000"
+          },
+          {
+            "file": "partitions.bin",
+            "offset": "0x8000"
+          },
+          {
+            "file": "firmware.bin",
+            "offset": "0x10000"
+          }
+        ],
+        "flash_layout_basis": "Pinned ESP-IDF specimen partition configuration; not detection of an owner's board",
+        "flash_warning": "These are firmware candidates. Identify board/flash/USB mapping and authorization before flashing.",
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "images": [
+          {
+            "bytes": 245952,
+            "path": "firmware.bin",
+            "sha256": "df98a31630dc191aae44705bdae06945f922ef3bb0e4e4f069d452a10a3aabe9"
+          },
+          {
+            "bytes": 4229564,
+            "path": "firmware.elf",
+            "sha256": "d193f513ee282d2fdd460f92e95cdce683c944ef6a3782bf0889513b0b8ff689"
+          },
+          {
+            "bytes": 20848,
+            "path": "bootloader.bin",
+            "sha256": "e684df8bbc184ed3b5254d91e7122100d4546826324eba27c4cf2ad1860669e4"
+          },
+          {
+            "bytes": 3072,
+            "path": "partitions.bin",
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          }
+        ],
+        "platformio_frontend": "6.2.0",
+        "project": "esp32s3",
+        "receiver_decode": "NOT_RUN",
+        "rf_output": "NOT_RUN",
+        "schema": "bytebang.firmware-build/1",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false,
+          "repository": "techrote/SDR8266",
+          "source_url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549"
+        }
+      },
+      "result": "PASS",
+      "runtime_heap": "NOT_MEASURED",
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828430/artifacts/15270150549",
+      "verified_manifest_files": 13,
+      "warnings": [
+        "/home/runner/.platformio/packages/framework-espidf/components/esp_driver_i2s/include/driver/i2s_std.h:206:1: warning: missing initializer for member 'i2s_std_clk_config_t::ext_clk_freq_hz' [-Wmissing-field-initializers]",
+        "src/main.cpp:74:6: warning: '{anonymous}::spi_bus_ready' defined but not used [-Wunused-variable]",
+        "src/main.cpp:73:21: warning: '{anonymous}::spi_device' defined but not used [-Wunused-variable]"
+      ]
+    },
+    {
+      "artifact_bytes": 1479497,
+      "artifact_id": 15269961092,
+      "artifact_name": "bytebang-esp32s3-radio_disabled-f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+      "artifact_sha256": "e4a4face5c7424578d8118cfea92db2c99675e9a18a8ce42630b2fe971cd4ae0",
+      "job_id": 141027529577,
+      "linker_reported_ram_limit_bytes": 327680,
+      "linker_static_ram_bytes": 12592,
+      "linker_stats": [
+        "RAM:   [          ]   3.8% (used 12592 bytes from 327680 bytes)",
+        "Flash: [==        ]  20.7% (used 217042 bytes from 1048576 bytes)"
+      ],
+      "notices_verified": true,
+      "receipt": {
+        "analogue_output": "NOT_RUN",
+        "build_configuration_sha256": "1f1658a122b56a1de39abfde1df6594f1b4431c57353e508575ae61ee1044a4e",
+        "device_execution": "NOT_RUN",
+        "digital_output": "NOT_RUN",
+        "environment": "radio_disabled",
+        "evidence_class": "COMPILED",
+        "flash_layout": [
+          {
+            "file": "bootloader.bin",
+            "offset": "0x0000"
+          },
+          {
+            "file": "partitions.bin",
+            "offset": "0x8000"
+          },
+          {
+            "file": "firmware.bin",
+            "offset": "0x10000"
+          }
+        ],
+        "flash_layout_basis": "Pinned ESP-IDF specimen partition configuration; not detection of an owner's board",
+        "flash_warning": "These are firmware candidates. Identify board/flash/USB mapping and authorization before flashing.",
+        "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "images": [
+          {
+            "bytes": 217440,
+            "path": "firmware.bin",
+            "sha256": "9e7b7c8f1a42a92662ccc985074ce9b8e21987a757bd7c06634b7791a75b6738"
+          },
+          {
+            "bytes": 3829776,
+            "path": "firmware.elf",
+            "sha256": "2bb7f1ae53db31c1d41e5251aa7ad5e34150abfe2299dcde35b64a57e9b4a1de"
+          },
+          {
+            "bytes": 20848,
+            "path": "bootloader.bin",
+            "sha256": "ca0d04dbbe5bad419c98884f7abb49af19e3eced8f1cb389c4b29efe982f156f"
+          },
+          {
+            "bytes": 3072,
+            "path": "partitions.bin",
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          }
+        ],
+        "platformio_frontend": "6.2.0",
+        "project": "esp32s3",
+        "receiver_decode": "NOT_RUN",
+        "rf_output": "NOT_RUN",
+        "schema": "bytebang.firmware-build/1",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false,
+          "repository": "techrote/SDR8266",
+          "source_url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549"
+        }
+      },
+      "result": "PASS",
+      "runtime_heap": "NOT_MEASURED",
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828430/artifacts/15269961092",
+      "verified_manifest_files": 13,
+      "warnings": [
+        "src/main.cpp:229:6: warning: 'void {anonymous}::stream_task(void*)' defined but not used [-Wunused-function]",
+        "src/main.cpp:131:6: warning: 'void {anonymous}::render_task(void*)' defined but not used [-Wunused-function]",
+        "src/main.cpp:74:6: warning: '{anonymous}::spi_bus_ready' defined but not used [-Wunused-variable]",
+        "src/main.cpp:73:21: warning: '{anonymous}::spi_device' defined but not used [-Wunused-variable]",
+        "src/main.cpp:72:19: warning: '{anonymous}::i2s_tx' defined but not used [-Wunused-variable]"
+      ]
+    },
+    {
+      "artifact_bytes": 734161,
+      "artifact_id": 15269930745,
+      "artifact_name": "bytebang-esp8266-esp8266_i2s_internal-f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+      "artifact_sha256": "ab9d9def80eaf4225bff88649858da1dccee73cb9bed4ce6d02734637bc207b6",
+      "iram_symbols": [
+        "    97: 40100100   143 FUNC    LOCAL  DEFAULT    5 _ZN12_GLOBAL__N_112halt_dma_isrEv",
+        "   109: 401001d4   309 FUNC    LOCAL  DEFAULT    5 _ZN12_GLOBAL__N_17dma_isrEv",
+        "  2187: 40105fb4    18 FUNC    GLOBAL DEFAULT    5 system_get_time"
+      ],
+      "job_id": 141027529634,
+      "linker_reported_ram_limit_bytes": 81920,
+      "linker_static_ram_bytes": 39428,
+      "linker_stats": [
+        "RAM:   [=====     ]  48.1% (used 39428 bytes from 81920 bytes)",
+        "Flash: [===       ]  26.4% (used 275607 bytes from 1044464 bytes)"
+      ],
+      "notices_verified": true,
+      "receipt": {
+        "analogue_output": "NOT_RUN",
+        "build_configuration_sha256": "e48147be484859e95bca7b84205bd9cbbadb12bd5344fbce9617268c846f6d9e",
+        "device_execution": "NOT_RUN",
+        "digital_output": "NOT_RUN",
+        "digital_pin_routing": "I2S pins remain unrouted; GPIO3 bridge conflict preserved",
+        "environment": "esp8266_i2s_internal",
+        "evidence_class": "COMPILED",
+        "flash_layout": [
+          {
+            "file": "firmware.bin",
+            "offset": "0x00000"
+          }
+        ],
+        "flash_warning": "These are firmware candidates. Identify board/flash/USB mapping and authorization before flashing.",
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "images": [
+          {
+            "bytes": 279760,
+            "path": "firmware.bin",
+            "sha256": "aa4ac7eedce19e99ba750cb699428b94138881b2fd14f7b57af754d351b1f162"
+          },
+          {
+            "bytes": 1153184,
+            "path": "firmware.elf",
+            "sha256": "f761f2893f1b51c9f803ac74a5b77f2fe4baa282a481f8c4db18d9963120cbe6"
+          }
+        ],
+        "platformio_frontend": "6.2.0",
+        "project": "esp8266",
+        "receiver_decode": "NOT_RUN",
+        "rf_output": "NOT_RUN",
+        "schema": "bytebang.firmware-build/1",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false,
+          "repository": "techrote/SDR8266",
+          "source_url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549"
+        }
+      },
+      "result": "PASS",
+      "runtime_heap": "NOT_MEASURED",
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828430/artifacts/15269930745",
+      "verified_manifest_files": 8,
+      "warnings": [
+        "src/main.cpp:230:36: warning: 'static void ESP8266WiFiGenericClass::preinitWiFiOff()' is deprecated: WiFi is off by default at boot, use enableWiFiAtBoot() for legacy behavior [-Wdeprecated-declarations]",
+        "src/main.cpp:230:51: warning: 'static void ESP8266WiFiGenericClass::preinitWiFiOff()' is deprecated: WiFi is off by default at boot, use enableWiFiAtBoot() for legacy behavior [-Wdeprecated-declarations]",
+        "/home/runner/.platformio/packages/framework-arduinoespressif8266/tools/elf2bin.py:54: SyntaxWarning: invalid escape sequence '\\s'",
+        "/home/runner/.platformio/packages/framework-arduinoespressif8266/tools/elf2bin.py:73: SyntaxWarning: invalid escape sequence '\\s'"
+      ]
+    },
+    {
+      "artifact_bytes": 1659162,
+      "artifact_id": 15268764464,
+      "artifact_name": "bytebang-esp32s3-spi-f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+      "artifact_sha256": "04656e60943d471e5ebbe2b021ae7a31b0bf64dca6b8bcbfe465131dc9d6d7db",
+      "job_id": 141027529621,
+      "linker_reported_ram_limit_bytes": 327680,
+      "linker_static_ram_bytes": 12872,
+      "linker_stats": [
+        "RAM:   [          ]   3.9% (used 12872 bytes from 327680 bytes)",
+        "Flash: [==        ]  23.7% (used 248862 bytes from 1048576 bytes)"
+      ],
+      "notices_verified": true,
+      "receipt": {
+        "analogue_output": "NOT_RUN",
+        "build_configuration_sha256": "1f1658a122b56a1de39abfde1df6594f1b4431c57353e508575ae61ee1044a4e",
+        "device_execution": "NOT_RUN",
+        "digital_output": "NOT_RUN",
+        "environment": "spi",
+        "evidence_class": "COMPILED",
+        "flash_layout": [
+          {
+            "file": "bootloader.bin",
+            "offset": "0x0000"
+          },
+          {
+            "file": "partitions.bin",
+            "offset": "0x8000"
+          },
+          {
+            "file": "firmware.bin",
+            "offset": "0x10000"
+          }
+        ],
+        "flash_layout_basis": "Pinned ESP-IDF specimen partition configuration; not detection of an owner's board",
+        "flash_warning": "These are firmware candidates. Identify board/flash/USB mapping and authorization before flashing.",
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "images": [
+          {
+            "bytes": 249264,
+            "path": "firmware.bin",
+            "sha256": "0fba19f49197b39eb23cf1e596d7b9d829cb7874a118826cddb31b92511f97b1"
+          },
+          {
+            "bytes": 4251180,
+            "path": "firmware.elf",
+            "sha256": "04b66d5a1b2b170c57f3168eb90085f78e3503ddc2b3bb2183f0c60c6d592d0d"
+          },
+          {
+            "bytes": 20848,
+            "path": "bootloader.bin",
+            "sha256": "a39a3ce9d93313526646c6432c5b1beedd4c10f5002b3d22360c079764fd25e0"
+          },
+          {
+            "bytes": 3072,
+            "path": "partitions.bin",
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          }
+        ],
+        "platformio_frontend": "6.2.0",
+        "project": "esp32s3",
+        "receiver_decode": "NOT_RUN",
+        "rf_output": "NOT_RUN",
+        "schema": "bytebang.firmware-build/1",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false,
+          "repository": "techrote/SDR8266",
+          "source_url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549"
+        }
+      },
+      "result": "PASS",
+      "runtime_heap": "NOT_MEASURED",
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828430/artifacts/15268764464",
+      "verified_manifest_files": 13,
+      "warnings": [
+        "src/main.cpp:72:19: warning: '{anonymous}::i2s_tx' defined but not used [-Wunused-variable]"
+      ]
+    }
+  ],
+  "host_artifacts": [
+    {
+      "artifact_bytes": 2089358,
+      "artifact_id": 15269536749,
+      "artifact_name": "bytebang-host-windows-2022-f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+      "artifact_sha256": "65c4ae4147bca67988561886588df00c47330a03b9971932fc60c94370b40f0a",
+      "manifest_files_verified": 11,
+      "native_tests": 96,
+      "native_tests_result": "PASS",
+      "qualification_summary": {
+        "compiler": "g++.EXE (x86_64-posix-seh-rev2, Built by MinGW-Builds project) 14.2.0",
+        "elapsed_seconds_host": 6.4584653,
+        "numpy": "2.3.5",
+        "python": "3.12.10",
+        "required_cases": 90,
+        "result": "PASS",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false
+        }
+      },
+      "result": "PASS",
+      "toolkit": {
+        "archive": "bytebang-host-toolkit.zip",
+        "bytes": 141923,
+        "entrypoint": "python tools/bytebang.py --help",
+        "files": 54,
+        "requires": "Python 3.12 and requirements-bytebang.txt",
+        "schema": "bytebang.host-package/1",
+        "sha256": "a4321f21df6acc28fbd834b644697abe24ccfd7df2714963da731cea7b4c92a7",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false,
+          "repository": "techrote/SDR8266",
+          "source_url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549"
+        }
+      },
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828379/artifacts/15269536749"
+    },
+    {
+      "artifact_bytes": 2088424,
+      "artifact_id": 15269472102,
+      "artifact_name": "bytebang-host-ubuntu-24.04-f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+      "artifact_sha256": "c911565e82caf78a0984939fc64dfa0f585a4b09ccba75d7d383c44a23a6a085",
+      "manifest_files_verified": 11,
+      "native_tests": 96,
+      "native_tests_result": "PASS",
+      "qualification_summary": {
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "elapsed_seconds_host": 3.0221337470000122,
+        "numpy": "2.3.5",
+        "python": "3.12.10",
+        "required_cases": 90,
+        "result": "PASS",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false
+        }
+      },
+      "result": "PASS",
+      "toolkit": {
+        "archive": "bytebang-host-toolkit.zip",
+        "bytes": 140885,
+        "entrypoint": "python tools/bytebang.py --help",
+        "files": 54,
+        "requires": "Python 3.12 and requirements-bytebang.txt",
+        "schema": "bytebang.host-package/1",
+        "sha256": "ffc035ab192b5774a25fe863e046989825863c07a9174610e4e7e0c865887818",
+        "source": {
+          "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "dirty": false,
+          "repository": "techrote/SDR8266",
+          "source_url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+          "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549"
+        }
+      },
+      "url": "https://github.com/techrote/SDR8266/actions/runs/46160828379/artifacts/15269472102"
+    }
+  ],
+  "integration_pr": "https://github.com/techrote/SDR8266/pull/11",
+  "limits": [
+    "ESP8266 I2S pins remain unrouted because of GPIO3/USB-UART conflict",
+    "S3 SPI has transaction gaps",
+    "No sustained MCU output rate, runtime heap/CPU or thermal result measured",
+    "S3 precomputed frames reset encoder state between frames",
+    "Full PAL eight-field burst blanking and acquisition PLL unimplemented",
+    "TAL receiver has a bounded pulse classification/acquisition envelope",
+    "Native-radio transport and impairment cases are finite known-boundary offline models",
+    "SDR receiver model/frequency range/sample bandwidth/capture modes unverified",
+    "Integrated audiovisual output, broadcast sound and arbitrary sparse raster ordering not implemented"
+  ],
+  "mission": "BYTEBANG-TV-001",
+  "mission_issue": "https://github.com/techrote/SDR8266/issues/10",
+  "physical_evidence": {
+    "ANALOGUE_QUALIFIED": "NOT_RUN",
+    "DEVICE_PASS": "NOT_RUN",
+    "DIGITAL_OUTPUT_QUALIFIED": "NOT_RUN",
+    "RECEIVER_QUALIFIED": "NOT_RUN",
+    "RF_QUALIFIED": "NOT_RUN"
+  },
+  "previews": [
+    {
+      "frame_duration_ms": [
+        40
+      ],
+      "frames": 12,
+      "linux_same_bytes": true,
+      "name": "firmware-gate-decoded.gif",
+      "sha256": "a7442e8205e63200ae8f080cecf46a723911981f30a8e6810f4ad460961e64b5",
+      "unique_decoded_frames": 12
+    },
+    {
+      "frame_duration_ms": [
+        40
+      ],
+      "frames": 12,
+      "linux_same_bytes": true,
+      "name": "firmware-kaleido-decoded.gif",
+      "sha256": "c4663d36c96d34b5f13d7fa2fe02bd70a07c963a67555de32d4bced760a9498d",
+      "unique_decoded_frames": 12
+    },
+    {
+      "frame_duration_ms": [
+        40
+      ],
+      "frames": 12,
+      "linux_same_bytes": true,
+      "name": "firmware-plasma-decoded.gif",
+      "sha256": "f9a559595bba5f0aad61e4d2c140384b44777d83c427bb63ee782b95aba13ea0",
+      "unique_decoded_frames": 12
+    },
+    {
+      "linux_same_bytes": false,
+      "name": "host-scenes-reconstructed.png",
+      "sha256": "b5be25d7b49cc1137eabc3cdaac142a7660d7008f994f66ccc20d32881baa341"
+    }
+  ],
+  "qualified_source": {
+    "commit": "f68e8fabecc6d5b68687ba9af5d7d2606ca5d697",
+    "dirty": false,
+    "tree": "d68e13aa82550672576d13c46d3ad35de4fe0549",
+    "url": "https://github.com/techrote/SDR8266/tree/f68e8fabecc6d5b68687ba9af5d7d2606ca5d697"
+  },
+  "report_note": "This delivery record is added after the immutable source build; any later report-only commit does not change that qualified source identity.",
+  "schema": "bytebang.delivery/1",
+  "selected_model_results": {
+    "audio_1khz_48khz_osr32": [
+      {
+        "encoder": "pwm",
+        "snr_db": 18.79325973970029
+      },
+      {
+        "encoder": "pdm",
+        "snr_db": 18.79325973970029
+      },
+      {
+        "encoder": "sigma-delta",
+        "snr_db": 26.976625218808937
+      },
+      {
+        "encoder": "sigma-delta2-experimental",
+        "snr_db": 27.31183607512132
+      }
+    ],
+    "colour_negative_cases": [
+      {
+        "decode_status": "NO_BURST",
+        "encoder": "pdm",
+        "mode": "pal",
+        "model_bit_rate": 40000000,
+        "reason": "colour burst not acquired"
+      }
+    ],
+    "colour_sigma_delta": [
+      {
+        "decode_status": "ACQUIRED",
+        "mode": "pal",
+        "model_bit_rate": 20000000,
+        "rgb_peak_error_lsb": 220.0,
+        "rgb_rmse_lsb": 79.72687752571275
+      },
+      {
+        "decode_status": "ACQUIRED",
+        "mode": "pal",
+        "model_bit_rate": 40000000,
+        "rgb_peak_error_lsb": 55.0,
+        "rgb_rmse_lsb": 17.707107800729815
+      },
+      {
+        "decode_status": "ACQUIRED",
+        "mode": "pal",
+        "model_bit_rate": 80000000,
+        "rgb_peak_error_lsb": 25.0,
+        "rgb_rmse_lsb": 7.82889945437203
+      },
+      {
+        "decode_status": "ACQUIRED",
+        "mode": "tal-phase",
+        "model_bit_rate": 20000000,
+        "rgb_peak_error_lsb": 7.0,
+        "rgb_rmse_lsb": 2.979093821953246
+      },
+      {
+        "decode_status": "ACQUIRED",
+        "mode": "tal-phase",
+        "model_bit_rate": 40000000,
+        "rgb_peak_error_lsb": 8.0,
+        "rgb_rmse_lsb": 2.7838821814150108
+      },
+      {
+        "decode_status": "ACQUIRED",
+        "mode": "tal-phase",
+        "model_bit_rate": 80000000,
+        "rgb_peak_error_lsb": 2.0,
+        "rgb_rmse_lsb": 0.8660254037844386
+      }
+    ],
+    "evidence_class": "MODELLED"
+  },
+  "successor_status": "NOT_STARTED",
+  "successors": {
+    "12": "BYTEBANG-TV-PHYSICAL-001",
+    "13": "BYTEBANG-OPTIMISATION-001",
+    "14": "TAL-CHROMA-001",
+    "15": "TAL-WIDAC-001"
+  },
+  "television_campaign": {
+    "cpp_animated_frames": 36,
+    "cpp_cross_decodes": 36,
+    "default_model_bit_clock_hz": 20000000,
+    "host_profiles_times_resolutions": 18,
+    "profiles": [
+      "pal625",
+      "pal-progressive",
+      "tal"
+    ],
+    "required_cases": 90,
+    "resolutions": [
+      [
+        64,
+        48
+      ],
+      [
+        96,
+        72
+      ],
+      [
+        128,
+        96
+      ],
+      [
+        160,
+        120
+      ],
+      [
+        256,
+        192
+      ],
+      [
+        320,
+        240
+      ]
+    ],
+    "result": "PASS"
+  }
+}
