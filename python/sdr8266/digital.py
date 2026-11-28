@@ -35,6 +35,32 @@ def _bits(data: bytes) -> np.ndarray:
     return np.unpackbits(np.frombuffer(data, dtype=np.uint8), bitorder="big")
 
 
+def _refine_cfo_cycles_per_symbol(observed: np.ndarray, expected_symbols: np.ndarray,
+                                 coarse_cfo: float) -> float:
+    """Refine CFO across a decoded frame whose CRC verifies its known symbols."""
+    count = min(observed.size, expected_symbols.size)
+    if count < 2:
+        return coarse_cfo
+    indices = np.arange(count, dtype=np.float64)
+    corrected = (observed[:count] * expected_symbols[:count]
+                 * np.exp(-2j * np.pi * coarse_cfo * indices))
+    phase = np.unwrap(np.angle(corrected))
+    weights = np.abs(corrected) ** 2
+    weight_sum = float(np.sum(weights))
+    if not np.isfinite(weight_sum) or weight_sum <= np.finfo(float).tiny:
+        return coarse_cfo
+    mean_index = float(np.sum(weights * indices) / weight_sum)
+    mean_phase = float(np.sum(weights * phase) / weight_sum)
+    centered_index = indices - mean_index
+    denominator = float(np.sum(weights * centered_index ** 2))
+    if not np.isfinite(denominator) or denominator <= np.finfo(float).tiny:
+        return coarse_cfo
+    residual_slope = float(np.sum(weights * centered_index * (phase - mean_phase))
+                           / denominator)
+    refined = coarse_cfo + residual_slope / (2.0 * np.pi)
+    return refined if np.isfinite(refined) else coarse_cfo
+
+
 def encode_frame(payload: bytes, sequence: int, samples_per_symbol: int = 8,
                  sample_rate_hz: float = 24000.0) -> np.ndarray:
     if not 2 <= samples_per_symbol <= 128 or len(payload) > 65535:
@@ -181,5 +207,16 @@ def decode_frame(samples: np.ndarray, samples_per_symbol: int = 8,
     body = packet[:HEADER.size + length]
     expected_crc = CRC.unpack_from(packet, HEADER.size + length)[0]
     actual_crc = zlib.crc32(body) & 0xFFFFFFFF
+    frame_valid = expected_crc == actual_crc
+    if frame_valid and max_cfo_cycles_per_symbol > 0.0:
+        # The CRC-valid bytes reveal every BPSK symbol in the frame. Use this
+        # longer coherent observation to refine the short-preamble estimate.
+        # Keep the preamble estimate when the decoded frame is invalid because
+        # corrupted payload decisions must not become their own oracle.
+        expected_symbols = (2.0 * _bits(PREAMBLE + packet[:total]).astype(np.float64) - 1.0)
+        refined_cfo = _refine_cfo_cycles_per_symbol(soft, expected_symbols,
+                                                    estimated_cfo)
+        if abs(refined_cfo) <= max_cfo_cycles_per_symbol + 1e-12:
+            estimated_cfo = refined_cfo
     return DecodeResult(sequence, body[HEADER.size:], pre_errors,
-                        expected_crc == actual_crc, start_sample, estimated_cfo)
+                        frame_valid, start_sample, estimated_cfo)

@@ -23,6 +23,23 @@ class DigitalLinkTests(unittest.TestCase):
         self.assertEqual(result.bit_errors, 0)
         self.assertEqual(result.sample_offset, 3)
 
+    def test_crc_valid_full_frame_refines_small_cfo_estimate(self):
+        payload = bytes(range(64)) + b"SDR8266 experimental synthetic link"
+        sample_rate = 24000.0
+        sps = 8
+        tx = encode_frame(payload, sequence=7, samples_per_symbol=sps,
+                          sample_rate_hz=sample_rate)
+        rx = channel(tx, sample_rate, snr_db=22.0, cfo_hz=0.4, phase_rad=1.2,
+                     timing_offset_samples=3, seed=8266)
+
+        result = decode_frame(rx, samples_per_symbol=sps)
+
+        self.assertTrue(result.frame_valid)
+        self.assertEqual(result.payload, payload)
+        self.assertEqual(result.sample_offset, 3)
+        estimated_hz = result.cfo_cycles_per_symbol * sample_rate / sps
+        self.assertAlmostEqual(estimated_hz, 0.4, delta=0.02)
+
     def test_positive_and_negative_cfo_are_estimated_and_corrected(self):
         payload = b"carrier offset survives"
         sample_rate = 24000.0
@@ -71,6 +88,8 @@ class DigitalLinkTests(unittest.TestCase):
                 self.assertEqual(result.payload, payload)
                 self.assertEqual(result.sequence, 0)
                 self.assertEqual(result.sample_offset, 0)
+                if cfo_limit == 0.0:
+                    self.assertEqual(result.cfo_cycles_per_symbol, 0.0)
 
     def test_out_of_range_cfo_is_not_accepted_as_a_valid_frame(self):
         payload = b"outside acquisition range"
