@@ -1,7 +1,7 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Disposition:** Latest 0.1.1 fixed-profile run PASS for relative estimator-RMS contrast and 3/3 firmware source-stop checks; separate active-gate stop PASS for 1/1 firmware-observed check; INCONCLUSIVE for physical pulse timing, calibrated RF output, or compliance.
+**Disposition:** Latest 0.1.1 fixed-profile run PASS for relative estimator-RMS contrast and 3/3 firmware source-stop checks; active-gate stop PASS for 2/2 firmware-observed checks; INCONCLUSIVE for physical pulse timing, calibrated RF output, or compliance.
 **Runs:** 2026-11-28 06:24:19–09:40 UTC
 **Source specimens:** `sdr8266-tx-toneburst` 0.1.0 and 0.1.1, Board B
 **Receiver specimens:** `sdr8266-rx-iqest` 0.1.1 and 0.1.3, Board A
@@ -143,3 +143,9 @@ The new run supports repeatable relative response under this fixed configuration
 The three accepted active captures and their three paired radio-off baselines were subsequently analyzed in non-overlapping 1 ms IQ_EST RMS windows. One shared threshold was set to three times the pooled baseline 99th percentile: 0.02381 dimensionless estimator units. None of the 372 baseline windows crossed it. Each active capture produced exactly one contiguous above-threshold segment from the start of the record through 67 ms; the expected four 10 ms segments separated by 10 ms gaps were not resolved.
 
 This is **INCONCLUSIVE** for physical RF gate timing. The captures show an elevated peer estimator response for roughly the commanded 70 ms pattern duration, but the IQ_EST estimator/AGC time response has not been characterized independently, and a register readback only proves the software-visible register bit. Do not describe the radiated signal as a physically verified four-pulse waveform. The reproducible [envelope receipt](../evidence/physical/tx/board-a-rx-v013-board-b-fixed-tone-ch1-20261128T0940Z-envelope.json) records inputs, hashes, threshold, and per-run segments; [the host analyzer](../tools/analyze_tx_envelope.py) and unit tests can replay the derivation.
+
+### Active-gate ESTOP follow-up
+
+At 2026-11-28 10:05 UTC, Board B / COM24 ran the fixed channel-1 / 2412 MHz `START` immediately followed by `ESTOP`. The firmware reported that it had entered TX and observed the tone gate asserted when stop handling began (`previous_active=1`, `previous_gate_active=1`). Gate-off readback, PBUS teardown, manual-mode readback and Wi-Fi-off readback all passed. A separate read-only status probe at 10:05:56 UTC again reported radio off and shutdown checks passing. See the [follow-up active-gate receipt](../evidence/physical/tx/board-b-active-estop-followup-20261128T1005Z.json) and [post-ESTOP status receipt](../evidence/physical/tx/board-b-post-estop-status-20261128T1006Z.json).
+
+This is a second firmware-observed active-gate stop success (2/2 across the two recorded runs); it does not measure emitted RF power or prove physical RF blanking. The ROM TX-clock state remains unreadable, and the earlier IQ_EST envelope analysis still leaves physical 4 × 10 ms timing inconclusive.
