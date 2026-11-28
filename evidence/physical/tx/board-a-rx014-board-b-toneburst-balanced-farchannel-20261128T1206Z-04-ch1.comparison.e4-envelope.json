@@ -1,0 +1,122 @@
+{
+  "baseline_percentile": 99.0,
+  "captures": [
+    {
+      "capture_duration_s": 0.12241919999999999,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-baseline-01.capture.json",
+      "capture_receipt_sha256": "a3b98ced2e0e567345e1f3f0912077b6653f042726818f1c27f5e7e62071c839",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-baseline-01.e4u32.json",
+      "metadata_sha256": "96d0c0820a6f27e2dd7c8f1d0f0e88751e821a5d3d58892c7b1dbeeb9b7bac76",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-baseline-01.e4u32",
+      "raw_max_u32": 1770259,
+      "raw_mean_u32": 181934.0380859375,
+      "raw_median_u32": 124467.5,
+      "raw_p95_u32": 488364.9999999997,
+      "raw_sha256": "0a62983d7e414619da298a5c2bbde6e1435fbb243bebd5f75348dc89af3cf3de",
+      "role": "baseline",
+      "sample_count": 1024,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0009563999999999999,
+          "peak_raw_u32_window_mean": 563672.125,
+          "start_s": 0.0038255999999999997
+        },
+        {
+          "duration_s": 0.0009563999999999999,
+          "peak_raw_u32_window_mean": 559870.875,
+          "start_s": 0.07842479999999999
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 128,
+      "window_duration_s": 0.0009563999999999999,
+      "window_samples": 8,
+      "windows_above_baseline_percentile": 2,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.12241919999999999,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-active-01.capture.json",
+      "capture_receipt_sha256": "44a63d75db1a73ebbe45811220c9b84770f6a95c86435bdf2f3fc99a4cd2aa0a",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-active-01.e4u32.json",
+      "metadata_sha256": "0aa8d0e64f86c692dbe6b25b9400f29561c4b107a7a2ae8d098666e343a8638b",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1-active-01.e4u32",
+      "raw_max_u32": 2050657,
+      "raw_mean_u32": 783873.8740234375,
+      "raw_median_u32": 1108850.0,
+      "raw_p95_u32": 1328240.3499999999,
+      "raw_sha256": "f9feaa1ee5c41d59341f98509c51f06f5ac815bb59f41d988e0cb1300fe48f25",
+      "role": "active",
+      "sample_count": 1024,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [
+        {
+          "duration_s": 0.0659916,
+          "peak_raw_u32_window_mean": 1279582.75,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0659916,
+          "peak_raw_u32_window_mean": 1279582.75,
+          "start_s": 0.0
+        },
+        {
+          "duration_s": 0.0009563999999999999,
+          "peak_raw_u32_window_mean": 616320.625,
+          "start_s": 0.0736428
+        },
+        {
+          "duration_s": 0.0038255999999999997,
+          "peak_raw_u32_window_mean": 782951.0,
+          "start_s": 0.1080732
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 128,
+      "window_duration_s": 0.0009563999999999999,
+      "window_samples": 8,
+      "windows_above_baseline_percentile": 74,
+      "windows_above_conservative_threshold": 0
+    }
+  ],
+  "claim_class": "DERIVED",
+  "comparison_file": "board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1.comparison.json",
+  "comparison_sha256": "67f261d4eb249f59b42840d7beed4da79acc7e7137c20a1ff97ae76b0f51148e",
+  "conservative_threshold_multiplier": 3.0,
+  "limitations": [
+    "E4 values are raw undocumented register codes, not calibrated energy, RSSI, voltage, amplitude, or RF power.",
+    "A baseline threshold and relative response do not identify a received RF waveform or prove radiated gate timing.",
+    "The peer receiver and internal estimator are not a spectrum analyzer; absolute output, occupied bandwidth, and compliance remain unmeasured."
+  ],
+  "method": "Non-overlapping raw-u32 E4 means; each requested window is rounded to the nearest whole E4 sample count. The shared threshold is the pooled radio-off baseline percentile.",
+  "result": "PASS",
+  "schema": "sdr8266-tx-e4-envelope-analysis-v1",
+  "summary": {
+    "active_capture_count": 1,
+    "active_long_segment_counts": [
+      1
+    ],
+    "active_long_segment_durations_ms": [
+      [
+        65.99159999999999
+      ]
+    ],
+    "active_raw_median_u32_median": 1108850.0,
+    "active_to_baseline_raw_median_ratio": 8.908751280454737,
+    "active_windows_above_conservative_threshold": 0,
+    "baseline_capture_count": 1,
+    "baseline_raw_median_u32_median": 124467.5,
+    "baseline_window_count": 128,
+    "baseline_windows_above_percentile_threshold": 2,
+    "waveform_disposition": "INCONCLUSIVE: the raw E4 series did not resolve four separate 10 ms on-gates with intervening 10 ms gaps"
+  },
+  "thresholds_raw_u32_window_mean": {
+    "conservative_multiple": 1662752.5762500004,
+    "pooled_baseline_percentile": 554250.8587500001
+  },
+  "window_ms_requested": 1.0
+}

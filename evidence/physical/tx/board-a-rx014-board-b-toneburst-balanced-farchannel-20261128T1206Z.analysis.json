@@ -1,0 +1,206 @@
+{
+  "channel_schedule": [
+    1,
+    11,
+    11,
+    1,
+    1,
+    11
+  ],
+  "channel_summaries": {
+    "1": {
+      "capture_count": 6,
+      "comparison_count": 3,
+      "maximum_baseline_rms_relative": 0.005749382622150512,
+      "median_pairwise_active_to_baseline_ratio": 18.13501326697843,
+      "minimum_active_rms_relative": 0.09239692611067472,
+      "minimum_active_to_maximum_baseline_ratio": 16.070756146007618,
+      "pair_count": 3,
+      "pairwise_active_to_baseline_rms_ratios": [
+        16.0746703759508,
+        18.13501326697843,
+        18.826186425034333
+      ],
+      "relative_contrast_db": 24.120726225139887,
+      "two_x_conservative_response_screen": "PASS"
+    },
+    "11": {
+      "capture_count": 6,
+      "comparison_count": 3,
+      "maximum_baseline_rms_relative": 0.005494385470094648,
+      "median_pairwise_active_to_baseline_ratio": 1.6901859774861483,
+      "minimum_active_rms_relative": 0.003653671650844556,
+      "minimum_active_to_maximum_baseline_ratio": 0.6649827666317006,
+      "pair_count": 3,
+      "pairwise_active_to_baseline_rms_ratios": [
+        0.9544125273819999,
+        1.6901859774861483,
+        2.479598403895064
+      ],
+      "relative_contrast_db": -3.5437921902908895,
+      "two_x_conservative_response_screen": "INCONCLUSIVE"
+    }
+  },
+  "claim_class": "DERIVED",
+  "comparison_receipts": [
+    {
+      "active_rms_relative": [
+        0.09241943051628916
+      ],
+      "baseline_rms_relative": [
+        0.005749382622150512
+      ],
+      "capture_count": 2,
+      "comparison_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-01-ch1.comparison.json",
+      "comparison_result": "PASS",
+      "comparison_sha256": "d5347ad62ace3ae07332e113231daa6fc7829904d3cc83b458556ae4d03b8ce2",
+      "created_utc": "20261128T120644Z",
+      "minimum_active_to_maximum_baseline_ratio": 16.0746703759508,
+      "pair_count": 1,
+      "pairwise_active_to_baseline_rms_ratios": [
+        16.0746703759508
+      ],
+      "receiver_channel": 1,
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 10,
+      "relative_estimator_rms_contrast": "PASS"
+    },
+    {
+      "active_rms_relative": [
+        0.003653671650844556
+      ],
+      "baseline_rms_relative": [
+        0.003828189117411059
+      ],
+      "capture_count": 2,
+      "comparison_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-02-ch11.comparison.json",
+      "comparison_result": "INCONCLUSIVE",
+      "comparison_sha256": "8e2a626fe4ed238453cb33cbfbc6c67fbae2f67861ac2a064b0df201b2255ae1",
+      "created_utc": "20261128T120658Z",
+      "minimum_active_to_maximum_baseline_ratio": 0.9544125273819999,
+      "pair_count": 1,
+      "pairwise_active_to_baseline_rms_ratios": [
+        0.9544125273819999
+      ],
+      "receiver_channel": 11,
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 10,
+      "relative_estimator_rms_contrast": "INCONCLUSIVE"
+    },
+    {
+      "active_rms_relative": [
+        0.009286533276457613
+      ],
+      "baseline_rms_relative": [
+        0.005494385470094648
+      ],
+      "capture_count": 2,
+      "comparison_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11.comparison.json",
+      "comparison_result": "INCONCLUSIVE",
+      "comparison_sha256": "42eb7b7614c422f841dea5f033dc681b6486538af30526553d0806c3c4b6b371",
+      "created_utc": "20261128T120711Z",
+      "minimum_active_to_maximum_baseline_ratio": 1.6901859774861483,
+      "pair_count": 1,
+      "pairwise_active_to_baseline_rms_ratios": [
+        1.6901859774861483
+      ],
+      "receiver_channel": 11,
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 10,
+      "relative_estimator_rms_contrast": "INCONCLUSIVE"
+    },
+    {
+      "active_rms_relative": [
+        0.09272940298667262
+      ],
+      "baseline_rms_relative": [
+        0.0051132801295227705
+      ],
+      "capture_count": 2,
+      "comparison_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1.comparison.json",
+      "comparison_result": "PASS",
+      "comparison_sha256": "67f261d4eb249f59b42840d7beed4da79acc7e7137c20a1ff97ae76b0f51148e",
+      "created_utc": "20261128T120724Z",
+      "minimum_active_to_maximum_baseline_ratio": 18.13501326697843,
+      "pair_count": 1,
+      "pairwise_active_to_baseline_rms_ratios": [
+        18.13501326697843
+      ],
+      "receiver_channel": 1,
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 10,
+      "relative_estimator_rms_contrast": "PASS"
+    },
+    {
+      "active_rms_relative": [
+        0.09239692611067472
+      ],
+      "baseline_rms_relative": [
+        0.004907893931604165
+      ],
+      "capture_count": 2,
+      "comparison_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1.comparison.json",
+      "comparison_result": "PASS",
+      "comparison_sha256": "92a077e057efed1be15d697439ce54fdccd4747bb08bcd2706583190e38bbbd0",
+      "created_utc": "20261128T120737Z",
+      "minimum_active_to_maximum_baseline_ratio": 18.826186425034333,
+      "pair_count": 1,
+      "pairwise_active_to_baseline_rms_ratios": [
+        18.826186425034333
+      ],
+      "receiver_channel": 1,
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 10,
+      "relative_estimator_rms_contrast": "PASS"
+    },
+    {
+      "active_rms_relative": [
+        0.009821654185028728
+      ],
+      "baseline_rms_relative": [
+        0.003960985847385784
+      ],
+      "capture_count": 2,
+      "comparison_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-06-ch11.comparison.json",
+      "comparison_result": "PASS",
+      "comparison_sha256": "04fec6549900e6cf8f1343ec04d65608159e1a23bb35e3ba1621905eda5ae25d",
+      "created_utc": "20261128T120751Z",
+      "minimum_active_to_maximum_baseline_ratio": 2.479598403895064,
+      "pair_count": 1,
+      "pairwise_active_to_baseline_rms_ratios": [
+        2.479598403895064
+      ],
+      "receiver_channel": 11,
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 10,
+      "relative_estimator_rms_contrast": "PASS"
+    }
+  ],
+  "limitations": [
+    "IQ_EST RMS values are dimensionless, uncalibrated estimator codes; they are not RF power or voltage.",
+    "The two receiver-channel groups share an interleaved schedule but gain/AGC behavior is not independently controlled.",
+    "A relative response difference does not identify the received tone or establish selectivity, sensitivity, or bandwidth.",
+    "No calibrated spectrum, RF power, occupied-bandwidth, EIRP, or compliance measurement is provided."
+  ],
+  "measurement_disposition": "INCONCLUSIVE: the off-channel pooled minimum-active/maximum-baseline ratio is below the 2x relative screening criterion",
+  "method": "Each input comparison contains an interleaved radio-off baseline/active pair at one receiver channel. Summaries are stratified by receiver channel; the conservative ratio is minimum active RMS across captures divided by maximum baseline RMS on that same channel.",
+  "receiver_profile": {
+    "device_alias": "Board A",
+    "firmware": "sdr8266-rx-iqest 0.1.4",
+    "sample_count_per_capture": 4096,
+    "window_k": 10
+  },
+  "relative_on_to_off_channel_ratio": 24.167176884011454,
+  "relative_on_to_off_difference_db": 27.664518415430774,
+  "result": "PASS",
+  "schema": "sdr8266-tx-channel-screen-analysis-v1",
+  "selectivity_disposition": "INCONCLUSIVE",
+  "source_profile": {
+    "center_frequency_hz": 2412000000,
+    "pattern": "four 10 ms gated bursts separated by 10 ms gaps",
+    "source_channel": 1,
+    "source_device_alias": "Board B",
+    "source_shutdown_verified_for_every_pair": true
+  },
+  "tuning_response_disposition": "PRELIMINARY_ON_CHANNEL_EXCESS"
+}

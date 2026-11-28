@@ -283,3 +283,44 @@ The [six one-pair comparison receipts](../evidence/physical/tx/board-a-rx014-boa
 ```
 
 The new host analysis requires balanced receipt counts, identical fixed TX settings, complete capture integrity and verified shutdown for every active pair. It reports analysis-input PASS separately from its INCONCLUSIVE receiver-selectivity disposition.
+
+## Balanced 50 MHz receiver-channel screen
+
+The previous channel-6 comparison was repeated with a larger 50 MHz channel separation to probe the weak far-channel response. Board A / COM21 remained RX IQ_EST 0.1.4; Board B / COM24 remained the fixed channel-1 / 2412 MHz toneburst 0.1.1 source. Six one-pair comparisons used the balanced receiver order **1, 11, 11, 1, 1, 11**, each with 4,096 IQ_EST results at `k=10`, a radio-off baseline followed by one bounded source burst, and an explicit source shutdown check.
+
+| Receiver channel | Pairwise active / baseline IQ_EST RMS | Conservative minimum-active / maximum-baseline |
+|---|---|---:|
+| 1 / 2412 MHz | 16.075×, 18.135×, 18.826× | 16.071× (24.121 dB relative) |
+| 11 / 2462 MHz | 0.954×, 1.690×, 2.480× | 0.665× (−3.544 dB relative) |
+
+All 12 IQ/E4 captures passed framing with zero CRC errors, sequence gaps or estimated drops; all six source shutdown checks passed. The conservative ratio of channel-1 to channel-11 response was 24.167× (27.665 dB relative). The disposition is **PRELIMINARY_ON_CHANNEL_EXCESS** for this uncalibrated estimator response and **INCONCLUSIVE** for receiver selectivity: the far-channel response varied across pairs and the pooled 2× screen did not pass. Estimator gain/AGC behavior, RF coupling and tone identity were not independently controlled. The IQ_EST codes are not calibrated RF power, voltage or sensitivity; no spectrum, bandwidth, EIRP or compliance measurement was made.
+
+The checksum-verified 1 ms E4 envelope analysis found one 65.0–66.0 ms segment at the pooled baseline-p99 threshold in each of the three channel-1 active captures. No channel-11 active capture had a 5 ms-or-longer segment above that threshold. These sparse raw register codes still do not resolve the four programmed 10 ms gates and three intervening gaps, and they are not an external RF measurement. The [six E4 derivations](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-01-ch1.comparison.e4-envelope.json) ([2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-02-ch11.comparison.e4-envelope.json), [3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11.comparison.e4-envelope.json), [4](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1.comparison.e4-envelope.json), [5](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1.comparison.e4-envelope.json), [6](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-06-ch11.comparison.e4-envelope.json)) retain per-capture thresholds and segment details.
+
+The [derived analysis receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z.analysis.json) preserves the channel-stratified worst-case values and hashes of all six comparison receipts: [pair 1, channel 1](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-01-ch1.comparison.json), [pair 2, channel 11](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-02-ch11.comparison.json), [pair 3, channel 11](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11.comparison.json), [pair 4, channel 1](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-04-ch1.comparison.json), [pair 5, channel 1](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1.comparison.json), [pair 6, channel 11](../evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-06-ch11.comparison.json). Each comparison links its raw framed stream, CF32 samples, E4 series and capture metadata. Board A's pre-run and post-run probes report RX firmware and radio off ([before](../evidence/physical/rx/board-a-before-farchannel-screen-20261128T1206Z.json), [after](../evidence/physical/rx/board-a-after-farchannel-screen-20261128T1208Z.json)); Board B's pre-run and post-run probes report TX firmware, shutdown checks passing and radio off ([before](../evidence/physical/tx/board-b-before-farchannel-screen-20261128T1205Z.json), [after](../evidence/physical/tx/board-b-after-farchannel-screen-20261128T1208Z.json)).
+
+The analyzer now accepts integrity-valid individual comparisons marked INCONCLUSIVE when their conservative contrast is below 2×, records that disposition, and aggregates the actual samples. It still rejects a capture-integrity failure, unverified source stop or inconsistent receipt metric. This is necessary to avoid dropping valid weak-response pairs from the channel summary.
+
+To repeat, first reidentify both ESP8266 boards and verify radio-off status. Choose a new output stem so the earlier evidence is not overwritten. The current identities can be checked with:
+
+```powershell
+.\.venv\Scripts\python.exe tools/sdr8266.py rx-info --board A --port COM21
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-fixture --board B --port COM24 --action status
+```
+
+Then generate the acquisition order with:
+
+```powershell
+$run = [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'")
+$channels = @(1, 11, 11, 1, 1, 11)
+for ($i = 0; $i -lt $channels.Count; $i++) {
+  $n = '{0:D2}' -f ($i + 1)
+  $channel = $channels[$i]
+  $prefix = "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-$run-$n-ch$channel"
+  .\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test `
+    --board A --port COM21 --source-board B --source-port COM24 `
+    --channel $channel --samples 4096 --repeats 1 --output $prefix
+}
+```
+
+Pass the six generated `.comparison.json` paths to `tools/analyze_tx_channel_screen.py --on-channel 1 --off-channel 11 --output <new-analysis.json>`. Each physical comparison has bounded fixed-pattern TX only; the firmware begins radio-off and the host sends ESTOP after capture.

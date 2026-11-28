@@ -27,9 +27,9 @@ class TxChannelAnalysisTests(unittest.TestCase):
         }
         comparison = {
             "claim_class": "PHYSICAL",
-            "result": "PASS",
+            "result": "PASS" if active / baseline >= 2.0 else "INCONCLUSIVE",
             "receiver_capture_integrity": "PASS",
-            "relative_estimator_rms_contrast": "PASS",
+            "relative_estimator_rms_contrast": "PASS" if active / baseline >= 2.0 else "INCONCLUSIVE",
             "source_stops_verified": stop_verified,
             "receiver_channel": channel,
             "source_channel": 1,
@@ -101,6 +101,35 @@ class TxChannelAnalysisTests(unittest.TestCase):
             self.assertEqual(off_summary["two_x_conservative_response_screen"], "INCONCLUSIVE")
             self.assertLess(off_summary["minimum_active_to_maximum_baseline_ratio"], 2.0)
             self.assertIn("below the 2x", receipt["measurement_disposition"])
+
+    def test_includes_valid_inconclusive_pairs_in_channel_aggregation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            values = [
+                (1, 0.0010, 0.016075), (11, 0.0010, 0.000954),
+                (11, 0.0010, 0.001690), (1, 0.0010, 0.018135),
+                (1, 0.0010, 0.018826), (11, 0.0010, 0.002480),
+            ]
+            paths = [self.add_comparison(root, f"variable-{index}", channel,
+                                         baseline, active)
+                     for index, (channel, baseline, active) in enumerate(values, 1)]
+
+            receipt = analyze_tx_channel_screen(paths, off_channel=11, repository_root=root)
+
+            self.assertEqual(receipt["channel_schedule"], [1, 11, 11, 1, 1, 11])
+            off_summary = receipt["channel_summaries"]["11"]
+            for actual, expected in zip(
+                    off_summary["pairwise_active_to_baseline_rms_ratios"],
+                    [0.954, 1.69, 2.48]):
+                self.assertAlmostEqual(actual, expected)
+            self.assertAlmostEqual(off_summary["minimum_active_to_maximum_baseline_ratio"],
+                                   0.954)
+            self.assertEqual(
+                [record["comparison_result"] for record in receipt["comparison_receipts"]],
+                ["PASS", "INCONCLUSIVE", "INCONCLUSIVE", "PASS", "PASS", "PASS"],
+            )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["selectivity_disposition"], "INCONCLUSIVE")
 
     def test_rejects_unbalanced_channel_counts(self):
         with tempfile.TemporaryDirectory() as temp:

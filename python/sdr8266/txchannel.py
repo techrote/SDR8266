@@ -46,12 +46,8 @@ def _validate_comparison(comparison: dict[str, Any], on_channel: int,
     name = comparison["_analysis_file"]
     if comparison.get("claim_class") != "PHYSICAL":
         raise ValueError(f"{name}: comparison is not marked PHYSICAL")
-    if comparison.get("result") != "PASS":
-        raise ValueError(f"{name}: comparison result is not PASS")
     if comparison.get("receiver_capture_integrity") != "PASS":
         raise ValueError(f"{name}: capture integrity is not PASS")
-    if comparison.get("relative_estimator_rms_contrast") != "PASS":
-        raise ValueError(f"{name}: per-comparison estimator contrast is not PASS")
     if comparison.get("source_stops_verified") is not True:
         raise ValueError(f"{name}: transmitter shutdown was not verified")
 
@@ -75,8 +71,11 @@ def _validate_comparison(comparison: dict[str, Any], on_channel: int,
             or not math.isclose(float(reported_ratio), recomputed_ratio,
                                 rel_tol=1e-9, abs_tol=1e-12)):
         raise ValueError(f"{name}: reported conservative contrast does not match its capture values")
-    if recomputed_ratio < 2.0:
-        raise ValueError(f"{name}: conservative IQ_EST contrast is below the 2x criterion")
+    expected_contrast = "PASS" if recomputed_ratio >= 2.0 else "INCONCLUSIVE"
+    if comparison.get("relative_estimator_rms_contrast") != expected_contrast:
+        raise ValueError(f"{name}: estimator contrast disposition does not match its capture values")
+    if comparison.get("result") != expected_contrast:
+        raise ValueError(f"{name}: comparison result does not match capture integrity and contrast")
     controls = comparison.get("source_controls")
     if not isinstance(controls, list) or len(controls) != len(active):
         raise ValueError(f"{name}: source-control count differs from active capture count")
@@ -109,6 +108,9 @@ def _validate_comparison(comparison: dict[str, Any], on_channel: int,
         "receiver_window_k": 10,
         "capture_count": 2 * len(active),
         "pair_count": len(active),
+        "comparison_result": comparison["result"],
+        "relative_estimator_rms_contrast": expected_contrast,
+        "minimum_active_to_maximum_baseline_ratio": recomputed_ratio,
         "baseline_rms_relative": baseline,
         "active_rms_relative": active,
         "pairwise_active_to_baseline_rms_ratios": [a / b for a, b in zip(active, baseline)],

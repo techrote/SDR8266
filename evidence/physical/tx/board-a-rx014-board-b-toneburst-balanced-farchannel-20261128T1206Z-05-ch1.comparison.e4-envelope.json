@@ -1,0 +1,107 @@
+{
+  "baseline_percentile": 99.0,
+  "captures": [
+    {
+      "capture_duration_s": 0.12241919999999999,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-baseline-01.capture.json",
+      "capture_receipt_sha256": "fd3c2f4feba2fc104eafdf22b9eb5bd50eab29057f6bf2f0fefd489bb5028bae",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-baseline-01.e4u32.json",
+      "metadata_sha256": "f8fe3a3806089f4cd23f2012e9da07fc66591363d49b11434903c204481e9775",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-baseline-01.e4u32",
+      "raw_max_u32": 964003,
+      "raw_mean_u32": 151787.306640625,
+      "raw_median_u32": 19342.5,
+      "raw_p95_u32": 592867.65,
+      "raw_sha256": "12477e47642c2eaf03c95eee3a6bc3e2a940264346c9b0ff84ddfe7f5e89ca73",
+      "role": "baseline",
+      "sample_count": 1024,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0019127999999999999,
+          "peak_raw_u32_window_mean": 936435.375,
+          "start_s": 0.11189879999999999
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 128,
+      "window_duration_s": 0.0009563999999999999,
+      "window_samples": 8,
+      "windows_above_baseline_percentile": 2,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.12241919999999999,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-active-01.capture.json",
+      "capture_receipt_sha256": "e20ff70ac0dcb2d85b29d9433c73e7e1a444ea0272ed7333687b9c8173b1ff47",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-active-01.e4u32.json",
+      "metadata_sha256": "f9db829855bde0e4fa1f8590b054cc5ead5fd86acae5384449ec1cfaa38c29f5",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1-active-01.e4u32",
+      "raw_max_u32": 1834232,
+      "raw_mean_u32": 777575.337890625,
+      "raw_median_u32": 1105426.0,
+      "raw_p95_u32": 1331095.5,
+      "raw_sha256": "25b1d15dd6a4b88c7b6b113106a453c43202c9c94591dd936a158fffd6668489",
+      "role": "active",
+      "sample_count": 1024,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [
+        {
+          "duration_s": 0.0650352,
+          "peak_raw_u32_window_mean": 1329410.75,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0650352,
+          "peak_raw_u32_window_mean": 1329410.75,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 128,
+      "window_duration_s": 0.0009563999999999999,
+      "window_samples": 8,
+      "windows_above_baseline_percentile": 68,
+      "windows_above_conservative_threshold": 0
+    }
+  ],
+  "claim_class": "DERIVED",
+  "comparison_file": "board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-05-ch1.comparison.json",
+  "comparison_sha256": "92a077e057efed1be15d697439ce54fdccd4747bb08bcd2706583190e38bbbd0",
+  "conservative_threshold_multiplier": 3.0,
+  "limitations": [
+    "E4 values are raw undocumented register codes, not calibrated energy, RSSI, voltage, amplitude, or RF power.",
+    "A baseline threshold and relative response do not identify a received RF waveform or prove radiated gate timing.",
+    "The peer receiver and internal estimator are not a spectrum analyzer; absolute output, occupied bandwidth, and compliance remain unmeasured."
+  ],
+  "method": "Non-overlapping raw-u32 E4 means; each requested window is rounded to the nearest whole E4 sample count. The shared threshold is the pooled radio-off baseline percentile.",
+  "result": "PASS",
+  "schema": "sdr8266-tx-e4-envelope-analysis-v1",
+  "summary": {
+    "active_capture_count": 1,
+    "active_long_segment_counts": [
+      1
+    ],
+    "active_long_segment_durations_ms": [
+      [
+        65.0352
+      ]
+    ],
+    "active_raw_median_u32_median": 1105426.0,
+    "active_to_baseline_raw_median_ratio": 57.150109861703505,
+    "active_windows_above_conservative_threshold": 0,
+    "baseline_capture_count": 1,
+    "baseline_raw_median_u32_median": 19342.5,
+    "baseline_window_count": 128,
+    "baseline_windows_above_percentile_threshold": 2,
+    "waveform_disposition": "INCONCLUSIVE: the raw E4 series did not resolve four separate 10 ms on-gates with intervening 10 ms gaps"
+  },
+  "thresholds_raw_u32_window_mean": {
+    "conservative_multiple": 2429235.4762500026,
+    "pooled_baseline_percentile": 809745.1587500009
+  },
+  "window_ms_requested": 1.0
+}
