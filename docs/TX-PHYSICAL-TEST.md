@@ -497,4 +497,20 @@ The six reproducible [baseline 1](../evidence/physical/tx/board-a-rx014-board-b-
             .\.venv\Scripts\python.exe tools/sdr8266.py analyze $capture --fft-size 4096 --output $output
         }
     }
+
+## Authorized 2412 MHz recheck — 2026-11-28 15:54–15:55 UTC
+
+Following a fresh live identity/status preflight, Board A / COM21 RX IQ_EST 0.1.4 and Board B / COM24 fixed toneburst 0.1.1 completed one additional three-pair screen on channel 1 / 2412 MHz. Each baseline was immediately followed by one active acquisition. The receiver collected 1,338 results per capture at k=10, for 39.989 ms and an observed median cadence of 33,458.804 results/s.
+
+| Pair | Baseline IQ_EST RMS | Active IQ_EST RMS | Pairwise ratio | Active strongest bin |
+|---:|---:|---:|---:|---:|
+| 1 | 0.003450 | 0.129611 | 37.572× | 6,926.82 Hz |
+| 2 | 0.003860 | 0.127483 | 33.023× | 6,951.83 Hz |
+| 3 | 0.003587 | 0.110546 | 30.823× | 7,677.02 Hz |
+
+The conservative minimum active / maximum baseline ratio was **28.636× (29.138 dB relative)**. All six captures had 42/42 valid IQ/E4 frames, zero CRC errors, sequence gaps or estimated drops; Board B's firmware-observed source stop passed 3/3. This is **PASS for a repeatable relative peer-estimator response in this fixed setup**. The spectrum receipts show an active-minus-baseline complex-baseband feature; the strongest active bin moved by about 750 Hz across the three short records. This movement prevents a stable-frequency interpretation and does not identify the RF signal independently.
+
+The [comparison receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z.comparison.json), [active 1](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z-active-01.cf32.analysis.json), [active 2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z-active-02.cf32.analysis.json), [active 3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z-active-03.cf32.analysis.json), [baseline 1](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z-baseline-01.cf32.analysis.json), [baseline 2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z-baseline-02.cf32.analysis.json) and [baseline 3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-authorized-recheck-20261128T155450Z-baseline-03.cf32.analysis.json) analysis receipts are reproducible offline from their matching `.cf32` files. The preflight ([Board A](../evidence/physical/rx/board-a-preflight-only-20261128T155427Z.json), [Board B](../evidence/physical/tx/board-b-preflight-only-20261128T155427Z.json)) and postflight ([Board A](../evidence/physical/rx/board-a-after-authorized-radio-recheck-20261128T155528Z.json), [Board B](../evidence/physical/tx/board-b-after-authorized-radio-recheck-20261128T155528Z.json)) receipts identify the expected ESP8266EX specimens and confirm both boards radio-off after the test.
+
+The firmware tone source is fixed at ASK 63 / APWR input code 0, neither calibrated as power. Receiver gain/AGC and ambient RF activity remain uncontrolled. Firmware shutdown readbacks passed; ROM TX-clock readback is unavailable. There is no external measurement of output power, pulse timing, frequency, occupied bandwidth, EIRP, spectrum or compliance.
 Commit 95b7e79 passed the Windows 112-test host suite and offline qualification, then built all four ESP8266 specimens, validated image receipts and uploaded artifacts. Both hosted runs passed: [push 46153100929](https://github.com/techrote/SDR8266/actions/runs/46153100929) and [PR 46153106282](https://github.com/techrote/SDR8266/actions/runs/46153106282). PR #9 remains Draft/HOLD.

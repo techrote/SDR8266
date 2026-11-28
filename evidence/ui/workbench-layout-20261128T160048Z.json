@@ -1,0 +1,162 @@
+{
+  "audio_played": false,
+  "claim_class": "NATIVE-EXECUTED",
+  "data_origin": "SYNTHETIC",
+  "git_head": "891aeef5b47036192a5c6ee627a86c9119743f80",
+  "mission": "SDR8266-WORKBENCH-LAYOUT-001",
+  "result": "PASS",
+  "runner_sha256": "d59a50c1c1fb56010c3608dae39904ef6a6f1d2453874c86728fb89e8a95d6d5",
+  "runtime": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16",
+    "tk": "8.6.15"
+  },
+  "sample_count": 48000,
+  "sample_rate_hz": 24000.0,
+  "scope": "Tk geometry/space check only; this does not replace visual inspection.",
+  "screenshot_captured": false,
+  "serial_ports_opened": false,
+  "sizes": [
+    {
+      "actual_geometry": "1180x760+52+52",
+      "control_rows_fit": true,
+      "minimum_plot_px": {
+        "height": 500,
+        "width": 1000
+      },
+      "name": "standard",
+      "plot_area_pass": true,
+      "plot_px": {
+        "height": 544,
+        "width": 1164
+      },
+      "requested_geometry": "1180x760",
+      "rows": [
+        {
+          "class": "TFrame",
+          "height_px": 42,
+          "requested_height_px": 42,
+          "requested_width_px": 761,
+          "row": 0,
+          "width_px": 1180
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 52,
+          "requested_height_px": 52,
+          "requested_width_px": 716,
+          "row": 1,
+          "width_px": 1164
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 81,
+          "requested_height_px": 81,
+          "requested_width_px": 805,
+          "row": 2,
+          "width_px": 1164
+        },
+        {
+          "class": "TFrame",
+          "height_px": 547,
+          "requested_height_px": 603,
+          "requested_width_px": 1016,
+          "row": 3,
+          "width_px": 1180
+        },
+        {
+          "class": "TFrame",
+          "height_px": 27,
+          "requested_height_px": 27,
+          "requested_width_px": 845,
+          "row": 4,
+          "width_px": 1180
+        }
+      ],
+      "sample_count": 48000,
+      "sample_rate_hz": 24000.0,
+      "screen_px": {
+        "height": 1440,
+        "width": 2560
+      },
+      "tk_version": "8.6.15",
+      "window_px": {
+        "height": 760,
+        "width": 1180
+      },
+      "window_size_pass": true
+    },
+    {
+      "actual_geometry": "900x580+78+78",
+      "control_rows_fit": true,
+      "minimum_plot_px": {
+        "height": 350,
+        "width": 850
+      },
+      "name": "minimum",
+      "plot_area_pass": true,
+      "plot_px": {
+        "height": 364,
+        "width": 884
+      },
+      "requested_geometry": "900x580",
+      "rows": [
+        {
+          "class": "TFrame",
+          "height_px": 42,
+          "requested_height_px": 42,
+          "requested_width_px": 761,
+          "row": 0,
+          "width_px": 900
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 52,
+          "requested_height_px": 52,
+          "requested_width_px": 716,
+          "row": 1,
+          "width_px": 884
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 81,
+          "requested_height_px": 81,
+          "requested_width_px": 805,
+          "row": 2,
+          "width_px": 884
+        },
+        {
+          "class": "TFrame",
+          "height_px": 367,
+          "requested_height_px": 603,
+          "requested_width_px": 1016,
+          "row": 3,
+          "width_px": 900
+        },
+        {
+          "class": "TFrame",
+          "height_px": 27,
+          "requested_height_px": 27,
+          "requested_width_px": 845,
+          "row": 4,
+          "width_px": 900
+        }
+      ],
+      "sample_count": 48000,
+      "sample_rate_hz": 24000.0,
+      "screen_px": {
+        "height": 1440,
+        "width": 2560
+      },
+      "tk_version": "8.6.15",
+      "window_px": {
+        "height": 580,
+        "width": 900
+      },
+      "window_size_pass": true
+    }
+  ],
+  "source": "tools/workbench.py",
+  "source_sha256": "785780977e814d69a83e1bf8a7b0d404fb30df42d74fb02fad50f5465637e1e5",
+  "working_tree_dirty": true
+}

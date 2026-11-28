@@ -69,8 +69,9 @@ class SDRWorkbench:
         self._capture_dialog: tk.Toplevel | None = None
         self._capture_button: ttk.Button | None = None
         self.capture_busy = False
+        self._sample_generation = 0
+        self._capture_previous_status: str | None = None
         self.capture_action_button: ttk.Button | None = None
-        self._source_action_buttons: list[ttk.Button] = []
         self._capture_status_var: tk.StringVar | None = None
         self._capture_port_combos: list[ttk.Combobox] = []
         self._verify_id_button: ttk.Button | None = None
@@ -105,7 +106,6 @@ class SDRWorkbench:
         open_iq_button.grid(row=0, column=3, padx=2)
         synthetic_button = ttk.Button(title, text="Synthetic", command=self.make_synthetic)
         synthetic_button.grid(row=0, column=4, padx=2)
-        self._source_action_buttons = [open_iq_button, synthetic_button]
         ttk.Button(title, text="Save IQ…", command=self.save_iq).grid(row=0, column=5, padx=2)
         ttk.Button(title, text="Save WAV…", command=self.save_audio).grid(row=0, column=6, padx=2)
         ttk.Button(title, text="Receipt…", command=self.save_receipt).grid(row=0, column=7, padx=2)
@@ -297,11 +297,10 @@ class SDRWorkbench:
             self._capture_port_combos = []
 
     def _set_capture_busy(self, busy: bool) -> None:
-        """Protect the active I/Q input while a background capture is pending."""
+        """Prevent overlapping captures while keeping replay controls available."""
         self.capture_busy = busy
         state = "disabled" if busy else "normal"
-        controls = [self.capture_action_button, *self._source_action_buttons,
-                    self._capture_button]
+        controls = [self.capture_action_button, self._capture_button]
         for control in controls:
             if control is None:
                 continue
@@ -310,6 +309,7 @@ class SDRWorkbench:
                     control.configure(state=state)
             except tk.TclError:
                 continue
+        self._set_verify_id_enabled(not busy)
 
     def _set_verify_id_enabled(self, enabled: bool) -> None:
         if self._verify_id_button is None:
@@ -327,6 +327,11 @@ class SDRWorkbench:
                              source_started: tk.BooleanVar) -> None:
         if self.capture_busy:
             return
+        if self.serial_state == "connecting":
+            message = "Wait for Verify ID to finish before capturing."
+            self._capture_status_var.set(message)
+            self._log(message)
+            return
         receiver_alias, source_alias = rx_board.get().strip(), source_board.get().strip()
         receiver_com, source_com = rx_port.get().strip(), source_port.get().strip()
         if receiver_alias == source_alias:
@@ -342,6 +347,8 @@ class SDRWorkbench:
             return
 
         self._set_capture_busy(True)
+        capture_generation = self._sample_generation
+        self._capture_previous_status = self.status_var.get()
         self._capture_status_var.set(
             "CAPTURING · source start is operator-attested; verifying RX identity and acquiring a finite block…"
         )
@@ -360,7 +367,7 @@ class SDRWorkbench:
                 }}
             try:
                 self.root.after(0, lambda: self._finish_owned_capture(
-                    dialog, receipt, receiver_alias, count, k
+                    dialog, receipt, receiver_alias, count, k, capture_generation
                 ))
             except tk.TclError:
                 # A closed UI cannot cancel a physical operation already in
@@ -370,15 +377,41 @@ class SDRWorkbench:
         threading.Thread(target=worker, daemon=True).start()
 
     def _finish_owned_capture(self, dialog: tk.Toplevel, receipt: dict[str, Any],
-                              receiver_alias: str, requested: int, window_k: int) -> None:
+                              receiver_alias: str, requested: int, window_k: int,
+                              capture_generation: int) -> None:
         self._set_capture_busy(False)
         result = str(receipt.get("result", "FAIL"))
         message = receipt.get("failure", {}).get("message", "")
+        if capture_generation != self._sample_generation:
+            self.serial_info = None
+            self.serial_state = "offline"
+            self.last_exchange = {
+                "operation": "finite RX result retained as evidence but not applied to newer input",
+                "serial_ports_closed_after_capture": True,
+                "capture_receipt": receipt,
+            }
+            status = (f"{result} · current {self.data_origin.lower()} sample set retained; "
+                      "capture result is in diagnostics")
+            if message:
+                status += f" · {message}"
+            self._log(
+                f"Finite capture {result.lower()} completed after a newer "
+                f"{self.data_origin.lower()} sample set was selected; kept the newer "
+                "input and retained the capture result in diagnostics."
+            )
+            try:
+                if dialog.winfo_exists() and self._capture_status_var is not None:
+                    self._capture_status_var.set(status)
+            except tk.TclError:
+                pass
+            self._capture_previous_status = None
+            return
         if result in {"PASS", "INCONCLUSIVE"} and receipt.get("complex_file") and receipt.get("receipt_file"):
             try:
                 receipt_path = self.repo_root / Path(receipt["receipt_file"])
                 iq_path = receipt_path.parent / receipt["complex_file"]
                 iq, metadata = self.read_cf32(iq_path)
+                self._sample_generation += 1
                 self.iq = iq
                 self.metadata = metadata
                 self.metadata["capture_receipt_file"] = receipt["receipt_file"]
@@ -403,13 +436,17 @@ class SDRWorkbench:
                 message = f"capture saved but could not load I/Q: {exc}"
                 self._log(message)
                 status = message
+                if (self._capture_previous_status is not None
+                        and self._sample_generation == capture_generation):
+                    self.status_var.set(self._capture_previous_status)
         else:
             self.capture_receipt = receipt
-            self.data_origin = "REPLAY"
             status = f"{result} · no complete I/Q block loaded"
             if message:
                 status += f" · {message}"
-            self.status_var.set(status)
+            if (self._capture_previous_status is not None
+                    and self._sample_generation == capture_generation):
+                self.status_var.set(self._capture_previous_status)
             self._log(f"Finite capture {result.lower()}: {message or 'see physical receipt in diagnostics'}")
         try:
             if dialog.winfo_exists() and self._capture_status_var is not None:
@@ -418,6 +455,7 @@ class SDRWorkbench:
             pass
         if result not in {"PASS", "INCONCLUSIVE"}:
             messagebox.showerror("RX capture failed", message or "No complete I/Q capture was produced.", parent=self.root)
+        self._capture_previous_status = None
 
     def connect_device(self) -> None:
         if self.serial_state == "connecting":
@@ -493,8 +531,6 @@ class SDRWorkbench:
         self._log("Cleared the displayed identity; the serial port was already closed and no RF control was sent.")
 
     def load_file(self) -> None:
-        if self.capture_busy:
-            return
         path = filedialog.askopenfilename(title="Open complex I/Q capture",
                                          filetypes=(("SDR8266 CF32", "*.cf32"),
                                                     ("Complex samples", "*.cfile *.iq"),
@@ -503,6 +539,7 @@ class SDRWorkbench:
             return
         try:
             iq, metadata = self.read_cf32(path)
+            self._sample_generation += 1
             self.iq = iq
             self.metadata = metadata
             self.rate = float(metadata["sample_rate_hz"])
@@ -516,10 +553,10 @@ class SDRWorkbench:
             messagebox.showerror("Cannot open capture", str(exc))
 
     def make_synthetic(self) -> None:
-        if self.capture_busy:
-            return
         self.rate = 24000.0
-        self.iq, self.metadata = self.fixtures.make_fixture("nfm", self.rate, 2.0, 1000.0, 8266)
+        iq, metadata = self.fixtures.make_fixture("nfm", self.rate, 2.0, 1000.0, 8266)
+        self._sample_generation += 1
+        self.iq, self.metadata = iq, metadata
         self.source_name = "Original synthetic NFM · 1 kHz + 1.5 kHz audio"
         self.data_origin = "SYNTHETIC"
         self.capture_receipt = None

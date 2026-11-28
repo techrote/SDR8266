@@ -1,7 +1,9 @@
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -34,56 +36,252 @@ class _Variable:
         self.value = value
 
 
+class _Root:
+    def __init__(self):
+        self.callbacks = []
+
+    def after(self, _delay_ms, callback):
+        self.callbacks.append(callback)
+
+
+class _DeferredThread:
+    instances = []
+
+    def __init__(self, target, daemon=False):
+        self.target = target
+        self.daemon = daemon
+        self.instances.append(self)
+
+    def start(self):
+        pass
+
+
+class _Fixtures:
+    def __init__(self, iq, metadata):
+        self.iq = iq
+        self.metadata = metadata
+
+    def make_fixture(self, *_args):
+        return self.iq, self.metadata
+
+
 class WorkbenchUiStateTests(unittest.TestCase):
-    def test_capture_disables_and_restores_all_source_replacement_actions(self):
+    def test_capture_disables_capture_actions_but_keeps_replay_selection_available(self):
         app = SDRWorkbench.__new__(SDRWorkbench)
-        capture_action, open_iq, synthetic, capture_button = (_Widget() for _ in range(4))
+        capture_action, open_iq, synthetic, capture_button, verify_id = (
+            _Widget() for _ in range(5)
+        )
         app.capture_busy = False
         app.capture_action_button = capture_action
-        app._source_action_buttons = [open_iq, synthetic]
         app._capture_button = capture_button
+        app._verify_id_button = verify_id
 
         app._set_capture_busy(True)
 
         self.assertTrue(app.capture_busy)
         self.assertEqual([button.state for button in
-                          (capture_action, open_iq, synthetic, capture_button)],
-                         ["disabled"] * 4)
+                          (capture_action, open_iq, synthetic, capture_button, verify_id)],
+                         ["disabled", "normal", "normal", "disabled", "disabled"])
 
         app._set_capture_busy(False)
 
         self.assertFalse(app.capture_busy)
         self.assertEqual([button.state for button in
-                          (capture_action, open_iq, synthetic, capture_button)],
-                         ["normal"] * 4)
+                          (capture_action, open_iq, synthetic, capture_button, verify_id)],
+                         ["normal"] * 5)
 
-    def test_programmatic_input_replacement_is_rejected_during_capture(self):
+    def test_capture_waits_until_verify_id_closes_receiver_port(self):
+        app = SDRWorkbench.__new__(SDRWorkbench)
+        app.capture_busy = False
+        app.serial_state = "connecting"
+        app._capture_status_var = _Variable("ready")
+        app._diag_text = None
+        app.logs = []
+        app._log = app.logs.append
+
+        with patch("workbench.threading.Thread") as thread:
+            app._start_owned_capture(None, None, None, None, None, None, None, None)
+
+        thread.assert_not_called()
+        self.assertFalse(app.capture_busy)
+        self.assertEqual(app._capture_status_var.get(),
+                         "Wait for Verify ID to finish before capturing.")
+        self.assertEqual(app.logs, ["Wait for Verify ID to finish before capturing."])
+
+    def test_new_synthetic_samples_survive_older_capture_completion(self):
+        app = SDRWorkbench.__new__(SDRWorkbench)
+        app.capture_busy = False
+        app._sample_generation = 0
+        app._capture_previous_status = None
+        app.capture_action_button = _Widget()
+        app._capture_button = _Widget()
+        app._verify_id_button = _Widget()
+        app._capture_status_var = _Variable("ready")
+        app._diag_text = None
+        app.logs = []
+        app.root = _Root()
+        app.repo_root = ROOT
+        app.capture_with_operator_source = Mock(return_value={
+            "result": "PASS",
+            "complex_file": "older-capture.cf32",
+            "receipt_file": "evidence/physical/rx/older-capture.capture.json",
+        })
+        app.read_cf32 = Mock(side_effect=AssertionError("stale I/Q must not be loaded"))
+        app.serial_info = {"firmware": "diagnostic"}
+        app.serial_state = "identified-diagnostic"
+        app.last_exchange = {"operation": "prior INFO"}
+        app.iq = [99 + 0j]
+        app.metadata = {"sample_rate_hz": 1000}
+        app.rate = 1000.0
+        app.source_name = "older replay"
+        app.data_origin = "REPLAY"
+        app.capture_receipt = None
+        app.status_var = _Variable("REPLAY · older replay active")
+        app.mode_var = _Variable("AM")
+        app.deviation_var = _Variable("1500")
+        app.cutoff_var = _Variable("3000")
+        app.offset_var = _Variable("0")
+        synthetic_iq = [1 + 2j, 3 + 4j]
+        synthetic_metadata = {"sample_rate_hz": 24000.0}
+        app.fixtures = _Fixtures(synthetic_iq, synthetic_metadata)
+        app.apply = lambda: app.status_var.set("SYNTHETIC · new replay active")
+        dialog = _Widget()
+
+        _DeferredThread.instances = []
+        with patch("workbench.threading.Thread", _DeferredThread):
+            app._start_owned_capture(
+                dialog, _Variable("A"), _Variable("COM21"),
+                _Variable("B"), _Variable("COM24"),
+                _Variable("1024"), _Variable("12"), _Variable(True),
+            )
+            self.assertTrue(app.capture_busy)
+            self.assertEqual(app.capture_action_button.state, "disabled")
+            self.assertEqual(app._capture_button.state, "disabled")
+
+            # A newer replay set can be selected while the serial worker waits.
+            app.make_synthetic()
+            _DeferredThread.instances[-1].target()
+
+        self.assertEqual(len(app.root.callbacks), 1)
+        app.root.callbacks.pop(0)()
+
+        self.assertIs(app.iq, synthetic_iq)
+        self.assertIs(app.metadata, synthetic_metadata)
+        self.assertEqual(app.data_origin, "SYNTHETIC")
+        self.assertTrue(app.source_name.startswith("Original synthetic"))
+        self.assertEqual(app.status_var.get(), "SYNTHETIC · new replay active")
+        self.assertEqual(app._capture_status_var.get(),
+                         "PASS · current synthetic sample set retained; capture result is in diagnostics")
+        self.assertIsNone(app.capture_receipt)
+        self.assertEqual(app.last_exchange["capture_receipt"]["result"], "PASS")
+        self.assertIsNone(app.serial_info)
+        self.assertEqual(app.serial_state, "offline")
+        self.assertFalse(app.capture_busy)
+        self.assertEqual(app.capture_action_button.state, "normal")
+        self.assertEqual(app._capture_button.state, "normal")
+        app.read_cf32.assert_not_called()
+
+    def test_failed_older_capture_does_not_replace_new_replay_receipt_or_status(self):
         app = SDRWorkbench.__new__(SDRWorkbench)
         app.capture_busy = True
+        app._sample_generation = 5
+        app.capture_action_button = _Widget()
+        app._capture_button = _Widget()
+        app._verify_id_button = _Widget()
+        app._capture_status_var = _Variable("capturing")
+        app._diag_text = None
+        app.logs = []
+        app._log = app.logs.append
+        app.serial_info = {"chip": "ESP8266EX"}
+        app.serial_state = "identified-diagnostic"
+        app.last_exchange = None
+        app.iq = np.asarray([1 + 1j])
+        app.metadata = {"sample_rate_hz": 12000.0}
+        app.rate = 12000.0
+        app.source_name = "new-replay.cf32"
+        app.data_origin = "REPLAY"
+        replay_receipt = {"result": "PASS", "origin": "new replay"}
+        app.capture_receipt = replay_receipt
+        app.status_var = _Variable("REPLAY · new-replay.cf32 active")
+        app._capture_previous_status = "SYNTHETIC · prior input active"
+        dialog = _Widget()
+        old_capture = {
+            "result": "FAIL",
+            "failure": {"message": "old receiver timeout"},
+        }
 
-        with patch("workbench.filedialog.askopenfilename") as choose_file:
-            app.load_file()
-        choose_file.assert_not_called()
+        with patch("workbench.messagebox.showerror") as show_error:
+            app._finish_owned_capture(dialog, old_capture, "A", 1024, 12, 4)
 
-        app.make_synthetic()
-        self.assertTrue(app.capture_busy)
-        self.assertFalse(hasattr(app, "iq"))
+        self.assertIs(app.capture_receipt, replay_receipt)
+        self.assertEqual(app.status_var.get(), "REPLAY · new-replay.cf32 active")
+        self.assertEqual(app._capture_status_var.get(),
+                         "FAIL · current replay sample set retained; capture result is in diagnostics · old receiver timeout")
+        self.assertEqual(app.last_exchange["capture_receipt"], old_capture)
+        self.assertEqual(app.serial_state, "offline")
+        self.assertFalse(app.capture_busy)
+        self.assertIsNone(app._capture_previous_status)
+        show_error.assert_not_called()
 
-    def test_clear_id_cancels_pending_request_and_ignores_late_reply(self):
+    def test_open_iq_advances_sample_generation_during_capture(self):
         app = SDRWorkbench.__new__(SDRWorkbench)
-        app._identity_generation = 1
-        app.serial_state = "connecting"
+        app.capture_busy = True
+        app._sample_generation = 7
+        app.read_cf32 = Mock(return_value=(
+            np.asarray([5 + 6j], dtype=np.complex128), {"sample_rate_hz": 12000.0},
+        ))
+        app.iq = [1 + 0j]
+        app.metadata = {"sample_rate_hz": 24000.0}
+        app.rate = 24000.0
+        app.source_name = "old synthetic"
+        app.data_origin = "SYNTHETIC"
+        app.capture_receipt = None
+        app.logs = []
+        app._diag_text = None
+        app._log = lambda message: app.logs.append(message)
+        app.apply = Mock()
+
+        with patch("workbench.filedialog.askopenfilename",
+                   return_value="new-capture.cf32") as choose_file, \
+             patch("workbench.messagebox.showerror") as show_error:
+            app.load_file()
+
+        choose_file.assert_called_once()
+        show_error.assert_not_called()
+        app.read_cf32.assert_called_once_with("new-capture.cf32")
+        self.assertEqual(app._sample_generation, 8)
+        self.assertTrue(np.array_equal(app.iq, np.asarray([5 + 6j])))
+        self.assertEqual(app.data_origin, "REPLAY")
+        self.assertEqual(app.source_name, "new-capture.cf32")
+        app.apply.assert_called_once()
+
+    def test_clear_id_ignores_deferred_verify_id_worker_result(self):
+        app = SDRWorkbench.__new__(SDRWorkbench)
+        app._identity_generation = 0
+        app.serial_state = "offline"
         app.serial_info = None
         app.last_exchange = None
         app.port_var = _Variable("COM21")
         app.device_state_label = _Widget()
         app.status_var = _Variable("Replay mode")
         app._verify_id_button = _Widget()
-        messages = []
-        app._log = messages.append
+        app.root = _Root()
+        app._diag_text = None
+        app.logs = []
+        app.identify_exchange = lambda port, baud: (
+            {"chip": "ESP8266EX", "cpu_mhz": 80},
+            {"request": "INFO", "response": "OK"},
+        )
+        _DeferredThread.instances = []
+        with patch("workbench.threading.Thread", _DeferredThread):
+            app.connect_device()
+            self.assertEqual(app.serial_state, "connecting")
+            _DeferredThread.instances[-1].target()
+            self.assertEqual(len(app.root.callbacks), 1)
+            app.disconnect_device()
 
-        app.disconnect_device()
-        app._connect_result(1, "COM21", {"chip": "ESP8266EX"}, {"reply": "OK"}, None)
+        self.assertEqual(len(app.root.callbacks), 1)
+        app.root.callbacks.pop(0)()
 
         self.assertEqual(app._identity_generation, 2)
         self.assertEqual(app.serial_state, "offline")
@@ -93,7 +291,7 @@ class WorkbenchUiStateTests(unittest.TestCase):
                          {"text": "Offline · replay ready", "foreground": "#3a6b41"})
         self.assertEqual(app.status_var.value, "Replay mode · no board required")
         self.assertEqual(app._verify_id_button.state, "normal")
-        self.assertEqual(len(messages), 1)
+        self.assertIn("Cleared the displayed identity", app.logs[-1])
 
     def test_identity_reply_for_previous_port_is_discarded(self):
         app = SDRWorkbench.__new__(SDRWorkbench)
