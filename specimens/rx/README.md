@@ -1,4 +1,4 @@
-# RX IQ_EST specimen (candidate, 0.1.3)
+# RX IQ_EST specimen (candidate, 0.1.4)
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
@@ -13,7 +13,7 @@ qualification.
 - `esp12e` 4 MiB board profile, 80 MHz CPU, 40 MHz flash clock, DOUT
 - Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
 - Sample window `2^k` internal ADC conversions, with `k=8..12`
-- Build receipt: [`evidence/build/rx-iqest-0.1.3.json`](../../evidence/build/rx-iqest-0.1.3.json)
+- Build receipt: [`evidence/build/rx-iqest-0.1.4.json`](../../evidence/build/rx-iqest-0.1.4.json)
 
 Build with `pio run` from this directory. This specimen remains independent
 from the foundation diagnostic. Flashing/executing its RX command requires the
@@ -21,7 +21,7 @@ same identified-board and verified-backup discipline.
 
 ## Startup and physical capture gate
 
-Boot disables the Wi-Fi interface and requests PHY sleep. RX 0.1.3 records the
+Boot disables the Wi-Fi interface and requests PHY sleep. RX 0.1.4 records the
 SDK mode and helper results separately; the SDK opmode readback decides whether
 the software radio state is off. No RX starts at boot.
 There are no TX routines, Wi-Fi association, scans, or packet operations. A
@@ -48,14 +48,18 @@ pair receipts and limitations in [`RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-
 
 ## Sample meaning and wire format
 
-The implementation binds ROM `rom_iq_est_enable/disable` and reads the documented
-I/Q sum registers. It sign-extends and right-shifts each sum by `k`, yielding
-signed 16-bit estimator codes with the reported x64 window-mean scale. These are
-relative integer codes, not calibrated volts, dBm or sensitivity. The firmware
-records one 32-bit ESP cycle counter per I/Q pair. Frames are `S26B`, kind 2,
-64 records per packet, with sequence, header timestamp and CRC-32. A missing
-frame or sample is visible to the host; cycle-counter differences establish the
-observed cadence after physical capture.
+The implementation binds ROM `rom_iq_est_enable/disable` and reads the I/Q sum
+registers. It sign-extends and right-shifts each sum by `k`, yielding signed
+16-bit estimator codes with the reported x64 window-mean scale. These are
+relative integer codes, not calibrated volts, dBm or sensitivity. RX 0.1.4 also
+records the raw 32-bit E4 value every fourth estimator result, limiting the new
+static buffer to 4 KiB while preserving 4,096 I/Q results per capture. Each
+64-result block is sent as a paired kind-2 I/Q frame and kind-3 E4 frame, with
+adjacent sequence numbers and the same first-sample header timestamp. Host
+tooling validates pairing and stride, then writes the E4 vector to a
+little-endian `e4u32` file with its own hash and sidecar. The series cadence is
+derived from the paired I/Q cycle counters; E4 remains an uncalibrated register
+statistic, not a power measurement.
 
 The two-board physical captures observed exactly 8,475 CPU cycles per IQ_EST
 result and 9,439.528 results/s at `k=12` on both boards; the 8,512-byte framed

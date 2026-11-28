@@ -17,8 +17,12 @@
 namespace {
 constexpr uint8_t kProtocolVersion = 1;
 constexpr uint8_t kIqEstimatorKind = 2;
+constexpr uint8_t kIqEnergyKind = 3;
 constexpr uint16_t kSamplesPerFrame = 64;
 constexpr uint16_t kMaxSamples = 4096;
+constexpr uint8_t kE4SampleStride = 4;
+constexpr uint16_t kMaxE4Samples =
+    (kMaxSamples + kE4SampleStride - 1u) / kE4SampleStride;
 constexpr uint32_t kArmWindowMs = 15000;
 constexpr uint32_t kMaxPayload = kSamplesPerFrame * 8U;
 constexpr uint32_t kIqSumI = 0x600005DCu;
@@ -51,6 +55,7 @@ static_assert(sizeof(FrameHeader) == 16, "wire header must stay 16 bytes");
 static_assert(sizeof(IqRecord) == 8, "IQ record must stay 8 bytes");
 
 static IqRecord captureBuffer[kMaxSamples];
+static uint32_t energyCaptureBuffer[kMaxE4Samples];
 static bool radioActive = false;
 static uint8_t radioChannel = 0;
 static bool rxArmed = false;
@@ -96,7 +101,7 @@ void printInfo(const char *type) {
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-rx-iqest\","
                 "\"version\":\"%s\",\"protocol\":%u,\"radio\":\"%s\","
                 "\"channel\":%u,\"max_samples\":%u,"
-                "\"record_format\":\"iq-est-i16-iq-v1+e4-stats-v1\","
+                "\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\","
                 "\"e4_register\":\"0x600005E4\","
                 "\"sdk_opmode\":%u,\"sdk_mode_off_readback\":%s,"
                 "\"wifi_mode_call_ok\":%s,\"wifi_force_sleep_call_ok\":%s,"
@@ -164,6 +169,9 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
     // yields the reported window mean in x64 estimator codes, not volts/dBm.
     captureBuffer[index].i_estimator_x64 = saturateI16(sumI >> windowK);
     captureBuffer[index].q_estimator_x64 = saturateI16(sumQ >> windowK);
+    if ((index % kE4SampleStride) == 0) {
+      energyCaptureBuffer[index / kE4SampleStride] = energy;
+    }
     if (index == 0) {
       energyMin = energy;
       energyMax = energy;
@@ -181,9 +189,9 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
   return off;
 }
 
-void sendFrame(uint32_t sequence, const uint8_t *payload, uint16_t payloadLength,
-               uint32_t timestampUs) {
-  FrameHeader header{{'S', '2', '6', 'B'}, kProtocolVersion, kIqEstimatorKind,
+void sendFrame(uint8_t kind, uint32_t sequence, const uint8_t *payload,
+               uint16_t payloadLength, uint32_t timestampUs) {
+  FrameHeader header{{'S', '2', '6', 'B'}, kProtocolVersion, kind,
                      sequence, timestampUs, payloadLength};
   const uint32_t checksum = crc32(header, payload, payloadLength);
   Serial.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
@@ -197,12 +205,16 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
 
   const uint16_t frameCount = (sampleCount + kSamplesPerFrame - 1U) / kSamplesPerFrame;
   Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
-                "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu\n",
-                frameCount, sampleCount, channel, windowK, ESP.getCpuFreqMHz(),
+                "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
+                "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u\n",
+                static_cast<unsigned>(frameCount * 2u), sampleCount, channel,
+                windowK, ESP.getCpuFreqMHz(),
                 static_cast<unsigned long>(energyCount),
                 static_cast<unsigned long>(energyMean),
                 static_cast<unsigned long>(energyMin),
-                static_cast<unsigned long>(energyMax));
+                static_cast<unsigned long>(energyMax),
+                static_cast<unsigned>((sampleCount + kE4SampleStride - 1u) / kE4SampleStride),
+                kE4SampleStride, frameCount, frameCount);
   Serial.flush();
   for (uint16_t frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
     const uint16_t first = frameIndex * kSamplesPerFrame;
@@ -210,9 +222,16 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK) {
     const uint16_t records = remaining < kSamplesPerFrame ? remaining : kSamplesPerFrame;
     const uint16_t bytes = records * sizeof(IqRecord);
     const uint32_t timestampUs = captureBuffer[first].cycle_count / ESP.getCpuFreqMHz();
-    sendFrame(frameIndex,
+    sendFrame(kIqEstimatorKind, static_cast<uint32_t>(frameIndex) * 2u,
               reinterpret_cast<const uint8_t *>(&captureBuffer[first]),
               bytes, timestampUs);
+    const uint16_t energyRecords =
+        (records + kE4SampleStride - 1u) / kE4SampleStride;
+    const uint16_t energyBytes = energyRecords * sizeof(uint32_t);
+    sendFrame(kIqEnergyKind, static_cast<uint32_t>(frameIndex) * 2u + 1u,
+              reinterpret_cast<const uint8_t *>(
+                  &energyCaptureBuffer[first / kE4SampleStride]),
+              energyBytes, timestampUs);
     if ((frameIndex & 7U) == 7U) yield();
   }
   Serial.flush();

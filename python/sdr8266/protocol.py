@@ -10,6 +10,7 @@ MAGIC = b"S26B"
 VERSION = 1
 KIND_TRANSPORT = 1
 KIND_IQ_CF32 = 2
+KIND_IQ_E4_U32 = 3
 HEADER = struct.Struct("<4sBBIIH")
 TRAILER = struct.Struct("<I")
 MAX_PAYLOAD = 512
