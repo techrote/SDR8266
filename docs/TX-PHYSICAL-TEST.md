@@ -678,16 +678,17 @@ The source remained the fixed four-pulse, 10 ms-on / 10 ms-off toneburst on chan
 | TX negative | 0 / −4 | +4.50 kHz | −3.95 kHz | 22.54× | PASS |
 | TX positive | 0 / +4 | −12.26 kHz (near Nyquist) | +4.11 kHz | 15.17× | PASS |
 
-The median observed circular shifts are close to the nominal ±3.906 kHz setting. Receiver offset moves the captured relative baseband feature with the opposite sign; transmitter offset moves it with the requested sign. The RX −4 and TX +4 strongest bins wrap to the negative Nyquist edge at the measured 24.6–24.9 kresult/s cadence. The [derived receipt](../evidence/physical/tx/pll-offset-rx-tx-screen-20261128.json) records all 15 active strongest bins, per-capture measured cadence, pair ratios and source control receipts. Its method normalizes each peak to that capture's measured sample rate and compares circular frequency, so Nyquist wrapping is explicit. Recompute from the raw-linked comparison and CF32 receipts with:
+The median observed circular shifts are close to the nominal ±3.906 kHz setting. Receiver offset moves the captured relative baseband feature with the opposite sign; transmitter offset moves it with the requested sign. The RX −4 and TX +4 strongest bins wrap to the negative Nyquist edge at the measured 24.6–24.9 kresult/s cadence. The [derived receipt](../evidence/physical/tx/pll-offset-rx-tx-screen-20261128.json) records all 15 active strongest bins, per-capture measured cadence, pair ratios and source control receipts. Its method normalizes each peak to that capture's measured sample rate and compares circular frequency, so Nyquist wrapping is explicit. The original v1 receipt is retained as historical evidence. The v2 closure analyzer independently checks relative acceptance and exact historical blob identities. Recompute without RF or serial access with:
 
 ```powershell
 .\.venv\Scripts\python.exe tools/analyze_pll_offset_screen.py `
+  --manifest evidence/physical/tx/pll-offset-foundation-archive.json `
   --center evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z.comparison.json `
   --rx-minus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z.comparison.json `
   --rx-plus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z.comparison.json `
   --tx-minus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z.comparison.json `
   --tx-plus4 evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z.comparison.json `
-  --output evidence/physical/tx/pll-offset-rx-tx-screen-20261128.json
+  --output evidence/physical/tx/pll-offset-rx-tx-screen-closure-v2.json
 ```
 
 The first RX −4 attempt stopped before transmitter arm because firmware printed the PLL state after receiver shutdown had already reset the variable to zero. That failure is retained in [its comparison receipt](../evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-20261128T2242Z.comparison.json). RX firmware now reports the applied request captured before shutdown; the corrected build was flashed and the successful RX −4 comparison recorded every requested and reported offset as −4.
