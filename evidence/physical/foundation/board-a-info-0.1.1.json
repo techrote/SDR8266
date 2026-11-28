@@ -1,0 +1,17 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-28T04:42:00Z",
+  "device_alias": "Board A",
+  "firmware": "sdr8266-foundation 0.1.1",
+  "chip": "ESP8266EX",
+  "cpu_mhz": 80,
+  "flash_bytes": 4194304,
+  "flash_hz": 40000000,
+  "flash_mode": "DOUT",
+  "heap_free_bytes": 51656,
+  "radio_state": "off",
+  "uart": "115200 8N1",
+  "unique_identifiers": "redacted",
+  "result": "PASS",
+  "scope": "Firmware INFO response after startup; no RF stimulus or RX acquisition."
+}

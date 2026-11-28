@@ -1,0 +1,24 @@
+{
+  "capture_mode": "synthetic-bpsk-channel-output",
+  "channel": {
+    "cfo_hz": 0.4,
+    "phase_rad": 1.2,
+    "seed": 8266,
+    "snr_db": 22.0,
+    "timing_offset_samples": 3
+  },
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 0.3067916666666667,
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "payload_bytes": 99,
+  "payload_sha256": "f37759d0adbc17e995fb61af1472bbb6cf2ee3e2e1ea84135332ea06afb8ac72",
+  "rf_or_hardware_used": false,
+  "sample_count": 7363,
+  "sample_rate_hz": 24000.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "sequence": 7,
+  "source": "sdr8266.digital.encode_frame + channel"
+}

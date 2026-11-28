@@ -1,0 +1,53 @@
+{
+  "channel": 13,
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T055129Z",
+  "device_alias": "Board A",
+  "failure": {
+    "message": "owned-source RX capture failed: RX stream did not end in safe state: ''",
+    "type": "OwnedFixtureCaptureError"
+  },
+  "mission": "SDR8266-RX-001",
+  "physical_capture_started": true,
+  "received_samples": 0,
+  "requested_samples": 4096,
+  "result": "FAIL",
+  "scope": "Owned-source finite receiver attempt; values are relative and are not calibrated RF measurements.",
+  "software_version": "0.1.0",
+  "source_control": {
+    "automatic_stop_ms": 10000,
+    "device_alias": "Board B",
+    "firmware": {
+      "channel": 0,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-ap-fixture",
+      "flash_bytes": 4194304,
+      "heap_free": 51752,
+      "protocol": 1,
+      "radio": "off",
+      "tx_power_limit_setting_dbm": 0,
+      "tx_window_ms": 0,
+      "type": "info",
+      "version": "0.1.0"
+    },
+    "fixture": {
+      "center_frequency_hz": 2472000000,
+      "channel": 13,
+      "client_slots": 0,
+      "configured_output_power_limit_dbm": 0,
+      "eirp_or_spectrum_measured": false,
+      "maximum_active_window_ms": 10000,
+      "ssid": "SDR8266-RX-TEST",
+      "type": "standard-802.11-softap-beacon",
+      "user_payload": false
+    },
+    "start_command_sent": true,
+    "start_response": "AP_STARTED window_ms=10000 channel=13 center_mhz=2472 tx_power_limit_setting_dbm=0 ssid=SDR8266-RX-TEST clients=0",
+    "start_verified": true,
+    "stop_response": "AP_STOPPED reason=operator radio=off",
+    "stop_verified": true
+  },
+  "source_device_alias": "Board B",
+  "window_k": 12
+}

@@ -1,0 +1,27 @@
+{
+  "uart": "115200 8N1 default",
+  "firmware_file": "sdr8266-foundation-0.1.0.bin",
+  "result": "PASS",
+  "platformio_core": "6.2.0",
+  "flash_hz": 40000000,
+  "esptool_image_info": "valid image header and checksum",
+  "xtensa_toolchain": "toolchain-xtensa@2.100300.220621",
+  "claim_class": "TARGET-BUILD",
+  "sha256": "D4380F55FFB1CC6C911BE2695A0A3DC078968BF818E731997415C9589E968F95",
+  "bytes": 280272,
+  "memory_static": {
+    "ram_bytes": 28816,
+    "ram_total_bytes": 81920,
+    "flash_used_bytes": 276123,
+    "flash_app_capacity_bytes": 1044464
+  },
+  "platform": "espressif8266@4.2.1",
+  "flash_mode": "DOUT",
+  "created_utc": "2026-11-28T04:41:29.3100453Z",
+  "flash_bytes": 4194304,
+  "cpu_hz": 80000000,
+  "framework_package": "framework-arduinoespressif8266@3.30102.0",
+  "arduino_core": "3.1.2",
+  "board_profile": "esp12e",
+  "specimen": "foundation-diag-0.1.0"
+}

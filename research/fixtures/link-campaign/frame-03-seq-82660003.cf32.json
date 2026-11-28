@@ -1,0 +1,25 @@
+{
+  "capture_mode": "synthetic-bpsk-link-campaign",
+  "case": "payload-symbol-corruption",
+  "channel": {
+    "cfo_hz": 12.0,
+    "phase_rad": 2.2,
+    "seed": 8269,
+    "snr_db": 35.0,
+    "timing_offset_samples": 2
+  },
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 0.11741666666666667,
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "payload_bytes": 28,
+  "payload_sha256": "fac4e697334c1296de7041b6622e5e9fc09c72cb663f3c5daa456d3498c604ec",
+  "rf_or_hardware_used": false,
+  "sample_count": 2818,
+  "sample_rate_hz": 24000.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "sequence": 2187722755,
+  "treatment": "crc-corruption"
+}

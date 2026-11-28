@@ -1,0 +1,285 @@
+{
+  "claim_class": "DERIVED_FROM_PHYSICAL_CAPTURE",
+  "groups": {
+    "center": {
+      "active_capture_count": 3,
+      "active_spectral_peaks": [
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z-active-01.capture.json",
+          "capture_receipt_sha256": "1e704bf6d74815b75fa4a91ef5d60e24f722c695627b1771546c73a0231730f5",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z-active-01.cf32",
+          "cf32_metadata_sha256": "c2d03e1f4114ab5fa911ec6984b6e620ffdee2714ce5961294ec8a93a3dc5031",
+          "normalized_peak_cycles_per_sample": 0.3388671875,
+          "relative_iq_rms": 0.1662144869042794,
+          "sample_count": 4096,
+          "sample_rate_hz": 24729.52086553323,
+          "strongest_bin_hz": 8380.023183925812
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z-active-02.capture.json",
+          "capture_receipt_sha256": "4cbd5a5bf480c03c67882dd1ee9296fa9de5ca0963ce3cb1fe46395d7e675d54",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z-active-02.cf32",
+          "cf32_metadata_sha256": "26dc2cb1e2ecf4056e445b77fce95eaa89d5fcad03fcb9662000abe6108b5af5",
+          "normalized_peak_cycles_per_sample": 0.34179687500000006,
+          "relative_iq_rms": 0.16299784815235352,
+          "sample_count": 4096,
+          "sample_rate_hz": 24783.147459727385,
+          "strongest_bin_hz": 8470.80235439901
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z-active-03.capture.json",
+          "capture_receipt_sha256": "1afd23b3b53c8f095685624af40b12dee89ac2439651f09b7c83b948f9bc756c",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z-active-03.cf32",
+          "cf32_metadata_sha256": "c6017efa9af7454bf335f94cd6bd89004a6417b02bc1697c4a563316e06a9e95",
+          "normalized_peak_cycles_per_sample": 0.342041015625,
+          "relative_iq_rms": 0.16348434177432258,
+          "sample_count": 4096,
+          "sample_rate_hz": 24752.47524752475,
+          "strongest_bin_hz": 8466.36177289604
+        }
+      ],
+      "comparison_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-pll-center-control-20261128T2252Z.comparison.json",
+      "comparison_sha256": "685d1f0f3c87a0673c9362da3fbc2f0eb1caf182f54b803e81130421c7c8aaf5",
+      "label": "center",
+      "measured_circular_frequency_shift_hz": [
+        -72.44976816074326,
+        0.0,
+        6.0430847772277225
+      ],
+      "measured_shift_to_requested_offset_ratio": null,
+      "median_measured_circular_frequency_shift_hz": 0.0,
+      "median_normalized_peak_cycles_per_sample": 0.34179687500000006,
+      "median_sample_rate_hz": 24752.47524752475,
+      "minimum_active_to_max_baseline_rms_ratio": 17.536892170288212,
+      "requested_frequency_offset_hz": 0.0,
+      "requested_receiver_pll_offset_units": 0,
+      "requested_transmitter_pll_offset_units": 0
+    },
+    "rx_minus4": {
+      "active_capture_count": 3,
+      "active_spectral_peaks": [
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z-active-01.capture.json",
+          "capture_receipt_sha256": "5786a85cb8c5ac1daba0ea1c7af92b27320c6e6718a7666128fa589ce7020124",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z-active-01.cf32",
+          "cf32_metadata_sha256": "9c708fbcdd492f215dae2e0287d0d3118aad2a7a481062baf787b4271c0fe83e",
+          "normalized_peak_cycles_per_sample": -0.48510742187500006,
+          "relative_iq_rms": 0.14221091491934432,
+          "sample_count": 4096,
+          "sample_rate_hz": 24875.621890547263,
+          "strongest_bin_hz": -12067.348802860697
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z-active-02.capture.json",
+          "capture_receipt_sha256": "dbc963bfa5ed009e6aace17336199ab7ff59bbc8d897dd8c001c622f0c0e0bcd",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z-active-02.cf32",
+          "cf32_metadata_sha256": "5421c65f30d17697652f3d496ed62b6870921de337b77c611eeabda2941352f5",
+          "normalized_peak_cycles_per_sample": -0.486083984375,
+          "relative_iq_rms": 0.14572090425241566,
+          "sample_count": 4096,
+          "sample_rate_hz": 24852.438645542094,
+          "strongest_bin_hz": -12080.37239826033
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z-active-03.capture.json",
+          "capture_receipt_sha256": "2d869d4225df78b4235b4c637c3c278df19d9824896bbf17f89347b5337a8b7a",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z-active-03.cf32",
+          "cf32_metadata_sha256": "45eb0626c2592617d96e63d306332cc97f409d4e61bb511421a71404f214753a",
+          "normalized_peak_cycles_per_sample": -0.48193359375000006,
+          "relative_iq_rms": 0.14646759708098153,
+          "sample_count": 4096,
+          "sample_rate_hz": 24806.201550387595,
+          "strongest_bin_hz": -11954.941860465116
+        }
+      ],
+      "comparison_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-minus4-fixed-20261128T2246Z.comparison.json",
+      "comparison_sha256": "d30b755ef633014fdf96115cf977f2e01aec946cdec0bfb27806891c7b6a98ee",
+      "label": "rx_minus4",
+      "measured_circular_frequency_shift_hz": [
+        4305.863261815917,
+        4277.5803821062445,
+        4372.577519379842
+      ],
+      "measured_shift_to_requested_offset_ratio": -1.1023009950248748,
+      "median_measured_circular_frequency_shift_hz": 4305.863261815917,
+      "median_normalized_peak_cycles_per_sample": -0.48510742187500006,
+      "median_sample_rate_hz": 24852.438645542094,
+      "minimum_active_to_max_baseline_rms_ratio": 22.691399758729435,
+      "requested_frequency_offset_hz": -3906.25,
+      "requested_receiver_pll_offset_units": -4,
+      "requested_transmitter_pll_offset_units": 0
+    },
+    "rx_plus4": {
+      "active_capture_count": 3,
+      "active_spectral_peaks": [
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z-active-01.capture.json",
+          "capture_receipt_sha256": "b02fdb53f7e28c49635dd7f605f5c3815c38a7b91a61ea503b5a0238d71560fb",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z-active-01.cf32",
+          "cf32_metadata_sha256": "894add332b1d54fefba850f0dbab72b6901276fa357204630b6e1ed887b1b050",
+          "normalized_peak_cycles_per_sample": 0.17871093750000003,
+          "relative_iq_rms": 0.17734024513130137,
+          "sample_count": 4096,
+          "sample_rate_hz": 24660.91245376079,
+          "strongest_bin_hz": 4407.174784217017
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z-active-02.capture.json",
+          "capture_receipt_sha256": "7063a56a89e684d07cdcd0b1136f3475115f5b87bda96b2e7f428b2d773242a2",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z-active-02.cf32",
+          "cf32_metadata_sha256": "239ce4d602cc6ffc088322a51b0e8d0752ce2ddd4a02e328f283c1a95d952b01",
+          "normalized_peak_cycles_per_sample": 0.18090820312500003,
+          "relative_iq_rms": 0.1782558171236228,
+          "sample_count": 4096,
+          "sample_rate_hz": 24645.717806531116,
+          "strongest_bin_hz": 4458.612523105361
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z-active-03.capture.json",
+          "capture_receipt_sha256": "915462f59e96eeb65c2fd0e2296ab21a0ac9ef32cfc93e1d2293ae6e144cfb38",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z-active-03.cf32",
+          "cf32_metadata_sha256": "add0e5d86045b8fa7465d394f9bede71013c1fcde930bf108ef3e3ab7940727d",
+          "normalized_peak_cycles_per_sample": 0.18212890625,
+          "relative_iq_rms": 0.17700396751994824,
+          "sample_count": 4096,
+          "sample_rate_hz": 24653.31278890601,
+          "strongest_bin_hz": 4490.080893682589
+        }
+      ],
+      "comparison_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-rx-offset-plus4-fixed-20261128T2250Z.comparison.json",
+      "comparison_sha256": "b0d5dd3ddc5ad42680490deb941e77b5e8035161ced03500cc874edea19bde91",
+      "label": "rx_plus4",
+      "measured_circular_frequency_shift_hz": [
+        -4021.8480271270037,
+        -3965.2168052988295,
+        -3936.3443759630213
+      ],
+      "measured_shift_to_requested_offset_ratio": -1.0150955021565005,
+      "median_measured_circular_frequency_shift_hz": -3965.2168052988295,
+      "median_normalized_peak_cycles_per_sample": 0.18090820312500003,
+      "median_sample_rate_hz": 24653.31278890601,
+      "minimum_active_to_max_baseline_rms_ratio": 27.87961821654056,
+      "requested_frequency_offset_hz": 3906.25,
+      "requested_receiver_pll_offset_units": 4,
+      "requested_transmitter_pll_offset_units": 0
+    },
+    "tx_minus4": {
+      "active_capture_count": 3,
+      "active_spectral_peaks": [
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z-active-01.capture.json",
+          "capture_receipt_sha256": "9979fb9e4d8d7f21df0744bf2412eff6a4e139a8f0f379bfcbaaf4e986d51340",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z-active-01.cf32",
+          "cf32_metadata_sha256": "c4fa7bebb0c829e1f7e22e05c1a5646530a088dc29a6bfd4ac35d85edefb5085",
+          "normalized_peak_cycles_per_sample": 0.18139648437499997,
+          "relative_iq_rms": 0.1787420784643306,
+          "sample_count": 4096,
+          "sample_rate_hz": 24645.717806531116,
+          "strongest_bin_hz": 4470.6465650030805
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z-active-02.capture.json",
+          "capture_receipt_sha256": "b3996cd65a3bc6b9395ba885058931fa6d12a891607314eac46598a090e22e61",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z-active-02.cf32",
+          "cf32_metadata_sha256": "0e43e286e8bd233e754421853c98dbc35fe246f733edf89bfead0fcc9edf85ce",
+          "normalized_peak_cycles_per_sample": 0.18212890625,
+          "relative_iq_rms": 0.174692190340066,
+          "sample_count": 4096,
+          "sample_rate_hz": 24714.24158171146,
+          "strongest_bin_hz": 4501.177788075378
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z-active-03.capture.json",
+          "capture_receipt_sha256": "f82a04a28f993e45aa4f4fd0c4e58ab6eea20ad400e0a4938f06338be58cc70e",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z-active-03.cf32",
+          "cf32_metadata_sha256": "5d6686b2e14e05695ba29e03d8a8a4d851c30fa9b8f82135db0ed3bf475bd968",
+          "normalized_peak_cycles_per_sample": 0.18408203125,
+          "relative_iq_rms": 0.17881617991817605,
+          "sample_count": 4096,
+          "sample_rate_hz": 24630.54187192118,
+          "strongest_bin_hz": 4534.040178571428
+        }
+      ],
+      "comparison_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-minus4-20261128T2254Z.comparison.json",
+      "comparison_sha256": "50de50ebc6863989dff3bbac6f3ea53c24b7cfbe8b12539958781b57672d91cc",
+      "label": "tx_minus4",
+      "measured_circular_frequency_shift_hz": [
+        -3953.182763401112,
+        -3946.0727525486573,
+        -3884.602062807883
+      ],
+      "measured_shift_to_requested_offset_ratio": 1.0101946246524562,
+      "median_measured_circular_frequency_shift_hz": -3946.0727525486573,
+      "median_normalized_peak_cycles_per_sample": 0.18212890625,
+      "median_sample_rate_hz": 24645.717806531116,
+      "minimum_active_to_max_baseline_rms_ratio": 22.537667580564335,
+      "requested_frequency_offset_hz": -3906.25,
+      "requested_receiver_pll_offset_units": 0,
+      "requested_transmitter_pll_offset_units": -4
+    },
+    "tx_plus4": {
+      "active_capture_count": 3,
+      "active_spectral_peaks": [
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z-active-01.capture.json",
+          "capture_receipt_sha256": "e01d8707e7fe4c1fd48ced2f4229f37a44d230afd7c9069df1365fe31dbbd291",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z-active-01.cf32",
+          "cf32_metadata_sha256": "55adb904dd2c8b9d31052f648474d38a16ca6d32dda0b919605a4d7dcce3fae3",
+          "normalized_peak_cycles_per_sample": -0.495361328125,
+          "relative_iq_rms": 0.1448965207137036,
+          "sample_count": 4096,
+          "sample_rate_hz": 24937.65586034913,
+          "strongest_bin_hz": -12353.150327306734
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z-active-02.capture.json",
+          "capture_receipt_sha256": "69701db5178e28b718acc0b38c43a00414919250deed5743a7d9d4a1c4fba36b",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z-active-02.cf32",
+          "cf32_metadata_sha256": "4dec44f0e1eb8ae69c2afacc45e2babba88f4472f1b3f0487935a1a13c77e494",
+          "normalized_peak_cycles_per_sample": -0.492919921875,
+          "relative_iq_rms": 0.1472036639590286,
+          "sample_count": 4096,
+          "sample_rate_hz": 24875.621890547263,
+          "strongest_bin_hz": -12261.689598880597
+        },
+        {
+          "capture_receipt": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z-active-03.capture.json",
+          "capture_receipt_sha256": "ebd54a98cbacc1e4734622f4360bb659adcfd70319358ac70e65b528b05067c0",
+          "cf32_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z-active-03.cf32",
+          "cf32_metadata_sha256": "fe03e74b6df1169ff57f1faa6df23f7ebde43745b39497b4ca24f87979560da4",
+          "normalized_peak_cycles_per_sample": -0.48974609375,
+          "relative_iq_rms": 0.14711580599149,
+          "sample_count": 4096,
+          "sample_rate_hz": 24860.161591050342,
+          "strongest_bin_hz": -12175.16702921069
+        }
+      ],
+      "comparison_file": "evidence/physical/tx/board-a-rx0110-board-b-tx0113-tx-offset-plus4-20261128T2258Z.comparison.json",
+      "comparison_sha256": "b12b5b4db572ca3f3b1e428a97684a4c80a379ab2ff4d02eb549f2a14edefe63",
+      "label": "tx_plus4",
+      "measured_circular_frequency_shift_hz": [
+        4060.892690149626,
+        4111.52246579602,
+        4187.869018023617
+      ],
+      "measured_shift_to_requested_offset_ratio": 1.0525497512437811,
+      "median_measured_circular_frequency_shift_hz": 4111.52246579602,
+      "median_normalized_peak_cycles_per_sample": -0.492919921875,
+      "median_sample_rate_hz": 24875.621890547263,
+      "minimum_active_to_max_baseline_rms_ratio": 15.171511505444798,
+      "requested_frequency_offset_hz": 3906.25,
+      "requested_receiver_pll_offset_units": 0,
+      "requested_transmitter_pll_offset_units": 4
+    }
+  },
+  "limitations": [
+    "PLL API setting is reported configuration; the ESP8266 provides no offset readback here.",
+    "Frequency values are relative IQ_EST baseband bins, not calibrated RF carrier measurements.",
+    "ASK/APWR codes are uncalibrated; no RF power, spectrum, EIRP or compliance measurement was made.",
+    "Baseline and active captures share each receiver setting; ambient RF and gain-state variation are not independently excluded."
+  ],
+  "method": "For each active finite CF32 capture, compute the strongest 4096-point Hann-windowed spectral bin and normalize it by that capture's measured IQ_EST output rate. Compare the normalized bin to the centered median using circular frequency difference, which retains signed shifts across the Nyquist wrap.",
+  "receipt_file": "evidence/physical/tx/pll-offset-rx-tx-screen-20261128.json",
+  "result": "PASS",
+  "schema": "sdr8266-pll-offset-screen-v1"
+}

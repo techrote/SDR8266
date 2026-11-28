@@ -1,0 +1,33 @@
+{
+  "capture": {
+    "file": "evidence/offline/bpsk-fullframe-cfo-20261128T1325Z.cf32",
+    "metadata_file": "evidence/offline/bpsk-fullframe-cfo-20261128T1325Z.cf32.json",
+    "metadata_sha256": "fe822717890aa3f4148c5dba9c36d49aeeb65976583a9a0c54eb4f1992227efd",
+    "sha256": "0d4bbab5d7d50aa8ad789a8f43c5abfd1884677f59f6f30941da58478c15d370"
+  },
+  "channel": {
+    "cfo_hz": 360.0,
+    "phase_rad": 2.5,
+    "seed": 8266,
+    "snr_db": 50.0,
+    "timing_offset_samples": 5
+  },
+  "claim_class": "DERIVED/SIMULATED",
+  "duration_s": 0.044208333333333336,
+  "estimated_cfo_cycles_per_symbol": 0.08999980576079425,
+  "estimated_cfo_hz": 359.999223043177,
+  "frame_valid": true,
+  "mission": "SDR8266-LINK-001",
+  "note": "Synthetic baseband link only; no board or RF was used.",
+  "payload_bytes": 6,
+  "payload_equal": true,
+  "payload_sha256": "0707559d6cfe117a4bf9249b2cafce816de9ada12871dd4f825540d5ea50a67b",
+  "preamble_bit_errors": 0,
+  "receipt_file": "evidence/offline/bpsk-fullframe-cfo-20261128T1325Z.simulation.json",
+  "result": "PASS",
+  "sample_rate_hz": 24000.0,
+  "samples_per_symbol": 6,
+  "sequence": 8266,
+  "software_version": "0.1.0",
+  "timing_offset_recovered_samples": 5
+}

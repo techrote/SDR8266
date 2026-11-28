@@ -1,0 +1,22 @@
+{
+  "claim_class": "PHYSICAL",
+  "device_alias": "Board A",
+  "e4_sample_rate_hz_derived": 511.31279560270997,
+  "endianness": "little",
+  "estimator_channel": 1,
+  "estimator_window_k": 10,
+  "format": "SDR8266-E4U32-v1",
+  "iq_sample_indices": "0, stride, 2*stride, ...",
+  "iq_sample_rate_hz_observed": 2045.2511824108399,
+  "iq_sample_stride": 4,
+  "paired_iq_file": "board-b-to-board-a-rx019-gain-balanced-fixed-03-20261128T191159Z-active-01.cf32",
+  "raw_acquisition_sample_count": 65536,
+  "raw_file": "board-b-to-board-a-rx019-gain-balanced-fixed-03-20261128T191159Z-active-01.e4u32",
+  "raw_register_reads_represented_by_series": 65536,
+  "raw_sha256": "e2c9fb908545c6aa56f91e79b3037f9e53129f4a3795a4cecc4792ee817c0c7e",
+  "register": "0x600005E4",
+  "sample_count": 1024,
+  "sample_decimation": 16,
+  "scale": "raw 32-bit register values; not calibrated RF power",
+  "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
+}

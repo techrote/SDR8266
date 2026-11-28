@@ -1,0 +1,118 @@
+{
+  "active_captures": [
+    "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch05-active-01.capture.json"
+  ],
+  "active_rms_min": 0.024487052075116134,
+  "active_rms_relative": [
+    0.024487052075116134
+  ],
+  "baseline_captures": [
+    "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch05-baseline-01.capture.json"
+  ],
+  "baseline_rms_max": 0.0028795971342885462,
+  "baseline_rms_relative": [
+    0.0028795971342885462
+  ],
+  "claim_class": "PHYSICAL",
+  "comparison_design": "1 interleaved radio-off baseline/active pair",
+  "comparison_order": "radio-off baseline immediately followed by active capture for each pair",
+  "created_utc": "20261128T133155Z",
+  "criterion": "all active-capture estimator RMS values are at least 2x the largest radio-off baseline RMS",
+  "device_alias": "Board A",
+  "minimum_active_to_max_baseline_ratio": 8.50363815949764,
+  "minimum_pairwise_active_to_baseline_rms_ratio": 8.50363815949764,
+  "mission": "SDR8266-TX-001",
+  "pairwise_active_to_baseline_rms_ratios": [
+    8.50363815949764
+  ],
+  "receipt_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch05.comparison.json",
+  "receiver_agc_or_gain_change_excluded": false,
+  "receiver_capture_integrity": "PASS",
+  "receiver_channel": 5,
+  "receiver_sample_count": 2560,
+  "receiver_window_k": 10,
+  "relative_contrast_db": 18.59209544263589,
+  "relative_estimator_rms_contrast": "PASS",
+  "result": "PASS",
+  "scope": "Fixed gated native test-tone command exercised on owner-controlled ESP8266; single-run IQ_EST RMS contrast only. Each baseline/active pair was interleaved; receiver AGC/gain or unrelated channel changes were not independently excluded. ASK/APWR are undocumented codes, not dBm. Firmware-reported shutdown checks passed; ROM TX-clock state has no readback. No calibrated EIRP, spectrum, bandwidth or compliance claim.",
+  "software_version": "0.1.0",
+  "source_channel": 1,
+  "source_controls": [
+    {
+      "arm_command_sent": true,
+      "arm_response": "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed",
+      "configuration": {
+        "absolute_rf_power_measured": false,
+        "apwr_input_code": 0,
+        "ask_code": 63,
+        "band_scope": "2.4 GHz ISM only",
+        "center_frequency_hz": 2412000000,
+        "channel": 1,
+        "pattern": "four 10 ms gated bursts separated by 10 ms gaps",
+        "receiver_channel": 5,
+        "receiver_sample_count": 2560,
+        "receiver_window_k": 10,
+        "sdk_timer_gate_deadline_ms": 100,
+        "tone_code": 0
+      },
+      "device_alias": "Board B",
+      "final_info": {
+        "apwr_code": 0,
+        "ask": 63,
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-toneburst",
+        "flash_bytes": 4194304,
+        "heap_free": 49544,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.1",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "firmware": {
+        "apwr_code": 0,
+        "ask": 63,
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-toneburst",
+        "flash_bytes": 4194304,
+        "heap_free": 50512,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.1",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "start_command_sent": true,
+      "start_response": "TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 analog_scale_return_code=0 measured_rf_power=false",
+      "start_verified": true,
+      "stop_command_sent": true,
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0",
+      "stop_verified": true
+    }
+  ],
+  "source_device_alias": "Board B",
+  "source_stops_verified": true,
+  "tone_signature_independently_classified": false
+}

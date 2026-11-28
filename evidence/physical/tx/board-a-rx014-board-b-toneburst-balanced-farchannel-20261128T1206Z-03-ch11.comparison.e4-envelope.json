@@ -1,0 +1,99 @@
+{
+  "baseline_percentile": 99.0,
+  "captures": [
+    {
+      "capture_duration_s": 0.12241919999999999,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-baseline-01.capture.json",
+      "capture_receipt_sha256": "b9981824e18e1d9addd145c24746abeca461a778e40dd43cfa51c88ee8f4aa50",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-baseline-01.e4u32.json",
+      "metadata_sha256": "15f6fdf608e8843082745ffe9dca752caae4b2389a16c6f1bf6621d020c81831",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-baseline-01.e4u32",
+      "raw_max_u32": 6333237,
+      "raw_mean_u32": 206686.7275390625,
+      "raw_median_u32": 86082.5,
+      "raw_p95_u32": 585114.8999999996,
+      "raw_sha256": "4c78fc754c15d71897c2295518f6c8b5a6468a1dfb1d2ae865688cad5d739009",
+      "role": "baseline",
+      "sample_count": 1024,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0019127999999999999,
+          "peak_raw_u32_window_mean": 1192458.875,
+          "start_s": 0.1013784
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 128,
+      "window_duration_s": 0.0009563999999999999,
+      "window_samples": 8,
+      "windows_above_baseline_percentile": 2,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.12241919999999999,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-active-01.capture.json",
+      "capture_receipt_sha256": "d5129b76346a6f88f9ffdc9c4aca8cd223c3735efefeb03bc51ba8001971179a",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-active-01.e4u32.json",
+      "metadata_sha256": "76413b8faf8147810b19d95f23be8fb44f010e793e5eb2e5411ad611dd04fa8e",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11-active-01.e4u32",
+      "raw_max_u32": 6436300,
+      "raw_mean_u32": 105049.4775390625,
+      "raw_median_u32": 8075.0,
+      "raw_p95_u32": 487959.2499999997,
+      "raw_sha256": "a6f73e778321a64b6fc6919f4badc6693d6a6ac3f513cc43bb1fbb4a955bd064",
+      "role": "active",
+      "sample_count": 1024,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0009563999999999999,
+          "peak_raw_u32_window_mean": 1909789.25,
+          "start_s": 0.066948
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 128,
+      "window_duration_s": 0.0009563999999999999,
+      "window_samples": 8,
+      "windows_above_baseline_percentile": 1,
+      "windows_above_conservative_threshold": 0
+    }
+  ],
+  "claim_class": "DERIVED",
+  "comparison_file": "board-a-rx014-board-b-toneburst-balanced-farchannel-20261128T1206Z-03-ch11.comparison.json",
+  "comparison_sha256": "42eb7b7614c422f841dea5f033dc681b6486538af30526553d0806c3c4b6b371",
+  "conservative_threshold_multiplier": 3.0,
+  "limitations": [
+    "E4 values are raw undocumented register codes, not calibrated energy, RSSI, voltage, amplitude, or RF power.",
+    "A baseline threshold and relative response do not identify a received RF waveform or prove radiated gate timing.",
+    "The peer receiver and internal estimator are not a spectrum analyzer; absolute output, occupied bandwidth, and compliance remain unmeasured."
+  ],
+  "method": "Non-overlapping raw-u32 E4 means; each requested window is rounded to the nearest whole E4 sample count. The shared threshold is the pooled radio-off baseline percentile.",
+  "result": "PASS",
+  "schema": "sdr8266-tx-e4-envelope-analysis-v1",
+  "summary": {
+    "active_capture_count": 1,
+    "active_long_segment_counts": [
+      0
+    ],
+    "active_long_segment_durations_ms": [
+      []
+    ],
+    "active_raw_median_u32_median": 8075.0,
+    "active_to_baseline_raw_median_ratio": 0.09380536113611943,
+    "active_windows_above_conservative_threshold": 0,
+    "baseline_capture_count": 1,
+    "baseline_raw_median_u32_median": 86082.5,
+    "baseline_window_count": 128,
+    "baseline_windows_above_percentile_threshold": 2,
+    "waveform_disposition": "INCONCLUSIVE: the raw E4 series did not resolve four separate 10 ms on-gates with intervening 10 ms gaps"
+  },
+  "thresholds_raw_u32_window_mean": {
+    "conservative_multiple": 3216616.5150000006,
+    "pooled_baseline_percentile": 1072205.5050000001
+  },
+  "window_ms_requested": 1.0
+}

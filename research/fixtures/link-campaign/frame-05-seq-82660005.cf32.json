@@ -1,0 +1,25 @@
+{
+  "capture_mode": "synthetic-bpsk-link-campaign",
+  "case": "bounded-large-cfo",
+  "channel": {
+    "cfo_hz": 600.0,
+    "phase_rad": -2.0,
+    "seed": 8271,
+    "snr_db": 28.0,
+    "timing_offset_samples": 6
+  },
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 0.13358333333333333,
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "payload_bytes": 34,
+  "payload_sha256": "923e38a8b4fc3ff990ce742eb2fab975548261af32601eadc64abd527a5cf6fc",
+  "rf_or_hardware_used": false,
+  "sample_count": 3206,
+  "sample_rate_hz": 24000.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "sequence": 2187722757,
+  "treatment": "normal"
+}

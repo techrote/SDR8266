@@ -1,0 +1,36 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-28T07:32:40Z",
+  "result": "PASS",
+  "scope": "Current experimental firmware assignments after bounded AP-fixture capture and timeout qualification; unique hardware identifiers and private backup digests are withheld.",
+  "board_a": {
+    "device_alias": "Board A",
+    "current_port": "COM21",
+    "firmware": "sdr8266-rx-iqest 0.1.1",
+    "radio": "off",
+    "status_receipt": "board-a-current-rx-20261128T073240Z.json",
+    "firmware_sha256": "5541DC6652A77E18B77596EC6CFD0FAD847BDCC6A17E37097A14E02B4FE2AE5F"
+  },
+  "board_b": {
+    "device_alias": "Board B",
+    "current_port": "COM24",
+    "firmware": "sdr8266-tx-toneburst 0.1.1",
+    "radio": "off",
+    "shutdown_checks_passed": true,
+    "status_receipt": "../tx/board-b-tx-toneburst-status-20261128T073040Z.json",
+    "firmware_sha256": "C958AE81D2EE328EFA504288573A59FC5610B483F02B0BC0F655737C4167A092",
+    "restore_write_hash_verified": true
+  },
+  "completed_experiment": {
+    "temporary_firmware": "sdr8266-ap-fixture 0.1.2",
+    "temporary_image_sha256": "39BA23C333B5265D504B8AB052E13B6928F0007177B3E6678157928005DC6955",
+    "source_session_receipt": "../rx-source/board-b-ap-fixture-session-20261128T072356Z.json",
+    "automatic_timeout_receipt": "../rx-source/board-b-ap-fixture-timeout-20261128T072801Z.json",
+    "restored_to_tx_after_experiment": true
+  },
+  "flash_preservation": {
+    "both_original_4mib_backups_verified_against_private_manifest": true,
+    "backup_files_stored_outside_repository": true,
+    "private_digests_published": false
+  }
+}

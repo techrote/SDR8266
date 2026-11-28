@@ -1,0 +1,21 @@
+{
+  "baud": 921600,
+  "bridge": "CH340 USB-to-UART",
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T052521Z",
+  "data_bits": 8,
+  "device_alias": "Board A",
+  "failure": {
+    "message": "baud transition identity check failed before BENCH start",
+    "type": "TransportSetupError"
+  },
+  "frames_valid": 0,
+  "mission": "SDR8266-FOUND-001",
+  "notes": "Failed or incomplete attempt retained; do not interpret as a throughput measurement.",
+  "physical_payload_test_started": false,
+  "received_payload_bytes": 0,
+  "requested_payload_bytes": 262144,
+  "result": "FAIL",
+  "software_version": "0.1.0",
+  "stop_bits": 2
+}

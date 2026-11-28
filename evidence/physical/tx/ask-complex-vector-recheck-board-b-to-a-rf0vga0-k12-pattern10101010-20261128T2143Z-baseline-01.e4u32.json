@@ -1,0 +1,22 @@
+{
+  "claim_class": "PHYSICAL",
+  "device_alias": "Board A",
+  "e4_sample_rate_hz_derived": 145.692952103442,
+  "endianness": "little",
+  "estimator_channel": 1,
+  "estimator_window_k": 12,
+  "format": "SDR8266-E4U32-v1",
+  "iq_sample_indices": "0, stride, 2*stride, ...",
+  "iq_sample_rate_hz_observed": 582.771808413768,
+  "iq_sample_stride": 4,
+  "paired_iq_file": "ask-complex-vector-recheck-board-b-to-a-rf0vga0-k12-pattern10101010-20261128T2143Z-baseline-01.cf32",
+  "raw_acquisition_sample_count": 65536,
+  "raw_file": "ask-complex-vector-recheck-board-b-to-a-rf0vga0-k12-pattern10101010-20261128T2143Z-baseline-01.e4u32",
+  "raw_register_reads_represented_by_series": 65536,
+  "raw_sha256": "903f9b6f605bcfc5503ebced7f5a2bc7de95b4c82b47180e937ff8ea26b950ed",
+  "register": "0x600005E4",
+  "sample_count": 1024,
+  "sample_decimation": 16,
+  "scale": "raw 32-bit register values; not calibrated RF power",
+  "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
+}

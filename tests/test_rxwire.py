@@ -1,0 +1,567 @@
+import json
+import unittest
+import sys
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+
+from sdr8266.protocol import (Frame, FrameParser, KIND_IQ_CF32,
+                              KIND_IQ_E4_U32, KIND_TRANSPORT, encode_frame)
+from sdr8266.artifacts import append_suffix
+from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
+                            _read_rx_end, capture_rx, parse_rx_begin,
+                            parse_rx_prepared,
+                            decode_e4_energy_frames, decode_iq_estimator_frames)
+
+
+class RxWireTests(unittest.TestCase):
+    def test_prepare_acknowledgment_verifies_fixed_gain_and_legacy_mode(self) -> None:
+        firmware = {
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_capture_rf": 0,
+            "rx_gain_capture_vga": 0,
+        }
+        response = (
+            "RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+            "gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1"
+        )
+        parsed = parse_rx_prepared(response, 1, firmware)
+        self.assertEqual(parsed["gain_profile"], "sp8esa-rf0-vga0")
+        self.assertTrue(parsed["readback_verified"])
+        self.assertIsNone(parsed["pll_offset_units"])
+        offset_firmware = {
+            **firmware,
+            "rx_pll_offset_supported": True,
+            "rx_pll_offset_max_units": 12,
+        }
+        offset_response = response + " pll_offset_units=-4"
+        self.assertEqual(
+            parse_rx_prepared(offset_response, 1, offset_firmware, pll_offset_units=-4)[
+                "pll_offset_units"
+            ],
+            -4,
+        )
+        with self.assertRaisesRegex(ValueError, "was not verified"):
+            parse_rx_prepared(offset_response, 1, offset_firmware, pll_offset_units=4)
+        with self.assertRaisesRegex(ValueError, "does not report fractional-PLL"):
+            parse_rx_prepared(response, 1, firmware, pll_offset_units=4)
+        with self.assertRaisesRegex(ValueError, "not verified"):
+            parse_rx_prepared(response.replace("readback=1", "readback=0"), 1, firmware)
+        agc_firmware = {
+            **firmware,
+            "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
+        }
+        agc_response = (
+            "RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+            "gain_profile=agc gain_state=agc readback=1"
+        )
+        self.assertEqual(
+            parse_rx_prepared(agc_response, 1, agc_firmware, requested_profile="agc"),
+            {"gain_profile": "agc", "gain_state": "agc", "readback_verified": True,
+             "pll_offset_units": None},
+        )
+        with self.assertRaisesRegex(ValueError, "AGC profile was not verified"):
+            parse_rx_prepared(
+                agc_response.replace("gain_state=agc", "gain_state=fixed"),
+                1, agc_firmware, requested_profile="agc",
+            )
+        with self.assertRaisesRegex(ValueError, "does not report support"):
+            parse_rx_prepared(agc_response, 1, firmware, requested_profile="agc")
+        self.assertEqual(
+            parse_rx_prepared(
+                "RX_PREPARED channel=1 window_ms=15000 radio=rx-idle", 1, {},
+            ),
+            {"gain_profile": "not-reported", "readback_verified": False,
+             "pll_offset_units": None},
+        )
+
+    def make_frames(self, cycles: np.ndarray, i: np.ndarray, q: np.ndarray) -> list[Frame]:
+        records = np.empty(cycles.size, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = i
+        records["q"] = q
+        raw = records.tobytes()
+        frames = []
+        for sequence, start in enumerate(range(0, len(raw), 64 * RX_RECORD_DTYPE.itemsize)):
+            payload = raw[start:start + 64 * RX_RECORD_DTYPE.itemsize]
+            frames.extend(FrameParser().feed(encode_frame(KIND_IQ_CF32, sequence, sequence * 100, payload)))
+        return frames
+
+    def make_paired_e4_frames(self, cycles: np.ndarray, i: np.ndarray, q: np.ndarray,
+                              e4: np.ndarray, stride: int = 4) -> list[Frame]:
+        records = np.empty(cycles.size, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = i
+        records["q"] = q
+        frames: list[Frame] = []
+        for block, start in enumerate(range(0, len(records), 64)):
+            iq_block = records[start:start + 64]
+            e4_block = e4[start:start + 64:stride].astype("<u4")
+            timestamp = int(iq_block[0]["cycles"] // 80)
+            parser = FrameParser()
+            frames.extend(parser.feed(encode_frame(
+                KIND_IQ_CF32, block * 2, timestamp, iq_block.tobytes())))
+            parser = FrameParser()
+            frames.extend(parser.feed(encode_frame(
+                KIND_IQ_E4_U32, block * 2 + 1, timestamp, e4_block.tobytes())))
+        return frames
+
+    def test_decodes_signed_iq_and_cycle_counter_wrap(self) -> None:
+        step = 2240
+        cycles = (0xFFFFF000 + np.arange(130, dtype=np.uint64) * step).astype(np.uint32)
+        i = np.linspace(-1200, 1200, cycles.size).round().astype(np.int16)
+        q = np.full(cycles.size, -900, dtype=np.int16)
+        iq, observed_cycles, metrics = decode_iq_estimator_frames(
+            self.make_frames(cycles, i, q), cpu_mhz=80.0, expected_samples=130)
+
+        self.assertEqual(observed_cycles[0], cycles[0])
+        self.assertAlmostEqual(metrics["sample_rate_hz_observed_median"], 80_000_000 / step)
+        self.assertAlmostEqual(iq[0].imag, -900 / 32768.0)
+        self.assertEqual(metrics["intervals_invalid"], 0)
+        self.assertGreaterEqual(metrics["capture_duration_s_from_cycles"], 0)
+
+    def test_decodes_stride_four_e4_series_paired_with_iq_frames(self) -> None:
+        cycles = (np.arange(130, dtype=np.uint64) * 2240).astype(np.uint32)
+        i = np.arange(130, dtype=np.int16)
+        q = (-i).astype(np.int16)
+        e4 = np.arange(130, dtype=np.uint32) * 7
+        frames = self.make_paired_e4_frames(cycles, i, q, e4)
+        decoded_iq, decoded_cycles, metrics = decode_iq_estimator_frames(
+            frames, cpu_mhz=80.0, expected_samples=130)
+        decoded_e4 = decode_e4_energy_frames(
+            frames, expected_samples=33, sample_stride=4)
+
+        self.assertEqual(decoded_iq.size, 130)
+        np.testing.assert_array_equal(decoded_cycles, cycles)
+        np.testing.assert_array_equal(decoded_e4, e4[::4])
+        self.assertEqual(metrics["sample_count"], 130)
+
+    def test_e4_pair_rejects_sequence_or_timestamp_mismatch(self) -> None:
+        cycles = np.arange(64, dtype=np.uint64).astype(np.uint32) * 2240
+        i = np.zeros(64, dtype=np.int16)
+        q = np.zeros(64, dtype=np.int16)
+        e4 = np.arange(64, dtype=np.uint32)
+        frames = self.make_paired_e4_frames(cycles, i, q, e4)
+        bad_sequence = [frames[0], Frame(KIND_IQ_E4_U32, 4, frames[1].device_us, frames[1].payload)]
+        with self.assertRaisesRegex(ValueError, "sequence pairing"):
+            decode_e4_energy_frames(bad_sequence, sample_stride=4)
+        bad_timestamp = [frames[0], Frame(KIND_IQ_E4_U32, 1, frames[1].device_us + 1, frames[1].payload)]
+        with self.assertRaisesRegex(ValueError, "timestamps"):
+            decode_e4_energy_frames(bad_timestamp, sample_stride=4)
+
+    def test_capture_rx_writes_verified_e4_sidecar_for_paired_frames(self) -> None:
+        cycles = np.arange(64, dtype=np.uint64).astype(np.uint32) * 2240
+        i = np.arange(64, dtype=np.int16) - 32
+        q = np.full(64, -7, dtype=np.int16)
+        e4 = np.arange(64, dtype=np.uint32) * 11
+        records = np.empty(64, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = i
+        records["q"] = q
+        timestamp = int(cycles[0] // 80)
+        payloads = (
+            encode_frame(KIND_IQ_CF32, 0, timestamp, records.tobytes()),
+            encode_frame(KIND_IQ_E4_U32, 1, timestamp, e4[::4].astype("<u4").tobytes()),
+        )
+        begin = (
+            b"RX_BEGIN frames=2 sample_count=64 channel=13 k=12 cpu_mhz=80 scale=x64 "
+            b"e4_count=64 e4_mean_u32=346 e4_min_u32=0 e4_max_u32=693 "
+            b"e4_series_count=16 e4_series_stride=4 iq_frames=1 e4_frames=1\r\n"
+        )
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.4",
+            "protocol": 1, "radio": "off", "channel": 0, "max_samples": 4096,
+            "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+            "chip": "ESP8266EX",
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.binary = bytearray()
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode("utf-8") + b"\r\n")
+                elif command == "RX PREPARE 13":
+                    self.lines.append(b"RX_PREPARED channel=13 window_ms=15000 radio=rx-idle\r\n")
+                elif command.startswith("RX CAPTURE "):
+                    self.lines.append(begin)
+                    self.binary.extend(b"".join(payloads) + b"RX_END radio=off\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.binary)
+
+            def read(self, size: int) -> bytes:
+                count = min(size, len(self.binary))
+                result = bytes(self.binary[:count])
+                del self.binary[:count]
+                return result
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "rx-e4-capture"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rx(
+                    "COM21", "Board A", channel=13, sample_count=64, window_k=12,
+                    owned_source_label="owned fixture integration test",
+                    output_prefix=prefix, prepare_receiver=True,
+                )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["frame_stats"]["iq_valid"], 1)
+            self.assertEqual(receipt["frame_stats"]["e4_valid"], 1)
+            np.testing.assert_array_equal(
+                np.fromfile(str(prefix) + ".e4u32", dtype="<u4"), e4[::4])
+            e4_meta = json.loads(Path(str(prefix) + ".e4u32.json").read_text())
+            self.assertEqual(e4_meta["sample_count"], 16)
+            self.assertEqual(e4_meta["iq_sample_stride"], 4)
+            self.assertEqual(e4_meta["raw_sha256"], receipt["e4_series"]["raw_sha256"])
+
+    def test_decimated_capture_requests_the_bounded_device_mode_and_records_raw_count(self) -> None:
+        cycles = (np.arange(64, dtype=np.uint64) * (16 * 2240)).astype(np.uint32)
+        i = np.arange(64, dtype=np.int16) - 32
+        q = np.full(64, 9, dtype=np.int16)
+        e4 = np.arange(16, dtype=np.uint32) * 17 + 3
+        records = np.empty(64, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = i
+        records["q"] = q
+        timestamp = int(cycles[0] // 80)
+        payloads = (
+            encode_frame(KIND_IQ_CF32, 0, timestamp, records.tobytes()),
+            encode_frame(KIND_IQ_E4_U32, 1, timestamp, e4.astype("<u4").tobytes()),
+        )
+        begin = (
+            b"RX_BEGIN frames=2 sample_count=64 channel=1 k=10 cpu_mhz=80 scale=x64 "
+            b"decimation=16 raw_sample_count=1024 e4_count=1024 e4_mean_u32=140 "
+            b"e4_min_u32=3 e4_max_u32=275 e4_series_count=16 e4_series_stride=4 "
+            b"iq_frames=1 e4_frames=1"
+        )
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.10",
+            "protocol": 1, "radio": "off", "channel": 0, "max_samples": 4096,
+            "max_decimation": 16,
+            "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
+            "rx_pll_offset_unit_hz": 976.5625,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
+            "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
+            "rx_gain_state": "agc", "rx_gain_restore_ok": True,
+            "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+            "chip": "ESP8266EX",
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.binary = bytearray()
+                self.commands: list[str] = []
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode("utf-8") + b"\r\n")
+                elif command == "RX PREPARE 1 sp8esa-rf0-vga0 4":
+                    self.lines.append(
+                        b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+                        b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 pll_offset_units=4\r\n"
+                    )
+                elif command == "RX PREPARE 1 agc":
+                    self.lines.append(
+                        b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+                        b"gain_profile=agc gain_state=agc readback=1 pll_offset_units=0\r\n"
+                    )
+                elif command.startswith("RX CAPTURE_DECIMATED 1 64 10 16"):
+                    offset = int(command.rsplit(" ", 1)[1]) if command.count(" ") == 6 else 0
+                    self.lines.append(begin + f" pll_offset_units={offset}\r\n".encode("ascii"))
+                    self.binary.extend(b"".join(payloads) + b"RX_END radio=off\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.binary)
+
+            def read(self, size: int) -> bytes:
+                count = min(size, len(self.binary))
+                result = bytes(self.binary[:count])
+                del self.binary[:count]
+                return result
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "rx-decimated"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=10,
+                    owned_source_label="synthetic integration fixture",
+                    output_prefix=prefix, prepare_receiver=True, decimation=16,
+                    pll_offset_units=4,
+                )
+            self.assertIn("RX PREPARE 1 sp8esa-rf0-vga0 4", fake.commands)
+            self.assertIn("RX CAPTURE_DECIMATED 1 64 10 16 4", fake.commands)
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["firmware"]["version"], "0.1.10")
+            self.assertEqual(receipt["requested_pll_offset_units"], 4)
+            self.assertEqual(receipt["reported_pll_offset_units"], 4)
+            self.assertEqual(receipt["receiver_preparation"], {
+                "gain_profile": "sp8esa-rf0-vga0", "rf_gain_code": 0,
+                "vga_gain_code": 0, "readback_verified": True,
+                "pll_offset_units": 4,
+            })
+            self.assertEqual(receipt["sample_decimation"], 16)
+            self.assertEqual(receipt["raw_acquisition_sample_count"], 1024)
+            self.assertAlmostEqual(receipt["measurements"]["sample_rate_hz_observed_median"],
+                                   80_000_000 / (16 * 2240))
+            sidecar = json.loads(Path(str(prefix) + ".e4u32.json").read_text())
+            self.assertEqual(sidecar["raw_acquisition_sample_count"], 1024)
+            self.assertEqual(sidecar["requested_pll_offset_units"], 4)
+            self.assertEqual(sidecar["raw_register_reads_represented_by_series"], 1024)
+            self.assertIn("mean of 16 raw E4", sidecar["series_value_processing"])
+
+            agc_prefix = Path(temp) / "rx-decimated-agc"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                agc_receipt = capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=10,
+                    owned_source_label="synthetic integration fixture",
+                    output_prefix=agc_prefix, prepare_receiver=True, decimation=16,
+                    gain_profile="agc",
+                )
+            self.assertIn("RX PREPARE 1 agc", fake.commands)
+            self.assertEqual(agc_receipt["result"], "PASS")
+            self.assertEqual(agc_receipt["receiver_gain_profile_requested"], "agc")
+            self.assertTrue(agc_receipt["receiver_prepared_before_capture"])
+            self.assertEqual(agc_receipt["receiver_preparation"], {
+                "gain_profile": "agc", "gain_state": "agc", "readback_verified": True,
+                "pll_offset_units": 0,
+            })
+
+    def test_decimated_rx_begin_requires_matching_raw_iq_and_e4_counts(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=4 sample_count=128 channel=1 k=10 cpu_mhz=80 scale=x64 "
+            b"decimation=4 raw_sample_count=512 e4_count=512 e4_mean_u32=100 "
+            b"e4_min_u32=10 e4_max_u32=190 e4_series_count=32 e4_series_stride=4 "
+            b"iq_frames=2 e4_frames=2\r\n"
+        )
+        self.assertEqual(parsed["decimation"], 4)
+        self.assertEqual(parsed["raw_sample_count"], 512)
+        self.assertEqual(parsed["e4_metrics"]["e4_count"], 512)
+        self.assertIn("mean of 4 raw E4", parsed["e4_metrics"]["series_value_processing"])
+
+        with self.assertRaisesRegex(ValueError, "decimation fields"):
+            parse_rx_begin(
+                b"RX_BEGIN frames=4 sample_count=128 channel=1 k=10 cpu_mhz=80 scale=x64 "
+                b"decimation=4 raw_sample_count=511 e4_count=512 e4_mean_u32=100 "
+                b"e4_min_u32=10 e4_max_u32=190 e4_series_count=32 e4_series_stride=4 "
+                b"iq_frames=2 e4_frames=2\r\n"
+            )
+
+    def test_rejects_wrong_kind_and_incomplete_capture(self) -> None:
+        frame = Frame(KIND_TRANSPORT, 0, 0, b"\0" * RX_RECORD_DTYPE.itemsize)
+        with self.assertRaisesRegex(ValueError, "unexpected frame type"):
+            decode_iq_estimator_frames([frame], 80.0)
+
+        cycles = np.arange(4, dtype=np.uint32) * 100
+        i = np.zeros(4, dtype=np.int16)
+        q = np.zeros(4, dtype=np.int16)
+        with self.assertRaisesRegex(ValueError, "expected 5"):
+            decode_iq_estimator_frames(self.make_frames(cycles, i, q), 80.0, expected_samples=5)
+
+    def test_invalid_capture_request_reports_that_acquisition_did_not_start(self) -> None:
+        with self.assertRaises(RxCaptureAttemptError) as caught:
+            capture_rx("COM21", "Board A", channel=0, sample_count=64, window_k=8,
+                       owned_source_label="", output_prefix="unused")
+        self.assertEqual(caught.exception.stage, "host-validation")
+        self.assertIs(caught.exception.capture_started, False)
+
+    def test_agc_profile_request_fails_before_radio_start_on_legacy_firmware(self) -> None:
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.8",
+            "protocol": 1, "radio": "off", "max_samples": 4096,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0", "chip": "ESP8266EX",
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.commands: list[str] = []
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode("utf-8") + b"\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp, patch(
+            "sdr8266.rxwire.validate_candidate"
+        ), patch("sdr8266.rxwire._connect", side_effect=fake_connect):
+            with self.assertRaises(RxCaptureAttemptError) as caught:
+                capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=10,
+                    owned_source_label="owned fixture", output_prefix=Path(temp) / "agc-unsupported",
+                    gain_profile="agc",
+                )
+        self.assertEqual(caught.exception.stage, "device-identity")
+        self.assertIs(caught.exception.capture_started, False)
+        self.assertEqual(fake.commands, ["INFO"])
+
+    def test_existing_artifact_for_dotted_prefix_is_rejected_before_device_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "receiver.rx-0.1.3"
+            append_suffix(prefix, ".cf32").write_bytes(b"preserve")
+            with patch("sdr8266.rxwire.validate_candidate") as validate:
+                with self.assertRaises(RxCaptureAttemptError) as caught:
+                    capture_rx(
+                        "COM21", "Board A", channel=13, sample_count=64,
+                        window_k=8, owned_source_label="owned test source",
+                        output_prefix=prefix,
+                    )
+            self.assertEqual(caught.exception.stage, "artifact-preflight")
+            self.assertIs(caught.exception.capture_started, False)
+            validate.assert_not_called()
+
+    def test_rx_end_line_is_recovered_when_coalesced_with_last_binary_read(self) -> None:
+        class NoReadNeeded:
+            def readline(self):
+                raise AssertionError("terminal line was already consumed with the final frame")
+
+        wire = bytearray(b"S26B-binary-frame\r\nRX_END radio=off\r\n")
+        verified, line = _read_rx_end(NoReadNeeded(), wire)
+        self.assertTrue(verified)
+        self.assertEqual(line, "RX_END radio=off")
+
+    def test_rx_end_line_can_arrive_after_the_final_binary_read(self) -> None:
+        class DelayedLine:
+            def readline(self):
+                return b"RX_END radio=off\r\n"
+
+        wire = bytearray(b"S26B-binary-frame")
+        verified, line = _read_rx_end(DelayedLine(), wire)
+        self.assertTrue(verified)
+        self.assertEqual(line, "RX_END radio=off")
+        self.assertTrue(wire.endswith(b"RX_END radio=off\r\n"))
+
+    def test_rx_end_line_with_terminator_split_from_final_binary_read(self) -> None:
+        class SplitTerminator:
+            def readline(self):
+                return b"\n"
+
+        wire = bytearray(b"S26B-binary-frame\r\nRX_END radio=off")
+        verified, line = _read_rx_end(SplitTerminator(), wire)
+        self.assertTrue(verified)
+        self.assertEqual(line, "RX_END radio=off")
+        self.assertTrue(wire.endswith(b"RX_END radio=off\n"))
+
+    def test_rx_begin_parses_raw_e4_aggregate_and_rejects_inconsistent_counts(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=64 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
+            b"e4_count=4096 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500\r\n"
+        )
+        self.assertEqual(parsed["channel"], 13)
+        self.assertEqual(parsed["e4_metrics"]["e4_mean_raw_u32"], 200)
+        self.assertIn("not established", parsed["e4_metrics"]["e4_scale"])
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            parse_rx_begin(
+                b"RX_BEGIN frames=64 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
+                b"e4_count=4095 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500\r\n"
+            )
+
+    def test_rx_begin_parses_stride_four_e4_frame_series(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=128 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
+            b"e4_count=4096 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500 "
+            b"e4_series_count=1024 e4_series_stride=4 iq_frames=64 e4_frames=64 "
+            b"pll_offset_units=-4\r\n"
+        )
+        self.assertEqual(parsed["frames"], 128)
+        self.assertEqual(parsed["iq_frames"], 64)
+        self.assertEqual(parsed["e4_frames"], 64)
+        self.assertEqual(parsed["e4_series_count"], 1024)
+        self.assertEqual(parsed["e4_series_stride"], 4)
+        self.assertEqual(parsed["pll_offset_units"], -4)
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            parse_rx_begin(
+                b"RX_BEGIN frames=128 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
+                b"e4_count=4096 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500 "
+                b"e4_series_count=1024 e4_series_stride=3 iq_frames=64 e4_frames=64\r\n"
+            )
+
+    def test_rx_begin_keeps_legacy_capture_format(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=16 sample_count=1024 channel=13 k=12 cpu_mhz=80 scale=x64\r\n"
+        )
+        self.assertIsNone(parsed["e4_metrics"])
+        self.assertIsNone(parsed["pll_offset_units"])
+        self.assertEqual(parsed["records_per_frame"], 64)
+
+
+if __name__ == "__main__":
+    unittest.main()

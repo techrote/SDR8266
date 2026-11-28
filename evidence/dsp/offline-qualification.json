@@ -1,0 +1,240 @@
+{
+  "artifacts": {
+    "am_cf32": {
+      "bytes": 192000,
+      "metadata_path": "research/fixtures/am.cf32.json",
+      "path": "research/fixtures/am.cf32",
+      "sample_count": 24000,
+      "sample_rate_hz": 24000.0,
+      "sha256": "086cdff182ac08b1ae63376f33e570db05af20ee22c805adc8dde371c20466b4",
+      "source_class": "synthetic-original"
+    },
+    "cw_cf32": {
+      "bytes": 192000,
+      "metadata_path": "research/fixtures/cw.cf32.json",
+      "path": "research/fixtures/cw.cf32",
+      "sample_count": 24000,
+      "sample_rate_hz": 24000.0,
+      "sha256": "9fdaa44eb498cac2b493113a05b672392b1a16a81f7d98fb1d13dae9ce6d1a76",
+      "source_class": "synthetic-original"
+    },
+    "lsb_cf32": {
+      "bytes": 192000,
+      "metadata_path": "research/fixtures/lsb.cf32.json",
+      "path": "research/fixtures/lsb.cf32",
+      "sample_count": 24000,
+      "sample_rate_hz": 24000.0,
+      "sha256": "6ffab2d47905113e530975082bdb21710eb6c0701ae02292cf25ad018d9d26ab",
+      "source_class": "synthetic-original"
+    },
+    "nfm_cf32": {
+      "bytes": 192000,
+      "metadata_path": "research/fixtures/nfm.cf32.json",
+      "path": "research/fixtures/nfm.cf32",
+      "sample_count": 24000,
+      "sample_rate_hz": 24000.0,
+      "sha256": "5df08ba529f2d0d81230daeb9061f7a482810711162090e2c7c2686b76e4ad86",
+      "source_class": "synthetic-original"
+    },
+    "nfm_reconstructed_wav": {
+      "format": "mono PCM16 WAV",
+      "path": "research/fixtures/nfm-reconstructed.wav",
+      "peak_ceiling_dBFS": -6.0206,
+      "sha256": "c7584b28db2be8994d37123bca37f14b994f8bbb3bd9a047bda1b2576576def1"
+    },
+    "nfm_reference_wav": {
+      "format": "mono PCM16 WAV",
+      "path": "research/fixtures/nfm-reference.wav",
+      "peak_ceiling_dBFS": -6.0206,
+      "sha256": "1dda99053dd1748b8f9a0ec0947ab627859ed128399bf6f0090f6ac7d06083be"
+    },
+    "usb_cf32": {
+      "bytes": 192000,
+      "metadata_path": "research/fixtures/usb.cf32.json",
+      "path": "research/fixtures/usb.cf32",
+      "sample_count": 24000,
+      "sample_rate_hz": 24000.0,
+      "sha256": "3a7455517e4e22ee23c8272ed773f2545b228ff4be9de1687f787f5034d09bdd",
+      "source_class": "synthetic-original"
+    }
+  },
+  "audio_source": {
+    "component_hz": [
+      1000.0,
+      1500.0
+    ],
+    "kind": "two-tone procedural"
+  },
+  "claim_class": "NATIVE-EXECUTED",
+  "fixture_source": "procedurally generated original audio, no radio or recording",
+  "measurement_method": "FIR-delay compensated output; best \u00b13-sample alignment and least-squares gain fit; first/last 512 samples discarded; SNR/RMSE relative to generated reference; not an RF measurement.",
+  "mission": "SDR8266-DSP-001",
+  "modes": {
+    "AM": {
+      "claim_class": "NATIVE-EXECUTED",
+      "fixture_parameters": {
+        "audio_tone_hz": 1000.0,
+        "duration_s": 1.0,
+        "fixture": "procedural-original",
+        "fixture_seed": 8266,
+        "input_audio_peak": 0.8528164427750431,
+        "modulation": "AM",
+        "modulation_index": 0.7,
+        "sample_rate_hz": 24000.0
+      },
+      "quality": {
+        "alignment_lag_samples": 0,
+        "best_fit_gain": 0.8219108287751825,
+        "correlation": 0.9999999150525863,
+        "evaluated_audio_samples": 22912,
+        "evaluated_duration_s": 0.9546666666666667,
+        "filter_delay_samples_trimmed": 64,
+        "processing_elapsed_ms": 5.552799964789301,
+        "rmse_after_gain_fit": 0.0001731562544478988,
+        "snr_db_after_gain_fit": 67.69819788427036
+      }
+    },
+    "CW": {
+      "claim_class": "NATIVE-EXECUTED",
+      "fixture_parameters": {
+        "audio_tone_hz": 1000.0,
+        "duration_s": 1.0,
+        "fixture": "procedural-original",
+        "fixture_seed": 8266,
+        "input_audio_peak": 0.8528164427750431,
+        "keying": "original deterministic 101101 envelope",
+        "modulation": "CW",
+        "sample_rate_hz": 24000.0
+      },
+      "quality": {
+        "alignment_lag_samples": 0,
+        "best_fit_gain": 0.9995067184225179,
+        "correlation": 0.9997399487804047,
+        "evaluated_audio_samples": 22912,
+        "evaluated_duration_s": 0.9546666666666667,
+        "filter_delay_samples_trimmed": 64,
+        "processing_elapsed_ms": 6.927700014784932,
+        "rmse_after_gain_fit": 0.010694863093091441,
+        "snr_db_after_gain_fit": 32.83741675536146
+      }
+    },
+    "LSB": {
+      "claim_class": "NATIVE-EXECUTED",
+      "fixture_parameters": {
+        "audio_tone_hz": 1000.0,
+        "duration_s": 1.0,
+        "fixture": "procedural-original",
+        "fixture_seed": 8266,
+        "input_audio_peak": 0.8528164427750431,
+        "modulation": "SSB",
+        "sample_rate_hz": 24000.0,
+        "sideband": "LSB"
+      },
+      "quality": {
+        "alignment_lag_samples": 0,
+        "best_fit_gain": 1.0013415275347697,
+        "correlation": 0.9999999150525867,
+        "evaluated_audio_samples": 22912,
+        "evaluated_duration_s": 0.9546666666666667,
+        "filter_delay_samples_trimmed": 64,
+        "opposite_sideband_to_desired_dBc": -309.006295054397,
+        "processing_elapsed_ms": 6.239600013941526,
+        "rmse_after_gain_fit": 0.0002109578585178851,
+        "snr_db_after_gain_fit": 67.69819788426963
+      }
+    },
+    "NFM": {
+      "claim_class": "NATIVE-EXECUTED",
+      "fixture_parameters": {
+        "audio_tone_hz": 1000.0,
+        "deviation_hz": 1500.0,
+        "duration_s": 1.0,
+        "fixture": "procedural-original",
+        "fixture_seed": 8266,
+        "input_audio_peak": 0.8528164427750431,
+        "modulation": "NFM",
+        "sample_rate_hz": 24000.0
+      },
+      "quality": {
+        "alignment_lag_samples": 0,
+        "best_fit_gain": 1.174158326821689,
+        "correlation": 0.9999999150525861,
+        "evaluated_audio_samples": 22912,
+        "evaluated_duration_s": 0.9546666666666667,
+        "filter_delay_samples_trimmed": 64,
+        "processing_elapsed_ms": 6.155800016131252,
+        "rmse_after_gain_fit": 0.00024736607778271506,
+        "snr_db_after_gain_fit": 67.69819788427027
+      }
+    },
+    "USB": {
+      "claim_class": "NATIVE-EXECUTED",
+      "fixture_parameters": {
+        "audio_tone_hz": 1000.0,
+        "duration_s": 1.0,
+        "fixture": "procedural-original",
+        "fixture_seed": 8266,
+        "input_audio_peak": 0.8528164427750431,
+        "modulation": "SSB",
+        "sample_rate_hz": 24000.0,
+        "sideband": "USB"
+      },
+      "quality": {
+        "alignment_lag_samples": 0,
+        "best_fit_gain": 1.0013415275347697,
+        "correlation": 0.9999999150525867,
+        "evaluated_audio_samples": 22912,
+        "evaluated_duration_s": 0.9546666666666667,
+        "filter_delay_samples_trimmed": 64,
+        "opposite_sideband_to_desired_dBc": -305.5031477750138,
+        "processing_elapsed_ms": 7.54150003194809,
+        "rmse_after_gain_fit": 0.0002109578585178851,
+        "snr_db_after_gain_fit": 67.69819788426963
+      }
+    }
+  },
+  "quality_gates": {
+    "AM": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_dB": true
+    },
+    "CW": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_dB": true
+    },
+    "LSB": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_dB": true
+    },
+    "NFM": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_dB": true
+    },
+    "USB": {
+      "correlation_ge_0_98": true,
+      "snr_ge_20_dB": true
+    }
+  },
+  "requested_duration_s": 1.0,
+  "result": "PASS",
+  "sample_rate_hz": 24000.0,
+  "tone_hz": 1000.0,
+  "wav_independent_parse": {
+    "nfm-reconstructed.wav": {
+      "channels": 1,
+      "duration_s": 0.9973333333333333,
+      "frames": 23936,
+      "sample_rate_hz": 24000,
+      "sample_width_bytes": 2,
+      "sha256": "c7584b28db2be8994d37123bca37f14b994f8bbb3bd9a047bda1b2576576def1"
+    },
+    "nfm-reference.wav": {
+      "channels": 1,
+      "duration_s": 1.0,
+      "frames": 24000,
+      "sample_rate_hz": 24000,
+      "sample_width_bytes": 2,
+      "sha256": "1dda99053dd1748b8f9a0ec0947ab627859ed128399bf6f0090f6ac7d06083be"
+    }
+  }
+}

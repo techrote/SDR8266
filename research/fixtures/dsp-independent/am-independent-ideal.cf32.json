@@ -1,0 +1,25 @@
+{
+  "capture_mode": "replay",
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 1.0,
+  "fixture": "analytic-oracle-not-project-modulator",
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "mode": "AM",
+  "rf_or_hardware_used": false,
+  "sample_count": 24000,
+  "sample_rate_hz": 24000.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "source_parameters": {
+    "audio_peak": 0.7937764430189446,
+    "carrier_amplitude": 1.0,
+    "modulation_index": 0.7,
+    "oracle": "independent closed-form construction; no fixtures.make_fixture or *_modulate call",
+    "tone_frequencies_hz": [
+      600.0,
+      1400.0
+    ]
+  }
+}

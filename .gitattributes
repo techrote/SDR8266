@@ -1,0 +1,2 @@
+# Preserve exact capture and receipt bytes for evidence hashes.
+evidence/** -text

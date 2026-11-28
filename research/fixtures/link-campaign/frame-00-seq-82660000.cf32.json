@@ -1,0 +1,25 @@
+{
+  "capture_mode": "synthetic-bpsk-link-campaign",
+  "case": "positive-cfo-phase-and-timing",
+  "channel": {
+    "cfo_hz": 360.0,
+    "phase_rad": 1.1,
+    "seed": 8266,
+    "snr_db": 32.0,
+    "timing_offset_samples": 3
+  },
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 0.10679166666666666,
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "payload_bytes": 24,
+  "payload_sha256": "1d64add2a6388367c9bc2d1f1b384b069a6ef382cdaaa89771dd103e28613a25",
+  "rf_or_hardware_used": false,
+  "sample_count": 2563,
+  "sample_rate_hz": 24000.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "sequence": 2187722752,
+  "treatment": "normal"
+}

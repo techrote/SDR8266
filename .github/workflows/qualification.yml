@@ -1,0 +1,75 @@
+name: SDR8266 qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install host dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile and test host code
+        run: |
+          python -m compileall -q python tools tests
+          python -m unittest discover -v
+      - name: Run offline link and transmitter model
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          python tools/qualify_offline.py "dist\transmission-link.json"
+      - name: Run multi-frame synthetic link campaign
+        run: python tools/qualify_link_campaign.py --output-dir dist --receipt dist/link-campaign.json
+      - name: Run fixed OOK frame and CRC qualification
+        run: python tools/qualify_ask_frame.py --output-dir dist/ask-frame --receipt dist/ask-frame-qualification.json
+      - name: Run independent DSP impairment qualification
+        run: python tools/qualify_dsp_impairments.py --output-dir "dist\dsp-independent" --receipt "dist\dsp-impairment-qualification.json"
+      - name: Verify archived PLL screen offline
+        run: python tools/analyze_pll_offset_screen.py --manifest evidence/physical/tx/pll-offset-foundation-archive.json --output dist/pll-offset-screen-closure-v2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdr8266-host-replay-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Install pinned build frontends
+        run: python -m pip install -r requirements-build.txt
+      - name: Build foundation diagnostic
+        working-directory: specimens/foundation
+        run: pio run
+      - name: Build receive-only IQ_EST candidate
+        working-directory: specimens/rx
+        run: pio run
+      - name: Build bounded owned-source fixture
+        working-directory: specimens/ap-fixture
+        run: pio run
+      - name: Build fail-closed native TX fixed-waveform candidate
+        working-directory: specimens/tx
+        run: pio run
+      - name: Validate images and create receipts
+        run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdr8266-firmware-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,21 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-28T08:36:32.297390+00:00",
+  "device_alias": "Board A",
+  "firmware": {
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 18824,
+    "protocol": 1,
+    "radio": "off",
+    "type": "info",
+    "version": "0.1.1"
+  },
+  "mission": "SDR8266-RX-001",
+  "physical_capture_started": false,
+  "result": "PASS",
+  "rf_stimulus_used": false,
+  "scope": "One-shot firmware identity and startup radio=off report only; no RX capture or RF stimulus."
+}

@@ -1,0 +1,19 @@
+{
+  "audio_tone_hz": 1000.0,
+  "capture_mode": "replay",
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 1.0,
+  "fixture": "procedural-original",
+  "fixture_seed": 8266,
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": 0,
+  "input_audio_peak": 0.8528164427750431,
+  "iq_order": "I,Q",
+  "modulation": "SSB",
+  "sample_count": 24000,
+  "sample_rate_hz": 24000.0,
+  "sample_representation": "interleaved little-endian float32 I,Q",
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "sideband": "LSB"
+}

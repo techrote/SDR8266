@@ -1,0 +1,64 @@
+# ESP8266 and ESP32-S3 receiver comparison
+
+**Issue:** #8
+**Disposition:** PARTIAL — source-scoped physical receiver evidence is indexed and replayable. A matched receiver, workload and transport comparison is NOT-RUN.
+
+## Summary
+
+The ESP8266 candidate produces about 9.44 k IQ_EST window results per second on both supplied boards. Each result is a signed estimator statistic over a 4,096-conversion window at `k=12`; it is not an instantaneous ADC sample. A 1,024-result finite block was framed and delivered without gaps on both boards.
+
+The separate ESP32-S3 receiver capture from the owner's [cyd-diviner Draft/HOLD PR #7](https://github.com/techrote/cyd-diviner/pull/7) produced approximately 125 k signed 8-bit complex values per second at a configured 16 MS/s input rate and decimation 128. Three two-second captures contained 250,126–250,128 indexed samples each, 489 valid IQ transport frames, and no IQ frame errors, gaps or receiver queue drops. These are decimated IQ samples, not ESP8266 estimator windows.
+
+The observed output-rate ratio is not a platform benchmark. The two projects used different RF paths, sample definitions, quantization, transport, source stimulus, channel, gain, board, and acquisition firmware. The data supports a useful distinction: the ESP8266 prototype is a finite narrowband estimator instrument, while the S3 capture is a higher-rate decimated IQ stream. It does not establish calibrated bandwidth, sensitivity, noise figure, or RF performance for either device.
+
+## ESP8266 computational baseline
+
+Foundation diagnostic 0.1.3 ran the same radio-disabled scalar FIR benchmark on Board A and Board B. Board A reported 5,849,224 median float cycles and 472,566 median Q15 cycles, and Board B reported 5,849,222 and 472,566 cycles for the 2,048-output batch (12.378× fewer cycles in Q15), with a 0.354 LSB RMS and 0.963 LSB peak output difference. This establishes same-build repeatability on the two ESP8266 boards. The kernel and its scratch arrays have not been run on an ESP32-S3 target, so there is no cross-family cost or memory ratio. See the [method](COMPUTE-PHYSICAL-TEST.md) and [A/B receipts](../evidence/physical/compute).
+
+## Retained evidence
+
+| Measurement | ESP8266 | ESP32-S3 reference capture |
+|---|---|---|
+| Sample meaning | Signed IQ_EST window statistic; `k=12` averages over 4,096 internal conversions | Decimated signed 8-bit I and negative-Q components |
+| Observed/configured output rate | 9,439.528 estimator results/s on each board | 124,999.4 complex samples/s measured from sample indices and terminal elapsed time; configured 16 MS/s ÷ 128 = 125,000/s |
+| Finite capture | 1,024/1,024 results each; 16/16 framed records; zero CRC errors, gaps or estimated drops | 250,126–250,128 samples each; 489 IQ transport frames; zero CRC errors, sample gaps or target drops |
+| Capture duration | 0.108419 s of estimator acquisition | Approximately 2.001 s per capture |
+| Host transfer | ESP8266 CH340 UART, 92.13 kbit/s framed goodput over about 0.739 s | 500,252–500,256 IQ payload bytes over about 2.001 s; different S3 transport and framing |
+| Stimulus | Role-swapped owned channel-13 standard Wi-Fi beacon; no packet payload decoded | Separate classic-ESP32 carrier-keying experiment, with host-side batch reconstruction |
+| Evidence | [A/B RX report](RX-PHYSICAL-TEST.md), [ESP8266 capture receipts](../evidence/physical/rx) | [Pinned PR dataset summary](https://github.com/techrote/cyd-diviner/blob/771064d419c4391f8252a31107606f4a801e8186/evidence/SDR-PROOF.md), [S3 capture protocol](https://github.com/techrote/cyd-diviner/blob/771064d419c4391f8252a31107606f4a801e8186/tools/perf/SDR.md) |
+
+The S3 23 ksymbol/s digital-link result is a separate experiment: three finite runs recovered 15 of 16 source frames each, with zero errors in 3,840 compared payload bits per run. That conditional payload result does not count the missing frame as correct, and it is neither an ESP8266 result nor continuous audio playback. The owner's pinned report records this denominator and failure scope explicitly.
+
+The S3 capture at the higher configured decimated rate of 250 k complex samples/s did **not** deliver a gap-free stream: its first calibration run had 255,009 valid samples, 245,248 missing indexed samples and 450 sample-gap events over about two seconds. This retained negative run is why an input sample-rate setting must not be reported as host-delivered throughput.
+
+## Cross-project replay
+
+`python tools/sdr8266.py import-s3-i8` imports a clean S3 indexed file into the workbench's CF32 format. It reads the paired integrity and erasure receipts, verifies the finite boundary, rates, frame integrity, sample count and zero-gap condition, converts signed 8-bit `I,-Q` into canonical `I,Q`, and records hashes of every source file. It rejects indexed files containing host-inserted gap placeholders, so those zeros cannot silently become apparent RF silence.
+
+To replay the pinned clean first repetition after downloading and extracting the external physical capture archive:
+
+```powershell
+$captureRoot = 'C:\path\to\sdr-framed-23k-01'
+python tools/sdr8266.py import-s3-i8 `
+  --input "$captureRoot\s001_1\iq-indexed.i8" `
+  --integrity "$captureRoot\s001_1\iq-integrity.json" `
+  --erasures "$captureRoot\s001_1\iq-erasures.json" `
+  --output "$env:TEMP\esp32s3-framed-23k-01.cf32"
+python tools/sdr8266.py analyze "$env:TEMP\esp32s3-framed-23k-01.cf32" --fft-size 250126
+python tools/sdr8266.py workbench
+```
+
+Use **Open IQ…** in the Windows workbench to load the converted file. The conversion from the external capture and full-record native analysis passed on the local copy. Its raw source hash, paired integrity/erasure hashes, converted CF32 hash and analysis hash are recorded in [the comparison receipt](../evidence/comparison/esp8266-vs-esp32s3-20261128.json). The source physical archive is deliberately not duplicated in this repository; its SHA-256 is recorded in that receipt. A downloaded copy should be checked against the recorded source hash before import.
+
+The pinned external project also uses the GPL-3.0 ESPARGOS receiver backend for this S3 path. This repository imports only indexed numeric samples and metadata; it does not import or modify that firmware or its dependency.
+
+## Open comparison gates
+
+- **Same-stimulus receiver response:** NOT-RUN. The captures differ in source, RF path, band channel, gain, and receiver architecture; current relative levels cannot be compared.
+- **Host transport:** measured separately, but not matched. ESP8266 uses CH340 UART; the S3 dataset uses its own host link and IQ framing.
+- **Useful RF bandwidth and sensitivity:** NOT-RUN for a calibrated matched setup. Decimation arithmetic is not measured RF bandwidth.
+- **ESP8266 compute replication:** PASS for the same 17-tap scalar FIR on both boards; see the on-target measurements above.
+- **Cross-family DSP compute and memory:** NOT-RUN. The kernel and equivalent memory accounting need to be executed on the S3 target under its own pinned build; no ESP8266-versus-S3 cycle/RAM ratio is asserted.
+- **Audio:** separate source-recovery results exist for the S3 finite digital link and synthetic DSP tests exist for ESP8266; there is no matched audio stimulus or continuous on-device reconstruction.
+
+Next work for #8 is to run the same deterministic fixed-point kernel and equivalent memory accounting on the S3 target, then compare separately measured cost. Any physical receiver comparison needs a shared known stimulus and calibrated or explicitly relative acquisition procedure.
