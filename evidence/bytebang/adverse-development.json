@@ -101,6 +101,13 @@
       "correction": "Fit line period globally over independently measured normal-sync edge ordinals, retaining the original final residue tolerance and missing-sync/field criteria.",
       "regression": "tests/bytebang/test_decoder.py: exact profile at frames0/7/23, and rejection of a sync shifted by12bits; all90 integration cases pass.",
       "physical_effect": "None; software decoder only"
+    },
+    {
+      "id": "WINDOWS-SERIAL-FIXTURE-POLL-COUNT",
+      "observed": "Windows host CI at05508adb failed two newly added finite-run fixtures; Linux passed. The flat fake reply queue assumed a single100ms poll and exposed a future STOP acknowledgement before STOP was sent.",
+      "run": "https://github.com/techrote/SDR8266/actions/runs/46160182574",
+      "correction": "Use command-responsive finite-run serial fixtures supporting any number of STATUS polls; exercise multiple polls explicitly. Production state/progress/stop gates and all assertions remain unchanged.",
+      "evidence_boundary": "This was a host test-fixture defect. No physical run occurred and no firmware source changed."
     }
   ]
 }

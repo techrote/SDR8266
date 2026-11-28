@@ -2,6 +2,7 @@ from pathlib import Path
 import json
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 from bytebang.device import DeviceClient, DeviceError, _bounded_command
@@ -22,6 +23,48 @@ class FakeSerial:
 
 def response(command="INFO", **kwargs):
     return dict(protocol="BYTEBANG/1", command=command, ok=True, **kwargs)
+
+
+class FiniteRunSerial(FakeSerial):
+    """Reply only after the corresponding command, for any number of polls.
+
+    A flat preloaded response list would expose a future STOP acknowledgement
+    to an extra STATUS poll. Real firmware does not send that acknowledgement
+    before receiving STOP. Do not assume a host sleep produces one exact poll.
+    """
+    def __init__(self, chip, backend, counter, during, after, *, run_state="RUNNING"):
+        super().__init__([])
+        self.chip, self.backend, self.counter = chip, backend, counter
+        self.during, self.after, self.run_state = during, after, run_state
+        self.stopped = False
+
+    def write(self, data):
+        command = data.decode("ascii").split()[0]
+        if command == "INFO":
+            reply = response(chip=self.chip, backend=self.backend)
+        elif command == "STATUS":
+            reply = response("STATUS", state="STOPPED" if self.stopped else self.run_state,
+                             **{self.counter: self.after if self.stopped else self.during})
+        elif command in ("ARM", "START", "STOP"):
+            if command == "STOP":
+                self.stopped = True
+            reply = response(command)
+        else:
+            raise AssertionError(f"unexpected fixture command {command}")
+        self.replies.append((json.dumps(reply) + "\n").encode("ascii"))
+        return super().write(data)
+
+
+class VirtualClock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        self.now += 0.001
+        return self.now
+
+    def sleep(self, duration):
+        self.now += duration
 
 
 class DeviceTests(unittest.TestCase):
@@ -91,23 +134,25 @@ class DeviceTests(unittest.TestCase):
     def test_no_completed_dma_is_not_success(self):
         for counter in (None, 0, True):
             with self.subTest(counter=counter):
-                wire = FakeSerial([response(chip="ESP32-S3", backend="I2S-DMA"), response("ARM"), response("START"),
-                    response("STATUS", state="STOPPED", dma_completions=counter), response("STOP"),
-                    response("STATUS", state="STOPPED", dma_completions=counter)])
-                with self.assertRaises(DeviceError) as caught:
-                    DeviceClient(wire).run(100, expected_chip="ESP32-S3", expected_backend="I2S-DMA", allow_digital_stream=True)
+                wire = FiniteRunSerial("ESP32-S3", "I2S-DMA", "dma_completions", counter, counter,
+                                       run_state="STOPPED")
+                clock = VirtualClock()
+                with mock.patch("bytebang.device.time.sleep", clock.sleep), self.assertRaises(DeviceError) as caught:
+                    DeviceClient(wire, clock=clock).run(100, expected_chip="ESP32-S3", expected_backend="I2S-DMA", allow_digital_stream=True)
                 self.assertIn("completed-DMA", caught.exception.receipt["stop_error"])
 
     def test_completed_work_and_verified_stop_are_retained(self):
         for chip, backend, key in (("ESP8266", "I2S-SLC-INTERNAL", "lines_completed"),
                                    ("ESP32-S3", "SPI-DMA", "dma_completions")):
             with self.subTest(backend=backend):
-                wire = FakeSerial([response(chip=chip, backend=backend), response("ARM"), response("START"),
-                    response("STATUS", state="RUNNING", **{key: 2}), response("STOP"),
-                    response("STATUS", state="STOPPED", **{key: 3})])
-                receipt = DeviceClient(wire).run(100, expected_chip=chip, expected_backend=backend, allow_digital_stream=True)
+                wire = FiniteRunSerial(chip, backend, key, 2, 3)
+                clock = VirtualClock()
+                with mock.patch("bytebang.device.time.sleep", clock.sleep):
+                    receipt = DeviceClient(wire, clock=clock).run(100, expected_chip=chip, expected_backend=backend,
+                                                                 allow_digital_stream=True, poll_interval=0.01)
                 self.assertEqual(receipt["completed_work"]["count"], 3)
                 self.assertEqual(receipt["physical_waveform_observation"], "NOT_RUN")
+                self.assertGreater(len(receipt["samples"]), 1)
 
     def test_unknown_or_missing_run_state_rejected(self):
         for state in (None, "ARMED", "UNKNOWN"):
