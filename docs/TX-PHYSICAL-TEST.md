@@ -225,4 +225,4 @@ Reproduce with the default pinned virtual environment and a fresh output prefix 
 .\.venv\Scripts\python.exe tools/analyze_tx_e4_envelope.py evidence/physical/tx/<fresh-prefix>.comparison.json
 ```
 
-The 2,560-result capture is useful for observing the receiver estimator response within the nominal SDK interval; it does not prove that SDK timing is a hard RF deadline. No absolute RF power, spectrum, occupied bandwidth, EIRP or compliance measurement was made.
+The 2,560-result capture is useful for observing the receiver estimator response within the nominal SDK interval; it does not prove that SDK timing is a hard RF deadline. No absolute RF power, spectrum, occupied bandwidth, EIRP or compliance measurement was made. Host qualification passes 80 tests, and the timed-capture implementation passed hosted Windows plus all four ESP8266 firmware builds on [run 46140111738](https://github.com/techrote/SDR8266/actions/runs/46140111738).
