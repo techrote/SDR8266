@@ -252,6 +252,8 @@ def capture_custom_toneburst_comparison(
     repeats: int = 3,
 ) -> dict[str, Any]:
     """Capture paired radio-off baselines and fixed short bursts on two boards."""
+    if source_alias.casefold() == receiver_alias.casefold():
+        raise ValueError("TX source and receiver must use distinct board aliases")
     if source_port.casefold() == receiver_port.casefold():
         raise ValueError("TX source and receiver must use distinct serial ports")
     if not 1 <= repeats <= 3:

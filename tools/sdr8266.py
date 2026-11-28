@@ -346,7 +346,7 @@ def command_rx_channel_response(args: argparse.Namespace) -> int:
 
 def command_tx_fixture(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" / f"board-b-tx-toneburst-{args.action}-{now}.json"
+    output = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" / f"board-{args.board.lower()}-tx-toneburst-{args.action}-{now}.json"
     try:
         receipt = operate_tx_fixture(args.port, f"Board {args.board}", args.action)
         receipt["created_utc"] = now
@@ -403,7 +403,9 @@ def command_tx_active_estop(args: argparse.Namespace) -> int:
 
 def command_tx_toneburst_test(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" / f"board-a-rx-board-b-toneburst-ch1-{now}"
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "tx" / (
+        f"board-{args.board.lower()}-rx-board-{args.source_board.lower()}-toneburst-ch1-{now}"
+    )
     try:
         receipt = capture_custom_toneburst_comparison(
             source_port=args.source_port,
@@ -713,10 +715,10 @@ def build_parser() -> argparse.ArgumentParser:
     rx_response.add_argument("--output", help="experiment prefix; existing evidence is never overwritten")
     rx_response.set_defaults(func=command_rx_channel_response)
 
-    tx = sub.add_parser("tx-fixture", help="verify or emergency-stop the fixed Board B TX specimen")
-    tx.add_argument("--board", choices=("B",), required=True,
-                    help="the fixed TX specimen is assigned to Board B")
-    tx.add_argument("--port", required=True, help="Board B's current CH340 port")
+    tx = sub.add_parser("tx-fixture", help="verify or emergency-stop a fixed TX specimen on either ESP8266 board")
+    tx.add_argument("--board", choices=("A", "B"), required=True,
+                    help="board currently running the fixed TX specimen")
+    tx.add_argument("--port", required=True, help="TX board's current CH340 port")
     tx.add_argument("--action", choices=("status", "estop"), required=True)
     tx.add_argument("--output", help="write a sanitized physical status/stop receipt")
     tx.set_defaults(func=command_tx_fixture)
@@ -725,22 +727,22 @@ def build_parser() -> argparse.ArgumentParser:
         "tx-active-estop",
         help="run one fixed burst and immediately queue TX ESTOP to exercise active shutdown",
     )
-    tx_stop.add_argument("--board", choices=("B",), required=True,
-                         help="the fixed TX specimen is assigned to Board B")
-    tx_stop.add_argument("--port", required=True, help="Board B's current CH340 port")
+    tx_stop.add_argument("--board", choices=("A", "B"), required=True,
+                         help="board currently running the fixed TX specimen")
+    tx_stop.add_argument("--port", required=True, help="TX board's current CH340 port")
     tx_stop.add_argument("--output", help="write the single-run physical stop receipt")
     tx_stop.set_defaults(func=command_tx_active_estop)
 
     tx_test = sub.add_parser(
         "tx-toneburst-test",
-        help="compare Board A RX baselines with Board B's fixed, bounded 2412 MHz toneburst",
+        help="compare one ESP8266 receiver with the other board's fixed, bounded 2412 MHz toneburst",
     )
-    tx_test.add_argument("--board", choices=("A",), required=True,
-                         help="the receiver candidate is assigned to Board A")
-    tx_test.add_argument("--port", required=True, help="Board A's current CH340 port")
-    tx_test.add_argument("--source-board", choices=("B",), required=True,
-                         help="the fixed TX specimen is assigned to Board B")
-    tx_test.add_argument("--source-port", required=True, help="Board B's current CH340 port")
+    tx_test.add_argument("--board", choices=("A", "B"), required=True,
+                         help="receiver board alias (must differ from --source-board)")
+    tx_test.add_argument("--port", required=True, help="receiver board's current CH340 port")
+    tx_test.add_argument("--source-board", choices=("A", "B"), required=True,
+                         help="source board running the fixed TX specimen")
+    tx_test.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_test.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
     tx_test.set_defaults(func=command_tx_toneburst_test)

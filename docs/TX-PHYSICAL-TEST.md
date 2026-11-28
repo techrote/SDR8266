@@ -116,6 +116,12 @@ The command below performs three radio-on custom-tone runs on the explicitly nam
 python tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3
 ```
 
+For an independent role-reversed receiver measurement, install the same validated TX 0.1.1 image on Board A and RX 0.1.4 on Board B, reidentify both boards, and use this command. The controller verifies the TX specimen on the source port and the RX protocol on the receiver before capture; board aliases and serial ports must be distinct. The fixed profile and all fail-closed stop checks are unchanged:
+
+```powershell
+python tools/sdr8266.py tx-toneburst-test --board B --port COM24 --source-board A --source-port COM21 --repeats 3
+```
+
 The single-run active-stop qualification is:
 
 ```powershell
