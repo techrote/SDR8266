@@ -2,9 +2,9 @@
 
 **Mission:** `SDR8266-TX-001` (#5)
 **Disposition:** Latest 0.1.1 fixed-profile run PASS for relative estimator-RMS contrast and 3/3 firmware source-stop checks; active-gate stop PASS for 2/2 firmware-observed checks; INCONCLUSIVE for physical pulse timing, calibrated RF output, or compliance.
-**Runs:** 2026-11-28 06:24:19–09:40 UTC
+**Runs:** 2026-11-28 06:24:19–11:25 UTC
 **Source specimens:** `sdr8266-tx-toneburst` 0.1.0 and 0.1.1, Board B
-**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1 and 0.1.3, Board A
+**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1, 0.1.3 and 0.1.4, Boards A and B
 
 ## Fixed test configuration
 
@@ -201,3 +201,28 @@ Receipts: [11:08 comparison](../evidence/physical/tx/board-b-rx-board-a-toneburs
 The roles were then restored with the checksum-verified RX 0.1.4 and TX 0.1.1 images. Final read-only probes report Board A RX 0.1.4 radio off and Board B TX 0.1.1 radio off: [Board A](../evidence/physical/rx/board-a-restored-after-role-reversal-20261128T111109Z.json), [Board B](../evidence/physical/tx/board-b-restored-after-role-reversal-20261128T111128Z.json). The prior versions and the source's fixed fail-closed gate path remain preserved.
 
 The role-reversed controller and alias checks pass 79 pinned host tests; hosted Windows checks, all four ESP8266 firmware builds, image receipt validation and artifact upload passed on [run 46138355854](https://github.com/techrote/SDR8266/actions/runs/46138355854). This remains relative functional receiver evidence, not a compliance or spectrum result.
+
+## Short receiver window inside the TX timer interval
+
+The 4,096-result receive capture used by earlier toneburst runs lasted longer than the TX firmware's nominal 100 ms SDK gate deadline and could not be used to judge timing. The host controller now accepts a bounded `--samples` value from 64 to 4,096 while retaining 4,096 as its default. A 768-result pilot completed in 22.954 ms, as derived from the sparse E4 cadence, and confirmed relative contrast but was too short to span the commanded 70 ms pattern. The follow-up therefore used 2,560 results.
+
+At 2026-11-28 11:24 UTC, Board A / COM21 ran RX IQ_EST 0.1.4 and Board B / COM24 ran TX toneburst 0.1.1. Three interleaved radio-off/active pairs used the same fixed channel-1 / 2412 MHz toneburst profile in the authorized low-power 2.4 GHz ISM scope. The acquisition timebase measured 33,458.804 IQ_EST results/s and 8,364.701 E4 readings/s; each 2,560-result capture covered 76.512 ms. All six IQ/E4 captures passed framing with zero CRC errors, sequence gaps or estimated drops, and source stop/shutdown checks passed 3/3. The stop responses observed `previous_active=0` and `previous_gate_active=0` after the bounded pattern; this was not an active-gate ESTOP trial.
+
+| Pair | Radio-off IQ_EST RMS | Active IQ_EST RMS | Active / baseline |
+|---:|---:|---:|---:|
+| 1 | 0.005298831 | 0.117465885 | 22.168× |
+| 2 | 0.004206319 | 0.118412908 | 28.151× |
+| 3 | 0.004621652 | 0.117103680 | 25.338× |
+
+The conservative minimum-active / maximum-baseline ratio was 22.100× (26.888 dB relative); this remains an uncalibrated IQ_EST peer response, with AGC/gain and absolute signal level uncontrolled. The checksum-verified [E4 envelope analysis](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z.comparison.e4-envelope.json) used 1 ms windows over 240 pooled baseline windows. At the pooled baseline p99 threshold (792,493 raw window-mean units), each active capture produced one contiguous 65.992, 66.948 and 65.992 ms segment, beginning at capture time zero. At the additional 3× threshold, no active windows crossed. Although the measured capture spans the commanded 70 ms pattern, the E4 estimator still does not resolve its four individual 10 ms gates and gaps. Physical waveform timing therefore remains **INCONCLUSIVE**; the approximately matching duration is not independent RF waveform proof. The E4 register remains undocumented and uncalibrated.
+
+The [comparison receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z.comparison.json) links all captures. Final radio-off checks passed: [Board A RX status](../evidence/physical/rx/board-a-after-toneburst-window-20261128T112543Z.json) and [Board B TX status](../evidence/physical/tx/board-b-tx-toneburst-status-20261128T112543Z.json). The shorter 768-result pilot and its separate [comparison](../evidence/physical/tx/board-a-rx014-board-b-toneburst-short-ch1-20261128T1125Z.comparison.json) / [E4 analysis](../evidence/physical/tx/board-a-rx014-board-b-toneburst-short-ch1-20261128T1125Z.comparison.e4-envelope.json) are retained as the acquisition-time sizing step.
+
+Reproduce with the default pinned virtual environment and a fresh output prefix after verifying both devices and idle status:
+
+```powershell
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 2560 --output evidence/physical/tx/<fresh-prefix>
+.\.venv\Scripts\python.exe tools/analyze_tx_e4_envelope.py evidence/physical/tx/<fresh-prefix>.comparison.json
+```
+
+The 2,560-result capture is useful for observing the receiver estimator response within the nominal SDK interval; it does not prove that SDK timing is a hard RF deadline. No absolute RF power, spectrum, occupied bandwidth, EIRP or compliance measurement was made.

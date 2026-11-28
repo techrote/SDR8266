@@ -119,7 +119,7 @@ class TxControlTests(unittest.TestCase):
         self.assertIn(b"TX ESTOP\n", fake.writes)
 
     def run_comparison(self, fake, capture_side_effect, root, repeats=1,
-                       source_board="B", receiver_board="A"):
+                       source_board="B", receiver_board="A", sample_count=4096):
         source_port = "COM21" if source_board == "A" else "COM24"
         receiver_port = "COM21" if receiver_board == "A" else "COM24"
         with patch("sdr8266.txcontrol.validate_candidate"), \
@@ -127,7 +127,7 @@ class TxControlTests(unittest.TestCase):
              patch("sdr8266.txcontrol.capture_rx", side_effect=capture_side_effect):
             return capture_custom_toneburst_comparison(
                 source_port, receiver_port, f"Board {source_board}", f"Board {receiver_board}",
-                root / "tone-test", repeats=repeats)
+                root / "tone-test", repeats=repeats, sample_count=sample_count)
 
     def test_comparison_rejects_same_board_alias_before_serial_io(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -136,6 +136,15 @@ class TxControlTests(unittest.TestCase):
                     capture_custom_toneburst_comparison(
                         "COM21", "COM24", "Board A", "Board A",
                         Path(temp) / "same-board", repeats=1)
+            validate.assert_not_called()
+
+    def test_comparison_rejects_out_of_range_receiver_sample_count_before_serial_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("sdr8266.txcontrol.validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "receiver sample count"):
+                    capture_custom_toneburst_comparison(
+                        "COM24", "COM21", "Board B", "Board A",
+                        Path(temp) / "short-capture", repeats=1, sample_count=63)
             validate.assert_not_called()
 
     def test_comparison_records_reversed_esp8266_roles(self):
@@ -147,22 +156,27 @@ class TxControlTests(unittest.TestCase):
 
         def capture(*_args, **kwargs):
             prefix = Path(kwargs["output_prefix"])
+            samples = kwargs["sample_count"]
+            captured_counts.append(samples)
             value = 0.001 if kwargs.get("before_capture") is None else 0.01
-            write_cf32(append_suffix(prefix, ".cf32"), np.full(4096, value + 0j), 35700.0, {
-                "sample_rate_hz": 35700.0, "duration_s": 4096 / 35700.0,
+            write_cf32(append_suffix(prefix, ".cf32"), np.full(samples, value + 0j), 35700.0, {
+                "sample_rate_hz": 35700.0, "duration_s": samples / 35700.0,
                 "scale": "dimensionless",
             })
             if kwargs.get("before_capture") is not None:
                 kwargs["before_capture"]()
             return {"result": "PASS", "frame_stats": {"crc_errors": 0, "sequence_gaps": 0}}
 
+        captured_counts = []
         with tempfile.TemporaryDirectory() as temp:
             receipt = self.run_comparison(
                 fake, capture, Path(temp), repeats=1,
-                source_board="A", receiver_board="B")
+                source_board="A", receiver_board="B", sample_count=768)
         self.assertEqual(receipt["result"], "PASS")
         self.assertEqual(receipt["source_device_alias"], "Board A")
         self.assertEqual(receipt["device_alias"], "Board B")
+        self.assertEqual(receipt["receiver_sample_count"], 768)
+        self.assertEqual(captured_counts, [768, 768])
 
     def test_fixed_test_starts_only_after_receiver_prepare_and_passes_relative_contrast(self):
         fake = FakeSerial([

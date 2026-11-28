@@ -414,6 +414,7 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
             receiver_alias=f"Board {args.board}",
             output_prefix=prefix,
             repeats=args.repeats,
+            sample_count=args.samples,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -744,6 +745,8 @@ def build_parser() -> argparse.ArgumentParser:
                          help="source board running the fixed TX specimen")
     tx_test.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_test.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
+    tx_test.add_argument("--samples", type=_rx_sample_count, default=4096,
+                         help="receiver IQ_EST results per capture (64..4096)")
     tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
     tx_test.set_defaults(func=command_tx_toneburst_test)
 
