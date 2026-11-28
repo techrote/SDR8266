@@ -16,8 +16,8 @@ from sdr8266.rxwindow import analyze_rx_window_k_screen  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("comparison_json", nargs=6, type=Path,
-                        help="six comparison receipts in balanced order 8,12,10,10,12,8")
+    parser.add_argument("comparison_json", nargs="+", type=Path,
+                        help="six receipts, or twelve for the two complementary balanced orders")
     parser.add_argument("--repository-root", type=Path, default=ROOT,
                         help="root for repository-relative capture links")
     parser.add_argument("--target-duration-ms", type=float, default=40.0)

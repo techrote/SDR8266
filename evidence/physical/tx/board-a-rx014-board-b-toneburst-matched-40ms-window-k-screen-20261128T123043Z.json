@@ -406,6 +406,7 @@
       "ordinal": 1,
       "receiver_agc_or_gain_change_excluded": false,
       "sample_count": 3792,
+      "screen_number": 1,
       "source_stop_verified": true,
       "window_k": 8
     },
@@ -423,6 +424,7 @@
       "ordinal": 2,
       "receiver_agc_or_gain_change_excluded": false,
       "sample_count": 375,
+      "screen_number": 1,
       "source_stop_verified": true,
       "window_k": 12
     },
@@ -440,6 +442,7 @@
       "ordinal": 3,
       "receiver_agc_or_gain_change_excluded": false,
       "sample_count": 1338,
+      "screen_number": 1,
       "source_stop_verified": true,
       "window_k": 10
     },
@@ -457,6 +460,7 @@
       "ordinal": 4,
       "receiver_agc_or_gain_change_excluded": false,
       "sample_count": 1338,
+      "screen_number": 1,
       "source_stop_verified": true,
       "window_k": 10
     },
@@ -474,6 +478,7 @@
       "ordinal": 5,
       "receiver_agc_or_gain_change_excluded": false,
       "sample_count": 375,
+      "screen_number": 1,
       "source_stop_verified": true,
       "window_k": 12
     },
@@ -491,11 +496,12 @@
       "ordinal": 6,
       "receiver_agc_or_gain_change_excluded": false,
       "sample_count": 3792,
+      "screen_number": 1,
       "source_stop_verified": true,
       "window_k": 8
     }
   ],
-  "interpretation": "The estimator-result cadence changes with k. Contrast ratios from two pairs per k are descriptive; the k=10 values were higher in this screen, but this small run does not establish an optimal k or a statistically stable receiver response.",
+  "interpretation": "The estimator-result cadence changes with k. This dataset contains 2 balanced comparisons per k; the contrasts are descriptive; the k=10 values were higher in this screen, but this small run does not establish an optimal k or a statistically stable receiver response.",
   "limitations": [
     "IQ_EST results are windowed estimator outputs, not raw ADC samples or calibrated RF amplitude.",
     "The fixed source uses undocumented ASK/APWR input codes; no absolute RF power, sensitivity, spectrum, or EIRP was measured.",
@@ -503,7 +509,7 @@
     "Two baseline/active comparisons per k are a characterization screen, not a full repeatability study.",
     "Firmware stop readbacks confirm software-visible shutdown state; the ROM TX clock has no readback."
   ],
-  "method": "Balanced k order 8,12,10,10,12,8; one interleaved radio-off baseline/active pair per comparison; sample count chosen per k to target a 40 ms timestamp span. Capture span is summed cycle-counter intervals; N/median-rate duration is recorded separately. Wire and E4 hashes are verified against capture metadata; CF32 length is checked and its digest recorded.",
+  "method": "Balanced k screen(s), one interleaved radio-off baseline/active pair per comparison; sample count chosen per k to target a 40 ms timestamp span. Capture span is summed cycle-counter intervals; N/median-rate duration is recorded separately. Wire and E4 hashes are verified against capture metadata; CF32 length is checked and its digest recorded.",
   "result": "PASS",
   "schema": "sdr8266-rx-window-k-screen-v1",
   "screen_design": {
@@ -524,6 +530,17 @@
       8
     ],
     "pair_count": 6,
+    "screen_count": 1,
+    "screen_orders": [
+      [
+        8,
+        12,
+        10,
+        10,
+        12,
+        8
+      ]
+    ],
     "target_duration_ms": 40.0
   }
 }

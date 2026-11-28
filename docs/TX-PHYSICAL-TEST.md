@@ -388,3 +388,22 @@ if ($comparisons.Count -ne 6) { throw "Expected six comparison receipts; inspect
 .\.venv\Scripts\python.exe tools/analyze_rx_window_k_screen.py @comparisons `
   --output "evidence/physical/tx/rx-window-k-$run.window-k-screen.json"
 ```
+
+### Reverse-balanced repeat and combined result
+
+To check whether the initial k=10 contrast ranking depended on acquisition order, a second six-pair screen used the complementary balanced order **12, 10, 8, 8, 10, 12**. It used the same Board A RX 0.1.4 / Board B fixed TX 0.1.1 assignment, receiver/source channel 1 / 2412 MHz, matched sample counts and bounded stop behavior. All six new comparisons passed; the two new k=12 ratios were 4.176× and 5.088×, k=10 was 29.469× and 31.179×, and k=8 was 23.626× and 23.806×. After this sequence, [Board A](../evidence/physical/rx/board-a-after-reverse-window-k-screen-20261128T124928Z.json) and [Board B](../evidence/physical/tx/board-b-after-reverse-window-k-screen-20261128T124928Z.json) again reported their expected firmware and radio off. Pre-run identity/idle receipts are [here](../evidence/physical/rx/board-a-before-reverse-window-k-screen-20261128T124811Z.json) and [here](../evidence/physical/tx/board-b-before-reverse-window-k-screen-20261128T124811Z.json).
+
+The receipt analyzer accepts both complementary screens together, verifies 24 captures and their linked raw files, and produces the [combined derived report](../evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-window-k-two-screen-20261128T123043Z.json). Across four active/off pairs per k, the median relative RMS contrasts were 20.788× at k=8, 30.324× at k=10 and 7.583× at k=12 (ranges 17.245–23.806×, 26.246–31.552× and 4.176–15.680× respectively). All 24 IQ/E4 captures passed with zero CRC errors, sequence gaps or estimated drops, and all 12 source stops passed. Summed cycle-counter capture spans were 39.929–40.183 ms; the separate N/median-rate estimates were 39.975–40.006 ms.
+
+This confirms only that the k=10 setting had the highest median relative estimator contrast in these four comparisons per setting. It is not a statistically controlled or calibrated comparison: receiver AGC/gain and unrelated channel changes were not excluded, and IQ_EST is not raw ADC I/Q. Do not promote it into an optimum-k, sensitivity, RF power, bandwidth or physical pulse-timing claim. Continue with a characterized known-level RF input if frequency/sensitivity/bandwidth questions are to be measured.
+
+Regenerate the combined receipt from the two archived comparison groups with:
+
+```powershell
+$screen1 = @(Get-ChildItem evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-20261128T123043Z-*.comparison.json | Sort-Object Name | Select-Object -ExpandProperty FullName)
+$screen2 = @(Get-ChildItem evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-k-reverse-20261128T124811Z-*.comparison.json | Sort-Object Name | Select-Object -ExpandProperty FullName)
+if ($screen1.Count -ne 6 -or $screen2.Count -ne 6) { throw "Expected six comparisons from each balanced screen" }
+$comparisons = $screen1 + $screen2
+.\.venv\Scripts\python.exe tools/analyze_rx_window_k_screen.py @comparisons `
+  --output evidence/physical/tx/board-a-rx014-board-b-toneburst-matched-40ms-window-k-two-screen-20261128T123043Z.json
+```

@@ -11,6 +11,8 @@ from typing import Any, Sequence
 
 
 EXPECTED_ORDER = (8, 12, 10, 10, 12, 8)
+ALTERNATE_ORDER = (12, 10, 8, 8, 10, 12)
+VALID_ORDERS = (EXPECTED_ORDER, ALTERNATE_ORDER)
 EXPECTED_SAMPLES = {8: 3792, 10: 1338, 12: 375}
 
 
@@ -165,16 +167,22 @@ def analyze_rx_window_k_screen(comparison_paths: Sequence[str | Path],
     RF power, receiver sensitivity, or the response of the internal estimator.
     """
     root = Path(repository_root).resolve() if repository_root is not None else Path.cwd().resolve()
-    if len(comparison_paths) != len(EXPECTED_ORDER):
-        raise ValueError("exactly six comparison receipts are required for the balanced screen")
+    if len(comparison_paths) not in (6, 12):
+        raise ValueError("six or twelve comparison receipts are required for one or two balanced screens")
     if not math.isfinite(target_duration_ms) or target_duration_ms <= 0:
         raise ValueError("target duration must be finite and positive")
     if not math.isfinite(duration_tolerance_ms) or duration_tolerance_ms < 0:
         raise ValueError("duration tolerance must be finite and non-negative")
 
+    screen_orders = [tuple(
+        EXPECTED_ORDER if index == 0 else ALTERNATE_ORDER
+    ) for index in range(len(comparison_paths) // 6)]
     comparisons: list[dict[str, Any]] = []
     captures: list[dict[str, Any]] = []
-    for ordinal, (reference, expected_k) in enumerate(zip(comparison_paths, EXPECTED_ORDER), start=1):
+    for index, reference in enumerate(comparison_paths):
+        screen_index, within_screen_index = divmod(index, 6)
+        expected_k = screen_orders[screen_index][within_screen_index]
+        ordinal = within_screen_index + 1
         comparison_path = Path(reference).resolve()
         comparison, comparison_bytes = _load_json(comparison_path, "comparison receipt")
         window_k = comparison.get("receiver_window_k")
@@ -206,6 +214,7 @@ def analyze_rx_window_k_screen(comparison_paths: Sequence[str | Path],
         if abs(durations[1] - durations[0]) > duration_tolerance_ms:
             raise ValueError(f"comparison {ordinal}: baseline and active durations do not match")
         comparisons.append({
+            "screen_number": screen_index + 1,
             "ordinal": ordinal,
             "comparison_file": comparison_path.relative_to(root).as_posix(),
             "comparison_sha256": hashlib.sha256(comparison_bytes).hexdigest(),
@@ -222,7 +231,10 @@ def analyze_rx_window_k_screen(comparison_paths: Sequence[str | Path],
         })
 
     order = [comparison["window_k"] for comparison in comparisons]
-    if tuple(order) != EXPECTED_ORDER:
+    actual_screen_orders = [
+        tuple(order[index:index + 6]) for index in range(0, len(order), 6)
+    ]
+    if actual_screen_orders != screen_orders:
         raise ValueError("comparison receipts are not in the required balanced order")
     durations = [capture["duration_ms"] for capture in captures]
     duration_min = min(durations)
@@ -255,13 +267,18 @@ def analyze_rx_window_k_screen(comparison_paths: Sequence[str | Path],
             "contrast_ratio_median": float(statistics.median(ratios)),
             "contrast_ratio_max": max(ratios),
         }
+    contrast_ranking = sorted(
+        (8, 10, 12),
+        key=lambda window_k: by_k[str(window_k)]["contrast_ratio_median"],
+        reverse=True,
+    )
 
     return {
         "schema": "sdr8266-rx-window-k-screen-v1",
         "claim_class": "DERIVED_FROM_PHYSICAL_RECEIPTS",
         "result": "PASS",
         "method": (
-            "Balanced k order 8,12,10,10,12,8; one interleaved radio-off baseline/active pair per comparison; "
+            "Balanced k screen(s), one interleaved radio-off baseline/active pair per comparison; "
             "sample count chosen per k to target a 40 ms timestamp span. Capture span is summed cycle-counter "
             "intervals; N/median-rate duration is recorded separately. "
             "Wire and E4 hashes are verified against capture metadata; CF32 length is checked and its digest recorded."
@@ -269,6 +286,8 @@ def analyze_rx_window_k_screen(comparison_paths: Sequence[str | Path],
         "screen_design": {
             "comparison_count": len(comparisons),
             "pair_count": len(comparisons),
+            "screen_count": len(screen_orders),
+            "screen_orders": [list(item) for item in screen_orders],
             "order": order,
             "target_duration_ms": target_duration_ms,
             "duration_tolerance_ms": duration_tolerance_ms,
@@ -283,12 +302,14 @@ def analyze_rx_window_k_screen(comparison_paths: Sequence[str | Path],
                 capture["duration_ms_from_median_rate"] for capture in captures),
         },
         "by_window_k": by_k,
+        "median_contrast_ranking_by_window_k": list(contrast_ranking),
         "comparisons": comparisons,
         "captures": captures,
         "interpretation": (
-            "The estimator-result cadence changes with k. Contrast ratios from two pairs per k are descriptive; "
-            "the k=10 values were higher in this screen, but this small run does not establish an optimal k "
-            "or a statistically stable receiver response."
+            "The estimator-result cadence changes with k. Median relative-contrast order in this dataset is "
+            f"{','.join(str(item) for item in contrast_ranking)}; there are {len(comparisons) // 3} "
+            "balanced comparisons per k. The observed ranking is descriptive and does not establish an "
+            "optimal k or a statistically stable receiver response."
         ),
         "limitations": [
             "IQ_EST results are windowed estimator outputs, not raw ADC samples or calibrated RF amplitude.",
