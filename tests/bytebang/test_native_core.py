@@ -49,6 +49,9 @@ class NativeCoreTests(unittest.TestCase):
     def test_deadline_wrap_underrun_stop_and_restart(self):
         self.check_case("guard")
 
+    def test_firmware_elapsed_clock_latches_halt_and_wraps(self):
+        self.check_case("clock")
+
 
 if __name__ == "__main__":
     unittest.main()

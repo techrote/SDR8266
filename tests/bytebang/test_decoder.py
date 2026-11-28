@@ -35,6 +35,40 @@ class DecoderTests(unittest.TestCase):
             d=decode_tv(w.packed,w.sample_rate,w.bit_count,64,48)
             self.assertLess(abs(float(d.frame.mean())-value),1)
 
+    def test_custom_tal_clock_fit_uses_full_edge_aperture(self):
+        # At 8 Mbit/s these 80us lines are exactly 640 bits. Frame zero's
+        # modal edge interval is 641; its clipped local cluster averages
+        # 640.5359 and formerly created a false, accumulating lattice error.
+        config=TvConfig(profile="tal",width=96,height=72,sample_rate=8_000_000,
+                        line_us=80,active_start_us=12,active_end_us=76,
+                        active_start_line=20,line_repeat=2,reverse_x=True)
+        for frame in (0,7,23):
+            with self.subTest(frame=frame):
+                w=generate_tv(config,scene="gate",frame_index=frame)
+                d=decode_tv(w.packed,w.sample_rate,w.bit_count,96,72,
+                            active_start_line=20,active_lines=144,
+                            active_start_us=12,active_end_us=76)
+                self.assertEqual(d.diagnostics["line_samples"],640)
+                self.assertEqual(d.diagnostics["total_lines"],192)
+                self.assertEqual(d.diagnostics["status"],"PASS")
+                self.assertEqual(d.diagnostics["missing_normal_sync_lines"],[])
+                self.assertLessEqual(d.diagnostics["sync_jitter_samples"],3)
+                self.assertEqual(d.frame.shape,(72,96))
+
+    def test_global_clock_fit_does_not_hide_shifted_sync(self):
+        config=TvConfig(profile="tal",width=96,height=72,sample_rate=8_000_000,
+                        line_us=80,active_start_us=12,active_end_us=76,
+                        active_start_line=20,line_repeat=2,reverse_x=True)
+        w=generate_tv(config,scene="gate")
+        bits=unpack_bits(w.packed,w.bit_count)
+        # Preserve all samples and the pulse width, but delay one complete
+        # line's waveform by 1.5us. Regression must not excuse this edge.
+        bits[37*640:38*640]=np.roll(bits[37*640:38*640],12)
+        with self.assertRaisesRegex(ValueError,"stable line lattice"):
+            decode_tv(pack_bits(bits),8_000_000,len(bits),96,72,
+                      active_start_line=20,active_lines=144,
+                      active_start_us=12,active_end_us=76)
+
     def test_tampered_sync_and_truncation_fail(self):
         w=generate_tv(TvConfig(width=64,height=48))
         b=unpack_bits(w.packed,w.bit_count)

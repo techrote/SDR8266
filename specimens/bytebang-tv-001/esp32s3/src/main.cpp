@@ -442,7 +442,7 @@ void command(const char *line) {
             running.store(false); worker_done.store(true); stop_requested.store(true);
             ack("START", false, "stream_task_allocation_failed"); return;
         }
-        ack("START", true, "finite_digital_output_started_poll_STATUS"); return;
+        ack("START", true, "finite_digital_output_start_requested_poll_STATUS"); return;
 #endif
     }
     if (!std::strncmp(line, "BENCH ", 6)) {

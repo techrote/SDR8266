@@ -100,6 +100,14 @@ receiver conventions. TAL needs explicit aperture/active-line hints because a
 black image cannot reveal arbitrary custom geometry. A profile hint cannot
 override an inconsistent observed marker.
 
+The current receiver selects ordinary sync pulses between 4.5% and 25% of a
+coarsely recovered line period and rejects low pulses shorter than 0.8 µs as
+pulse-density holes. Some deliberately unusual generator configurations fall
+outside that receiver's acquisition envelope. Generator validation alone does
+not promise decoder lock for every custom TAL timing. The global line-period
+fit uses independently observed normal-sync edge ordinals; final lattice and
+missing-sync checks remain strict even when quantized edge jitter is asymmetric.
+
 Pixels are recovered by area averaging the reconstructed waveform. Wide pixels
 omit the known filter's boundary transient; narrow pixels retain their complete
 aperture and show the resulting bandwidth loss in metrics. The reconstruction

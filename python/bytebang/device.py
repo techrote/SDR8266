@@ -121,6 +121,17 @@ class DeviceClient:
             time.sleep(0.02)
         raise DeviceError("STOP acknowledged but STOPPED state was not verified")
 
+    @staticmethod
+    def check_run_status(status):
+        if status.get("state") == "FAULT":
+            raise DeviceError("device reported a stream fault")
+        if status.get("state") not in ("RUNNING", "STOPPED"):
+            raise DeviceError("device returned an invalid finite-run state")
+        for key in ("last_error", "queue_overflows", "descriptor_errors", "underruns"):
+            value = status.get(key)
+            if value is not None and (type(value) is not int or value != 0):
+                raise DeviceError(f"device stream counter {key} reported {value!r}")
+
     def run(self, duration_ms, *, expected_chip, expected_backend, allow_digital_stream=False,
             config=None, poll_interval=0.1):
         if not allow_digital_stream or not expected_chip or not expected_backend:
@@ -129,9 +140,11 @@ class DeviceClient:
         if not math.isfinite(poll_interval) or not 0.01 <= poll_interval <= 1:
             raise ValueError("poll interval outside bounds")
         receipt = {"source": "LIVE_DEVICE", "evidence_class": "DEVICE_TELEMETRY",
-                   "physical_waveform_observation": "NOT_RUN", "samples": []}
+                   "physical_waveform_observation": "NOT_RUN", "samples": [],
+                   "requested_duration_ms": duration_ms}
         receipt["identity"] = self.identify(expected_chip=expected_chip, expected_backend=expected_backend)
         if config:
+            receipt["configuration_requested"] = config
             receipt["configuration"] = self.configure(**config)
         failure, start = None, self.clock()
         try:
@@ -139,7 +152,9 @@ class DeviceClient:
             receipt["start"] = self.command("START")
             start = self.clock()
             while self.clock() - start < duration_ms / 1000:
-                receipt["samples"].append(self.command("STATUS"))
+                status = self.command("STATUS")
+                receipt["samples"].append(status)
+                self.check_run_status(status)
                 time.sleep(poll_interval)
         except (DeviceError, OSError, KeyboardInterrupt) as exc:
             failure = exc
@@ -147,6 +162,14 @@ class DeviceClient:
         finally:
             try:
                 receipt["stop"] = self.stop()
+                self.check_run_status(receipt["stop"]["status"])
+                key = {"I2S-SLC-INTERNAL": "lines_completed", "I2S-DMA": "dma_completions",
+                       "SPI-DMA": "dma_completions"}.get(expected_backend.upper())
+                progress = receipt["stop"]["status"].get(key) if key else None
+                if type(progress) is not int or progress <= 0:
+                    raise DeviceError("finite run has no positive completed-DMA telemetry")
+                receipt["completed_work"] = {"counter": key, "count": progress,
+                    "scope": "firmware telemetry only; no independent waveform observation"}
             except (DeviceError, OSError) as exc:
                 receipt["stop_error"] = str(exc)
                 if failure is None:

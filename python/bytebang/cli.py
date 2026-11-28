@@ -185,9 +185,85 @@ def audio_command(args):
     emit(result)
 
 
+def chroma_command(args):
+    from .chroma import colour_bars, generate_colour_line, decode_colour_line
+    from .metrics import image_metrics
+    waveform = generate_colour_line(rgb=colour_bars(args.width), sample_rate=args.sample_rate,
+                                    line_index=args.line, frame_index=args.frame,
+                                    encoder=args.encoder, mode=args.mode, word_bits=args.word_bits)
+    # Refuse impossible pixel apertures as configuration errors, rather than
+    # mislabelling them as failed colour acquisition after creating evidence.
+    active = round(62.5e-6*args.sample_rate)-round(10.5e-6*args.sample_rate)
+    shortest_pixel = active//args.width
+    carrier = waveform.metadata["subcarrier_hz"]
+    if shortest_pixel < 8 or shortest_pixel*carrier/args.sample_rate < 1:
+        raise ValueError("colour pixels need at least eight bits and one carrier cycle; reduce --width")
+    args.output.mkdir(parents=True, exist_ok=False)
+    manifest = save_capture(args.output/"waveform", waveform)
+
+    def strip(pixels):
+        expanded = np.repeat(pixels, max(1,320//len(pixels)), axis=0)
+        return np.repeat(expanded[None,:,:],48,axis=0)
+
+    save_image(args.output/"source.png",strip(waveform.source))
+    capture = load_capture(args.output/"waveform")
+    result = {"schema":"bytebang.chroma-experiment/1", "source":"SIMULATION", "evidence_class":"MODELLED",
+              "source_identity":manifest["source_identity"], "mode":args.mode, "encoder":args.encoder,
+              "model_bit_rate":args.sample_rate, "source_pixels":args.width,
+              "waveform_sha256":manifest["waveform_sha256"], "physical_observation":"NOT_RUN",
+              "receiver_colour":"NOT_RUN", "full_pal_colour_framing":"NOT_IMPLEMENTED",
+              "scope":"one digital chrominance line; known nominal carrier and parity, no acquisition PLL",
+              "status_semantics":"ACQUIRED means coefficients recovered, not a colour-fidelity PASS",
+              "waveform_metadata":waveform.metadata}
+    try:
+        decoded,diagnostics = decode_colour_line(capture.packed,int(capture.sample_rate),capture.bit_count,
+                                                width=args.width,line_index=args.line,frame_index=args.frame,
+                                                mode=args.mode,return_diagnostics=True)
+    except ValueError as exc:
+        if str(exc) != "colour burst not acquired":
+            raise
+        result.update(decode_status="NO_BURST", reason=str(exc), rgb_metrics=None,
+                      decoded_image=None, experiment_complete=True)
+    else:
+        save_image(args.output/"decoded.png",strip(decoded))
+        result.update(decode_status="ACQUIRED", decoder=diagnostics,
+                      rgb_metrics=image_metrics(waveform.source[None,:,:],decoded[None,:,:]),
+                      decoded_image="decoded.png", experiment_complete=True)
+    write_json(args.output/"chroma.json",result)
+    emit(result)
+
+
+def palette_command(args):
+    from .chroma import apply_palette
+    capture = load_capture(args.input)
+    config = configuration(args) if args.config else None
+    width = args.width if args.width is not None else (config.width if config else 160)
+    height = args.height if args.height is not None else (config.height if config else 120)
+    decoded = decode_capture(capture,width=width,height=height,
+                             profile=args.profile,config=config)
+    pixels = apply_palette(decoded.frame,args.palette)
+    args.output.mkdir(parents=True,exist_ok=False)
+    save_image(args.output/"monochrome.png",decoded.frame)
+    save_image(args.output/"host-palette.png",pixels)
+    result = {"schema":"bytebang.host-palette/1", "source":"REPLAY", "evidence_class":"MODELLED",
+              "source_identity":source_identity(), "declared_original_source":capture.manifest["source"],
+              "waveform_sha256":capture.manifest["waveform_sha256"], "palette":args.palette,
+              "colour_application":"HOST_ONLY_FALSE_COLOUR", "signal_chrominance_added":False,
+              "waveform_modified":False, "decoder":decoded.diagnostics,
+              "physical_observation":"NOT_RUN", "receiver_colour":"NOT_RUN"}
+    write_json(args.output/"palette.json",result)
+    emit(result)
+
+
 def device_command(args):
     from .device import DeviceClient, DeviceError, open_serial, _bounded_command
     config = None
+    requested_fields = ("config", "profile", "width", "height", "sample_rate", "total_lines", "line_us", "scene", "encoder")
+    configuration_requested = any(getattr(args, key, None) is not None for key in requested_fields)
+    if configuration_requested and args.action not in ("configure", "run"):
+        raise ValueError("configuration options require device configure or device run")
+    scene, encoder = args.scene or "plasma", args.encoder or "sigma-delta"
+    device_configuration = None
     # Every argument and evidence destination is admitted BEFORE opening a port.
     if args.action == "run":
         if not args.allow_digital_stream or not args.expect_chip or not args.expect_backend:
@@ -195,15 +271,24 @@ def device_command(args):
         _bounded_command(f"ARM {args.duration_ms}")
         if args.output is None:
             raise ValueError("live run requires --output for its evidence receipt")
-    if args.action == "configure":
+    if args.action == "configure" or (args.action == "run" and configuration_requested):
         if not args.expect_chip or not args.expect_backend:
             raise ValueError("configure requires --expect-chip and --expect-backend")
         config = configuration(args)
+        from .television import TvConfig
+        defaults = TvConfig(profile=config.profile, width=config.width, height=config.height,
+                            sample_rate=config.sample_rate)
+        host_only = ("line_us", "sync_us", "active_start_us", "active_end_us", "active_start_line",
+                     "line_repeat", "reverse_x", "reverse_y", "word_bits")
+        if config.lines != defaults.lines or any(getattr(config, key) != getattr(defaults, key) for key in host_only):
+            raise ValueError("firmware CONFIG supports default scan geometry only; custom TAL timing, reversal and word size are host-only")
         from .device import FORMATS, SCENES, ENCODERS
-        if args.scene not in SCENES:
+        if scene not in SCENES:
             raise ValueError("scene is not implemented in firmware")
-        _bounded_command(f"CONFIG {FORMATS[config.profile]} {SCENES[args.scene]} {ENCODERS[args.encoder]} "
+        _bounded_command(f"CONFIG {FORMATS[config.profile]} {SCENES[scene]} {ENCODERS[encoder]} "
                          f"{config.width} {config.height} {config.sample_rate}")
+        device_configuration = dict(profile=config.profile, scene=scene, encoder=encoder,
+                                    width=config.width, height=config.height, bitrate=config.sample_rate)
     if args.action == "bench":
         _bounded_command(f"BENCH {args.lines}")
     stream = None
@@ -226,7 +311,7 @@ def device_command(args):
         if args.action == "run":
             result = client.run(args.duration_ms, expected_chip=args.expect_chip,
                                 expected_backend=args.expect_backend,
-                                allow_digital_stream=args.allow_digital_stream)
+                                allow_digital_stream=args.allow_digital_stream, config=device_configuration)
         else:
             identity = client.identify(expected_chip=args.expect_chip, expected_backend=args.expect_backend)
             if args.action == "info":
@@ -234,9 +319,8 @@ def device_command(args):
             elif args.action == "stop":
                 result = {"identity": identity, "stop": client.stop(), "source": "LIVE_DEVICE"}
             elif args.action == "configure":
-                result = {"identity": identity, "configuration": client.configure(
-                    profile=config.profile, scene=args.scene, encoder=args.encoder,
-                    width=config.width, height=config.height, bitrate=config.sample_rate)}
+                result = {"identity": identity, "configuration_requested": device_configuration,
+                          "configuration": client.configure(**device_configuration)}
             else:
                 command = f"BENCH {args.lines}" if args.action == "bench" else args.action.upper()
                 result = {"identity": identity, "response": client.command(command),
@@ -311,9 +395,29 @@ def parser():
     p.add_argument("--encoder", choices=("pwm", "pdm", "sigma-delta"), default="sigma-delta")
     p.add_argument("--output", required=True, type=Path)
     p.set_defaults(function=audio_command)
+    p = sub.add_parser("chroma", help="finite PAL/TAL colour-line model; preserve acquisition and failure evidence")
+    p.add_argument("--mode", choices=("pal", "tal-phase"), default="pal")
+    p.add_argument("--sample-rate", type=int, default=80_000_000, help="model bit clock, not measured hardware rate")
+    p.add_argument("--encoder", choices=("pwm", "pdm", "sigma-delta"), default="sigma-delta")
+    p.add_argument("--word-bits", type=int, choices=(8,16,32), default=8)
+    p.add_argument("--width", type=int, default=8, help="source colour pixels across one active line")
+    p.add_argument("--line", type=int, default=23, help="zero-based nominal PAL line index")
+    p.add_argument("--frame", type=int, default=0, help="continuous subcarrier phase frame index")
+    p.add_argument("--output", required=True, type=Path)
+    p.set_defaults(function=chroma_command)
+    p = sub.add_parser("palette", help="apply explicitly host-only false colour to a checked monochrome capture")
+    p.add_argument("--input", required=True, type=Path)
+    p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--palette", choices=("grayscale", "phosphor", "ember", "ice"), default="phosphor")
+    p.add_argument("--width", type=int)
+    p.add_argument("--height", type=int)
+    p.add_argument("--profile", choices=("auto", "pal625", "pal-progressive", "tal"), default="auto")
+    p.add_argument("--config", type=Path, help="explicit receiver geometry for custom TAL")
+    p.set_defaults(function=palette_command)
     p = sub.add_parser("device", help="query or explicitly run an identified digital-only specimen")
     p.add_argument("action", choices=("info", "status", "stop", "bench", "configure", "run"))
     add_configuration(p)
+    p.set_defaults(scene=None, encoder=None)
     p.add_argument("--port", required=True)
     p.add_argument("--baud", type=int, default=115200)
     p.add_argument("--expect-chip")

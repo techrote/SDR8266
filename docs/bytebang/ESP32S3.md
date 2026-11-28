@@ -51,7 +51,12 @@ pre-renders two whole packed frames in internal DMA-capable RAM and swaps only
 at source-frame boundaries. If rendering is slower than output, the previous
 frame repeats and its repeat counter rises; the output scheduler does not stop
 to wait for a newly rendered visual. This prioritizes stable scheduling over an
-unproven animation rate. Benchmarks report software generation cost including
+unproven animation rate. Each precomputed frame begins with a reset encoder
+state, and repeats replay that packed frame. The portable core supports state
+carry between lines, but this S3 buffering policy does not preserve sigma-delta
+error/PDM phase across independently generated animation frames. This is a
+monochrome candidate limitation, not a phase-continuous colour output claim.
+Benchmarks report software generation cost including
 cooperative yields and checksum work, not pure renderer cycles.
 
 For I2S, requested sample rate is `bit_rate/64`; MCLK is requested at 256 times
@@ -74,7 +79,10 @@ once and rejects stale/missing arms. Resource allocation and first-frame
 rendering happen before output enable. Insufficient internal DMA memory fails
 without starting output. Configuration changes are stopped-only and invalidate
 an existing arm. BENCH also consumes any pending arm before parsing or execution. Invalid arms and malformed/overlong commands also disarm.
-An overlong/nonprintable command requests stop.
+An overlong/nonprintable command requests stop. START acknowledges creation of
+the finite worker, rather than successful peripheral initialization: inspect
+STATUS for last_error, queue_overflows and completion counters. A zero SDK error
+alone does not qualify waveform timing.
 
 The worker checks stop and the finite deadline between driver operations.
 I2S writes wait at most 20 ms; SPI queue/result waits are bounded to 20 ms each.

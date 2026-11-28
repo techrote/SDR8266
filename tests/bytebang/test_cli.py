@@ -88,6 +88,32 @@ class CLITests(unittest.TestCase):
             self.call("render", "--width", 10000, "--output", Path(tmp) / "bad", success=False)
             self.call("tui", "--ticks", -1, success=False)
 
+    def test_custom_geometry_is_not_silently_discarded_by_device_configure(self):
+        from bytebang.cli import main
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "custom.json"
+            config.write_text(json.dumps({"profile": "tal", "width": 64, "height": 48,
+                                           "line_repeat": 2, "reverse_x": True}))
+            with mock.patch("bytebang.device.open_serial") as opened:
+                result = main(["device", "configure", "--port", "COM-never-open", "--config", str(config),
+                               "--expect-chip", "ESP32-S3", "--expect-backend", "I2S-DMA"])
+                self.assertEqual(result, 2)
+                opened.assert_not_called()
+
+    def test_explicit_run_configuration_is_applied_on_the_same_connection(self):
+        from bytebang.cli import main
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch("bytebang.device.open_serial"), mock.patch("bytebang.device.DeviceClient") as client:
+                client.return_value.run.return_value = {"result": "TEST_FIXTURE"}
+                result = main(["device", "run", "--port", "COM-fixture", "--allow-digital-stream",
+                    "--expect-chip", "ESP32-S3", "--expect-backend", "I2S-DMA", "--profile", "tal",
+                    "--scene", "gate", "--encoder", "pdm", "--width", "64", "--height", "48",
+                    "--sample-rate", "4000000", "--output", str(Path(tmp) / "receipt.json")])
+                self.assertEqual(result, 0)
+                config = client.return_value.run.call_args.kwargs["config"]
+                self.assertEqual(config, {"profile": "tal", "scene": "gate", "encoder": "pdm",
+                                          "width": 64, "height": 48, "bitrate": 4000000})
+
 
 if __name__ == "__main__":
     unittest.main()

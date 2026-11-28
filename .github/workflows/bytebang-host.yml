@@ -53,6 +53,6 @@ jobs:
       - name: Portable firmware and S3 parser sanitizers
         run: |
           g++ -std=c++11 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -I specimens/bytebang-tv-001/common tests/bytebang/native/core_checks.cpp -o core-checks
-          for fixture in encoders timing render invalid guard protocol; do ./core-checks "$fixture"; done
+          for fixture in encoders timing render invalid guard protocol clock; do ./core-checks "$fixture"; done
           g++ -std=c++11 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer specimens/bytebang-tv-001/esp32s3/test_protocol.cpp -o s3-protocol
           ./s3-protocol

@@ -16,6 +16,7 @@ extern "C" {
 #include <string.h>
 #include "../../common/bytebang_core.h"
 #include "../../common/bytebang_protocol.h"
+#include "elapsed_clock.h"
 
 using namespace bytebang;
 namespace {
@@ -39,7 +40,8 @@ Scene scene=Scene::PLASMA;
 Encoding encoder=Encoding::PDM;
 EncoderState encoder_state;
 StreamGuard gate;
-uint32_t next_line=0,next_frame=0,start_us=0,elapsed_us=0,render_us=0,max_render_us=0,min_heap=0;
+uint32_t next_line=0,next_frame=0,render_us=0,max_render_us=0,min_heap=0;
+bytebang_esp8266::ElapsedClock elapsed_clock;
 char input[160];size_t input_len=0;bool discard_line=false;
 char reply[1536], output_queue[2048];uint16_t output_read=0,output_write=0;
 uint32_t serial_reply_drops=0;
@@ -61,7 +63,9 @@ void service_output() {
 void IRAM_ATTR halt_dma_isr() {
     I2SC &= ~(I2STXS|I2SRXS);
     SLCRXL |= SLCRXLE; SLCTXL |= SLCTXLE;
-    SLCIE=0;running=false;
+    SLCIE=0;
+    if(running)elapsed_clock.halt(system_get_time());
+    running=false;
 }
 void IRAM_ATTR dma_isr() {
     const uint32_t status=SLCIS;
@@ -91,8 +95,7 @@ void IRAM_ATTR dma_isr() {
 void stop_dma() {
     ETS_SLC_INTR_DISABLE();
     halt_dma_isr();SLCIC=0xffffffffU;
-    if(start_us)elapsed_us=system_get_time()-start_us;
-    start_us=0;gate.stop();
+    elapsed_clock.acknowledge();gate.stop();
 }
 bool fill_slot(unsigned index) {
     const uint32_t before=system_get_time();
@@ -145,10 +148,13 @@ bool start_dma() {
     ETS_SLC_INTR_ATTACH(dma_isr,NULL);
     SLCIE=SLCIRXEOF|SLCIRXDER|SLCITXDER|SLCITXDE|SLCIRXU;
     __asm__ __volatile__("memw" ::: "memory");
-    start_us=system_get_time();elapsed_us=0;stop_us=start_us+gate.duration*1000U;
+    const uint32_t started=system_get_time();
+    elapsed_clock.start(started);stop_us=started+gate.duration*1000U;
     running=true;
     SLCTXL|=SLCTXLS;SLCRXL|=SLCRXLS;
-    ETS_SLC_INTR_ENABLE();I2SC|=I2STXS;
+    // Enable the peripheral before unmasking: a pending fault ISR may halt it,
+    // and no remaining start instruction may undo that halt.
+    I2SC|=I2STXS;ETS_SLC_INTR_ENABLE();
     return true;
 }
 void service_dma() {
@@ -176,7 +182,7 @@ void status(const char *command) {
         emit("{\"protocol\":\"BYTEBANG/1\",\"ok\":true,\"command\":\"%s\",\"source\":\"LIVE_DEVICE\",\"evidence\":\"DEVICE_TELEMETRY\",\"state\":\"RUNNING\",\"backend\":\"I2S-SLC-INTERNAL\",\"gpio_output\":false,\"lines_completed\":%lu,\"underruns\":%lu,\"serial_reply_drops\":%lu}\n",command,(unsigned long)completed,(unsigned long)underruns,(unsigned long)serial_reply_drops);
         return;
     }
-    const uint32_t elapsed=start_us ? system_get_time()-start_us : elapsed_us;
+    const uint32_t elapsed=elapsed_clock.elapsed(system_get_time());
     const uint32_t words=cfg.line_bits/32U;
     emit("{\"protocol\":\"BYTEBANG/1\",\"ok\":true,\"command\":\"%s\",\"source\":\"LIVE_DEVICE\",\"evidence\":\"DEVICE_TELEMETRY\",\"firmware\":\"bytebang-esp8266-%s\",\"chip\":\"ESP8266\",\"backend\":\"I2S-SLC-INTERNAL\",\"state\":\"%s\",\"running\":%s,\"radio\":\"OFF\",\"gpio_output\":false,\"format\":\"%s\",\"scene\":\"%s\",\"encoder\":\"%s\",\"width\":%u,\"height\":%u,\"nominal_bitrate\":%lu,\"line_bits\":%lu,\"total_lines\":%u,\"lines_completed\":%lu,\"bytes_completed\":%lu,\"elapsed_us\":%lu,\"underruns\":%lu,\"descriptor_errors\":%lu,\"expired\":%s,\"heap\":%lu,\"min_heap\":%lu,\"render_us\":%lu,\"max_render_us\":%lu,\"cpu_mhz\":%u,\"cpu_utilisation\":null,\"thermal_c\":null,\"serial_reply_drops\":%lu,\"dma_bytes\":%u,\"digital_output\":\"NOT_RUN\"}\n",
         command,BYTEBANG_FIRMWARE_VERSION,state_name(),running?"true":"false",profile_name(cfg.profile),scene_name(scene),encoding_name(encoder),cfg.width,cfg.height,
@@ -229,7 +235,7 @@ void setup() {
 }
 void loop() {
     service_dma();service_output();
-    if(!running && start_us) {stop_dma();status("EVENT");}
+    if(!running && elapsed_clock.pending) {stop_dma();status("EVENT");}
     if(!running)gate.poll(millis());
     // Bound command work per loop so a large host write cannot starve the DMA feeder.
     for(unsigned count=0;count<16 && Serial.available();++count) {

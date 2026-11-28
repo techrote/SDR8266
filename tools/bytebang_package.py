@@ -27,6 +27,9 @@ def identity():
 
 
 def firmware(args):
+    source_identity = identity()
+    if source_identity["dirty"]:
+        raise RuntimeError("refusing release packaging from a dirty source checkout")
     project = ROOT / "specimens/bytebang-tv-001" / args.project
     build = project / ".pio/build" / args.environment
     target = args.output
@@ -52,7 +55,7 @@ def firmware(args):
     (target / "build-dependencies.txt").write_text(dependencies.stdout, encoding="utf-8")
     receipt = {
         "schema": "bytebang.firmware-build/1", "evidence_class": "COMPILED",
-        "source": identity(), "host": platform.platform(),
+        "source": source_identity, "host": platform.platform(),
         "project": args.project, "environment": args.environment,
         "platformio_frontend": "6.2.0", "build_configuration_sha256": digest(project / "platformio.ini"),
         "images": rows, "device_execution": "NOT_RUN", "digital_output": "NOT_RUN",
@@ -73,13 +76,19 @@ def firmware(args):
 
 
 def host(args):
+    source_identity = identity()
+    if source_identity["dirty"]:
+        raise RuntimeError("refusing release packaging from a dirty source checkout")
     target = args.output
     target.mkdir(parents=True, exist_ok=False)
     # Only tracked source goes into the portable toolkit. No unrelated local files.
     names = subprocess.check_output(["git", "ls-files", "python/bytebang", "tools/bytebang.py",
                                     "tools/bytebang_qualify.py", "tools/bytebang_package.py",
-                                    "requirements-bytebang.txt", "docs/bytebang", "research/bytebang",
-                                    "specimens/bytebang-tv-001/common", "tests/bytebang"],
+                                    "requirements-bytebang.txt", ".gitignore", "docs/bytebang", "research/bytebang",
+                                    "specimens/bytebang-tv-001/common", "tests/bytebang",
+                                    "specimens/bytebang-tv-001/esp8266/src/elapsed_clock.h",
+                                    "specimens/bytebang-tv-001/esp32s3/src/protocol_limits.h",
+                                    "specimens/bytebang-tv-001/esp32s3/test_protocol.cpp"],
                                    cwd=ROOT, text=True).splitlines()
     if not names:
         raise RuntimeError("host source must be committed before delivery packaging")
@@ -87,14 +96,14 @@ def host(args):
     with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED) as bundle:
         provenance = zipfile.ZipInfo("BYTEBANG-SOURCE.json", date_time=(2026, 11, 28, 0, 0, 0))
         provenance.compress_type = zipfile.ZIP_DEFLATED
-        bundle.writestr(provenance, json.dumps(identity(), indent=2, sort_keys=True) + "\n")
+        bundle.writestr(provenance, json.dumps(source_identity, indent=2, sort_keys=True) + "\n")
         for name in sorted(names):
             data = (ROOT / name).read_bytes()
             item = zipfile.ZipInfo(name, date_time=(2026, 11, 28, 0, 0, 0))
             item.compress_type = zipfile.ZIP_DEFLATED
             item.external_attr = 0o644 << 16
             bundle.writestr(item, data)
-    receipt = {"schema": "bytebang.host-package/1", "source": identity(), "files": len(names) + 1,
+    receipt = {"schema": "bytebang.host-package/1", "source": source_identity, "files": len(names) + 1,
                "archive": archive.name, "bytes": archive.stat().st_size, "sha256": digest(archive),
                "requires": "Python 3.12 and requirements-bytebang.txt", "entrypoint": "python tools/bytebang.py --help"}
     (target / "host-package.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")

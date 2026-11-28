@@ -1,5 +1,6 @@
 #include "bytebang_core.h"
 #include "bytebang_protocol.h"
+#include "../../../specimens/bytebang-tv-001/esp8266/src/elapsed_clock.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -108,6 +109,19 @@ static void invalid() {
     assert(!render_line(good,Scene::PLASMA,0,0,Encoding::PDM,st,NULL,sizeof out));
     for(uint8_t b:out)assert(b==0x69);
 }
+static void clock_checks() {
+    bytebang_esp8266::ElapsedClock clock;
+    assert(clock.elapsed(700)==0 && !clock.pending);
+    clock.start(0);assert(clock.active && clock.elapsed(40)==40);
+    clock.halt(70);assert(!clock.active && clock.pending);
+    assert(clock.elapsed(90000)==70);
+    clock.halt(100000);assert(clock.elapsed(120000)==70);
+    clock.acknowledge();assert(!clock.pending && clock.elapsed(130000)==70);
+    clock.start(UINT32_MAX-49U);assert(clock.elapsed(0)==50);
+    clock.halt(100);assert(clock.elapsed(50000)==150);
+    clock.acknowledge();clock.start(60000);assert(clock.elapsed(60002)==2);
+    clock.halt(60003);assert(clock.elapsed(90000)==3);
+}
 static void guard() {
     StreamGuard g;
     assert(!g.start(0));assert(!g.arm(0,99));assert(!g.arm(0,5001));
@@ -174,6 +188,7 @@ int main(int argc,char **argv) {
     else if(!strcmp(argv[1],"render"))render();
     else if(!strcmp(argv[1],"invalid"))invalid();
     else if(!strcmp(argv[1],"guard"))guard();
+    else if(!strcmp(argv[1],"clock"))clock_checks();
     else if(!strcmp(argv[1],"protocol"))protocol();
     else if(!strcmp(argv[1],"benchmark")){benchmark();return 0;}
     else return 2;

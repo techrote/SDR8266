@@ -70,6 +70,24 @@ def decode_tv(packed, sample_rate, bit_count=None, width=160, height=120,
     line = int(round(float(np.mean(cluster))))
     if line <= 0 or not 16 <= line/sample_rate*1e6 <= 256:
         raise ValueError("invalid recovered line clock")
+    normal = (lengths > line*0.045) & (lengths < line*0.25)
+    ns = starts[normal]
+    if len(ns) < 12:
+        raise ValueError("too few horizontal sync pulses")
+    # The local interval cluster is only a coarse estimate: a modal interval
+    # near one edge of the jitter distribution can exclude the compensating
+    # intervals and bias its mean by one bit. Infer integer line separations
+    # (including missing-sync/vertical gaps), then fit all observed normal
+    # edges over the full aperture. No producer line length is used. The
+    # unchanged maximum-residue check below still rejects non-lattice edges.
+    steps = np.rint(np.diff(ns)/line).astype(np.int64)
+    if np.any(steps < 1):
+        raise ValueError("horizontal sync edges are closer than one line")
+    ordinals = np.concatenate(([0], np.cumsum(steps))).astype(np.float64)
+    centered = ordinals-np.mean(ordinals)
+    line = int(round(float(np.dot(centered, ns-np.mean(ns))/np.dot(centered, centered))))
+    if line <= 0 or not 16 <= line/sample_rate*1e6 <= 256:
+        raise ValueError("invalid recovered line clock")
     broad = np.flatnonzero(lengths > line*0.3)
     if broad.size == 0:
         raise ValueError("vertical synchronization not found")
@@ -78,10 +96,6 @@ def decode_tv(packed, sample_rate, bit_count=None, width=160, height=120,
     detected = "tal" if broad_ratio > 0.7 else ("pal625" if len(groups) >= 2 else "pal-progressive")
     if profile != "auto" and profile != detected:
         raise ValueError(f"signal marker indicates {detected}, not requested {profile}")
-    normal = (lengths > line*0.045) & (lengths < line*0.25)
-    ns = starts[normal]
-    if len(ns) < 12:
-        raise ValueError("too few horizontal sync pulses")
     # The median residue estimates the small filter delay. Every full-line
     # HSYNC in both PAL fields has one uninterrupted common horizontal phase.
     residues = np.mod(ns, line).astype(np.float64)

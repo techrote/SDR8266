@@ -34,6 +34,7 @@ These are **EXTERNAL historical results**, not results newly reproduced here.
 |---|---|---|
 | Finite fast TX loop | Requested 8.832 million writes/s was closely approached; one repetition emitted 8,831,950 of 8,832,000 words | 50-word tail retained; software stores are not recovered video bits |
 | Alternating pattern sweep | Higher requests plateaued around 9.881 million writes/s | Tested loop/context, not an ultimate radio bandwidth limit |
+| Minimal unpaced TX | 11,366,485–11,366,516 stores/s; a received envelope component at 5.719–5.724 MHz on the stronger receiver | Different loop from the paced sweep; only one of three initial snapshots passed the declared robust two-level gate, not an 11 Mbit/s decoded link |
 | 4.416 Mbaud framed setting | RX1 53/3,072 and RX2 41/2,816 conditional payload bit errors | Known acquired frames only; 48/44 reconstructed source samples per channel across snapshots |
 | 8.832 Mbaud original cohort | Neither receiver acquired matching headers in three snapshots | Payload BER unknown, not zero and not 100% |
 | 8.832 Mbaud fan/moving-board repeat | RX2 acquired headers in three snapshots, 196/768 payload bit errors; RX1 acquired none | Separate changed cohort; not evidence that cooling caused improvement |
@@ -47,6 +48,16 @@ training fit select decoder trials; known payload accuracy does not select the
 clock. A failed acquisition has no conditional BER denominator. USB drain time,
 register-store cadence, native receiver clock, recovered symbols and usable
 payload goodput must remain separate.
+
+The 4.416 Mbaud audio specimen used four nominal 48 kHz source channels at
+OSR16; the 8.832 Mbaud specimen used OSR32. Both were finite precomputed
+transport experiments. Their framing and receiver acquisition consume resources
+that a local peripheral's direct packed-bit output does not have, while a local
+output still needs an independently measured reconstruction path before audio
+fidelity is established. Neither the requested audio rate nor the radio write
+rate establishes continuous multichannel playback. BYTEBANG's audio waveform
+and WAV tools are separate from this mission's radio scanline packet model;
+integrated television/audio radio transport remains unimplemented.
 
 The rational scheduling idea is retained only as an offline mathematical oracle:
 `floor(n * cpu_hz / requested_rate)` gives each ideal deadline without accumulated
@@ -67,8 +78,8 @@ No concealment silently changes those into valid pixels.
 The channel deliberately starts at **known packet boundaries**. It can apply
 seeded IID bit flips, packet erasure and sparse row updates. It does not model
 RF propagation, receiver acquisition, clock recovery, spectral masks, gain
-calibration, native capture dead time or an operational WiDAC link. All emitted
-metrics carry `MODELLED`, `SIMULATION`, `rf_executed=false` and
+calibration, native capture dead time or an operational WiDAC link. Every
+`run_experiment` receipt carries `MODELLED`, `SIMULATION`, `rf_executed=false` and
 `acquisition_modelled=false`.
 
 Two denominators are kept separate:
@@ -88,16 +99,23 @@ explicit Nyquist and bounded-array checks. Conventional PAL waveform and
 experimental TAL chroma models are in the DSP workstream; their samples can be
 used as inputs to subsequent finite-envelope models without calling them RF.
 
-Run the independent tests on Linux or Windows from the repository root:
+Run the independent tests from the repository root. On Linux/WSL:
 
 ```sh
+PYTHONPATH=python python -m unittest discover -s tests/bytebang -p test_radio.py -v
+python research/bytebang/radio/run_models.py --output dist/radio-models.json
+```
+
+On native Windows PowerShell:
+
+```powershell
+$env:PYTHONPATH = 'python'
 python -m unittest discover -s tests/bytebang -p test_radio.py -v
 python research/bytebang/radio/run_models.py --output dist/radio-models.json
 ```
 
-The normal repository test runner adds `python/` to the import path. For a bare
-interpreter, use `PYTHONPATH=python` on POSIX or `$env:PYTHONPATH='python'` in
-PowerShell. Tests cover exact extreme-code payload bytes, finite density error,
+The campaign refuses to overwrite an existing result; choose a new output path
+for a second execution. Tests cover exact extreme-code payload bytes, finite density error,
 header and payload corruption, truncation, nonzero padding, wrong version,
 reordering, duplicates, foreign frames, sparse erasures, zero-denominator BER,
 seed reproducibility, input/resource bounds, integer deadlines and independent
