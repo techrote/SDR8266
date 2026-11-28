@@ -33,6 +33,7 @@ constexpr uint32_t kPbusCommand = 0x60000594u;
 constexpr uint8_t kRxRfGain = 0;
 constexpr uint8_t kRxVgaGain = 0;
 constexpr char kRxGainProfile[] = "sp8esa-rf0-vga0";
+constexpr char kRxGainProfileAgc[] = "agc";
 
 using IqEnableFn = void (*)(uint32_t mode, uint32_t n);
 using IqDisableFn = void (*)(void);
@@ -69,6 +70,7 @@ static bool wifiForceSleepCallOk = false;
 static bool rxGainStateKnown = true;
 static bool rxGainFixed = false;
 static bool rxGainRestoreOk = true;
+static const char *rxCaptureGainProfile = kRxGainProfile;
 static uint8_t lastSdkOpmode = 0xff;
 static uint32_t armDeadlineMs = 0;
 static uint32_t energyMean = 0;
@@ -138,12 +140,13 @@ bool setFixedRxGain() {
 void printInfo(const char *type) {
   const uint8_t opmode = wifi_get_opmode();
   lastSdkOpmode = opmode;
-  const char *radio = radioActive && opmode == STATION_MODE && rxGainFixed ? "rx-idle"
+  const char *radio = radioActive && opmode == STATION_MODE && rxGainStateKnown ? "rx-idle"
       : (!radioActive && opmode == NULL_MODE && rxGainStateKnown ? "off" : "unknown");
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-rx-iqest\","
                 "\"version\":\"%s\",\"protocol\":%u,\"radio\":\"%s\","
                 "\"channel\":%u,\"max_samples\":%u,\"max_decimation\":%u,"
                 "\"rx_gain_capture_profile\":\"%s\","
+                "\"rx_gain_supported_profiles\":[\"%s\",\"%s\"],"
                 "\"rx_gain_capture_rf\":%u,\"rx_gain_capture_vga\":%u,"
                 "\"rx_gain_state\":\"%s\",\"rx_gain_restore_ok\":%s,"
                 "\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\","
@@ -154,7 +157,8 @@ void printInfo(const char *type) {
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u}\n",
                 type, SDR_FIRMWARE_VERSION, kProtocolVersion,
                 radio, radioActive ? wifi_get_channel() : 0, kMaxSamples,
-                kMaxDecimation, kRxGainProfile, kRxRfGain, kRxVgaGain,
+                kMaxDecimation, kRxGainProfile, kRxGainProfileAgc, kRxGainProfile,
+                kRxRfGain, kRxVgaGain,
                 rxGainFixed ? "fixed" : (rxGainStateKnown ? "agc" : "unknown"),
                 rxGainRestoreOk ? "true" : "false",
                 opmode, opmode == NULL_MODE ? "true" : "false",
@@ -179,7 +183,7 @@ bool radioOff() {
   return sdkModeOff && gainRestored;
 }
 
-bool radioReceiveOnly(uint8_t channel) {
+bool radioReceiveOnly(uint8_t channel, const char *gainProfile) {
   WiFi.persistent(false);
   if (!WiFi.mode(WIFI_STA)) return false;
   wifi_station_set_auto_connect(0);
@@ -191,17 +195,24 @@ bool radioReceiveOnly(uint8_t channel) {
   if (wifi_get_channel() != channel) return false;
   radioActive = true;
   radioChannel = wifi_get_channel();
-  return setFixedRxGain();
+  if (strcmp(gainProfile, kRxGainProfileAgc) == 0) {
+    return restoreRxAgc();
+  }
+  if (strcmp(gainProfile, kRxGainProfile) == 0) {
+    return setFixedRxGain();
+  }
+  return false;
 }
 
 bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
-             uint8_t decimation) {
+             uint8_t decimation, const char *gainProfile) {
   energyMean = 0;
   energyMin = 0;
   energyMax = 0;
   energyCount = 0;
   energySum = 0;
-  if ((!radioActive || radioChannel != channel) && !radioReceiveOnly(channel)) {
+  if ((!radioActive || radioChannel != channel) &&
+      !radioReceiveOnly(channel, gainProfile)) {
     const bool off = radioOff();
     Serial.printf("ERR RX_PHY_INIT radio=%s\n", off ? "off" : "unknown");
     return false;
@@ -261,9 +272,9 @@ void sendFrame(uint8_t kind, uint32_t sequence, const uint8_t *payload,
 }
 
 void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
-             uint8_t decimation) {
+             uint8_t decimation, const char *gainProfile) {
   rxArmed = false;
-  if (!acquire(channel, sampleCount, windowK, decimation)) return;
+  if (!acquire(channel, sampleCount, windowK, decimation, gainProfile)) return;
 
   const uint16_t frameCount = (sampleCount + kSamplesPerFrame - 1U) / kSamplesPerFrame;
   if (decimation == 1) {
@@ -324,6 +335,7 @@ void handleCommand(String command) {
     return;
   }
   if (command == "RX ARM OWNED_FIXTURE") {
+    rxCaptureGainProfile = kRxGainProfile;
     rxArmed = true;
     armDeadlineMs = millis() + kArmWindowMs;
     Serial.printf("RX_ARMED window_ms=%lu fixture_ack=required\n",
@@ -332,23 +344,42 @@ void handleCommand(String command) {
   }
   if (command.startsWith("RX PREPARE ")) {
     unsigned channel = 0;
-    if (sscanf(command.c_str() + 11, "%u", &channel) != 1 ||
+    char requestedProfile[32] = "";
+    char extra = '\0';
+    const int fields = sscanf(command.c_str() + 11, "%u %31s %c",
+                              &channel, requestedProfile, &extra);
+    if ((fields != 1 && fields != 2) ||
         channel < 1 || channel > 13) {
       radioOff();
       Serial.println("ERR RX_PREPARE_RANGE channel=1..13");
       return;
     }
+    if (fields == 1 || strcmp(requestedProfile, kRxGainProfile) == 0) {
+      rxCaptureGainProfile = kRxGainProfile;
+    } else if (strcmp(requestedProfile, kRxGainProfileAgc) == 0) {
+      rxCaptureGainProfile = kRxGainProfileAgc;
+    } else {
+      radioOff();
+      Serial.println("ERR RX_PREPARE_GAIN_PROFILE");
+      return;
+    }
     rxArmed = true;
     armDeadlineMs = millis() + kArmWindowMs;
-    if (!radioReceiveOnly(static_cast<uint8_t>(channel))) {
+    if (!radioReceiveOnly(static_cast<uint8_t>(channel), rxCaptureGainProfile)) {
       radioOff();
       Serial.println("ERR RX_PREPARE_PHY");
       return;
     }
-    Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle "
-                  "gain_profile=%s rf=%u vga=%u readback=1\n",
-                  radioChannel, static_cast<unsigned long>(kArmWindowMs),
-                  kRxGainProfile, kRxRfGain, kRxVgaGain);
+    if (strcmp(rxCaptureGainProfile, kRxGainProfileAgc) == 0) {
+      Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle "
+                    "gain_profile=agc gain_state=agc readback=1\n",
+                    radioChannel, static_cast<unsigned long>(kArmWindowMs));
+    } else {
+      Serial.printf("RX_PREPARED channel=%u window_ms=%lu radio=rx-idle "
+                    "gain_profile=%s rf=%u vga=%u readback=1\n",
+                    radioChannel, static_cast<unsigned long>(kArmWindowMs),
+                    kRxGainProfile, kRxRfGain, kRxVgaGain);
+    }
     return;
   }
   if (command == "RX DISARM") {
@@ -373,7 +404,7 @@ void handleCommand(String command) {
       return;
     }
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
-            static_cast<uint8_t>(windowK), 1);
+            static_cast<uint8_t>(windowK), 1, rxCaptureGainProfile);
     return;
   }
   if (command.startsWith("RX CAPTURE_DECIMATED ")) {
@@ -396,7 +427,8 @@ void handleCommand(String command) {
       return;
     }
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
-            static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation));
+            static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation),
+            rxCaptureGainProfile);
     return;
   }
   Serial.println("ERR UNKNOWN_COMMAND");

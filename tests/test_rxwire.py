@@ -36,6 +36,25 @@ class RxWireTests(unittest.TestCase):
         self.assertTrue(parsed["readback_verified"])
         with self.assertRaisesRegex(ValueError, "not verified"):
             parse_rx_prepared(response.replace("readback=1", "readback=0"), 1, firmware)
+        agc_firmware = {
+            **firmware,
+            "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
+        }
+        agc_response = (
+            "RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+            "gain_profile=agc gain_state=agc readback=1"
+        )
+        self.assertEqual(
+            parse_rx_prepared(agc_response, 1, agc_firmware, requested_profile="agc"),
+            {"gain_profile": "agc", "gain_state": "agc", "readback_verified": True},
+        )
+        with self.assertRaisesRegex(ValueError, "AGC profile was not verified"):
+            parse_rx_prepared(
+                agc_response.replace("gain_state=agc", "gain_state=fixed"),
+                1, agc_firmware, requested_profile="agc",
+            )
+        with self.assertRaisesRegex(ValueError, "does not report support"):
+            parse_rx_prepared(agc_response, 1, firmware, requested_profile="agc")
         self.assertEqual(
             parse_rx_prepared(
                 "RX_PREPARED channel=1 window_ms=15000 radio=rx-idle", 1, {},
@@ -232,6 +251,7 @@ class RxWireTests(unittest.TestCase):
             "protocol": 1, "radio": "off", "channel": 0, "max_samples": 4096,
             "max_decimation": 16,
             "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
             "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
             "rx_gain_state": "agc", "rx_gain_restore_ok": True,
             "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
@@ -256,6 +276,11 @@ class RxWireTests(unittest.TestCase):
                     self.lines.append(
                         b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
                         b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1\r\n"
+                    )
+                elif command == "RX PREPARE 1 agc":
+                    self.lines.append(
+                        b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+                        b"gain_profile=agc gain_state=agc readback=1\r\n"
                     )
                 elif command == "RX CAPTURE_DECIMATED 1 64 10 16":
                     self.lines.append(begin)
@@ -313,6 +338,24 @@ class RxWireTests(unittest.TestCase):
             self.assertEqual(sidecar["raw_register_reads_represented_by_series"], 1024)
             self.assertIn("mean of 16 raw E4", sidecar["series_value_processing"])
 
+            agc_prefix = Path(temp) / "rx-decimated-agc"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                agc_receipt = capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=10,
+                    owned_source_label="synthetic integration fixture",
+                    output_prefix=agc_prefix, prepare_receiver=True, decimation=16,
+                    gain_profile="agc",
+                )
+            self.assertIn("RX PREPARE 1 agc", fake.commands)
+            self.assertEqual(agc_receipt["result"], "PASS")
+            self.assertEqual(agc_receipt["receiver_gain_profile_requested"], "agc")
+            self.assertTrue(agc_receipt["receiver_prepared_before_capture"])
+            self.assertEqual(agc_receipt["receiver_preparation"], {
+                "gain_profile": "agc", "gain_state": "agc", "readback_verified": True,
+            })
+
     def test_decimated_rx_begin_requires_matching_raw_iq_and_e4_counts(self) -> None:
         parsed = parse_rx_begin(
             b"RX_BEGIN frames=4 sample_count=128 channel=1 k=10 cpu_mhz=80 scale=x64 "
@@ -350,6 +393,56 @@ class RxWireTests(unittest.TestCase):
                        owned_source_label="", output_prefix="unused")
         self.assertEqual(caught.exception.stage, "host-validation")
         self.assertIs(caught.exception.capture_started, False)
+
+    def test_agc_profile_request_fails_before_radio_start_on_legacy_firmware(self) -> None:
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.8",
+            "protocol": 1, "radio": "off", "max_samples": 4096,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0", "chip": "ESP8266EX",
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.commands: list[str] = []
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode("utf-8") + b"\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp, patch(
+            "sdr8266.rxwire.validate_candidate"
+        ), patch("sdr8266.rxwire._connect", side_effect=fake_connect):
+            with self.assertRaises(RxCaptureAttemptError) as caught:
+                capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=10,
+                    owned_source_label="owned fixture", output_prefix=Path(temp) / "agc-unsupported",
+                    gain_profile="agc",
+                )
+        self.assertEqual(caught.exception.stage, "device-identity")
+        self.assertIs(caught.exception.capture_started, False)
+        self.assertEqual(fake.commands, ["INFO"])
 
     def test_existing_artifact_for_dotted_prefix_is_rejected_before_device_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

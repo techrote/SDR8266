@@ -181,3 +181,22 @@ Reproduce after checking the board identities and expected radio-off state:
 The host controller refuses to overwrite existing artifacts, uses only the fixed 2412 MHz profile, stops the source after every pair, and requires shutdown readbacks before reporting the comparison.
 
 Offline 4,096-point spectra of the three active CF32 records show a source-correlated baseband feature at 7.548–7.621 kHz; the three radio-off baselines peak at DC or −8.17 Hz. The feature's interpretation and absolute frequency remain unqualified. See the [six analysis receipts and method](TX-PHYSICAL-TEST.md#offline-spectra-of-the-three-pair-capture).
+
+## Runtime AGC versus fixed-gain profile — 2026-11-28 19:04–19:13 UTC
+
+RX 0.1.9 adds an operator-selected capture gain profile. The existing `sp8esa-rf0-vga0` profile remains the default. The new `agc` option requests normal PBUS work mode, and both profile choices require an exact `RX_PREPARED` state/readback before capture. Startup remains radio-off, every finite capture restores AGC and shuts down Wi-Fi, and the host rejects a requested profile the firmware does not advertise. Board A / COM21 was flashed only after its ESP8266EX identity and private full-flash backup were reverified; Board B / COM24 remained on TX 0.1.8.
+
+The matched screen used the same fixed 40-bit OOK frame (`55d301a5f5`, 33.333 bit/s, 1.2 s) on channel 1 / 2412 MHz, with one source-off baseline and one active capture per trial. Each capture used k=10, 4,096 IQ_EST outputs and 16× averaging (about 2.0 s). The mirrored gain order was AGC, fixed, fixed, AGC:
+
+| Trial | RX gain profile | Conservative active/off IQ_EST RMS ratio | Capture | OOK decode |
+|---:|---|---:|---|---|
+| 1 | AGC | 2.224× | PASS | INCONCLUSIVE |
+| 2 | RF0/VGA0 | 3.759× | PASS | INCONCLUSIVE |
+| 3 | RF0/VGA0 | 3.351× | PASS | INCONCLUSIVE |
+| 4 | AGC | 2.044× | PASS | INCONCLUSIVE |
+
+All eight baseline/active captures had valid paired IQ/E4 framing, zero CRC or sequence errors, and verified receiver profile acknowledgments. All four OOK frames completed their 40 symbol schedule, all four source shutdown readbacks passed, and final probes reported Board A RX 0.1.9 radio-off with AGC restored plus Board B TX 0.1.8 radio-off. No active capture produced a CRC-valid payload. One active AGC record produced a partial complex-IQ candidate with a sync error; the other active records did not produce valid sync. See the [trial 1](../evidence/physical/link/board-b-to-board-a-rx019-gain-balanced-agc-01-20261128T191109Z.ask-link.json), [trial 2](../evidence/physical/link/board-b-to-board-a-rx019-gain-balanced-fixed-02-20261128T191133Z.ask-link.json), [trial 3](../evidence/physical/link/board-b-to-board-a-rx019-gain-balanced-fixed-03-20261128T191159Z.ask-link.json), and [trial 4](../evidence/physical/link/board-b-to-board-a-rx019-gain-balanced-agc-04-20261128T191222Z.ask-link.json) receipts; each links its raw UART, CF32, E4 and capture metadata.
+
+Within this four-pair screen, fixed gain had a 3.555× median contrast versus 2.134× for AGC. Treat that as **PRELIMINARY relative estimator response only**: two pairs per profile are a small sample, the estimator is uncalibrated, and ambient 2.4 GHz activity and receiver gain state were not independently measured. The earlier unbalanced fixed-gain single-pair contrast of 16.928× fell to 2.096× in its two-pair repeat, demonstrating substantial acquisition-to-acquisition variability. Neither profile qualifies symbol recovery, sensitivity, selectivity, bandwidth, calibrated amplitude, RF output or compliance.
+
+RX 0.1.9 built to 282,880 bytes (RAM 66,888 / 81,920; flash 278,727 / 1,044,464); the [build receipt](../evidence/build/rx-iqest-0.1.9.json) and [binary](../dist/rx-0.1.9/sdr8266-rx-iqest-0.1.9.bin) preserve its SHA-256. The [balanced reproduction runner](../tools/run_rx_gain_profile_screen.ps1) implements the same AGC/fixed/fixed/AGC order; its `-PreflightOnly` mode was run and confirmed both ESP8266 identities and radio-off states without RF. Post-test status receipts: [Board A](../evidence/physical/rx/board-a-post-balanced-gain-screen-20261128T191331Z.json), [Board B](../evidence/physical/tx/board-b-post-balanced-gain-screen-20261128T191331Z.json).

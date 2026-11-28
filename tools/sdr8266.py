@@ -27,7 +27,8 @@ from sdr8266.compute_bench import run_compute_benchmark, write_receipt as write_
 from sdr8266.formats import read_cf32, write_cf32, write_wav
 from sdr8266.interoperability import import_s3_indexed_i8
 from sdr8266.linkreplay import replay_link_capture
-from sdr8266.rxwire import RxCaptureAttemptError, capture_rx, identify_rx
+from sdr8266.rxwire import (RX_GAIN_PROFILES, RxCaptureAttemptError, capture_rx,
+                            identify_rx)
 from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
 from sdr8266.txcontrol import (CustomTxCaptureError, capture_custom_ask_frame,
                                capture_custom_toneburst_comparison,
@@ -198,7 +199,9 @@ def command_rx_capture(args: argparse.Namespace) -> int:
     try:
         receipt = capture_rx(args.port, f"Board {args.board}", args.channel,
                              args.samples, args.k, args.source_label, prefix,
-                             timeout_s=args.timeout, decimation=args.decimation)
+                             timeout_s=args.timeout, prepare_receiver=True,
+                             decimation=args.decimation,
+                             gain_profile=args.gain_profile)
     except Exception as exc:
         receipt = {
             "mission": "SDR8266-RX-001",
@@ -208,6 +211,7 @@ def command_rx_capture(args: argparse.Namespace) -> int:
             "window_k": args.k,
             "requested_samples": args.samples,
             "sample_decimation": args.decimation,
+            "receiver_gain_profile_requested": args.gain_profile,
             "received_samples": getattr(exc, "partial_sample_count", 0),
             "result": "FAIL",
             "physical_capture_started": exc.capture_started if isinstance(exc, RxCaptureAttemptError) else None,
@@ -472,6 +476,7 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
             repeats=args.repeats,
             sample_count=args.samples,
             receiver_window_k=args.window_k,
+            receiver_gain_profile=args.gain_profile,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -793,6 +798,9 @@ def build_parser() -> argparse.ArgumentParser:
     rx.add_argument("--k", type=int, default=10, choices=range(8, 13))
     rx.add_argument("--decimation", type=int, choices=(1, 4, 16), default=1,
                     help="average 4 or 16 adjacent IQ_EST windows per output")
+    rx.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
+                    default="sp8esa-rf0-vga0",
+                    help="receiver gain mode (AGC or verified minimum RF0/VGA0)")
     rx.add_argument("--timeout", type=float, default=60.0)
     rx.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx.set_defaults(func=command_rx_capture)
@@ -900,6 +908,9 @@ def build_parser() -> argparse.ArgumentParser:
     tx_ask.add_argument("--samples", type=_rx_sample_count, default=4096,
                         help="receiver IQ_EST results per capture (64..4096)")
     tx_ask.add_argument("--window-k", type=int, choices=range(8, 13), default=10)
+    tx_ask.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
+                        default="sp8esa-rf0-vga0",
+                        help="receiver gain mode for matched off/on captures")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
 

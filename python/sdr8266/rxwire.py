@@ -20,6 +20,9 @@ from .serialbench import _connect, validate_candidate
 RX_RECORD_DTYPE = np.dtype([("cycles", "<u4"), ("i", "<i2"), ("q", "<i2")])
 E4_RECORD_DTYPE = np.dtype("<u4")
 MAX_RX_SAMPLES = 4096
+RX_GAIN_PROFILE_FIXED = "sp8esa-rf0-vga0"
+RX_GAIN_PROFILE_AGC = "agc"
+RX_GAIN_PROFILES = (RX_GAIN_PROFILE_FIXED, RX_GAIN_PROFILE_AGC)
 _RX_BEGIN_V1 = re.compile(
     rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64\r?\n"
 )
@@ -231,15 +234,31 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
     return result
 
 
-def parse_rx_prepared(line: str, channel: int,
-                      firmware: dict[str, Any]) -> dict[str, Any]:
+def parse_rx_prepared(line: str, channel: int, firmware: dict[str, Any],
+                      requested_profile: str = RX_GAIN_PROFILE_FIXED) -> dict[str, Any]:
     """Validate the receiver-on preparation response and its gain readback."""
     prefix = f"RX_PREPARED channel={channel} window_ms=15000 radio=rx-idle"
+    supported = firmware.get("rx_gain_supported_profiles")
+    if supported is not None and requested_profile not in supported:
+        raise ValueError(f"receiver firmware does not support gain profile {requested_profile!r}")
+    if supported is None and requested_profile != RX_GAIN_PROFILE_FIXED:
+        raise ValueError(f"receiver firmware does not report support for gain profile {requested_profile!r}")
     profile = firmware.get("rx_gain_capture_profile")
     if profile is None:
-        if line != prefix:
+        if requested_profile != RX_GAIN_PROFILE_FIXED or line != prefix:
             raise ValueError(f"unexpected RX_PREPARED response: {line!r}")
         return {"gain_profile": "not-reported", "readback_verified": False}
+    if requested_profile == RX_GAIN_PROFILE_AGC:
+        expected = f"{prefix} gain_profile=agc gain_state=agc readback=1"
+        if line != expected:
+            raise ValueError(f"RX AGC profile was not verified: {line!r}")
+        return {
+            "gain_profile": RX_GAIN_PROFILE_AGC,
+            "gain_state": "agc",
+            "readback_verified": True,
+        }
+    if requested_profile != RX_GAIN_PROFILE_FIXED or profile != RX_GAIN_PROFILE_FIXED:
+        raise ValueError(f"receiver firmware cannot verify gain profile {requested_profile!r}")
     rf = firmware.get("rx_gain_capture_rf")
     vga = firmware.get("rx_gain_capture_vga")
     expected = f"{prefix} gain_profile={profile} rf={rf} vga={vga} readback=1"
@@ -411,7 +430,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
                before_capture: Callable[[], None] | None = None,
-               decimation: int = 1) -> dict[str, Any]:
+               decimation: int = 1,
+               gain_profile: str = RX_GAIN_PROFILE_FIXED) -> dict[str, Any]:
     """Capture finite IQ_EST samples after explicit source label and firmware arm."""
     stage = "host-validation"
     capture_started: bool | None = False
@@ -422,6 +442,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             raise ValueError("window k must be 8..12")
         if decimation not in (1, 4, 16):
             raise ValueError("sample decimation must be 1, 4, or 16")
+        if gain_profile not in RX_GAIN_PROFILES:
+            raise ValueError(f"gain profile must be one of {RX_GAIN_PROFILES}")
         label = owned_source_label.strip()
         if not label:
             raise ValueError("an owned, authorized RF source label is required")
@@ -445,10 +467,21 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     frame_delivery_start: float | None = None
     frame_delivery_end: float | None = None
     receiver_preparation: dict[str, Any] | None = None
+    receiver_prepared = prepare_receiver or gain_profile == RX_GAIN_PROFILE_AGC
     try:
         stage = "device-identity"
         with _connect(port, 115200, timeout=0.25) as ser:
             info = _rx_info(ser)
+            supported_profiles = info.get("rx_gain_supported_profiles")
+            if supported_profiles is None:
+                if gain_profile != info.get("rx_gain_capture_profile", RX_GAIN_PROFILE_FIXED):
+                    raise ValueError(
+                        f"receiver firmware does not report support for gain profile {gain_profile!r}"
+                    )
+            elif gain_profile not in supported_profiles:
+                raise ValueError(
+                    f"receiver firmware does not support gain profile {gain_profile!r}"
+                )
             device_max_samples = int(info.get("max_samples", MAX_RX_SAMPLES))
             if sample_count > device_max_samples:
                 raise ValueError(
@@ -461,11 +494,14 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 )
             ser.reset_input_buffer()
             stage = "arm-request"
-            if prepare_receiver:
-                ser.write(f"RX PREPARE {channel}\n".encode("ascii"))
+            if receiver_prepared:
+                profile_suffix = "" if gain_profile == RX_GAIN_PROFILE_FIXED else f" {gain_profile}"
+                ser.write(f"RX PREPARE {channel}{profile_suffix}\n".encode("ascii"))
                 arm = ser.readline().decode("ascii", errors="replace").strip()
                 try:
-                    receiver_preparation = parse_rx_prepared(arm, channel, info)
+                    receiver_preparation = parse_rx_prepared(
+                        arm, channel, info, requested_profile=gain_profile,
+                    )
                 except ValueError as exc:
                     raise RuntimeError(f"RX prepare rejected: {arm!r}") from exc
             else:
@@ -632,7 +668,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "estimator_energy_metric": e4_metrics,
         "estimator_energy_series": e4_file_metadata,
         "owned_source_label": label,
-        "receiver_prepared_before_capture": prepare_receiver,
+        "receiver_prepared_before_capture": receiver_prepared,
+        "receiver_gain_profile_requested": gain_profile,
         "receiver_preparation": receiver_preparation,
         "cycle_counter_cpu_mhz": cpu_mhz,
         "cycle_counter_u32": [int(cycles[0]), int(cycles[-1])],
@@ -693,6 +730,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "measurements": metrics,
         "e4_series": e4_file_metadata,
         "owned_source_label": label,
+        "receiver_prepared_before_capture": receiver_prepared,
+        "receiver_gain_profile_requested": gain_profile,
         "receiver_preparation": receiver_preparation,
         "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
     }

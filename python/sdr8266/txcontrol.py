@@ -16,7 +16,8 @@ from .artifacts import append_suffix
 from .formats import read_cf32
 from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
                   decode_ask_envelope, decode_ask_frame)
-from .rxwire import RxCaptureAttemptError, capture_rx
+from .rxwire import (RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED, RxCaptureAttemptError,
+                     capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
 
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
@@ -590,6 +591,7 @@ def capture_custom_ask_frame(
     repeats: int = 3,
     sample_count: int = 4096,
     receiver_window_k: int = 10,
+    receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
 ) -> dict[str, Any]:
     """Send only the fixed 1.2 s 2412 MHz OOK frame and decode receiver IQ_EST."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -602,6 +604,8 @@ def capture_custom_ask_frame(
         raise ValueError("receiver sample count must be in 64..4096")
     if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
         raise ValueError("receiver window k must be in 8..12")
+    if receiver_gain_profile not in RX_GAIN_PROFILES:
+        raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
 
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".ask-link.json")
@@ -649,6 +653,7 @@ def capture_custom_ask_frame(
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0, prepare_receiver=True,
                     decimation=16,
+                    gain_profile=receiver_gain_profile,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -700,6 +705,7 @@ def capture_custom_ask_frame(
                     "receiver_sample_count": sample_count,
                     "receiver_window_k": receiver_window_k,
                     "receiver_decimation": 16,
+                    "receiver_gain_profile": receiver_gain_profile,
                 },
             }
             source_controls.append(source_control)
@@ -736,6 +742,7 @@ def capture_custom_ask_frame(
                     ),
                     output_prefix=active_prefix, timeout_s=8.0, prepare_receiver=True,
                     before_capture=start_source, decimation=16,
+                    gain_profile=receiver_gain_profile,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -827,6 +834,7 @@ def capture_custom_ask_frame(
         "receiver_sample_count": sample_count,
         "receiver_window_k": receiver_window_k,
         "receiver_sample_decimation": 16,
+        "receiver_gain_profile": receiver_gain_profile,
         "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
         "active_captures": [item["receipt_file"] for item in active_receipts],
         "baseline_results": [item["ask_decode"]["result"] for item in baseline_receipts],
