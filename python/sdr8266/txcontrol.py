@@ -266,7 +266,8 @@ def capture_custom_toneburst_comparison(
     if comparison_path.exists():
         raise FileExistsError(f"refusing to overwrite existing evidence: {comparison_path}")
     for capture_prefix in capture_prefixes:
-        for suffix in (".capture.json", ".cf32", ".cf32.json", ".s26wire", ".partial.s26wire"):
+        for suffix in (".capture.json", ".cf32", ".cf32.json", ".e4u32",
+                       ".e4u32.json", ".s26wire", ".partial.s26wire"):
             candidate = append_suffix(capture_prefix, suffix)
             if candidate.exists():
                 raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")

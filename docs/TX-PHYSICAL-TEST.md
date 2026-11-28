@@ -149,3 +149,28 @@ This is **INCONCLUSIVE** for physical RF gate timing. The captures show an eleva
 At 2026-11-28 10:05 UTC, Board B / COM24 ran the fixed channel-1 / 2412 MHz `START` immediately followed by `ESTOP`. The firmware reported that it had entered TX and observed the tone gate asserted when stop handling began (`previous_active=1`, `previous_gate_active=1`). Gate-off readback, PBUS teardown, manual-mode readback and Wi-Fi-off readback all passed. A separate read-only status probe at 10:05:56 UTC again reported radio off and shutdown checks passing. See the [follow-up active-gate receipt](../evidence/physical/tx/board-b-active-estop-followup-20261128T1005Z.json) and [post-ESTOP status receipt](../evidence/physical/tx/board-b-post-estop-status-20261128T1006Z.json).
 
 This is a second firmware-observed active-gate stop success (2/2 across the two recorded runs); it does not measure emitted RF power or prove physical RF blanking. The ROM TX-clock state remains unreadable, and the earlier IQ_EST envelope analysis still leaves physical 4 × 10 ms timing inconclusive.
+
+## RX 0.1.4 E4-assisted toneburst repeat
+
+At 2026-11-28 10:48 UTC, the fixed comparison was repeated with Board A / COM21 on RX IQ_EST 0.1.4 and Board B / COM24 on TX toneburst 0.1.1. The transmitter remained on the fixed channel-1 / 2,412 MHz profile, four 10 ms gated bursts with 10 ms gaps, ASK input code 63 and APWR input code 0. These are firmware codes, not calibrated output-power settings. The operation stayed within the owner-authorized 2.4 GHz ISM scope.
+
+All three interleaved baseline/active pairs completed: six 4,096-result captures, 64/64 valid IQ frames and 64/64 valid E4 frames per capture, with zero CRC errors, sequence gaps or estimated drops. TX source-stop and firmware radio-off checks passed 3/3. The minimum active / maximum baseline IQ_EST RMS ratio was 15.370× (23.734 dB relative); the pairwise minimum was 15.403×. This is a physical peer-estimator contrast, not calibrated signal detection or absolute RF output.
+
+Each capture delivered 1,024 E4 values at a derived cadence of 8,364.701 readings/s. Their series were checked against both raw-data and metadata SHA-256 values. A reproducible [E4 envelope analysis](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T104821Z.comparison.e4-envelope.json) pools 384 non-overlapping 1 ms baseline-window means. Its baseline p99 threshold was 620,128 raw units; the 3× conservative threshold was 1,860,384. At the baseline p99 threshold, each active trace contained one long segment of 65.0–66.9 ms; at 3× p99, none of the active windows crossed threshold. The segment therefore does not resolve four separate 10 ms gates and 10 ms gaps. E4 adds another relative trace but leaves physical burst timing **INCONCLUSIVE**. The register is undocumented and uncalibrated, so these codes are not energy, RSSI, amplitude or RF power.
+
+| Pair | IQ_EST RMS active / baseline | E4 median active / baseline raw-u32 ratio |
+|---:|---:|---:|
+| 1 | 21.509× | 179.223× |
+| 2 | 21.870× | 138.105× |
+| 3 | 15.403× | 77.972× |
+
+The [comparison receipt](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T104821Z.comparison.json) links every `.cf32`, `.e4u32`, wire stream and capture receipt; the separate [E4 analysis receipt](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T104821Z.comparison.e4-envelope.json) records thresholds, sidecar hashes and per-capture segments. The implementation is in [analyze_tx_e4_envelope.py](../tools/analyze_tx_e4_envelope.py). After the repeat, [Board A](../evidence/physical/rx/board-a-after-tx-e4-repeat-20261128T1052Z.json) again reported RX 0.1.4 and radio off, and [Board B](../evidence/physical/tx/board-b-after-rx014-tx-repeat-20261128T1052Z.json) reported TX 0.1.1 with gate, PBUS, manual-mode and Wi-Fi shutdown checks passing.
+
+Reproduce after identifying both boards and checking their idle status:
+
+```powershell
+python tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3
+python tools/analyze_tx_e4_envelope.py evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T104821Z.comparison.json
+```
+
+This fixed repeat does not replace the missing independent RF power/spectrum measurement, does not establish physical four-pulse timing, and does not demonstrate continuous transmission capability.

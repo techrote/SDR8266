@@ -339,6 +339,19 @@ class ApFixtureTests(unittest.TestCase):
                 "COM24", "com24", "Board B", "Board A", "unused",
                 channels=(13, 1), repeats=1, sample_count=64, window_k=12,
             )
+
+    def test_channel_response_preflights_e4_sidecars_before_serial_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "screen"
+            collision = Path(temp) / "screen-r01-ch13-off.e4u32.json"
+            collision.write_text("existing", encoding="utf-8")
+            with patch("sdr8266.apfixture.validate_candidate") as validate:
+                with self.assertRaisesRegex(FileExistsError, "e4u32.json"):
+                    capture_channel_response(
+                        "COM24", "COM21", "Board B", "Board A", prefix,
+                        channels=(13, 1), repeats=1, sample_count=64, window_k=12,
+                    )
+            validate.assert_not_called()
         with self.assertRaisesRegex(ValueError, "distinct board aliases"):
             capture_channel_response(
                 "COM24", "COM21", "Board B", "board b", "unused",

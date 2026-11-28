@@ -351,7 +351,8 @@ def capture_channel_response(source_port: str, receiver_port: str,
         planned_prefixes.extend((base.with_name(base.name + "-off"),
                                  base.with_name(base.name + "-on")))
     for capture_prefix in planned_prefixes:
-        for suffix in (".capture.json", ".cf32", ".cf32.json", ".s26wire"):
+        for suffix in (".capture.json", ".cf32", ".cf32.json", ".e4u32",
+                       ".e4u32.json", ".s26wire", ".partial.s26wire"):
             candidate = append_suffix(capture_prefix, suffix)
             if candidate.exists():
                 raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")

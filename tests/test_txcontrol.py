@@ -200,6 +200,17 @@ class TxControlTests(unittest.TestCase):
         self.assertEqual(capture_order, ["baseline", "active"])
         self.assertEqual(fake.writes.count(b"TX START\n"), 1)
 
+    def test_comparison_preflights_e4_sidecars_before_serial_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "tone-test"
+            collision = Path(temp) / "tone-test-active-01.e4u32"
+            collision.write_bytes(b"existing")
+            with patch("sdr8266.txcontrol.validate_candidate") as validate:
+                with self.assertRaisesRegex(FileExistsError, "e4u32"):
+                    capture_custom_toneburst_comparison(
+                        "COM24", "COM21", "Board B", "Board A", prefix, repeats=1)
+            validate.assert_not_called()
+
     def test_capture_failure_after_start_still_issues_estop(self):
         fake = FakeSerial([
             b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",

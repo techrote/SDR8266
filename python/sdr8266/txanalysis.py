@@ -1,0 +1,201 @@
+"""Descriptive envelope analysis for the raw E4 stream in fixed TX comparisons."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+
+def _safe_child(parent: Path, value: str, description: str) -> Path:
+    relative = Path(value)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"{description} path must stay inside the repository")
+    path = (parent / relative).resolve()
+    if parent.resolve() not in path.parents:
+        raise ValueError(f"{description} path escapes its parent directory")
+    return path
+
+
+def _load_capture_series(repository_root: Path, receipt_ref: str,
+                         role: str, window_ms: float) -> dict[str, Any]:
+    receipt_path = _safe_child(repository_root, receipt_ref, "capture receipt")
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    series = receipt.get("e4_series")
+    if not series:
+        raise ValueError(f"{receipt_ref}: capture has no E4 series")
+    raw_path = _safe_child(receipt_path.parent, series["raw_file"], "E4 raw")
+    raw = raw_path.read_bytes()
+    raw_sha256 = hashlib.sha256(raw).hexdigest()
+    if series.get("raw_sha256") != raw_sha256:
+        raise ValueError(f"{receipt_ref}: E4 raw SHA-256 mismatch")
+    if len(raw) % 4:
+        raise ValueError(f"{receipt_ref}: E4 raw file is not u32-aligned")
+    values = np.frombuffer(raw, dtype="<u4")
+    if values.size != series.get("sample_count"):
+        raise ValueError(f"{receipt_ref}: E4 sample count mismatch")
+
+    sidecar_path = _safe_child(receipt_path.parent, series["metadata_file"], "E4 metadata")
+    sidecar_raw = sidecar_path.read_bytes()
+    metadata_sha256 = hashlib.sha256(sidecar_raw).hexdigest()
+    if series.get("metadata_sha256") != metadata_sha256:
+        raise ValueError(f"{receipt_ref}: E4 metadata SHA-256 mismatch")
+    sidecar = json.loads(sidecar_raw)
+    if (sidecar.get("raw_file") != raw_path.name
+            or sidecar.get("raw_sha256") != raw_sha256
+            or sidecar.get("sample_count") != int(values.size)):
+        raise ValueError(f"{receipt_ref}: E4 metadata does not match its raw series")
+
+    sample_rate = float(series["sample_rate_hz_derived"])
+    if sample_rate <= 0:
+        raise ValueError(f"{receipt_ref}: E4 sample rate must be positive")
+    window_samples = max(1, int(round(sample_rate * window_ms / 1000.0)))
+    usable = (values.size // window_samples) * window_samples
+    if usable == 0:
+        raise ValueError(f"{receipt_ref}: E4 series is too short for 1 ms windows")
+    bins = values[:usable].astype(np.float64).reshape(-1, window_samples).mean(axis=1)
+    return {
+        "role": role,
+        "capture_receipt": receipt_ref,
+        "capture_receipt_sha256": hashlib.sha256(receipt_path.read_bytes()).hexdigest(),
+        "raw_file": raw_path.relative_to(repository_root).as_posix(),
+        "raw_sha256": raw_sha256,
+        "metadata_file": sidecar_path.relative_to(repository_root).as_posix(),
+        "metadata_sha256": metadata_sha256,
+        "sample_count": int(values.size),
+        "sample_rate_hz_derived": sample_rate,
+        "window_samples": window_samples,
+        "window_duration_s": float(window_samples / sample_rate),
+        "capture_duration_s": float(values.size / sample_rate),
+        "raw_mean_u32": float(np.mean(values, dtype=np.float64)),
+        "raw_median_u32": float(np.median(values)),
+        "raw_p95_u32": float(np.percentile(values, 95)),
+        "raw_max_u32": int(np.max(values)),
+        "window_count": int(bins.size),
+        "window_mean_raw_u32": bins,
+    }
+
+
+def _segments(bins: np.ndarray, threshold: float, window_s: float) -> list[dict[str, float]]:
+    above = bins > threshold
+    starts = np.flatnonzero(above & ~np.r_[False, above[:-1]])
+    ends = np.flatnonzero(above & ~np.r_[above[1:], False])
+    return [
+        {
+            "start_s": float(start * window_s),
+            "duration_s": float((end - start + 1) * window_s),
+            "peak_raw_u32_window_mean": float(np.max(bins[start:end + 1])),
+        }
+        for start, end in zip(starts, ends)
+    ]
+
+
+def analyze_tx_e4_envelope(comparison_path: str | Path,
+                           repository_root: str | Path | None = None,
+                           window_ms: float = 1.0,
+                           baseline_percentile: float = 99.0,
+                           conservative_multiplier: float = 3.0) -> dict[str, Any]:
+    """Analyze 1 ms E4 windows using a baseline-derived threshold.
+
+    The E4 register is uncalibrated. This tool can compare traces and describe
+    timing structure; it cannot identify RF power or prove the radiated gate.
+    """
+    comparison_path = Path(comparison_path).resolve()
+    repo = Path(repository_root).resolve() if repository_root is not None else Path.cwd().resolve()
+    if window_ms <= 0 or not 0 < baseline_percentile < 100 or conservative_multiplier <= 0:
+        raise ValueError("window, percentile and threshold multiplier must be positive and valid")
+    comparison_bytes = comparison_path.read_bytes()
+    comparison = json.loads(comparison_bytes)
+    baseline_refs = comparison.get("baseline_captures", [])
+    active_refs = comparison.get("active_captures", [])
+    if not baseline_refs or not active_refs or len(baseline_refs) != len(active_refs):
+        raise ValueError("comparison must contain paired baseline and active capture receipts")
+
+    captures = [
+        _load_capture_series(repo, ref, "baseline", window_ms) for ref in baseline_refs
+    ] + [
+        _load_capture_series(repo, ref, "active", window_ms) for ref in active_refs
+    ]
+    baseline = [capture for capture in captures if capture["role"] == "baseline"]
+    active = [capture for capture in captures if capture["role"] == "active"]
+    rates = np.asarray([capture["sample_rate_hz_derived"] for capture in captures])
+    if float(np.max(rates) - np.min(rates)) > 0.02 * float(np.median(rates)):
+        raise ValueError("E4 sample rates vary by more than 2%; compare captures separately")
+    pooled_baseline_bins = np.concatenate([capture["window_mean_raw_u32"] for capture in baseline])
+    baseline_threshold = float(np.percentile(pooled_baseline_bins, baseline_percentile))
+    conservative_threshold = baseline_threshold * conservative_multiplier
+
+    output_captures = []
+    for capture in captures:
+        bins = capture.pop("window_mean_raw_u32")
+        window_s = capture["window_duration_s"]
+        threshold_segments = _segments(bins, baseline_threshold, window_s)
+        conservative_segments = _segments(bins, conservative_threshold, window_s)
+        long_segments = [segment for segment in threshold_segments
+                         if segment["duration_s"] >= 0.005]
+        output_captures.append({
+            **capture,
+            "segments_above_baseline_percentile": threshold_segments,
+            "segments_5ms_or_longer_above_baseline_percentile": long_segments,
+            "segments_above_conservative_threshold": conservative_segments,
+            "windows_above_baseline_percentile": int(np.count_nonzero(bins > baseline_threshold)),
+            "windows_above_conservative_threshold": int(np.count_nonzero(bins > conservative_threshold)),
+        })
+    active_medians = np.asarray([capture["raw_median_u32"] for capture in active])
+    baseline_medians = np.asarray([capture["raw_median_u32"] for capture in baseline])
+    active_long_segments = [capture["segments_5ms_or_longer_above_baseline_percentile"]
+                            for capture in output_captures if capture["role"] == "active"]
+    long_counts = [len(segments) for segments in active_long_segments]
+    long_durations_ms = [
+        [segment["duration_s"] * 1000.0 for segment in segments]
+        for segments in active_long_segments
+    ]
+    if all(count == 4 for count in long_counts):
+        waveform_disposition = "INCONCLUSIVE: four segments were counted but RF timing is not calibrated"
+    else:
+        waveform_disposition = (
+            "INCONCLUSIVE: the raw E4 series did not resolve four separate 10 ms on-gates "
+            "with intervening 10 ms gaps"
+        )
+    return {
+        "schema": "sdr8266-tx-e4-envelope-analysis-v1",
+        "claim_class": "DERIVED",
+        "result": "PASS",
+        "comparison_file": comparison_path.name,
+        "comparison_sha256": hashlib.sha256(comparison_bytes).hexdigest(),
+        "method": "Non-overlapping raw-u32 E4 means in approximately 1 ms windows; shared threshold is the pooled radio-off baseline percentile.",
+        "window_ms_requested": window_ms,
+        "baseline_percentile": baseline_percentile,
+        "conservative_threshold_multiplier": conservative_multiplier,
+        "thresholds_raw_u32_window_mean": {
+            "pooled_baseline_percentile": baseline_threshold,
+            "conservative_multiple": conservative_threshold,
+        },
+        "summary": {
+            "baseline_capture_count": len(baseline),
+            "active_capture_count": len(active),
+            "baseline_window_count": int(pooled_baseline_bins.size),
+            "baseline_windows_above_percentile_threshold": int(np.count_nonzero(pooled_baseline_bins > baseline_threshold)),
+            "active_windows_above_conservative_threshold": int(sum(
+                capture["windows_above_conservative_threshold"]
+                for capture in output_captures if capture["role"] == "active"
+            )),
+            "baseline_raw_median_u32_median": float(np.median(baseline_medians)),
+            "active_raw_median_u32_median": float(np.median(active_medians)),
+            "active_to_baseline_raw_median_ratio": float(
+                np.median(active_medians) / max(float(np.median(baseline_medians)), 1e-20)
+            ),
+            "active_long_segment_counts": long_counts,
+            "active_long_segment_durations_ms": long_durations_ms,
+            "waveform_disposition": waveform_disposition,
+        },
+        "captures": output_captures,
+        "limitations": [
+            "E4 values are raw undocumented register codes, not calibrated energy, RSSI, voltage, amplitude, or RF power.",
+            "A baseline threshold and relative response do not identify a received RF waveform or prove radiated gate timing.",
+            "The peer receiver and internal estimator are not a spectrum analyzer; absolute output, occupied bandwidth, and compliance remain unmeasured.",
+        ],
+    }
