@@ -154,6 +154,9 @@ class TxControlTests(unittest.TestCase):
             receipt = self.run_comparison(fake, capture, Path(temp))
         self.assertEqual(receipt["result"], "PASS")
         self.assertEqual(receipt["relative_estimator_rms_contrast"], "PASS")
+        self.assertEqual(receipt["comparison_design"],
+                         "1 radio-off baseline followed by 1 active capture; not interleaved")
+        self.assertIn("single-run IQ_EST RMS contrast only.", receipt["scope"])
         self.assertAlmostEqual(receipt["relative_contrast_db"], 20.0, places=5)
         self.assertLess(fake.writes.index(b"TX ARM LOW_POWER_ISM_2412\n"),
                         fake.writes.index(b"TX START\n"))

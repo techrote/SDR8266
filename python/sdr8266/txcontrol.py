@@ -407,6 +407,16 @@ def capture_custom_toneburst_comparison(
             item.get("frame_stats", {}).get("sequence_gaps") == 0
             for item in baseline_receipts + active_receipts
         )
+        baseline_label = "baseline" if repeats == 1 else "baselines"
+        active_label = "capture" if repeats == 1 else "captures"
+        comparison_design = (
+            f"{repeats} radio-off {baseline_label} followed by "
+            f"{repeats} active {active_label}; not interleaved"
+        )
+        contrast_scope = (
+            "single-run IQ_EST RMS contrast only."
+            if repeats == 1 else "repeatable IQ_EST RMS contrast only."
+        )
         comparison = {
             "mission": "SDR8266-TX-001",
             "claim_class": "PHYSICAL",
@@ -429,14 +439,14 @@ def capture_custom_toneburst_comparison(
             "minimum_active_to_max_baseline_ratio": ratio,
             "relative_contrast_db": contrast_db,
             "criterion": "all active-capture estimator RMS values are at least 2x the largest radio-off baseline RMS",
-            "comparison_design": "three radio-off baselines followed by three active captures; not interleaved",
+            "comparison_design": comparison_design,
             "receiver_agc_or_gain_change_excluded": False,
             "tone_signature_independently_classified": False,
             "source_stops_verified": source_stopped,
             "source_controls": active_source_controls,
             "scope": (
-                "Fixed gated native test-tone command exercised on owner-controlled ESP8266; "
-                "repeatable IQ_EST RMS contrast only. Baseline was not interleaved and receiver "
+                f"Fixed gated native test-tone command exercised on owner-controlled ESP8266; {contrast_scope} "
+                "Baseline was not interleaved and receiver "
                 "AGC/gain or unrelated channel changes were not independently excluded. ASK/APWR "
                 "are undocumented codes, not dBm. Firmware-reported shutdown checks passed; "
                 "ROM TX-clock state has no readback. No calibrated EIRP, spectrum, bandwidth or compliance claim."
