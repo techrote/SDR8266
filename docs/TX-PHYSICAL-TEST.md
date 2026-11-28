@@ -58,7 +58,7 @@ The [comparison receipt](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch
 
 The receiver capture lasted about 119.7 ms while the firmware's SDK timer gate deadline is 100 ms. The post-capture ESTOP response therefore reported `previous_active=0` and `previous_gate_active=0`; this run did not exercise an active-gate stop. The separate [0.1.1 active-gate ESTOP receipt](../evidence/physical/tx/board-b-active-estop-20261128T064132Z.json) remains the active-stop evidence. The post-run [Board A RX status receipt](../evidence/physical/tx/board-a-rx-status-after-toneburst-20261128T083412Z.json) and [Board B TX status receipt](../evidence/physical/tx/board-b-tx-toneburst-status-20261128T083100Z.json) report their assigned firmware and radio off.
 
-## Three-cycle repeatability run
+## Three-cycle non-interleaved repeatability run
 
 At 2026-11-28 08:35:22 UTC, the corrected host controller repeated the fixed test three times on Board A / COM21 (RX 0.1.1) and Board B / COM24 (TX 0.1.1). It collected three radio-off baselines followed by three active captures; the order was not interleaved. Every 4,096-result `k=10` capture delivered 64/64 valid frames with zero CRC errors, gaps or estimated drops.
 
@@ -73,6 +73,20 @@ At 2026-11-28 08:35:22 UTC, the corrected host controller repeated the fixed tes
 The [three-cycle comparison receipt](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T083522Z.comparison.json) links all six capture receipts and records the corrected repeat count. The result supports repeated relative IQ_EST response under these settings. Baselines were collected first, not interleaved, so receiver gain/AGC changes and unrelated channel conditions remain possible explanations for some baseline variation. The strongest baseline was still 11.526× below the weakest active RMS. No calibrated RF output, independent tone classification, spectrum, occupied bandwidth or compliance result was measured.
 
 Each receiver window lasted 119.7 ms, while the tone gate has a 100 ms SDK timer deadline. All three post-capture ESTOP responses therefore reported `previous_active=0` and `previous_gate_active=0`; this run did not test stopping an active gate. The separate [active-gate ESTOP receipt](../evidence/physical/tx/board-b-active-estop-20261128T064132Z.json) remains the relevant check. Post-run Board A and Board B status receipts are [here](../evidence/physical/tx/board-a-rx-status-after-toneburst-20261128T083641Z.json) and [here](../evidence/physical/tx/board-b-tx-toneburst-status-20261128T083632Z.json); both report their assigned firmware and radio off.
+
+## Interleaved three-cycle replication
+
+At 2026-11-28 08:42:36 UTC, the host controller was changed to take one radio-off baseline immediately before each paired active capture. Board A / COM21 ran RX IQ_EST 0.1.1; Board B / COM24 ran TX toneburst 0.1.1. The fixed profile remained channel 1 / 2412 MHz, within the owner-authorized 2.4 GHz ISM scope. All six 4,096-result `k=10` captures passed with 64/64 valid frames and zero CRC errors, gaps or estimated drops.
+
+| Pair | Radio-off baseline RMS | Active RMS | Active / baseline |
+|---:|---:|---:|---:|
+| 1 | 0.004919099 | 0.092089989 | 18.721× |
+| 2 | 0.004361868 | 0.096098424 | 22.031× |
+| 3 | 0.004067357 | 0.096372137 | 23.694× |
+
+The minimum paired ratio and the stricter minimum-active / maximum-baseline ratio were both 18.721× (25.4465 dB relative). Source gate/PBUS/manual-mode/Wi-Fi readbacks passed for all three stops. The current host controller also refuses to start the next pair if any prior stop readback fails; a mocked regression test covers that path. The [comparison receipt](../evidence/physical/tx/board-a-rx-board-b-toneburst-ch1-20261128T084236Z.comparison.json) records the pair order and pairwise ratios and links all raw `.s26wire` and `.cf32` captures. Post-run [Board A](../evidence/physical/tx/board-a-rx-status-after-toneburst-20261128T084320Z.json) and [Board B](../evidence/physical/tx/board-b-tx-toneburst-status-20261128T084320Z.json) status receipts report their assigned firmware and radio off.
+
+The baseline/active order was interleaved, which reduces sensitivity to slow drift compared with the earlier block-ordered runs. It does not exclude receiver AGC/gain changes, channel variation or other causes; Board A remains a relative estimator receiver, not a spectrum analyzer. No calibrated RF power, tone classification, spectrum, occupied bandwidth or compliance result is claimed. Each receiver window was about 119.706 ms, longer than the transmitter's 100 ms SDK timer gate. Post-capture ESTOP therefore did not exercise an active gate; the separate active-gate ESTOP receipt remains the only active-stop test.
 
 ## Software and build identity
 

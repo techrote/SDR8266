@@ -250,7 +250,7 @@ def capture_custom_toneburst_comparison(
     output_prefix: str | Path,
     repeats: int = 3,
 ) -> dict[str, Any]:
-    """Capture same-board RX baselines and the fixed short burst on the other board."""
+    """Capture paired radio-off baselines and fixed short bursts on two boards."""
     if source_port.casefold() == receiver_port.casefold():
         raise ValueError("TX source and receiver must use distinct serial ports")
     if not 1 <= repeats <= 3:
@@ -269,9 +269,13 @@ def capture_custom_toneburst_comparison(
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the comparison")
 
-        # Capture the no-custom-source condition first, with the receiver on the
-        # same channel, estimator window and sample count used for the TX runs.
-        for index in range(1, repeats + 1):
+        active_source_controls: list[dict[str, Any]] = []
+        def capture_baseline(index: int) -> None:
+            if active_source_controls and not active_source_controls[-1].get("stop_verified"):
+                raise CustomTxCaptureError(
+                    f"TX comparison baseline {index} blocked because the previous source stop was not verified",
+                    baseline_receipts, active_source_controls[-1],
+                )
             baseline_prefix = prefix.with_name(f"{prefix.name}-baseline-{index:02d}")
             try:
                 receipt = capture_rx(
@@ -295,8 +299,9 @@ def capture_custom_toneburst_comparison(
             baseline_receipts.append(receipt)
             baseline_metrics.append(_capture_metrics(baseline_prefix))
 
-        active_source_controls: list[dict[str, Any]] = []
+        # Interleave each radio-off baseline with its paired active capture.
         for index in range(1, repeats + 1):
+            capture_baseline(index)
             source_control: dict[str, Any] = {
                 "device_alias": source_alias,
                 "firmware": None,
@@ -400,6 +405,10 @@ def capture_custom_toneburst_comparison(
         ratio = lowest_active / max(highest_baseline, 1e-20)
         contrast_db = 20.0 * math.log10(max(ratio, 1e-20))
         repeatable_contrast = ratio >= 2.0
+        pairwise_ratios = [
+            active / max(baseline, 1e-20)
+            for baseline, active in zip(baseline_rms, active_rms)
+        ]
         source_stopped = all(item.get("stop_verified") for item in active_source_controls)
         capture_integrity = all(
             item.get("result") == "PASS" and
@@ -407,12 +416,8 @@ def capture_custom_toneburst_comparison(
             item.get("frame_stats", {}).get("sequence_gaps") == 0
             for item in baseline_receipts + active_receipts
         )
-        baseline_label = "baseline" if repeats == 1 else "baselines"
-        active_label = "capture" if repeats == 1 else "captures"
-        comparison_design = (
-            f"{repeats} radio-off {baseline_label} followed by "
-            f"{repeats} active {active_label}; not interleaved"
-        )
+        pair_label = "pair" if repeats == 1 else "pairs"
+        comparison_design = f"{repeats} interleaved radio-off baseline/active {pair_label}"
         contrast_scope = (
             "single-run IQ_EST RMS contrast only."
             if repeats == 1 else "repeatable IQ_EST RMS contrast only."
@@ -438,15 +443,18 @@ def capture_custom_toneburst_comparison(
             "active_rms_min": lowest_active,
             "minimum_active_to_max_baseline_ratio": ratio,
             "relative_contrast_db": contrast_db,
+            "pairwise_active_to_baseline_rms_ratios": pairwise_ratios,
+            "minimum_pairwise_active_to_baseline_rms_ratio": min(pairwise_ratios),
             "criterion": "all active-capture estimator RMS values are at least 2x the largest radio-off baseline RMS",
             "comparison_design": comparison_design,
+            "comparison_order": "radio-off baseline immediately followed by active capture for each pair",
             "receiver_agc_or_gain_change_excluded": False,
             "tone_signature_independently_classified": False,
             "source_stops_verified": source_stopped,
             "source_controls": active_source_controls,
             "scope": (
                 f"Fixed gated native test-tone command exercised on owner-controlled ESP8266; {contrast_scope} "
-                "Baseline was not interleaved and receiver "
+                "Each baseline/active pair was interleaved; receiver "
                 "AGC/gain or unrelated channel changes were not independently excluded. ASK/APWR "
                 "are undocumented codes, not dBm. Firmware-reported shutdown checks passed; "
                 "ROM TX-clock state has no readback. No calibrated EIRP, spectrum, bandwidth or compliance claim."
