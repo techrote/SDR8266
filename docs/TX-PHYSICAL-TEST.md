@@ -1,10 +1,10 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Disposition:** Latest 0.1.1 fixed-profile run PASS for relative estimator-RMS contrast and 3/3 firmware source-stop checks; active-gate stop PASS for 2/2 firmware-observed checks; INCONCLUSIVE for physical pulse timing, calibrated RF output, or compliance.
-**Runs:** 2026-11-28 06:24:19–11:25 UTC
-**Source specimens:** `sdr8266-tx-toneburst` 0.1.0 and 0.1.1, Board B
-**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1, 0.1.3 and 0.1.4, Boards A and B
+**Disposition:** Latest TX 0.1.11 ASK amplitude-pilot screen PASS for E4 envelope correlation on 3/3 pairs; CF32 magnitude pilot detection and framed payload reception remain INCONCLUSIVE; calibrated RF output, spectrum and compliance remain NOT-RUN.
+**Runs:** 2026-11-28 06:24–20:15 UTC
+**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.11, Board B
+**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1–0.1.9, Boards A and B
 
 ## Fixed test configuration
 
@@ -12,7 +12,7 @@ The Board B specimen starts with the radio off. A host must verify the firmware 
 
 - Channel 1, 2412 MHz, within the owner-authorized 2.4 GHz ISM band.
 - One fixed internal test tone (`tone_code=0`).
-- ASK code 63 and APWR input code 0; these are undocumented controls, not a calibrated or monotonic power scale.
+- Current TX 0.1.11 setup uses APWR input code 32 and ASK code 63; the ASK pilot switches between codes 32 and 63 while holding the tone gate on. These are raw controls, not calibrated RF power.
 - Four 10 ms tone gates separated by three 10 ms gaps, with a 100 ms ESP8266 SDK timer callback that clears the tone-gate register. This callback is not a separately verified hardware timer and does not prove a hard deadline if interrupts/system work are blocked.
 - A five-second arm expiry, operator stop and emergency-stop command. On completion, timeout or stop, the firmware clears and reads back the tone gate, requests TX-clock disable, performs PBUS teardown commands, checks manual mode and Wi-Fi mode, and reports whether those firmware shutdown checks passed. The ROM TX-clock state has no readback.
 - Reset starts with the tone gate cleared, a TX-clock disable call issued, and Wi-Fi mode checked as off.
@@ -536,3 +536,21 @@ The host enumerated COM21 and COM24 as the two connected CH340 serial ports. Pro
 ## OOK receive repeat with selectable RX gain — 2026-11-28 19:04–19:13 UTC
 
 Board B / COM24 on fixed TX 0.1.8 transmitted four bounded channel-1 / 2412 MHz OOK frames under the authorized low-power 2.4 GHz ISM test scope. Board A / COM21 ran RX 0.1.9 with a verified AGC/fixed/fixed/AGC receiver-profile order. All four sources completed the fixed 40-bit schedule and reported shutdown checks passing; the eight finite RX captures passed framing and profile readback. Relative estimator contrast was 2.224× and 2.044× for AGC, and 3.759× and 3.351× for RF0/VGA0. No active record yielded a CRC-valid frame, so physical framed reception remains **INCONCLUSIVE**. The small-sample contrast difference is preliminary; ambient RF, gain response and absolute signal level were not calibrated. The [RX report](RX-PHYSICAL-TEST.md#runtime-agc-versus-fixed-gain-profile--2026-11-28-19041913-utc) links the four trial receipts, build identity, replayable runner and both post-test radio-off probes.
+
+## ASK amplitude pilot on E4 (2026-11-28 20:15 UTC)
+
+After reviewing the exact pinned [kaboom748 WLAN PHY revision](https://github.com/kaboom748/esp8266_WLAN_PHY/blob/33fd145925a4af96e07f564f547e9b05fd23a26f/README.md), the fixed pilot was changed to hold the tone gate on and switch the raw ASK scale between 32 and 63. The pinned source notes that APWR is a raw control rather than calibrated dBm or a guaranteed monotonic power setting, and recommends ASK 0–63 for fast amplitude control. This experiment used APWR input 32 and did not measure RF power.
+
+Board B / COM24 (ESP8266EX, TX 0.1.11) drove Board A / COM21 (ESP8266EX, RX 0.1.9) at channel 1 / 2412 MHz. The host explicitly armed and started an eight-symbol 10101010 pilot, with 200 ms per symbol, fixed receiver RF0/VGA0, k=10, decimation 16 and 4,096 estimator results per finite capture. The source schedule lasted 1.6 s with a 1.8 s gate deadline. Baseline and active captures were collected for three matched pairs. Every capture passed framing/checksum validation, every source schedule completed, and all three final shutdown readbacks passed. The frame_max_symbol_lateness_us values were 19, 19 and 21. Both boards reported radio off afterward; Board A restored AGC.
+
+| Pair | E4 active correlation | E4 active-minus-baseline correlation | CF32 magnitude active correlation | E4 | CF32 magnitude |
+|---:|---:|---:|---:|---|---|
+| 1 | 0.984761 | 0.344692 | 0.677596 | Detected | Not detected |
+| 2 | 0.962949 | 0.506607 | 0.627908 | Detected | Not detected |
+| 3 | 0.858365 | 0.508534 | 0.792547 | Detected | Not detected |
+
+The controller's fixed-pattern gate requires absolute correlation ≥0.80 and active-over-baseline correlation ≥0.20 for every pair. E4 met both thresholds in all three pairs (PASS for repeatable E4 envelope-pattern detection in this setup). CF32 magnitude failed the correlation gate in all three pairs and is INCONCLUSIVE for I/Q amplitude-pattern detection. This E4 response does not establish a generally usable I/Q receiver path, demodulated symbols or payload delivery. The prior tone-gate-only pilots at TX 0.1.9 and 0.1.10 did not reveal the commanded pattern and remain INCONCLUSIVE.
+
+The [pilot comparison receipt](../evidence/physical/tx/ask-amplitude-pilot-board-b-to-a-apwr32-ask32-63-fixedgain-20261128T2015Z.pilot-link.json) links all six capture receipts, raw S26 streams, CF32 and E4 samples, controller readbacks and per-pair scores. The [TX 0.1.11 build receipt](../evidence/build/tx-fixed-2412-0.1.11.json) records a 280,496-byte ESP8266 image with SHA-256 E522BACE399B6F083ED357AF13010DD7873D79EDF54FDEA46E48818A2E69F3C0. The latest status-only [Board A](../evidence/physical/rx/board-a-final-recheck-20261128.json) and [Board B](../evidence/physical/tx/board-b-final-recheck-20261128.json) probes passed and observed radio off; no capture or stimulus ran during those probes.
+
+No framed payload, calibrated output power, RF spectrum, occupied bandwidth, EIRP or compliance measurement was produced. Receiver gain was fixed but ambient RF and the board-to-board propagation path were not calibrated. The result is scoped to an uncalibrated detector-register envelope response on the selected boards and channel.

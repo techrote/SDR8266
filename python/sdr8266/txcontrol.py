@@ -19,24 +19,36 @@ from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
 from .rxwire import (RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED, RxCaptureAttemptError,
                      capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
+from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS,
+                    PILOT_SYMBOL_DURATION_S, analyze_fixed_envelope_pilot)
 
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
 _START_COMMAND = b"TX START\n"
 _ASK_START_COMMAND = b"TX START ASK_FRAME\n"
+_PILOT_START_COMMAND = b"TX START ENVELOPE_PILOT\n"
 _ESTOP_COMMAND = b"TX ESTOP\n"
-_ARM_ACK = "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=127 arm_ms=5000 radio=armed"
+_ARM_ACK = "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed"
 _START_PREFIX = (
     "TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 channel=1 "
-    "center_mhz=2412 tone_k=0 ask=63 apwr_code=127 analog_scale_return_code="
+    "center_mhz=2412 tone_k=0 ask=63 apwr_code=32 analog_scale_return_code="
 )
 _STOP_PREFIX = "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 "
 _ASK_START_PREFIX = (
     "TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
-    "ask_mark=127 ask_space=128 space_gate=off gate=OOK max_symbol_lateness_us=500 "
-    "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=127 "
+    "ask_mark=63 ask_space=128 space_gate=off gate=OOK max_symbol_lateness_us=500 "
+    "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
     "analog_scale_return_code="
 )
 _FRAME_STOP_PREFIX = "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+_PILOT_START_PREFIX = (
+    "TX_STARTING mode=fixed-envelope-pilot pattern_bits=10101010 symbols=8 "
+    "symbol_ms=200 total_ms=1600 ask_mark=32 ask_space=63 space_gate=on gate=ASK "
+    "max_symbol_lateness_us=5000 sdk_timer_gate_deadline_ms=1800 "
+    "channel=1 center_mhz=2412 tone_k=0 apwr_code=32 analog_scale_return_code="
+)
+_PILOT_STOP_PREFIX = (
+    "TX_STOPPED reason=envelope-pilot-complete radio=off shutdown_checks_passed=1 "
+)
 
 
 def _safe_shutdown(info: dict[str, Any]) -> bool:
@@ -76,6 +88,23 @@ def _frame_completion_passed(line: str) -> bool:
                 and int(fields.get("frame_max_symbol_lateness_us", "-1")) <= 500)
     except ValueError:
         return False
+
+
+def _pilot_completion_passed(line: str) -> bool:
+    if not (line.startswith(_PILOT_STOP_PREFIX) and _shutdown_fields_passed(line)):
+        return False
+    fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
+    try:
+        return (fields.get("tx_mode") == "fixed-envelope-pilot"
+                and fields.get("previous_active") == "1"
+                and fields.get("previous_gate_active") == "1"
+                and fields.get("frame_bits_started") == "8"
+                and fields.get("frame_symbol_updates") == "7"
+                and int(fields.get("frame_max_symbol_lateness_us", "-1")) <= 5000)
+    except ValueError:
+        return False
+
+
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -122,6 +151,9 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.6"),
                 ("sdr8266-tx-fixed-2412", "0.1.7"),
                 ("sdr8266-tx-fixed-2412", "0.1.8"),
+                ("sdr8266-tx-fixed-2412", "0.1.9"),
+                ("sdr8266-tx-fixed-2412", "0.1.10"),
+                ("sdr8266-tx-fixed-2412", "0.1.11"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -130,6 +162,16 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 raise RuntimeError("TX specimen reported an unexpected radio state")
             return info
     raise TimeoutError("no TX specimen INFO response; no arm/start command was sent")
+
+
+def _require_current_tx_profile(info: dict[str, Any]) -> None:
+    """Only permit active TX with the reviewed APWR32/ASK63 fixed profile."""
+    if ((info.get("firmware"), info.get("version")) !=
+            ("sdr8266-tx-fixed-2412", "0.1.11")
+            or info.get("chip") != "ESP8266EX"
+            or info.get("ask") != 63
+            or info.get("apwr_code") != 32):
+        raise RuntimeError("active TX requires ESP8266 fixed TX 0.1.11 with APWR32/ASK63")
 
 
 def _read_line(ser: serial.Serial, timeout_s: float, prefix: str) -> str:
@@ -202,6 +244,41 @@ def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
     return selected, decodes
 
 
+def _analyze_pilot_metrics(prefix: Path, capture_receipt: dict[str, Any]
+                           ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Measure the fixed ASK amplitude pattern independently in IQ magnitude and E4."""
+    iq, iq_metadata = read_cf32(append_suffix(prefix, ".cf32"))
+    analyses = {
+        "complex_iq_magnitude": analyze_fixed_envelope_pilot(
+            np.abs(iq), float(iq_metadata["sample_rate_hz"]),
+        )
+    }
+    e4_receipt = capture_receipt.get("e4_series")
+    if isinstance(e4_receipt, dict):
+        e4_path = append_suffix(prefix, ".e4u32")
+        e4_meta_path = append_suffix(prefix, ".e4u32.json")
+        e4_raw = e4_path.read_bytes()
+        e4_meta_raw = e4_meta_path.read_bytes()
+        if hashlib.sha256(e4_raw).hexdigest() != e4_receipt.get("raw_sha256"):
+            raise ValueError("E4 pilot input hash does not match the capture receipt")
+        if hashlib.sha256(e4_meta_raw).hexdigest() != e4_receipt.get("metadata_sha256"):
+            raise ValueError("E4 pilot metadata hash does not match the capture receipt")
+        e4_metadata = json.loads(e4_meta_raw)
+        e4_values = np.frombuffer(e4_raw, dtype="<u4")
+        if e4_values.size != int(e4_receipt.get("sample_count", -1)):
+            raise ValueError("E4 pilot sample count does not match the capture receipt")
+        if e4_metadata.get("raw_sha256") != e4_receipt.get("raw_sha256"):
+            raise ValueError("E4 pilot sidecar raw hash does not match the capture receipt")
+        analyses["e4_raw_register"] = analyze_fixed_envelope_pilot(
+            e4_values, float(e4_receipt["sample_rate_hz_derived"]),
+        )
+    selected_name, selected = max(
+        analyses.items(),
+        key=lambda pair: pair[1]["absolute_correlation"],
+    )
+    return {**selected, "metric_source": selected_name}, analyses
+
+
 def operate_tx_fixture(port: str, device_alias: str, action: str) -> dict[str, Any]:
     """Read state or issue an emergency stop; the helper exposes no start path."""
     if action not in {"status", "estop"}:
@@ -254,6 +331,7 @@ def test_active_estop(port: str, device_alias: str) -> dict[str, Any]:
         try:
             initial_info = _read_tx_info(ser)
             control["firmware"] = _public_info(initial_info)
+            _require_current_tx_profile(initial_info)
             if not _safe_shutdown(initial_info):
                 raise RuntimeError("TX specimen must be in verified firmware-off state before active-stop test")
             control["arm_command_sent"] = True
@@ -376,6 +454,7 @@ def capture_custom_toneburst_comparison(
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
+        _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the comparison")
 
@@ -434,7 +513,7 @@ def capture_custom_toneburst_comparison(
                     "pattern": "four 10 ms gated bursts separated by 10 ms gaps",
                     "sdk_timer_gate_deadline_ms": 100,
                     "ask_code": 63,
-                    "apwr_input_code": 0,
+                    "apwr_input_code": 32,
                     "absolute_rf_power_measured": False,
                     "receiver_sample_count": sample_count,
                 },
@@ -635,9 +714,10 @@ def capture_custom_ask_frame(
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
         if (initial_info.get("firmware"), initial_info.get("version")) != (
-            "sdr8266-tx-fixed-2412", "0.1.8"
+            "sdr8266-tx-fixed-2412", "0.1.11"
         ):
-            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.8")
+            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.11")
+        _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
 
@@ -689,9 +769,9 @@ def capture_custom_ask_frame(
                     "channel": 1,
                     "center_frequency_hz": 2_412_000_000,
                     "tone_code": 0,
-                    "apwr_code": 127,
+                    "apwr_code": 32,
                     "mode": "fixed gated OOK using the internal 2412 MHz test tone",
-                    "ask_mark": 127,
+                    "ask_mark": 63,
                     "ask_space": 128,
                     "tone_gate": "enabled for marks; disabled for spaces",
                     "space_is_attenuated_carrier": False,
@@ -860,6 +940,322 @@ def capture_custom_ask_frame(
             "firmware shutdown reports. Estimator amplitude is uncalibrated; no RF spectrum, "
             "carrier frequency, output power, EIRP or regulatory-compliance measurement is made. "
             "This evidence qualifies only the two-board setup and this finite test frame."
+        ),
+    }
+    comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    comparison["receipt_file"] = _evidence_path(comparison_path)
+    return comparison
+
+
+def capture_custom_envelope_pilot(
+    source_port: str,
+    receiver_port: str,
+    source_alias: str,
+    receiver_alias: str,
+    output_prefix: str | Path,
+    repeats: int = 3,
+    sample_count: int = 4096,
+    receiver_window_k: int = 10,
+    receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
+) -> dict[str, Any]:
+    """Measure a fixed 10101010, 200 ms ASK amplitude pilot on the peer IQ_EST receiver."""
+    if source_alias.casefold() == receiver_alias.casefold():
+        raise ValueError("TX source and receiver must use distinct board aliases")
+    if source_port.casefold() == receiver_port.casefold():
+        raise ValueError("TX source and receiver must use distinct serial ports")
+    if not 1 <= repeats <= 3:
+        raise ValueError("repeat count must be in 1..3")
+    if not isinstance(sample_count, int) or isinstance(sample_count, bool) or not 64 <= sample_count <= 4096:
+        raise ValueError("receiver sample count must be in 64..4096")
+    if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
+        raise ValueError("receiver window k must be in 8..12")
+    if receiver_gain_profile not in RX_GAIN_PROFILES:
+        raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
+
+    prefix = Path(output_prefix)
+    comparison_path = append_suffix(prefix, ".pilot-link.json")
+    capture_prefixes = [
+        prefix.with_name(f"{prefix.name}-{role}-{index:02d}")
+        for index in range(1, repeats + 1)
+        for role in ("baseline", "active")
+    ]
+    if comparison_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing evidence: {comparison_path}")
+    for capture_prefix in capture_prefixes:
+        for suffix in (".capture.json", ".cf32", ".cf32.json", ".e4u32",
+                       ".e4u32.json", ".s26wire", ".partial.s26wire"):
+            candidate = append_suffix(capture_prefix, suffix)
+            if candidate.exists():
+                raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")
+
+    validate_candidate(source_port)
+    validate_candidate(receiver_port)
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    baseline_receipts: list[dict[str, Any]] = []
+    active_receipts: list[dict[str, Any]] = []
+    baseline_analyses: list[dict[str, dict[str, Any]]] = []
+    active_analyses: list[dict[str, dict[str, Any]]] = []
+    source_controls: list[dict[str, Any]] = []
+
+    with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
+        initial_info = _read_tx_info(source_ser)
+        if (initial_info.get("firmware"), initial_info.get("version")) != (
+            "sdr8266-tx-fixed-2412", "0.1.11"
+        ) or "fixed-envelope-pilot" not in str(initial_info.get("capabilities", "")).split(","):
+            raise RuntimeError("envelope pilot requires reviewed TX fixed-waveform firmware 0.1.11")
+        _require_current_tx_profile(initial_info)
+        if not _safe_shutdown(initial_info):
+            raise RuntimeError("TX specimen must report radio=off before the envelope-pilot experiment")
+
+        for index in range(1, repeats + 1):
+            baseline_prefix = prefix.with_name(f"{prefix.name}-baseline-{index:02d}")
+            try:
+                baseline = capture_rx(
+                    receiver_port, receiver_alias, channel=1, sample_count=sample_count,
+                    window_k=receiver_window_k,
+                    owned_source_label=(
+                        f"{source_alias} TX 0.1.11 verified radio-off; fixed envelope-pilot baseline; "
+                        "receiver channel 1 / 2412 MHz"
+                    ),
+                    output_prefix=baseline_prefix, timeout_s=8.0,
+                    prepare_receiver=True, decimation=16,
+                    gain_profile=receiver_gain_profile,
+                )
+            except Exception as exc:
+                raise CustomTxCaptureError(
+                    f"envelope-pilot baseline {index} failed: {exc}", baseline_receipts, None, exc,
+                ) from exc
+            baseline["transmitter_state_verified_off"] = True
+            baseline["pilot_analysis"], baseline_analysis = _analyze_pilot_metrics(
+                baseline_prefix, baseline,
+            )
+            baseline["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
+            append_suffix(baseline_prefix, ".capture.json").write_text(
+                json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            baseline_receipts.append(baseline)
+            baseline_analyses.append(baseline_analysis)
+
+            source_control: dict[str, Any] = {
+                "device_alias": source_alias,
+                "firmware": None,
+                "arm_command_sent": False,
+                "arm_response": None,
+                "start_command_sent": False,
+                "start_response": None,
+                "start_ack_received_monotonic_s": None,
+                "pilot_completion_response": None,
+                "pilot_completion_verified": False,
+                "estop_command_sent": False,
+                "estop_response": None,
+                "stop_verified": False,
+                "final_info": None,
+                "configuration": {
+                    "band_scope": "2.4 GHz ISM only",
+                    "channel": 1,
+                    "center_frequency_hz": 2_412_000_000,
+                    "pattern_bits": PILOT_PATTERN_BITS,
+                    "symbol_duration_s": PILOT_SYMBOL_DURATION_S,
+                    "symbol_count": 8,
+                    "active_duration_s": 1.6,
+                    "hard_gate_deadline_ms": 1800,
+                    "max_symbol_lateness_us": 5000,
+                    "ask_mark": 32,
+                    "ask_space": 63,
+                    "space_gate": "on; gate held on for both ASK states",
+                    "apwr_code": 32,
+                    "power_codes_calibrated": False,
+                    "absolute_rf_power_measured": False,
+                    "receiver_sample_count": sample_count,
+                    "receiver_window_k": receiver_window_k,
+                    "receiver_decimation": 16,
+                    "receiver_gain_profile": receiver_gain_profile,
+                },
+            }
+            source_controls.append(source_control)
+            active_prefix = prefix.with_name(f"{prefix.name}-active-{index:02d}")
+            active_receipt: dict[str, Any] | None = None
+            capture_error: Exception | None = None
+
+            def start_source() -> None:
+                source_control["firmware"] = _public_info(_read_tx_info(source_ser))
+                if not _safe_shutdown(source_control["firmware"]):
+                    raise RuntimeError("TX source did not remain radio-off before arm")
+                source_ser.reset_input_buffer()
+                source_control["arm_command_sent"] = True
+                source_ser.write(_ARM_COMMAND)
+                source_control["arm_response"] = _read_line(source_ser, 3.0, "TX_ARMED ")
+                if source_control["arm_response"] != _ARM_ACK:
+                    raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
+                source_control["start_command_sent"] = True
+                source_ser.write(_PILOT_START_COMMAND)
+                source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
+                if not (source_control["start_response"].startswith(_PILOT_START_PREFIX)
+                        and source_control["start_response"].endswith(" measured_rf_power=false")):
+                    raise RuntimeError(f"fixed envelope-pilot start was not verified: {source_control['start_response']!r}")
+                source_control["start_ack_received_monotonic_s"] = time.perf_counter()
+
+            try:
+                active_receipt = capture_rx(
+                    receiver_port, receiver_alias, channel=1, sample_count=sample_count,
+                    window_k=receiver_window_k,
+                    owned_source_label=(
+                        f"{source_alias} fixed 2412 MHz ASK amplitude pilot {PILOT_PATTERN_BITS}; "
+                        "eight 200 ms states with gate held on; bounded owner-authorized 2.4 GHz ISM experiment"
+                    ),
+                    output_prefix=active_prefix, timeout_s=8.0,
+                    prepare_receiver=True, before_capture=start_source,
+                    decimation=16, gain_profile=receiver_gain_profile,
+                )
+            except Exception as exc:
+                capture_error = exc
+            finally:
+                if source_control["arm_command_sent"]:
+                    try:
+                        source_control["pilot_completion_response"] = _read_line(
+                            source_ser, 3.0, "TX_STOPPED ",
+                        )
+                        source_control["pilot_completion_verified"] = _pilot_completion_passed(
+                            source_control["pilot_completion_response"],
+                        )
+                        if not _shutdown_fields_passed(source_control["pilot_completion_response"]):
+                            source_control["estop_command_sent"] = True
+                            source_ser.write(_ESTOP_COMMAND)
+                            source_control["estop_response"] = _read_line(source_ser, 2.0, "TX_STOPPED ")
+                        final_info = _read_tx_info(source_ser)
+                        source_control["final_info"] = _public_info(final_info)
+                        stop_line_passed = (
+                            _shutdown_fields_passed(source_control["pilot_completion_response"])
+                            or _shutdown_response_passed(source_control["estop_response"] or "")
+                        )
+                        source_control["stop_verified"] = stop_line_passed and _safe_shutdown(final_info)
+                    except Exception as stop_error:
+                        source_control["stop_failure"] = {
+                            "type": type(stop_error).__name__,
+                            "message": str(stop_error),
+                        }
+                        try:
+                            source_ser.reset_input_buffer()
+                            source_control["estop_command_sent"] = True
+                            source_ser.write(_ESTOP_COMMAND)
+                            source_control["estop_response"] = _read_line(source_ser, 2.0, "TX_STOPPED ")
+                            final_info = _read_tx_info(source_ser)
+                            source_control["final_info"] = _public_info(final_info)
+                            source_control["stop_verified"] = (
+                                _shutdown_response_passed(source_control["estop_response"] or "")
+                                and _safe_shutdown(final_info)
+                            )
+                        except Exception as estop_error:
+                            source_control["estop_failure"] = {
+                                "type": type(estop_error).__name__,
+                                "message": str(estop_error),
+                            }
+
+            if capture_error is not None:
+                raise CustomTxCaptureError(
+                    f"envelope-pilot active capture {index} failed: {capture_error}",
+                    baseline_receipts, source_control, capture_error,
+                ) from capture_error
+            assert active_receipt is not None
+            active_receipt["pilot_analysis"], active_analysis = _analyze_pilot_metrics(
+                active_prefix, active_receipt,
+            )
+            active_receipt["transmission_control"] = source_control
+            active_receipt["receipt_file"] = _evidence_path(append_suffix(active_prefix, ".capture.json"))
+            append_suffix(active_prefix, ".capture.json").write_text(
+                json.dumps(active_receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            active_receipts.append(active_receipt)
+            active_analyses.append(active_analysis)
+            if not source_control["stop_verified"] or not source_control["pilot_completion_verified"]:
+                raise CustomTxCaptureError(
+                    f"TX pilot {index} did not complete its fixed state schedule and verify shutdown; "
+                    "further radio attempts are blocked",
+                    baseline_receipts, source_control,
+                )
+
+    capture_integrity = all(
+        item.get("result") == "PASS"
+        and item.get("frame_stats", {}).get("crc_errors") == 0
+        and item.get("frame_stats", {}).get("sequence_gaps") == 0
+        for item in baseline_receipts + active_receipts
+    )
+    source_stops = all(item.get("stop_verified") for item in source_controls)
+    pilot_completions = all(item.get("pilot_completion_verified") for item in source_controls)
+    pair_results: list[dict[str, Any]] = []
+    for index, (baseline_analysis, active_analysis) in enumerate(
+        zip(baseline_analyses, active_analyses), start=1,
+    ):
+        metric_results: dict[str, dict[str, Any]] = {}
+        for name, active_metric in active_analysis.items():
+            baseline_metric = baseline_analysis.get(name)
+            if baseline_metric is None:
+                continue
+            active_corr = float(active_metric["absolute_correlation"])
+            baseline_corr = float(baseline_metric["absolute_correlation"])
+            metric_results[name] = {
+                "active_absolute_correlation": active_corr,
+                "baseline_absolute_correlation": baseline_corr,
+                "active_minus_baseline_correlation": active_corr - baseline_corr,
+                "active_polarity": active_metric["polarity"],
+                "baseline_polarity": baseline_metric["polarity"],
+                "pattern_detected": (
+                    active_corr >= PILOT_CORRELATION_THRESHOLD
+                    and active_corr - baseline_corr >= 0.20
+                ),
+            }
+        pair_results.append({
+            "pair": index,
+            "metric_results": metric_results,
+            "pattern_detected": any(row["pattern_detected"] for row in metric_results.values()),
+        })
+    all_pairs_detected = bool(pair_results) and all(row["pattern_detected"] for row in pair_results)
+    if not capture_integrity or not source_stops or not pilot_completions:
+        result = "FAIL"
+    elif all_pairs_detected:
+        result = "PASS"
+    else:
+        result = "INCONCLUSIVE"
+
+    comparison = {
+        "mission": "SDR8266-RX-001 / SDR8266-TX-001",
+        "claim_class": "PHYSICAL",
+        "result": result,
+        "device_alias": receiver_alias,
+        "source_device_alias": source_alias,
+        "receiver_firmware": active_receipts[-1].get("firmware"),
+        "source_firmware": source_controls[-1].get("firmware"),
+        "receiver_channel": 1,
+        "source_channel": 1,
+        "source_center_frequency_hz": 2_412_000_000,
+        "pilot_pattern_bits": PILOT_PATTERN_BITS,
+        "symbol_duration_s": PILOT_SYMBOL_DURATION_S,
+        "symbol_count": 8,
+        "active_duration_s": 1.6,
+        "hard_gate_deadline_ms": 1800,
+        "receiver_sample_count": sample_count,
+        "receiver_window_k": receiver_window_k,
+        "receiver_sample_decimation": 16,
+        "receiver_gain_profile": receiver_gain_profile,
+        "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
+        "active_captures": [item["receipt_file"] for item in active_receipts],
+        "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
+        "pilot_pattern_detection": "PASS" if all_pairs_detected else "INCONCLUSIVE",
+        "pattern_detection_thresholds": {
+            "absolute_correlation_minimum": PILOT_CORRELATION_THRESHOLD,
+            "active_minus_baseline_correlation_minimum": 0.20,
+            "all_pairs_required": True,
+        },
+        "pair_results": pair_results,
+        "pilot_completion": "PASS" if pilot_completions else "FAIL",
+        "source_shutdown_checks": "PASS" if source_stops else "FAIL",
+        "source_controls": source_controls,
+        "scope": (
+            "A fixed 10101010 ASK amplitude pilot was issued for eight 200 ms states at channel 1 / 2412 MHz. "
+            "The controller requires explicit ARM and START, the target starts radio-off, and a 1.8 s "
+            "hardware gate deadline plus automatic 1.6 s completion bound the source. ASK 32/63 changes "
+            "with the tone gate held on. The host checks "
+            "a 0.80 fixed-pattern correlation and 0.20 active-over-baseline margin on every pair. "
+            "This is an envelope/amplitude-response test, not payload decoding. IQ_EST and E4 levels are "
+            "uncalibrated; no absolute RF power, spectrum, bandwidth, EIRP or compliance claim is made."
         ),
     }
     comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")

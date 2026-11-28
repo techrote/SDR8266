@@ -1,0 +1,39 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-28T19:59:43.115979+00:00",
+  "device_alias": "Board A",
+  "firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 13576,
+    "max_decimation": 16,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.9",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "mission": "SDR8266-RX-001",
+  "physical_capture_started": false,
+  "result": "PASS",
+  "rf_stimulus_used": false,
+  "scope": "One-shot firmware identity and startup radio=off report only; no RX capture or RF stimulus."
+}

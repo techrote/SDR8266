@@ -31,6 +31,7 @@ from sdr8266.rxwire import (RX_GAIN_PROFILES, RxCaptureAttemptError, capture_rx,
                             identify_rx)
 from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
 from sdr8266.txcontrol import (CustomTxCaptureError, capture_custom_ask_frame,
+                               capture_custom_envelope_pilot,
                                capture_custom_toneburst_comparison,
                                operate_tx_fixture, test_active_estop)
 
@@ -514,6 +515,60 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
     return result_code
 
 
+def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "link" / (
+        f"board-{args.source_board.lower()}-to-board-{args.board.lower()}-pilot-2412-{now}"
+    )
+    output = append_suffix(prefix, ".pilot-link.json")
+    try:
+        receipt = capture_custom_envelope_pilot(
+            source_port=args.source_port,
+            receiver_port=args.port,
+            source_alias=f"Board {args.source_board}",
+            receiver_alias=f"Board {args.board}",
+            output_prefix=prefix,
+            repeats=args.repeats,
+            sample_count=args.samples,
+            receiver_window_k=args.window_k,
+            receiver_gain_profile=args.gain_profile,
+        )
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+        result_code = 0 if receipt["result"] == "PASS" else 2
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-RX-001 / SDR8266-TX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "source_device_alias": f"Board {args.source_board}",
+            "result": "FAIL",
+            "created_utc": now,
+            "software_version": __version__,
+            "baseline_captures": getattr(exc, "baseline", []),
+            "source_control": getattr(exc, "source_control", None),
+            "failure": {
+                "type": type(exc).__name__,
+                "message": str(exc),
+                "capture_error": ({
+                    "type": type(exc.capture_error).__name__,
+                    "message": str(exc.capture_error),
+                    "partial_artifacts": getattr(exc.capture_error, "partial_artifacts", None),
+                } if isinstance(exc, CustomTxCaptureError) and exc.capture_error else None),
+            },
+            "scope": (
+                "Fixed envelope-pilot controller failed. If the source was armed, issue an independent "
+                "TX STATUS or ESTOP check before any further radio operation."
+            ),
+        }
+        result_code = 2
+    output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(receipt)
+    return result_code
+
+
 def command_fixture(args: argparse.Namespace) -> int:
     path = Path(args.output) if args.output else ROOT / "research" / "fixtures" / f"{args.kind}.cf32"
     iq, metadata = fixtures.make_fixture(args.kind, args.sample_rate, args.duration,
@@ -913,6 +968,26 @@ def build_parser() -> argparse.ArgumentParser:
                         help="receiver gain mode for matched off/on captures")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
+
+    tx_pilot = sub.add_parser(
+        "tx-envelope-pilot",
+        help="measure the fixed 1.6 s 2412 MHz 10101010 ASK amplitude pilot on the peer ESP8266 RX",
+    )
+    tx_pilot.add_argument("--board", choices=("A", "B"), required=True,
+                           help="receiver board; it must differ from --source-board")
+    tx_pilot.add_argument("--port", required=True, help="receiver board's current CH340 port")
+    tx_pilot.add_argument("--source-board", choices=("A", "B"), required=True,
+                          help="source board running fixed TX envelope-pilot firmware 0.1.11")
+    tx_pilot.add_argument("--source-port", required=True, help="source board's current CH340 port")
+    tx_pilot.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
+    tx_pilot.add_argument("--samples", type=_rx_sample_count, default=4096,
+                          help="receiver IQ_EST results per capture (64..4096)")
+    tx_pilot.add_argument("--window-k", type=int, choices=range(8, 13), default=10)
+    tx_pilot.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
+                          default="sp8esa-rf0-vga0",
+                          help="receiver gain mode for matched off/on captures")
+    tx_pilot.add_argument("--output", help="output prefix; existing evidence is never overwritten")
+    tx_pilot.set_defaults(func=command_tx_envelope_pilot)
 
     fixture = sub.add_parser("fixture", help="generate original reproducible complex I/Q")
     fixture.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")

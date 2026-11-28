@@ -19,7 +19,9 @@ constexpr uint8_t kChannel = 1;
 constexpr uint16_t kCenterMHz = 2412;
 constexpr uint16_t kToneCode = 0;
 constexpr uint8_t kAsk = 63;
-constexpr uint8_t kAnalogScaleCode = 127;
+// Raw starting controls from the upstream fixed-tone bench example. These
+// codes are not calibrated RF power; any output-level claim needs an RF meter.
+constexpr uint8_t kAnalogScaleCode = 32;
 constexpr uint8_t kPulseCount = 4;
 constexpr uint16_t kPulseMs = 10;
 constexpr uint16_t kGapMs = 10;
@@ -31,8 +33,17 @@ constexpr uint32_t kAskFrameDurationUs = 1200000u;
 constexpr uint32_t kMaxAskSymbolLatenessUs = 500u;
 constexpr uint8_t kAskFrame[] = {0x55, 0xD3, 0x01, 0xA5, 0xF5};
 constexpr uint8_t kAskFrameBitCount = sizeof(kAskFrame) * 8u;
-constexpr uint8_t kAskMark = 127;
+constexpr uint8_t kAskMark = kAsk;
 constexpr uint8_t kAskSpace = 128;  // sentinel: tone gate off
+constexpr uint16_t kPilotSymbolMs = 200;
+constexpr uint32_t kPilotSymbolUs = static_cast<uint32_t>(kPilotSymbolMs) * 1000u;
+constexpr uint8_t kPilotPattern[] = {1, 0, 1, 0, 1, 0, 1, 0};
+constexpr uint8_t kPilotSymbolCount = sizeof(kPilotPattern) / sizeof(kPilotPattern[0]);
+constexpr uint8_t kPilotAskMark = 32;
+constexpr uint8_t kPilotAskSpace = 63;
+constexpr uint32_t kPilotDurationUs = kPilotSymbolUs * kPilotSymbolCount;
+constexpr uint16_t kPilotHardDeadlineMs = 1800;
+constexpr uint32_t kMaxPilotSymbolLatenessUs = 5000u;
 constexpr uint32_t kArmWindowMs = 5000;
 constexpr uint32_t kGateMask = 0x00040000u;
 constexpr uint32_t kKMask = 0x000003FFu;
@@ -72,7 +83,7 @@ uint8_t analogScaleReturnCode = 0;
 uint32_t armDeadlineMs = 0;
 uint32_t pulseDeadlineMs = 0;
 uint32_t txStartedMs = 0;
-enum class TxMode : uint8_t { kNone, kToneburst, kOokFrame };
+enum class TxMode : uint8_t { kNone, kToneburst, kOokFrame, kEnvelopePilot };
 TxMode txMode = TxMode::kNone;
 uint32_t askFrameStartedUs = 0;
 uint32_t askFrameSymbolUpdates = 0;
@@ -122,6 +133,13 @@ bool setAskLevel(uint8_t ask) {
 
 bool setAskFrameBit(uint8_t index) {
   return askFrameBit(index) ? setAskLevel(kAskMark) : setGate(false);
+}
+
+bool setEnvelopePilotSymbol(uint8_t index) {
+  if (index >= kPilotSymbolCount) return false;
+  // Keep the tone gate enabled and use supported digital ASK levels for both
+  // states. The physical level difference remains uncalibrated.
+  return setAskLevel(kPilotPattern[index] ? kPilotAskMark : kPilotAskSpace);
 }
 
 bool clearToneGate() {
@@ -283,6 +301,7 @@ bool stopTx(const char *reason) {
   const bool wasActive = txActive;
   const bool previousGateActive = gateActive;
   const char *mode = txMode == TxMode::kOokFrame ? "fixed-ook-frame" :
+                     txMode == TxMode::kEnvelopePilot ? "fixed-envelope-pilot" :
                      txMode == TxMode::kToneburst ? "toneburst" : "none";
   const uint8_t frameBitsStarted = askFrameBitsStarted;
   const uint32_t frameSymbolUpdates = askFrameSymbolUpdates;
@@ -307,7 +326,7 @@ void printInfo(const char *type) {
   const char *state = txActive ? "tx" : txArmed ? "armed" : shutdownChecksPassed ? "off" : "fault";
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-fixed-2412\","
                 "\"version\":\"%s\",\"protocol\":1,\"chip\":\"ESP8266EX\","
-                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame\","
+                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot\","
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u,"
                 "\"radio\":\"%s\",\"channel\":%u,\"center_mhz\":%u,"
                 "\"tx_window_ms\":%u,\"ask\":%u,\"apwr_code\":%u,"
@@ -319,8 +338,9 @@ void printInfo(const char *type) {
                 type, SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
                 ESP.getFreeHeap(), state, txActive || txArmed ? kChannel : 0,
                 txActive || txArmed ? kCenterMHz : 0,
-                txActive ? (txMode == TxMode::kOokFrame ? kAskFrameHardDeadlineMs
-                                                        : kToneburstHardDeadlineMs) : 0,
+                txActive ? (txMode == TxMode::kOokFrame ? kAskFrameHardDeadlineMs :
+                            txMode == TxMode::kEnvelopePilot ? kPilotHardDeadlineMs :
+                            kToneburstHardDeadlineMs) : 0,
                 kAsk, kAnalogScaleCode,
                 shutdownChecksPassed ? "true" : "false",
                 toneGateOffReadback ? "true" : "false",
@@ -362,7 +382,9 @@ void armTx() {
                 static_cast<unsigned long>(kArmWindowMs));
 }
 
-void startTx(bool fixedFrame) {
+void startTx(TxMode requestedMode) {
+  const bool fixedFrame = requestedMode == TxMode::kOokFrame;
+  const bool envelopePilot = requestedMode == TxMode::kEnvelopePilot;
   if (!txArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
     const bool offOk = radioOff();
     (void)offOk;
@@ -394,7 +416,7 @@ void startTx(bool fixedFrame) {
   }
 
   txActive = true;
-  txMode = fixedFrame ? TxMode::kOokFrame : TxMode::kToneburst;
+  txMode = requestedMode;
   pulseIndex = 0;
   pulseOn = false;
   sdkTimerGateFired = false;
@@ -413,6 +435,18 @@ void startTx(bool fixedFrame) {
                   static_cast<unsigned long>(kMaxAskSymbolLatenessUs),
                   kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
                   kAnalogScaleCode, analogScaleReturnCode);
+  } else if (envelopePilot) {
+    Serial.printf("TX_STARTING mode=fixed-envelope-pilot pattern_bits=10101010 symbols=%u "
+                  "symbol_ms=%u total_ms=%lu ask_mark=%u ask_space=%u space_gate=on gate=ASK "
+                  "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
+                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u "
+                  "analog_scale_return_code=%u measured_rf_power=false\n",
+                  kPilotSymbolCount, kPilotSymbolMs,
+                  static_cast<unsigned long>(kPilotDurationUs / 1000u),
+                  kPilotAskMark, kPilotAskSpace,
+                  static_cast<unsigned long>(kMaxPilotSymbolLatenessUs),
+                  kPilotHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
+                  kAnalogScaleCode, analogScaleReturnCode);
   } else {
     Serial.printf("TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=%u "
                   "channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
@@ -423,16 +457,19 @@ void startTx(bool fixedFrame) {
   Serial.flush();
   // Start both software and SDK hard-stop intervals after the host ACK is
   // physically drained, so each bounded waveform keeps its hard-stop margin.
-  if (fixedFrame) {
-    if (!setAskFrameBit(0)) {
-      const bool offOk = stopTx("frame-initial-level-readback-failure");
+  if (fixedFrame || envelopePilot) {
+    const bool initialLevelOk = fixedFrame ? setAskFrameBit(0) : setEnvelopePilotSymbol(0);
+    if (!initialLevelOk) {
+      const bool offOk = stopTx(fixedFrame ? "frame-initial-level-readback-failure"
+                                           : "pilot-initial-level-readback-failure");
       (void)offOk;
       return;
     }
     askFrameStartedUs = micros();
     askFrameBitsStarted = 1;
     txStartedMs = millis();
-    sdkTimerGate.once_ms(kAskFrameHardDeadlineMs, hardGateOff);
+    sdkTimerGate.once_ms(fixedFrame ? kAskFrameHardDeadlineMs : kPilotHardDeadlineMs,
+                         hardGateOff);
     return;
   }
   txStartedMs = millis();
@@ -510,6 +547,36 @@ void updateAskFrame() {
   }
 }
 
+void updateEnvelopePilot() {
+  if (!txActive || txMode != TxMode::kEnvelopePilot) return;
+  const uint32_t elapsedUs = static_cast<uint32_t>(micros() - askFrameStartedUs);
+  if (elapsedUs >= kPilotDurationUs) {
+    stopTx("envelope-pilot-complete");
+    return;
+  }
+  if (sdkTimerGateFired || static_cast<uint32_t>(millis() - txStartedMs) >= kPilotHardDeadlineMs) {
+    stopTx("hard-timeout");
+    return;
+  }
+  const uint8_t symbolIndex = static_cast<uint8_t>(elapsedUs / kPilotSymbolUs);
+  if (symbolIndex == askFrameBitIndex) return;
+  const uint32_t symbolLatenessUs = elapsedUs % kPilotSymbolUs;
+  if (symbolLatenessUs > kMaxPilotSymbolLatenessUs) {
+    stopTx("envelope-pilot-timing-overrun");
+    return;
+  }
+  if (!setEnvelopePilotSymbol(symbolIndex)) {
+    stopTx("envelope-pilot-level-readback-failure");
+    return;
+  }
+  askFrameBitIndex = symbolIndex;
+  ++askFrameSymbolUpdates;
+  ++askFrameBitsStarted;
+  if (symbolLatenessUs > askFrameMaxSymbolLatenessUs) {
+    askFrameMaxSymbolLatenessUs = symbolLatenessUs;
+  }
+}
+
 void handleCommand(String command) {
   command.trim();
   if (command == "INFO") {
@@ -517,9 +584,11 @@ void handleCommand(String command) {
   } else if (command == "TX ARM LOW_POWER_ISM_2412") {
     armTx();
   } else if (command == "TX START") {
-    startTx(false);
+    startTx(TxMode::kToneburst);
   } else if (command == "TX START ASK_FRAME") {
-    startTx(true);
+    startTx(TxMode::kOokFrame);
+  } else if (command == "TX START ENVELOPE_PILOT") {
+    startTx(TxMode::kEnvelopePilot);
   } else if (command == "TX STOP" || command == "TX ESTOP") {
     const bool offOk = stopTx(command == "TX ESTOP" ? "emergency-stop" : "operator-stop");
     if (!offOk) Serial.println("ERR TX_SHUTDOWN_UNVERIFIED radio=fault");
@@ -563,7 +632,8 @@ void loop() {
   }
   updateBurst();
   updateAskFrame();
-  if (txActive && txMode == TxMode::kOokFrame) {
+  updateEnvelopePilot();
+  if (txActive && (txMode == TxMode::kOokFrame || txMode == TxMode::kEnvelopePilot)) {
     yield();
   } else {
     delay(1);
