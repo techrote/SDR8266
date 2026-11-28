@@ -1,0 +1,261 @@
+{
+  "baseline_percentile": 99.0,
+  "captures": [
+    {
+      "capture_duration_s": 0.076512,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-01.capture.json",
+      "capture_receipt_sha256": "7cb2d2aa4ad51cbab3c7d98d6a8dd85636bf85c42ad9bd6599dd24b3f295079f",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-01.e4u32.json",
+      "metadata_sha256": "dd4db23ff1a8c97b7e3fa0c812a8959d360bafe9d31633706f07a3c55f048196",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-01.e4u32",
+      "raw_max_u32": 1015087,
+      "raw_mean_u32": 134486.625,
+      "raw_median_u32": 8483.0,
+      "raw_p95_u32": 615055.1,
+      "raw_sha256": "9e3a1f84bdb0447c662d5e4ec13265d15af70de0b09f8d287c8af57a90156762",
+      "role": "baseline",
+      "sample_count": 640,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0007172999999999999,
+          "peak_raw_u32_window_mean": 955002.0,
+          "start_s": 0.0714909
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 320,
+      "window_duration_s": 0.00023909999999999998,
+      "window_samples": 2,
+      "windows_above_baseline_percentile": 3,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.076512,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-02.capture.json",
+      "capture_receipt_sha256": "f8e7f8787998ec6f81b97d74c8136693087c72e392b8e98940bac6add450a91b",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-02.e4u32.json",
+      "metadata_sha256": "d73e4706b311bd36b843f2e6fb259803ba4d0cf357d27ec7fbf24ea6f87d3425",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-02.e4u32",
+      "raw_max_u32": 833969,
+      "raw_mean_u32": 258500.9609375,
+      "raw_median_u32": 268510.0,
+      "raw_p95_u32": 782020.8999999998,
+      "raw_sha256": "548582b0f2cf8bced46fdd9a475f055d4bbdab259d405fc8067c3b768bcdbfdd",
+      "role": "baseline",
+      "sample_count": 640,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.00023909999999999998,
+          "peak_raw_u32_window_mean": 815527.5,
+          "start_s": 0.043994399999999996
+        },
+        {
+          "duration_s": 0.00023909999999999998,
+          "peak_raw_u32_window_mean": 799317.0,
+          "start_s": 0.0447117
+        },
+        {
+          "duration_s": 0.0007172999999999999,
+          "peak_raw_u32_window_mean": 806791.5,
+          "start_s": 0.045668099999999996
+        },
+        {
+          "duration_s": 0.00047819999999999997,
+          "peak_raw_u32_window_mean": 799355.5,
+          "start_s": 0.0468636
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 320,
+      "window_duration_s": 0.00023909999999999998,
+      "window_samples": 2,
+      "windows_above_baseline_percentile": 7,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.076512,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-03.capture.json",
+      "capture_receipt_sha256": "d3b4042c256875fe6a53b04958b3561c0c4a8533c396978af4fd17998b000d1d",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-03.e4u32.json",
+      "metadata_sha256": "ffaa11319d2f8a2bce91095c787c4d745f7dcabb71a4d326bdbe2fcb6bf5d3de",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-baseline-03.e4u32",
+      "raw_max_u32": 743014,
+      "raw_mean_u32": 306002.865625,
+      "raw_median_u32": 381686.0,
+      "raw_p95_u32": 635222.25,
+      "raw_sha256": "0e6f255b49a6820908b06684b5faeae3ea96dba02d6c852c7d46815b94b7e563",
+      "role": "baseline",
+      "sample_count": 640,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [],
+      "segments_above_baseline_percentile": [],
+      "segments_above_conservative_threshold": [],
+      "window_count": 320,
+      "window_duration_s": 0.00023909999999999998,
+      "window_samples": 2,
+      "windows_above_baseline_percentile": 0,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.076512,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-01.capture.json",
+      "capture_receipt_sha256": "6ec9d0941ab5ce963e9a993683f77205ad88c116cb3caeeb9a0469d4f03b470c",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-01.e4u32.json",
+      "metadata_sha256": "f0dda488c046339e3a9b8578fc875057638e8e8bf6c3accfddfe237eb4fc3198",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-01.e4u32",
+      "raw_max_u32": 2512615,
+      "raw_mean_u32": 1101235.7328125,
+      "raw_median_u32": 1211075.5,
+      "raw_p95_u32": 1346019.9499999997,
+      "raw_sha256": "a273679bd62be219911ec10894df1c649cf727d9922b80e9f4379e3a3d34110b",
+      "role": "active",
+      "sample_count": 640,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [
+        {
+          "duration_s": 0.0659916,
+          "peak_raw_u32_window_mean": 1447188.0,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0659916,
+          "peak_raw_u32_window_mean": 1447188.0,
+          "start_s": 0.0
+        },
+        {
+          "duration_s": 0.00047819999999999997,
+          "peak_raw_u32_window_mean": 1481751.5,
+          "start_s": 0.06790439999999999
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 320,
+      "window_duration_s": 0.00023909999999999998,
+      "window_samples": 2,
+      "windows_above_baseline_percentile": 278,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.076512,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-02.capture.json",
+      "capture_receipt_sha256": "f72573cb436666df4f7046d6cecda3e2d060ccd753f2602d8cc7cfbfdcb3503a",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-02.e4u32.json",
+      "metadata_sha256": "ce03122dfcfa5a63690afd5c7485a0bb880e507e1c355c91858ef4fe40503f42",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-02.e4u32",
+      "raw_max_u32": 1975411,
+      "raw_mean_u32": 1075576.06875,
+      "raw_median_u32": 1205393.5,
+      "raw_p95_u32": 1341594.0,
+      "raw_sha256": "bde72c92aab927e307c02407f803a8653e0c30f6918da3b7be87ba90994b154f",
+      "role": "active",
+      "sample_count": 640,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [
+        {
+          "duration_s": 0.0667089,
+          "peak_raw_u32_window_mean": 1954155.0,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.0667089,
+          "peak_raw_u32_window_mean": 1954155.0,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 320,
+      "window_duration_s": 0.00023909999999999998,
+      "window_samples": 2,
+      "windows_above_baseline_percentile": 279,
+      "windows_above_conservative_threshold": 0
+    },
+    {
+      "capture_duration_s": 0.076512,
+      "capture_receipt": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-03.capture.json",
+      "capture_receipt_sha256": "134385096d3a2ba62864eccf7e447bc9e8a08799fb1c6f0d8c4dd9cebc0394ac",
+      "metadata_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-03.e4u32.json",
+      "metadata_sha256": "f43eb829842542d138d23ed9b5e517a4562df9b4e63fb77d263da7760a4b601d",
+      "raw_file": "evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z-active-03.e4u32",
+      "raw_max_u32": 1816074,
+      "raw_mean_u32": 1081594.93125,
+      "raw_median_u32": 1201121.5,
+      "raw_p95_u32": 1335982.7499999998,
+      "raw_sha256": "edde60fc196f30d0d8f04565980245abc0f99e67acd66868d7e706b40ce499f4",
+      "role": "active",
+      "sample_count": 640,
+      "sample_rate_hz_derived": 8364.70096194061,
+      "segments_5ms_or_longer_above_baseline_percentile": [
+        {
+          "duration_s": 0.06575249999999999,
+          "peak_raw_u32_window_mean": 1498295.0,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_baseline_percentile": [
+        {
+          "duration_s": 0.06575249999999999,
+          "peak_raw_u32_window_mean": 1498295.0,
+          "start_s": 0.0
+        }
+      ],
+      "segments_above_conservative_threshold": [],
+      "window_count": 320,
+      "window_duration_s": 0.00023909999999999998,
+      "window_samples": 2,
+      "windows_above_baseline_percentile": 275,
+      "windows_above_conservative_threshold": 0
+    }
+  ],
+  "claim_class": "DERIVED",
+  "comparison_file": "board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z.comparison.json",
+  "comparison_sha256": "80f18e95365e0a3b7cc08311ddffb042cfcfb2865561c88deaa9ae04c31c699a",
+  "conservative_threshold_multiplier": 3.0,
+  "limitations": [
+    "E4 values are raw undocumented register codes, not calibrated energy, RSSI, voltage, amplitude, or RF power.",
+    "A baseline threshold and relative response do not identify a received RF waveform or prove radiated gate timing.",
+    "The peer receiver and internal estimator are not a spectrum analyzer; absolute output, occupied bandwidth, and compliance remain unmeasured."
+  ],
+  "method": "Non-overlapping raw-u32 E4 means; each requested window is rounded to the nearest whole E4 sample count. The shared threshold is the pooled radio-off baseline percentile.",
+  "result": "PASS",
+  "schema": "sdr8266-tx-e4-envelope-analysis-v1",
+  "summary": {
+    "active_capture_count": 3,
+    "active_long_segment_counts": [
+      1,
+      1,
+      1
+    ],
+    "active_long_segment_durations_ms": [
+      [
+        65.99159999999999
+      ],
+      [
+        66.7089
+      ],
+      [
+        65.7525
+      ]
+    ],
+    "active_raw_median_u32_median": 1205393.5,
+    "active_to_baseline_raw_median_ratio": 4.489194070984321,
+    "active_windows_above_conservative_threshold": 0,
+    "baseline_capture_count": 3,
+    "baseline_raw_median_u32_median": 268510.0,
+    "baseline_window_count": 960,
+    "baseline_windows_above_percentile_threshold": 10,
+    "waveform_disposition": "INCONCLUSIVE: the raw E4 series did not resolve four separate 10 ms on-gates with intervening 10 ms gaps"
+  },
+  "thresholds_raw_u32_window_mean": {
+    "conservative_multiple": 2383820.46,
+    "pooled_baseline_percentile": 794606.82
+  },
+  "window_ms_requested": 0.25
+}

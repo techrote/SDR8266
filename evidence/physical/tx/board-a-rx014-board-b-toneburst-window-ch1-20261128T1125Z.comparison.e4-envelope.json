@@ -207,7 +207,7 @@
     "A baseline threshold and relative response do not identify a received RF waveform or prove radiated gate timing.",
     "The peer receiver and internal estimator are not a spectrum analyzer; absolute output, occupied bandwidth, and compliance remain unmeasured."
   ],
-  "method": "Non-overlapping raw-u32 E4 means in approximately 1 ms windows; shared threshold is the pooled radio-off baseline percentile.",
+  "method": "Non-overlapping raw-u32 E4 means; each requested window is rounded to the nearest whole E4 sample count. The shared threshold is the pooled radio-off baseline percentile.",
   "result": "PASS",
   "schema": "sdr8266-tx-e4-envelope-analysis-v1",
   "summary": {

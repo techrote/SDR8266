@@ -55,7 +55,7 @@ def _load_capture_series(repository_root: Path, receipt_ref: str,
     window_samples = max(1, int(round(sample_rate * window_ms / 1000.0)))
     usable = (values.size // window_samples) * window_samples
     if usable == 0:
-        raise ValueError(f"{receipt_ref}: E4 series is too short for 1 ms windows")
+        raise ValueError(f"{receipt_ref}: E4 series is too short for one analysis window")
     bins = values[:usable].astype(np.float64).reshape(-1, window_samples).mean(axis=1)
     return {
         "role": role,
@@ -98,7 +98,7 @@ def analyze_tx_e4_envelope(comparison_path: str | Path,
                            window_ms: float = 1.0,
                            baseline_percentile: float = 99.0,
                            conservative_multiplier: float = 3.0) -> dict[str, Any]:
-    """Analyze 1 ms E4 windows using a baseline-derived threshold.
+    """Analyze E4 windows using a baseline-derived threshold.
 
     The E4 register is uncalibrated. This tool can compare traces and describe
     timing structure; it cannot identify RF power or prove the radiated gate.
@@ -166,7 +166,11 @@ def analyze_tx_e4_envelope(comparison_path: str | Path,
         "result": "PASS",
         "comparison_file": comparison_path.name,
         "comparison_sha256": hashlib.sha256(comparison_bytes).hexdigest(),
-        "method": "Non-overlapping raw-u32 E4 means in approximately 1 ms windows; shared threshold is the pooled radio-off baseline percentile.",
+        "method": (
+            "Non-overlapping raw-u32 E4 means; each requested window is rounded "
+            "to the nearest whole E4 sample count. The shared threshold is the "
+            "pooled radio-off baseline percentile."
+        ),
         "window_ms_requested": window_ms,
         "baseline_percentile": baseline_percentile,
         "conservative_threshold_multiplier": conservative_multiplier,

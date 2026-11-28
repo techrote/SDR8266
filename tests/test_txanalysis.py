@@ -65,6 +65,29 @@ class TxAnalysisTests(unittest.TestCase):
             durations = receipt["summary"]["active_long_segment_durations_ms"][0]
             np.testing.assert_allclose(durations, [10.0] * 4)
 
+    def test_requested_window_uses_whole_e4_samples_without_fixed_one_ms_claim(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            baseline_ref = self.add_capture(root, "baseline", np.ones(80, dtype=np.uint32))
+            active_ref = self.add_capture(root, "active", np.ones(80, dtype=np.uint32) * 2)
+            comparison = root / "evidence" / "physical" / "tx" / "comparison.json"
+            comparison.write_text(json.dumps({
+                "baseline_captures": [baseline_ref],
+                "active_captures": [active_ref],
+            }), encoding="utf-8")
+
+            receipt = analyze_tx_e4_envelope(
+                comparison, repository_root=root, window_ms=0.25
+            )
+
+            self.assertEqual(receipt["window_ms_requested"], 0.25)
+            self.assertTrue(all(capture["window_samples"] == 2
+                                for capture in receipt["captures"]))
+            self.assertTrue(all(capture["window_duration_s"] == 0.00025
+                                for capture in receipt["captures"]))
+            self.assertIn("nearest whole E4 sample count", receipt["method"])
+            self.assertNotIn("1 ms", receipt["method"])
+
     def test_rejects_changed_e4_raw_capture(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

@@ -251,6 +251,7 @@ def capture_custom_toneburst_comparison(
     output_prefix: str | Path,
     repeats: int = 3,
     sample_count: int = 4096,
+    receiver_channel: int = 1,
 ) -> dict[str, Any]:
     """Capture paired radio-off baselines and fixed short bursts on two boards."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -261,6 +262,8 @@ def capture_custom_toneburst_comparison(
         raise ValueError("repeat count must be in 1..3")
     if not isinstance(sample_count, int) or not 64 <= sample_count <= 4096:
         raise ValueError("receiver sample count must be in 64..4096")
+    if not isinstance(receiver_channel, int) or not 1 <= receiver_channel <= 13:
+        raise ValueError("receiver channel must be in 1..13")
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".comparison.json")
     capture_prefixes = [
@@ -299,10 +302,11 @@ def capture_custom_toneburst_comparison(
             baseline_prefix = prefix.with_name(f"{prefix.name}-baseline-{index:02d}")
             try:
                 receipt = capture_rx(
-                    receiver_port, receiver_alias, channel=1, sample_count=sample_count,
+                    receiver_port, receiver_alias, channel=receiver_channel, sample_count=sample_count,
                     window_k=10,
                     owned_source_label=(
-                        f"{source_alias} TX specimen verified radio-off; channel 1 baseline"
+                        f"{source_alias} TX specimen verified radio-off; receiver channel "
+                        f"{receiver_channel} baseline; fixed TX source channel 1"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0,
                     prepare_receiver=True,
@@ -336,6 +340,7 @@ def capture_custom_toneburst_comparison(
                 "configuration": {
                     "band_scope": "2.4 GHz ISM only",
                     "channel": 1,
+                    "receiver_channel": receiver_channel,
                     "center_frequency_hz": 2_412_000_000,
                     "tone_code": 0,
                     "pattern": "four 10 ms gated bursts separated by 10 ms gaps",
@@ -370,10 +375,11 @@ def capture_custom_toneburst_comparison(
 
             try:
                 active_receipt = capture_rx(
-                    receiver_port, receiver_alias, channel=1, sample_count=sample_count,
+                    receiver_port, receiver_alias, channel=receiver_channel, sample_count=sample_count,
                     window_k=10,
                     owned_source_label=(
-                        f"{source_alias} fixed 2412 MHz gated custom toneburst; four 10 ms pulses; "
+                        f"{source_alias} fixed 2412 MHz gated custom toneburst; receiver channel "
+                        f"{receiver_channel}; four 10 ms pulses; "
                         "ASK code 63, APWR input code 0; neither is calibrated power"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
@@ -451,7 +457,8 @@ def capture_custom_toneburst_comparison(
             "relative_estimator_rms_contrast": "PASS" if repeatable_contrast else "INCONCLUSIVE",
             "device_alias": receiver_alias,
             "source_device_alias": source_alias,
-            "receiver_channel": 1,
+            "receiver_channel": receiver_channel,
+            "source_channel": 1,
             "receiver_sample_count": sample_count,
             "receiver_window_k": 10,
             "baseline_captures": [item["receipt_file"] if "receipt_file" in item else None

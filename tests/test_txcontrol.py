@@ -119,7 +119,8 @@ class TxControlTests(unittest.TestCase):
         self.assertIn(b"TX ESTOP\n", fake.writes)
 
     def run_comparison(self, fake, capture_side_effect, root, repeats=1,
-                       source_board="B", receiver_board="A", sample_count=4096):
+                       source_board="B", receiver_board="A", sample_count=4096,
+                       receiver_channel=1):
         source_port = "COM21" if source_board == "A" else "COM24"
         receiver_port = "COM21" if receiver_board == "A" else "COM24"
         with patch("sdr8266.txcontrol.validate_candidate"), \
@@ -127,7 +128,8 @@ class TxControlTests(unittest.TestCase):
              patch("sdr8266.txcontrol.capture_rx", side_effect=capture_side_effect):
             return capture_custom_toneburst_comparison(
                 source_port, receiver_port, f"Board {source_board}", f"Board {receiver_board}",
-                root / "tone-test", repeats=repeats, sample_count=sample_count)
+                root / "tone-test", repeats=repeats, sample_count=sample_count,
+                receiver_channel=receiver_channel)
 
     def test_comparison_rejects_same_board_alias_before_serial_io(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -147,6 +149,15 @@ class TxControlTests(unittest.TestCase):
                         Path(temp) / "short-capture", repeats=1, sample_count=63)
             validate.assert_not_called()
 
+    def test_comparison_rejects_out_of_range_receiver_channel_before_serial_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("sdr8266.txcontrol.validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "receiver channel"):
+                    capture_custom_toneburst_comparison(
+                        "COM24", "COM21", "Board B", "Board A",
+                        Path(temp) / "bad-channel", repeats=1, receiver_channel=14)
+            validate.assert_not_called()
+
     def test_comparison_records_reversed_esp8266_roles(self):
         fake = FakeSerial([
             b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=0 arm_ms=5000 radio=armed\r\n",
@@ -154,10 +165,12 @@ class TxControlTests(unittest.TestCase):
             b"TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0\r\n",
         ])
 
+        captured_channels = []
         def capture(*_args, **kwargs):
             prefix = Path(kwargs["output_prefix"])
             samples = kwargs["sample_count"]
             captured_counts.append(samples)
+            captured_channels.append(kwargs["channel"])
             value = 0.001 if kwargs.get("before_capture") is None else 0.01
             write_cf32(append_suffix(prefix, ".cf32"), np.full(samples, value + 0j), 35700.0, {
                 "sample_rate_hz": 35700.0, "duration_s": samples / 35700.0,
@@ -171,12 +184,17 @@ class TxControlTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             receipt = self.run_comparison(
                 fake, capture, Path(temp), repeats=1,
-                source_board="A", receiver_board="B", sample_count=768)
+                source_board="A", receiver_board="B", sample_count=768,
+                receiver_channel=6)
         self.assertEqual(receipt["result"], "PASS")
         self.assertEqual(receipt["source_device_alias"], "Board A")
         self.assertEqual(receipt["device_alias"], "Board B")
         self.assertEqual(receipt["receiver_sample_count"], 768)
+        self.assertEqual(receipt["receiver_channel"], 6)
+        self.assertEqual(receipt["source_channel"], 1)
         self.assertEqual(captured_counts, [768, 768])
+        self.assertEqual(captured_channels, [6, 6])
+        self.assertEqual(receipt["source_controls"][0]["configuration"]["receiver_channel"], 6)
 
     def test_fixed_test_starts_only_after_receiver_prepare_and_passes_relative_contrast(self):
         fake = FakeSerial([

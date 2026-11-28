@@ -226,3 +226,27 @@ Reproduce with the default pinned virtual environment and a fresh output prefix 
 ```
 
 The 2,560-result capture is useful for observing the receiver estimator response within the nominal SDK interval; it does not prove that SDK timing is a hard RF deadline. No absolute RF power, spectrum, occupied bandwidth, EIRP or compliance measurement was made. Host qualification passes 80 tests, and the timed-capture implementation passed hosted Windows plus all four ESP8266 firmware builds on [run 46140111738](https://github.com/techrote/SDR8266/actions/runs/46140111738).
+
+## Receiver-tuning screen against the fixed 2412 MHz source
+
+The host comparison now accepts `--channel` for the RX specimen while the low-power source remains fixed at channel 1 / 2412 MHz. On 2026-11-28, Board A / COM21 (RX IQ_EST 0.1.4) and Board B / COM24 (fixed TX toneburst 0.1.1) ran two sequential screens. Each used three interleaved radio-off/active pairs, 4,096 IQ_EST outputs, `k=10`, the same fixed four-pulse source, and verified firmware shutdown after each active capture. Channel 6 / 2437 MHz is 25 MHz above the channel-1 source.
+
+| Receiver tune | Valid captures | Minimum active / maximum baseline IQ_EST RMS | E4 median raw-u32 active/off ratio | Relative IQ_EST contrast |
+|---|---:|---:|---:|---:|
+| Channel 1 / 2412 MHz | 6/6; zero CRC errors, gaps or estimated drops | 20.288× | 135.312× | 26.145 dB |
+| Channel 6 / 2437 MHz | 6/6; zero CRC errors, gaps or estimated drops | 3.785× | 2.366× | 11.561 dB |
+
+All six TX stops passed firmware shutdown checks. The conservative IQ_EST active/baseline ratio was 5.360× (14.584 dB) lower in the channel-6 screen, but channel 6 still showed a 3.785× estimator contrast. E4 median raw-code ratios showed the same direction, with no active channel-6 windows above the separate 3× pooled-baseline-p99 threshold. The screens were run sequentially rather than alternated by channel; receiver gain/AGC, environmental changes, and estimator response were not independently controlled. This is a **preliminary tuning-response observation**, not a qualified channel-selectivity or bandwidth measurement, and it does not identify the tone independently. E4 remains raw undocumented register data. No calibrated output power, spectrum, occupied bandwidth, EIRP, or compliance measurement was made.
+
+The [channel-1 comparison](../evidence/physical/tx/board-a-rx014-board-b-toneburst-selectivity-ch1-20261128T1140Z.comparison.json) and [channel-6 comparison](../evidence/physical/tx/board-a-rx014-board-b-toneburst-selectivity-ch6-20261128T1141Z.comparison.json) link each capture, wire stream, I/Q data and E4 series. Their [channel-1 E4 analysis](../evidence/physical/tx/board-a-rx014-board-b-toneburst-selectivity-ch1-20261128T1140Z.comparison.e4-envelope.json) and [channel-6 E4 analysis](../evidence/physical/tx/board-a-rx014-board-b-toneburst-selectivity-ch6-20261128T1141Z.comparison.e4-envelope.json) retain thresholds and raw-series hashes. Final radio-off identity probes passed for [Board A](../evidence/physical/rx/board-a-after-selectivity-screen-20261128T1142Z.json) and [Board B](../evidence/physical/tx/board-b-after-selectivity-screen-20261128T1142Z.json).
+
+The acquisition record lasts 76.512 ms in this source profile, and its sparse E4 stream has a derived cadence of 8,364.701 readings/s. To bound what the estimator can resolve, the E4 analyzer was rerun offline with a requested 0.25 ms window (rounded to two raw readings, 0.23910 ms actual) and a 0.12 ms window (one raw reading, 0.11955 ms actual). The one-reading analysis still found one approximately 66 ms segment per active capture; it did not reveal the four commanded 10 ms gates and gaps. A single high one-sample excursion also crossed the conservative threshold, while the other two active records did not. Physical gate timing therefore remains **INCONCLUSIVE**, including at the analyzer's finest available E4 sample resolution. The machine-readable derivations are [two-reading windows](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z.comparison.e4-envelope-0p25ms.json) and [one-reading windows](../evidence/physical/tx/board-a-rx014-board-b-toneburst-window-ch1-20261128T1125Z.comparison.e4-envelope-0p12ms.json). The analyzer labels the rounded sampling method and records actual window durations; it cannot create time resolution beyond the E4 stream.
+
+Reproduce the receiver-tuning screen with a fresh prefix for each channel after verifying both device identities and radio-off state:
+
+```powershell
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --channel 1 --samples 4096 --repeats 3 --output evidence/physical/tx/<channel-1-prefix>
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --channel 6 --samples 4096 --repeats 3 --output evidence/physical/tx/<channel-6-prefix>
+```
+
+Both radio-off probes passed after this screen. The paired data support continuing with an alternating-channel experiment and a better-characterized stimulus; they do not qualify receiver selectivity.
