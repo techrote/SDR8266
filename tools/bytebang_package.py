@@ -44,6 +44,12 @@ def firmware(args):
     for name in ("platformio.ini", "sdkconfig.defaults", "partitions.csv", "README.md"):
         if (project / name).is_file():
             shutil.copy2(project / name, target / name)
+    effective = project / ("sdkconfig." + args.environment)
+    if effective.is_file():
+        shutil.copy2(effective, target / "effective-sdkconfig")
+    dependencies = subprocess.run(["pio", "pkg", "list", "-d", str(project), "-e", args.environment],
+                                  check=True, capture_output=True, text=True)
+    (target / "build-dependencies.txt").write_text(dependencies.stdout, encoding="utf-8")
     receipt = {
         "schema": "bytebang.firmware-build/1", "evidence_class": "COMPILED",
         "source": identity(), "host": platform.platform(),
@@ -72,19 +78,23 @@ def host(args):
     # Only tracked source goes into the portable toolkit. No unrelated local files.
     names = subprocess.check_output(["git", "ls-files", "python/bytebang", "tools/bytebang.py",
                                     "tools/bytebang_qualify.py", "tools/bytebang_package.py",
-                                    "requirements-bytebang.txt", "docs/bytebang", "research/bytebang"],
+                                    "requirements-bytebang.txt", "docs/bytebang", "research/bytebang",
+                                    "specimens/bytebang-tv-001/common", "tests/bytebang"],
                                    cwd=ROOT, text=True).splitlines()
     if not names:
         raise RuntimeError("host source must be committed before delivery packaging")
     archive = target / "bytebang-host-toolkit.zip"
     with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED) as bundle:
+        provenance = zipfile.ZipInfo("BYTEBANG-SOURCE.json", date_time=(2026, 11, 28, 0, 0, 0))
+        provenance.compress_type = zipfile.ZIP_DEFLATED
+        bundle.writestr(provenance, json.dumps(identity(), indent=2, sort_keys=True) + "\n")
         for name in sorted(names):
             data = (ROOT / name).read_bytes()
             item = zipfile.ZipInfo(name, date_time=(2026, 11, 28, 0, 0, 0))
             item.compress_type = zipfile.ZIP_DEFLATED
             item.external_attr = 0o644 << 16
             bundle.writestr(item, data)
-    receipt = {"schema": "bytebang.host-package/1", "source": identity(), "files": len(names),
+    receipt = {"schema": "bytebang.host-package/1", "source": identity(), "files": len(names) + 1,
                "archive": archive.name, "bytes": archive.stat().st_size, "sha256": digest(archive),
                "requires": "Python 3.12 and requirements-bytebang.txt", "entrypoint": "python tools/bytebang.py --help"}
     (target / "host-package.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
@@ -108,4 +118,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -268,7 +268,8 @@ public:
     uint32_t deadline, duration, completions, underruns;
     StreamGuard() : state(State::STOPPED),deadline(0),duration(0),completions(0),underruns(0) {}
     bool arm(uint32_t now,uint32_t ms) {
-        if (state==State::RUNNING || ms<100 || ms>5000) return false;
+        if (state==State::RUNNING) return false;
+        if (ms<100 || ms>5000) {stop(); return false;}
         state=State::ARMED; deadline=now+5000U; duration=ms; return true;
     }
     bool start(uint32_t now) {
@@ -284,6 +285,7 @@ public:
         ++completions;
         if (!next_ready) {++underruns; state=State::FAULT;}
     }
+    void reject() {if (state==State::ARMED) stop();}
     void stop() {state=State::STOPPED;}
 };
 } // namespace bytebang

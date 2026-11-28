@@ -1,0 +1,24 @@
+{
+  "schema": "bytebang.adverse/1",
+  "mission": "BYTEBANG-TV-001",
+  "evidence_class": "NATIVE_EXECUTED",
+  "source_state": "uncommitted implementation during integration; final source retained in PR history",
+  "cases": [
+    {
+      "id": "CAPTURE-RATE-TYPE",
+      "observed": "CLI render saved packed data but decoder refused invalid digital sample rate after replay.",
+      "cause": "Interchange manifest normalizes numeric rate to float; independent TV decoder requires an integer nominal bit clock.",
+      "correction": "Decoder adapter validates integral rate then converts to int, retaining rejection of fractional clocks.",
+      "regression": "tests/bytebang/test_cli.py render/verify/replay path",
+      "physical_effect": "None; simulation only"
+    },
+    {
+      "id": "PAL64-SYNC-LATTICE",
+      "observed": "64x48 PLASMA PAL625 sigma-delta frame0 failed horizontal sync stable-line-lattice check in integration.",
+      "reproduce": "python tools/bytebang.py render --profile pal625 --width 64 --height 48 --output <new-directory>",
+      "status_at_detection": "FAIL; referred to DSP implementation owner without weakening assertions",
+      "regression": "tests/bytebang/test_cli.py test_render_verify_replay_and_corruption",
+      "physical_effect": "None; simulation only"
+    }
+  ]
+}

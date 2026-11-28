@@ -19,6 +19,7 @@
 #include "esp_system.h"
 #include "esp_idf_version.h"
 #include "bytebang_core.h"
+#include "protocol_limits.h"
 
 #ifndef BB_FIRMWARE_VERSION
 #define BB_FIRMWARE_VERSION "0.1.0"
@@ -88,6 +89,12 @@ void idle_pins() {
     gpio_reset_pin(static_cast<gpio_num_t>(DATA_PIN));
     gpio_reset_pin(static_cast<gpio_num_t>(CLOCK_PIN));
     gpio_reset_pin(static_cast<gpio_num_t>(WS_PIN));
+    gpio_pullup_dis(static_cast<gpio_num_t>(DATA_PIN));
+    gpio_pulldown_dis(static_cast<gpio_num_t>(DATA_PIN));
+    gpio_pullup_dis(static_cast<gpio_num_t>(CLOCK_PIN));
+    gpio_pulldown_dis(static_cast<gpio_num_t>(CLOCK_PIN));
+    gpio_pullup_dis(static_cast<gpio_num_t>(WS_PIN));
+    gpio_pulldown_dis(static_cast<gpio_num_t>(WS_PIN));
     // High impedance after reset/stop; no externally connected circuitry required.
 }
 
@@ -203,6 +210,7 @@ esp_err_t initialize_backend() {
 }
 
 void destroy_backend(bool enabled) {
+    (void)enabled;
 #if defined(BB_BACKEND_I2S)
     if (i2s_tx) {
         if (enabled) i2s_channel_disable(i2s_tx);
@@ -345,8 +353,6 @@ void info() {
     emit(buffer);
 }
 
-bool exact_end(const char *s, int consumed) { return consumed > 0 && s[consumed] == '\0'; }
-
 void command(const char *line) {
     char requested[24] = "COMMAND";
     const size_t token_length = std::strcspn(line, " ");
@@ -354,6 +360,8 @@ void command(const char *line) {
     for (size_t i = 0; i < token_length; ++i)
         if (line[i] < 'A' || line[i] > 'Z') token_valid = false;
     if (token_valid) { std::memcpy(requested, line, token_length); requested[token_length] = '\0'; }
+    char arguments[160]; char *parts[8];
+    const size_t argument_count = bytebang_s3::tokens(line, arguments, sizeof(arguments), parts, 8);
     const bool busy = running.load() || !worker_done.load() || renderer_active.load();
     if (!std::strcmp(line, "INFO")) { info(); return; }
     if (!std::strcmp(line, "STATUS")) { status(); return; }
@@ -368,19 +376,17 @@ void command(const char *line) {
     if (frames[0]) release_buffers();
     if (!std::strncmp(line, "CONFIG ", 7)) {
         arm_deadline_us = 0;
-        char profile[20], scene_name[20], encoder_name[20];
-        unsigned width, height, rate;
-        int consumed = 0;
-        if (std::sscanf(line, "CONFIG %19s %19s %19s %u %u %u%n", profile, scene_name, encoder_name,
-                        &width, &height, &rate, &consumed) != 6 || !exact_end(line, consumed)
-                        || width > 320 || height > 240 || !width || !height || !valid_rate(rate)) {
+        uint32_t width, height, rate;
+        if (argument_count != 7 || !bytebang_s3::parse_u32(parts[4], width)
+                || !bytebang_s3::parse_u32(parts[5], height) || !bytebang_s3::parse_u32(parts[6], rate)
+                || width > 320 || height > 240 || !width || !height || !valid_rate(rate)) {
             ack("CONFIG", false, "invalid_configuration"); return;
         }
         bytebang::Profile p;
         bytebang::Scene s;
         bytebang::Encoding e;
-        if (!bytebang::parse_profile(profile, p) || !bytebang::parse_scene(scene_name, s)
-                || !bytebang::parse_encoding(encoder_name, e)) {
+        if (!bytebang::parse_profile(parts[1], p) || !bytebang::parse_scene(parts[2], s)
+                || !bytebang::parse_encoding(parts[3], e)) {
             ack("CONFIG", false, "unsupported_selection"); return;
         }
         const bytebang::Config proposed = bytebang::make_config(p, rate, static_cast<uint16_t>(width), static_cast<uint16_t>(height));
@@ -395,8 +401,8 @@ void command(const char *line) {
 #if defined(BB_BACKEND_RADIO_DISABLED)
         ack("ARM", false, "RF_DISABLED_BUILD"); return;
 #else
-        unsigned duration; int consumed = 0;
-        if (std::sscanf(line, "ARM %u%n", &duration, &consumed) != 1 || !exact_end(line, consumed)
+        uint32_t duration;
+        if (argument_count != 2 || !bytebang_s3::parse_u32(parts[1], duration)
                 || duration < 1 || duration > MAX_DURATION_MS) {
             ack("ARM", false, "duration_must_be_1_to_30000_ms"); return;
         }
@@ -440,8 +446,9 @@ void command(const char *line) {
 #endif
     }
     if (!std::strncmp(line, "BENCH ", 6)) {
-        unsigned lines; int consumed = 0;
-        if (std::sscanf(line, "BENCH %u%n", &lines, &consumed) != 1 || !exact_end(line, consumed)
+        arm_deadline_us = 0;
+        uint32_t lines;
+        if (argument_count != 2 || !bytebang_s3::parse_u32(parts[1], lines)
                 || lines < 1 || lines > 4096) {
             ack("BENCH", false, "lines_must_be_1_to_4096"); return;
         }
@@ -466,7 +473,7 @@ void command(const char *line) {
             "\"bytes_generated\":%u,\"elapsed_us\":%" PRId64 ",\"fnv1a\":%" PRIu32 ","
             "\"includes_cooperative_yields\":true,\"waveform_output\":false,"
             "\"heap_free\":%u,\"radio_enabled\":false}",
-            BACKEND, lines, static_cast<unsigned>(bytes), elapsed, checksum,
+            BACKEND, static_cast<unsigned>(lines), static_cast<unsigned>(bytes), elapsed, checksum,
             static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)));
         emit(buffer); return;
     }
@@ -483,18 +490,20 @@ extern "C" void app_main() {
     const esp_err_t err = usb_serial_jtag_driver_install(&usb);
     if (err != ESP_OK) { idle_pins(); return; }
     info();
-    char line[160]; size_t used = 0; bool overflow = false;
+    bytebang_s3::LineReceiver receiver;
     while (true) {
         char c;
         const int count = usb_serial_jtag_read_bytes(&c, 1, pdMS_TO_TICKS(10));
         if (count == 1) {
-            if (c == '\n') {
-                if (overflow) { arm_deadline_us = 0; stop_requested.store(true); ack("COMMAND", false, "line_too_long_stop_requested"); }
-                else if (used) { line[used] = '\0'; command(line); }
-                used = 0; overflow = false;
-            } else if (c != '\r') {
-                if (c < 32 || c > 126 || used >= sizeof(line) - 1) overflow = true;
-                else if (!overflow) line[used++] = c;
+            const auto event = receiver.push(c);
+            if (event == bytebang_s3::LineReceiver::Event::INVALID) {
+                arm_deadline_us = 0;
+                stop_requested.store(true);
+                ack("COMMAND", false, "invalid_line_stop_requested");
+                receiver.reset();
+            } else if (event == bytebang_s3::LineReceiver::Event::READY) {
+                if (receiver.length) command(receiver.text);
+                receiver.reset();
             }
         }
         if (worker_done.load() && !renderer_active.load() && frames[0]) release_buffers();

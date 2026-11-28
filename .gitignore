@@ -9,6 +9,8 @@ venv/
 .env
 .env.*
 !.env.example
+.pytest_cache/
+*.egg-info/
 # Private data and captures (publish intentional sanitized evidence explicitly)
 private/
 backups/
@@ -21,3 +23,6 @@ captures-local/
 .idea/
 .DS_Store
 Thumbs.db
+specimens/bytebang-tv-001/esp32s3/sdkconfig.i2s
+specimens/bytebang-tv-001/esp32s3/sdkconfig.spi
+specimens/bytebang-tv-001/esp32s3/sdkconfig.radio_disabled

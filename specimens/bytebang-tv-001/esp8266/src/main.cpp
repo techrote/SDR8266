@@ -15,6 +15,7 @@ extern "C" {
 #include <stdlib.h>
 #include <string.h>
 #include "../../common/bytebang_core.h"
+#include "../../common/bytebang_protocol.h"
 
 using namespace bytebang;
 namespace {
@@ -72,11 +73,10 @@ void IRAM_ATTR dma_isr() {
     }
     if(status&SLCIRXEOF) {
         const uintptr_t address=uintptr_t(SLCRXEDA);
-        const uintptr_t begin=uintptr_t(descriptors);
-        if(address<begin || address>=begin+sizeof descriptors || (address-begin)%sizeof(DmaDescriptor)) {
-            ++descriptor_errors;faulted=true;halt_dma_isr();return;
-        }
-        const uint8_t index=uint8_t((address-begin)/sizeof(DmaDescriptor));
+        // Avoid non-power-of-two division helpers in interrupt context.
+        uint8_t index=0xff;
+        for(uint8_t i=0;i<SLOT_COUNT;++i)if(address==uintptr_t(&descriptors[i]))index=i;
+        if(index==0xff) {++descriptor_errors;faulted=true;halt_dma_isr();return;}
         if(index!=expected_eof || !ready[index]) {
             ++descriptor_errors;faulted=true;halt_dma_isr();return;
         }
@@ -101,8 +101,12 @@ bool fill_slot(unsigned index) {
     pack_i2s_words(scratch,buffers[index],n/4);
     const uint32_t dt=system_get_time()-before;render_us+=dt;if(dt>max_render_us)max_render_us=dt;
     if(++next_line==cfg.total_lines) {next_line=0;++next_frame;}
+    const bool protect=running;
+    if(protect)ETS_SLC_INTR_DISABLE();
+    descriptors[index].owner=1;
     __asm__ __volatile__("memw" ::: "memory");
     ready[index]=true;
+    if(protect)ETS_SLC_INTR_ENABLE();
     return true;
 }
 bool supported_rate(uint32_t r) {
@@ -164,6 +168,7 @@ const char *state_name() {
     return gate.state==StreamGuard::State::ARMED ? "ARMED" : "STOPPED";
 }
 void error(const char *code) {
+    gate.reject();
     emit("{\"protocol\":\"BYTEBANG/1\",\"ok\":false,\"command\":\"%s\",\"error\":\"%s\",\"state\":\"%s\"}\n",active_command,code,state_name());
 }
 void status(const char *command) {
@@ -173,17 +178,11 @@ void status(const char *command) {
     }
     const uint32_t elapsed=start_us ? system_get_time()-start_us : elapsed_us;
     const uint32_t words=cfg.line_bits/32U;
-    emit("{\"protocol\":\"BYTEBANG/1\",\"ok\":true,\"command\":\"%s\",\"source\":\"LIVE_DEVICE\",\"evidence\":\"DEVICE_TELEMETRY\",\"firmware\":\"bytebang-esp8266-%s\",\"chip\":\"ESP8266\",\"backend\":\"I2S-SLC-INTERNAL\",\"state\":\"%s\",\"running\":%s,\"radio\":\"OFF\",\"gpio_output\":false,\"format\":\"%s\",\"scene\":\"%s\",\"encoder\":\"%s\",\"width\":%u,\"height\":%u,\"nominal_bitrate\":%lu,\"line_bits\":%lu,\"total_lines\":%u,\"lines_completed\":%lu,\"bytes_completed\":%lu,\"elapsed_us\":%lu,\"underruns\":%lu,\"descriptor_errors\":%lu,\"expired\":%s,\"heap\":%lu,\"min_heap\":%lu,\"render_us\":%lu,\"max_render_us\":%lu,\"cpu_mhz\":%u,\"cpu_utilisation\":null,\"thermal_c\":null,\"dma_bytes\":%u,\"digital_output\":\"NOT_RUN\"}\n",
+    emit("{\"protocol\":\"BYTEBANG/1\",\"ok\":true,\"command\":\"%s\",\"source\":\"LIVE_DEVICE\",\"evidence\":\"DEVICE_TELEMETRY\",\"firmware\":\"bytebang-esp8266-%s\",\"chip\":\"ESP8266\",\"backend\":\"I2S-SLC-INTERNAL\",\"state\":\"%s\",\"running\":%s,\"radio\":\"OFF\",\"gpio_output\":false,\"format\":\"%s\",\"scene\":\"%s\",\"encoder\":\"%s\",\"width\":%u,\"height\":%u,\"nominal_bitrate\":%lu,\"line_bits\":%lu,\"total_lines\":%u,\"lines_completed\":%lu,\"bytes_completed\":%lu,\"elapsed_us\":%lu,\"underruns\":%lu,\"descriptor_errors\":%lu,\"expired\":%s,\"heap\":%lu,\"min_heap\":%lu,\"render_us\":%lu,\"max_render_us\":%lu,\"cpu_mhz\":%u,\"cpu_utilisation\":null,\"thermal_c\":null,\"serial_reply_drops\":%lu,\"dma_bytes\":%u,\"digital_output\":\"NOT_RUN\"}\n",
         command,BYTEBANG_FIRMWARE_VERSION,state_name(),running?"true":"false",profile_name(cfg.profile),scene_name(scene),encoding_name(encoder),cfg.width,cfg.height,
         (unsigned long)cfg.bit_rate,(unsigned long)cfg.line_bits,cfg.total_lines,(unsigned long)completed,(unsigned long)(completed*words*4U),
         (unsigned long)elapsed,(unsigned long)underruns,(unsigned long)descriptor_errors,expired?"true":"false",(unsigned long)ESP.getFreeHeap(),
-        (unsigned long)min_heap,(unsigned long)render_us,(unsigned long)max_render_us,ESP.getCpuFreqMHz(),unsigned(sizeof buffers+sizeof descriptors));
-}
-bool number(const char *s,uint32_t &v) {
-    if(!s || !*s || *s<'0' || *s>'9')return false;
-    errno=0;char *end=nullptr;const unsigned long n=strtoul(s,&end,10);
-    if(errno || *end || n>UINT32_MAX)return false;
-    v=uint32_t(n);return true;
+        (unsigned long)min_heap,(unsigned long)render_us,(unsigned long)max_render_us,ESP.getCpuFreqMHz(),(unsigned long)serial_reply_drops,unsigned(sizeof buffers+sizeof descriptors));
 }
 void benchmark(uint32_t count) {
     uint32_t hash=2166136261U;EncoderState state;
@@ -196,42 +195,31 @@ void benchmark(uint32_t count) {
     const uint32_t us=system_get_time()-begin;
     emit("{\"protocol\":\"BYTEBANG/1\",\"ok\":true,\"command\":\"BENCH\",\"evidence\":\"DEVICE_TELEMETRY\",\"scope\":\"generation_only_no_dma\",\"lines\":%lu,\"elapsed_us\":%lu,\"fnv1a32\":%lu,\"nominal_bitrate\":%lu,\"heap\":%lu,\"radio\":\"OFF\",\"gpio_output\":false}\n",(unsigned long)count,(unsigned long)us,(unsigned long)hash,(unsigned long)cfg.bit_rate,(unsigned long)ESP.getFreeHeap());
 }
-void command(char *line) {
-    active_command="UNKNOWN";
-    char *token[9]={};unsigned n=0;char *save=nullptr;
-    for(char *p=strtok_r(line," \t\r",&save);p;p=strtok_r(nullptr," \t\r",&save)) {
-        if(n==9) {error("TOO_MANY_ARGUMENTS");return;}token[n++]=p;
-    }
-    if(!n)return;
-    const char *known[]={"INFO","STATUS","CONFIG","ARM","START","STOP","BENCH"};
-    for(const char *name:known)if(!strcmp(token[0],name))active_command=name;
-    if(!strcmp(token[0],"STOP") && n==1) {stop_dma();status("STOP");return;}
-    if((!strcmp(token[0],"INFO") || !strcmp(token[0],"STATUS")) && n==1) {status(token[0]);return;}
-    if(!strcmp(token[0],"CONFIG") && n==7) {
+void command(char *line,size_t length) {
+    const Command cmd=parse_command(line,length);
+    active_command=cmd.name;
+    if(cmd.kind==CommandKind::INVALID) {error(cmd.error);return;}
+    if(cmd.kind==CommandKind::STOP) {stop_dma();status("STOP");return;}
+    if(cmd.kind==CommandKind::INFO || cmd.kind==CommandKind::STATUS) {status(cmd.name);return;}
+    if(cmd.kind==CommandKind::CONFIG) {
         if(running) {error("BUSY");return;}
-        Profile p;Scene s;Encoding e;uint32_t w,h,r;
-        if(!parse_profile(token[1],p)||!parse_scene(token[2],s)||!parse_encoding(token[3],e)||
-           !number(token[4],w)||!number(token[5],h)||!number(token[6],r)||w>320||h>240||!supported_rate(r)) {error("INVALID_CONFIG");return;}
-        Config candidate=make_config(p,r,uint16_t(w),uint16_t(h));
-        if(!validate(candidate)) {error("INVALID_CONFIG");return;}
-        gate.stop();faulted=false;cfg=candidate;scene=s;encoder=e;status("CONFIG");return;
+        if(!supported_rate(cmd.config.bit_rate)) {error("UNSUPPORTED_RATE");return;}
+        gate.stop();faulted=false;cfg=cmd.config;scene=cmd.scene;encoder=cmd.encoding;status("CONFIG");return;
     }
-    if(!strcmp(token[0],"ARM") && n==2) {
-        uint32_t ms;
-        if(!number(token[1],ms)||running||!gate.arm(millis(),ms)) {error("INVALID_ARM");return;}
+    if(cmd.kind==CommandKind::ARM) {
+        if(running || !gate.arm(millis(),cmd.argument)) {error("INVALID_ARM");return;}
         faulted=false;status("ARM");return;
     }
-    if(!strcmp(token[0],"START") && n==1) {
+    if(cmd.kind==CommandKind::START) {
         if(running || !start_dma()) {error("NOT_ARMED_OR_START_FAILED");return;}
         status("START");return;
     }
-    if(!strcmp(token[0],"BENCH") && n==2) {
-        uint32_t lines;
-        if(running || !number(token[1],lines)||!lines||lines>625) {error("INVALID_BENCH");return;}
-        gate.stop();benchmark(lines);return;
+    if(cmd.kind==CommandKind::BENCH) {
+        if(running) {error("BUSY");return;}
+        gate.stop();benchmark(cmd.argument);return;
     }
-    error("INVALID_COMMAND");
 }
+
 }
 void preinit() { ESP8266WiFiClass::preinitWiFiOff(); }
 void setup() {
@@ -248,7 +236,7 @@ void loop() {
         const char ch=char(Serial.read());
         if(ch=='\n') {
             if(discard_line) {active_command="EVENT";error("COMMAND_TOO_LONG");}
-            else {input[input_len]=0;command(input);}
+            else {input[input_len]=0;command(input,input_len);}
             input_len=0;discard_line=false;
         } else if(!discard_line) {
             if(input_len+1>=sizeof input) {discard_line=true;input_len=0;}

@@ -2,7 +2,7 @@
 
 Build separate `i2s`, `spi` and `radio_disabled` environments with the pinned
 `platformio.ini`. Read [the complete S3 backend and physical-boundary notes](../../../docs/bytebang/ESP32S3.md)
-before any board operation. These commands compile only:
+before any board operation. These Linux/WSL commands compile only (the pinned Ninja package is Linux x86-64):
 
 ```sh
 pio run -d specimens/bytebang-tv-001/esp32s3 -e i2s
