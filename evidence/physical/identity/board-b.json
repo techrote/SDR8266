@@ -19,7 +19,7 @@
     "stored_outside_repository": true,
     "public_digest_withheld": true
   },
-  "current_firmware": "original firmware retained; not flashed",
+  "current_firmware": "sdr8266-ap-fixture 0.1.1; startup/after-session radio-off; original firmware remains privately backed up",
   "stable_unique_identifiers": "recorded in private local manifest; omitted here",
   "result": "PASS"
 }

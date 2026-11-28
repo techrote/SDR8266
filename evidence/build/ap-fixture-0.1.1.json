@@ -1,0 +1,21 @@
+{
+  "bytes": 274208,
+  "claim_class": "TARGET-BUILD",
+  "created_utc": "2026-11-28T06:06:10.211631+00:00",
+  "firmware_file": "sdr8266-ap-fixture-0.1.1.bin",
+  "image_header_and_checksum": "PASS",
+  "platformio_core": "6.2.0.post1",
+  "result": "PASS",
+  "settings": {
+    "board_profile": "esp12e",
+    "cpu_hz": "80000000L",
+    "flash_hz": "40000000L",
+    "flash_mode": "dout",
+    "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+    "platform": "espressif8266@4.2.1"
+  },
+  "sha256": "8303AFAF9D63A0F3FFEA4CA82FDDB5DAA2A642889290C4C4A2DE05B72847A495",
+  "specimen": "ap-fixture-0.1.1",
+  "standalone_esptool": "4.14.0",
+  "xtensa_toolchain_pin": "toolchain-xtensa@2.100300.220621"
+}

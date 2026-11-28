@@ -16,8 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = (
-    ("foundation", "diag", "foundation-diag"),
+    ("foundation", "diag", "foundation"),
     ("rx", "rx", "rx-iqest"),
+    ("ap-fixture", "apfixture", "ap-fixture"),
 )
 
 
@@ -75,8 +76,7 @@ def collect(output_dir: Path, binary_dir: Path | None) -> list[dict[str, object]
         checksum_valid = bool(re.search(r"Checksum: .*\(valid\)", image_check.stdout))
         if not checksum_valid:
             raise RuntimeError(f"esptool image checksum failed for {source.name}")
-        prefix = "foundation" if specimen == "foundation" else "rx-iqest"
-        target_name = f"sdr8266-{prefix}-{version}.bin"
+        target_name = f"sdr8266-{specimen_id}-{version}.bin"
         destination = binary_dir / target_name if binary_dir is not None else source
         if binary_dir is not None:
             shutil.copy2(source, destination)

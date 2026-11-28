@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.protocol import Frame, FrameParser, KIND_IQ_CF32, KIND_TRANSPORT, encode_frame
-from sdr8266.rxwire import RX_RECORD_DTYPE, RxCaptureAttemptError, capture_rx, decode_iq_estimator_frames
+from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
+                            _read_rx_end, capture_rx,
+                            decode_iq_estimator_frames)
 
 
 class RxWireTests(unittest.TestCase):
@@ -55,6 +57,27 @@ class RxWireTests(unittest.TestCase):
                        owned_source_label="", output_prefix="unused")
         self.assertEqual(caught.exception.stage, "host-validation")
         self.assertIs(caught.exception.capture_started, False)
+
+    def test_rx_end_line_is_recovered_when_coalesced_with_last_binary_read(self) -> None:
+        class NoReadNeeded:
+            def readline(self):
+                raise AssertionError("terminal line was already consumed with the final frame")
+
+        wire = bytearray(b"S26B-binary-frame\r\nRX_END radio=off\r\n")
+        verified, line = _read_rx_end(NoReadNeeded(), wire)
+        self.assertTrue(verified)
+        self.assertEqual(line, "RX_END radio=off")
+
+    def test_rx_end_line_can_arrive_after_the_final_binary_read(self) -> None:
+        class DelayedLine:
+            def readline(self):
+                return b"RX_END radio=off\r\n"
+
+        wire = bytearray(b"S26B-binary-frame")
+        verified, line = _read_rx_end(DelayedLine(), wire)
+        self.assertTrue(verified)
+        self.assertEqual(line, "RX_END radio=off")
+        self.assertTrue(wire.endswith(b"RX_END radio=off\r\n"))
 
 
 if __name__ == "__main__":

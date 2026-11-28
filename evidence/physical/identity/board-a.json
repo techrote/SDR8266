@@ -19,7 +19,7 @@
     "stored_outside_repository": true,
     "public_digest_withheld": true
   },
-  "current_firmware": "sdr8266-foundation 0.1.1",
+  "current_firmware": "sdr8266-rx-iqest 0.1.0; finite capture then radio-off",
   "current_firmware_port_settings": "115200 8N1",
   "stable_unique_identifiers": "recorded in private local manifest; omitted here",
   "result": "PASS"

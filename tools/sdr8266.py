@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266 import __version__, digital, dsp, fixtures
+from sdr8266.apfixture import (OwnedFixtureCaptureError, capture_with_owned_fixture,
+                               operate_ap_fixture)
 from sdr8266.formats import read_cf32, write_cf32, write_wav
 from sdr8266.rxwire import RxCaptureAttemptError, capture_rx, identify_rx
 from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
@@ -34,6 +36,16 @@ def _window_geometry(value: str) -> str:
     if width < 900 or height < 580:
         raise argparse.ArgumentTypeError("workbench minimum size is 900x580")
     return value
+
+
+def _rx_sample_count(value: str) -> int:
+    try:
+        count = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("sample count must be an integer") from exc
+    if not 64 <= count <= 4096:
+        raise argparse.ArgumentTypeError("sample count must be in 64..4096")
+    return count
 
 
 def command_ports(_args: argparse.Namespace) -> int:
@@ -138,11 +150,12 @@ def command_rx_capture(args: argparse.Namespace) -> int:
             "channel": args.channel,
             "window_k": args.k,
             "requested_samples": args.samples,
-            "received_samples": 0,
+            "received_samples": getattr(exc, "partial_sample_count", 0),
             "result": "FAIL",
             "physical_capture_started": exc.capture_started if isinstance(exc, RxCaptureAttemptError) else None,
             "capture_stage": exc.stage if isinstance(exc, RxCaptureAttemptError) else "unknown",
             "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "partial_artifacts": getattr(exc, "partial_artifacts", None),
             "created_utc": now,
             "scope": "Failed receive attempt; acquisition state is reported at the last verified protocol stage. Not a calibrated RF measurement.",
         }
@@ -154,6 +167,87 @@ def command_rx_capture(args: argparse.Namespace) -> int:
     prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
+
+
+def command_ap_fixture(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx-source" / f"board-b-ap-fixture-{args.action}-{now}.json"
+    try:
+        receipt = operate_ap_fixture(args.port, f"Board {args.board}", args.action)
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+        result_code = 0
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-RX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "action": args.action,
+            "result": "FAIL",
+            "created_utc": now,
+            "software_version": __version__,
+            "failure": {
+                "type": type(exc).__name__,
+                "message": str(exc),
+                "capture_cause": ({
+                    "type": type(exc.capture_error).__name__,
+                    "message": str(exc.capture_error),
+                    "partial_artifacts": getattr(exc.capture_error, "partial_artifacts", None),
+                } if isinstance(exc, OwnedFixtureCaptureError) and exc.capture_error else None),
+            },
+            "scope": "Fixture command failed; no successful source state was verified.",
+        }
+        result_code = 2
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    receipt["receipt_file"] = str(output)
+    _json(receipt)
+    return result_code
+
+
+def command_rx_fixture_capture(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "rx" / f"board-a-owned-ap-ch13-k{args.k}-{now}"
+    try:
+        receipt = capture_with_owned_fixture(
+            source_port=args.source_port,
+            receiver_port=args.port,
+            source_alias=f"Board {args.source_board}",
+            receiver_alias=f"Board {args.board}",
+            output_prefix=prefix,
+            sample_count=args.samples,
+            window_k=args.k,
+            timeout_s=args.timeout,
+        )
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-RX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "source_device_alias": f"Board {args.source_board}",
+            "channel": 13,
+            "window_k": args.k,
+            "requested_samples": args.samples,
+            "received_samples": (
+                getattr(exc.capture_error, "partial_sample_count", 0)
+                if isinstance(exc, OwnedFixtureCaptureError) and exc.capture_error else 0
+            ),
+            "result": "FAIL",
+            "physical_capture_started": exc.capture_started if isinstance(exc, OwnedFixtureCaptureError) else None,
+            "source_control": exc.source_control if isinstance(exc, OwnedFixtureCaptureError) else None,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "created_utc": now,
+            "software_version": __version__,
+            "scope": "Owned-source finite receiver attempt; values are relative and are not calibrated RF measurements.",
+        }
+    output = prefix.with_suffix(".capture.json")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    receipt["receipt_file"] = str(output)
+    _json(receipt)
+    return 0 if receipt.get("result") == "PASS" else 2
 
 
 def command_fixture(args: argparse.Namespace) -> int:
@@ -209,6 +303,13 @@ def command_analyze(args: argparse.Namespace) -> int:
         "dc_i": float(np.mean(iq).real),
         "dc_q": float(np.mean(iq).imag),
         "rms_linear": dsp.rms(iq),
+        "relative_iq_magnitude_percentiles": {
+            "p05": float(np.percentile(np.abs(iq), 5)),
+            "p50": float(np.percentile(np.abs(iq), 50)),
+            "p95": float(np.percentile(np.abs(iq), 95)),
+            "p99": float(np.percentile(np.abs(iq), 99)),
+            "max": float(np.max(np.abs(iq))),
+        },
         "strongest_bin_hz": float(hz[peak]),
         "strongest_bin_dbfs": float(db[peak]),
         "median_spectrum_dbfs_excluding_peak_guard": float(np.median(noise)) if noise.size else None,
@@ -216,6 +317,11 @@ def command_analyze(args: argparse.Namespace) -> int:
         "dropped_samples": int(metadata.get("dropped_samples", 0)),
         "metadata": metadata,
     }
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        report["receipt_file"] = str(output)
     _json(report)
     return 0
 
@@ -340,6 +446,30 @@ def build_parser() -> argparse.ArgumentParser:
     rx_info.add_argument("--output", help="write sanitized startup receipt to this path")
     rx_info.set_defaults(func=command_rx_info)
 
+    ap = sub.add_parser("ap-fixture", help="operate the bounded Board B standard-Wi-Fi RX source")
+    ap.add_argument("--board", choices=("B",), required=True,
+                    help="the owned test source is assigned to Board B")
+    ap.add_argument("--port", required=True, help="explicit currently enumerated CH340 port")
+    ap.add_argument("--action", choices=("status", "start", "stop"), required=True)
+    ap.add_argument("--output", help="write sanitized physical action receipt")
+    ap.set_defaults(func=command_ap_fixture)
+
+    rx_fixture = sub.add_parser(
+        "rx-fixture-capture",
+        help="start Board B's bounded owned Wi-Fi source and capture it on Board A",
+    )
+    rx_fixture.add_argument("--board", choices=("A",), required=True,
+                            help="the receiver candidate is assigned to Board A")
+    rx_fixture.add_argument("--port", required=True, help="Board A's current CH340 port")
+    rx_fixture.add_argument("--source-board", choices=("B",), required=True,
+                            help="the owned standard-Wi-Fi source is assigned to Board B")
+    rx_fixture.add_argument("--source-port", required=True, help="Board B's current CH340 port")
+    rx_fixture.add_argument("--samples", type=_rx_sample_count, default=1024)
+    rx_fixture.add_argument("--k", type=int, default=12, choices=range(8, 13))
+    rx_fixture.add_argument("--timeout", type=float, default=8.0)
+    rx_fixture.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
+    rx_fixture.set_defaults(func=command_rx_fixture_capture)
+
     fixture = sub.add_parser("fixture", help="generate original reproducible complex I/Q")
     fixture.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")
     fixture.add_argument("--sample-rate", type=float, default=24000.0)
@@ -356,6 +486,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze = sub.add_parser("analyze", help="report IQ rates, DC, level and strongest spectral bin")
     analyze.add_argument("path")
     analyze.add_argument("--fft-size", type=int, default=8192)
+    analyze.add_argument("--output", help="write the analysis receipt as JSON")
     analyze.set_defaults(func=command_analyze)
 
     demod = sub.add_parser("demod", help="reconstruct audio from an SDR8266 CF32 capture")

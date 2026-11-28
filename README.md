@@ -2,7 +2,7 @@
 
 Experimental narrowband software-defined radio research on two owner-supplied ESP8266 development boards, using their onboard RF paths and ordinary USB-to-UART connections. Initial development requires no soldering or additional wiring.
 
-**Status: initial implementation in Draft/HOLD.** Board A is physically characterized for identity and serial transport, the radio-disabled diagnostic is installed, and offline DSP plus an RX IQ_EST candidate build are available. Physical IQ acquisition, custom transmission, and any RF link remain unqualified or blocked as detailed in the [implementation handover](docs/INITIAL-IMPLEMENTATION.md).
+**Status: implementation in Draft/HOLD.** Both boards are identified and backed up. Board A now runs the receive-only IQ_EST candidate, Board B runs a bounded standard-Wi-Fi source fixture, and one controlled physical IQ_EST capture passed frame-integrity and end-marker checks. The capture is not calibrated and does not isolate the beacon's contribution. Offline DSP and a replay-first Windows tool are available; live IQ streaming, custom-PHY transmission and a data link are not yet implemented or qualified. See the [implementation handover](docs/INITIAL-IMPLEMENTATION.md).
 
 ## Start here
 
@@ -30,11 +30,11 @@ Experimental narrowband software-defined radio research on two owner-supplied ES
 - Windows capture/replay and useful visual/audio tools; ESP8266 has no native USB Audio Class interface.
 - Separately gated research into custom native-radio TX and half-duplex two-board links. Do not equate a successful decode with RF compliance or continuous operation.
 
-Physical custom RF emission remains blocked until the contained test fixture and independent RF measurement path are verified. Start with radio-disabled diagnostics and synthetic/offline DSP. Receive experiments use only authorized, owner-controlled fixtures and do not capture or decode third-party communications. Custom TX also requires the applicable rules and tested fail-closed stop controls. Consult current [Ofcom SRD requirements](https://www.ofcom.org.uk/spectrum/radio-equipment/short-range-devices?language=en). Two bare boards alone are not a compliance lab.
+The owner has authorized receive capture and custom transmission restricted to low-power operation in the 2.4 GHz ISM band. No custom-PHY emission has yet been run; the current Board B fixture emits only standard Wi-Fi beacons for bounded RX testing. Any custom test will start disabled, require explicit operator start, have a short hard timeout and tested stop behavior, and remain within the authorized band and power scope. Receive experiments use owned fixtures and do not decode third-party communications. A second board can provide functional relative detection; it does not establish calibrated EIRP, spectral mask or regulatory compliance. Consult current [Ofcom SRD requirements](https://www.ofcom.org.uk/spectrum/radio-equipment/short-range-devices?language=en).
 
 ## Run the initial implementation
 
-Create a Python 3.12 environment, install `requirements.txt`, then run `python tools/sdr8266.py workbench` for the replay-first Windows GUI. Use `python tools/qualify_dsp.py` to regenerate synthetic CF32/WAV fixtures and a DSP receipt, or `python -m unittest discover -v` for the native host checks. Firmware builds are pinned in `specimens/foundation` and `specimens/rx`; install `requirements-build.txt` to obtain the pinned PlatformIO and esptool frontends. See the handover before flashing or issuing any receiver command.
+Create a Python 3.12.10 environment for CI parity (the current Windows host was also qualified with Python 3.13.16), install `requirements.txt`, then run `python tools/sdr8266.py workbench` for the replay-first Windows GUI. Use `python tools/qualify_dsp.py` to regenerate synthetic CF32/WAV fixtures and a DSP receipt, or `python -m unittest discover -v` for the native host checks. Firmware builds are pinned in `specimens/foundation`, `specimens/rx`, and `specimens/ap-fixture`; install `requirements-build.txt` to obtain the pinned PlatformIO and esptool frontends. See the handover before flashing or issuing any receiver command. `python tools/sdr8266.py rx-fixture-capture --board A --port COM21 --source-board B --source-port COM24` runs one bounded owned-source capture and saves replayable CF32 plus a receipt.
 
 ## Related work
 

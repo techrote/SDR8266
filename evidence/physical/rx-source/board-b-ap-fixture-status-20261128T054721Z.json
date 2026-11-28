@@ -1,0 +1,36 @@
+{
+  "action": "status",
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261128T054721Z",
+  "device_alias": "Board B",
+  "firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-ap-fixture",
+    "flash_bytes": 4194304,
+    "heap_free": 51752,
+    "protocol": 1,
+    "radio": "off",
+    "tx_power_limit_setting_dbm": 0,
+    "tx_window_ms": 0,
+    "type": "info",
+    "version": "0.1.0"
+  },
+  "response": null,
+  "result": "PASS",
+  "scope": "Owned standard-Wi-Fi beacon source for relative RX testing; configured core power limit is not measured EIRP or spectrum.",
+  "software_version": "0.1.0",
+  "source": {
+    "center_frequency_hz": 2472000000,
+    "channel": 13,
+    "client_slots": 0,
+    "eirp_or_spectrum_measured": false,
+    "maximum_active_window_ms": 10000,
+    "output_power_limit_setting_dbm": 0,
+    "ssid": "SDR8266-RX-TEST",
+    "type": "standard-802.11-softap-beacon",
+    "user_payload": false
+  },
+  "source_active": false
+}

@@ -98,6 +98,48 @@ def _rx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
     raise TimeoutError("RX specimen identity was not verified; no capture started")
 
 
+def _read_rx_end(ser: serial.Serial, wire: bytearray,
+                 timeout_s: float = 1.5) -> tuple[bool, str]:
+    """Accept the final line whether it arrived in the last binary read or after it."""
+    marker = b"RX_END radio=off"
+    raw_wire = bytes(wire)
+    for ending in (b"\r\n", b"\n"):
+        if raw_wire.endswith(marker + ending):
+            return True, marker.decode("ascii")
+    deadline = time.monotonic() + timeout_s
+    last = b""
+    while time.monotonic() < deadline:
+        last = ser.readline()
+        if not last:
+            continue
+        wire.extend(last)
+        line = last.strip()
+        if line.startswith(marker):
+            return True, line.decode("ascii", errors="replace")
+    return False, last.decode("ascii", errors="replace").strip()
+
+
+def _retain_partial_wire(prefix: str | Path, wire: bytearray,
+                         parser: FrameParser, error: Exception) -> None:
+    if not wire:
+        return
+    path = Path(prefix).with_suffix(".partial.s26wire")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = bytes(wire)
+        path.write_bytes(raw)
+        setattr(error, "partial_artifacts", {
+            "raw_wire_file": path.name,
+            "raw_wire_sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes_received": len(raw),
+            "frames_valid": parser.stats.frames_ok,
+            "crc_errors": parser.stats.crc_errors,
+            "sequence_gaps": parser.stats.sequence_gaps,
+        })
+    except OSError as write_error:
+        setattr(error, "partial_artifacts_error", str(write_error))
+
+
 def identify_rx(port: str) -> dict[str, Any]:
     """Perform one-shot RX firmware identity and disabled-startup check."""
     validate_candidate(port)
@@ -126,7 +168,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     parser = FrameParser()
     frames: list[Frame] = []
     wire = bytearray()
-    transfer_start = time.perf_counter()
+    capture_host_start = time.perf_counter()
+    frame_delivery_start: float | None = None
+    frame_delivery_end: float | None = None
     try:
         stage = "device-identity"
         with _connect(port, 115200, timeout=0.25) as ser:
@@ -168,29 +212,51 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 chunk = ser.read(max(1, min(4096, ser.in_waiting or 1)))
                 if not chunk:
                     continue
+                if frame_delivery_start is None:
+                    frame_delivery_start = time.perf_counter()
                 wire.extend(chunk)
                 for frame in parser.feed(chunk):
                     if frame.kind != KIND_IQ_CF32:
                         raise RuntimeError(f"unexpected RX frame type {frame.kind}")
                     frames.append(frame)
                     got_bytes += len(frame.payload)
-            elapsed_s = time.perf_counter() - transfer_start
+                if parser.stats.frames_ok >= expected_frames:
+                    frame_delivery_end = time.perf_counter()
             stage = "safe-stop-acknowledgment"
-            end_line = ser.readline().decode("ascii", errors="replace").strip()
-            if not end_line.startswith("RX_END "):
-                raise RuntimeError(f"RX stream did not end in safe state: {end_line!r}")
-    except RxCaptureAttemptError:
+            end_acknowledged, end_line = _read_rx_end(ser, wire)
+            capture_host_elapsed_s = time.perf_counter() - capture_host_start
+    except RxCaptureAttemptError as exc:
+        if capture_started:
+            _retain_partial_wire(output_prefix, wire, parser, exc)
         raise
     except Exception as exc:
-        raise RxCaptureAttemptError(str(exc), stage, capture_started) from exc
+        failure = RxCaptureAttemptError(str(exc), stage, capture_started)
+        if capture_started:
+            _retain_partial_wire(output_prefix, wire, parser, failure)
+        raise failure from exc
     if got_bytes != expected_bytes or len(frames) != expected_frames:
-        raise RxCaptureAttemptError(
+        failure = RxCaptureAttemptError(
             f"RX transfer incomplete: {got_bytes}/{expected_bytes} record bytes",
             "capture-validation", True)
-    iq, cycles, metrics = decode_iq_estimator_frames(frames, cpu_mhz,
-                                                     expected_samples=sample_count)
+        setattr(failure, "partial_sample_count", got_bytes // RX_RECORD_DTYPE.itemsize)
+        _retain_partial_wire(output_prefix, wire, parser, failure)
+        raise failure
+    try:
+        iq, cycles, metrics = decode_iq_estimator_frames(frames, cpu_mhz,
+                                                         expected_samples=sample_count)
+    except Exception as exc:
+        failure = RxCaptureAttemptError(str(exc), "capture-validation", True)
+        setattr(failure, "partial_sample_count", got_bytes // RX_RECORD_DTYPE.itemsize)
+        _retain_partial_wire(output_prefix, wire, parser, failure)
+        raise failure from exc
     gaps = parser.stats.sequence_gaps
     dropped_estimate = gaps * 64
+    frame_bytes_expected = expected_bytes + expected_frames * 20
+    frame_delivery_elapsed_s = (
+        frame_delivery_end - frame_delivery_start
+        if frame_delivery_start is not None and frame_delivery_end is not None
+        else None
+    )
     wire_sha = hashlib.sha256(wire).hexdigest()
     prefix = Path(output_prefix)
     wire_path = prefix.with_suffix(".s26wire")
@@ -219,8 +285,15 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "dropped_samples_estimate": dropped_estimate,
         "dropped_samples": dropped_estimate,
         "gap_count": gaps,
-        "transfer_elapsed_s": elapsed_s,
-        "transfer_goodput_bps": expected_bytes * 8.0 / max(elapsed_s, 1e-9),
+        "terminal_acknowledgment_received": end_acknowledged,
+        "radio_off_before_serial_transfer": True,
+        "capture_command_elapsed_s": capture_host_elapsed_s,
+        "expected_framed_stream_bytes": frame_bytes_expected,
+        "frame_delivery_elapsed_s": frame_delivery_elapsed_s,
+        "frame_delivery_goodput_bps": (
+            frame_bytes_expected * 8.0 / frame_delivery_elapsed_s
+            if frame_delivery_elapsed_s is not None and frame_delivery_elapsed_s > 0 else None
+        ),
         **metrics,
     }
     try:
@@ -229,7 +302,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     except Exception as exc:
         raise RxCaptureAttemptError(str(exc), "artifact-write", True) from exc
     receipt = {
-        "result": "PASS" if parser.stats.crc_errors == 0 and gaps == 0 else "INCONCLUSIVE",
+        "result": "PASS" if parser.stats.crc_errors == 0 and gaps == 0 and end_acknowledged else "INCONCLUSIVE",
         "claim_class": "PHYSICAL",
         "device_alias": device_alias,
         "channel": channel,
@@ -247,6 +320,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "owned_source_label": label,
         "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
     }
+    if not end_acknowledged:
+        receipt["scope"] += " All sample frames were received, but the RX_END protocol line was not verified."
     try:
         prefix.with_suffix(".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     except Exception as exc:
