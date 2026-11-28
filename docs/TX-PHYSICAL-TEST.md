@@ -250,3 +250,36 @@ Reproduce the receiver-tuning screen with a fresh prefix for each channel after 
 ```
 
 Both radio-off probes passed after this screen. The paired data support continuing with an alternating-channel experiment and a better-characterized stimulus; they do not qualify receiver selectivity.
+
+## Balanced receiver-channel continuation
+
+To reduce channel-block ordering bias, six one-pair comparisons were acquired in the balanced order **1, 6, 6, 1, 1, 6**. Board A / COM21 remained RX IQ_EST 0.1.4; Board B / COM24 remained the fixed TX toneburst 0.1.1 source at channel 1 / 2412 MHz. Every comparison used 4,096 receiver results at `k=10`; each radio-off baseline was immediately followed by one bounded active source capture at the same receiver channel.
+
+| Order | Receiver channel | Active / baseline IQ_EST RMS |
+|---:|---:|---:|
+| 1 | 1 / 2412 MHz | 19.331× |
+| 2 | 6 / 2437 MHz | 2.810× |
+| 3 | 6 / 2437 MHz | 2.733× |
+| 4 | 1 / 2412 MHz | 20.169× |
+| 5 | 1 / 2412 MHz | 12.329× |
+| 6 | 6 / 2437 MHz | 2.233× |
+
+All 12 IQ/E4 captures passed framing with zero CRC errors, sequence gaps or estimated drops; source stop/shutdown checks passed 6/6. The reproducible [stratified analysis receipt](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z.analysis.json) combines each channel's three separate comparisons without pooling baselines across different receiver tuning. Across the three screens per channel, minimum-active / maximum-baseline IQ_EST RMS was 12.303× on channel 1 (21.800 dB relative) and 1.993× on channel 6 (5.991 dB relative). The ratio of these conservative within-channel contrasts was 6.173× (15.810 dB relative). Each individual off-channel pair exceeded the controller's 2× threshold, but the pooled worst-case off-channel ratio falls just below it because one baseline was high relative to the weakest active record. This spread is retained rather than hidden.
+
+The result is **PRELIMINARY_ON_CHANNEL_EXCESS** for the relative estimator response, while the pooled off-channel 2× screen and receiver-selectivity gate remain **INCONCLUSIVE**. The source tone is not independently classified; the estimator, gain/AGC response and RF path are uncalibrated. No absolute power, spectrum, sensitivity, bandwidth, EIRP or compliance result is claimed. Board A and Board B both passed radio-off identity/status probes after the sequence: [Board A](../evidence/physical/rx/board-a-after-alternating-channel-screen-20261128T1153Z.json), [Board B](../evidence/physical/tx/board-b-after-alternating-channel-screen-20261128T1153Z.json). Pre-test identity/idle receipts are retained alongside them.
+
+The [six one-pair comparison receipts](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-01-ch1.comparison.json) ([2](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-02-ch6.comparison.json), [3](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-03-ch6.comparison.json), [4](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-04-ch1.comparison.json), [5](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-05-ch1.comparison.json), [6](../evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-06-ch6.comparison.json)) preserve each channel setting, receiver data, raw E4 data and source-stop response. Recreate the derived stratification with:
+
+```powershell
+.\.venv\Scripts\python.exe tools/analyze_tx_channel_screen.py `
+  evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-01-ch1.comparison.json `
+  evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-02-ch6.comparison.json `
+  evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-03-ch6.comparison.json `
+  evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-04-ch1.comparison.json `
+  evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-05-ch1.comparison.json `
+  evidence/physical/tx/board-a-rx014-board-b-toneburst-alternating-order-20261128T1151Z-06-ch6.comparison.json `
+  --on-channel 1 --off-channel 6 `
+  --output evidence/physical/tx/<fresh-analysis-receipt>.json
+```
+
+The new host analysis requires balanced receipt counts, identical fixed TX settings, complete capture integrity and verified shutdown for every active pair. It reports analysis-input PASS separately from its INCONCLUSIVE receiver-selectivity disposition.
