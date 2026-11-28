@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266.formats import write_cf32
 from sdr8266.artifacts import append_suffix
 from sdr8266.txcontrol import (CustomTxCaptureError, _decode_ask_metrics,
+                               _pilot_metric_detection_summary,
                                _frame_completion_passed, _pilot_completion_passed, _safe_shutdown,
                                _shutdown_response_passed,
                                capture_custom_ask_frame,
@@ -85,6 +86,30 @@ class FakeSerial:
 
 
 class TxControlTests(unittest.TestCase):
+    def test_pilot_gate_requires_one_qualified_metric_to_pass_every_pair(self):
+        rows = [
+            {"metric_results": {
+                "complex_iq_magnitude": {"pattern_detected": False},
+                "complex_iq_vector_exploratory": {"pattern_detected": False},
+                "e4_raw_register": {"pattern_detected": True},
+            }},
+            {"metric_results": {
+                "complex_iq_magnitude": {"pattern_detected": False},
+                "complex_iq_vector_exploratory": {"pattern_detected": False},
+                "e4_raw_register": {"pattern_detected": True},
+            }},
+            {"metric_results": {
+                "complex_iq_magnitude": {"pattern_detected": True},
+                "complex_iq_vector_exploratory": {"pattern_detected": True},
+                "e4_raw_register": {"pattern_detected": False},
+            }},
+        ]
+        summary = _pilot_metric_detection_summary(rows)
+        self.assertFalse(summary["e4_raw_register"]["all_pairs_pass"])
+        self.assertFalse(summary["complex_iq_magnitude"]["all_pairs_pass"])
+        self.assertEqual(summary["complex_iq_magnitude"]["pair_pass_count"], 1)
+        self.assertNotIn("complex_iq_vector_exploratory", summary)
+
     def test_ask_metrics_use_hash_verified_e4_and_keep_iq_result(self):
         sample_rate_hz = 511.443549418233
         iq = synthesize_ask_capture(
@@ -257,6 +282,12 @@ class TxControlTests(unittest.TestCase):
         self.assertEqual(receipt["result"], "PASS", receipt)
         self.assertEqual(receipt["pilot_pattern_detection"], "PASS")
         self.assertEqual(receipt["pair_results"][0]["pattern_detected"], True)
+        vector = receipt["pair_results"][0]["exploratory_complex_iq_vector"]
+        self.assertEqual(vector["qualification_disposition"], "EXPLORATORY_NOT_QUALIFIED")
+        self.assertFalse(vector["pattern_detected"])
+        self.assertGreater(vector["active_absolute_correlation"], 0.99)
+        self.assertLess(vector["active_alternative_pattern_correlation"], 0.02)
+        self.assertEqual(receipt["complex_iq_vector_assessment"], "EXPLORATORY_NOT_QUALIFIED")
         self.assertEqual(receipt["pilot_pattern_bits"], "10101010")
         self.assertTrue(receipt["source_controls"][0]["pilot_completion_verified"])
         self.assertTrue(receipt["source_controls"][0]["stop_verified"])
@@ -736,6 +767,8 @@ class TxControlTests(unittest.TestCase):
             before_capture = kwargs.get("before_capture")
             capture_order.append("active" if before_capture is not None else "baseline")
             value = 0.001 if before_capture is None else 0.01
+            if before_capture is not None:
+                self.assertIn("APWR input code 32", kwargs["owned_source_label"])
             write_cf32(append_suffix(prefix, ".cf32"), np.full(4096, value + 0j), 35700.0, {
                 "sample_rate_hz": 35700.0,
                 "duration_s": 4096 / 35700.0,

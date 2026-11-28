@@ -20,6 +20,7 @@ PILOT_SYMBOL_DURATION_S = 0.200
 PILOT_CORRELATION_THRESHOLD = 0.80
 PILOT_START_SEARCH_S = 0.020
 PILOT_PERIOD_TOLERANCE = 0.01
+COMPLEX_PILOT_WINDOW_FRACTION = 0.40
 
 
 def analyze_fixed_envelope_pilot(
@@ -117,6 +118,130 @@ def analyze_fixed_envelope_pilot(
             f"Bounded correlation fit to the fixed {pattern_bits} ASK pilot near capture start. "
             "This tests relative envelope response only; it does not decode a payload or "
             "measure calibrated RF amplitude, spectrum, sensitivity, or compliance."
+        ),
+    })
+    return best
+
+
+def analyze_fixed_complex_envelope_pilot(
+    iq: np.ndarray,
+    sample_rate_hz: float,
+    pattern_bits: str = PILOT_PATTERN_BITS,
+) -> dict[str, Any]:
+    """Fit the fixed pilot to central-symbol complex means, invariant to phase.
+
+    This is an exploratory diagnostic, not a qualified detector. It searches
+    the same bounded start and symbol-period ranges as the magnitude analyzer,
+    then evaluates the alternate reviewed pattern at the selected timing.
+    """
+    values = np.asarray(iq, dtype=np.complex128).reshape(-1)
+    if pattern_bits not in PILOT_PATTERNS:
+        raise ValueError(f"pattern_bits must be one of {tuple(PILOT_PATTERNS)}")
+    if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
+        raise ValueError("sample_rate_hz must be finite and positive")
+    if values.size < 64 or not np.isfinite(values.real).all() or not np.isfinite(values.imag).all():
+        raise ValueError("complex I/Q must contain at least 64 finite samples")
+
+    pattern = PILOT_PATTERNS[pattern_bits]
+    alternative_bits = next(candidate for candidate in PILOT_PATTERNS if candidate != pattern_bits)
+    alternative = PILOT_PATTERNS[alternative_bits]
+    pattern_centered = pattern - pattern.mean()
+    alternative_centered = alternative - alternative.mean()
+    pattern_energy = float(np.sum(pattern_centered * pattern_centered))
+    alternative_energy = float(np.sum(alternative_centered * alternative_centered))
+
+    nominal_period = sample_rate_hz * PILOT_SYMBOL_DURATION_S
+    minimum_period = nominal_period * (1.0 - PILOT_PERIOD_TOLERANCE)
+    maximum_period = nominal_period * (1.0 + PILOT_PERIOD_TOLERANCE)
+    if values.size < math.ceil(maximum_period * pattern.size):
+        raise ValueError("capture is too short to contain the complete fixed envelope pilot")
+
+    maximum_start = min(
+        int(math.floor(sample_rate_hz * PILOT_START_SEARCH_S)),
+        values.size - math.ceil(maximum_period * pattern.size),
+    )
+    starts = np.arange(maximum_start + 1, dtype=np.int64)
+    if starts.size == 0:
+        raise ValueError("capture does not include the bounded pilot start-search interval")
+
+    prefix = np.empty(values.size + 1, dtype=np.complex128)
+    prefix[0] = 0.0
+    np.cumsum(values, out=prefix[1:])
+    symbols = np.arange(pattern.size, dtype=np.float64)[None, :]
+    best: dict[str, Any] | None = None
+    for period in np.linspace(minimum_period, maximum_period, 41):
+        # Average the central 40% of each symbol so estimator transition
+        # samples and timing edges do not dominate the complex vector.
+        low = np.ceil(
+            starts[:, None] + (symbols + (1.0 - COMPLEX_PILOT_WINDOW_FRACTION) / 2.0) * period
+        ).astype(np.int64)
+        high = np.floor(
+            starts[:, None] + (symbols + (1.0 + COMPLEX_PILOT_WINDOW_FRACTION) / 2.0) * period
+        ).astype(np.int64) + 1
+        high = np.minimum(high, values.size)
+        counts = high - low
+        if np.any(counts <= 0):
+            continue
+        levels = (prefix[high] - prefix[low]) / counts
+        centered_levels = levels - np.mean(levels, axis=1, keepdims=True)
+        observed_energy = np.sum(np.abs(centered_levels) ** 2, axis=1)
+        denominator = np.sqrt(observed_energy * pattern_energy)
+        numerator = centered_levels @ pattern_centered
+        correlations = np.divide(
+            numerator,
+            denominator,
+            out=np.zeros_like(numerator),
+            where=denominator > 0,
+        )
+        scores = np.abs(correlations)
+        row = int(np.argmax(scores))
+        alt_numerator = centered_levels[row] @ alternative_centered
+        alt_denominator = math.sqrt(
+            float(np.sum(np.abs(centered_levels[row]) ** 2)) * alternative_energy
+        )
+        alt_correlation = alt_numerator / alt_denominator if alt_denominator > 0 else 0j
+        correlation = correlations[row]
+        candidate = {
+            "absolute_correlation": float(scores[row]),
+            "complex_correlation_real": float(correlation.real),
+            "complex_correlation_imag": float(correlation.imag),
+            "fitted_phase_deg": float(np.degrees(np.angle(correlation))),
+            "same_timing_alternative_absolute_correlation": float(abs(alt_correlation)),
+            "same_timing_pattern_margin": float(scores[row] - abs(alt_correlation)),
+            "start_sample": int(starts[row]),
+            "start_offset_s": float(starts[row] / sample_rate_hz),
+            "period_samples": float(period),
+            "observed_symbol_duration_s": float(period / sample_rate_hz),
+            "observed_symbol_rate_bps": float(sample_rate_hz / period),
+            "central_symbol_complex_means": [
+                {"i": float(value.real), "q": float(value.imag)}
+                for value in levels[row]
+            ],
+        }
+        if best is None or candidate["absolute_correlation"] > best["absolute_correlation"]:
+            best = candidate
+
+    if best is None:
+        raise ValueError("no complete central-symbol window fit was available")
+    best.update({
+        "metric_source": "complex_iq_vector_central_40_percent",
+        "pilot_pattern_bits": pattern_bits,
+        "alternative_pattern_bits": alternative_bits,
+        "same_timing_alternative_pattern_bits": alternative_bits,
+        "nominal_symbol_duration_s": PILOT_SYMBOL_DURATION_S,
+        "nominal_samples_per_symbol": float(nominal_period),
+        "sample_rate_hz": float(sample_rate_hz),
+        "sample_count": int(values.size),
+        "capture_duration_s": float(values.size / sample_rate_hz),
+        "symbol_window_fraction": COMPLEX_PILOT_WINDOW_FRACTION,
+        "search_start_s": [0.0, float(maximum_start / sample_rate_hz)],
+        "search_period_s": [float(minimum_period / sample_rate_hz),
+                            float(maximum_period / sample_rate_hz)],
+        "qualification": "EXPLORATORY_NOT_QUALIFIED",
+        "scope": (
+            "Phase-invariant normalized fit of central 40% complex I/Q means to the fixed ASK pattern; "
+            "the alternate pattern is scored at the same selected timing. This exploratory metric "
+            "has no qualification threshold and does not decode a payload or measure calibrated RF power."
         ),
     })
     return best

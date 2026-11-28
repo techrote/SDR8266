@@ -20,7 +20,8 @@ from .rxwire import (RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED, RxCaptureAttemptEr
                      capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
 from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS, PILOT_PATTERNS,
-                    PILOT_SYMBOL_DURATION_S, analyze_fixed_envelope_pilot)
+                    PILOT_SYMBOL_DURATION_S, analyze_fixed_complex_envelope_pilot,
+                    analyze_fixed_envelope_pilot)
 
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
 _START_COMMAND = b"TX START\n"
@@ -292,11 +293,46 @@ def _analyze_pilot_metrics(
         }
         for pattern_bits in PILOT_PATTERNS
     }
+    for pattern_bits in PILOT_PATTERNS:
+        analyses_by_pattern[pattern_bits]["complex_iq_vector_exploratory"] = (
+            analyze_fixed_complex_envelope_pilot(
+                iq, float(iq_metadata["sample_rate_hz"]), pattern_bits,
+            )
+        )
     selected_name, selected = max(
-        analyses_by_pattern[selected_pattern_bits].items(),
+        (
+            (name, result)
+            for name, result in analyses_by_pattern[selected_pattern_bits].items()
+            if name != "complex_iq_vector_exploratory"
+        ),
         key=lambda pair: pair[1]["absolute_correlation"],
     )
     return {**selected, "metric_source": selected_name}, analyses_by_pattern
+
+
+def _pilot_metric_detection_summary(
+    pair_results: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Require one qualified metric to pass across every matched pair."""
+    metric_names = sorted({
+        name
+        for pair in pair_results
+        for name in pair.get("metric_results", {})
+        if name != "complex_iq_vector_exploratory"
+    })
+    summary: dict[str, dict[str, Any]] = {}
+    for name in metric_names:
+        outcomes = [
+            bool(pair.get("metric_results", {}).get(name, {}).get("pattern_detected"))
+            for pair in pair_results
+        ]
+        summary[name] = {
+            "pair_pass_count": sum(outcomes),
+            "pair_count": len(outcomes),
+            "all_pairs_pass": bool(outcomes) and all(outcomes),
+            "result": "PASS" if outcomes and all(outcomes) else "INCONCLUSIVE",
+        }
+    return summary
 
 
 def operate_tx_fixture(port: str, device_alias: str, action: str) -> dict[str, Any]:
@@ -567,7 +603,7 @@ def capture_custom_toneburst_comparison(
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz gated custom toneburst; receiver channel "
                         f"{receiver_channel}; receiver k={receiver_window_k}; four 10 ms pulses; "
-                        "ASK code 63, APWR input code 127; neither is calibrated power"
+                        "ASK code 63, APWR input code 32; neither is calibrated power"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
                     prepare_receiver=True,
@@ -1236,10 +1272,24 @@ def capture_custom_envelope_pilot(
             alternative_pattern_bits = next(
                 candidate for candidate in PILOT_PATTERNS if candidate != pattern_bits
             )
-            alternative_metric = active_analysis[alternative_pattern_bits][name]
             active_corr = float(active_metric["absolute_correlation"])
             baseline_corr = float(baseline_metric["absolute_correlation"])
-            alternative_corr = float(alternative_metric["absolute_correlation"])
+            exploratory_vector = name == "complex_iq_vector_exploratory"
+            if exploratory_vector:
+                # Score the alternate sequence at the expected sequence's
+                # selected timing, avoiding a second timing search advantage.
+                alternative_corr = float(
+                    active_metric["same_timing_alternative_absolute_correlation"]
+                )
+            else:
+                alternative_metric = active_analysis[alternative_pattern_bits][name]
+                alternative_corr = float(alternative_metric["absolute_correlation"])
+            detected = (
+                not exploratory_vector
+                and active_corr >= PILOT_CORRELATION_THRESHOLD
+                and active_corr - baseline_corr >= 0.20
+                and active_corr - alternative_corr >= 0.20
+            )
             metric_results[name] = {
                 "expected_pattern_bits": pattern_bits,
                 "active_absolute_correlation": active_corr,
@@ -1248,20 +1298,29 @@ def capture_custom_envelope_pilot(
                 "alternative_pattern_bits": alternative_pattern_bits,
                 "active_alternative_pattern_correlation": alternative_corr,
                 "active_minus_alternative_pattern_correlation": active_corr - alternative_corr,
-                "active_polarity": active_metric["polarity"],
-                "baseline_polarity": baseline_metric["polarity"],
-                "pattern_detected": (
-                    active_corr >= PILOT_CORRELATION_THRESHOLD
-                    and active_corr - baseline_corr >= 0.20
-                    and active_corr - alternative_corr >= 0.20
+                "active_polarity": active_metric.get("polarity"),
+                "baseline_polarity": baseline_metric.get("polarity"),
+                "qualification_disposition": (
+                    "EXPLORATORY_NOT_QUALIFIED" if exploratory_vector
+                    else "QUALIFIED_EXISTING_ENVELOPE_GATE"
                 ),
+                "pattern_detected": detected,
             }
         pair_results.append({
             "pair": index,
             "metric_results": metric_results,
-            "pattern_detected": any(row["pattern_detected"] for row in metric_results.values()),
+            "pattern_detected": any(
+                row["pattern_detected"] for name, row in metric_results.items()
+                if name != "complex_iq_vector_exploratory"
+            ),
+            "exploratory_complex_iq_vector": metric_results.get(
+                "complex_iq_vector_exploratory"
+            ),
         })
-    all_pairs_detected = bool(pair_results) and all(row["pattern_detected"] for row in pair_results)
+    detection_by_metric = _pilot_metric_detection_summary(pair_results)
+    all_pairs_detected = any(
+        item["all_pairs_pass"] for item in detection_by_metric.values()
+    )
     if not capture_integrity or not source_stops or not pilot_completions:
         result = "FAIL"
     elif all_pairs_detected:
@@ -1294,12 +1353,19 @@ def capture_custom_envelope_pilot(
         "active_captures": [item["receipt_file"] for item in active_receipts],
         "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
         "pilot_pattern_detection": "PASS" if all_pairs_detected else "INCONCLUSIVE",
+        "pilot_pattern_detection_by_metric": detection_by_metric,
         "pattern_detection_thresholds": {
             "absolute_correlation_minimum": PILOT_CORRELATION_THRESHOLD,
             "active_minus_baseline_correlation_minimum": 0.20,
             "active_minus_alternative_pattern_correlation_minimum": 0.20,
             "all_pairs_required": True,
         },
+        "complex_iq_vector_assessment": "EXPLORATORY_NOT_QUALIFIED",
+        "complex_iq_vector_scope": (
+            "Central 40% complex-symbol means are fit with phase-invariant normalized correlation; "
+            "the alternate pattern is scored at the selected expected-pattern timing. This metric "
+            "is retained per capture and pair but does not affect the existing PASS/INCONCLUSIVE gate."
+        ),
         "pair_results": pair_results,
         "pilot_completion": "PASS" if pilot_completions else "FAIL",
         "source_shutdown_checks": "PASS" if source_stops else "FAIL",

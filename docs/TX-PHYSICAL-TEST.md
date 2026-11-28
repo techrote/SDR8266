@@ -610,4 +610,56 @@ This repeats **PASS for 10101010-specific E4 envelope response in this fixed two
 
 The repeated E4 result and idle CF32 false-match reinforce that the internal E4 detector register responds reproducibly to the selected ASK envelope, but this is not yet a recovered complex-I/Q stream or a digital communication link. ASK and APWR remain raw uncalibrated controls. This test makes no absolute RF power, spectrum, bandwidth, EIRP or compliance claim.
 
-A host-controller evidence fix now retains a captured radio-off baseline and its analysis failure before aborting a pilot that cannot fit in the finite capture. The regression test also verifies that no TX ARM command is sent in that case. The full native host suite passes 148 tests. The next physical design should use a second fixed, balanced pattern with low correlation to the current 10101010 sequence, and compare both source patterns against interleaved source-off baselines before calling E4 response source-specific.
+## Complex-I/Q vector recheck and consistent-metric gate — 2026-11-28 21:42–21:48 UTC
+
+The host now includes an exploratory phase-invariant fit using means from the central 40% of each symbol's complex I/Q samples. It centers the eight complex symbol means, fits the selected pattern over the same bounded start and period search, and scores the alternate pattern at that exact timing. Synthetic tests cover arbitrary phase, both patterns, noise, constant input, invalid and short captures. This metric is recorded independently and cannot change a qualified result.
+
+COM21 / Board A and COM24 / Board B were re-enumerated as the target CH340 bridges. Read-only probes identified ESP8266EX, 4 MiB, 80 MHz, RX IQ_EST 0.1.9 on Board A and TX fixed 0.1.12 on Board B; both reported radio off before the experiment. The [Board A](../evidence/physical/rx/board-a-recheck-user-request-20261128.json) and [Board B](../evidence/physical/tx/board-b-recheck-user-request-20261128.json) identity receipts contain no unique chip IDs.
+
+Board B then sent the fixed `10101010` ASK pilot on channel 1 / 2412 MHz under the existing owner authorization for low-power 2.4 GHz ISM-only tests. TX remained radio-off until explicit ARM/START and completed each 1.6 s schedule under its 1.8 s hard gate. APWR input 32 and ASK 32/63 remain uncalibrated control codes. All six 4,096-result RX captures passed transport integrity; all three schedules completed, and all three TX shutdown checks passed. The receiver restored AGC after the fixed RF0/VGA0 captures.
+
+The offline fit added evidence that the expected pattern changes the complex I/Q vector, but it is not qualified: active scores were 0.673, 0.466 and 0.666, versus matched radio-off scores 0.079, 0.343 and 0.366. Active-minus-off margins were 0.594, 0.123 and 0.300. Same-timing margins over the alternate pattern were 0.467, 0.180 and 0.361. Three earlier idle-only vector scores were 0.278, 0.267 and 0.323. The vector metric has no prequalified threshold, its timing is selected by a bounded search, and none of these scores decodes symbols or a payload.
+
+| Measurement path | Active expected-pattern scores | Matched radio-off scores | Pairs meeting the existing gate |
+|---|---|---|---:|
+| E4 detector register | 0.993, 0.999, 0.781 | 0.418, 0.540, 0.611 | 2/3 |
+| CF32 magnitude | 0.149, 0.447, 0.825 | 0.354, 0.321, 0.342 | 1/3 |
+| Exploratory complex vector | 0.673, 0.466, 0.666 | 0.079, 0.343, 0.366 | Not qualified |
+
+The original capture controller reported `PASS` because E4 passed pairs 1 and 2 while CF32 magnitude passed pair 3. The gate has been tightened: one qualified metric must pass every matched pair. Replaying the saved records under that rule gives **INCONCLUSIVE**: E4 passes 2/3 and CF32 magnitude passes 1/3. This prevents a comparison from qualifying by switching measurement paths between pairs. The [raw-linked pilot receipt](../evidence/physical/tx/ask-complex-vector-recheck-board-b-to-a-rf0vga0-k12-pattern10101010-20261128T2143Z.pilot-link.json) preserves the original controller output; the [metric-consistent reassessment](../evidence/physical/tx/ask-complex-vector-recheck-board-b-to-a-rf0vga0-k12-pattern10101010-20261128T2143Z.metric-consistent-reassessment.json) rechecks hashes and gives the current disposition. A separate [per-capture analysis](../evidence/physical/tx/ask-complex-vector-recheck-board-b-to-a-rf0vga0-k12-pattern10101010-20261128T2143Z.analysis.json) is also retained.
+
+Fresh post-test probes found Board A still on RX IQ_EST 0.1.9 with radio off and AGC restored, and Board B on TX fixed 0.1.12 with radio off and shutdown checks passing: [Board A](../evidence/physical/rx/board-a-post-complex-vector-recheck-20261128T2148Z.json), [Board B](../evidence/physical/tx/board-b-post-complex-vector-recheck-20261128T2148Z.json). The capture shows relative estimator-register response only. No calibrated RF level, carrier offset, spectrum, sensitivity, bandwidth, EIRP or compliance measurement was made.
+
+Reproduce on the same identified setup with:
+
+```powershell
+$prefix = "evidence/physical/tx/complex-vector-retest-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-envelope-pilot --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --window-k 12 --gain-profile sp8esa-rf0-vga0 --pattern-bits 10101010 --output $prefix
+.\.venv\Scripts\python.exe tools/analyze_pilot_captures.py --pilot-link "$prefix.pilot-link.json" --output "$prefix.metric-consistent-reassessment.json"
+```
+
+The next receiver experiment should address the local estimator's 16-result box average before more long-pilot repetitions. At the measured k=12 rate this reduces delivery to about 583 complex results/s and has a modeled first null near 583 Hz; kHz-scale complex rotation can therefore be strongly attenuated before it reaches CF32. Decimation 1 is already supported through the ordinary `RX CAPTURE` command; only the separate decimated command accepts 4 or 16. The k=10/decimation-1 screen below confirms that path physically. The next improvement is fractional-PLL receiver tuning after channel selection, with reversed small offsets to separate residual source response from zero-IF effects. The pinned [SP8ESA receiver notes](https://github.com/SP8ESA/ESP8266_2.4GHz_SSB_TRX/blob/a5bc0f3dcf3f2ef9fabe61e0bdf4ad8158166b3e/ODBIORNIK_IQ.md) document `set_rf_freq_offset` and its 1/1024 MHz step; this upstream method still needs a local build and board qualification.
+
+A host-controller evidence fix retains a captured radio-off baseline and its analysis failure before aborting a pilot that cannot fit in the finite capture. The regression test verifies that no TX ARM command is sent in that case. The comparison disposition now requires one qualified metric to pass every pair; the new metric-consistency test prevents an aggregate PASS when different measurements pass different pairs.
+
+## k=10, decimation-1 complex response screen — 2026-11-28 21:51–21:59 UTC
+
+The ordinary RX `CAPTURE` path was physically exercised at `k=10`, decimation 1 on Board A / COM21 while Board B / COM24 ran its fixed 0.1.12 toneburst. The operator-gated source remained on channel 1 / 2412 MHz with its four 10 ms gated bursts and 100 ms hard timeout; receiver gain was fixed RF0/VGA0, startup stayed radio-off, and the host issued STOP after each capture. Each receiver capture lasted 153–165 ms, longer than the source's hard timeout. The source therefore self-timed out before the host STOP; all three STOP replies reported `previous_active=0` and `previous_gate_active=0`. Shutdown readbacks passed, but this did not test interrupting an active gate. Each six-capture block passed transport integrity: 128/128 frames with zero CRC errors, sequence gaps or estimated drops.
+
+The comparison measured relative IQ_EST RMS ratios of 139.918×, 38.794× and 129.727×. The minimum active / maximum baseline ratio was 38.794× (31.78 dB relative). A per-capture DFT showed the strongest active bins at +8,540.0, +8,594.5 and +8,687.3 Hz, while the strongest baseline bins were at DC. Active RMS was 0.1630–0.1640 versus baseline RMS 0.00117–0.00420. This is a substantial complex-estimator response associated with the bounded source schedule in this fixed two-board setup, but it does not calibrate an RF carrier frequency or RF power.
+
+The measured sample cadence varied with capture state: baseline captures delivered 25,999–26,819 complex results/s and active captures 24,745–24,791/s. Corresponding 4,096-result capture durations were 0.153–0.158 s and 0.165 s. The active peaks shifted by about 147 Hz between captures; therefore the spectral bins are relative measurements under this IQ_EST timing, not calibrated CFO measurements. These results also show why the 1.6 s pilot and k=10 finite captures cannot be combined as a single full-pilot record.
+
+The archived capture metadata labels the source as APWR code 127, but that field was stale host-side descriptive text. The fixed firmware identity and each raw `TX_STARTING` response report `ask=63 apwr_code=32`; the controller's source label is corrected for subsequent captures. Original receipts are preserved without rewriting this metadata discrepancy.
+
+The [physical comparison](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z.comparison.json) links all six capture files. Reproducible per-capture spectra are [baseline/active pair 1](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z-baseline-01.analysis.json), [pair 1 active](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z-active-01.analysis.json), [pair 2 baseline](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z-baseline-02.analysis.json), [pair 2 active](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z-active-02.analysis.json), [pair 3 baseline](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z-baseline-03.analysis.json) and [pair 3 active](../evidence/physical/tx/k10-decim1-toneburst-board-b-to-a-2412-20261128T2151Z-active-03.analysis.json). Final read-only probes again confirmed Board A RX 0.1.9/radio-off with AGC restored and Board B TX 0.1.12/radio-off with shutdown checks passing: [Board A](../evidence/physical/rx/board-a-after-k10-decim1-test-20261128T2157Z.json), [Board B](../evidence/physical/tx/board-b-after-k10-decim1-test-20261128T2157Z.json).
+
+Reproduce the toneburst screen and each spectrum report with:
+
+```powershell
+$prefix = "evidence/physical/tx/k10-tone-retest-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+.\.venv\Scripts\python.exe tools/sdr8266.py tx-toneburst-test --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --window-k 10 --channel 1 --output $prefix
+Get-ChildItem "$prefix-*.cf32" | ForEach-Object { .\.venv\Scripts\python.exe tools/sdr8266.py analyze $_.FullName --fft-size 4096 --output ($_.FullName + ".analysis.json") }
+```
+
+This screen is **PASS** for relative IQ_EST RMS contrast only. It does not establish exact carrier frequency, useful receiver bandwidth, calibrated sensitivity, transmit power, occupied spectrum, EIRP or compliance. The next research step is to add a fail-closed, receive-only fractional-PLL offset control, then test small positive/negative offsets with the same bounded source and compare expected sign reversal in complex baseband.
