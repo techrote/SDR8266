@@ -179,3 +179,5 @@ Reproduce after checking the board identities and expected radio-off state:
     .\.venv\Scripts\python.exe tools/sdr8266.py tx-fixture --board B --port COM24 --action status
 
 The host controller refuses to overwrite existing artifacts, uses only the fixed 2412 MHz profile, stops the source after every pair, and requires shutdown readbacks before reporting the comparison.
+
+Offline 4,096-point spectra of the three active CF32 records show a source-correlated baseband feature at 7.548–7.621 kHz; the three radio-off baselines peak at DC or −8.17 Hz. The feature's interpretation and absolute frequency remain unqualified. See the [six analysis receipts and method](TX-PHYSICAL-TEST.md#offline-spectra-of-the-three-pair-capture).

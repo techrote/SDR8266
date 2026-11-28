@@ -77,6 +77,7 @@ A balanced repeat on channels 1, 5 and 11 added four active/off pairs per channe
 ## Current-session radio recheck — 2026-11-28 14:51–14:53 UTC
 
 COM21 and COM24 returned as CH340 devices and were confirmed over their live protocols as the two ESP8266EX boards; COM23 remained untouched. Board A RX IQ_EST 0.1.4 and Board B fixed TX toneburst 0.1.1 passed preflight radio-off checks. One channel-1 pair measured 24.410× relative IQ_EST RMS contrast. A separate three-pair repeat measured 23.855×, 20.225× and 24.407×, with a conservative 20.225× minimum-active / maximum-baseline ratio. All six captures and all three bounded source stops passed; both boards again reported radio off. Raw evidence and limitations are in the [RX report](RX-PHYSICAL-TEST.md) and [TX report](TX-PHYSICAL-TEST.md). This strengthens only the fixed-configuration relative response result; calibration and selectivity gates remain open.
+Offline analysis of the three active CF32 captures found strongest IQ_EST bins at 7.548–7.621 kHz, while the three baselines peaked at DC or −8.17 Hz. This is a source-correlated baseband feature, not an independently classified RF tone or calibrated frequency measurement.
 
 ## Independent DSP oracle and impairment qualification — 2026-11-28 15:06 UTC
 

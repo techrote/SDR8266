@@ -393,6 +393,8 @@ The owner boards reappeared on COM21 and COM24 as CH340 devices. Live protocol p
 
 The fixed 2412 MHz channel-1 profile produced a 24.410× relative IQ_EST RMS contrast in a first off/on pair, then 23.855×, 20.225× and 24.407× in a three-pair interleaved repeat. The conservative repeat contrast was 20.225× (26.118 dB relative). All six 4,096-result captures passed framing and checksum validation with no CRC errors, sequence gaps or estimated drops; all three source-stop readbacks passed. Afterward, both board identity probes again passed and reported radio off.
 
+Offline 4,096-point FFTs of the three active CF32 captures show strongest IQ_EST bins at 7.548–7.621 kHz; all three baselines peak at DC or −8.17 Hz. This is a source-correlated feature in the estimator stream, not an independently classified RF tone or a calibrated frequency-stability result.
+
 This is **PASS for repeatable relative peer-estimator response** in this exact configuration. It is not a calibrated RF measurement. The IQ_EST signal scale, ASK/APWR controls and actual output power are uncalibrated; the receiver gain/AGC and ambient RF were not independently controlled. The raw comparisons, acquisition receipts, CF32/E4 samples and serial streams are linked in the [RX physical report](RX-PHYSICAL-TEST.md) and [TX physical report](TX-PHYSICAL-TEST.md). The physical framed-payload link remains NOT-RUN.
 
 ## Independent DSP impairment qualification — 2026-11-28 15:06 UTC
