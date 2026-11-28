@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.artifacts import append_suffix
+from sdr8266.artifacts import append_suffix, validate_distinct_paths
 
 
 class ArtifactPathTests(unittest.TestCase):
@@ -22,6 +22,14 @@ class ArtifactPathTests(unittest.TestCase):
     def test_suffix_must_be_explicit(self):
         with self.assertRaisesRegex(ValueError, "start with a dot"):
             append_suffix("capture", "capture.json")
+
+    def test_distinct_path_validation_resolves_relative_aliases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp) / "capture.cf32"
+            alias = Path(temp) / "nested" / ".." / "capture.cf32"
+            validate_distinct_paths(base, Path(temp) / "capture.cf32.json")
+            with self.assertRaisesRegex(ValueError, "distinct destinations"):
+                validate_distinct_paths(base, alias)
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266 import __version__, digital, dsp, fixtures
-from sdr8266.artifacts import append_suffix
+from sdr8266.artifacts import append_suffix, validate_distinct_paths
 from sdr8266.apfixture import (ChannelResponseExperimentError,
                                OwnedFixtureCaptureError,
                                capture_channel_response,
@@ -26,6 +26,7 @@ from sdr8266.apfixture import (ChannelResponseExperimentError,
 from sdr8266.compute_bench import run_compute_benchmark, write_receipt as write_compute_receipt
 from sdr8266.formats import read_cf32, write_cf32, write_wav
 from sdr8266.interoperability import import_s3_indexed_i8
+from sdr8266.linkreplay import replay_link_capture
 from sdr8266.rxwire import RxCaptureAttemptError, capture_rx, identify_rx
 from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
 from sdr8266.txcontrol import (CustomTxCaptureError, capture_custom_toneburst_comparison,
@@ -569,6 +570,8 @@ def command_link(args: argparse.Namespace) -> int:
                          args.phase, args.timing_offset, args.seed)
     decoded = digital.decode_frame(rx, args.sps)
     report = {
+        "mission": "SDR8266-LINK-001",
+        "software_version": __version__,
         "result": "PASS" if decoded.frame_valid and decoded.payload == payload else "FAIL",
         "claim_class": "DERIVED/SIMULATED",
         "sequence": decoded.sequence,
@@ -578,6 +581,8 @@ def command_link(args: argparse.Namespace) -> int:
         "payload_equal": decoded.payload == payload,
         "preamble_bit_errors": decoded.bit_errors,
         "timing_offset_recovered_samples": decoded.sample_offset,
+        "estimated_cfo_cycles_per_symbol": decoded.cfo_cycles_per_symbol,
+        "estimated_cfo_hz": decoded.cfo_cycles_per_symbol * args.sample_rate / args.sps,
         "channel": {"snr_db": args.snr, "cfo_hz": args.cfo,
                     "phase_rad": args.phase, "timing_offset_samples": args.timing_offset,
                     "seed": args.seed},
@@ -586,6 +591,74 @@ def command_link(args: argparse.Namespace) -> int:
         "duration_s": float(rx.size / args.sample_rate),
         "note": "Synthetic baseband link only; no board or RF was used.",
     }
+    requested_outputs: list[Path] = []
+    if args.capture:
+        capture_candidate = Path(args.capture)
+        requested_outputs.extend((
+            capture_candidate,
+            capture_candidate.with_suffix(capture_candidate.suffix + ".json"),
+        ))
+    if args.output:
+        requested_outputs.append(Path(args.output))
+    validate_distinct_paths(*requested_outputs)
+    if args.capture:
+        capture_path = Path(args.capture)
+        capture_sidecar = capture_path.with_suffix(capture_path.suffix + ".json")
+        if capture_path.exists() or capture_sidecar.exists():
+            raise FileExistsError("refusing to overwrite an existing link capture or sidecar")
+        capture_path, capture_sidecar = write_cf32(
+            capture_path,
+            rx,
+            args.sample_rate,
+            {
+                "capture_mode": "synthetic-bpsk-channel-output",
+                "claim_class": "DERIVED/SIMULATED",
+                "source": "sdr8266.digital.encode_frame + channel",
+                "sequence": args.sequence & 0xFFFFFFFF,
+                "payload_bytes": len(payload),
+                "payload_sha256": hashlib.sha256(payload).hexdigest(),
+                "channel": report["channel"],
+                "gap_count": 0,
+                "dropped_samples": 0,
+                "rf_or_hardware_used": False,
+            },
+        )
+        report["capture"] = {
+            "file": _portable_path(capture_path),
+            "sha256": hashlib.sha256(capture_path.read_bytes()).hexdigest(),
+            "metadata_file": _portable_path(capture_sidecar),
+            "metadata_sha256": hashlib.sha256(capture_sidecar.read_bytes()).hexdigest(),
+        }
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        report["receipt_file"] = _portable_path(output)
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _json(report)
+    return 0 if report["result"] == "PASS" else 2
+
+
+def command_link_replay(args: argparse.Namespace) -> int:
+    input_path = Path(args.input)
+    requested_paths = [input_path, input_path.with_suffix(input_path.suffix + ".json")]
+    if args.output:
+        requested_paths.append(Path(args.output))
+    validate_distinct_paths(*requested_paths)
+    payload = bytes.fromhex(args.expected_payload_hex) if args.expected_payload_hex else None
+    report = replay_link_capture(
+        input_path,
+        samples_per_symbol=args.sps,
+        expected_payload=payload,
+        expected_sequence=args.expected_sequence,
+        max_cfo_cycles_per_symbol=args.max_cfo_cycles_per_symbol,
+    )
+    report["software_version"] = __version__
+    report["mission"] = "SDR8266-LINK-001"
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        report["receipt_file"] = _portable_path(output)
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     _json(report)
     return 0 if report["result"] == "PASS" else 2
 
@@ -807,7 +880,23 @@ def build_parser() -> argparse.ArgumentParser:
     link.add_argument("--phase", type=float, default=1.2)
     link.add_argument("--timing-offset", type=int, default=3)
     link.add_argument("--seed", type=int, default=8266)
+    link.add_argument("--capture", help="write channel output as reusable CF32; no RF or hardware")
+    link.add_argument("--output", help="write the simulation receipt JSON")
     link.set_defaults(func=command_link)
+
+    link_replay = sub.add_parser(
+        "link-replay", help="decode and measure one framed BPSK record from a CF32 capture"
+    )
+    link_replay.add_argument("input", type=Path, help="CF32 complex I/Q file with JSON sidecar")
+    link_replay.add_argument("--sps", type=int, default=8, help="samples per symbol (2..128)")
+    link_replay.add_argument("--expected-payload-hex",
+                             help="optional oracle payload for BER and exact-match accounting")
+    link_replay.add_argument("--expected-sequence", type=int,
+                             help="optional expected u32 frame sequence")
+    link_replay.add_argument("--max-cfo-cycles-per-symbol", type=float, default=0.25,
+                             help="bounded CFO acquisition span, 0..less than 0.5 cycles/symbol")
+    link_replay.add_argument("--output", help="write the replay receipt JSON")
+    link_replay.set_defaults(func=command_link_replay)
 
     model = sub.add_parser("tx-model", help="compare an offline waveform with a component quantizer")
     model.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")
