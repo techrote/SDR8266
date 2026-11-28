@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266 import __version__, digital, dsp, fixtures
 from sdr8266.apfixture import (OwnedFixtureCaptureError, capture_with_owned_fixture,
                                operate_ap_fixture)
+from sdr8266.compute_bench import run_compute_benchmark, write_receipt as write_compute_receipt
 from sdr8266.formats import read_cf32, write_cf32, write_wav
 from sdr8266.interoperability import import_s3_indexed_i8
 from sdr8266.rxwire import RxCaptureAttemptError, capture_rx, identify_rx
@@ -143,6 +144,33 @@ def command_bench(args: argparse.Namespace) -> int:
         Path(prefix.with_suffix(".json")).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
+
+
+def command_compute_bench(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = (Path(args.output) if args.output else ROOT / "evidence" / "physical" / "compute" /
+              f"board-{args.board.lower()}-fir-{now}.json")
+    try:
+        receipt = run_compute_benchmark(args.port, args.board, args.trials, args.timeout)
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-FOUND-001",
+            "claim_class": "PHYSICAL",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "device_alias": f"Board {args.board}",
+            "serial_port": args.port,
+            "result": "FAIL",
+            "physical_benchmark_started": None,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+            "scope": "DSP benchmark attempt did not produce a validated physical result.",
+        }
+        result_code = 2
+    else:
+        result_code = 0 if receipt["result"] == "PASS" else 2
+    receipt["receipt_file"] = _portable_path(output)
+    write_compute_receipt(output, receipt)
+    _json(receipt)
+    return result_code
 
 
 def command_rx_capture(args: argparse.Namespace) -> int:
@@ -564,6 +592,16 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--timeout", type=float, default=30.0)
     bench.add_argument("--output", help="receipt prefix; omit to use evidence/physical/transport")
     bench.set_defaults(func=command_bench)
+
+    compute_bench = sub.add_parser(
+        "compute-bench", help="measure a radio-disabled float/Q15 FIR kernel on an ESP8266",
+    )
+    compute_bench.add_argument("--board", choices=("A", "B"), required=True)
+    compute_bench.add_argument("--port", required=True, help="explicit currently enumerated CH340 port")
+    compute_bench.add_argument("--trials", type=int, choices=range(3, 16), default=7)
+    compute_bench.add_argument("--timeout", type=float, default=15.0)
+    compute_bench.add_argument("--output", help="write the physical DSP benchmark receipt")
+    compute_bench.set_defaults(func=command_compute_bench)
 
     rx = sub.add_parser("rx-capture", help="capture a finite IQ_EST block from the RX specimen")
     rx.add_argument("--board", choices=("A", "B"), required=True)

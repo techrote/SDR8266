@@ -202,3 +202,31 @@ This section supersedes the 07:30 Issue #8 row: the comparison is now PARTIAL, w
 - The clean 250,126-sample S3 capture imported and passed full-record analysis; converted output hash is `95BF8E40430EEB84BB8D5C1AF298F0FDD1AEDCD45C9F438E701EA2F430651487`. The 250 kS/s S3 calibration cohort also retains a counterexample: 245,248 missing samples and 450 gap events in its first two-second run.
 - The measured S3 125 kS/s and ESP8266 9.44 k estimator results/s are not directly comparable. ESP8266 outputs one estimator window statistic per 4,096 internal conversions; the S3 output is decimated signed-eight-bit I/Q. Neither result establishes calibrated RF bandwidth or sensitivity.
 - Same-stimulus receive response, matched transport, calibrated RF metrics, and identical on-target DSP/heap benchmarks remain NOT-RUN. See [COMPARATIVE-INVESTIGATION.md](COMPARATIVE-INVESTIGATION.md) for boundaries, exact comparison table, replay instructions and continuation gates.
+
+## Campaign continuation — 2026-11-28 08:10 UTC
+
+This continuation adds a real-board computational baseline for the ESP8266 and confirms the compact workbench layout against an ESP8266 capture.
+
+- Foundation diagnostic 0.1.2 adds an explicit `DSPBENCH` command. The build is 282,560 bytes, SHA-256 `3D6AF57FC1D8670A7FFCE54F7B6C338BDDEAAFC77D628CC52FB93ED8DC1B890E`, with 32,624 bytes of the target's 81,920-byte static RAM budget and 278,411 of 1,044,464 application flash bytes used. Its radio-off firmware state is checked before the command runs.
+- On each board, seven alternating-order timing trials covered eight 256-sample output blocks per kernel, using the same deterministic Q15 input and a 17-tap low-pass FIR. Both boards measured 5,849,222 median float cycles and 472,914 median Q15 cycles per batch, or 2,856.07 vs 230.92 cycles/output (12.368×). The Q15 output differed by 0.354208 LSB RMS and 0.962891 LSB peak. Free heap remained 47,848 bytes before and after. These are scalar-kernel timings, not full demodulator or sustained-throughput measurements.
+- The per-board [physical receipts](../evidence/physical/compute) include the raw firmware JSON and validated host-derived ratios. The [compute report](COMPUTE-PHYSICAL-TEST.md) gives kernel, timing, memory and interpretation details. New host validation tests reject malformed, wrong-version, radio-enabled and inconsistent-cycle responses.
+- Both boards were temporarily reidentified as ESP8266EX / 4 MiB and flashed with the verified diagnostic image. The original private flash backups passed a fresh size/hash comparison against the private manifest. Board A was restored to RX IQ_EST 0.1.1 and Board B to TX toneburst 0.1.1; both post-restore identity/state probes passed and report radio off. See [restore receipts](../evidence/physical/compute).
+- The Windows workbench was checked at its supported 900×580 client geometry with the actual Board A receiver capture loaded: 9.43953 kresults/s, 1,024 samples, zero gaps and zero dropped results. This confirms compact replay layout against ESP8266 data; live continuous streaming remains NOT-RUN.
+
+| Issue | Current disposition | Next evidence gate |
+|---|---|---|
+| #2 Foundation | PASS for board identity, backup preservation, serial integrity and A/B on-target FIR benchmark | Extend benchmarks to complex and streaming kernels with the same exact build settings |
+| #3 RX | PASS for finite IQ_EST capture/framing replication; calibrated/source-isolated performance remains INCONCLUSIVE | Interleave the owned source against a radio-off baseline and characterize estimator response |
+| #4 DSP | PASS for offline AM/FM/SSB/CW and audio reconstruction; PASS for on-target scalar FIR cost/numeric equivalence | Implement and measure an embedded fixed-point demodulation path on the ESP8266 |
+| #5 TX | PASS for bounded tone contrast and active-gate stop; RF power/spectrum/compliance remain INCONCLUSIVE | Improve interleaved relative detection and retain calibration limits |
+| #6 LINK | PASS for synthetic BPSK only; physical framed link NOT-RUN | Build a receiver frame detector and bounded fixed-point target path before a payload experiment |
+| #7 WORKBENCH | PASS for replay/DSP, finite capture and compact replay layout; continuous stream NOT-RUN | Measure UI queueing and cancellation on a true continuous stream before enabling one |
+| #8 COMPARE | PARTIAL: same-kernel A/B ESP8266 compute and source-scoped S3 capture/replay are recorded | Run the identical fixed-point kernel and memory accounting on the S3 target; do not compare unlike RX sample semantics |
+
+## Campaign continuation — 2026-11-28 08:19 UTC
+
+Foundation diagnostic 0.1.3 closes a raw-command bound missed in 0.1.2: a trial count outside 3..15 is now rejected before narrowing to an 8-bit value. The physical `DSPBENCH 260` probe on Board A returned `ERR DSPBENCH_TRIALS 3..15` and no benchmark-result line; see [the bound-check receipt](../evidence/physical/compute/board-a-invalid-trials-0.1.3.json).
+
+The final 0.1.3 image is 282,576 bytes, SHA-256 `FE3C556DEE81D6766D9990D0DFD127525D9F34F6CD8BCA1878A11213851C7B55`, with 32,624 of 81,920 static RAM bytes and 278,427 of 1,044,464 application-flash bytes used. Its target build and image validation pass in [the build receipt](../evidence/build/foundation-0.1.3.json). On the same 2,048-output batch, A measured 5,849,224 float / 472,566 Q15 median cycles; B measured 5,849,222 / 472,566. Both reported 0.354208 LSB RMS and 0.962891 LSB peak float-to-Q15 output difference, 2,112 / 1,056 scratch bytes, and unchanged 47,848-byte free heap. See the [0.1.3 physical receipts](../evidence/physical/compute) and [compute report](COMPUTE-PHYSICAL-TEST.md).
+
+Before flashing, both current endpoints were reidentified as ESP8266EX / 4 MiB, both private original-flash backups again passed size/hash checks, and the RX/TX restore images matched their recorded hashes. Esptool readback verification passed for each temporary install and restore. After the experiment, Board A again reports RX IQ_EST 0.1.1 with radio off, and Board B reports TX toneburst 0.1.1 with its shutdown readbacks passing and radio off. The benchmark firmware contains no RF receive or transmit calls; SDK startup/calibration emissions were not independently measured.

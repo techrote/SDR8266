@@ -1,8 +1,8 @@
 # Foundation diagnostic specimen
 
-Candidate `sdr8266-foundation` firmware v0.1.1 for the known ESP8266EX / 4 MiB devices.
-It has serial identity and deterministic transport tests only; it contains no RX
-acquisition or TX implementation.
+Candidate `sdr8266-foundation` firmware v0.1.3 for the known ESP8266EX / 4 MiB devices.
+It provides serial identity and deterministic transport tests plus a bounded
+on-target arithmetic benchmark; it contains no RX acquisition or TX implementation.
 
 ## Pinned target build
 
@@ -36,6 +36,15 @@ with an independent RF instrument.
 - `BENCH <payload-bytes> [seed]` emits bounded deterministic bytes in `S26B`
   frames, each with sequence, `micros()` timestamp, length and CRC-32. The
   payload is not I/Q and does not involve the radio.
+- `DSPBENCH [trials=7]` runs matched 17-tap real FIR kernels over the same
+  deterministic 256-sample Q15 input. It reports cycle-count min/median/max for
+  scalar float and Q15 implementations, output error in micro-LSB, scratch
+  array bytes and free heap before/after. Trials are bounded to 3..15, with
+  eight 256-sample blocks per timing observation. The radio stays disabled.
+  This measures these two kernels under the pinned 80 MHz build; it is not a
+  whole-modem throughput result. Collect a serial receipt with
+  `python tools/sdr8266.py compute-bench --board A --port COM21` after the
+  board is positively identified as the foundation diagnostic 0.1.3.
 
 The host `sdr8266 bench` command records goodput, frame counts, CRC failures,
 sequence gaps and elapsed time. Results must be attributed to a particular

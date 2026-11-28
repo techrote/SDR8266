@@ -11,6 +11,10 @@ The separate ESP32-S3 receiver capture from the owner's [cyd-diviner Draft/HOLD 
 
 The observed output-rate ratio is not a platform benchmark. The two projects used different RF paths, sample definitions, quantization, transport, source stimulus, channel, gain, board, and acquisition firmware. The data supports a useful distinction: the ESP8266 prototype is a finite narrowband estimator instrument, while the S3 capture is a higher-rate decimated IQ stream. It does not establish calibrated bandwidth, sensitivity, noise figure, or RF performance for either device.
 
+## ESP8266 computational baseline
+
+Foundation diagnostic 0.1.3 ran the same radio-disabled scalar FIR benchmark on Board A and Board B. Board A reported 5,849,224 median float cycles and 472,566 median Q15 cycles, and Board B reported 5,849,222 and 472,566 cycles for the 2,048-output batch (12.378× fewer cycles in Q15), with a 0.354 LSB RMS and 0.963 LSB peak output difference. This establishes same-build repeatability on the two ESP8266 boards. The kernel and its scratch arrays have not been run on an ESP32-S3 target, so there is no cross-family cost or memory ratio. See the [method](COMPUTE-PHYSICAL-TEST.md) and [A/B receipts](../evidence/physical/compute).
+
 ## Retained evidence
 
 | Measurement | ESP8266 | ESP32-S3 reference capture |
@@ -53,7 +57,8 @@ The pinned external project also uses the GPL-3.0 ESPARGOS receiver backend for 
 - **Same-stimulus receiver response:** NOT-RUN. The captures differ in source, RF path, band channel, gain, and receiver architecture; current relative levels cannot be compared.
 - **Host transport:** measured separately, but not matched. ESP8266 uses CH340 UART; the S3 dataset uses its own host link and IQ framing.
 - **Useful RF bandwidth and sensitivity:** NOT-RUN for a calibrated matched setup. Decimation arithmetic is not measured RF bandwidth.
-- **DSP compute and memory:** NOT-RUN as a matched on-target kernel. The offline Python DSP is host-side; no ESP8266-versus-S3 cycle/RAM ratio is asserted.
+- **ESP8266 compute replication:** PASS for the same 17-tap scalar FIR on both boards; see the on-target measurements above.
+- **Cross-family DSP compute and memory:** NOT-RUN. The kernel and equivalent memory accounting need to be executed on the S3 target under its own pinned build; no ESP8266-versus-S3 cycle/RAM ratio is asserted.
 - **Audio:** separate source-recovery results exist for the S3 finite digital link and synthetic DSP tests exist for ESP8266; there is no matched audio stimulus or continuous on-device reconstruction.
 
-Next work for #8 is to add the same deterministic fixed-point tone/DSP kernel and memory accounting to both targets where their toolchains allow, then compare separately measured cost. Any physical receiver comparison needs a shared known stimulus and calibrated or explicitly relative acquisition procedure.
+Next work for #8 is to run the same deterministic fixed-point kernel and equivalent memory accounting on the S3 target, then compare separately measured cost. Any physical receiver comparison needs a shared known stimulus and calibrated or explicitly relative acquisition procedure.
