@@ -987,3 +987,5 @@ The [physical aggregate receipt](../evidence/physical/link/board-b-profile-0-to-
     .\tools\run_ask_gain_mirrored_screen.ps1 -StartingProfile fixed
 
 Use `-StartingProfile agc` for the reverse AGC/fixed/fixed/AGC sequence. This remains one known fixed frame and a small ordered screen, not arbitrary data, continuous communication, calibrated sensitivity, carrier frequency, output power, spectrum or compliance qualification. Physical TX was limited to the authorized low-power 2.4 GHz ISM channel 1 setting.
+
+An independent offline paired-stream analysis of these four active/off pairs is recorded in the [RX physical report](RX-PHYSICAL-TEST.md#paired-cf32-and-e4-estimator-analysis--2026-11-29). It keeps E4 timing separate from CF32 decoding and finds no CRC-valid CF32 result after simple paired-baseline DC removal.
