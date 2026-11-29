@@ -1,11 +1,10 @@
 {
-  "schema": "sdr8266-rx-iq-get-mis-sdk-audit-v1",
-  "claim_class": "LOCAL-SDK-BINARY-INSPECTION",
-  "created_utc": "2026-11-29T12:06:00Z",
-  "hardware_accessed": false,
+  "schema": "sdr8266-rx-iq-get-mis-audit-v2",
+  "claim_class": "LOCAL-SDK-AND-PHYSICAL-ROM-BINARY-INSPECTION",
+  "created_utc": "2026-11-29T12:40:27Z",
   "result": "PASS",
-  "scope": "Static inspection of the exact PlatformIO Arduino ESP8266 core SDK archive selected by the specimen's default configuration. No device was connected, reset, flashed, or operated.",
-  "source": {
+  "scope": "Static inspection of the exact PlatformIO Arduino ESP8266 core SDK archive plus read-only acquisition and disassembly of the connected Board A ESP8266EX ROM window. The audit did not write flash, enable RF, or call the routine directly from application firmware.",
+  "sdk_source": {
     "framework": "framework-arduinoespressif8266@3.30102.0",
     "arduino_core": "3.1.2",
     "platform": "espressif8266@4.2.1",
@@ -14,13 +13,53 @@
     "archive": "framework-arduinoespressif8266/tools/sdk/lib/NONOSDK22x_190703/libphy.a",
     "archive_sha256": "6320879d112258c817c0e9825b9c19a15b8f4711448feb89b4d8fd29e48780e5"
   },
-  "symbol": {
+  "sdk_symbol": {
     "name": "ram_rxiq_get_mis",
     "definition_member": "phy_chip_v6_cal.o",
     "object_offset_hex": "0x1d54",
     "size_bytes": 458,
     "referencing_member": "phy_chip_v6.o",
-    "reference_kind": "R_XTENSA_32 data relocation; no direct symbol call was observed in this member"
+    "reference_kind": "R_XTENSA_32 data relocation",
+    "installed_by": "register_chipv6_phy",
+    "phy_function_table_slot_zero_based": 18,
+    "phy_function_table_byte_offset_hex": "0x48"
+  },
+  "rom_capture": {
+    "board_role": "A",
+    "port": "COM21",
+    "usb_uart_bridge": "CH340",
+    "chip": "ESP8266EX",
+    "crystal_mhz": 26,
+    "capture_method": "PlatformIO esptool 4.11.0 dump_mem over ROM serial download mode",
+    "memory_base_hex": "0x40000000",
+    "size_bytes": 65536,
+    "sha256": "32F199BF10DA9A08C6C4E1B556B29C7606656B8A6D04E4F17D5AFA74E5D98C68",
+    "raw_dump_retained_in_repository": false,
+    "flash_written": false,
+    "rf_enabled_for_audit": false
+  },
+  "rom_call_path": {
+    "sdk_rom_map": "framework-arduinoespressif8266/tools/sdk/ld/eagle.rom.addr.v6.ld",
+    "rom_function_table_global_address_hex": "0x3fffc730",
+    "caller_symbol": "rom_rxiq_cover_mg_mp",
+    "caller_address_hex": "0x40008b6c",
+    "slot18_load_instruction_address_hex": "0x40008c0f",
+    "indirect_call_instruction_address_hex": "0x40008c15",
+    "output_buffer_argument": "a7 points to two local bytes, read after the indirect call",
+    "additional_map_symbols": {
+      "rom_rxiq_get_mis": "0x40006628",
+      "rom_dc_iq_est": "0x4000615c"
+    },
+    "rom_dc_iq_est_table_slots_observed": [13, 12],
+    "rom_rxiq_get_mis_is_distinct_from_sdk_ram_symbol": true
+  },
+  "sdk_cover_helper_call_path": {
+    "caller_symbol": "ram_rxiq_cover_mg_mp",
+    "member": "phy_chip_v6_cal.o",
+    "entry_object_offset_hex": "0x1f30",
+    "slot18_load_object_offset_hex": "0x1ff0",
+    "indirect_call_object_offset_hex": "0x1ff6",
+    "output_buffer_argument": "a7 points to two local bytes, read after the indirect call"
   },
   "static_findings": {
     "reads_mmio_addresses": [
@@ -30,20 +69,47 @@
       "0x6000058C"
     ],
     "first_register_argument": "a2 is reduced by two and used as an arithmetic right-shift count",
-    "sixth_register_argument": "a7 is used as a pointer for two one-byte stores",
+    "sixth_register_argument": "a7 points to two one-byte output stores",
     "other_operations": [
-      "64-bit multiply and divide helper calls",
+      "multiword multiply and divide helper calls",
       "additional register-argument-dependent value selection",
-      "a conditional diagnostic print path"
-    ]
+      "conditional diagnostic print path"
+    ],
+    "rom_implementation": "The distinct ROM symbol rom_rxiq_get_mis also reads the same four MMIO offsets and computes two output bytes."
+  },
+  "post_reset_board_status": {
+    "board_a": {
+      "firmware": "sdr8266-rx-iqest",
+      "version": "0.1.11",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "cpu_mhz": 80,
+      "radio": "off",
+      "sdk_opmode": 0,
+      "rx_gain_state": "agc",
+      "rx_gain_restore_ok": true,
+      "heap_free": 8128
+    },
+    "board_b": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.16",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "cpu_mhz": 80,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "wifi_off_readback": true
+    },
+    "unique_chip_identifiers_retained": false
   },
   "unresolved": [
     "complete source-level function prototype",
-    "meanings and units of all inputs and output bytes",
-    "PHY function-table slot and ROM/runtime caller",
-    "required initialization and receiver state",
-    "valid call timing and whether calling changes state"
+    "meanings and units of all input arguments and output bytes",
+    "which application operation reaches either cover helper and whether prior captures exercised it",
+    "required initialization state, valid call window, and side effects",
+    "a safe instrumentation method to capture callback outputs from the ordinary ROM path"
   ],
-  "physical_call_admitted": false,
-  "interpretation": "The function is not established as a public four-word accessor. The RX 0.1.11 zero-valued direct MMIO reads do not measure its computed outputs and do not validate or refute the external second-order-statistics interpretation."
+  "direct_application_call_attempted": false,
+  "physical_callback_output_captured": false,
+  "interpretation": "The SDK callback is installed at PHY table slot 18. The SDK RAM helper ram_rxiq_cover_mg_mp and the Board A ROM helper rom_rxiq_cover_mg_mp both load and call slot 18 with a two-byte output buffer. The local captures read the candidate MMIO words directly; their zero values are not measurements of the callback's outputs and do not confirm or refute the external second-order-statistics interpretation."
 }
