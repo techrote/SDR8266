@@ -373,6 +373,7 @@ class RxWireTests(unittest.TestCase):
             self.assertIn("mean of 16 raw E4", sidecar["series_value_processing"])
 
             agc_prefix = Path(temp) / "rx-decimated-agc"
+            post_request_state = []
             with patch("sdr8266.rxwire.validate_candidate"), patch(
                 "sdr8266.rxwire._connect", side_effect=fake_connect
             ):
@@ -381,7 +382,9 @@ class RxWireTests(unittest.TestCase):
                     owned_source_label="synthetic integration fixture",
                     output_prefix=agc_prefix, prepare_receiver=True, decimation=16,
                     gain_profile="agc",
+                    after_capture_request=lambda: post_request_state.append(fake.commands[-1]),
                 )
+            self.assertTrue(post_request_state[0].startswith("RX CAPTURE_DECIMATED 1 64 10 16"))
             self.assertIn("RX PREPARE 1 agc", fake.commands)
             self.assertEqual(agc_receipt["result"], "PASS")
             self.assertEqual(agc_receipt["receiver_gain_profile_requested"], "agc")

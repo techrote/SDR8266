@@ -20,7 +20,8 @@ def _sha(path: Path) -> str:
 
 
 class LongCodeReplayTests(unittest.TestCase):
-    def _write_capture(self, root: Path, name: str, active: bool) -> Path:
+    def _write_capture(self, root: Path, name: str, active: bool,
+                       period_s: float = 0.100) -> Path:
         folder = root / "evidence" / "physical" / "link"
         folder.mkdir(parents=True, exist_ok=True)
         prefix = folder / name
@@ -40,7 +41,6 @@ class LongCodeReplayTests(unittest.TestCase):
         e4 = 25_000_000.0 + 20_000.0 * rng.normal(size=e4_count)
         if active:
             start_s = 0.031
-            period_s = 0.100
             time_s = np.arange(e4_count) / e4_rate - start_s
             indices = np.floor(time_s / period_s).astype(np.int64)
             bits = np.fromiter((int(bit) for bit in FIXED_VECTOR_PILOT_CODE_BITS), dtype=np.int64)
@@ -133,6 +133,39 @@ class LongCodeReplayTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "E4 raw hash mismatch"):
                 replay_long_code_pilot(comparison, root)
+
+    def test_replay_can_sweep_e4_symbol_period_tolerance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            baseline = self._write_capture(root, "baseline-01", active=False)
+            active = self._write_capture(
+                root, "active-01", active=True, period_s=0.102,
+            )
+            comparison = root / "evidence" / "physical" / "link" / "comparison.json"
+            comparison.write_text(json.dumps({
+                "claim_class": "PHYSICAL",
+                "result": "INCONCLUSIVE",
+                "baseline_captures": [baseline.as_posix()],
+                "active_captures": [active.as_posix()],
+                "source_controls": [{"completion_verified": True, "stop_verified": True}],
+            }), encoding="utf-8")
+
+            narrow = replay_long_code_pilot(comparison, root)
+            wider = replay_long_code_pilot(
+                comparison, root, e4_period_tolerance=0.02,
+            )
+
+        self.assertEqual(wider["criteria"]["e4_raw_register"]["period_tolerance_fraction"],
+                         0.02)
+        self.assertGreater(
+            wider["active_captures"][0]["e4_fit"]["signed_correlation"],
+            narrow["active_captures"][0]["e4_fit"]["signed_correlation"],
+        )
+        self.assertAlmostEqual(
+            wider["active_captures"][0]["e4_fit"]["observed_symbol_duration_s"],
+            0.102,
+            delta=0.0006,
+        )
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.longcode_replay import replay_long_code_pilot
+from sdr8266.pilot import FIXED_VECTOR_PILOT_PERIOD_TOLERANCE
 
 
 def main() -> int:
@@ -21,6 +22,9 @@ def main() -> int:
                         help="saved .long-code-pilot.json physical comparison receipt")
     parser.add_argument("--output", type=Path, required=True,
                         help="new replay receipt path; existing files are never overwritten")
+    parser.add_argument("--e4-period-tolerance", type=float,
+                        default=FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
+                        help="fractional E4 symbol-period search tolerance (default: 0.005, plus or minus 0.5 percent)")
     args = parser.parse_args()
 
     comparison = args.comparison if args.comparison.is_absolute() else ROOT / args.comparison
@@ -28,7 +32,10 @@ def main() -> int:
     if output.exists():
         parser.error(f"refusing to overwrite existing receipt: {output}")
     try:
-        receipt = replay_long_code_pilot(comparison, ROOT)
+        receipt = replay_long_code_pilot(
+            comparison, ROOT,
+            e4_period_tolerance=args.e4_period_tolerance,
+        )
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"replay failed: {exc}", file=sys.stderr)
         return 2

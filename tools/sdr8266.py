@@ -595,6 +595,7 @@ def command_tx_long_code_pilot(args: argparse.Namespace) -> int:
             output_prefix=prefix,
             repeats=args.repeats,
             sample_count=args.samples,
+            receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
             receiver_pll_offset_units=args.rx_pll_offset_units,
         )
@@ -1024,18 +1025,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     tx_ask = sub.add_parser(
         "tx-ask-link",
-        help="send one fixed 1.2 s 2412 MHz OOK frame and decode the peer ESP8266 IQ_EST capture",
+        help="send one fixed 1.2 s 2412 MHz ASK/OOK frame and decode the peer ESP8266 IQ_EST capture",
     )
     tx_ask.add_argument("--board", choices=("A", "B"), required=True,
                         help="receiver board; it must differ from --source-board")
     tx_ask.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_ask.add_argument("--source-board", choices=("A", "B"), required=True,
-                        help="source board running fixed-waveform firmware 0.1.8")
+        help="source board running compatible fixed-waveform firmware 0.1.11, 0.1.12, 0.1.14 or 0.1.15")
     tx_ask.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_ask.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_ask.add_argument("--samples", type=_rx_sample_count, default=4096,
                         help="receiver IQ_EST results per capture (64..4096)")
-    tx_ask.add_argument("--window-k", type=int, choices=range(8, 13), default=10)
+    tx_ask.add_argument("--window-k", type=int, choices=range(8, 13), default=11,
+                        help="IQ_EST receiver window setting (8..12; default 11)")
     tx_ask.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                         default="sp8esa-rf0-vga0",
                         help="receiver gain mode for matched off/on captures")
@@ -1081,6 +1083,8 @@ def build_parser() -> argparse.ArgumentParser:
     tx_long_code.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_long_code.add_argument("--samples", type=int, choices=(3072, 4096), default=4096,
                               help="finite RX IQ_EST results; k=12 / 16x decimation spans the code")
+    tx_long_code.add_argument("--window-k", type=int, choices=range(8, 13), default=12,
+                              help="RX estimator window; the matched off baseline must fit the full code before TX")
     tx_long_code.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                               default="sp8esa-rf0-vga0",
                               help="fixed receiver gain for matched off/on captures")

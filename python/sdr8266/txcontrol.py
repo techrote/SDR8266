@@ -26,6 +26,7 @@ from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS, PILOT_PATTE
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
 _START_COMMAND = b"TX START\n"
 _ASK_START_COMMAND = b"TX START ASK_FRAME\n"
+_ASK_LEVEL_START_COMMAND = b"TX START ASK_LEVEL_FRAME\n"
 _PILOT_START_COMMANDS = {
     "10101010": b"TX START ENVELOPE_PILOT\n",
     "11001100": b"TX START ENVELOPE_PILOT_11001100\n",
@@ -43,7 +44,14 @@ _ASK_START_PREFIX = (
     "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
     "analog_scale_return_code="
 )
+_ASK_LEVEL_START_PREFIX = (
+    "TX_STARTING mode=fixed-ask-frame frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
+    "ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
+    "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
+    "analog_scale_return_code="
+)
 _FRAME_STOP_PREFIX = "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+_ASK_RX_START_DELAY_S = 0.250
 _PILOT_STOP_PREFIX = (
     "TX_STOPPED reason=envelope-pilot-complete radio=off shutdown_checks_passed=1 "
 )
@@ -73,12 +81,12 @@ def _shutdown_response_passed(line: str) -> bool:
     return line.startswith(_STOP_PREFIX) and _shutdown_fields_passed(line)
 
 
-def _frame_completion_passed(line: str) -> bool:
+def _frame_completion_passed(line: str, expected_mode: str = "fixed-ook-frame") -> bool:
     if not (line.startswith(_FRAME_STOP_PREFIX) and _shutdown_fields_passed(line)):
         return False
     fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
     try:
-        return (fields.get("tx_mode") == "fixed-ook-frame"
+        return (fields.get("tx_mode") == expected_mode
                 and fields.get("previous_active") == "1"
                 and fields.get("previous_gate_active") == "1"
                 and fields.get("frame_bits_started") == "40"
@@ -165,6 +173,7 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.12"),
                 ("sdr8266-tx-fixed-2412", "0.1.13"),
                 ("sdr8266-tx-fixed-2412", "0.1.14"),
+                ("sdr8266-tx-fixed-2412", "0.1.15"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -182,6 +191,7 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
             ("sdr8266-tx-fixed-2412", "0.1.12"),
             ("sdr8266-tx-fixed-2412", "0.1.13"),
             ("sdr8266-tx-fixed-2412", "0.1.14"),
+            ("sdr8266-tx-fixed-2412", "0.1.15"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
@@ -856,11 +866,35 @@ def capture_custom_ask_frame(
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
-        if (initial_info.get("firmware"), initial_info.get("version")) not in {
+        tx_identity = (initial_info.get("firmware"), initial_info.get("version"))
+        capabilities = set(str(initial_info.get("capabilities", "")).split(","))
+        if tx_identity in {
             ("sdr8266-tx-fixed-2412", "0.1.11"),
             ("sdr8266-tx-fixed-2412", "0.1.12"),
         }:
-            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.11 or 0.1.12")
+            frame_modulation = "OOK"
+            frame_tx_mode = "fixed-ook-frame"
+            start_command = _ASK_START_COMMAND
+            start_prefix = _ASK_START_PREFIX
+        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.14"):
+            if "fixed-ook-frame" not in capabilities:
+                raise RuntimeError("TX fixed-waveform firmware 0.1.14 does not advertise fixed-ook-frame")
+            frame_modulation = "OOK"
+            frame_tx_mode = "fixed-ook-frame"
+            start_command = _ASK_START_COMMAND
+            start_prefix = _ASK_START_PREFIX
+        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.15"):
+            if "fixed-ask-frame" not in capabilities:
+                raise RuntimeError("TX fixed-waveform firmware 0.1.15 does not advertise fixed-ask-frame")
+            frame_modulation = "ASK"
+            frame_tx_mode = "fixed-ask-frame"
+            start_command = _ASK_LEVEL_START_COMMAND
+            start_prefix = _ASK_LEVEL_START_PREFIX
+        else:
+            raise RuntimeError(
+                "fixed frame experiment requires supported TX 0.1.11/0.1.12 OOK, "
+                "TX 0.1.14 fixed-ook-frame, or TX 0.1.15 fixed-ask-frame capability"
+            )
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
@@ -873,7 +907,7 @@ def capture_custom_ask_frame(
                     window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} TX specimen verified radio-off; receiver channel 1 baseline; "
-                        "fixed OOK source channel 1 / 2412 MHz"
+                        f"fixed {frame_modulation} frame source channel 1 / 2412 MHz"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0, prepare_receiver=True,
                     decimation=16,
@@ -914,11 +948,15 @@ def capture_custom_ask_frame(
                     "center_frequency_hz": 2_412_000_000,
                     "tone_code": 0,
                     "apwr_code": 32,
-                    "mode": "fixed gated OOK using the internal 2412 MHz test tone",
-                    "ask_mark": 63,
-                    "ask_space": 128,
-                    "tone_gate": "enabled for marks; disabled for spaces",
-                    "space_is_attenuated_carrier": False,
+                    "mode": ("fixed gated OOK using the internal 2412 MHz test tone"
+                             if frame_modulation == "OOK" else
+                             "fixed two-level ASK using the internal 2412 MHz test tone"),
+                    "frame_modulation": frame_modulation,
+                    "ask_mark": 63 if frame_modulation == "OOK" else 32,
+                    "ask_space": 128 if frame_modulation == "OOK" else 63,
+                    "tone_gate": ("enabled for marks; disabled for spaces"
+                                  if frame_modulation == "OOK" else "enabled for both symbols"),
+                    "space_is_attenuated_carrier": frame_modulation == "ASK",
                     "frame_hex": FIXED_FRAME.hex(),
                     "symbol_rate_bps": SYMBOL_RATE_BPS,
                     "symbol_duration_s": FRAME_DURATION_S / 40,
@@ -928,6 +966,7 @@ def capture_custom_ask_frame(
                     "absolute_rf_power_measured": False,
                     "receiver_sample_count": sample_count,
                     "receiver_window_k": receiver_window_k,
+                    "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
                     "receiver_decimation": 16,
                     "receiver_gain_profile": receiver_gain_profile,
                 },
@@ -937,7 +976,12 @@ def capture_custom_ask_frame(
             active_receipt: dict[str, Any] | None = None
             capture_error: Exception | None = None
 
-            def start_source() -> None:
+            def start_source_after_rx_request() -> None:
+                # RX_CAPTURE begins a synchronous finite acquisition on the
+                # receiver before RX_BEGIN is sent. Start the frame during that
+                # acquisition, with 250 ms headroom so its training preamble is
+                # fully inside the captured block.
+                time.sleep(_ASK_RX_START_DELAY_S)
                 source_control["firmware"] = _public_info(_read_tx_info(source_ser))
                 if not _safe_shutdown(source_control["firmware"]):
                     raise RuntimeError("TX source did not remain radio-off before arm")
@@ -948,11 +992,14 @@ def capture_custom_ask_frame(
                 if source_control["arm_response"] != _ARM_ACK:
                     raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
                 source_control["start_command_sent"] = True
-                source_ser.write(_ASK_START_COMMAND)
+                source_ser.write(start_command)
                 source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
-                if not (source_control["start_response"].startswith(_ASK_START_PREFIX)
+                if not (source_control["start_response"].startswith(start_prefix)
                         and source_control["start_response"].endswith(" measured_rf_power=false")):
-                    raise RuntimeError(f"fixed OOK frame start was not verified: {source_control['start_response']!r}")
+                    raise RuntimeError(
+                        f"fixed {frame_modulation} frame start was not verified: "
+                        f"{source_control['start_response']!r}"
+                    )
                 source_control["start_verified"] = True
 
             try:
@@ -960,12 +1007,12 @@ def capture_custom_ask_frame(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
                     window_k=receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} fixed 2412 MHz OOK frame {FIXED_FRAME.hex()}; "
+                        f"{source_alias} fixed 2412 MHz {frame_modulation} frame {FIXED_FRAME.hex()}; "
                         f"40 bits at {SYMBOL_RATE_BPS:g} bit/s; 1.2 s bounded frame; "
                         "owner-authorized 2.4 GHz ISM experiment"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0, prepare_receiver=True,
-                    before_capture=start_source, decimation=16,
+                    after_capture_request=start_source_after_rx_request, decimation=16,
                     gain_profile=receiver_gain_profile,
                 )
             except Exception as exc:
@@ -976,7 +1023,7 @@ def capture_custom_ask_frame(
                         source_control["frame_stop_response"] = _read_line(
                             source_ser, 0.5, "TX_STOPPED ")
                         source_control["frame_complete_verified"] = _frame_completion_passed(
-                            source_control["frame_stop_response"]
+                            source_control["frame_stop_response"], frame_tx_mode,
                         )
                         if not _shutdown_fields_passed(source_control["frame_stop_response"]):
                             source_control["estop_command_sent"] = True
@@ -1057,6 +1104,7 @@ def capture_custom_ask_frame(
         "frame_duration_s": FRAME_DURATION_S,
         "receiver_sample_count": sample_count,
         "receiver_window_k": receiver_window_k,
+        "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
         "receiver_sample_decimation": 16,
         "receiver_gain_profile": receiver_gain_profile,
         "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
@@ -1071,19 +1119,34 @@ def capture_custom_ask_frame(
         ],
         "decoded_payload_bytes": [item["ask_decode"].get("decoded_bytes") for item in active_receipts],
         "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
-        "fixed_ook_frame_decoding": "PASS" if all_frame_decodes else "INCONCLUSIVE",
+        "frame_modulation": frame_modulation,
+        "fixed_frame_decoding": "PASS" if all_frame_decodes else "INCONCLUSIVE",
+        "fixed_ook_frame_decoding": (
+            "PASS" if frame_modulation == "OOK" and all_frame_decodes
+            else "INCONCLUSIVE" if frame_modulation == "OOK" else "NOT-APPLICABLE"
+        ),
+        "fixed_ask_frame_decoding": (
+            "PASS" if frame_modulation == "ASK" and all_frame_decodes
+            else "INCONCLUSIVE" if frame_modulation == "ASK" else "NOT-APPLICABLE"
+        ),
         "automatic_frame_completion": "PASS" if complete_frames else "INCONCLUSIVE",
         "source_shutdown_checks": "PASS" if source_stops else "FAIL",
         "active_to_max_baseline_iq_estimator_rms_ratio": contrast,
         "source_controls": source_controls,
         "scope": (
-            "A fixed 40-bit OOK envelope was issued through the ESP8266 internal tone-slot "
-            "digital scale field and tone gate at channel 1 / 2412 MHz, then searched "
-            "in a finite IQ_EST capture using a fixed preamble, sync word, sequence, payload and CRC-8. "
-            "The host verified transport framing and "
-            "firmware shutdown reports. Estimator amplitude is uncalibrated; no RF spectrum, "
-            "carrier frequency, output power, EIRP or regulatory-compliance measurement is made. "
-            "This evidence qualifies only the two-board setup and this finite test frame."
+            (
+                "A fixed 40-bit two-level ASK frame used internal digital scale codes "
+                "ASK32 for marks and ASK63 for spaces with the tone gate enabled in both states "
+                "at channel 1 / 2412 MHz. The frame was searched in a finite IQ_EST capture "
+                "using a fixed preamble, sync word, sequence, payload and CRC-8. "
+            ) if frame_modulation == "ASK" else (
+                "A fixed 40-bit gated OOK frame used internal digital scale code ASK63 for marks "
+                "and the tone gate off for spaces at channel 1 / 2412 MHz. The frame was searched "
+                "in a finite IQ_EST capture using a fixed preamble, sync word, sequence, payload and CRC-8. "
+            )
+            + "The host verified transport framing and firmware shutdown reports. Estimator amplitude is "
+            "uncalibrated; no RF spectrum, carrier frequency, output power, EIRP or regulatory-compliance "
+            "measurement is made. This evidence qualifies only the two-board setup and this finite test frame."
         ),
     }
     comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")

@@ -103,11 +103,13 @@ class LongCodeControllerTests(unittest.TestCase):
     def test_mocked_off_active_capture_detects_code_and_stops_source(self):
         fake = FakeTxSerial()
         captures = []
+        window_ks = []
 
         def capture_rx(_port, _alias, channel, sample_count, window_k,
                        owned_source_label, output_prefix, **kwargs):
             prefix = Path(output_prefix)
             captures.append(prefix.name)
+            window_ks.append(window_k)
             if kwargs.get("before_capture") is not None:
                 kwargs["before_capture"]()
             iq = np.zeros(sample_count, dtype=np.complex64)
@@ -169,6 +171,7 @@ class LongCodeControllerTests(unittest.TestCase):
                 "COM24", "COM21", "Board B", "Board A",
                 Path(temporary) / "long-code",
                 repeats=1, sample_count=3072,
+                receiver_window_k=11,
             )
 
         self.assertEqual(result["result"], "PASS")
@@ -180,6 +183,23 @@ class LongCodeControllerTests(unittest.TestCase):
         self.assertGreaterEqual(result["pair_results"][0]["active_minus_baseline_correlation"], 0.20)
         self.assertEqual(len([write for write in fake.writes if write.startswith(b"TX START")]), 1)
         self.assertEqual(captures, ["long-code-baseline-01", "long-code-active-01"])
+        self.assertEqual(window_ks, [11, 11])
+        self.assertEqual(result["receiver_window_k"], 11)
+
+    def test_invalid_window_k_is_rejected_before_serial_io(self):
+        fake = FakeTxSerial()
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("sdr8266.longcode.validate_candidate") as validate, \
+                patch("sdr8266.longcode._connect", return_value=fake) as connect:
+            with self.assertRaisesRegex(ValueError, "window k"):
+                capture_long_code_pilot(
+                    "COM24", "COM21", "Board B", "Board A",
+                    Path(temporary) / "long-code", repeats=1,
+                    receiver_window_k=13,
+                )
+        validate.assert_not_called()
+        connect.assert_not_called()
+        self.assertEqual(fake.writes, [])
 
     def test_firmware_without_long_code_capability_never_arms(self):
         info = dict(TX_INFO)

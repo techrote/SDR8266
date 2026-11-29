@@ -1,0 +1,148 @@
+{
+  "all_decodes": {
+    "complex_iq_magnitude": {
+      "crc_valid": false,
+      "frame_detected": false,
+      "metric_source": "complex_iq_magnitude",
+      "nominal_samples_per_symbol": 33.480741598426405,
+      "nominal_symbol_rate_bps": 33.333333333333336,
+      "reason": "no bounded sync candidate found",
+      "result": "FAIL",
+      "sample_count": 4096,
+      "sample_rate_hz": 1116.0247199475468,
+      "smoothing_width_samples": 11
+    },
+    "e4_raw_register": {
+      "capture_duration_s": 3.6701696,
+      "crc8": 245,
+      "crc_valid": true,
+      "decoded_bytes": "d301a5f5",
+      "fixed_frame_match": true,
+      "frame_detected": true,
+      "frame_start_sample_estimate": 166.56978642076922,
+      "metric_source": "real_envelope",
+      "nominal_symbol_rate_bps": 33.333333333333336,
+      "observed_symbol_rate_bps": 33.101621979476995,
+      "payload_byte": 165,
+      "period_samples": 8.428776697403848,
+      "preamble_errors": 0,
+      "preamble_fully_captured": true,
+      "reason": "fixed sync, sequence, payload and CRC-8 decoded",
+      "relative_decision_threshold": 12921265.277777776,
+      "relative_on_minus_off_contrast": 59508.777777777985,
+      "result": "PASS",
+      "sample_count": 1024,
+      "sample_rate_hz": 279.0061799868867,
+      "sequence": 1,
+      "smoothing_width_samples": 3,
+      "sync_errors": 0,
+      "sync_start_sample": 234,
+      "sync_word": "0xD3",
+      "timing_search_bounds_samples": [
+        8.119079837618402,
+        8.6212909615948
+      ]
+    }
+  },
+  "capture_integrity": "PASS",
+  "claim_class": "OFFLINE-REPLAY",
+  "created_utc": "2026-11-29T02:57:03+00:00",
+  "device_alias": "Board A",
+  "expected_frame_hex": "55d301a5f5",
+  "fixed_frame_decoding": "PASS",
+  "frame_modulation": "ASK",
+  "hardware_accessed": false,
+  "input_files": {
+    "capture_receipt": {
+      "file": "board-b-to-board-a-ask-level-k11-20261129T0249Z-active-01.capture.json",
+      "sha256": "2b5280025cde6b9f123ecdb86beda4af5b71c70de3d0eb49cb9fe8f0cfb946ba"
+    },
+    "cf32": {
+      "file": "board-b-to-board-a-ask-level-k11-20261129T0249Z-active-01.cf32",
+      "sample_count": 4096,
+      "sample_rate_hz": 1116.0247199475468,
+      "sha256": "d95c5ed2539787a65cf4447db15dad94f83602abe0f80ad297dab966eba32a99"
+    },
+    "e4_metadata": {
+      "file": "board-b-to-board-a-ask-level-k11-20261129T0249Z-active-01.e4u32.json",
+      "sha256": "441ff2f1e7991479449134acd17e87516831a198be0d835c6a2b327211407bf6"
+    },
+    "e4u32": {
+      "file": "board-b-to-board-a-ask-level-k11-20261129T0249Z-active-01.e4u32",
+      "sample_count": 1024,
+      "sample_rate_hz": 279.0061799868867,
+      "sha256": "a1f491ddf58588f89cc9068a92ba0a3a1bf17efad0f7686b2fb5e5a668361800"
+    }
+  },
+  "receiver_channel": 1,
+  "receiver_firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 13232,
+    "max_decimation": 16,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.10",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "receiver_sample_count": 4096,
+  "receiver_window_k": 11,
+  "result": "PASS",
+  "schema": "sdr8266-ask-capture-replay-v1",
+  "scope": "Offline hash-checked decode of one saved finite IQ_EST capture. The E4 register and complex estimator are relative uncalibrated values; this replay does not access hardware or establish absolute RF amplitude, frequency, power, spectrum, EIRP or compliance.",
+  "selected_decode": {
+    "capture_duration_s": 3.6701696,
+    "crc8": 245,
+    "crc_valid": true,
+    "decoded_bytes": "d301a5f5",
+    "fixed_frame_match": true,
+    "frame_detected": true,
+    "frame_start_sample_estimate": 166.56978642076922,
+    "metric_source": "real_envelope",
+    "nominal_symbol_rate_bps": 33.333333333333336,
+    "observed_symbol_rate_bps": 33.101621979476995,
+    "payload_byte": 165,
+    "period_samples": 8.428776697403848,
+    "preamble_errors": 0,
+    "preamble_fully_captured": true,
+    "reason": "fixed sync, sequence, payload and CRC-8 decoded",
+    "relative_decision_threshold": 12921265.277777776,
+    "relative_on_minus_off_contrast": 59508.777777777985,
+    "result": "PASS",
+    "sample_count": 1024,
+    "sample_rate_hz": 279.0061799868867,
+    "sequence": 1,
+    "smoothing_width_samples": 3,
+    "sync_errors": 0,
+    "sync_start_sample": 234,
+    "sync_word": "0xD3",
+    "timing_search_bounds_samples": [
+      8.119079837618402,
+      8.6212909615948
+    ]
+  },
+  "selected_metric": "e4_raw_register"
+}

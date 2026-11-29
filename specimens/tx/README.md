@@ -1,9 +1,11 @@
-# Bounded ESP8266 fixed-waveform specimen 0.1.13
+# Bounded ESP8266 fixed-waveform specimen 0.1.15
 
 This independent ESP8266 candidate keeps its radio off at reset. Physical
 operation requires an explicit arm command and one explicit start command. It
-supports a fixed four-pulse 2412 MHz toneburst (`TX START`) and one fixed
-gated OOK frame (`TX START ASK_FRAME`). Neither mode accepts an
+supports a fixed four-pulse 2412 MHz toneburst (`TX START`), one fixed
+gated OOK frame (`TX START ASK_FRAME`), and a two-level amplitude-keyed frame
+(`TX START ASK_LEVEL_FRAME`) using previously characterized ASK scale codes 32
+and 63. Neither frame accepts an
 arbitrary frequency, tone code, ASK level, payload, or waveform.
 
 The OOK frame is `55 d3 01 a5 f5`: an alternating preamble, sync byte, fixed
@@ -13,9 +15,11 @@ Logic 1 opens the tone gate at digital ASK code 63; logic 0 closes the gate.
 These register inputs are experimental settings, not calibrated RF power or
 dBm.
 
-Both modes use channel 1, tone code 0, and fixed APWR input code 32. The tone
-burst uses ASK code 63; the frame uses ASK63 on and tone-gate off for spaces.
-APWR and ASK remain uncalibrated controls, not power values.
+All modes use channel 1, tone code 0, and fixed APWR input code 32. The tone
+burst uses ASK code 63; the gated frame uses ASK63 on and tone-gate off for
+spaces; the amplitude-keyed frame uses ASK32 for marks and ASK63 for spaces,
+with the gate enabled in both states. APWR and ASK remain uncalibrated controls,
+not power values.
 
 For controlled PLL research the operator may arm with
 `TX ARM LOW_POWER_ISM_2412 OFFSET <units>`, where the signed value is bounded

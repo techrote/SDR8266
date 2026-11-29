@@ -90,6 +90,14 @@ class LongCodePilotTests(unittest.TestCase):
         self.assertEqual(first["candidate_gate"]["start_search_s"], [0.0, 0.5])
         self.assertEqual(first["trials_per_case"], 2)
 
+    def test_e4_screen_reports_configured_period_tolerance(self):
+        result = run_e4_long_code_screen(
+            trials=10, seed=8266, period_tolerance=0.02,
+        )
+        self.assertEqual(result["candidate_gate"]["period_tolerance_fraction"], 0.02)
+        self.assertEqual(result["trials_per_case"], 10)
+        self.assertGreaterEqual(result["positive_control"]["pass_rate"], 0.9)
+
 
 if __name__ == "__main__":
     unittest.main()

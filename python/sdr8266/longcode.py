@@ -157,6 +157,7 @@ def capture_long_code_pilot(
     *,
     repeats: int = 3,
     sample_count: int = 4096,
+    receiver_window_k: int = 12,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
     receiver_pll_offset_units: int = 8,
 ) -> dict[str, Any]:
@@ -169,6 +170,9 @@ def capture_long_code_pilot(
         raise ValueError("repeat count must be in 1..3")
     if isinstance(sample_count, bool) or not isinstance(sample_count, int) or not 2048 <= sample_count <= 4096:
         raise ValueError("receiver sample count must be in 2048..4096 for the 31-chip code")
+    if (isinstance(receiver_window_k, bool) or not isinstance(receiver_window_k, int)
+            or not 8 <= receiver_window_k <= 12):
+        raise ValueError("receiver estimator window k must be an integer in 8..12")
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
     if (not isinstance(receiver_pll_offset_units, int)
@@ -225,7 +229,7 @@ def capture_long_code_pilot(
                 receiver_alias,
                 channel=1,
                 sample_count=sample_count,
-                window_k=12,
+                window_k=receiver_window_k,
                 owned_source_label=(
                     f"{source_alias} verified radio-off; fixed 31-chip code baseline; "
                     f"receiver channel 1 / 2412 MHz at RX PLL offset {receiver_pll_offset_units}"
@@ -276,7 +280,7 @@ def capture_long_code_pilot(
                     "power_codes_calibrated": False,
                     "absolute_rf_power_measured": False,
                     "receiver_sample_count": sample_count,
-                    "receiver_window_k": 12,
+                    "receiver_window_k": receiver_window_k,
                     "receiver_decimation": 16,
                     "receiver_gain_profile": receiver_gain_profile,
                     "receiver_pll_offset_units": receiver_pll_offset_units,
@@ -321,7 +325,7 @@ def capture_long_code_pilot(
                     receiver_alias,
                     channel=1,
                     sample_count=sample_count,
-                    window_k=12,
+                    window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 31-chip ASK code at 2412 MHz; "
                         f"RX PLL offset {receiver_pll_offset_units}; bounded 2.4 GHz ISM experiment"
@@ -481,7 +485,7 @@ def capture_long_code_pilot(
         "active_duration_s": len(FIXED_VECTOR_PILOT_CODE_BITS) * FIXED_VECTOR_PILOT_SYMBOL_DURATION_S,
         "hard_gate_deadline_ms": 3300,
         "receiver_sample_count": sample_count,
-        "receiver_window_k": 12,
+        "receiver_window_k": receiver_window_k,
         "receiver_sample_decimation": 16,
         "receiver_gain_profile": receiver_gain_profile,
         "receiver_pll_offset_units": receiver_pll_offset_units,

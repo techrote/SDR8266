@@ -451,6 +451,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
                before_capture: Callable[[], None] | None = None,
+               after_capture_request: Callable[[], None] | None = None,
                decimation: int = 1,
                gain_profile: str = RX_GAIN_PROFILE_FIXED,
                pll_offset_units: int = 0) -> dict[str, Any]:
@@ -562,6 +563,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             if pll_offset_units != 0:
                 suffix += f" {pll_offset_units}"
             ser.write(f"{command_name} {channel} {sample_count} {window_k}{suffix}\n".encode("ascii"))
+            if after_capture_request is not None:
+                stage = "post-capture-request-control"
+                after_capture_request()
             deadline = time.monotonic() + 10.0
             line = b""
             while time.monotonic() < deadline:

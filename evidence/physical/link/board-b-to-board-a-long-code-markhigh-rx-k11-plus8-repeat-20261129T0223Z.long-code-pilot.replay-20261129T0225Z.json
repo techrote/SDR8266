@@ -1,0 +1,438 @@
+{
+  "active_captures": [
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.cf32",
+          "sha256": "95e214cc922da2ed775607a70c371bec25513579fd278a3bd7f172c7039a23a6"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.cf32.json",
+          "sha256": "e8d888540cf8ff98ed762139be6b45cfd125d852ecd529f35299d224caeca248"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.e4u32",
+          "sha256": "a46f8d788ab5516f37cfa80114fe636926ad6d94d2ae9f22d218609108f0d10e"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.e4u32.json",
+          "sha256": "f864139ae7d111c101c0ab944f4fc134ec86dd0bec1e030aac9f1880744b2471"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.s26wire",
+          "sha256": "b724e623d1206f20b986d0fd18d71cbcc1ee25c8c4738555efd6911142229d48"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.capture.json",
+      "capture_receipt_sha256": "82b456088222058cf814441aba72b0d436200f4a9c39d3d5f6d39d99cadf294e",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.4025788051696296,
+        "observed_symbol_duration_s": 0.10014999999999999,
+        "start_offset_s": 0.0080874
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.0996,
+        "search_start_s": [
+          0.0,
+          0.49962159999999994
+        ],
+        "signed_correlation": 0.8637874370760881,
+        "start_offset_s": 0.0215664
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6806655999999998,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.2105497440463,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6806655999999998,
+        "iq_sample_rate_hz": 1112.8421989761853,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    },
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.cf32",
+          "sha256": "9bb2169ea45c546c625bad451b2af9dffb28f7f4ce3a80de18bc52187b49d6b2"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.cf32.json",
+          "sha256": "45e79906cc1530fd71872313243054543391be10e02ba3e8769d3f7178012f27"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.e4u32",
+          "sha256": "84abf1f8ada44eae530517626f8f962f56fcc95f21cbc8ad6cd031ecac26e0d8"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.e4u32.json",
+          "sha256": "f9d4b2d95d4aa210d1205044ec16e316cc2f6be665b788bfe31c488394b43d83"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.s26wire",
+          "sha256": "6eb87e3bf294cd0dd899d322b4f34a360f26b67c1ee8e4d1c277e8a140d85665"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.capture.json",
+      "capture_receipt_sha256": "f386f5285e75c4ad1b2b7964fed5d915f73f528f2c900d9bed69276f0f7e79d1",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.4466839288499377,
+        "observed_symbol_duration_s": 0.1,
+        "start_offset_s": 0.018872175
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.0995,
+        "search_start_s": [
+          0.0,
+          0.49966330000000003
+        ],
+        "signed_correlation": 0.8019145513659085,
+        "start_offset_s": 0.0
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6809728,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.18733134893034,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6809728,
+        "iq_sample_rate_hz": 1112.7493253957214,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    }
+  ],
+  "baseline_captures": [
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.cf32",
+          "sha256": "da16f8026496f3cf08af02592c3fa14255b2411428769f8260b796f87b7500b8"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.cf32.json",
+          "sha256": "df7524cbb407719e180d2cbe77ab1f46ff815f8031089b2657566f511d36fe20"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.e4u32",
+          "sha256": "03c02b0b6ec7ae4693d343b666e64cb130629768053cf1ad1c516bcafac6cf3d"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.e4u32.json",
+          "sha256": "e20e193c50a9fe5f57b1f986a987be5b8b5f425c335bc9bbd77285d7565595f5"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.s26wire",
+          "sha256": "41565082c2a4dd106ef25b58afd259ea282f6e85960589e381a18ce00be9aa18"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.capture.json",
+      "capture_receipt_sha256": "b0309f333250bb0198ec3d2163ea4db84f08b0ac0975afca8fce629af9a10524",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.30707350772089315,
+        "observed_symbol_duration_s": 0.10049999999999999,
+        "start_offset_s": 0.019727674999999997
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.10049999999999999,
+        "search_start_s": [
+          0.0,
+          0.49857214999999994
+        ],
+        "signed_correlation": 0.449755640166244,
+        "start_offset_s": 0.42683514999999994
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6729343999999995,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.7961581889402,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6729343999999995,
+        "iq_sample_rate_hz": 1115.1846327557607,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    },
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.cf32",
+          "sha256": "2600930b93832990b2094f38d567ae1466da75be8281cf4fd9b669d6b493f52a"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.cf32.json",
+          "sha256": "3df9229d8697f6ff22d649a0f863598a75dfbbf408dbd0851112f5aa1658b6ca"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.e4u32",
+          "sha256": "8c29706762b33a492d709193f7f5b84cd6faed396c0f69aa66338ac8823f87e4"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.e4u32.json",
+          "sha256": "a207b25fa83b7a9fa57249906d7500053ad86ff2a1d3fc7df93587249c7b14f2"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.s26wire",
+          "sha256": "9c39fff9d236a6b322100f79a7602d97628b1b08961a0acd84d986d759c04fc5"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.capture.json",
+      "capture_receipt_sha256": "8b2bf0b7d8d5ffd23bfffb58da5417f9ed9e91ac75b69897c0466cdf5f86893b",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.2156578753625342,
+        "observed_symbol_duration_s": 0.10049999999999999,
+        "start_offset_s": 0.0188309625
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.09999999999999999,
+        "search_start_s": [
+          0.0,
+          0.49857214999999994
+        ],
+        "signed_correlation": 0.32015263230739366,
+        "start_offset_s": 0.19368989999999997
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6729343999999995,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.7961581889402,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6729343999999995,
+        "iq_sample_rate_hz": 1115.1846327557607,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    }
+  ],
+  "capture_integrity": "PASS",
+  "claim_class": "NATIVE-EXECUTED",
+  "created_utc": "2026-11-29T02:25:13+00:00",
+  "criteria": {
+    "all_pairs_required": true,
+    "complex_iq": {
+      "absolute_correlation_minimum": 0.8,
+      "active_minus_baseline_minimum": 0.2,
+      "window_fraction": 0.4
+    },
+    "e4_raw_register": {
+      "active_minus_baseline_minimum": 0.2,
+      "period_tolerance_fraction": 0.005,
+      "polarity": "mark-high-positive",
+      "signed_correlation_minimum": 0.8,
+      "start_search_s": [
+        0.0,
+        0.5
+      ],
+      "window_fraction": 0.6
+    }
+  },
+  "fixed_code_bits": "1000110111010100001001011001111",
+  "fixed_code_detection_by_metric": {
+    "complex_iq": "INCONCLUSIVE",
+    "e4_raw_register": "PASS"
+  },
+  "hardware_accessed": false,
+  "limitations": [
+    "This replays saved physical estimator data and does not perform a new acquisition or RF test.",
+    "The E4 detector is screened only against seeded synthetic controls and E4 is undocumented and uncalibrated.",
+    "No arbitrary payload decoding, RF power, sensitivity, spectrum, EIRP, or compliance measurement is performed."
+  ],
+  "original_comparison": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z.long-code-pilot.json",
+  "original_comparison_sha256": "a603aa1180877fb5c190e17d0b3689957a527ef96e82d80bb2fb1fe1eecaae4f",
+  "original_physical_result": "PASS",
+  "pair_results": [
+    {
+      "active_capture": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-01.capture.json",
+      "baseline_capture": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-01.capture.json",
+      "complex_iq": {
+        "active_absolute_correlation": 0.4025788051696296,
+        "active_minus_baseline": 0.09550529744873648,
+        "baseline_absolute_correlation": 0.30707350772089315,
+        "detected": false
+      },
+      "e4_raw_register": {
+        "active_minus_baseline": 0.4140317969098441,
+        "active_signed_correlation": 0.8637874370760881,
+        "baseline_signed_correlation": 0.449755640166244,
+        "detected": true
+      },
+      "pair": 1
+    },
+    {
+      "active_capture": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-active-02.capture.json",
+      "baseline_capture": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z-baseline-02.capture.json",
+      "complex_iq": {
+        "active_absolute_correlation": 0.4466839288499377,
+        "active_minus_baseline": 0.2310260534874035,
+        "baseline_absolute_correlation": 0.2156578753625342,
+        "detected": false
+      },
+      "e4_raw_register": {
+        "active_minus_baseline": 0.48176191905851484,
+        "active_signed_correlation": 0.8019145513659085,
+        "baseline_signed_correlation": 0.32015263230739366,
+        "detected": true
+      },
+      "pair": 2
+    }
+  ],
+  "result": "PASS",
+  "schema": "SDR8266-LONG-CODE-PILOT-REPLAY-v1",
+  "source_control_integrity": "PASS",
+  "source_data_claim_class": "PHYSICAL"
+}

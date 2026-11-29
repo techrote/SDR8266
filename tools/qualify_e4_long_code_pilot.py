@@ -19,6 +19,7 @@ from sdr8266.codedpilot_qualification import (
     E4_DEFAULT_SAMPLE_RATE_HZ,
     run_e4_long_code_screen,
 )
+from sdr8266.pilot import FIXED_VECTOR_PILOT_PERIOD_TOLERANCE
 
 
 def main() -> int:
@@ -27,6 +28,9 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--sample-rate-hz", type=float, default=E4_DEFAULT_SAMPLE_RATE_HZ)
     parser.add_argument("--samples", type=int, default=E4_DEFAULT_SAMPLE_COUNT)
+    parser.add_argument("--period-tolerance", type=float,
+                        default=FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
+                        help="fractional symbol-period search and positive-control spread")
     parser.add_argument("--output", type=Path,
                         help="write JSON receipt; existing files are never overwritten")
     args = parser.parse_args()
@@ -42,6 +46,7 @@ def main() -> int:
         seed=args.seed,
         sample_rate_hz=args.sample_rate_hz,
         sample_count=args.samples,
+        period_tolerance=args.period_tolerance,
     )
     receipt["created_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rendered = json.dumps(receipt, indent=2, sort_keys=True) + "\n"

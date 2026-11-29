@@ -1,9 +1,9 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Disposition:** TX 0.1.12 fixed-pattern extension produced PASS for the 10101010 E4 pattern-specific envelope screen in 3/3 pairs. The orthogonal 11001100 follow-up is INCONCLUSIVE in 2/3 pairs because one radio-off baseline also correlated strongly. CF32 magnitude and framed payload reception remain INCONCLUSIVE; calibrated RF output, spectrum and compliance remain NOT-RUN.
-**Runs:** 2026-11-28 06:24–21:07 UTC
-**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.12, Board B
+**Current disposition (2026-11-29):** Board B TX 0.1.15 sent one fixed 40-bit two-level ASK frame per explicitly started schedule. Board A decoded its sync, sequence, payload and CRC through the E4 estimator in 3/3 active captures, with 0/3 baseline decodes. Complex-I/Q magnitude did not decode. Two earlier TX 0.1.14 gated-OOK trials did not resolve sync/CRC. This is a bounded functional result for the fixed ASK frame and this setup, not a general data link. Calibrated RF output, spectrum, EIRP and compliance remain NOT-RUN.
+**Runs:** 2026-11-28 06:24–2026-11-29 02:57 UTC
+**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.15, Board B
 **Receiver specimens:** `sdr8266-rx-iqest` 0.1.1–0.1.9, Boards A and B
 
 ## Fixed test configuration
@@ -801,9 +801,9 @@ The new fixed source emits the 31-bit sequence 1000110111010100001001011001111, 
 
 ### Synthetic E4 gate and offline replay
 
-The scalar E4 detector uses positive mark-high normalized correlation over the central 60% of each symbol, a 0.80 active-score threshold, a 0.20 active-over-baseline margin, ±0.5% symbol-period tolerance and a 0–0.5 s start search. Its [seeded 500-trial screen](../evidence/offline/long-code-e4-pilot-start500ms-gate080-seed8266-500trials.json) contains 499/500 synthetic positive passes and zero false hits in each of six 500-trial null classes (3,000 tested null pairs total). With the broader 500 ms search, a 0.65 threshold produced 2/100 white-noise false hits; 0.75 produced one false hit in 500 unrelated balanced codes. The 0.80 threshold removed observed hits in these seeded controls while retaining 99.8% positive passes. These synthetic scalar fixtures are not a calibrated ESP8266 PHY/noise model and do not prove physical receiver performance.
+The scalar E4 detector uses positive mark-high normalized correlation over the central 60% of each symbol, a 0.80 active-score threshold, a 0.20 active-over-baseline margin, ±0.5% symbol-period tolerance and a 0–0.5 s start search. Its [seeded 500-trial screen](../evidence/offline/long-code-e4-pilot-start500ms-gate080-seed8266-500trials.json) contains 499/500 synthetic positive passes and zero false hits in each of six 500-trial null classes (3,000 tested null pairs total). With the broader 500 ms search, a 0.65 threshold produced 2/100 white-noise false hits; 0.75 produced one false hit in 500 unrelated balanced codes. The 0.80 threshold removed observed hits in these seeded controls while retaining 99.8% positive passes. A second [500-trial screen at ±2% period tolerance](../evidence/offline/long-code-e4-pilot-start500ms-period002-gate080-seed8266-500trials.json) also retained 499/500 positive passes and zero observed false hits in every null class. Both screens are synthetic scalar controls, not calibrated ESP8266 PHY/noise models, and do not prove physical receiver performance.
 
-The new [replay_long_code_pilot.py](../tools/replay_long_code_pilot.py) reprocesses saved CF32/E4 data without opening serial ports. It verifies the comparison, per-capture receipt, wire, CF32, sidecar and E4 hashes, then reruns the current complex-I/Q and E4 detectors. Three [offline replay receipts](../evidence/physical/link) apply the final E4 thresholds to the earlier physical runs. The original physical comparison receipts are retained unchanged so their initially applied gates remain visible.
+The new [replay_long_code_pilot.py](../tools/replay_long_code_pilot.py) reprocesses saved CF32/E4 data without opening serial ports. It verifies the comparison, per-capture receipt, wire, CF32, sidecar and E4 hashes, then reruns the current complex-I/Q and E4 detectors. The CLI exposes `--e4-period-tolerance` for an explicit timing search; its default remains ±0.5%. The original physical comparison receipts are retained unchanged so their initially applied gates remain visible.
 
 The synchronous RX firmware acquires all requested samples before emitting RX_BEGIN; therefore a host command at RX_BEGIN would arrive after the measurement. The controller starts the source in the existing before_capture hook after RX_PREPARE and immediately before the RX capture command. A post-RX_BEGIN trigger experiment was removed before physical use.
 
@@ -821,6 +821,8 @@ All five fixed schedules completed and passed firmware shutdown checks. All ten 
 
 Across the five pairs, E4 passed in 2/5 and complex-I/Q passed in 0/5. The resulting physical fixed-code receive disposition is **INCONCLUSIVE**. The 01:33 execution receipt used the earlier 0.65 E4 threshold and a narrower search; the linked hash-checked replay recalculates its scores using the current 0.80 threshold and 500 ms search. The 01:43 pair also remains INCONCLUSIVE under both thresholds. This evidence supports only intermittent relative E4 estimator response to the fixed source; it does not demonstrate reliable symbol recovery, arbitrary data, a two-way link, calibrated RF amplitude/frequency, sensitivity, spectrum, occupied bandwidth, EIRP or compliance.
 
+The [±2% timing replays](../evidence/physical/link) kept the same 0.80 / 0.20 decision gates and also detected only 2/5 `k=12` pairs. Several radio-off baseline scores increased under the wider search, so expanding the timing window did not resolve the inconsistent result. The ±0.5% default was retained.
+
 Reproduce the offline screen and reanalysis with:
 
     .\.venv\Scripts\python.exe tools\qualify_e4_long_code_pilot.py --trials 500 --seed 8266 --output evidence/offline/new-e4-screen.json
@@ -829,6 +831,65 @@ Reproduce the offline screen and reanalysis with:
 Reproduce a bounded physical run only after fresh radio-off identity probes on the two intended ESP8266 boards:
 
     $prefix = "evidence/physical/link/long-code-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
-    .\.venv\Scripts\python.exe tools\sdr8266.py tx-long-code-pilot --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --gain-profile sp8esa-rf0-vga0 --rx-pll-offset-units 8 --output $prefix
+    .\.venv\Scripts\python.exe tools\sdr8266.py tx-long-code-pilot --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --window-k 12 --gain-profile sp8esa-rf0-vga0 --rx-pll-offset-units 8 --output $prefix
 
-The next useful physical gate is repeatable detection under the fixed capture setup; if the 31-chip code remains inconsistent, vary receiver timing/gain or acquisition parameters one at a time and retain matched radio-off captures. Framed payload, continuous reception, absolute RF measurements and compliance remain NOT-RUN.
+The `k=12` block spans about 7.03 s but yields only about 14.6 E4 readings per 100 ms symbol. A separate `k=11` test below increases the observed cadence while retaining the complete code inside each capture.
+
+### Receiver cadence and repeatability at k=11 — 2026-11-29 02:22–02:24 UTC
+
+After the `k=12` timing-window search failed to improve its 2/5 detector rate, one receiver setting was changed: estimator window `k=11`. Board A / COM21 remained RX IQ_EST 0.1.10 and Board B / COM24 remained TX 0.1.14. The source code, channel 1 / 2412 MHz, fixed RF0/VGA0 gain, receiver PLL +8, 4,096-result capture and 16x decimation were held constant. The fail-closed controller verified the source radio-off before each baseline, checked the full-code fit before arming TX, then required the same fixed ARM/START and shutdown acknowledgments.
+
+The 4,096-result blocks lasted 3.681 s, long enough to contain the 3.1 s source sequence. Measured IQ_EST rates were 1,112.92, 1,112.84 and 1,112.75 results/s; paired stride-4 E4 rates were 278.23, 278.21 and 278.19 readings/s, or about 27.8 E4 readings per 100 ms symbol. The 100 ms source completed all 31 chips on all three trials; maximum symbol lateness was 21–22 µs. Capture integrity and source gate/PBUS/manual-mode/Wi-Fi shutdown checks passed in every pair.
+
+| Pair | E4 active correlation | E4 radio-off baseline | Margin | CF32 active correlation | Disposition |
+|---:|---:|---:|---:|---:|---|
+| 1, initial run | 0.9262 | 0.4250 | 0.5012 | 0.2257 | E4 PASS; CF32 no detection |
+| 1, repeat run | 0.8638 | 0.4498 | 0.4140 | 0.4026 | E4 PASS; CF32 no detection |
+| 2, repeat run | 0.8019 | 0.3202 | 0.4818 | 0.4467 | E4 PASS; CF32 no detection |
+
+The fixed mark-high code passed the predeclared E4 gate (active ≥0.80 and active-minus-baseline ≥0.20) in **3/3 matched pairs**. Complex-I/Q remained **0/3**, with its active scores below the 0.80 gate. This is **PASS for repeatable detection of this one known code through the undocumented relative E4 estimator at `k=11` only**. It does not decode payloads or qualify a general I/Q receiver, reliable arbitrary data, absolute sensitivity, RF power, spectrum, occupied bandwidth, EIRP or compliance.
+
+The controller produced the [one-pair comparison](../evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-20261129T0222Z.long-code-pilot.json) and [two-pair repeat comparison](../evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z.long-code-pilot.json). Current-code, serial-free [hash-checked replay of the first pair](../evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-20261129T0222Z.long-code-pilot.replay-20261129T0225Z.json) and [both repeats](../evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-k11-plus8-repeat-20261129T0223Z.long-code-pilot.replay-20261129T0225Z.json) independently confirms the scores and TX control integrity. Final status-only probes confirm Board A [RX radio off](../evidence/physical/rx/board-a-post-k11-long-code-20261129T0223Z.json) and Board B [TX radio off with all shutdown checks](../evidence/physical/tx/board-b-post-k11-long-code-20261129T0223Z.json).
+
+Reproduce the `k=11` test after fresh identity/status checks on the two intended ESP8266 boards by adding `--window-k 11` to the physical-run command above. For an offline timing-sensitivity comparison, pass `--e4-period-tolerance 0.02` to `replay_long_code_pilot.py` and the corresponding `--period-tolerance 0.02` to `qualify_e4_long_code_pilot.py`; the default analysis remains ±0.5%.
+
+## Fixed 40-bit ASK frame — 2026-11-29
+
+### Firmware and bounded source
+
+Board B / COM24 was reidentified as ESP8266EX / 4 MiB / 80 MHz before flashing TX 0.1.15. The pinned PlatformIO build passed image validation and produced the 288,672-byte [firmware image](../dist/tx-0.1.15/sdr8266-tx-fixed-2412-0.1.15.bin), SHA-256 `CF92AE7E1FF5BDE16EB39A63DAD09D9E5731D04B6B448C7E162B80AD27F6680A`; see the [build receipt](../evidence/build/tx-fixed-2412-0.1.15.json). Board B was flashed only after a fresh identity/status probe and image-hash validation. The post-flash response identified ESP8266EX and confirmed the image hash; Board A / COM21 remained on RX IQ_EST 0.1.10.
+
+The new frame mode is fixed in firmware as `55 d3 01 a5 f5`: alternating preamble, sync `d3`, sequence `01`, payload `a5`, and CRC-8/ATM `f5`. It sends 40 bits at 33.33 bit/s, one 30 ms symbol per bit, for 1.2 s total. The source uses channel 1 / 2412 MHz, ASK32 for marks and ASK63 for spaces, with the tone gate enabled in both states. Startup is radio-off; explicit ARM and START commands are required. Automatic frame completion and an independent 1.4 s SDK timer hard gate return to radio-off. This mode accepts no arbitrary payload or waveform. ASK/APWR inputs are uncalibrated digital controls, not measured RF power.
+
+### Matched physical results
+
+The host issued the RX capture request before starting TX, with a 250 ms RX-first delay to allow the synchronous finite capture to begin before the frame. At receiver `k=11`, RF0/VGA0 fixed gain, channel 1, 4,096 requested IQ_EST results and 16x E4 decimation, three matched radio-off / active pairs were acquired. All six captures passed wire/hash integrity checks, and all three TX schedules completed 40 bits, reported 39 symbol updates, and passed gate/PBUS/manual-mode/Wi-Fi shutdown readbacks. The two-pair repeat reports maximum symbol lateness of 21–22 µs. Both final independent status probes reported the intended ESP8266 boards radio-off, with Board A AGC restored.
+
+| Pair | Receiver baseline | Active E4 result | Active complex-I/Q magnitude | Source schedule |
+|---:|---|---|---|---|
+| 1 | No fixed frame decoded | Fixed frame + CRC PASS | FAIL | Completion and shutdown PASS |
+| 2 | No fixed frame decoded | Fixed frame + CRC PASS | FAIL | Completion and shutdown PASS |
+| 3 | No fixed frame decoded | Fixed frame + CRC PASS | INCONCLUSIVE | Completion and shutdown PASS |
+
+The active E4 decoder recovered `d3 01 a5 f5` after the `55` preamble and validated the expected CRC in **3/3** captures. The baseline decoder returned no frame in **0/3** captures. The CF32/IQ-magnitude detector did not resolve a frame in any active capture; the successful decode uses only the relative E4 estimator stream. The E4 cadence was about 279 readings/s (roughly 8.4 readings per 30 ms symbol), while IQ_EST cadence was about 1,116 results/s. This qualifies only the same known short frame under this exact two-board configuration. It does not demonstrate variable payload support, broad operating margin, reliable arbitrary data, continuous streaming, calibrated sensitivity, frequency accuracy or output power.
+
+Two earlier gated-OOK trials with TX 0.1.14 are retained: [initial OOK run](../evidence/physical/link/board-b-to-board-a-ask-k11-20261129T0233Z.ask-link.json) and [RX-first OOK repeat](../evidence/physical/link/board-b-to-board-a-ask-k11-rxfirst-20261129T0238Z.ask-link.json). Both preserved capture integrity and TX shutdown checks but failed to recover sync/CRC. Starting RX before TX did not fix that OOK result. The subsequent two-level ASK mode is a distinct tested waveform and must not be described as an OOK pass.
+
+The matched-run receipts are the [initial pair](../evidence/physical/link/board-b-to-board-a-ask-level-k11-20261129T0249Z.ask-link.json) and [two-pair repeat](../evidence/physical/link/board-b-to-board-a-ask-level-k11-repeats-20261129T024932Z.ask-link.json). The three active captures were independently reprocessed without hardware by the [hash-checking ASK replay tool](../tools/replay_ask_frame.py): [pair 1](../evidence/physical/link/board-b-to-board-a-ask-level-k11-20261129T0249Z-active-01.ask-replay-20261129T025702Z.json), [pair 2](../evidence/physical/link/board-b-to-board-a-ask-level-k11-repeats-20261129T024932Z-active-01.ask-replay-20261129T025702Z.json), [pair 3](../evidence/physical/link/board-b-to-board-a-ask-level-k11-repeats-20261129T024932Z-active-02.ask-replay-20261129T025702Z.json). All three replay receipts verify capture and input-file hashes and report `hardware_accessed=false`.
+
+The final status-only probes report Board A [RX 0.1.10 radio-off with AGC restored](../evidence/physical/rx/board-a-final-ask-level-20261129T025049Z.json) and Board B [TX 0.1.15 radio-off](../evidence/physical/tx/board-b-final-ask-level-20261129T025049Z.json). See also the [post-flash TX status](../evidence/physical/tx/board-b-after-0.1.15-flash-20261129T0251Z.json).
+
+Reproduce the same fixed frame after fresh identity and radio-off checks on the two intended ESP8266 boards. Use a new output prefix so prior evidence remains unchanged:
+
+    $prefix = "evidence/physical/link/ask-level-k11-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+    .\.venv\Scripts\python.exe tools\sdr8266.py tx-ask-link --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --window-k 11 --gain-profile sp8esa-rf0-vga0 --output $prefix
+
+Physical custom TX remains limited to the authorized low-power 2.4 GHz ISM operation. No calibrated carrier frequency, power, occupied bandwidth, EIRP or compliance measurement was made.
+
+### Receiver window and board-role replication — 2026-11-29 03:05–03:12 UTC
+
+At `k=10`, the original Board B TX 0.1.15 → Board A RX 0.1.10 direction repeated the same fixed frame three times. E4 decoded sequence, payload and CRC in 3/3 active captures; all 3 radio-off baselines had no frame; all captures passed integrity and all TX completion/shutdown checks passed. The [comparison receipt](../evidence/physical/link/board-b-to-board-a-ask-level-k10-20261129T030558Z.ask-link.json) and three [hardware-free replays](../evidence/physical/link/board-b-to-board-a-ask-level-k10-20261129T030558Z-active-01.ask-replay-20261129030729.json), [2](../evidence/physical/link/board-b-to-board-a-ask-level-k10-20261129T030558Z-active-02.ask-replay-20261129030729.json), [3](../evidence/physical/link/board-b-to-board-a-ask-level-k10-20261129T030558Z-active-03.ask-replay-20261129030729.json) independently confirm the frame via E4. CF32/IQ-magnitude failed in all three active records. The conservative active/max-baseline IQ_EST RMS ratio was 4.350; it is an uncalibrated relative estimator statistic, not received power.
+
+To check whether the result depended on the initial board assignment, the boards were reidentified, radio-off verified and roles reversed: Board A received the already hash-validated TX 0.1.15 image; Board B received RX 0.1.10. Both images were flashed through ROM serial download with esptool 4.14.0 and `--verify`; both reports identified ESP8266EX / 4 MiB. At the same `k=10`, channel, gain profile, 4,096 IQ_EST results, decimation and fixed frame, E4 again decoded 3/3 active captures, with 0/3 baseline decodes and CF32/IQ-magnitude failing 0/3. Every bounded source schedule completed and passed shutdown checks. The [role-reversed comparison](../evidence/physical/link/board-a-to-board-b-ask-level-k10-20261129030944.ask-link.json) and its three [hardware-free replays](../evidence/physical/link/board-a-to-board-b-ask-level-k10-20261129030944-active-01.ask-replay-20261129031050.json), [2](../evidence/physical/link/board-a-to-board-b-ask-level-k10-20261129030944-active-02.ask-replay-20261129031050.json), [3](../evidence/physical/link/board-a-to-board-b-ask-level-k10-20261129030944-active-03.ask-replay-20261129031050.json) verify the data and hashes. The conservative active/max-baseline IQ_EST RMS ratio was 2.966, also uncalibrated.
+
+This adds repeatability across both supplied boards and `k=10` / `k=11` receiver configurations: the fixed E4 decoder passed all 9 active frames and rejected all 9 baselines. It still tests one known frame at one fixed symbol rate and one receiver gain setting; it does not qualify arbitrary payloads or continuous communication. After the role-reversed test, Board A was restored to RX 0.1.10 and Board B to TX 0.1.15. Latest independent status probes identify ESP8266EX / 4 MiB devices, confirm Board A AGC restored and both radios off: [Board A](../evidence/physical/rx/board-a-final-restored-20261129031200.json), [Board B](../evidence/physical/tx/board-b-final-restored-20261129031200.json). Pre-swap and reverse-role status reports are retained in the same RX/TX evidence folders.

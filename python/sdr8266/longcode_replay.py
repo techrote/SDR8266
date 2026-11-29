@@ -18,6 +18,7 @@ from .codedpilot_qualification import (
 from .formats import read_cf32
 from .pilot import (
     FIXED_VECTOR_PILOT_CODE_BITS,
+    FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
     FIXED_VECTOR_PILOT_START_SEARCH_S,
     analyze_complex_code_sequence,
     analyze_e4_code_sequence,
@@ -27,6 +28,7 @@ from .pilot import (
 COMPLEX_ABSOLUTE_CORRELATION_MINIMUM = 0.80
 COMPLEX_WINDOW_FRACTION = 0.40
 E4_WINDOW_FRACTION = 0.60
+E4_PERIOD_TOLERANCE = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE
 
 
 def _sha256(data: bytes) -> str:
@@ -44,7 +46,8 @@ def _rooted_file(root: Path, parent: Path, name: Any) -> Path:
     return path
 
 
-def _capture_analysis(root: Path, receipt_path: Path) -> dict[str, Any]:
+def _capture_analysis(root: Path, receipt_path: Path,
+                      e4_period_tolerance: float) -> dict[str, Any]:
     receipt_path = receipt_path.resolve()
     if not receipt_path.is_relative_to(root) or not receipt_path.is_file():
         raise ValueError("capture receipt must exist inside the repository root")
@@ -118,6 +121,7 @@ def _capture_analysis(root: Path, receipt_path: Path) -> dict[str, Any]:
         e4_rate,
         FIXED_VECTOR_PILOT_CODE_BITS,
         start_search_s=FIXED_VECTOR_PILOT_START_SEARCH_S,
+        period_tolerance=e4_period_tolerance,
         window_fraction=E4_WINDOW_FRACTION,
     )
     return {
@@ -166,9 +170,18 @@ def _capture_analysis(root: Path, receipt_path: Path) -> dict[str, Any]:
     }
 
 
-def replay_long_code_pilot(comparison_path: str | Path,
-                           repository_root: str | Path) -> dict[str, Any]:
+def replay_long_code_pilot(
+    comparison_path: str | Path,
+    repository_root: str | Path,
+    *,
+    e4_period_tolerance: float = E4_PERIOD_TOLERANCE,
+) -> dict[str, Any]:
     """Recompute current detectors from saved paired physical capture receipts."""
+    if (isinstance(e4_period_tolerance, bool)
+            or not isinstance(e4_period_tolerance, (int, float))
+            or not math.isfinite(e4_period_tolerance)
+            or not 0 <= e4_period_tolerance <= 0.10):
+        raise ValueError("e4_period_tolerance must be finite and in 0..0.10")
     root = Path(repository_root).resolve()
     comparison_path = Path(comparison_path).resolve()
     if not comparison_path.is_relative_to(root) or not comparison_path.is_file():
@@ -181,11 +194,11 @@ def replay_long_code_pilot(comparison_path: str | Path,
             or not isinstance(active_names, list) or len(active_names) != len(baseline_names)):
         raise ValueError("comparison receipt must contain matched baseline and active captures")
     baseline = [
-        _capture_analysis(root, (root / name).resolve())
+        _capture_analysis(root, (root / name).resolve(), e4_period_tolerance)
         for name in baseline_names
     ]
     active = [
-        _capture_analysis(root, (root / name).resolve())
+        _capture_analysis(root, (root / name).resolve(), e4_period_tolerance)
         for name in active_names
     ]
     receiver_ids = {
@@ -262,6 +275,7 @@ def replay_long_code_pilot(comparison_path: str | Path,
                 "signed_correlation_minimum": E4_SIGNED_CORRELATION_MINIMUM,
                 "active_minus_baseline_minimum": E4_ACTIVE_BASELINE_MARGIN_MINIMUM,
                 "window_fraction": E4_WINDOW_FRACTION,
+                "period_tolerance_fraction": e4_period_tolerance,
                 "start_search_s": [0.0, FIXED_VECTOR_PILOT_START_SEARCH_S],
                 "polarity": "mark-high-positive",
             },

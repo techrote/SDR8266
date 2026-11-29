@@ -2,8 +2,8 @@
 // Method provenance: upstream SP8ESA/ESP8266_2.4GHz_SSB_TRX at a5bc0f3
 // describes the internal test-tone register and ROM TX controls; its PHY
 // sequence is based on kaboom748/esp8266_WLAN_PHY at 33fd145 (MIT). This
-// specimen independently implements a fixed toneburst and finite OOK frame
-// using the tone slot's digital scale field and gate.
+// specimen independently implements a fixed toneburst, finite gated OOK frame,
+// and finite two-level ASK frame using the tone slot's digital scale field.
 
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
@@ -39,6 +39,8 @@ constexpr uint8_t kAskFrame[] = {0x55, 0xD3, 0x01, 0xA5, 0xF5};
 constexpr uint8_t kAskFrameBitCount = sizeof(kAskFrame) * 8u;
 constexpr uint8_t kAskMark = kAsk;
 constexpr uint8_t kAskSpace = 128;  // sentinel: tone gate off
+constexpr uint8_t kAskFrameLevelMark = 32;
+constexpr uint8_t kAskFrameLevelSpace = 63;
 constexpr uint16_t kPilotSymbolMs = 200;
 constexpr uint32_t kPilotSymbolUs = static_cast<uint32_t>(kPilotSymbolMs) * 1000u;
 constexpr uint8_t kPilotPattern10101010[] = {1, 0, 1, 0, 1, 0, 1, 0};
@@ -105,7 +107,9 @@ uint32_t pulseDeadlineMs = 0;
 uint32_t txStartedMs = 0;
 int32_t txPllOffsetUnits = 0;
 bool txPllOffsetRestoreIssued = false;
-enum class TxMode : uint8_t { kNone, kToneburst, kOokFrame, kEnvelopePilot, kLongCodePilot };
+enum class TxMode : uint8_t {
+  kNone, kToneburst, kOokFrame, kAskLevelFrame, kEnvelopePilot, kLongCodePilot
+};
 TxMode txMode = TxMode::kNone;
 uint32_t askFrameStartedUs = 0;
 uint32_t askFrameSymbolUpdates = 0;
@@ -172,6 +176,10 @@ bool setAskLevel(uint8_t ask) {
 
 bool setAskFrameBit(uint8_t index) {
   return askFrameBit(index) ? setAskLevel(kAskMark) : setGate(false);
+}
+
+bool setAskLevelFrameBit(uint8_t index) {
+  return setAskLevel(askFrameBit(index) ? kAskFrameLevelMark : kAskFrameLevelSpace);
 }
 
 bool setEnvelopePilotSymbol(uint8_t index) {
@@ -352,6 +360,7 @@ bool stopTx(const char *reason) {
   const bool previousGateActive = gateActive;
   const int32_t previousPllOffsetUnits = txPllOffsetUnits;
   const char *mode = txMode == TxMode::kOokFrame ? "fixed-ook-frame" :
+                     txMode == TxMode::kAskLevelFrame ? "fixed-ask-frame" :
                      txMode == TxMode::kEnvelopePilot ? "fixed-envelope-pilot" :
                      txMode == TxMode::kLongCodePilot ? "fixed-long-code-pilot" :
                      txMode == TxMode::kToneburst ? "toneburst" : "none";
@@ -386,7 +395,7 @@ void printInfo(const char *type) {
   const char *state = txActive ? "tx" : txArmed ? "armed" : shutdownChecksPassed ? "off" : "fault";
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-tx-fixed-2412\","
                 "\"version\":\"%s\",\"protocol\":1,\"chip\":\"ESP8266EX\","
-                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot\","
+                "\"capabilities\":\"fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot\","
                 "\"tx_pll_offset_supported\":true,\"tx_pll_offset_max_units\":%ld,"
                 "\"tx_pll_offset_units\":%ld,\"tx_pll_offset_unit_hz\":976.5625,"
                 "\"tx_pll_offset_center_restore_issued\":%s,"
@@ -404,7 +413,8 @@ void printInfo(const char *type) {
                 ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
                 ESP.getFreeHeap(), state, txActive || txArmed ? kChannel : 0,
                 txActive || txArmed ? kCenterMHz : 0,
-                txActive ? (txMode == TxMode::kOokFrame ? kAskFrameHardDeadlineMs :
+                txActive ? ((txMode == TxMode::kOokFrame || txMode == TxMode::kAskLevelFrame)
+                            ? kAskFrameHardDeadlineMs :
                             txMode == TxMode::kEnvelopePilot ? kPilotHardDeadlineMs :
                             txMode == TxMode::kLongCodePilot ? kLongCodePilotHardDeadlineMs :
                             kToneburstHardDeadlineMs) : 0,
@@ -464,7 +474,9 @@ void armTx(int32_t pllOffsetUnits = 0) {
 }
 
 void startTx(TxMode requestedMode, bool orthogonalPilot = false) {
-  const bool fixedFrame = requestedMode == TxMode::kOokFrame;
+  const bool fixedFrame = requestedMode == TxMode::kOokFrame ||
+                          requestedMode == TxMode::kAskLevelFrame;
+  const bool amplitudeFrame = requestedMode == TxMode::kAskLevelFrame;
   const bool envelopePilot = requestedMode == TxMode::kEnvelopePilot;
   const bool longCodePilot = requestedMode == TxMode::kLongCodePilot;
   if (envelopePilot) {
@@ -512,14 +524,25 @@ void startTx(TxMode requestedMode, bool orthogonalPilot = false) {
   askFrameBitIndex = 0;
   askFrameBitsStarted = 0;
   if (fixedFrame) {
-    Serial.printf("TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=%u "
-                  "symbol_ms=%u ask_mark=%u ask_space=%u space_gate=off gate=OOK "
-                  "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
-                  "channel=%u center_mhz=%u tone_k=%u apwr_code=%u",
-                  kAskFrameBitCount, kAskSymbolMs, kAskMark, kAskSpace,
-                  static_cast<unsigned long>(kMaxAskSymbolLatenessUs),
-                  kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
-                  kAnalogScaleCode);
+    if (amplitudeFrame) {
+      Serial.printf("TX_STARTING mode=fixed-ask-frame frame_hex=55d301a5f5 bits=%u "
+                    "symbol_ms=%u ask_mark=%u ask_space=%u space_gate=on gate=ASK "
+                    "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
+                    "channel=%u center_mhz=%u tone_k=%u apwr_code=%u",
+                    kAskFrameBitCount, kAskSymbolMs, kAskFrameLevelMark, kAskFrameLevelSpace,
+                    static_cast<unsigned long>(kMaxAskSymbolLatenessUs),
+                    kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
+                    kAnalogScaleCode);
+    } else {
+      Serial.printf("TX_STARTING mode=fixed-ook-frame frame_hex=55d301a5f5 bits=%u "
+                    "symbol_ms=%u ask_mark=%u ask_space=%u space_gate=off gate=OOK "
+                    "max_symbol_lateness_us=%lu sdk_timer_gate_deadline_ms=%u "
+                    "channel=%u center_mhz=%u tone_k=%u apwr_code=%u",
+                    kAskFrameBitCount, kAskSymbolMs, kAskMark, kAskSpace,
+                    static_cast<unsigned long>(kMaxAskSymbolLatenessUs),
+                    kAskFrameHardDeadlineMs, kChannel, kCenterMHz, kToneCode,
+                    kAnalogScaleCode);
+    }
     if (txPllOffsetUnits != 0) {
       Serial.printf(" pll_offset_units=%ld", static_cast<long>(txPllOffsetUnits));
     }
@@ -568,7 +591,8 @@ void startTx(TxMode requestedMode, bool orthogonalPilot = false) {
   // Start both software and SDK hard-stop intervals after the host ACK is
   // physically drained, so each bounded waveform keeps its hard-stop margin.
   if (fixedFrame || envelopePilot || longCodePilot) {
-    const bool initialLevelOk = fixedFrame ? setAskFrameBit(0) :
+    const bool initialLevelOk = fixedFrame
+                                    ? (amplitudeFrame ? setAskLevelFrameBit(0) : setAskFrameBit(0)) :
                                 envelopePilot ? setEnvelopePilotSymbol(0) :
                                 setLongCodePilotSymbol(0);
     if (!initialLevelOk) {
@@ -628,7 +652,7 @@ void updateBurst() {
 }
 
 void updateAskFrame() {
-  if (!txActive || txMode != TxMode::kOokFrame) return;
+  if (!txActive || (txMode != TxMode::kOokFrame && txMode != TxMode::kAskLevelFrame)) return;
   const uint32_t elapsedUs = static_cast<uint32_t>(micros() - askFrameStartedUs);
   if (elapsedUs >= kAskFrameDurationUs) {
     if (elapsedUs - kAskFrameDurationUs > kMaxAskSymbolLatenessUs) {
@@ -649,7 +673,10 @@ void updateAskFrame() {
     stopTx("frame-timing-overrun");
     return;
   }
-  if (!setAskFrameBit(bitIndex)) {
+  const bool levelOk = txMode == TxMode::kAskLevelFrame
+                           ? setAskLevelFrameBit(bitIndex)
+                           : setAskFrameBit(bitIndex);
+  if (!levelOk) {
     stopTx("frame-level-readback-failure");
     return;
   }
@@ -743,6 +770,8 @@ void handleCommand(String command) {
     startTx(TxMode::kToneburst);
   } else if (command == "TX START ASK_FRAME") {
     startTx(TxMode::kOokFrame);
+  } else if (command == "TX START ASK_LEVEL_FRAME") {
+    startTx(TxMode::kAskLevelFrame);
   } else if (command == "TX START ENVELOPE_PILOT") {
     startTx(TxMode::kEnvelopePilot);
   } else if (command == "TX START ENVELOPE_PILOT_11001100") {
@@ -794,7 +823,8 @@ void loop() {
   updateAskFrame();
   updateEnvelopePilot();
   updateLongCodePilot();
-  if (txActive && (txMode == TxMode::kOokFrame || txMode == TxMode::kEnvelopePilot ||
+  if (txActive && (txMode == TxMode::kOokFrame || txMode == TxMode::kAskLevelFrame ||
+                   txMode == TxMode::kEnvelopePilot ||
                    txMode == TxMode::kLongCodePilot)) {
     yield();
   } else {

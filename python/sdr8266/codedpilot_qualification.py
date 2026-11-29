@@ -253,11 +253,11 @@ def _e4_source(
     sample_rate_hz: float,
     *,
     noise_scale: float = 750_000.0,
+    period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
 ) -> np.ndarray:
     start_s = float(rng.uniform(0.0, 0.018))
     period_s = FIXED_VECTOR_PILOT_SYMBOL_DURATION_S * float(
-        rng.uniform(1.0 - FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
-                    1.0 + FIXED_VECTOR_PILOT_PERIOD_TOLERANCE)
+        rng.uniform(1.0 - period_tolerance, 1.0 + period_tolerance)
     )
     time_s = np.arange(sample_count, dtype=np.float64) / sample_rate_hz - start_s
     index = np.floor(time_s / period_s).astype(np.int64)
@@ -270,7 +270,8 @@ def _e4_source(
 
 
 def _e4_null(rng: np.random.Generator, case: str, count: int,
-             sample_rate_hz: float) -> np.ndarray:
+             sample_rate_hz: float,
+             period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE) -> np.ndarray:
     if case == "register_white_noise":
         return _e4_white(rng, count)
     if case == "slow_register_drift":
@@ -295,6 +296,7 @@ def _e4_null(rng: np.random.Generator, case: str, count: int,
             if code not in (target, complement):
                 return _e4_source(
                     rng, code, count, sample_rate_hz, noise_scale=600_000.0,
+                    period_tolerance=period_tolerance,
                 )
     if case == "repeated_8_chip_pilot":
         short_bits = next(iter(PILOT_PATTERNS))
@@ -303,6 +305,7 @@ def _e4_null(rng: np.random.Generator, case: str, count: int,
         ]
         return _e4_source(
             rng, repeated, count, sample_rate_hz, noise_scale=600_000.0,
+            period_tolerance=period_tolerance,
         )
     if case == "complemented_target_code":
         complement = "".join(
@@ -310,6 +313,7 @@ def _e4_null(rng: np.random.Generator, case: str, count: int,
         )
         return _e4_source(
             rng, complement, count, sample_rate_hz, noise_scale=300_000.0,
+            period_tolerance=period_tolerance,
         )
     raise ValueError(f"unknown E4 null case {case!r}")
 
@@ -318,13 +322,16 @@ def _e4_pair_passes(
     baseline: np.ndarray,
     active: np.ndarray,
     sample_rate_hz: float,
+    period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
 ) -> tuple[bool, float, float, float]:
     baseline_fit = analyze_e4_code_sequence(
         baseline, sample_rate_hz,
+        period_tolerance=period_tolerance,
         window_fraction=E4_SYMBOL_WINDOW_FRACTION,
     )
     active_fit = analyze_e4_code_sequence(
         active, sample_rate_hz,
+        period_tolerance=period_tolerance,
         window_fraction=E4_SYMBOL_WINDOW_FRACTION,
     )
     active_score = float(active_fit["signed_correlation"])
@@ -345,6 +352,7 @@ def run_e4_long_code_screen(
     seed: int = DEFAULT_SEED,
     sample_rate_hz: float = E4_DEFAULT_SAMPLE_RATE_HZ,
     sample_count: int = E4_DEFAULT_SAMPLE_COUNT,
+    period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
 ) -> dict[str, Any]:
     """Qualify the signed mark-high detector against seeded scalar E4-like controls."""
     if isinstance(trials, bool) or not isinstance(trials, int) or not 1 <= trials <= 10000:
@@ -355,9 +363,14 @@ def run_e4_long_code_screen(
         raise ValueError("sample_rate_hz must be finite and positive")
     if isinstance(sample_count, bool) or not isinstance(sample_count, int) or sample_count < 64:
         raise ValueError("sample_count must be an integer of at least 64")
+    if (isinstance(period_tolerance, bool)
+            or not isinstance(period_tolerance, (int, float))
+            or not math.isfinite(period_tolerance)
+            or not 0 <= period_tolerance <= 0.10):
+        raise ValueError("period_tolerance must be finite and in 0..0.10")
     minimum_count = math.ceil(
         sample_rate_hz * FIXED_VECTOR_PILOT_SYMBOL_DURATION_S
-        * (1.0 + FIXED_VECTOR_PILOT_PERIOD_TOLERANCE)
+        * (1.0 + period_tolerance)
         * len(FIXED_VECTOR_PILOT_CODE_BITS)
     )
     if sample_count < minimum_count:
@@ -379,9 +392,11 @@ def run_e4_long_code_screen(
         margins: list[float] = []
         for _ in range(trials):
             baseline = _e4_white(rng, sample_count)
-            active = _e4_null(rng, case, sample_count, sample_rate_hz)
+            active = _e4_null(
+                rng, case, sample_count, sample_rate_hz, period_tolerance,
+            )
             passed, active_score, baseline_score, margin = _e4_pair_passes(
-                baseline, active, sample_rate_hz,
+                baseline, active, sample_rate_hz, period_tolerance,
             )
             false_count += int(passed)
             active_scores.append(active_score)
@@ -407,10 +422,10 @@ def run_e4_long_code_screen(
         baseline = _e4_white(positive_rng, sample_count)
         active = _e4_source(
             positive_rng, FIXED_VECTOR_PILOT_CODE_BITS,
-            sample_count, sample_rate_hz,
+            sample_count, sample_rate_hz, period_tolerance=period_tolerance,
         )
         passed, active_score, _, _ = _e4_pair_passes(
-            baseline, active, sample_rate_hz,
+            baseline, active, sample_rate_hz, period_tolerance,
         )
         positive_count += int(passed)
         positive_scores.append(active_score)
@@ -430,6 +445,7 @@ def run_e4_long_code_screen(
             "signed_correlation_minimum": E4_SIGNED_CORRELATION_MINIMUM,
             "active_minus_baseline_signed_correlation_minimum": E4_ACTIVE_BASELINE_MARGIN_MINIMUM,
             "start_search_s": [0.0, FIXED_VECTOR_PILOT_START_SEARCH_S],
+            "period_tolerance_fraction": period_tolerance,
             "all_pairs_required": True,
         },
         "positive_control": {
