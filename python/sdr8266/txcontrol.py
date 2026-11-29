@@ -1100,6 +1100,7 @@ def capture_custom_envelope_pilot(
     receiver_window_k: int = 10,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
     pattern_bits: str = PILOT_PATTERN_BITS,
+    receiver_pll_offset_units: int = 0,
 ) -> dict[str, Any]:
     """Measure one reviewed 200 ms ASK pattern and score both candidate patterns."""
     if pattern_bits not in _PILOT_START_COMMANDS:
@@ -1116,6 +1117,12 @@ def capture_custom_envelope_pilot(
         raise ValueError("receiver window k must be in 8..12")
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
+    if (not isinstance(receiver_pll_offset_units, int)
+            or isinstance(receiver_pll_offset_units, bool)
+            or abs(receiver_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"receiver PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
 
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".pilot-link.json")
@@ -1145,11 +1152,11 @@ def capture_custom_envelope_pilot(
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
         required_capability = f"fixed-envelope-pilot-{pattern_bits}"
-        if ((initial_info.get("firmware"), initial_info.get("version")) !=
-                ("sdr8266-tx-fixed-2412", "0.1.12")
+        if ((initial_info.get("firmware") != "sdr8266-tx-fixed-2412"
+             or initial_info.get("version") not in ("0.1.12", "0.1.13"))
                 or required_capability not in str(initial_info.get("capabilities", "")).split(",")):
             raise RuntimeError(
-                f"envelope pilot {pattern_bits} requires reviewed TX 0.1.12 capability {required_capability}"
+                f"envelope pilot {pattern_bits} requires reviewed TX 0.1.12/0.1.13 capability {required_capability}"
             )
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
@@ -1162,12 +1169,13 @@ def capture_custom_envelope_pilot(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
                     window_k=receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} TX 0.1.12 verified radio-off; {pattern_bits} pilot baseline; "
-                        "receiver channel 1 / 2412 MHz"
+                        f"{source_alias} verified radio-off; {pattern_bits} pilot baseline; receiver channel 1 / "
+                        f"2412 MHz at RX PLL offset {receiver_pll_offset_units}"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0,
                     prepare_receiver=True, decimation=16,
                     gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -1227,6 +1235,10 @@ def capture_custom_envelope_pilot(
                     "apwr_code": 32,
                     "power_codes_calibrated": False,
                     "absolute_rf_power_measured": False,
+                    "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "receiver_pll_offset_hz_requested": (
+                        receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
                     "receiver_sample_count": sample_count,
                     "receiver_window_k": receiver_window_k,
                     "receiver_decimation": 16,
@@ -1264,11 +1276,14 @@ def capture_custom_envelope_pilot(
                     window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz ASK amplitude pilot {pattern_bits}; "
-                        "eight 200 ms states with gate held on; bounded owner-authorized 2.4 GHz ISM experiment"
+                        "eight 200 ms states with gate held on; "
+                        f"receiver RX PLL offset {receiver_pll_offset_units}; "
+                        "bounded owner-authorized 2.4 GHz ISM experiment"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
                     prepare_receiver=True, before_capture=start_source,
                     decimation=16, gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -1433,6 +1448,8 @@ def capture_custom_envelope_pilot(
         "receiver_sample_count": sample_count,
         "receiver_window_k": receiver_window_k,
         "receiver_sample_decimation": 16,
+        "receiver_pll_offset_units": receiver_pll_offset_units,
+        "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
         "receiver_gain_profile": receiver_gain_profile,
         "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
         "active_captures": [item["receipt_file"] for item in active_receipts],

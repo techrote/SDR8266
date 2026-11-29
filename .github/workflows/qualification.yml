@@ -33,6 +33,8 @@ jobs:
         run: python tools/qualify_ask_frame.py --output-dir dist/ask-frame --receipt dist/ask-frame-qualification.json
       - name: Run independent DSP impairment qualification
         run: python tools/qualify_dsp_impairments.py --output-dir "dist\dsp-independent" --receipt "dist\dsp-impairment-qualification.json"
+      - name: Run complex pilot-vector synthetic null screen
+        run: python tools/qualify_pilot_vector_nulls.py --trials 150 --output "dist\pilot-vector-null-screen.json"
       - name: Verify archived PLL screen offline
         run: python tools/analyze_pll_offset_screen.py --manifest evidence/physical/tx/pll-offset-foundation-archive.json --output dist/pll-offset-screen-closure-v2.json
       - uses: actions/upload-artifact@v4

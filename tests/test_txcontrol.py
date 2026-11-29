@@ -225,7 +225,7 @@ class TxControlTests(unittest.TestCase):
             def write(self, payload):
                 self.writes.append(payload)
                 if payload == b"INFO\n":
-                    info = {**tx_info(), "version": "0.1.12",
+                    info = {**tx_info(), "version": "0.1.13",
                             "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100"}
                     self.replies.append(json.dumps(info).encode("ascii") + b"\r\n")
                 elif payload == b"TX ARM LOW_POWER_ISM_2412\n":
@@ -248,7 +248,10 @@ class TxControlTests(unittest.TestCase):
 
         fake = PilotSerial()
 
+        capture_offsets = []
+
         def capture(*_args, **kwargs):
+            capture_offsets.append(kwargs.get("pll_offset_units"))
             prefix = Path(kwargs["output_prefix"])
             before_capture = kwargs.get("before_capture")
             active = before_capture is not None
@@ -291,6 +294,7 @@ class TxControlTests(unittest.TestCase):
              patch("sdr8266.txcontrol.capture_rx", side_effect=capture):
             receipt = capture_custom_envelope_pilot(
                 "COM24", "COM21", "Board B", "Board A", Path(temp) / "pilot", repeats=1,
+                receiver_pll_offset_units=8,
             )
 
         self.assertEqual(receipt["result"], "PASS", receipt)
@@ -303,6 +307,11 @@ class TxControlTests(unittest.TestCase):
         self.assertLess(vector["active_alternative_pattern_correlation"], 0.02)
         self.assertEqual(receipt["complex_iq_vector_assessment"], "EXPLORATORY_NOT_QUALIFIED")
         self.assertEqual(receipt["pilot_pattern_bits"], "10101010")
+        self.assertEqual(receipt["receiver_pll_offset_units"], 8)
+        self.assertEqual(receipt["receiver_pll_offset_hz_requested"], 7812.5)
+        self.assertEqual(receipt["source_controls"][0]["configuration"]["receiver_pll_offset_units"], 8)
+        self.assertEqual(receipt["source_controls"][0]["firmware"]["version"], "0.1.13")
+        self.assertEqual(capture_offsets, [8, 8])
         self.assertTrue(receipt["source_controls"][0]["pilot_completion_verified"])
         self.assertTrue(receipt["source_controls"][0]["stop_verified"])
         self.assertEqual(receipt["source_controls"][0]["configuration"]["ask_mark"], 32)
@@ -312,6 +321,16 @@ class TxControlTests(unittest.TestCase):
         self.assertFalse(receipt["source_controls"][0]["configuration"]["power_codes_calibrated"])
         self.assertIn(b"TX START ENVELOPE_PILOT\n", fake.writes)
         self.assertNotIn(b"TX START ASK_FRAME\n", fake.writes)
+
+    def test_envelope_pilot_receiver_pll_offset_is_bounded_and_rejects_booleans(self):
+        for offset in (True, -13, 13):
+            with self.subTest(offset=offset), self.assertRaisesRegex(
+                ValueError, "receiver PLL offset units must be an integer"
+            ):
+                capture_custom_envelope_pilot(
+                    "COM24", "COM21", "Board B", "Board A", "pilot",
+                    repeats=1, receiver_pll_offset_units=offset,
+                )
 
     def test_envelope_pilot_rejects_legacy_tx_before_radio_commands(self):
         fake = FakeSerial(info={**tx_info(), "version": "0.1.9"})

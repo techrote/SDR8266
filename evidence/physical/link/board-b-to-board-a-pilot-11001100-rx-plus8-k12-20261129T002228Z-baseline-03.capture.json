@@ -1,0 +1,472 @@
+{
+  "channel": 1,
+  "claim_class": "PHYSICAL",
+  "complex_file": "board-b-to-board-a-pilot-11001100-rx-plus8-k12-20261129T002228Z-baseline-03.cf32",
+  "complex_sha256": "c984f3aa5e94841a1a1d6b467fd69531f90a9143d872ebe8776dceb5e0b2ba4b",
+  "device_alias": "Board A",
+  "e4_series": {
+    "metadata_file": "board-b-to-board-a-pilot-11001100-rx-plus8-k12-20261129T002228Z-baseline-03.e4u32.json",
+    "metadata_sha256": "acf05e68408217f94b11a7bf8ebf0b3ff656ecfe7e84b4f2713c44dfaaeedb8c",
+    "raw_file": "board-b-to-board-a-pilot-11001100-rx-plus8-k12-20261129T002228Z-baseline-03.e4u32",
+    "raw_sha256": "3a2bc715deb0e58852eae6d8afdaff792a4ca17a540098e6acf9d378251b7b00",
+    "sample_count": 1024,
+    "sample_rate_hz_derived": 145.81404335051508,
+    "sample_stride": 4
+  },
+  "firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 13232,
+    "max_decimation": 16,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.10",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "frame_stats": {
+    "crc_errors": 0,
+    "dropped_e4_samples_estimate": 0,
+    "dropped_samples_estimate": 0,
+    "e4_expected": 64,
+    "e4_valid": 64,
+    "expected": 128,
+    "iq_expected": 64,
+    "iq_valid": 64,
+    "sequence_gaps": 0,
+    "valid": 128
+  },
+  "measurements": {
+    "capture_duration_s_from_cycles": 7.025763425,
+    "cycles_per_sample_median": 137161.0,
+    "cycles_per_sample_p05": 137094.0,
+    "cycles_per_sample_p95": 137626.0,
+    "dc_i_estimator_code": -4.3828125,
+    "dc_q_estimator_code": 12.554931640625,
+    "e4_count": 65536,
+    "e4_max_raw_u32": 27756365,
+    "e4_mean_raw_u32": 1315985,
+    "e4_min_raw_u32": 14028,
+    "e4_register": "0x600005E4",
+    "e4_scale": "raw 32-bit register values; physical-power calibration not established",
+    "e4_series_available": true,
+    "e4_series_count": 1024,
+    "e4_series_max_raw_u32": 20600391,
+    "e4_series_min_raw_u32": 18125,
+    "e4_series_p50_raw_u32": 42103.0,
+    "e4_series_p95_raw_u32": 5495528.9499999955,
+    "e4_series_sample_count": 1024,
+    "e4_series_scale": "raw sampled register values; not calibrated RF power",
+    "e4_series_stride": 4,
+    "estimator_code_scale": "i16 = signed window mean \u00d764; cf32 = i16/32768; not calibrated RF amplitude",
+    "interval_jitter_rms_fraction": 0.0015880057114622149,
+    "intervals_invalid": 0,
+    "raw_acquisition_sample_count": 65536,
+    "raw_i_max": 39,
+    "raw_i_min": -52,
+    "raw_q_max": 68,
+    "raw_q_min": -51,
+    "sample_count": 4096,
+    "sample_decimation": 16,
+    "sample_rate_hz_observed_median": 583.2561734020603,
+    "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
+  },
+  "metadata_file": "board-b-to-board-a-pilot-11001100-rx-plus8-k12-20261129T002228Z-baseline-03.cf32.json",
+  "metadata_sha256": "70c5de7c9d367b3387e01d49bb2be191f5cb916877e4bf1393192a8debaed2d4",
+  "owned_source_label": "Board B verified radio-off; 11001100 pilot baseline; receiver channel 1 / 2412 MHz at RX PLL offset 8",
+  "pilot_analysis": {
+    "absolute_correlation": 0.752694796627305,
+    "capture_duration_s": 7.0226432,
+    "correlation": 0.752694796627305,
+    "correlation_threshold": 0.8,
+    "mark_mean_relative": 1163296.9166666665,
+    "mark_minus_space_relative": 715960.7499999999,
+    "mark_space_contrast_over_mean": 0.8890426471537046,
+    "metric_source": "e4_raw_register",
+    "nominal_samples_per_symbol": 29.16280867010302,
+    "nominal_symbol_duration_s": 0.2,
+    "observed_symbol_duration_s": 0.20020000000000002,
+    "observed_symbol_rate_bps": 4.995004995004995,
+    "pattern_correlated": false,
+    "period_samples": 29.191971478773123,
+    "pilot_pattern_bits": "11001100",
+    "polarity": "mark-high",
+    "sample_count": 1024,
+    "sample_rate_hz": 145.81404335051508,
+    "scope": "Bounded correlation fit to the fixed 11001100 ASK pilot near capture start. This tests relative envelope response only; it does not decode a payload or measure calibrated RF amplitude, spectrum, sensitivity, or compliance.",
+    "search_period_s": [
+      0.198,
+      0.20200000000000004
+    ],
+    "search_start_s": [
+      0.0,
+      0.0137161
+    ],
+    "space_mean_relative": 447336.1666666666,
+    "start_offset_s": 0.0137161,
+    "start_sample": 2,
+    "symbol_center_levels": [
+      1340775.0,
+      1056837.0,
+      686626.0,
+      40098.0,
+      1114912.6666666665,
+      1140662.9999999998,
+      30581.333333333332,
+      1032039.3333333333
+    ]
+  },
+  "pilot_pattern_analyses": {
+    "10101010": {
+      "complex_iq_magnitude": {
+        "absolute_correlation": 0.20021641708505106,
+        "capture_duration_s": 7.0226432,
+        "correlation": 0.20021641708505106,
+        "correlation_threshold": 0.8,
+        "mark_mean_relative": 0.0008654116097940993,
+        "mark_minus_space_relative": 0.00015368442691780044,
+        "mark_space_contrast_over_mean": 0.19489017406969397,
+        "metric_source": "real_envelope",
+        "nominal_samples_per_symbol": 116.65123468041207,
+        "nominal_symbol_duration_s": 0.2,
+        "observed_symbol_duration_s": 0.19960000000000003,
+        "observed_symbol_rate_bps": 5.0100200400801596,
+        "pattern_correlated": false,
+        "period_samples": 116.41793221105125,
+        "pilot_pattern_bits": "10101010",
+        "polarity": "mark-high",
+        "sample_count": 4096,
+        "sample_rate_hz": 583.2561734020603,
+        "scope": "Bounded correlation fit to the fixed 10101010 ASK pilot near capture start. This tests relative envelope response only; it does not decode a payload or measure calibrated RF amplitude, spectrum, sensitivity, or compliance.",
+        "search_period_s": [
+          0.198,
+          0.20200000000000004
+        ],
+        "search_start_s": [
+          0.0,
+          0.018859637500000002
+        ],
+        "space_mean_relative": 0.0007117271828762988,
+        "start_offset_s": 0.018859637500000002,
+        "start_sample": 11,
+        "symbol_center_levels": [
+          0.00029565844154950754,
+          0.0004090447062279741,
+          0.0005545774231692638,
+          0.0008512320641437219,
+          0.0016124566682611872,
+          0.0007239706959816122,
+          0.0009989539061964385,
+          0.0008626612651518875
+        ]
+      },
+      "complex_iq_vector_exploratory": {
+        "absolute_correlation": 0.34364816047638885,
+        "alternative_pattern_bits": "11001100",
+        "capture_duration_s": 7.0226432,
+        "central_symbol_complex_means": [
+          {
+            "i": 0.00013799252717391303,
+            "q": -0.00010216754415760869
+          },
+          {
+            "i": -0.0001539147418478261,
+            "q": 0.00025541886039402175
+          },
+          {
+            "i": 0.00011278235394021739,
+            "q": 0.0001784614894701087
+          },
+          {
+            "i": -0.0002368429432744565,
+            "q": 0.0008392333984375
+          },
+          {
+            "i": -0.00010084069293478261,
+            "q": 0.0011961563773777173
+          },
+          {
+            "i": -9.885041610054347e-05,
+            "q": 0.000672050144361413
+          },
+          {
+            "i": 5.904487941576087e-05,
+            "q": 0.0006156589673913044
+          },
+          {
+            "i": -0.0001678466796875,
+            "q": 0.0008916440217391304
+          }
+        ],
+        "complex_correlation_imag": -0.22831961718458374,
+        "complex_correlation_real": 0.25683498711719754,
+        "fitted_phase_deg": -41.63626226117195,
+        "metric_source": "complex_iq_vector_central_40_percent",
+        "nominal_samples_per_symbol": 116.65123468041207,
+        "nominal_symbol_duration_s": 0.2,
+        "observed_symbol_duration_s": 0.198,
+        "observed_symbol_rate_bps": 5.05050505050505,
+        "period_samples": 115.48472233360795,
+        "pilot_pattern_bits": "10101010",
+        "qualification": "EXPLORATORY_NOT_QUALIFIED",
+        "same_timing_alternative_absolute_correlation": 0.14935076275834336,
+        "same_timing_alternative_pattern_bits": "11001100",
+        "same_timing_pattern_margin": 0.1942973977180455,
+        "sample_count": 4096,
+        "sample_rate_hz": 583.2561734020603,
+        "scope": "Phase-invariant normalized fit of central 40% complex I/Q means to the fixed ASK pattern; the alternate pattern is scored at the same selected timing. This exploratory metric has no qualification threshold and does not decode a payload or measure calibrated RF power.",
+        "search_period_s": [
+          0.198,
+          0.20200000000000004
+        ],
+        "search_start_s": [
+          0.0,
+          0.018859637500000002
+        ],
+        "start_offset_s": 0.0,
+        "start_sample": 0,
+        "symbol_window_fraction": 0.4
+      },
+      "e4_raw_register": {
+        "absolute_correlation": 0.8213484663485131,
+        "capture_duration_s": 7.0226432,
+        "correlation": 0.8213484663485131,
+        "correlation_threshold": 0.8,
+        "mark_mean_relative": 1308881.0,
+        "mark_minus_space_relative": 1157160.5833333333,
+        "mark_space_contrast_over_mean": 1.5844987826646981,
+        "metric_source": "real_envelope",
+        "nominal_samples_per_symbol": 29.16280867010302,
+        "nominal_symbol_duration_s": 0.2,
+        "observed_symbol_duration_s": 0.198,
+        "observed_symbol_rate_bps": 5.05050505050505,
+        "pattern_correlated": true,
+        "period_samples": 28.871180583401987,
+        "pilot_pattern_bits": "10101010",
+        "polarity": "mark-high",
+        "sample_count": 1024,
+        "sample_rate_hz": 145.81404335051508,
+        "scope": "Bounded correlation fit to the fixed 10101010 ASK pilot near capture start. This tests relative envelope response only; it does not decode a payload or measure calibrated RF amplitude, spectrum, sensitivity, or compliance.",
+        "search_period_s": [
+          0.198,
+          0.20200000000000004
+        ],
+        "search_start_s": [
+          0.0,
+          0.0137161
+        ],
+        "space_mean_relative": 151720.4166666667,
+        "start_offset_s": 0.0137161,
+        "start_sample": 2,
+        "symbol_center_levels": [
+          1340872.6666666665,
+          27231.666666666664,
+          682660.6666666667,
+          40958.666666666664,
+          2152558.6666666665,
+          83506.66666666666,
+          1059432.0,
+          455184.6666666667
+        ]
+      }
+    },
+    "11001100": {
+      "complex_iq_magnitude": {
+        "absolute_correlation": 0.24375416440089595,
+        "capture_duration_s": 7.0226432,
+        "correlation": -0.24375416440089595,
+        "correlation_threshold": 0.8,
+        "mark_mean_relative": 0.0007021242347347125,
+        "mark_minus_space_relative": -0.0001815670817835865,
+        "mark_space_contrast_over_mean": -0.2289889030790796,
+        "metric_source": "real_envelope",
+        "nominal_samples_per_symbol": 116.65123468041207,
+        "nominal_symbol_duration_s": 0.2,
+        "observed_symbol_duration_s": 0.2018,
+        "observed_symbol_rate_bps": 4.955401387512388,
+        "pattern_correlated": false,
+        "period_samples": 117.70109579253578,
+        "pilot_pattern_bits": "11001100",
+        "polarity": "mark-low",
+        "sample_count": 4096,
+        "sample_rate_hz": 583.2561734020603,
+        "scope": "Bounded correlation fit to the fixed 11001100 ASK pilot near capture start. This tests relative envelope response only; it does not decode a payload or measure calibrated RF amplitude, spectrum, sensitivity, or compliance.",
+        "search_period_s": [
+          0.198,
+          0.20200000000000004
+        ],
+        "search_start_s": [
+          0.0,
+          0.018859637500000002
+        ],
+        "space_mean_relative": 0.000883691316518299,
+        "start_offset_s": 0.018859637500000002,
+        "start_sample": 11,
+        "symbol_center_levels": [
+          0.00029134889045646613,
+          0.0003753146463537176,
+          0.0006190763658508804,
+          0.0008898131659474466,
+          0.0015139856547341651,
+          0.0006278477473945011,
+          0.001005585431662471,
+          0.001020290302612398
+        ]
+      },
+      "complex_iq_vector_exploratory": {
+        "absolute_correlation": 0.26972156471540937,
+        "alternative_pattern_bits": "10101010",
+        "capture_duration_s": 7.0226432,
+        "central_symbol_complex_means": [
+          {
+            "i": 6.103515625e-05,
+            "q": -0.00015778237200797873
+          },
+          {
+            "i": -0.00028374854554521275,
+            "q": 0.00017920960771276596
+          },
+          {
+            "i": 0.000186920166015625,
+            "q": 0.00041961669921875
+          },
+          {
+            "i": -0.00019609167220744681,
+            "q": 0.0008402073636968085
+          },
+          {
+            "i": 9.090342420212766e-06,
+            "q": 0.0012142100232712765
+          },
+          {
+            "i": -8.441032247340426e-06,
+            "q": 0.0006720360289228723
+          },
+          {
+            "i": -2.2076545877659572e-05,
+            "q": 0.0007635887632978723
+          },
+          {
+            "i": -1.428482380319149e-05,
+            "q": 0.0007798215176196808
+          }
+        ],
+        "complex_correlation_imag": -0.26462940334445323,
+        "complex_correlation_real": -0.05216321844065485,
+        "fitted_phase_deg": -101.1510693543538,
+        "metric_source": "complex_iq_vector_central_40_percent",
+        "nominal_samples_per_symbol": 116.65123468041207,
+        "nominal_symbol_duration_s": 0.2,
+        "observed_symbol_duration_s": 0.20200000000000004,
+        "observed_symbol_rate_bps": 4.95049504950495,
+        "period_samples": 117.8177470272162,
+        "pilot_pattern_bits": "11001100",
+        "qualification": "EXPLORATORY_NOT_QUALIFIED",
+        "same_timing_alternative_absolute_correlation": 0.2284304366237096,
+        "same_timing_alternative_pattern_bits": "10101010",
+        "same_timing_pattern_margin": 0.04129112809169977,
+        "sample_count": 4096,
+        "sample_rate_hz": 583.2561734020603,
+        "scope": "Phase-invariant normalized fit of central 40% complex I/Q means to the fixed ASK pattern; the alternate pattern is scored at the same selected timing. This exploratory metric has no qualification threshold and does not decode a payload or measure calibrated RF power.",
+        "search_period_s": [
+          0.198,
+          0.20200000000000004
+        ],
+        "search_start_s": [
+          0.0,
+          0.018859637500000002
+        ],
+        "start_offset_s": 0.018859637500000002,
+        "start_sample": 11,
+        "symbol_window_fraction": 0.4
+      },
+      "e4_raw_register": {
+        "absolute_correlation": 0.752694796627305,
+        "capture_duration_s": 7.0226432,
+        "correlation": 0.752694796627305,
+        "correlation_threshold": 0.8,
+        "mark_mean_relative": 1163296.9166666665,
+        "mark_minus_space_relative": 715960.7499999999,
+        "mark_space_contrast_over_mean": 0.8890426471537046,
+        "metric_source": "real_envelope",
+        "nominal_samples_per_symbol": 29.16280867010302,
+        "nominal_symbol_duration_s": 0.2,
+        "observed_symbol_duration_s": 0.20020000000000002,
+        "observed_symbol_rate_bps": 4.995004995004995,
+        "pattern_correlated": false,
+        "period_samples": 29.191971478773123,
+        "pilot_pattern_bits": "11001100",
+        "polarity": "mark-high",
+        "sample_count": 1024,
+        "sample_rate_hz": 145.81404335051508,
+        "scope": "Bounded correlation fit to the fixed 11001100 ASK pilot near capture start. This tests relative envelope response only; it does not decode a payload or measure calibrated RF amplitude, spectrum, sensitivity, or compliance.",
+        "search_period_s": [
+          0.198,
+          0.20200000000000004
+        ],
+        "search_start_s": [
+          0.0,
+          0.0137161
+        ],
+        "space_mean_relative": 447336.1666666666,
+        "start_offset_s": 0.0137161,
+        "start_sample": 2,
+        "symbol_center_levels": [
+          1340775.0,
+          1056837.0,
+          686626.0,
+          40098.0,
+          1114912.6666666665,
+          1140662.9999999998,
+          30581.333333333332,
+          1032039.3333333333
+        ]
+      }
+    }
+  },
+  "pll_offset_unit_hz": 976.5625,
+  "raw_acquisition_sample_count": 65536,
+  "raw_wire_file": "board-b-to-board-a-pilot-11001100-rx-plus8-k12-20261129T002228Z-baseline-03.s26wire",
+  "raw_wire_sha256": "6bb6383548e1d990ec6be7541c71dc3ac2be6b979d35a4576ca6b32c0de8b3e7",
+  "receipt_file": "evidence/physical/link/board-b-to-board-a-pilot-11001100-rx-plus8-k12-20261129T002228Z-baseline-03.capture.json",
+  "received_samples": 4096,
+  "receiver_gain_profile_requested": "sp8esa-rf0-vga0",
+  "receiver_preparation": {
+    "gain_profile": "sp8esa-rf0-vga0",
+    "pll_offset_units": 8,
+    "readback_verified": true,
+    "rf_gain_code": 0,
+    "vga_gain_code": 0
+  },
+  "receiver_prepared_before_capture": true,
+  "reported_pll_offset_units": 8,
+  "requested_pll_offset_units": 8,
+  "requested_samples": 4096,
+  "result": "PASS",
+  "sample_decimation": 16,
+  "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
+  "transmitter_state_verified_off": true,
+  "window_k": 12
+}

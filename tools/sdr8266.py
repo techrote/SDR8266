@@ -539,6 +539,7 @@ def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
             pattern_bits=args.pattern_bits,
+            receiver_pll_offset_units=args.rx_pll_offset_units,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -992,7 +993,7 @@ def build_parser() -> argparse.ArgumentParser:
                            help="receiver board; it must differ from --source-board")
     tx_pilot.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_pilot.add_argument("--source-board", choices=("A", "B"), required=True,
-                          help="source board running fixed TX envelope-pilot firmware 0.1.12")
+                          help="source board running fixed TX envelope-pilot firmware 0.1.12 or 0.1.13")
     tx_pilot.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_pilot.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_pilot.add_argument("--samples", type=_rx_sample_count, default=4096,
@@ -1004,6 +1005,8 @@ def build_parser() -> argparse.ArgumentParser:
     tx_pilot.add_argument("--pattern-bits", choices=("10101010", "11001100"),
                           default="10101010",
                           help="fixed ASK pattern selected by the transmitter")
+    tx_pilot.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                          help="bounded receiver LO offset in 1/1024 MHz steps; transmitter remains centered")
     tx_pilot.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_pilot.set_defaults(func=command_tx_envelope_pilot)
 

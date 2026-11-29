@@ -127,6 +127,9 @@ def analyze_fixed_complex_envelope_pilot(
     iq: np.ndarray,
     sample_rate_hz: float,
     pattern_bits: str = PILOT_PATTERN_BITS,
+    *,
+    start_search_s: float = PILOT_START_SEARCH_S,
+    period_tolerance: float = PILOT_PERIOD_TOLERANCE,
 ) -> dict[str, Any]:
     """Fit the fixed pilot to central-symbol complex means, invariant to phase.
 
@@ -150,14 +153,19 @@ def analyze_fixed_complex_envelope_pilot(
     pattern_energy = float(np.sum(pattern_centered * pattern_centered))
     alternative_energy = float(np.sum(alternative_centered * alternative_centered))
 
+    if not math.isfinite(start_search_s) or start_search_s < 0:
+        raise ValueError("start_search_s must be finite and nonnegative")
+    if not math.isfinite(period_tolerance) or not 0 <= period_tolerance <= 0.10:
+        raise ValueError("period_tolerance must be finite and in 0..0.10")
+
     nominal_period = sample_rate_hz * PILOT_SYMBOL_DURATION_S
-    minimum_period = nominal_period * (1.0 - PILOT_PERIOD_TOLERANCE)
-    maximum_period = nominal_period * (1.0 + PILOT_PERIOD_TOLERANCE)
+    minimum_period = nominal_period * (1.0 - period_tolerance)
+    maximum_period = nominal_period * (1.0 + period_tolerance)
     if values.size < math.ceil(maximum_period * pattern.size):
         raise ValueError("capture is too short to contain the complete fixed envelope pilot")
 
     maximum_start = min(
-        int(math.floor(sample_rate_hz * PILOT_START_SEARCH_S)),
+        int(math.floor(sample_rate_hz * start_search_s)),
         values.size - math.ceil(maximum_period * pattern.size),
     )
     starts = np.arange(maximum_start + 1, dtype=np.int64)
@@ -169,7 +177,8 @@ def analyze_fixed_complex_envelope_pilot(
     np.cumsum(values, out=prefix[1:])
     symbols = np.arange(pattern.size, dtype=np.float64)[None, :]
     best: dict[str, Any] | None = None
-    for period in np.linspace(minimum_period, maximum_period, 41):
+    period_steps = 1 if period_tolerance == 0 else 41
+    for period in np.linspace(minimum_period, maximum_period, period_steps):
         # Average the central 40% of each symbol so estimator transition
         # samples and timing edges do not dominate the complex vector.
         low = np.ceil(
@@ -234,6 +243,7 @@ def analyze_fixed_complex_envelope_pilot(
         "sample_count": int(values.size),
         "capture_duration_s": float(values.size / sample_rate_hz),
         "symbol_window_fraction": COMPLEX_PILOT_WINDOW_FRACTION,
+        "period_tolerance_fraction": float(period_tolerance),
         "search_start_s": [0.0, float(maximum_start / sample_rate_hz)],
         "search_period_s": [float(minimum_period / sample_rate_hz),
                             float(maximum_period / sample_rate_hz)],
