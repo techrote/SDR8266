@@ -23,6 +23,17 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _binary_bit_array(bits: Iterable[int], minimum: int = 1) -> np.ndarray:
+    values = np.asarray(tuple(bits))
+    numeric = np.issubdtype(values.dtype, np.number) or np.issubdtype(values.dtype, np.bool_)
+    if (values.ndim != 1 or values.size < minimum or not numeric
+            or np.issubdtype(values.dtype, np.complexfloating)
+            or not np.isfinite(values).all()
+            or np.any((values != 0) & (values != 1))):
+        raise ValueError("bits must be a finite one-dimensional binary sequence")
+    return values.astype(np.uint8, copy=False)
+
+
 def _neighbor(capture_path: Path, name: Any, digest: Any, description: str) -> Path:
     if not isinstance(name, str) or Path(name).name != name:
         raise ValueError(f"{description} must be a filename beside its capture receipt")
@@ -164,7 +175,7 @@ def symbol_level_separation(values: Iterable[float], sample_rate_hz: float,
                             bits: Iterable[int], inner_fraction: float = 0.5) -> dict[str, Any]:
     """Measure known-bit interior levels; this is descriptive, not a decoder."""
     samples = np.asarray(tuple(values), dtype=np.float64).reshape(-1)
-    bit_values = np.asarray(tuple(bits), dtype=np.uint8).reshape(-1)
+    bit_values = _binary_bit_array(bits)
     if (samples.size < 3 or not np.isfinite(samples).all() or bit_values.size == 0
             or np.any(bit_values > 1) or not math.isfinite(sample_rate_hz)
             or sample_rate_hz <= 0 or not math.isfinite(frame_start_s)
@@ -223,6 +234,118 @@ def _feature_stats(values: np.ndarray) -> dict[str, float]:
         "median": float(np.median(values)),
         "p95": float(np.percentile(values, 95)),
         "standard_deviation": float(np.std(values)),
+    }
+
+
+def _symbol_complex_medians(samples: np.ndarray, sample_rate_hz: float,
+                            frame_start_s: float, symbol_duration_s: float,
+                            bits: np.ndarray, inner_fraction: float = 0.5) -> np.ndarray:
+    if (samples.ndim != 1 or samples.size < 3 or not np.isfinite(samples).all()
+            or not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0
+            or not math.isfinite(frame_start_s) or frame_start_s < 0
+            or not math.isfinite(symbol_duration_s) or symbol_duration_s <= 0
+            or not 0 < inner_fraction <= 1):
+        raise ValueError("complex samples, rate and timing must be finite and positive")
+    margin = (1.0 - inner_fraction) / 2.0
+    levels = np.empty(bits.size, dtype=np.complex128)
+    for index in range(bits.size):
+        start_s = frame_start_s + (index + margin) * symbol_duration_s
+        end_s = frame_start_s + (index + 1.0 - margin) * symbol_duration_s
+        first = max(0, int(math.floor(start_s * sample_rate_hz)))
+        last = min(samples.size, int(math.ceil(end_s * sample_rate_hz)))
+        if end_s * sample_rate_hz > samples.size or last - first < 1:
+            raise ValueError("complete frame does not fit inside the supplied complex samples")
+        levels[index] = complex(
+            float(np.median(samples[first:last].real)),
+            float(np.median(samples[first:last].imag)),
+        )
+    return levels
+
+
+def _known_symbol_separation(levels: np.ndarray, bits: np.ndarray,
+                              threshold: float | None = None) -> dict[str, Any]:
+    values = np.asarray(levels, dtype=np.float64).reshape(-1)
+    if (values.size != bits.size or values.size < 2 or not np.isfinite(values).all()
+            or np.any(bits > 1) or not np.any(bits == 0) or not np.any(bits == 1)):
+        raise ValueError("finite symbol values must match the known binary sequence")
+    marks = values[bits == 1]
+    spaces = values[bits == 0]
+    mark_median = float(np.median(marks))
+    space_median = float(np.median(spaces))
+    mark_mean = float(np.mean(marks))
+    space_mean = float(np.mean(spaces))
+    mark_variance = float(np.var(marks, ddof=1)) if marks.size > 1 else 0.0
+    space_variance = float(np.var(spaces, ddof=1)) if spaces.size > 1 else 0.0
+    pooled = math.sqrt((mark_variance + space_variance) / 2.0)
+    decision = ((mark_median + space_median) / 2.0 if threshold is None else float(threshold))
+    return {
+        "mark_median": mark_median,
+        "space_median": space_median,
+        "mark_mean": mark_mean,
+        "space_mean": space_mean,
+        "mark_minus_space_median": mark_median - space_median,
+        "pooled_standard_deviation": pooled,
+        "d_prime_in_sample": (mark_mean - space_mean) / pooled if pooled > 0 else None,
+        "threshold": decision,
+        "classification_accuracy_in_sample": float(np.mean((values > decision) == bits)),
+        "sampled_symbol_levels": values.tolist(),
+    }
+
+
+def complex_vector_separation(active_iq: np.ndarray, radio_off_iq: np.ndarray,
+                              active_rate_hz: float, radio_off_rate_hz: float,
+                              frame_start_s: float, symbol_duration_s: float,
+                              bits: Iterable[int]) -> dict[str, Any]:
+    """Fit and measure an in-sample complex ASK direction using known active bits."""
+    active = np.asarray(active_iq, dtype=np.complex128).reshape(-1)
+    radio_off = np.asarray(radio_off_iq, dtype=np.complex128).reshape(-1)
+    bit_values = _binary_bit_array(bits, minimum=2)
+    if (not np.isfinite(active.real).all() or not np.isfinite(active.imag).all()
+            or not np.isfinite(radio_off.real).all() or not np.isfinite(radio_off.imag).all()
+            or not np.any(bit_values == 0) or not np.any(bit_values == 1)):
+        raise ValueError("finite active/off complex samples and known binary bits are required")
+    dc = complex(float(np.mean(radio_off.real)), float(np.mean(radio_off.imag)))
+    active_levels = _symbol_complex_medians(
+        active - dc, active_rate_hz, frame_start_s, symbol_duration_s, bit_values,
+    )
+    off_levels = _symbol_complex_medians(
+        radio_off - dc, radio_off_rate_hz, frame_start_s, symbol_duration_s, bit_values,
+    )
+    mark_centroid = complex(np.mean(active_levels[bit_values == 1]))
+    space_centroid = complex(np.mean(active_levels[bit_values == 0]))
+    delta = mark_centroid - space_centroid
+    magnitude = abs(delta)
+    if magnitude <= 1e-30:
+        return {
+            "result": "INCONCLUSIVE",
+            "reason": "active mark and space centroids are indistinguishable",
+            "radio_off_mean_removed": {"i": dc.real, "q": dc.imag},
+        }
+    unit = delta / magnitude
+    active_projection = np.real(active_levels * np.conj(unit))
+    off_projection = np.real(off_levels * np.conj(unit))
+    active_stats = _known_symbol_separation(active_projection, bit_values)
+    off_stats = _known_symbol_separation(off_projection, bit_values, active_stats["threshold"])
+    return {
+        "result": "EXPLORATORY",
+        "timing_source": "independent E4 timing estimate",
+        "direction_source": "known active-frame bit labels; in-sample phase fit",
+        "radio_off_mean_removed": {"i": dc.real, "q": dc.imag},
+        "mark_centroid_after_off_mean_removal": {
+            "i": mark_centroid.real, "q": mark_centroid.imag,
+        },
+        "space_centroid_after_off_mean_removal": {
+            "i": space_centroid.real, "q": space_centroid.imag,
+        },
+        "mark_minus_space_vector": {
+            "i": delta.real,
+            "q": delta.imag,
+            "magnitude": magnitude,
+            "phase_degrees": float(np.angle(delta, deg=True)),
+        },
+        "active_projection": active_stats,
+        "radio_off_projection_same_frame_timing": off_stats,
+        "scope": "The phase and threshold are fitted from these known active bits; this is not a receiver or held-out decoder result.",
     }
 
 
@@ -321,6 +444,15 @@ def analyze_iq_e4_pair(active_capture: str | Path, baseline_capture: str | Path,
                 }
             except ValueError as exc:
                 symbol_metrics[name] = {"result": "INCONCLUSIVE", "reason": str(exc)}
+        try:
+            symbol_metrics["complex_vector_in_sample"] = complex_vector_separation(
+                iq_on, iq_off, active["sample_rate_hz"], baseline["sample_rate_hz"],
+                frame_start_s, symbol_duration_s, frame_bits,
+            )
+        except ValueError as exc:
+            symbol_metrics["complex_vector_in_sample"] = {
+                "result": "INCONCLUSIVE", "reason": str(exc),
+            }
 
     corrected_decodes = {}
     for name, dc in (("paired_off_mean_removed", baseline_dc_mean),
