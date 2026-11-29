@@ -21,7 +21,7 @@ from sdr8266.txcontrol import (CustomTxCaptureError, _decode_ask_metrics,
                                capture_custom_envelope_pilot,
                                capture_custom_toneburst_comparison,
                                operate_tx_fixture, test_active_estop)
-from sdr8266.ask import FIXED_FRAME, synthesize_ask_capture
+from sdr8266.ask import ASK_FRAME_PROFILES, FIXED_FRAME, synthesize_ask_capture
 
 
 def tx_info(radio="off"):
@@ -101,6 +101,19 @@ class FakeSerial:
                 b"sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 "
                 b"apwr_code=32 analog_scale_return_code=0 "
                 b"measured_rf_power=false\r\n")
+        elif payload in {
+            b"TX START ASK_LEVEL_FRAME PROFILE 1\n",
+            b"TX START ASK_LEVEL_FRAME PROFILE 2\n",
+        }:
+            profile_id = int(payload.decode("ascii").split()[-1])
+            frame_hex = ASK_FRAME_PROFILES[profile_id].hex()
+            self.replies.insert(0, (
+                f"TX_STARTING mode=fixed-ask-frame frame_profile_id={profile_id} "
+                f"frame_hex={frame_hex} bits=40 symbol_ms=30 ask_mark=32 ask_space=63 "
+                "space_gate=on gate=ASK max_symbol_lateness_us=500 "
+                "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 "
+                "apwr_code=32 analog_scale_return_code=0 measured_rf_power=false\r\n"
+            ).encode("ascii"))
 
     def readline(self):
         return self.replies.pop(0) if self.replies else b""
@@ -575,6 +588,87 @@ class TxControlTests(unittest.TestCase):
         self.assertNotIn(b"TX START ASK_FRAME\n", fake.writes)
         self.assertNotIn(b"TX START\n", fake.writes)
         self.assertIn(b"TX ARM LOW_POWER_ISM_2412\n", fake.writes)
+
+    def test_ask_profile_one_requires_016_and_decodes_its_sequence_payload_and_crc(self):
+        frame_stop = (
+            b"TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+            b"gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+            b"wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+            b"previous_active=1 previous_gate_active=1 tx_mode=fixed-ask-frame "
+            b"frame_profile_id=1 frame_bits_started=40 frame_symbol_updates=39 "
+            b"frame_max_symbol_lateness_us=200\r\n"
+        )
+        fake = FakeSerial([
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed\r\n",
+            frame_stop,
+        ], info={
+            **tx_info(),
+            "version": "0.1.16",
+            "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2",
+        })
+        frame = ASK_FRAME_PROFILES[1]
+
+        def capture(*_args, **kwargs):
+            prefix = Path(kwargs["output_prefix"])
+            after_capture_request = kwargs.get("after_capture_request")
+            iq = (synthesize_ask_capture(35700.0, amplitude=0.0, noise_rms=0.0005, seed=83)
+                  if after_capture_request is None else None)
+            if after_capture_request is not None:
+                after_capture_request()
+                iq = synthesize_ask_capture(
+                    35700.0, frame=frame, noise_rms=0.003, seed=84,
+                )
+            write_cf32(append_suffix(prefix, ".cf32"), iq, 35700.0, {
+                "sample_rate_hz": 35700.0,
+                "duration_s": len(iq) / 35700.0,
+                "scale": "dimensionless",
+            })
+            return {
+                "result": "PASS",
+                "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
+                "scope": "synthetic mock IQ_EST capture",
+            }
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake), \
+             patch("sdr8266.txcontrol.capture_rx", side_effect=capture):
+            receipt = capture_custom_ask_frame(
+                "COM24", "COM21", "Board B", "Board A", Path(temp) / "ask-profile-1",
+                repeats=1, frame_profile_id=1,
+            )
+            active_capture = json.loads(
+                append_suffix(Path(temp) / "ask-profile-1-active-01", ".capture.json")
+                .read_text(encoding="utf-8")
+            )
+
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["frame_profile_id"], 1)
+        self.assertEqual(receipt["frame_profile_name"], "sequence-2-payload-3c")
+        self.assertEqual(receipt["fixed_frame_hex"], frame.hex())
+        self.assertEqual(receipt["decoded_payload_bytes"], [frame[1:].hex()])
+        self.assertEqual(receipt["active_decode_results"], ["PASS"])
+        self.assertIn(b"TX START ASK_LEVEL_FRAME PROFILE 1\n", fake.writes)
+        self.assertEqual(active_capture["ask_decode"]["expected_frame_hex"], frame.hex())
+
+    def test_nonzero_ask_profile_is_rejected_by_legacy_firmware_before_rx(self):
+        fake = FakeSerial(info={
+            **tx_info(),
+            "version": "0.1.15",
+            "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame",
+        })
+        with tempfile.TemporaryDirectory() as temp, \
+             patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake), \
+             patch("sdr8266.txcontrol.capture_rx") as capture:
+            with self.assertRaisesRegex(RuntimeError, "profiles 1 and 2 require TX firmware 0.1.16"):
+                capture_custom_ask_frame(
+                    "COM24", "COM21", "Board B", "Board A", Path(temp) / "ask-profile-1",
+                    repeats=1, frame_profile_id=1,
+                )
+        capture.assert_not_called()
+        self.assertEqual(fake.writes, [b"INFO\n"])
 
     def test_ask_frame_rejects_014_without_fixed_ook_capability_before_receiver_capture(self):
         fake = FakeSerial(info={

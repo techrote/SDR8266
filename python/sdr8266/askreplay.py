@@ -9,7 +9,12 @@ from typing import Any
 
 import numpy as np
 
-from .ask import FIXED_FRAME, decode_ask_envelope, decode_ask_frame
+from .ask import (
+    ASK_FRAME_PROFILE_NAMES,
+    decode_ask_envelope,
+    decode_ask_frame,
+    get_ask_frame_profile,
+)
 from .formats import read_cf32
 
 
@@ -26,13 +31,31 @@ def _read_hashed_neighbor(capture_path: Path, name: Any, digest: Any,
     return path, raw
 
 
-def replay_ask_capture(capture_receipt_path: str | Path) -> dict[str, Any]:
+def replay_ask_capture(capture_receipt_path: str | Path,
+                       expected_profile_id: int | None = None) -> dict[str, Any]:
     """Re-decode one saved capture without opening a serial port or touching hardware."""
     receipt_path = Path(capture_receipt_path).resolve()
     receipt_raw = receipt_path.read_bytes()
     capture = json.loads(receipt_raw)
     if capture.get("claim_class") != "PHYSICAL":
         raise ValueError("ASK physical replay requires a PHYSICAL RX capture receipt")
+    tx_config = capture.get("transmission_control", {}).get("configuration", {})
+    recorded_profile_id = tx_config.get("frame_profile_id")
+    if expected_profile_id is not None:
+        # Also validates the closed profile set and rejects bool/string IDs.
+        get_ask_frame_profile(expected_profile_id)
+        if recorded_profile_id is not None and expected_profile_id != recorded_profile_id:
+            raise ValueError("requested profile ID does not match capture transmission metadata")
+    profile_id = (recorded_profile_id if expected_profile_id is None
+                  else expected_profile_id)
+    if profile_id is None:
+        profile_id = 0
+    expected_frame = get_ask_frame_profile(profile_id)
+    recorded_frame = tx_config.get("frame_hex")
+    recorded_expected = (get_ask_frame_profile(recorded_profile_id)
+                         if recorded_profile_id is not None else expected_frame)
+    if recorded_frame is not None and recorded_frame.lower() != recorded_expected.hex():
+        raise ValueError("recorded ASK profile ID and frame bytes do not agree")
 
     cf32_path, cf32_raw = _read_hashed_neighbor(
         receipt_path, capture.get("complex_file"), capture.get("complex_sha256"), "CF32 input",
@@ -43,7 +66,9 @@ def replay_ask_capture(capture_receipt_path: str | Path) -> dict[str, Any]:
         raise ValueError("CF32 sample count does not match the capture receipt")
 
     decodes: dict[str, dict[str, Any]] = {
-        "complex_iq_magnitude": decode_ask_frame(iq, float(iq_metadata["sample_rate_hz"])),
+        "complex_iq_magnitude": decode_ask_frame(
+            iq, float(iq_metadata["sample_rate_hz"]), expected_frame=expected_frame,
+        ),
     }
     inputs: dict[str, dict[str, Any]] = {
         "capture_receipt": {
@@ -74,7 +99,7 @@ def replay_ask_capture(capture_receipt_path: str | Path) -> dict[str, Any]:
         if e4.size != int(e4_info.get("sample_count", -1)):
             raise ValueError("E4 sample count does not match the capture receipt")
         decodes["e4_raw_register"] = decode_ask_envelope(
-            e4, float(e4_info["sample_rate_hz_derived"]),
+            e4, float(e4_info["sample_rate_hz_derived"]), expected_frame=expected_frame,
         )
         inputs["e4u32"] = {
             "file": e4_path.name,
@@ -123,7 +148,14 @@ def replay_ask_capture(capture_receipt_path: str | Path) -> dict[str, Any]:
         "fixed_frame_decoding": frame_decoding,
         "frame_modulation": capture.get("transmission_control", {})
             .get("configuration", {}).get("frame_modulation", "UNKNOWN"),
-        "expected_frame_hex": FIXED_FRAME.hex(),
+        "frame_profile_id": profile_id,
+        "frame_profile_name": ASK_FRAME_PROFILE_NAMES[profile_id],
+        "profile_selection": (
+            "capture-transmission-metadata" if recorded_profile_id is not None else
+            "explicit-operator-override" if expected_profile_id is not None else
+            "default-profile-0"
+        ),
+        "expected_frame_hex": expected_frame.hex(),
         "selected_metric": selected_name,
         "selected_decode": selected,
         "all_decodes": decodes,

@@ -10,7 +10,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.ask import FIXED_FRAME, frame_bits
+from sdr8266.ask import ASK_FRAME_PROFILES, FIXED_FRAME, frame_bits
 from sdr8266.askreplay import replay_ask_capture
 from sdr8266.formats import write_cf32
 
@@ -20,7 +20,8 @@ def _sha(path: Path) -> str:
 
 
 class AskReplayTests(unittest.TestCase):
-    def _capture(self, root: Path) -> tuple[Path, Path]:
+    def _capture(self, root: Path, profile_id: int = 0) -> tuple[Path, Path]:
+        frame = ASK_FRAME_PROFILES[profile_id]
         prefix = root / "active-01"
         iq_path = prefix.with_suffix(".cf32")
         write_cf32(iq_path, np.zeros(4096, dtype=np.complex64), 1116.0, {
@@ -32,7 +33,7 @@ class AskReplayTests(unittest.TestCase):
         period = e4_rate * 0.030
         e4 = np.full(1024, 25_000, dtype="<u4")
         first = 170
-        for index, bit in enumerate(frame_bits()):
+        for index, bit in enumerate(frame_bits(frame)):
             start = first + round(index * period)
             stop = first + round((index + 1) * period)
             e4[start:stop] = 12_000_000 if bit else 25_000
@@ -66,22 +67,59 @@ class AskReplayTests(unittest.TestCase):
                 "sample_count": int(e4.size),
                 "sample_rate_hz_derived": e4_rate,
             },
+            "transmission_control": {
+                "configuration": {
+                    "frame_profile_id": profile_id,
+                    "frame_hex": frame.hex(),
+                },
+            },
         }, indent=2) + "\n", encoding="utf-8")
         return receipt_path, e4_path
 
-    def test_replay_decodes_crc_valid_e4_frame_and_never_accesses_hardware(self):
-        with tempfile.TemporaryDirectory() as temp:
-            capture_path, _ = self._capture(Path(temp))
-            replay = replay_ask_capture(capture_path)
-
+    def test_replay_decodes_each_allowlisted_crc_valid_profile_offline(self):
         self.assertEqual(FIXED_FRAME.hex(), "55d301a5f5")
+        for profile_id, frame in ASK_FRAME_PROFILES.items():
+            with self.subTest(profile_id=profile_id), tempfile.TemporaryDirectory() as temp:
+                capture_path, _ = self._capture(Path(temp), profile_id)
+                replay = replay_ask_capture(capture_path)
+
+            self.assertEqual(replay["result"], "PASS")
+            self.assertEqual(replay["capture_integrity"], "PASS")
+            self.assertEqual(replay["fixed_frame_decoding"], "PASS")
+            self.assertEqual(replay["selected_metric"], "e4_raw_register")
+            self.assertEqual(replay["selected_decode"]["decoded_bytes"], frame[1:].hex())
+            self.assertTrue(replay["selected_decode"]["crc_valid"])
+            self.assertEqual(replay["frame_profile_id"], profile_id)
+            self.assertEqual(replay["expected_frame_hex"], frame.hex())
+            self.assertFalse(replay["hardware_accessed"])
+
+    def test_replay_rejects_profile_id_frame_disagreement(self):
+        with tempfile.TemporaryDirectory() as temp:
+            capture_path, _ = self._capture(Path(temp), 1)
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            capture["transmission_control"]["configuration"]["frame_hex"] = FIXED_FRAME.hex()
+            capture_path.write_text(json.dumps(capture), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "profile ID and frame bytes"):
+                replay_ask_capture(capture_path)
+
+    def test_baseline_replay_accepts_explicit_profile_and_records_selection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            capture_path, _ = self._capture(Path(temp), 1)
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            capture.pop("transmission_control")
+            capture_path.write_text(json.dumps(capture), encoding="utf-8")
+            replay = replay_ask_capture(capture_path, expected_profile_id=1)
+
         self.assertEqual(replay["result"], "PASS")
-        self.assertEqual(replay["capture_integrity"], "PASS")
-        self.assertEqual(replay["fixed_frame_decoding"], "PASS")
-        self.assertEqual(replay["selected_metric"], "e4_raw_register")
-        self.assertEqual(replay["selected_decode"]["decoded_bytes"], "d301a5f5")
-        self.assertTrue(replay["selected_decode"]["crc_valid"])
-        self.assertFalse(replay["hardware_accessed"])
+        self.assertEqual(replay["frame_profile_id"], 1)
+        self.assertEqual(replay["profile_selection"], "explicit-operator-override")
+        self.assertEqual(replay["selected_decode"]["decoded_bytes"], ASK_FRAME_PROFILES[1][1:].hex())
+
+    def test_replay_rejects_override_conflicting_with_active_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            capture_path, _ = self._capture(Path(temp), 1)
+            with self.assertRaisesRegex(ValueError, "does not match capture transmission metadata"):
+                replay_ask_capture(capture_path, expected_profile_id=0)
 
     def test_replay_rejects_modified_e4_sample_file(self):
         with tempfile.TemporaryDirectory() as temp:

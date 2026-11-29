@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hash-check and replay one saved ESP8266 fixed-frame RX capture."""
+"""Hash-check and replay one saved ESP8266 ASK profile RX capture."""
 
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ def main() -> int:
                         help="saved physical .capture.json receipt")
     parser.add_argument("--output", type=Path, required=True,
                         help="new offline replay receipt; existing files are never overwritten")
+    parser.add_argument("--frame-id", type=int, choices=(0, 1, 2),
+                        help="expected fixed profile for a capture without TX metadata, such as an off baseline")
     args = parser.parse_args()
 
     capture = args.capture if args.capture.is_absolute() else ROOT / args.capture
@@ -28,7 +30,7 @@ def main() -> int:
     if output.exists():
         parser.error(f"refusing to overwrite existing replay receipt: {output}")
     try:
-        receipt = replay_ask_capture(capture)
+        receipt = replay_ask_capture(capture, expected_profile_id=args.frame_id)
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"replay failed: {exc}", file=sys.stderr)
         return 2

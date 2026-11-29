@@ -29,7 +29,7 @@ jobs:
           python tools/qualify_offline.py "dist\transmission-link.json"
       - name: Run multi-frame synthetic link campaign
         run: python tools/qualify_link_campaign.py --output-dir dist --receipt dist/link-campaign.json
-      - name: Run fixed OOK frame and CRC qualification
+      - name: Run fixed ASK frame-profile and CRC qualification
         run: python tools/qualify_ask_frame.py --output-dir dist/ask-frame --receipt dist/ask-frame-qualification.json
       - name: Run independent DSP impairment qualification
         run: python tools/qualify_dsp_impairments.py --output-dir "dist\dsp-independent" --receipt "dist\dsp-impairment-qualification.json"

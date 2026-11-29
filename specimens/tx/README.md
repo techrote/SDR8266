@@ -1,16 +1,27 @@
-# Bounded ESP8266 fixed-waveform specimen 0.1.15
+# Bounded ESP8266 fixed-waveform specimen 0.1.16
 
 This independent ESP8266 candidate keeps its radio off at reset. Physical
 operation requires an explicit arm command and one explicit start command. It
 supports a fixed four-pulse 2412 MHz toneburst (`TX START`), one fixed
 gated OOK frame (`TX START ASK_FRAME`), and a two-level amplitude-keyed frame
 (`TX START ASK_LEVEL_FRAME`) using previously characterized ASK scale codes 32
-and 63. Neither frame accepts an
-arbitrary frequency, tone code, ASK level, payload, or waveform.
+and 63. The ASK mode has three named, immutable frame profiles. Profiles 1
+and 2 use explicit commands `TX START ASK_LEVEL_FRAME PROFILE 1` and
+`TX START ASK_LEVEL_FRAME PROFILE 2`. No command accepts arbitrary bytes,
+frequency, tone code, ASK level, or waveform.
 
-The OOK frame is `55 d3 01 a5 f5`: an alternating preamble, sync byte, fixed
-sequence, fixed payload byte, and CRC-8/ATM over the sync, sequence, and payload.
-It sends 40 bits at 33.33 bit/s for 1.2 s, with each symbol held for 30 ms.
+The fixed frame profiles are:
+
+| Profile ID | Command | Bytes | Sequence | Payload |
+|---:|---|---|---:|---:|
+| 0 | `TX START ASK_LEVEL_FRAME` | `55 d3 01 a5 f5` | `01` | `a5` |
+| 1 | `TX START ASK_LEVEL_FRAME PROFILE 1` | `55 d3 02 3c 0c` | `02` | `3c` |
+| 2 | `TX START ASK_LEVEL_FRAME PROFILE 2` | `55 d3 03 96 46` | `03` | `96` |
+
+Each contains an alternating preamble, sync byte, fixed sequence and payload,
+and CRC-8/ATM over the sync, sequence and payload. All send 40 bits at
+33.33 bit/s for 1.2 s, with each symbol held for 30 ms. The fixed OOK frame
+remains profile 0 only.
 Logic 1 opens the tone gate at digital ASK code 63; logic 0 closes the gate.
 These register inputs are experimental settings, not calibrated RF power or
 dBm.
@@ -41,7 +52,10 @@ the same early shutdown sequence.
 The four-pulse toneburst retains its separate 100 ms hard stop.
 
 The host decoder searches a bounded symbol-clock range, requires the fixed
-preamble and sync, and validates the fixed payload and CRC. Run deterministic
+preamble, allows at most one measured sync-bit error, and then validates the
+selected profile's sequence, payload and CRC before reporting a frame pass.
+The `tx-ask-link --frame-id {0,1,2}` option selects only those fixed
+profiles; nonzero IDs require firmware 0.1.16. Run deterministic
 synthetic qualification with `python tools/qualify_ask_frame.py`; it uses no
 radio hardware. The physical experiment is available through
 `python tools/sdr8266.py tx-ask-link` and captures finite IQ_EST data from the

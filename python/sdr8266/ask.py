@@ -32,7 +32,35 @@ def crc8(data: bytes) -> int:
 
 
 FIXED_FRAME = _FRAME_PREFIX + bytes((crc8(_FRAME_PREFIX[1:]),))
+
+
+def _build_profile_frame(sequence: int, payload: int) -> bytes:
+    crc_input = bytes((SYNC_WORD, sequence, payload))
+    return bytes((TRAINING_PREAMBLE, SYNC_WORD, sequence, payload, crc8(crc_input)))
+# Closed set of wire frames implemented by TX specimen 0.1.16. Keep profile 0
+# byte-for-byte compatible with 0.1.15; the later profiles differ in sequence
+# and payload so a receiver must decode those fields rather than only detect ASK.
+ASK_FRAME_PROFILES: dict[int, bytes] = {
+    0: FIXED_FRAME,
+    1: _build_profile_frame(0x02, 0x3C),
+    2: _build_profile_frame(0x03, 0x96),
+}
+ASK_FRAME_PROFILE_NAMES = {
+    0: "sequence-1-payload-a5",
+    1: "sequence-2-payload-3c",
+    2: "sequence-3-payload-96",
+}
 FRAME_DURATION_S = len(FIXED_FRAME) * 8 * SYMBOL_DURATION_S
+
+
+def get_ask_frame_profile(profile_id: int) -> bytes:
+    """Return one of the firmware's fixed ASK profiles; reject all other IDs."""
+    if isinstance(profile_id, bool) or not isinstance(profile_id, int):
+        raise ValueError("ASK frame profile ID must be an integer in 0..2")
+    try:
+        return ASK_FRAME_PROFILES[profile_id]
+    except KeyError as exc:
+        raise ValueError("ASK frame profile ID must be one of 0, 1, or 2") from exc
 
 
 def byte_bits(value: int) -> list[int]:
@@ -60,7 +88,8 @@ def _crc8_many(prefix: np.ndarray) -> np.ndarray:
     return values
 
 
-def decode_ask_frame(iq: np.ndarray, sample_rate_hz: float) -> dict[str, Any]:
+def decode_ask_frame(iq: np.ndarray, sample_rate_hz: float,
+                     expected_frame: bytes = FIXED_FRAME) -> dict[str, Any]:
     """Decode a fixed OOK/ASK frame from complex IQ magnitude and CRC-8."""
     samples = np.asarray(iq, dtype=np.complex128).reshape(-1)
     if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
@@ -69,22 +98,34 @@ def decode_ask_frame(iq: np.ndarray, sample_rate_hz: float) -> dict[str, Any]:
         raise ValueError("I/Q input must contain at least 64 finite complex samples")
     return _decode_ask_envelope(
         np.abs(samples), sample_rate_hz, metric_source="complex_iq_magnitude",
+        expected_frame=expected_frame,
     )
 
 
-def decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float) -> dict[str, Any]:
+def decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
+                        expected_frame: bytes = FIXED_FRAME) -> dict[str, Any]:
     """Decode the same fixed ASK frame from real-valued amplitude/energy samples."""
     values = np.asarray(envelope, dtype=np.float64).reshape(-1)
     if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
         raise ValueError("sample_rate_hz must be finite and positive")
     if values.size < 64 or not np.isfinite(values).all():
         raise ValueError("envelope input must contain at least 64 finite samples")
-    return _decode_ask_envelope(values, sample_rate_hz, metric_source="real_envelope")
+    return _decode_ask_envelope(
+        values, sample_rate_hz, metric_source="real_envelope", expected_frame=expected_frame,
+    )
 
 
 def _decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
-                         metric_source: str) -> dict[str, Any]:
+                         metric_source: str, expected_frame: bytes = FIXED_FRAME) -> dict[str, Any]:
     """Bounded clock search with threshold learned from the known preamble and sync."""
+
+    if not isinstance(expected_frame, bytes) or len(expected_frame) != 5:
+        raise ValueError("expected_frame must be a fixed five-byte frame")
+    if expected_frame[0] != TRAINING_PREAMBLE or expected_frame[1] != SYNC_WORD:
+        raise ValueError("expected_frame must use the fixed preamble and sync word")
+    if crc8(expected_frame[1:4]) != expected_frame[4]:
+        raise ValueError("expected_frame must have a valid CRC-8/ATM")
+    expected_sequence, expected_payload = expected_frame[2:4]
 
     nominal_period = sample_rate_hz * SYMBOL_DURATION_S
     sync = np.asarray(byte_bits(SYNC_WORD), dtype=np.uint8)
@@ -145,7 +186,10 @@ def _decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
                 < (best_sync["sync_errors"], -best_sync["quality"], -best_sync["contrast_relative"])):
             best_sync = candidate
 
-        sync_valid = usable[sync_errors[usable] == 0]
+        # Keep one measured sync-bit error eligible for the stronger downstream
+        # sequence/payload/CRC checks. The sync word is fixed and used as the
+        # CRC input; payload/profile identity and CRC must still match exactly.
+        sync_valid = usable
         if sync_valid.size == 0:
             continue
         tail_bits = (levels[sync_valid, 8:] > threshold[sync_valid, None]).astype(np.uint8)
@@ -163,7 +207,7 @@ def _decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
             candidate = {
                 "sync_start_sample": int(starts[source_index]),
                 "period_samples": float(period),
-                "sync_errors": 0,
+                "sync_errors": int(sync_errors[source_index]),
                 "preamble_errors": 0,
                 "contrast_relative": float(contrast[source_index]),
                 "threshold_relative": float(threshold[source_index]),
@@ -174,19 +218,26 @@ def _decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
                 "decoded_bytes": bytes((SYNC_WORD, *[int(v) for v in decoded])).hex(),
                 "level_rows": levels[source_index].copy(),
             }
-            candidate["fixed_frame_match"] = (
-                candidate["sequence"] == FIXED_SEQUENCE
-                and candidate["payload_byte"] == FIXED_PAYLOAD
+            candidate["expected_frame_match"] = (
+                candidate["sequence"] == expected_sequence
+                and candidate["payload_byte"] == expected_payload
             )
+            # Preserve the earlier receipt key while its meaning is now the
+            # explicitly requested fixed profile rather than profile 0 only.
+            candidate["fixed_frame_match"] = candidate["expected_frame_match"]
             valid_candidates.append(candidate)
 
     if valid_candidates:
-        matching_candidates = [item for item in valid_candidates if item["fixed_frame_match"]]
+        matching_candidates = [item for item in valid_candidates if item["expected_frame_match"]]
         selected = max(matching_candidates or valid_candidates,
                        key=lambda item: (item["quality"], item["contrast_relative"]))
-        result = "PASS" if selected["fixed_frame_match"] else "INCONCLUSIVE"
-        reason = ("fixed sync, sequence, payload and CRC-8 decoded" if result == "PASS"
-                  else "CRC-valid frame found, but it does not match the fixed test payload")
+        result = "PASS" if selected["expected_frame_match"] else "INCONCLUSIVE"
+        if result == "PASS" and selected["sync_errors"] == 1:
+            reason = "fixed profile and CRC-8 decoded with one measured sync-bit error"
+        elif result == "PASS":
+            reason = "fixed sync, sequence, payload and CRC-8 decoded"
+        else:
+            reason = "CRC-valid frame found, but it does not match the expected fixed profile"
     elif best_sync is not None:
         selected = best_sync
         result = "INCONCLUSIVE"
@@ -219,7 +270,7 @@ def _decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
     return {
         "result": result,
         "frame_detected": True,
-        "crc_valid": result == "PASS",
+        "crc_valid": "crc8" in selected,
         "reason": reason,
         "frame_start_sample_estimate": float(frame_start),
         "sync_start_sample": sync_start,
@@ -230,6 +281,8 @@ def _decode_ask_envelope(envelope: np.ndarray, sample_rate_hz: float,
         "sequence": selected.get("sequence"),
         "payload_byte": selected.get("payload_byte"),
         "fixed_frame_match": selected.get("fixed_frame_match", False),
+        "expected_frame_match": selected.get("expected_frame_match", False),
+        "expected_frame_hex": expected_frame.hex(),
         "crc8": selected.get("crc8"),
         "decoded_bytes": selected.get("decoded_bytes"),
         "period_samples": period,

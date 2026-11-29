@@ -42,6 +42,10 @@ dist/tx-0.1.14/*
 dist/tx-0.1.15/*
 !dist/tx-0.1.15/SHA256SUMS.txt
 !dist/tx-0.1.15/sdr8266-tx-fixed-2412-0.1.15.bin
+!dist/tx-0.1.16/
+dist/tx-0.1.16/*
+!dist/tx-0.1.16/SHA256SUMS.txt
+!dist/tx-0.1.16/sdr8266-tx-fixed-2412-0.1.16.bin
 # Checked-in build receipts are evidence, not local compiler output.
 !evidence/build/
 !evidence/build/*.json

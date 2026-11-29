@@ -485,6 +485,7 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
             sample_count=args.samples,
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
+            frame_profile_id=args.frame_id,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -1025,13 +1026,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     tx_ask = sub.add_parser(
         "tx-ask-link",
-        help="send one fixed 1.2 s 2412 MHz ASK/OOK frame and decode the peer ESP8266 IQ_EST capture",
+        help="send one allowlisted fixed 1.2 s 2412 MHz ASK/OOK profile and decode peer ESP8266 IQ_EST",
     )
     tx_ask.add_argument("--board", choices=("A", "B"), required=True,
                         help="receiver board; it must differ from --source-board")
     tx_ask.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_ask.add_argument("--source-board", choices=("A", "B"), required=True,
-        help="source board running compatible fixed-waveform firmware 0.1.11, 0.1.12, 0.1.14 or 0.1.15")
+        help="source board running compatible fixed-waveform firmware 0.1.11 through 0.1.16")
     tx_ask.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_ask.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_ask.add_argument("--samples", type=_rx_sample_count, default=4096,
@@ -1041,6 +1042,8 @@ def build_parser() -> argparse.ArgumentParser:
     tx_ask.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                         default="sp8esa-rf0-vga0",
                         help="receiver gain mode for matched off/on captures")
+    tx_ask.add_argument("--frame-id", type=int, choices=(0, 1, 2), default=0,
+                        help="fixed firmware profile: 0=seq1/A5, 1=seq2/3C, 2=seq3/96")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
 

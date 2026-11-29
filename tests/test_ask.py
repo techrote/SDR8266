@@ -9,6 +9,8 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.ask import (  # noqa: E402
     FIXED_FRAME,
+    ASK_FRAME_PROFILES,
+    ASK_FRAME_PROFILE_NAMES,
     FRAME_DURATION_S,
     HARD_TX_WINDOW_MS,
     SYMBOL_DURATION_S,
@@ -18,6 +20,7 @@ from sdr8266.ask import (  # noqa: E402
     decode_ask_envelope,
     decode_ask_frame,
     frame_bits,
+    get_ask_frame_profile,
     synthesize_ask_capture,
 )
 
@@ -31,6 +34,43 @@ class AskTests(unittest.TestCase):
         self.assertAlmostEqual(SYMBOL_RATE_BPS, 100.0 / 3.0)
         self.assertAlmostEqual(FRAME_DURATION_S, 1.2)
         self.assertLess(FRAME_DURATION_S * 1000, HARD_TX_WINDOW_MS)
+
+    def test_allowlisted_profiles_have_independent_crc_and_decode(self):
+        self.assertEqual(
+            {key: value.hex() for key, value in ASK_FRAME_PROFILES.items()},
+            {0: "55d301a5f5", 1: "55d3023c0c", 2: "55d3039646"},
+        )
+        self.assertEqual(set(ASK_FRAME_PROFILE_NAMES), {0, 1, 2})
+        for profile_id, frame in ASK_FRAME_PROFILES.items():
+            with self.subTest(profile_id=profile_id):
+                iq = synthesize_ask_capture(35700.0, frame=frame, noise_rms=0.002)
+                result = decode_ask_frame(iq, 35700.0, expected_frame=frame)
+                self.assertEqual(result["result"], "PASS", result)
+                self.assertTrue(result["crc_valid"])
+                self.assertTrue(result["expected_frame_match"])
+                self.assertEqual(result["decoded_bytes"], frame[1:].hex())
+
+    def test_crc_valid_other_profile_is_not_a_match_but_crc_stays_valid(self):
+        iq = synthesize_ask_capture(35700.0, frame=ASK_FRAME_PROFILES[1], noise_rms=0.001)
+        result = decode_ask_frame(iq, 35700.0, expected_frame=FIXED_FRAME)
+        self.assertEqual(result["result"], "INCONCLUSIVE")
+        self.assertTrue(result["crc_valid"])
+        self.assertFalse(result["expected_frame_match"])
+
+    def test_one_measured_sync_bit_error_can_pass_only_with_exact_profile_and_crc(self):
+        frame = ASK_FRAME_PROFILES[0]
+        observed = bytes((frame[0], frame[1] ^ 0x01, *frame[2:]))
+        iq = synthesize_ask_capture(35700.0, frame=observed, noise_rms=0.0005)
+        result = decode_ask_frame(iq, 35700.0, expected_frame=frame)
+        self.assertEqual(result["result"], "PASS", result)
+        self.assertTrue(result["crc_valid"])
+        self.assertTrue(result["expected_frame_match"])
+        self.assertEqual(result["sync_errors"], 1)
+
+    def test_profile_lookup_fails_closed(self):
+        for profile_id in (-1, 3, True, "1"):
+            with self.subTest(profile_id=profile_id), self.assertRaises(ValueError):
+                get_ask_frame_profile(profile_id)
 
     def test_zero_symbols_gate_carrier_off(self):
         iq = synthesize_ask_capture(

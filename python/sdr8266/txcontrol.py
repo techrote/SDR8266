@@ -14,8 +14,9 @@ import serial
 
 from .artifacts import append_suffix
 from .formats import read_cf32
-from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
-                  decode_ask_envelope, decode_ask_frame)
+from .ask import (ASK_FRAME_PROFILE_NAMES, ASK_FRAME_PROFILES, FIXED_FRAME,
+                  FRAME_DURATION_S, SYMBOL_RATE_BPS, decode_ask_envelope,
+                  decode_ask_frame, get_ask_frame_profile)
 from .rxwire import (MAX_RX_PLL_OFFSET_UNITS, RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED,
                      RX_PLL_OFFSET_UNIT_HZ, RxCaptureAttemptError, capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
@@ -81,12 +82,16 @@ def _shutdown_response_passed(line: str) -> bool:
     return line.startswith(_STOP_PREFIX) and _shutdown_fields_passed(line)
 
 
-def _frame_completion_passed(line: str, expected_mode: str = "fixed-ook-frame") -> bool:
+def _frame_completion_passed(line: str, expected_mode: str = "fixed-ook-frame",
+                             expected_profile_id: int | None = None) -> bool:
     if not (line.startswith(_FRAME_STOP_PREFIX) and _shutdown_fields_passed(line)):
         return False
     fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
     try:
+        profile_matches = (expected_profile_id is None
+                           or fields.get("frame_profile_id") == str(expected_profile_id))
         return (fields.get("tx_mode") == expected_mode
+                and profile_matches
                 and fields.get("previous_active") == "1"
                 and fields.get("previous_gate_active") == "1"
                 and fields.get("frame_bits_started") == "40"
@@ -174,6 +179,7 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.13"),
                 ("sdr8266-tx-fixed-2412", "0.1.14"),
                 ("sdr8266-tx-fixed-2412", "0.1.15"),
+                ("sdr8266-tx-fixed-2412", "0.1.16"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -192,6 +198,7 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
             ("sdr8266-tx-fixed-2412", "0.1.13"),
             ("sdr8266-tx-fixed-2412", "0.1.14"),
             ("sdr8266-tx-fixed-2412", "0.1.15"),
+            ("sdr8266-tx-fixed-2412", "0.1.16"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
@@ -232,12 +239,13 @@ def _capture_metrics(prefix: Path) -> dict[str, float]:
 
 
 def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
-                        prefix: Path, capture_receipt: dict[str, Any]
+                        prefix: Path, capture_receipt: dict[str, Any],
+                        expected_frame: bytes = FIXED_FRAME,
                         ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """Decode IQ magnitude and, when present, the independently stored E4 series."""
     decodes = {
         "complex_iq_magnitude": decode_ask_frame(
-            iq, float(iq_metadata["sample_rate_hz"])
+            iq, float(iq_metadata["sample_rate_hz"]), expected_frame=expected_frame,
         )
     }
     e4_receipt = capture_receipt.get("e4_series")
@@ -257,7 +265,8 @@ def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
         if e4_metadata.get("raw_sha256") != e4_receipt.get("raw_sha256"):
             raise ValueError("E4 ASK sidecar raw hash does not match the capture receipt")
         decodes["e4_raw_register"] = decode_ask_envelope(
-            e4_values, float(e4_receipt["sample_rate_hz_derived"])
+            e4_values, float(e4_receipt["sample_rate_hz_derived"]),
+            expected_frame=expected_frame,
         )
 
     candidates = [
@@ -824,8 +833,9 @@ def capture_custom_ask_frame(
     sample_count: int = 4096,
     receiver_window_k: int = 10,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
+    frame_profile_id: int = 0,
 ) -> dict[str, Any]:
-    """Send only the fixed 1.2 s 2412 MHz OOK frame and decode receiver IQ_EST."""
+    """Send one allowlisted 1.2 s 2412 MHz fixed frame and decode receiver IQ_EST."""
     if source_alias.casefold() == receiver_alias.casefold():
         raise ValueError("TX source and receiver must use distinct board aliases")
     if source_port.casefold() == receiver_port.casefold():
@@ -838,6 +848,8 @@ def capture_custom_ask_frame(
         raise ValueError("receiver window k must be in 8..12")
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
+    expected_frame = get_ask_frame_profile(frame_profile_id)
+    frame_profile_name = ASK_FRAME_PROFILE_NAMES[frame_profile_id]
 
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".ask-link.json")
@@ -884,17 +896,42 @@ def capture_custom_ask_frame(
             start_command = _ASK_START_COMMAND
             start_prefix = _ASK_START_PREFIX
         elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.15"):
+            if frame_profile_id != 0:
+                raise RuntimeError("ASK frame profiles 1 and 2 require TX firmware 0.1.16")
             if "fixed-ask-frame" not in capabilities:
                 raise RuntimeError("TX fixed-waveform firmware 0.1.15 does not advertise fixed-ask-frame")
             frame_modulation = "ASK"
             frame_tx_mode = "fixed-ask-frame"
             start_command = _ASK_LEVEL_START_COMMAND
             start_prefix = _ASK_LEVEL_START_PREFIX
+            completion_profile_id = None
+        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.16"):
+            required_capabilities = {"fixed-ask-frame", "fixed-ask-frame-profiles-0-1-2"}
+            if not required_capabilities.issubset(capabilities):
+                raise RuntimeError("TX fixed-waveform firmware 0.1.16 does not advertise all fixed ASK profiles")
+            frame_modulation = "ASK"
+            frame_tx_mode = "fixed-ask-frame"
+            start_command = (
+                _ASK_LEVEL_START_COMMAND if frame_profile_id == 0 else
+                f"TX START ASK_LEVEL_FRAME PROFILE {frame_profile_id}\n".encode("ascii")
+            )
+            start_prefix = (
+                f"TX_STARTING mode=fixed-ask-frame frame_profile_id={frame_profile_id} "
+                f"frame_hex={expected_frame.hex()} bits=40 symbol_ms=30 "
+                "ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
+                "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
+                "analog_scale_return_code="
+            )
+            completion_profile_id = frame_profile_id
         else:
             raise RuntimeError(
                 "fixed frame experiment requires supported TX 0.1.11/0.1.12 OOK, "
-                "TX 0.1.14 fixed-ook-frame, or TX 0.1.15 fixed-ask-frame capability"
+                "TX 0.1.14 fixed-ook-frame, TX 0.1.15 profile-0 ASK, or TX 0.1.16 fixed ASK profiles"
             )
+        if tx_identity != ("sdr8266-tx-fixed-2412", "0.1.16"):
+            completion_profile_id = None
+        if frame_profile_id != 0 and frame_modulation != "ASK":
+            raise RuntimeError("nonzero ASK profiles are unavailable in legacy OOK firmware")
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
@@ -921,6 +958,7 @@ def capture_custom_ask_frame(
             baseline_iq, baseline_meta = read_cf32(append_suffix(baseline_prefix, ".cf32"))
             baseline["ask_decode"], baseline["ask_decodes"] = _decode_ask_metrics(
                 baseline_iq, baseline_meta, baseline_prefix, baseline,
+                expected_frame=expected_frame,
             )
             baseline["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
             append_suffix(baseline_prefix, ".capture.json").write_text(
@@ -957,7 +995,9 @@ def capture_custom_ask_frame(
                     "tone_gate": ("enabled for marks; disabled for spaces"
                                   if frame_modulation == "OOK" else "enabled for both symbols"),
                     "space_is_attenuated_carrier": frame_modulation == "ASK",
-                    "frame_hex": FIXED_FRAME.hex(),
+                    "frame_profile_id": frame_profile_id,
+                    "frame_profile_name": frame_profile_name,
+                    "frame_hex": expected_frame.hex(),
                     "symbol_rate_bps": SYMBOL_RATE_BPS,
                     "symbol_duration_s": FRAME_DURATION_S / 40,
                     "frame_duration_s": FRAME_DURATION_S,
@@ -1007,7 +1047,7 @@ def capture_custom_ask_frame(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
                     window_k=receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} fixed 2412 MHz {frame_modulation} frame {FIXED_FRAME.hex()}; "
+                        f"{source_alias} fixed 2412 MHz {frame_modulation} frame {expected_frame.hex()}; "
                         f"40 bits at {SYMBOL_RATE_BPS:g} bit/s; 1.2 s bounded frame; "
                         "owner-authorized 2.4 GHz ISM experiment"
                     ),
@@ -1024,6 +1064,7 @@ def capture_custom_ask_frame(
                             source_ser, 0.5, "TX_STOPPED ")
                         source_control["frame_complete_verified"] = _frame_completion_passed(
                             source_control["frame_stop_response"], frame_tx_mode,
+                            completion_profile_id,
                         )
                         if not _shutdown_fields_passed(source_control["frame_stop_response"]):
                             source_control["estop_command_sent"] = True
@@ -1053,6 +1094,7 @@ def capture_custom_ask_frame(
             active_iq, active_meta = read_cf32(append_suffix(active_prefix, ".cf32"))
             active_receipt["ask_decode"], active_receipt["ask_decodes"] = _decode_ask_metrics(
                 active_iq, active_meta, active_prefix, active_receipt,
+                expected_frame=expected_frame,
             )
             active_receipt["transmission_control"] = source_control
             active_receipt["receipt_file"] = _evidence_path(append_suffix(active_prefix, ".capture.json"))
@@ -1099,7 +1141,9 @@ def capture_custom_ask_frame(
         "receiver_channel": 1,
         "source_channel": 1,
         "source_center_frequency_hz": 2_412_000_000,
-        "fixed_frame_hex": FIXED_FRAME.hex(),
+        "frame_profile_id": frame_profile_id,
+        "frame_profile_name": frame_profile_name,
+        "fixed_frame_hex": expected_frame.hex(),
         "symbol_rate_bps": SYMBOL_RATE_BPS,
         "frame_duration_s": FRAME_DURATION_S,
         "receiver_sample_count": sample_count,
