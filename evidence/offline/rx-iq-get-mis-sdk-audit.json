@@ -1,0 +1,49 @@
+{
+  "schema": "sdr8266-rx-iq-get-mis-sdk-audit-v1",
+  "claim_class": "LOCAL-SDK-BINARY-INSPECTION",
+  "created_utc": "2026-11-29T12:06:00Z",
+  "hardware_accessed": false,
+  "result": "PASS",
+  "scope": "Static inspection of the exact PlatformIO Arduino ESP8266 core SDK archive selected by the specimen's default configuration. No device was connected, reset, flashed, or operated.",
+  "source": {
+    "framework": "framework-arduinoespressif8266@3.30102.0",
+    "arduino_core": "3.1.2",
+    "platform": "espressif8266@4.2.1",
+    "sdk_variant": "NONOSDK22x_190703",
+    "sdk_release": "2.2.1+100 (190703)",
+    "archive": "framework-arduinoespressif8266/tools/sdk/lib/NONOSDK22x_190703/libphy.a",
+    "archive_sha256": "6320879d112258c817c0e9825b9c19a15b8f4711448feb89b4d8fd29e48780e5"
+  },
+  "symbol": {
+    "name": "ram_rxiq_get_mis",
+    "definition_member": "phy_chip_v6_cal.o",
+    "object_offset_hex": "0x1d54",
+    "size_bytes": 458,
+    "referencing_member": "phy_chip_v6.o",
+    "reference_kind": "R_XTENSA_32 data relocation; no direct symbol call was observed in this member"
+  },
+  "static_findings": {
+    "reads_mmio_addresses": [
+      "0x60000580",
+      "0x60000584",
+      "0x60000588",
+      "0x6000058C"
+    ],
+    "first_register_argument": "a2 is reduced by two and used as an arithmetic right-shift count",
+    "sixth_register_argument": "a7 is used as a pointer for two one-byte stores",
+    "other_operations": [
+      "64-bit multiply and divide helper calls",
+      "additional register-argument-dependent value selection",
+      "a conditional diagnostic print path"
+    ]
+  },
+  "unresolved": [
+    "complete source-level function prototype",
+    "meanings and units of all inputs and output bytes",
+    "PHY function-table slot and ROM/runtime caller",
+    "required initialization and receiver state",
+    "valid call timing and whether calling changes state"
+  ],
+  "physical_call_admitted": false,
+  "interpretation": "The function is not established as a public four-word accessor. The RX 0.1.11 zero-valued direct MMIO reads do not measure its computed outputs and do not validate or refute the external second-order-statistics interpretation."
+}

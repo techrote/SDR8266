@@ -277,3 +277,9 @@ python tools/analyze_rx_iq_moments.py --link-receipt evidence\physical\link\new-
 ```
 
 The transmission used the owner-authorized 2.4 GHz ISM test scope, a bounded 1.2 s fixed ASK schedule at 33.33 bit/s, ASK mark/space codes 32/63 and APWR input code 32. Absolute RF output power was not measured; the code is not a power calibration. The next physical register test is gated on tracing how the upstream estimator/calibration path invokes `ram_rxiq_get_mis`, then reproducing that path with bounded capture and radio-off startup/shutdown checks.
+
+## Local SDK `ram_rxiq_get_mis` audit — 2026-11-29
+
+Static inspection of the pinned PlatformIO Arduino ESP8266 core confirms that the specimen's default SDK archive is `NONOSDK22x_190703` (`libphy.a` SHA-256 `6320879d112258c817c0e9825b9c19a15b8f4711448feb89b4d8fd29e48780e5`). In that archive, `phy_chip_v6_cal.o` defines `ram_rxiq_get_mis` at offset `0x1d54`, size `0x1ca`; `phy_chip_v6.o` references it through an `R_XTENSA_32` data relocation.
+
+Its disassembly reads the four candidate locations `0x60000580..0x6000058c`. It shifts the values according to its first register argument, performs additional multiword arithmetic and writes two one-byte outputs through its sixth register argument. That is more than a raw four-word accessor. The full source-level ABI, the other argument meanings, function-table slot, runtime caller and required receiver state are still unknown, so the routine remains **NOT-RUN** on hardware and no guessed wrapper is added. This is static binary inspection only; it adds no new physical or RF result. See the [audit note](../research/ram-rxiq-get-mis-audit.md) and [machine-readable receipt](../evidence/offline/rx-iq-get-mis-sdk-audit.json).
