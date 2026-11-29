@@ -1,0 +1,112 @@
+{
+  "all_decodes": {
+    "complex_iq_magnitude": {
+      "crc_valid": false,
+      "frame_detected": false,
+      "metric_source": "complex_iq_magnitude",
+      "nominal_samples_per_symbol": 69.06276078386234,
+      "nominal_symbol_rate_bps": 33.333333333333336,
+      "reason": "no bounded sync candidate found",
+      "result": "FAIL",
+      "sample_count": 4096,
+      "sample_rate_hz": 2302.0920261287447,
+      "smoothing_width_samples": 21
+    },
+    "e4_raw_register": {
+      "crc_valid": false,
+      "frame_detected": false,
+      "metric_source": "real_envelope",
+      "nominal_samples_per_symbol": 17.265690195965586,
+      "nominal_symbol_rate_bps": 33.333333333333336,
+      "reason": "no bounded sync candidate found",
+      "result": "FAIL",
+      "sample_count": 1024,
+      "sample_rate_hz": 575.5230065321862,
+      "smoothing_width_samples": 5
+    }
+  },
+  "capture_integrity": "PASS",
+  "claim_class": "OFFLINE-REPLAY",
+  "device_alias": "Board A",
+  "expected_frame_hex": "55d301a5f5",
+  "fixed_frame_decoding": "FAIL",
+  "frame_modulation": "UNKNOWN",
+  "frame_profile_id": 0,
+  "frame_profile_name": "sequence-1-payload-a5",
+  "hardware_accessed": false,
+  "input_files": {
+    "capture_receipt": {
+      "file": "board-b-profile-0-to-board-a-fixed-k12-d4-rxminus8-20261129T044418Z-baseline-02.capture.json",
+      "sha256": "8b1e4a880ef5bf53bd0aa1933bb10a8cf9d5f6584034ec077b5b471e72aa6974"
+    },
+    "cf32": {
+      "file": "board-b-profile-0-to-board-a-fixed-k12-d4-rxminus8-20261129T044418Z-baseline-02.cf32",
+      "sample_count": 4096,
+      "sample_rate_hz": 2302.0920261287447,
+      "sha256": "05b2b4a3b16ad6215820bd5b8b82a6e5cc0956027c0270bd901531b3b367f03c"
+    },
+    "e4_metadata": {
+      "file": "board-b-profile-0-to-board-a-fixed-k12-d4-rxminus8-20261129T044418Z-baseline-02.e4u32.json",
+      "sha256": "fa6198560c2bfc36918d4c509a17d9d1fc286665b45c3a6086e885844f26164c"
+    },
+    "e4u32": {
+      "file": "board-b-profile-0-to-board-a-fixed-k12-d4-rxminus8-20261129T044418Z-baseline-02.e4u32",
+      "sample_count": 1024,
+      "sample_rate_hz": 575.5230065321862,
+      "sha256": "2bd2712c59f3ef839604e8eff02c77fa84e13f0f66d4f2ecdee1b227dc733fae"
+    }
+  },
+  "profile_selection": "default-profile-0",
+  "receiver_channel": 1,
+  "receiver_firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 13232,
+    "max_decimation": 16,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.10",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "receiver_sample_count": 4096,
+  "receiver_window_k": 12,
+  "result": "FAIL",
+  "schema": "sdr8266-ask-capture-replay-v1",
+  "scope": "Offline hash-checked decode of one saved finite IQ_EST capture. The E4 register and complex estimator are relative uncalibrated values; this replay does not access hardware or establish absolute RF amplitude, frequency, power, spectrum, EIRP or compliance.",
+  "selected_decode": {
+    "crc_valid": false,
+    "frame_detected": false,
+    "metric_source": "real_envelope",
+    "nominal_samples_per_symbol": 17.265690195965586,
+    "nominal_symbol_rate_bps": 33.333333333333336,
+    "reason": "no bounded sync candidate found",
+    "result": "FAIL",
+    "sample_count": 1024,
+    "sample_rate_hz": 575.5230065321862,
+    "smoothing_width_samples": 5
+  },
+  "selected_metric": "e4_raw_register"
+}

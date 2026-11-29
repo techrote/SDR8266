@@ -486,6 +486,9 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
             frame_profile_id=args.frame_id,
+            receiver_decimation=args.decimation,
+            receiver_pll_offset_units=args.rx_pll_offset_units,
+            source_pll_offset_units=args.tx_pll_offset_units,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -1039,6 +1042,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help="receiver IQ_EST results per capture (64..4096)")
     tx_ask.add_argument("--window-k", type=int, choices=range(8, 13), default=11,
                         help="IQ_EST receiver window setting (8..12; default 11)")
+    tx_ask.add_argument("--decimation", type=int, choices=(4, 16), default=16,
+                        help="receiver IQ_EST averaging factor (4 retains more updates; 4 or 16)")
+    tx_ask.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                        help="receiver LO offset in 1/1024 MHz steps; test separately from TX offset")
+    tx_ask.add_argument("--tx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                        help="transmitter LO offset in 1/1024 MHz steps; auto-stop must confirm center restore")
     tx_ask.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                         default="sp8esa-rf0-vga0",
                         help="receiver gain mode for matched off/on captures")

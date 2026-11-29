@@ -95,11 +95,17 @@ class FakeSerial:
                 b"apwr_code=32 analog_scale_return_code=0 "
                 b"measured_rf_power=false\r\n")
         elif payload == b"TX START ASK_LEVEL_FRAME\n":
+            pll_offset = (
+                f" pll_offset_units={self.arm_offset_units}" if self.arm_offset_units else ""
+            )
+            profile = " frame_profile_id=0" if self.info.get("version") == "0.1.16" else ""
             self.replies.insert(0,
-                b"TX_STARTING mode=fixed-ask-frame frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
+                b"TX_STARTING mode=fixed-ask-frame" + profile.encode("ascii") +
+                b" frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
                 b"ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
                 b"sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 "
-                b"apwr_code=32 analog_scale_return_code=0 "
+                b"apwr_code=32" + pll_offset.encode("ascii") +
+                b" analog_scale_return_code=0 "
                 b"measured_rf_power=false\r\n")
         elif payload in {
             b"TX START ASK_LEVEL_FRAME PROFILE 1\n",
@@ -116,7 +122,12 @@ class FakeSerial:
             ).encode("ascii"))
 
     def readline(self):
-        return self.replies.pop(0) if self.replies else b""
+        line = self.replies.pop(0) if self.replies else b""
+        if (line.startswith(b"TX_STOPPED ")
+                and b"pll_offset_center_restore_issued=1" in line):
+            self.info["tx_pll_offset_units"] = 0
+            self.info["tx_pll_offset_center_restore_issued"] = True
+        return line
 
 
 class TxControlTests(unittest.TestCase):
@@ -537,9 +548,13 @@ class TxControlTests(unittest.TestCase):
             "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-envelope-pilot",
         })
         capture_order = []
+        capture_decimations = []
+        capture_pll_offsets = []
 
         def capture(*_args, **kwargs):
             self.assertTrue(kwargs["prepare_receiver"])
+            capture_decimations.append(kwargs["decimation"])
+            capture_pll_offsets.append(kwargs["pll_offset_units"])
             prefix = Path(kwargs["output_prefix"])
             after_capture_request = kwargs.get("after_capture_request")
             if after_capture_request is None:
@@ -569,7 +584,11 @@ class TxControlTests(unittest.TestCase):
              patch("sdr8266.txcontrol.capture_rx", side_effect=capture):
             receipt = capture_custom_ask_frame(
                 "COM24", "COM21", "Board B", "Board A", Path(temp) / "ask",
-                repeats=1,
+                repeats=1, receiver_decimation=4, receiver_pll_offset_units=8,
+            )
+            active_capture = json.loads(
+                append_suffix(Path(temp) / "ask-active-01", ".capture.json")
+                .read_text(encoding="utf-8")
             )
         self.assertEqual(receipt["result"], "PASS")
         self.assertEqual(receipt["active_decode_results"], ["PASS"])
@@ -577,6 +596,17 @@ class TxControlTests(unittest.TestCase):
         self.assertEqual(receipt["receiver_capture_integrity"], "PASS")
         self.assertEqual(receipt["fixed_ask_frame_decoding"], "PASS")
         self.assertEqual(receipt["frame_modulation"], "ASK")
+        self.assertEqual(receipt["receiver_sample_decimation"], 4)
+        self.assertEqual(receipt["receiver_pll_offset_units"], 8)
+        self.assertEqual(receipt["receiver_pll_offset_hz_requested"], 7812.5)
+        self.assertEqual(capture_decimations, [4, 4])
+        self.assertEqual(capture_pll_offsets, [8, 8])
+        self.assertEqual(
+            active_capture["transmission_control"]["configuration"]["receiver_decimation"], 4
+        )
+        self.assertEqual(
+            active_capture["transmission_control"]["configuration"]["receiver_pll_offset_units"], 8
+        )
         self.assertIn("two-level ASK frame", receipt["scope"])
         self.assertEqual(receipt["fixed_frame_hex"], FIXED_FRAME.hex())
         self.assertEqual(capture_order, [
@@ -588,6 +618,71 @@ class TxControlTests(unittest.TestCase):
         self.assertNotIn(b"TX START ASK_FRAME\n", fake.writes)
         self.assertNotIn(b"TX START\n", fake.writes)
         self.assertIn(b"TX ARM LOW_POWER_ISM_2412\n", fake.writes)
+
+    def test_ask_frame_tx_pll_offset_is_acknowledged_and_center_restore_is_required(self):
+        frame_stop = (
+            b"TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+            b"gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+            b"wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+            b"previous_active=1 previous_gate_active=1 tx_mode=fixed-ask-frame "
+            b"frame_profile_id=0 frame_bits_started=40 frame_symbol_updates=39 "
+            b"frame_max_symbol_lateness_us=200 previous_pll_offset_units=8 "
+            b"pll_offset_center_restore_issued=1\r\n"
+        )
+        fake = FakeSerial([
+            b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
+            b"arm_ms=5000 radio=armed pll_offset_units=8\r\n",
+            frame_stop,
+        ], info={
+            **tx_info(),
+            "version": "0.1.16",
+            "capabilities": "fixed-toneburst,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2",
+            "tx_pll_offset_supported": True,
+            "tx_pll_offset_max_units": 12,
+            "tx_pll_offset_unit_hz": 976.5625,
+            "tx_pll_offset_units": 0,
+            "tx_pll_offset_center_restore_issued": False,
+        })
+
+        def capture(*_args, **kwargs):
+            prefix = Path(kwargs["output_prefix"])
+            after_capture_request = kwargs.get("after_capture_request")
+            if after_capture_request is None:
+                iq = synthesize_ask_capture(35700.0, amplitude=0.0, noise_rms=0.0005, seed=83)
+            else:
+                after_capture_request()
+                iq = synthesize_ask_capture(35700.0, noise_rms=0.004, seed=84)
+            write_cf32(append_suffix(prefix, ".cf32"), iq, 35700.0, {
+                "sample_rate_hz": 35700.0,
+                "duration_s": len(iq) / 35700.0,
+                "scale": "dimensionless",
+            })
+            return {
+                "result": "PASS",
+                "frame_stats": {"crc_errors": 0, "sequence_gaps": 0},
+                "receipt_file": str(append_suffix(prefix, ".capture.json")),
+                "scope": "synthetic mock IQ_EST capture",
+            }
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch("sdr8266.txcontrol.validate_candidate"), \
+             patch("sdr8266.txcontrol._connect", return_value=fake), \
+             patch("sdr8266.txcontrol.capture_rx", side_effect=capture):
+            receipt = capture_custom_ask_frame(
+                "COM24", "COM21", "Board B", "Board A", Path(temp) / "ask-tx-offset",
+                repeats=1, receiver_decimation=4, source_pll_offset_units=8,
+            )
+
+        control = receipt["source_controls"][0]
+        self.assertTrue(receipt["source_controls"][0]["frame_complete_verified"])
+        self.assertTrue(control["pll_offset_center_restore_issued"])
+        self.assertTrue(control["pll_offset_center_restore_verified"])
+        self.assertTrue(control["stop_verified"])
+        self.assertEqual(receipt["source_pll_offset_units"], 8)
+        self.assertEqual(receipt["source_pll_offset_hz_requested"], 7812.5)
+        self.assertEqual(control["final_info"]["tx_pll_offset_units"], 0)
+        self.assertIn(b"TX ARM LOW_POWER_ISM_2412 OFFSET 8\n", fake.writes)
+        self.assertIn("pll_offset_units=8", control["start_response"])
 
     def test_ask_profile_one_requires_016_and_decodes_its_sequence_payload_and_crc(self):
         frame_stop = (
@@ -748,6 +843,53 @@ class TxControlTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "distinct serial ports"):
                 capture_custom_ask_frame(
                     "COM24", "COM24", "Board B", "Board A", "ask-link")
+        validate.assert_not_called()
+        connect.assert_not_called()
+
+    def test_ask_frame_rejects_unsupported_decimation_before_serial_io(self):
+        with patch("sdr8266.txcontrol.validate_candidate") as validate, \
+             patch("sdr8266.txcontrol._connect") as connect:
+            for decimation in (1, 8, True):
+                with self.subTest(decimation=decimation), self.assertRaisesRegex(
+                    ValueError, "receiver decimation must be 4 or 16"
+                ):
+                    capture_custom_ask_frame(
+                        "COM24", "COM21", "Board B", "Board A", "ask-link",
+                        repeats=1, receiver_decimation=decimation,
+                    )
+        validate.assert_not_called()
+        connect.assert_not_called()
+
+    def test_ask_frame_rejects_out_of_range_receiver_pll_offset_before_serial_io(self):
+        with patch("sdr8266.txcontrol.validate_candidate") as validate, \
+             patch("sdr8266.txcontrol._connect") as connect:
+            for offset in (-13, 13, True):
+                with self.subTest(offset=offset), self.assertRaisesRegex(
+                    ValueError, "receiver PLL offset units must be an integer"
+                ):
+                    capture_custom_ask_frame(
+                        "COM24", "COM21", "Board B", "Board A", "ask-link",
+                        repeats=1, receiver_pll_offset_units=offset,
+                    )
+        validate.assert_not_called()
+        connect.assert_not_called()
+
+    def test_ask_frame_rejects_invalid_or_simultaneous_tx_pll_offsets_before_serial_io(self):
+        with patch("sdr8266.txcontrol.validate_candidate") as validate, \
+             patch("sdr8266.txcontrol._connect") as connect:
+            for offset in (-13, 13, True):
+                with self.subTest(offset=offset), self.assertRaisesRegex(
+                    ValueError, "source PLL offset units must be an integer"
+                ):
+                    capture_custom_ask_frame(
+                        "COM24", "COM21", "Board B", "Board A", "ask-link",
+                        repeats=1, source_pll_offset_units=offset,
+                    )
+            with self.assertRaisesRegex(ValueError, "must be tested separately"):
+                capture_custom_ask_frame(
+                    "COM24", "COM21", "Board B", "Board A", "ask-link",
+                    repeats=1, receiver_pll_offset_units=4, source_pll_offset_units=-4,
+                )
         validate.assert_not_called()
         connect.assert_not_called()
 

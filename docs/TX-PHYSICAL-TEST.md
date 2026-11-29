@@ -937,3 +937,34 @@ Immediately afterward, the same profile and capture settings were repeated with 
 The measured finite estimator cadence was 1,115.5 IQ_EST results/s and 278.9 sparse E4 readings/s in the AGC captures, versus 1,115.2 IQ_EST results/s and 278.8 E4 readings/s at fixed gain. These are host-delivered estimator outputs from the finite capture, not the undocumented internal RF ADC rate or a continuous-stream guarantee.
 
 This back-to-back screen supports a receiver-setting effect in the E4 decode outcome, but the setting order was not randomized and ambient RF was not controlled. It is a small, fixed-profile observation rather than a general AGC or receiver-sensitivity qualification. The numeric ASK/APWR inputs and E4 scale remain uncalibrated. Independent post-run probes report both radios off and the receiver restored to AGC: [Board A](../evidence/physical/rx/board-a-post-agc-profile-k11-20261129T0418Z.json), [Board B](../evidence/physical/tx/board-b-post-agc-profile-k11-20261129T0418Z.json). The next receiver gate remains complex-I/Q symbol recovery and cadence/quantization characterization, separate from the E4 estimator result.
+
+## ASK frame cadence and independent PLL offset screen — 2026-11-29 04:36–05:00 UTC
+
+The next screen separated receiver PLL changes from transmitter PLL changes and compared the higher-cadence RX setting with the previously successful E4 setting. Board B / COM24 TX 0.1.16 sent only fixed profile 0 (`55 d3 01 a5 f5`) on channel 1 / 2412 MHz; Board A / COM21 ran RX IQ_EST 0.1.10. Every full run used three interleaved radio-off / active pairs, RF0/VGA0 receiver gain and a 4,096-result finite capture. Offset values were requested in signed steps of 976.5625 Hz; `+8` and `−8` are nominal ±7,812.5 Hz settings, not calibrated carrier measurements. RX and TX offsets were changed separately, and TX remained inside the authorized low-power 2.4 GHz ISM test context.
+
+| RX `k` / decimation | RX offset | TX offset | Active E4 exact frames | Active CF32 exact frames | Active / max-baseline IQ_EST RMS |
+|---|---:|---:|---:|---:|---:|
+| 12 / 4 | 0 | 0 | 0/3 | 0/3 | 28.358× |
+| 12 / 4 | +8 | 0 | 0/3 | 0/3 | 37.137× |
+| 12 / 4 | −8 | 0 | 0/3 | 0/3 | 0.753× |
+| 12 / 4 | 0 | +8 | 0/3 | 0/3 | 0.757× |
+| 12 / 4 | 0 | −8 | 0/3 | 0/3 | 43.122× |
+| 11 / 16 | 0 | 0 | 3/3 | 0/3 | 0.366× |
+| 11 / 16 | 0 | +8 | 3/3 | 0/3 | 0.801× |
+| 11 / 16 | 0 | −8 | 2/3 | 0/3 | 2.918× |
+
+The four-times-decimated captures delivered about 2,286–2,304 IQ_EST results/s and 571–576 E4 readings/s. That setting produced no exact frame recovery in the centered or offset runs; observed partial or wrong-profile candidates remain INCONCLUSIVE. At `k=11` with 16× decimation, rates were about 1,115–1,117 IQ_EST results/s and 279 E4 readings/s. The centered and TX +8 runs recovered the exact sequence, payload and CRC in all three active captures. TX −8 recovered 2/3; its remaining capture found no CRC-valid complete frame. None of these active captures produced an exact CF32/IQ-magnitude frame decode. No radio-off baseline produced the expected CRC-valid profile.
+
+All eight full aggregate runs preserve six physical captures apiece, and all 48 captures passed transport integrity and independent hash-checked replay integrity. Each of the 24 complete source schedules completed all 40 symbols and passed shutdown checks. The twelve schedules with nonzero TX offsets each reported the requested offset at ARM/START, then reported center restore at STOP; final INFO showed PLL offset zero. Board A's post-run status confirmed RX radio off, AGC restored and receiver offset zero; Board B's status confirmed TX radio off, shutdown checks passed and transmitter offset zero.
+
+The k12/decimation-4 row set is **INCONCLUSIVE** for frame reception despite large relative RMS ratios. The k11/decimation-16 centered and TX +8 runs are **PASS** for this fixed E4 frame only; the matched TX −8 run is **INCONCLUSIVE** at 2/3. The IQ_EST RMS ratios vary widely and are not calibrated power, and they do not predict whether the decoder recovers the frame. These small sequential trials do not measure carrier frequency, sensitivity, occupied bandwidth, spectrum, EIRP or compliance, and do not qualify arbitrary payloads or continuous communication.
+
+The eight aggregate receipts are the [centered k12/4 run](../evidence/physical/link/board-b-profile-0-to-board-a-fixed-k12-d4-20261129T043636Z.ask-link.json), [RX +8](../evidence/physical/link/board-b-profile-0-to-board-a-fixed-k12-d4-rxplus8-20261129T044019Z.ask-link.json), [RX −8](../evidence/physical/link/board-b-profile-0-to-board-a-fixed-k12-d4-rxminus8-20261129T044418Z.ask-link.json), [TX +8 k12/4](../evidence/physical/link/board-b-txplus8-profile-0-to-board-a-fixed-k12-d4-20261129T045233Z.ask-link.json), [TX −8 k12/4](../evidence/physical/link/board-b-txminus8-profile-0-to-board-a-fixed-k12-d4-20261129T045347Z.ask-link.json), [centered k11/16](../evidence/physical/link/board-b-profile-0-to-board-a-centered-k11-d16-control-20261129T045526Z.ask-link.json), [TX +8 k11/16](../evidence/physical/link/board-b-txplus8-profile-0-to-board-a-k11-d16-20261129T045657Z.ask-link.json), and [TX −8 k11/16](../evidence/physical/link/board-b-txminus8-profile-0-to-board-a-k11-d16-20261129T045824Z.ask-link.json). Each receipt links its captures; adjacent `ask-replay` receipts record independent offline replays with `hardware_accessed=false`.
+
+The first TX +8 attempt at k12/decimation 4 exposed a host parser order mismatch after the firmware had acknowledged START. The controller rejected the response and issued ESTOP after 18/40 symbols; STOP and final INFO both confirmed radio off and center restore. The failed attempt remains in the [failure receipt](../evidence/physical/link/board-b-txplus8-profile-0-to-board-a-fixed-k12-d4-20261129T045123Z.ask-link.json). The parser now checks the firmware's actual `pll_offset_units` field position, and host tests cover bounded source offset, independent RX/TX selection and center-restore verification. The later full TX +8 runs passed start, completion and shutdown checks. Final status probes are [Board A RX](../evidence/physical/rx/board-a-post-txminus8-k11-20261129T050000Z.json) and [Board B TX](../evidence/physical/tx/board-b-post-txminus8-k11-20261129T050000Z.json).
+
+Reproduce the successful TX +8 setting after fresh board identity/status checks with:
+
+    .\.venv\Scripts\python.exe tools\sdr8266.py tx-ask-link --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --window-k 11 --decimation 16 --tx-pll-offset-units 8 --gain-profile sp8esa-rf0-vga0 --frame-id 0 --output evidence/physical/link/new-tx-plus8-run
+
+For a receiver-only offset, use `--rx-pll-offset-units` and leave the transmitter offset at zero. The controller rejects simultaneous nonzero RX/TX offsets so the two changes can be attributed separately.

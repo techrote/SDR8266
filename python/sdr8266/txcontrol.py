@@ -834,8 +834,11 @@ def capture_custom_ask_frame(
     receiver_window_k: int = 10,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
     frame_profile_id: int = 0,
+    receiver_decimation: int = 16,
+    receiver_pll_offset_units: int = 0,
+    source_pll_offset_units: int = 0,
 ) -> dict[str, Any]:
-    """Send one allowlisted 1.2 s 2412 MHz fixed frame and decode receiver IQ_EST."""
+    """Send one fixed 1.2 s 2412 MHz frame with separately bounded RX/TX offsets."""
     if source_alias.casefold() == receiver_alias.casefold():
         raise ValueError("TX source and receiver must use distinct board aliases")
     if source_port.casefold() == receiver_port.casefold():
@@ -846,8 +849,25 @@ def capture_custom_ask_frame(
         raise ValueError("receiver sample count must be in 64..4096")
     if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
         raise ValueError("receiver window k must be in 8..12")
+    if (not isinstance(receiver_decimation, int) or isinstance(receiver_decimation, bool)
+            or receiver_decimation not in (4, 16)):
+        raise ValueError("receiver decimation must be 4 or 16")
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
+    if (not isinstance(receiver_pll_offset_units, int)
+            or isinstance(receiver_pll_offset_units, bool)
+            or abs(receiver_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"receiver PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
+    if (not isinstance(source_pll_offset_units, int)
+            or isinstance(source_pll_offset_units, bool)
+            or abs(source_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"source PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
+    if receiver_pll_offset_units and source_pll_offset_units:
+        raise ValueError("receiver and source PLL offsets must be tested separately")
     expected_frame = get_ask_frame_profile(frame_profile_id)
     frame_profile_name = ASK_FRAME_PROFILE_NAMES[frame_profile_id]
 
@@ -935,6 +955,11 @@ def capture_custom_ask_frame(
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
+        if source_pll_offset_units:
+            supported = initial_info.get("tx_pll_offset_supported") is True
+            maximum = int(initial_info.get("tx_pll_offset_max_units", 0))
+            if not supported or abs(source_pll_offset_units) > maximum:
+                raise RuntimeError("TX firmware does not support the requested bounded PLL offset")
 
         for index in range(1, repeats + 1):
             baseline_prefix = prefix.with_name(f"{prefix.name}-baseline-{index:02d}")
@@ -947,8 +972,9 @@ def capture_custom_ask_frame(
                         f"fixed {frame_modulation} frame source channel 1 / 2412 MHz"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0, prepare_receiver=True,
-                    decimation=16,
+                    decimation=receiver_decimation,
                     gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -1007,8 +1033,16 @@ def capture_custom_ask_frame(
                     "receiver_sample_count": sample_count,
                     "receiver_window_k": receiver_window_k,
                     "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
-                    "receiver_decimation": 16,
+                    "receiver_decimation": receiver_decimation,
                     "receiver_gain_profile": receiver_gain_profile,
+                    "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "receiver_pll_offset_hz_requested": (
+                        receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
+                    "source_pll_offset_units": source_pll_offset_units,
+                    "source_pll_offset_hz_requested": (
+                        source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
                 },
             }
             source_controls.append(source_control)
@@ -1027,18 +1061,39 @@ def capture_custom_ask_frame(
                     raise RuntimeError("TX source did not remain radio-off before arm")
                 source_ser.reset_input_buffer()
                 source_control["arm_command_sent"] = True
-                source_ser.write(_ARM_COMMAND)
+                arm_command = (
+                    _ARM_COMMAND if source_pll_offset_units == 0 else
+                    f"TX ARM LOW_POWER_ISM_2412 OFFSET {source_pll_offset_units}\n".encode("ascii")
+                )
+                source_control["arm_command"] = arm_command.decode("ascii").strip()
+                source_ser.write(arm_command)
                 source_control["arm_response"] = _read_line(source_ser, 3.0, "TX_ARMED ")
-                if source_control["arm_response"] != _ARM_ACK:
+                arm_offset = _reported_pll_offset_units(source_control["arm_response"])
+                if (not source_control["arm_response"].startswith(_ARM_ACK)
+                        or (arm_offset is not None and arm_offset != source_pll_offset_units)
+                        or (source_pll_offset_units != 0 and arm_offset != source_pll_offset_units)):
                     raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
                 source_control["start_command_sent"] = True
                 source_ser.write(start_command)
                 source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
-                if not (source_control["start_response"].startswith(start_prefix)
-                        and source_control["start_response"].endswith(" measured_rf_power=false")):
+                start_offset = _reported_pll_offset_units(source_control["start_response"])
+                expected_start_prefix = start_prefix
+                if source_pll_offset_units != 0:
+                    expected_start_prefix = start_prefix.replace(
+                        "apwr_code=32 analog_scale_return_code=",
+                        f"apwr_code=32 pll_offset_units={source_pll_offset_units} "
+                        "analog_scale_return_code=",
+                    )
+                if not (
+                    source_control["start_response"].startswith(expected_start_prefix)
+                    and source_control["start_response"].endswith(" measured_rf_power=false")
+                    and (start_offset is None or start_offset == source_pll_offset_units)
+                    and (source_pll_offset_units == 0 or start_offset == source_pll_offset_units)
+                ):
                     raise RuntimeError(
                         f"fixed {frame_modulation} frame start was not verified: "
-                        f"{source_control['start_response']!r}"
+                        f"{source_control['start_response']!r}; expected offset "
+                        f"{source_pll_offset_units} and prefix {expected_start_prefix!r}"
                     )
                 source_control["start_verified"] = True
 
@@ -1052,8 +1107,10 @@ def capture_custom_ask_frame(
                         "owner-authorized 2.4 GHz ISM experiment"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0, prepare_receiver=True,
-                    after_capture_request=start_source_after_rx_request, decimation=16,
+                    after_capture_request=start_source_after_rx_request,
+                    decimation=receiver_decimation,
                     gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -1066,18 +1123,46 @@ def capture_custom_ask_frame(
                             source_control["frame_stop_response"], frame_tx_mode,
                             completion_profile_id,
                         )
-                        if not _shutdown_fields_passed(source_control["frame_stop_response"]):
+                        if (
+                            not _shutdown_fields_passed(source_control["frame_stop_response"])
+                            or (
+                                source_pll_offset_units != 0
+                                and "pll_offset_center_restore_issued=1"
+                                    not in source_control["frame_stop_response"]
+                            )
+                        ):
                             source_control["estop_command_sent"] = True
                             source_ser.write(_ESTOP_COMMAND)
                             source_control["estop_response"] = _read_line(
                                 source_ser, 2.0, "TX_STOPPED ")
+                        stop_responses = " ".join(filter(None, (
+                            source_control["frame_stop_response"],
+                            source_control["estop_response"],
+                        )))
+                        source_control["pll_offset_center_restore_issued"] = (
+                            "pll_offset_center_restore_issued=1" in stop_responses
+                        )
                         final_info = _read_tx_info(source_ser)
                         source_control["final_info"] = _public_info(final_info)
                         stop_line_passed = (
                             _shutdown_fields_passed(source_control["frame_stop_response"])
                             or _shutdown_response_passed(source_control["estop_response"] or "")
                         )
-                        source_control["stop_verified"] = stop_line_passed and _safe_shutdown(final_info)
+                        source_control["pll_offset_center_restore_verified"] = (
+                            source_pll_offset_units == 0 or (
+                                source_control["pll_offset_center_restore_issued"]
+                                and dict(
+                                    token.split("=", 1)
+                                    for token in stop_responses.split() if "=" in token
+                                ).get("previous_pll_offset_units") == str(source_pll_offset_units)
+                                and final_info.get("tx_pll_offset_units") == 0
+                                and final_info.get("tx_pll_offset_center_restore_issued") is True
+                            )
+                        )
+                        source_control["stop_verified"] = (
+                            stop_line_passed and _safe_shutdown(final_info)
+                            and source_control["pll_offset_center_restore_verified"] is True
+                        )
                     except Exception as stop_error:
                         source_control["stop_failure"] = {
                             "type": type(stop_error).__name__,
@@ -1149,8 +1234,16 @@ def capture_custom_ask_frame(
         "receiver_sample_count": sample_count,
         "receiver_window_k": receiver_window_k,
         "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
-        "receiver_sample_decimation": 16,
+        "receiver_sample_decimation": receiver_decimation,
         "receiver_gain_profile": receiver_gain_profile,
+        "receiver_pll_offset_units": receiver_pll_offset_units,
+        "receiver_pll_offset_hz_requested": (
+            receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+        ),
+        "source_pll_offset_units": source_pll_offset_units,
+        "source_pll_offset_hz_requested": (
+            source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+        ),
         "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
         "active_captures": [item["receipt_file"] for item in active_receipts],
         "baseline_results": [item["ask_decode"]["result"] for item in baseline_receipts],
