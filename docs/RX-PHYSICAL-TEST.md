@@ -351,3 +351,20 @@ Reproduce the offline comparison without connected hardware:
   --mode1-analysis evidence\offline\board-b-profile0-rxmode1-rx0112-rep2-spectrum-analysis.json `
   --output evidence\offline\new-mode-comparison.json
 ```
+
+## Deterministic low-IF host model — 2026-11-29
+
+To separate algorithm correctness from the physical result, [`research/lowif_model.py`](../research/lowif_model.py) now models the RX 0.1.15 signed-i16 bound, Q8 DC tracker, cycle-counter NCO, modulo-32-bit CIC, and target normalization. The [fixture tool](../tools/simulate_lowif.py) generates a deterministic CF32 capture, then passes it to the existing profile-0 ASK decoder. It deliberately does not model the ESP8266's RF front end or estimator analog behavior.
+
+Reproduce the checked-in fixture without hardware:
+
+```powershell
+.\.venv\Scripts\python.exe tools\simulate_lowif.py `
+  --if-hz 100000 --decimation 256 `
+  --output evidence\offline\lowif-model-profile0-100k-d256.cf32 `
+  --receipt evidence\offline\lowif-model-profile0-100k-d256.simulation.json
+```
+
+With an 80 MHz modeled CPU, 250 k estimator windows/s, D=256, requested IF 100 kHz (PLL −102 steps, realized 99,609.375 Hz), a deterministic ±2-cycle interval perturbation, and a counter starting close to `0xffffffff`, the model produces 1,464 CF32 samples at 976.5625 samples/s. The fixed profile `55 d3 01 a5 f5` decodes exactly with zero sync errors and valid CRC. A synthetic residual-frequency error of 40 kHz is a negative control and produces no frame decode. The test does cross the 32-bit cycle-counter wrap.
+
+The [CF32 file](../evidence/offline/lowif-model-profile0-100k-d256.cf32), [format sidecar](../evidence/offline/lowif-model-profile0-100k-d256.cf32.json), and [hash-bearing simulation receipt](../evidence/offline/lowif-model-profile0-100k-d256.simulation.json) are **DERIVED/SIMULATED**. Input carrier, mark/space amplitudes, DC values and noise are synthetic arbitrary estimator codes. This confirms that the modeled digital sequence and current fixed-frame decoder interoperate; it does not explain the failed physical captures or qualify RF acquisition.
