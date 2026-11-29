@@ -164,6 +164,7 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.11"),
                 ("sdr8266-tx-fixed-2412", "0.1.12"),
                 ("sdr8266-tx-fixed-2412", "0.1.13"),
+                ("sdr8266-tx-fixed-2412", "0.1.14"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -180,6 +181,7 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
             ("sdr8266-tx-fixed-2412", "0.1.11"),
             ("sdr8266-tx-fixed-2412", "0.1.12"),
             ("sdr8266-tx-fixed-2412", "0.1.13"),
+            ("sdr8266-tx-fixed-2412", "0.1.14"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63

@@ -21,6 +21,10 @@ PILOT_CORRELATION_THRESHOLD = 0.80
 PILOT_START_SEARCH_S = 0.020
 PILOT_PERIOD_TOLERANCE = 0.01
 COMPLEX_PILOT_WINDOW_FRACTION = 0.40
+FIXED_VECTOR_PILOT_CODE_BITS = "1000110111010100001001011001111"
+FIXED_VECTOR_PILOT_SYMBOL_DURATION_S = 0.100
+FIXED_VECTOR_PILOT_PERIOD_TOLERANCE = 0.005
+FIXED_VECTOR_PILOT_START_SEARCH_S = 0.500
 
 
 def analyze_fixed_envelope_pilot(
@@ -255,3 +259,178 @@ def analyze_fixed_complex_envelope_pilot(
         ),
     })
     return best
+
+
+def analyze_complex_code_sequence(
+    iq: np.ndarray,
+    sample_rate_hz: float,
+    code_bits: str = FIXED_VECTOR_PILOT_CODE_BITS,
+    *,
+    symbol_duration_s: float = FIXED_VECTOR_PILOT_SYMBOL_DURATION_S,
+    start_search_s: float = PILOT_START_SEARCH_S,
+    period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
+    window_fraction: float = COMPLEX_PILOT_WINDOW_FRACTION,
+    polarity: str = "either",
+) -> dict[str, Any]:
+    """Fit a known longer binary code to central-symbol complex means.
+
+    The normalized correlation is invariant to one constant complex gain and
+    phase across the code. This function detects only the supplied code; it
+    does not decode arbitrary payloads or qualify RF performance by itself.
+    """
+    values = np.asarray(iq, dtype=np.complex128).reshape(-1)
+    if not isinstance(code_bits, str) or len(code_bits) < 7 or any(bit not in "01" for bit in code_bits):
+        raise ValueError("code_bits must be a binary string with at least seven symbols")
+    if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
+        raise ValueError("sample_rate_hz must be finite and positive")
+    if not math.isfinite(symbol_duration_s) or symbol_duration_s <= 0:
+        raise ValueError("symbol_duration_s must be finite and positive")
+    if not math.isfinite(start_search_s) or start_search_s < 0:
+        raise ValueError("start_search_s must be finite and nonnegative")
+    if not math.isfinite(period_tolerance) or not 0 <= period_tolerance <= 0.10:
+        raise ValueError("period_tolerance must be finite and in 0..0.10")
+    if not math.isfinite(window_fraction) or not 0 < window_fraction <= 1.0:
+        raise ValueError("window_fraction must be finite and in (0, 1]")
+    if polarity not in {"either", "positive", "negative"}:
+        raise ValueError("polarity must be 'either', 'positive', or 'negative'")
+    if values.size < 64 or not np.isfinite(values.real).all() or not np.isfinite(values.imag).all():
+        raise ValueError("complex I/Q must contain at least 64 finite samples")
+
+    code = np.fromiter((int(bit) for bit in code_bits), dtype=np.float64)
+    centered_code = code - code.mean()
+    code_energy = float(np.sum(centered_code * centered_code))
+    if code_energy <= 0:
+        raise ValueError("code_bits must include both zero and one symbols")
+
+    nominal_period = sample_rate_hz * symbol_duration_s
+    minimum_period = nominal_period * (1.0 - period_tolerance)
+    maximum_period = nominal_period * (1.0 + period_tolerance)
+    if values.size < math.ceil(maximum_period * code.size):
+        raise ValueError("capture is too short to contain the complete code")
+
+    maximum_start = min(
+        int(math.floor(sample_rate_hz * start_search_s)),
+        values.size - math.ceil(maximum_period * code.size),
+    )
+    starts = np.arange(maximum_start + 1, dtype=np.int64)
+    if starts.size == 0:
+        raise ValueError("capture does not include the bounded code start-search interval")
+
+    prefix = np.empty(values.size + 1, dtype=np.complex128)
+    prefix[0] = 0.0
+    np.cumsum(values, out=prefix[1:])
+    symbols = np.arange(code.size, dtype=np.float64)[None, :]
+    if period_tolerance == 0:
+        period_steps = 1
+    else:
+        period_steps = max(3, int(round(40 * period_tolerance / 0.01)) + 1)
+    best: dict[str, Any] | None = None
+    for period in np.linspace(minimum_period, maximum_period, period_steps):
+        low = np.ceil(
+            starts[:, None] + (symbols + (1.0 - window_fraction) / 2.0) * period
+        ).astype(np.int64)
+        high = np.floor(
+            starts[:, None] + (symbols + (1.0 + window_fraction) / 2.0) * period
+        ).astype(np.int64) + 1
+        high = np.minimum(high, values.size)
+        counts = high - low
+        if np.any(counts <= 0):
+            continue
+        levels = (prefix[high] - prefix[low]) / counts
+        centered_levels = levels - np.mean(levels, axis=1, keepdims=True)
+        observed_energy = np.sum(np.abs(centered_levels) ** 2, axis=1)
+        denominator = np.sqrt(observed_energy * code_energy)
+        numerator = centered_levels @ centered_code
+        correlations = np.divide(
+            numerator,
+            denominator,
+            out=np.zeros_like(numerator),
+            where=denominator > 0,
+        )
+        scores = (np.abs(correlations) if polarity == "either" else
+                  correlations.real if polarity == "positive" else -correlations.real)
+        row = int(np.argmax(scores))
+        correlation = correlations[row]
+        candidate = {
+            "absolute_correlation": float(abs(correlation)),
+            "correlation_magnitude": float(abs(correlation)),
+            "signed_correlation": float(correlation.real),
+            "search_score": float(scores[row]),
+            "complex_correlation_real": float(correlation.real),
+            "complex_correlation_imag": float(correlation.imag),
+            "fitted_phase_deg": float(np.degrees(np.angle(correlation))),
+            "start_sample": int(starts[row]),
+            "start_offset_s": float(starts[row] / sample_rate_hz),
+            "period_samples": float(period),
+            "observed_symbol_duration_s": float(period / sample_rate_hz),
+            "observed_symbol_rate_bps": float(sample_rate_hz / period),
+            "central_symbol_complex_means": [
+                {"i": float(value.real), "q": float(value.imag)}
+                for value in levels[row]
+            ],
+        }
+        if best is None or candidate["search_score"] > best["search_score"]:
+            best = candidate
+
+    if best is None:
+        raise ValueError("no complete central-symbol window fit was available")
+    best.update({
+        "metric_source": "complex_iq_known_binary_code_central_window",
+        "code_bits": code_bits,
+        "symbol_count": int(code.size),
+        "nominal_symbol_duration_s": float(symbol_duration_s),
+        "nominal_samples_per_symbol": float(nominal_period),
+        "sample_rate_hz": float(sample_rate_hz),
+        "sample_count": int(values.size),
+        "capture_duration_s": float(values.size / sample_rate_hz),
+        "symbol_window_fraction": float(window_fraction),
+        "period_tolerance_fraction": float(period_tolerance),
+        "polarity_search": polarity,
+        "search_start_s": [0.0, float(maximum_start / sample_rate_hz)],
+        "search_period_s": [float(minimum_period / sample_rate_hz),
+                            float(maximum_period / sample_rate_hz)],
+        "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+        "scope": (
+            "Phase-invariant normalized correlation against one known fixed binary code. "
+            "This detects a code-shaped complex response only; it does not decode arbitrary payloads, "
+            "measure calibrated RF amplitude, or prove spectrum/compliance."
+        ),
+    })
+    return best
+
+
+def analyze_e4_code_sequence(
+    e4_values: np.ndarray,
+    sample_rate_hz: float,
+    code_bits: str = FIXED_VECTOR_PILOT_CODE_BITS,
+    *,
+    symbol_duration_s: float = FIXED_VECTOR_PILOT_SYMBOL_DURATION_S,
+    start_search_s: float = FIXED_VECTOR_PILOT_START_SEARCH_S,
+    period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
+    window_fraction: float = 0.60,
+) -> dict[str, Any]:
+    """Fit a known mark-high code to sparse, uncalibrated E4 register values."""
+    values = np.asarray(e4_values, dtype=np.float64).reshape(-1)
+    if not np.isfinite(values).all():
+        raise ValueError("E4 values must be finite")
+    fit = analyze_complex_code_sequence(
+        values.astype(np.complex128),
+        sample_rate_hz,
+        code_bits,
+        symbol_duration_s=symbol_duration_s,
+        start_search_s=start_search_s,
+        period_tolerance=period_tolerance,
+        window_fraction=window_fraction,
+        polarity="positive",
+    )
+    fit.update({
+        "metric_source": "e4_raw_register_known_binary_code_central_window",
+        "e4_register_values_unsigned": bool(np.all(values >= 0)),
+        "scale": "raw 32-bit estimator register; not calibrated RF power",
+        "scope": (
+            "Positive normalized correlation of one known mark-high binary code against sparse raw E4 "
+            "register values. E4 is undocumented and uncalibrated; this does not measure RF amplitude, "
+            "sensitivity, spectrum, frequency accuracy, or compliance."
+        ),
+    })
+    return fit

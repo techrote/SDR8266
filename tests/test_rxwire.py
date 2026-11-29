@@ -336,6 +336,7 @@ class RxWireTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             prefix = Path(temp) / "rx-decimated"
+            callback_state = []
             with patch("sdr8266.rxwire.validate_candidate"), patch(
                 "sdr8266.rxwire._connect", side_effect=fake_connect
             ):
@@ -344,9 +345,14 @@ class RxWireTests(unittest.TestCase):
                     owned_source_label="synthetic integration fixture",
                     output_prefix=prefix, prepare_receiver=True, decimation=16,
                     pll_offset_units=4,
+                    before_capture=lambda: callback_state.append(
+                        (fake.commands[-1], fake.in_waiting)
+                    ),
                 )
             self.assertIn("RX PREPARE 1 sp8esa-rf0-vga0 4", fake.commands)
             self.assertIn("RX CAPTURE_DECIMATED 1 64 10 16 4", fake.commands)
+            self.assertEqual(callback_state[0][0], "RX PREPARE 1 sp8esa-rf0-vga0 4")
+            self.assertEqual(callback_state[0][1], 0)
             self.assertEqual(receipt["result"], "PASS")
             self.assertEqual(receipt["firmware"]["version"], "0.1.10")
             self.assertEqual(receipt["requested_pll_offset_units"], 4)
