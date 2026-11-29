@@ -63,7 +63,7 @@ Pinned revision [`33fd145925a4af96e07f564f547e9b05fd23a26f`](https://github.com/
 
 ## Adjacent methods and explicit boundaries
 
-- [ESPARGOS ESP-SDR](https://espargos.net/news/iq-sampling-and-sdr-mode/) and [eSpDR](https://github.com/h0m3us3r/eSpDR) are relevant demonstrations of newer ESP32-family sample-dump paths. Their chips and debug/SRAM mechanisms differ; their multi-megasample results do not transfer to ESP8266. The S3 project is useful only for host DSP, replay and measurement-workbench practices, and its repository is not modified in this campaign.
+- [ESPARGOS ESP-SDR](https://espargos.net/news/iq-sampling-and-sdr-mode/), [eSpDR](https://github.com/h0m3us3r/eSpDR) and the pinned [WiDAC S3 specimen](https://github.com/techrote/WiDAC-ESP32S3-SDR/tree/b1b1337317b077f31752557f1318417774e07873) are relevant demonstrations of newer ESP32-family sample-dump paths. WiDAC exposes finite native I10/−Q10/metadata snapshots with CRC-checked USB Serial/JTAG block export; this is useful for a matched, exact-image receiver comparison, not evidence of continuous streaming. Their chips and debug/SRAM mechanisms differ; their high internal sample-rate settings do not transfer to ESP8266 or establish host-delivered rate. Reference repositories remain read-only in this campaign.
 - [SDR-Lite](https://seit.egr.msu.edu/paper/Mobicom2020-SDRLite.pdf) reconstructs signals through a commodity Wi-Fi PHY path. It is an informative system-level contrast, not evidence that ESP8266 exposes a general-purpose raw-I/Q ADC interface.
 - The ESP8266EX datasheet documents the Wi-Fi SoC and integrated RF/baseband, but no generic SDR sample FIFO or calibrated SDR mode. The estimator methods above exploit implementation-specific PHY/ROM behavior.
 

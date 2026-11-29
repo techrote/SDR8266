@@ -1,0 +1,100 @@
+{
+  "claim_class": "DERIVED-DESCRIPTIVE",
+  "created_utc": "2026-11-29T23:22:22.022Z",
+  "limitations": [
+    "Only one snapshot per condition per session; no frame decode was attempted.",
+    "Session order was counterbalanced but not preregistered or randomized.",
+    "Source-off baseline code RMS varied substantially between sessions.",
+    "Native code magnitude is uncalibrated and does not establish RF power, sensitivity, bandwidth, spectrum, EIRP or compliance.",
+    "The configured 16 MS/s value is not an independently measured sample cadence; snapshots are finite bursts, not a continuous stream."
+  ],
+  "per_receiver": {
+    "rx16": {
+      "all_directions_positive": true,
+      "maximum_ratio": 87.93913308179835,
+      "median_ratio": 45.77833874332239,
+      "minimum_ratio": 3.617544404846428,
+      "pairs": 2,
+      "positive_pairs": 2,
+      "ratios_active_over_baseline": [
+        3.617544404846428,
+        87.93913308179835
+      ]
+    },
+    "rx27": {
+      "all_directions_positive": true,
+      "maximum_ratio": 75.56786882796139,
+      "median_ratio": 38.70657100791001,
+      "minimum_ratio": 1.8452731878586215,
+      "pairs": 2,
+      "positive_pairs": 2,
+      "ratios_active_over_baseline": [
+        1.8452731878586215,
+        75.56786882796139
+      ]
+    }
+  },
+  "physical_capture_integrity": "PASS",
+  "receiver_radio_off_postflight": "PASS",
+  "schema": "sdr8266-aux-dual-s3-analysis/1",
+  "sessions": [
+    {
+      "receipt": "evidence/physical/auxiliary/s3-pair-com12-com16-com27-20261129T2259Z/receipt.json",
+      "receipt_sha256": "546115242db05e800f24411611dea46d65097a03252b2468c1a5292d0fdb3d02",
+      "receivers": {
+        "rx16": {
+          "active_complex_rms_code": 216.98873498666032,
+          "active_to_baseline_ratio": 3.617544404846428,
+          "baseline_complex_rms_code": 59.98232798357922,
+          "direction_positive": true,
+          "sample_sha256": {
+            "active": "d4704134be012f67e8b4b38484a62601a9b3b4c20fb050e1ca2c7fa1797cbcd0",
+            "baseline": "be51235c469b38309cb6cf67f10177080c4fda7c5ffec9cb2a3220b39090b1c0"
+          }
+        },
+        "rx27": {
+          "active_complex_rms_code": 90.23357460140868,
+          "active_to_baseline_ratio": 1.8452731878586215,
+          "baseline_complex_rms_code": 48.89984593886705,
+          "direction_positive": true,
+          "sample_sha256": {
+            "active": "d48b0a7f1e64b483f0b8e1346e2c53bc18b96ae31c7983d2efa64d219bc722e8",
+            "baseline": "0fdd6053e581d7b646c84c3acb7da0e59aa9ca7917fb0de5f7811db8b8694a22"
+          }
+        }
+      },
+      "run_order": "baseline-active",
+      "started_utc": "2026-11-29T22:59:55.491Z"
+    },
+    {
+      "receipt": "evidence/physical/auxiliary/s3-pair-com12-com16-com27-20261129T2312Z-reverse-order/receipt.json",
+      "receipt_sha256": "d296ee14b31fe0908ea0a8f5c05eb2f83920ca6c1b6a706688746aa7324ade9a",
+      "receivers": {
+        "rx16": {
+          "active_complex_rms_code": 602.2166680377713,
+          "active_to_baseline_ratio": 87.93913308179835,
+          "baseline_complex_rms_code": 6.848107855209437,
+          "direction_positive": true,
+          "sample_sha256": {
+            "active": "5a8e4d8b4c53c3f12886d85e00d95feef4b352530fb754fab66c6f7baf3898bb",
+            "baseline": "f2923ff961c65167136afac6df58e938351588882f38718b5838303cbda677e9"
+          }
+        },
+        "rx27": {
+          "active_complex_rms_code": 346.04924563265615,
+          "active_to_baseline_ratio": 75.56786882796139,
+          "baseline_complex_rms_code": 4.579317254804096,
+          "direction_positive": true,
+          "sample_sha256": {
+            "active": "83b89116f4095672b9a24b1c3c46e058b13e7c5da1b490d8e41ce8c274630177",
+            "baseline": "ab80a33c43f96db925397f4333b5a2e091ed660b830a73c7dd6fa96840f62492"
+          }
+        }
+      },
+      "run_order": "active-baseline",
+      "started_utc": "2026-11-29T23:11:58.913Z"
+    }
+  ],
+  "source_attribution": "INCONCLUSIVE",
+  "source_frame_completion_and_shutdown": "PASS"
+}

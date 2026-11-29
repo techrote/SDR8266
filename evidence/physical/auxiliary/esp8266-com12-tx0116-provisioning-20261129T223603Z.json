@@ -1,0 +1,51 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-29T22:36:03Z",
+  "experiment": "SDR8266-AUX-COM12-TX0116-PROVISION-001",
+  "result": "PASS",
+  "operation": "Identify COM12, install the fixed ASK source image, and verify its disabled state; no RF transmission was started.",
+  "device": {
+    "port": "COM12",
+    "usb_bridge": {"manufacturer": "wch.cn", "model": "CH340", "vid": "0x1A86", "pid": "0x7523"},
+    "chip": "ESP8266EX",
+    "crystal_mhz": 26,
+    "flash": {"manufacturer_id": "0xC4", "device_id": "0x6016", "detected_size": "4MB", "bytes": 4194304}
+  },
+  "firmware": {
+    "specimen": "tx-fixed-2412-0.1.16",
+    "image": "dist/tx-0.1.16/sdr8266-tx-fixed-2412-0.1.16.bin",
+    "build_receipt": "evidence/build/tx-fixed-2412-0.1.16.json",
+    "bytes": 289104,
+    "sha256": "5EC14E3C03B3745C8FFF81F26B3EFCBF390B3797CAA23899C06C82DF83C69B34",
+    "build_config": {"board_profile": "esp12e", "cpu_hz": 80000000, "flash_size": "4MB", "flash_mode": "dout", "flash_hz": 40000000}
+  },
+  "flashing": {
+    "tool": "esptool.py v4.11.0 from PlatformIO tool-esptoolpy 2.41100.260830",
+    "address": "0x00000000",
+    "flash_mode": "dout",
+    "flash_frequency": "40m",
+    "flash_size": "4MB",
+    "verify": "PASS: esptool hash of data verified",
+    "original_firmware_backup": "not taken; owner explicitly authorized this COM12 update without backup"
+  },
+  "postflight": {
+    "firmware_version": "0.1.16",
+    "firmware_chip": "ESP8266EX",
+    "flash_bytes_reported": 4194304,
+    "cpu_mhz": 80,
+    "radio": "off",
+    "shutdown_checks_passed": true,
+    "tone_gate_off_readback": true,
+    "pbus_teardown_ok": true,
+    "manual_mode_off_readback": true,
+    "wifi_off_readback": true,
+    "tx_clock_disable_issued": true,
+    "tx_clock_readback": false,
+    "tx_pll_offset_units": 0,
+    "query_result": "PASS"
+  },
+  "failures_and_notes": [
+    "An initial attempt to run flash_id with --before no_reset failed because the prior esptool session had not left a reusable ROM/stub connection. It made no flash changes; a fresh default-reset ROM query with --no-stub succeeded.",
+    "The source image and build receipt agree on SHA-256. The installed firmware is deliberately left radio-off; no arm/start command was sent."
+  ]
+}
