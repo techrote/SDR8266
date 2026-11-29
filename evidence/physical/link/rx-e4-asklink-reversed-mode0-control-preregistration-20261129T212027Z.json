@@ -1,0 +1,31 @@
+{
+  "change_only": "Board A receiver firmware changes from RX 0.1.16 mode 1 to validated RX 0.1.10 mode 0; Board B transmitter remains TX 0.1.19.",
+  "claim_class": "EXPLORATORY_PHYSICAL_CONTROL_PLAN",
+  "configuration": {
+    "channel": 1,
+    "frame_hex": "55d301a5f5",
+    "frame_profile_id": 0,
+    "nominal_center_mhz": 2412,
+    "rx_decimation": 16,
+    "rx_gain_profile": "sp8esa-rf0-vga0",
+    "rx_pll_offset_units": 0,
+    "rx_samples": 4096,
+    "rx_window_k": 11,
+    "tx_pll_offset_units": 0
+  },
+  "created_utc": "2026-11-29T21:21:33.312648+00:00",
+  "design": "Repeat the same fixed-order 3 radio-off baseline / explicit source-on profile-0 ASK frame pairs at k=11, decimation 16. This is an exploratory troubleshooting control after an inconclusive preregistered mode-1 trial, not a new confirmatory test.",
+  "experiment": "RX-E4-ASKLINK-REVERSE-001-MODE0-CONTROL",
+  "limits": [
+    "Ambient RF is uncontrolled; the sequential comparison cannot assign all differences to receiver firmware.",
+    "No calibrated RF power, carrier accuracy, sensitivity, bandwidth, spectrum or compliance inference.",
+    "TX remains a short explicit low-power test frame in the 2.4 GHz ISM band only."
+  ],
+  "mission": "SDR8266-LINK-001",
+  "postrun_status": "evidence/physical/link/board-pair-e4-reversed-postrun-20261129T212027Z.json",
+  "pre_run_status_receipt": "evidence/physical/link/board-pair-e4-reversed-mode0-ready-20261129T212133Z.json",
+  "prior_run": "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z.ask-link.json",
+  "question": "Does returning the receiver to the previously exercised RX IQ_EST mode-0 0.1.10 image restore fixed-frame E4 decoding while holding Board B transmitter firmware 0.1.19 constant?",
+  "readout": "Report E4 CRC-valid active and baseline frame counts; keep CF32 and known-bit metrics descriptive only. Compare against prior mode-1 run without pooling.",
+  "result": "NOT-RUN"
+}

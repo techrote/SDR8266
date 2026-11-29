@@ -1,0 +1,46 @@
+{
+  "boards": {
+    "A": {
+      "port": "COM21",
+      "status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rx-iqest",
+        "flash_bytes": 4194304,
+        "iq_estimator_mode": 1,
+        "radio": "off",
+        "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+        "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+        "rx_gain_state": "agc",
+        "rx_pll_offset_units": 0,
+        "version": "0.1.16"
+      }
+    },
+    "B": {
+      "port": "COM24",
+      "status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_units": 0,
+        "version": "0.1.19",
+        "wifi_off_readback": true
+      }
+    }
+  },
+  "claim_class": "PHYSICAL_STATUS",
+  "experiment": "RX-E4-ASKLINK-REVERSE-001",
+  "mission": "SDR8266-LINK-001",
+  "observed_utc": "2026-11-29T21:17:23.390094+00:00",
+  "scope": "Pre-run board identity, firmware and boot-radio state only; no receiver capture or custom RF source was started."
+}

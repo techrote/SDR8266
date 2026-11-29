@@ -81,6 +81,10 @@ The CRC-valid full-frame refinement recovers sample offset 5, estimates 359.9992
 
 The independent DSP qualification covers 23 gated AM, NFM, USB, LSB and CW cases with analytic input oracles, noise, known frequency offset, quantization and DC/IQ disturbance. All 23 pass their correlation and gain-fitted SNR thresholds. Clipping, a phase jump and a zero-filled gap remain measurement-only; the report also preserves the failure of whole-record mean subtraction on zero-IF AM/NFM. Run tools/qualify_dsp_impairments.py and read the [DSP report](docs/DSP-QUALIFICATION.md) and [machine receipt](evidence/dsp/impairment-qualification.json). This is host synthetic evidence with no RF or hardware use.
 
+## Latest physical receiver repeatability check
+
+The 2026-11-29 reversed-role E4 trial passed all 18 finite-capture integrity checks and all nine fixed TX frame/stop checks, but yielded no CRC-valid active frames in three current configurations. The exact RX 0.1.10 / TX 0.1.16 pair had decoded 3/3 earlier the same day, so cross-session E4 reception is currently **INCONCLUSIVE** and its cause is unknown. Board A / COM21 ends on RX 0.1.10 and Board B / COM24 on TX 0.1.16; both report radio off. See the [comparison summary](evidence/physical/link/rx-e4-tx-revision-comparison-summary-20261129T212729Z.json) and [RX physical report](docs/RX-PHYSICAL-TEST.md).
+
 ## Related work
 
 - [WiDAC-ESP32S3-SDR](https://github.com/techrote/WiDAC-ESP32S3-SDR)

@@ -1,0 +1,38 @@
+{
+  "board_status_receipt": "evidence/physical/link/board-pair-e4-reversed-ready-20261129T211722Z.json",
+  "boards": {
+    "receiver": "Board A / COM21 / ESP8266EX / RX IQ_EST 0.1.16 / mode 1",
+    "source": "Board B / COM24 / ESP8266EX / TX fixed 0.1.19"
+  },
+  "claim_class": "PREREGISTERED_PHYSICAL_EXPERIMENT",
+  "configuration": {
+    "channel": 1,
+    "frame_duration_s": 1.2,
+    "frame_hex": "55d301a5f5",
+    "frame_profile_id": 0,
+    "nominal_center_mhz": 2412,
+    "rx_decimation": 16,
+    "rx_gain_profile": "sp8esa-rf0-vga0",
+    "rx_pll_offset_units": 0,
+    "rx_samples": 4096,
+    "rx_window_k": 11,
+    "tx_pll_offset_units": 0
+  },
+  "created_utc": "2026-11-29T21:17:23.392105+00:00",
+  "design": "Three fixed-order pairs; each pair is one receiver radio-off baseline capture followed by one explicitly armed/started profile-0 ASK source capture. Repeat fixed frame on reversed board roles.",
+  "experiment": "RX-E4-ASKLINK-REVERSE-001",
+  "inference_limits": [
+    "Only a finite fixed-frame functional link is tested.",
+    "Ambient RF is uncontrolled; no calibrated carrier frequency, RF amplitude, sensitivity, bandwidth, spectrum, EIRP or compliance is inferred.",
+    "The uncalibrated IQ_EST/E4 output and requested PLL settings are not raw ADC measurements."
+  ],
+  "mission": "SDR8266-LINK-001",
+  "pass_criteria": {
+    "capture_integrity": "all 6 captures have valid framing, hashes, no missing samples and valid replay",
+    "e4_active": "3/3 active captures decode profile-0 sequence/payload/CRC",
+    "e4_baseline": "0/3 radio-off baselines produce a complete CRC-valid profile-0 frame",
+    "source_shutdown": "all 3 active schedules complete, report source stop and firmware shutdown checks passing; both boards end radio-off"
+  },
+  "primary_endpoint": "E4 raw-register fixed-frame decode with expected profile sequence, payload and CRC; CF32 magnitude decode is a descriptive secondary endpoint.",
+  "result": "NOT-RUN"
+}
