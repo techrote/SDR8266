@@ -223,3 +223,13 @@ The same fixed runner supports the preregistered role-reversed replication:
 In that run Board B is the rawburst receiver and Board A is the bounded TX
 source. Reidentify and verify radio-off state on both ports before flashing;
 keep the replication's analysis separate from the first scan.
+
+The 2026-11-29 role-reversed run completed all 14 captures with valid CAP20
+counts, CRCs, payload hashes and shutdown checks. Its independent [analysis](../../evidence/physical/rx/rawburst-rxlo-role-reversed-20261129T1840Z/scan-analysis.json)
+failed the preregistered phase-slope response gate: minimum coherence 0.99765,
+nonmonotonic group medians and R² 0.91944 (required ≥0.95). The original
+Board-A-receiver scan remains a separate PASS at R² 0.95366; do not pool the
+two runs. The requested PLL offsets and 40 MS/s replay rate remain
+uncalibrated, and the TX gate state is unknown at the short snapshot instant.
+Both boards were restored to RX/TX 0.1.16 and freshly report radio off; see the
+[physical result](../../docs/RX-PHYSICAL-TEST.md#role-reversed-rx-lo-replication-result--2026-11-29-1837-1838-utc).

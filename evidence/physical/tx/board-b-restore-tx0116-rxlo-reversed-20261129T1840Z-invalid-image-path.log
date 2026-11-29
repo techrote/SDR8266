@@ -1,0 +1,11 @@
+usage: esptool write_flash [-h] [--erase-all]
+                           [--flash_freq {keep,80m,64m,60m,48m,40m,32m,30m,26m,24m,20m,16m,15m,12m}]
+                           [--flash_mode {keep,qio,qout,dio,dout}]
+                           [--flash_size {detect,keep,256KB,512KB,1MB,2MB,2MB-c1,4MB,4MB-c1,8MB,16MB,32MB,64MB,128MB}]
+                           [--spi-connection SPI_CONNECTION] [--no-progress]
+                           [--verify] [--encrypt]
+                           [--encrypt-files <address> <filename> [<address> <filename> ...]]
+                           [--ignore-flash-encryption-efuse-setting] [--force]
+                           [--compress | --no-compress]
+                           <address> <filename> [<address> <filename> ...]
+esptool write_flash: error: argument <address> <filename>: [Errno 2] No such file or directory: 'dist\\tx-0.1.16\\sdr8266-tx-fixture-0.1.16.bin'
