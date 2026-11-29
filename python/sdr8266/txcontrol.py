@@ -838,6 +838,8 @@ def capture_custom_ask_frame(
     receiver_pll_offset_units: int = 0,
     source_pll_offset_units: int = 0,
     capture_moments: bool = False,
+    receiver_low_if_hz: int | None = None,
+    receiver_low_if_decimation: int = 256,
 ) -> dict[str, Any]:
     """Send one fixed 1.2 s 2412 MHz frame with separately bounded RX/TX offsets."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -850,8 +852,19 @@ def capture_custom_ask_frame(
         raise ValueError("capture_moments must be a boolean")
     if not isinstance(sample_count, int) or isinstance(sample_count, bool) or not 64 <= sample_count <= 4096:
         raise ValueError("receiver sample count must be in 64..4096")
-    if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
+    low_if = receiver_low_if_hz is not None
+    if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool):
+        raise ValueError("receiver window k must be an integer")
+    if not low_if and not 8 <= receiver_window_k <= 12:
         raise ValueError("receiver window k must be in 8..12")
+    if low_if and (not isinstance(receiver_low_if_hz, int)
+                   or isinstance(receiver_low_if_hz, bool)
+                   or not 20000 <= receiver_low_if_hz <= 400000):
+        raise ValueError("receiver low-IF must be 20 kHz..400 kHz")
+    if low_if and (not isinstance(receiver_low_if_decimation, int)
+                   or isinstance(receiver_low_if_decimation, bool)
+                   or not 32 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be 32..512")
     if (not isinstance(receiver_decimation, int) or isinstance(receiver_decimation, bool)
             or receiver_decimation not in (4, 16)):
         raise ValueError("receiver decimation must be 4 or 16")
@@ -871,6 +884,8 @@ def capture_custom_ask_frame(
         )
     if receiver_pll_offset_units and source_pll_offset_units:
         raise ValueError("receiver and source PLL offsets must be tested separately")
+    if low_if and receiver_pll_offset_units != 0:
+        raise ValueError("low-IF supplies the receiver LO offset; do not combine center-offset tests")
     expected_frame = get_ask_frame_profile(frame_profile_id)
     frame_profile_name = ASK_FRAME_PROFILE_NAMES[frame_profile_id]
 
@@ -970,16 +985,19 @@ def capture_custom_ask_frame(
             try:
                 baseline = capture_rx(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} TX specimen verified radio-off; receiver channel 1 baseline; "
                         f"fixed {frame_modulation} frame source channel 1 / 2412 MHz"
                     ),
-                    output_prefix=baseline_prefix, timeout_s=8.0, prepare_receiver=True,
-                    decimation=receiver_decimation,
+                    output_prefix=baseline_prefix, timeout_s=25.0 if low_if else 8.0,
+                    prepare_receiver=True,
+                    decimation=1 if low_if else receiver_decimation,
                     gain_profile=receiver_gain_profile,
                     pll_offset_units=receiver_pll_offset_units,
                     capture_moments=capture_moments,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -1036,9 +1054,14 @@ def capture_custom_ask_frame(
                     "maximum_symbol_lateness_us": 500,
                     "absolute_rf_power_measured": False,
                     "receiver_sample_count": sample_count,
-                    "receiver_window_k": receiver_window_k,
+                    "receiver_window_k": 5 if low_if else receiver_window_k,
                     "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
-                    "receiver_decimation": receiver_decimation,
+                    "receiver_decimation": 1 if low_if else receiver_decimation,
+                    "receiver_low_if_hz": receiver_low_if_hz,
+                    "receiver_low_if_cic_decimation": (
+                        receiver_low_if_decimation if low_if else None
+                    ),
+                    "receiver_sampling_method": "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean",
                     "capture_rx_iq_moment_registers": capture_moments,
                     "receiver_gain_profile": receiver_gain_profile,
                     "receiver_pll_offset_units": receiver_pll_offset_units,
@@ -1106,18 +1129,21 @@ def capture_custom_ask_frame(
             try:
                 active_receipt = capture_rx(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz {frame_modulation} frame {expected_frame.hex()}; "
                         f"40 bits at {SYMBOL_RATE_BPS:g} bit/s; 1.2 s bounded frame; "
                         "owner-authorized 2.4 GHz ISM experiment"
                     ),
-                    output_prefix=active_prefix, timeout_s=8.0, prepare_receiver=True,
+                    output_prefix=active_prefix, timeout_s=25.0 if low_if else 8.0,
+                    prepare_receiver=True,
                     after_capture_request=start_source_after_rx_request,
-                    decimation=receiver_decimation,
+                    decimation=1 if low_if else receiver_decimation,
                     gain_profile=receiver_gain_profile,
                     pll_offset_units=receiver_pll_offset_units,
                     capture_moments=capture_moments,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -1183,6 +1209,20 @@ def capture_custom_ask_frame(
                 ) from capture_error
 
             assert active_receipt is not None
+            low_if_capture = active_receipt.get("low_if") or {}
+            capture_pll_offset_units = active_receipt.get("reported_pll_offset_units")
+            if capture_pll_offset_units is None:
+                capture_pll_offset_units = receiver_pll_offset_units
+            source_control["configuration"].update({
+                "receiver_capture_pll_offset_units_applied": capture_pll_offset_units,
+                "receiver_capture_pll_offset_hz_applied": (
+                    capture_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                ),
+                "receiver_low_if_hz_realized": low_if_capture.get(
+                    "realized_if_hz_from_pll_step"
+                ),
+                "receiver_low_if_pll_offset_units": low_if_capture.get("pll_offset_units"),
+            })
             active_iq, active_meta = read_cf32(append_suffix(active_prefix, ".cf32"))
             active_receipt["ask_decode"], active_receipt["ask_decodes"] = _decode_ask_metrics(
                 active_iq, active_meta, active_prefix, active_receipt,
@@ -1222,6 +1262,13 @@ def capture_custom_ask_frame(
     else:
         result = "INCONCLUSIVE"
 
+    representative_low_if = active_receipts[-1].get("low_if") or {}
+    receiver_capture_pll_offset_units = active_receipts[-1].get(
+        "reported_pll_offset_units"
+    )
+    if receiver_capture_pll_offset_units is None:
+        receiver_capture_pll_offset_units = receiver_pll_offset_units
+
     comparison = {
         "mission": "SDR8266-LINK-001",
         "claim_class": "PHYSICAL",
@@ -1239,14 +1286,28 @@ def capture_custom_ask_frame(
         "symbol_rate_bps": SYMBOL_RATE_BPS,
         "frame_duration_s": FRAME_DURATION_S,
         "receiver_sample_count": sample_count,
-        "receiver_window_k": receiver_window_k,
+        "receiver_window_k": 5 if low_if else receiver_window_k,
         "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
-        "receiver_sample_decimation": receiver_decimation,
+        "receiver_sample_decimation": 1 if low_if else receiver_decimation,
+        "receiver_low_if_hz": receiver_low_if_hz,
+        "receiver_low_if_hz_requested": receiver_low_if_hz,
+        "receiver_low_if_hz_realized": representative_low_if.get(
+            "realized_if_hz_from_pll_step"
+        ),
+        "receiver_low_if_pll_offset_units": representative_low_if.get("pll_offset_units"),
+        "receiver_low_if_cic_decimation": (
+            receiver_low_if_decimation if low_if else None
+        ),
+        "receiver_sampling_method": "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean",
         "capture_rx_iq_moment_registers": capture_moments,
         "receiver_gain_profile": receiver_gain_profile,
         "receiver_pll_offset_units": receiver_pll_offset_units,
         "receiver_pll_offset_hz_requested": (
             receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+        ),
+        "receiver_capture_pll_offset_units_applied": receiver_capture_pll_offset_units,
+        "receiver_capture_pll_offset_hz_applied": (
+            receiver_capture_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
         ),
         "source_pll_offset_units": source_pll_offset_units,
         "source_pll_offset_hz_requested": (

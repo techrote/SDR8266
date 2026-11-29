@@ -68,6 +68,22 @@ def _rx_sample_count(value: str) -> int:
     return count
 
 
+def _bounded_integer(label: str, minimum: int, maximum: int):
+    """Build an argparse integer type with a concise help representation."""
+    def parse(value: str) -> int:
+        try:
+            parsed = int(value)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(f"{label} must be an integer") from exc
+        if not minimum <= parsed <= maximum:
+            raise argparse.ArgumentTypeError(
+                f"{label} must be in {minimum}..{maximum}"
+            )
+        return parsed
+
+    return parse
+
+
 def _rx_channel_list(value: str) -> tuple[int, ...]:
     try:
         channels = tuple(int(part.strip()) for part in value.split(","))
@@ -205,7 +221,9 @@ def command_rx_capture(args: argparse.Namespace) -> int:
                              decimation=args.decimation,
                              gain_profile=args.gain_profile,
                              pll_offset_units=args.pll_offset_units,
-                             capture_moments=args.capture_moments)
+                             capture_moments=args.capture_moments,
+                             low_if_hz=args.low_if_hz,
+                             low_if_decimation=args.low_if_decimation)
     except Exception as exc:
         receipt = {
             "mission": "SDR8266-RX-001",
@@ -491,6 +509,8 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
             receiver_pll_offset_units=args.rx_pll_offset_units,
             source_pll_offset_units=args.tx_pll_offset_units,
             capture_moments=args.capture_moments,
+            receiver_low_if_hz=args.low_if_hz,
+            receiver_low_if_decimation=args.low_if_decimation,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -932,6 +952,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="bounded receive LO offset from channel center in 1/1024 MHz steps")
     rx.add_argument("--capture-moments", action="store_true",
                     help="also record sparse raw RX_IQ register words (uninterpreted)")
+    rx.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                    metavar="HZ",
+                    help="use the direct-IQ_EST low-IF path at this 20..400 kHz offset")
+    rx.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 32, 512),
+                    metavar="N", default=256,
+                    help="two-stage CIC decimation for low-IF acquisition")
     rx.add_argument("--timeout", type=float, default=60.0)
     rx.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx.set_defaults(func=command_rx_capture)
@@ -1059,6 +1085,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help="fixed firmware profile: 0=seq1/A5, 1=seq2/3C, 2=seq3/96")
     tx_ask.add_argument("--capture-moments", action="store_true",
                         help="also capture sparse raw RX_IQ register words on the receiver")
+    tx_ask.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                        metavar="HZ",
+                        help="receive through direct-IQ_EST low-IF at this 20..400 kHz IF")
+    tx_ask.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 32, 512),
+                        metavar="N", default=256,
+                        help="two-stage CIC decimation for low-IF acquisition")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
 

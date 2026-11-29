@@ -1,0 +1,26 @@
+{
+  "chip": "ESP8266EX",
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-29T13:44:00Z",
+  "device_alias": "Board A",
+  "esptool_version": "4.14.0",
+  "flash_bytes": 4194304,
+  "flash_settings": {
+    "baud": 115200,
+    "frequency": "40m",
+    "mode": "dout",
+    "size": "detect"
+  },
+  "image": "dist/sdr8266-rx-iqest-0.1.13.bin",
+  "image_bytes": 292672,
+  "image_sha256": "9D2ABF0836202B01A00D347D20A2B4F7313B012440AB2695148BBF74F5F0E945",
+  "mac_address_recorded": false,
+  "mission": "SDR8266-RX-001",
+  "port": "COM21",
+  "postflash_identity_receipt": "evidence/physical/rx/board-a-post-rx0113-lowif-20261129T1345Z.json",
+  "preflash_identity_receipt": "evidence/physical/rx/board-a-pre-lowif-flash-20261129T1345Z.json",
+  "reset": "RTS hard reset completed",
+  "result": "PASS",
+  "verification": "PASS — esptool reported Hash of data verified.",
+  "write_address": "0x00000000"
+}

@@ -29,6 +29,7 @@ constexpr uint8_t kMaxDecimation = 16;
 // Experimental second ROM IQ_EST mode from the upstream two-mode API.
 constexpr uint8_t kIqEstimatorMode = 1;
 constexpr int32_t kMaxPllOffsetUnits = 12;
+constexpr int32_t kMaxLowIfPllOffsetUnits = 410;
 constexpr uint8_t kE4SampleStride = 4;
 constexpr uint8_t kRxIqMomentSampleStride = 8;
 constexpr uint16_t kMaxE4Samples =
@@ -41,6 +42,8 @@ constexpr uint32_t kMaxPayload = kSamplesPerFrame * 8U;
 constexpr uint32_t kIqSumI = 0x600005DCu;
 constexpr uint32_t kIqSumQ = 0x600005E0u;
 constexpr uint32_t kIqEnergy = 0x600005E4u;
+constexpr uint32_t kIqControl = 0x6000057Cu;
+constexpr uint32_t kIqControlMask = 0xFFFA0001u;
 constexpr uint32_t kRxIqMoment0 = 0x60000580u;
 constexpr uint32_t kRxIqMoment1 = 0x60000584u;
 constexpr uint32_t kRxIqMoment2 = 0x60000588u;
@@ -55,6 +58,7 @@ using IqEnableFn = void (*)(uint32_t mode, uint32_t n);
 using IqDisableFn = void (*)(void);
 static IqEnableFn iqEstimatorEnable = reinterpret_cast<IqEnableFn>(0x40006430u);
 static IqDisableFn iqEstimatorDisable = reinterpret_cast<IqDisableFn>(0x40006400u);
+static int16_t lowIfSineQuarter[257];
 
 #pragma pack(push, 1)
 struct FrameHeader {
@@ -141,8 +145,9 @@ int channelCenterMHz(uint8_t channel) {
   return static_cast<int>(2412u + 5u * (channel - 1u));
 }
 
-bool applyRxPllOffset(uint8_t channel, int32_t offsetUnits) {
-  if (offsetUnits < -kMaxPllOffsetUnits || offsetUnits > kMaxPllOffsetUnits) {
+bool applyRxPllOffset(uint8_t channel, int32_t offsetUnits,
+                      int32_t maximumUnits = kMaxPllOffsetUnits) {
+  if (offsetUnits < -maximumUnits || offsetUnits > maximumUnits) {
     return false;
   }
   if (offsetUnits == rxPllOffsetUnits) return true;
@@ -190,8 +195,11 @@ void printInfo(const char *type) {
                 "\"rx_gain_capture_rf\":%u,\"rx_gain_capture_vga\":%u,"
                 "\"rx_pll_offset_supported\":true,\"rx_pll_offset_max_units\":%ld,"
                 "\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":%ld,"
+                "\"low_if_capture_supported\":true,\"low_if_window_k\":5,"
+                "\"low_if_offset_max_units\":%ld,\"low_if_decimation_range\":[32,512],"
                 "\"rx_gain_state\":\"%s\",\"rx_gain_restore_ok\":%s,"
                 "\"iq_estimator_mode\":%u,"
+                "\"low_if_estimator_mode\":0,"
                 "\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\","
                 "\"rx_iq_moment_registers_supported\":true,"
                 "\"rx_iq_moment_register_semantics_verified\":false,"
@@ -207,6 +215,7 @@ void printInfo(const char *type) {
                 kRxGainProfile, kRxGainProfileAgc, kRxGainProfile,
                 kRxRfGain, kRxVgaGain,
                 static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(rxPllOffsetUnits),
+                static_cast<long>(kMaxLowIfPllOffsetUnits),
                 rxGainFixed ? "fixed" : (rxGainStateKnown ? "agc" : "unknown"),
                 rxGainRestoreOk ? "true" : "false",
                 kIqEstimatorMode,
@@ -342,6 +351,197 @@ void sendFrame(uint8_t kind, uint32_t sequence, const uint8_t *payload,
   Serial.write(reinterpret_cast<const uint8_t *>(&checksum), sizeof(checksum));
 }
 
+void initializeLowIfTable() {
+  if (lowIfSineQuarter[256] != 0) return;
+  for (uint16_t index = 0; index <= 256; ++index) {
+    lowIfSineQuarter[index] = static_cast<int16_t>(
+        lroundf(16383.0f * sinf(index * 1.5707963268f / 256.0f)));
+  }
+}
+
+int16_t lowIfSineAt(uint32_t phase) {
+  phase &= 1023U;
+  const uint32_t quadrant = phase >> 8;
+  const uint32_t offset = phase & 255U;
+  if (quadrant == 0) return lowIfSineQuarter[offset];
+  if (quadrant == 1) return lowIfSineQuarter[256U - offset];
+  if (quadrant == 2) return static_cast<int16_t>(-lowIfSineQuarter[offset]);
+  return static_cast<int16_t>(-lowIfSineQuarter[256U - offset]);
+}
+
+// Independent low-IF receiver reconstruction. A 32-conversion IQ_EST window
+// is started directly through its control register; the preceding result is
+// DC-corrected, mixed using cycle-counter phase and passed through a two-stage
+// CIC decimator while the next hardware window is running. Samples and E4 are
+// held in the same bounded buffers as finite IQ_EST capture, then radio-off is
+// verified before serial transfer.
+void acquireLowIf(uint8_t channel, uint16_t sampleCount, uint16_t decimation,
+                 uint32_t requestedIfHz, int32_t pllOffsetUnits) {
+  initializeLowIfTable();
+  energyMean = 0;
+  energyMin = 0;
+  energyMax = 0;
+  energyCount = 0;
+  energySum = 0;
+
+  const uint8_t cpuMHz = ESP.getCpuFreqMHz();
+  const uint32_t cpuHz = static_cast<uint32_t>(cpuMHz) * 1000000UL;
+  const uint64_t ncoNumerator =
+      static_cast<uint64_t>(-static_cast<int64_t>(pllOffsetUnits)) * 1000000ULL;
+  const uint32_t phaseStep = static_cast<uint32_t>(
+      (ncoNumerator << 32) / (1024ULL * cpuHz));
+  const int64_t cicNormalization = static_cast<int64_t>(decimation) * decimation;
+  constexpr uint32_t windowN = 31;  // 32 ADC conversions, k=5
+
+  int32_t dcI = 0;
+  int32_t dcQ = 0;
+  uint32_t i1 = 0, i2 = 0, q1 = 0, q2 = 0;
+  uint32_t previousI2 = 0, previousQ2 = 0;
+  uint32_t previousCi = 0, previousCq = 0;
+  int32_t previousI = 0, previousQ = 0;
+  uint32_t previousEnergy = 0;
+  uint32_t previousCycle = 0;
+  uint32_t decimationCount = 0;
+  uint32_t outputs = 0;
+  bool havePrevious = false;
+
+  const uint32_t savedPs = xt_rsil(15);
+  *reinterpret_cast<volatile uint32_t *>(kIqControl) =
+      *reinterpret_cast<volatile uint32_t *>(kIqControl) | 1U;
+
+  for (uint32_t loop = 0; outputs < sampleCount; ++loop) {
+    const uint32_t cycle = ESP.getCycleCount();
+    *reinterpret_cast<volatile uint32_t *>(kIqControl) =
+        (*reinterpret_cast<volatile uint32_t *>(kIqControl) & kIqControlMask) |
+        (windowN << 2) | 2U;
+
+    if (havePrevious) {
+      dcI += ((previousI << 8) - dcI) >> 11;
+      dcQ += ((previousQ << 8) - dcQ) >> 11;
+      const int32_t correctedI = previousI - (dcI >> 8);
+      const int32_t correctedQ = previousQ - (dcQ >> 8);
+      const uint32_t phase = (previousCycle * phaseStep) >> 22;
+      const int32_t sine = lowIfSineAt(phase);
+      const int32_t cosine = lowIfSineAt(phase + 256U);
+      // Preserve the upstream path's approximately 32x relative sample scale,
+      // while constraining CIC input so its second difference stays in signed
+      // 32-bit range for every advertised D through 512. Any input outside this
+      // clamp would saturate the final signed-i16 output at the selected gain.
+      const int32_t boundedI = saturateI16(correctedI);
+      const int32_t boundedQ = saturateI16(correctedQ);
+      i1 += static_cast<uint32_t>(
+          (boundedI * cosine + boundedQ * sine) >> 18);
+      q1 += static_cast<uint32_t>(
+          (boundedQ * cosine - boundedI * sine) >> 18);
+      i2 += i1;
+      q2 += q1;
+
+      if (++decimationCount == decimation) {
+        decimationCount = 0;
+        const uint32_t ci = i2 - previousI2;
+        const uint32_t cq = q2 - previousQ2;
+        previousI2 = i2;
+        previousQ2 = q2;
+        // The Q14 LUT times the >>18 mixer is approximately input/16. CIC
+        // modulo arithmetic is exact here because the bounded two-comb output
+        // is at most 4096 * D^2 <= 2^30. Normalize by actual D^2 (not rounded
+        // powers of two) and restore the relative output scale of about 32x.
+        const int32_t cicI = static_cast<int32_t>(ci - previousCi);
+        const int32_t cicQ = static_cast<int32_t>(cq - previousCq);
+        const int32_t filteredI = saturateI16(static_cast<int32_t>(
+            (static_cast<int64_t>(cicI) * 512) / cicNormalization));
+        const int32_t filteredQ = saturateI16(static_cast<int32_t>(
+            (static_cast<int64_t>(cicQ) * 512) / cicNormalization));
+        previousCi = ci;
+        previousCq = cq;
+        captureBuffer[outputs].cycle_count = previousCycle;
+        captureBuffer[outputs].i_estimator_x64 = saturateI16(filteredI);
+        captureBuffer[outputs].q_estimator_x64 = saturateI16(filteredQ);
+        if ((outputs % kE4SampleStride) == 0) {
+          energyCaptureBuffer[outputs / kE4SampleStride] = previousEnergy;
+        }
+        if (energyCount == 0) {
+          energyMin = previousEnergy;
+          energyMax = previousEnergy;
+        } else {
+          if (previousEnergy < energyMin) energyMin = previousEnergy;
+          if (previousEnergy > energyMax) energyMax = previousEnergy;
+        }
+        energySum += previousEnergy;
+        ++energyCount;
+        ++outputs;
+      }
+    }
+
+    while (!(*reinterpret_cast<volatile uint32_t *>(kIqControl) & 0x80000000U)) {}
+    previousI = static_cast<int32_t>(
+        *reinterpret_cast<volatile uint32_t *>(kIqSumI)) >> 8;
+    previousQ = static_cast<int32_t>(
+        *reinterpret_cast<volatile uint32_t *>(kIqSumQ)) >> 8;
+    previousEnergy = *reinterpret_cast<volatile uint32_t *>(kIqEnergy);
+    *reinterpret_cast<volatile uint32_t *>(kIqControl) =
+        (*reinterpret_cast<volatile uint32_t *>(kIqControl) & kIqControlMask) |
+        (windowN << 2);
+    previousCycle = cycle;
+    havePrevious = true;
+    if ((loop & 4095U) == 0) ESP.wdtFeed();
+  }
+
+  *reinterpret_cast<volatile uint32_t *>(kIqControl) =
+      (*reinterpret_cast<volatile uint32_t *>(kIqControl) & kIqControlMask & ~1U) |
+      0x1000U;
+  xt_wsr_ps(savedPs);
+  energyMean = energyCount ? static_cast<uint32_t>(energySum / energyCount) : 0;
+}
+
+void transmitLowIfCapture(uint8_t channel, uint16_t sampleCount,
+                          uint16_t decimation, uint32_t requestedIfHz,
+                          int32_t pllOffsetUnits) {
+  const uint16_t frameCount =
+      (sampleCount + kSamplesPerFrame - 1U) / kSamplesPerFrame;
+  const uint16_t frames = static_cast<uint16_t>(frameCount * 2U);
+  const uint16_t e4Count =
+      (sampleCount + kE4SampleStride - 1U) / kE4SampleStride;
+  const int32_t realizedIfHz = static_cast<int32_t>(
+      (static_cast<int64_t>(-pllOffsetUnits) * 1000000LL) / 1024LL);
+  Serial.printf("RX_BEGIN_LOWIF frames=%u sample_count=%u channel=%u if_requested_hz=%lu "
+                "if_realized_hz=%ld pll_offset_units=%ld decimation=%u cpu_mhz=%u "
+                "scale=relative-i16 e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu "
+                "e4_max_u32=%lu e4_series_count=%u e4_series_stride=%u "
+                "iq_frames=%u e4_frames=%u\n",
+                frames, sampleCount, channel,
+                static_cast<unsigned long>(requestedIfHz),
+                static_cast<long>(realizedIfHz), static_cast<long>(pllOffsetUnits),
+                decimation, ESP.getCpuFreqMHz(),
+                static_cast<unsigned long>(energyCount),
+                static_cast<unsigned long>(energyMean),
+                static_cast<unsigned long>(energyMin),
+                static_cast<unsigned long>(energyMax), e4Count,
+                kE4SampleStride, frameCount, frameCount);
+  Serial.flush();
+  for (uint16_t frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
+    const uint16_t first = frameIndex * kSamplesPerFrame;
+    const uint16_t remaining = sampleCount - first;
+    const uint16_t records = remaining < kSamplesPerFrame ? remaining : kSamplesPerFrame;
+    const uint16_t iqBytes = records * sizeof(IqRecord);
+    const uint16_t energyRecords =
+        (records + kE4SampleStride - 1U) / kE4SampleStride;
+    const uint32_t sequence = static_cast<uint32_t>(frameIndex) * 2U;
+    const uint32_t timestampUs =
+        captureBuffer[first].cycle_count / ESP.getCpuFreqMHz();
+    sendFrame(kIqEstimatorKind, sequence,
+              reinterpret_cast<const uint8_t *>(&captureBuffer[first]),
+              iqBytes, timestampUs);
+    sendFrame(kIqEnergyKind, sequence + 1U,
+              reinterpret_cast<const uint8_t *>(
+                  &energyCaptureBuffer[first / kE4SampleStride]),
+              energyRecords * sizeof(uint32_t), timestampUs);
+    if ((frameIndex & 7U) == 7U) yield();
+  }
+  Serial.flush();
+  Serial.println("RX_END radio=off");
+}
+
 void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
              uint8_t decimation, const char *gainProfile, bool includeMoments,
              int32_t pllOffsetUnits) {
@@ -454,6 +654,30 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
   Serial.printf("RX_END radio=%s\n", sdkOff ? "off" : "unknown");
 }
 
+bool captureLowIf(uint8_t channel, uint16_t sampleCount, uint32_t requestedIfHz,
+                  uint16_t decimation) {
+  const int32_t offsetUnits = -static_cast<int32_t>(
+      (static_cast<uint64_t>(requestedIfHz) * 1024ULL + 500000ULL) / 1000000ULL);
+  if ((!radioActive || radioChannel != channel) &&
+      !radioReceiveOnly(channel, rxCaptureGainProfile)) {
+    const bool off = radioOff();
+    Serial.printf("ERR RX_LOWIF_PHY_INIT radio=%s\n", off ? "off" : "unknown");
+    return false;
+  }
+  if (!applyRxPllOffset(channel, offsetUnits, kMaxLowIfPllOffsetUnits)) {
+    const bool off = radioOff();
+    Serial.printf("ERR RX_LOWIF_PLL_OFFSET radio=%s\n", off ? "off" : "unknown");
+    return false;
+  }
+  acquireLowIf(channel, sampleCount, decimation, requestedIfHz, offsetUnits);
+  if (!radioOff()) {
+    Serial.println("ERR RX_LOWIF_SHUTDOWN radio=unknown");
+    return false;
+  }
+  transmitLowIfCapture(channel, sampleCount, decimation, requestedIfHz, offsetUnits);
+  return true;
+}
+
 void handleCommand(String command) {
   command.trim();
   if (command == "INFO") {
@@ -520,6 +744,31 @@ void handleCommand(String command) {
   if (command == "RX DISARM") {
     const bool off = radioOff();
     Serial.printf("RX_DISARMED radio=%s\n", off ? "off" : "unknown");
+    return;
+  }
+  if (command.startsWith("RX CAPTURE_LOWIF ")) {
+    if (!rxArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
+      radioOff();
+      Serial.println("ERR RX_NOT_ARMED");
+      return;
+    }
+    unsigned channel = 0;
+    unsigned samples = 0;
+    unsigned ifHz = 0;
+    unsigned decimation = 0;
+    char extra = '\0';
+    const int fields = sscanf(command.c_str() + 17, "%u %u %u %u %c",
+                              &channel, &samples, &ifHz, &decimation, &extra);
+    if (fields != 4 || channel < 1 || channel > 13 || samples < 64 ||
+        samples > kMaxSamples || ifHz < 20000 || ifHz > 400000 ||
+        decimation < 32 || decimation > 512) {
+      radioOff();
+      Serial.println("ERR RX_LOWIF_RANGE channel=1..13 samples=64..4096 if_hz=20000..400000 decimation=32..512");
+      return;
+    }
+    rxArmed = false;
+    captureLowIf(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
+                 ifHz, static_cast<uint16_t>(decimation));
     return;
   }
   if (command.startsWith("RX CAPTURE_MOMENTS_DECIMATED ")) {

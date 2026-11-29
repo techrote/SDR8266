@@ -19,6 +19,7 @@ from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             IQ_MOMENT_RECORD_DTYPE,
                             _read_rx_end, capture_rx, parse_rx_begin,
+                            parse_rx_lowif_begin,
                             parse_rx_prepared,
                             decode_e4_energy_frames, decode_iq_estimator_frames,
                             decode_rx_iq_moment_frames)
@@ -450,6 +451,113 @@ class RxWireTests(unittest.TestCase):
             self.assertEqual(e4_meta["iq_sample_stride"], 4)
             self.assertEqual(e4_meta["raw_sha256"], receipt["e4_series"]["raw_sha256"])
 
+    def test_capture_rx_lowif_requests_mode_and_writes_relative_iq_receipt(self) -> None:
+        cycles = (np.arange(64, dtype=np.uint64) * 80000).astype(np.uint32)
+        records = np.empty(64, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = np.arange(64, dtype=np.int16) - 32
+        records["q"] = np.full(64, 9, dtype=np.int16)
+        e4 = np.arange(64, dtype=np.uint32) * 11
+        timestamp = int(cycles[0] // 80)
+        payloads = (
+            encode_frame(KIND_IQ_CF32, 0, timestamp, records.tobytes()),
+            encode_frame(KIND_IQ_E4_U32, 1, timestamp, e4[::4].astype("<u4").tobytes()),
+        )
+        begin = (
+            b"RX_BEGIN_LOWIF frames=2 sample_count=64 channel=1 "
+            b"if_requested_hz=100000 if_realized_hz=99609 pll_offset_units=-102 "
+            b"decimation=256 cpu_mhz=80 scale=relative-i16 e4_count=64 "
+            b"e4_mean_u32=346 e4_min_u32=0 e4_max_u32=693 "
+            b"e4_series_count=16 e4_series_stride=4 iq_frames=1 e4_frames=1\r\n"
+        )
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.13",
+            "protocol": 1, "radio": "off", "channel": 0, "chip": "ESP8266EX",
+            "max_samples": 4096,
+            "max_decimation": 16, "low_if_capture_supported": True,
+            "low_if_window_k": 5, "low_if_offset_max_units": 410,
+            "low_if_decimation_range": [32, 512],
+            "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
+            "rx_pll_offset_unit_hz": 976.5625,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
+            "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
+            "iq_estimator_mode": 1,
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.binary = bytearray()
+                self.commands: list[str] = []
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode("utf-8") + b"\r\n")
+                elif command == "RX PREPARE 1":
+                    self.lines.append(
+                        b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+                        b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 "
+                        b"pll_offset_units=0\r\n"
+                    )
+                elif command == "RX CAPTURE_LOWIF 1 64 100000 256":
+                    self.lines.append(begin)
+                    self.binary.extend(b"".join(payloads) + b"RX_END radio=off\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.binary)
+
+            def read(self, size: int) -> bytes:
+                count = min(size, len(self.binary))
+                result = bytes(self.binary[:count])
+                del self.binary[:count]
+                return result
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "rx-lowif"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=5,
+                    owned_source_label="synthetic low-IF integration fixture",
+                    output_prefix=prefix, prepare_receiver=True, decimation=1,
+                    low_if_hz=100000, low_if_decimation=256,
+                )
+            self.assertIn("RX CAPTURE_LOWIF 1 64 100000 256", fake.commands)
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["window_k"], 5)
+            self.assertEqual(receipt["requested_pll_offset_units"], -102)
+            self.assertEqual(receipt["low_if"]["realized_if_hz_from_pll_step"], 99609)
+            capture_meta = json.loads(Path(str(prefix) + ".cf32.json").read_text())
+            self.assertEqual(capture_meta["capture_mode"], "physical-rx-finite-lowif-iq-est")
+            self.assertEqual(capture_meta["estimator_code_scale"].split(";")[0],
+                             "signed relative i16 CIC output")
+            np.testing.assert_array_equal(
+                np.fromfile(str(prefix) + ".e4u32", dtype="<u4"), e4[::4])
+
     def test_decimated_capture_requests_the_bounded_device_mode_and_records_raw_count(self) -> None:
         cycles = (np.arange(64, dtype=np.uint64) * (16 * 2240)).astype(np.uint32)
         i = np.arange(64, dtype=np.int16) - 32
@@ -746,6 +854,30 @@ class RxWireTests(unittest.TestCase):
             parse_rx_begin(
                 b"RX_BEGIN frames=64 sample_count=4096 channel=13 k=12 cpu_mhz=80 scale=x64 "
                 b"e4_count=4095 e4_mean_u32=200 e4_min_u32=10 e4_max_u32=500\r\n"
+            )
+
+    def test_lowif_header_reports_realized_pll_if_and_validates_series(self) -> None:
+        parsed = parse_rx_lowif_begin(
+            b"RX_BEGIN_LOWIF frames=4 sample_count=128 channel=1 "
+            b"if_requested_hz=100000 if_realized_hz=99609 pll_offset_units=-102 "
+            b"decimation=256 cpu_mhz=80 scale=relative-i16 e4_count=128 "
+            b"e4_mean_u32=100 e4_min_u32=1 e4_max_u32=200 "
+            b"e4_series_count=32 e4_series_stride=4 iq_frames=2 e4_frames=2\r\n"
+        )
+        self.assertEqual(parsed["window_k"], 5)
+        self.assertEqual(parsed["low_if_requested_hz"], 100000)
+        self.assertEqual(parsed["low_if_realized_hz"], 99609)
+        self.assertEqual(parsed["low_if_cic_decimation"], 256)
+        self.assertEqual(parsed["low_if_raw_estimator_calls"], 32769)
+        self.assertEqual(parsed["e4_metrics"]["series_value_processing"],
+                         "single raw E4 register read at each CIC output")
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            parse_rx_lowif_begin(
+                b"RX_BEGIN_LOWIF frames=4 sample_count=128 channel=1 "
+                b"if_requested_hz=100000 if_realized_hz=99609 pll_offset_units=-102 "
+                b"decimation=256 cpu_mhz=80 scale=relative-i16 e4_count=128 "
+                b"e4_mean_u32=100 e4_min_u32=1 e4_max_u32=200 "
+                b"e4_series_count=31 e4_series_stride=4 iq_frames=2 e4_frames=2\r\n"
             )
 
     def test_rx_begin_parses_stride_four_e4_frame_series(self) -> None:
