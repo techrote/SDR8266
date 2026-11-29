@@ -18,6 +18,7 @@ extern char _data_start;
 extern char _bss_start;
 extern char _bss_end;
 extern uint8_t chip6_phy_init_ctrl[];
+void set_rf_freq_offset(int xtal, int mhz, int off);
 void ram_pbus_debugmode(void);
 void rom_pbus_force_test(uint32_t bank, uint32_t address, uint32_t value);
 uint32_t rom_pbus_rd(uint32_t bank, uint32_t address);
@@ -39,6 +40,7 @@ constexpr uint32_t kGuardBytes = kGuardWords * sizeof(uint32_t);
 constexpr uint32_t kStorageBytes = kMaxSamples * sizeof(uint32_t) + kGuardBytes;
 constexpr uint32_t kRxLeaseMs = 8000u;
 constexpr uint32_t kMinHeapBytes = 2500u;
+constexpr int32_t kMaxRxPllOffsetUnits = 12;
 
 struct CaptureStorage {
   volatile uint32_t samples[kMaxSamples];
@@ -95,6 +97,8 @@ CaptureResult lastCapture = {};
 uint32_t captureSequence = 0;
 uint32_t rxDeadline = 0;
 uint8_t rxChannel = 0;
+int32_t rxPllOffsetUnits = 0;
+bool rxPllCenterRestoreIssued = false;
 bool rxReady = false;
 bool operationBusy = false;
 
@@ -134,6 +138,18 @@ bool memoryMapSafe() {
 bool radioOff() {
   writeReg(kControl, readReg(kControl) & ~kArm);
   if ((readReg(kControl) & kArm) != 0) return false;
+  bool pllRestored = true;
+  if (rxReady && rxPllOffsetUnits != 0) {
+    if (rxChannel < 1u || rxChannel > 13u || chip6_phy_init_ctrl[1] > 2u) {
+      pllRestored = false;
+    } else {
+      set_rf_freq_offset(chip6_phy_init_ctrl[1],
+                         static_cast<int>(2412u + 5u * (rxChannel - 1u)), 0);
+      delay(20);
+      rxPllOffsetUnits = 0;
+      rxPllCenterRestoreIssued = true;
+    }
+  }
   if ((readReg(kPbusCommand) & 1u) != 0) {
     reinterpret_cast<PbusWorkModeFn>(0x40007648u)();
   }
@@ -147,12 +163,17 @@ bool radioOff() {
   // SDK helpers can report a failed request even when opmode is already NULL.
   (void)wifiCall;
   (void)sleepCall;
-  return offReadback && (readReg(kControl) & kArm) == 0 &&
+  return offReadback && pllRestored && (readReg(kControl) & kArm) == 0 &&
          (readReg(kPbusCommand) & 1u) == 0;
 }
 
-bool initializeReceiver(uint8_t channel) {
-  if (channel < 1u || channel > 13u || !memoryMapSafe()) return false;
+bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
+  if (channel < 1u || channel > 13u ||
+      pllOffsetUnits < -kMaxRxPllOffsetUnits ||
+      pllOffsetUnits > kMaxRxPllOffsetUnits || !memoryMapSafe()) return false;
+  if (rxReady || wifi_get_opmode() != NULL_MODE) {
+    if (!radioOff()) return false;
+  }
   if ((readReg(kCpuClock) & 1u) != 0u) system_update_cpu_freq(80u);
   if ((readReg(kCpuClock) & 1u) != 0u || chip6_phy_init_ctrl[1] > 2u) return false;
 
@@ -182,6 +203,14 @@ bool initializeReceiver(uint8_t channel) {
   if (!initialized) {
     radioOff();
     return false;
+  }
+  if (pllOffsetUnits != 0) {
+    set_rf_freq_offset(chip6_phy_init_ctrl[1],
+                       static_cast<int>(2412u + 5u * (channel - 1u)),
+                       static_cast<int>(pllOffsetUnits));
+    delay(20);
+    rxPllOffsetUnits = pllOffsetUnits;
+    rxPllCenterRestoreIssued = false;
   }
   rxReady = true;
   rxChannel = channel;
@@ -389,13 +418,18 @@ void reportIdentity() {
       "INFO {\"firmware\":\"sdr8266-rawburst\",\"version\":\"%s\","
       "\"chip\":\"ESP8266EX\",\"cpu_mhz\":%u,"
       "\"flash_bytes\":%u,\"radio\":\"%s\",\"channel\":%u,"
+      "\"rx_pll_offset_units\":%ld,\"rx_pll_offset_unit_hz_nominal\":976.5625,"
+      "\"rx_pll_offset_readback_available\":false,"
+      "\"rx_pll_center_restore_issued\":%s,"
       "\"max_samples\":%lu,\"encoding\":\"CAP20-LSB20-S10\","
       "\"data_start\":\"0x%08lx\",\"capture_storage\":\"0x%08lx\","
       "\"saved_words\":\"0x%08lx\",\"bss_end\":\"0x%08lx\","
       "\"map_safe\":%s,\"heap_free\":%u}\n",
       SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
       rxReady ? "rx-idle" : "off",
-      rxChannel, static_cast<unsigned long>(kMaxSamples),
+      rxChannel, static_cast<long>(rxPllOffsetUnits),
+      rxPllCenterRestoreIssued ? "true" : "false",
+      static_cast<unsigned long>(kMaxSamples),
       static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&_data_start)),
       static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&sdr8266_raw_capture_storage)),
       static_cast<unsigned long>(reinterpret_cast<uintptr_t>(sdr8266_raw_saved_words)),
@@ -416,6 +450,25 @@ bool parseUnsigned(const char *s, uint32_t &value) {
   return true;
 }
 
+bool parsePllOffset(const char *s, int32_t &value) {
+  if (!s || !*s) return false;
+  int32_t sign = 1;
+  if (*s == '-') {
+    sign = -1;
+    ++s;
+  }
+  if (!*s) return false;
+  uint32_t parsed = 0;
+  for (; *s; ++s) {
+    if (*s < '0' || *s > '9') return false;
+    const uint32_t digit = static_cast<uint32_t>(*s - '0');
+    if (parsed > (static_cast<uint32_t>(kMaxRxPllOffsetUnits) - digit) / 10u) return false;
+    parsed = parsed * 10u + digit;
+  }
+  value = sign * static_cast<int32_t>(parsed);
+  return true;
+}
+
 void handleCommand(char *line) {
   char *space = strchr(line, ' ');
   if (space) *space++ = '\0';
@@ -427,17 +480,29 @@ void handleCommand(char *line) {
     Serial.printf("OFF %s\n", radioOff() ? "ok" : "failed");
     return;
   }
-  if (strcmp(line, "INIT") == 0 && space && !strchr(space, ' ')) {
+  if (strcmp(line, "INIT") == 0 && space) {
+    char *offsetText = strchr(space, ' ');
+    if (offsetText) {
+      *offsetText++ = '\0';
+      if (strchr(offsetText, ' ')) {
+        Serial.print("ERR INIT syntax\n");
+        return;
+      }
+    }
     uint32_t channel = 0;
-    if (!parseUnsigned(space, channel) || channel < 1u || channel > 13u) {
-      Serial.print("ERR INIT channel 1..13\n");
+    int32_t pllOffsetUnits = 0;
+    if (!parseUnsigned(space, channel) || channel < 1u || channel > 13u ||
+        (offsetText && !parsePllOffset(offsetText, pllOffsetUnits))) {
+      Serial.print("ERR INIT channel 1..13 offset -12..12\n");
       return;
     }
-    const bool ok = initializeReceiver(static_cast<uint8_t>(channel));
+    const bool ok = initializeReceiver(static_cast<uint8_t>(channel), pllOffsetUnits);
     if (!ok) radioOff();
-    Serial.printf("INIT %s channel=%u lease_ms=%lu gain=RF0/VGA0\n",
+    Serial.printf("INIT %s channel=%u lease_ms=%lu gain=RF0/VGA0 "
+                  "rx_pll_offset_units=%ld pll_offset_readback=false\n",
                   ok ? "ok" : "failed", wifi_get_channel(),
-                  static_cast<unsigned long>(kRxLeaseMs));
+                  static_cast<unsigned long>(kRxLeaseMs),
+                  static_cast<long>(ok ? rxPllOffsetUnits : 0));
     return;
   }
   if (strcmp(line, "CAP20") == 0 && space && !strchr(space, ' ')) {

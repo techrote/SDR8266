@@ -24,7 +24,7 @@ class FirmwareReceiptConfigTests(unittest.TestCase):
 
     def test_rawburst_is_pinned_to_the_80mhz_esp8266_profile(self) -> None:
         version, settings = _version_and_settings("rawburst", "rawburst")
-        self.assertEqual(version, "0.1.0")
+        self.assertEqual(version, "0.1.1")
         self.assertEqual(settings["cpu_hz"], "80000000L")
         self.assertEqual(settings["board_profile"], "esp12e")
         self.assertEqual(settings["platform"], "espressif8266@4.2.1")

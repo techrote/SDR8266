@@ -35,22 +35,28 @@ readback is `NULL_MODE`. No tuning or raw capture is started at boot. The
 serial command surface is deliberately small:
 
 - `INFO?` reports firmware, chip family, clock, flash size, radio state and
-  map gate without a unique chip identifier.
-- `INIT <channel>` enables station receive on channels 1–13, disables
+  map gate without a unique chip identifier. Version 0.1.1 also reports the
+  requested RX PLL units and explicitly says that the PLL has no hardware
+  readback.
+- `INIT <channel> [rx-pll-offset-units]` enables station receive on channels
+  1–13, disables
   autoconnect, disconnects and applies the minimum fixed RF/VGA receive-gain
-  setting. It does not associate or scan. The receive session expires after
-  eight seconds.
+  setting. The optional RX offset is limited to −12..+12 nominal PLL units
+  and defaults to zero. The firmware acknowledges the requested value, then
+  issues a return-to-center call on shutdown; neither is hardware readback. It
+  does not associate or scan. The receive session expires after eight seconds.
 - `CAP20 <count>` takes one 2–2,048 sample snapshot, checks completion/count,
   unwritten words, overrun region and guards, then disables the radio before
   serial transfer.
 - `OFF` explicitly disarms and selects radio-off state.
 
-The firmware contains no custom transmission routine. Capture is allowed only
-with a controlled owner-operated source; do not capture ambient third-party
-communications. The host command requires an explicit COM port and source
-label, validates the expected ESP8266/radio-off preflight, checks the CAP20
-payload CRC and post-capture guard/radio-off status, and stores the raw payload
-and a sanitized receipt:
+Firmware 0.1.1 contains no custom transmission routine. Capture is allowed
+only with a controlled owner-operated source; do not capture ambient
+third-party communications. The host command requires an explicit COM port
+and source label, validates the expected ESP8266/radio-off preflight, checks
+the CAP20 payload CRC and post-capture guard/radio-off status, and stores the
+raw payload and a sanitized receipt. Any nonzero RX PLL setting requires an
+explicit peer TX port, so the host cannot use this control for ambient tuning:
 
 ```powershell
 .\.venv\Scripts\python.exe tools\capture_rawburst.py `
@@ -58,6 +64,20 @@ and a sanitized receipt:
   --sample-rate-hz 40000000 `
   --source-label "board-b-owned-channel-1-fixture" `
   --output evidence\physical\rx\rawburst-board-a-active-04.cap20
+```
+
+For an offset experiment, make the receiver LO shift explicit and retain a
+separate setting for the controlled source. This example requests Board A RX
+offset +12 and Board B TX offset −12; the requested offsets are not calibrated
+frequencies:
+
+```powershell
+.\.venv\Scripts\python.exe tools\capture_rawburst.py `
+  --port COM21 --source-port COM24 --channel 1 --samples 2048 `
+  --receiver-pll-offset-units 12 --source-pll-offset-units -12 `
+  --sample-rate-hz 40000000 `
+  --source-label "board-b-owned-channel-1-fixture" `
+  --output evidence\physical\rx\rawburst-rxlo12-txminus12.cap20
 ```
 
 The `40,000,000` value above is an explicit replay assumption from the
@@ -150,3 +170,44 @@ independent ±12 contrast gate remains PASS, but the short-record estimator is
 not reliable across the full range. Both boards were restored/probed radio-off
 ([A](../../evidence/physical/rx/board-a-post-rawburst-multilevel-20261129T1754Z.json),
 [B](../../evidence/physical/tx/board-b-post-rawburst-multilevel-20261129T1754Z.json)).
+
+## RX PLL offset scan — rawburst 0.1.1
+
+The 0.1.1 image adds `INIT <channel> <rx-pll-offset-units>` with a bounded
+−12..+12 request to the private `set_rf_freq_offset` helper. INFO and INIT
+state explicitly that this helper has no hardware readback. After a capture,
+the firmware issues a center request before radio shutdown; the host records
+that software action without claiming synthesizer readback.
+
+The 2026-11-29 preregistered scan used Board A RX +12 and Board B TX −12, −9,
+−6, −3, 0, +3 and +6 twice each. All 14 physical CAP20 records passed
+framing, hash, target bounds and off-state checks. The [hash-rechecking
+analysis](../../evidence/physical/rx/rawburst-rxlo-offset-20261129T1825Z/scan-analysis.json)
+passes its sample-domain gate with minimum coherence 0.99397, monotonic group
+medians and R² 0.95366. Requested TX and RX PLL settings, and the 40 MS/s
+replay rate, are not calibrated. The TX gate was not read at the exact capture
+instant; no absolute RF or compliance claim follows.
+
+Reproduce the fixed capture sequence into a new empty directory:
+
+```powershell
+.\.venv\Scripts\python.exe tools\run_rawburst_rxlo_scan.py `
+  --receiver-port COM21 --source-port COM24 `
+  --output-dir evidence\physical\rx\rawburst-rxlo-offset-<new-run-id>
+```
+
+Then analyze the hash-checked payloads with:
+
+```powershell
+.\.venv\Scripts\python.exe tools\qualify_rawburst_rxlo_scan.py `
+  --capture-dir evidence\physical\rx\rawburst-rxlo-offset-<run-id> `
+  --sample-rate-hz 40000000 --receiver-pll-offset-units 12 `
+  --source-pll-offset-units -12 --source-pll-offset-units -9 `
+  --source-pll-offset-units -6 --source-pll-offset-units -3 `
+  --source-pll-offset-units 0 --source-pll-offset-units 3 `
+  --source-pll-offset-units 6 `
+  --output evidence\physical\rx\rawburst-rxlo-offset-<run-id>\scan-analysis.json
+```
+
+The scan command never overwrites an existing run directory and continues the
+declared sequence after recording an individual capture failure.

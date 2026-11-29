@@ -11,7 +11,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from sdr8266.rawburst_offset import analyze_offset_receipts, estimate_phase_slope
+from sdr8266.rawburst_offset import (
+    analyze_offset_receipts,
+    analyze_receiver_lo_offset_scan,
+    estimate_phase_slope,
+)
 
 
 def _pack_cap20(iq: np.ndarray) -> bytes:
@@ -23,7 +27,8 @@ def _pack_cap20(iq: np.ndarray) -> bytes:
     return packed.to_bytes((20 * len(iq) + 7) // 8, "little")
 
 
-def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray) -> Path:
+def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray,
+                     receiver_offset: int = 0) -> Path:
     payload_path = root / f"{name}.cap20"
     payload = _pack_cap20(iq)
     payload_path.write_bytes(payload)
@@ -46,8 +51,13 @@ def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray) -> Path
     receipt = {
         "result": "PASS",
         "claim_class": "PHYSICAL-FINITE-RAWBURST",
-        "device": {"firmware": "sdr8266-rawburst", "version": "0.1.0", "chip": "ESP8266EX"},
+        "device": {"firmware": "sdr8266-rawburst", "version": "0.1.1", "chip": "ESP8266EX"},
         "source_pll_offset_units_requested": offset,
+        "receiver_pll_offset_units_requested": receiver_offset,
+        "receiver_pll_offset_hardware_readback": False,
+        "receiver_pll_offset_init_ack": (
+            f"INIT ok rx_pll_offset_units={receiver_offset} pll_offset_readback=false"),
+        "receiver_pll_center_restore_issued": receiver_offset != 0,
         "source_control": source,
         "sample_count": len(iq),
         "payload_file": str(payload_path),
@@ -139,6 +149,99 @@ class RawBurstOffsetTests(unittest.TestCase):
             self.assertEqual(report["multilevel_scan_result"], "FAIL")
             self.assertFalse(report["relative_offset_fit"]["monotonic_increasing"])
             self.assertGreater(report["groups"]["-9"]["minimum_lag1_coherence"], 0.99)
+
+    def test_nonzero_receiver_lo_keeps_multilevel_scan_away_from_dc(self) -> None:
+        sample_rate = 40_000_000.0
+        samples = np.arange(2048)
+        rx_offset = 12
+        offsets = (-12, -9, -6, -3, 0, 3, 6)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipts = []
+            for offset in offsets:
+                relative = offset - rx_offset
+                cycles = 0.0016 + relative * 976.5625 / sample_rate
+                for repeat in range(2):
+                    iq = 0.55 * np.exp(2j * np.pi * cycles * samples) + (0.2 + 0.12j)
+                    receipts.append(_capture_receipt(
+                        root, f"rxlo-{offset}-{repeat}", offset, iq, rx_offset))
+            report = analyze_receiver_lo_offset_scan(
+                receipts, sample_rate,
+                expected_receiver_offset_units=rx_offset,
+                expected_source_offsets_units=offsets,
+                minimum_repeats=2,
+                minimum_absolute_relative_offset_units=6)
+            self.assertEqual(report["result"], "PASS")
+            self.assertTrue(report["offset_fit"]["monotonic_increasing"])
+            self.assertGreater(report["offset_fit"]["r_squared"], 0.99)
+            self.assertAlmostEqual(
+                report["minimum_expected_phase_cycles_across_capture_at_user_rate"],
+                0.3, delta=1e-6)
+            self.assertFalse(report["captures"][0]["relative_offset_hz_is_calibrated"])
+
+    def test_nonzero_receiver_lo_scan_accepts_reversed_iq_phase_orientation(self) -> None:
+        sample_rate = 40_000_000.0
+        samples = np.arange(2048)
+        rx_offset = 12
+        offsets = (-12, -9, -6, -3, 0, 3, 6)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipts = []
+            for offset in offsets:
+                relative = offset - rx_offset
+                cycles = 0.0020 - relative * 976.5625 / sample_rate
+                for repeat in range(2):
+                    iq = 0.55 * np.exp(2j * np.pi * cycles * samples) + (0.2 + 0.12j)
+                    receipts.append(_capture_receipt(
+                        root, f"reverse-{offset}-{repeat}", offset, iq, rx_offset))
+            report = analyze_receiver_lo_offset_scan(
+                receipts, sample_rate,
+                expected_receiver_offset_units=rx_offset,
+                expected_source_offsets_units=offsets)
+            self.assertEqual(report["result"], "PASS")
+            self.assertTrue(report["offset_fit"]["monotonic_decreasing"])
+
+    def test_nonzero_receiver_lo_scan_rejects_near_dc_and_mixed_rx_offset(self) -> None:
+        sample_rate = 40_000_000.0
+        samples = np.arange(2048)
+        offsets = (-12, 0, 9)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipts = []
+            for offset in offsets:
+                cycles = 0.001 + (offset - 12) * 976.5625 / sample_rate
+                iq = 0.55 * np.exp(2j * np.pi * cycles * samples)
+                receipts.append(_capture_receipt(root, f"near-{offset}", offset, iq, 12))
+            with self.assertRaisesRegex(ValueError, "approach DC"):
+                analyze_receiver_lo_offset_scan(
+                    receipts, sample_rate,
+                    expected_receiver_offset_units=12,
+                    expected_source_offsets_units=offsets)
+
+            with self.assertRaisesRegex(ValueError, "unexpected receiver PLL setting"):
+                analyze_receiver_lo_offset_scan(
+                    receipts, sample_rate,
+                    expected_receiver_offset_units=-6,
+                    expected_source_offsets_units=offsets)
+
+    def test_nonzero_receiver_lo_scan_rejects_duplicate_receipts(self) -> None:
+        sample_rate = 40_000_000.0
+        samples = np.arange(2048)
+        offsets = (-12, -9, -6)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipts = []
+            for offset in offsets:
+                cycles = 0.001 + (offset - 12) * 976.5625 / sample_rate
+                iq = 0.55 * np.exp(2j * np.pi * cycles * samples)
+                receipts.append(_capture_receipt(
+                    root, f"unique-{offset}", offset, iq, 12))
+            with self.assertRaisesRegex(ValueError, "duplicate capture receipt"):
+                analyze_receiver_lo_offset_scan(
+                    [*receipts, receipts[0]], sample_rate,
+                    expected_receiver_offset_units=12,
+                    expected_source_offsets_units=offsets,
+                    minimum_repeats=1)
 
     def test_capture_hash_mismatch_is_rejected(self) -> None:
         iq = 0.4 * np.exp(2j * np.pi * 0.001 * np.arange(2048))

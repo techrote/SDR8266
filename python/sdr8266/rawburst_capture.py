@@ -77,7 +77,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       source_label: str, timeout_s: float = 10.0,
                       source_start: Any = None, source_finish: Any = None,
                       source_abort: Any = None,
-                      source_pll_offset_units: int = 0) -> dict[str, Any]:
+                      source_pll_offset_units: int = 0,
+                      receiver_pll_offset_units: int = 0) -> dict[str, Any]:
     """Capture one finite CAP20 burst and save a sanitized, hash-checked receipt."""
     if not 1 <= channel <= 13:
         raise ValueError("channel must be 1..13 (2.4 GHz ISM channels only)")
@@ -93,6 +94,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         )
     if source_pll_offset_units and source_start is None:
         raise ValueError("a nonzero source PLL offset requires a controlled TX source")
+    if (not isinstance(receiver_pll_offset_units, int)
+            or isinstance(receiver_pll_offset_units, bool)
+            or abs(receiver_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"receiver PLL offset must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
+    if receiver_pll_offset_units and source_start is None:
+        raise ValueError("a nonzero receiver PLL offset requires a controlled TX source")
     if not source_label or not source_label.strip():
         raise ValueError("source_label is required; use a controlled owned test source")
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -102,6 +111,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
     info = _parse_info(_read_line(ser, time.monotonic() + 2.0, b"INFO "))
     if info.get("firmware") != "sdr8266-rawburst":
         raise RuntimeError("selected port is not running the raw-burst specimen")
+    if info.get("version") != "0.1.1":
+        raise RuntimeError("raw-burst receiver PLL control requires firmware 0.1.1")
     if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
         raise RuntimeError("raw-burst preflight requires an ESP8266EX with radio off")
     if info.get("flash_bytes") != 4_194_304:
@@ -110,14 +121,22 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         raise RuntimeError("raw-burst firmware clock or linked memory-map gate failed")
     if info.get("encoding") != "CAP20-LSB20-S10":
         raise RuntimeError("unexpected sample encoding")
+    if (info.get("rx_pll_offset_units") != 0 or
+            info.get("rx_pll_offset_readback_available") is not False):
+        raise RuntimeError("raw-burst preflight requires a centered RX PLL and honest readback status")
 
     source_control: dict[str, Any] | None = None
+    init_ack = ""
     try:
-        ser.write(f"INIT {channel}\n".encode("ascii"))
+        ser.write(f"INIT {channel} {receiver_pll_offset_units}\n".encode("ascii"))
         ser.flush()
         init = _read_line(ser, time.monotonic() + 3.0, b"INIT ").decode("ascii")
-        if not init.startswith("INIT ok "):
+        init_offset = re.search(r"(?:^|\s)rx_pll_offset_units=(-?\d+)(?:\s|$)", init)
+        if (not init.startswith("INIT ok ") or init_offset is None or
+                int(init_offset.group(1)) != receiver_pll_offset_units or
+                "pll_offset_readback=false" not in init):
             raise RuntimeError(f"receiver initialization failed: {init}")
+        init_ack = init
 
         if source_start is not None:
             source_control = {"start": source_start()}
@@ -172,6 +191,10 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         post = _parse_info(_read_line(ser, time.monotonic() + 2.0, b"INFO "))
         if post.get("radio") != "off":
             raise RuntimeError("post-capture identity check did not report radio off")
+        if post.get("rx_pll_offset_units") != 0:
+            raise RuntimeError("post-capture RX PLL state did not report center")
+        if receiver_pll_offset_units and post.get("rx_pll_center_restore_issued") is not True:
+            raise RuntimeError("post-capture RX PLL center restore was not issued")
     except Exception:
         try:
             ser.write(b"OFF\n")
@@ -194,6 +217,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "cpu_mhz": info["cpu_mhz"],
             "flash_bytes": info.get("flash_bytes"),
             "capture_map_safe": info["map_safe"],
+            "rx_pll_offset_readback_available": False,
         },
         "channel": channel,
         "center_frequency_hz_nominal": 2_412_000_000 + (channel - 1) * 5_000_000,
@@ -219,6 +243,12 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "source_label": source_label.strip(),
         "source_pll_offset_units_requested": source_pll_offset_units,
         "source_pll_offset_hz_requested": source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
+        "receiver_pll_offset_units_requested": receiver_pll_offset_units,
+        "receiver_pll_offset_hz_requested_nominal": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
+        "receiver_pll_offset_hardware_readback": False,
+        "receiver_pll_offset_init_ack": init_ack,
+        "receiver_pll_center_restore_issued": bool(
+            post.get("rx_pll_center_restore_issued", False)),
         "radio_state_after_capture": "off",
         "continuity_status": "finite snapshot; inter-capture gaps and sample clock unmeasured",
         "scope": "Target capture and transport checks passed; no absolute RF, calibrated sensitivity, bandwidth, or compliance claim.",
@@ -237,7 +267,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                  source_label: str, baud: int = 115200,
                  timeout_s: float = 10.0,
                  source_port: str | None = None,
-                 source_pll_offset_units: int = 0) -> dict[str, Any]:
+                 source_pll_offset_units: int = 0,
+                 receiver_pll_offset_units: int = 0) -> dict[str, Any]:
     """Open explicit CH340 ports and acquire one snapshot, optionally with a fixed peer burst."""
     if source_port and source_port.casefold() == port.casefold():
         raise ValueError("receiver and source must use two different ESP8266 ports")
@@ -251,6 +282,14 @@ def capture_port(port: str, output_path: Path, *, channel: int,
         )
     if source_pll_offset_units and not source_port:
         raise ValueError("a nonzero source PLL offset requires --source-port")
+    if (not isinstance(receiver_pll_offset_units, int)
+            or isinstance(receiver_pll_offset_units, bool)
+            or abs(receiver_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"receiver PLL offset must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
+    if receiver_pll_offset_units and not source_port:
+        raise ValueError("a nonzero receiver PLL offset requires --source-port")
     validate_candidate(port)
     if source_port:
         validate_candidate(source_port)
@@ -262,7 +301,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                                      sample_rate_hz=sample_rate_hz,
                                      source_label=source_label,
                                      timeout_s=timeout_s,
-                                     source_pll_offset_units=source_pll_offset_units)
+                                     source_pll_offset_units=source_pll_offset_units,
+                                     receiver_pll_offset_units=receiver_pll_offset_units)
         tx_ser = stack.enter_context(_connect(source_port, 115200, timeout=0.25))
         peer = FixedToneburstPeer(tx_ser, source_pll_offset_units)
         peer.preflight()
@@ -271,7 +311,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
             sample_rate_hz=sample_rate_hz, source_label=source_label,
             timeout_s=timeout_s, source_start=peer.start,
             source_finish=peer.finish, source_abort=peer.abort,
-            source_pll_offset_units=source_pll_offset_units)
+            source_pll_offset_units=source_pll_offset_units,
+            receiver_pll_offset_units=receiver_pll_offset_units)
 
 
 class FixedToneburstPeer:

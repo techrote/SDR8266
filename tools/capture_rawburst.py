@@ -33,6 +33,10 @@ def main() -> int:
         "--source-pll-offset-units", type=_bounded_int(-12, 12), metavar="-12..12", default=0,
         help="bounded nominal TX offset; requires --source-port; not frequency calibrated",
     )
+    parser.add_argument(
+        "--receiver-pll-offset-units", type=_bounded_int(-12, 12), metavar="-12..12", default=0,
+        help="bounded nominal RX LO offset; requires --source-port; not hardware-read back",
+    )
     parser.add_argument("--output", type=Path, required=True, help="raw .cap20 payload destination")
     parser.add_argument("--channel", type=_bounded_int(1, 13), metavar="1..13", default=1)
     parser.add_argument("--samples", type=_bounded_int(2, 2048), metavar="2..2048", default=256)
@@ -50,7 +54,8 @@ def main() -> int:
                                source_label=args.source_label,
                                baud=args.baud, timeout_s=args.timeout,
                                source_port=args.source_port,
-                               source_pll_offset_units=args.source_pll_offset_units)
+                               source_pll_offset_units=args.source_pll_offset_units,
+                               receiver_pll_offset_units=args.receiver_pll_offset_units)
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

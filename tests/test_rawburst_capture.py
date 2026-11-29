@@ -18,30 +18,48 @@ def _cap20(words: list[int]) -> bytes:
     return packed.to_bytes((20 * len(words) + 7) // 8, "little")
 
 
-def _info(radio: str) -> bytes:
+def _info(radio: str, *, receiver_offset: int = 0,
+          center_restore_issued: bool = False) -> bytes:
     return ("INFO " + json.dumps({
-        "firmware": "sdr8266-rawburst", "version": "0.1.0",
+        "firmware": "sdr8266-rawburst", "version": "0.1.1",
         "chip": "ESP8266EX", "cpu_mhz": 80, "flash_bytes": 4194304,
         "radio": radio, "map_safe": True, "encoding": "CAP20-LSB20-S10",
+        "rx_pll_offset_units": receiver_offset,
+        "rx_pll_offset_readback_available": False,
+        "rx_pll_center_restore_issued": center_restore_issued,
     }) + "\n").encode()
 
 
 class FakeSerial:
     def __init__(self, payload: bytes, *, corrupt_crc: bool = False,
-                 end: bytes | None = None) -> None:
+                 end: bytes | None = None, restore_rx_pll: bool = True) -> None:
         self.buffer = bytearray()
         self.payload = payload
         self.corrupt_crc = corrupt_crc
         self.end = end or b"END seq=7 changed=5 outside=0 guard=0 radio_off=1\n"
         self.commands: list[bytes] = []
+        self.receiver_offset = 0
+        self.restore_rx_pll = restore_rx_pll
+        self.center_restore_issued = False
 
     def write(self, data: bytes) -> int:
         self.commands.append(data)
         if data == b"INFO?\n":
-            self.buffer.extend(_info("off"))
-        elif data == b"INIT 1\n":
-            self.buffer.extend(b"INIT ok channel=1 lease_ms=8000 gain=RF0/VGA0\n")
+            self.buffer.extend(_info(
+                "off", receiver_offset=self.receiver_offset,
+                center_restore_issued=self.center_restore_issued))
+        elif data.startswith(b"INIT "):
+            fields = data.decode("ascii").strip().split()
+            self.receiver_offset = int(fields[2])
+            self.center_restore_issued = False
+            self.buffer.extend((
+                "INIT ok channel=1 lease_ms=8000 gain=RF0/VGA0 "
+                f"rx_pll_offset_units={self.receiver_offset} pll_offset_readback=false\n"
+            ).encode())
         elif data == b"CAP20 5\n":
+            if self.receiver_offset and self.restore_rx_pll:
+                self.receiver_offset = 0
+                self.center_restore_issued = True
             crc = zlib.crc32(self.payload) & 0xFFFFFFFF
             if self.corrupt_crc:
                 crc ^= 1
@@ -159,7 +177,7 @@ class RawBurstCaptureTests(unittest.TestCase):
             self.assertGreater(timing["request_to_payload_effective_kbps"], 0.0)
             self.assertIn("not pure UART", timing["scope"])
             self.assertTrue(Path(receipt["receipt_file"]).is_file())
-            self.assertEqual(fake.commands, [b"INFO?\n", b"INIT 1\n",
+            self.assertEqual(fake.commands, [b"INFO?\n", b"INIT 1 0\n",
                                              b"CAP20 5\n", b"INFO?\n"])
 
     def test_controlled_source_callbacks_bracket_the_capture(self) -> None:
@@ -171,10 +189,34 @@ class RawBurstCaptureTests(unittest.TestCase):
                 sample_rate_hz=40_000_000, source_label="board-b-owned-fixture",
                 source_start=lambda: events.append("start") or {"ack": "started"},
                 source_finish=lambda: events.append("finish") or {"ack": "stopped"},
-                source_abort=lambda: events.append("abort"))
+                source_abort=lambda: events.append("abort"),
+                receiver_pll_offset_units=12)
             self.assertEqual(events, ["start", "finish"])
             self.assertEqual(receipt["source_control"]["start"]["ack"], "started")
             self.assertEqual(receipt["source_control"]["finish"]["ack"], "stopped")
+            self.assertEqual(receipt["receiver_pll_offset_units_requested"], 12)
+            self.assertTrue(receipt["receiver_pll_center_restore_issued"])
+            self.assertFalse(receipt["receiver_pll_offset_hardware_readback"])
+
+    def test_receiver_offset_requires_controlled_source(self) -> None:
+        fake = FakeSerial(self.payload)
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "requires a controlled TX source"):
+                capture_on_serial(
+                    fake, Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000, source_label="owned-source",
+                    receiver_pll_offset_units=-12)
+
+    def test_receiver_offset_fails_closed_without_center_restore_issuance(self) -> None:
+        fake = FakeSerial(self.payload, restore_rx_pll=False)
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(RuntimeError, "RX PLL state"):
+                capture_on_serial(
+                    fake, Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000, source_label="owned-source",
+                    source_start=lambda: {"ack": "started"},
+                    receiver_pll_offset_units=12)
+            self.assertIn(b"OFF\n", fake.commands)
 
     def test_offset_toneburst_requires_center_restore_readback(self) -> None:
         fake = FakeToneburstSerial(-12)

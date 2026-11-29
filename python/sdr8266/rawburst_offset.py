@@ -81,7 +81,8 @@ def _load_capture(receipt_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         raise ValueError(f"not a passing physical rawburst receipt: {receipt_path.name}")
     device = receipt.get("device") or {}
     if (device.get("firmware") != "sdr8266-rawburst" or
-            device.get("version") != "0.1.0" or device.get("chip") != "ESP8266EX"):
+            device.get("version") not in {"0.1.0", "0.1.1"} or
+            device.get("chip") != "ESP8266EX"):
         raise ValueError(f"unexpected rawburst target identity in {receipt_path.name}")
     # Early zero-offset CAP20 receipts predate the optional TX offset field;
     # their fixed source arm/start acknowledgments did not carry an offset.
@@ -89,6 +90,17 @@ def _load_capture(receipt_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     if (not isinstance(offset, int) or isinstance(offset, bool)
             or abs(offset) > MAX_RX_PLL_OFFSET_UNITS):
         raise ValueError(f"capture receipt has invalid source offset: {receipt_path.name}")
+    receiver_offset = receipt.get("receiver_pll_offset_units_requested", 0)
+    if (not isinstance(receiver_offset, int) or isinstance(receiver_offset, bool)
+            or abs(receiver_offset) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(f"capture receipt has invalid receiver offset: {receipt_path.name}")
+    if receiver_offset:
+        init_ack = str(receipt.get("receiver_pll_offset_init_ack", ""))
+        if (f"rx_pll_offset_units={receiver_offset}" not in init_ack or
+                "pll_offset_readback=false" not in init_ack or
+                receipt.get("receiver_pll_offset_hardware_readback") is not False or
+                receipt.get("receiver_pll_center_restore_issued") is not True):
+            raise ValueError(f"receiver PLL offset or center-restore status is incomplete in {receipt_path.name}")
     source = receipt.get("source_control") or {}
     start = source.get("start") or {}
     finish = source.get("finish") or {}
@@ -115,6 +127,7 @@ def _load_capture(receipt_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "receipt_path": receipt_path,
         "receipt": receipt,
         "offset": offset,
+        "receiver_offset": receiver_offset,
         "payload_path": payload_path,
         "iq": iq,
         "decoder": decoder,
@@ -147,6 +160,7 @@ def _fit_group_medians(by_offset: dict[int, list[dict[str, Any]]], offsets: list
         "intercept_cycles_per_sample": float(fit_intercept),
         "r_squared": r_squared,
         "monotonic_increasing": bool(np.all(np.diff(fit_y) > 0)),
+        "monotonic_decreasing": bool(np.all(np.diff(fit_y) < 0)),
         "slope_hz_per_unit_at_user_rate": float(fit_slope * sample_rate_hz),
         "user_sample_rate_hz": float(sample_rate_hz),
         "frequency_interpretation_is_calibrated": False,
@@ -161,7 +175,6 @@ def analyze_offset_receipts(receipt_paths: Iterable[Path], sample_rate_hz: float
     if (not isinstance(minimum_repeats, int) or isinstance(minimum_repeats, bool)
             or minimum_repeats < 1):
         raise ValueError("minimum_repeats must be a positive integer")
-
     captures = []
     for path in receipt_paths:
         loaded, _identity = _load_capture(Path(path))
@@ -174,6 +187,8 @@ def analyze_offset_receipts(receipt_paths: Iterable[Path], sample_rate_hz: float
             "sample_count": estimate["sample_count"],
             "source_pll_offset_units_requested": offset,
             "source_pll_offset_hz_requested": offset * RX_PLL_OFFSET_UNIT_HZ,
+            "receiver_pll_offset_units_requested": loaded["receiver_offset"],
+            "relative_tx_to_rx_pll_offset_units_requested": offset - loaded["receiver_offset"],
             "phase_slope_cycles_per_sample": estimate["phase_slope_cycles_per_sample"],
             "phase_cycles_across_capture": (
                 estimate["phase_slope_cycles_per_sample"] * estimate["sample_count"]
@@ -185,6 +200,9 @@ def analyze_offset_receipts(receipt_paths: Iterable[Path], sample_rate_hz: float
         })
 
     by_offset: dict[int, list[dict[str, Any]]] = {}
+    receiver_offsets = {capture["receiver_pll_offset_units_requested"] for capture in captures}
+    if len(receiver_offsets) > 1:
+        raise ValueError("offset analysis cannot mix receiver PLL settings")
     for capture in captures:
         by_offset.setdefault(capture["source_pll_offset_units_requested"], []).append(capture)
     groups: dict[str, dict[str, Any]] = {}
@@ -256,6 +274,7 @@ def analyze_offset_receipts(receipt_paths: Iterable[Path], sample_rate_hz: float
         "analysis": "relative TX PLL offset response using mean-removed lag-one complex phase",
         "minimum_repeats_each_offset": minimum_repeats,
         "offset_units_tested": sorted(by_offset),
+        "receiver_pll_offset_units_requested": next(iter(receiver_offsets), 0),
         "captures": captures,
         "groups": groups,
         "plus_minus_delta_cycles_per_sample": relative_delta,
@@ -277,5 +296,132 @@ def analyze_offset_receipts(receipt_paths: Iterable[Path], sample_rate_hz: float
         "scope": (
             "Relative sample-domain phase-slope change only. Requested TX PLL units and replay sample rate are uncalibrated; "
             "this is not absolute carrier frequency, RF power, sensitivity, bandwidth, or compliance evidence."
+        ),
+    }
+
+
+def analyze_receiver_lo_offset_scan(
+    receipt_paths: Iterable[Path], sample_rate_hz: float, *,
+    expected_receiver_offset_units: int, expected_source_offsets_units: Iterable[int],
+    minimum_repeats: int = 2, minimum_absolute_relative_offset_units: int = 6,
+) -> dict[str, Any]:
+    """Qualify a controlled TX-offset scan with the RX LO kept away from DC."""
+    if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
+        raise ValueError("sample_rate_hz must be finite and positive")
+    if (not isinstance(expected_receiver_offset_units, int) or
+            isinstance(expected_receiver_offset_units, bool) or
+            abs(expected_receiver_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError("expected receiver PLL offset must be within -12..12 units")
+    if (not isinstance(minimum_repeats, int) or isinstance(minimum_repeats, bool)
+            or minimum_repeats < 1):
+        raise ValueError("minimum_repeats must be a positive integer")
+    if (not isinstance(minimum_absolute_relative_offset_units, int) or
+            isinstance(minimum_absolute_relative_offset_units, bool) or
+            minimum_absolute_relative_offset_units < 1):
+        raise ValueError("minimum absolute relative offset must be a positive integer")
+    offsets = list(expected_source_offsets_units)
+    if (len(offsets) < 3 or len(set(offsets)) != len(offsets) or
+            any(not isinstance(value, int) or isinstance(value, bool) or
+                abs(value) > MAX_RX_PLL_OFFSET_UNITS for value in offsets)):
+        raise ValueError("at least three unique source PLL settings within -12..12 are required")
+    relative_units = [value - expected_receiver_offset_units for value in offsets]
+    if min(abs(value) for value in relative_units) < minimum_absolute_relative_offset_units:
+        raise ValueError("requested TX/RX offsets approach DC more closely than the preregistered limit")
+
+    captures: list[dict[str, Any]] = []
+    by_offset: dict[int, list[dict[str, Any]]] = {}
+    seen_receipt_paths: set[Path] = set()
+    for path in receipt_paths:
+        receipt_path = Path(path).resolve()
+        if receipt_path in seen_receipt_paths:
+            raise ValueError(f"duplicate capture receipt supplied: {receipt_path.name}")
+        seen_receipt_paths.add(receipt_path)
+        loaded, _identity = _load_capture(receipt_path)
+        receipt = loaded["receipt"]
+        if loaded["receiver_offset"] != expected_receiver_offset_units:
+            raise ValueError(f"unexpected receiver PLL setting in {Path(path).name}")
+        offset = int(loaded["offset"])
+        if offset not in offsets:
+            raise ValueError(f"unexpected source PLL setting in {Path(path).name}")
+        estimate = estimate_phase_slope(loaded["iq"])
+        relative = offset - expected_receiver_offset_units
+        row = {
+            "receipt_file": _portable_path(loaded["receipt_path"]),
+            "payload_file": _portable_path(loaded["payload_path"]),
+            "payload_sha256": receipt["payload_sha256"],
+            "sample_count": estimate["sample_count"],
+            "source_pll_offset_units_requested": offset,
+            "receiver_pll_offset_units_requested": expected_receiver_offset_units,
+            "relative_tx_to_rx_pll_offset_units_requested": relative,
+            "relative_offset_hz_at_nominal_unit_scale": relative * RX_PLL_OFFSET_UNIT_HZ,
+            "relative_offset_hz_is_calibrated": False,
+            "phase_slope_cycles_per_sample": estimate["phase_slope_cycles_per_sample"],
+            "phase_cycles_across_capture_at_user_rate": (
+                estimate["phase_slope_cycles_per_sample"] * estimate["sample_count"]
+            ),
+            "phase_slope_hz_at_user_rate": estimate["phase_slope_cycles_per_sample"] * sample_rate_hz,
+            "lag1_coherence": estimate["lag1_coherence"],
+        }
+        captures.append(row)
+        by_offset.setdefault(offset, []).append(row)
+
+    ordered_offsets = sorted(offsets)
+    groups: dict[str, dict[str, Any]] = {}
+    for offset in ordered_offsets:
+        rows = by_offset.get(offset, [])
+        slopes = np.asarray([row["phase_slope_cycles_per_sample"] for row in rows], dtype=np.float64)
+        coherences = np.asarray([row["lag1_coherence"] for row in rows], dtype=np.float64)
+        groups[str(offset)] = {
+            "capture_count": len(rows),
+            "relative_tx_to_rx_pll_offset_units_requested": offset - expected_receiver_offset_units,
+            "median_phase_slope_cycles_per_sample": float(np.median(slopes)) if len(slopes) else None,
+            "minimum_lag1_coherence": float(np.min(coherences)) if len(coherences) else None,
+        }
+
+    fit = _fit_group_medians(by_offset, ordered_offsets, sample_rate_hz)
+    complete = all(len(by_offset.get(offset, [])) >= minimum_repeats for offset in ordered_offsets)
+    coherent = bool(captures) and all(row["lag1_coherence"] >= _MIN_LAG1_COHERENCE for row in captures)
+    monotonic = bool(fit and (fit["monotonic_increasing"] or fit["monotonic_decreasing"]))
+    r_squared = fit.get("r_squared") if fit else None
+    result = (
+        "INCONCLUSIVE" if not complete else
+        "PASS" if coherent and monotonic and r_squared is not None and r_squared >= 0.95 else
+        "FAIL"
+    )
+    minimum_sample_count = min((row["sample_count"] for row in captures), default=0)
+    minimum_expected_cycles = (
+        min(abs(value) for value in relative_units) * RX_PLL_OFFSET_UNIT_HZ *
+        minimum_sample_count / sample_rate_hz
+    )
+    return {
+        "mission": "SDR8266-RX-001",
+        "claim_class": "NATIVE-EXECUTED",
+        "input_claim_class": "PHYSICAL",
+        "result": result,
+        "analysis": "controlled TX PLL scan with a fixed nonzero RX PLL offset; mean-removed lag-one phase",
+        "receiver_pll_offset_units_requested": expected_receiver_offset_units,
+        "source_pll_offset_units_required": ordered_offsets,
+        "relative_tx_to_rx_pll_offset_units_requested": {
+            str(offset): offset - expected_receiver_offset_units for offset in ordered_offsets
+        },
+        "minimum_repeats_per_source_offset": minimum_repeats,
+        "offset_fit": fit,
+        "groups": groups,
+        "captures": captures,
+        "minimum_lag1_coherence": min((row["lag1_coherence"] for row in captures), default=None),
+        "minimum_expected_phase_cycles_across_capture_at_user_rate": minimum_expected_cycles,
+        "sample_rate_hz_user_supplied": float(sample_rate_hz),
+        "sample_rate_is_physical_measurement": False,
+        "thresholds": {
+            "minimum_lag1_coherence": _MIN_LAG1_COHERENCE,
+            "monotonic_in_either_orientation": True,
+            "minimum_offset_fit_r_squared": 0.95,
+            "minimum_absolute_relative_pll_offset_units": minimum_absolute_relative_offset_units,
+            "minimum_repeats_per_source_offset": minimum_repeats,
+        },
+        "scope": (
+            "Relative sample-domain response to requested TX/RX PLL settings only. RX PLL firmware control has no "
+            "hardware readback; PLL units and replay rate are uncalibrated. This is not absolute frequency, RF power, "
+            "sensitivity, bandwidth, continuous-capture or compliance evidence."
         ),
     }
