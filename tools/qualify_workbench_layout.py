@@ -13,6 +13,7 @@ import json
 import platform
 import subprocess
 import sys
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -61,6 +62,41 @@ def inspect_size(name: str, geometry: str, minimum_plot: tuple[int, int]) -> dic
         plot_fits = (plot_width >= minimum_plot[0] and
                      plot_height >= minimum_plot[1])
 
+        capture_path = ROOT / "evidence" / "physical" / "rx" / "rawburst-board-a-active-01.cap20"
+        with patch("workbench.filedialog.askopenfilename", return_value=str(capture_path)):
+            app.load_file()
+        root.update_idletasks()
+        root.update()
+        cap20_replay = {
+            "data_origin": app.data_origin,
+            "sample_count": int(app.iq.size),
+            "sample_rate_hz": float(app.rate),
+            "sample_rate_display": app._sample_rate_display(),
+            "sample_rate_basis": app._sample_rate_basis_label(),
+            "spectrum_title": app.ax_spectrum.get_title(loc="left"),
+            "frequency_axis_label": app.ax_waterfall.get_xlabel(),
+            "status": app.status_var.get(),
+            "measurement_gaps": app.last_report.get("gaps"),
+            "measurement_dropped_samples": app.last_report.get("dropped_samples"),
+            "capture_receipt_loaded": app.capture_receipt is not None,
+            "serial_state": app.serial_state,
+            "audio_played": False,
+        }
+        cap20_replay["pass"] = (
+            cap20_replay["data_origin"] == "CAPTURE REPLAY"
+            and cap20_replay["sample_count"] == 2048
+            and cap20_replay["sample_rate_basis"] == "assumed"
+            and "40 MS/s assumed" in str(cap20_replay["status"])
+            and "40 MS/s (assumed)" in str(cap20_replay["spectrum_title"])
+            and "assumed rate" in str(cap20_replay["frequency_axis_label"])
+            and "gaps unknown" in str(cap20_replay["status"])
+            and "drops unknown" in str(cap20_replay["status"])
+            and cap20_replay["measurement_gaps"] is None
+            and cap20_replay["measurement_dropped_samples"] is None
+            and cap20_replay["capture_receipt_loaded"]
+            and cap20_replay["serial_state"] == "offline"
+        )
+
         return {
             "name": name,
             "requested_geometry": geometry,
@@ -76,6 +112,7 @@ def inspect_size(name: str, geometry: str, minimum_plot: tuple[int, int]) -> dic
             "control_rows_fit": controls_fit,
             "plot_area_pass": plot_fits,
             "window_size_pass": window_matches,
+            "cap20_replay": cap20_replay,
             "rows": rows,
         }
     finally:
@@ -93,7 +130,8 @@ def run(output: Path) -> dict[str, object]:
     source = ROOT / "tools" / "workbench.py"
     runner = Path(__file__).resolve()
     passed = all(item["control_rows_fit"] and item["plot_area_pass"] and
-                 item["window_size_pass"] for item in results)
+                 item["window_size_pass"] and item["cap20_replay"]["pass"]
+                 for item in results)
     receipt = {
         "mission": "SDR8266-WORKBENCH-LAYOUT-001",
         "claim_class": "NATIVE-EXECUTED",
@@ -108,20 +146,21 @@ def run(output: Path) -> dict[str, object]:
             "os": platform.platform(),
             "tk": results[0]["tk_version"] if results else None,
         },
-        "data_origin": "SYNTHETIC",
+        "data_origin": "CAPTURE REPLAY",
+        "initial_data_origin": "SYNTHETIC",
         "sample_count": results[0]["sample_count"] if results else 0,
         "sample_rate_hz": results[0]["sample_rate_hz"] if results else None,
         "serial_ports_opened": False,
         "audio_played": False,
         "screenshot_captured": False,
-        "scope": "Tk geometry/space check only; this does not replace visual inspection.",
+        "scope": "Tk geometry and validated CAP20 replay state; this does not replace visual inspection.",
         "sizes": results,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         raise FileExistsError(f"refusing to overwrite existing receipt: {output}")
     output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n",
-                      encoding="utf-8")
+                      encoding="utf-8", newline="\n")
     return receipt
 
 

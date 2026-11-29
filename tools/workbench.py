@@ -34,12 +34,14 @@ class SDRWorkbench:
     def __init__(self, repo_root: Path, geometry: str = "1180x760") -> None:
         from sdr8266 import dsp, fixtures
         from sdr8266.formats import read_cf32, write_cf32, write_wav
+        from sdr8266.rawburst_replay import read_cap20
         from sdr8266.serialbench import candidates, identify_exchange
         from sdr8266.workbench_capture import capture_with_operator_source
 
         self.dsp = dsp
         self.fixtures = fixtures
         self.read_cf32 = read_cf32
+        self.read_cap20 = read_cap20
         self.write_cf32 = write_cf32
         self.write_wav = write_wav
         self.list_candidates = candidates
@@ -102,7 +104,7 @@ class SDRWorkbench:
         ttk.Label(title, text="Receive-only", foreground="#555555").grid(row=0, column=1, padx=(8, 10), sticky="e")
         self.capture_action_button = ttk.Button(title, text="Capture…", command=self.open_capture_dialog)
         self.capture_action_button.grid(row=0, column=2, padx=2)
-        open_iq_button = ttk.Button(title, text="Open IQ…", command=self.load_file)
+        open_iq_button = ttk.Button(title, text="Open…", command=self.load_file)
         open_iq_button.grid(row=0, column=3, padx=2)
         synthetic_button = ttk.Button(title, text="Synthetic", command=self.make_synthetic)
         synthetic_button.grid(row=0, column=4, padx=2)
@@ -531,22 +533,28 @@ class SDRWorkbench:
         self._log("Cleared the displayed identity; the serial port was already closed and no RF control was sent.")
 
     def load_file(self) -> None:
-        path = filedialog.askopenfilename(title="Open complex I/Q capture",
-                                         filetypes=(("SDR8266 CF32", "*.cf32"),
+        path = filedialog.askopenfilename(title="Open I/Q capture or CAP20 rawburst",
+                                         filetypes=(("CAP20 rawburst + receipt", "*.cap20"),
+                                                    ("SDR8266 CF32", "*.cf32"),
                                                     ("Complex samples", "*.cfile *.iq"),
                                                     ("All files", "*.*")))
         if not path:
             return
         try:
-            iq, metadata = self.read_cf32(path)
+            is_cap20 = Path(path).suffix.lower() == ".cap20"
+            iq, metadata = self.read_cap20(path) if is_cap20 else self.read_cf32(path)
             self._sample_generation += 1
             self.iq = iq
             self.metadata = metadata
             self.rate = float(metadata["sample_rate_hz"])
             self.source_name = Path(path).name
-            self.data_origin = "REPLAY"
-            self.capture_receipt = None
-            self._log(f"Loaded {self.source_name}: {iq.size} complex samples at {self.rate:g} samples/s.")
+            self.data_origin = "CAPTURE REPLAY" if is_cap20 else "REPLAY"
+            self.capture_receipt = metadata.pop("source_capture_receipt", None) if is_cap20 else None
+            self._log(
+                f"Loaded {self.source_name}: {iq.size:,} complex samples at "
+                f"{self._sample_rate_display()} ({self._sample_rate_basis_label()}); "
+                f"continuity {metadata.get('continuity_status', 'not specified')}."
+            )
             self.apply()
         except Exception as exc:
             self._log(f"Open failed: {exc}")
@@ -566,6 +574,26 @@ class SDRWorkbench:
         self.offset_var.set("0")
         self._log("Generated deterministic two-tone synthetic I/Q; no radio or board was used.")
         self.apply()
+
+    def _sample_rate_basis_label(self) -> str:
+        if self.data_origin == "SYNTHETIC":
+            return "generated"
+        measured = self.metadata.get("sample_rate_is_physical_measurement")
+        if measured is True:
+            return "measured"
+        if measured is False or self.metadata.get("sample_rate_hz_user_supplied") is not None:
+            return "assumed"
+        basis = str(self.metadata.get("sample_rate_basis", "")).casefold()
+        if any(term in basis for term in ("not measured", "unmeasured", "user-supplied")):
+            return "assumed"
+        return "metadata"
+
+    def _sample_rate_display(self) -> str:
+        if self.rate >= 1_000_000:
+            return f"{self.rate / 1_000_000:g} MS/s"
+        if self.rate >= 1_000:
+            return f"{self.rate / 1_000:g} kS/s"
+        return f"{self.rate:g} sample/s"
 
     def save_iq(self) -> None:
         if self.iq.size == 0:
@@ -636,29 +664,43 @@ class SDRWorkbench:
         except ValueError:
             pass
         self.ax_spectrum.set_ylabel("Level · dBFS")
-        self.ax_spectrum.set_title(f"{self.source_name}   ·   {self.rate / 1000:g} kS/s   ·   {self.mode_var.get()}", loc="left", fontsize=10)
+        rate_display = self._sample_rate_display()
+        rate_basis = self._sample_rate_basis_label()
+        self.ax_spectrum.set_title(
+            f"{self.source_name}   ·   {rate_display} ({rate_basis})   ·   {self.mode_var.get()}",
+            loc="left", fontsize=10,
+        )
         self.ax_spectrum.set_xlim(-self.rate / 2000, self.rate / 2000)
         self.ax_spectrum.grid(True, alpha=0.2)
         self.ax_waterfall.imshow(waterfall, aspect="auto", origin="lower", cmap="inferno",
                                  extent=(wf_freqs[0] / 1000, wf_freqs[-1] / 1000, 0, waterfall.shape[0]),
                                  vmin=-100, vmax=0, interpolation="nearest")
         self.ax_waterfall.set_ylabel("Capture time · windows")
-        self.ax_waterfall.set_xlabel("Complex-baseband frequency · kHz")
+        axis_basis = "assumed rate" if rate_basis == "assumed" else f"{rate_basis} rate"
+        self.ax_waterfall.set_xlabel(f"Complex-baseband frequency · kHz ({axis_basis})")
         self.ax_waterfall.set_xlim(-self.rate / 2000, self.rate / 2000)
         self.figure.canvas.draw_idle()
         elapsed_ms = (time.perf_counter() - started) * 1000.0
-        self.processing_var.set(f"DSP {elapsed_ms:.1f} ms · audio {audio.size} samples · FIR delay {self.audio_delay}")
-        gaps = int(self.metadata.get("gap_count", 0))
-        dropped = int(self.metadata.get("dropped_samples", 0))
-        self.status_var.set(f"{self.data_origin} · {self.source_name} · {self.rate / 1000:g} kS/s · {self.iq.size:,} samples · gaps {gaps} · dropped {dropped}")
+        self.processing_var.set(f"DSP {elapsed_ms:.1f} ms · audio {audio.size:,} · FIR {self.audio_delay}")
+        gaps_value = self.metadata.get("gap_count", 0)
+        dropped_value = self.metadata.get("dropped_samples", 0)
+        gaps = "unknown" if gaps_value is None else str(int(gaps_value))
+        dropped = "unknown" if dropped_value is None else str(int(dropped_value))
+        gaps_report = None if gaps_value is None else int(gaps_value)
+        dropped_report = None if dropped_value is None else int(dropped_value)
+        self.status_var.set(
+            f"{self.data_origin} · {rate_display} {rate_basis} · {self.iq.size:,} complex · "
+            f"gaps {gaps} · drops {dropped}"
+        )
         self.last_report = {
             "source": self.source_name,
             "mode": self.mode_var.get(),
             "sample_rate_hz": self.rate,
+            "sample_rate_basis": rate_basis,
             "sample_count": int(self.iq.size),
             "duration_s": float(self.iq.size / self.rate),
-            "gaps": gaps,
-            "dropped_samples": dropped,
+            "gaps": gaps_report,
+            "dropped_samples": dropped_report,
             "digital_tune_hz": float(self.offset_var.get()),
             "audio_cutoff_hz": float(self.cutoff_var.get()),
             "audio_samples": int(audio.size),
