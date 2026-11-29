@@ -460,6 +460,8 @@ def analyze_fixed_tx_receiver_lo_scan(
     relative_units = {
         value: expected_source_offset_units - value for value in receiver_offsets
     }
+
+
     distances = sorted(abs(value) for value in relative_units.values())
     if distances[0] == 0 or distances[0] != distances[1] or distances[2] <= distances[1]:
         raise ValueError("RX settings must define two symmetric near offsets and one farther control")
@@ -637,5 +639,319 @@ def analyze_fixed_tx_receiver_lo_scan(
             "RX PLL requests have no synthesizer readback, TX PLL settings are uncalibrated, and the supplied "
             "40 MS/s replay rate is not a physical measurement. This cannot establish absolute frequency, RF "
             "power, sensitivity, bandwidth, continuous capture or compliance."
+        ),
+    }
+
+def analyze_cross_common_mode_plus6_scan(
+    receipt_paths: Iterable[Path], sample_rate_hz: float, *,
+    conditions: Iterable[dict[str, Any]],
+    sequence: Iterable[dict[str, Any]],
+    minimum_repeats: int = 12,
+    minimum_lag1_coherence: float = 0.8,
+    support_mad_ratio: float = 3.0,
+    support_block_fraction: float = 2.0 / 3.0,
+    not_observed_mad_ratio: float = 1.5,
+    not_observed_max_sign_reversals: int = 1,
+    not_observed_max_block_fraction: float = 0.5,
+    control_minimum_sign_fraction: float = 11.0 / 12.0,
+) -> dict[str, Any]:
+    """Compare relative +6 variability at two TX/RX common modes.
+
+    The two +6 cases have matched +18 controls at the same requested TX
+    offset. A separate -6 condition checks the opposite near-DC side. Centered
+    RMS and DC magnitude are retained as diagnostics; weak-energy records are
+    never discarded.
+    """
+    if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
+        raise ValueError("sample_rate_hz must be finite and positive")
+    if (not isinstance(minimum_repeats, int) or isinstance(minimum_repeats, bool)
+            or minimum_repeats < 2):
+        raise ValueError("minimum_repeats must be an integer of at least two")
+    if not (0.0 < minimum_lag1_coherence <= 1.0):
+        raise ValueError("minimum_lag1_coherence must be within (0, 1]")
+
+    expected = {
+        "plus6_tx6_rx0": (6, 0, 6, "positive"),
+        "plus6_tx12_rx6": (12, 6, 6, "positive"),
+        "minus6_tx6_rx12": (6, 12, -6, "negative"),
+        "far18_tx6_rxminus12": (6, -12, 18, "far"),
+        "far18_tx12_rxminus6": (12, -6, 18, "far"),
+    }
+    condition_rows = list(conditions)
+    if len(condition_rows) != len(expected):
+        raise ValueError("exactly five preregistered common-mode conditions are required")
+    condition_map: dict[str, dict[str, Any]] = {}
+    for row in condition_rows:
+        if not isinstance(row, dict):
+            raise ValueError("condition definitions must be JSON objects")
+        condition_id = row.get("condition_id")
+        if condition_id not in expected or condition_id in condition_map:
+            raise ValueError("condition definitions contain an unknown or duplicate setting")
+        tx, rx, relative, role = expected[condition_id]
+        if (row.get("source_pll_offset_units_requested") != tx or
+                row.get("receiver_pll_offset_units_requested") != rx or
+                row.get("relative_tx_to_rx_pll_offset_units_requested") != relative):
+            raise ValueError(f"condition settings disagree with registered matrix: {condition_id}")
+        condition_map[str(condition_id)] = row
+    if set(condition_map) != set(expected):
+        raise ValueError("condition definitions do not contain the full five-setting matrix")
+
+    schedule = list(sequence)
+    paths = [Path(path).resolve() for path in receipt_paths]
+    expected_capture_count = len(expected) * minimum_repeats
+    if len(schedule) != len(paths):
+        raise ValueError("ordered condition sequence length must match capture receipt count")
+    if len(schedule) != expected_capture_count:
+        raise ValueError("capture set does not contain the registered repeats for all conditions")
+    if len(schedule) % len(expected):
+        raise ValueError("condition sequence must contain complete balanced blocks")
+    block_count = len(schedule) // len(expected)
+    for block_index in range(block_count):
+        block = schedule[block_index * len(expected):(block_index + 1) * len(expected)]
+        if {row.get("condition_id") for row in block} != set(expected):
+            raise ValueError("every balanced block must contain each condition exactly once")
+        for position, row in enumerate(block, start=1):
+            if (row.get("block_index") != block_index + 1 or
+                    row.get("position_in_block") != position or
+                    row.get("capture_index") != block_index * len(expected) + position):
+                raise ValueError("sequence indexes or block positions are invalid")
+
+    captures: list[dict[str, Any]] = []
+    by_condition: dict[str, list[dict[str, Any]]] = {key: [] for key in expected}
+    seen: set[Path] = set()
+    for index, (receipt_path, schedule_row) in enumerate(zip(paths, schedule), start=1):
+        if receipt_path in seen:
+            raise ValueError(f"duplicate capture receipt supplied: {receipt_path.name}")
+        seen.add(receipt_path)
+        condition_id = str(schedule_row.get("condition_id"))
+        condition = condition_map[condition_id]
+        loaded, _identity = _load_capture(receipt_path)
+        tx_offset = int(condition["source_pll_offset_units_requested"])
+        rx_offset = int(condition["receiver_pll_offset_units_requested"])
+        if loaded["offset"] != tx_offset or loaded["receiver_offset"] != rx_offset:
+            raise ValueError(f"capture settings disagree with preregistered condition {condition_id}")
+        receipt = loaded["receipt"]
+        if receipt.get("sample_count") != 2048:
+            raise ValueError(f"capture sample count is not the preregistered 2048 in {receipt_path.name}")
+        if receipt.get("receiver_pll_offset_hardware_readback") is not False:
+            raise ValueError(f"RX hardware readback status is missing or misleading in {receipt_path.name}")
+        if receipt.get("radio_state_after_capture") != "off":
+            raise ValueError(f"receiver radio-off state is not recorded in {receipt_path.name}")
+
+        source = receipt.get("source_control") or {}
+        gate = source.get("capture_gate_check") or {}
+        timing = source.get("capture_timing") or {}
+        start = source.get("start") or {}
+        initial_firmware = start.get("initial_firmware") or {}
+        finish = source.get("finish") or {}
+        final_firmware = finish.get("final_firmware") or {}
+        if (gate.get("tx_active_readback") is not True or
+                gate.get("tone_gate_register_readback") is not True or
+                gate.get("remaining_us_lower_bound_at_host_reply", 0) < 2500 or
+                gate.get("pulse_duration_ms") != 30 or
+                initial_firmware.get("version") != "0.1.18"):
+            raise ValueError(f"source capture-gate admission is incomplete in {receipt_path.name}")
+        if (timing.get("gate_readback_reply_to_cap20_write_ms") is None or
+                "mode=rawburst-window" not in str(start.get("start_ack", "")) or
+                start.get("source_pll_offset_units_requested") != tx_offset or
+                finish.get("shutdown_checks_passed") is not True or
+                finish.get("pll_offset_center_restore_verified") is not True or
+                final_firmware.get("radio") != "off" or
+                final_firmware.get("tx_pll_offset_units") != 0):
+            raise ValueError(f"bounded TX window/stop/center restoration is incomplete in {receipt_path.name}")
+
+        estimate = estimate_phase_slope(loaded["iq"])
+        row = {
+            "capture_index": int(schedule_row["capture_index"]),
+            "block_index": int(schedule_row["block_index"]),
+            "position_in_block": int(schedule_row["position_in_block"]),
+            "condition_id": condition_id,
+            "receipt_file": _portable_path(receipt_path),
+            "payload_file": _portable_path(loaded["payload_path"]),
+            "payload_sha256": receipt["payload_sha256"],
+            "sample_count": estimate["sample_count"],
+            "source_pll_offset_units_requested": tx_offset,
+            "receiver_pll_offset_units_requested": rx_offset,
+            "relative_tx_to_rx_pll_offset_units_requested": tx_offset - rx_offset,
+            "relative_offset_hz_at_nominal_unit_scale": (
+                (tx_offset - rx_offset) * RX_PLL_OFFSET_UNIT_HZ
+            ),
+            "relative_offset_hz_is_calibrated": False,
+            "phase_slope_cycles_per_sample": estimate["phase_slope_cycles_per_sample"],
+            "phase_cycles_across_capture_at_user_rate": (
+                estimate["phase_slope_cycles_per_sample"] * estimate["sample_count"]
+            ),
+            "phase_slope_hz_at_user_rate": (
+                estimate["phase_slope_cycles_per_sample"] * sample_rate_hz
+            ),
+            "lag1_coherence": estimate["lag1_coherence"],
+            "dc_magnitude_relative": estimate["dc_magnitude_relative"],
+            "centered_rms_relative": estimate["centered_rms_relative"],
+            "gate_margin_lower_bound_at_host_reply_us": (
+                gate["remaining_us_lower_bound_at_host_reply"]
+            ),
+            "gate_readback_reply_to_cap20_write_ms": (
+                timing["gate_readback_reply_to_cap20_write_ms"]
+            ),
+        }
+        captures.append(row)
+        by_condition[condition_id].append(row)
+
+    groups: dict[str, dict[str, Any]] = {}
+    for condition_id, rows in by_condition.items():
+        if len(rows) != minimum_repeats:
+            raise ValueError(f"condition {condition_id} does not have exactly {minimum_repeats} records")
+        slopes = np.asarray([row["phase_slope_cycles_per_sample"] for row in rows], dtype=np.float64)
+        coherences = np.asarray([row["lag1_coherence"] for row in rows], dtype=np.float64)
+        median = float(np.median(slopes))
+        mad = float(np.median(np.abs(slopes - median)))
+        signs = np.sign(slopes).astype(int)
+        median_sign = int(np.sign(median))
+        reversals = (int(np.count_nonzero(signs != median_sign)) if median_sign
+                     else int(np.count_nonzero(signs)))
+        dominant_fraction = float(
+            max(np.count_nonzero(signs > 0), np.count_nonzero(signs < 0)) / len(signs)
+        )
+        groups[condition_id] = {
+            "capture_count": len(rows),
+            "source_pll_offset_units_requested": condition_map[condition_id][
+                "source_pll_offset_units_requested"],
+            "receiver_pll_offset_units_requested": condition_map[condition_id][
+                "receiver_pll_offset_units_requested"],
+            "relative_tx_to_rx_pll_offset_units_requested": condition_map[condition_id][
+                "relative_tx_to_rx_pll_offset_units_requested"],
+            "median_phase_slope_cycles_per_sample": median,
+            "median_absolute_deviation_cycles_per_sample": mad,
+            "minimum_phase_slope_cycles_per_sample": float(np.min(slopes)),
+            "maximum_phase_slope_cycles_per_sample": float(np.max(slopes)),
+            "sign_reversals_from_group_median": reversals,
+            "dominant_sign_fraction": dominant_fraction,
+            "minimum_lag1_coherence": float(np.min(coherences)),
+            "median_lag1_coherence": float(np.median(coherences)),
+            "median_centered_rms_relative": float(np.median([
+                row["centered_rms_relative"] for row in rows
+            ])),
+            "median_dc_magnitude_relative": float(np.median([
+                row["dc_magnitude_relative"] for row in rows
+            ])),
+        }
+
+    matched_controls = {
+        "plus6_tx6_rx0": "far18_tx6_rxminus12",
+        "plus6_tx12_rx6": "far18_tx12_rxminus6",
+        "minus6_tx6_rx12": "far18_tx6_rxminus12",
+    }
+    block_deviation_comparisons: dict[str, dict[str, Any]] = {}
+    condition_status: dict[str, str] = {}
+    for condition_id, control_id in matched_controls.items():
+        test_mad = groups[condition_id]["median_absolute_deviation_cycles_per_sample"]
+        control_mad = groups[control_id]["median_absolute_deviation_cycles_per_sample"]
+        ratio = (float(test_mad / control_mad) if control_mad > 0.0 else
+                 (1.0 if test_mad == 0.0 else None))
+        wins = 0
+        for block_index in range(block_count):
+            block_rows = [row for row in captures if row["block_index"] == block_index + 1]
+            test_row = next(row for row in block_rows if row["condition_id"] == condition_id)
+            control_row = next(row for row in block_rows if row["condition_id"] == control_id)
+            test_deviation = abs(
+                test_row["phase_slope_cycles_per_sample"] -
+                groups[condition_id]["median_phase_slope_cycles_per_sample"]
+            )
+            control_deviation = abs(
+                control_row["phase_slope_cycles_per_sample"] -
+                groups[control_id]["median_phase_slope_cycles_per_sample"]
+            )
+            wins += int(test_deviation > control_deviation)
+        fraction = wins / block_count
+        elevated = (
+            ratio is None and test_mad > 0.0 or
+            ratio is not None and ratio >= support_mad_ratio
+        ) and fraction >= support_block_fraction
+        not_elevated = (
+            ratio is not None and ratio <= not_observed_mad_ratio and
+            groups[condition_id]["sign_reversals_from_group_median"] <=
+            not_observed_max_sign_reversals and
+            fraction < not_observed_max_block_fraction
+        )
+        condition_status[condition_id] = (
+            "ELEVATED" if elevated else "NOT_ELEVATED" if not_elevated else "AMBIGUOUS"
+        )
+        block_deviation_comparisons[condition_id] = {
+            "matched_far_control_condition_id": control_id,
+            "mad_to_matched_far_control_ratio": ratio,
+            "test_mad_exceeds_matched_control": test_mad > control_mad,
+            "blocks_with_greater_absolute_deviation_than_control": wins,
+            "fraction_of_balanced_blocks_with_greater_deviation": fraction,
+            "assessment": condition_status[condition_id],
+        }
+
+    all_coherent = bool(captures) and all(
+        row["lag1_coherence"] >= minimum_lag1_coherence for row in captures
+    )
+    controls_stable = all(
+        groups[control_id]["dominant_sign_fraction"] >= control_minimum_sign_fraction
+        for control_id in ("far18_tx6_rxminus12", "far18_tx12_rxminus6")
+    )
+    negative_stable = condition_status["minus6_tx6_rx12"] == "NOT_ELEVATED"
+    positive_statuses = (
+        condition_status["plus6_tx6_rx0"],
+        condition_status["plus6_tx12_rx6"],
+    )
+    eligible = all_coherent and controls_stable
+    positive_result = "INCONCLUSIVE"
+    if eligible:
+        if all(status == "ELEVATED" for status in positive_statuses):
+            positive_result = "SUPPORTS_ACROSS_COMMON_MODES"
+        elif all(status == "NOT_ELEVATED" for status in positive_statuses):
+            positive_result = "NOT_OBSERVED_IN_THIS_TEST"
+        elif positive_statuses == ("ELEVATED", "NOT_ELEVATED"):
+            positive_result = "RX_ZERO_CONDITION_SPECIFIC"
+        elif positive_statuses == ("NOT_ELEVATED", "ELEVATED"):
+            positive_result = "ALTERNATE_COMMON_MODE_SPECIFIC"
+
+    symmetry_result = "INCONCLUSIVE"
+    if eligible and positive_result == "SUPPORTS_ACROSS_COMMON_MODES":
+        symmetry_result = (
+            "SUPPORTS_SYMMETRIC_NEAR_DC_SPREAD" if not negative_stable else
+            "SUPPORTS_POSITIVE_RELATIVE_ASYMMETRY"
+        )
+    elif (eligible and positive_result == "NOT_OBSERVED_IN_THIS_TEST" and negative_stable):
+        symmetry_result = "NOT_OBSERVED_IN_THIS_TEST"
+
+    return {
+        "mission": "SDR8266-RX-001",
+        "experiment": "RAWBURST-CROSS-COMMONMODE-PLUS6-001",
+        "claim_class": "NATIVE-EXECUTED",
+        "input_claim_class": "PHYSICAL",
+        "result": "INCONCLUSIVE",
+        "capture_integrity_result": "PASS",
+        "diagnostic_eligibility": "ELIGIBLE" if eligible else "INCONCLUSIVE",
+        "relative_plus6_result": positive_result,
+        "near_dc_symmetry_result": symmetry_result,
+        "all_captures_meet_coherence_screen": all_coherent,
+        "control_signs_meet_threshold": controls_stable,
+        "minimum_lag1_coherence": min(row["lag1_coherence"] for row in captures),
+        "sample_rate_hz_user_supplied": float(sample_rate_hz),
+        "sample_rate_is_physical_measurement": False,
+        "minimum_repeats_per_condition": minimum_repeats,
+        "balanced_block_count": block_count,
+        "groups": groups,
+        "matched_control_comparisons": block_deviation_comparisons,
+        "captures": captures,
+        "thresholds": {
+            "minimum_lag_one_coherence_for_diagnostic_eligibility": minimum_lag1_coherence,
+            "minimum_repeats_per_condition": minimum_repeats,
+            "control_minimum_dominant_sign_fraction": control_minimum_sign_fraction,
+            "positive_to_matched_far_mad_ratio_for_support": support_mad_ratio,
+            "positive_deviation_exceeds_matched_far_fraction_for_support": support_block_fraction,
+            "near_to_matched_far_mad_ratio_for_not_observed": not_observed_mad_ratio,
+            "not_observed_max_sign_reversals": not_observed_max_sign_reversals,
+            "not_observed_max_block_deviation_fraction": not_observed_max_block_fraction,
+        },
+        "scope": (
+            "Requested TX/RX PLL settings and the supplied 40 MS/s replay rate are uncalibrated. RX PLL "
+            "hardware readback is unavailable. Centered RMS and DC magnitude are relative code-domain "
+            "diagnostics. This cannot establish absolute RF frequency, amplitude, sensitivity, bandwidth, "
+            "continuous acquisition or compliance."
         ),
     }

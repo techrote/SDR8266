@@ -1,4 +1,4 @@
-# Bounded ESP8266 fixed-waveform specimen 0.1.18
+# Bounded ESP8266 fixed-waveform specimen 0.1.19
 
 This independent ESP8266 candidate keeps its radio off at reset. Physical
 operation requires an explicit arm command and one explicit start command. It
@@ -62,6 +62,38 @@ margin after the status response before requesting CAP20. A failed check sends
 the existing source emergency stop. This reports the measured register state
 at the query moment and host event timing; it does not timestamp the receiver's
 exact internal sample trigger.
+
+## TX 0.1.19 one-symbol OOK source telemetry
+
+TX 0.1.19 extends `TX GATE?` for an active fixed OOK frame. The `TG` response
+reports transmitter-active state, tone-gate readback, current frame-symbol
+index, remaining symbol time and ASK-scale readback. Firmware also includes
+frame bits started, symbol-update count, maximum symbol lateness, previous gate
+state, and shutdown/readback outcomes in the stop response. Symbol updates more
+than 500 microseconds late abort the frame; this is firmware control logic, not
+a physical timing qualification.
+
+The rawburst [Python host API](../../python/sdr8266/rawburst_capture.py) uses
+this telemetry to check only profile 0's first off/on symbol before requesting
+CAP20. It sends `TX STOP` after the receiver's `DATA` header and before reading
+the binary capture payload, then checks source stop, capture integrity and
+shutdown/restore states. The 2026-11-29 preregistered scan completed 96/96
+captures and 48 paired observations with capture, gate, source-stop and
+recovery checks passing. Its primary centered-RMS metric found 6/12 positive
+pairs at each requested +6 setting versus 10/12 required, so source correlation
+is **NOT ESTABLISHED / INCONCLUSIVE**. See the [preregistration](../../evidence/physical/rx/rawburst-ook-source-correlation-preregistration-20261129T2033Z.json),
+[run](../../evidence/physical/rx/rawburst-ook-source-correlation-20261129T2034Z/scan-run.json),
+[corrected analysis](../../evidence/physical/rx/rawburst-ook-source-correlation-20261129T2034Z/scan-analysis-corrected.json),
+and [RX report](../../docs/RX-PHYSICAL-TEST.md#tx-0119-one-symbol-ook-source-correlation-scan--2026-11-29-2033-2040-utc).
+
+The [0.1.19 build receipt](../../evidence/build/tx-fixed-2412-0.1.19.json)
+identifies the 289,824-byte image with SHA-256
+`D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101`; the
+tracked [image](../../dist/tx-0.1.19/sdr8266-tx-fixed-2412-0.1.19.bin) and
+[image checksum manifest](../../dist/tx-0.1.19/SHA256SUMS.txt) are available.
+Board A's [post-scan status](../../evidence/physical/tx/board-a-post-ook-scan-20261129T2040Z.json)
+reports radio off with shutdown checks passing. The [distribution checksum
+manifest](../../dist/SHA256SUMS.txt) lists the packaged images.
 
 The host decoder searches a bounded symbol-clock range, requires the fixed
 preamble, allows at most one measured sync-bit error, and then validates the

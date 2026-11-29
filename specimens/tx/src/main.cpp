@@ -662,18 +662,31 @@ void startTx(TxMode requestedMode, bool orthogonalPilot = false, uint8_t framePr
 }
 
 void printToneburstGate() {
-  const bool active = txActive &&
-                      (txMode == TxMode::kToneburst || txMode == TxMode::kRawburstWindow);
+  const bool burstMode = txActive &&
+                         (txMode == TxMode::kToneburst || txMode == TxMode::kRawburstWindow);
+  const bool askFrameMode = txActive &&
+                            (txMode == TxMode::kOokFrame || txMode == TxMode::kAskLevelFrame);
+  const bool active = burstMode || askFrameMode;
   const bool gate = (readRegister(kTone1) & kGateMask) != 0u;
   uint32_t remainingUs = 0;
-  if (active && pulseOn && gate) {
+  uint8_t activeIndex = pulseIndex;
+  if (burstMode && pulseOn && gate) {
     const uint32_t elapsedUs = static_cast<uint32_t>(micros() - pulseStartedUs);
     const uint32_t pulseDurationUs = txMode == TxMode::kRawburstWindow
                                          ? kRawburstWindowUs : kPulseUs;
     remainingUs = elapsedUs < pulseDurationUs ? pulseDurationUs - elapsedUs : 0u;
+  } else if (askFrameMode) {
+    const uint32_t elapsedUs = static_cast<uint32_t>(micros() - askFrameStartedUs);
+    activeIndex = askFrameBitIndex;
+    if (elapsedUs < kAskFrameDurationUs) {
+      remainingUs = kAskSymbolUs - (elapsedUs % kAskSymbolUs);
+    }
   }
-  Serial.printf("TG %u %u %u %lu\n", active ? 1u : 0u, gate ? 1u : 0u,
-                pulseIndex, static_cast<unsigned long>(remainingUs));
+  const uint8_t scale = static_cast<uint8_t>(
+      (readRegister(kTone1) & kScaleMask) >> kScaleShift);
+  const uint8_t askCodeReadback = static_cast<uint8_t>(0u - scale);
+  Serial.printf("TG %u %u %u %lu %u\n", active ? 1u : 0u, gate ? 1u : 0u,
+                activeIndex, static_cast<unsigned long>(remainingUs), askCodeReadback);
 }
 
 void updateBurst() {

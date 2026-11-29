@@ -78,6 +78,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       source_start: Any = None, source_finish: Any = None,
                       source_abort: Any = None,
                       source_capture_guard: Any = None,
+                      source_finish_after_data_header: bool = False,
                       source_pll_offset_units: int = 0,
                       receiver_pll_offset_units: int = 0) -> dict[str, Any]:
     """Capture one finite CAP20 burst and save a sanitized, hash-checked receipt."""
@@ -105,6 +106,10 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         raise ValueError("a nonzero receiver PLL offset requires a controlled TX source")
     if source_capture_guard is not None and source_start is None:
         raise ValueError("a source capture guard requires a controlled TX source")
+    if not isinstance(source_finish_after_data_header, bool):
+        raise ValueError("source_finish_after_data_header must be a boolean")
+    if source_finish_after_data_header and source_finish is None:
+        raise ValueError("finishing after the data header requires a controlled source stop handler")
     if not source_label or not source_label.strip():
         raise ValueError("source_label is required; use a controlled owned test source")
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -130,6 +135,10 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
 
     source_control: dict[str, Any] | None = None
     source_guard_reply_monotonic_ns: int | None = None
+    source_finish_called = False
+    source_stop_request_monotonic_ns: int | None = None
+    source_stop_ack_monotonic_ns: int | None = None
+    source_finish_complete_monotonic_ns: int | None = None
     init_ack = ""
     try:
         ser.write(f"INIT {channel} {receiver_pll_offset_units}\n".encode("ascii"))
@@ -171,6 +180,18 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         capture_cycles = int(fields[3], 10)
         if received_count != sample_count:
             raise ValueError("device returned a different sample count")
+        if source_finish_after_data_header and source_finish is not None:
+            source_control = source_control or {}
+            finish_result = source_finish()
+            if isinstance(finish_result, dict):
+                finish_result = dict(finish_result)
+                source_stop_request_monotonic_ns = finish_result.pop(
+                    "_host_stop_request_monotonic_ns", None)
+                source_stop_ack_monotonic_ns = finish_result.pop(
+                    "_host_stop_ack_received_monotonic_ns", None)
+            source_control["finish"] = finish_result
+            source_finish_complete_monotonic_ns = time.perf_counter_ns()
+            source_finish_called = True
         payload_size = (sample_count * 20 + 7) // 8
         payload = _read_exact(ser, payload_size, time.monotonic() + timeout_s)
         payload_complete = time.perf_counter()
@@ -184,9 +205,16 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                 int(ending.get("guard", -1)) != 0 or
                 int(ending.get("radio_off", -1)) != 1):
             raise RuntimeError("capture integrity or post-capture radio-off check failed")
-        if source_finish is not None:
+        if source_finish is not None and not source_finish_called:
             source_control = source_control or {}
-            source_control["finish"] = source_finish()
+            finish_result = source_finish()
+            if isinstance(finish_result, dict):
+                finish_result = dict(finish_result)
+                source_stop_request_monotonic_ns = finish_result.pop(
+                    "_host_stop_request_monotonic_ns", None)
+                source_stop_ack_monotonic_ns = finish_result.pop(
+                    "_host_stop_ack_received_monotonic_ns", None)
+            source_control["finish"] = finish_result
     except Exception as exc:
         recovery: dict[str, Any] = {}
         try:
@@ -314,6 +342,29 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                 "cap20_write_to_data_header_ms": max(
                     0.0, (data_header_received_monotonic_ns -
                           cap_request_write_monotonic_ns) / 1_000_000.0),
+                "source_finish_after_data_header": source_finish_called,
+                "data_header_to_source_stop_command_write_ms": (
+                    max(0.0, (source_stop_request_monotonic_ns -
+                              data_header_received_monotonic_ns) / 1_000_000.0)
+                    if source_stop_request_monotonic_ns is not None else None
+                ),
+                "data_header_to_source_stop_ack_received_ms": (
+                    max(0.0, (source_stop_ack_monotonic_ns -
+                              data_header_received_monotonic_ns) / 1_000_000.0)
+                    if source_stop_ack_monotonic_ns is not None else None
+                ),
+                "data_header_to_source_finish_callback_complete_ms": (
+                    max(0.0, (source_finish_complete_monotonic_ns -
+                              data_header_received_monotonic_ns) / 1_000_000.0)
+                    if source_finish_complete_monotonic_ns is not None else None
+                ),
+                # Kept for existing scan receipts: this includes the complete
+                # source callback, including its post-stop INFO verification.
+                "data_header_to_source_stop_complete_ms": (
+                    max(0.0, (source_finish_complete_monotonic_ns -
+                              data_header_received_monotonic_ns) / 1_000_000.0)
+                    if source_finish_complete_monotonic_ns is not None else None
+                ),
                 "clock": "host monotonic; bounds host events only",
             }
         receipt["source_control"] = source_control
@@ -330,7 +381,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                  timeout_s: float = 10.0,
                  source_port: str | None = None,
                  source_pll_offset_units: int = 0,
-                 receiver_pll_offset_units: int = 0) -> dict[str, Any]:
+                 receiver_pll_offset_units: int = 0,
+                 source_symbol_index: int | None = None) -> dict[str, Any]:
     """Open explicit CH340 ports and acquire one snapshot, optionally with a fixed peer burst."""
     if source_port and source_port.casefold() == port.casefold():
         raise ValueError("receiver and source must use two different ESP8266 ports")
@@ -352,6 +404,10 @@ def capture_port(port: str, output_path: Path, *, channel: int,
         )
     if receiver_pll_offset_units and not source_port:
         raise ValueError("a nonzero receiver PLL offset requires --source-port")
+    if (source_symbol_index is not None and
+            (not isinstance(source_symbol_index, int) or isinstance(source_symbol_index, bool)
+             or source_symbol_index not in {0, 1} or not source_port)):
+        raise ValueError("source_symbol_index must be 0 or 1 and requires --source-port")
     validate_candidate(port)
     if source_port:
         validate_candidate(source_port)
@@ -366,6 +422,20 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                                      source_pll_offset_units=source_pll_offset_units,
                                      receiver_pll_offset_units=receiver_pll_offset_units)
         tx_ser = stack.enter_context(_connect(source_port, 115200, timeout=0.25))
+        if source_symbol_index is not None:
+            peer = FixedAskFramePeer(
+                tx_ser, source_pll_offset_units, symbol_index=source_symbol_index
+            )
+            peer.preflight()
+            return capture_on_serial(
+                ser, output_path, channel=channel, sample_count=sample_count,
+                sample_rate_hz=sample_rate_hz, source_label=source_label,
+                timeout_s=timeout_s, source_start=peer.start,
+                source_finish=peer.finish, source_abort=peer.abort,
+                source_capture_guard=peer.verify_capture_gate,
+                source_finish_after_data_header=True,
+                source_pll_offset_units=source_pll_offset_units,
+                receiver_pll_offset_units=receiver_pll_offset_units)
         peer = FixedToneburstPeer(tx_ser, source_pll_offset_units)
         peer.preflight()
         return capture_on_serial(
@@ -389,14 +459,14 @@ class FixedToneburstPeer:
     def preflight(self) -> dict[str, Any]:
         info = _read_tx_info(self.ser)
         if (info.get("firmware") != "sdr8266-tx-fixed-2412" or
-                info.get("version") != "0.1.18" or
+                info.get("version") not in {"0.1.18", "0.1.19"} or
                 "rawburst-window" not in set(
                     str(info.get("capabilities", "")).split(",")) or
                 info.get("chip") != "ESP8266EX" or
                 info.get("cpu_mhz") != 80 or
                 info.get("flash_bytes") != 4_194_304 or
                 not _safe_shutdown(info)):
-            raise RuntimeError("source port must be the 80 MHz / 4 MiB ESP8266 TX 0.1.18 rawburst-window specimen with radio off")
+            raise RuntimeError("source port must be the 80 MHz / 4 MiB ESP8266 TX 0.1.18+ rawburst-window specimen with radio off")
         if self.pll_offset_units and (
                 info.get("tx_pll_offset_supported") is not True or
                 abs(self.pll_offset_units) > int(info.get("tx_pll_offset_max_units", 0))):
@@ -445,16 +515,18 @@ class FixedToneburstPeer:
         line = _read_tx_line(self.ser, 2.0, "TG ")
         query_reply_ns = time.perf_counter_ns()
         fields = line.split()
-        if len(fields) != 5 or fields[0] != "TG":
+        if len(fields) not in {5, 6} or fields[0] != "TG":
             raise RuntimeError(f"malformed live tone-gate response: {line!r}")
         try:
-            active, gate, pulse_index, remaining_us = map(int, fields[1:])
+            active, gate, pulse_index, remaining_us = map(int, fields[1:5])
+            ask_code_readback = int(fields[5]) if len(fields) == 6 else None
         except ValueError as exc:
             raise RuntimeError(f"malformed live tone-gate values: {line!r}") from exc
         query_round_trip_us = math.ceil(
             (query_reply_ns - query_started_ns) / 1000.0)
         remaining_at_reply_lower_bound_us = remaining_us - query_round_trip_us
         if (active != 1 or gate != 1 or pulse_index != 0 or
+                ask_code_readback not in {None, 63} or
                 remaining_us > 30_000 or remaining_at_reply_lower_bound_us < 2_500):
             raise RuntimeError(
                 "source capture-window gate lacked active-pulse capture margin "
@@ -466,6 +538,7 @@ class FixedToneburstPeer:
             "tx_active_readback": True,
             "tone_gate_register_readback": True,
             "pulse_index": pulse_index,
+            "ask_code_readback": ask_code_readback,
             "pulse_duration_ms": 30,
             "remaining_us_at_firmware_readback": remaining_us,
             "query_round_trip_ms": query_round_trip_us / 1000.0,
@@ -513,3 +586,173 @@ class FixedToneburstPeer:
                 "radio_off_verified": _safe_shutdown(final_info) and offset_restored,
                 "pll_offset_center_restore_verified": offset_restored,
                 "final_firmware": _public_tx_info(final_info)}
+
+
+class FixedAskFramePeer:
+    """Short one-symbol OOK source for source-correlated rawburst captures."""
+
+    _FRAME_HEX = "55d301a5f5"
+    _SYMBOL_MS = 30
+    _MARK = 1
+
+    def __init__(self, ser: Any, pll_offset_units: int = 0, *, symbol_index: int) -> None:
+        if symbol_index not in {0, 1}:
+            raise ValueError("fixed OOK rawburst probe supports only the first off/on symbols")
+        self.ser = ser
+        self.pll_offset_units = pll_offset_units
+        self.symbol_index = symbol_index
+        self.expected_gate = 1 if symbol_index == self._MARK else 0
+        self.initial_info: dict[str, Any] | None = None
+
+    def preflight(self) -> dict[str, Any]:
+        info = _read_tx_info(self.ser)
+        capabilities = set(str(info.get("capabilities", "")).split(","))
+        if (info.get("firmware") != "sdr8266-tx-fixed-2412" or
+                info.get("version") != "0.1.19" or
+                "fixed-ook-frame" not in capabilities or
+                info.get("chip") != "ESP8266EX" or
+                info.get("cpu_mhz") != 80 or
+                info.get("flash_bytes") != 4_194_304 or
+                not _safe_shutdown(info)):
+            raise RuntimeError("source port must be the 80 MHz / 4 MiB ESP8266 TX 0.1.19 fixed-ook-frame specimen with radio off")
+        if self.pll_offset_units and (
+                info.get("tx_pll_offset_supported") is not True or
+                abs(self.pll_offset_units) > int(info.get("tx_pll_offset_max_units", 0))):
+            raise RuntimeError("source TX does not advertise the requested bounded PLL offset")
+        self.initial_info = info
+        return _public_tx_info(info)
+
+    def start(self) -> dict[str, Any]:
+        if self.initial_info is None:
+            raise RuntimeError("fixed OOK source was not preflighted")
+        self.ser.reset_input_buffer()
+        arm_command = (
+            b"TX ARM LOW_POWER_ISM_2412\n" if self.pll_offset_units == 0 else
+            f"TX ARM LOW_POWER_ISM_2412 OFFSET {self.pll_offset_units}\n".encode("ascii")
+        )
+        self.ser.write(arm_command)
+        armed = _read_tx_line(self.ser, 3.0, "TX_ARMED ")
+        expected = ("TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 "
+                    "apwr_code=32 arm_ms=5000 radio=armed")
+        if (not armed.startswith(expected) or
+                _reported_pll_offset_units(armed) != (self.pll_offset_units or None)):
+            raise RuntimeError(f"fixed OOK source arm profile mismatch: {armed!r}")
+        self.ser.write(b"TX START ASK_FRAME\n")
+        started = _read_tx_line(self.ser, 2.0, "TX_STARTING ")
+        required = (
+            "mode=fixed-ook-frame frame_profile_id=0",
+            f"frame_hex={self._FRAME_HEX}",
+            "bits=40 symbol_ms=30 ask_mark=63 ask_space=128 space_gate=off gate=OOK",
+            "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32",
+        )
+        if (any(field not in started for field in required) or
+                _reported_pll_offset_units(started) != (self.pll_offset_units or None)):
+            raise RuntimeError(f"fixed OOK source start profile mismatch: {started!r}")
+        # The firmware initializes the first ASK bit and starts its frame timer
+        # after draining the TX_STARTING acknowledgment.
+        time.sleep((self.symbol_index * self._SYMBOL_MS + 3) / 1000.0)
+        return {
+            "arm_ack": armed,
+            "start_ack": started,
+            "requested_profile": "fixed 40-bit OOK frame; one checked 30 ms off/on symbol snapshot",
+            "target_symbol_index": self.symbol_index,
+            "target_symbol_gate_expected": self.expected_gate,
+            "symbol_offset_after_ack_ms": self.symbol_index * self._SYMBOL_MS + 3,
+            "source_pll_offset_units_requested": self.pll_offset_units,
+            "source_pll_offset_hz_requested": self.pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
+            "initial_firmware": _public_tx_info(self.initial_info),
+        }
+
+    def verify_capture_gate(self) -> dict[str, Any]:
+        """Verify the one-symbol TX window immediately before CAP20."""
+        self.ser.reset_input_buffer()
+        query_started_ns = time.perf_counter_ns()
+        self.ser.write(b"TX GATE?\n")
+        line = _read_tx_line(self.ser, 2.0, "TG ")
+        query_reply_ns = time.perf_counter_ns()
+        fields = line.split()
+        if len(fields) != 6 or fields[0] != "TG":
+            raise RuntimeError(f"malformed fixed OOK live-gate response: {line!r}")
+        try:
+            active, gate, symbol_index, remaining_us, ask_code = map(int, fields[1:])
+        except ValueError as exc:
+            raise RuntimeError(f"malformed fixed OOK live-gate values: {line!r}") from exc
+        query_round_trip_us = math.ceil((query_reply_ns - query_started_ns) / 1000.0)
+        remaining_lower_bound_us = remaining_us - query_round_trip_us
+        if (active != 1 or gate != self.expected_gate or
+                symbol_index != self.symbol_index or ask_code != 63 or
+                remaining_us > self._SYMBOL_MS * 1000 or
+                remaining_lower_bound_us < 2500):
+            raise RuntimeError(
+                "fixed OOK source lacked expected bounded symbol at capture admission "
+                f"(active={active}, gate={gate}, symbol={symbol_index}, ask={ask_code}, "
+                f"remaining_us={remaining_us}, query_us={query_round_trip_us})"
+            )
+        return {
+            "tx_active_readback": True,
+            "tone_gate_register_readback": True,
+            "pattern_mode": "fixed-ook-frame",
+            "pattern_symbol_index": symbol_index,
+            "pattern_gate_expected": self.expected_gate,
+            "ask_code_readback": ask_code,
+            "pulse_duration_ms": self._SYMBOL_MS,
+            "remaining_us_at_firmware_readback": remaining_us,
+            "query_round_trip_ms": query_round_trip_us / 1000.0,
+            "remaining_us_lower_bound_at_host_reply": remaining_lower_bound_us,
+            "scope": "TX mode/gate/ASK code readback before CAP20; host monotonic bounds the query interval",
+            "_host_reply_monotonic_ns": query_reply_ns,
+        }
+
+    def finish(self) -> dict[str, Any]:
+        self.ser.reset_input_buffer()
+        stop_request_monotonic_ns = time.perf_counter_ns()
+        self.ser.write(b"TX STOP\n")
+        stopped = _read_tx_line(self.ser, 2.0, "TX_STOPPED ")
+        stop_ack_received_monotonic_ns = time.perf_counter_ns()
+        final_info = _read_tx_info(self.ser)
+        fields = dict(token.split("=", 1) for token in stopped.split() if "=" in token)
+        offset_restored = (
+            self.pll_offset_units == 0 or (
+                fields.get("previous_pll_offset_units") == str(self.pll_offset_units)
+                and fields.get("pll_offset_center_restore_issued") == "1"
+                and final_info.get("tx_pll_offset_units") == 0
+                and final_info.get("tx_pll_offset_center_restore_issued") is True
+            )
+        )
+        if (not _shutdown_fields_passed(stopped) or
+                fields.get("reason") != "operator-stop" or
+                fields.get("tx_mode") != "fixed-ook-frame" or
+                fields.get("previous_active") != "1" or
+                int(fields.get("frame_bits_started", "0")) < self.symbol_index + 1 or
+                not _safe_shutdown(final_info) or not offset_restored):
+            raise RuntimeError("fixed OOK source did not verify operator stop and radio-off shutdown")
+        return {
+            "stop_ack": stopped,
+            "final_firmware": _public_tx_info(final_info),
+            "shutdown_checks_passed": True,
+            "pll_offset_center_restore_verified": offset_restored,
+            "_host_stop_request_monotonic_ns": stop_request_monotonic_ns,
+            "_host_stop_ack_received_monotonic_ns": stop_ack_received_monotonic_ns,
+        }
+
+    def abort(self) -> dict[str, Any]:
+        """Request an emergency stop and verify shutdown after a failed capture."""
+        self.ser.reset_input_buffer()
+        self.ser.write(b"TX ESTOP\n")
+        try:
+            stopped = _read_tx_line(self.ser, 2.0, "TX_STOPPED ")
+        except TimeoutError:
+            stopped = "no stop line"
+        final_info = _read_tx_info(self.ser)
+        offset_restored = (
+            self.pll_offset_units == 0 or (
+                final_info.get("tx_pll_offset_units") == 0
+                and final_info.get("tx_pll_offset_center_restore_issued") is True
+            )
+        )
+        return {
+            "abort_stop_ack": stopped,
+            "radio_off_verified": _safe_shutdown(final_info) and offset_restored,
+            "pll_offset_center_restore_verified": offset_restored,
+            "final_firmware": _public_tx_info(final_info),
+        }

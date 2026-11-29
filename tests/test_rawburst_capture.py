@@ -7,10 +7,13 @@ import time
 import unittest
 import zlib
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from sdr8266.rawburst_capture import FixedToneburstPeer, capture_on_serial
+from sdr8266.rawburst_capture import (
+    FixedAskFramePeer, FixedToneburstPeer, capture_on_serial,
+)
 
 
 def _cap20(words: list[int]) -> bytes:
@@ -168,6 +171,82 @@ class FakeToneburstSerial:
         return line
 
 
+class FakeAskFrameSerial:
+    def __init__(self, offset: int = 0, *, symbol_index: int = 1,
+                 gate_line: bytes | None = None, restore_offset: bool = True) -> None:
+        self.offset = offset
+        self.symbol_index = symbol_index
+        self.restore_offset = restore_offset
+        gate = 1 if symbol_index == 1 else 0
+        self.gate_line = gate_line or f"TG 1 {gate} {symbol_index} 27000 63\n".encode()
+        self.buffer = bytearray()
+        self.commands: list[bytes] = []
+        self.pending_stop = b""
+
+    def reset_input_buffer(self) -> None:
+        self.buffer.clear()
+
+    def write(self, data: bytes) -> int:
+        self.commands.append(data)
+        if data == b"INFO\n":
+            info = {
+                "type": "hello", "firmware": "sdr8266-tx-fixed-2412",
+                "version": "0.1.19", "protocol": 1,
+                "chip": "ESP8266EX", "cpu_mhz": 80,
+                "flash_bytes": 4194304, "heap_free": 47000,
+                "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame",
+                "radio": "off", "channel": 0, "center_mhz": 0,
+                "ask": 63, "apwr_code": 32,
+                "tx_pll_offset_supported": True, "tx_pll_offset_max_units": 12,
+                "tx_pll_offset_units": 0,
+                "tx_pll_offset_center_restore_issued": self.restore_offset,
+                "shutdown_checks_passed": True, "tone_gate_off_readback": True,
+                "pbus_teardown_ok": True, "manual_mode_off_readback": True,
+                "wifi_off_readback": True, "tx_clock_disable_issued": True,
+                "tx_clock_readback": False,
+            }
+            self.buffer.extend((json.dumps(info) + "\n").encode())
+        elif data.startswith(b"TX ARM LOW_POWER_ISM_2412"):
+            suffix = "" if self.offset == 0 else f" pll_offset_units={self.offset}"
+            self.buffer.extend((
+                "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 "
+                f"apwr_code=32 arm_ms=5000 radio=armed{suffix}\n"
+            ).encode())
+        elif data == b"TX START ASK_FRAME\n":
+            suffix = "" if self.offset == 0 else f" pll_offset_units={self.offset}"
+            self.buffer.extend((
+                "TX_STARTING mode=fixed-ook-frame frame_profile_id=0 "
+                "frame_hex=55d301a5f5 bits=40 symbol_ms=30 ask_mark=63 "
+                "ask_space=128 space_gate=off gate=OOK sdk_timer_gate_deadline_ms=1400 "
+                f"channel=1 center_mhz=2412 tone_k=0 apwr_code=32{suffix}\n"
+            ).encode())
+        elif data in {b"TX STOP\n", b"TX ESTOP\n"}:
+            reason = "operator-stop" if data == b"TX STOP\n" else "emergency-stop"
+            self.pending_stop = (
+                "TX_STOPPED reason=" + reason + " radio=off shutdown_checks_passed=1 "
+                "gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
+                "wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
+                "previous_active=1 tx_mode=fixed-ook-frame frame_bits_started=2 "
+                f"previous_pll_offset_units={self.offset} "
+                f"pll_offset_center_restore_issued={int(self.restore_offset)}\n"
+            ).encode()
+        elif data == b"TX GATE?\n":
+            self.buffer.extend(self.gate_line)
+        return len(data)
+
+    def readline(self) -> bytes:
+        if b"\n" not in self.buffer and self.pending_stop:
+            self.buffer.extend(self.pending_stop)
+            self.pending_stop = b""
+        try:
+            end = self.buffer.index(10) + 1
+        except ValueError:
+            return b""
+        line = bytes(self.buffer[:end])
+        del self.buffer[:end]
+        return line
+
+
 class RawBurstCaptureTests(unittest.TestCase):
     def setUp(self) -> None:
         self.payload = _cap20([0x00100, 0x80200, 0xFFE00, 0x001FF, 0x00401])
@@ -225,6 +304,93 @@ class RawBurstCaptureTests(unittest.TestCase):
             self.assertEqual(receipt["receiver_pll_offset_units_requested"], 12)
             self.assertTrue(receipt["receiver_pll_center_restore_issued"])
             self.assertFalse(receipt["receiver_pll_offset_hardware_readback"])
+
+    def test_source_can_stop_after_data_header_before_payload_drain(self) -> None:
+        events: list[str] = []
+
+        class TrackingFakeSerial(FakeSerial):
+            def read(inner_self, size: int = 1) -> bytes:
+                if "payload-read" not in events:
+                    events.append("payload-read")
+                return super().read(size)
+
+        with tempfile.TemporaryDirectory() as temp:
+            fake = TrackingFakeSerial(self.payload)
+            def finish_source() -> dict[str, Any]:
+                now_ns = time.perf_counter_ns()
+                events.append("stop")
+                return {
+                    "ack": "stopped",
+                    "_host_stop_request_monotonic_ns": now_ns - 10_000,
+                    "_host_stop_ack_received_monotonic_ns": now_ns,
+                }
+
+            receipt = capture_on_serial(
+                fake, Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="owned-source",
+                source_start=lambda: events.append("start") or {"ack": "started"},
+                source_capture_guard=lambda: events.append("guard") or {
+                    "tx_active_readback": True,
+                    "tone_gate_register_readback": True,
+                    "_host_reply_monotonic_ns": time.perf_counter_ns(),
+                },
+                source_finish=finish_source,
+                source_finish_after_data_header=True)
+        self.assertLess(events.index("stop"), events.index("payload-read"))
+        timing = receipt["source_control"]["capture_timing"]
+        self.assertTrue(timing["source_finish_after_data_header"])
+        self.assertGreaterEqual(timing["data_header_to_source_stop_command_write_ms"], 0.0)
+        self.assertGreaterEqual(timing["data_header_to_source_stop_ack_received_ms"], 0.0)
+        self.assertGreaterEqual(timing["data_header_to_source_stop_complete_ms"], 0.0)
+        self.assertNotIn("_host_stop_ack_received_monotonic_ns",
+                         receipt["source_control"]["finish"])
+
+    def test_fixed_ook_peer_checks_off_and_on_symbols_and_stops_safely(self) -> None:
+        for symbol_index, expected_gate in ((0, 0), (1, 1)):
+            with self.subTest(symbol_index=symbol_index):
+                fake = FakeAskFrameSerial(6, symbol_index=symbol_index)
+                peer = FixedAskFramePeer(fake, 6, symbol_index=symbol_index)
+                initial = peer.preflight()
+                self.assertEqual(initial["version"], "0.1.19")
+                started = peer.start()
+                self.assertEqual(started["target_symbol_gate_expected"], expected_gate)
+                self.assertIn(b"TX START ASK_FRAME\n", fake.commands)
+                self.assertIn(b"TX ARM LOW_POWER_ISM_2412 OFFSET 6\n", fake.commands)
+                gate = peer.verify_capture_gate()
+                self.assertEqual(gate["pattern_symbol_index"], symbol_index)
+                self.assertEqual(gate["pattern_gate_expected"], expected_gate)
+                self.assertEqual(gate["ask_code_readback"], 63)
+                stopped = peer.finish()
+                self.assertTrue(stopped["shutdown_checks_passed"])
+                self.assertTrue(stopped["pll_offset_center_restore_verified"])
+                self.assertGreater(stopped["_host_stop_ack_received_monotonic_ns"],
+                                   stopped["_host_stop_request_monotonic_ns"])
+                self.assertIn(b"TX STOP\n", fake.commands)
+
+    def test_fixed_ook_peer_rejects_wrong_symbol_and_unsafe_offset_restore(self) -> None:
+        fake = FakeAskFrameSerial(symbol_index=1, gate_line=b"TG 1 0 1 27000 63\n")
+        peer = FixedAskFramePeer(fake, symbol_index=1)
+        peer.preflight()
+        peer.start()
+        with self.assertRaisesRegex(RuntimeError, "expected bounded symbol"):
+            peer.verify_capture_gate()
+
+        fake = FakeAskFrameSerial(6, symbol_index=1, restore_offset=False)
+        peer = FixedAskFramePeer(fake, 6, symbol_index=1)
+        peer.preflight()
+        peer.start()
+        with self.assertRaisesRegex(RuntimeError, "operator stop"):
+            peer.finish()
+
+    def test_fixed_ook_abort_requests_estop_and_checks_radio_off(self) -> None:
+        fake = FakeAskFrameSerial(6, symbol_index=1)
+        peer = FixedAskFramePeer(fake, 6, symbol_index=1)
+        peer.preflight()
+        peer.start()
+        result = peer.abort()
+        self.assertIn(b"TX ESTOP\n", fake.commands)
+        self.assertTrue(result["radio_off_verified"])
+        self.assertTrue(result["pll_offset_center_restore_verified"])
 
     def test_receiver_offset_requires_controlled_source(self) -> None:
         fake = FakeSerial(self.payload)
