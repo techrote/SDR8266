@@ -211,3 +211,15 @@ Then analyze the hash-checked payloads with:
 
 The scan command never overwrites an existing run directory and continues the
 declared sequence after recording an individual capture failure.
+
+The same fixed runner supports the preregistered role-reversed replication:
+
+```powershell
+.\.venv\Scripts\python.exe tools\run_rawburst_rxlo_scan.py `
+  --receiver-port COM24 --source-port COM21 `
+  --output-dir evidence\physical\rx\rawburst-rxlo-role-reversed-<new-run-id>
+```
+
+In that run Board B is the rawburst receiver and Board A is the bounded TX
+source. Reidentify and verify radio-off state on both ports before flashing;
+keep the replication's analysis separate from the first scan.

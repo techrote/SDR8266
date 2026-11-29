@@ -14,21 +14,25 @@ from tools.run_rawburst_rxlo_scan import (
 
 class RawBurstRxLoScanRunnerTests(unittest.TestCase):
     def test_runner_uses_preregistered_order_and_retains_separate_artifacts(self) -> None:
-        calls: list[dict[str, Any]] = []
+        calls: list[tuple[str, dict[str, Any]]] = []
 
-        def capture(_port: str, output_path: Path, **kwargs: Any) -> dict[str, Any]:
-            calls.append(kwargs)
+        def capture(port: str, output_path: Path, **kwargs: Any) -> dict[str, Any]:
+            calls.append((port, kwargs))
             output_path.write_bytes(b"test capture")
             output_path.with_suffix(output_path.suffix + ".capture.json").write_text("{}")
             return {"result": "PASS", "payload_sha256": f"sha-{len(calls)}"}
 
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "scan"
-            receipt = run_scan("COM21", "COM24", output, capture_fn=capture)
+            receipt = run_scan("COM24", "COM21", output, capture_fn=capture)
             self.assertEqual(receipt["result"], "CAPTURES_COMPLETE_PENDING_ANALYSIS")
-            self.assertEqual([call["source_pll_offset_units"] for call in calls],
+            self.assertEqual([call[1]["source_pll_offset_units"] for call in calls],
                              list(SOURCE_OFFSET_SEQUENCE))
-            self.assertTrue(all(call["receiver_pll_offset_units"] == RECEIVER_OFFSET_UNITS
+            self.assertTrue(all(call[1]["receiver_pll_offset_units"] == RECEIVER_OFFSET_UNITS
+                                for call in calls))
+            self.assertTrue(all(call[0] == "COM24" for call in calls))
+            self.assertTrue(all(call[1]["source_port"] == "COM21" for call in calls))
+            self.assertTrue(all("peer fixed TX" in call[1]["source_label"]
                                 for call in calls))
             self.assertEqual(len(list(output.glob("*.cap20"))), 14)
             self.assertEqual(len(list(output.glob("*.cap20.capture.json"))), 14)

@@ -37,7 +37,7 @@ def run_scan(receiver_port: str, source_port: str, output_dir: Path, *,
     capture_fn = capture_fn or capture_port
     captures: list[dict[str, Any]] = []
     source_label = (
-        "Board B owner-controlled fixed TX 0.1.16 channel-1 toneburst; "
+        "Owner-controlled peer fixed TX 0.1.16 channel-1 toneburst; "
         "preregistered RX-LO-offset scan"
     )
 
