@@ -173,12 +173,15 @@ class FakeToneburstSerial:
 
 class FakeAskFrameSerial:
     def __init__(self, offset: int = 0, *, symbol_index: int = 1,
-                 gate_line: bytes | None = None, restore_offset: bool = True) -> None:
+                 gate_line: bytes | None = None, restore_offset: bool = True,
+                 signal_mode: str = "ook") -> None:
         self.offset = offset
         self.symbol_index = symbol_index
+        self.signal_mode = signal_mode
         self.restore_offset = restore_offset
-        gate = 1 if symbol_index == 1 else 0
-        self.gate_line = gate_line or f"TG 1 {gate} {symbol_index} 27000 63\n".encode()
+        gate = 1 if signal_mode == "ask-level" or symbol_index == 1 else 0
+        ask = (32 if symbol_index == 1 else 63) if signal_mode == "ask-level" else 63
+        self.gate_line = gate_line or f"TG 1 {gate} {symbol_index} 27000 {ask}\n".encode()
         self.buffer = bytearray()
         self.commands: list[bytes] = []
         self.pending_stop = b""
@@ -212,21 +215,34 @@ class FakeAskFrameSerial:
                 "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 "
                 f"apwr_code=32 arm_ms=5000 radio=armed{suffix}\n"
             ).encode())
-        elif data == b"TX START ASK_FRAME\n":
+        elif data in {b"TX START ASK_FRAME\n", b"TX START ASK_LEVEL_FRAME\n"}:
             suffix = "" if self.offset == 0 else f" pll_offset_units={self.offset}"
+            if self.signal_mode == "ask-level":
+                start = (
+                    "TX_STARTING mode=fixed-ask-frame frame_profile_id=0 "
+                    "frame_hex=55d301a5f5 bits=40 symbol_ms=30 ask_mark=32 "
+                    "ask_space=63 space_gate=on gate=ASK sdk_timer_gate_deadline_ms=1400 "
+                    f"channel=1 center_mhz=2412 tone_k=0 apwr_code=32{suffix}\n"
+                )
+            else:
+                start = (
+                    "TX_STARTING mode=fixed-ook-frame frame_profile_id=0 "
+                    "frame_hex=55d301a5f5 bits=40 symbol_ms=30 ask_mark=63 "
+                    "ask_space=128 space_gate=off gate=OOK sdk_timer_gate_deadline_ms=1400 "
+                    f"channel=1 center_mhz=2412 tone_k=0 apwr_code=32{suffix}\n"
+                )
             self.buffer.extend((
-                "TX_STARTING mode=fixed-ook-frame frame_profile_id=0 "
-                "frame_hex=55d301a5f5 bits=40 symbol_ms=30 ask_mark=63 "
-                "ask_space=128 space_gate=off gate=OOK sdk_timer_gate_deadline_ms=1400 "
-                f"channel=1 center_mhz=2412 tone_k=0 apwr_code=32{suffix}\n"
-            ).encode())
+                start.encode()
+            ))
         elif data in {b"TX STOP\n", b"TX ESTOP\n"}:
             reason = "operator-stop" if data == b"TX STOP\n" else "emergency-stop"
             self.pending_stop = (
                 "TX_STOPPED reason=" + reason + " radio=off shutdown_checks_passed=1 "
                 "gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
                 "wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
-                "previous_active=1 tx_mode=fixed-ook-frame frame_bits_started=2 "
+                "previous_active=1 tx_mode=" +
+                ("fixed-ask-frame" if self.signal_mode == "ask-level" else "fixed-ook-frame") +
+                " frame_bits_started=2 " +
                 f"previous_pll_offset_units={self.offset} "
                 f"pll_offset_center_restore_issued={int(self.restore_offset)}\n"
             ).encode()
@@ -381,6 +397,34 @@ class RawBurstCaptureTests(unittest.TestCase):
         peer.start()
         with self.assertRaisesRegex(RuntimeError, "operator stop"):
             peer.finish()
+
+    def test_fixed_ask_level_peer_checks_both_levels_with_gate_on(self) -> None:
+        for symbol_index, expected_ask in ((0, 63), (1, 32)):
+            with self.subTest(symbol_index=symbol_index):
+                fake = FakeAskFrameSerial(
+                    6, symbol_index=symbol_index, signal_mode="ask-level")
+                peer = FixedAskFramePeer(
+                    fake, 6, symbol_index=symbol_index, signal_mode="ask-level")
+                peer.preflight()
+                started = peer.start()
+                self.assertIn(b"TX START ASK_LEVEL_FRAME\n", fake.commands)
+                self.assertIn("ASK-level", started["requested_profile"])
+                gate = peer.verify_capture_gate()
+                self.assertEqual(gate["pattern_mode"], "fixed-ask-level-frame")
+                self.assertEqual(gate["pattern_gate_expected"], 1)
+                self.assertEqual(gate["ask_code_readback"], expected_ask)
+                stopped = peer.finish()
+                self.assertTrue(stopped["shutdown_checks_passed"])
+
+    def test_fixed_ask_level_peer_rejects_wrong_level_readback(self) -> None:
+        fake = FakeAskFrameSerial(
+            symbol_index=1, signal_mode="ask-level",
+            gate_line=b"TG 1 1 1 27000 63\n")
+        peer = FixedAskFramePeer(fake, symbol_index=1, signal_mode="ask-level")
+        peer.preflight()
+        peer.start()
+        with self.assertRaisesRegex(RuntimeError, "expected bounded symbol"):
+            peer.verify_capture_gate()
 
     def test_fixed_ook_abort_requests_estop_and_checks_radio_off(self) -> None:
         fake = FakeAskFrameSerial(6, symbol_index=1)

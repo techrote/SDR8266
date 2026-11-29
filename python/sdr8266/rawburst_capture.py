@@ -382,7 +382,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                  source_port: str | None = None,
                  source_pll_offset_units: int = 0,
                  receiver_pll_offset_units: int = 0,
-                 source_symbol_index: int | None = None) -> dict[str, Any]:
+                 source_symbol_index: int | None = None,
+                 source_signal_mode: str = "ook") -> dict[str, Any]:
     """Open explicit CH340 ports and acquire one snapshot, optionally with a fixed peer burst."""
     if source_port and source_port.casefold() == port.casefold():
         raise ValueError("receiver and source must use two different ESP8266 ports")
@@ -408,6 +409,10 @@ def capture_port(port: str, output_path: Path, *, channel: int,
             (not isinstance(source_symbol_index, int) or isinstance(source_symbol_index, bool)
              or source_symbol_index not in {0, 1} or not source_port)):
         raise ValueError("source_symbol_index must be 0 or 1 and requires --source-port")
+    if source_signal_mode not in {"ook", "ask-level"}:
+        raise ValueError("source_signal_mode must be 'ook' or 'ask-level'")
+    if source_signal_mode != "ook" and source_symbol_index is None:
+        raise ValueError("a non-default source signal mode requires --source-symbol-index")
     validate_candidate(port)
     if source_port:
         validate_candidate(source_port)
@@ -424,7 +429,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
         tx_ser = stack.enter_context(_connect(source_port, 115200, timeout=0.25))
         if source_symbol_index is not None:
             peer = FixedAskFramePeer(
-                tx_ser, source_pll_offset_units, symbol_index=source_symbol_index
+                tx_ser, source_pll_offset_units, symbol_index=source_symbol_index,
+                signal_mode=source_signal_mode,
             )
             peer.preflight()
             return capture_on_serial(
@@ -589,19 +595,27 @@ class FixedToneburstPeer:
 
 
 class FixedAskFramePeer:
-    """Short one-symbol OOK source for source-correlated rawburst captures."""
+    """Short one-symbol OOK or two-level ASK source for rawburst captures."""
 
     _FRAME_HEX = "55d301a5f5"
     _SYMBOL_MS = 30
     _MARK = 1
 
-    def __init__(self, ser: Any, pll_offset_units: int = 0, *, symbol_index: int) -> None:
+    def __init__(self, ser: Any, pll_offset_units: int = 0, *, symbol_index: int,
+                 signal_mode: str = "ook") -> None:
         if symbol_index not in {0, 1}:
-            raise ValueError("fixed OOK rawburst probe supports only the first off/on symbols")
+            raise ValueError("fixed rawburst probe supports only the first two symbols")
+        if signal_mode not in {"ook", "ask-level"}:
+            raise ValueError("signal_mode must be 'ook' or 'ask-level'")
         self.ser = ser
         self.pll_offset_units = pll_offset_units
         self.symbol_index = symbol_index
-        self.expected_gate = 1 if symbol_index == self._MARK else 0
+        self.signal_mode = signal_mode
+        self.expected_gate = 1 if signal_mode == "ask-level" or symbol_index == self._MARK else 0
+        self.expected_ask_code = (
+            (32 if symbol_index == self._MARK else 63)
+            if signal_mode == "ask-level" else 63
+        )
         self.initial_info: dict[str, Any] | None = None
 
     def preflight(self) -> dict[str, Any]:
@@ -637,14 +651,20 @@ class FixedAskFramePeer:
         if (not armed.startswith(expected) or
                 _reported_pll_offset_units(armed) != (self.pll_offset_units or None)):
             raise RuntimeError(f"fixed OOK source arm profile mismatch: {armed!r}")
-        self.ser.write(b"TX START ASK_FRAME\n")
+        self.ser.write(b"TX START ASK_LEVEL_FRAME\n" if self.signal_mode == "ask-level"
+                       else b"TX START ASK_FRAME\n")
         started = _read_tx_line(self.ser, 2.0, "TX_STARTING ")
-        required = (
+        required = ((
+            "mode=fixed-ask-frame frame_profile_id=0",
+            f"frame_hex={self._FRAME_HEX}",
+            "bits=40 symbol_ms=30 ask_mark=32 ask_space=63 space_gate=on gate=ASK",
+            "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32",
+        ) if self.signal_mode == "ask-level" else (
             "mode=fixed-ook-frame frame_profile_id=0",
             f"frame_hex={self._FRAME_HEX}",
             "bits=40 symbol_ms=30 ask_mark=63 ask_space=128 space_gate=off gate=OOK",
             "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32",
-        )
+        ))
         if (any(field not in started for field in required) or
                 _reported_pll_offset_units(started) != (self.pll_offset_units or None)):
             raise RuntimeError(f"fixed OOK source start profile mismatch: {started!r}")
@@ -654,7 +674,11 @@ class FixedAskFramePeer:
         return {
             "arm_ack": armed,
             "start_ack": started,
-            "requested_profile": "fixed 40-bit OOK frame; one checked 30 ms off/on symbol snapshot",
+            "requested_profile": (
+                "fixed 40-bit ASK-level frame; one checked 30 ms ASK 63/32 symbol snapshot"
+                if self.signal_mode == "ask-level" else
+                "fixed 40-bit OOK frame; one checked 30 ms off/on symbol snapshot"
+            ),
             "target_symbol_index": self.symbol_index,
             "target_symbol_gate_expected": self.expected_gate,
             "symbol_offset_after_ack_ms": self.symbol_index * self._SYMBOL_MS + 3,
@@ -680,7 +704,7 @@ class FixedAskFramePeer:
         query_round_trip_us = math.ceil((query_reply_ns - query_started_ns) / 1000.0)
         remaining_lower_bound_us = remaining_us - query_round_trip_us
         if (active != 1 or gate != self.expected_gate or
-                symbol_index != self.symbol_index or ask_code != 63 or
+                symbol_index != self.symbol_index or ask_code != self.expected_ask_code or
                 remaining_us > self._SYMBOL_MS * 1000 or
                 remaining_lower_bound_us < 2500):
             raise RuntimeError(
@@ -691,10 +715,12 @@ class FixedAskFramePeer:
         return {
             "tx_active_readback": True,
             "tone_gate_register_readback": True,
-            "pattern_mode": "fixed-ook-frame",
+            "pattern_mode": "fixed-ask-level-frame" if self.signal_mode == "ask-level"
+                            else "fixed-ook-frame",
             "pattern_symbol_index": symbol_index,
             "pattern_gate_expected": self.expected_gate,
             "ask_code_readback": ask_code,
+            "expected_ask_code": self.expected_ask_code,
             "pulse_duration_ms": self._SYMBOL_MS,
             "remaining_us_at_firmware_readback": remaining_us,
             "query_round_trip_ms": query_round_trip_us / 1000.0,
@@ -721,7 +747,8 @@ class FixedAskFramePeer:
         )
         if (not _shutdown_fields_passed(stopped) or
                 fields.get("reason") != "operator-stop" or
-                fields.get("tx_mode") != "fixed-ook-frame" or
+                fields.get("tx_mode") != ("fixed-ask-frame" if self.signal_mode == "ask-level"
+                                           else "fixed-ook-frame") or
                 fields.get("previous_active") != "1" or
                 int(fields.get("frame_bits_started", "0")) < self.symbol_index + 1 or
                 not _safe_shutdown(final_info) or not offset_restored):

@@ -1,0 +1,62 @@
+{
+  "boards": {
+    "A": {
+      "port": "COM21",
+      "shutdown_checks_passed": true,
+      "status": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47728,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "hello",
+        "version": "0.1.19",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      }
+    },
+    "B": {
+      "capture_path": "rawburst finite CAP20",
+      "port": "COM24",
+      "radio_off_readback": true,
+      "rx_pll_centered": true,
+      "status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "map_safe": true,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_units": 0,
+        "version": "0.1.1"
+      }
+    }
+  },
+  "claim_class": "PHYSICAL_STATUS",
+  "experiment": "RAWBURST-ASKLEVEL-CORRELATION-002",
+  "observed_utc": "2026-11-29T21:07:11.744482+00:00",
+  "scope": "Post-test identity and radio-off probe; no unique hardware identifiers included."
+}
