@@ -101,12 +101,16 @@ def collect(output_dir: Path, binary_dir: Path | None,
             "settings": settings,
         }
         receipt = output_dir / f"{specimen_id}-{version}.json"
-        receipt.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        receipt.write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         manifest["receipt_file"] = receipt.name
         results.append(manifest)
     if binary_dir is not None:
         sums = "".join(f"{item['sha256']}  {item['firmware_file']}\n" for item in results)
-        (binary_dir / "SHA256SUMS.txt").write_text(sums, encoding="ascii")
+        (binary_dir / "SHA256SUMS.txt").write_text(sums, encoding="ascii", newline="\n")
     return results
 
 

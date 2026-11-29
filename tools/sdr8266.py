@@ -127,7 +127,7 @@ def command_rx_info(args: argparse.Namespace) -> int:
     if args.output:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0 if receipt["result"] == "PASS" else 2
 
 
@@ -157,13 +157,13 @@ def command_bench(args: argparse.Namespace) -> int:
             "notes": "Failed or incomplete attempt retained; do not interpret as a throughput measurement.",
         }
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         _json(receipt)
         return 2
     receipt["created_utc"] = now
     receipt["software_version"] = __version__
     if receipt.get("receipt_file"):
-        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
 
@@ -227,11 +227,11 @@ def command_rx_capture(args: argparse.Namespace) -> int:
             "scope": "Failed receive attempt; acquisition state is reported at the last verified protocol stage. Not a calibrated RF measurement.",
         }
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         _json(receipt)
         return 2
     receipt["created_utc"] = now
-    append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
 
@@ -273,7 +273,7 @@ def command_ap_fixture(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -320,7 +320,7 @@ def command_rx_fixture_capture(args: argparse.Namespace) -> int:
     output = append_suffix(prefix, ".capture.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return 0 if receipt.get("result") == "PASS" else 2
 
@@ -379,7 +379,7 @@ def command_tx_fixture(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -410,7 +410,7 @@ def command_tx_active_estop(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -464,7 +464,7 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -523,7 +523,7 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -579,7 +579,7 @@ def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -636,7 +636,7 @@ def command_tx_long_code_pilot(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -720,7 +720,7 @@ def command_analyze(args: argparse.Namespace) -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         report["receipt_file"] = portable_path(output)
-        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(report)
     return 0
 
@@ -820,7 +820,7 @@ def command_link(args: argparse.Namespace) -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         report["receipt_file"] = _portable_path(output)
-        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(report)
     return 0 if report["result"] == "PASS" else 2
 
@@ -845,7 +845,7 @@ def command_link_replay(args: argparse.Namespace) -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         report["receipt_file"] = _portable_path(output)
-        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(report)
     return 0 if report["result"] == "PASS" else 2
 

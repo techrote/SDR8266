@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 import sys
@@ -257,7 +258,8 @@ class RxWireTests(unittest.TestCase):
             b"moment_series_stride=8 moment_frames=1 pll_offset_units=0\r\n"
         )
         info = {
-            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.11",
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.12",
+            "iq_estimator_mode": 1,
             "protocol": 1, "radio": "off", "channel": 0, "max_samples": 4096,
             "max_decimation": 16, "max_rx_iq_moment_samples": 2048,
             "rx_gain_capture_profile": "sp8esa-rf0-vga0",
@@ -332,16 +334,31 @@ class RxWireTests(unittest.TestCase):
                 )
             self.assertIn("RX CAPTURE_MOMENTS_DECIMATED 1 64 10 16", fake.commands)
             self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["iq_estimator_mode"], 1)
+            self.assertEqual(receipt["firmware"]["iq_estimator_mode"], 1)
+            cf32_meta_path = Path(str(prefix) + ".cf32.json")
+            cf32_meta_raw = cf32_meta_path.read_bytes()
+            self.assertNotIn(b"\r\n", cf32_meta_raw)
+            self.assertEqual(hashlib.sha256(cf32_meta_raw).hexdigest(),
+                             receipt["metadata_sha256"])
+            cf32_sidecar = json.loads(cf32_meta_raw)
+            self.assertEqual(cf32_sidecar["iq_estimator_mode"], 1)
             self.assertEqual(receipt["frame_stats"]["rx_iq_moment_valid"], 1)
             raw_path = Path(str(prefix) + ".rxmom4u32")
             np.testing.assert_array_equal(
                 np.fromfile(raw_path, dtype=IQ_MOMENT_RECORD_DTYPE), moments)
             sidecar = json.loads(Path(str(prefix) + ".rxmom4u32.json").read_text())
+            moments_meta_raw = Path(str(prefix) + ".rxmom4u32.json").read_bytes()
+            self.assertNotIn(b"\r\n", moments_meta_raw)
+            self.assertEqual(hashlib.sha256(moments_meta_raw).hexdigest(),
+                             receipt["rx_iq_moment_register_series"]["metadata_sha256"])
             self.assertFalse(sidecar["field_semantics_verified"])
             self.assertEqual(sidecar["register_addresses"], [
                 "0x60000580", "0x60000584", "0x60000588", "0x6000058C"])
             self.assertEqual(sidecar["raw_sha256"],
                              receipt["rx_iq_moment_register_series"]["raw_sha256"])
+            capture_meta_raw = Path(str(prefix) + ".capture.json").read_bytes()
+            self.assertNotIn(b"\r\n", capture_meta_raw)
 
     def test_capture_rx_writes_verified_e4_sidecar_for_paired_frames(self) -> None:
         cycles = np.arange(64, dtype=np.uint64).astype(np.uint32) * 2240

@@ -1,0 +1,387 @@
+{
+  "capture_configuration": {
+    "channel": 1,
+    "expected_frame_hex": "55d301a5f5",
+    "expected_profile_id": 0,
+    "gain_profile": "sp8esa-rf0-vga0",
+    "sample_counts": {
+      "cf32": 2048,
+      "e4": 512,
+      "e4_stride": 4
+    },
+    "sample_decimation": 16,
+    "window_k": 11
+  },
+  "claim_class": "OFFLINE-ANALYSIS",
+  "created_utc": "2026-11-29T13:23:16+00:00",
+  "hardware_accessed": false,
+  "inputs": {
+    "mode_0": [
+      {
+        "analysis_file": "evidence/offline/board-b-profile0-rxmom-rx0111-spectrum-analysis.json",
+        "analysis_sha256": "a6d6371b170716ce2d2df00d9508228063e909e99cc6b438d5c457cb15f39c59",
+        "iq_estimator_mode": 0,
+        "link_receipt": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z.ask-link.json",
+        "link_receipt_sha256": "af643c7d7aa115358047049706ee44a3201ca330679a5390064a18d5788237ea",
+        "pair_count": 2,
+        "receiver_firmware": "0.1.11"
+      },
+      {
+        "analysis_file": "evidence/offline/board-b-profile0-rxmode0-rx0111-rep2-spectrum-analysis.json",
+        "analysis_sha256": "eab09e0dba7446606b2d7afc4d7ae311dbca848c4cee5f9e0343ce2f299f6a8a",
+        "iq_estimator_mode": 0,
+        "link_receipt": "evidence/physical/link/board-b-profile0-rxmode0-rx0111-rep2-20261129T1312Z.ask-link.json",
+        "link_receipt_sha256": "558819a17ede0617db0aebf338861e0e4e06dc02a71eb8870653aac033f632f5",
+        "pair_count": 3,
+        "receiver_firmware": "0.1.11"
+      }
+    ],
+    "mode_1": [
+      {
+        "analysis_file": "evidence/offline/board-b-profile0-rxmode1-rx0112-spectrum-analysis.json",
+        "analysis_sha256": "ac853ed482aeb68172f7c54dba664ab092c07f39cd5c17251c2ff6ed37b1b9d8",
+        "iq_estimator_mode": 1,
+        "link_receipt": "evidence/physical/link/board-b-profile0-rxmode1-rx0112-20261129T1309Z.ask-link.json",
+        "link_receipt_sha256": "a97efcb78c90a915d730b556b1875b7eb31d737dd1786d13e5318a78254aa151",
+        "pair_count": 2,
+        "receiver_firmware": "0.1.12"
+      },
+      {
+        "analysis_file": "evidence/offline/board-b-profile0-rxmode1-rx0112-rep2-spectrum-analysis.json",
+        "analysis_sha256": "2f9584058556c84787aea340744cf00f7430a23a12f0f2182e2c7602b9370914",
+        "iq_estimator_mode": 1,
+        "link_receipt": "evidence/physical/link/board-b-profile0-rxmode1-rx0112-rep2-20261129T1310Z.ask-link.json",
+        "link_receipt_sha256": "ca96a552d6235867641e7c92e3caf5efcee0e70c366a92d4e199193cf5abf923",
+        "pair_count": 3,
+        "receiver_firmware": "0.1.12"
+      }
+    ]
+  },
+  "mode_0": {
+    "capture_pair_count": 5,
+    "cf32_active_to_radio_off_periodogram_ratio": {
+      "maximum": 730.3840176011843,
+      "mean": 365.89247669450486,
+      "median": 379.10374756941115,
+      "minimum": 21.23397367926616
+    },
+    "cf32_magnitude_crc_valid_frames": 0,
+    "cf32_sample_rate_hz": {
+      "maximum": 1112.9660545353368,
+      "mean": 1112.9536679455975,
+      "median": 1112.9660545353368,
+      "minimum": 1112.9350880609888
+    },
+    "e4_crc_valid_frames": 5,
+    "e4_derived_symbol_rate_hz": {
+      "maximum": 33.77237419790612,
+      "mean": 33.617353797083155,
+      "median": 33.77237419790611,
+      "minimum": 33.16749585406302
+    },
+    "e4_sample_rate_hz": {
+      "maximum": 278.2415136338342,
+      "mean": 278.2384169863994,
+      "median": 278.2415136338342,
+      "minimum": 278.2337720152472
+    },
+    "observations": [
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 379.10374756941115,
+        "cf32_known_bit_accuracy": 0.55,
+        "cf32_known_bit_d_prime": 0.030258157684713023,
+        "cf32_mark_to_space_median_ratio": 1.0105453372759798,
+        "cf32_sample_rate_hz": 1112.9350880609888,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.60215053763441,
+        "e4_sample_rate_hz": 278.2337720152472,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 730.3840176011843,
+        "cf32_known_bit_accuracy": 0.4,
+        "cf32_known_bit_d_prime": -0.3860963788120118,
+        "cf32_mark_to_space_median_ratio": 0.9823541182389268,
+        "cf32_sample_rate_hz": 1112.9350880609888,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.77237419790612,
+        "e4_sample_rate_hz": 278.2337720152472,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 415.28765890954566,
+        "cf32_known_bit_accuracy": 0.425,
+        "cf32_known_bit_d_prime": -0.614518697000732,
+        "cf32_mark_to_space_median_ratio": 0.9445186222786783,
+        "cf32_sample_rate_hz": 1112.9660545353368,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.16749585406302,
+        "e4_sample_rate_hz": 278.2415136338342,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 283.4529857131172,
+        "cf32_known_bit_accuracy": 0.35,
+        "cf32_known_bit_d_prime": -0.682398385540277,
+        "cf32_mark_to_space_median_ratio": 0.9319326011760567,
+        "cf32_sample_rate_hz": 1112.9660545353368,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.77237419790611,
+        "e4_sample_rate_hz": 278.2415136338342,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 21.23397367926616,
+        "cf32_known_bit_accuracy": 0.4,
+        "cf32_known_bit_d_prime": -0.7234914699107188,
+        "cf32_mark_to_space_median_ratio": 0.904407212050794,
+        "cf32_sample_rate_hz": 1112.9660545353368,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.77237419790611,
+        "e4_sample_rate_hz": 278.2415136338342,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      }
+    ],
+    "posthoc_cf32_known_bit_accuracy": {
+      "maximum": 0.55,
+      "mean": 0.425,
+      "median": 0.4,
+      "minimum": 0.35
+    },
+    "posthoc_cf32_known_bit_d_prime": {
+      "maximum": 0.030258157684713023,
+      "mean": -0.4752493547158053,
+      "median": -0.614518697000732,
+      "minimum": -0.7234914699107188
+    },
+    "posthoc_cf32_mark_to_space_median_ratio": {
+      "maximum": 1.0105453372759798,
+      "mean": 0.9547515782040872,
+      "median": 0.9445186222786783,
+      "minimum": 0.904407212050794
+    }
+  },
+  "mode_1": {
+    "capture_pair_count": 5,
+    "cf32_active_to_radio_off_periodogram_ratio": {
+      "maximum": 560.96631742982,
+      "mean": 238.66391740778244,
+      "median": 172.3154207594247,
+      "minimum": 26.618946946853505
+    },
+    "cf32_magnitude_crc_valid_frames": 0,
+    "cf32_sample_rate_hz": {
+      "maximum": 1112.9970227329643,
+      "mean": 1112.956764894608,
+      "median": 1112.9505710827618,
+      "minimum": 1112.9350880609888
+    },
+    "e4_crc_valid_frames": 5,
+    "e4_derived_symbol_rate_hz": {
+      "maximum": 33.77237419790612,
+      "mean": 33.49492496712812,
+      "median": 33.3667000333667,
+      "minimum": 33.3667000333667
+    },
+    "e4_sample_rate_hz": {
+      "maximum": 278.2492556832411,
+      "mean": 278.239191223652,
+      "median": 278.23764277069046,
+      "minimum": 278.2337720152472
+    },
+    "observations": [
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 285.87853518876045,
+        "cf32_known_bit_accuracy": 0.6,
+        "cf32_known_bit_d_prime": 0.6841577813201803,
+        "cf32_mark_to_space_median_ratio": 1.044981686354635,
+        "cf32_sample_rate_hz": 1112.9350880609888,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.3667000333667,
+        "e4_sample_rate_hz": 278.2337720152472,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 147.5403667140535,
+        "cf32_known_bit_accuracy": 0.45,
+        "cf32_known_bit_d_prime": 0.20147015216461625,
+        "cf32_mark_to_space_median_ratio": 0.9912220739666301,
+        "cf32_sample_rate_hz": 1112.9505710827618,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.60215053763441,
+        "e4_sample_rate_hz": 278.23764277069046,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 560.96631742982,
+        "cf32_known_bit_accuracy": 0.5,
+        "cf32_known_bit_d_prime": -0.07096956578622317,
+        "cf32_mark_to_space_median_ratio": 1.0007098341771483,
+        "cf32_sample_rate_hz": 1112.9660545353368,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.3667000333667,
+        "e4_sample_rate_hz": 278.2415136338342,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 172.3154207594247,
+        "cf32_known_bit_accuracy": 0.55,
+        "cf32_known_bit_d_prime": -0.49867790950371327,
+        "cf32_mark_to_space_median_ratio": 1.0174940468513152,
+        "cf32_sample_rate_hz": 1112.9350880609888,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.77237419790612,
+        "e4_sample_rate_hz": 278.2337720152472,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      },
+      {
+        "active_cf32_magnitude_crc_valid": false,
+        "active_e4_crc_valid": true,
+        "cf32_active_to_radio_off_periodogram_ratio": 26.618946946853505,
+        "cf32_known_bit_accuracy": 0.425,
+        "cf32_known_bit_d_prime": -0.6132782432361744,
+        "cf32_mark_to_space_median_ratio": 0.9713199064252345,
+        "cf32_sample_rate_hz": 1112.9970227329643,
+        "channel": 1,
+        "e4_derived_symbol_rate_hz": 33.3667000333667,
+        "e4_sample_rate_hz": 278.2492556832411,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_profile_id": 0,
+        "gain_profile": "sp8esa-rf0-vga0",
+        "sample_counts": {
+          "cf32": 2048,
+          "e4": 512,
+          "e4_stride": 4
+        },
+        "sample_decimation": 16,
+        "window_k": 11
+      }
+    ],
+    "posthoc_cf32_known_bit_accuracy": {
+      "maximum": 0.6,
+      "mean": 0.505,
+      "median": 0.5,
+      "minimum": 0.425
+    },
+    "posthoc_cf32_known_bit_d_prime": {
+      "maximum": 0.6841577813201803,
+      "mean": -0.05945955700826285,
+      "median": -0.07096956578622317,
+      "minimum": -0.6132782432361744
+    },
+    "posthoc_cf32_mark_to_space_median_ratio": {
+      "maximum": 1.044981686354635,
+      "mean": 1.0051455095549926,
+      "median": 1.0007098341771483,
+      "minimum": 0.9713199064252345
+    }
+  },
+  "mode_1_minus_mode_0": {
+    "cf32_magnitude_crc_valid_frames": "0/5 vs 0/5",
+    "interpretation": "INCONCLUSIVE for a mode-1 receiver-quality benefit. The post-hoc known-bit statistics use E4-derived timing and are not held-out decodes or calibrated SNR.",
+    "posthoc_cf32_known_bit_accuracy_mean": 0.08000000000000002,
+    "posthoc_cf32_known_bit_d_prime_mean": 0.4157897977075425
+  },
+  "result": "PASS",
+  "schema": "sdr8266-iq-estimator-mode-comparison-v1",
+  "scope": "Matched finite captures of the owned fixed ASK source on channel 1 / 2412 MHz. Active/off periodogram ratios are not RF SNR or received power; estimator-sequence spectra do not describe RF carrier offset or bandwidth."
+}

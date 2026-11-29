@@ -5,6 +5,7 @@ dist/*
 !dist/
 !dist/SHA256SUMS.txt
 !dist/sdr8266-rx-iqest-0.1.8.bin
+!dist/sdr8266-rx-iqest-0.1.12.bin
 !dist/sdr8266-tx-fixed-2412-0.1.8.bin
 !dist/rx-0.1.9/
 dist/rx-0.1.9/*

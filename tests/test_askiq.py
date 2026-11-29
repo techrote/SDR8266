@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -9,6 +10,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.askiq import (  # noqa: E402
     analyze_link_receipt,
+    compare_estimator_mode_analyses,
     complex_vector_separation,
     estimator_spectrum,
     lag_correlation,
@@ -17,6 +19,28 @@ from sdr8266.askiq import (  # noqa: E402
 
 
 class AskIqAnalysisTests(unittest.TestCase):
+    def test_mode_comparison_summarizes_equal_count_physical_receipts(self):
+        def load(name):
+            return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+        mode0 = [
+            load("evidence/offline/board-b-profile0-rxmom-rx0111-spectrum-analysis.json"),
+            load("evidence/offline/board-b-profile0-rxmode0-rx0111-rep2-spectrum-analysis.json"),
+        ]
+        mode1 = [
+            load("evidence/offline/board-b-profile0-rxmode1-rx0112-spectrum-analysis.json"),
+            load("evidence/offline/board-b-profile0-rxmode1-rx0112-rep2-spectrum-analysis.json"),
+        ]
+        result = compare_estimator_mode_analyses(mode0, mode1)
+        self.assertEqual(result["result"], "PASS")
+        self.assertEqual(result["mode_0"]["capture_pair_count"], 5)
+        self.assertEqual(result["mode_1"]["capture_pair_count"], 5)
+        self.assertEqual(result["mode_0"]["e4_crc_valid_frames"], 5)
+        self.assertEqual(result["mode_1"]["e4_crc_valid_frames"], 5)
+        self.assertEqual(result["mode_0"]["cf32_magnitude_crc_valid_frames"], 0)
+        self.assertEqual(result["mode_1"]["cf32_magnitude_crc_valid_frames"], 0)
+        self.assertIn("not held-out decodes", result["mode_1_minus_mode_0"]["interpretation"])
+
     def test_direct_physical_link_receipt_reports_separate_estimator_spectra(self):
         receipt = ROOT / (
             "evidence/physical/link/"

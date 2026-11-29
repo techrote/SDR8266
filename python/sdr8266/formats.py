@@ -38,7 +38,8 @@ def write_cf32(path: str | Path, iq: np.ndarray, sample_rate_hz: float,
     }
     if metadata:
         info.update(metadata)
-    sidecar.write_text(json.dumps(info, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    sidecar.write_text(json.dumps(info, indent=2, sort_keys=True) + "\n",
+                       encoding="utf-8", newline="\n")
     return out, sidecar
 
 

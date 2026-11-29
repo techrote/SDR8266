@@ -1,0 +1,30 @@
+{
+  "claim_class": "PHYSICAL",
+  "device_alias": "Board A",
+  "endianness": "little",
+  "estimator_channel": 1,
+  "estimator_window_k": 11,
+  "field_semantics_verified": false,
+  "format": "SDR8266-RX-IQ-RAW-U32X4-v1",
+  "iq_sample_indices": "0, stride, 2*stride, ...",
+  "iq_sample_rate_hz_observed": 1113.1518895753325,
+  "iq_sample_stride": 8,
+  "paired_iq_file": "board-b-profile0-rxmode1-rx0112-rep2-20261129T1310Z-baseline-03.cf32",
+  "pll_offset_unit_hz": 976.5625,
+  "raw_acquisition_sample_count": 32768,
+  "raw_file": "board-b-profile0-rxmode1-rx0112-rep2-20261129T1310Z-baseline-03.rxmom4u32",
+  "raw_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+  "record_size_bytes": 16,
+  "register_addresses": [
+    "0x60000580",
+    "0x60000584",
+    "0x60000588",
+    "0x6000058C"
+  ],
+  "requested_pll_offset_units": 0,
+  "sample_count": 256,
+  "sample_decimation": 16,
+  "scale": "uninterpreted raw register words; not calibrated power or voltage",
+  "snapshot_alignment": "four raw register words read after the final IQ_EST window represented by the selected decimated IQ output record",
+  "snapshot_rate_hz_derived": 139.14398619691656
+}

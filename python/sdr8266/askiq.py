@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import statistics
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -468,6 +469,9 @@ def analyze_iq_e4_pair(active_capture: str | Path, baseline_capture: str | Path,
     if (active_receipt.get("firmware", {}).get("version")
             != baseline_receipt.get("firmware", {}).get("version")):
         raise ValueError("active/off pair uses different receiver firmware")
+    if (active_receipt.get("iq_estimator_mode")
+            != baseline_receipt.get("iq_estimator_mode")):
+        raise ValueError("active/off pair uses different IQ_EST modes")
     tx_config = active_receipt.get("transmission_control", {}).get("configuration", {})
     if tx_config.get("frame_profile_id") != expected_profile_id:
         raise ValueError("active frame metadata does not match expected profile")
@@ -634,6 +638,7 @@ def analyze_iq_e4_pair(active_capture: str | Path, baseline_capture: str | Path,
         "expected_profile_id": expected_profile_id,
         "expected_frame_hex": expected_frame.hex(),
         "gain_profile": active_receipt.get("receiver_gain_profile_requested"),
+        "iq_estimator_mode": active_receipt.get("iq_estimator_mode"),
         "channel": active_receipt.get("channel"),
         "window_k": active_receipt.get("window_k"),
         "sample_decimation": active_receipt.get("sample_decimation"),
@@ -807,4 +812,145 @@ def analyze_link_receipt(link_receipt_path: str | Path) -> dict[str, Any]:
         },
         "pairs": pairs,
         "scope": "Hash-checked offline analysis of paired ESP8266 windowed CF32/IQ_EST and E4 estimator captures.",
+    }
+
+
+def compare_estimator_mode_analyses(
+        mode0_analyses: Iterable[dict[str, Any]],
+        mode1_analyses: Iterable[dict[str, Any]],
+) -> dict[str, Any]:
+    """Summarize matched ASK analyses from IQ_EST modes 0 and 1."""
+    def collect(analyses: Iterable[dict[str, Any]], expected_mode: int) -> list[dict[str, Any]]:
+        observations: list[dict[str, Any]] = []
+        for analysis in analyses:
+            if (analysis.get("result") != "PASS"
+                    or analysis.get("capture_integrity") != "PASS"
+                    or analysis.get("hardware_accessed") is not False):
+                raise ValueError("mode comparison requires passed offline analyses")
+            pairs = analysis.get("pairs")
+            if not isinstance(pairs, list) or not pairs or analysis.get("pair_count") != len(pairs):
+                raise ValueError("analysis pair count is missing or inconsistent")
+            for pair in pairs:
+                if pair.get("result") != "PASS":
+                    raise ValueError("each mode comparison pair must pass capture integrity")
+                observed_mode = pair.get("iq_estimator_mode")
+                if expected_mode == 1 and observed_mode != 1:
+                    raise ValueError("mode-1 analysis is missing its estimator-mode identity")
+                if expected_mode == 0 and observed_mode not in (None, 0):
+                    raise ValueError("mode-0 analysis reports a different estimator mode")
+                try:
+                    level = pair["known_symbol_level_separation"]["cf32_magnitude"]["active"]
+                    periodogram_ratio = pair["spectral_characterization"][
+                        "active_to_radio_off_power_ratios"]["cf32_complex_iqest"][
+                            "periodogram_integrated_power"]
+                    rates = pair["sample_rates_hz"]
+                    timing = pair["e4_timing_reference"]
+                    active = pair["active_replay"]
+                    values = {
+                        "cf32_known_bit_d_prime": level["d_prime_in_sample"],
+                        "cf32_known_bit_accuracy": level["classification_accuracy_in_sample"],
+                        "cf32_mark_to_space_median_ratio": level[
+                            "mark_to_space_median_ratio"],
+                        "cf32_active_to_radio_off_periodogram_ratio": periodogram_ratio,
+                        "cf32_sample_rate_hz": rates["cf32_active"],
+                        "e4_sample_rate_hz": rates["e4_active"],
+                        "e4_derived_symbol_rate_hz": timing["symbol_rate_bps"],
+                    }
+                except (KeyError, TypeError) as exc:
+                    raise ValueError("analysis is missing a required comparison metric") from exc
+                if any(not isinstance(value, (int, float)) or not math.isfinite(value)
+                       for value in values.values()):
+                    raise ValueError("mode comparison metrics must be finite numbers")
+                observations.append({
+                    "expected_profile_id": pair.get("expected_profile_id"),
+                    "expected_frame_hex": pair.get("expected_frame_hex"),
+                    "channel": pair.get("channel"),
+                    "gain_profile": pair.get("gain_profile"),
+                    "window_k": pair.get("window_k"),
+                    "sample_decimation": pair.get("sample_decimation"),
+                    "sample_counts": pair.get("sample_counts"),
+                    "active_e4_crc_valid": active.get("e4_result") == "PASS",
+                    "active_cf32_magnitude_crc_valid": (
+                        active.get("cf32_magnitude_result") == "PASS"
+                    ),
+                    **values,
+                })
+        if not observations:
+            raise ValueError("each estimator mode needs at least one capture pair")
+        return observations
+
+    mode0 = collect(mode0_analyses, 0)
+    mode1 = collect(mode1_analyses, 1)
+    config_keys = (
+        "expected_profile_id", "expected_frame_hex", "channel", "gain_profile",
+        "window_k", "sample_decimation", "sample_counts",
+    )
+    reference_config = {key: mode0[0][key] for key in config_keys}
+    if any(any(observation[key] != reference_config[key] for key in config_keys)
+           for observation in mode0 + mode1):
+        raise ValueError("mode observations do not share identical capture settings")
+
+    def summarize(observations: list[dict[str, Any]]) -> dict[str, Any]:
+        def stats(field: str) -> dict[str, float]:
+            values = [float(item[field]) for item in observations]
+            return {
+                "mean": statistics.fmean(values),
+                "median": statistics.median(values),
+                "minimum": min(values),
+                "maximum": max(values),
+            }
+
+        return {
+            "capture_pair_count": len(observations),
+            "e4_crc_valid_frames": sum(item["active_e4_crc_valid"] for item in observations),
+            "cf32_magnitude_crc_valid_frames": sum(
+                item["active_cf32_magnitude_crc_valid"] for item in observations
+            ),
+            "posthoc_cf32_known_bit_d_prime": stats("cf32_known_bit_d_prime"),
+            "posthoc_cf32_known_bit_accuracy": stats("cf32_known_bit_accuracy"),
+            "posthoc_cf32_mark_to_space_median_ratio": stats(
+                "cf32_mark_to_space_median_ratio"),
+            "cf32_active_to_radio_off_periodogram_ratio": stats(
+                "cf32_active_to_radio_off_periodogram_ratio"),
+            "cf32_sample_rate_hz": stats("cf32_sample_rate_hz"),
+            "e4_sample_rate_hz": stats("e4_sample_rate_hz"),
+            "e4_derived_symbol_rate_hz": stats("e4_derived_symbol_rate_hz"),
+            "observations": observations,
+        }
+
+    summary0 = summarize(mode0)
+    summary1 = summarize(mode1)
+    return {
+        "schema": "sdr8266-iq-estimator-mode-comparison-v1",
+        "claim_class": "OFFLINE-ANALYSIS",
+        "hardware_accessed": False,
+        "result": "PASS",
+        "capture_configuration": reference_config,
+        "mode_0": summary0,
+        "mode_1": summary1,
+        "mode_1_minus_mode_0": {
+            "posthoc_cf32_known_bit_d_prime_mean": (
+                summary1["posthoc_cf32_known_bit_d_prime"]["mean"]
+                - summary0["posthoc_cf32_known_bit_d_prime"]["mean"]
+            ),
+            "posthoc_cf32_known_bit_accuracy_mean": (
+                summary1["posthoc_cf32_known_bit_accuracy"]["mean"]
+                - summary0["posthoc_cf32_known_bit_accuracy"]["mean"]
+            ),
+            "cf32_magnitude_crc_valid_frames": (
+                f"{summary1['cf32_magnitude_crc_valid_frames']}/"
+                f"{summary1['capture_pair_count']} vs "
+                f"{summary0['cf32_magnitude_crc_valid_frames']}/"
+                f"{summary0['capture_pair_count']}"
+            ),
+            "interpretation": (
+                "INCONCLUSIVE for a mode-1 receiver-quality benefit. The post-hoc known-bit "
+                "statistics use E4-derived timing and are not held-out decodes or calibrated SNR."
+            ),
+        },
+        "scope": (
+            "Matched finite captures of the owned fixed ASK source on channel 1 / 2412 MHz. "
+            "Active/off periodogram ratios are not RF SNR or received power; estimator-sequence "
+            "spectra do not describe RF carrier offset or bandwidth."
+        ),
     }

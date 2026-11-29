@@ -1,4 +1,4 @@
-# RX IQ_EST specimen (candidate, 0.1.11)
+# RX IQ_EST specimen (candidate, 0.1.12)
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
@@ -14,8 +14,22 @@ qualification.
 - Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
 - Sample window `2^k` internal ADC conversions, with `k=8..12`
 - Optional 4:1 or 16:1 box-average decimation before storing finite output samples
-- Build receipt: [`evidence/build/rx-iqest-0.1.11.json`](../../evidence/build/rx-iqest-0.1.11.json)
-- Image: 285,296 bytes, SHA-256 `1F32307282239238CCD9005EB81F81AC34F0CE3355E1FB74A978FCFD0E2A6B05` ([download](../../dist/rx-0.1.11/sdr8266-rx-iqest-0.1.11.bin))
+- Build receipt: [`evidence/build/rx-iqest-0.1.12.json`](../../evidence/build/rx-iqest-0.1.12.json)
+- Image: 285,312 bytes, SHA-256 `392F86DA7E6B07542AD13E6AF99C0FD4D34EEE2A29601D8B4D6D1C7DFBC115FB` ([download](../../dist/sdr8266-rx-iqest-0.1.12.bin)).
+
+RX 0.1.12 selects ROM IQ_EST mode 1 through `rom_iq_est_enable(1, n)` and
+reports `iq_estimator_mode=1` in `INFO` and capture metadata. The preceding
+0.1.11 specimen used mode 0 and remains available as a comparison image.
+Upstream reports a small SNR improvement in one mode but does not establish
+what the mode bit selects; this candidate tests that claim on the supplied
+boards without treating it as a guaranteed improvement.
+
+Five matched profile-0 ASK captures per mode produced 5/5 E4 frame decodes and
+0/5 CF32-magnitude decodes in both modes. Mode 1's post-hoc known-bit statistic
+was closer to separation on average, but remained near chance and was not an
+independent decode; the comparative result is INCONCLUSIVE for a mode-1
+receiver benefit. Board A was returned to the mode-0 RX 0.1.11 build after the
+test. See the [RX physical report](../../docs/RX-PHYSICAL-TEST.md).
 
 Build with `pio run` from this directory. This specimen remains independent
 from the foundation diagnostic. Flashing/executing its RX command requires the

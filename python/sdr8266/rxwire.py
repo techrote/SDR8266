@@ -494,7 +494,7 @@ def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: flo
         "scale": "raw 32-bit register values; not calibrated RF power",
     }
     sidecar_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-                            encoding="utf-8")
+                            encoding="utf-8", newline="\n")
     metadata_digest = hashlib.sha256(sidecar_path.read_bytes()).hexdigest()
     return {
         "raw_file": data_path.name,
@@ -549,7 +549,7 @@ def _write_rx_iq_moment_series(
         "scale": "uninterpreted raw register words; not calibrated power or voltage",
     }
     sidecar_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-                            encoding="utf-8")
+                            encoding="utf-8", newline="\n")
     metadata_digest = hashlib.sha256(sidecar_path.read_bytes()).hexdigest()
     return {
         "raw_file": data_path.name,
@@ -920,6 +920,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "device_alias": device_alias,
         "firmware": {key: value for key, value in info.items()
                      if key not in {"chip_id", "flash_chip_id"}},
+        "iq_estimator_mode": info.get("iq_estimator_mode"),
         "receiver_method": "ESP8266 IQ_EST windowed complex mean; not a raw ADC FIFO",
         "estimator_channel": channel,
         "estimator_window_k": window_k,
@@ -978,6 +979,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             key: value for key, value in info.items()
             if key not in {"chip_id", "flash_chip_id"}
         },
+        "iq_estimator_mode": info.get("iq_estimator_mode"),
         "channel": channel,
         "window_k": window_k,
         "requested_pll_offset_units": pll_offset_units,
@@ -1014,7 +1016,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     if not end_acknowledged:
         receipt["scope"] += " All sample frames were received, but the RX_END protocol line was not verified."
     try:
-        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     except Exception as exc:
         raise RxCaptureAttemptError(str(exc), "receipt-write", True) from exc
     return receipt

@@ -26,6 +26,8 @@ constexpr uint16_t kSamplesPerFrame = 64;
 constexpr uint16_t kMaxSamples = 4096;
 constexpr uint16_t kMaxRxIqMomentOutputSamples = 2048;
 constexpr uint8_t kMaxDecimation = 16;
+// Experimental second ROM IQ_EST mode from the upstream two-mode API.
+constexpr uint8_t kIqEstimatorMode = 1;
 constexpr int32_t kMaxPllOffsetUnits = 12;
 constexpr uint8_t kE4SampleStride = 4;
 constexpr uint8_t kRxIqMomentSampleStride = 8;
@@ -189,6 +191,7 @@ void printInfo(const char *type) {
                 "\"rx_pll_offset_supported\":true,\"rx_pll_offset_max_units\":%ld,"
                 "\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":%ld,"
                 "\"rx_gain_state\":\"%s\",\"rx_gain_restore_ok\":%s,"
+                "\"iq_estimator_mode\":%u,"
                 "\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\","
                 "\"rx_iq_moment_registers_supported\":true,"
                 "\"rx_iq_moment_register_semantics_verified\":false,"
@@ -206,6 +209,7 @@ void printInfo(const char *type) {
                 static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(rxPllOffsetUnits),
                 rxGainFixed ? "fixed" : (rxGainStateKnown ? "agc" : "unknown"),
                 rxGainRestoreOk ? "true" : "false",
+                kIqEstimatorMode,
                 opmode, opmode == NULL_MODE ? "true" : "false",
                 wifiModeCallOk ? "true" : "false",
                 wifiForceSleepCallOk ? "true" : "false",
@@ -283,7 +287,7 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
     uint64_t energyGroup = 0;
     uint32_t cycles = 0;
     for (uint8_t d = 0; d < decimation; ++d, ++rawIndex) {
-      iqEstimatorEnable(0, n);
+      iqEstimatorEnable(kIqEstimatorMode, n);
       const int32_t rawI = static_cast<int32_t>(*reinterpret_cast<volatile uint32_t *>(kIqSumI));
       const int32_t rawQ = static_cast<int32_t>(*reinterpret_cast<volatile uint32_t *>(kIqSumQ));
       const uint32_t energy = *reinterpret_cast<volatile uint32_t *>(kIqEnergy);
