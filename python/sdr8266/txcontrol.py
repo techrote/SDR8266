@@ -535,6 +535,8 @@ def capture_custom_toneburst_comparison(
     receiver_window_k: int = 10,
     receiver_pll_offset_units: int = 0,
     source_pll_offset_units: int = 0,
+    receiver_low_if_hz: int | None = None,
+    receiver_low_if_decimation: int = 256,
 ) -> dict[str, Any]:
     """Capture paired radio-off baselines and fixed short bursts on two boards."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -550,6 +552,17 @@ def capture_custom_toneburst_comparison(
     if (not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool)
             or not 8 <= receiver_window_k <= 12):
         raise ValueError("receiver window k must be in 8..12")
+    low_if = receiver_low_if_hz is not None
+    if low_if and (not isinstance(receiver_low_if_hz, int)
+                   or isinstance(receiver_low_if_hz, bool)
+                   or not 20_000 <= receiver_low_if_hz <= 400_000):
+        raise ValueError("receiver low-IF frequency must be an integer in 20000..400000 Hz")
+    if (not isinstance(receiver_low_if_decimation, int)
+            or isinstance(receiver_low_if_decimation, bool)
+            or not 4 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be an integer in 4..512")
+    if low_if and receiver_pll_offset_units != 0:
+        raise ValueError("low-IF supplies its own receiver LO offset; do not combine PLL offsets")
     for name, value in (("receiver", receiver_pll_offset_units), ("source", source_pll_offset_units)):
         if (not isinstance(value, int) or isinstance(value, bool)
                 or abs(value) > MAX_RX_PLL_OFFSET_UNITS):
@@ -603,15 +616,20 @@ def capture_custom_toneburst_comparison(
             try:
                 receipt = capture_rx(
                     receiver_port, receiver_alias, channel=receiver_channel, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} TX specimen verified radio-off; receiver channel "
                         f"{receiver_channel} baseline at RX PLL offset {receiver_pll_offset_units}; "
+                        + (f"direct low-IF {receiver_low_if_hz} Hz / D={receiver_low_if_decimation}; "
+                           if low_if else "") +
                         f"fixed TX source channel 1 at TX PLL offset {source_pll_offset_units}"
                     ),
-                    output_prefix=baseline_prefix, timeout_s=8.0,
+                    output_prefix=baseline_prefix, timeout_s=25.0 if low_if else 8.0,
                     prepare_receiver=True,
+                    decimation=1,
                     pll_offset_units=receiver_pll_offset_units,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -643,8 +661,15 @@ def capture_custom_toneburst_comparison(
                     "band_scope": "2.4 GHz ISM only",
                     "channel": 1,
                     "receiver_channel": receiver_channel,
-                    "receiver_window_k": receiver_window_k,
+                    "receiver_window_k": 5 if low_if else receiver_window_k,
                     "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "receiver_sampling_method": (
+                        "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean"
+                    ),
+                    "receiver_low_if_hz": receiver_low_if_hz,
+                    "receiver_low_if_cic_decimation": (
+                        receiver_low_if_decimation if low_if else None
+                    ),
                     "source_pll_offset_units": source_pll_offset_units,
                     "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
                     "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
@@ -698,17 +723,23 @@ def capture_custom_toneburst_comparison(
             try:
                 active_receipt = capture_rx(
                     receiver_port, receiver_alias, channel=receiver_channel, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz gated custom toneburst; receiver channel "
-                        f"{receiver_channel}, k={receiver_window_k}, RX PLL offset {receiver_pll_offset_units}, "
+                        f"{receiver_channel}, k={5 if low_if else receiver_window_k}, "
+                        f"RX PLL offset {receiver_pll_offset_units}, "
+                        + (f"direct low-IF {receiver_low_if_hz} Hz / D={receiver_low_if_decimation}; "
+                           if low_if else "") +
                         f"TX PLL offset {source_pll_offset_units}; four 10 ms pulses; "
                         "ASK code 63, APWR input code 32; neither is calibrated power"
                     ),
-                    output_prefix=active_prefix, timeout_s=8.0,
+                    output_prefix=active_prefix, timeout_s=25.0 if low_if else 8.0,
                     prepare_receiver=True,
                     before_capture=start_source,
+                    decimation=1,
                     pll_offset_units=receiver_pll_offset_units,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -774,22 +805,38 @@ def capture_custom_toneburst_comparison(
         )
         pair_label = "pair" if repeats == 1 else "pairs"
         comparison_design = f"{repeats} interleaved radio-off baseline/active {pair_label}"
+        output_name = "direct low-IF complex I/Q" if low_if else "IQ_EST"
         contrast_scope = (
-            "single-run IQ_EST RMS contrast only."
-            if repeats == 1 else "repeatable IQ_EST RMS contrast only."
+            f"single-run {output_name} RMS contrast only."
+            if repeats == 1 else f"repeatable {output_name} RMS contrast only."
         )
         comparison = {
             "mission": "SDR8266-TX-001",
             "claim_class": "PHYSICAL",
             "result": "PASS" if capture_integrity and source_stopped and repeatable_contrast else "INCONCLUSIVE",
             "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
-            "relative_estimator_rms_contrast": "PASS" if repeatable_contrast else "INCONCLUSIVE",
+            "relative_output_rms_contrast": "PASS" if repeatable_contrast else "INCONCLUSIVE",
+            "relative_estimator_rms_contrast": (
+                "NOT_APPLICABLE" if low_if else
+                "PASS" if repeatable_contrast else "INCONCLUSIVE"
+            ),
+            "relative_low_if_iq_rms_contrast": (
+                ("PASS" if repeatable_contrast else "INCONCLUSIVE")
+                if low_if else "NOT_RUN"
+            ),
+            "receiver_sampling_method": (
+                "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean"
+            ),
+            "receiver_low_if_hz": receiver_low_if_hz,
+            "receiver_low_if_cic_decimation": (
+                receiver_low_if_decimation if low_if else None
+            ),
             "device_alias": receiver_alias,
             "source_device_alias": source_alias,
             "receiver_channel": receiver_channel,
             "source_channel": 1,
             "receiver_sample_count": sample_count,
-            "receiver_window_k": receiver_window_k,
+            "receiver_window_k": 5 if low_if else receiver_window_k,
             "baseline_captures": [item["receipt_file"] if "receipt_file" in item else None
                                   for item in baseline_receipts],
             "active_captures": [item["receipt_file"] if "receipt_file" in item else None
@@ -802,7 +849,10 @@ def capture_custom_toneburst_comparison(
             "relative_contrast_db": contrast_db,
             "pairwise_active_to_baseline_rms_ratios": pairwise_ratios,
             "minimum_pairwise_active_to_baseline_rms_ratio": min(pairwise_ratios),
-            "criterion": "all active-capture estimator RMS values are at least 2x the largest radio-off baseline RMS",
+            "criterion": (
+                f"all active-capture {output_name} RMS values are at least 2x the largest "
+                "radio-off baseline RMS"
+            ),
             "comparison_design": comparison_design,
             "comparison_order": "radio-off baseline immediately followed by active capture for each pair",
             "receiver_agc_or_gain_change_excluded": False,
@@ -863,8 +913,8 @@ def capture_custom_ask_frame(
         raise ValueError("receiver low-IF must be 20 kHz..400 kHz")
     if low_if and (not isinstance(receiver_low_if_decimation, int)
                    or isinstance(receiver_low_if_decimation, bool)
-                   or not 32 <= receiver_low_if_decimation <= 512):
-        raise ValueError("receiver low-IF CIC decimation must be 32..512")
+                   or not 4 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be 4..512")
     if (not isinstance(receiver_decimation, int) or isinstance(receiver_decimation, bool)
             or receiver_decimation not in (4, 16)):
         raise ValueError("receiver decimation must be 4 or 16")

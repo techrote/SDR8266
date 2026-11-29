@@ -451,6 +451,8 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
             receiver_window_k=args.window_k,
             receiver_pll_offset_units=args.rx_pll_offset_units,
             source_pll_offset_units=args.tx_pll_offset_units,
+            receiver_low_if_hz=args.low_if_hz,
+            receiver_low_if_decimation=args.low_if_decimation,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -957,7 +959,7 @@ def build_parser() -> argparse.ArgumentParser:
     rx.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
                     metavar="HZ",
                     help="use the direct-IQ_EST low-IF path at this 20..400 kHz offset")
-    rx.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 32, 512),
+    rx.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
                     metavar="N", default=256,
                     help="two-stage CIC decimation for low-IF acquisition")
     rx.add_argument("--timeout", type=float, default=60.0)
@@ -1056,6 +1058,11 @@ def build_parser() -> argparse.ArgumentParser:
                          help="receiver LO offset in 1/1024 MHz steps; test separately from TX offset")
     tx_test.add_argument("--tx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
                          help="transmitter LO offset in 1/1024 MHz steps; test separately from RX offset")
+    tx_test.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                         metavar="HZ", help="capture the receiver through its direct low-IF path")
+    tx_test.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
+                         metavar="N", default=256,
+                         help="two-stage CIC decimation when --low-if-hz is set")
     tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
     tx_test.set_defaults(func=command_tx_toneburst_test)
 
@@ -1090,7 +1097,7 @@ def build_parser() -> argparse.ArgumentParser:
     tx_ask.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
                         metavar="HZ",
                         help="receive through direct-IQ_EST low-IF at this 20..400 kHz IF")
-    tx_ask.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 32, 512),
+    tx_ask.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
                         metavar="N", default=256,
                         help="two-stage CIC decimation for low-IF acquisition")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
@@ -1144,7 +1151,7 @@ def build_parser() -> argparse.ArgumentParser:
                               help="bounded conventional receiver LO offset; default 8, forced to 0 for low-IF")
     tx_long_code.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
                               help="use the finite direct-IQ_EST low-IF path and magnitude-envelope timing fit")
-    tx_long_code.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 32, 512),
+    tx_long_code.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
                               default=256,
                               help="low-IF CIC decimation; a 4096-sample capture is required")
     tx_long_code.add_argument("--output", help="output prefix; existing evidence is never overwritten")

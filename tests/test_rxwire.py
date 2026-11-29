@@ -466,7 +466,7 @@ class RxWireTests(unittest.TestCase):
         begin = (
             b"RX_BEGIN_LOWIF frames=2 sample_count=64 channel=1 "
             b"if_requested_hz=100000 if_realized_hz=99609 pll_offset_units=-102 "
-            b"decimation=256 cpu_mhz=80 scale=relative-i16 e4_count=64 "
+            b"decimation=15 cpu_mhz=80 scale=relative-i16 e4_count=64 "
             b"e4_mean_u32=346 e4_min_u32=0 e4_max_u32=693 "
             b"e4_series_count=16 e4_series_stride=4 iq_frames=1 e4_frames=1\r\n"
         )
@@ -476,7 +476,7 @@ class RxWireTests(unittest.TestCase):
             "max_samples": 4096,
             "max_decimation": 16, "low_if_capture_supported": True,
             "low_if_window_k": 5, "low_if_offset_max_units": 410,
-            "low_if_decimation_range": [32, 512],
+            "low_if_decimation_range": [4, 512],
             "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
             "rx_pll_offset_unit_hz": 976.5625,
             "rx_gain_capture_profile": "sp8esa-rf0-vga0",
@@ -505,7 +505,7 @@ class RxWireTests(unittest.TestCase):
                         b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 "
                         b"pll_offset_units=0\r\n"
                     )
-                elif command == "RX CAPTURE_LOWIF 1 64 100000 256":
+                elif command == "RX CAPTURE_LOWIF 1 64 100000 15":
                     self.lines.append(begin)
                     self.binary.extend(b"".join(payloads) + b"RX_END radio=off\r\n")
                 return len(data)
@@ -544,9 +544,9 @@ class RxWireTests(unittest.TestCase):
                     "COM21", "Board A", channel=1, sample_count=64, window_k=5,
                     owned_source_label="synthetic low-IF integration fixture",
                     output_prefix=prefix, prepare_receiver=True, decimation=1,
-                    low_if_hz=100000, low_if_decimation=256,
+                    low_if_hz=100000, low_if_decimation=15,
                 )
-            self.assertIn("RX CAPTURE_LOWIF 1 64 100000 256", fake.commands)
+            self.assertIn("RX CAPTURE_LOWIF 1 64 100000 15", fake.commands)
             self.assertEqual(receipt["result"], "PASS")
             self.assertEqual(receipt["window_k"], 5)
             self.assertEqual(receipt["requested_pll_offset_units"], -102)

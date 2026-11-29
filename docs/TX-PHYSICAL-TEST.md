@@ -1,10 +1,10 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Current disposition (2026-11-29):** Board B TX 0.1.15 sent one fixed 40-bit two-level ASK frame per explicitly started schedule. Board A decoded its sync, sequence, payload and CRC through the E4 estimator in 3/3 active captures, with 0/3 baseline decodes. Complex-I/Q magnitude did not decode. Two earlier TX 0.1.14 gated-OOK trials did not resolve sync/CRC. This is a bounded functional result for the fixed ASK frame and this setup, not a general data link. Calibrated RF output, spectrum, EIRP and compliance remain NOT-RUN.
-**Runs:** 2026-11-28 06:24–2026-11-29 02:57 UTC
-**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.15, Board B
-**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1–0.1.9, Boards A and B
+**Current disposition (2026-11-29 16:14 UTC):** Board B TX 0.1.16 retains the bounded fixed ASK-frame result through the separate E4 path. In the new direct low-IF comparison, Board A RX 0.1.16 measured 7.70× minimum active/max-source-off complex-I/Q RMS at D=15 across the short-window screen; no frame decoded and the tone was not independently classified. The peer response is not a calibrated transmitter or receiver measurement. RF power, carrier accuracy, spectrum, EIRP and compliance remain NOT-RUN.
+**Runs:** 2026-11-28 06:24–2026-11-29 16:14 UTC
+**Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.16, Board B
+**Receiver specimens:** `sdr8266-rx-iqest` 0.1.1–0.1.16, Boards A and B
 
 ## Fixed test configuration
 
@@ -997,3 +997,11 @@ The two-board fixed profile-0 link was repeated with RX IQ_EST 0.1.11 on Board A
 Both complete schedules reported 40/40 symbols, maximum symbol lateness of 22 µs, and successful gate/PBUS/Wi-Fi shutdown checks. Emergency stop was not needed. The receiver's E4 path decoded both active frames and neither of the two matched radio-off baselines; all four captures passed integrity and independent replay. The CF32 magnitude path decoded 0/2 active frames. The raw register snapshots were all zero in active and off captures; they provide no evidence of decoded amplitude or power. See the [RX report](RX-PHYSICAL-TEST.md#sparse-rx_iq-register-observation--2026-11-29-1136-1141-utc) for the interpretation boundary and the hash-checked [link receipt](../evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z.ask-link.json).
 
 One preceding host attempt was rejected at RX_BEGIN validation because its advertised E4 sample count was wrong. The control flow stopped before sending `TX ARM`; the failed preflight receipt is retained at [`1135Z`](../evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1135Z.ask-link.json). The E4/moment counts were separated, the firmware was rebuilt and reflashed on Board A, and the corrected run above passed. A final esptool verified write of the same RX 0.1.11 image passed ([flash receipt](../evidence/physical/rx/board-a-flash-rx0111-verified-20261129T1153Z.json)); the subsequent Board A probe reports radio off with AGC restored ([receipt](../evidence/physical/rx/board-a-post-verified-rx0111-flash.json)). Board B TX 0.1.16 reports radio off with its shutdown checks passing ([receipt](../evidence/physical/tx/board-b-final-after-rx0111-write.json)).
+
+## D=15 low-IF peer contrast and cadence — 2026-11-29 16:11–16:13 UTC
+
+The TX 0.1.16 fixed toneburst source on Board B / COM24 was measured by RX 0.1.16 on Board A / COM21 using the new direct low-IF capture path. The bounded source was fixed to channel 1 / 2412 MHz and the existing four 10 ms-on / 10 ms-off tone-gate pattern, with ASK input 63 and APWR input code 32. Receiver settings were D=15, requested IF 100 kHz, PLL step −102 (nominally 99,609 Hz), `k=5`, and fixed RF0/VGA0. These are owner-authorized experimental operations in the 2.4 GHz ISM band; the APWR and ASK inputs are not calibrated power values.
+
+The [1,024-output comparison](../evidence/physical/link/board-b-to-board-a-lowif-d15-toneburst-20261129T161117Z.comparison.json) and [512-output repeat](../evidence/physical/link/board-b-to-board-a-lowif-d15-short-window-20261129T161249Z.comparison.json) each contain three immediate source-off/active pairs. Minimum active/max-source-off direct-I/Q RMS contrast was 11.224× and 7.701× respectively. All IQ and E4 framing checks passed. The bounded source was acknowledged and every stop returned shutdown checks passing; however all STOP responses say `previous_active=0`, `previous_gate_active=0`. The source had completed its fixed pulse train before STOP handling, so this result does not add an active-gate emergency-stop qualification.
+
+This is only repeatable relative receiver-output contrast in the tested arrangement. It does not measure transmitter power, carrier accuracy, spectrum, occupied bandwidth, EIRP, compliance or a decoded link. Board B's final [status receipt](../evidence/physical/tx/board-b-final-tx0116-20261129T161440Z.json) reports radio off and shutdown checks passing; Board A's [RX status receipt](../evidence/physical/rx/board-a-final-rx0116-20261129T161440Z.json) reports radio off and AGC restored.

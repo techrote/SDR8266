@@ -196,7 +196,7 @@ void printInfo(const char *type) {
                 "\"rx_pll_offset_supported\":true,\"rx_pll_offset_max_units\":%ld,"
                 "\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":%ld,"
                 "\"low_if_capture_supported\":true,\"low_if_window_k\":5,"
-                "\"low_if_offset_max_units\":%ld,\"low_if_decimation_range\":[32,512],"
+                "\"low_if_offset_max_units\":%ld,\"low_if_decimation_range\":[4,512],"
                 "\"rx_gain_state\":\"%s\",\"rx_gain_restore_ok\":%s,"
                 "\"iq_estimator_mode\":%u,"
                 "\"low_if_estimator_mode\":0,"
@@ -761,9 +761,9 @@ void handleCommand(String command) {
                               &channel, &samples, &ifHz, &decimation, &extra);
     if (fields != 4 || channel < 1 || channel > 13 || samples < 64 ||
         samples > kMaxSamples || ifHz < 20000 || ifHz > 400000 ||
-        decimation < 32 || decimation > 512) {
+        decimation < 4 || decimation > 512) {
       radioOff();
-      Serial.println("ERR RX_LOWIF_RANGE channel=1..13 samples=64..4096 if_hz=20000..400000 decimation=32..512");
+      Serial.println("ERR RX_LOWIF_RANGE channel=1..13 samples=64..4096 if_hz=20000..400000 decimation=4..512");
       return;
     }
     rxArmed = false;

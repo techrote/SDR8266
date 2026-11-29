@@ -356,7 +356,7 @@ def parse_rx_lowif_begin(line: bytes) -> dict[str, Any]:
             or not 20000 <= requested_if <= 400000
             or not -410 <= pll_offset_units <= -20
             or realized_if != expected_realized_if
-            or not 32 <= cic_decimation <= 512 or cpu_mhz <= 0
+            or not 4 <= cic_decimation <= 512 or cpu_mhz <= 0
             or e4_count != samples or e4_min > e4_mean or e4_mean > e4_max
             or e4_series_count != expected_e4 or e4_stride != 4
             or iq_frames != expected_frames or e4_frames != expected_frames
@@ -687,8 +687,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             raise ValueError("low-IF frequency must be an integer from 20 kHz to 400 kHz")
         if low_if and (not isinstance(low_if_decimation, int)
                        or isinstance(low_if_decimation, bool)
-                       or not 32 <= low_if_decimation <= 512):
-            raise ValueError("low-IF CIC decimation must be 32..512")
+                       or not 4 <= low_if_decimation <= 512):
+            raise ValueError("low-IF CIC decimation must be 4..512")
         if decimation not in (1, 4, 16):
             raise ValueError("sample decimation must be 1, 4, or 16")
         if not isinstance(capture_moments, bool):

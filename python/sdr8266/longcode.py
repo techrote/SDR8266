@@ -198,8 +198,8 @@ def capture_long_code_pilot(
         raise ValueError("receiver low-IF frequency must be an integer in 20000..400000 Hz")
     if (isinstance(receiver_low_if_decimation, bool)
             or not isinstance(receiver_low_if_decimation, int)
-            or not 32 <= receiver_low_if_decimation <= 512):
-        raise ValueError("receiver low-IF CIC decimation must be an integer in 32..512")
+            or not 4 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be an integer in 4..512")
     if low_if and sample_count != 4096:
         raise ValueError("low-IF long-code capture requires 4096 output samples to fit the full start search")
     if receiver_pll_offset_units is None:

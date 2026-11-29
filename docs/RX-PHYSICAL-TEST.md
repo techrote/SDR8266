@@ -1,6 +1,6 @@
 # Physical RX replication
 
-**Disposition:** PASS for bounded IQ_EST acquisition and serial integrity on both boards. Source-specific signal attribution, calibrated sensitivity, receiver bandwidth and absolute RF levels remain INCONCLUSIVE.
+**Current disposition (2026-11-29 16:14 UTC):** PASS for bounded IQ_EST acquisition and serial integrity, and for finite RX 0.1.16 D=15 capture/cadence plus relative direct-I/Q source contrast. The new low-IF test did not decode a frame; tone attribution, selectivity, calibrated sensitivity, bandwidth and absolute RF levels remain INCONCLUSIVE or NOT-RUN. Both boards' latest probes report radio off.
 
 ## Setup and method
 
@@ -402,3 +402,16 @@ Reproduce to a new receipt path (the tool will not overwrite an existing file):
 .\.venv\Scripts\python.exe tools\compare_lowif_model_spectra.py `
   --output evidence\offline\lowif-model-vs-physical-spectra-reproduced.json
 ```
+
+## D=15 low-IF peer contrast and cadence — 2026-11-29 16:11–16:13 UTC
+
+RX 0.1.16 on Board A / COM21 added D=4..512 to its bounded low-IF command; the legacy IQ_EST path is unchanged. Two three-pair screens used D=15, `k=5`, requested IF 100 kHz, RX PLL step −102 (nominally 99,609 Hz after quantization), channel 1, and fixed RF0/VGA0 receive gain. Board B / COM24 supplied its explicit fixed four-pulse channel-1 toneburst on 2412 MHz (ASK input 63, APWR input 32). Each source-off receiver capture was immediately followed by an active-source capture; the first screen requested 1,024 complex outputs, the second 512.
+
+| Screen | Source-off cadence median | Active cadence median | Minimum active / maximum source-off complex-I/Q RMS | Relative contrast |
+|---|---:|---:|---:|---:|
+| 1,024 outputs | 14,354.926/s | 13,927.577/s | 11.224× | 21.003 dB |
+| 512 outputs | 14,298.478/s | 13,833.646/s | 7.701× | 17.730 dB |
+
+Across all twelve captures, cycle-derived cadence ranged from 13,917.884 to 14,414.411 outputs/s. All 144 IQ wire frames and 144 stride-4 E4 frames were valid; no CRC errors, sequence gaps or reported drops occurred. The complete [1,024-output aggregate](../evidence/physical/link/board-b-to-board-a-lowif-d15-toneburst-20261129T161117Z.comparison.json) and [512-output aggregate](../evidence/physical/link/board-b-to-board-a-lowif-d15-short-window-20261129T161249Z.comparison.json) link the individual captures, CF32/E4 files, sidecars and wire streams. Board A's [post-flash identity](../evidence/physical/rx/board-a-post-flash-rx0116-20261129T161024Z.json) and the final [Board A](../evidence/physical/rx/board-a-final-rx0116-20261129T161440Z.json) / [Board B](../evidence/physical/tx/board-b-final-tx0116-20261129T161440Z.json) probes report RX 0.1.16 / TX 0.1.16 with both radios off; AGC was restored after capture.
+
+The conservative cross-screen ratio is 7.701×, or 17.730 dB, between the smallest active RMS and largest source-off RMS. This is a repeatable **relative direct low-IF complex-I/Q output contrast** for the owned source in these tested conditions. It did not decode a fixed frame, independently classify the received tone, qualify RF selectivity or sensitivity, or establish a continuous receiver. The experiment does not independently exclude ambient/gain influences. All six source-stop commands were acknowledged, but replies reported `previous_active=0` and `previous_gate_active=0`: the fixed toneburst had ended before STOP was processed. These captures therefore do not test active-gate interruption. One per-capture prose label says `k=10` because the host copied the legacy-window option into its descriptive label; the low-IF INFO/capture metadata, command, and comparison aggregate record the actual low-IF window `k=5`. The host label is corrected in the implementation and covered by a regression test; the capture data and settings are unchanged. ASK/APWR remain uncalibrated codes; no absolute RF power, carrier, spectrum, occupied bandwidth, EIRP or compliance measurement was made. The separate previously reported active-gate ESTOP test remains the applicable shutdown evidence.
