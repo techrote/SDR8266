@@ -968,3 +968,22 @@ Reproduce the successful TX +8 setting after fresh board identity/status checks 
     .\.venv\Scripts\python.exe tools\sdr8266.py tx-ask-link --board A --port COM21 --source-board B --source-port COM24 --repeats 3 --samples 4096 --window-k 11 --decimation 16 --tx-pll-offset-units 8 --gain-profile sp8esa-rf0-vga0 --frame-id 0 --output evidence/physical/link/new-tx-plus8-run
 
 For a receiver-only offset, use `--rx-pll-offset-units` and leave the transmitter offset at zero. The controller rejects simultaneous nonzero RX/TX offsets so the two changes can be attributed separately.
+
+## Mirrored receiver gain order — 2026-11-29 05:16–05:17 UTC
+
+To check whether the earlier AGC-then-fixed result was an order effect, the Board B TX 0.1.16 → Board A RX 0.1.10 comparison was repeated in fixed/AGC/AGC/fixed order. It held profile 0 (`55 d3 01 a5 f5`), channel 1 / 2412 MHz, `k=11`, 4,096 IQ_EST results, 16× E4 decimation, zero RX/TX PLL offset and one finite pair per step. The runner reidentified both ESP8266EX / 4 MiB / 80 MHz boards, required radio-off startup, verified every TX completion and shutdown, and checked final radio-off, AGC restoration and centered PLL state.
+
+| Order | Gain | Radio-off baseline | Active E4 frame | CF32 magnitude | Active / max-baseline IQ_EST RMS |
+|---:|---|---|---|---|---:|
+| 1 | Fixed RF0/VGA0 | No expected frame | Exact sequence/payload/CRC PASS | No frame | 0.656× |
+| 2 | AGC | INCONCLUSIVE partial candidate | INCONCLUSIVE partial candidate | No valid frame | 1.063× |
+| 3 | AGC | INCONCLUSIVE partial candidate | No expected frame | No frame | 1.070× |
+| 4 | Fixed RF0/VGA0 | No expected frame | Exact sequence/payload/CRC PASS | No frame | 0.746× |
+
+All eight captures passed framing/hash integrity; independent replay of each capture passed its hash checks and used no hardware. All four bounded TX schedules completed the 40-bit frame and passed shutdown. The script's top-level PASS denotes these procedure, capture and shutdown gates; it does not mean each active frame decoded. Replay found two fixed-gain decodes and no CRC-valid AGC decode. Both AGC baselines and one AGC active capture remain INCONCLUSIVE because partial candidates were present; therefore this small mirrored-order repeat supports a possible gain-setting effect but does not establish causation or general AGC behavior. CF32 magnitude still did not decode a frame. The RMS ratios are relative uncalibrated estimator values and do not predict decoding.
+
+The [physical aggregate receipt](../evidence/physical/link/board-b-profile-0-to-board-a-mirrored-gain-k11-20261129T051614Z.json) links each pair and the [offline replay aggregate](../evidence/physical/link/board-b-profile-0-to-board-a-mirrored-gain-k11-replay-20261129T051912Z.json) links all eight independent replays. The [preflight](../evidence/physical/link/board-a-mirrored-gain-preflight-20261129T051614Z.json) and final [Board A](../evidence/physical/link/board-a-mirrored-gain-postflight-20261129T051739Z.json) / [Board B](../evidence/physical/link/board-b-mirrored-gain-postflight-20261129T051739Z.json) status receipts retain board identity and safe final state. Reproduce after a fresh identity check with:
+
+    .\tools\run_ask_gain_mirrored_screen.ps1 -StartingProfile fixed
+
+Use `-StartingProfile agc` for the reverse AGC/fixed/fixed/AGC sequence. This remains one known fixed frame and a small ordered screen, not arbitrary data, continuous communication, calibrated sensitivity, carrier frequency, output power, spectrum or compliance qualification. Physical TX was limited to the authorized low-power 2.4 GHz ISM channel 1 setting.

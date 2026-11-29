@@ -1,0 +1,100 @@
+{
+  "schema": "sdr8266-ask-gain-mirrored-replay-v1",
+  "claim_class": "OFFLINE-REPLAY",
+  "created_utc": "2026-11-29T05:19:15.7142438Z",
+  "hardware_accessed": false,
+  "physical_receipt": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-gain-k11-20261129T051614Z.json",
+  "replay_count": 8,
+  "capture_integrity": "PASS",
+  "frame_results": [
+    {
+      "label": "fixed-01",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "kind": "baseline",
+      "fixed_frame_decoding": "FAIL",
+      "selected_metric": "e4_raw_register",
+      "result": "FAIL",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-fixed-01-k11-20261129T051614Z-baseline-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "fixed-01",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "kind": "active",
+      "fixed_frame_decoding": "PASS",
+      "selected_metric": "e4_raw_register",
+      "result": "PASS",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-fixed-01-k11-20261129T051614Z-active-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "agc-02",
+      "gain_profile": "agc",
+      "kind": "baseline",
+      "fixed_frame_decoding": "INCONCLUSIVE",
+      "selected_metric": "complex_iq_magnitude",
+      "result": "INCONCLUSIVE",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-agc-02-k11-20261129T051614Z-baseline-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "agc-02",
+      "gain_profile": "agc",
+      "kind": "active",
+      "fixed_frame_decoding": "INCONCLUSIVE",
+      "selected_metric": "e4_raw_register",
+      "result": "INCONCLUSIVE",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-agc-02-k11-20261129T051614Z-active-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "agc-03",
+      "gain_profile": "agc",
+      "kind": "baseline",
+      "fixed_frame_decoding": "INCONCLUSIVE",
+      "selected_metric": "complex_iq_magnitude",
+      "result": "INCONCLUSIVE",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-agc-03-k11-20261129T051614Z-baseline-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "agc-03",
+      "gain_profile": "agc",
+      "kind": "active",
+      "fixed_frame_decoding": "FAIL",
+      "selected_metric": "e4_raw_register",
+      "result": "FAIL",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-agc-03-k11-20261129T051614Z-active-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "fixed-04",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "kind": "baseline",
+      "fixed_frame_decoding": "FAIL",
+      "selected_metric": "e4_raw_register",
+      "result": "FAIL",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-fixed-04-k11-20261129T051614Z-baseline-01.ask-replay-20261129T051912Z.json"
+    },
+    {
+      "label": "fixed-04",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "kind": "active",
+      "fixed_frame_decoding": "PASS",
+      "selected_metric": "e4_raw_register",
+      "result": "PASS",
+      "capture_integrity": "PASS",
+      "hardware_accessed": false,
+      "replay_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-fixed-04-k11-20261129T051614Z-active-01.ask-replay-20261129T051912Z.json"
+    }
+  ],
+  "scope": "Hash-checked offline reprocessing of the eight finite physical baseline/active captures. No hardware or radio was accessed during replay."
+}
