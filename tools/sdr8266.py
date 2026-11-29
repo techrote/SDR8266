@@ -715,6 +715,10 @@ def command_analyze(args: argparse.Namespace) -> int:
         except ValueError:
             return Path(value).name
 
+    def optional_count(name: str) -> int | None:
+        value = metadata.get(name)
+        return int(value) if value is not None else None
+
     report = {
         "result": "PASS",
         "claim_class": "NATIVE-EXECUTED",
@@ -736,8 +740,8 @@ def command_analyze(args: argparse.Namespace) -> int:
         "strongest_bin_hz": float(hz[peak]),
         "strongest_bin_dbfs": float(db[peak]),
         "median_spectrum_dbfs_excluding_peak_guard": float(np.median(noise)) if noise.size else None,
-        "gap_count": int(metadata.get("gap_count", 0)),
-        "dropped_samples": int(metadata.get("dropped_samples", 0)),
+        "gap_count": optional_count("gap_count"),
+        "dropped_samples": optional_count("dropped_samples"),
         "metadata": metadata,
     }
     if args.output:

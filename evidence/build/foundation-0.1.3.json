@@ -1,7 +1,7 @@
 {
   "bytes": 282576,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-28T08:26:04.175907+00:00",
+  "created_utc": "2026-11-29T17:44:37.623455+00:00",
   "firmware_file": "sdr8266-foundation-0.1.3.bin",
   "image_header_and_checksum": "PASS",
   "platformio_core": "6.2.0",

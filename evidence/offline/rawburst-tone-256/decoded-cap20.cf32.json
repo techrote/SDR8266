@@ -1,0 +1,23 @@
+{
+  "capture_mode": "finite raw-burst replay",
+  "claim_class": "NATIVE-EXECUTED",
+  "complex_convention": "A - jB",
+  "continuity_status": "unknown outside this finite payload; sample clock and inter-burst gaps are not encoded",
+  "decode": {
+    "encoding": "cap20-lsb-first",
+    "padding_bits": 0,
+    "payload_bytes": 640
+  },
+  "dropped_samples": null,
+  "duration_s": 0.000125,
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": null,
+  "iq_order": "I,Q",
+  "sample_count": 256,
+  "sample_rate_basis": "explicit converter input; not measured by this decoder",
+  "sample_rate_hz": 2048000.0,
+  "sample_representation": "I=A/512, Q=-B/512; dimensionless linear codes, not calibrated RF amplitude",
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "source_reference_revision": "6f50a340946980ca5411afb172490515c110f8dd",
+  "source_sample_format": "ESPBoOm8266 CAP20 signed-10 A/B words"
+}

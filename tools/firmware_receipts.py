@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = (
     ("foundation", "diag", "foundation"),
     ("rx", "rx", "rx-iqest"),
+    ("rx", "rx160", "rx-iqest"),
+    ("rawburst", "rawburst", "rx-rawburst"),
     ("ap-fixture", "apfixture", "ap-fixture"),
     ("tx", "fixed2412", "tx-fixed-2412"),
 )
@@ -25,14 +27,14 @@ TARGETS = (
 
 def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[str, str]]:
     ini_path = ROOT / "specimens" / specimen / "platformio.ini"
-    text = ini_path.read_text(encoding="utf-8")
-    match = re.search(r'SDR_FIRMWARE_VERSION=\\?"([0-9.]+)\\?"', text)
-    if not match:
-        raise ValueError(f"cannot find SDR_FIRMWARE_VERSION in {ini_path}")
     config = configparser.ConfigParser(interpolation=None)
     config.read(ini_path, encoding="utf-8")
     section = f"env:{environment}"
     values = config[section]
+    match = re.search(r'SDR_FIRMWARE_VERSION=\\?"([0-9.]+)\\?"',
+                      values.get("build_flags", ""))
+    if not match:
+        raise ValueError(f"cannot find SDR_FIRMWARE_VERSION for [{section}] in {ini_path}")
     platform = values.get("platform", "")
     framework = ""
     platform_packages = values.get("platform_packages", "")

@@ -1,7 +1,7 @@
 {
   "bytes": 275200,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-28T09:25:28.317014+00:00",
+  "created_utc": "2026-11-29T17:44:38.303142+00:00",
   "firmware_file": "sdr8266-ap-fixture-0.1.4.bin",
   "image_header_and_checksum": "PASS",
   "platformio_core": "6.2.0",

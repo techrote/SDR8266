@@ -1,7 +1,7 @@
 {
   "bytes": 292720,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-29T16:09:15.600061+00:00",
+  "created_utc": "2026-11-29T17:44:37.802225+00:00",
   "firmware_file": "sdr8266-rx-iqest-0.1.16.bin",
   "image_header_and_checksum": "PASS",
   "platformio_core": "6.2.0",

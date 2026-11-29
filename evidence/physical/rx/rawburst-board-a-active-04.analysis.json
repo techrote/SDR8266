@@ -1,0 +1,48 @@
+{
+  "claim_class": "NATIVE-EXECUTED",
+  "dc_i": -0.04917621612548828,
+  "dc_q": -0.34093189239501953,
+  "dropped_samples": null,
+  "duration_s": 5.12e-05,
+  "file": "evidence/physical/rx/rawburst-board-a-active-04.cf32",
+  "format": "complex-f32-le-interleaved-iq",
+  "gap_count": null,
+  "median_spectrum_dbfs_excluding_peak_guard": -79.77373697332891,
+  "metadata": {
+    "capture_mode": "finite raw-burst replay",
+    "claim_class": "NATIVE-EXECUTED",
+    "complex_convention": "A - jB",
+    "continuity_status": "unknown outside this finite payload; sample clock and inter-burst gaps are not encoded",
+    "decode": {
+      "encoding": "cap20-lsb-first",
+      "padding_bits": 0,
+      "payload_bytes": 5120
+    },
+    "dropped_samples": null,
+    "duration_s": 5.12e-05,
+    "format": "complex-f32-le-interleaved-iq",
+    "gap_count": null,
+    "iq_order": "I,Q",
+    "sample_count": 2048,
+    "sample_rate_basis": "explicit converter input; not measured by this decoder",
+    "sample_rate_hz": 40000000.0,
+    "sample_representation": "I=A/512, Q=-B/512; dimensionless linear codes, not calibrated RF amplitude",
+    "scale": "dimensionless linear; not calibrated RF amplitude",
+    "source_reference_revision": "6f50a340946980ca5411afb172490515c110f8dd",
+    "source_sample_format": "ESPBoOm8266 CAP20 signed-10 A/B words"
+  },
+  "receipt_file": "evidence/physical/rx/rawburst-board-a-active-04.analysis.json",
+  "relative_iq_magnitude_percentiles": {
+    "max": 0.5219815630817487,
+    "p05": 0.4829306447749489,
+    "p50": 0.4945727483082147,
+    "p95": 0.5061006302114143,
+    "p99": 0.5105021309359933
+  },
+  "result": "PASS",
+  "rms_linear": 0.49473746822729786,
+  "sample_count": 2048,
+  "sample_rate_hz": 40000000.0,
+  "strongest_bin_dbfs": -7.482478138154702,
+  "strongest_bin_hz": 0.0
+}

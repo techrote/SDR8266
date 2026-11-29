@@ -1,0 +1,23 @@
+{
+  "claim_class": "DERIVED/SIMULATED",
+  "complex_convention": "A - jB",
+  "fixture": "original 128 kHz complex tone quantized to signed 10-bit A/B codes",
+  "representations": {
+    "cap20": {
+      "bytes": 640,
+      "file": "tone-128khz-256.cap20",
+      "sha256": "7628FFA8F104CDEF63AADDF7B672844D38759A81BF1583363BAAA5E85E9FD3C0"
+    },
+    "raw32": {
+      "bytes": 1024,
+      "file": "tone-128khz-256.raw32",
+      "sha256": "6741A32F7A12F48A414853676498B2075FF3BA504A279DAB4594A1D9FC4380F2"
+    }
+  },
+  "result": "PASS",
+  "sample_count": 256,
+  "sample_rate_hz": 2048000.0,
+  "scope": "Synthetic host fixture only; no ESP8266, capture engine, RF front end or transmission was used.",
+  "tone_amplitude_codes": 240,
+  "tone_hz": 128000.0
+}

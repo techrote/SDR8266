@@ -71,6 +71,14 @@ jobs:
       - name: Build receive-only IQ_EST candidate
         working-directory: specimens/rx
         run: pio run
+      - name: Build 160 MHz receive-only comparison specimen
+        working-directory: specimens/rx
+        run: pio run -e rx160
+      - name: Build finite raw-I/Q burst receiver
+        working-directory: specimens/rawburst
+        run: pio run
+      - name: Qualify raw-burst SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst/firmware.elf --output dist/rawburst-memory-map.json
       - name: Build bounded owned-source fixture
         working-directory: specimens/ap-fixture
         run: pio run

@@ -1,0 +1,33 @@
+esptool.py v4.14.0
+Serial port COM21
+Connecting....
+Chip is ESP8266EX
+Features: WiFi
+Crystal is 26MHz
+MAC: [REDACTED]
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00045fff...
+Compressed 283488 bytes to 202705...
+Writing at 0x00000000... (7 %)
+Writing at 0x000058c1... (15 %)
+Writing at 0x0000aec6... (23 %)
+Writing at 0x000104d8... (30 %)
+Writing at 0x00015d97... (38 %)
+Writing at 0x0001ad46... (46 %)
+Writing at 0x0001fd23... (53 %)
+Writing at 0x00024fdd... (61 %)
+Writing at 0x0002a837... (69 %)
+Writing at 0x00030060... (76 %)
+Writing at 0x000353f6... (84 %)
+Writing at 0x0003ba81... (92 %)
+Writing at 0x00040e84... (100 %)
+Wrote 283488 bytes (202705 compressed) at 0x00000000 in 4.8 seconds (effective 471.6 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...

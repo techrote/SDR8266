@@ -1,7 +1,7 @@
 {
   "bytes": 289104,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-29T03:34:20.633042+00:00",
+  "created_utc": "2026-11-29T17:44:38.477410+00:00",
   "firmware_file": "sdr8266-tx-fixed-2412-0.1.16.bin",
   "image_header_and_checksum": "PASS",
   "platformio_core": "6.2.0",

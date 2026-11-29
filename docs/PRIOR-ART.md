@@ -2,6 +2,14 @@
 
 Surveyed 2026-11-29. This is a review of the significant native ESP8266 radio work located for this campaign, not a claim that every historical ESP8266 radio project has been found. All upstream repositories were inspected read-only. Their claims, test results and performance numbers remain external until independently measured here.
 
+## Independent reviewer synthesis
+
+Two prior-art reviewers independently compared the surveyed work with the current SDR8266 issues. Their strongest agreement is that **SP8ESA IQLIF is the most helpful next reference for issue #3**: it shares the estimator/NCO/CIC family and has a locally reproducible arithmetic path, while its RF measurements remain external. The useful next action is a controlled offset/CIC response experiment before another coded low-IF reception attempt.
+
+The reviews also distinguish three complementary, lower-confidence contributions. **ESPBoOm8266** is the most helpful alternative to the estimator stream because it yields finite raw snapshots; our independent target now proves the target can return guarded, CRC-valid packed samples, but the all-DC peak does not yet show that those samples track the controlled source. **ESP-AnalogRadio** offers a different 256-conversion estimator and framing design that may help with cadence and host transport, but its declared rates are not local measurements and source provenance/licensing is unresolved. **WLAN PHY / ESPBoOm8266TX** help interpret scalar E4 and fixed TX control behavior, but neither is evidence of a general arbitrary-I/Q transmit interface or calibrated output power.
+
+For issue #7, ESP-AnalogRadio and ESPARGOS are useful only as display/interaction references; the local replay-first Windows workbench should remain tied to our capture formats and measured controls. For issue #8, SDR-Lite and newer ESP32 projects provide architecture context, not ESP8266 rate or RF evidence. This cross-review suggests continuing with the established SP8ESA receive arithmetic and a source-offset raw-burst attribution test, while keeping DSP/replay work independent. Importing upstream firmware or equating any author's published rate with this board would not help the present qualification gates.
+
 ## Highest relevance: estimator-based I/Q and low-IF
 
 ### SP8ESA / ESP8266_2.4GHz_SSB_TRX
@@ -16,6 +24,14 @@ Pinned revision [`a5bc0f3dcf3f2ef9fabe61e0bdf4ad8158166b3e`](https://github.com/
 
 ## Independent ESP8266 receiver implementations
 
+### kaboom748 / ESPBoOm8266 raw-I/Q burst receiver
+
+Pinned revision [`6f50a340946980ca5411afb172490515c110f8dd`](https://github.com/kaboom748/ESPBoOm8266/tree/6f50a340946980ca5411afb172490515c110f8dd), GPL-3.0. The owner describes its raw-I/Q capture mechanism as a port/discovery for ESP8266; its browser interface is credited to ESPARGOS `esp-web-sdr`. The v4 project uses Arduino ESP8266 core 3.1.2, the default `NONOSDK22x_190703` SDK, an 80 MHz NodeMCU/ESP-12E with 4 MiB flash, a reserved low-memory capture buffer, and signed 10-bit I/Q pairs. A full 2,048-sample capture corresponds to 51.2 microseconds at the claimed nominal 40 million complex samples/s. Transfer is a separate, much slower burst over USB serial: the internal rate is not a host-delivered continuous stream.
+
+The project is a distinct receive architecture from estimator-window IQSTREAM/IQLIF: it attempts short raw-I/Q snapshots and browser FFT/waterfall analysis. Its [README](https://github.com/kaboom748/ESPBoOm8266/blob/6f50a340946980ca5411afb172490515c110f8dd/README.md) and [validation record](https://github.com/kaboom748/ESPBoOm8266/blob/6f50a340946980ca5411afb172490515c110f8dd/ESP8266_WebSDR-v1beta/VALIDATION.md) distinguish v2 RF observations from v4 build/serial-command checks. The v2 report describes tuning-dependent spectral-feature movement and gain-related clipping, but no strict Wi-Fi frame decode. The v4 checks did not repeat a capture or RF test. Serial truncation/resynchronization and the reserved-memory layout are central qualifications, not incidental UI details.
+
+**Task fit:** this remains the strongest alternative if the estimator/CIC path cannot yield a reproducible low-IF frame. The independent host decoder and dual-encoding synthetic fixture reproduce signed-10-bit `RAW?`/`CAP20` payloads as CF32. A separate 80 MHz ESP8266 specimen passed its linked SRAM placement gate and was executed on Board A for four bounded 2,048-sample captures using Board B's controlled 2412 MHz toneburst. Count, CRC, unwritten-word, overrun, guard and radio-off checks passed. The fourth run delivered 71.09 kbit/s effective CAP20 payload throughput over a 576.21 ms request-to-payload interval; framing, target capture and host scheduling are included, so this is not UART-only goodput. Its CF32 strongest bin is DC, which cannot separate centered-source energy from receiver DC without a safe controlled baseline. Source-specific raw-I/Q detection therefore remains **INCONCLUSIVE**, and continuous acquisition, calibrated sample rate and runtime DMA safety remain unqualified. Do not flash the upstream sketch unchanged: it automatically tunes/captures before ready and assumes a particular memory layout and clock. No upstream source or UI has been imported.
+
 ### kaboom748 / ESP-AnalogRadio
 
 The inspected receiver sketches are pinned in project references at [`0cabfa13ae883506af4aad99d9d34442b978aca3`](https://github.com/kaboom748/ESP-AnalogRadio/tree/0cabfa13ae883506af4aad99d9d34442b978aca3); the repository has since moved to [`93da6384ab0985df0d1d482b4c948fc212f1ae7a`](https://github.com/kaboom748/ESP-AnalogRadio/commit/93da6384ab0985df0d1d482b4c948fc212f1ae7a), where the examined AM and SSB receiver files were unchanged. The sketches declare Arduino ESP8266 core 3.1.2, 160 MHz and 1.5 Mbaud 8N2.
@@ -27,6 +43,12 @@ The inspected receiver sketches are pinned in project references at [`0cabfa13ae
 **Task fit:** use the sketches to compare estimator-call setup, register arithmetic, framing and CPU-side demodulation after the SP8ESA loop has a reproducible baseline. First characterize the local CH340 payload rate and integrity at the declared high baud rates. Independently resolve the license boundary before any redistribution.
 
 ## PHY modulation and scalar reception
+
+### kaboom748 / ESPBoOm8266TX
+
+Pinned revision [`e165a46e6718a07abdcfaf2ca53cdb687dd75e07`](https://github.com/kaboom748/ESPBoOm8266TX/tree/e165a46e6718a07abdcfaf2ca53cdb687dd75e07), GPL-3.0. Its V2 sketch demonstrates a 2.4 GHz carrier with 1 MHz steps, raw ASK/APWR controls and hardware-timed duty gating. The browser drawing DEMO scans a pattern across frequency; it is not a payload modem or arbitrary-I/Q transmitter. Control alternates 2–3 second TX blocks with Wi-Fi feedback and fresh browser confirmation, while the total session can continue indefinitely as long as that page stays open. The project itself warns that ASK/APWR values are not calibrated power readings and that firmware limits do not establish compliance.
+
+**Task fit:** compare its user-visible duty/session behavior with issue #5, while retaining the local serial fail-closed controller and shutdown checks. Its multi-second stop delay, missing thermal shutdown and web/credential design make it a poor physical-flash candidate. It is in the same derivative lineage as ESPBoOm8266 and `esp8266_WLAN_PHY`, not independent evidence for new RF capability. No code has been imported.
 
 ### kaboom748 / esp8266_WLAN_PHY
 
@@ -45,16 +67,16 @@ Pinned revision [`33fd145925a4af96e07f564f547e9b05fd23a26f`](https://github.com/
 
 ## Relevance to current SDR8266 evidence
 
-This repository's RX 0.1.15 low-IF candidate uses a 32-conversion estimator, an NCO and second-order CIC, but selected D=256 for its initial ASK experiment and performs bounded integer normalization. It delivered roughly 0.98k complex estimator records/s on these 80 MHz boards. RX 0.1.16 widens the finite direct low-IF setting to D=4..512; at D=15 it delivered 13.8–14.4k cycle-derived records/s across two short physical screens. This remains below SP8ESA's reported 36k/s IQLIF output at 160 MHz. The clock, code, estimator schedule, scaling and host path differ, so this is a discrepancy to investigate rather than a controlled performance comparison.
+This repository's RX 0.1.15 low-IF candidate uses a 32-conversion estimator, an NCO and second-order CIC, but selected D=256 for its initial ASK experiment and performs bounded integer normalization. It delivered roughly 0.98k complex estimator records/s on these 80 MHz boards. RX 0.1.16 widens the finite direct low-IF setting to D=4..512; at D=15 it delivered 13.8–14.4k cycle-derived records/s on the 80 MHz board. A separate RX 0.1.17 build was measured at 25.3k/s on the same board at 160 MHz, a 1.82× cadence increase in matched 1,024-output screens. This remains below SP8ESA's reported 36k/s IQLIF output at 160 MHz. The local 80/160 MHz comparison changes only CPU clock in the pinned local firmware/source arrangement, but the physical runs were sequential and do not exclude all receiver/channel effects.
 
 The 2026-11-29 crossover used the same 31-chip source profile, channel, gain profile, sample count and `k=11` / +8 receiver offset while changing firmware versions one side at a time. RX 0.1.15/TX 0.1.16, RX 0.1.10/TX 0.1.16 and RX 0.1.10/TX 0.1.14 each produced valid transport and completed bounded source shutdown, but none met the predeclared frame-correlation gate. The separate RX 0.1.15 low-IF long-code trial was also INCONCLUSIVE. An earlier positive E4 result therefore remains a historical observation that was not reproduced in this crossover; it does not demonstrate a physical receiver regression or a qualified digital link.
 
 ## Next experiments in priority order
 
-1. The independent arithmetic model and RX 0.1.16 finite D=15 specimen are now built and exercised at 80 MHz. Next make an isolated CPU-clock comparison at 80/160 MHz with the same estimator window, D, capture size and output path; report cadence, framing and resource/thermal effects separately.
-2. Measure deterministic sequence/CRC serial goodput and drops on both actual CH340 bridges at progressively higher rates. Do not infer a reliable 1.5 or 2 Mbaud stream from the adapter label or upstream claim.
-3. Compare one variable at a time: estimator window and cadence first, then CPU clock and low-IF offset, all against matched source-off controls. RX 0.1.16 physically reproduced D=15 output cadence near 14k records/s and relative I/Q RMS contrast of 7.70× or more in two sample-window settings, but no frame decoded.
-4. Use a predeclared tone/offset scan to characterize the local low-IF/CIC response before another coded transmission. Include a physical stimulus and offset reference; synthetic envelope controls do not model that analog path. The current D=15 result is not frequency-selectivity or sensitivity evidence.
+1. The RX 0.1.16 80 MHz and RX 0.1.17 160 MHz D=15 comparison is now physically complete: three interleaved pairs per clock, with matched source and capture settings. Continue with a predeclared low-IF offset/CIC response scan; do not infer sensitivity or selectivity from the peer-tone RMS contrast.
+2. The isolated ESP8266 finite raw-burst specimen has a static ELF placement PASS and 20 bounded, integrity-checked captures. The repeated ±12 contrast gate passes, but the preregistered nine-level phase-slope gate fails (R² 0.8063, nonmonotonic); the post-hoc center-to-positive branch fits at R² 0.9723, while the negative branch is unstable near DC. Next, investigate a controlled receiver-LO shift or a longer capture that keeps the beat away from DC, then test source-state timing. Do not collect ambient raw data. Never copy upstream startup behavior or assume its memory map transfers unchanged.
+3. Measure deterministic sequence/CRC serial goodput and drops on both actual CH340 bridges at progressively higher rates. Do not infer a reliable 1.5 or 2 Mbaud stream from the adapter label or upstream claim.
+4. Compare one variable at a time against matched source-off controls. The D=15 screens show relative complex-I/Q contrast but decode no low-IF frame and do not qualify physical selectivity or sensitivity.
 5. Keep E4 scalar energy, complex-I/Q acquisition, synthetic data links and physical RF transmission as separate evidence classes. Continue TX only with bounded, explicit, low-power 2.4 GHz ISM experiments; output power/spectrum are still unmeasured.
 6. Continue offline DSP and Windows replay/workbench development independently of the receiver blocker.
 
@@ -65,3 +87,5 @@ The 2026-11-29 crossover used the same 31-chip source profile, channel, gain pro
 | SP8ESA ESP8266 2.4 GHz SSB TRX | `a5bc0f3dcf3f2ef9fabe61e0bdf4ad8158166b3e` | MIT | No |
 | kaboom748 WLAN PHY | `33fd145925a4af96e07f564f547e9b05fd23a26f` | MIT | No |
 | kaboom748 ESP-AnalogRadio | `0cabfa13ae883506af4aad99d9d34442b978aca3`; AM/SSB source also checked at `93da6384ab0985df0d1d482b4c948fc212f1ae7a` | Root GPL-3.0, conflicting sketch notices | No |
+| kaboom748 ESPBoOm8266 | `6f50a340946980ca5411afb172490515c110f8dd` | GPL-3.0; browser interface credited to ESPARGOS | No |
+| kaboom748 ESPBoOm8266TX | `e165a46e6718a07abdcfaf2ca53cdb687dd75e07` | GPL-3.0; related to WLAN PHY and ESPBoOm8266 | No |
