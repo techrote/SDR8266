@@ -86,7 +86,7 @@
   "device_alias": "Board A",
   "e4_series": {
     "metadata_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-02.e4u32.json",
-    "metadata_sha256": "2d245f18101299014d4d4c1bcb6f1dde74a0b7fe6a7a7d17a948b1cb7211c6f8",
+    "metadata_sha256": "4d47be2a9e4af37412739c019596046676ed19941bbb647502cce7e3664407b6",
     "raw_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-02.e4u32",
     "raw_sha256": "74fa62db585f3b8d0cfc8e5b2904ac00d4abffa6e6c22edffa118c004fe36dbb",
     "sample_count": 512,
@@ -194,7 +194,7 @@
     "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
   },
   "metadata_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-02.cf32.json",
-  "metadata_sha256": "91cbba5b5e7194e127e1cc15ad72849b18f25b93849f894d7728775465518eb3",
+  "metadata_sha256": "0cbb4277c79824b186b59c1c8fc23d0090757b607e32e79fca305eab9e068efe",
   "owned_source_label": "Board B fixed 2412 MHz ASK frame 55d301a5f5; 40 bits at 33.3333 bit/s; 1.2 s bounded frame; owner-authorized 2.4 GHz ISM experiment",
   "pll_offset_unit_hz": 976.5625,
   "raw_acquisition_sample_count": 32768,
@@ -218,7 +218,7 @@
   "rx_iq_moment_register_series": {
     "field_semantics_verified": false,
     "metadata_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-02.rxmom4u32.json",
-    "metadata_sha256": "b4c93ecfef1a7209b4dbaf9fde801659b0725b18bcaddb01bdab557fd29886c4",
+    "metadata_sha256": "1275b1ad4b663ad069e97b2af1409b612c3c5710ec3e2a77272d6042ad51d2fb",
     "raw_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-02.rxmom4u32",
     "raw_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
     "register_addresses": [

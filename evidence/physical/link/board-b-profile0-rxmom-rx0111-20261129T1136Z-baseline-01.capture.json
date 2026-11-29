@@ -44,7 +44,7 @@
   "device_alias": "Board A",
   "e4_series": {
     "metadata_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-01.e4u32.json",
-    "metadata_sha256": "7eb32fc3c0e48387c113e5beb9ae28da9f853cc6524599b68a04fefcf8cde68e",
+    "metadata_sha256": "c8b1634b057806af14e82ef6e37128b7b9926d82e46fe8b4229882f5ae29607b",
     "raw_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-01.e4u32",
     "raw_sha256": "577acfc91c3d5553ded4929431cdd9a8d1c4dff2a4ee947545ae763469be55e6",
     "sample_count": 512,
@@ -152,7 +152,7 @@
     "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
   },
   "metadata_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-01.cf32.json",
-  "metadata_sha256": "1850edf7b4fa58c1c2a9f8f9db0ec00fbbb2e51992828beb748099c3a731d584",
+  "metadata_sha256": "8ced2056b6afcac80df429d19921668c8ab9ab6c2352b73e9311e980828de174",
   "owned_source_label": "Board B TX specimen verified radio-off; receiver channel 1 baseline; fixed ASK frame source channel 1 / 2412 MHz",
   "pll_offset_unit_hz": 976.5625,
   "raw_acquisition_sample_count": 32768,
@@ -176,7 +176,7 @@
   "rx_iq_moment_register_series": {
     "field_semantics_verified": false,
     "metadata_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-01.rxmom4u32.json",
-    "metadata_sha256": "e7e0606568a59e20261eb36d3b8883abfaac23e4d7eaa4bb9c023b568616e78d",
+    "metadata_sha256": "bbc88987b5119c1991acae933a03df9cc2fd853f895d2e0f2203b735cecdb69e",
     "raw_file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-01.rxmom4u32",
     "raw_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
     "register_addresses": [

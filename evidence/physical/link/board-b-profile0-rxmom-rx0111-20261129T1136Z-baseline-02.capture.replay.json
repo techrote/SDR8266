@@ -27,7 +27,7 @@
   },
   "capture_integrity": "PASS",
   "claim_class": "OFFLINE-REPLAY",
-  "created_utc": "2026-11-29T11:42:44+00:00",
+  "created_utc": "2026-11-29T12:04:21+00:00",
   "device_alias": "Board A",
   "expected_frame_hex": "55d301a5f5",
   "fixed_frame_decoding": "FAIL",
@@ -38,7 +38,7 @@
   "input_files": {
     "capture_receipt": {
       "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-02.capture.json",
-      "sha256": "7d03573e6da35b14623a0d32d245e126d9fe9d6ed1cf2bbcd4a83da66ff1ffa9"
+      "sha256": "952c7a26f737d550db9081587359ef9857d2bb65b8db047a7e3a4d9d0ebf7fe4"
     },
     "cf32": {
       "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-02.cf32",
@@ -48,7 +48,7 @@
     },
     "e4_metadata": {
       "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-02.e4u32.json",
-      "sha256": "56ca7bede9c03392a5c501db2365a35f0939881bc898f0159cbc42496fba342c"
+      "sha256": "3571e8dc072561998d0ae4d3e68d065ffc73cc07c20154cc463f20c47b9a826b"
     },
     "e4u32": {
       "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-02.e4u32",
@@ -71,7 +71,7 @@
     },
     "rxmom4u32_metadata": {
       "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-02.rxmom4u32.json",
-      "sha256": "ce38b6416724e5b849a8db72abff61555f533ef94657c3dba2b3f3b580a3f51f"
+      "sha256": "b0d0e789f335ff59250cf6d8ceb292247b9ec9fc88014fd5eb568e6cf6ee4da2"
     }
   },
   "profile_selection": "explicit-operator-override",
