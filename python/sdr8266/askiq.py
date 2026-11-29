@@ -23,6 +23,16 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _display_path(path: Path) -> str:
+    """Use repository-relative evidence paths in receipts when possible."""
+    resolved = path.resolve()
+    repo_root = Path(__file__).resolve().parents[2]
+    try:
+        return resolved.relative_to(repo_root).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
 def _binary_bit_array(bits: Iterable[int], minimum: int = 1) -> np.ndarray:
     values = np.asarray(tuple(bits))
     numeric = np.issubdtype(values.dtype, np.number) or np.issubdtype(values.dtype, np.bool_)
@@ -234,6 +244,100 @@ def _feature_stats(values: np.ndarray) -> dict[str, float]:
         "median": float(np.median(values)),
         "p95": float(np.percentile(values, 95)),
         "standard_deviation": float(np.std(values)),
+    }
+
+
+def estimator_spectrum(samples: Iterable[complex] | np.ndarray,
+                       sample_rate_hz: float,
+                       symbol_rate_hz: float | None = None) -> dict[str, Any]:
+    """Describe a finite estimator-output sequence with a Hann periodogram.
+
+    The frequency axis is tied to the measured output-record cadence. For IQ_EST
+    data it describes variation in the estimator sequence, not RF bandwidth.
+    """
+    try:
+        values = np.asarray(samples if isinstance(samples, np.ndarray) else tuple(samples))
+    except TypeError as exc:
+        raise ValueError("spectrum samples must be a finite one-dimensional sequence") from exc
+    if (values.ndim != 1 or values.size < 16
+            or not np.issubdtype(values.dtype, np.number)
+            or np.issubdtype(values.dtype, np.bool_)
+            or not np.isfinite(values).all()
+            or not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0):
+        raise ValueError("spectrum requires at least 16 finite samples and a positive rate")
+    if symbol_rate_hz is not None and (
+            not math.isfinite(symbol_rate_hz) or symbol_rate_hz <= 0):
+        raise ValueError("symbol_rate_hz must be positive and finite when supplied")
+
+    complex_input = np.iscomplexobj(values)
+    x = values.astype(np.complex128 if complex_input else np.float64, copy=False)
+    n = int(x.size)
+    mean = np.mean(x)
+    centered = x - mean
+    window = np.hanning(n)
+    window_sum = float(np.sum(window))
+    window_power = float(np.dot(window, window))
+    # Remove the window-weighted residual too, so the DC bin is exactly excluded
+    # from the AC periodogram while the unweighted sample mean remains reported.
+    centered = centered - np.sum(centered * window) / window_sum
+    transform = np.fft.fftshift(np.fft.fft(centered * window))
+    psd = np.square(np.abs(transform)) / (sample_rate_hz * window_power)
+    frequencies = np.fft.fftshift(np.fft.fftfreq(n, d=1.0 / sample_rate_hz))
+    bin_width = sample_rate_hz / n
+    integrated_power = float(np.sum(psd) * bin_width)
+    non_dc = frequencies != 0.0
+    if np.any(non_dc) and np.max(psd[non_dc]) > 0.0:
+        peak_index = int(np.argmax(np.where(non_dc, psd, -np.inf)))
+        peak_frequency = float(frequencies[peak_index])
+        peak_psd = float(psd[peak_index])
+    else:
+        peak_frequency = None
+        peak_psd = None
+
+    bands: dict[str, Any] = {}
+    nyquist = sample_rate_hz / 2.0
+    if symbol_rate_hz is not None:
+        edges = (0.0, min(symbol_rate_hz, nyquist),
+                 min(4.0 * symbol_rate_hz, nyquist), nyquist)
+        labels = ("below_1_symbol_rate", "1_to_4_symbol_rates",
+                  "4_symbol_rates_to_nyquist")
+        absolute_frequency = np.abs(frequencies)
+        for index, label in enumerate(labels):
+            lower, upper = edges[index], edges[index + 1]
+            selected = ((absolute_frequency >= lower)
+                        & ((absolute_frequency < upper) if index < 2
+                           else (absolute_frequency <= upper)))
+            power = float(np.sum(psd[selected]) * bin_width)
+            bands[label] = {
+                "lower_hz": lower,
+                "upper_hz": upper,
+                "integrated_power": power,
+                "fraction_of_ac_periodogram_power": (
+                    power / integrated_power if integrated_power > 0 else None
+                ),
+            }
+
+    mean_record: dict[str, float] | float
+    if complex_input:
+        mean_record = {"i": float(np.real(mean)), "q": float(np.imag(mean))}
+    else:
+        mean_record = float(mean)
+    return {
+        "sample_count": n,
+        "sample_rate_hz": float(sample_rate_hz),
+        "frequency_resolution_hz": float(bin_width),
+        "window": "symmetric Hann",
+        "spectrum_type": "two-sided periodogram; sample mean removed",
+        "sample_mean": mean_record,
+        "power_units": "input sample units squared",
+        "psd_units": "input sample units squared per estimator-output hertz",
+        "mean_power_including_dc": float(np.mean(np.abs(x) ** 2)),
+        "mean_removed_power": float(np.mean(np.abs(x - mean) ** 2)),
+        "periodogram_integrated_power": integrated_power,
+        "peak_non_dc_frequency_hz": peak_frequency,
+        "peak_non_dc_psd_per_hz": peak_psd,
+        "symbol_rate_reference_hz": symbol_rate_hz,
+        "symbol_rate_bands": bands,
     }
 
 
@@ -468,6 +572,56 @@ def analyze_iq_e4_pair(active_capture: str | Path, baseline_capture: str | Path,
 
     i_codes = np.rint(iq_on.real * 32768.0)
     q_codes = np.rint(iq_on.imag * 32768.0)
+    symbol_rate_reference = (
+        frame_timing["symbol_rate_bps"] if frame_timing is not None else None
+    )
+    active_spectra = {
+        "cf32_complex_iqest": estimator_spectrum(
+            iq_on, active["sample_rate_hz"], symbol_rate_reference,
+        ),
+        "cf32_magnitude_envelope": estimator_spectrum(
+            np.abs(iq_on), active["sample_rate_hz"], symbol_rate_reference,
+        ),
+        "cf32_magnitude_after_baseline_mean_removal": estimator_spectrum(
+            iq_features["magnitude_after_baseline_mean_removal"][0],
+            active["sample_rate_hz"], symbol_rate_reference,
+        ),
+        "e4_raw_statistic": estimator_spectrum(
+            e4_on, active["e4_rate_hz"], symbol_rate_reference,
+        ),
+    }
+    baseline_spectra = {
+        "cf32_complex_iqest": estimator_spectrum(
+            iq_off, baseline["sample_rate_hz"], symbol_rate_reference,
+        ),
+        "cf32_magnitude_envelope": estimator_spectrum(
+            np.abs(iq_off), baseline["sample_rate_hz"], symbol_rate_reference,
+        ),
+        "cf32_magnitude_after_baseline_mean_removal": estimator_spectrum(
+            iq_features["magnitude_after_baseline_mean_removal"][1],
+            baseline["sample_rate_hz"], symbol_rate_reference,
+        ),
+        "e4_raw_statistic": estimator_spectrum(
+            e4_off, baseline["e4_rate_hz"], symbol_rate_reference,
+        ),
+    }
+    spectral_power_ratios: dict[str, Any] = {}
+    for name, active_spectrum in active_spectra.items():
+        off_spectrum = baseline_spectra[name]
+        active_power = active_spectrum["periodogram_integrated_power"]
+        off_power = off_spectrum["periodogram_integrated_power"]
+        ratio: dict[str, float | None] = {
+            "periodogram_integrated_power": (
+                active_power / off_power if off_power > 0 else None
+            ),
+        }
+        for band_name, active_band in active_spectrum["symbol_rate_bands"].items():
+            off_band_power = off_spectrum["symbol_rate_bands"][band_name]["integrated_power"]
+            ratio[band_name] = (
+                active_band["integrated_power"] / off_band_power
+                if off_band_power > 0 else None
+            )
+        spectral_power_ratios[name] = ratio
     input_hashes = {"active": active["hashes"], "radio_off": baseline["hashes"]}
     return {
         "schema": "sdr8266-ask-iq-e4-pair-analysis-v1",
@@ -536,9 +690,27 @@ def analyze_iq_e4_pair(active_capture: str | Path, baseline_capture: str | Path,
         "e4_timing_reference": frame_timing,
         "known_symbol_level_separation": symbol_metrics,
         "cf32_decoder_after_paired_off_dc_removal": corrected_decodes,
+        "spectral_characterization": {
+            "frequency_axis_basis": (
+                "Measured estimator-output cadence. CF32 spectral offsets describe the "
+                "windowed IQ_EST sequence, not RF carrier offset, raw ADC spectrum or "
+                "receiver bandwidth. E4 is a separate raw-register statistic stream."
+            ),
+            "window_and_estimator": (
+                "Full-capture symmetric-Hann two-sided periodogram with sample mean removed."
+            ),
+            "symbol_rate_reference_hz": symbol_rate_reference,
+            "active": active_spectra,
+            "radio_off_same_capture_length": baseline_spectra,
+            "active_to_radio_off_power_ratios": spectral_power_ratios,
+            "scope": (
+                "Finite capture sequence description only; no calibrated RF PSD, "
+                "occupied bandwidth, sensitivity or emissions claim."
+            ),
+        },
         "inputs": {
-            "active_capture": active["path"].as_posix(),
-            "radio_off_capture": baseline["path"].as_posix(),
+            "active_capture": _display_path(active["path"]),
+            "radio_off_capture": _display_path(baseline["path"]),
             "sha256": input_hashes,
         },
         "limitations": [
@@ -552,35 +724,60 @@ def analyze_iq_e4_pair(active_capture: str | Path, baseline_capture: str | Path,
 
 
 def analyze_link_receipt(link_receipt_path: str | Path) -> dict[str, Any]:
-    """Analyze every single-pair comparison in a physical ASK link receipt."""
+    """Analyze paired captures in either physical ASK aggregate receipt form."""
     link_path = Path(link_receipt_path).resolve()
     link = json.loads(link_path.read_text(encoding="utf-8"))
     if link.get("claim_class") != "PHYSICAL":
         raise ValueError("link analysis requires a PHYSICAL aggregate receipt")
     comparisons = link.get("comparisons")
-    if not isinstance(comparisons, list) or not comparisons:
-        raise ValueError("link receipt has no comparisons")
-    pairs = []
     repo_root = Path(__file__).resolve().parents[2]
-    for comparison in comparisons:
-        receipt_name = comparison.get("receipt_file")
-        if not isinstance(receipt_name, str):
-            raise ValueError("comparison is missing its ASK pair receipt")
-        pair_path = (repo_root / receipt_name).resolve()
-        if pair_path.parent != link_path.parent:
-            raise ValueError("ASK pair receipt must remain inside the evidence directory")
-        pair = json.loads(pair_path.read_text(encoding="utf-8"))
-        active = pair.get("active_captures", [])
-        baseline = pair.get("baseline_captures", [])
-        if len(active) != 1 or len(baseline) != 1:
-            raise ValueError("each comparison must contain exactly one matched pair")
-        profile_id = pair.get("frame_profile_id")
-        analyzed = analyze_iq_e4_pair(
-            repo_root / active[0], repo_root / baseline[0], profile_id,
-        )
-        analyzed["comparison_label"] = comparison.get("label")
-        analyzed["pair_receipt"] = pair_path.as_posix()
-        analyzed["pair_receipt_sha256"] = _sha256(pair_path)
+    pair_specs: list[tuple[str | None, Path, Path, int, Path | None]] = []
+    if isinstance(comparisons, list) and comparisons:
+        for comparison in comparisons:
+            receipt_name = comparison.get("receipt_file")
+            if not isinstance(receipt_name, str):
+                raise ValueError("comparison is missing its ASK pair receipt")
+            pair_path = (repo_root / receipt_name).resolve()
+            if pair_path.parent != link_path.parent:
+                raise ValueError("ASK pair receipt must remain inside the evidence directory")
+            pair = json.loads(pair_path.read_text(encoding="utf-8"))
+            active = pair.get("active_captures", [])
+            baseline = pair.get("baseline_captures", [])
+            if len(active) != 1 or len(baseline) != 1:
+                raise ValueError("each comparison must contain exactly one matched pair")
+            active_path = (repo_root / active[0]).resolve()
+            baseline_path = (repo_root / baseline[0]).resolve()
+            if active_path.parent != pair_path.parent or baseline_path.parent != pair_path.parent:
+                raise ValueError("ASK captures must remain beside their pair receipt")
+            profile_id = pair.get("frame_profile_id")
+            pair_specs.append((comparison.get("label"), active_path, baseline_path,
+                               profile_id, pair_path))
+    else:
+        # Physical tx-ask-link receipts store capture arrays directly and have no
+        # intermediate one-pair receipt or `comparisons` collection.
+        active = link.get("active_captures")
+        baseline = link.get("baseline_captures")
+        if (not isinstance(active, list) or not isinstance(baseline, list)
+                or not active or len(active) != len(baseline)):
+            raise ValueError("link receipt has no matched active/baseline captures")
+        profile_id = link.get("frame_profile_id")
+        for index, (active_name, baseline_name) in enumerate(zip(active, baseline), start=1):
+            if not isinstance(active_name, str) or not isinstance(baseline_name, str):
+                raise ValueError("link captures must be relative receipt filenames")
+            active_path = (repo_root / active_name).resolve()
+            baseline_path = (repo_root / baseline_name).resolve()
+            if active_path.parent != link_path.parent or baseline_path.parent != link_path.parent:
+                raise ValueError("link captures must remain beside the aggregate receipt")
+            pair_specs.append((f"capture-pair-{index}", active_path,
+                               baseline_path, profile_id, None))
+
+    pairs = []
+    for label, active_path, baseline_path, profile_id, pair_path in pair_specs:
+        analyzed = analyze_iq_e4_pair(active_path, baseline_path, profile_id)
+        analyzed["comparison_label"] = label
+        if pair_path is not None:
+            analyzed["pair_receipt"] = _display_path(pair_path)
+            analyzed["pair_receipt_sha256"] = _sha256(pair_path)
         pairs.append(analyzed)
 
     all_integrity = all(pair["result"] == "PASS" for pair in pairs)
@@ -596,7 +793,7 @@ def analyze_link_receipt(link_receipt_path: str | Path) -> dict[str, Any]:
         "claim_class": "OFFLINE-ANALYSIS",
         "hardware_accessed": False,
         "result": "PASS" if all_integrity else "FAIL",
-        "link_receipt": link_path.as_posix(),
+        "link_receipt": _display_path(link_path),
         "link_receipt_sha256": _sha256(link_path),
         "pair_count": len(pairs),
         "capture_integrity": "PASS" if all_integrity else "FAIL",

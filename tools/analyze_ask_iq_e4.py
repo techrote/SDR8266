@@ -18,7 +18,7 @@ from sdr8266.askiq import analyze_link_receipt  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--link-receipt", type=Path, required=True,
-                        help="physical tx-ask-link aggregate receipt")
+                        help="physical ASK link aggregate receipt")
     parser.add_argument("--output", type=Path, required=True,
                         help="new offline analysis JSON; existing files are never overwritten")
     args = parser.parse_args()
@@ -34,7 +34,11 @@ def main() -> int:
         return 2
     receipt["created_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(
+        json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(json.dumps({
         "result": receipt["result"],
         "pair_count": receipt["pair_count"],

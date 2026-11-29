@@ -8,13 +8,81 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.askiq import (  # noqa: E402
+    analyze_link_receipt,
     complex_vector_separation,
+    estimator_spectrum,
     lag_correlation,
     symbol_level_separation,
 )
 
 
 class AskIqAnalysisTests(unittest.TestCase):
+    def test_direct_physical_link_receipt_reports_separate_estimator_spectra(self):
+        receipt = ROOT / (
+            "evidence/physical/link/"
+            "board-b-profile0-rxmom-rx0111-20261129T1136Z.ask-link.json"
+        )
+        analysis = analyze_link_receipt(receipt)
+        self.assertEqual(analysis["result"], "PASS")
+        self.assertFalse(analysis["hardware_accessed"])
+        self.assertEqual(analysis["pair_count"], 2)
+        self.assertFalse(Path(analysis["link_receipt"]).is_absolute())
+        for pair in analysis["pairs"]:
+            self.assertEqual(pair["active_replay"]["e4_result"], "PASS")
+            self.assertEqual(pair["active_replay"]["cf32_magnitude_result"], "FAIL")
+            spectra = pair["spectral_characterization"]
+            self.assertFalse(Path(pair["inputs"]["active_capture"]).is_absolute())
+            self.assertIn("not RF carrier offset", spectra["frequency_axis_basis"])
+            self.assertEqual(
+                spectra["active"]["cf32_complex_iqest"]["sample_count"], 2048,
+            )
+            self.assertEqual(
+                spectra["active"]["e4_raw_statistic"]["sample_count"], 512,
+            )
+            self.assertAlmostEqual(
+                spectra["active"]["cf32_complex_iqest"]["sample_rate_hz"]
+                / spectra["active"]["e4_raw_statistic"]["sample_rate_hz"],
+                4.0,
+            )
+            self.assertIn(
+                "below_1_symbol_rate",
+                spectra["active"]["cf32_complex_iqest"]["symbol_rate_bands"],
+            )
+
+    def test_estimator_spectrum_finds_complex_tone_and_conserves_power(self):
+        count = 1024
+        rate = 1024.0
+        frequency = 37.0
+        n = np.arange(count)
+        signal = 0.25 - 0.5j + 2.0 * np.exp(2j * np.pi * frequency * n / rate)
+        result = estimator_spectrum(signal, rate, symbol_rate_hz=32.0)
+        self.assertAlmostEqual(result["sample_mean"]["i"], 0.25, places=12)
+        self.assertAlmostEqual(result["sample_mean"]["q"], -0.5, places=12)
+        self.assertAlmostEqual(result["mean_removed_power"], 4.0, places=12)
+        self.assertAlmostEqual(result["periodogram_integrated_power"], 4.0, places=10)
+        self.assertEqual(result["power_units"], "input sample units squared")
+        self.assertEqual(result["peak_non_dc_frequency_hz"], frequency)
+        self.assertAlmostEqual(result["frequency_resolution_hz"], 1.0)
+        generated = estimator_spectrum((value for value in signal), rate)
+        self.assertEqual(generated["peak_non_dc_frequency_hz"], frequency)
+        band_power = sum(
+            band["integrated_power"]
+            for band in result["symbol_rate_bands"].values()
+        )
+        self.assertAlmostEqual(band_power, result["periodogram_integrated_power"], places=12)
+
+    def test_estimator_spectrum_handles_constant_and_rejects_invalid_input(self):
+        constant = estimator_spectrum(np.full(64, 3.0), 100.0)
+        self.assertIsNone(constant["peak_non_dc_frequency_hz"])
+        self.assertEqual(constant["mean_removed_power"], 0.0)
+        for samples, rate, symbol_rate in (
+                (np.ones(15), 100.0, None),
+                (np.ones(32), 0.0, None),
+                (np.full(32, np.nan), 100.0, None),
+                (np.ones(32), 100.0, 0.0)):
+            with self.subTest(rate=rate, symbol_rate=symbol_rate), self.assertRaises(ValueError):
+                estimator_spectrum(samples, rate, symbol_rate)
+
     def test_symbol_level_measurement_uses_nonintegral_sample_timing(self):
         rate = 1103.7
         duration = 0.0304
