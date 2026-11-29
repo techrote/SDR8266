@@ -1,4 +1,4 @@
-# Bounded ESP8266 fixed-waveform specimen 0.1.16
+# Bounded ESP8266 fixed-waveform specimen 0.1.18
 
 This independent ESP8266 candidate keeps its radio off at reset. Physical
 operation requires an explicit arm command and one explicit start command. It
@@ -50,6 +50,18 @@ automatically. The five-second arm expires, and `TX STOP` / `TX ESTOP` request
 the same early shutdown sequence.
 
 The four-pulse toneburst retains its separate 100 ms hard stop.
+
+TX 0.1.17 added the read-only `TX GATE?` query. TX 0.1.18 adds the explicit
+`TX START RAWBURST_WINDOW` command for finite raw-I/Q receiver experiments.
+It opens one 30 ms tone-gate pulse with an independent 100 ms SDK gate deadline;
+startup remains radio-off and the command requires the ordinary explicit arm.
+The compact `TG <tx-active> <gate-readback> <pulse-index> <remaining-us>`
+response reads the tone-gate register and reports the remaining pulse time.
+The host requires an active gate and at least 2.5 ms of conservative remaining
+margin after the status response before requesting CAP20. A failed check sends
+the existing source emergency stop. This reports the measured register state
+at the query moment and host event timing; it does not timestamp the receiver's
+exact internal sample trigger.
 
 The host decoder searches a bounded symbol-clock range, requires the fixed
 preamble, allows at most one measured sync-bit error, and then validates the

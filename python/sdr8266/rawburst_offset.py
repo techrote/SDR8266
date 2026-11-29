@@ -425,3 +425,217 @@ def analyze_receiver_lo_offset_scan(
             "sensitivity, bandwidth, continuous-capture or compliance evidence."
         ),
     }
+
+
+def analyze_fixed_tx_receiver_lo_scan(
+    receipt_paths: Iterable[Path], sample_rate_hz: float, *,
+    expected_source_offset_units: int,
+    expected_receiver_offsets_units: Iterable[int],
+    receiver_offset_sequence: Iterable[int],
+    minimum_repeats: int = 12,
+) -> dict[str, Any]:
+    """Compare CAP20 phase-slope spread at fixed TX and interleaved RX offsets.
+
+    This is a diagnostic of the near-DC hypothesis, not a calibrated tuning
+    result. The expected plan has two symmetric near-DC conditions and one
+    farther condition, with one capture at each condition per balanced block.
+    """
+    if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
+        raise ValueError("sample_rate_hz must be finite and positive")
+    if (not isinstance(expected_source_offset_units, int) or
+            isinstance(expected_source_offset_units, bool) or
+            abs(expected_source_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError("fixed source PLL offset must be within -12..12 units")
+    if (not isinstance(minimum_repeats, int) or isinstance(minimum_repeats, bool)
+            or minimum_repeats < 2):
+        raise ValueError("minimum_repeats must be an integer of at least two")
+    paths = list(receipt_paths)
+
+    receiver_offsets = list(expected_receiver_offsets_units)
+    sequence = list(receiver_offset_sequence)
+    if (len(receiver_offsets) != 3 or len(set(receiver_offsets)) != 3 or
+            any(not isinstance(value, int) or isinstance(value, bool) or
+                abs(value) > MAX_RX_PLL_OFFSET_UNITS for value in receiver_offsets)):
+        raise ValueError("exactly three unique RX PLL settings within -12..12 are required")
+    relative_units = {
+        value: expected_source_offset_units - value for value in receiver_offsets
+    }
+    distances = sorted(abs(value) for value in relative_units.values())
+    if distances[0] == 0 or distances[0] != distances[1] or distances[2] <= distances[1]:
+        raise ValueError("RX settings must define two symmetric near offsets and one farther control")
+    if (not sequence or any(not isinstance(value, int) or isinstance(value, bool)
+                            or value not in receiver_offsets for value in sequence)):
+        raise ValueError("receiver offset sequence contains an unexpected setting")
+    if len(sequence) != len(paths):
+        raise ValueError("receiver offset sequence length must match the capture receipt count")
+    if len(sequence) % len(receiver_offsets):
+        raise ValueError("receiver offset sequence must contain complete balanced blocks")
+    for index in range(0, len(sequence), len(receiver_offsets)):
+        if set(sequence[index:index + len(receiver_offsets)]) != set(receiver_offsets):
+            raise ValueError("each interleaved block must contain every RX setting exactly once")
+    if len(sequence) // len(receiver_offsets) < minimum_repeats:
+        raise ValueError("receiver offset sequence has fewer than the required repeats")
+
+    captures: list[dict[str, Any]] = []
+    by_receiver: dict[int, list[dict[str, Any]]] = {value: [] for value in receiver_offsets}
+    seen_receipt_paths: set[Path] = set()
+    for index, (path, expected_rx_offset) in enumerate(zip(paths, sequence), start=1):
+        receipt_path = Path(path).resolve()
+        if receipt_path in seen_receipt_paths:
+            raise ValueError(f"duplicate capture receipt supplied: {receipt_path.name}")
+        seen_receipt_paths.add(receipt_path)
+        loaded, _identity = _load_capture(receipt_path)
+        if loaded["offset"] != expected_source_offset_units:
+            raise ValueError(f"unexpected TX setting in {receipt_path.name}")
+        if loaded["receiver_offset"] != expected_rx_offset:
+            raise ValueError(f"unexpected RX setting in ordered capture {index}: {receipt_path.name}")
+        estimate = estimate_phase_slope(loaded["iq"])
+        relative = expected_source_offset_units - expected_rx_offset
+        row = {
+            "sequence_index": index,
+            "receipt_file": _portable_path(loaded["receipt_path"]),
+            "payload_file": _portable_path(loaded["payload_path"]),
+            "payload_sha256": loaded["receipt"]["payload_sha256"],
+            "sample_count": estimate["sample_count"],
+            "source_pll_offset_units_requested": expected_source_offset_units,
+            "receiver_pll_offset_units_requested": expected_rx_offset,
+            "relative_tx_to_rx_pll_offset_units_requested": relative,
+            "relative_offset_hz_at_nominal_unit_scale": relative * RX_PLL_OFFSET_UNIT_HZ,
+            "relative_offset_hz_is_calibrated": False,
+            "phase_slope_cycles_per_sample": estimate["phase_slope_cycles_per_sample"],
+            "phase_cycles_across_capture_at_user_rate": (
+                estimate["phase_slope_cycles_per_sample"] * estimate["sample_count"]
+            ),
+            "phase_slope_hz_at_user_rate": (
+                estimate["phase_slope_cycles_per_sample"] * sample_rate_hz
+            ),
+            "lag1_coherence": estimate["lag1_coherence"],
+            "dc_magnitude_relative": estimate["dc_magnitude_relative"],
+            "centered_rms_relative": estimate["centered_rms_relative"],
+        }
+        captures.append(row)
+        by_receiver[expected_rx_offset].append(row)
+
+    groups: dict[str, dict[str, Any]] = {}
+    medians: dict[int, float] = {}
+    deviations: dict[int, np.ndarray] = {}
+    for receiver_offset in receiver_offsets:
+        rows = by_receiver[receiver_offset]
+        slopes = np.asarray([row["phase_slope_cycles_per_sample"] for row in rows],
+                            dtype=np.float64)
+        coherences = np.asarray([row["lag1_coherence"] for row in rows], dtype=np.float64)
+        median_slope = float(np.median(slopes))
+        mad = float(np.median(np.abs(slopes - median_slope)))
+        signs = np.sign(slopes).astype(int)
+        median_sign = int(np.sign(median_slope))
+        sign_reversals = (int(np.count_nonzero(signs != median_sign))
+                          if median_sign else int(np.count_nonzero(signs)))
+        sign_consistency = (float(max(np.count_nonzero(signs > 0),
+                                      np.count_nonzero(signs < 0)) / len(signs))
+                            if len(signs) else 0.0)
+        medians[receiver_offset] = median_slope
+        deviations[receiver_offset] = np.abs(slopes - median_slope)
+        groups[str(receiver_offset)] = {
+            "capture_count": len(rows),
+            "relative_tx_to_rx_pll_offset_units_requested": relative_units[receiver_offset],
+            "median_phase_slope_cycles_per_sample": median_slope,
+            "median_phase_cycles_across_capture_at_user_rate": float(
+                np.median([row["phase_cycles_across_capture_at_user_rate"] for row in rows])
+            ),
+            "minimum_phase_slope_cycles_per_sample": float(np.min(slopes)),
+            "maximum_phase_slope_cycles_per_sample": float(np.max(slopes)),
+            "median_absolute_deviation_cycles_per_sample": mad,
+            "sign_reversals_from_group_median": sign_reversals,
+            "dominant_sign_fraction": sign_consistency,
+            "minimum_lag1_coherence": float(np.min(coherences)),
+            "median_lag1_coherence": float(np.median(coherences)),
+        }
+
+    closest_distance = distances[0]
+    near_offsets = [value for value in receiver_offsets
+                    if abs(relative_units[value]) == closest_distance]
+    far_offset = next(value for value in receiver_offsets
+                      if abs(relative_units[value]) == distances[2])
+    far_mad = groups[str(far_offset)]["median_absolute_deviation_cycles_per_sample"]
+    spread_comparisons: dict[str, dict[str, Any]] = {}
+    block_count = len(sequence) // len(receiver_offsets)
+    for receiver_offset in near_offsets:
+        near_mad = groups[str(receiver_offset)]["median_absolute_deviation_cycles_per_sample"]
+        ratio = (float(near_mad / far_mad) if far_mad > 0.0 else
+                 (1.0 if near_mad == 0.0 else None))
+        block_wins = 0
+        for block_index in range(block_count):
+            absolute_index = block_index * len(receiver_offsets)
+            block_offsets = sequence[absolute_index:absolute_index + len(receiver_offsets)]
+            block_wins += (deviations[receiver_offset][block_index] >
+                           deviations[far_offset][block_index])
+        spread_comparisons[str(receiver_offset)] = {
+            "relative_offset_units_requested": relative_units[receiver_offset],
+            "mad_to_far_control_ratio": ratio,
+            "near_mad_exceeds_far_mad": near_mad > far_mad,
+            "blocks_with_greater_absolute_deviation_than_far": int(block_wins),
+            "fraction_of_balanced_blocks_with_greater_deviation": float(block_wins / block_count),
+        }
+
+    complete = all(len(by_receiver[value]) >= minimum_repeats for value in receiver_offsets)
+    coherent = bool(captures) and all(row["lag1_coherence"] >= _MIN_LAG1_COHERENCE
+                                      for row in captures)
+    far_sign_threshold = (minimum_repeats - 1.0) / minimum_repeats
+    far_stable = groups[str(far_offset)]["dominant_sign_fraction"] >= far_sign_threshold
+    supported = (complete and coherent and far_stable and all(
+        (comparison["mad_to_far_control_ratio"] is None or
+         comparison["mad_to_far_control_ratio"] >= 3.0) and
+        comparison["fraction_of_balanced_blocks_with_greater_deviation"] >= (2.0 / 3.0)
+        for comparison in spread_comparisons.values()))
+    not_observed = (complete and coherent and far_stable and all(
+        comparison["mad_to_far_control_ratio"] is not None and
+        comparison["mad_to_far_control_ratio"] <= 1.5 and
+        groups[receiver]["sign_reversals_from_group_median"] <= 1 and
+        comparison["fraction_of_balanced_blocks_with_greater_deviation"] < 0.5
+        for receiver, comparison in spread_comparisons.items()))
+    hypothesis_result = (
+        "SUPPORTED" if supported else
+        "NOT_OBSERVED_IN_THIS_TEST" if not_observed else
+        "INCONCLUSIVE"
+    )
+    return {
+        "mission": "SDR8266-RX-001",
+        "claim_class": "NATIVE-EXECUTED",
+        "input_claim_class": "PHYSICAL",
+        "result": "INCONCLUSIVE",
+        "hypothesis": "near-DC relative offsets increase finite-record phase-slope spread",
+        "hypothesis_result": hypothesis_result,
+        "analysis": "fixed requested TX offset; interleaved RX-offset groups; mean-removed lag-one phase",
+        "source_pll_offset_units_requested": expected_source_offset_units,
+        "receiver_pll_offsets_units_requested": receiver_offsets,
+        "relative_tx_to_rx_pll_offsets_units_requested": {
+            str(value): relative_units[value] for value in receiver_offsets
+        },
+        "minimum_repeats_per_rx_setting": minimum_repeats,
+        "balanced_block_count": block_count,
+        "groups": groups,
+        "near_dc_spread_comparison": {
+            "near_receiver_offsets_units_requested": near_offsets,
+            "far_control_receiver_offset_units_requested": far_offset,
+            "far_control_dominant_sign_fraction": groups[str(far_offset)]["dominant_sign_fraction"],
+            "comparisons": spread_comparisons,
+        },
+        "captures": captures,
+        "minimum_lag1_coherence": min((row["lag1_coherence"] for row in captures), default=None),
+        "sample_rate_hz_user_supplied": float(sample_rate_hz),
+        "sample_rate_is_physical_measurement": False,
+        "thresholds": {
+            "minimum_lag1_coherence_for_diagnostic_eligibility": _MIN_LAG1_COHERENCE,
+            "minimum_repeats_per_rx_setting": minimum_repeats,
+            "far_control_minimum_dominant_sign_fraction": far_sign_threshold,
+            "near_to_far_mad_ratio_for_support": 3.0,
+            "near_deviation_exceeds_far_fraction_for_support": 2.0 / 3.0,
+            "near_to_far_mad_ratio_for_not_observed": 1.5,
+        },
+        "scope": (
+            "Diagnostic evidence about sample-domain phase-slope spread at requested relative TX/RX settings. "
+            "RX PLL requests have no synthesizer readback, TX PLL settings are uncalibrated, and the supplied "
+            "40 MS/s replay rate is not a physical measurement. This cannot establish absolute frequency, RF "
+            "power, sensitivity, bandwidth, continuous capture or compliance."
+        ),
+    }

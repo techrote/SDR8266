@@ -28,7 +28,7 @@ def _bounded_int(minimum: int, maximum: int):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, help="explicit COM port, e.g. COM21")
-    parser.add_argument("--source-port", help="peer ESP8266 COM port running fixed TX 0.1.16")
+    parser.add_argument("--source-port", help="peer ESP8266 COM port running fixed TX 0.1.18")
     parser.add_argument(
         "--source-pll-offset-units", type=_bounded_int(-12, 12), metavar="-12..12", default=0,
         help="bounded nominal TX offset; requires --source-port; not frequency calibrated",

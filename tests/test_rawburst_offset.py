@@ -13,9 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from sdr8266.rawburst_offset import (
     analyze_offset_receipts,
+    analyze_fixed_tx_receiver_lo_scan,
     analyze_receiver_lo_offset_scan,
     estimate_phase_slope,
 )
+from tools.run_rawburst_fixedtx_rxlo_scan import RECEIVER_OFFSET_SEQUENCE
 
 
 def _pack_cap20(iq: np.ndarray) -> bytes:
@@ -242,6 +244,53 @@ class RawBurstOffsetTests(unittest.TestCase):
                     expected_receiver_offset_units=12,
                     expected_source_offsets_units=offsets,
                     minimum_repeats=1)
+
+    def test_fixed_tx_rxlo_scan_detects_repeated_near_dc_spread(self) -> None:
+        sample_rate = 40_000_000.0
+        samples = np.arange(2048)
+        unit = 976.5625 / sample_rate
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipts = []
+            repeats_by_rx = {12: 0, 0: 0, -12: 0}
+            for index, receiver_offset in enumerate(RECEIVER_OFFSET_SEQUENCE):
+                repeat = repeats_by_rx[receiver_offset]
+                repeats_by_rx[receiver_offset] += 1
+                relative = 6 - receiver_offset
+                jitter = (
+                    (0.00020 if repeat % 2 == 0 else -0.00020)
+                    if abs(relative) == 6 else
+                    (0.000005 if repeat % 2 == 0 else -0.000005)
+                )
+                cycles = relative * unit + jitter
+                iq = 0.55 * np.exp(2j * np.pi * cycles * samples) + (0.2 + 0.12j)
+                receipts.append(_capture_receipt(
+                    root, f"fixedtx-{index:02d}", 6, iq, receiver_offset))
+            report = analyze_fixed_tx_receiver_lo_scan(
+                receipts, sample_rate,
+                expected_source_offset_units=6,
+                expected_receiver_offsets_units=(12, 0, -12),
+                receiver_offset_sequence=RECEIVER_OFFSET_SEQUENCE,
+                minimum_repeats=12)
+        self.assertEqual(report["result"], "INCONCLUSIVE")
+        self.assertEqual(report["hypothesis_result"], "SUPPORTED")
+        self.assertEqual(report["balanced_block_count"], 12)
+        self.assertEqual(report["near_dc_spread_comparison"]["far_control_receiver_offset_units_requested"], -12)
+        self.assertTrue(all(
+            row["mad_to_far_control_ratio"] >= 3.0
+            for row in report["near_dc_spread_comparison"]["comparisons"].values()
+        ))
+
+    def test_fixed_tx_rxlo_scan_rejects_unbalanced_blocks(self) -> None:
+        sequence = list(RECEIVER_OFFSET_SEQUENCE)
+        sequence[1] = 12
+        with self.assertRaisesRegex(ValueError, "interleaved block"):
+            analyze_fixed_tx_receiver_lo_scan(
+                [Path("not-read")] * len(sequence), 40_000_000.0,
+                expected_source_offset_units=6,
+                expected_receiver_offsets_units=(12, 0, -12),
+                receiver_offset_sequence=sequence,
+                minimum_repeats=12)
 
     def test_capture_hash_mismatch_is_rejected(self) -> None:
         iq = 0.4 * np.exp(2j * np.pi * 0.001 * np.arange(2048))

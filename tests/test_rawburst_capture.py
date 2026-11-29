@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import time
 import unittest
 import zlib
 from pathlib import Path
@@ -67,6 +68,9 @@ class FakeSerial:
             self.buffer.extend(self.payload)
             self.buffer.extend(self.end)
         elif data == b"OFF\n":
+            if self.receiver_offset:
+                self.receiver_offset = 0
+                self.center_restore_issued = True
             self.buffer.extend(b"OFF ok\n")
         return len(data)
 
@@ -90,11 +94,14 @@ class FakeSerial:
 
 
 class FakeToneburstSerial:
-    def __init__(self, offset: int, *, restore_offset: bool = True) -> None:
+    def __init__(self, offset: int, *, restore_offset: bool = True,
+                 gate_line: bytes = b"TG 1 1 0 28000\n") -> None:
         self.offset = offset
         self.restore_offset = restore_offset
+        self.gate_line = gate_line
         self.buffer = bytearray()
         self.commands: list[bytes] = []
+        self.pending_stop = b""
 
     def reset_input_buffer(self) -> None:
         self.buffer.clear()
@@ -104,9 +111,10 @@ class FakeToneburstSerial:
         if data == b"INFO\n":
             info = {
                 "type": "hello" if len(self.commands) == 1 else "info",
-                "firmware": "sdr8266-tx-fixed-2412", "version": "0.1.16",
+                "firmware": "sdr8266-tx-fixed-2412", "version": "0.1.18",
                 "protocol": 1, "chip": "ESP8266EX", "cpu_mhz": 80,
                 "flash_bytes": 4194304, "heap_free": 47000,
+                "capabilities": "fixed-toneburst,rawburst-window,fixed-ask-frame-profiles-0-1-2",
                 "radio": "off", "channel": 0, "center_mhz": 0,
                 "ask": 63, "apwr_code": 32,
                 "tx_pll_offset_supported": True, "tx_pll_offset_max_units": 12,
@@ -124,30 +132,37 @@ class FakeToneburstSerial:
                 "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
                 f"arm_ms=5000 radio=armed{suffix}\n"
             ).encode())
-        elif data == b"TX START\n":
+        elif data == b"TX START RAWBURST_WINDOW\n":
             suffix = "" if self.offset == 0 else f" pll_offset_units={self.offset}"
             started = (
-                "TX_STARTING pattern=4x10ms-on/10ms-off sdk_timer_gate_deadline_ms=100 "
+                "TX_STARTING mode=rawburst-window pulse_ms=30 sdk_timer_gate_deadline_ms=100 "
                 "channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32"
                 f"{suffix} analog_scale_return_code=32 measured_rf_power=false\n"
             )
             stopped = (
-                "TX_STOPPED reason=pattern-complete radio=off shutdown_checks_passed=1 "
+                "TX_STOPPED reason=rawburst-window-complete radio=off shutdown_checks_passed=1 "
                 "gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 "
                 "wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false "
-                "previous_active=1 previous_gate_active=0 tx_mode=toneburst "
+                "previous_active=1 previous_gate_active=0 tx_mode=rawburst-window "
                 f"previous_pll_offset_units={self.offset} "
                 f"pll_offset_center_restore_issued={int(self.restore_offset)}\n"
             )
             self.buffer.extend(started.encode())
-            self.buffer.extend(stopped.encode())
+            self.pending_stop = stopped.encode()
+        elif data == b"TX GATE?\n":
+            self.buffer.extend(self.gate_line)
         return len(data)
 
     def readline(self) -> bytes:
         try:
             end = self.buffer.index(10) + 1
         except ValueError:
-            return b""
+            if self.pending_stop:
+                self.buffer.extend(self.pending_stop)
+                self.pending_stop = b""
+                end = self.buffer.index(10) + 1
+            else:
+                return b""
         line = bytes(self.buffer[:end])
         del self.buffer[:end]
         return line
@@ -188,12 +203,25 @@ class RawBurstCaptureTests(unittest.TestCase):
                 fake, Path(temp) / "capture.cap20", channel=1, sample_count=5,
                 sample_rate_hz=40_000_000, source_label="board-b-owned-fixture",
                 source_start=lambda: events.append("start") or {"ack": "started"},
+                source_capture_guard=lambda: events.append("guard") or {
+                    "tx_active_readback": True,
+                    "tone_gate_register_readback": True,
+                    "remaining_us_lower_bound_at_host_reply": 5000,
+                    "_host_reply_monotonic_ns": time.perf_counter_ns(),
+                },
                 source_finish=lambda: events.append("finish") or {"ack": "stopped"},
                 source_abort=lambda: events.append("abort"),
                 receiver_pll_offset_units=12)
-            self.assertEqual(events, ["start", "finish"])
+            self.assertEqual(events, ["start", "guard", "finish"])
             self.assertEqual(receipt["source_control"]["start"]["ack"], "started")
             self.assertEqual(receipt["source_control"]["finish"]["ack"], "stopped")
+            self.assertTrue(receipt["source_control"]["capture_gate_check"][
+                "tone_gate_register_readback"])
+            self.assertNotIn("_host_reply_monotonic_ns",
+                             receipt["source_control"]["capture_gate_check"])
+            self.assertGreaterEqual(receipt["source_control"]["capture_timing"][
+                "gate_readback_reply_to_cap20_write_ms"], 0.0)
+            self.assertIn(b"CAP20 5\n", fake.commands)
             self.assertEqual(receipt["receiver_pll_offset_units_requested"], 12)
             self.assertTrue(receipt["receiver_pll_center_restore_issued"])
             self.assertFalse(receipt["receiver_pll_offset_hardware_readback"])
@@ -218,15 +246,67 @@ class RawBurstCaptureTests(unittest.TestCase):
                     receiver_pll_offset_units=12)
             self.assertIn(b"OFF\n", fake.commands)
 
-    def test_offset_toneburst_requires_center_restore_readback(self) -> None:
+    def test_offset_capture_window_requires_center_restore_readback(self) -> None:
         fake = FakeToneburstSerial(-12)
         peer = FixedToneburstPeer(fake, -12)
         peer.preflight()
         started = peer.start()
         self.assertIn(b"TX ARM LOW_POWER_ISM_2412 OFFSET -12\n", fake.commands)
+        self.assertIn(b"TX START RAWBURST_WINDOW\n", fake.commands)
         self.assertEqual(started["source_pll_offset_units_requested"], -12)
         finished = peer.finish()
         self.assertTrue(finished["pll_offset_center_restore_verified"])
+
+    def test_capture_window_gate_readback_passes_with_active_pulse_margin(self) -> None:
+        fake = FakeToneburstSerial(-12)
+        peer = FixedToneburstPeer(fake, -12)
+        peer.preflight()
+        peer.start()
+        guard = peer.verify_capture_gate()
+        self.assertTrue(guard["tx_active_readback"])
+        self.assertTrue(guard["tone_gate_register_readback"])
+        self.assertEqual(guard["pulse_index"], 0)
+        self.assertEqual(guard["remaining_us_at_firmware_readback"], 28000)
+        self.assertGreaterEqual(guard["remaining_us_lower_bound_at_host_reply"], 2500)
+        self.assertGreater(guard["_host_reply_monotonic_ns"], 0)
+        self.assertTrue(peer.finish()["shutdown_checks_passed"])
+
+    def test_capture_window_gate_readback_rejects_stale_or_inactive_states(self) -> None:
+        for gate_line in (b"TG 0 1 0 28000\n", b"TG 1 0 0 28000\n",
+                          b"TG 1 1 1 28000\n", b"TG 1 1 0 1000\n"):
+            with self.subTest(gate_line=gate_line):
+                fake = FakeToneburstSerial(0, gate_line=gate_line)
+                peer = FixedToneburstPeer(fake)
+                peer.preflight()
+                peer.start()
+                with self.assertRaisesRegex(RuntimeError, "active-pulse capture margin"):
+                    peer.verify_capture_gate()
+
+    def test_capture_guard_failure_requests_receiver_off_and_source_abort(self) -> None:
+        fake = FakeSerial(self.payload)
+        aborted: list[bool] = []
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(RuntimeError, "gate readback failed") as caught:
+                capture_on_serial(
+                    fake, Path(temp) / "capture.cap20", channel=1,
+                    sample_count=5, sample_rate_hz=40_000_000,
+                    source_label="owned-source",
+                    source_start=lambda: {"ack": "started"},
+                    source_capture_guard=lambda: (_ for _ in ()).throw(
+                        RuntimeError("gate readback failed")),
+                    source_abort=lambda: aborted.append(True) or {
+                        "radio_off_verified": True,
+                        "pll_offset_center_restore_verified": True,
+                    },
+                    receiver_pll_offset_units=12)
+        self.assertIn(b"OFF\n", fake.commands)
+        self.assertIn(b"INFO?\n", fake.commands)
+        self.assertEqual(aborted, [True])
+        self.assertNotIn(b"CAP20 5\n", fake.commands)
+        recovery = caught.exception.capture_recovery
+        self.assertTrue(recovery["receiver"]["radio_off_verified"])
+        self.assertTrue(recovery["receiver"]["pll_center_verified"])
+        self.assertTrue(recovery["source"]["radio_off_verified"])
 
     def test_offset_toneburst_fails_closed_without_center_restore(self) -> None:
         fake = FakeToneburstSerial(12, restore_offset=False)

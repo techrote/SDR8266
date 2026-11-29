@@ -180,6 +180,8 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.14"),
                 ("sdr8266-tx-fixed-2412", "0.1.15"),
                 ("sdr8266-tx-fixed-2412", "0.1.16"),
+                ("sdr8266-tx-fixed-2412", "0.1.17"),
+                ("sdr8266-tx-fixed-2412", "0.1.18"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -199,6 +201,8 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
             ("sdr8266-tx-fixed-2412", "0.1.14"),
             ("sdr8266-tx-fixed-2412", "0.1.15"),
             ("sdr8266-tx-fixed-2412", "0.1.16"),
+            ("sdr8266-tx-fixed-2412", "0.1.17"),
+            ("sdr8266-tx-fixed-2412", "0.1.18"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
@@ -986,7 +990,7 @@ def capture_custom_ask_frame(
             start_prefix = _ASK_START_PREFIX
         elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.15"):
             if frame_profile_id != 0:
-                raise RuntimeError("ASK frame profiles 1 and 2 require TX firmware 0.1.16")
+                raise RuntimeError("ASK frame profiles 1 and 2 require TX firmware 0.1.16+")
             if "fixed-ask-frame" not in capabilities:
                 raise RuntimeError("TX fixed-waveform firmware 0.1.15 does not advertise fixed-ask-frame")
             frame_modulation = "ASK"
@@ -994,10 +998,14 @@ def capture_custom_ask_frame(
             start_command = _ASK_LEVEL_START_COMMAND
             start_prefix = _ASK_LEVEL_START_PREFIX
             completion_profile_id = None
-        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.16"):
+        elif tx_identity in {
+            ("sdr8266-tx-fixed-2412", "0.1.16"),
+            ("sdr8266-tx-fixed-2412", "0.1.17"),
+            ("sdr8266-tx-fixed-2412", "0.1.18"),
+        }:
             required_capabilities = {"fixed-ask-frame", "fixed-ask-frame-profiles-0-1-2"}
             if not required_capabilities.issubset(capabilities):
-                raise RuntimeError("TX fixed-waveform firmware 0.1.16 does not advertise all fixed ASK profiles")
+                raise RuntimeError("TX fixed-waveform firmware 0.1.16+ does not advertise all fixed ASK profiles")
             frame_modulation = "ASK"
             frame_tx_mode = "fixed-ask-frame"
             start_command = (
@@ -1015,9 +1023,13 @@ def capture_custom_ask_frame(
         else:
             raise RuntimeError(
                 "fixed frame experiment requires supported TX 0.1.11/0.1.12 OOK, "
-                "TX 0.1.14 fixed-ook-frame, TX 0.1.15 profile-0 ASK, or TX 0.1.16 fixed ASK profiles"
+                "TX 0.1.14 fixed-ook-frame, TX 0.1.15 profile-0 ASK, or TX 0.1.16+ fixed ASK profiles"
             )
-        if tx_identity != ("sdr8266-tx-fixed-2412", "0.1.16"):
+        if tx_identity not in {
+            ("sdr8266-tx-fixed-2412", "0.1.16"),
+            ("sdr8266-tx-fixed-2412", "0.1.17"),
+            ("sdr8266-tx-fixed-2412", "0.1.18"),
+        }:
             completion_profile_id = None
         if frame_profile_id != 0 and frame_modulation != "ASK":
             raise RuntimeError("nonzero ASK profiles are unavailable in legacy OOK firmware")
