@@ -368,3 +368,18 @@ Reproduce the checked-in fixture without hardware:
 With an 80 MHz modeled CPU, 250 k estimator windows/s, D=256, requested IF 100 kHz (PLL −102 steps, realized 99,609.375 Hz), a deterministic ±2-cycle interval perturbation, and a counter starting close to `0xffffffff`, the model produces 1,464 CF32 samples at 976.5625 samples/s. The fixed profile `55 d3 01 a5 f5` decodes exactly with zero sync errors and valid CRC. A synthetic residual-frequency error of 40 kHz is a negative control and produces no frame decode. The test does cross the 32-bit cycle-counter wrap.
 
 The [CF32 file](../evidence/offline/lowif-model-profile0-100k-d256.cf32), [format sidecar](../evidence/offline/lowif-model-profile0-100k-d256.cf32.json), and [hash-bearing simulation receipt](../evidence/offline/lowif-model-profile0-100k-d256.simulation.json) are **DERIVED/SIMULATED**. Input carrier, mark/space amplitudes, DC values and noise are synthetic arbitrary estimator codes. This confirms that the modeled digital sequence and current fixed-frame decoder interoperate; it does not explain the failed physical captures or qualify RF acquisition.
+
+## Archived low-IF spectrum comparison — 2026-11-29
+
+The [comparison tool](../tools/compare_lowif_model_spectra.py) verifies the model receipt and CF32 bytes, then rechecks the paired-analysis receipt, link receipt, active/off capture receipts, CF32 files and sidecars for the two RX 0.1.15 fixed-gain pairs and two AGC pairs. It applies the same two-sided FFT procedure to the complex records and magnitude envelope: arithmetic-mean removal, symmetric Hann window, then the fraction of periodogram energy at `|f| <= 1 × 33.3333 Hz` and `|f| > 4 × 33.3333 Hz`. The middle band remains in the denominator. The receipt is [here](../evidence/offline/lowif-model-vs-physical-spectra-20261129.json).
+
+For magnitude, the synthetic model has 92.3% of its centered periodogram energy in the low band and 1.2% above four times the symbol rate. The four physical active captures have a median 10.9% in the low band (range 8.0–18.5%) and 64.6% in the high band (54.6–74.0%). Their paired radio-off captures have medians 13.6% low and 57.7% high. Active-minus-off low-band fractions range from −3.38 to +0.48 percentage points, with median −1.46 points; the active-minus-off high-band fractions are positive in all four pairs (median +6.90 points, range +1.75 to +13.67 points).
+
+This is an exploratory **DESCRIPTIVE_ONLY** result, not a pre-registered physical gate. The physical sample records are 4,096 samples each and the synthetic capture is 1,464 samples; normalized fractions do not remove the effects of different observation durations or unmodeled analog/noise paths. Two pairs per gain setting are too few to infer a stable distribution. High-band energy also appears in the radio-off controls, so its presence cannot be attributed solely to the owned source. The comparison narrows the next question to whether repeated, independently timed active captures add a repeatable low-band envelope component; it does not identify the hardware failure cause. Direct physical low-IF reception remains **INCONCLUSIVE**.
+
+Reproduce to a new receipt path (the tool will not overwrite an existing file):
+
+```powershell
+.\.venv\Scripts\python.exe tools\compare_lowif_model_spectra.py `
+  --output evidence\offline\lowif-model-vs-physical-spectra-reproduced.json
+```

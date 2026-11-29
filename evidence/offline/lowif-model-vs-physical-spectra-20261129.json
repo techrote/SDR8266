@@ -1,0 +1,497 @@
+{
+  "claim_class": "OFFLINE-ANALYSIS",
+  "hardware_accessed": false,
+  "interpretation": "The model concentrates magnitude variation in the low band, while the archived physical captures and their radio-off controls have substantially more high-band energy. Active low-band changes are not directionally consistent across the four pairs. This supports further receiver-path discrimination, but does not identify a physical failure cause or justify a decoder/firmware change.",
+  "limitations": [
+    "the synthetic estimator codes and amplitudes are arbitrary and do not model ESP8266 analog RF noise",
+    "physical data are two repeated pairs per gain profile, not a randomized or independently calibrated study",
+    "the band fractions describe estimator-output sequences, not RF bandwidth, sensitivity or received power",
+    "this exploratory comparison selected fixed bands from the known nominal symbol rate and is not a pre-registered physical gate",
+    "positive high-band active-minus-off differences do not identify whether the source, ambient RF, estimator or acquisition timing caused them"
+  ],
+  "method": {
+    "bands": "low: |f| <= 1x nominal ASK symbol rate; high: |f| > 4x nominal ASK symbol rate; other bins are retained in the denominator",
+    "nominal_symbol_rate_hz": 33.333333333333336,
+    "periodogram": "two-sided FFT power after arithmetic-mean removal and symmetric np.hanning window",
+    "samples_compared": "complex CF32 and its magnitude envelope, summarized separately",
+    "threshold_or_pass_gate": null
+  },
+  "model": {
+    "claim_class": "DERIVED/SIMULATED",
+    "hardware_accessed": false,
+    "metadata_file": "evidence/offline/lowif-model-profile0-100k-d256.cf32.json",
+    "metadata_sha256": "BA351103D97AE489C711F23B0641735234554CD41CD1D6CA90C5AB2A8865B778",
+    "radio_emission": false,
+    "sample_file": "evidence/offline/lowif-model-profile0-100k-d256.cf32",
+    "sample_sha256": "44793CDF00954A4B3E05546B546893C585BA3882C1DB4514F911BAD88D5B17CE",
+    "simulation_receipt": "evidence/offline/lowif-model-profile0-100k-d256.simulation.json",
+    "simulation_receipt_sha256": "70CEA5726505DCE57C7EC09E4C36339F5C6B1F32CD55A80E16613D15EC6FAB4A",
+    "spectrum": {
+      "bands_hz": {
+        "high_strict_abs_greater_than": 133.33333333333334,
+        "low_inclusive": [
+          -33.333333333333336,
+          33.333333333333336
+        ]
+      },
+      "complex": {
+        "above_4x_symbol_fraction": 0.011580516065499287,
+        "below_1x_symbol_fraction": 0.9235519360925095,
+        "centered_rms": 0.11637323984095899
+      },
+      "fourier_spacing_hz": 0.667050887978142,
+      "magnitude": {
+        "above_4x_symbol_fraction": 0.011704004588897879,
+        "below_1x_symbol_fraction": 0.9227484822702345,
+        "centered_rms": 0.11258861862093113
+      },
+      "sample_count": 1464,
+      "sample_rate_hz": 976.5625,
+      "symbol_rate_hz": 33.333333333333336
+    }
+  },
+  "paired_magnitude_fraction_deltas": {
+    "above_4x_symbol": {
+      "count": 4,
+      "maximum": 0.13672659616766614,
+      "median": 0.06896696485084075,
+      "minimum": 0.01754279552844229,
+      "values": [
+        0.06896766670943999,
+        0.01754279552844229,
+        0.06896626299224151,
+        0.13672659616766614
+      ]
+    },
+    "active_low_band_delta_changes_sign": true,
+    "all_active_high_band_deltas_positive": true,
+    "below_1x_symbol": {
+      "count": 4,
+      "maximum": 0.004819430829622481,
+      "median": -0.014580243155296935,
+      "minimum": -0.03381002459578898,
+      "values": [
+        -0.02714486285267162,
+        -0.00201562345792225,
+        0.004819430829622481,
+        -0.03381002459578898
+      ]
+    }
+  },
+  "physical_pairs": [
+    {
+      "active": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-active-01.capture.json",
+          "capture_receipt_sha256": "35726C6F4785FA4D08B7AB4156E8A792C629C9D00B8F5376D11F12B2769357AC",
+          "firmware_version": "0.1.15",
+          "gain_profile": "sp8esa-rf0-vga0",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-active-01.cf32.json",
+          "metadata_sha256": "488D9220313E340DC2ADF08FBA752E06CD949A70817147157ACE7933C5153BDB",
+          "radio_state": "active source capture",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-active-01.cf32",
+          "sample_sha256": "09922AB72A583099F3C49315EA50EE1EF4519CB0D23DC4A8567FA4405999983E"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.6881069442399714,
+            "below_1x_symbol_fraction": 0.06500741378656857,
+            "centered_rms": 0.006985148393085075
+          },
+          "fourier_spacing_hz": 0.23994459391393014,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.6196528551387701,
+            "below_1x_symbol_fraction": 0.132119408881926,
+            "centered_rms": 0.00463426505068417
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 982.8130566714578,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      },
+      "active_minus_radio_off": {
+        "complex": {
+          "above_4x_symbol_fraction": 0.05439453316738019,
+          "below_1x_symbol_fraction": -0.021051816965766218
+        },
+        "magnitude": {
+          "above_4x_symbol_fraction": 0.06896766670943999,
+          "below_1x_symbol_fraction": -0.02714486285267162
+        }
+      },
+      "analysis_file": "evidence/offline/lowif-d256-profile0-rx0115-scaledcic-analysis-20261129T1407Z.json",
+      "analysis_sha256": "ACE029415016D59CC1C1EDEB2F9440B12FEA4C3E00023E554D916A1A925EADF4",
+      "comparison_label": "capture-pair-1",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "paired_link_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z.ask-link.json",
+      "paired_link_receipt_sha256": "B4A982B92605AA3ABA9799276DA3799FC96F7684D4A83AE8D5BC359ED32F387B",
+      "radio_off": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-baseline-01.capture.json",
+          "capture_receipt_sha256": "DFB81EC5B5B37704DD1D6F91DE1BE683EBBB5CACE908FE13D69B4318C0392D4F",
+          "firmware_version": "0.1.15",
+          "gain_profile": "sp8esa-rf0-vga0",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-baseline-01.cf32.json",
+          "metadata_sha256": "8BB9CFF5FE6A25304D46C2E398BF1A29E4126520829B600BA29F60E753442B13",
+          "radio_state": "off",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-baseline-01.cf32",
+          "sample_sha256": "12B9C1F3CE046DC31A24C67EA06E81160172BB6F1027C1D70A973E9156B4092E"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.6337124110725912,
+            "below_1x_symbol_fraction": 0.08605923075233479,
+            "centered_rms": 0.0048185279658479185
+          },
+          "fourier_spacing_hz": 0.2416516133821637,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.5506851884293301,
+            "below_1x_symbol_fraction": 0.15926427173459762,
+            "centered_rms": 0.00322477491256596
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 989.8050084133425,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      }
+    },
+    {
+      "active": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-active-02.capture.json",
+          "capture_receipt_sha256": "2D5C1FF0BA9D2ECBA172E3D2DCFFD61B0FA80D5887A60A5936B3E6E916E4B3F2",
+          "firmware_version": "0.1.15",
+          "gain_profile": "sp8esa-rf0-vga0",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-active-02.cf32.json",
+          "metadata_sha256": "3CE42FE2F88B19FBC509C9FAF64ECC0D1CDF76959A318E2D51094B1AD55A3AC1",
+          "radio_state": "active source capture",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-active-02.cf32",
+          "sample_sha256": "8974713123FF72D1C192D30E84EE8EC12781CB1B60BE9A8EB006066A0F7FB615"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.6092510837443171,
+            "below_1x_symbol_fraction": 0.10978334005560603,
+            "centered_rms": 0.007085819402005853
+          },
+          "fourier_spacing_hz": 0.23989449248305,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.5463663109528265,
+            "below_1x_symbol_fraction": 0.18521357465383909,
+            "centered_rms": 0.004637880507894734
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 982.6078412105728,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      },
+      "active_minus_radio_off": {
+        "complex": {
+          "above_4x_symbol_fraction": 0.027121091468047198,
+          "below_1x_symbol_fraction": 0.02225973100746842
+        },
+        "magnitude": {
+          "above_4x_symbol_fraction": 0.01754279552844229,
+          "below_1x_symbol_fraction": -0.00201562345792225
+        }
+      },
+      "analysis_file": "evidence/offline/lowif-d256-profile0-rx0115-scaledcic-analysis-20261129T1407Z.json",
+      "analysis_sha256": "ACE029415016D59CC1C1EDEB2F9440B12FEA4C3E00023E554D916A1A925EADF4",
+      "comparison_label": "capture-pair-2",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "paired_link_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z.ask-link.json",
+      "paired_link_receipt_sha256": "B4A982B92605AA3ABA9799276DA3799FC96F7684D4A83AE8D5BC359ED32F387B",
+      "radio_off": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-baseline-02.capture.json",
+          "capture_receipt_sha256": "8C4CAC025B4D113040F5682B4EF6C2923BC962D6A43EDCEE0BAC5583D41250AC",
+          "firmware_version": "0.1.15",
+          "gain_profile": "sp8esa-rf0-vga0",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-baseline-02.cf32.json",
+          "metadata_sha256": "689397E00815B7BAAE0D391A38C0570DF9CF2BA8169904EB58221D0E5F6878E1",
+          "radio_state": "off",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-scaledcic-rep2-20261129T1407Z-baseline-02.cf32",
+          "sample_sha256": "4876C3D80E43D6DA6A38651CC3AD81BAF51D7C812E9B4B96D56052FEC4DA2662"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.5821299922762699,
+            "below_1x_symbol_fraction": 0.08752360904813761,
+            "centered_rms": 0.004390372801433831
+          },
+          "fourier_spacing_hz": 0.24174732646796712,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.5288235154243842,
+            "below_1x_symbol_fraction": 0.18722919811176134,
+            "centered_rms": 0.0028205110950473154
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 990.1970492127933,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      }
+    },
+    {
+      "active": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-active-01.capture.json",
+          "capture_receipt_sha256": "1A7B0A3AB7888B2C8DF3CA349819E873B40E3F3847A5FAC3908AF519772FD419",
+          "firmware_version": "0.1.15",
+          "gain_profile": "agc",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-active-01.cf32.json",
+          "metadata_sha256": "7267B437318048D4261ADF3D9769818B5A02AB724E074AFDBD53D4E0F482B27F",
+          "radio_state": "active source capture",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-active-01.cf32",
+          "sample_sha256": "AFC7A559E8E0521A1C1B0C60183B3C45FD3A446747526AF958F43FDB75F0828F"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.6792853566101099,
+            "below_1x_symbol_fraction": 0.06508637242622621,
+            "centered_rms": 0.003884624878421742
+          },
+          "fourier_spacing_hz": 0.23807274588915028,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.6732135132488161,
+            "below_1x_symbol_fraction": 0.08537867175623819,
+            "centered_rms": 0.002699095888002095
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 975.1459671619596,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      },
+      "active_minus_radio_off": {
+        "complex": {
+          "above_4x_symbol_fraction": 0.0842612902864257,
+          "below_1x_symbol_fraction": -0.028906900435874322
+        },
+        "magnitude": {
+          "above_4x_symbol_fraction": 0.06896626299224151,
+          "below_1x_symbol_fraction": 0.004819430829622481
+        }
+      },
+      "analysis_file": "evidence/offline/lowif-d256-profile0-rx0115-agc-analysis-20261129T1408Z.json",
+      "analysis_sha256": "B75B06BB10C86260421A1282214198AFCD47CBF2785D7B5669C9EBDE58AF76F4",
+      "comparison_label": "capture-pair-1",
+      "gain_profile": "agc",
+      "paired_link_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z.ask-link.json",
+      "paired_link_receipt_sha256": "4C620A18D01206545B2394A18BD31F0EA76435190799EB06C571E4C3E8CE054A",
+      "radio_off": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-baseline-01.capture.json",
+          "capture_receipt_sha256": "E55666C0706042F5B26369A6BA801ECC56050B53C0EDA9856F1A9AC9AE0EDB5E",
+          "firmware_version": "0.1.15",
+          "gain_profile": "agc",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-baseline-01.cf32.json",
+          "metadata_sha256": "C4A9AAB2C16501E4C63BA3799D06724732CE1B6C8371EB5C5B20944B3CC21391",
+          "radio_state": "off",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-baseline-01.cf32",
+          "sample_sha256": "A3D59147C45E966857A57512F0923652B4F75EB1BB655DB3B6411230CFA88AF5"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.5950240663236842,
+            "below_1x_symbol_fraction": 0.09399327286210053,
+            "centered_rms": 0.0031739198703512298
+          },
+          "fourier_spacing_hz": 0.23855544562920622,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.6042472502565746,
+            "below_1x_symbol_fraction": 0.0805592409266157,
+            "centered_rms": 0.0021835466402737127
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 977.1231052972287,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      }
+    },
+    {
+      "active": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-active-02.capture.json",
+          "capture_receipt_sha256": "4A63078DC2DA1299746050C45CFB5362EDDE7DA63F8F581F059D2D46C3E97E52",
+          "firmware_version": "0.1.15",
+          "gain_profile": "agc",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-active-02.cf32.json",
+          "metadata_sha256": "1A83AE89A703EBC3A67C289E7D3D43C946881AC50EA9B5EEC958A4C73C775DB2",
+          "radio_state": "active source capture",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-active-02.cf32",
+          "sample_sha256": "E7855F75F49748EAD4A986AA33DC3D558FE151EE700D3DA878F2ABE962F0CA7E"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.7421581306854879,
+            "below_1x_symbol_fraction": 0.0665285901191754,
+            "centered_rms": 0.0042300510722912705
+          },
+          "fourier_spacing_hz": 0.2380553354866232,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.7402383844207437,
+            "below_1x_symbol_fraction": 0.0795328742724229,
+            "centered_rms": 0.002905022527497171
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 975.0746541532086,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      },
+      "active_minus_radio_off": {
+        "complex": {
+          "above_4x_symbol_fraction": 0.14038508756848156,
+          "below_1x_symbol_fraction": -0.04411667390732596
+        },
+        "magnitude": {
+          "above_4x_symbol_fraction": 0.13672659616766614,
+          "below_1x_symbol_fraction": -0.03381002459578898
+        }
+      },
+      "analysis_file": "evidence/offline/lowif-d256-profile0-rx0115-agc-analysis-20261129T1408Z.json",
+      "analysis_sha256": "B75B06BB10C86260421A1282214198AFCD47CBF2785D7B5669C9EBDE58AF76F4",
+      "comparison_label": "capture-pair-2",
+      "gain_profile": "agc",
+      "paired_link_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z.ask-link.json",
+      "paired_link_receipt_sha256": "4C620A18D01206545B2394A18BD31F0EA76435190799EB06C571E4C3E8CE054A",
+      "radio_off": {
+        "input": {
+          "capture_receipt": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-baseline-02.capture.json",
+          "capture_receipt_sha256": "3CD727D38EDA75953766EDDD2BE01FF18B20B10C3D7DF450EA6D44F3D8BDE29C",
+          "firmware_version": "0.1.15",
+          "gain_profile": "agc",
+          "metadata_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-baseline-02.cf32.json",
+          "metadata_sha256": "1EAD905DD1C85F857032C3D02D31F7C5B41F799D0E12CAD97C2E8E10AB49A161",
+          "radio_state": "off",
+          "sample_file": "evidence/physical/link/board-b-to-board-a-lowif-d256-profile0-rx0115-agc-rep2-20261129T1408Z-baseline-02.cf32",
+          "sample_sha256": "64D9DDC43C17E1EADA5D477FAAC02905D7CDAF6B35D49B67E8BC942A429439D8"
+        },
+        "spectrum": {
+          "bands_hz": {
+            "high_strict_abs_greater_than": 133.33333333333334,
+            "low_inclusive": [
+              -33.333333333333336,
+              33.333333333333336
+            ]
+          },
+          "complex": {
+            "above_4x_symbol_fraction": 0.6017730431170063,
+            "below_1x_symbol_fraction": 0.11064526402650136,
+            "centered_rms": 0.003092875069753712
+          },
+          "fourier_spacing_hz": 0.23864872130105938,
+          "magnitude": {
+            "above_4x_symbol_fraction": 0.6035117882530776,
+            "below_1x_symbol_fraction": 0.11334289886821187,
+            "centered_rms": 0.0021341060802671876
+          },
+          "sample_count": 4096,
+          "sample_rate_hz": 977.5051624491392,
+          "symbol_rate_hz": 33.333333333333336
+        }
+      }
+    }
+  ],
+  "physical_summary": {
+    "active_complex_above_4x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.7421581306854879,
+      "median": 0.6836961504250407,
+      "minimum": 0.6092510837443171
+    },
+    "active_complex_below_1x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.10978334005560603,
+      "median": 0.06580748127270081,
+      "minimum": 0.06500741378656857
+    },
+    "active_magnitude_above_4x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.7402383844207437,
+      "median": 0.6464331841937931,
+      "minimum": 0.5463663109528265
+    },
+    "active_magnitude_below_1x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.18521357465383909,
+      "median": 0.10874904031908209,
+      "minimum": 0.0795328742724229
+    },
+    "radio_off_complex_above_4x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.6337124110725912,
+      "median": 0.5983985547203452,
+      "minimum": 0.5821299922762699
+    },
+    "radio_off_complex_below_1x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.11064526402650136,
+      "median": 0.09075844095511906,
+      "minimum": 0.08605923075233479
+    },
+    "radio_off_magnitude_above_4x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.6042472502565746,
+      "median": 0.5770984883412038,
+      "minimum": 0.5288235154243842
+    },
+    "radio_off_magnitude_below_1x_symbol_fraction": {
+      "count": 4,
+      "maximum": 0.18722919811176134,
+      "median": 0.13630358530140474,
+      "minimum": 0.0805592409266157
+    }
+  },
+  "radio_emission": false,
+  "result": "DESCRIPTIVE_ONLY",
+  "schema": "sdr8266-lowif-model-physical-spectrum-comparison-v1",
+  "scope": "Hann-periodogram band fractions of the synthetic low-IF model and four archived RX 0.1.15 active/radio-off pairs"
+}

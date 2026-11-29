@@ -41,6 +41,8 @@ jobs:
         run: python tools/qualify_e4_long_code_pilot.py --trials 100 --output "dist\long-code-e4-screen.json"
       - name: Run synthetic low-IF model and capture replay
         run: python tools/simulate_lowif.py --if-hz 100000 --decimation 256 --output "dist\lowif-synthetic\profile0-100k-d256.cf32" --receipt "dist\lowif-synthetic\profile0-100k-d256.simulation.json"
+      - name: Compare low-IF model and archived physical spectra
+        run: python tools/compare_lowif_model_spectra.py --output "dist/lowif-synthetic/model-physical-spectra.json"
       - name: Verify archived PLL screen offline
         run: python tools/analyze_pll_offset_screen.py --manifest evidence/physical/tx/pll-offset-foundation-archive.json --output dist/pll-offset-screen-closure-v2.json
       - uses: actions/upload-artifact@v4
