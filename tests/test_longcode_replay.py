@@ -21,22 +21,38 @@ def _sha(path: Path) -> str:
 
 class LongCodeReplayTests(unittest.TestCase):
     def _write_capture(self, root: Path, name: str, active: bool,
-                       period_s: float = 0.100) -> Path:
+                       period_s: float = 0.100,
+                       lowif: bool = False) -> Path:
         folder = root / "evidence" / "physical" / "link"
         folder.mkdir(parents=True, exist_ok=True)
         prefix = folder / name
         rng = np.random.default_rng(8266 + int(active))
+        sample_rate_hz = 976.5625 if lowif else 582.0
         iq = (rng.normal(size=4096) + 1j * rng.normal(size=4096)).astype(np.complex64)
+        if lowif and active:
+            time_s = np.arange(4096, dtype=np.float64) / sample_rate_hz
+            start_s = 0.183
+            indices = np.floor((time_s - start_s) / period_s).astype(np.int64)
+            bits = np.fromiter((int(bit) for bit in FIXED_VECTOR_PILOT_CODE_BITS), dtype=np.int64)
+            inside = (indices >= 0) & (indices < bits.size)
+            envelope = np.ones(4096, dtype=np.float64)
+            envelope[inside] = np.where(bits[indices[inside]] == 1, 0.70, 1.00)
+            iq = (envelope * np.exp(1j * (2.0 * np.pi * 317.0 * time_s - 1.1))
+                  + 0.08 * (rng.normal(size=4096) + 1j * rng.normal(size=4096)))
+            iq = iq.astype(np.complex64)
         cf32_path = prefix.with_suffix(".cf32")
         cf32_meta_path = Path(str(cf32_path) + ".json")
-        write_cf32(cf32_path, iq, 582.0, {
-            "capture_mode": "physical-rx-finite-iq-estimator",
+        write_cf32(cf32_path, iq, sample_rate_hz, {
+            "capture_mode": ("physical-rx-finite-lowif-iq-est"
+                             if lowif else "physical-rx-finite-iq-estimator"),
             "claim_class": "PHYSICAL",
             "device_alias": "Board A",
             "firmware": {"firmware": "sdr8266-rx-iqest", "version": "0.1.10"},
+            "low_if": ({"requested_if_hz": 100000, "cic_decimation": 256}
+                       if lowif else None),
         })
 
-        e4_rate = 145.5
+        e4_rate = sample_rate_hz / 4.0
         e4_count = 1024
         e4 = 25_000_000.0 + 20_000.0 * rng.normal(size=e4_count)
         if active:
@@ -74,6 +90,8 @@ class LongCodeReplayTests(unittest.TestCase):
         }
         capture = {
             "result": "PASS",
+            "low_if": ({"requested_if_hz": 100000, "cic_decimation": 256}
+                       if lowif else None),
             "device_alias": "Board A",
             "firmware": {"firmware": "sdr8266-rx-iqest", "version": "0.1.10"},
             "complex_file": cf32_path.name,
@@ -166,6 +184,31 @@ class LongCodeReplayTests(unittest.TestCase):
             0.102,
             delta=0.0006,
         )
+
+    def test_lowif_replay_uses_magnitude_gate_and_keeps_e4_diagnostic_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            baseline = self._write_capture(root, "lowif-baseline-01", active=False, lowif=True)
+            active = self._write_capture(root, "lowif-active-01", active=True, lowif=True)
+            comparison = root / "evidence" / "physical" / "link" / "comparison-lowif.json"
+            comparison.write_text(json.dumps({
+                "claim_class": "PHYSICAL",
+                "result": "INCONCLUSIVE",
+                "receiver_sampling_method": "low-if-iq-magnitude-envelope",
+                "baseline_captures": [baseline.as_posix()],
+                "active_captures": [active.as_posix()],
+                "source_controls": [{"completion_verified": True, "stop_verified": True}],
+            }), encoding="utf-8")
+
+            receipt = replay_long_code_pilot(comparison, root)
+
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["fixed_code_detection_by_metric"], {
+            "low_if_iq_magnitude_envelope": "PASS",
+            "e4_raw_register": "NOT_RUN",
+        })
+        self.assertIn("low_if_iq_magnitude_envelope", receipt["pair_results"][0])
+        self.assertIn("e4_raw_register_diagnostic", receipt["pair_results"][0])
 
 
 if __name__ == "__main__":

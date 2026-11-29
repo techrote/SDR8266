@@ -624,6 +624,8 @@ def command_tx_long_code_pilot(args: argparse.Namespace) -> int:
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
             receiver_pll_offset_units=args.rx_pll_offset_units,
+            receiver_low_if_hz=args.low_if_hz,
+            receiver_low_if_decimation=args.low_if_decimation,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -1127,19 +1129,24 @@ def build_parser() -> argparse.ArgumentParser:
                               help="receiver board; it must differ from --source-board")
     tx_long_code.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_long_code.add_argument("--source-board", choices=("A", "B"), required=True,
-                              help="source board running fixed TX long-code firmware 0.1.14")
+                              help="source board running fixed TX long-code firmware 0.1.14 or later")
     tx_long_code.add_argument("--source-port", required=True,
                               help="source board's current CH340 port")
     tx_long_code.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_long_code.add_argument("--samples", type=int, choices=(3072, 4096), default=4096,
-                              help="finite RX IQ_EST results; k=12 / 16x decimation spans the code")
+                              help="finite receiver outputs; low-IF mode requires 4096")
     tx_long_code.add_argument("--window-k", type=int, choices=range(8, 13), default=12,
                               help="RX estimator window; the matched off baseline must fit the full code before TX")
     tx_long_code.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                               default="sp8esa-rf0-vga0",
                               help="fixed receiver gain for matched off/on captures")
-    tx_long_code.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=8,
-                              help="bounded receiver LO offset in 1/1024 MHz steps")
+    tx_long_code.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=None,
+                              help="bounded conventional receiver LO offset; default 8, forced to 0 for low-IF")
+    tx_long_code.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                              help="use the finite direct-IQ_EST low-IF path and magnitude-envelope timing fit")
+    tx_long_code.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 32, 512),
+                              default=256,
+                              help="low-IF CIC decimation; a 4096-sample capture is required")
     tx_long_code.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_long_code.set_defaults(func=command_tx_long_code_pilot)
 

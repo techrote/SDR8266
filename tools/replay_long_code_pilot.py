@@ -50,14 +50,24 @@ def main() -> int:
     print(f"result {receipt['result']}; capture integrity {receipt['capture_integrity']}; "
           f"TX control {receipt['source_control_integrity']}")
     for row in receipt["pair_results"]:
-        iq = row["complex_iq"]
-        e4 = row["e4_raw_register"]
-        print(f"pair {row['pair']}: IQ {iq['active_absolute_correlation']:.4f} "
-              f"(base {iq['baseline_absolute_correlation']:.4f}, "
-              f"margin {iq['active_minus_baseline']:.4f}); E4 "
-              f"{e4['active_signed_correlation']:.4f} "
-              f"(base {e4['baseline_signed_correlation']:.4f}, "
-              f"margin {e4['active_minus_baseline']:.4f})")
+        detector_name = next(
+            name for name in ("complex_iq", "low_if_iq_magnitude_envelope")
+            if name in row
+        )
+        detector = row[detector_name]
+        if detector_name == "low_if_iq_magnitude_envelope":
+            print(f"pair {row['pair']}: low-IF envelope {detector['active_absolute_correlation']:.4f} "
+                  f"(base {detector['baseline_absolute_correlation']:.4f}, "
+                  f"margin {detector['active_minus_baseline']:.4f}); E4 diagnostic "
+                  f"{row['e4_raw_register_diagnostic']['active_signed_correlation']:.4f}")
+        else:
+            e4 = row["e4_raw_register"]
+            print(f"pair {row['pair']}: IQ {detector['active_absolute_correlation']:.4f} "
+                  f"(base {detector['baseline_absolute_correlation']:.4f}, "
+                  f"margin {detector['active_minus_baseline']:.4f}); E4 "
+                  f"{e4['active_signed_correlation']:.4f} "
+                  f"(base {e4['baseline_signed_correlation']:.4f}, "
+                  f"margin {e4['active_minus_baseline']:.4f})")
     return 0
 
 

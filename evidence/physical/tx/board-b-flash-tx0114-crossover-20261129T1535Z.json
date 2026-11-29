@@ -1,0 +1,25 @@
+{
+  "chip": "ESP8266EX",
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-29T15:35:48+00:00",
+  "device_alias": "Board B",
+  "esptool_version": "4.14.0",
+  "flash_bytes": 4194304,
+  "flash_settings": {
+    "flash_mode": "keep",
+    "flash_size": "keep",
+    "verify": true
+  },
+  "image": "dist/tx-0.1.14/sdr8266-tx-fixed-2412-0.1.14.bin",
+  "image_bytes": 288256,
+  "image_sha256": "8D8B32B459C216B11BECE5C1E3B7E09E55FD2EB5A62A2650ECD85643EB630320",
+  "mission": "SDR8266-TX-001",
+  "port": "COM24",
+  "postflash_identity_receipt": "evidence/physical/tx/board-b-post-tx0114-crossover-20261129T1535Z.json",
+  "preflash_identity_receipt": "evidence/physical/tx/board-b-pre-tx0114-crossover-20261129T1535Z.json",
+  "private_original_flash_backup": "PASS; size/hash verified against private manifest, details withheld",
+  "result": "PASS",
+  "scope": "Reversible TX 0.1.14 write to reproduce the prior controlled 2412 MHz long-code comparison; firmware startup remains radio-off.",
+  "verification": "PASS; esptool write hash verified",
+  "write_address": "0x00000000"
+}

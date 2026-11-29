@@ -22,6 +22,7 @@ from .pilot import (
     FIXED_VECTOR_PILOT_START_SEARCH_S,
     analyze_complex_code_sequence,
     analyze_e4_code_sequence,
+    analyze_iq_magnitude_code_sequence,
 )
 
 
@@ -47,7 +48,8 @@ def _rooted_file(root: Path, parent: Path, name: Any) -> Path:
 
 
 def _capture_analysis(root: Path, receipt_path: Path,
-                      e4_period_tolerance: float) -> dict[str, Any]:
+                      e4_period_tolerance: float,
+                      iq_magnitude_envelope: bool = False) -> dict[str, Any]:
     receipt_path = receipt_path.resolve()
     if not receipt_path.is_relative_to(root) or not receipt_path.is_file():
         raise ValueError("capture receipt must exist inside the repository root")
@@ -116,6 +118,14 @@ def _capture_analysis(root: Path, receipt_path: Path,
         FIXED_VECTOR_PILOT_CODE_BITS,
         window_fraction=COMPLEX_WINDOW_FRACTION,
     )
+    magnitude_fit = (analyze_iq_magnitude_code_sequence(
+        iq,
+        float(iq_metadata["sample_rate_hz"]),
+        FIXED_VECTOR_PILOT_CODE_BITS,
+        start_search_s=FIXED_VECTOR_PILOT_START_SEARCH_S,
+        period_tolerance=FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
+        window_fraction=COMPLEX_WINDOW_FRACTION,
+    ) if iq_magnitude_envelope else None)
     e4_fit = analyze_e4_code_sequence(
         e4_values,
         e4_rate,
@@ -124,7 +134,7 @@ def _capture_analysis(root: Path, receipt_path: Path,
         period_tolerance=e4_period_tolerance,
         window_fraction=E4_WINDOW_FRACTION,
     )
-    return {
+    analysis = {
         "capture_receipt": receipt_path.relative_to(root).as_posix(),
         "capture_receipt_sha256": _sha256(receipt_bytes),
         "transport": {
@@ -168,6 +178,15 @@ def _capture_analysis(root: Path, receipt_path: Path,
             "search_start_s": e4_fit["search_start_s"],
         },
     }
+    if magnitude_fit is not None:
+        analysis["low_if_iq_magnitude_envelope_fit"] = {
+            "absolute_correlation": float(magnitude_fit["absolute_correlation"]),
+            "start_offset_s": float(magnitude_fit["start_offset_s"]),
+            "observed_symbol_duration_s": float(magnitude_fit["observed_symbol_duration_s"]),
+            "search_start_s": magnitude_fit["search_start_s"],
+            "metric_source": magnitude_fit["metric_source"],
+        }
+    return analysis
 
 
 def replay_long_code_pilot(
@@ -188,17 +207,29 @@ def replay_long_code_pilot(
         raise ValueError("comparison receipt must exist inside the repository root")
     comparison_bytes = comparison_path.read_bytes()
     comparison = json.loads(comparison_bytes.decode("utf-8"))
+    iq_magnitude_envelope = (
+        comparison.get("receiver_sampling_method") == "low-if-iq-magnitude-envelope"
+    )
+    detector_name = (
+        "low_if_iq_magnitude_envelope" if iq_magnitude_envelope else "complex_iq"
+    )
     baseline_names = comparison.get("baseline_captures")
     active_names = comparison.get("active_captures")
     if (not isinstance(baseline_names, list) or not baseline_names
             or not isinstance(active_names, list) or len(active_names) != len(baseline_names)):
         raise ValueError("comparison receipt must contain matched baseline and active captures")
     baseline = [
-        _capture_analysis(root, (root / name).resolve(), e4_period_tolerance)
+        _capture_analysis(
+            root, (root / name).resolve(), e4_period_tolerance,
+            iq_magnitude_envelope=iq_magnitude_envelope,
+        )
         for name in baseline_names
     ]
     active = [
-        _capture_analysis(root, (root / name).resolve(), e4_period_tolerance)
+        _capture_analysis(
+            root, (root / name).resolve(), e4_period_tolerance,
+            iq_magnitude_envelope=iq_magnitude_envelope,
+        )
         for name in active_names
     ]
     receiver_ids = {
@@ -217,26 +248,31 @@ def replay_long_code_pilot(
     )
     pairs = []
     for index, (base, on) in enumerate(zip(baseline, active), start=1):
-        iq_active = on["complex_iq_fit"]["absolute_correlation"]
-        iq_baseline = base["complex_iq_fit"]["absolute_correlation"]
+        iq_fit_key = (
+            "low_if_iq_magnitude_envelope_fit" if iq_magnitude_envelope else "complex_iq_fit"
+        )
+        iq_active = on[iq_fit_key]["absolute_correlation"]
+        iq_baseline = base[iq_fit_key]["absolute_correlation"]
         e4_active = on["e4_fit"]["signed_correlation"]
         e4_baseline = base["e4_fit"]["signed_correlation"]
         iq_margin = iq_active - iq_baseline
         e4_margin = e4_active - e4_baseline
-        pairs.append({
+        detector_result = {
+            "active_absolute_correlation": iq_active,
+            "baseline_absolute_correlation": iq_baseline,
+            "active_minus_baseline": iq_margin,
+            "detected": (
+                iq_active >= COMPLEX_ABSOLUTE_CORRELATION_MINIMUM
+                and iq_margin >= ACTIVE_BASELINE_MARGIN_MINIMUM
+            ),
+        }
+        pair = {
             "pair": index,
             "baseline_capture": base["capture_receipt"],
             "active_capture": on["capture_receipt"],
-            "complex_iq": {
-                "active_absolute_correlation": iq_active,
-                "baseline_absolute_correlation": iq_baseline,
-                "active_minus_baseline": iq_margin,
-                "detected": (
-                    iq_active >= COMPLEX_ABSOLUTE_CORRELATION_MINIMUM
-                    and iq_margin >= ACTIVE_BASELINE_MARGIN_MINIMUM
-                ),
-            },
-            "e4_raw_register": {
+            detector_name: detector_result,
+        }
+        e4_result = {
                 "active_signed_correlation": e4_active,
                 "baseline_signed_correlation": e4_baseline,
                 "active_minus_baseline": e4_margin,
@@ -244,11 +280,13 @@ def replay_long_code_pilot(
                     e4_active >= E4_SIGNED_CORRELATION_MINIMUM
                     and e4_margin >= E4_ACTIVE_BASELINE_MARGIN_MINIMUM
                 ),
-            },
-        })
+            }
+        pair["e4_raw_register_diagnostic" if iq_magnitude_envelope else "e4_raw_register"] = e4_result
+        pairs.append(pair)
 
-    complex_pass = all(row["complex_iq"]["detected"] for row in pairs)
-    e4_pass = all(row["e4_raw_register"]["detected"] for row in pairs)
+    detector_pass = all(row[detector_name]["detected"] for row in pairs)
+    e4_pass = (not iq_magnitude_envelope
+               and all(row["e4_raw_register"]["detected"] for row in pairs))
     integrity_pass = all(
         item["transport"]["crc_errors"] == 0
         and item["transport"]["sequence_gaps"] == 0
@@ -266,19 +304,23 @@ def replay_long_code_pilot(
         "fixed_code_bits": FIXED_VECTOR_PILOT_CODE_BITS,
         "criteria": {
             "all_pairs_required": True,
-            "complex_iq": {
+            detector_name: {
                 "absolute_correlation_minimum": COMPLEX_ABSOLUTE_CORRELATION_MINIMUM,
                 "active_minus_baseline_minimum": ACTIVE_BASELINE_MARGIN_MINIMUM,
                 "window_fraction": COMPLEX_WINDOW_FRACTION,
+                "start_search_s": ([0.0, FIXED_VECTOR_PILOT_START_SEARCH_S]
+                                    if iq_magnitude_envelope else [0.0, 0.020]),
+                "metric_source": ("complex-IQ magnitude envelope"
+                                  if iq_magnitude_envelope else "complex I/Q"),
             },
-            "e4_raw_register": {
+            **({} if iq_magnitude_envelope else {"e4_raw_register": {
                 "signed_correlation_minimum": E4_SIGNED_CORRELATION_MINIMUM,
                 "active_minus_baseline_minimum": E4_ACTIVE_BASELINE_MARGIN_MINIMUM,
                 "window_fraction": E4_WINDOW_FRACTION,
                 "period_tolerance_fraction": e4_period_tolerance,
                 "start_search_s": [0.0, FIXED_VECTOR_PILOT_START_SEARCH_S],
                 "polarity": "mark-high-positive",
-            },
+            }}),
         },
         "baseline_captures": baseline,
         "active_captures": active,
@@ -286,14 +328,19 @@ def replay_long_code_pilot(
         "source_control_integrity": "PASS" if source_control_integrity else "INCONCLUSIVE",
         "pair_results": pairs,
         "fixed_code_detection_by_metric": {
-            "complex_iq": "PASS" if complex_pass else "INCONCLUSIVE",
-            "e4_raw_register": "PASS" if e4_pass else "INCONCLUSIVE",
+            detector_name: "PASS" if detector_pass else "INCONCLUSIVE",
+            "e4_raw_register": (
+                "NOT_RUN" if iq_magnitude_envelope else
+                "PASS" if e4_pass else "INCONCLUSIVE"
+            ),
         },
         "result": "PASS" if integrity_pass and source_control_integrity
-        and (complex_pass or e4_pass) else "INCONCLUSIVE",
+        and (detector_pass or e4_pass) else "INCONCLUSIVE",
         "limitations": [
             "This replays saved physical estimator data and does not perform a new acquisition or RF test.",
-            "The E4 detector is screened only against seeded synthetic controls and E4 is undocumented and uncalibrated.",
+            ("Low-IF E4 data are hash-checked for transport and reported only as a diagnostic; the physical decision uses the I/Q magnitude envelope."
+             if iq_magnitude_envelope else
+             "The E4 detector is screened only against seeded synthetic controls and E4 is undocumented and uncalibrated."),
             "No arbitrary payload decoding, RF power, sensitivity, spectrum, EIRP, or compliance measurement is performed.",
         ],
     }

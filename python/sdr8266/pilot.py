@@ -399,6 +399,48 @@ def analyze_complex_code_sequence(
     return best
 
 
+def analyze_iq_magnitude_code_sequence(
+    iq: np.ndarray,
+    sample_rate_hz: float,
+    code_bits: str = FIXED_VECTOR_PILOT_CODE_BITS,
+    *,
+    symbol_duration_s: float = FIXED_VECTOR_PILOT_SYMBOL_DURATION_S,
+    start_search_s: float = FIXED_VECTOR_PILOT_START_SEARCH_S,
+    period_tolerance: float = FIXED_VECTOR_PILOT_PERIOD_TOLERANCE,
+    window_fraction: float = COMPLEX_PILOT_WINDOW_FRACTION,
+) -> dict[str, Any]:
+    """Fit a fixed ASK envelope without assuming a stable residual carrier phase.
+
+    The magnitude operation removes complex phase rotation before the known-code
+    timing fit. It also makes the decision polarity-invariant, so this is an
+    envelope detector and not a calibrated amplitude or arbitrary-data decoder.
+    """
+    values = np.asarray(iq, dtype=np.complex128).reshape(-1)
+    if not np.isfinite(values.real).all() or not np.isfinite(values.imag).all():
+        raise ValueError("complex I/Q must contain only finite samples")
+    fit = analyze_complex_code_sequence(
+        np.abs(values).astype(np.complex128),
+        sample_rate_hz,
+        code_bits,
+        symbol_duration_s=symbol_duration_s,
+        start_search_s=start_search_s,
+        period_tolerance=period_tolerance,
+        window_fraction=window_fraction,
+        polarity="either",
+    )
+    fit.update({
+        "metric_source": "iq_magnitude_envelope_known_binary_code_central_window",
+        "input_transform": "absolute complex magnitude before symbol-timing fit",
+        "scope": (
+            "Phase-rotation-invariant normalized correlation of the complex-I/Q magnitude envelope "
+            "against one known fixed ASK code. The absolute score accepts either envelope polarity; "
+            "this detects a code-shaped response only and does not measure calibrated RF amplitude, "
+            "sensitivity, arbitrary payloads, spectrum, or compliance."
+        ),
+    })
+    return fit
+
+
 def analyze_e4_code_sequence(
     e4_values: np.ndarray,
     sample_rate_hz: float,

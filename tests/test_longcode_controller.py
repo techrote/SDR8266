@@ -16,6 +16,7 @@ from sdr8266.artifacts import append_suffix
 from sdr8266.longcode import (
     _long_code_completion_passed,
     _long_code_start_verified,
+    _supports_tx_long_code,
     capture_long_code_pilot,
 )
 from sdr8266.pilot import FIXED_VECTOR_PILOT_CODE_BITS
@@ -99,6 +100,76 @@ class LongCodeControllerTests(unittest.TestCase):
         self.assertFalse(_long_code_start_verified(START_LINE.replace("center_mhz=2412", "center_mhz=2437")))
         self.assertTrue(_long_code_completion_passed(STOP_LINE))
         self.assertFalse(_long_code_completion_passed(STOP_LINE.replace("long_code_pilot_symbols=31", "long_code_pilot_symbols=30")))
+
+    def test_tx_firmware_version_is_capability_scoped_and_forward_compatible(self):
+        self.assertTrue(_supports_tx_long_code(TX_INFO))
+        self.assertTrue(_supports_tx_long_code({**TX_INFO, "version": "0.1.16"}))
+        self.assertFalse(_supports_tx_long_code({**TX_INFO, "version": "0.1.13"}))
+        self.assertFalse(_supports_tx_long_code({**TX_INFO, "version": "dev"}))
+        self.assertFalse(_supports_tx_long_code({**TX_INFO, "firmware": "other-tx"}))
+
+    def test_lowif_controller_uses_iq_magnitude_timing_not_e4_detection(self):
+        fake = FakeTxSerial({**TX_INFO, "version": "0.1.16"})
+        rx_calls = []
+        sample_rate_hz = 976.5625
+
+        def capture_rx(_port, _alias, channel, sample_count, window_k,
+                       owned_source_label, output_prefix, **kwargs):
+            prefix = Path(output_prefix)
+            rx_calls.append((prefix.name, kwargs.get("low_if_hz"),
+                             kwargs.get("low_if_decimation"), kwargs.get("decimation"),
+                             kwargs.get("pll_offset_units"), kwargs.get("timeout_s")))
+            if kwargs.get("before_capture") is not None:
+                kwargs["before_capture"]()
+            time_s = np.arange(sample_count, dtype=np.float64) / sample_rate_hz
+            rng = np.random.default_rng(20261129 if "baseline" in prefix.name else 8266)
+            if "active" in prefix.name:
+                code = np.fromiter((int(bit) for bit in FIXED_VECTOR_PILOT_CODE_BITS), dtype=np.float64)
+                start_s = 0.183
+                period_s = 0.1002
+                indices = np.floor((time_s - start_s) / period_s).astype(np.int64)
+                inside = (indices >= 0) & (indices < code.size)
+                envelope = np.ones(sample_count, dtype=np.float64)
+                envelope[inside] = np.where(code[indices[inside]] == 1.0, 0.70, 1.0)
+                iq = envelope * np.exp(1j * (2 * np.pi * 317 * time_s - 1.1))
+            else:
+                iq = np.zeros(sample_count, dtype=np.complex128)
+            iq += 0.08 * (rng.normal(size=sample_count) + 1j * rng.normal(size=sample_count))
+            write_cf32(append_suffix(prefix, ".cf32"), iq.astype(np.complex64),
+                       sample_rate_hz, {"synthetic_test": True, "low_if_hz": 100000})
+            return {
+                "result": "PASS",
+                "frame_stats": {
+                    "crc_errors": 0, "sequence_gaps": 0,
+                    "e4_expected": 64, "e4_valid": 64,
+                },
+                "firmware": {"firmware": "sdr8266-rx-iqest", "version": "0.1.15"},
+                "measurements": {"sample_rate_hz_observed_median": sample_rate_hz},
+                "e4_series": {"sample_count": 1024},
+                "low_if": {"requested_if_hz": 100000, "cic_decimation": 256},
+            }
+
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("sdr8266.longcode.validate_candidate"), \
+                patch("sdr8266.longcode._connect", return_value=fake), \
+                patch("sdr8266.longcode.capture_rx", side_effect=capture_rx):
+            result = capture_long_code_pilot(
+                "COM24", "COM21", "Board B", "Board A",
+                Path(temporary) / "lowif-long-code",
+                repeats=1, sample_count=4096, receiver_low_if_hz=100000,
+                receiver_low_if_decimation=256,
+            )
+
+        self.assertEqual(result["result"], "PASS")
+        self.assertEqual(result["receiver_sampling_method"], "low-if-iq-magnitude-envelope")
+        self.assertEqual(result["receiver_low_if_hz"], 100000)
+        self.assertEqual(result["fixed_code_detection_by_metric"], {
+            "low_if_iq_magnitude_envelope": "PASS",
+            "e4_raw_register": "NOT_RUN",
+        })
+        self.assertGreater(result["pair_results"][0]["active_absolute_correlation"], 0.98)
+        self.assertEqual(len(rx_calls), 2)
+        self.assertTrue(all(call[1:] == (100000, 256, 1, 0, 25.0) for call in rx_calls))
 
     def test_mocked_off_active_capture_detects_code_and_stops_source(self):
         fake = FakeTxSerial()

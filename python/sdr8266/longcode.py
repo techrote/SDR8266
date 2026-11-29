@@ -20,6 +20,7 @@ from .pilot import (
     FIXED_VECTOR_PILOT_SYMBOL_DURATION_S,
     analyze_e4_code_sequence,
     analyze_complex_code_sequence,
+    analyze_iq_magnitude_code_sequence,
 )
 from .rxwire import (
     MAX_RX_PLL_OFFSET_UNITS,
@@ -48,7 +49,8 @@ _ABSOLUTE_CORRELATION_MINIMUM = 0.80
 _ACTIVE_BASELINE_MARGIN_MINIMUM = 0.20
 _E4_ACTIVE_BASELINE_MARGIN_MINIMUM = 0.20
 _E4_SYMBOL_WINDOW_FRACTION = 0.60
-_REQUIRED_TX_VERSION = ("sdr8266-tx-fixed-2412", "0.1.14")
+_REQUIRED_TX_FIRMWARE = "sdr8266-tx-fixed-2412"
+_MINIMUM_TX_VERSION = (0, 1, 14)
 _REQUIRED_CAPABILITY = "fixed-long-code-pilot"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -90,15 +92,29 @@ def _long_code_completion_passed(line: str) -> bool:
         return False
 
 
-def _analyze(prefix: Path, capture_receipt: dict[str, Any]) -> dict[str, Any]:
+def _analyze(
+    prefix: Path,
+    capture_receipt: dict[str, Any],
+    *,
+    iq_magnitude_envelope: bool = False,
+) -> dict[str, Any]:
     iq, metadata = read_cf32(append_suffix(prefix, ".cf32"))
-    fit = analyze_complex_code_sequence(
-        iq,
-        float(metadata["sample_rate_hz"]),
-        FIXED_VECTOR_PILOT_CODE_BITS,
-    )
+    analyzer = analyze_iq_magnitude_code_sequence if iq_magnitude_envelope else analyze_complex_code_sequence
+    fit = analyzer(iq, float(metadata["sample_rate_hz"]), FIXED_VECTOR_PILOT_CODE_BITS)
     capture_receipt["long_code_pilot_analysis"] = fit
     return fit
+
+
+def _supports_tx_long_code(info: dict[str, Any]) -> bool:
+    if info.get("firmware") != _REQUIRED_TX_FIRMWARE:
+        return False
+    version = info.get("version")
+    if not isinstance(version, str):
+        return False
+    parts = version.split(".")
+    if len(parts) != 3 or any(not part.isascii() or not part.isdigit() for part in parts):
+        return False
+    return tuple(int(part) for part in parts) >= _MINIMUM_TX_VERSION
 
 
 def _analyze_e4(prefix: Path, capture_receipt: dict[str, Any]) -> dict[str, Any]:
@@ -159,7 +175,9 @@ def capture_long_code_pilot(
     sample_count: int = 4096,
     receiver_window_k: int = 12,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
-    receiver_pll_offset_units: int = 8,
+    receiver_pll_offset_units: int | None = None,
+    receiver_low_if_hz: int | None = None,
+    receiver_low_if_decimation: int = 256,
 ) -> dict[str, Any]:
     """Capture matched off/on pairs for the fixed bounded 31-chip ASK code."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -173,6 +191,19 @@ def capture_long_code_pilot(
     if (isinstance(receiver_window_k, bool) or not isinstance(receiver_window_k, int)
             or not 8 <= receiver_window_k <= 12):
         raise ValueError("receiver estimator window k must be an integer in 8..12")
+    low_if = receiver_low_if_hz is not None
+    if low_if and (isinstance(receiver_low_if_hz, bool)
+                   or not isinstance(receiver_low_if_hz, int)
+                   or not 20_000 <= receiver_low_if_hz <= 400_000):
+        raise ValueError("receiver low-IF frequency must be an integer in 20000..400000 Hz")
+    if (isinstance(receiver_low_if_decimation, bool)
+            or not isinstance(receiver_low_if_decimation, int)
+            or not 32 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be an integer in 32..512")
+    if low_if and sample_count != 4096:
+        raise ValueError("low-IF long-code capture requires 4096 output samples to fit the full start search")
+    if receiver_pll_offset_units is None:
+        receiver_pll_offset_units = 0 if low_if else 8
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
     if (not isinstance(receiver_pll_offset_units, int)
@@ -181,6 +212,8 @@ def capture_long_code_pilot(
         raise ValueError(
             f"receiver PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
         )
+    if low_if and receiver_pll_offset_units != 0:
+        raise ValueError("low-IF supplies its own receiver LO offset; PLL offset units must be zero")
 
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".long-code-pilot.json")
@@ -211,8 +244,8 @@ def capture_long_code_pilot(
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
-        if (initial_info.get("firmware"), initial_info.get("version")) != _REQUIRED_TX_VERSION:
-            raise RuntimeError("long-code pilot requires fixed TX firmware 0.1.14")
+        if not _supports_tx_long_code(initial_info):
+            raise RuntimeError("long-code pilot requires fixed TX firmware 0.1.14 or later")
         if _REQUIRED_CAPABILITY not in str(initial_info.get("capabilities", "")).split(","):
             raise RuntimeError("TX firmware does not advertise fixed-long-code-pilot")
         if not _safe_shutdown(initial_info):
@@ -232,19 +265,26 @@ def capture_long_code_pilot(
                 window_k=receiver_window_k,
                 owned_source_label=(
                     f"{source_alias} verified radio-off; fixed 31-chip code baseline; "
-                    f"receiver channel 1 / 2412 MHz at RX PLL offset {receiver_pll_offset_units}"
+                    + (f"receiver channel 1 / 2412 MHz at {receiver_low_if_hz} Hz low IF"
+                       if low_if else
+                       f"receiver channel 1 / 2412 MHz at RX PLL offset {receiver_pll_offset_units}")
                 ),
                 output_prefix=baseline_prefix,
-                timeout_s=8.0,
+                timeout_s=25.0 if low_if else 8.0,
                 prepare_receiver=True,
-                decimation=16,
+                decimation=1 if low_if else 16,
                 gain_profile=receiver_gain_profile,
                 pll_offset_units=receiver_pll_offset_units,
+                low_if_hz=receiver_low_if_hz,
+                low_if_decimation=receiver_low_if_decimation,
             )
             baseline["transmitter_state_verified_off"] = True
             baseline["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
-            baseline_fits.append(_analyze(baseline_prefix, baseline))
-            baseline_e4_fits.append(_analyze_e4(baseline_prefix, baseline))
+            baseline_fits.append(_analyze(
+                baseline_prefix, baseline, iq_magnitude_envelope=low_if,
+            ))
+            if not low_if:
+                baseline_e4_fits.append(_analyze_e4(baseline_prefix, baseline))
             append_suffix(baseline_prefix, ".capture.json").write_text(
                 json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8",
             )
@@ -281,10 +321,17 @@ def capture_long_code_pilot(
                     "absolute_rf_power_measured": False,
                     "receiver_sample_count": sample_count,
                     "receiver_window_k": receiver_window_k,
-                    "receiver_decimation": 16,
+                    "receiver_sampling_method": (
+                        "low-if-iq-magnitude-envelope" if low_if else "iq-est-complex"
+                    ),
+                    "receiver_decimation": 1 if low_if else 16,
+                    "receiver_low_if_hz": receiver_low_if_hz,
+                    "receiver_low_if_decimation": receiver_low_if_decimation if low_if else None,
                     "receiver_gain_profile": receiver_gain_profile,
                     "receiver_pll_offset_units": receiver_pll_offset_units,
-                    "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
+                    "receiver_pll_offset_hz_requested": (
+                        receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
                 },
             }
             source_controls.append(source_control)
@@ -297,6 +344,8 @@ def capture_long_code_pilot(
                 source_control["firmware"] = _public_info(current_info)
                 if not _safe_shutdown(current_info):
                     raise RuntimeError("TX source did not remain radio-off before arm")
+                if not _supports_tx_long_code(current_info):
+                    raise RuntimeError("TX fixed long-code firmware identity/version changed before arm")
                 if _REQUIRED_CAPABILITY not in str(current_info.get("capabilities", "")).split(","):
                     raise RuntimeError("TX capability changed before arm; no source command sent")
                 source_ser.reset_input_buffer()
@@ -328,15 +377,19 @@ def capture_long_code_pilot(
                     window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 31-chip ASK code at 2412 MHz; "
-                        f"RX PLL offset {receiver_pll_offset_units}; bounded 2.4 GHz ISM experiment"
+                        + (f"receiver low IF {receiver_low_if_hz} Hz; " if low_if else
+                           f"RX PLL offset {receiver_pll_offset_units}; ")
+                        + "bounded 2.4 GHz ISM experiment"
                     ),
                     output_prefix=active_prefix,
-                    timeout_s=8.0,
+                    timeout_s=25.0 if low_if else 8.0,
                     prepare_receiver=True,
                     before_capture=start_source,
-                    decimation=16,
+                    decimation=1 if low_if else 16,
                     gain_profile=receiver_gain_profile,
                     pll_offset_units=receiver_pll_offset_units,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -398,14 +451,17 @@ def capture_long_code_pilot(
             active_receipt["receipt_file"] = _evidence_path(
                 append_suffix(active_prefix, ".capture.json"),
             )
-            active_fit = _analyze(active_prefix, active_receipt)
-            active_e4_fit = _analyze_e4(active_prefix, active_receipt)
+            active_fit = _analyze(
+                active_prefix, active_receipt, iq_magnitude_envelope=low_if,
+            )
+            if not low_if:
+                active_e4_fit = _analyze_e4(active_prefix, active_receipt)
+                active_e4_fits.append(active_e4_fit)
             append_suffix(active_prefix, ".capture.json").write_text(
                 json.dumps(active_receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8",
             )
             active_receipts.append(active_receipt)
             active_fits.append(active_fit)
-            active_e4_fits.append(active_e4_fit)
             if not source_control["stop_verified"] or not source_control["completion_verified"]:
                 raise CustomTxCaptureError(
                     f"long-code source {index} failed completion/shutdown checks; further radio attempts are blocked",
@@ -422,16 +478,7 @@ def capture_long_code_pilot(
             active_score >= _ABSOLUTE_CORRELATION_MINIMUM
             and margin >= _ACTIVE_BASELINE_MARGIN_MINIMUM
         )
-        baseline_e4 = baseline_e4_fits[index - 1]
-        active_e4 = active_e4_fits[index - 1]
-        active_e4_score = float(active_e4["signed_correlation"])
-        baseline_e4_score = float(baseline_e4["signed_correlation"])
-        e4_margin = active_e4_score - baseline_e4_score
-        e4_detected = (
-            active_e4_score >= E4_SIGNED_CORRELATION_MINIMUM
-            and e4_margin >= _E4_ACTIVE_BASELINE_MARGIN_MINIMUM
-        )
-        pair_results.append({
+        pair: dict[str, Any] = {
             "pair": index,
             "active_absolute_correlation": active_score,
             "baseline_absolute_correlation": baseline_score,
@@ -439,13 +486,26 @@ def capture_long_code_pilot(
             "active_start_offset_s": active["start_offset_s"],
             "active_observed_symbol_duration_s": active["observed_symbol_duration_s"],
             "pattern_detected": detected,
-            "e4_active_signed_correlation": active_e4_score,
-            "e4_baseline_signed_correlation": baseline_e4_score,
-            "e4_active_minus_baseline_signed_correlation": e4_margin,
-            "e4_active_start_offset_s": active_e4["start_offset_s"],
-            "e4_active_observed_symbol_duration_s": active_e4["observed_symbol_duration_s"],
-            "e4_pattern_detected": e4_detected,
-        })
+        }
+        if not low_if:
+            baseline_e4 = baseline_e4_fits[index - 1]
+            active_e4 = active_e4_fits[index - 1]
+            active_e4_score = float(active_e4["signed_correlation"])
+            baseline_e4_score = float(baseline_e4["signed_correlation"])
+            e4_margin = active_e4_score - baseline_e4_score
+            e4_detected = (
+                active_e4_score >= E4_SIGNED_CORRELATION_MINIMUM
+                and e4_margin >= _E4_ACTIVE_BASELINE_MARGIN_MINIMUM
+            )
+            pair.update({
+                "e4_active_signed_correlation": active_e4_score,
+                "e4_baseline_signed_correlation": baseline_e4_score,
+                "e4_active_minus_baseline_signed_correlation": e4_margin,
+                "e4_active_start_offset_s": active_e4["start_offset_s"],
+                "e4_active_observed_symbol_duration_s": active_e4["observed_symbol_duration_s"],
+                "e4_pattern_detected": e4_detected,
+            })
+        pair_results.append(pair)
 
     capture_integrity = all(
         item.get("result") == "PASS"
@@ -453,14 +513,24 @@ def capture_long_code_pilot(
         and item.get("frame_stats", {}).get("sequence_gaps") == 0
         for item in baseline_receipts + active_receipts
     )
-    e4_integrity = all(
-        item.get("e4_code_integrity") == "PASS"
-        for item in baseline_receipts + active_receipts
-    )
+    if low_if:
+        e4_integrity = all(
+            item.get("e4_series") is not None
+            and item.get("frame_stats", {}).get("e4_expected")
+            == item.get("frame_stats", {}).get("e4_valid")
+            for item in baseline_receipts + active_receipts
+        )
+    else:
+        e4_integrity = all(
+            item.get("e4_code_integrity") == "PASS"
+            for item in baseline_receipts + active_receipts
+        )
     source_stops = all(item.get("stop_verified") for item in source_controls)
     source_completions = all(item.get("completion_verified") for item in source_controls)
     complex_detection = bool(pair_results) and all(item["pattern_detected"] for item in pair_results)
-    e4_detection = bool(pair_results) and all(item["e4_pattern_detected"] for item in pair_results)
+    e4_detection = (not low_if and bool(pair_results)
+                    and all(item["e4_pattern_detected"] for item in pair_results))
+    metric_name = "low_if_iq_magnitude_envelope" if low_if else "complex_iq"
     if not capture_integrity or not e4_integrity or not source_stops or not source_completions:
         result = "FAIL"
     elif complex_detection or e4_detection:
@@ -486,7 +556,11 @@ def capture_long_code_pilot(
         "hard_gate_deadline_ms": 3300,
         "receiver_sample_count": sample_count,
         "receiver_window_k": receiver_window_k,
-        "receiver_sample_decimation": 16,
+        "receiver_sampling_method": (
+            "low-if-iq-magnitude-envelope" if low_if else "iq-est-complex"
+        ),
+        "receiver_sample_decimation": receiver_low_if_decimation if low_if else 16,
+        "receiver_low_if_hz": receiver_low_if_hz,
         "receiver_gain_profile": receiver_gain_profile,
         "receiver_pll_offset_units": receiver_pll_offset_units,
         "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
@@ -496,23 +570,27 @@ def capture_long_code_pilot(
         "e4_capture_integrity": "PASS" if e4_integrity else "FAIL",
         "fixed_code_detection": "PASS" if complex_detection or e4_detection else "INCONCLUSIVE",
         "fixed_code_detection_by_metric": {
-            "complex_iq": "PASS" if complex_detection else "INCONCLUSIVE",
-            "e4_raw_register": "PASS" if e4_detection else "INCONCLUSIVE",
+            metric_name: "PASS" if complex_detection else "INCONCLUSIVE",
+            "e4_raw_register": (
+                "NOT_RUN" if low_if else
+                "PASS" if e4_detection else "INCONCLUSIVE"
+            ),
         },
         "pattern_detection_thresholds": {
-            "complex_iq": {
+            metric_name: {
                 "absolute_correlation_minimum": _ABSOLUTE_CORRELATION_MINIMUM,
                 "active_minus_baseline_correlation_minimum": _ACTIVE_BASELINE_MARGIN_MINIMUM,
                 "symbol_window_fraction": 0.40,
-                "polarity": "phase-invariant",
+                "start_search_s": [0.0, FIXED_VECTOR_PILOT_START_SEARCH_S] if low_if else [0.0, 0.020],
+                "polarity": "phase-rotation-invariant magnitude; absolute envelope polarity",
             },
-            "e4_raw_register": {
+            **({} if low_if else {"e4_raw_register": {
                 "signed_correlation_minimum": E4_SIGNED_CORRELATION_MINIMUM,
                 "active_minus_baseline_signed_correlation_minimum": _E4_ACTIVE_BASELINE_MARGIN_MINIMUM,
                 "start_search_s": [0.0, FIXED_VECTOR_PILOT_START_SEARCH_S],
                 "symbol_window_fraction": _E4_SYMBOL_WINDOW_FRACTION,
                 "polarity": "mark-high-positive",
-            },
+            }}),
             "all_pairs_required": True,
         },
         "pilot_completion": "PASS" if source_completions else "FAIL",
@@ -522,10 +600,12 @@ def capture_long_code_pilot(
         "scope": (
             "The ESP8266 source issued one fixed 31-chip maximal-length ASK code at channel 1 / 2412 MHz. "
             "The source requires explicit ARM and START, starts radio-off, and has a 3.3 s hard gate for a "
-            "3.1 s schedule. The host tests a phase-invariant complex-I/Q detector and a signed mark-high "
-            "E4 register detector against paired radio-off baselines. The E4 threshold was screened only with "
-            "synthetic scalar controls. ASK 32/63 and APWR code 32 are uncalibrated controls; this does not measure "
-            "RF amplitude, spectrum, sensitivity, frequency accuracy, EIRP or compliance."
+            "3.1 s schedule. The receiver compares matched radio-off captures with bounded active captures. "
+            + ("Low-IF CF32 is reduced to its magnitude envelope and fit over a 0.5 s timing search; E4 is "
+               "retained for transfer integrity but is not used for code detection. " if low_if else
+               "The host tests a phase-invariant complex-I/Q detector and a signed mark-high E4 register detector. ")
+            + "ASK 32/63 and APWR code 32 are uncalibrated controls; this does not measure RF amplitude, "
+            "spectrum, sensitivity, frequency accuracy, EIRP or compliance."
         ),
     }
     comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")
