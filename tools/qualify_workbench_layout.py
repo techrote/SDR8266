@@ -13,6 +13,7 @@ import json
 import platform
 import subprocess
 import sys
+import tkinter as tk
 from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,8 +25,35 @@ sys.path.insert(1, str(ROOT / "tools"))
 from workbench import SDRWorkbench  # noqa: E402
 
 
-SIZES = (("standard", "1180x760", 1000, 500),
-         ("minimum", "900x580", 850, 350))
+MINIMUM_SIZE = ("minimum", "900x580", 850, 350)
+
+
+def available_screen() -> tuple[int, int]:
+    """Return the desktop size available to Tk, including hosted Windows CI."""
+    probe = tk.Tk()
+    try:
+        probe.withdraw()
+        probe.update_idletasks()
+        return probe.winfo_screenwidth(), probe.winfo_screenheight()
+    finally:
+        probe.destroy()
+
+
+def sizes_for_screen(screen_width: int, screen_height: int) -> tuple[tuple[str, str, int, int], ...]:
+    """Use a useful standard window that fits the available desktop."""
+    if screen_width < 964 or screen_height < 648:
+        raise RuntimeError(
+            f"screen {screen_width}x{screen_height} is too small to qualify the 900x580 minimum window"
+        )
+    if screen_width >= 1244 and screen_height >= 828:
+        standard_geometry = "1180x760"
+        standard_plot = (1000, 500)
+    else:
+        width = min(1180, screen_width - 64)
+        height = min(760, screen_height - 68)
+        standard_geometry = f"{width}x{height}"
+        standard_plot = (max(850, width - 80), max(350, height - 260))
+    return (("standard", standard_geometry, *standard_plot), MINIMUM_SIZE)
 
 
 def inspect_size(name: str, geometry: str, minimum_plot: tuple[int, int]) -> dict[str, object]:
@@ -120,8 +148,10 @@ def inspect_size(name: str, geometry: str, minimum_plot: tuple[int, int]) -> dic
 
 
 def run(output: Path) -> dict[str, object]:
+    screen_width, screen_height = available_screen()
+    sizes = sizes_for_screen(screen_width, screen_height)
     results = [inspect_size(name, geometry, (min_width, min_height))
-               for name, geometry, min_width, min_height in SIZES]
+               for name, geometry, min_width, min_height in sizes]
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
                           capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -146,6 +176,8 @@ def run(output: Path) -> dict[str, object]:
             "os": platform.platform(),
             "tk": results[0]["tk_version"] if results else None,
         },
+        "desktop_px": {"width": screen_width, "height": screen_height},
+        "layout_policy": "standard window scales to available desktop; minimum window remains 900x580",
         "data_origin": "CAPTURE REPLAY",
         "initial_data_origin": "SYNTHETIC",
         "sample_count": results[0]["sample_count"] if results else 0,
