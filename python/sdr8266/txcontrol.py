@@ -837,6 +837,7 @@ def capture_custom_ask_frame(
     receiver_decimation: int = 16,
     receiver_pll_offset_units: int = 0,
     source_pll_offset_units: int = 0,
+    capture_moments: bool = False,
 ) -> dict[str, Any]:
     """Send one fixed 1.2 s 2412 MHz frame with separately bounded RX/TX offsets."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -845,6 +846,8 @@ def capture_custom_ask_frame(
         raise ValueError("TX source and receiver must use distinct serial ports")
     if not 1 <= repeats <= 3:
         raise ValueError("repeat count must be in 1..3")
+    if not isinstance(capture_moments, bool):
+        raise ValueError("capture_moments must be a boolean")
     if not isinstance(sample_count, int) or isinstance(sample_count, bool) or not 64 <= sample_count <= 4096:
         raise ValueError("receiver sample count must be in 64..4096")
     if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
@@ -882,7 +885,8 @@ def capture_custom_ask_frame(
         raise FileExistsError(f"refusing to overwrite existing evidence: {comparison_path}")
     for capture_prefix in capture_prefixes:
         for suffix in (".capture.json", ".cf32", ".cf32.json", ".e4u32",
-                       ".e4u32.json", ".s26wire", ".partial.s26wire"):
+                       ".e4u32.json", ".rxmom4u32", ".rxmom4u32.json",
+                       ".s26wire", ".partial.s26wire"):
             candidate = append_suffix(capture_prefix, suffix)
             if candidate.exists():
                 raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")
@@ -975,6 +979,7 @@ def capture_custom_ask_frame(
                     decimation=receiver_decimation,
                     gain_profile=receiver_gain_profile,
                     pll_offset_units=receiver_pll_offset_units,
+                    capture_moments=capture_moments,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -1034,6 +1039,7 @@ def capture_custom_ask_frame(
                     "receiver_window_k": receiver_window_k,
                     "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
                     "receiver_decimation": receiver_decimation,
+                    "capture_rx_iq_moment_registers": capture_moments,
                     "receiver_gain_profile": receiver_gain_profile,
                     "receiver_pll_offset_units": receiver_pll_offset_units,
                     "receiver_pll_offset_hz_requested": (
@@ -1111,6 +1117,7 @@ def capture_custom_ask_frame(
                     decimation=receiver_decimation,
                     gain_profile=receiver_gain_profile,
                     pll_offset_units=receiver_pll_offset_units,
+                    capture_moments=capture_moments,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -1235,6 +1242,7 @@ def capture_custom_ask_frame(
         "receiver_window_k": receiver_window_k,
         "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
         "receiver_sample_decimation": receiver_decimation,
+        "capture_rx_iq_moment_registers": capture_moments,
         "receiver_gain_profile": receiver_gain_profile,
         "receiver_pll_offset_units": receiver_pll_offset_units,
         "receiver_pll_offset_hz_requested": (

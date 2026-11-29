@@ -1,4 +1,4 @@
-# RX IQ_EST specimen (candidate, 0.1.10)
+# RX IQ_EST specimen (candidate, 0.1.11)
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
@@ -14,7 +14,8 @@ qualification.
 - Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
 - Sample window `2^k` internal ADC conversions, with `k=8..12`
 - Optional 4:1 or 16:1 box-average decimation before storing finite output samples
-- Build receipt: [`evidence/build/rx-iqest-0.1.10.json`](../../evidence/build/rx-iqest-0.1.10.json)
+- Build receipt: [`evidence/build/rx-iqest-0.1.11.json`](../../evidence/build/rx-iqest-0.1.11.json)
+- Image: 285,296 bytes, SHA-256 `1F32307282239238CCD9005EB81F81AC34F0CE3355E1FB74A978FCFD0E2A6B05` ([download](../../dist/rx-0.1.11/sdr8266-rx-iqest-0.1.11.bin))
 
 Build with `pio run` from this directory. This specimen remains independent
 from the foundation diagnostic. Flashing/executing its RX command requires the
@@ -75,6 +76,19 @@ sequence gaps. Signal-specific channel response remains inconclusive; see the
 pair receipts and limitations in [`RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md).
 
 ## Sample meaning and wire format
+
+RX 0.1.11 adds an opt-in fourth frame kind with four raw words read from
+`0x60000580..0x6000058C` once per eight output IQ_EST records. The capture
+command is `RX CAPTURE_MOMENTS <channel> <samples> <k> [pll_offset_units]`
+or its `RX CAPTURE_MOMENTS_DECIMATED ... <4|16>` form. Host tooling requests
+this only when explicitly enabled with `--capture-moments`; normal IQ/E4
+captures keep their prior wire layout. The raw sidecar is `.rxmom4u32`, has a
+SHA-256 receipt and records its alignment with the paired IQ stream. Register
+field meaning and units are **not verified** on this board, so these words
+must be treated as uninterpreted. They are not calibrated power, voltage or
+complex samples. The bounded sidecar buffer supports up to 2,048 IQ_EST output
+records to preserve ESP8266 runtime heap; ordinary IQ/E4 captures still allow
+4,096 results.
 
 The implementation binds ROM `rom_iq_est_enable/disable` and reads the I/Q sum
 registers. It sign-extends and right-shifts each sum by `k`, yielding signed

@@ -1,0 +1,373 @@
+{
+  "claim_class": "OFFLINE-REPLAY",
+  "created_utc": "2026-11-29T11:39:47+00:00",
+  "field_semantics_verified": false,
+  "hardware_accessed": false,
+  "interpretation": "Raw words are summarized and aligned with the separately recorded E4 and CF32 streams. Correlation and distribution statistics are descriptive only; register meaning, scale, calibration and receiver performance are not inferred.",
+  "pairs": [
+    {
+      "active": {
+        "aligned_correlations": {
+          "0x60000580": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000584": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000588": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x6000058C": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          }
+        },
+        "ask_replay_result": "PASS",
+        "capture_integrity": "PASS",
+        "capture_receipt": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.capture.json",
+        "e4_iq_sample_stride": 4,
+        "e4_sample_count": 512,
+        "frame_decode": "PASS",
+        "iq_sample_rate_hz": 1112.9350880609888,
+        "moment_iq_sample_stride": 8,
+        "moment_sample_count": 256,
+        "moment_sample_rate_hz_derived": 139.1168860076236,
+        "raw_word_summaries": {
+          "0x60000580": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000584": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000588": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x6000058C": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          }
+        },
+        "role": "active TX",
+        "sample_count": 2048
+      },
+      "active_minus_baseline_median_raw_u32": {
+        "0x60000580": 0.0,
+        "0x60000584": 0.0,
+        "0x60000588": 0.0,
+        "0x6000058C": 0.0
+      },
+      "baseline": {
+        "aligned_correlations": {
+          "0x60000580": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000584": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000588": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x6000058C": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          }
+        },
+        "ask_replay_result": "FAIL",
+        "capture_integrity": "PASS",
+        "capture_receipt": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-01.capture.json",
+        "e4_iq_sample_stride": 4,
+        "e4_sample_count": 512,
+        "frame_decode": "FAIL",
+        "iq_sample_rate_hz": 1113.0279926540152,
+        "moment_iq_sample_stride": 8,
+        "moment_sample_count": 256,
+        "moment_sample_rate_hz_derived": 139.1284990817519,
+        "raw_word_summaries": {
+          "0x60000580": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000584": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000588": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x6000058C": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          }
+        },
+        "role": "radio-off baseline",
+        "sample_count": 2048
+      },
+      "pair_index": 1
+    },
+    {
+      "active": {
+        "aligned_correlations": {
+          "0x60000580": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000584": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000588": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x6000058C": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          }
+        },
+        "ask_replay_result": "PASS",
+        "capture_integrity": "PASS",
+        "capture_receipt": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z-active-02.capture.json",
+        "e4_iq_sample_stride": 4,
+        "e4_sample_count": 512,
+        "frame_decode": "PASS",
+        "iq_sample_rate_hz": 1112.9350880609888,
+        "moment_iq_sample_stride": 8,
+        "moment_sample_count": 256,
+        "moment_sample_rate_hz_derived": 139.1168860076236,
+        "raw_word_summaries": {
+          "0x60000580": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000584": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000588": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x6000058C": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          }
+        },
+        "role": "active TX",
+        "sample_count": 2048
+      },
+      "active_minus_baseline_median_raw_u32": {
+        "0x60000580": 0.0,
+        "0x60000584": 0.0,
+        "0x60000588": 0.0,
+        "0x6000058C": 0.0
+      },
+      "baseline": {
+        "aligned_correlations": {
+          "0x60000580": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000584": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x60000588": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          },
+          "0x6000058C": {
+            "pearson_r_with_aligned_CF32_magnitude_squared": null,
+            "pearson_r_with_aligned_E4_raw": null
+          }
+        },
+        "ask_replay_result": "FAIL",
+        "capture_integrity": "PASS",
+        "capture_receipt": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z-baseline-02.capture.json",
+        "e4_iq_sample_stride": 4,
+        "e4_sample_count": 512,
+        "frame_decode": "FAIL",
+        "iq_sample_rate_hz": 1114.780597243705,
+        "moment_iq_sample_stride": 8,
+        "moment_sample_count": 256,
+        "moment_sample_rate_hz_derived": 139.34757465546312,
+        "raw_word_summaries": {
+          "0x60000580": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000584": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x60000588": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          },
+          "0x6000058C": {
+            "maximum_raw_u32": 0,
+            "mean_raw_u32": 0.0,
+            "median_raw_u32": 0.0,
+            "minimum_raw_u32": 0,
+            "standard_deviation_raw_u32": 0.0,
+            "unique_values": 1
+          }
+        },
+        "role": "radio-off baseline",
+        "sample_count": 2048
+      },
+      "pair_index": 2
+    }
+  ],
+  "receiver_firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 8128,
+    "max_decimation": 16,
+    "max_rx_iq_moment_samples": 2048,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_iq_moment_register_semantics_verified": false,
+    "rx_iq_moment_registers": [
+      "0x60000580",
+      "0x60000584",
+      "0x60000588",
+      "0x6000058C"
+    ],
+    "rx_iq_moment_registers_supported": true,
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.11",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "register_addresses": [
+    "0x60000580",
+    "0x60000584",
+    "0x60000588",
+    "0x6000058C"
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-rx-iq-moment-analysis-v1",
+  "source_link_receipt": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1136Z.ask-link.json",
+  "source_link_result": "PASS",
+  "transmitter_firmware": {
+    "apwr_code": 32,
+    "ask": 63,
+    "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+    "center_mhz": 0,
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-tx-fixed-2412",
+    "flash_bytes": 4194304,
+    "heap_free": 47000,
+    "manual_mode_off_readback": true,
+    "pbus_teardown_ok": true,
+    "protocol": 1,
+    "radio": "off",
+    "shutdown_checks_passed": true,
+    "tone_gate_off_readback": true,
+    "tx_clock_disable_issued": true,
+    "tx_clock_readback": false,
+    "tx_pll_offset_center_restore_issued": false,
+    "tx_pll_offset_max_units": 12,
+    "tx_pll_offset_supported": true,
+    "tx_pll_offset_unit_hz": 976.5625,
+    "tx_pll_offset_units": 0,
+    "tx_window_ms": 0,
+    "type": "info",
+    "version": "0.1.16",
+    "wifi_force_sleep_call_ok": true,
+    "wifi_off_readback": true
+  }
+}

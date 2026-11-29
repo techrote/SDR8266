@@ -21,18 +21,28 @@ namespace {
 constexpr uint8_t kProtocolVersion = 1;
 constexpr uint8_t kIqEstimatorKind = 2;
 constexpr uint8_t kIqEnergyKind = 3;
+constexpr uint8_t kRxIqMomentKind = 4;
 constexpr uint16_t kSamplesPerFrame = 64;
 constexpr uint16_t kMaxSamples = 4096;
+constexpr uint16_t kMaxRxIqMomentOutputSamples = 2048;
 constexpr uint8_t kMaxDecimation = 16;
 constexpr int32_t kMaxPllOffsetUnits = 12;
 constexpr uint8_t kE4SampleStride = 4;
+constexpr uint8_t kRxIqMomentSampleStride = 8;
 constexpr uint16_t kMaxE4Samples =
     (kMaxSamples + kE4SampleStride - 1u) / kE4SampleStride;
+constexpr uint16_t kMaxRxIqMomentSamples =
+    (kMaxRxIqMomentOutputSamples + kRxIqMomentSampleStride - 1u) /
+    kRxIqMomentSampleStride;
 constexpr uint32_t kArmWindowMs = 15000;
 constexpr uint32_t kMaxPayload = kSamplesPerFrame * 8U;
 constexpr uint32_t kIqSumI = 0x600005DCu;
 constexpr uint32_t kIqSumQ = 0x600005E0u;
 constexpr uint32_t kIqEnergy = 0x600005E4u;
+constexpr uint32_t kRxIqMoment0 = 0x60000580u;
+constexpr uint32_t kRxIqMoment1 = 0x60000584u;
+constexpr uint32_t kRxIqMoment2 = 0x60000588u;
+constexpr uint32_t kRxIqMoment3 = 0x6000058Cu;
 constexpr uint32_t kPbusCommand = 0x60000594u;
 constexpr uint8_t kRxRfGain = 0;
 constexpr uint8_t kRxVgaGain = 0;
@@ -59,6 +69,10 @@ struct IqRecord {
   int16_t i_estimator_x64;
   int16_t q_estimator_x64;
 };
+
+struct RxIqMomentRecord {
+  uint32_t word[4];
+};
 #pragma pack(pop)
 
 static_assert(sizeof(FrameHeader) == 16, "wire header must stay 16 bytes");
@@ -66,6 +80,7 @@ static_assert(sizeof(IqRecord) == 8, "IQ record must stay 8 bytes");
 
 static IqRecord captureBuffer[kMaxSamples];
 static uint32_t energyCaptureBuffer[kMaxE4Samples];
+static RxIqMomentRecord rxIqMomentCaptureBuffer[kMaxRxIqMomentSamples];
 static bool radioActive = false;
 static uint8_t radioChannel = 0;
 static int32_t rxPllOffsetUnits = 0;
@@ -167,6 +182,7 @@ void printInfo(const char *type) {
   Serial.printf("{\"type\":\"%s\",\"firmware\":\"sdr8266-rx-iqest\","
                 "\"version\":\"%s\",\"protocol\":%u,\"radio\":\"%s\","
                 "\"channel\":%u,\"max_samples\":%u,\"max_decimation\":%u,"
+                "\"max_rx_iq_moment_samples\":%u,"
                 "\"rx_gain_capture_profile\":\"%s\","
                 "\"rx_gain_supported_profiles\":[\"%s\",\"%s\"],"
                 "\"rx_gain_capture_rf\":%u,\"rx_gain_capture_vga\":%u,"
@@ -174,6 +190,9 @@ void printInfo(const char *type) {
                 "\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":%ld,"
                 "\"rx_gain_state\":\"%s\",\"rx_gain_restore_ok\":%s,"
                 "\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\","
+                "\"rx_iq_moment_registers_supported\":true,"
+                "\"rx_iq_moment_register_semantics_verified\":false,"
+                "\"rx_iq_moment_registers\":[\"0x60000580\",\"0x60000584\",\"0x60000588\",\"0x6000058C\"],"
                 "\"e4_register\":\"0x600005E4\","
                 "\"sdk_opmode\":%u,\"sdk_mode_off_readback\":%s,"
                 "\"wifi_mode_call_ok\":%s,\"wifi_force_sleep_call_ok\":%s,"
@@ -181,7 +200,8 @@ void printInfo(const char *type) {
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u}\n",
                 type, SDR_FIRMWARE_VERSION, kProtocolVersion,
                 radio, radioActive ? wifi_get_channel() : 0, kMaxSamples,
-                kMaxDecimation, kRxGainProfile, kRxGainProfileAgc, kRxGainProfile,
+                kMaxDecimation, kMaxRxIqMomentOutputSamples,
+                kRxGainProfile, kRxGainProfileAgc, kRxGainProfile,
                 kRxRfGain, kRxVgaGain,
                 static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(rxPllOffsetUnits),
                 rxGainFixed ? "fixed" : (rxGainStateKnown ? "agc" : "unknown"),
@@ -237,7 +257,8 @@ bool radioReceiveOnly(uint8_t channel, const char *gainProfile) {
 }
 
 bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
-             uint8_t decimation, const char *gainProfile, int32_t pllOffsetUnits) {
+             uint8_t decimation, const char *gainProfile, bool includeMoments,
+             int32_t pllOffsetUnits) {
   energyMean = 0;
   energyMin = 0;
   energyMax = 0;
@@ -266,6 +287,15 @@ bool acquire(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
       const int32_t rawI = static_cast<int32_t>(*reinterpret_cast<volatile uint32_t *>(kIqSumI));
       const int32_t rawQ = static_cast<int32_t>(*reinterpret_cast<volatile uint32_t *>(kIqSumQ));
       const uint32_t energy = *reinterpret_cast<volatile uint32_t *>(kIqEnergy);
+      if (includeMoments && d + 1u == decimation &&
+          (index % kRxIqMomentSampleStride) == 0) {
+        RxIqMomentRecord &record =
+            rxIqMomentCaptureBuffer[index / kRxIqMomentSampleStride];
+        record.word[0] = *reinterpret_cast<volatile uint32_t *>(kRxIqMoment0);
+        record.word[1] = *reinterpret_cast<volatile uint32_t *>(kRxIqMoment1);
+        record.word[2] = *reinterpret_cast<volatile uint32_t *>(kRxIqMoment2);
+        record.word[3] = *reinterpret_cast<volatile uint32_t *>(kRxIqMoment3);
+      }
       cycles = ESP.getCycleCount();
       iqEstimatorDisable();
       // IQ_EST sums are signed. Each window mean is in x64 estimator codes;
@@ -309,17 +339,57 @@ void sendFrame(uint8_t kind, uint32_t sequence, const uint8_t *payload,
 }
 
 void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
-             uint8_t decimation, const char *gainProfile, int32_t pllOffsetUnits) {
+             uint8_t decimation, const char *gainProfile, bool includeMoments,
+             int32_t pllOffsetUnits) {
   rxArmed = false;
-  if (!acquire(channel, sampleCount, windowK, decimation, gainProfile, pllOffsetUnits)) return;
+  if (!acquire(channel, sampleCount, windowK, decimation, gainProfile,
+               includeMoments, pllOffsetUnits)) return;
 
   const uint16_t frameCount = (sampleCount + kSamplesPerFrame - 1U) / kSamplesPerFrame;
-  if (decimation == 1) {
+  const uint16_t totalFrameCount = frameCount * (includeMoments ? 3U : 2U);
+  const uint16_t momentSeriesCount =
+      (sampleCount + kRxIqMomentSampleStride - 1U) / kRxIqMomentSampleStride;
+  const uint16_t e4SeriesCount =
+      (sampleCount + kE4SampleStride - 1U) / kE4SampleStride;
+  if (includeMoments && decimation == 1) {
+    Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
+                  "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
+                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
+                  "moment_series_count=%u moment_series_stride=%u moment_frames=%u "
+                  "pll_offset_units=%ld\n",
+                  static_cast<unsigned>(totalFrameCount), sampleCount, channel,
+                  windowK, ESP.getCpuFreqMHz(),
+                  static_cast<unsigned long>(energyCount),
+                  static_cast<unsigned long>(energyMean),
+                  static_cast<unsigned long>(energyMin),
+                  static_cast<unsigned long>(energyMax),
+                  static_cast<unsigned>(e4SeriesCount), kE4SampleStride,
+                  frameCount, frameCount, momentSeriesCount,
+                  kRxIqMomentSampleStride, frameCount,
+                  static_cast<long>(pllOffsetUnits));
+  } else if (includeMoments) {
+    Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
+                  "decimation=%u raw_sample_count=%lu "
+                  "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
+                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
+                  "moment_series_count=%u moment_series_stride=%u moment_frames=%u "
+                  "pll_offset_units=%ld\n",
+                  static_cast<unsigned>(totalFrameCount), sampleCount, channel,
+                  windowK, ESP.getCpuFreqMHz(), decimation,
+                  static_cast<unsigned long>(sampleCount * decimation),
+                  static_cast<unsigned long>(energyCount),
+                  static_cast<unsigned long>(energyMean),
+                  static_cast<unsigned long>(energyMin),
+                  static_cast<unsigned long>(energyMax),
+                  e4SeriesCount, kE4SampleStride, frameCount, frameCount,
+                  momentSeriesCount, kRxIqMomentSampleStride, frameCount,
+                  static_cast<long>(pllOffsetUnits));
+  } else if (decimation == 1) {
     Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
                   "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
                   "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
                   "pll_offset_units=%ld\n",
-                  static_cast<unsigned>(frameCount * 2u), sampleCount, channel,
+                  static_cast<unsigned>(totalFrameCount), sampleCount, channel,
                   windowK, ESP.getCpuFreqMHz(),
                   static_cast<unsigned long>(energyCount),
                   static_cast<unsigned long>(energyMean),
@@ -334,7 +404,7 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
                   "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
                   "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
                   "pll_offset_units=%ld\n",
-                  static_cast<unsigned>(frameCount * 2u), sampleCount, channel,
+                  static_cast<unsigned>(totalFrameCount), sampleCount, channel,
                   windowK, ESP.getCpuFreqMHz(), decimation,
                   static_cast<unsigned long>(sampleCount * decimation),
                   static_cast<unsigned long>(energyCount),
@@ -351,17 +421,28 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
     const uint16_t remaining = sampleCount - first;
     const uint16_t records = remaining < kSamplesPerFrame ? remaining : kSamplesPerFrame;
     const uint16_t bytes = records * sizeof(IqRecord);
+    const uint32_t framesPerBlock = includeMoments ? 3u : 2u;
+    const uint32_t sequence = static_cast<uint32_t>(frameIndex) * framesPerBlock;
     const uint32_t timestampUs = captureBuffer[first].cycle_count / ESP.getCpuFreqMHz();
-    sendFrame(kIqEstimatorKind, static_cast<uint32_t>(frameIndex) * 2u,
+    sendFrame(kIqEstimatorKind, sequence,
               reinterpret_cast<const uint8_t *>(&captureBuffer[first]),
               bytes, timestampUs);
     const uint16_t energyRecords =
         (records + kE4SampleStride - 1u) / kE4SampleStride;
     const uint16_t energyBytes = energyRecords * sizeof(uint32_t);
-    sendFrame(kIqEnergyKind, static_cast<uint32_t>(frameIndex) * 2u + 1u,
+    sendFrame(kIqEnergyKind, sequence + 1u,
               reinterpret_cast<const uint8_t *>(
                   &energyCaptureBuffer[first / kE4SampleStride]),
               energyBytes, timestampUs);
+    if (includeMoments) {
+      const uint16_t momentRecords =
+          (records + kRxIqMomentSampleStride - 1U) / kRxIqMomentSampleStride;
+      const uint16_t momentBytes = momentRecords * sizeof(RxIqMomentRecord);
+      sendFrame(kRxIqMomentKind, sequence + 2u,
+                reinterpret_cast<const uint8_t *>(
+                    &rxIqMomentCaptureBuffer[first / kRxIqMomentSampleStride]),
+                momentBytes, timestampUs);
+    }
     if ((frameIndex & 7U) == 7U) yield();
   }
   Serial.flush();
@@ -437,6 +518,62 @@ void handleCommand(String command) {
     Serial.printf("RX_DISARMED radio=%s\n", off ? "off" : "unknown");
     return;
   }
+  if (command.startsWith("RX CAPTURE_MOMENTS_DECIMATED ")) {
+    if (!rxArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
+      radioOff();
+      Serial.println("ERR RX_NOT_ARMED");
+      return;
+    }
+    constexpr char prefix[] = "RX CAPTURE_MOMENTS_DECIMATED ";
+    unsigned channel = 0;
+    unsigned samples = 0;
+    unsigned windowK = 0;
+    unsigned decimation = 0;
+    int pllOffsetUnits = 0;
+    char extra = '\0';
+    const int fields = sscanf(command.c_str() + sizeof(prefix) - 1u,
+                              "%u %u %u %u %d %c", &channel, &samples,
+                              &windowK, &decimation, &pllOffsetUnits, &extra);
+    if ((fields != 4 && fields != 5) || channel < 1 || channel > 13 || samples < 64 ||
+        samples > kMaxRxIqMomentOutputSamples || windowK < 8 || windowK > 12 ||
+        (decimation != 4 && decimation != kMaxDecimation) ||
+        pllOffsetUnits < -kMaxPllOffsetUnits || pllOffsetUnits > kMaxPllOffsetUnits) {
+      radioOff();
+      Serial.println("ERR RX_RANGE channel=1..13 samples=64..2048 k=8..12 decimation=4|16 pll_offset_units=-12..12");
+      return;
+    }
+    capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
+            static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation),
+            rxCaptureGainProfile, true, pllOffsetUnits);
+    return;
+  }
+  if (command.startsWith("RX CAPTURE_MOMENTS ")) {
+    if (!rxArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
+      radioOff();
+      Serial.println("ERR RX_NOT_ARMED");
+      return;
+    }
+    constexpr char prefix[] = "RX CAPTURE_MOMENTS ";
+    unsigned channel = 0;
+    unsigned samples = 0;
+    unsigned windowK = 0;
+    int pllOffsetUnits = 0;
+    char extra = '\0';
+    const int fields = sscanf(command.c_str() + sizeof(prefix) - 1u,
+                              "%u %u %u %d %c", &channel, &samples,
+                              &windowK, &pllOffsetUnits, &extra);
+    if ((fields != 3 && fields != 4) || channel < 1 || channel > 13 || samples < 64 ||
+        samples > kMaxRxIqMomentOutputSamples || windowK < 8 || windowK > 12 ||
+        pllOffsetUnits < -kMaxPllOffsetUnits || pllOffsetUnits > kMaxPllOffsetUnits) {
+      radioOff();
+      Serial.println("ERR RX_RANGE channel=1..13 samples=64..2048 k=8..12 pll_offset_units=-12..12");
+      return;
+    }
+    capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
+            static_cast<uint8_t>(windowK), 1, rxCaptureGainProfile, true,
+            pllOffsetUnits);
+    return;
+  }
   if (command.startsWith("RX CAPTURE ")) {
     if (!rxArmed || static_cast<int32_t>(millis() - armDeadlineMs) >= 0) {
       radioOff();
@@ -458,7 +595,8 @@ void handleCommand(String command) {
       return;
     }
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
-            static_cast<uint8_t>(windowK), 1, rxCaptureGainProfile, pllOffsetUnits);
+            static_cast<uint8_t>(windowK), 1, rxCaptureGainProfile, false,
+            pllOffsetUnits);
     return;
   }
   if (command.startsWith("RX CAPTURE_DECIMATED ")) {
@@ -486,7 +624,7 @@ void handleCommand(String command) {
     }
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
             static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation),
-            rxCaptureGainProfile, pllOffsetUnits);
+            rxCaptureGainProfile, false, pllOffsetUnits);
     return;
   }
   Serial.println("ERR UNKNOWN_COMMAND");

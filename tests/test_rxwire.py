@@ -12,12 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.protocol import (Frame, FrameParser, KIND_IQ_CF32,
-                              KIND_IQ_E4_U32, KIND_TRANSPORT, encode_frame)
+                              KIND_IQ_E4_U32, KIND_IQ_MOMENT_U32X4,
+                              KIND_TRANSPORT, encode_frame)
 from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
+                            IQ_MOMENT_RECORD_DTYPE,
                             _read_rx_end, capture_rx, parse_rx_begin,
                             parse_rx_prepared,
-                            decode_e4_energy_frames, decode_iq_estimator_frames)
+                            decode_e4_energy_frames, decode_iq_estimator_frames,
+                            decode_rx_iq_moment_frames)
 
 
 class RxWireTests(unittest.TestCase):
@@ -112,6 +115,32 @@ class RxWireTests(unittest.TestCase):
                 KIND_IQ_E4_U32, block * 2 + 1, timestamp, e4_block.tobytes())))
         return frames
 
+    def make_paired_moment_frames(self, cycles: np.ndarray, i: np.ndarray, q: np.ndarray,
+                                  e4: np.ndarray, moments: np.ndarray,
+                                  stride: int = 4, moment_stride: int = 8) -> list[Frame]:
+        records = np.empty(cycles.size, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = i
+        records["q"] = q
+        frames: list[Frame] = []
+        for block, start in enumerate(range(0, len(records), 64)):
+            iq_block = records[start:start + 64]
+            e4_block = e4[start // stride:(start + len(iq_block) + stride - 1) // stride]
+            moment_block = moments[
+                start // moment_stride:(start + len(iq_block) + moment_stride - 1) // moment_stride
+            ]
+            timestamp = int(iq_block[0]["cycles"] // 80)
+            sequence = block * 3
+            frames.extend(FrameParser().feed(encode_frame(
+                KIND_IQ_CF32, sequence, timestamp, iq_block.tobytes())))
+            frames.extend(FrameParser().feed(encode_frame(
+                KIND_IQ_E4_U32, sequence + 1, timestamp,
+                np.asarray(e4_block, dtype="<u4").tobytes())))
+            frames.extend(FrameParser().feed(encode_frame(
+                KIND_IQ_MOMENT_U32X4, sequence + 2, timestamp,
+                np.asarray(moment_block, dtype=IQ_MOMENT_RECORD_DTYPE).tobytes())))
+        return frames
+
     def test_decodes_signed_iq_and_cycle_counter_wrap(self) -> None:
         step = 2240
         cycles = (0xFFFFF000 + np.arange(130, dtype=np.uint64) * step).astype(np.uint32)
@@ -154,6 +183,165 @@ class RxWireTests(unittest.TestCase):
         bad_timestamp = [frames[0], Frame(KIND_IQ_E4_U32, 1, frames[1].device_us + 1, frames[1].payload)]
         with self.assertRaisesRegex(ValueError, "timestamps"):
             decode_e4_energy_frames(bad_timestamp, sample_stride=4)
+
+    def test_decodes_raw_rx_iq_moment_snapshots_and_rejects_bad_pairing(self) -> None:
+        cycles = np.arange(64, dtype=np.uint64).astype(np.uint32) * 35840
+        i = np.arange(64, dtype=np.int16) - 20
+        q = np.arange(64, dtype=np.int16) + 11
+        e4 = np.arange(16, dtype=np.uint32) * 13 + 5
+        moments = np.zeros(8, dtype=IQ_MOMENT_RECORD_DTYPE)
+        for word_index, field in enumerate(IQ_MOMENT_RECORD_DTYPE.names or ()):
+            moments[field] = np.arange(8, dtype=np.uint32) + 1000 * (word_index + 1)
+        frames = self.make_paired_moment_frames(cycles, i, q, e4, moments)
+
+        decoded = decode_rx_iq_moment_frames(frames, expected_samples=8, sample_stride=8)
+
+        self.assertIsNotNone(decoded)
+        np.testing.assert_array_equal(decoded, moments)
+        self.assertEqual(
+            decode_e4_energy_frames(frames, expected_samples=16, sample_stride=4).size, 16)
+        bad_sequence = [frames[0], frames[1], Frame(
+            KIND_IQ_MOMENT_U32X4, 9, frames[2].device_us, frames[2].payload)]
+        with self.assertRaisesRegex(ValueError, "sequence pairing"):
+            decode_rx_iq_moment_frames(bad_sequence, sample_stride=8)
+        bad_timestamp = [frames[0], frames[1], Frame(
+            KIND_IQ_MOMENT_U32X4, 2, frames[2].device_us + 1, frames[2].payload)]
+        with self.assertRaisesRegex(ValueError, "timestamps"):
+            decode_rx_iq_moment_frames(bad_timestamp, sample_stride=8)
+        with self.assertRaisesRegex(ValueError, "expected 7"):
+            decode_rx_iq_moment_frames(frames, expected_samples=7, sample_stride=8)
+
+    def test_rx_begin_parses_raw_moment_series_and_validates_counts(self) -> None:
+        parsed = parse_rx_begin(
+            b"RX_BEGIN frames=3 sample_count=64 channel=1 k=10 cpu_mhz=80 scale=x64 "
+            b"decimation=16 raw_sample_count=1024 e4_count=1024 e4_mean_u32=100 "
+            b"e4_min_u32=10 e4_max_u32=190 e4_series_count=16 e4_series_stride=4 "
+            b"iq_frames=1 e4_frames=1 moment_series_count=8 "
+            b"moment_series_stride=8 moment_frames=1 pll_offset_units=0\r\n"
+        )
+        self.assertTrue(parsed["moment_series_available"])
+        self.assertEqual(parsed["moment_series_count"], 8)
+        self.assertEqual(parsed["moment_frames"], 1)
+        with self.assertRaisesRegex(ValueError, "moment series counts"):
+            parse_rx_begin(
+                b"RX_BEGIN frames=3 sample_count=64 channel=1 k=10 cpu_mhz=80 scale=x64 "
+                b"decimation=16 raw_sample_count=1024 e4_count=1024 e4_mean_u32=100 "
+                b"e4_min_u32=10 e4_max_u32=190 e4_series_count=16 e4_series_stride=4 "
+                b"iq_frames=1 e4_frames=1 moment_series_count=7 "
+                b"moment_series_stride=8 moment_frames=1\r\n"
+            )
+
+    def test_capture_rx_writes_uninterpreted_moment_sidecar(self) -> None:
+        cycles = (np.arange(64, dtype=np.uint64) * (16 * 2240)).astype(np.uint32)
+        i = np.arange(64, dtype=np.int16) - 12
+        q = np.full(64, 3, dtype=np.int16)
+        records = np.empty(64, dtype=RX_RECORD_DTYPE)
+        records["cycles"] = cycles
+        records["i"] = i
+        records["q"] = q
+        e4 = np.arange(16, dtype=np.uint32) * 17 + 3
+        moments = np.zeros(8, dtype=IQ_MOMENT_RECORD_DTYPE)
+        for word_index, field in enumerate(IQ_MOMENT_RECORD_DTYPE.names or ()):
+            moments[field] = np.arange(8, dtype=np.uint32) + 0x1000 * (word_index + 1)
+        timestamp = int(cycles[0] // 80)
+        frames = (
+            encode_frame(KIND_IQ_CF32, 0, timestamp, records.tobytes()),
+            encode_frame(KIND_IQ_E4_U32, 1, timestamp, e4.astype("<u4").tobytes()),
+            encode_frame(KIND_IQ_MOMENT_U32X4, 2, timestamp, moments.tobytes()),
+        )
+        begin = (
+            b"RX_BEGIN frames=3 sample_count=64 channel=1 k=10 cpu_mhz=80 scale=x64 "
+            b"decimation=16 raw_sample_count=1024 e4_count=1024 e4_mean_u32=100 "
+            b"e4_min_u32=3 e4_max_u32=274 e4_series_count=16 e4_series_stride=4 "
+            b"iq_frames=1 e4_frames=1 moment_series_count=8 "
+            b"moment_series_stride=8 moment_frames=1 pll_offset_units=0\r\n"
+        )
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.1.11",
+            "protocol": 1, "radio": "off", "channel": 0, "max_samples": 4096,
+            "max_decimation": 16, "max_rx_iq_moment_samples": 2048,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_supported_profiles": ["agc", "sp8esa-rf0-vga0"],
+            "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
+            "rx_iq_moment_registers_supported": True,
+            "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
+            "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+            "chip": "ESP8266EX",
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.binary = bytearray()
+                self.commands: list[str] = []
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode() + b"\r\n")
+                elif command == "RX PREPARE 1":
+                    self.lines.append(
+                        b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+                        b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 "
+                        b"pll_offset_units=0\r\n"
+                    )
+                elif command == "RX CAPTURE_MOMENTS_DECIMATED 1 64 10 16":
+                    self.lines.append(begin)
+                    self.binary.extend(b"".join(frames) + b"RX_END radio=off\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.binary)
+
+            def read(self, size: int) -> bytes:
+                count = min(size, len(self.binary))
+                result = bytes(self.binary[:count])
+                del self.binary[:count]
+                return result
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "rx-moments"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rx(
+                    "COM21", "Board A", channel=1, sample_count=64, window_k=10,
+                    owned_source_label="synthetic integration fixture",
+                    output_prefix=prefix, prepare_receiver=True, decimation=16,
+                    capture_moments=True,
+                )
+            self.assertIn("RX CAPTURE_MOMENTS_DECIMATED 1 64 10 16", fake.commands)
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["frame_stats"]["rx_iq_moment_valid"], 1)
+            raw_path = Path(str(prefix) + ".rxmom4u32")
+            np.testing.assert_array_equal(
+                np.fromfile(raw_path, dtype=IQ_MOMENT_RECORD_DTYPE), moments)
+            sidecar = json.loads(Path(str(prefix) + ".rxmom4u32.json").read_text())
+            self.assertFalse(sidecar["field_semantics_verified"])
+            self.assertEqual(sidecar["register_addresses"], [
+                "0x60000580", "0x60000584", "0x60000588", "0x6000058C"])
+            self.assertEqual(sidecar["raw_sha256"],
+                             receipt["rx_iq_moment_register_series"]["raw_sha256"])
 
     def test_capture_rx_writes_verified_e4_sidecar_for_paired_frames(self) -> None:
         cycles = np.arange(64, dtype=np.uint64).astype(np.uint32) * 2240

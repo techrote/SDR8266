@@ -204,7 +204,8 @@ def command_rx_capture(args: argparse.Namespace) -> int:
                              timeout_s=args.timeout, prepare_receiver=True,
                              decimation=args.decimation,
                              gain_profile=args.gain_profile,
-                             pll_offset_units=args.pll_offset_units)
+                             pll_offset_units=args.pll_offset_units,
+                             capture_moments=args.capture_moments)
     except Exception as exc:
         receipt = {
             "mission": "SDR8266-RX-001",
@@ -489,6 +490,7 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
             receiver_decimation=args.decimation,
             receiver_pll_offset_units=args.rx_pll_offset_units,
             source_pll_offset_units=args.tx_pll_offset_units,
+            capture_moments=args.capture_moments,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -928,6 +930,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="receiver gain mode (AGC or verified minimum RF0/VGA0)")
     rx.add_argument("--pll-offset-units", type=int, choices=range(-12, 13), default=0,
                     help="bounded receive LO offset from channel center in 1/1024 MHz steps")
+    rx.add_argument("--capture-moments", action="store_true",
+                    help="also record sparse raw RX_IQ register words (uninterpreted)")
     rx.add_argument("--timeout", type=float, default=60.0)
     rx.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx.set_defaults(func=command_rx_capture)
@@ -1053,6 +1057,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="receiver gain mode for matched off/on captures")
     tx_ask.add_argument("--frame-id", type=int, choices=(0, 1, 2), default=0,
                         help="fixed firmware profile: 0=seq1/A5, 1=seq2/3C, 2=seq3/96")
+    tx_ask.add_argument("--capture-moments", action="store_true",
+                        help="also capture sparse raw RX_IQ register words on the receiver")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
 

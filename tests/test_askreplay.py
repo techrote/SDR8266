@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266.ask import ASK_FRAME_PROFILES, FIXED_FRAME, frame_bits
 from sdr8266.askreplay import replay_ask_capture
 from sdr8266.formats import write_cf32
+from sdr8266.rxwire import IQ_MOMENT_RECORD_DTYPE
 
 
 def _sha(path: Path) -> str:
@@ -46,6 +47,25 @@ class AskReplayTests(unittest.TestCase):
             "raw_sha256": _sha(e4_path),
         }) + "\n", encoding="utf-8")
 
+        moment_path = Path(str(prefix) + ".rxmom4u32")
+        moments = np.zeros(512, dtype=IQ_MOMENT_RECORD_DTYPE)
+        for word_index, field in enumerate(IQ_MOMENT_RECORD_DTYPE.names or ()):
+            moments[field] = np.arange(512, dtype=np.uint32) + word_index * 1000
+        moments.tofile(moment_path)
+        moment_meta_path = Path(str(moment_path) + ".json")
+        moment_addresses = [
+            "0x60000580", "0x60000584", "0x60000588", "0x6000058C",
+        ]
+        moment_meta_path.write_text(json.dumps({
+            "format": "SDR8266-RX-IQ-RAW-U32X4-v1",
+            "sample_count": int(moments.size),
+            "iq_sample_stride": 8,
+            "register_addresses": moment_addresses,
+            "field_semantics_verified": False,
+            "paired_iq_file": iq_path.name,
+            "raw_sha256": _sha(moment_path),
+        }) + "\n", encoding="utf-8")
+
         receipt_path = Path(str(prefix) + ".capture.json")
         receipt_path.write_text(json.dumps({
             "claim_class": "PHYSICAL",
@@ -66,6 +86,16 @@ class AskReplayTests(unittest.TestCase):
                 "metadata_sha256": _sha(e4_meta_path),
                 "sample_count": int(e4.size),
                 "sample_rate_hz_derived": e4_rate,
+            },
+            "rx_iq_moment_register_series": {
+                "raw_file": moment_path.name,
+                "raw_sha256": _sha(moment_path),
+                "metadata_file": moment_meta_path.name,
+                "metadata_sha256": _sha(moment_meta_path),
+                "sample_count": int(moments.size),
+                "sample_stride": 8,
+                "register_addresses": moment_addresses,
+                "field_semantics_verified": False,
             },
             "transmission_control": {
                 "configuration": {
@@ -92,6 +122,8 @@ class AskReplayTests(unittest.TestCase):
             self.assertEqual(replay["frame_profile_id"], profile_id)
             self.assertEqual(replay["expected_frame_hex"], frame.hex())
             self.assertFalse(replay["hardware_accessed"])
+            self.assertEqual(replay["raw_rx_iq_moment_snapshots"]["sample_count"], 512)
+            self.assertFalse(replay["raw_rx_iq_moment_snapshots"]["field_semantics_verified"])
 
     def test_replay_rejects_profile_id_frame_disagreement(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -128,6 +160,18 @@ class AskReplayTests(unittest.TestCase):
             raw[-1] ^= 1
             e4_path.write_bytes(raw)
             with self.assertRaisesRegex(ValueError, "E4 input SHA-256"):
+                replay_ask_capture(capture_path)
+
+    def test_replay_rejects_modified_rx_iq_moment_sample_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            capture_path, _ = self._capture(Path(temp))
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            moment_path = capture_path.parent / capture[
+                "rx_iq_moment_register_series"]["raw_file"]
+            raw = bytearray(moment_path.read_bytes())
+            raw[-1] ^= 1
+            moment_path.write_bytes(raw)
+            with self.assertRaisesRegex(ValueError, "RX_IQ moment input SHA-256"):
                 replay_ask_capture(capture_path)
 
 

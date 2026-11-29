@@ -16,6 +16,7 @@ from .ask import (
     get_ask_frame_profile,
 )
 from .formats import read_cf32
+from .rxwire import IQ_MOMENT_RECORD_DTYPE
 
 
 def _read_hashed_neighbor(capture_path: Path, name: Any, digest: Any,
@@ -112,6 +113,54 @@ def replay_ask_capture(capture_receipt_path: str | Path,
             "sha256": hashlib.sha256(e4_meta_raw).hexdigest(),
         }
 
+    moment_info = capture.get("rx_iq_moment_register_series")
+    if moment_info is not None:
+        if not isinstance(moment_info, dict):
+            raise ValueError("RX_IQ moment series metadata is malformed")
+        moment_path, moment_raw = _read_hashed_neighbor(
+            receipt_path, moment_info.get("raw_file"), moment_info.get("raw_sha256"),
+            "RX_IQ moment input",
+        )
+        moment_meta_path, moment_meta_raw = _read_hashed_neighbor(
+            receipt_path, moment_info.get("metadata_file"),
+            moment_info.get("metadata_sha256"), "RX_IQ moment metadata",
+        )
+        moment_meta = json.loads(moment_meta_raw)
+        if moment_meta.get("raw_sha256") != moment_info.get("raw_sha256"):
+            raise ValueError("RX_IQ moment sidecar raw SHA-256 does not match the capture receipt")
+        if moment_meta.get("field_semantics_verified") is not False:
+            raise ValueError("RX_IQ moment fields must remain marked uninterpreted in v1")
+        if moment_meta.get("register_addresses") != [
+            "0x60000580", "0x60000584", "0x60000588", "0x6000058C",
+        ]:
+            raise ValueError("RX_IQ moment register address list is inconsistent")
+        moment_stride = moment_info.get("sample_stride")
+        moment_count = moment_info.get("sample_count")
+        if (not isinstance(moment_stride, int) or isinstance(moment_stride, bool)
+                or moment_stride <= 0 or not isinstance(moment_count, int)
+                or isinstance(moment_count, bool)):
+            raise ValueError("RX_IQ moment sample count/stride is malformed")
+        expected_moment_count = (expected_samples + moment_stride - 1) // moment_stride
+        if (moment_count != expected_moment_count
+                or moment_meta.get("sample_count") != moment_count
+                or moment_meta.get("iq_sample_stride") != moment_stride
+                or len(moment_raw) != moment_count * IQ_MOMENT_RECORD_DTYPE.itemsize
+                or moment_info.get("register_addresses") != moment_meta.get("register_addresses")
+                or moment_meta.get("paired_iq_file") != cf32_path.name):
+            raise ValueError("RX_IQ moment file count, stride, alignment or size is inconsistent")
+        inputs["rxmom4u32"] = {
+            "file": moment_path.name,
+            "sha256": hashlib.sha256(moment_raw).hexdigest(),
+            "sample_count": moment_count,
+            "sample_stride": moment_stride,
+            "register_addresses": moment_meta["register_addresses"],
+            "field_semantics_verified": False,
+        }
+        inputs["rxmom4u32_metadata"] = {
+            "file": moment_meta_path.name,
+            "sha256": hashlib.sha256(moment_meta_raw).hexdigest(),
+        }
+
     selected_name, selected = max(
         decodes.items(),
         key=lambda pair: (
@@ -165,9 +214,13 @@ def replay_ask_capture(capture_receipt_path: str | Path,
         "receiver_channel": capture.get("channel"),
         "receiver_window_k": capture.get("window_k", capture.get("estimator_window_k")),
         "receiver_sample_count": expected_samples,
+        "raw_rx_iq_moment_snapshots": (
+            None if "rxmom4u32" not in inputs else inputs["rxmom4u32"]
+        ),
         "scope": (
             "Offline hash-checked decode of one saved finite IQ_EST capture. The E4 register and "
-            "complex estimator are relative uncalibrated values; this replay does not access hardware "
+            "complex estimator are relative uncalibrated values; optional raw RX_IQ moment words "
+            "remain uninterpreted. This replay does not access hardware "
             "or establish absolute RF amplitude, frequency, power, spectrum, EIRP or compliance."
         ),
     }

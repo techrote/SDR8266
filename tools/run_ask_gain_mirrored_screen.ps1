@@ -24,7 +24,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Board A RX identity or radio-off preflight failed" }
     $rx = $rxRaw | ConvertFrom-Json
     if ($rx.firmware.chip -ne "ESP8266EX" -or
-        $rx.firmware.version -ne "0.1.10" -or
+        $rx.firmware.version -notin @("0.1.10", "0.1.11") -or
         $rx.firmware.flash_bytes -ne 4194304 -or
         $rx.firmware.cpu_mhz -ne 80 -or
         $rx.firmware.radio -ne "off" -or
@@ -32,7 +32,7 @@ try {
         $rx.firmware.rx_pll_offset_units -ne 0 -or
         $rx.firmware.rx_gain_supported_profiles -notcontains "agc" -or
         $rx.firmware.rx_gain_supported_profiles -notcontains "sp8esa-rf0-vga0") {
-        throw "Receiver identity, center tuning, radio-off state, or gain capability did not match RX 0.1.10"
+        throw "Receiver identity, center tuning, radio-off state, or gain capability did not match RX 0.1.10/0.1.11"
     }
 
     $txRaw = & $python tools/sdr8266.py tx-fixture --board B --port $SourcePort `

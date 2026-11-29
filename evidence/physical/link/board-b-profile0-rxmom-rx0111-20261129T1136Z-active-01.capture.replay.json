@@ -1,0 +1,194 @@
+{
+  "all_decodes": {
+    "complex_iq_magnitude": {
+      "crc_valid": false,
+      "frame_detected": false,
+      "metric_source": "complex_iq_magnitude",
+      "nominal_samples_per_symbol": 33.38805264182967,
+      "nominal_symbol_rate_bps": 33.333333333333336,
+      "reason": "no bounded sync candidate found",
+      "result": "FAIL",
+      "sample_count": 2048,
+      "sample_rate_hz": 1112.9350880609888,
+      "smoothing_width_samples": 11
+    },
+    "e4_raw_register": {
+      "capture_duration_s": 1.8401792,
+      "crc8": 245,
+      "crc_valid": true,
+      "decoded_bytes": "d301a5f5",
+      "expected_frame_hex": "55d301a5f5",
+      "expected_frame_match": true,
+      "fixed_frame_match": true,
+      "frame_detected": true,
+      "frame_start_sample_estimate": 171.75810355860995,
+      "metric_source": "real_envelope",
+      "nominal_symbol_rate_bps": 33.333333333333336,
+      "observed_symbol_rate_bps": 33.60215053763441,
+      "payload_byte": 165,
+      "period_samples": 8.280237055173757,
+      "preamble_errors": 0,
+      "preamble_fully_captured": true,
+      "reason": "fixed sync, sequence, payload and CRC-8 decoded",
+      "relative_decision_threshold": 12811777.055555552,
+      "relative_on_minus_off_contrast": 198080.77777777612,
+      "result": "PASS",
+      "sample_count": 512,
+      "sample_rate_hz": 278.2337720152472,
+      "sequence": 1,
+      "smoothing_width_samples": 3,
+      "sync_errors": 0,
+      "sync_start_sample": 238,
+      "sync_word": "0xD3",
+      "timing_search_bounds_samples": [
+        8.096602765643693,
+        8.59742355527114
+      ]
+    }
+  },
+  "capture_integrity": "PASS",
+  "claim_class": "OFFLINE-REPLAY",
+  "created_utc": "2026-11-29T11:39:46+00:00",
+  "device_alias": "Board A",
+  "expected_frame_hex": "55d301a5f5",
+  "fixed_frame_decoding": "PASS",
+  "frame_modulation": "ASK",
+  "frame_profile_id": 0,
+  "frame_profile_name": "sequence-1-payload-a5",
+  "hardware_accessed": false,
+  "input_files": {
+    "capture_receipt": {
+      "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.capture.json",
+      "sha256": "9bf24bfac07763f4545f5cfd83204c87513c7fb4810f9382088e1b5d50324db8"
+    },
+    "cf32": {
+      "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.cf32",
+      "sample_count": 2048,
+      "sample_rate_hz": 1112.9350880609888,
+      "sha256": "5f72463a7b6dd712c69ddad91494f1d2def162dbe258da9ba6e3e662d2e126f7"
+    },
+    "e4_metadata": {
+      "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.e4u32.json",
+      "sha256": "92db28c0310bad574391061b80508a2aaf9047c76090c1fe58ecb6e61cb37eea"
+    },
+    "e4u32": {
+      "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.e4u32",
+      "sample_count": 512,
+      "sample_rate_hz": 278.2337720152472,
+      "sha256": "c8c011f2b07b999426d34a6ff6de03a9d9cac970630cf4a3b17011e8d94e8a9b"
+    },
+    "rxmom4u32": {
+      "field_semantics_verified": false,
+      "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.rxmom4u32",
+      "register_addresses": [
+        "0x60000580",
+        "0x60000584",
+        "0x60000588",
+        "0x6000058C"
+      ],
+      "sample_count": 256,
+      "sample_stride": 8,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    "rxmom4u32_metadata": {
+      "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.rxmom4u32.json",
+      "sha256": "4e803c9a7805f0f4f75f3e36ffc1f35c3f861a20d190facd53124567a52a88bd"
+    }
+  },
+  "profile_selection": "capture-transmission-metadata",
+  "raw_rx_iq_moment_snapshots": {
+    "field_semantics_verified": false,
+    "file": "board-b-profile0-rxmom-rx0111-20261129T1136Z-active-01.rxmom4u32",
+    "register_addresses": [
+      "0x60000580",
+      "0x60000584",
+      "0x60000588",
+      "0x6000058C"
+    ],
+    "sample_count": 256,
+    "sample_stride": 8,
+    "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+  },
+  "receiver_channel": 1,
+  "receiver_firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 8128,
+    "max_decimation": 16,
+    "max_rx_iq_moment_samples": 2048,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_iq_moment_register_semantics_verified": false,
+    "rx_iq_moment_registers": [
+      "0x60000580",
+      "0x60000584",
+      "0x60000588",
+      "0x6000058C"
+    ],
+    "rx_iq_moment_registers_supported": true,
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.11",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "receiver_sample_count": 2048,
+  "receiver_window_k": 11,
+  "result": "PASS",
+  "schema": "sdr8266-ask-capture-replay-v1",
+  "scope": "Offline hash-checked decode of one saved finite IQ_EST capture. The E4 register and complex estimator are relative uncalibrated values; optional raw RX_IQ moment words remain uninterpreted. This replay does not access hardware or establish absolute RF amplitude, frequency, power, spectrum, EIRP or compliance.",
+  "selected_decode": {
+    "capture_duration_s": 1.8401792,
+    "crc8": 245,
+    "crc_valid": true,
+    "decoded_bytes": "d301a5f5",
+    "expected_frame_hex": "55d301a5f5",
+    "expected_frame_match": true,
+    "fixed_frame_match": true,
+    "frame_detected": true,
+    "frame_start_sample_estimate": 171.75810355860995,
+    "metric_source": "real_envelope",
+    "nominal_symbol_rate_bps": 33.333333333333336,
+    "observed_symbol_rate_bps": 33.60215053763441,
+    "payload_byte": 165,
+    "period_samples": 8.280237055173757,
+    "preamble_errors": 0,
+    "preamble_fully_captured": true,
+    "reason": "fixed sync, sequence, payload and CRC-8 decoded",
+    "relative_decision_threshold": 12811777.055555552,
+    "relative_on_minus_off_contrast": 198080.77777777612,
+    "result": "PASS",
+    "sample_count": 512,
+    "sample_rate_hz": 278.2337720152472,
+    "sequence": 1,
+    "smoothing_width_samples": 3,
+    "sync_errors": 0,
+    "sync_start_sample": 238,
+    "sync_word": "0xD3",
+    "timing_search_bounds_samples": [
+      8.096602765643693,
+      8.59742355527114
+    ]
+  },
+  "selected_metric": "e4_raw_register"
+}
