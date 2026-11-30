@@ -1,0 +1,285 @@
+{
+  "schema": "s3-psram-spool-comparison/1",
+  "experiment": "S3-PSRAM-SPOOL-001",
+  "board_id": "S3-B",
+  "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+  "capture_order": [
+    "stream",
+    "spool",
+    "spool",
+    "stream",
+    "stream",
+    "spool"
+  ],
+  "pair_order": [
+    [
+      "stream",
+      "spool"
+    ],
+    [
+      "spool",
+      "stream"
+    ],
+    [
+      "stream",
+      "spool"
+    ]
+  ],
+  "comparison_result": "INCONCLUSIVE",
+  "comparison_scope": "descriptive finite capture and USB delivery comparison; ambient RF, no fixed source, no signal-level claims",
+  "summary": {
+    "stream_passes": 2,
+    "stream_runs": 3,
+    "stream_zero_drop_runs": 2,
+    "stream_drop_total": 2,
+    "stream_queue_high_water_bytes": [
+      16384,
+      15900,
+      14716
+    ],
+    "spool_passes": 3,
+    "spool_runs": 3,
+    "spool_zero_drop_runs": 3,
+    "spool_drop_total": 0,
+    "spool_complex_samples_range": [
+      562614,
+      562618
+    ],
+    "spool_device_capture_duration_us_range": [
+      4500923,
+      4500951
+    ],
+    "spool_export_elapsed_s": [
+      4.594,
+      4.594,
+      4.594
+    ],
+    "spool_export_bytes_per_second": [
+      251663.03874619066,
+      251664.78014801914,
+      251664.78014801914
+    ]
+  },
+  "pair_results": [
+    {
+      "pair": 1,
+      "order": [
+        "stream",
+        "spool"
+      ],
+      "stream_result": "FAIL",
+      "stream_drops": 2,
+      "stream_queue_high_water_bytes": 16384,
+      "spool_result": "PASS",
+      "spool_drops": 0,
+      "spool_frames": 1099,
+      "spool_samples": 562614
+    },
+    {
+      "pair": 2,
+      "order": [
+        "spool",
+        "stream"
+      ],
+      "stream_result": "PASS",
+      "stream_drops": 0,
+      "stream_queue_high_water_bytes": 15900,
+      "spool_result": "PASS",
+      "spool_drops": 0,
+      "spool_frames": 1099,
+      "spool_samples": 562618
+    },
+    {
+      "pair": 3,
+      "order": [
+        "stream",
+        "spool"
+      ],
+      "stream_result": "PASS",
+      "stream_drops": 0,
+      "stream_queue_high_water_bytes": 14716,
+      "spool_result": "PASS",
+      "spool_drops": 0,
+      "spool_frames": 1099,
+      "spool_samples": 562618
+    }
+  ],
+  "runs": [
+    {
+      "run": "comparison-01-stream",
+      "mode": "stream",
+      "result": "FAIL",
+      "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+      "frame_count": 1097,
+      "complex_samples": 561606,
+      "sample_rate_nominal_hz": 125000,
+      "device_capture_elapsed_us": 4501048,
+      "drops": 2,
+      "sequence_gaps": 0,
+      "sample_index_gaps": 2,
+      "crc_errors": 0,
+      "queue_high_water_bytes": 16384,
+      "queue_capacity_bytes": 16384,
+      "host_stream_wall_s": 4.579542799969204,
+      "host_framed_goodput_bytes_per_second": 251974.49841668908,
+      "accepted_bytes": 1153928,
+      "telemetry_frames_dropped": 2,
+      "radio_off_final": true,
+      "receipt": "evidence/physical/auxiliary/s3-spool-20261130/comparison-01-stream/com27-iqs-telemetry-experiment.json",
+      "iqs_sha256": "88C3CEFDAED350A2F1E273A6A9A6586F481D63C668741A555CF81C0083A8477B",
+      "iqtel_sha256": "37BD13AEBC08483A7DB4DFB3AFA14A47056318C6988D94BE51968F123089C251"
+    },
+    {
+      "run": "comparison-02-spool",
+      "mode": "spool",
+      "result": "PASS",
+      "capture_id": "55b8a028e51e53af9a0a335c59767193",
+      "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+      "frame_count": 1099,
+      "complex_samples": 562614,
+      "sample_rate_nominal_hz": 125000,
+      "device_capture_elapsed_us": 4500923,
+      "drops": 0,
+      "overflow_count": 0,
+      "crc32": "5a8ba628",
+      "raw_iqs_bytes": 1156000,
+      "export_bytes": 1156140,
+      "host_capture_elapsed_s": 5.875,
+      "host_export_elapsed_s": 4.594,
+      "host_export_bytes_per_second": 251663.03874619066,
+      "psram_admission": {
+        "free_before_bytes": 793012,
+        "largest_before_bytes": 786432,
+        "free_after_bytes": 793012,
+        "spool_bytes": 1262400,
+        "minimum_free_bytes": 262144
+      },
+      "radio_off_final": true,
+      "receipt": "evidence/physical/auxiliary/s3-spool-20261130/comparison-02-spool/receipt.json",
+      "spool_sha256": "3F35C8A5F57040F69FA5FA725FB7D697BA61E89D904B715951F140BBFE46E455",
+      "iqs_sha256": "70C3022C623E3AAD342BC6E7D0F8FE73F7918AAB0F8BF2BE0C0C1B85F5397DE5"
+    },
+    {
+      "run": "comparison-03-spool",
+      "mode": "spool",
+      "result": "PASS",
+      "capture_id": "152a4adf9be7949195d5a2c2c0bd377d",
+      "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+      "frame_count": 1099,
+      "complex_samples": 562618,
+      "sample_rate_nominal_hz": 125000,
+      "device_capture_elapsed_us": 4500951,
+      "drops": 0,
+      "overflow_count": 0,
+      "crc32": "378f6adc",
+      "raw_iqs_bytes": 1156008,
+      "export_bytes": 1156148,
+      "host_capture_elapsed_s": 5.875,
+      "host_export_elapsed_s": 4.594,
+      "host_export_bytes_per_second": 251664.78014801914,
+      "psram_admission": {
+        "free_before_bytes": 793012,
+        "largest_before_bytes": 786432,
+        "free_after_bytes": 793012,
+        "spool_bytes": 1262400,
+        "minimum_free_bytes": 262144
+      },
+      "radio_off_final": true,
+      "receipt": "evidence/physical/auxiliary/s3-spool-20261130/comparison-03-spool/receipt.json",
+      "spool_sha256": "38445597AB9781B743DE4DEEFBDCFBA9D7C71C61CC12EB2D577A63CA5757DAB3",
+      "iqs_sha256": "E0AC03432C9C796ED4C468E17DB732F6CED3B09D4BEFFCFFD9FE16E834A40AEE"
+    },
+    {
+      "run": "comparison-04-stream",
+      "mode": "stream",
+      "result": "PASS",
+      "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+      "frame_count": 1099,
+      "complex_samples": 562612,
+      "sample_rate_nominal_hz": 125000,
+      "device_capture_elapsed_us": 4500908,
+      "drops": 0,
+      "sequence_gaps": 0,
+      "sample_index_gaps": 0,
+      "crc_errors": 0,
+      "queue_high_water_bytes": 15900,
+      "queue_capacity_bytes": 16384,
+      "host_stream_wall_s": 4.579368600039743,
+      "host_framed_goodput_bytes_per_second": 252435.67420844163,
+      "accepted_bytes": 1155996,
+      "telemetry_frames_dropped": 0,
+      "radio_off_final": true,
+      "receipt": "evidence/physical/auxiliary/s3-spool-20261130/comparison-04-stream/com27-iqs-telemetry-experiment.json",
+      "iqs_sha256": "77A9E6163283FC7D9ECBB22279A3F574B46AD5F8F54CB470EE752A440EA4AD6D",
+      "iqtel_sha256": "BAC4B423D061D779B299EC3CE2F8D75BB4FDC55FB3EB09F31A9457493E44301E"
+    },
+    {
+      "run": "comparison-05-stream",
+      "mode": "stream",
+      "result": "PASS",
+      "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+      "frame_count": 1099,
+      "complex_samples": 562633,
+      "sample_rate_nominal_hz": 125000,
+      "device_capture_elapsed_us": 4501076,
+      "drops": 0,
+      "sequence_gaps": 0,
+      "sample_index_gaps": 0,
+      "crc_errors": 0,
+      "queue_high_water_bytes": 14716,
+      "queue_capacity_bytes": 16384,
+      "host_stream_wall_s": 4.5752713000401855,
+      "host_framed_goodput_bytes_per_second": 252670.9181136092,
+      "accepted_bytes": 1156038,
+      "telemetry_frames_dropped": 0,
+      "radio_off_final": true,
+      "receipt": "evidence/physical/auxiliary/s3-spool-20261130/comparison-05-stream/com27-iqs-telemetry-experiment.json",
+      "iqs_sha256": "4757EDE519FB3F09F1557186962B252C8094B85C42AF62B55B448194DD66CB3B",
+      "iqtel_sha256": "3B5C6D8C86400BA2ECF0C546B737ABC24F13F7AD9AC61E72EAC6CAFEB5F4E267"
+    },
+    {
+      "run": "comparison-06-spool",
+      "mode": "spool",
+      "result": "PASS",
+      "capture_id": "d8ca53e2fcf399e80d61deee78626e4f",
+      "firmware_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+      "frame_count": 1099,
+      "complex_samples": 562618,
+      "sample_rate_nominal_hz": 125000,
+      "device_capture_elapsed_us": 4500950,
+      "drops": 0,
+      "overflow_count": 0,
+      "crc32": "378f6adc",
+      "raw_iqs_bytes": 1156008,
+      "export_bytes": 1156148,
+      "host_capture_elapsed_s": 5.875,
+      "host_export_elapsed_s": 4.594,
+      "host_export_bytes_per_second": 251664.78014801914,
+      "psram_admission": {
+        "free_before_bytes": 793012,
+        "largest_before_bytes": 786432,
+        "free_after_bytes": 793012,
+        "spool_bytes": 1262400,
+        "minimum_free_bytes": 262144
+      },
+      "radio_off_final": true,
+      "receipt": "evidence/physical/auxiliary/s3-spool-20261130/comparison-06-spool/receipt.json",
+      "spool_sha256": "A3ECC1FCDDE1FEB80C996D214EA81FB2D24A2B56143F8AB6BFD41189206C3176",
+      "iqs_sha256": "D08EC44D6F073A34FA166FBA83144FF49AD9A3972A19AFCA03062C6253EFEFBA"
+    }
+  ],
+  "conclusion": "PSRAM spool capture/export passed all three finite runs with zero frame loss, matching counts and verified guards/off state. Live streaming passed two of three; one run reported two dropped frames while the 16 KiB queue reached 16,384 bytes. The other live runs had zero drops and queue high-water of 15,900 and 14,716 bytes. This small ambient-RF sample establishes a working spool path and an observed live-queue failure mode, but does not establish a statistically reliable improvement or identical RF input.",
+  "limits": [
+    "Only three runs per mode; this is a pilot, not a reliability qualification.",
+    "Ambient RF was not a fixed or repeatable source, so raw samples are not pairwise identical.",
+    "No calibrated RF amplitude, sensitivity, bandwidth, sample-clock accuracy or signal quality was measured.",
+    "Spool export throughput is measured after capture while the radio is off; it is not continuous RX throughput.",
+    "The physical gates cover S3-B only; S3-A remains the qualified baseline control."
+  ],
+  "deployment": {
+    "candidate_flash_receipt": "evidence/physical/auxiliary/s3-spool-20261130/flash-S3-B-spool-comparison.json",
+    "baseline_restore_receipt": "evidence/physical/auxiliary/s3-spool-20261130/restore-S3-B-baseline-after-comparison.json",
+    "baseline_image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+    "baseline_status": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000"
+  }
+}

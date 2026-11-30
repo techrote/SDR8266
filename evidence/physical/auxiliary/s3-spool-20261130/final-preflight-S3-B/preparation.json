@@ -1,0 +1,140 @@
+{
+  "schema": "s3-psram-spool-preparation/1",
+  "created_utc": "2026-11-30T13:56:08.869173+00:00",
+  "preparation": "PASS",
+  "hardware_preflight": {
+    "result": "PASS",
+    "port": "COM27",
+    "board_id": "S3-B",
+    "manifest_port": "COM27",
+    "relocated": false,
+    "read_only": true,
+    "replies": {
+      "SAFEINFO?": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+      "VERSION?": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\",\"build_date\":\"2026-11-30\",\"build_timestamp\":\"2026-11-30T11:53:49Z\",\"profile\":\"esp32s3\"}",
+      "CAPS": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_RINGCAP"
+    },
+    "usb_vid": "303A",
+    "usb_pid": "1001",
+    "private_identity_matched": true,
+    "baseline_image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+    "scope": "enrolled USB identity and exact baseline status only; no flash readback or actual spool allocation"
+  },
+  "physical_spool_capture": "NOT-RUN by this preparation tool",
+  "candidate_firmware": "BUILT; see specimen build receipt",
+  "commands_attempted": [
+    "SAFEINFO?",
+    "VERSION?",
+    "CAPS"
+  ],
+  "commands_sent": [
+    "SAFEINFO?",
+    "VERSION?",
+    "CAPS"
+  ],
+  "error": null,
+  "plan_sha256_lf": "657D0B0701391ED62016D9CB67F3970D0739910177493C6C2D17EDB5E8E3BAF2",
+  "budget": {
+    "nominal_pairs": 562500,
+    "nominal_frames": 1099,
+    "nominal_framed_bytes": 1155772,
+    "spool_slack_bytes_at_nominal_rate": 106628,
+    "external_allocation_bytes_including_guards_and_telemetry": 1277000,
+    "remaining_reported_psram_bytes": 820152,
+    "runtime_gate": "actual free and largest block plus full allocation/guard/CRC checks before radio start",
+    "scope": "arithmetic admission only; nominal rate is not RF sample-clock calibration"
+  },
+  "rehearsal": {
+    "result": "PASS",
+    "input_claim_class": "retained physical captures",
+    "execution_claim_class": "offline host model only",
+    "baseline_total_frames": 3297,
+    "runs": [
+      {
+        "run": 1,
+        "result": "PASS",
+        "frames": 1099,
+        "bytes": 1155972,
+        "sha256": "489E0294B686658B97276A243E0C1F1B8C2D35FC1D90D39DDDE77859BEE1D4DD",
+        "free_spool_bytes": 106428,
+        "saved_host_crc_completion_gaps": {
+          "intervals": 1098,
+          "min_us": 82.6,
+          "median_us": 3819.05,
+          "max_us": 19913.4,
+          "below_1ms": 423,
+          "above_10ms": 93
+        },
+        "saved_device_enqueue_gaps": {
+          "intervals": 1098,
+          "min_us": 3325,
+          "median_us": 4040.0,
+          "max_us": 4243,
+          "below_1ms": 0,
+          "above_10ms": 0
+        },
+        "timing_scope": "descriptive intervals on separate clocks; no host/device clock alignment"
+      },
+      {
+        "run": 2,
+        "result": "PASS",
+        "frames": 1099,
+        "bytes": 1155976,
+        "sha256": "61A50F3195CF722110FA6E21871EF4CAF2A2EDF5C5A49CBFA861E0FBBEF5882F",
+        "free_spool_bytes": 106424,
+        "saved_host_crc_completion_gaps": {
+          "intervals": 1098,
+          "min_us": 82.2,
+          "median_us": 3900.1,
+          "max_us": 19891.2,
+          "below_1ms": 401,
+          "above_10ms": 78
+        },
+        "saved_device_enqueue_gaps": {
+          "intervals": 1098,
+          "min_us": 3323,
+          "median_us": 4040.0,
+          "max_us": 4243,
+          "below_1ms": 0,
+          "above_10ms": 0
+        },
+        "timing_scope": "descriptive intervals on separate clocks; no host/device clock alignment"
+      },
+      {
+        "run": 3,
+        "result": "PASS",
+        "frames": 1099,
+        "bytes": 1155994,
+        "sha256": "9CA78C68BF194EBCCE5EBDE23270CD4FDD750D0CDF961E0EDBE7DA994FDFD613",
+        "free_spool_bytes": 106406,
+        "saved_host_crc_completion_gaps": {
+          "intervals": 1098,
+          "min_us": 80.6,
+          "median_us": 3919.7,
+          "max_us": 17609.6,
+          "below_1ms": 385,
+          "above_10ms": 80
+        },
+        "saved_device_enqueue_gaps": {
+          "intervals": 1098,
+          "min_us": 3381,
+          "median_us": 4040.0,
+          "max_us": 4246,
+          "below_1ms": 0,
+          "above_10ms": 0
+        },
+        "timing_scope": "descriptive intervals on separate clocks; no host/device clock alignment"
+      }
+    ],
+    "negative_cases": [
+      "premature export",
+      "atomic capacity failure",
+      "allocation failure",
+      "guard corruption"
+    ],
+    "scope": "does not measure embedded allocation, timing, PSRAM bandwidth or new RF capture"
+  },
+  "board_manifest_sha256": "66449F31CBDA3873EFA396B124BF99C98F530507C9C25F7429B5405E9E2A3D87",
+  "selected_board_id": "S3-B",
+  "selected_port": "COM27"
+}

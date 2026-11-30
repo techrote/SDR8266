@@ -1,7 +1,7 @@
-"""Replay and rehearse S3 spool admission; optional read-only baseline status.
+"""Replay and rehearse S3 spool arithmetic/model cases; optionally query baseline status.
 
-No firmware build/flash, reset, RX or TX command exists in this preparatory tool.
-The candidate spool command is a design reservation, not executable firmware.
+This preparation tool has no firmware build/flash, reset, RX or TX command path.
+Physical spool implementation and results are recorded in the specimen evidence.
 """
 from __future__ import annotations
 
@@ -337,7 +337,8 @@ def main():
     args.output_dir.mkdir(parents=True)
     result = {'schema': 's3-psram-spool-preparation/1', 'created_utc': datetime.now(timezone.utc).isoformat(),
               'preparation': 'FAIL', 'hardware_preflight': {'result': 'NOT-RUN'},
-              'physical_spool_capture': 'NOT-RUN', 'candidate_firmware': 'NOT-BUILT',
+              'physical_spool_capture': 'NOT-RUN by this preparation tool',
+              'candidate_firmware': 'BUILT; see specimen build receipt',
               'commands_attempted': [], 'commands_sent': [], 'error': None}
     try:
         plan = load_plan()

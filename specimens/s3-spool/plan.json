@@ -6,7 +6,7 @@
   "optional_replica_board_id": "S3-A",
   "board_manifest": "evidence/physical/auxiliary/s3-luna-ready-20261130/boards.json",
   "port_selection": "Resolve the enrolled private USB serial against current enumeration; COM labels in the public manifest are last-known locators, never ownership proof",
-  "installed_baseline_disposition": "Qualified IQTEL2 baseline loaded, verified and left radio-off for Luna; no automatic WiDAC restoration in this preparation tool",
+  "installed_baseline_disposition": "S3-A remained on the qualified IQTEL2 baseline; S3-B was repeatedly app-only deployed with the spool candidate for this experiment and finally restored to the same qualified baseline, verified radio-off.",
   "baseline_image": "specimens/s3-rabbit-hole/artifacts/esp-sdr-iqtel2-quad-psram-0.1.0.bin",
   "baseline_image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
   "baseline_patch": "specimens/s3-rabbit-hole/patches/safe-rx-quad-psram-adaptation.patch",
@@ -32,14 +32,35 @@
   "internal_queue_bytes": 16384,
   "proposed_command": "RX IQSSPOOL",
   "proposed_capability": "RX_IQS_SPOOL_V1",
-  "physical_stage": "NOT-RUN; new firmware and protocol admission required",
+  "physical_stage": "FIRST_GATE_PASS; balanced matched comparison complete with INCONCLUSIVE reliability disposition; S3-B restored to baseline and radio-off.",
   "first_physical_gate": "One finite 125 ksample/s spool capture with no IQS USB output until verified radio-off; exact CRC/index/guards and safe teardown required",
   "source_transmission": "none",
-  "excluded_devices": ["all ESP8266 boards", "RP2040/ESP8285 hybrid"],
-  "ordered_physical_pairs_after_first_gate": [
-    ["stream", "spool"],
-    ["spool", "stream"],
-    ["stream", "spool"]
+  "excluded_devices": [
+    "all ESP8266 boards",
+    "RP2040/ESP8285 hybrid"
   ],
-  "comparison_note": "Same candidate image must offer both modes; requalify streaming on that image. Independent records compare transport/acquisition metrics, not identical RF samples."
+  "ordered_physical_pairs_after_first_gate": [
+    [
+      "stream",
+      "spool"
+    ],
+    [
+      "spool",
+      "stream"
+    ],
+    [
+      "stream",
+      "spool"
+    ]
+  ],
+  "comparison_note": "The six-run matrix was executed on one S3-B using the exact same app image. Spool output was exported only after verified radio-off. Ambient samples were not identical between modes; do not interpret the small n as a reliability qualification.",
+  "implemented_command": "RX IQSSPOOL",
+  "implemented_capability": "RX_IQS_SPOOL_V1",
+  "candidate_image_sha256": "A3168167820BE9CB2C387A7C4DB43A0D0ACED4CE5622E08926E2B699E8CAC697",
+  "physical_source_patch_sha256_lf": "4EE165B260046FCA251F4D6B5C7471F44AE47CF5EEA9F2DF835811C4EF443E72",
+  "reproducible_build_source_patch_sha256_lf": "506D108586E0DB8933941910CC96E340FFA9A39700CBE64842299C6EFDE750EE",
+  "first_physical_gate_result": "PASS: one S3-B finite capture, 1099 frames, 562616 complex pairs, zero drops/overflow, guards and deferred export verified.",
+  "matched_comparison_result": "INCONCLUSIVE: spool 3/3 zero-drop PASS; live stream 2/3 PASS and one run had two drops with the 16 KiB queue full; only three ambient runs per mode.",
+  "matched_comparison_evidence": "evidence/physical/auxiliary/s3-spool-20261130/comparison-summary.json",
+  "current_s3b_disposition": "Qualified quad-PSRAM IQTEL2 baseline installed app-only at 0x10000; radio off; spool capabilities absent."
 }

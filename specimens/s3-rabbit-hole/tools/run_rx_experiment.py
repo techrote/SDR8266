@@ -23,6 +23,7 @@ from iqs_telemetry import (
 
 IQS_HEADER = struct.Struct("<4sIQHBBHBB")
 SPEC_HEADER = struct.Struct("<4sIQIHBBHBB")
+REPO_ROOT = Path(__file__).resolve().parents[3]
 REPORT_FIELDS = (
     "status detail units pairs elapsed_us late_max work_max frames drops abandoned ffts stopped_by_host"
 ).split()
@@ -173,6 +174,54 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: f.read(1024 * 1024), b""):
             h.update(block)
     return h.hexdigest().upper()
+
+
+def repo_relative(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
+def resolve_enrolled_port(identity_map_path: Path, board_id: str) -> str:
+    """Resolve one board by its private enrolled native-USB serial identity."""
+    data = json.loads(identity_map_path.read_text(encoding="utf-8-sig"))
+    if data.get("schema") != "s3-private-board-identities/1":
+        raise RuntimeError("private identity map has an unsupported schema")
+    board = next((item for item in data.get("boards", []) if item.get("board_id") == board_id), None)
+    if board is None or not board.get("usb_serial_number"):
+        raise RuntimeError(f"private identity map does not enroll {board_id}")
+    expected = board["usb_serial_number"].strip().casefold()
+    from serial.tools import list_ports
+    matches = [item for item in list_ports.comports()
+               if isinstance(item.serial_number, str) and item.serial_number.strip().casefold() == expected]
+    if len(matches) != 1:
+        raise RuntimeError(f"enrolled {board_id} USB identity has {len(matches)} current port matches")
+    port = matches[0]
+    if (port.vid, port.pid) != (0x303A, 0x1001):
+        raise RuntimeError(f"enrolled {board_id} endpoint has unexpected USB VID/PID")
+    return port.device
+
+
+def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, patch_path: Path) -> str:
+    """Require exact local image and source-patch identities for matched captures."""
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
+    if receipt.get("schema") != "s3-psram-spool-build/1":
+        raise RuntimeError("candidate receipt is not an S3 PSRAM spool build")
+    image = receipt_path.parent / receipt.get("artifact", "")
+    if not image.is_file() or image.stat().st_size != receipt.get("bytes"):
+        raise RuntimeError("spool image length does not match the candidate build receipt")
+    actual_sha = sha256_file(image)
+    expected_sha = str(receipt.get("sha256", "")).upper()
+    if not expected_sha or actual_sha != expected_sha:
+        raise RuntimeError("spool image hash does not match the candidate build receipt")
+    if supplied_sha256 and supplied_sha256.upper() != actual_sha:
+        raise RuntimeError("supplied firmware SHA-256 does not match the candidate image")
+    patch_bytes = patch_path.read_bytes().replace(b"\r\n", b"\n")
+    patch_sha = hashlib.sha256(patch_bytes).hexdigest().upper()
+    if patch_sha != receipt.get("source_patch_sha256_lf"):
+        raise RuntimeError("source patch hash does not match the candidate build receipt")
+    return actual_sha
 
 
 def verify_idle(port: Port, stage: str) -> dict:
@@ -623,7 +672,9 @@ def capture_spec(port: Port, port_name: str, output_dir: Path, duration_ms: int 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", required=True)
+    parser.add_argument("--port", help="explicit COM port; omit when resolving a private enrollment")
+    parser.add_argument("--board-id", choices=("S3-A", "S3-B"), help="resolve this enrolled S3 by private USB identity")
+    parser.add_argument("--identity-map", type=Path, help="private enrolled identity map outside the repository")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--duration-ms", type=int, default=3000)
     parser.add_argument("--stress-ms", type=int, default=1000)
@@ -635,6 +686,9 @@ def main() -> None:
         help="run the fixed 4.5 s receive-only IQS transport telemetry command (requires diagnostic firmware)",
     )
     parser.add_argument("--firmware-sha256", help="optional exact installed app image SHA-256 for the receipt")
+    parser.add_argument("--candidate-receipt", type=Path, help="pinned spool build receipt for matched-image capture")
+    parser.add_argument("--require-spool-profile", action="store_true",
+                        help="require the spool candidate image and spool/export capabilities")
     parser.add_argument(
         "--source-patch", type=Path,
         default=Path(__file__).resolve().parents[1] / "patches" / "safe-rx-adaptation.patch",
@@ -653,6 +707,28 @@ def main() -> None:
         parser.error("IQS decimation must be a power of two from 64 through 1024")
     if args.iqs_telemetry and not args.source_patch.is_file():
         parser.error("--source-patch must identify the installed telemetry firmware patch")
+    if bool(args.board_id) != bool(args.identity_map):
+        parser.error("--board-id and --identity-map must be supplied together")
+    if args.identity_map:
+        try:
+            enrolled = resolve_enrolled_port(args.identity_map, args.board_id)
+        except Exception as exc:
+            parser.error(str(exc))
+        if args.port and args.port.casefold() != enrolled.casefold():
+            parser.error("explicit --port does not match the enrolled board's current endpoint")
+        args.port = enrolled
+    elif not args.port:
+        parser.error("--port or enrolled --board-id/--identity-map is required")
+    candidate_sha256 = None
+    if args.require_spool_profile:
+        if not args.iqs_telemetry or not args.candidate_receipt or not args.firmware_sha256:
+            parser.error("--require-spool-profile requires --iqs-telemetry, --candidate-receipt and --firmware-sha256")
+        try:
+            candidate_sha256 = validate_spool_candidate(
+                args.candidate_receipt, args.firmware_sha256, args.source_patch
+            )
+        except Exception as exc:
+            parser.error(str(exc))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     port = Port(args.port, args.baudrate)
     try:
@@ -662,6 +738,17 @@ def main() -> None:
         tune = port.command("FREQ 2412")
         if not version.startswith("VERSION ") or not caps.startswith("CAPS ") or tune != "OK stored":
             raise RuntimeError(f"unexpected identity/configuration replies: {version!r}, {caps!r}, {tune!r}")
+        if args.require_spool_profile:
+            try:
+                version_data = json.loads(version[len("VERSION "):])
+            except json.JSONDecodeError as exc:
+                raise RuntimeError("firmware VERSION reply is not valid JSON") from exc
+            if (version_data.get("revision") != "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty"
+                    or version_data.get("profile") != "esp32s3"):
+                raise RuntimeError("firmware VERSION does not match the pinned spool profile source")
+            capabilities = set(caps.split()[1:])
+            if not {"RX_IQS_TEL", "RX_IQS_SPOOL_V1", "SPOOL_EXPORT_V1"}.issubset(capabilities):
+                raise RuntimeError("firmware CAPS does not advertise the required spool and IQTEL modes")
         if args.iqs_telemetry:
             if "RX_IQS_TEL" not in caps.split():
                 raise RuntimeError("firmware CAPS does not advertise RX_IQS_TEL")
@@ -680,6 +767,7 @@ def main() -> None:
             patch_path = args.source_patch
             receipt = {
                 "schema": "s3-rabbit-hole-iqs-telemetry-experiment/1",
+                "board_id": args.board_id,
                 "port": args.port,
                 "transport": "native USB Serial/JTAG; DTR/RTS held low",
                 "host_line_setting_baudrate": args.baudrate,
@@ -687,8 +775,11 @@ def main() -> None:
                 "rf_transmission": "none",
                 "firmware_version": version,
                 "firmware_image_sha256": args.firmware_sha256.upper() if args.firmware_sha256 else None,
+                "candidate_build_receipt": repo_relative(args.candidate_receipt) if args.candidate_receipt else None,
+                "candidate_image_sha256_verified_locally": candidate_sha256,
                 "specimen_source_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
                 "safe_rx_patch_sha256": sha256_file(patch_path),
+                "source_patch": repo_relative(patch_path),
                 "capabilities": caps,
                 "tune_reply": tune,
                 "idle_checks": [before, after],
