@@ -1,0 +1,72 @@
+{
+  "schema": "s3-luna-ready/1",
+  "created_utc": "2026-11-30T12:38:21.104931+00:00",
+  "result": "PASS",
+  "baseline_image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+  "restore_image_sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+  "baseline_image": "specimens/s3-rabbit-hole/artifacts/esp-sdr-iqtel2-quad-psram-0.1.0.bin",
+  "boards": [
+    {
+      "board_id": "S3-A",
+      "port": "COM16",
+      "initial_port": "COM16",
+      "chip": "ESP32-S3",
+      "flash_bytes": 4194304,
+      "psram_bytes": 2097152,
+      "usb_vid": 12346,
+      "usb_pid": 4097,
+      "private_identity_enrolled": true,
+      "rom_identity_verified": true,
+      "app_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+      "app_write_verified": true,
+      "app_offset": "0x10000",
+      "bootloader_partition_nvs_writes": false,
+      "idle_status_verified": true,
+      "version_reply": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\",\"build_date\":\"2026-11-30\",\"build_timestamp\":\"2026-11-30T11:53:49Z\",\"profile\":\"esp32s3\"}",
+      "caps_reply": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_RINGCAP",
+      "safeinfo_reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+      "radio_initialized": false,
+      "receive_capture_this_round": "NOT-RUN",
+      "installed_role": "qualified quad-PSRAM IQTEL2 baseline; spool capability not implemented",
+      "watchdog_reset_frontend_exit_code": 1,
+      "watchdog_reset_verified_by_application": true,
+      "verification_lines": [
+        "Wrote 671296 bytes (446755 compressed) at 0x00010000 in 5.2 seconds (effective 1032.1 kbit/s)...",
+        "Hash of data verified."
+      ]
+    },
+    {
+      "board_id": "S3-B",
+      "port": "COM27",
+      "initial_port": "COM27",
+      "chip": "ESP32-S3",
+      "flash_bytes": 4194304,
+      "psram_bytes": 2097152,
+      "usb_vid": 12346,
+      "usb_pid": 4097,
+      "private_identity_enrolled": true,
+      "rom_identity_verified": true,
+      "app_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+      "app_write_verified": true,
+      "app_offset": "0x10000",
+      "bootloader_partition_nvs_writes": false,
+      "idle_status_verified": true,
+      "version_reply": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\",\"build_date\":\"2026-11-30\",\"build_timestamp\":\"2026-11-30T11:53:49Z\",\"profile\":\"esp32s3\"}",
+      "caps_reply": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_RINGCAP",
+      "safeinfo_reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+      "radio_initialized": false,
+      "receive_capture_this_round": "NOT-RUN",
+      "installed_role": "qualified quad-PSRAM IQTEL2 baseline; spool capability not implemented",
+      "watchdog_reset_frontend_exit_code": 1,
+      "watchdog_reset_verified_by_application": true,
+      "verification_lines": [
+        "Wrote 671296 bytes (446755 compressed) at 0x00010000 in 5.2 seconds (effective 1027.7 kbit/s)...",
+        "Hash of data verified."
+      ]
+    }
+  ],
+  "rf_commands_sent": [],
+  "unallocated_port_COM22": "not opened",
+  "spool_firmware": "NOT-BUILT; baseline IQTEL2 installed for continuation",
+  "flash_frontend": "pinned ESP-IDF environment esptool4.12.0"
+}

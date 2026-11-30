@@ -1,0 +1,24 @@
+{
+  "schema": "s3-rabbit-hole-txq-timing-preflight/1",
+  "result": "BLOCKED_BEFORE_RX",
+  "board_id": "S3-B",
+  "port": "COM27",
+  "candidate_revision": "r7",
+  "candidate_sha256": "6D68EAC83092E8423A9871AB42EB00949D58CFA100E570C2A3A227A9C1CACC1D",
+  "rom_identity_verified": true,
+  "flash_size_verified_bytes": 4194304,
+  "application_write_verified": true,
+  "startup_radio_state": "off",
+  "caps_reply": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_IQS_TEL_QMEM_V1 RX_IQS_SPOOL_V1 SPOOL_EXPORT_V1 RX_RINGCAP",
+  "failure": "timed candidate required RX_IQS_TEL_TIMING_V1, but the spool CAPS branch omitted it",
+  "rx_command_sent": false,
+  "rf_receive_started": false,
+  "rf_transmission": "none",
+  "restoration": {
+    "image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+    "rom_identity_verified": true,
+    "application_write_verified": true,
+    "post_flash_status_verified": true,
+    "safeinfo_reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000"
+  }
+}

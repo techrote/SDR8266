@@ -1,0 +1,240 @@
+{
+  "schema": "s3-queue-host-trace-gzip/1",
+  "generated_utc": "2026-11-30T16:28:44Z",
+  "trace_count": 21,
+  "raw_total_bytes": 24192757,
+  "compressed_total_bytes": 1610454,
+  "traces": [
+    {
+      "directory": "pilot-txq16384-r4-run01",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 2447,
+      "source_sha256": "8896ACF5C78127050A99FD095DE8AE3B1342BFCA3EFF5656BC4243DAD0D0EE3E",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 435,
+      "compressed_sha256": "D4F78DFB6D3ABC93370E78C5F1A0CF8E137742B68382C080AD698FA31E19591D",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "pilot-txq16384-r5-replicate01",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1208927,
+      "source_sha256": "9D9AB3EF3C78384A9EA28B14AE1AE6301EF622DA2EC559353236ADFCF19272D4",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80348,
+      "compressed_sha256": "80F057B0968E99D4F03DCF45CA0288DF7AB55522E2C38ACBAC0173902479A66D",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "pilot-txq16384-r5-replicate02",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210017,
+      "source_sha256": "89611D360F9B1710549B0D1FEF91EC01B0C4F26A73CD51FB404773B93DC69F1C",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80437,
+      "compressed_sha256": "73F44979DC087764DE5A3B3B724E904B2CFA886C48618744E728D1F80C7B1E11",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "pilot-txq16384-r5-run01",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1207825,
+      "source_sha256": "4BE5405E0DAF4D2CA669F0A41ACD0B71808C56CBB69D2983BDAE1A3589027CDC",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80290,
+      "compressed_sha256": "FF8A8835E99E9BADFDFF22FE4D46437E7A023B7CABD9B772445912DDE60210AC",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "pilot-txq32768-hybrid-r6-replicate02",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210029,
+      "source_sha256": "E33F99B2792F679D15B875394A80B655AE2D852CA0EC71BF615F644778D42FE2",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80425,
+      "compressed_sha256": "21E1B100AF0EAFFB7E7C0B716D5D61E9906AB382B271D8F1872DC9A21966CB30",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "pilot-txq32768-hybrid-r6-replicate03",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1209989,
+      "source_sha256": "E41CAB17F72D3CA1667FF0148861F013C3EEFA03EFC5BF128E5745C8CF88CD12",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80458,
+      "compressed_sha256": "71949CCB0DD2016EABC4F064B8A26BF50073467D67E70DB52BC35B46292054D7",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "pilot-txq32768-hybrid-r6-run01",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210029,
+      "source_sha256": "AC1D6594FFE5FA7ED76A1B07A91DADA4D9E59D3F48CADDFE5D9A6A8129471CC0",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80666,
+      "compressed_sha256": "06EB512475A56BBFDD353B9496D8D0479585117929AAFE41F847D635282FB20F",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-04",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1207825,
+      "source_sha256": "55AED1D41DC29A7368A2451299F1D9D91BA927847BB32B31FD3596A9E8439D95",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80486,
+      "compressed_sha256": "2EB2BC129C1A12AD25D96CC570571600C68AE33F060C6292CB1023B73D364216",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-05",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1209869,
+      "source_sha256": "011D684D5B16F2F6F6B33C85541AB6AED08C3938B4B71F48D1A23696BCE789A1",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80149,
+      "compressed_sha256": "73527720CF2C5889C64CB92ABF63B01077479249B236FA77E77A2D85F6CCC615",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-06",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210017,
+      "source_sha256": "92C7737D7123DA276F69F239099441D5D6ED52704D7611590BE2141649834079",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80803,
+      "compressed_sha256": "59A6525830D7B286FC78B9B2CA84EA2B70B5712017F402787DABB56FE7ADBAFD",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-07",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1208927,
+      "source_sha256": "59692FFB8FD48892FB600F07E805B7A2B07F46AC8C28D844A5E35EED9B15FC99",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80681,
+      "compressed_sha256": "27258A73A136F4661FC513099D7692C9F025DF93C6EB3CD088AD83DC9B074500",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-08",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1208927,
+      "source_sha256": "2ECD4E11F1683CD2D2A6A10EA7885C72BE67FA413AA5D4D747542DE3FA176801",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80269,
+      "compressed_sha256": "53C416EF988460132995B5576B79C1FB504266D434850B980E7E33BF64BC46FC",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-09",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1207825,
+      "source_sha256": "A4161C3F5320F89BDAFAF3BF50A7575DDB75F55E8684A5A759C8E4DA92DEA9E7",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80299,
+      "compressed_sha256": "E9D3555EF95A7F91D087D0684136C23B43B37436D3AFF53D2FCC24BC30163143",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq16384-r5-10",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210017,
+      "source_sha256": "50A4E81EA82B1C626A3BEB45B2B952D98D60028F37E00DD2944B648106D72D87",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80612,
+      "compressed_sha256": "AFEB22346F61CA73F75CC0DF059DCF720199F48876D10E63B92B188E2C45145F",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-04",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210033,
+      "source_sha256": "5FF3B7F3EEF852183F5927C9D866FCD899265A51EE771333F84E58F4B4D3550E",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80399,
+      "compressed_sha256": "D5C7B1869D8E13CB8082C1570C5CD970E99817F4A3D97217774085B31ED2D1B8",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-05",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210029,
+      "source_sha256": "D5D89504831157F4D5D654C745E537B5B8C0D641DC01E63DA60817D70881693E",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80715,
+      "compressed_sha256": "717E9C9AEC168732CDC45C497731278B9203845596043A14701B2EEA68D465BC",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-06",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1209949,
+      "source_sha256": "F26B910A69BDAAD9AAB02B67D8FC6FE2880FED24CBF828E633A51BDCA41D737B",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80544,
+      "compressed_sha256": "D73D783EBDD5E54E48A4753180750964FCF8DCE9ECF765A6801FA5C4845C5250",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-07",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210029,
+      "source_sha256": "E6CFB7ECA1232B1CD863295453FA6D0F0BC19E8E767FB3C733668BEE8E4EB71D",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80792,
+      "compressed_sha256": "D205CEBEC3C164CDB07C89EED691C9BD58E5BBA2562B2063443B88FC99DDE614",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-08",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210029,
+      "source_sha256": "08EE7CA312D17EA3FC695D01D74A2E94291DB6E7DD498F71791152997B29E4FA",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80391,
+      "compressed_sha256": "35FCBD9C09FA07B370B54CFE5DBE5773D55DBB8EA4FDA4ED1FEB38773AC2D435",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-09",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1210029,
+      "source_sha256": "2F377F8208AA0AAAF601C4A73184A13889A5ABB984360B4E8318615F26EEAA9A",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80849,
+      "compressed_sha256": "F6DB050C52716E24CAB270F6E851998D66F05BAB9963C8E77FA598C663DB7E9A",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    },
+    {
+      "directory": "trial-txq32768-hybrid-r6-10",
+      "source_file": "com27-iqs-telemetry-host-reads.json",
+      "source_bytes": 1209989,
+      "source_sha256": "AD9995B59F14757C433C26F1232B135B8C423904F6D1B7DD61B9FC214F802C80",
+      "compressed_file": "com27-iqs-telemetry-host-reads.json.gz",
+      "compressed_bytes": 80406,
+      "compressed_sha256": "4D918371910AE24794D7A4B8F965EBE47F80746E3F2F73A987D46E2AC6020AAC",
+      "encoding": "gzip",
+      "gzip_mtime": 0
+    }
+  ]
+}

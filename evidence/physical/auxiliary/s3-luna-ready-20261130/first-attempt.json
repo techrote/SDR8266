@@ -1,0 +1,16 @@
+{
+  "schema": "s3-luna-ready/1",
+  "created_utc": "2026-11-30T12:34:20.547097+00:00",
+  "result": "FAIL",
+  "baseline_image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+  "restore_image_sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+  "baseline_image": "specimens/s3-rabbit-hole/artifacts/esp-sdr-iqtel2-quad-psram-0.1.0.bin",
+  "boards": [],
+  "rf_commands_sent": [],
+  "unallocated_port_COM22": "not opened",
+  "spool_firmware": "NOT-BUILT; baseline IQTEL2 installed for continuation",
+  "failure": "S3-A app write verified but first hard-reset application status timed out",
+  "recovery": "watchdog reset followed by explicit SAFEINFO radio-off response; no RX or TX requested",
+  "initial_flash_frontend": "shared environment esptool4.14.0",
+  "subsequent_frontend": "pinned IDF environment esptool4.12.0"
+}

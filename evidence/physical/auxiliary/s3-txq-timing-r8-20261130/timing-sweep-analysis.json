@@ -1,0 +1,602 @@
+{
+  "schema": "s3-txq-timing-sweep-analysis/1",
+  "claim_class": "PHYSICAL-RECEIVE-AND-USB-TRANSPORT",
+  "board_id": "S3-B",
+  "port": "COM27",
+  "capture_profile": {
+    "duration_ms": 4500,
+    "center_mhz": 2412,
+    "input_rate_hz": 16000000,
+    "output_rate_hz": 125000,
+    "component_bits": 8,
+    "queue_capacity_bytes": 32768,
+    "queue_layout": [
+      "internal",
+      "psram"
+    ],
+    "host_transport": "USB Serial/JTAG at 2,000,000 line setting",
+    "transmit": "none"
+  },
+  "profile_summary": {
+    "r6": {
+      "run_count": 4,
+      "all_zero_drop_crc_gap": true,
+      "metrics": {
+        "framed_goodput_bytes_per_second": {
+          "count": 4,
+          "min": 251888.06341338897,
+          "median": 252235.51569540572,
+          "mean": 252245.74835019177,
+          "max": 252623.89859656667
+        },
+        "host_stream_wall_seconds": {
+          "count": 4,
+          "min": 4.575996199971996,
+          "median": 4.5831413000123575,
+          "mean": 4.582952374999877,
+          "max": 4.589530700002797
+        },
+        "queue_high_water_bytes": {
+          "count": 4,
+          "min": 15270.0,
+          "median": 16874.0,
+          "mean": 16884.5,
+          "max": 18520.0
+        },
+        "pump_nonempty_calls": {
+          "count": 4,
+          "min": 3354603.0,
+          "median": 3355730.0,
+          "mean": 3356156.75,
+          "max": 3358564.0
+        },
+        "zero_write_attempts": {
+          "count": 4,
+          "min": 3336539.0,
+          "median": 3337667.0,
+          "mean": 3338093.25,
+          "max": 3340500.0
+        },
+        "host_read_calls": {
+          "count": 4,
+          "min": 4406.0,
+          "median": 4406.0,
+          "mean": 4406.0,
+          "max": 4406.0
+        }
+      },
+      "host_binary_read_sizes": {
+        "call_count": 17604,
+        "returned_bytes": 4677428,
+        "mean_bytes_per_read_call": 265.7025675982731,
+        "median_of_run_medians_bytes": 6.0
+      }
+    },
+    "r8": {
+      "run_count": 4,
+      "all_zero_drop_crc_gap": true,
+      "metrics": {
+        "framed_goodput_bytes_per_second": {
+          "count": 4,
+          "min": 251504.73050573567,
+          "median": 251994.82391828508,
+          "mean": 251951.13193452935,
+          "max": 252310.14939581155
+        },
+        "host_stream_wall_seconds": {
+          "count": 4,
+          "min": 4.5817816000198945,
+          "median": 4.587523399968632,
+          "mean": 4.58832067498588,
+          "max": 4.5964542999863625
+        },
+        "queue_high_water_bytes": {
+          "count": 4,
+          "min": 16508.0,
+          "median": 18046.0,
+          "mean": 18221.5,
+          "max": 20286.0
+        },
+        "pump_nonempty_calls": {
+          "count": 4,
+          "min": 2884109.0,
+          "median": 2887122.0,
+          "mean": 2887649.0,
+          "max": 2892243.0
+        },
+        "zero_write_attempts": {
+          "count": 4,
+          "min": 2866042.0,
+          "median": 2869056.0,
+          "mean": 2869583.5,
+          "max": 2874180.0
+        },
+        "host_read_calls": {
+          "count": 4,
+          "min": 4406.0,
+          "median": 4406.0,
+          "mean": 4406.0,
+          "max": 4406.0
+        }
+      },
+      "host_binary_read_sizes": {
+        "call_count": 17604,
+        "returned_bytes": 4677754,
+        "mean_bytes_per_read_call": 265.72108611679164,
+        "median_of_run_medians_bytes": 6.0
+      },
+      "timing_metrics": {
+        "fifo_interval_count": {
+          "count": 4,
+          "min": 18058.0,
+          "median": 18060.5,
+          "mean": 18060.25,
+          "max": 18062.0
+        },
+        "fifo_interval_max_cycles": {
+          "count": 4,
+          "min": 1197018.0,
+          "median": 1238224.0,
+          "mean": 1234915.0,
+          "max": 1266194.0
+        },
+        "fifo_interval_max_us": {
+          "count": 4,
+          "min": 4987.575,
+          "median": 5159.266666666666,
+          "mean": 5145.479166666666,
+          "max": 5275.808333333333
+        },
+        "pump_work_cycles_per_call_mean": {
+          "count": 4,
+          "min": 79.7461250662548,
+          "median": 79.76368888918466,
+          "mean": 79.7642973978884,
+          "max": 79.78368674692946
+        },
+        "pump_work_cycles_per_call_max": {
+          "count": 4,
+          "min": 1192.0,
+          "median": 6431.5,
+          "mean": 6498.75,
+          "max": 11940.0
+        },
+        "pump_work_sampled_cpu_time_us": {
+          "count": 4,
+          "min": 958770.2041666667,
+          "median": 959531.2208333333,
+          "mean": 959713.5489583333,
+          "max": 961021.55
+        }
+      },
+      "fifo_interval_histogram_cycles_total": [
+        0,
+        0,
+        0,
+        2,
+        960,
+        34313,
+        707,
+        36259
+      ],
+      "pump_work_histogram_cycles_total": [
+        11478303,
+        72290,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "paired_goodput_comparison": [
+    {
+      "r6_directory": "01-hybrid-r6-timing-off",
+      "r8_directory": "02-hybrid-r8-timing-on",
+      "r6_goodput_bytes_per_second": 252623.89859656667,
+      "r8_goodput_bytes_per_second": 251504.73050573567,
+      "r8_vs_r6_goodput_delta_percent": -0.4430175043012352
+    },
+    {
+      "r6_directory": "04-hybrid-r6-timing-off",
+      "r8_directory": "03-hybrid-r8-timing-on",
+      "r6_goodput_bytes_per_second": 251888.06341338897,
+      "r8_goodput_bytes_per_second": 252310.14939581155,
+      "r8_vs_r6_goodput_delta_percent": 0.16756887035567214
+    },
+    {
+      "r6_directory": "05-hybrid-r6-timing-off",
+      "r8_directory": "06-hybrid-r8-timing-on",
+      "r6_goodput_bytes_per_second": 252257.1952322024,
+      "r8_goodput_bytes_per_second": 252246.20397865883,
+      "r8_vs_r6_goodput_delta_percent": -0.004357161560220035
+    },
+    {
+      "r6_directory": "08-hybrid-r6-timing-off",
+      "r8_directory": "07-hybrid-r8-timing-on",
+      "r6_goodput_bytes_per_second": 252213.83615860908,
+      "r8_goodput_bytes_per_second": 251743.4438579113,
+      "r8_vs_r6_goodput_delta_percent": -0.18650535111878197
+    }
+  ],
+  "instrumentation_overhead_observations": {
+    "framed_goodput_median_delta_percent_r8_vs_r6": -0.09542342855923813,
+    "pump_nonempty_calls_median_delta_percent_r8_vs_r6": -13.964413108325157,
+    "queue_high_water_median_delta_bytes_r8_vs_r6": 1172.0,
+    "scope": "descriptive crossover comparison on this board and host; not a universal overhead estimate"
+  },
+  "interpretation": [
+    "All eight captures are finite receive-only runs from one S3 board and one host.",
+    "The r8 FIFO interval is sampled from the first failed FIFO attempt through the next accepted write; it includes time between pump calls and is not a continuous FIFO-full duration.",
+    "Pump work cycles cover sampled queue-pump work only; the accumulated total excludes cycle-counter and histogram overhead after each end sample.",
+    "Ambient uncalibrated native codes are not a signal-quality, sensitivity, RF-clock calibration, or continuous-stream claim.",
+    "Four crossover pairs are descriptive; this small single-board sweep does not qualify general reliability or isolate all host and scheduling effects."
+  ],
+  "trials": [
+    {
+      "profile": "r6",
+      "directory": "01-hybrid-r6-timing-off",
+      "firmware_sha256": "27022C8CC87A9B8F18462639F94762FE3B66001CA0EE7CD120D61CB16FBDF256",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562617,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 15270,
+      "framed_goodput_bytes_per_second": 252623.89859656667,
+      "host_stream_wall_seconds": 4.575996199971996,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.69734151329243,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169334,
+      "telemetry_magic": "IQTEL2",
+      "pump_nonempty_calls": 3356780,
+      "accepted_write_calls": 18063,
+      "zero_write_attempts": 3338717,
+      "fifo_not_writable": 3338717,
+      "total_elapsed_us": 4566798
+    },
+    {
+      "profile": "r8",
+      "directory": "02-hybrid-r8-timing-on",
+      "firmware_sha256": "2CDB4F93A133F8EB1922F704F8ADDE3957959526AB5DC3CAFDE19ADAEC1EED42",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562629,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 20286,
+      "framed_goodput_bytes_per_second": 251504.73050573567,
+      "host_stream_wall_seconds": 4.5964542999863625,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.7209725062486,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169438,
+      "telemetry_magic": "IQTEL3",
+      "pump_nonempty_calls": 2892243,
+      "accepted_write_calls": 18063,
+      "zero_write_attempts": 2874180,
+      "fifo_not_writable": 2874180,
+      "total_elapsed_us": 4586223,
+      "cpu_frequency_hz": 240000000,
+      "fifo_interval_count": 18062,
+      "fifo_interval_max_cycles": 1265267,
+      "fifo_interval_max_us": 5271.945833333333,
+      "fifo_interval_histogram_cycles": [
+        0,
+        0,
+        0,
+        0,
+        222,
+        8588,
+        139,
+        9113
+      ],
+      "pump_work_cycles_total": 230645172,
+      "pump_work_cycles_per_call_mean": 79.7461250662548,
+      "pump_work_cycles_per_call_max": 1194,
+      "pump_work_histogram_cycles": [
+        2874163,
+        18080,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pump_work_sampled_cpu_time_us": 961021.55,
+      "fifo_interval_definition": "cycles from the first sampled failed FIFO attempt through the next accepted write; includes time between pump calls"
+    },
+    {
+      "profile": "r8",
+      "directory": "03-hybrid-r8-timing-on",
+      "firmware_sha256": "2CDB4F93A133F8EB1922F704F8ADDE3957959526AB5DC3CAFDE19ADAEC1EED42",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562629,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 16508,
+      "framed_goodput_bytes_per_second": 252310.14939581155,
+      "host_stream_wall_seconds": 4.5817816000198945,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.7209725062486,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169438,
+      "telemetry_magic": "IQTEL3",
+      "pump_nonempty_calls": 2884109,
+      "accepted_write_calls": 18067,
+      "zero_write_attempts": 2866042,
+      "fifo_not_writable": 2866042,
+      "total_elapsed_us": 4570958,
+      "cpu_frequency_hz": 240000000,
+      "fifo_interval_count": 18059,
+      "fifo_interval_max_cycles": 1197018,
+      "fifo_interval_max_us": 4987.575,
+      "fifo_interval_histogram_cycles": [
+        0,
+        0,
+        0,
+        1,
+        259,
+        8556,
+        198,
+        9045
+      ],
+      "pump_work_cycles_total": 230104849,
+      "pump_work_cycles_per_call_mean": 79.78368674692946,
+      "pump_work_cycles_per_call_max": 11940,
+      "pump_work_histogram_cycles": [
+        2866037,
+        18070,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "pump_work_sampled_cpu_time_us": 958770.2041666667,
+      "fifo_interval_definition": "cycles from the first sampled failed FIFO attempt through the next accepted write; includes time between pump calls"
+    },
+    {
+      "profile": "r6",
+      "directory": "04-hybrid-r6-timing-off",
+      "firmware_sha256": "27022C8CC87A9B8F18462639F94762FE3B66001CA0EE7CD120D61CB16FBDF256",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562638,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 18520,
+      "framed_goodput_bytes_per_second": 251888.06341338897,
+      "host_stream_wall_seconds": 4.589530700002797,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.70688479890936,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169376,
+      "telemetry_magic": "IQTEL2",
+      "pump_nonempty_calls": 3358564,
+      "accepted_write_calls": 18064,
+      "zero_write_attempts": 3340500,
+      "fifo_not_writable": 3340500,
+      "total_elapsed_us": 4579294
+    },
+    {
+      "profile": "r6",
+      "directory": "05-hybrid-r6-timing-off",
+      "firmware_sha256": "27022C8CC87A9B8F18462639F94762FE3B66001CA0EE7CD120D61CB16FBDF256",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562625,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 16764,
+      "framed_goodput_bytes_per_second": 252257.1952322024,
+      "host_stream_wall_seconds": 4.5827117000008,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.7009770506703,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169350,
+      "telemetry_magic": "IQTEL2",
+      "pump_nonempty_calls": 3354680,
+      "accepted_write_calls": 18063,
+      "zero_write_attempts": 3336617,
+      "fifo_not_writable": 3336617,
+      "total_elapsed_us": 4572598
+    },
+    {
+      "profile": "r8",
+      "directory": "06-hybrid-r8-timing-on",
+      "firmware_sha256": "2CDB4F93A133F8EB1922F704F8ADDE3957959526AB5DC3CAFDE19ADAEC1EED42",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562629,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 17148,
+      "framed_goodput_bytes_per_second": 252246.20397865883,
+      "host_stream_wall_seconds": 4.582943099900149,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.7209725062486,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169438,
+      "telemetry_magic": "IQTEL3",
+      "pump_nonempty_calls": 2885055,
+      "accepted_write_calls": 18069,
+      "zero_write_attempts": 2866986,
+      "fifo_not_writable": 2866986,
+      "total_elapsed_us": 4573607,
+      "cpu_frequency_hz": 240000000,
+      "fifo_interval_count": 18058,
+      "fifo_interval_max_cycles": 1211181,
+      "fifo_interval_max_us": 5046.5875,
+      "fifo_interval_histogram_cycles": [
+        0,
+        0,
+        0,
+        1,
+        238,
+        8590,
+        184,
+        9045
+      ],
+      "pump_work_cycles_total": 230133786,
+      "pump_work_cycles_per_call_mean": 79.76755590448016,
+      "pump_work_cycles_per_call_max": 1192,
+      "pump_work_histogram_cycles": [
+        2866991,
+        18064,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pump_work_sampled_cpu_time_us": 958890.775,
+      "fifo_interval_definition": "cycles from the first sampled failed FIFO attempt through the next accepted write; includes time between pump calls"
+    },
+    {
+      "profile": "r8",
+      "directory": "07-hybrid-r8-timing-on",
+      "firmware_sha256": "2CDB4F93A133F8EB1922F704F8ADDE3957959526AB5DC3CAFDE19ADAEC1EED42",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562630,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 18944,
+      "framed_goodput_bytes_per_second": 251743.4438579113,
+      "host_stream_wall_seconds": 4.592103700037114,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.7214269484208,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169440,
+      "telemetry_magic": "IQTEL3",
+      "pump_nonempty_calls": 2889189,
+      "accepted_write_calls": 18063,
+      "zero_write_attempts": 2871126,
+      "fifo_not_writable": 2871126,
+      "total_elapsed_us": 4581223,
+      "cpu_frequency_hz": 240000000,
+      "fifo_interval_count": 18062,
+      "fifo_interval_max_cycles": 1266194,
+      "fifo_interval_max_us": 5275.808333333333,
+      "fifo_interval_histogram_cycles": [
+        0,
+        0,
+        0,
+        0,
+        241,
+        8579,
+        186,
+        9056
+      ],
+      "pump_work_cycles_total": 230441200,
+      "pump_work_cycles_per_call_mean": 79.75982187388918,
+      "pump_work_cycles_per_call_max": 11669,
+      "pump_work_histogram_cycles": [
+        2871112,
+        18076,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "pump_work_sampled_cpu_time_us": 960171.6666666666,
+      "fifo_interval_definition": "cycles from the first sampled failed FIFO attempt through the next accepted write; includes time between pump calls"
+    },
+    {
+      "profile": "r6",
+      "directory": "08-hybrid-r6-timing-off",
+      "firmware_sha256": "27022C8CC87A9B8F18462639F94762FE3B66001CA0EE7CD120D61CB16FBDF256",
+      "result": "PASS",
+      "frames_received": 1099,
+      "samples_received": 562634,
+      "dropped_frames": 0,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "queue_high_water_bytes": 16984,
+      "framed_goodput_bytes_per_second": 252213.83615860908,
+      "host_stream_wall_seconds": 4.583570900023915,
+      "host_read_calls": 4406,
+      "host_binary_read_size_bytes": {
+        "count": 4401,
+        "min": 2,
+        "median": 6,
+        "mean": 265.7050670302204,
+        "max": 13188
+      },
+      "host_binary_read_bytes_total": 1169368,
+      "telemetry_magic": "IQTEL2",
+      "pump_nonempty_calls": 3354603,
+      "accepted_write_calls": 18064,
+      "zero_write_attempts": 3336539,
+      "fifo_not_writable": 3336539,
+      "total_elapsed_us": 4573217
+    }
+  ],
+  "baseline_restore": {
+    "result": "PASS",
+    "image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+    "rom_identity_verified": true,
+    "post_flash_status_verified": true,
+    "safeinfo_reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000"
+  }
+}

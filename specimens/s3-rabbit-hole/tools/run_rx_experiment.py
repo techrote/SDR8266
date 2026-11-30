@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import json
 import hashlib
 import json
 import struct
@@ -13,16 +14,19 @@ from pathlib import Path
 
 import serial
 from iqs_telemetry import (
-    HEADER as IQS_TEL_HEADER,
     MAGIC as IQS_TEL_MAGIC,
+    MAGIC_V3 as IQS_TEL_MAGIC_V3,
     MAX_RECORDS as IQS_TEL_MAX_RECORDS,
     RECORD_BYTES as IQS_TEL_RECORD_BYTES,
     VERSION as IQS_TEL_VERSION,
+    VERSION_V3 as IQS_TEL_VERSION_V3,
+    header_struct_for_prefix as iqs_telemetry_header_for_prefix,
     parse_block as parse_iqs_telemetry,
 )
 
 IQS_HEADER = struct.Struct("<4sIQHBBHBB")
 SPEC_HEADER = struct.Struct("<4sIQIHBBHBB")
+REPO_ROOT = Path(__file__).resolve().parents[3]
 REPORT_FIELDS = (
     "status detail units pairs elapsed_us late_max work_max frames drops abandoned ffts stopped_by_host"
 ).split()
@@ -175,6 +179,129 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest().upper()
 
 
+def repo_relative(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
+def resolve_enrolled_port(identity_map_path: Path, board_id: str) -> str:
+    """Resolve one board by its private enrolled native-USB serial identity."""
+    data = json.loads(identity_map_path.read_text(encoding="utf-8-sig"))
+    if data.get("schema") != "s3-private-board-identities/1":
+        raise RuntimeError("private identity map has an unsupported schema")
+    board = next((item for item in data.get("boards", []) if item.get("board_id") == board_id), None)
+    if board is None or not board.get("usb_serial_number"):
+        raise RuntimeError(f"private identity map does not enroll {board_id}")
+    expected = board["usb_serial_number"].strip().casefold()
+    from serial.tools import list_ports
+    matches = [item for item in list_ports.comports()
+               if isinstance(item.serial_number, str) and item.serial_number.strip().casefold() == expected]
+    if len(matches) != 1:
+        raise RuntimeError(f"enrolled {board_id} USB identity has {len(matches)} current port matches")
+    port = matches[0]
+    if (port.vid, port.pid) != (0x303A, 0x1001):
+        raise RuntimeError(f"enrolled {board_id} endpoint has unexpected USB VID/PID")
+    return port.device
+
+
+def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, patch_path: Path) -> dict:
+    """Require exact local image and source-patch identities for matched captures."""
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
+    schema = receipt.get("schema")
+    if schema not in ("s3-psram-spool-build/1", "s3-psram-spool-build/2", "s3-psram-spool-build/3"):
+        raise RuntimeError("candidate receipt is not an S3 PSRAM spool build")
+    image = receipt_path.parent / receipt.get("artifact", "")
+    if not image.is_file() or image.stat().st_size != receipt.get("bytes"):
+        raise RuntimeError("spool image length does not match the candidate build receipt")
+    actual_sha = sha256_file(image)
+    expected_sha = str(receipt.get("sha256", "")).upper()
+    if not expected_sha or actual_sha != expected_sha:
+        raise RuntimeError("spool image hash does not match the candidate build receipt")
+    if supplied_sha256 and supplied_sha256.upper() != actual_sha:
+        raise RuntimeError("supplied firmware SHA-256 does not match the candidate image")
+    patch_bytes = patch_path.read_bytes().replace(b"\r\n", b"\n")
+    patch_sha = hashlib.sha256(patch_bytes).hexdigest().upper()
+    if patch_sha != receipt.get("source_patch_sha256_lf"):
+        raise RuntimeError("source patch hash does not match the candidate build receipt")
+    queue_bytes = receipt.get("txq_capacity_bytes", 16_384)
+    if queue_bytes not in (16_384, 32_768):
+        raise RuntimeError("candidate receipt declares an unsupported internal TX queue size")
+    segment_bytes = receipt.get("txq_segment_bytes", queue_bytes)
+    segment_count = receipt.get("txq_segment_count", 1)
+    if (type(segment_bytes) is not int or type(segment_count) is not int
+            or segment_bytes <= 0 or segment_count <= 0
+            or segment_bytes * segment_count != queue_bytes):
+        raise RuntimeError("candidate receipt has an invalid internal TX queue segmentation")
+    segment_memory = receipt.get("txq_segment_memory", ["internal"] * segment_count)
+    if (not isinstance(segment_memory, list) or len(segment_memory) != segment_count
+            or any(memory not in ("internal", "psram") for memory in segment_memory)):
+        raise RuntimeError("candidate receipt has an invalid TX queue memory layout")
+    txq_timing_telemetry = receipt.get("txq_timing_telemetry", False)
+    if type(txq_timing_telemetry) is not bool or txq_timing_telemetry != (schema == "s3-psram-spool-build/3"):
+        raise RuntimeError("candidate timing telemetry flag disagrees with its build receipt schema")
+    if txq_timing_telemetry and (queue_bytes != 32_768 or segment_memory != ["internal", "psram"]):
+        raise RuntimeError("timing telemetry requires the 32 KiB internal/PSRAM hybrid queue")
+    admission = receipt.get("txq_internal_admission")
+    if admission is not None:
+        required = (
+            "pre_rx_min_free_bytes",
+            "pre_rx_min_largest_block_bytes",
+            "after_wifi_min_free_bytes",
+            "after_wifi_min_largest_block_bytes",
+        )
+        if any(not isinstance(admission.get(key), int) or admission[key] <= 0 for key in required):
+            raise RuntimeError("candidate receipt has an invalid internal queue admission gate")
+    return {
+        "image_sha256": actual_sha,
+        "txq_capacity_bytes": queue_bytes,
+        "txq_segment_bytes": segment_bytes,
+        "txq_segment_count": segment_count,
+        "txq_segment_memory": segment_memory,
+        "txq_timing_telemetry": txq_timing_telemetry,
+        "txq_internal_admission": admission,
+    }
+
+
+def parse_iqs_queue_admission(line: str, expected_capacity: int, thresholds: dict) -> dict:
+    parts = line.split()
+    if not parts or parts[0] != "IQSQUEUE":
+        raise RuntimeError(f"missing IQS queue admission record: {line!r}")
+    fields = {}
+    for part in parts[1:]:
+        if "=" not in part:
+            raise RuntimeError("malformed IQS queue admission field")
+        key, value = part.split("=", 1)
+        if key in fields:
+            raise RuntimeError(f"duplicate IQS queue admission field: {key}")
+        fields[key] = value
+    names = ("capacity", "free_before", "largest_before", "free_alloc", "largest_alloc",
+             "free_wifi", "largest_wifi", "result")
+    if set(fields) != set(names):
+        raise RuntimeError("IQS queue admission record has missing or unknown fields")
+    try:
+        metrics = {key: int(fields[key]) for key in names[:-1]}
+    except ValueError as exc:
+        raise RuntimeError("IQS queue admission metric is not an integer") from exc
+    if metrics["capacity"] != expected_capacity:
+        raise RuntimeError("running firmware TX queue size disagrees with its candidate receipt")
+    if fields["result"] not in ("PASS", "FAIL"):
+        raise RuntimeError("IQS queue admission result is invalid")
+    if fields["result"] != "PASS":
+        raise RuntimeError("firmware denied the internal queue memory admission gate")
+    checks = (
+        ("free_alloc", "pre_rx_min_free_bytes"),
+        ("largest_alloc", "pre_rx_min_largest_block_bytes"),
+        ("free_wifi", "after_wifi_min_free_bytes"),
+        ("largest_wifi", "after_wifi_min_largest_block_bytes"),
+    )
+    if any(metrics[metric] < thresholds[threshold] for metric, threshold in checks):
+        raise RuntimeError("firmware reported PASS below the candidate's internal heap reserve")
+    return {"schema": "s3-iqs-queue-admission/1", **metrics, "result": fields["result"],
+            "thresholds": dict(thresholds)}
+
+
 def verify_idle(port: Port, stage: str) -> dict:
     port.serial.write(b"SAFEINFO?\n")
     expected = (
@@ -217,7 +344,7 @@ def classify_iqs_telemetry_error(marker: bytes, tail: bytes) -> dict:
         }
     return {
         "code": "unexpected_telemetry_prefix",
-        "message": "telemetry response did not start with the IQTEL2 binary marker",
+        "message": "telemetry response did not start with a supported IQTEL binary marker",
         "response_hex": response.hex(),
     }
 
@@ -269,6 +396,9 @@ def capture_iqs(
     bits: int,
     telemetry: bool = False,
     firmware_sha256: str | None = None,
+    txq_capacity_bytes: int = 16_384,
+    txq_internal_admission: dict | None = None,
+    txq_segment_memory: list[str] | None = None,
 ) -> dict:
     capture_started_utc = datetime.now(timezone.utc).isoformat()
     command = "RX IQSTEL" if telemetry else f"RX IQS {duration_ms} {decimation} {bits} 6"
@@ -280,7 +410,79 @@ def capture_iqs(
     port.serial.write((command + "\n").encode("ascii"))
     start = port.line()
     if start != "RXACTIVE bounded":
+        pre_rx_refusal = (
+            start.startswith("IQSQUEUE ") and "result=FAIL" in start
+        ) or start == "ERR spool_admission"
+        if telemetry and txq_internal_admission is not None and pre_rx_refusal:
+            # Queue preparation can fail before Wi-Fi startup, or the internal
+            # heap gate can refuse after Wi-Fi was initialized. Distinguish
+            # those cases while requiring the same verified final idle state.
+            rxidle = port.line()
+            if rxidle != "RXIDLE":
+                raise RuntimeError(f"pre-RX refusal did not confirm RXIDLE: {rxidle!r}")
+            idle_verification = verify_idle(port, "after_queue_admission_failure")
+            fields = dict(part.split("=", 1) for part in start.split()[1:] if "=" in part)
+            wifi_heap_observed = "reason" not in fields and int(fields.get("free_wifi", "0")) > 0
+            failure_phase = "post_wifi_heap_admission" if wifi_heap_observed else "pre_radio_queue_preparation"
+            refusal_path = output_dir / "pre-rx-refusal.json"
+            if refusal_path.exists():
+                raise RuntimeError(f"refusing to overwrite pre-RX refusal evidence: {refusal_path}")
+            refusal = {
+                "schema": "s3-iqs-pre-rx-refusal/1",
+                "observed_utc": datetime.now(timezone.utc).isoformat(),
+                "port": port_name,
+                "command": command,
+                "firmware_image_sha256": firmware_sha256.upper() if firmware_sha256 else None,
+                "txq_capacity_bytes": txq_capacity_bytes,
+                "txq_internal_admission": txq_internal_admission,
+                "firmware_reply": start,
+                "failure_phase": failure_phase,
+                "rxidle_reply": rxidle,
+                "idle_verification": idle_verification,
+                "radio_path_started": False,
+                "wifi_radio_startup_attempted": wifi_heap_observed,
+                "receiver_sampling_started": False,
+                "rf_transmission": "none",
+                "capture_data_written": False,
+                "result": "FAIL",
+            }
+            refusal_path.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            raise RuntimeError(f"firmware refused capture during {failure_phase}: {start}")
         raise RuntimeError(f"IQS did not arm receive path: {start!r}")
+    queue_admission = None
+    if telemetry and txq_internal_admission is not None:
+        queue_line = port.line()
+        try:
+            queue_admission = parse_iqs_queue_admission(
+                queue_line, txq_capacity_bytes, txq_internal_admission
+            )
+        except Exception:
+            if queue_line.startswith("IQSQUEUE ") and "result=FAIL" in queue_line:
+                rxidle = port.line()
+                if rxidle == "RXIDLE":
+                    idle_verification = verify_idle(port, "after_queue_admission_failure")
+                    refusal_path = output_dir / "queue-admission-refusal.json"
+                    if refusal_path.exists():
+                        raise RuntimeError(f"refusing to overwrite queue refusal evidence: {refusal_path}")
+                    refusal = {
+                        "schema": "s3-iqs-queue-admission-refusal/1",
+                        "observed_utc": datetime.now(timezone.utc).isoformat(),
+                        "port": port_name,
+                        "command": command,
+                        "firmware_image_sha256": firmware_sha256.upper() if firmware_sha256 else None,
+                        "txq_capacity_bytes": txq_capacity_bytes,
+                        "txq_internal_admission": txq_internal_admission,
+                        "rxactive_ack": start,
+                        "firmware_reply": queue_line,
+                        "rxidle_reply": rxidle,
+                        "idle_verification": idle_verification,
+                        "radio_path_started": True,
+                        "capture_started": False,
+                        "capture_data_written": False,
+                        "result": "FAIL",
+                    }
+                    refusal_path.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            raise
     port.trace_phase = "iqs-configuration"
     config = port.line().split()
     if len(config) != 7 or config[0] != "IQS":
@@ -353,7 +555,7 @@ def capture_iqs(
     if telemetry:
         port.trace_phase = "telemetry-header"
         marker = port.read_exact(len(IQS_TEL_MAGIC))
-        if marker != IQS_TEL_MAGIC:
+        if marker not in (IQS_TEL_MAGIC, IQS_TEL_MAGIC_V3):
             tail_bytes = port.read_line_bytes()
             telemetry_error = classify_iqs_telemetry_error(marker, tail_bytes)
             rxidle_reply = None
@@ -424,24 +626,26 @@ def capture_iqs(
                 f"telemetry unavailable ({telemetry_error['code']}); "
                 f"device report={reports!r}; failure receipt={failure_path}"
             )
-        header = marker + port.read_exact(IQS_TEL_HEADER.size - len(marker))
-        header_values = IQS_TEL_HEADER.unpack(header)
-        if (
-            header_values[0] != IQS_TEL_MAGIC
-            or header_values[1] != IQS_TEL_VERSION
-            or header_values[2] != IQS_TEL_HEADER.size
-            or header_values[3] != IQS_TEL_RECORD_BYTES
-            or header_values[5] > IQS_TEL_MAX_RECORDS
-            or header_values[6] != header_values[5] * IQS_TEL_RECORD_BYTES
-        ):
-            raise RuntimeError("malformed IQTEL2 header identity or payload length")
+        prefix = marker + port.read_exact(2)
+        try:
+            header_struct = iqs_telemetry_header_for_prefix(prefix)
+        except ValueError as exc:
+            raise RuntimeError(f"malformed IQTEL header identity: {exc}") from exc
+        header = prefix + port.read_exact(header_struct.size - len(prefix))
+        header_values = header_struct.unpack(header)
+        expected_version = IQS_TEL_VERSION_V3 if marker == IQS_TEL_MAGIC_V3 else IQS_TEL_VERSION
+        if (header_values[1] != expected_version or header_values[2] != header_struct.size
+                or header_values[3] != IQS_TEL_RECORD_BYTES
+                or header_values[5] > IQS_TEL_MAX_RECORDS
+                or header_values[6] != header_values[5] * IQS_TEL_RECORD_BYTES):
+            raise RuntimeError(f"malformed {marker.decode('ascii')} header identity or payload length")
         payload_bytes = header_values[6]
         port.trace_phase = "telemetry-payload"
         telemetry_raw = header + port.read_exact(payload_bytes)
         telemetry_path = output_dir / f"{port_name.lower()}-iqs-telemetry.bin"
         telemetry_path.write_bytes(telemetry_raw)
         try:
-            telemetry_block = parse_iqs_telemetry(telemetry_raw)
+            telemetry_block = parse_iqs_telemetry(telemetry_raw, queue_capacity_bytes=txq_capacity_bytes)
         except Exception:
             if port.read_trace is not None:
                 trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
@@ -512,6 +716,9 @@ def capture_iqs(
         "payload_bytes": payload_total,
         "framed_bytes": bytes_total,
         "host_framed_goodput_bytes_per_second": bytes_total / wall_s if wall_s else 0.0,
+        "txq_capacity_bytes": txq_capacity_bytes,
+        "txq_segment_memory": txq_segment_memory or ["internal"],
+        "txq_admission": queue_admission,
         "host_payload_goodput_bytes_per_second": payload_total / wall_s if wall_s else 0.0,
         "host_stream_wall_seconds": wall_s,
         "device_report": reports,
@@ -623,7 +830,9 @@ def capture_spec(port: Port, port_name: str, output_dir: Path, duration_ms: int 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", required=True)
+    parser.add_argument("--port", help="explicit COM port; omit when resolving a private enrollment")
+    parser.add_argument("--board-id", choices=("S3-A", "S3-B"), help="resolve this enrolled S3 by private USB identity")
+    parser.add_argument("--identity-map", type=Path, help="private enrolled identity map outside the repository")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--duration-ms", type=int, default=3000)
     parser.add_argument("--stress-ms", type=int, default=1000)
@@ -635,6 +844,9 @@ def main() -> None:
         help="run the fixed 4.5 s receive-only IQS transport telemetry command (requires diagnostic firmware)",
     )
     parser.add_argument("--firmware-sha256", help="optional exact installed app image SHA-256 for the receipt")
+    parser.add_argument("--candidate-receipt", type=Path, help="pinned spool build receipt for matched-image capture")
+    parser.add_argument("--require-spool-profile", action="store_true",
+                        help="require the spool candidate image and spool/export capabilities")
     parser.add_argument(
         "--source-patch", type=Path,
         default=Path(__file__).resolve().parents[1] / "patches" / "safe-rx-adaptation.patch",
@@ -653,6 +865,30 @@ def main() -> None:
         parser.error("IQS decimation must be a power of two from 64 through 1024")
     if args.iqs_telemetry and not args.source_patch.is_file():
         parser.error("--source-patch must identify the installed telemetry firmware patch")
+    if bool(args.board_id) != bool(args.identity_map):
+        parser.error("--board-id and --identity-map must be supplied together")
+    if args.identity_map:
+        try:
+            enrolled = resolve_enrolled_port(args.identity_map, args.board_id)
+        except Exception as exc:
+            parser.error(str(exc))
+        if args.port and args.port.casefold() != enrolled.casefold():
+            parser.error("explicit --port does not match the enrolled board's current endpoint")
+        args.port = enrolled
+    elif not args.port:
+        parser.error("--port or enrolled --board-id/--identity-map is required")
+    candidate_sha256 = None
+    candidate_details = None
+    if args.require_spool_profile:
+        if not args.iqs_telemetry or not args.candidate_receipt or not args.firmware_sha256:
+            parser.error("--require-spool-profile requires --iqs-telemetry, --candidate-receipt and --firmware-sha256")
+        try:
+            candidate_details = validate_spool_candidate(
+                args.candidate_receipt, args.firmware_sha256, args.source_patch
+            )
+            candidate_sha256 = candidate_details["image_sha256"]
+        except Exception as exc:
+            parser.error(str(exc))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     port = Port(args.port, args.baudrate)
     try:
@@ -662,6 +898,21 @@ def main() -> None:
         tune = port.command("FREQ 2412")
         if not version.startswith("VERSION ") or not caps.startswith("CAPS ") or tune != "OK stored":
             raise RuntimeError(f"unexpected identity/configuration replies: {version!r}, {caps!r}, {tune!r}")
+        if args.require_spool_profile:
+            try:
+                version_data = json.loads(version[len("VERSION "):])
+            except json.JSONDecodeError as exc:
+                raise RuntimeError("firmware VERSION reply is not valid JSON") from exc
+            if (version_data.get("revision") != "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty"
+                    or version_data.get("profile") != "esp32s3"):
+                raise RuntimeError("firmware VERSION does not match the pinned spool profile source")
+            capabilities = set(caps.split()[1:])
+            if not {"RX_IQS_TEL", "RX_IQS_SPOOL_V1", "SPOOL_EXPORT_V1"}.issubset(capabilities):
+                raise RuntimeError("firmware CAPS does not advertise the required spool and IQTEL modes")
+            if candidate_details["txq_internal_admission"] is not None and "RX_IQS_TEL_QMEM_V1" not in capabilities:
+                raise RuntimeError("candidate receipt requires queue admission reporting absent from CAPS")
+            if candidate_details["txq_timing_telemetry"] and "RX_IQS_TEL_TIMING_V1" not in capabilities:
+                raise RuntimeError("candidate receipt requires timing telemetry absent from CAPS")
         if args.iqs_telemetry:
             if "RX_IQS_TEL" not in caps.split():
                 raise RuntimeError("firmware CAPS does not advertise RX_IQS_TEL")
@@ -675,11 +926,15 @@ def main() -> None:
                 8,
                 telemetry=True,
                 firmware_sha256=args.firmware_sha256,
+                txq_capacity_bytes=(candidate_details["txq_capacity_bytes"] if candidate_details else 16_384),
+                txq_internal_admission=(candidate_details["txq_internal_admission"] if candidate_details else None),
+                txq_segment_memory=(candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
             )
             after = verify_idle(port, "final")
             patch_path = args.source_patch
             receipt = {
                 "schema": "s3-rabbit-hole-iqs-telemetry-experiment/1",
+                "board_id": args.board_id,
                 "port": args.port,
                 "transport": "native USB Serial/JTAG; DTR/RTS held low",
                 "host_line_setting_baudrate": args.baudrate,
@@ -687,8 +942,16 @@ def main() -> None:
                 "rf_transmission": "none",
                 "firmware_version": version,
                 "firmware_image_sha256": args.firmware_sha256.upper() if args.firmware_sha256 else None,
+                "candidate_build_receipt": repo_relative(args.candidate_receipt) if args.candidate_receipt else None,
+                "candidate_image_sha256_verified_locally": candidate_sha256,
+                "txq_capacity_bytes": (candidate_details["txq_capacity_bytes"] if candidate_details else 16_384),
+                "txq_segment_bytes": (candidate_details["txq_segment_bytes"] if candidate_details else 16_384),
+                "txq_segment_count": (candidate_details["txq_segment_count"] if candidate_details else 1),
+                "txq_segment_memory": (candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
+                "txq_timing_telemetry": (candidate_details["txq_timing_telemetry"] if candidate_details else False),
                 "specimen_source_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
                 "safe_rx_patch_sha256": sha256_file(patch_path),
+                "source_patch": repo_relative(patch_path),
                 "capabilities": caps,
                 "tune_reply": tune,
                 "idle_checks": [before, after],

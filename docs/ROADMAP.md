@@ -326,17 +326,62 @@ and [mock receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-2
 
 The opt-in S3 `RX IQSTEL` diagnostic adds receive-only queue/pump timing and host read-trace diagnostics. The original 1,536-record profile failed during Wi-Fi initialization with `ESP_ERR_NO_MEM`; the 1,200-record profile passed radio initialization but produced no IQS frames or valid telemetry block on COM27. Its exact IQSEND result was not retained, and the host timing trace is insufficient to identify the setup failure. COM27 was restored app-only to WiDAC with radio-off state reverified. The 12-byte-record IQTEL2 image built at 663,968 bytes (SHA-256 `4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D`) passed radio initialization on COM27 but failed before capture at FIR setup (status 1/detail 4); the exact IQTELERR response and radio-off teardown were preserved, then COM27 was restored to WiDAC; the telemetry-disabled 4.5-second 125 ksample/s capture remains the qualified physical baseline. Full hashes and scope are in [EVIDENCE.md](EVIDENCE.md).
 
-Parallel continuation: retain the Board C finite rawburst receiver as a
-radio-off receiver specimen; investigate and instrument S3 queue/USB service
-timing on saved data before another high-rate capture; keep DSP and Windows
-workbench replay work independent of physical RF gates. No calibrated RF
-amplitude, sample-clock rate, sensitivity, spectrum, or compliance result was
-established in this increment.
+The later S3 spool work added an app-only, radio-off startup, PSRAM-backed IQS
+spool, and the hybrid 32 KiB live queue. A ten-capture capacity sweep recorded
+zero drops in 10/10 hybrid runs and drops in 6/10 internal-only 16 KiB runs on
+S3-B / one host. The follow-up r6/r8 timing crossover completed four captures
+per profile with zero drops in both groups. Added timing instrumentation
+reduced median nonempty pump calls by 13.96%, raised median queue high-water by
+1,172 bytes and changed framed goodput by -0.095%. The measured first-failed-
+attempt to next-accepted-write interval includes time between pump calls; it is
+not continuous peripheral FIFO-full time. Details and receipts are in the
+[specimen record](../specimens/s3-spool/README.md#queue-pump-timing-comparison--2026-11-30),
+[timing analysis](../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/timing-sweep-analysis.json)
+and [comparative evidence](../research/S3-SPOOL-FOLLOWUP.md). S3-B finished on
+the radio-off IQTEL2 baseline, and S3-A stayed on baseline. These finite
+ambient-code captures do not qualify continuous rate, calibrated RF timing or
+signal quality.
 
-An explicit PSRAM-only IQTEL2 buffer remains an unbuilt S3 candidate. First
-establish the actual PSRAM mode and usable capacity, prove the static layout
-guards and buffer integrity, and test allocation failure before radio start.
-The full campaign stop point, inventory and COM27 restoration state are in the
+The radio-off spool-shaped PSRAM copy crossover completed on S3-B / COM27.
+Twelve balanced CPU-versus-batched AHB-GDMA trials passed all content, CRC,
+guard and radio-state checks. Median throughput was 7.802 MB/s for CPU frame
+copies and 12.702 MB/s for eight-frame staging/GDMA (1.63x) within this
+serialized 1,156,004-byte memory test. The unaligned per-frame DMA path passed
+the first spool but repeatedly timed out on later same-handle spools. Factor-5
+and factor-7 destination permutations changed the timeout locations and allowed
+the former failing PSRAM slot to pass, weakening a fixed-address hypothesis.
+The sampled internal heap stayed flat after an initial 184-byte allocation
+change.
+
+A v0.6 test passed two sequential per-frame copies with the no-burst DMA handle
+uninstalled and reinstalled between spools. Rates were 6.625310 and 6.627703
+MB/s, CRC32/guard/radio checks passed, and handle installation took 424 us.
+This supports a handle-lifetime or transaction-state lead but does not prove
+the cause: there was no unchanged-handle control in that run, and the public
+API hides raw GDMA EOF/descriptor status. The pinned IDF implementation rebuilds
+descriptor lists and cache-alignment stash per copy; its async wrapper only
+reports RX EOF through a callback that discards the raw event flags.
+The v0.7 four-spool backlog-2 run timed out at the same 1,756 cumulative
+callbacks; each of the two rotating transaction objects had completed 878
+copies. This weakens a per-object reuse threshold and favors shared-handle,
+channel or global-age/phase effects, but raw completion status remains unknown.
+S3-B ended on the qualified IQTEL2 baseline with radio off. Exact firmware,
+measurements and limitations are in the [specimen record](../specimens/s3-psram-probe/README.md#spool-shaped-psram-copy-investigation),
+[S3 follow-up note](../research/S3-SPOOL-FOLLOWUP.md#spool-shaped-psram-copy-crossover),
+[v0.6 physical evidence](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-reinstall-v0.6/)
+and [v0.7 diagnostic evidence](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-backlog2-v0.7/).
+
+Add raw RX normal/abnormal EOF, RX descriptor-error, TX event,
+`gdma_start` return and async-copy FSM transition accounting to a reproducible
+pinned-driver diagnostic. Keep per-frame DMA out of the receiver until this
+completion behavior is understood.
+
+After the DMA completion mechanism is understood, test the ESP-IDF
+driver-backed USB transmit ring as a separate
+post-capture path; the current capture loop masks interrupts, so its ISR cannot
+service the queued ring during live acquisition. A clean memory-copy result is
+not evidence of receiver-loop timing or DMA integration suitability. The older
+campaign handover remains a historical stop-point record:
 [2026-11-30 handover](../research/continuation-handover-20261130.md).
 
 ## Matched COM12 rawburst 0.1.5 source-off transport comparison — 2026-11-30

@@ -1,0 +1,23 @@
+{
+  "schema": "s3-app-only-flash/1",
+  "started_utc": "2026-11-30T15:54:30.123Z",
+  "board_id": "S3-B",
+  "port": "COM27",
+  "chip": "ESP32-S3",
+  "flash_bytes": 4194304,
+  "psram_bytes_reported": 2097152,
+  "image": "esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r6-0.1.0.bin",
+  "image_bytes": 677744,
+  "image_sha256": "27022C8CC87A9B8F18462639F94762FE3B66001CA0EE7CD120D61CB16FBDF256",
+  "app_offset": "0x10000",
+  "bootloader_partition_nvs_otp_writes": false,
+  "backup_performed": false,
+  "rom_identity_verified": true,
+  "app_write_verified": true,
+  "post_flash_status_verified": true,
+  "result": "PASS",
+  "version_reply": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\",\"build_date\":\"2026-11-30\",\"build_timestamp\":\"2026-11-30T15:42:02Z\",\"profile\":\"esp32s3\"}",
+  "caps_reply": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_IQS_TEL RX_IQS_TEL_QMEM_V1 RX_IQS_SPOOL_V1 SPOOL_EXPORT_V1 RX_RINGCAP",
+  "safeinfo_reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+  "finished_utc": "2026-11-30T15:55:00.675Z"
+}

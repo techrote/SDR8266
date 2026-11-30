@@ -1,0 +1,74 @@
+{
+  "schema": "s3-psram-spool-copybench/1",
+  "board_id": "S3-B",
+  "mode": "frame-repeat",
+  "port": "COM27",
+  "created_utc": "2026-11-30T18:27:33.785797+00:00",
+  "result": "FAIL",
+  "image_sha256": "12706C60A3051C20F896EE075D221F2E1EB3D7A437A34CE8C03E9A0A9DB5C421",
+  "build_receipt_sha256": "D91561C186B71C6E28E214154E84FC8E623047E80F719E68728DE73B875939FB",
+  "firmware_info": {
+    "type": "info",
+    "profile": "s3-quad-psram-copybench-0.2.0",
+    "cpu_mhz": 240,
+    "psram_mhz": 40,
+    "psram_initialized": true,
+    "psram_bytes": 2097152,
+    "radio_initialized": false
+  },
+  "setup": {
+    "type": "setup",
+    "mode": "frame_repeat",
+    "trials": 2,
+    "bytes": 1156004,
+    "state_bytes": 13272,
+    "source_period_bytes": 67328,
+    "frame_dma_install_us": 554,
+    "batch_dma_install_us": 0,
+    "internal_free_after_alloc": 296964,
+    "internal_largest_after_alloc": 245760,
+    "psram_free_after_alloc": 939044,
+    "psram_largest_after_alloc": 933888,
+    "internal_free_after_dma_install": 296480,
+    "internal_largest_after_dma_install": 245760,
+    "radio_initialized": false
+  },
+  "trials": [
+    {
+      "type": "trial",
+      "path": "dma_frame",
+      "trial": 0,
+      "result": "PASS",
+      "bytes": 1156004,
+      "operations": 1099,
+      "dma_operations": 1099,
+      "elapsed_us": 173313,
+      "bytes_per_second": 6670036,
+      "latency_p50_cycles": 37749,
+      "latency_p95_cycles": 37887,
+      "latency_max_cycles": 106044,
+      "submission_p50_cycles": 14801,
+      "submission_p95_cycles": 14816,
+      "submission_max_cycles": 71545,
+      "staging_p50_cycles": 0,
+      "staging_p95_cycles": 0,
+      "staging_max_cycles": 0,
+      "tail_cpu_cycles": 0,
+      "expected_crc32": "76505282",
+      "actual_crc32": "76505282",
+      "data_errors": 0,
+      "guards_ok": true,
+      "radio_initialized": false
+    }
+  ],
+  "summary": null,
+  "errors": [
+    {
+      "type": "error",
+      "stage": "dma_completion_timeout",
+      "radio_initialized": false
+    },
+    "RuntimeError: device copy benchmark failed during dma_completion_timeout"
+  ],
+  "scope": "radio-disabled internal-source to quad-PSRAM memory-copy comparison; no RF capture or transmission"
+}

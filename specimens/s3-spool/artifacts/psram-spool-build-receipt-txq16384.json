@@ -1,0 +1,40 @@
+{
+  "schema": "s3-psram-spool-build/1",
+  "source_patch_sha256_lf": "FA6FC467D00DA2DF52DAA8BC3CAE22B2410A785BED3B81F3DC841651F443052E",
+  "upstream_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+  "esp_dsp_commit": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+  "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "artifact": "esp-sdr-iqs-spool-quad-psram-txq16384-0.1.0.bin",
+  "bytes": 676976,
+  "sha256": "98179F46AB1743CF324BD43D8BB830DB5CB7BA4362033CFC638CA6F5CA2E77E6",
+  "sdkconfig_sha256": "14BFC5C79FDB2510540DE89DC395221070504611E6A000EC0EC01DB011C9F9DD",
+  "build_timestamp": "2026-11-30T14:36:00Z",
+  "psram_mode": "quad",
+  "psram_mhz": 40,
+  "txq_capacity_bytes": 16384,
+  "txq_internal_admission": {
+    "pre_rx_min_free_bytes": 98304,
+    "pre_rx_min_largest_block_bytes": 32768,
+    "after_wifi_min_free_bytes": 65536,
+    "after_wifi_min_largest_block_bytes": 16384
+  },
+  "queue_admission_schema": "s3-iqs-queue-admission/1",
+  "spool_capacity_bytes": 1262400,
+  "spool_guard_bytes_each": 32,
+  "telemetry_reserve_bytes": 14536,
+  "static_layout_guards": "linker-enforced; unchanged",
+  "linker_layout": {
+    "map": "esp_sdr.map",
+    "iram_end": "0x40388800",
+    "iram_limit": "0x403a0000",
+    "iram_margin_bytes": 96256,
+    "data_end": "0x3fc9cc80",
+    "data_limit": "0x3fcb0000",
+    "data_margin_bytes": 78720,
+    "bss_end": "0x3fcad170",
+    "bss_limit": "0x3fcb0000",
+    "bss_margin_bytes": 11920,
+    "guards_passed": true
+  },
+  "physical_execution": "NOT-RUN"
+}
