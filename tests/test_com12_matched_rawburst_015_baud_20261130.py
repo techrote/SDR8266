@@ -91,6 +91,40 @@ def _make_group(directory: Path, *, baud: int, version: str = "0.1.5",
         _write_json(directory / f"{name}.capture.json", receipt)
 
 
+def _write_run_order(path: Path, low: Path, high: Path) -> None:
+    schedule = (
+        (1, 1, 115200, "115200", "capture-01.cap20"),
+        (2, 1, 460800, "460800", "capture-01.cap20"),
+        (3, 2, 460800, "460800", "capture-02.cap20"),
+        (4, 2, 115200, "115200", "capture-02.cap20"),
+        (5, 3, 115200, "115200", "capture-03.cap20"),
+        (6, 3, 460800, "460800", "capture-03.cap20"),
+    )
+    group_dirs = {"115200": low, "460800": high}
+    entries = []
+    for sequence_index, pair_index, baud, group, capture_file in schedule:
+        receipt_path = group_dirs[group] / f"{capture_file}.capture.json"
+        entries.append({
+            "sequence_index": sequence_index,
+            "pair_index": pair_index,
+            "baud": baud,
+            "group": group,
+            "capture_file": capture_file,
+            "capture_receipt_sha256": hashlib.sha256(receipt_path.read_bytes()).hexdigest().upper(),
+        })
+    _write_json(path, {
+        "schema": "sdr8266-com12-matched-rawburst-015-source-off-run-order/1",
+        "result": "PASS",
+        "port": "COM12",
+        "firmware_version": "0.1.5",
+        "cpu_mhz": 160,
+        "channel": 1,
+        "sample_count": 2048,
+        "source_mode": "source-off",
+        "entries": entries,
+    })
+
+
 class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -99,12 +133,14 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
         self.high = self.root / "460800-source-off"
         _make_group(self.low, baud=115200)
         _make_group(self.high, baud=460800)
+        self.run_order = self.root / "matched-run-order.json"
+        _write_run_order(self.run_order, self.low, self.high)
 
     def tearDown(self) -> None:
         self.temp.cleanup()
 
     def test_matched_groups_validate_and_report_separate_statistics(self) -> None:
-        result = analyze(self.low, self.high)
+        result = analyze(self.low, self.high, self.run_order)
         self.assertEqual(result["result"], "PASS")
         self.assertEqual([group["serial"]["baud"] for group in result["groups"]],
                          [115200, 460800])
@@ -120,6 +156,33 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
             "descriptive_median_effective_payload_rate_ratio_460800_over_115200"][
                 "interpretation"])
         self.assertIn("historical 0.1.4", result["limitations"][-1])
+        order = result["validated_run_order"]
+        self.assertEqual([entry["baud"] for entry in order["entries"]],
+                         [115200, 460800, 460800, 115200, 115200, 460800])
+        self.assertEqual([entry["pair_index"] for entry in order["entries"]],
+                         [1, 1, 2, 2, 3, 3])
+        self.assertEqual(len(order["receipt_sha256"]), 64)
+
+    def test_run_order_requires_exact_ab_ba_ab_slots_and_receipt_hashes(self) -> None:
+        order = json.loads(self.run_order.read_text(encoding="utf-8"))
+        order["entries"][0], order["entries"][1] = order["entries"][1], order["entries"][0]
+        _write_json(self.run_order, order)
+        with self.assertRaisesRegex(ValueError, "preregistered AB/BA/AB order"):
+            analyze(self.low, self.high, self.run_order)
+
+        _write_run_order(self.run_order, self.low, self.high)
+        order = json.loads(self.run_order.read_text(encoding="utf-8"))
+        order["entries"][5]["capture_file"] = "capture-02.cap20"
+        _write_json(self.run_order, order)
+        with self.assertRaisesRegex(ValueError, "capture slot is duplicated"):
+            analyze(self.low, self.high, self.run_order)
+
+        _write_run_order(self.run_order, self.low, self.high)
+        order = json.loads(self.run_order.read_text(encoding="utf-8"))
+        order["entries"][5]["capture_receipt_sha256"] = "0" * 64
+        _write_json(self.run_order, order)
+        with self.assertRaisesRegex(ValueError, "capture receipt SHA-256 mismatch"):
+            analyze(self.low, self.high, self.run_order)
 
     def test_repo_relative_payload_paths_work_outside_repo_cwd(self) -> None:
         with tempfile.TemporaryDirectory(dir=ANALYZER_ROOT) as repo_temp:
@@ -139,7 +202,9 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as outside_repo:
                 try:
                     os.chdir(outside_repo)
-                    result = analyze(low, high)
+                    run_order = run_root / "matched-run-order.json"
+                    _write_run_order(run_order, low, high)
+                    result = analyze(low, high, run_order)
                 finally:
                     os.chdir(previous_cwd)
         self.assertEqual(result["result"], "PASS")
@@ -147,7 +212,7 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
     def test_each_baud_group_requires_exactly_three_capture_pairs(self) -> None:
         (self.low / "capture-03.cap20").unlink()
         with self.assertRaisesRegex(ValueError, "exactly three"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
     def test_payload_hash_is_recomputed_from_opaque_bytes(self) -> None:
         payload_path = self.low / "capture-01.cap20"
@@ -161,7 +226,7 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
         receipt["payload_crc32_actual"] = f"{crc:08X}"
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
     def test_wire_crc_receipt_must_match_payload_crc(self) -> None:
         receipt_path = self.high / "capture-02.cap20.capture.json"
@@ -169,7 +234,7 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
         receipt["payload_crc32_expected"] = "00000000"
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "CRC-32 mismatch"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
     def test_host_port_and_reported_baud_must_match_group(self) -> None:
         receipt_path = self.low / "capture-01.cap20.capture.json"
@@ -177,14 +242,14 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
         receipt["capture_port"] = "COM21"
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "capture port is not COM12"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
         _make_group(self.low, baud=115200)
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         receipt["serial_baud"] = 460800
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "UART profile mismatch"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
     def test_channel_cpu_count_and_radio_off_gates_are_mandatory(self) -> None:
         receipt_path = self.high / "capture-02.cap20.capture.json"
@@ -192,38 +257,38 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
         receipt["device"]["cpu_mhz"] = 80
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "identity/profile mismatch"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
         _make_group(self.high, baud=460800)
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         receipt["capture_end_checks"]["radio_off"] = 0
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "radio-off status failed"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
         _make_group(self.high, baud=460800)
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         receipt["sample_count"] = 2047
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "channel/count/size"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
         _make_group(self.high, baud=460800)
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         receipt["channel"] = 6
         _write_json(receipt_path, receipt)
         with self.assertRaisesRegex(ValueError, "channel/count/size"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
     def test_historical_firmware_and_source_on_groups_are_rejected(self) -> None:
         _make_group(self.low, baud=115200, version="0.1.4")
         with self.assertRaisesRegex(ValueError, "identity/profile mismatch"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
         _make_group(self.low, baud=115200)
         _make_group(self.high, baud=460800, source_off=False)
         with self.assertRaisesRegex(ValueError, "not an explicitly source-off"):
-            analyze(self.low, self.high)
+            analyze(self.low, self.high, self.run_order)
 
 
 if __name__ == "__main__":

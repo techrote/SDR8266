@@ -33,6 +33,14 @@ EXPECTED_SOURCE_SCOPE = (
     "no host-controlled source command was issued; ambient RF presence was not characterized"
 )
 EXPECTED_CAPTURE_NAMES = tuple(f"capture-{index:02d}.cap20" for index in range(1, 4))
+EXPECTED_RUN_ORDER = (
+    (1, 1, 115200, "115200", "capture-01.cap20"),
+    (2, 1, 460800, "460800", "capture-01.cap20"),
+    (3, 2, 460800, "460800", "capture-02.cap20"),
+    (4, 2, 115200, "115200", "capture-02.cap20"),
+    (5, 3, 115200, "115200", "capture-03.cap20"),
+    (6, 3, 460800, "460800", "capture-03.cap20"),
+)
 
 
 def _require(condition: bool, message: str) -> None:
@@ -236,7 +244,70 @@ def _analyze_group(group: Path, root: Path, *, baud: int) -> dict[str, Any]:
     }
 
 
-def analyze(low_baud_dir: Path, high_baud_dir: Path) -> dict[str, Any]:
+def _validate_run_order(path: Path, low_dir: Path, high_dir: Path) -> dict[str, Any]:
+    path = path.resolve()
+    receipt = _read_json(path)
+    _require(receipt.get("schema") ==
+             "sdr8266-com12-matched-rawburst-015-source-off-run-order/1" and
+             receipt.get("result") == "PASS",
+             "matched run-order receipt schema/result is invalid")
+    _require(receipt.get("port") == EXPECTED_PORT and
+             receipt.get("firmware_version") == EXPECTED_VERSION and
+             receipt.get("cpu_mhz") == EXPECTED_CPU_MHZ and
+             receipt.get("channel") == EXPECTED_CHANNEL and
+             receipt.get("sample_count") == EXPECTED_SAMPLE_COUNT and
+             receipt.get("source_mode") == "source-off",
+             "matched run-order receipt conditions do not match the COM12 source-off trial")
+    entries = receipt.get("entries")
+    _require(isinstance(entries, list) and len(entries) == len(EXPECTED_RUN_ORDER),
+             "matched run-order receipt must contain exactly six entries")
+
+    group_dirs = {"115200": low_dir, "460800": high_dir}
+    seen_slots: set[tuple[str, str]] = set()
+    normalized: list[dict[str, Any]] = []
+    for entry, expected in zip(entries, EXPECTED_RUN_ORDER, strict=True):
+        sequence_index, pair_index, baud, group, capture_file = expected
+        _require(isinstance(entry, dict),
+                 f"run-order entry {sequence_index} is not an object")
+        entry_group = entry.get("group")
+        entry_capture = entry.get("capture_file")
+        _require(isinstance(entry_group, str) and entry_group in group_dirs and
+                 isinstance(entry_capture, str),
+                 f"run-order entry {sequence_index} has an invalid group/capture filename")
+        slot = (entry_group, entry_capture)
+        _require(slot not in seen_slots,
+                 f"run-order capture slot is duplicated: {entry_group}/{entry_capture}")
+        seen_slots.add(slot)
+        _require(entry.get("sequence_index") == sequence_index and
+                 entry.get("pair_index") == pair_index and
+                 entry.get("baud") == baud and entry.get("group") == group and
+                 entry.get("capture_file") == capture_file,
+                 f"run-order slot {sequence_index} violates the preregistered AB/BA/AB order")
+        receipt_path = group_dirs[group] / f"{capture_file}.capture.json"
+        receipt_digest, _receipt_size = _sha256_and_size(receipt_path)
+        declared_digest = entry.get("capture_receipt_sha256")
+        _require(isinstance(declared_digest, str) and
+                 declared_digest.upper() == receipt_digest,
+                 f"run-order capture receipt SHA-256 mismatch: {group}/{capture_file}")
+        normalized.append({
+            "sequence_index": sequence_index,
+            "pair_index": pair_index,
+            "baud": baud,
+            "group": group,
+            "capture_file": capture_file,
+            "capture_receipt_sha256": receipt_digest,
+        })
+    _require(len(seen_slots) == len(EXPECTED_RUN_ORDER),
+             "run-order receipt does not use six unique capture slots")
+    return {
+        "receipt_file": path.as_posix(),
+        "receipt_sha256": _sha256_and_size(path)[0],
+        "entries": normalized,
+    }
+
+
+def analyze(low_baud_dir: Path, high_baud_dir: Path,
+            run_order_receipt: Path) -> dict[str, Any]:
     low_dir = low_baud_dir.resolve()
     high_dir = high_baud_dir.resolve()
     _require(low_dir.is_dir() and high_dir.is_dir(),
@@ -251,6 +322,7 @@ def analyze(low_baud_dir: Path, high_baud_dir: Path) -> dict[str, Any]:
               "sample_rate_hz_user_supplied_not_measured", "source_mode")
     _require(all(low[key] == high[key] for key in shared),
              "baud groups differ in COM12, firmware, CPU, channel, count, or source-off conditions")
+    run_order = _validate_run_order(run_order_receipt, low_dir, high_dir)
     low_median = low["request_to_payload_effective_kbps"]["median"]
     high_median = high["request_to_payload_effective_kbps"]["median"]
     return {
@@ -258,6 +330,7 @@ def analyze(low_baud_dir: Path, high_baud_dir: Path) -> dict[str, Any]:
         "claim_class": "PHYSICAL-RECEIPT-ANALYSIS",
         "result": "PASS",
         "groups": [low, high],
+        "validated_run_order": run_order,
         "descriptive_median_effective_payload_rate_ratio_460800_over_115200": {
             "value": high_median / low_median,
             "interpretation": (
@@ -282,11 +355,13 @@ def main() -> int:
                         help="directory with exactly three matched 0.1.5 source-off captures")
     parser.add_argument("--460800-dir", dest="high_baud_dir", type=Path, required=True,
                         help="separate directory with exactly three matched 0.1.5 source-off captures")
+    parser.add_argument("--run-order", type=Path, required=True,
+                        help="six-entry hash-linked AB/BA/AB run-order receipt")
     parser.add_argument("--output", type=Path, required=True,
                         help="analysis JSON path; no output is written unless explicitly supplied")
     args = parser.parse_args()
     try:
-        result = analyze(args.low_baud_dir, args.high_baud_dir)
+        result = analyze(args.low_baud_dir, args.high_baud_dir, args.run_order)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
                                encoding="utf-8", newline="\n")

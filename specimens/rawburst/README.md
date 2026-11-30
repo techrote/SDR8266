@@ -80,19 +80,29 @@ Store each future profile's three `capture-NN.cap20` payloads and matching
 `.capture.json` receipts in separate `115200` and `460800` subdirectories.
 The capture receipts record COM port, header/payload CRC-32, received count,
 payload hash and receiver end checks. Analyze only those matched source-off
-groups with:
+groups with a six-entry `matched-run-order.json`. Use schema
+`sdr8266-com12-matched-rawburst-015-source-off-run-order/1`, result `PASS`,
+port `COM12`, firmware `0.1.5`, CPU 160 MHz, channel 1, sample count 2,048,
+and source mode `source-off`. Each entry records `sequence_index` (1–6),
+`pair_index` (1–3), `baud`, `group` (`115200` or `460800`), `capture_file`
+(payload filename), and `capture_receipt_sha256` (uppercase SHA-256 of its
+matching `.capture.json` sidecar). Entries must follow the AB/BA/AB schedule
+above and bind each of the six distinct capture receipts.
+Analyze the groups with:
 
 ```powershell
 .\.venv\Scripts\python.exe tools\analyze_com12_matched_rawburst_015_baud_20261130.py `
   --115200-dir evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\115200 `
   --460800-dir evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\460800 `
+  --run-order evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\matched-run-order.json `
   --output evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\matched-analysis.json
 ```
 
 The analyzer requires exactly three matching captures per baud and rejects
-other firmware versions or any host-commanded source. It hashes, sizes and
-CRC-checks payload bytes without unpacking CAP20 words. The earlier 0.1.4
-source-off and 0.1.5 controlled-source groups remain separate historical data.
+the wrong sequence, duplicate slots, receipt hash mismatches, other firmware
+versions or any host-commanded source. It hashes, sizes and CRC-checks payload
+bytes without unpacking CAP20 words. The earlier 0.1.4 source-off and 0.1.5
+controlled-source groups remain separate historical data.
 
 Build and qualify the targets from the repository root:
 
