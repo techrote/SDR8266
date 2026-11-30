@@ -28,9 +28,10 @@ PILOT_SPEC.loader.exec_module(pilot)
 
 V3 = v4._load_v3_analysis(ROOT)
 PREREGISTRATION = json.loads(
-    (ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json")
+    (ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json")
     .read_text(encoding="utf-8")
 )
+DRAFT_PREREGISTRATION_PATH = ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json"
 
 
 def make_event(condition: str, start_ns: int) -> dict:
@@ -99,7 +100,7 @@ def make_synthetic_run() -> tuple[list, list[dict], int]:
 def make_randomization_receipt(seed: bytes = bytes(range(32))) -> dict:
     seed_hex = seed.hex()
     index, counter = v4.derive_assignment_index(seed_hex, v4.sha256_file(
-        ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json"
+        ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json"
     ))
     assignments = v4.canonical_assignments()
     selected = assignments[index]
@@ -115,7 +116,7 @@ def make_randomization_receipt(seed: bytes = bytes(range(32))) -> dict:
         "selected_order": selected,
         "selected_order_sha256": compact(selected),
         "preregistration_sha256": v4.sha256_file(
-            ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json"
+            ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json"
         ),
         "mock_rehearsal_receipt_sha256": "A" * 64,
         "draw_complete_perf_counter_ns": 100,
@@ -148,6 +149,7 @@ class CrossFamilyV4AnalysisTests(unittest.TestCase):
 
     def test_analysis_requires_explicit_frozen_status(self) -> None:
         frozen = copy.deepcopy(PREREGISTRATION)
+        v4.validate_frozen_status(frozen)
         frozen["status"] = "FROZEN"
         v4.validate_frozen_status(frozen)
         nonfrozen = copy.deepcopy(frozen)
@@ -167,7 +169,7 @@ class CrossFamilyV4AnalysisTests(unittest.TestCase):
 
     def test_seed_derived_order_and_open_ordering_are_recomputed(self) -> None:
         prereg_hash = v4.sha256_file(
-            ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json"
+            ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json"
         )
         receipt = make_randomization_receipt()
         verified = v4.validate_randomization_receipt(
@@ -276,7 +278,7 @@ class CrossFamilyV4AnalysisTests(unittest.TestCase):
 
     def test_execution_lock_and_mock_hash_chain_is_required(self) -> None:
         fixed = v4.validate_v4_plan(PREREGISTRATION)
-        prereg_path = ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json"
+        prereg_path = ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json"
         prereg_hash = v4.sha256_file(prereg_path)
         source_off = v4.validate_source_off_receipt(PREREGISTRATION, fixed, V3)
         installation = v4.validate_installation_source_receipt(PREREGISTRATION, fixed)
@@ -301,6 +303,7 @@ class CrossFamilyV4AnalysisTests(unittest.TestCase):
                 "analyzer_sha256": v4.sha256_file(TOOL_PATH),
                 "mock_source_sha256": v4.sha256_file(PILOT_PATH),
                 "focused_test_source_sha256": v4.sha256_file(ROOT / v4.FOCUSED_TESTS_RELATIVE),
+                "focused_analysis_test_source_sha256": v4.sha256_file(ROOT / v4.FOCUSED_ANALYSIS_TESTS_RELATIVE),
             }
             lock = {
                 "schema": v4.LOCK_SCHEMA,
@@ -350,6 +353,7 @@ class CrossFamilyV4AnalysisTests(unittest.TestCase):
                     "analyzer_sha256": hashes["analyzer_sha256"],
                     "controller_sha256": hashes["runner_sha256"],
                     "focused_test_source_sha256": hashes["focused_test_source_sha256"],
+                    "focused_analysis_test_source_sha256": hashes["focused_analysis_test_source_sha256"],
                     "source_off_admission_receipt": source_off_path.resolve().as_posix(),
                     "source_off_admission_receipt_sha256": PREREGISTRATION["source_off_admission_receipt"]["sha256"],
                     "installation_source_receipt": installation_path.resolve().as_posix(),
@@ -460,7 +464,7 @@ class CrossFamilyV4AnalysisTests(unittest.TestCase):
             output = Path(scratch) / "draft-rejection.json"
             result = v4.analyze_capture(
                 run_receipt_path=run,
-                preregistration_path=ROOT / "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json",
+                preregistration_path=DRAFT_PREREGISTRATION_PATH,
                 preflight_path=preflight,
                 post_source_status_path=post_source,
                 final_hardware_status_path=final_hardware,

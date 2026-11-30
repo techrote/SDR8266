@@ -23,23 +23,46 @@ SCHEMA = "sdr8266-cross-family-iqs-v4-preregistration/1"
 ANALYSIS_SCHEMA = "sdr8266-cross-family-iqs-v4-sample-index-analysis/1"
 EXPECTED_IQS_COMMAND = "RX IQS 4500 128 8 6"
 EXPECTED_IQS_CONFIG = "IQS 16000000 128 8 7 0 2412"
+EXPECTED_TX_START = "TX START RAWBURST_WINDOW"
 EXPECTED_SAFEINFO = (
     "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 "
     "nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000"
 )
 RANDOMIZATION_ALGORITHM = "HMAC-SHA256-rejection-v1"
 RANDOMIZATION_DOMAIN = b"SDR8266-V4-PAIR-ORDER-v1\x00"
-MOCK_SCHEMA = "sdr8266-cross-family-iqs-v4-mock-rehearsal/1"
+MOCK_SCHEMA = "sdr8266-cross-family-iqs-v4-mock-rehearsal/3"
 LOCK_SCHEMA = "sdr8266-cross-family-iqs-v4-execution-lock/1"
 RUNNER_RELATIVE = Path("specimens/s3-rabbit-hole/tools/cross_family_iqs_v4_pilot.py")
 V3_PROTOCOL_RELATIVE = Path("specimens/s3-rabbit-hole/tools/cross_family_iqs_tx_pilot.py")
 FOCUSED_TESTS_RELATIVE = Path("tests/test_cross_family_iqs_v4_pilot.py")
+FOCUSED_ANALYSIS_TESTS_RELATIVE = Path("tests/test_cross_family_iqs_v4.py")
+DEFAULT_PREREG_RELATIVE = Path(
+    "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json"
+)
 SAFE_RX_RELATIVE = Path("specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin")
 TX_ARTIFACT_RELATIVE = Path("dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin")
 IQS_DURATION_US = 4_500_000
 IQS_DURATION_TOLERANCE_US = 10_000
 EXPECTED_SAMPLE_COUNT = 562_500
 SAMPLE_COUNT_TOLERANCE_PERCENT = 1
+TX_018_SOURCE_COMMIT = "950ade37d992d943d8e8b8e66c29164a57739e96"
+TX_018_SOURCE_SHA256 = "4DF5E35AD5E4BB9EA74E51C19C69B88C37A55F09BED6499ABA82CF56D80CA54E"
+TX_018_PLATFORMIO_SHA256 = "A00A01649356ED89C09AAF2D56F4645136DD572B5DB419FDA542E29598060C8A"
+
+
+def _has_identify_then_estop_readback_trace(commands: list[str]) -> bool:
+    try:
+        first_info = commands.index("INFO")
+        first_tg = commands.index("TX GATE?")
+        estop = commands.index("TX ESTOP")
+    except ValueError:
+        return False
+    after_estop = commands[estop + 1 :]
+    post_info = [index for index, command in enumerate(after_estop) if command == "INFO"]
+    post_tg = [index for index, command in enumerate(after_estop) if command == "TX GATE?"]
+    return first_info < first_tg < estop and any(
+        info_index < tg_index for info_index in post_info for tg_index in post_tg
+    )
 
 
 class V4AnalysisError(ValueError):
@@ -264,7 +287,7 @@ def validate_v4_plan(preregistration: dict[str, Any]) -> dict[str, Any]:
 
 def validate_frozen_status(preregistration: dict[str, Any]) -> None:
     status = str(preregistration.get("status", "")).upper()
-    if "FROZEN" not in status or any(marker in status for marker in ("DRAFT", "HOLD", "NOT EXECUTED")):
+    if "FROZEN" not in status or any(marker in status for marker in ("DRAFT", "HOLD")):
         raise V4AnalysisError("V4 preregistration is not frozen; status must be FROZEN before capture analysis")
 
 
@@ -544,6 +567,7 @@ def validate_execution_lock_and_mock(
         "analyzer_sha256": sha256_file(Path(__file__).resolve()),
         "mock_source_sha256": sha256_file(root / RUNNER_RELATIVE),
         "focused_test_source_sha256": sha256_file(root / FOCUSED_TESTS_RELATIVE),
+        "focused_analysis_test_source_sha256": sha256_file(root / FOCUSED_ANALYSIS_TESTS_RELATIVE),
     }
     for key, actual in expected_code_hashes.items():
         if lock.get(key) != actual:
@@ -581,16 +605,47 @@ def validate_execution_lock_and_mock(
         raise V4AnalysisError("run mock-rehearsal receipt is missing or hash-mismatched")
     if lock.get("mock_rehearsal_receipt_sha256") != mock_sha.upper() or run.get("mock_rehearsal_receipt_sha256") != mock_sha.upper():
         raise V4AnalysisError("run and execution lock do not bind the same mock rehearsal receipt")
-    if inputs.get("analyzer_sha256") != expected_code_hashes["analyzer_sha256"] or inputs.get("controller_sha256") != expected_code_hashes["runner_sha256"] or inputs.get("focused_test_source_sha256") != expected_code_hashes["focused_test_source_sha256"]:
+    if inputs.get("analyzer_sha256") != expected_code_hashes["analyzer_sha256"] or inputs.get("controller_sha256") != expected_code_hashes["runner_sha256"] or inputs.get("focused_test_source_sha256") != expected_code_hashes["focused_test_source_sha256"] or inputs.get("focused_analysis_test_source_sha256") != expected_code_hashes["focused_analysis_test_source_sha256"]:
         raise V4AnalysisError("run input inventory source-code hashes differ from the execution lock")
 
     mock = _load_json(mock_path, "V4 mock rehearsal receipt")
     if mock.get("schema") != MOCK_SCHEMA or mock.get("result") != "PASS" or mock.get("preregistration_sha256") != prereg_sha:
         raise V4AnalysisError("V4 mock rehearsal is not a PASS for this exact frozen plan")
+    required_admission_bindings = {
+        "source_off_admission_receipt": source_off_path.relative_to(root).as_posix(),
+        "source_off_admission_receipt_sha256": source_off_sha,
+        "source_off_raw_iqs_sha256": source_off_gate["raw_iqs_sha256"],
+        "installation_source_receipt": installation_path.relative_to(root).as_posix(),
+        "installation_source_receipt_sha256": installation_sha,
+        "receiver_artifact_sha256": fixed["receiver_artifact_sha256"],
+        "source_artifact_sha256": fixed["source_artifact_sha256"],
+    }
+    if any(mock.get(key) != expected for key, expected in required_admission_bindings.items()):
+        raise V4AnalysisError("V4 mock receipt does not bind the preregistered source-off/install evidence and image hashes")
+    expected_deadline_model = {
+        "firmware": "sdr8266-tx-fixed-2412 0.1.18",
+        "source_path": "specimens/tx/src/main.cpp",
+        "source_commit": TX_018_SOURCE_COMMIT,
+        "source_sha256": TX_018_SOURCE_SHA256,
+        "platformio_path": "specimens/tx/platformio.ini",
+        "platformio_sha256": TX_018_PLATFORMIO_SHA256,
+        "source_artifact_sha256": fixed["source_artifact_sha256"],
+        "pulse_ms": 30,
+        "sdk_timer_deadline_ms": 100,
+        "timer_callback_semantics": "hardGateOff clears the hardware tone gate and sets sdkTimerGateFired",
+        "main_loop_cleanup_semantics": "updateRawburstWindow observes sdkTimerGateFired and calls stopTx(hard-timeout)",
+        "mock_link_loss_wait_ms": 125,
+    }
+    if mock.get("firmware_deadline_model") != expected_deadline_model:
+        raise V4AnalysisError("V4 mock deadline model is not bound to the reviewed TX 0.1.18 firmware source/image")
     if mock.get("hardware_access") is not False or mock.get("physical_device_io") is not False or mock.get("com_ports_opened") != [] or mock.get("physical_port_open_calls") != 0 or mock.get("rf_transmissions") != 0:
         raise V4AnalysisError("V4 mock rehearsal receipt does not prove no hardware/COM/RF access")
     required_checks = (
         "all_ten_schedules_complete", "start_ack_timeout_aborts_without_retry", "disconnect_aborts_without_retry",
+        "active_disconnect_waits_for_deadline_reconnects_and_verifies_off_without_retry",
+        "active_disconnect_identified_tg_failure_estops_then_verifies_off",
+        "active_disconnect_identity_failure_withholds_estop",
+        "active_disconnect_estop_or_final_readback_failure_blocks_safe_success",
         "tx_stop_and_readback_failure_aborts", "iqs_loss_aborts_and_estops", "source_reset_aborts_safe_off",
         "initial_off_verification_failure_estops_and_rechecks", "prestart_off_verification_failure_estops_without_start",
         "final_off_verification_failure_estops_and_rechecks", "reader_readiness_failure_estops_before_source_start",
@@ -599,6 +654,161 @@ def validate_execution_lock_and_mock(
     checks = mock.get("checks", {})
     if not isinstance(checks, dict) or any(checks.get(key) is not True for key in required_checks):
         raise V4AnalysisError("V4 mock rehearsal omits one or more required schedule/fault-path passes")
+    failure_paths = mock.get("failure_paths", {})
+    if not isinstance(failure_paths, dict):
+        raise V4AnalysisError("V4 mock rehearsal active-disconnect paths are malformed")
+    active = failure_paths.get("active_disconnect", {})
+    if not isinstance(active, dict):
+        raise V4AnalysisError("V4 mock active-disconnect path is malformed")
+    active_recovery = active.get("link_recovery_receipt", {}) if isinstance(active, dict) else {}
+    active_commands = active.get("commands", []) if isinstance(active, dict) else []
+    active_log = active.get("command_log", []) if isinstance(active, dict) else []
+    active_events = active.get("firmware_events", []) if isinstance(active, dict) else []
+    if not isinstance(active_recovery, dict) or not isinstance(active_log, list):
+        raise V4AnalysisError("V4 mock active-disconnect recovery/readback receipt is malformed")
+    source_plan = preregistration.get("devices_and_fixed_configuration", {}).get("source", {})
+    firmware_parts = str(source_plan.get("firmware", "")).split()
+    expected_source_identity = {
+        "firmware": firmware_parts[0] if firmware_parts else None,
+        "version": firmware_parts[1] if len(firmware_parts) > 1 else None,
+        "chip": source_plan.get("device"),
+        "cpu_mhz": 80,
+        "flash_bytes": 4_194_304,
+        "ask": source_plan.get("reported_fixed_values", {}).get("ask"),
+        "apwr_code": source_plan.get("reported_fixed_values", {}).get("apwr_code"),
+    }
+
+    def require_expected_source_identity(recovery: dict[str, Any], label: str) -> None:
+        identity = recovery.get("identity")
+        if (
+            not isinstance(identity, dict)
+            or any(identity.get(key) != expected for key, expected in expected_source_identity.items())
+            or "rawburst-window" not in identity.get("capabilities", "")
+        ):
+            raise V4AnalysisError(f"{label} lacks fresh INFO identity matching the frozen COM24 source")
+
+    require_expected_source_identity(active_recovery, "active-disconnect recovery")
+    fresh_commands = {
+        row.get("command") for row in active_log
+        if isinstance(row, dict) and row.get("connection_generation") == 1
+    }
+    if not (
+        active.get("aborted") is True
+        and active.get("source_start_writes") == 1
+        and active.get("potential_starts") == 1
+        and isinstance(active_commands, list)
+        and active_commands.count(EXPECTED_TX_START) == 1
+        and active.get("reconnect_attempts") == 1
+        and active.get("source_off") is True
+        and active_recovery.get("reconnected") is True
+        and active_recovery.get("identity_verified") is True
+        and active_recovery.get("link_loss_phase") == "active_pulse_after_tx_start_ack"
+        and active_recovery.get("deadline_wait_ms") == 125
+        and active_recovery.get("fresh_gate_off") is True
+        and active_recovery.get("fresh_radio_off") is True
+        and active_recovery.get("source_off") is True
+        and _has_identify_then_estop_readback_trace([
+            row.get("command", "") for row in active_log
+            if isinstance(row, dict) and row.get("connection_generation") == 1
+        ])
+        and {"TX ESTOP", "TX GATE?", "INFO"}.issubset(fresh_commands)
+        and sum(
+            row.get("command") == EXPECTED_TX_START for row in active_log
+            if isinstance(row, dict) and row.get("connection_generation") == 1
+        ) == 0
+        and isinstance(active_events, list)
+        and len(active_events) == 1
+        and active_events[0].get("deadline_ms") == 100
+        and active_events[0].get("tone_gate_cleared") is True
+        and active_events[0].get("main_loop_stop_reason") == "hard-timeout"
+    ):
+        raise V4AnalysisError("V4 mock does not prove deadline-bounded active-link recovery and fresh off readback")
+    tg_failure = failure_paths.get("active_disconnect_identified_tg_failure", {})
+    tg_recovery = tg_failure.get("link_recovery_receipt", {}) if isinstance(tg_failure, dict) else {}
+    tg_commands = tg_failure.get("command_log", []) if isinstance(tg_failure, dict) else []
+    tg_generation_commands = [
+        row.get("command") for row in tg_commands
+        if isinstance(row, dict) and row.get("connection_generation") == 1
+    ]
+    if isinstance(tg_recovery, dict):
+        require_expected_source_identity(tg_recovery, "identified-device TG-failure recovery")
+    if not (
+        isinstance(tg_failure, dict)
+        and isinstance(tg_recovery, dict)
+        and tg_failure.get("aborted") is True
+        and tg_failure.get("source_start_writes") == 1
+        and tg_failure.get("potential_starts") == 1
+        and tg_failure.get("reconnect_attempts") == 1
+        and tg_failure.get("estop_writes") == 1
+        and tg_failure.get("source_off") is True
+        and tg_recovery.get("identity_verified") is True
+        and isinstance(tg_recovery.get("pre_estop_tg_error"), str)
+        and tg_recovery.get("estop_attempted") is True
+        and tg_recovery.get("fresh_gate_off") is True
+        and tg_recovery.get("fresh_radio_off") is True
+        and tg_recovery.get("source_off") is True
+        and _has_identify_then_estop_readback_trace(tg_generation_commands)
+        and "INFO" in tg_generation_commands
+        and "TX ESTOP" in tg_generation_commands
+        and tg_generation_commands.count("TX GATE?") >= 2
+    ):
+        raise V4AnalysisError("V4 mock identified-device TG failure does not ESTOP once and verify fresh off")
+    identity_failure = failure_paths.get("active_disconnect_identity_failure", {})
+    identity_recovery = identity_failure.get("link_recovery_receipt", {}) if isinstance(identity_failure, dict) else {}
+    identity_log = identity_failure.get("command_log", []) if isinstance(identity_failure, dict) else []
+    if not (
+        isinstance(identity_failure, dict)
+        and isinstance(identity_recovery, dict)
+        and identity_failure.get("aborted") is True
+        and identity_failure.get("source_start_writes") == 1
+        and identity_failure.get("reconnect_attempts") == 1
+        and identity_failure.get("estop_writes") == 0
+        and identity_failure.get("source_off") is False
+        and identity_recovery.get("identity_verified") is False
+        and identity_recovery.get("estop_attempted") is False
+        and identity_recovery.get("source_off") is False
+        and isinstance(identity_recovery.get("identity_error"), str)
+        and isinstance(identity_recovery.get("identity"), dict)
+        and identity_recovery["identity"].get("version") != expected_source_identity["version"]
+        and not any(isinstance(row, dict) and row.get("command") == "TX ESTOP" for row in identity_log)
+    ):
+        raise V4AnalysisError("V4 mock identity failure does not withhold ESTOP and remain unverified")
+    for name, expected_reconnected, expected_estops in (
+        ("active_disconnect_reconnect_failure", False, 0),
+        ("active_disconnect_estop_readback_failure", True, 1),
+    ):
+        failed = failure_paths.get(name, {})
+        if not isinstance(failed, dict):
+            raise V4AnalysisError(f"V4 mock active-disconnect {name} path is malformed")
+        failed_recovery = failed.get("link_recovery_receipt", {}) if isinstance(failed, dict) else {}
+        failed_commands = failed.get("commands", []) if isinstance(failed, dict) else []
+        if not isinstance(failed_recovery, dict):
+            raise V4AnalysisError(f"V4 mock active-disconnect {name} recovery receipt is malformed")
+        if not (
+            failed.get("aborted") is True
+            and failed.get("source_start_writes") == 1
+            and failed.get("potential_starts") == 1
+            and isinstance(failed_commands, list)
+            and failed_commands.count(EXPECTED_TX_START) == 1
+            and failed.get("reconnect_attempts") == 1
+            and failed.get("estop_writes") == expected_estops
+            and failed.get("source_off") is False
+            and failed.get("link_recovery_failed") is True
+            and failed_recovery.get("reconnected") is expected_reconnected
+            and failed_recovery.get("source_off") is False
+            and (
+                name == "active_disconnect_reconnect_failure"
+                or (
+                    failed_recovery.get("identity_verified") is True
+                    and failed_recovery.get("estop_attempted") is True
+                    and _has_identify_then_estop_readback_trace([
+                        row.get("command", "") for row in failed.get("command_log", [])
+                        if isinstance(row, dict) and row.get("connection_generation") == 1
+                    ])
+                )
+            )
+        ):
+            raise V4AnalysisError(f"V4 mock active-disconnect {name} does not stay fail-closed")
     if mock.get("assignments") != canonical_assignments() or mock.get("assignments_sha256") != sha256_bytes(canonical_json(canonical_assignments())):
         raise V4AnalysisError("V4 mock rehearsal does not bind the canonical assignment enumeration")
     implementation = mock.get("implementation_sha256", {})
@@ -610,6 +820,7 @@ def validate_execution_lock_and_mock(
         "analyzer": expected_code_hashes["analyzer_sha256"],
         "shared_v3_protocol": expected_code_hashes["shared_v3_protocol_sha256"],
         "focused_tests": expected_code_hashes["focused_test_source_sha256"],
+        "focused_analysis_tests": expected_code_hashes["focused_analysis_test_source_sha256"],
     }
     if any(implementation.get(key) != value for key, value in required_impl.items()):
         raise V4AnalysisError("V4 mock receipt is not bound to the analyzed runner/analyzer/V3/tests")
@@ -1139,7 +1350,11 @@ def analyze_capture(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-receipt", type=Path, required=True)
-    parser.add_argument("--preregistration", type=Path, required=True)
+    parser.add_argument(
+        "--preregistration",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / DEFAULT_PREREG_RELATIVE,
+    )
     parser.add_argument("--preflight", type=Path, required=True)
     parser.add_argument("--post-source-status", type=Path, required=True)
     parser.add_argument("--final-hardware-status", type=Path, required=True)
