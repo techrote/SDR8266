@@ -13,6 +13,19 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
+## Current ESP8266 RAW32 batch — 2026-11-30
+
+The six-capture A/C matched-receiver RAW32 experiment passed capture integrity,
+source-stop and radio-off gates. It found 0/2,048 matches to the prefilled
+`0x5AA` upper-12-bit sentinel per capture; all upper-12 values were `0x003`.
+No source-off sham was run, so source attribution is **NOT-QUALIFIED**. The
+frozen restoration runner's Board A result **FAIL** is retained; a separate
+recovery restored the exact image, recorded the host INFO probe baud honestly,
+and passed independent verification. The detailed
+[batch report](../research/raw32-matched-receiver-batch-20261130.md) links the
+preregistration, six raw captures, analysis, independent integrity check,
+failed restoration and verified recovery. All boards ended radio off.
+
 ## Specific tests
 For serial: deterministic bytes and checksum, throughput, drops, reconnect and framing corruption. For I/Q: synthetic known tone and sign/order test, sample cadence and gap evidence, PSD/noise/DC/image estimates, distinguish calibrated from relative values. For DSP: independent analytic/oracle fixtures, frequency/phase conventions, error/quality/latency metrics and negative cases. For audio: WAV rate/format, waveform alignment, fidelity, duration, gaps and conservative playback levels. For links: independent frame identity and conditional-vs-whole-stream error semantics. Owner authorization permits bounded custom experiments only at low power in the 2.4 GHz ISM band; use a tested fail-closed controller. A peer ESP8266 may provide functional detection/relative comparison for those tests. Calibrated EIRP, spectral-mask or regulatory-compliance claims require independent calibrated RF measurement and remain NOT-RUN until supplied.
 

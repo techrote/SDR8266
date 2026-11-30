@@ -42,6 +42,28 @@ and 12 source-off controls. Stop on the first identity, integrity, bounded-stop
 or receiver-restoration failure. The sample-rate value remains replay metadata;
 four repeats will be reported as screening evidence, not full qualification.
 
+### Current continuation — RAW32 matched receivers, 2026-11-30 20:09 UTC
+
+The older 24-capture RX-offset screen above is superseded as the immediate
+experiment. The committed RAW32 matched-receiver batch used A/C on the same
+0.1.7 / 80 MHz / 115200 profile, with six captures in balanced `A,C,C,A,A,C`
+order and one bounded Board B source window per capture. All six passed finite
+acquisition integrity and stop/off checks. The fixed upper-12-bit `0x5AA`
+prefill sentinel matched 0/2,048 samples in every capture; all upper-12 values
+were `0x003`. This is descriptive only: there was no source-off sham, no
+source-attribution result, and no interpretation or calibration of the upper
+bits or nominal 40 MS/s rate. See the [batch report](../research/raw32-matched-receiver-batch-20261130.md)
+and its linked preregistration, raw captures, independent verification and
+recovery receipts.
+
+The frozen restoration runner returned **FAIL** because legacy Board A firmware
+0.1.3 omits a `serial_baud` status field. The unchanged failure is preserved.
+A separate recovery wrote and SHA-256-read back the exact preregistered A image;
+the independent recovery verification passed. A/C are restored to their
+preflight profiles and all three boards are verified radio off. The next
+implementation candidate is a separate two-pattern (`0x5AA` / `0xA55`) RAW32
+profile with trailer echo and balanced source-on/source-off controls.
+
 ## Initial implementation status — updated 2026-11-30
 
 The 2026-11-29 receiver crossover did not reproduce an earlier E4-positive long-code result: RX 0.1.15/TX 0.1.16, RX 0.1.10/TX 0.1.16, and the exact historical RX 0.1.10/TX 0.1.14 pair were all INCONCLUSIVE under the same bounded `k=11` / +8 comparison. RX 0.1.16 was then built and tested at D=15 with six interleaved source-off/active low-IF pairs: transport was complete and cycle-derived cadence was 13.8–14.4k complex records/s, but no coded frame or calibrated characteristic was established. A matched RX 0.1.17 160 MHz screen then delivered 25.3k/s active cadence versus 13.9k/s at 80 MHz (1.82x), with complete transport but no low-IF frame decode. See the [crossover report](RX-PHYSICAL-TEST.md#firmware-crossover-after-non-reproduced-e4-result--2026-11-29-1526-1541-utc) and [D=15 physical report](RX-PHYSICAL-TEST.md#d15-low-if-peer-contrast-and-cadence--2026-11-29-1611-1613-utc). At that earlier point both boards reported radio off: Board A RX 0.1.16, AGC restored, 5,952 free heap bytes; Board B TX 0.1.16, shutdown checks passing. Hosted qualification for commit 2949ae5 passed both workflows: [push run 46280570191](https://github.com/techrote/SDR8266/actions/runs/46280570191) and [PR run 46280574880](https://github.com/techrote/SDR8266/actions/runs/46280574880), covering Windows host tests/offline qualification and all four ESP8266 builds. The older positive remains historical evidence and is not upgraded to reproducible reception.

@@ -1,0 +1,16 @@
+{
+  "all_boards_identity_and_radio_off": "PASS",
+  "board_A_exact_image_readback": "PASS",
+  "board_A_status_baud": "115200 host probe; unavailable in legacy firmware status",
+  "board_C_exact_image_readback": "PASS (verified by original restoration receipt)",
+  "failed_restoration_receipt_sha256": "C5BA6DBD0295F14A0ABE0CE96790E4CCB621DF27E00B336D0A2B9C15F69C63D9",
+  "installation_receipt_sha256": "C8E04F50C384B508418B8E3ACBA3207E1C498DEFCDB0818B2E5F2068F1A0F8E4",
+  "original_frozen_restoration_procedure": "FAIL; original receipt preserved",
+  "preregistration_sha256": "1FA1E16D4D4E455B1C4D177708871D87D41A5BD867E4777F6520F15596F803CC",
+  "recovery_receipt_sha256": "C1733A7A7E29AC37924F76069BF22652A9F01F8208E4E78AE97CD0E50729E485",
+  "result": "PASS",
+  "run_order_sha256": "4ACAD21BE4539F786A032A5795B01B97196FAD7E702070D56A4D2425CDBCC1C4",
+  "schema": "sdr8266-raw32-matched-receiver-legacy-baud-recovery-verification/1",
+  "scientific_disposition": "DESCRIPTIVE_ONLY; no source attribution inferred",
+  "verified_utc": "2026-11-30T20:08:47.601678+00:00"
+}

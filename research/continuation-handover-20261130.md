@@ -417,3 +417,49 @@ Commit bda1536 adds a .raw32 file filter and routes selection through read_raw32
 Verification: **618 tests pass**; focused Workbench input/state checks pass 12/12, layout-policy checks pass 3/3, compileall and diff checks pass. The real Tk geometry qualification passed at 1180x760 and 900x580 with controls fitting and minimum plot sizes 1164x544 and 884x364 pixels. Its [receipt](../evidence/ui/workbench-layout-20261130T193629Z.json) records no serial port or audio use and CAP20 replay at the assumed 40 MS/s rate. The receipt tests CAP20 replay/geometry; RAW32 selection and failure isolation are covered by the UI-state tests.
 
 The latest physical availability receipt remains [19:11 UTC](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1911Z.json). Only excluded S3 interfaces appeared; no CH340 ESP8266 port was present. The authorized Board A/B/C live firmware state remains **UNVERIFIED**, and fixed-sentinel 0.1.7 remains **NOT-FROZEN** and **NOT-RUN**. The Pico remains untouched and its cable is free.
+
+## Current active continuation — RAW32 physical batch complete — 2026-11-30 20:09 UTC
+
+The earlier availability-only state above is superseded by the fresh identity-
+gated work at 19:47 UTC. Boards A/B/C were reidentified through their frozen
+CH340 fingerprints: A COM21 rawburst 0.1.3 / 80 MHz / 115200 / off; B COM24 TX
+0.1.18 / 80 MHz / off; C COM12 rawburst 0.1.5 / 160 MHz / 460800 / off. An
+additional CH340 at COM28 was left unopened and unassigned. The optional Pico
+was not accessed; its cable is free. No S3 endpoint was opened.
+
+The frozen six-capture matched-receiver RAW32 experiment completed in
+[`run-001`](../evidence/physical/esp8266-raw32-matched-receivers-20261130/run-001/)
+after its preflight and preregistration were committed. Boards A and C ran the
+same 0.1.7 / 80 MHz / 115200 receiver profile. Captures passed all count, CRC,
+guard, overrun, source-stop and radio-off integrity gates in balanced
+`A,C,C,A,A,C` order. Every capture had 0/2,048 upper-12-bit matches to the
+prefilled `0x5AA`; all 2,048 upper-12 values were `0x003`. This is a
+**DESCRIPTIVE_ONLY** result: no source-off sham was included, so source
+association is **NOT-QUALIFIED**. The upper bits, nominal 40 MS/s scale and RF
+output remain uninterpreted and uncalibrated.
+
+The frozen restoration command's receipt is **FAIL** for A because firmware
+0.1.3 does not report `serial_baud`; the command gate nevertheless required
+that field. Its write verification and temporary full-image readback completed
+before the status gate, but the failing receipt did not retain their digest.
+This failure is preserved at
+[`restoration.json`](../evidence/physical/esp8266-raw32-matched-receivers-20261130/restoration.json).
+A separate recovery then restored A's exact 284,304-byte preregistered image
+(SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`),
+records 115200 as the host INFO probe rate rather than a firmware claim, and
+passes the independent recovery verifier. C's exact 284,288-byte restoration
+was already verified. Final recovery status shows A/C on their preflight images
+and A/B/C all radio off:
+[recovery receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/recovery-20261130T200659Z.json),
+[independent verification](../evidence/physical/esp8266-raw32-matched-receivers-20261130/recovery-verification-v4.json).
+
+The first invocation of the recovery helper stopped in prereq code with
+`module 'install_raw32_matched_receivers' has no attribute '_ports_from_plan'`
+before any flash or status operation; the unused call was removed before the
+single successful recovery run.
+
+See the [full physical report](raw32-matched-receiver-batch-20261130.md).
+The next implementation candidate is a separate two-pattern (`0x5AA` /
+`0xA55`) RAW32 profile with trailer echo and a balanced source-on/source-off
+schedule. It must establish source-state behavior without treating host command
+cadence as RF sample timing. Continue on ESP8266; no Pico or S3 work is active.
