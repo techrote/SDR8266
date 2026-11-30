@@ -1065,3 +1065,22 @@ This is **PASS** for the fixed source schedule and firmware-reported stop/recove
 Board B / COM24 TX 0.1.16 completed nine operator-scheduled, fixed 40-bit ASK frames (three immutable profiles, three repetitions each) at channel 1 / nominal 2412 MHz. All nine schedules completed the stop/shutdown checks; the paired Board A / COM21 RX captures were finite and validated. The receive-side E4 estimator recovered 9/9 expected frames, while each corresponding radio-off baseline had no exact CRC-valid frame. See the randomized [preregistration](../evidence/physical/link/ask-profile-matrix-preregistration-20261129T2210Z.json), hash-linked [matrix analysis](../evidence/physical/link/ask-profile-matrix-20261129T2210Z.analysis.json), and the [RX interpretation](RX-PHYSICAL-TEST.md#randomized-three-profile-aske4-repeatability--2026-11-29-2210-2218-utc).
 
 This qualifies source scheduling, finite capture integrity, shutdown and E4 recovery for these exact profiles within this session. It does not resolve the preceding same-firmware 0/3 session; cross-session repeatability remains **INCONCLUSIVE**. The ASK/APWR inputs, nominal carrier setting, RF output and spectrum are uncalibrated. Both boards were subsequently reidentified with their radios off.
+
+## COM24 bounded source pulses during COM12 transport trial — 2026-11-30
+
+Board B / COM24 running TX 0.1.18 supplied three operator-started, fixed
+30 ms `RAWBURST_WINDOW` pulses on channel 1 / nominal 2412 MHz while Board C /
+COM12 ran rawburst 0.1.5 CAP20 transport captures at 460800 baud. The source
+used the fixed LOW_POWER_ISM_2412 firmware profile, requested APWR code 32 and
+ASK code 63. Each capture receipt records the source arm/start acknowledgments,
+active gate readback, and a completed `TX_STOPPED` response with gate, PBUS,
+manual-mode, Wi-Fi, TX-clock and radio-off checks passing. Separate COM24
+preflight and postflight INFO receipts also report radio off.
+
+This is a bounded source-execution and shutdown result paired with a transport
+test. CAP20 payload bytes were hash-checked only; no IQ content or receive
+response was analyzed. APWR/ASK settings, carrier frequency and RF output were
+not calibrated, and no spectrum, occupied-bandwidth, EIRP or compliance
+measurement was made. See the [installation and source receipt](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/installation-receipt.json),
+[three capture/source receipts](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/),
+and [hash-validating transport analysis](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/baud-comparison-analysis.json).
