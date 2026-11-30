@@ -1,0 +1,282 @@
+{
+  "analysis_artifact": "evidence/physical/esp8266-raw32-matched-receivers-20261130/analysis.json",
+  "artifacts": {
+    "raw32_target": {
+      "image_bytes": 284752,
+      "image_file": "dist/rawburst-0.1.7/sdr8266-rx-rawburst-raw32-0.1.7.bin",
+      "image_sha256": "B579104F60A5313AF76B18C4BE9662209272DCC9D02E7D3B4FF2087147A8F022",
+      "receipt_file": "evidence/build/rx-rawburst-raw32-0.1.7.json",
+      "receipt_sha256": "9608EE1906BF73C4B866AACE38CE8123ECF27EA5FF9CF2CFE7E00227774445A3",
+      "settings": {
+        "board_profile": "esp12e",
+        "cpu_hz": "80000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "platform": "espressif8266@4.2.1",
+        "runtime_serial_baud": "115200",
+        "runtime_serial_format": "8N1"
+      }
+    },
+    "restore_A": {
+      "image_bytes": 284304,
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+      "settings": {
+        "board_profile": "esp12e",
+        "cpu_hz": "80000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "platform": "espressif8266@4.2.1"
+      }
+    },
+    "restore_C": {
+      "image_bytes": 284288,
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+      "settings": {
+        "board_profile": "esp12e",
+        "cpu_hz": "160000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "platform": "espressif8266@4.2.1"
+      }
+    }
+  },
+  "balanced_schedule": [
+    {
+      "receiver": "A",
+      "sequence": 1,
+      "source_mode": "bounded-active"
+    },
+    {
+      "receiver": "C",
+      "sequence": 2,
+      "source_mode": "bounded-active"
+    },
+    {
+      "receiver": "C",
+      "sequence": 3,
+      "source_mode": "bounded-active"
+    },
+    {
+      "receiver": "A",
+      "sequence": 4,
+      "source_mode": "bounded-active"
+    },
+    {
+      "receiver": "A",
+      "sequence": 5,
+      "source_mode": "bounded-active"
+    },
+    {
+      "receiver": "C",
+      "sequence": 6,
+      "source_mode": "bounded-active"
+    }
+  ],
+  "controls": {
+    "hardware_identity": "Each alias is frozen to a SHA-256 fingerprint of the CH340 hardware ID; the explicit port and fingerprint are rechecked before every device operation. Any port remap or fingerprint change aborts the session before the next operation.",
+    "order_balance": "A-C / C-A / A-C across three sequential pairs",
+    "pre_capture_sentinel_upper12": "0x5AA",
+    "rationale": "This batch tests RAW32 transport and upper-word sentinel behavior, not RF source association. No signal decoding or source-on/off comparison will be performed.",
+    "source_off_sham": false
+  },
+  "created_utc": "2026-11-30T19:49:06.559313+00:00",
+  "fixed_analysis": {
+    "aggregate": "report each receiver's three capture values and descriptive median/min/max only",
+    "disposition": "DESCRIPTIVE_ONLY; no source-attribution or calibrated interpretation",
+    "metrics": [
+      "per-capture fraction of words whose upper 12 bits equal 0x5AA",
+      "per-capture upper-12 value histogram",
+      "per-bit set counts for word bits 20..31"
+    ],
+    "replicate_unit": "capture; individual sample words are not independent replicates",
+    "threshold_applied": false
+  },
+  "implementation_file_sha256": {
+    ".github/workflows/qualification.yml": "2246B83F614E303C2DFB2AA2D529665C846B78E612E9FDE6F44822ACEA0094D5",
+    "python/sdr8266/rawburst.py": "1A6C7E3D63662FF31DD8AFC904F3A88AA5D6FB1B76A41060BCCB1CBEC3617652",
+    "python/sdr8266/rawburst_capture.py": "B0008E812C4B5FCC99EE865014D860E6CC41398FD7B77E08C5C7D538AEB970B7",
+    "python/sdr8266/rawburst_gates.py": "E8EACA086DBFA2610BE907E5B000F8E927D044B004C30781AD609B745FA42BF0",
+    "python/sdr8266/rawburst_raw32.py": "9D1366730F066B74DECDE8241D4F63A7CB29C3961EEA64C07B751FA72CDAC505",
+    "python/sdr8266/rawburst_replay.py": "57C1A7B5AC8987CB052179AD412E6C7E7EDF61ECD3C617798F6620E04B94A02F",
+    "python/sdr8266/rxwire.py": "A22DBBC81AFEC7EFBA44B594B84F2E71E870C9048660D8D49463C1801954DA1D",
+    "python/sdr8266/serialbench.py": "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552",
+    "python/sdr8266/txcontrol.py": "2B9FBE18F4A62B4FE64D696D62117BCF529A1545595D35755262187EBE4EFA52",
+    "specimens/rawburst/platformio.ini": "D9AE5642C3938FB47A891C20860733D2CF37685BF6947E130CE6CE23F86D4DA3",
+    "specimens/rawburst/src/main.cpp": "5A9CCDA3C5107D2923B48826F877E0BB43842DF10FE4EC5E4C157822AE5E111D",
+    "tests/test_raw32_install_restore.py": "803B6C15643E5BFC77F5DE34DC6B725CFE818ACDC0D3B405AEF3E720C6FE9C76",
+    "tests/test_rawburst.py": "E980C20E55F5DBFBF2CB05C0053F10C295518E7456592B1929BE7EDA5705365F",
+    "tests/test_rawburst_capture.py": "3AE8EF862F8512160680FD8CA5119F58C5127AF31CA17072BB373D635CADBC04",
+    "tests/test_rawburst_raw32.py": "FF1E62A3EF64C464208D7FB17630FEFDA59514B5C93AD6ACC0C93A2DF274A0FF",
+    "tests/test_rawburst_replay.py": "382FEA7534DA3AAF89C3CB8C9615D277713C076E4355ADB156726C525BF17401",
+    "tools/analyze_raw32_matched_receiver_batch.py": "41CDA3380A3AB823C6E2ECB1C922FB50D978B271EA5609359E9D7B448A68A953",
+    "tools/analyze_raw32_sentinel.py": "2AA99A42CCD243FCFA63D68798FE77BC82A0A90200FE077608DA379EA039403B",
+    "tools/capture_rawburst.py": "90407DC86B628FDBAB0F200C80EBA33F9B30A90FC5CDB174608D3CCF555A48E1",
+    "tools/firmware_receipts.py": "C92EA40B2B7B974EDE71DDD3759AAED8B505A312137CFB8928C77240376D2BB5",
+    "tools/install_raw32_matched_receivers.py": "7D773E95C0C3D718AAF8C950CD719067AB9ECE6B44BDD55512C9A5813AD2C457",
+    "tools/prepare_raw32_preflight.py": "F70520AFFFBCB1708EE81B9BADCC06F8910B630CE84B6BCFC8EEE29095ACB380",
+    "tools/preregister_raw32_matched_receivers.py": "6561882B239F07B3373695AB3C849DD76CB4B1EB94EEADBE6611976E2B61CD17",
+    "tools/restore_raw32_matched_receivers.py": "91B0F9F02DE0A6A60A833FE5474D535F0582270C8DE410DC529C3E38BEF433D1",
+    "tools/run_raw32_matched_receiver_batch.py": "55FA85BB3631282408196FB02CBC6907E49AB143D818A0A53CE9CF0024BA427B",
+    "tools/verify_raw32_matched_receiver_batch.py": "1382FCCDF7E817933315AE777FC3BBE2FBF32F911049DC810A11D971F39D99BF",
+    "tools/verify_raw32_restoration.py": "C32BFBEF718DF096D706158F1AFB99831B68C6AEAB9E4918D66981E91A2BEF4C"
+  },
+  "interpretation_boundary": "Bits 20..31 are transported verbatim and described as opaque. A sentinel match or mismatch is not evidence of ADC width, a 32-bit I/Q format, calibrated RF amplitude/frequency, or source association.",
+  "mission": "SDR8266-RX-001",
+  "preflight_receipts": {
+    "A": {
+      "file": "evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/identity-recheck-20261130T1947Z/board-a.json",
+      "sha256": "52FB2973B8E06260A22A7ACEAE71156C722F1CC872EDB365C91C8E744A388DB6"
+    },
+    "B": {
+      "file": "evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/identity-recheck-20261130T1947Z/board-b.json",
+      "sha256": "4BF37BE664CF455E9729C9804D165D900A91C94FBD6AD8BBA38BB2E91F33BCAF"
+    },
+    "C": {
+      "file": "evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/identity-recheck-20261130T1947Z/board-c.json",
+      "sha256": "4A51BDEF1661192794133F038A33DB2A5F7D3D063E6AE93C9589FD92234A365B"
+    }
+  },
+  "raw32_map_receipt": {
+    "file": "evidence/build/rawburst-memory-map-0.1.7-raw32.json",
+    "sha256": "A9F08ED132F27820C2351C9A708B268749530FEBFD386AFCC869F308B81C639D"
+  },
+  "receiver_profile_during_run": {
+    "channel": 1,
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-rawburst",
+    "raw32_capable": true,
+    "receiver_pll_offset_units": 0,
+    "sample_count": 2048,
+    "sample_rate_hz_user_supplied": 40000000,
+    "sample_rate_is_physical_measurement": false,
+    "serial_baud": 115200,
+    "serial_format": "8N1",
+    "version": "0.1.7"
+  },
+  "receivers": {
+    "A": {
+      "port_at_preflight": "COM21",
+      "preflight_profile": {
+        "bss_end": "0x3fff3328",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34664,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff09e4",
+        "version": "0.1.3"
+      },
+      "serial_baud_at_preflight": 115200,
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "C": {
+      "port_at_preflight": "COM12",
+      "preflight_profile": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "serial_baud_at_preflight": 460800,
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "restoration": {
+    "A": {
+      "image_bytes": 284304,
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+      "settings": {
+        "board_profile": "esp12e",
+        "cpu_hz": "80000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "platform": "espressif8266@4.2.1"
+      }
+    },
+    "B": {
+      "action": "status-only; TX 0.1.18 remains installed, centered, stopped and radio off"
+    },
+    "C": {
+      "image_bytes": 284288,
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+      "settings": {
+        "board_profile": "esp12e",
+        "cpu_hz": "160000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "platform": "espressif8266@4.2.1"
+      }
+    },
+    "verification": "write-verify each receiver restoration image, then read-only firmware/off profile checks"
+  },
+  "result": "NOT-RUN",
+  "schema": "sdr8266-raw32-matched-receiver-preregistration/1",
+  "scientific_question": "Under one identical 80 MHz / 115200 rawburst 0.1.7 receiver profile, what fraction of each captured word's upper 12 bits matches the known pre-capture upper-bit sentinel 0x5AA on Board A and Board C?",
+  "scope": "A bounded controlled-source acquisition/transport diagnostic on two matched receivers. It does not measure or decode third-party communications and does not calibrate RF or sample time.",
+  "source_profile": {
+    "board_alias": "B",
+    "event": "one explicit fixed channel-1 / 2412 MHz RAWBURST_WINDOW 30 ms pulse per capture",
+    "firmware": "sdr8266-tx-fixed-2412",
+    "hard_gate_deadline_ms": 100,
+    "port_at_preflight": "COM24",
+    "serial_baud_at_preflight": 115200,
+    "source_start_command_requires_host_action": true,
+    "start_disabled": true,
+    "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "version": "0.1.18"
+  },
+  "stop_criteria": [
+    "stop if a selected port no longer matches its frozen CH340 hardware identity",
+    "stop if USB enumeration changes; reidentify all board aliases before any retry",
+    "stop immediately on a receiver/source firmware identity or radio-off mismatch",
+    "stop on any RAW32 header/count/CRC/trailer/sequence/guard/outside-buffer failure",
+    "stop if the source gate is not active at the admission readback",
+    "stop if bounded source stop or any shutdown/off check fails",
+    "do not continue after a failed run entry; preserve partial evidence and restore both receivers"
+  ]
+}
