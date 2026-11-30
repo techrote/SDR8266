@@ -187,3 +187,11 @@ switches to a continuous sample-index axis with a fixed capture-origin grid.
 It remains Draft/HOLD and requires a fresh source-off integrity run and full
 mock rehearsal before another bounded source-on experiment; V3 allows no
 repeat or added pulse.
+
+An independent source audit found that IQS1 has a sample index but no
+per-frame device timestamp; host completion time is recorded only after
+pyserial receives each complete frame. The pinned S3 implementation's 16 KiB
+whole-frame queue can buffer 15 standard frames (61.44 ms at 125 kpair/s), and
+its pump's FIFO acceptance is not proof of Windows receipt. Existing data do
+not isolate the bottleneck. A receive-only telemetry proposal and source
+locations are recorded in the [S3 IQS host-timing audit](../research/s3-iqs-host-timing-path-20261130.md).

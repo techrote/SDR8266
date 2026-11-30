@@ -39,3 +39,40 @@ The redacted, hash-linked serial receipt is
 Its `redacted_info_canonical_sha256` field hashes the firmware JSON with
 unique chip identifiers omitted. The COM number and root-hub location are
 current enumeration evidence rather than a permanent Windows assignment.
+
+## Source-off rawburst transport check — 2026-11-30
+
+Before acquisition, the COM12 preflight again passed the required ESP8266EX,
+rawburst 0.1.4, 4 MiB, 160 MHz, map-safe and radio-off checks
+([preflight receipt](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/preflight.json)).
+Three sequential 2,048-word CAP20 captures then ran on channel 1 at 115,200
+baud with no source port and the label `source-off transport check; no RF
+stimulus commanded`. Each produced a 5,120-byte payload with a distinct SHA-256
+and `result=PASS`:
+
+- [Capture 01 payload](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-01.cap20) and [receipt](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-01.cap20.capture.json)
+- [Capture 02 payload](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-02.cap20) and [receipt](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-02.cap20.capture.json)
+- [Capture 03 payload](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-03.cap20) and [receipt](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-03.cap20.capture.json)
+
+The host acceptance gates passed for all three captures: payload CRC, 2,048
+changed words, zero outside/guard words, firmware END radio-off, and post-capture
+INFO radio-off. Each receipt reports about 569.2–569.3 ms from the CAP20 request
+to complete payload delivery and 575.1 ms to the END line. Effective payload
+goodput was 71.947–71.960 kbit/s (median 71.949 kbit/s); this includes receiver
+capture, framing, UART transfer and host scheduling, so it is not pure UART
+throughput. The existing capture receipts do not retain the raw END line; the
+[summary](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/run-summary.json)
+records which gates the capture tool enforced and the measured timing values.
+
+All three target-reported trigger-to-DONE intervals were exactly 9,625 CCOUNT
+cycles. At the firmware-reported 160 MHz this is 60.16 µs, but the CPU clock is
+not calibrated here and this interval is not an RF sample-clock measurement.
+
+The final independent [postflight status](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/postflight.json)
+reports ESP8266EX/rawburst 0.1.4, map-safe, radio off, channel 0 and RX offset
+zero. No source or RF stimulus command was used. Ambient RF conditions were
+not characterized, and the raw CAP20 values were checked for transport
+integrity only; no signal or communication content was analyzed. The supplied
+40 MHz replay value is not a measured RF acquisition rate. These results do
+not establish calibrated RF amplitude/frequency, sensitivity, bandwidth, noise
+floor, or compliance.

@@ -180,3 +180,9 @@ locate the buffering stage and do not establish a source-attribution effect.
 The V4 draft switches to a contiguous sample-index timeline and one fixed
 capture-origin uncertainty grid. It is offline only and remains Draft/HOLD;
 the V3 authorization permits no further source starts.
+
+The separate [IQS host-timing source audit](s3-iqs-host-timing-path-20261130.md)
+explains why the host completion clock cannot be used as a frame sample clock,
+how the 16 KiB whole-frame queue and native USB Serial/JTAG pump behave in the
+pinned source, and which receive-only telemetry would distinguish queue service
+from downstream delivery stalls. It does not change V3's INCONCLUSIVE result.

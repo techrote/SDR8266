@@ -639,3 +639,27 @@ ESP8285 ROM was positively confirmed immediately before the RP-only return to
 BOOTSEL, but its state after that endpoint disappeared is unverified. See the
 [specimen journal](../research/hybrid-rp2040-esp8285n08-20261130.md), the
 [sanitized receipt](../evidence/physical/auxiliary/hybrid-rp2040-esp8285n08-com12-readonly-20261130.json).
+
+## S3 IQS host-timing source audit — 2026-11-30
+
+Pinned ESP-SDR source inspection explains why `host_complete_ns` cannot serve
+as the frame sample clock, distinguishes whole-frame software queueing from
+peripheral FIFO acceptance, and scopes the next receive-only instrumentation
+needed to localize delivery stalls. This is source-derived analysis, not a new
+physical measurement; it does not change the cross-family V3 INCONCLUSIVE
+disposition. See the [audit and source references](../research/s3-iqs-host-timing-path-20261130.md).
+
+## COM12 ESP8266 source-off CAP20 transport check — 2026-11-30
+
+COM12 / Board C passed identity and radio-off preflight as ESP8266EX rawburst
+0.1.4, 4 MiB, 160 MHz, map-safe. Three channel-1, 2,048-word source-off
+captures at 115,200 baud passed payload CRC, exact changed-word count,
+outside/guard checks, and firmware plus post-capture radio-off status. Median
+request-to-payload effective goodput was 71.949 kbit/s, including receiver
+capture, framing, UART delivery, and host scheduling; it is not pure UART
+goodput. No source/RF stimulus was commanded and captured sample content was
+not analyzed. See the [run summary](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/run-summary.json),
+[preflight](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/preflight.json),
+[postflight](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/postflight.json),
+[three payloads and capture receipts](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/),
+and [specimen note](../research/auxiliary-esp8266-com12-20261130.md).

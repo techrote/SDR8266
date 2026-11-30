@@ -18,21 +18,24 @@ validation.
 
 ## Archived physical capture
 
-The input is Board A's radio-off baseline capture from
+The input is Board A's owned-source-off baseline capture from
 `board-a-ap-channel-response-20261128T0920Z-r01-ch13-off`: 4,096 IQ_EST records,
 firmware 0.1.2, reported 80 MHz CPU, and `k=12`. The preserved receiver receipt
 reports 64 valid frames, no CRC or sequence errors, and 9,366.585 estimator
-results/s from the median CCOUNT interval. The raw wire hash in the new analysis
-matches the capture receipt.
+results/s from the median CCOUNT interval. The ESP8266 receiver was enabled for
+acquisition, then shut down before serial transfer. The raw wire hash in the
+new analysis matches the capture receipt.
 
 The distribution contains 4,063/4,095 intervals at exactly 8,541 cycles. Both
 the 5th and 95th percentiles are also 8,541 cycles, while two intervals exceed
 the analyzer's default ±10% screen: 10,964 cycles after record 0 (1.284× the
 median) and 9,620 cycles after record 255 (1.126×). Therefore the previously
 reported 0.486% RMS interval jitter is driven by sparse outliers that the p05/
-p95 summary does not expose. The second interval aligns with the specimen's
-256-record watchdog-service point (`ESP.wdtFeed()` after index 255), which is a
-plausible timing source but is not causal proof. The first interval's cause is
+p95 summary does not expose. The second interval aligns with the 256-record
+watchdog-service point (`ESP.wdtFeed()` after index 255) in the source snapshot
+available before this capture. The build receipt does not bind the binary to
+an exact source revision, so this is source-aligned candidate timing, not
+binary-level attribution or causal proof. The first interval's cause is
 unknown.
 
 The measured record cadence remains a finite windowed IQ_EST output cadence.
