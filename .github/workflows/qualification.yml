@@ -103,6 +103,11 @@ jobs:
         run: pio run -e rawburst015115200
       - name: Qualify matched 115200-baud raw-burst SRAM placement
         run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst015115200/firmware.elf --output dist/rawburst-memory-map-0.1.5-115200baud.json
+      - name: Build 80 MHz RAW32 diagnostic receiver
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst080raw32
+      - name: Qualify RAW32 diagnostic receiver SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst080raw32/firmware.elf --output dist/rawburst-memory-map-0.1.7-raw32.json
       - name: Build bounded owned-source fixture
         working-directory: specimens/ap-fixture
         run: pio run

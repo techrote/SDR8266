@@ -18,6 +18,9 @@
 #ifndef SDR_RAWBURST_CPU_MHZ
 #define SDR_RAWBURST_CPU_MHZ 80
 #endif
+#ifndef SDR_RAWBURST_ENABLE_RAW32
+#define SDR_RAWBURST_ENABLE_RAW32 0
+#endif
 
 extern "C" {
 extern char _data_start;
@@ -452,6 +455,46 @@ bool sendCap20(uint16_t count) {
   return true;
 }
 
+#if SDR_RAWBURST_ENABLE_RAW32
+uint32_t raw32Crc(uint16_t count) {
+  uint32_t crc = 0xffffffffu;
+  for (uint16_t i = 0; i < count; ++i) {
+    const uint32_t word = sdr8266_raw_saved_words[i];
+    crc = crc32Byte(crc, static_cast<uint8_t>(word));
+    crc = crc32Byte(crc, static_cast<uint8_t>(word >> 8));
+    crc = crc32Byte(crc, static_cast<uint8_t>(word >> 16));
+    crc = crc32Byte(crc, static_cast<uint8_t>(word >> 24));
+  }
+  return crc ^ 0xffffffffu;
+}
+
+bool sendRaw32(uint16_t count) {
+  uint8_t block[64];
+  Serial.printf("RAW32DATA %u %08lx %lu %lu\n", count,
+                static_cast<unsigned long>(raw32Crc(count)),
+                static_cast<unsigned long>(lastCapture.captureCounterStartToDoneCycles),
+                static_cast<unsigned long>(lastCapture.commandRecognitionToCaptureStartCycles));
+  Serial.flush();
+  size_t used = 0;
+  for (uint16_t i = 0; i < count; ++i) {
+    const uint32_t word = sdr8266_raw_saved_words[i];
+    block[used++] = static_cast<uint8_t>(word);
+    block[used++] = static_cast<uint8_t>(word >> 8);
+    block[used++] = static_cast<uint8_t>(word >> 16);
+    block[used++] = static_cast<uint8_t>(word >> 24);
+    if (used == sizeof(block)) {
+      if (Serial.write(block, used) != used) return false;
+      Serial.flush();
+      used = 0;
+      yield();
+    }
+  }
+  if (used != 0u && Serial.write(block, used) != used) return false;
+  Serial.flush();
+  return true;
+}
+#endif
+
 const char *errorName(CaptureError error) {
   switch (error) {
     case CaptureError::None: return "ok";
@@ -485,6 +528,9 @@ void reportIdentity() {
 #endif
       "\"rx_pll_center_restore_issued\":%s,"
       "\"max_samples\":%lu,\"encoding\":\"CAP20-LSB20-S10\","
+#if SDR_RAWBURST_ENABLE_RAW32
+      "\"raw32_capable\":true,\"raw32_encoding\":\"raw32-le-u32\","
+#endif
       "\"data_start\":\"0x%08lx\",\"capture_storage\":\"0x%08lx\","
       "\"saved_words\":\"0x%08lx\",\"bss_end\":\"0x%08lx\","
       "\"map_safe\":%s,\"heap_free\":%u}\n",
@@ -598,11 +644,17 @@ void handleCommand(char *line) {
                   );
     return;
   }
-  if (strcmp(line, "CAP20") == 0 && space && !strchr(space, ' ')) {
+  const bool cap20Command = strcmp(line, "CAP20") == 0;
+#if SDR_RAWBURST_ENABLE_RAW32
+  const bool raw32Command = strcmp(line, "RAW32") == 0;
+#else
+  const bool raw32Command = false;
+#endif
+  if ((cap20Command || raw32Command) && space && !strchr(space, ' ')) {
     const uint32_t commandReceivedCycles = cycleCounter();
     uint32_t count = 0;
     if (!parseUnsigned(space, count) || count < 2u || count > kMaxSamples) {
-      Serial.print("ERR CAP20 samples 2..2048\n");
+      Serial.printf("ERR %s samples 2..2048\n", raw32Command ? "RAW32" : "CAP20");
       return;
     }
     if (!capture(static_cast<uint16_t>(count), commandReceivedCycles)) {
@@ -610,11 +662,23 @@ void handleCommand(char *line) {
                     static_cast<unsigned long>(lastCapture.radioOff));
       return;
     }
-    if (!sendCap20(static_cast<uint16_t>(count))) {
+#if SDR_RAWBURST_ENABLE_RAW32
+    const bool sent = raw32Command
+                          ? sendRaw32(static_cast<uint16_t>(count))
+                          : sendCap20(static_cast<uint16_t>(count));
+#else
+    const bool sent = sendCap20(static_cast<uint16_t>(count));
+#endif
+    if (!sent) {
       radioOff();
       return;
     }
+#if SDR_RAWBURST_ENABLE_RAW32
+    Serial.printf("%s seq=%lu changed=%lu outside=%lu guard=%lu radio_off=%lu\n",
+                  raw32Command ? "RAW32END" : "END",
+#else
     Serial.printf("END seq=%lu changed=%lu outside=%lu guard=%lu radio_off=%lu\n",
+#endif
                   static_cast<unsigned long>(lastCapture.sequence),
                   static_cast<unsigned long>(lastCapture.changed),
                   static_cast<unsigned long>(lastCapture.outside),

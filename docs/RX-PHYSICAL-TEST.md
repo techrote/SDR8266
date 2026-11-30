@@ -1069,3 +1069,82 @@ sample meaning, sample-clock rate, or calibrated amplitude. Full definitions,
 limits, and hashes are in the [method note](rawburst-code-geometry.md),
 [machine analysis](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json)
 and [verification receipt](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry-verification.json).
+
+## RAW32 opaque upper-word diagnostic — preparation state — 2026-11-30
+
+Rawburst 0.1.7 now has a separately advertised full-word transport path. The
+planned acquisition asks whether transported word bits 20–31 continue to match
+the acquisition buffer's known `0x5AA` upper-bit sentinel on two receivers
+running identical 80 MHz / 115200 profiles. It describes per-capture match
+fraction, value histogram and set-bit counts. Each 2,048-word capture is one
+replicate. The upper bits remain opaque; no ADC width, source association or RF
+calibration interpretation is registered.
+
+The planned order is A,C,C,A,A,C. Each entry uses one explicit 30 ms Board B
+channel-1 `RAWBURST_WINDOW` event. There are no source-off controls because this
+batch checks the transport/sentinel path, not source attribution. Required
+gates are the exact RAW32 header/count/length/CRC/trailer/sequence, changed-word
+count, guard/outside-buffer checks, source gate/start/stop checks and receiver
+radio-off confirmation. The fixed interpretation has no threshold.
+
+Board A and C start with distinct rawburst 0.1.3 and 0.1.5 profiles. The
+installer uses that distinction to flash A first, records C still on 0.1.5,
+then installs C and records both on 0.1.7. After capture, restoration writes
+Board A back to 0.1.3 and Board C back to 0.1.5, verifies exact-length flash
+readbacks by SHA-256, checks the centered/off firmware profiles and ESTOPs the
+Board B source. The separate closure verifier keeps restoration success apart
+from the capture-run disposition.
+
+The implementation has target and map receipts, synthetic tests, sidecar
+port/settings binding and independent analysis-summary checks. The physical
+plan remains **NOT-FROZEN** until fresh status-only A/B/C receipts are
+collected and hashed. At 17:35 UTC no ESP8266 CH340 interface was enumerated;
+the [availability receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1735Z.json)
+records metadata enumeration only. No board status query or RF action occurred;
+the physical batch is **NOT-RUN** and current live firmware state is
+**UNVERIFIED**. See the [build/map receipts](EVIDENCE.md#raw32-transport-build-and-physical-batch-readiness--2026-11-30)
+and [ordered run instructions](../specimens/rawburst/README.md#raw32-full-word-diagnostic-profile--017).
+
+### Preflight and alias-identity closure — 2026-11-30
+
+The preflight collector fingerprints each CH340 hardware ID and requires three
+distinct identities for Boards A/B/C. It retains the fingerprint rather than
+the raw adapter ID, records status-only profile results, then attempts an
+identity-gated OFF on each receiver and ESTOP on the source. These closure
+results are separate: an initial profile mismatch remains **FAIL** even when
+the stop command succeeds. Install, capture, and restore tools recheck each
+frozen port/fingerprint mapping before device operations and abort on a remap.
+
+The independent RAW32 verifier now checks each run entry's 1-based sequence
+and independently compares sidecar payload SHA-256 and byte length with the
+captured bytes. These software checks do not represent physical installation,
+capture, or source events; fresh Board A/B/C identification remains required.
+
+## Sub-cycle complex-code model review — 2026-11-30
+
+An offline follow-up addresses the `1/2048` cycles/sample search boundary in
+the retained 24-capture RX-LO screen. It compares DC-only, complex linear-trend
+and DC-plus-complex-tone models on the original CAP20 records, profiling the
+tone over a signed `±1/N` cycles/sample grid. Four contiguous holdout blocks
+report prediction error; the analysis also records DC/tone Gram conditioning.
+The [machine result](../evidence/offline/rawburst-subcycle-model-review-20261130.json)
+rechecks every payload and capture receipt against the run order and registered
+analysis. The [method note](rawburst-subcycle-model.md) documents formulas,
+checks and limits.
+
+For the four source-on records at requested RX `-6`, the tone fit has lower
+median full-record residual fraction (`0.0989` vs `0.4025` for a trend) and
+lower median held-out error (`0.116×` the trend). At RX `+6/+12`, the fitted
+tone is nearly DC and the median finite Gram condition is about `318,729`; the
+tone does not improve held-out error over a linear trend. Across all active
+records the median tone/trend held-out error ratio is `1.00002`. This is a
+descriptive model comparison; the registered RX-LO disposition remains
+**INCONCLUSIVE**. It adds no source-attribution gate and yields no physical-Hz,
+sample-clock, ADC-width or calibrated-amplitude claim.
+
+The current physical continuation is still waiting for fresh ESP8266 CH340
+enumeration. The 18:48 UTC metadata-only receipt showed only excluded COM16 and
+COM27 S3 interfaces; neither was opened and no serial query or radio action
+occurred. Current live ESP8266 firmware is **UNVERIFIED** until positive
+reidentification. See the sanitized
+[availability receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1848Z.json).

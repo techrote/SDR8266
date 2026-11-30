@@ -980,3 +980,70 @@ remains **INCONCLUSIVE**; see the [method note](rawburst-code-geometry.md).
 
 Hosted Windows host/offline qualification and all ESP8266 firmware builds
 passed for commit [`fa91590`](https://github.com/techrote/SDR8266/commit/fa915904f21d2b166471d26464f4317f9ff5515b): [push run 46466964492](https://github.com/techrote/SDR8266/actions/runs/46466964492) and [PR run 46466985225](https://github.com/techrote/SDR8266/actions/runs/46466985225).
+
+## RAW32 transport build and physical batch readiness — 2026-11-30
+
+The opt-in rawburst 0.1.7 RAW32 image build passes at 284,752 bytes. Its
+[build receipt](../evidence/build/rx-rawburst-raw32-0.1.7.json) records SHA-256
+`B579104F60A5313AF76B18C4BE9662209272DCC9D02E7D3B4FF2087147A8F022`; the
+[flashable image](../dist/rawburst-0.1.7/sdr8266-rx-rawburst-raw32-0.1.7.bin)
+and [SHA256SUMS](../dist/rawburst-0.1.7/SHA256SUMS.txt) are preserved; the
+[linked map receipt](../evidence/build/rawburst-memory-map-0.1.7-raw32.json)
+passes the capture/guard/saved-copy/heap placement checks. This establishes a
+target build and static map only.
+
+The host tools include fresh status-only A/B/C preflight collection, ordered
+image installation with write verification and exact readback hash, a balanced
+six-capture Board A/C runner, port/settings-bound analysis, independent metric
+verification, interrupt safe-off, and separate restoration/closure checks.
+The opaque upper-12-bit sentinel summaries have no decision threshold. Physical
+source association and calibrated RF/sample timing are outside this diagnostic.
+
+Fresh metadata enumeration at 17:35 UTC found no ESP8266 CH340 port and only
+the two excluded S3 serial interfaces. Neither S3 endpoint was opened; no
+serial status query, flash, receiver capture or transmission occurred. The
+physical batch is **NOT-RUN** and the current live ESP8266 firmware state is
+**UNVERIFIED** while those boards are absent. The metadata-only record is
+[here](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1735Z.json).
+The code and run sequence are documented in the [specimen guide](../specimens/rawburst/README.md#raw32-full-word-diagnostic-profile--017).
+
+The host tools freeze distinct SHA-256 fingerprints of CH340 hardware IDs
+without retaining raw adapter IDs. Status-only preflight performs and records
+receiver OFF / source ESTOP closure for each positively identified board. An
+initial profile failure remains **FAIL** even if safe-off succeeds. Frozen
+port/fingerprint identity is rechecked before every physical operation; a
+mapping change aborts the workflow. The independent batch verifier also checks
+the registered 1-based capture sequence and recomputes sidecar payload
+SHA-256/length against the actual bytes. These are software gates only; the
+physical batch remains **NOT-RUN** pending fresh ESP8266 identities and
+acquisition receipts.
+
+## Sub-cycle complex model comparison — 2026-11-30
+
+The [sub-cycle analyzer](../tools/analyze_rawburst_subcycle.py) validates all
+24 retained CAP20 payloads, sidecars, run-order entries and the original
+registered analysis before comparing DC-only, complex linear-trend and
+profiled signed-tone models. Its [machine artifact](../evidence/offline/rawburst-subcycle-model-review-20261130.json)
+includes per-record fits, contiguous held-out residuals and DC/tone
+identifiability diagnostics. Artifact SHA-256:
+`F81C6F9644C93F612E9CD68BD89BA123F2AD3C227828D321C2A9478461A9BCC8`. A
+separate standard-library scalar profile reproduces selected vectorized grid
+points within `6.49e-15` normalized RSS; six synthetic tests pass.
+
+At requested RX `-6` (four source-on records), the tone model's median
+full-record residual fraction is `0.0989`, versus `0.4025` for a trend, and
+its held-out error is `0.116×` the trend error. At requested RX `+6` and `+12`,
+the tone fit is strongly confounded with DC (median Gram condition about
+`318,729`) and held-out performance matches the trend. Across all 12 active
+records the median tone/trend held-out error ratio is `1.00002`. The registered
+RX-LO result remains **INCONCLUSIVE**; no sample-clock, RF-frequency, source
+attribution or amplitude interpretation follows. See the
+[method and next-candidate note](rawburst-subcycle-model.md).
+
+The same note records a separate RAW32 0.1.8 two-pattern prefill experiment as
+the next candidate after the fixed-sentinel 0.1.7 batch is physically
+completed and restored. It is not implemented or preregistered. The current
+RAW32 physical batch remains **NOT-RUN**: the 18:48 UTC metadata receipt lists
+only excluded COM16/COM27 S3 interfaces and no ESP8266 CH340 bridge; neither
+port was opened. See the sanitized
+[availability receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1848Z.json).

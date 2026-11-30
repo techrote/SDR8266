@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import struct
 import sys
 import tempfile
 import time
 import unittest
 import zlib
+from contextlib import nullcontext
 from unittest.mock import patch
 from pathlib import Path
 from typing import Any
@@ -15,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 from sdr8266.rawburst_capture import (
     FixedAskFramePeer, FixedToneburstPeer, _parse_info, _request_rawburst_info,
     _validate_rawburst_info, _validate_serial_baud, capture_on_serial, capture_port,
+    emergency_rawburst_off,
 )
 from sdr8266.rawburst_gates import MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US
 
@@ -27,7 +30,8 @@ def _cap20(words: list[int]) -> bytes:
 
 def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
           center_restore_issued: bool = False, serial_baud: int = 460800,
-          serial_format: str = "8N1", phy_xtal_selector: int | None = None) -> bytes:
+          serial_format: str = "8N1", phy_xtal_selector: int | None = None,
+          raw32_capable: bool = True) -> bytes:
     return ("INFO " + json.dumps({
         "firmware": "sdr8266-rawburst", "version": version,
         "chip": "ESP8266EX", "cpu_mhz": 160 if version in {"0.1.4", "0.1.5"} else 80,
@@ -41,6 +45,8 @@ def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
         **({"phy_xtal_selector": phy_xtal_selector if phy_xtal_selector is not None else -1,
             "phy_xtal_selector_known": phy_xtal_selector is not None}
            if version == "0.1.6" else {}),
+        **({"raw32_capable": True, "raw32_encoding": "raw32-le-u32"}
+           if version == "0.1.7" and raw32_capable else {}),
     }) + "\n").encode()
 
 
@@ -50,7 +56,10 @@ class FakeSerial:
                  rawburst_version: str = "0.1.1",
                  serial_baud: int = 460800,
                  command_recognition_to_capture_start_cycles: int = 1200,
-                 drop_info_replies: int = 0) -> None:
+                 drop_info_replies: int = 0,
+                 raw32_capable: bool = True,
+                 initial_radio: str = "off",
+                 reported_firmware: str = "sdr8266-rawburst") -> None:
         self.buffer = bytearray()
         self.payload = payload
         self.corrupt_crc = corrupt_crc
@@ -62,6 +71,9 @@ class FakeSerial:
         self.serial_baud = serial_baud
         self.command_recognition_to_capture_start_cycles = command_recognition_to_capture_start_cycles
         self.drop_info_replies = drop_info_replies
+        self.raw32_capable = raw32_capable
+        self.radio_state = initial_radio
+        self.reported_firmware = reported_firmware
         self.center_restore_issued = False
         self.phy_xtal_selector: int | None = None
 
@@ -71,12 +83,16 @@ class FakeSerial:
             if self.drop_info_replies:
                 self.drop_info_replies -= 1
             else:
-                self.buffer.extend(_info(
-                    "off", receiver_offset=self.receiver_offset,
+                info_line = _info(
+                    self.radio_state, receiver_offset=self.receiver_offset,
                     version=self.rawburst_version,
                     serial_baud=self.serial_baud,
                     center_restore_issued=self.center_restore_issued,
-                    phy_xtal_selector=self.phy_xtal_selector))
+                    phy_xtal_selector=self.phy_xtal_selector,
+                    raw32_capable=self.raw32_capable)
+                value = json.loads(info_line[len(b"INFO "):])
+                value["firmware"] = self.reported_firmware
+                self.buffer.extend(("INFO " + json.dumps(value) + "\n").encode())
         elif data.startswith(b"INIT "):
             fields = data.decode("ascii").strip().split()
             self.receiver_offset = int(fields[2])
@@ -100,12 +116,13 @@ class FakeSerial:
             if self.corrupt_crc:
                 crc ^= 1
             data = f"DATA 5 {crc:08x} 4200"
-            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"}:
+            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"}:
                 data += f" {self.command_recognition_to_capture_start_cycles}"
             self.buffer.extend((data + "\n").encode())
             self.buffer.extend(self.payload)
             self.buffer.extend(self.end)
         elif data == b"OFF\n":
+            self.radio_state = "off"
             if self.receiver_offset:
                 self.receiver_offset = 0
                 self.center_restore_issued = True
@@ -132,6 +149,32 @@ class FakeSerial:
         result = bytes(self.buffer[:take])
         del self.buffer[:take]
         return result
+
+
+class FakeRaw32Serial(FakeSerial):
+    def __init__(self, payload: bytes, *, corrupt_crc: bool = False,
+                 header_count: int = 5,
+                 end: bytes = b"RAW32END seq=7 changed=5 outside=0 guard=0 radio_off=1\n",
+                 raw32_capable: bool = True, truncate_payload: bool = False) -> None:
+        super().__init__(payload, rawburst_version="0.1.7",
+                         raw32_capable=raw32_capable)
+        self.corrupt_raw32_crc = corrupt_crc
+        self.header_count = header_count
+        self.raw32_end = end
+        self.truncate_payload = truncate_payload
+
+    def write(self, data: bytes) -> int:
+        if data == b"RAW32 5\n":
+            self.commands.append(data)
+            crc = zlib.crc32(self.payload) & 0xFFFFFFFF
+            if self.corrupt_raw32_crc:
+                crc ^= 1
+            self.buffer.extend(
+                f"RAW32DATA {self.header_count} {crc:08x} 4200 1200\n".encode())
+            self.buffer.extend(self.payload[:-1] if self.truncate_payload else self.payload)
+            self.buffer.extend(self.raw32_end)
+            return len(data)
+        return super().write(data)
 
 
 class FakeToneburstSerial:
@@ -313,6 +356,8 @@ class FakeAskFrameSerial:
 class RawBurstCaptureTests(unittest.TestCase):
     def setUp(self) -> None:
         self.payload = _cap20([0x00100, 0x80200, 0xFFE00, 0x001FF, 0x00401])
+        self.raw32_payload = b"".join(struct.pack("<I", value) for value in (
+            0x5AA00001, 0x12345678, 0xFEDCBA98, 0x000A000D, 0xABCDEF01))
 
     def test_rawburst_status_accepts_only_identified_radio_off_receiver(self) -> None:
         _validate_rawburst_info(_parse_info(_info("off", version="0.1.3")))
@@ -345,6 +390,87 @@ class RawBurstCaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "explicitly report serial format 8N1"):
             _validate_rawburst_info(info_015_bad_format, selected_baud=460800)
 
+    def test_rawburst_017_requires_advertised_raw32_capability(self) -> None:
+        info = _parse_info(_info("off", version="0.1.7"))
+        _validate_rawburst_info(info, selected_baud=115200)
+        missing = _parse_info(_info("off", version="0.1.7", raw32_capable=False))
+        with self.assertRaisesRegex(RuntimeError, "must advertise its RAW32 capability"):
+            _validate_rawburst_info(missing, selected_baud=115200)
+
+    def test_rawburst_017_keeps_the_cap20_wire_path(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            fake = FakeSerial(self.payload, rawburst_version="0.1.7")
+            receipt = capture_on_serial(
+                fake, Path(temp) / "legacy.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="CAP20 compatibility")
+        self.assertEqual(fake.commands, [b"INFO?\n", b"INIT 1 0\n",
+                                         b"CAP20 5\n", b"INFO?\n"])
+        self.assertEqual(receipt["encoding"], "cap20-lsb-first-signed-10-bit-A-B")
+
+    def test_raw32_capture_reads_binary_newlines_and_records_full_word_crc(self) -> None:
+        payload = b"\x0a\x00\x00\x5a\x0d\x0a\xff\xa5" + bytes(range(12))
+        self.assertEqual(len(payload), 20)
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "capture.raw32"
+            fake = FakeRaw32Serial(payload)
+            receipt = capture_on_serial(
+                fake, output, channel=1, sample_count=5,
+                sample_rate_hz=40_000_000,
+                source_label="owned bounded channel-1 test source",
+                capture_encoding="raw32")
+            self.assertEqual(output.read_bytes(), payload)
+            saved = json.loads(Path(receipt["receipt_file"]).read_text(encoding="utf-8"))
+        self.assertEqual(receipt["encoding"], "raw32-le-u32")
+        self.assertEqual(receipt["capture_sequence"], 7)
+        self.assertEqual(receipt["payload_crc32_expected"],
+                         f"{zlib.crc32(payload) & 0xFFFFFFFF:08X}")
+        self.assertEqual(receipt["payload_crc32_actual"], receipt["payload_crc32_expected"])
+        self.assertEqual(receipt["payload_bytes"], 20)
+        self.assertEqual(receipt["capture_end_checks"]["radio_off"], 1)
+        self.assertEqual(saved["capture_sequence"], 7)
+        self.assertIn(b"RAW32 5\n", fake.commands)
+        self.assertNotIn(b"CAP20 5\n", fake.commands)
+
+    def test_raw32_missing_capability_fails_before_receiver_or_capture_command(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            fake = FakeRaw32Serial(self.payload, raw32_capable=False)
+            with self.assertRaisesRegex(RuntimeError, "must advertise its RAW32 capability"):
+                capture_on_serial(
+                    fake, Path(temp) / "capture.raw32", channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000, source_label="must fail closed",
+                    capture_encoding="raw32")
+        self.assertEqual(fake.commands, [b"INFO?\n"])
+
+    def test_raw32_bad_crc_and_malformed_trailer_attempt_receiver_recovery(self) -> None:
+        failures = (
+            (FakeRaw32Serial(self.raw32_payload, corrupt_crc=True), "CRC-32 mismatch"),
+            (FakeRaw32Serial(self.raw32_payload,
+                             end=b"RAW32END seq=7 changed=5 outside=0 guard=1 radio_off=1\n"),
+             "integrity or post-capture"),
+        )
+        for fake, message in failures:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as temp:
+                with self.assertRaisesRegex((ValueError, RuntimeError), message) as caught:
+                    capture_on_serial(
+                        fake, Path(temp) / "capture.raw32", channel=1, sample_count=5,
+                        sample_rate_hz=40_000_000, source_label="recovery fixture",
+                        capture_encoding="raw32", timeout_s=0.01)
+                self.assertIn(b"OFF\n", fake.commands)
+                self.assertIn(b"INFO?\n", fake.commands)
+                self.assertTrue(getattr(caught.exception, "capture_recovery", {})
+                                .get("receiver", {}).get("radio_off_verified"))
+
+    def test_raw32_truncated_payload_is_rejected_and_recovers(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            fake = FakeRaw32Serial(self.raw32_payload, truncate_payload=True, end=b"")
+            with self.assertRaisesRegex(TimeoutError, "truncated raw burst") as caught:
+                capture_on_serial(
+                    fake, Path(temp) / "capture.raw32", channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000, source_label="truncated fixture",
+                    capture_encoding="raw32", timeout_s=0.01)
+        self.assertIn(b"OFF\n", fake.commands)
+        self.assertTrue(caught.exception.capture_recovery["receiver"]["radio_off_verified"])
+
     def test_rawburst_rejects_unprofiled_serial_rates(self) -> None:
         with self.assertRaisesRegex(ValueError, "supported rates: 115200, 460800"):
             _validate_serial_baud(921600)
@@ -354,6 +480,25 @@ class RawBurstCaptureTests(unittest.TestCase):
                              sample_count=5, sample_rate_hz=1.0,
                              source_label="offline rejection", baud=921600)
             inspect_port.assert_not_called()
+
+    def test_emergency_off_command_confirms_centered_radio_off_status(self) -> None:
+        fake = FakeSerial(b"", rawburst_version="0.1.7", initial_radio="rx")
+        with (patch("sdr8266.rawburst_capture._connect", return_value=nullcontext(fake)),
+              patch("sdr8266.rawburst_capture.validate_candidate")):
+            status = emergency_rawburst_off("COM21", baud=115200)
+        self.assertEqual(fake.commands, [b"INFO?\n", b"OFF\n", b"INFO?\n"])
+        self.assertEqual(status["off_ack"], "OFF ok")
+        self.assertTrue(status["radio_off_verified"])
+        self.assertTrue(status["centered"])
+
+    def test_emergency_off_refuses_unidentified_firmware_before_off_command(self) -> None:
+        fake = FakeSerial(b"", rawburst_version="0.1.7",
+                          initial_radio="tx", reported_firmware="other-firmware")
+        with (patch("sdr8266.rawburst_capture._connect", return_value=nullcontext(fake)),
+              patch("sdr8266.rawburst_capture.validate_candidate")):
+            with self.assertRaisesRegex(RuntimeError, "refusing receiver OFF"):
+                emergency_rawburst_off("COM21", baud=115200)
+        self.assertEqual(fake.commands, [b"INFO?\n"])
 
     def test_rawburst_info_retries_after_a_startup_query_is_missed(self) -> None:
         fake = FakeSerial(self.payload, drop_info_replies=1)

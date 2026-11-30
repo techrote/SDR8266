@@ -581,3 +581,107 @@ off. No calibrated RF sample clock or absolute frequency was measured.
 The `rawburst080selector` PlatformIO environment builds the bounded 2,048-sample CAP20 receiver at 80 MHz / 115200 baud with `SDR_REPORT_PHY_XTAL_SELECTOR=1`. INIT reports the PHY selector sampled after channel setup and whether the requested nonzero RX offset branch called `set_rf_freq_offset`. The flag does not report center-restoration calls; OFF receipts cover restoration separately.
 
 The build output is `specimens/rawburst/.pio/build/rawburst080selector/firmware.bin`; the retained image and target/map receipts are indexed under `dist/rawburst-selector-0.1.6/` and `evidence/build/`. The 8,192-byte capture buffer and 64-byte guard pass the same static SRAM placement gate as the prior receiver. Selector telemetry is implementation evidence only; the PHY does not expose requested-offset hardware readback, and the nominal 40 MS/s replay rate remains uncalibrated.
+
+## RAW32 full-word diagnostic profile — 0.1.7
+
+The `rawburst080raw32` environment builds the same bounded capture engine at
+80 MHz and 115200 baud. It adds a separate `RAW32` framing path that transports
+each captured word as four little-endian bytes and calculates CRC-32 over all
+four bytes. The existing CAP20 command and encoding remain available. Only this
+profile advertises `raw32_capable=true` and `raw32_encoding=raw32-le-u32`.
+
+The low 20 bits retain the established signed 10-bit A/B code interpretation.
+Bits 20–31 are reported as opaque. For this acquisition they begin as the
+known upper-bit sentinel `0x5AA`; the diagnostic reports per-capture sentinel
+match fractions, upper-bit histograms and bit counts. Those fields do not
+identify ADC width, sample extension, source association or calibrated RF
+values. The nominal 40 MS/s remains user-supplied metadata.
+
+The linked build receipt is
+[`rx-rawburst-raw32-0.1.7.json`](../../evidence/build/rx-rawburst-raw32-0.1.7.json);
+the preserved flashable image is
+[`sdr8266-rx-rawburst-raw32-0.1.7.bin`](../../dist/rawburst-0.1.7/sdr8266-rx-rawburst-raw32-0.1.7.bin)
+with its [SHA256SUMS file](../../dist/rawburst-0.1.7/SHA256SUMS.txt);
+the SRAM receipt is
+[`rawburst-memory-map-0.1.7-raw32.json`](../../evidence/build/rawburst-memory-map-0.1.7-raw32.json).
+The 2,048-word buffer is 8,192 bytes at `0x3FFE8000`, followed by the 64-byte
+guard; the saved copy and heap placement pass the linked map checks. The
+physical run needs its own successful acquisition and safe-off receipts.
+
+The focused physical screen is prepared by
+[`prepare_raw32_preflight.py`](../../tools/prepare_raw32_preflight.py), which
+collects fresh status-only Board A/B/C identities and explicit port bindings.
+After freezing and committing the resulting preregistration, the ordered
+installer flashes Board A first while Board C retains its distinct profile,
+then flashes Board C. Both installs use esptool write verification and exact
+image-length readback SHA-256. Run the bounded six-capture A/C schedule with
+Board B's existing fixed 30 ms source path, analyze the opaque upper bits and
+run the independent standard-library verifier. Restore A to 0.1.3 and C to
+0.1.5 with readback hashes; the final closure verifier checks all three
+software-reported radio-off states.
+
+Preflight also freezes a SHA-256 fingerprint of each CH340 hardware ID without
+retaining the raw adapter ID. It requires three unique fingerprints and
+performs identity-gated receiver OFF / source ESTOP closure, recording the
+initial profile result separately from the final safe-off result. Later install,
+capture and restore operations recheck each frozen port-to-fingerprint mapping
+before status, flash, capture or stop commands. If enumeration or identity
+changes, the operation aborts before proceeding; reidentify all three boards
+before resuming.
+
+```powershell
+$batch = "evidence\physical\esp8266-raw32-matched-receivers-20261130"
+$preflight = "$batch\preflight-<fresh-run-id>"
+$plan = "$batch\preregistration.json"
+$install = "$batch\installation.json"
+$run = "$batch\run-001"
+$portA = "<live-Board-A-port>"
+$portB = "<live-Board-B-port>"
+$portC = "<live-Board-C-port>"
+
+.venv\Scripts\python.exe tools\prepare_raw32_preflight.py `
+  --board-a-port $portA --board-b-port $portB --board-c-port $portC `
+  --output-dir $preflight
+.venv\Scripts\python.exe tools\preregister_raw32_matched_receivers.py `
+  --preflight-dir $preflight --output $plan
+# Commit and push the frozen preregistration before any install or RF event.
+.venv\Scripts\python.exe tools\install_raw32_matched_receivers.py `
+  --preregistration $plan --output $install
+.venv\Scripts\python.exe tools\run_raw32_matched_receiver_batch.py `
+  --preregistration $plan --installation-receipt $install --output-dir $run
+.venv\Scripts\python.exe tools\analyze_raw32_matched_receiver_batch.py `
+  --preregistration $plan --run-order "$run\run-order.json" `
+  --output "$run\analysis.json"
+.venv\Scripts\python.exe tools\verify_raw32_matched_receiver_batch.py `
+  --preregistration $plan --run-order "$run\run-order.json" `
+  --analysis "$run\analysis.json" --output "$run\independent-verification.json"
+.venv\Scripts\python.exe tools\restore_raw32_matched_receivers.py `
+  --preregistration $plan --installation-receipt $install `
+  --run-order "$run\run-order.json" --output "$batch\restoration.json"
+.venv\Scripts\python.exe tools\verify_raw32_restoration.py `
+  --preregistration $plan --installation-receipt $install `
+  --restoration-receipt "$batch\restoration.json" `
+  --run-order "$run\run-order.json" --output "$batch\restoration-verification.json"
+```
+
+The runner aborts on the first identity, count, CRC, guard, sequence, source
+gate, stop or radio-off failure and records a failure run order. Keyboard
+interrupt is retained and triggers final receiver OFF and source ESTOP checks.
+If preflight is interrupted inside one of those stop calls, the serial context
+is closed, the same CH340 identity is rechecked, and the bounded stop is retried
+once for that board. Both attempts are retained; an interrupted preflight still
+returns **FAIL** even when the retry verifies radio-off.
+The separate restoration step is required before declaring session closure.
+At the current handover, no ESP8266 CH340 interface was present in Windows
+metadata enumeration, so installation and acquisition remain **NOT-RUN**.
+
+## Offline sub-cycle model review
+
+The existing 24-record CAP20 RX-LO screen can be reanalyzed with the
+[sub-cycle fitter](../../python/sdr8266/rawburst_subcycle.py) and
+[hash-validating analyzer](../../tools/analyze_rawburst_subcycle.py). It
+compares DC-only, linear-trend and signed `±1/N` complex-tone fits, four
+contiguous held-out blocks and DC/tone identifiability. The method and
+post-hoc result are documented in
+[`rawburst-subcycle-model.md`](../../docs/rawburst-subcycle-model.md); the
+original registered result remains **INCONCLUSIVE**.

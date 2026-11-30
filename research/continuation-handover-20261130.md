@@ -322,3 +322,66 @@ and commit the selector-aware preregistration, then run the existing bounded
 32-capture offset-placement controller with its 2,500 µs admission rule and
 restore both boards. Board C stays excluded from that run. If ESP8266 ports
 remain absent, continue offline work without operating COM16/COM27 or the Pico.
+
+## Active continuation — RAW32 full-word diagnostic — 2026-11-30 18:28 UTC
+
+The current coherent implementation batch is the opt-in rawburst 0.1.7 full-word
+capture path and a six-capture balanced Board A/C test of whether bits 20–31
+retain the known pre-capture `0x5AA` sentinel under matched receiver settings.
+Those bits remain opaque. The scientific output is descriptive per-capture
+match fraction, histogram and bit counts; no sample-width, source-attribution,
+RF-amplitude or sample-clock claim is registered. Firmware build/map identity
+is recorded above and in [the RAW32 evidence index](../docs/EVIDENCE.md).
+
+The host pipeline now includes distinct privacy-preserving CH340 hardware-ID
+fingerprints in the frozen preregistration, identity-gated status preflight and
+final receiver OFF / source ESTOP attempts, A-then-C installation, capture and
+independent byte-level verification, separate write/readback restoration, and
+a separate session-closure verifier. Initial profile failure stays FAIL if
+safe-off succeeds. Each later operation verifies the preregistered port to
+fingerprint mapping before opening a device. The independent verifier checks
+the 1-based capture sequence and recomputes sidecar payload hash/length from the
+raw bytes. Focused host tests passed 59/59; the full repository suite, compile
+checks, reproducible target build, hosted CI, commit/push and issue/PR updates
+are still pending.
+
+Physical acquisition remains **NOT-RUN**. The latest metadata-only enumeration
+at 17:35 UTC found only COM16/COM27, both excluded S3 USB interfaces. Neither
+was opened. No ESP8266 CH340 endpoint was available, so no fresh status, reset,
+flash, capture or RF stimulus occurred in this turn. The current live A/B/C
+firmware state is **UNVERIFIED**; last status-only profiles are the 17:21
+receipts and the availability record is
+[here](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1735Z.json).
+The RAW32 preregistration is not frozen until new A/B/C status/off receipts are
+collected. Board A and C must retain distinct profiles before ordered install;
+Board B remains the bounded source and must end ESTOP/radio-off. The Pico W /
+ESP8285 is not planned and its cable remains free; no S3 work is in scope.
+
+An independent offline DSP continuation is underway on separate files. It will
+adjudicate whether the existing 24-record RX-LO single-tone fit is edge-limited
+because its current search starts at one cycle per record. It must preserve the
+registered **INCONCLUSIVE** outcome and report only sample-domain model
+comparisons. Next primary actions are finish the focused workflow audit, run the
+full host suite and RAW32 firmware/map build, then commit/push the code/evidence
+batch and update issue #1 and Draft/HOLD PR #16. When the boards return, first
+reidentify all three ESP8266 devices and confirm their off profiles; freeze the
+preregistration before any flashing or source event.
+
+## Active continuation — RAW32 verification and sub-cycle model review — 2026-11-30 18:48 UTC
+
+Current batch is ESP8266-only. The latest metadata-only availability receipt is
+[`availability-unavailable-20261130T1848Z.json`](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1848Z.json): only excluded COM16/COM27 S3 interfaces (`303A:1001`) were enumerated; neither endpoint was opened. No CH340 ESP8266 interface appeared. Full PNP instance suffixes were not retained. Current live Board A/B/C firmware state is **UNVERIFIED**. Last status-only profiles remain the 17:21 receipts in the same batch folder: A rawburst 0.1.3 / 80 MHz / 115200, B TX 0.1.18 / 80 MHz, C rawburst 0.1.5 / 160 MHz / 460800; all then reported radio off.
+
+The fixed `0x5AA` rawburst 0.1.7 full-word batch remains **NOT-FROZEN** and **NOT-RUN** until fresh A/B/C status receipts can bind the three CH340 hardware-ID fingerprints. It uses A/C matched 80 MHz / 115200 receivers, A,C,C,A,A,C order, one bounded 30 ms Board B source event per capture, separate count/CRC/sequence/guard/overrun, source stop and radio-off gates, then exact A/C flash restoration with readback hashes. No run plan should be generated from the stale 17:21 profiles.
+
+The identity-gated preflight records initial profile checks separately from a final A/C OFF and B ESTOP closure. If Ctrl+C lands during one stop call, its serial context unwinds; the same identity is checked and that board gets one retry. Both attempts are recorded. The collection remains **FAIL** if an interruption occurred, even when the retry verifies radio-off. Full suite and firmware/map checks pass after this change.
+
+Offline CAP20 work is complete in [`rawburst-subcycle-model-review-20261130.json`](../evidence/offline/rawburst-subcycle-model-review-20261130.json), generated by [`analyze_rawburst_subcycle.py`](../tools/analyze_rawburst_subcycle.py). It verifies all 24 payload/sidecar/run-order bindings and compares DC-only, complex trend and signed `±1/N` tone fits with four contiguous held-out blocks and identifiability diagnostics. A standard-library scalar grid reproduces selected vectorized values within `6.49e-15`; six synthetic tests cover tone sign, drift, noise, DC, out-of-range frequency and invalid inputs. At requested RX `-6`, four active records show tone/trend median residual fractions `0.0989/0.4025` and tone held-out error `0.116×` trend. At `+6/+12`, fitted tones are nearly DC with median Gram condition about `318,729`; all-active median held-out tone/trend ratio is `1.00002`. The registered RX-LO result remains **INCONCLUSIVE**. See [`docs/rawburst-subcycle-model.md`](../docs/rawburst-subcycle-model.md).
+
+The regenerated sub-cycle artifact SHA-256 is `F81C6F9644C93F612E9CD68BD89BA123F2AD3C227828D321C2A9478461A9BCC8` and binds the corrected sources after whitespace cleanup.
+
+The full local suite passes **612 tests**. Python compileall, direct analyzer help, and `git diff --check` pass. Rawburst 0.1.7 rebuild reproduces 284,752-byte image SHA-256 `B579104F60A5313AF76B18C4BE9662209272DCC9D02E7D3B4FF2087147A8F022`; linked map PASS has ELF SHA-256 `1C5F3445E35A4F028F7890469CB82557F77612CA760A8AC446F58C3C9F089F6A`, 8,192-byte buffer at `0x3FFE8000`, 64-byte guard, and saved-copy/heap placement.
+
+After the fixed-sentinel 0.1.7 batch is physically restored, the leading representation follow-up is a distinct rawburst 0.1.8 profile with allowlisted `0x5AA`/`0xA55` upper-bit prefill selection and trailer echo, followed by a balanced pattern × source-on/off screen. Do not change 0.1.7 while this prerequisite is incomplete. That later profile needs separate source/build/map hashes, command and analyzer schemas, synthetic tests and preregistration. It has not been implemented. The optional Pico W / ESP8285 is not planned; its USB cable remains free. No S3 work is in scope.
+
+Current delivery next: finish source/artifact review, record this update in the specimen guide and evidence indexes, then commit/push the coherent host/DSP/firmware batch. Poll hosted qualification and update issue #1 and existing PR #16 while preserving Draft/HOLD. No merge. When all three ESP8266s reappear, repeat status-only identity and off checks before preregistration, flash or any source event.

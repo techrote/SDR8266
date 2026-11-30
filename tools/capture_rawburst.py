@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture one operator-requested finite ESP8266 CAP20 raw-I/Q burst."""
+"""Capture one operator-requested finite ESP8266 CAP20 or RAW32 burst."""
 
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ def main() -> int:
     parser.add_argument("--source-port", help="peer ESP8266 COM port running fixed TX 0.1.18 or newer")
     parser.add_argument("--source-off-control", action="store_true",
                         help="mark a preregistered source-off control; requires an independently verified off source")
+    parser.add_argument("--encoding", choices=("cap20", "raw32"), default="cap20",
+                        help="wire encoding (RAW32 requires the explicitly capable 0.1.7 profile)")
     parser.add_argument(
         "--source-pll-offset-units", type=_bounded_int(-12, 12), metavar="-12..12", default=0,
         help="bounded nominal TX offset; requires --source-port; not frequency calibrated",
@@ -39,7 +41,8 @@ def main() -> int:
         "--receiver-pll-offset-units", type=_bounded_int(-12, 12), metavar="-12..12", default=0,
         help="bounded nominal RX LO offset; requires --source-port; not hardware-read back",
     )
-    parser.add_argument("--output", type=Path, required=True, help="raw .cap20 payload destination")
+    parser.add_argument("--output", type=Path, required=True,
+                        help="raw .cap20 or .raw32 payload destination to match --encoding")
     parser.add_argument("--channel", type=_bounded_int(1, 13), metavar="1..13", default=1)
     parser.add_argument("--samples", type=_bounded_int(2, 2048), metavar="2..2048", default=256)
     parser.add_argument("--sample-rate-hz", type=float, required=True,
@@ -50,6 +53,9 @@ def main() -> int:
                         help="runtime UART profile; must match firmware INFO (default: 115200)")
     parser.add_argument("--timeout", type=float, default=10.0)
     args = parser.parse_args()
+    expected_suffix = ".raw32" if args.encoding == "raw32" else ".cap20"
+    if args.output.suffix.lower() != expected_suffix:
+        parser.error(f"--output must use {expected_suffix} for {args.encoding}")
     try:
         receipt = capture_port(args.port, args.output, channel=args.channel,
                                sample_count=args.samples,
@@ -59,7 +65,8 @@ def main() -> int:
                                source_port=args.source_port,
                                source_pll_offset_units=args.source_pll_offset_units,
                                receiver_pll_offset_units=args.receiver_pll_offset_units,
-                               source_off_control=args.source_off_control)
+                               source_off_control=args.source_off_control,
+                               capture_encoding=args.encoding)
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

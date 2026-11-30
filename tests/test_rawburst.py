@@ -46,6 +46,30 @@ class RawBurstTests(unittest.TestCase):
         self.assertAlmostEqual(float(iq[0].real), -32 / 512)
         self.assertAlmostEqual(float(iq[0].imag), -48 / 512)
         self.assertEqual(info["upper_twelve_bits_nonzero_words"], 1)
+        self.assertEqual(info["upper_twelve_bits_value_histogram"], [
+            {"value_hex": "0x0A5", "count": 1},
+        ])
+        self.assertEqual(info["pre_capture_sentinel_upper_twelve_bits_match_count"], 0)
+        self.assertEqual(info["pre_capture_sentinel_upper_twelve_bits_match_fraction"], 0.0)
+        self.assertIn("opaque", info["upper_word_bits_interpretation"])
+
+    def test_raw32_reports_pre_capture_sentinel_upper_bits_without_interpreting_them(self) -> None:
+        payload = b"".join(struct.pack("<I", _word(i, -i, upper=0x5AA))
+                           for i in range(3))
+        _iq, info = decode_raw32(payload, 3)
+        self.assertEqual(info["pre_capture_sentinel_upper_twelve_bits_match_count"], 3)
+        self.assertEqual(info["pre_capture_sentinel_upper_twelve_bits_match_fraction"], 1.0)
+        self.assertEqual(info["upper_twelve_bits_value_histogram"], [
+            {"value_hex": "0x5AA", "count": 3},
+        ])
+        self.assertEqual(len(info["upper_twelve_bits_set_count_by_bit"]), 12)
+
+    def test_raw32_accepts_maximum_finite_capture_size(self) -> None:
+        payload = (struct.pack("<I", _word(7, -13, upper=0x5AA)) * 2048)
+        iq, info = decode_raw32(payload, 2048)
+        self.assertEqual(iq.size, 2048)
+        self.assertEqual(info["payload_bytes"], 8192)
+        self.assertEqual(info["pre_capture_sentinel_upper_twelve_bits_match_count"], 2048)
 
     def test_cap20_matches_raw32_for_odd_and_even_counts(self) -> None:
         for values in ([(-512, 511)], [(-512, 511), (7, -13)],

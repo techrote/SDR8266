@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +19,9 @@ from sdr8266.rawburst_replay import (  # noqa: E402
     CAP20_ENCODING,
     CAP20_NORMALIZATION,
     read_cap20,
+    RAW32_ENCODING,
+    RAW32_NORMALIZATION,
+    read_raw32,
 )
 
 
@@ -56,11 +61,51 @@ class RawBurstReplayTests(unittest.TestCase):
         }
         self.write_receipt()
 
+        self.raw32_path = self.root / "capture.raw32"
+        self.raw32_payload = b"".join(struct.pack(
+            "<I", (0x5AA << 20) | _word(i, q))
+            for i, q in ((-512, 511), (7, -13), (1, 0)))
+        self.raw32_path.write_bytes(self.raw32_payload)
+        self.raw32_receipt_path = Path(f"{self.raw32_path}.capture.json")
+        self.raw32_receipt = {
+            "result": "PASS",
+            "encoding": RAW32_ENCODING,
+            "complex_convention": CAP20_CONVENTION,
+            "normalization": RAW32_NORMALIZATION,
+            "sample_rate_hz_user_supplied": 40_000_000.0,
+            "sample_rate_is_physical_measurement": False,
+            "sample_count": 3,
+            "payload_bytes": len(self.raw32_payload),
+            "payload_crc32_expected": f"{zlib.crc32(self.raw32_payload) & 0xFFFFFFFF:08X}",
+            "payload_crc32_actual": f"{zlib.crc32(self.raw32_payload) & 0xFFFFFFFF:08X}",
+            "payload_crc32_algorithm": "CRC-32/ISO-HDLC over all four little-endian bytes per sample word",
+            "payload_sha256": hashlib.sha256(self.raw32_payload).hexdigest().upper(),
+            "radio_state_after_capture": "off",
+            "continuity_status": "finite snapshot; clock unmeasured",
+            "capture_sequence": 7,
+            "received_sample_count": 3,
+            "capture_end_checks": {"changed": 3, "outside": 0, "guard": 0, "radio_off": 1},
+            "device": {
+                "firmware": "sdr8266-rawburst", "version": "0.1.7",
+                "chip": "ESP8266EX", "cpu_mhz": 80,
+                "flash_bytes": 4_194_304, "capture_map_safe": True,
+                "raw32_capable": True, "raw32_encoding": RAW32_ENCODING,
+            },
+            "claim_class": "PHYSICAL-FINITE-RAWBURST",
+            "center_frequency_hz_nominal": 2_412_000_000,
+            "frequency_status": "configured center; not calibrated",
+        }
+        self.write_raw32_receipt()
+
     def tearDown(self) -> None:
         self.temp.cleanup()
 
     def write_receipt(self) -> None:
         self.receipt_path.write_text(json.dumps(self.receipt), encoding="utf-8")
+
+    def write_raw32_receipt(self) -> None:
+        self.raw32_receipt_path.write_text(
+            json.dumps(self.raw32_receipt), encoding="utf-8")
 
     def test_valid_capture_decodes_and_preserves_unmeasured_metadata(self) -> None:
         iq, metadata = read_cap20(self.payload_path)
@@ -151,6 +196,54 @@ class RawBurstReplayTests(unittest.TestCase):
         wrong_path.write_bytes(self.payload)
         with self.assertRaisesRegex(ValueError, r"\.cap20"):
             read_cap20(wrong_path)
+
+    def test_valid_raw32_capture_checks_crc_hash_and_decodes_only_low20(self) -> None:
+        iq, metadata = read_raw32(self.raw32_path)
+        expected = np.asarray([
+            complex(-1.0, -511 / 512),
+            complex(7 / 512, 13 / 512),
+            complex(1 / 512, 0.0),
+        ], dtype=np.complex64)
+        np.testing.assert_array_equal(iq, expected)
+        self.assertEqual(metadata["capture_sequence"], 7)
+        self.assertEqual(metadata["decode"]["pre_capture_sentinel_upper_twelve_bits_match_count"], 3)
+        self.assertIn("opaque", metadata["decode"]["upper_word_bits_interpretation"])
+        self.assertFalse(metadata["sample_rate_is_physical_measurement"])
+
+    def test_raw32_requires_receipt_and_matching_extension(self) -> None:
+        self.raw32_receipt_path.unlink()
+        with self.assertRaisesRegex(ValueError, "receipt is required"):
+            read_raw32(self.raw32_path)
+        wrong_path = self.root / "capture.bin"
+        wrong_path.write_bytes(self.raw32_payload)
+        with self.assertRaisesRegex(ValueError, r"\.raw32"):
+            read_raw32(wrong_path)
+
+    def test_raw32_rejects_bad_crc_hash_size_and_capture_end_checks(self) -> None:
+        self.raw32_receipt["payload_crc32_expected"] = "00000000"
+        self.raw32_receipt["payload_crc32_actual"] = "00000000"
+        self.write_raw32_receipt()
+        with self.assertRaisesRegex(ValueError, "CRC-32"):
+            read_raw32(self.raw32_path)
+        self.raw32_receipt["payload_crc32_expected"] = f"{zlib.crc32(self.raw32_payload) & 0xFFFFFFFF:08X}"
+        self.raw32_receipt["payload_crc32_actual"] = self.raw32_receipt["payload_crc32_expected"]
+
+        changed = self.raw32_payload[:-1] + bytes([self.raw32_payload[-1] ^ 1])
+        self.raw32_path.write_bytes(changed)
+        self.raw32_receipt["payload_crc32_expected"] = f"{zlib.crc32(changed) & 0xFFFFFFFF:08X}"
+        self.raw32_receipt["payload_crc32_actual"] = self.raw32_receipt["payload_crc32_expected"]
+        self.write_raw32_receipt()
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            read_raw32(self.raw32_path)
+
+        self.raw32_path.write_bytes(self.raw32_payload[:-1])
+        with self.assertRaisesRegex(ValueError, "payload length"):
+            read_raw32(self.raw32_path)
+        self.raw32_path.write_bytes(self.raw32_payload)
+        self.raw32_receipt["capture_end_checks"]["guard"] = 1
+        self.write_raw32_receipt()
+        with self.assertRaisesRegex(ValueError, "capture-end checks"):
+            read_raw32(self.raw32_path)
 
 
 if __name__ == "__main__":

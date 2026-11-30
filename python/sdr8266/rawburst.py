@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 import numpy as np
@@ -47,11 +48,27 @@ def decode_raw32(payload: bytes | bytearray | memoryview,
     if len(view) != expected:
         raise ValueError(f"RAW32 requires exactly {expected} bytes for {count} samples")
     words = np.frombuffer(view, dtype="<u4")
-    upper_nonzero = int(np.count_nonzero(words & np.uint32(0xFFF00000)))
+    upper = ((words >> np.uint32(20)) & np.uint32(0xFFF)).astype(np.uint16)
+    upper_nonzero = int(np.count_nonzero(upper))
+    upper_histogram = Counter(int(value) for value in upper)
     return _complex_from_words(words), {
         "encoding": "raw32-le",
         "payload_bytes": expected,
+        "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude",
         "upper_twelve_bits_nonzero_words": upper_nonzero,
+        "upper_twelve_bits_value_histogram": [
+            {"value_hex": f"0x{value:03X}", "count": upper_histogram[value]}
+            for value in sorted(upper_histogram)
+        ],
+        "upper_twelve_bits_set_count_by_bit": [
+            int(np.count_nonzero(upper & np.uint16(1 << bit)))
+            for bit in range(12)
+        ],
+        "pre_capture_sentinel_upper_twelve_bits": "0x5AA",
+        "pre_capture_sentinel_upper_twelve_bits_match_count": upper_histogram.get(0x5AA, 0),
+        "pre_capture_sentinel_upper_twelve_bits_match_fraction": (
+            upper_histogram.get(0x5AA, 0) / count
+        ),
     }
 
 

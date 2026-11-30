@@ -61,3 +61,20 @@ No absolute RF power, calibrated frequency accuracy, sensitivity, selectivity, W
 The physical follow-up now adds four controlled TX-offset captures at +12/−12 PLL units and compares them with four center captures. Its independent phase-slope analysis passes the relative-response gate; it does not calibrate the requested PLL step or the sample clock. See the [offset experiment](RX-PHYSICAL-TEST.md#controlled-tx-pll-offset-response--2026-11-29-1736-1741-utc) and the hash-linked [portable receipt](../evidence/physical/rx/rawburst-offset-scan-with-center-portable-20261129T1742Z.analysis.json).
 
 The larger 20-record scan then tested ±3, ±6 and ±9 in addition to ±12 and center. Its predeclared full-range monotonicity/R² gate failed (R² 0.8063); only the post-hoc nonnegative branch was monotonic. In the negative branch, the two −9 records estimate 0.050 and 0.925 phase cycles over the short record under the nominal rate. This points to a near-DC finite-window ambiguity as a candidate mechanism, but its cause is not isolated. See the [multilevel result](RX-PHYSICAL-TEST.md#intermediate-tx-offset-scan-result--2026-11-29-1747-1754-utc) and [20-record receipt](../evidence/physical/rx/rawburst-offset-multilevel-fit-20261129T1752Z.analysis.json). The reconstruction therefore demonstrates finite raw capture and a relative response over part of the offset range, not uniformly useful raw-I/Q tuning.
+
+## Full-word transport follow-up — 2026-11-30
+
+Rawburst 0.1.7 now has a build-qualified `RAW32` command with full-word
+little-endian transfer and CRC-32 over all bytes. CAP20 remains unchanged. The
+low 20 bits keep the existing signed A/B convention; bits 20–31 are described
+as opaque. Existing RAW32/CAP20 equivalence remains a synthetic host-format
+result. No physical RAW32 capture has been completed.
+
+The next focused physical diagnostic will compare each transported upper-word
+value with the capture buffer's known `0x5AA` sentinel on Boards A and C after
+both are placed on the same 80 MHz / 115200 profile. It reports per-capture
+sentinel fractions, histograms and bit counts without a threshold. This does
+not interpret upper bits as sample extension, ADC width, RF amplitude or source
+response. The target/map and physical-preparation state are indexed in
+[`docs/EVIDENCE.md`](EVIDENCE.md#raw32-transport-build-and-physical-batch-readiness--2026-11-30)
+and the [rawburst guide](../specimens/rawburst/README.md#raw32-full-word-diagnostic-profile--017).

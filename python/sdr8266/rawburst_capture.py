@@ -16,7 +16,7 @@ from typing import Any, Protocol
 from .rawburst import RAW_BURST_MAX_SAMPLES
 from .rawburst_gates import MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US
 from .rxwire import MAX_RX_PLL_OFFSET_UNITS, RX_PLL_OFFSET_UNIT_HZ
-from .serialbench import _connect, validate_candidate
+from .serialbench import _connect, validate_candidate, validate_candidate_fingerprint
 from .txcontrol import (
     _public_info as _public_tx_info,
     _read_line as _read_tx_line,
@@ -27,6 +27,9 @@ from .txcontrol import (
 )
 
 SUPPORTED_RAWBURST_SERIAL_BAUDS = frozenset({115200, 460800})
+RAW32_ENCODING = "raw32-le-u32"
+CAP20_ENCODING = "cap20-lsb-first-signed-10-bit-A-B"
+RAWBURST_VERSION_TIMED_HEADER = {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"}
 
 
 def _validate_serial_baud(baud: int) -> int:
@@ -122,8 +125,12 @@ def _validate_rawburst_info(info: dict[str, Any], selected_baud: int = 115200) -
     _validate_serial_baud(selected_baud)
     if info.get("firmware") != "sdr8266-rawburst":
         raise RuntimeError("selected port is not running the raw-burst specimen")
-    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"}:
-        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.6")
+    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"}:
+        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.7")
+    if info.get("version") == "0.1.7" and (
+            info.get("raw32_capable") is not True or
+            info.get("raw32_encoding") != RAW32_ENCODING):
+            raise RuntimeError("raw-burst 0.1.7 must advertise its RAW32 capability (raw32-le-u32)")
     if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
         raise RuntimeError("raw-burst status requires an ESP8266EX with radio off")
     if info.get("flash_bytes") != 4_194_304:
@@ -172,6 +179,44 @@ def identify_rawburst_port(port: str, baud: int = 115200) -> dict[str, Any]:
     return info
 
 
+def emergency_rawburst_off(port: str, baud: int = 115200) -> dict[str, Any]:
+    """Identity-gate the rawburst OFF command, then verify radio-off and center."""
+    selected_baud = _validate_serial_baud(baud)
+    validate_candidate(port)
+    with _connect(port, selected_baud, timeout=0.5) as ser:
+        before = _request_rawburst_info(ser)
+        version = before.get("version")
+        _validate_serial_baud(selected_baud)
+        expected_cpu = 160 if version in {"0.1.4", "0.1.5"} else 80
+        if (before.get("firmware") != "sdr8266-rawburst" or
+                version not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"} or
+                before.get("chip") != "ESP8266EX" or
+                before.get("flash_bytes") != 4_194_304 or
+                before.get("cpu_mhz") != expected_cpu or
+                before.get("map_safe") is not True or
+                before.get("encoding") != "CAP20-LSB20-S10"):
+            raise RuntimeError("refusing receiver OFF: current port is not a reviewed rawburst ESP8266")
+        expected_baud, _format, _source = _rawburst_serial_profile(before)
+        if expected_baud != selected_baud:
+            raise RuntimeError("refusing receiver OFF: host baud does not match identified rawburst profile")
+        if version == "0.1.7" and (before.get("raw32_capable") is not True or
+                                   before.get("raw32_encoding") != RAW32_ENCODING):
+            raise RuntimeError("refusing receiver OFF: rawburst 0.1.7 capability identity is incomplete")
+        ser.write(b"OFF\n")
+        ser.flush()
+        acknowledgement = _read_line(ser, time.monotonic() + 2.0, b"OFF ").decode("ascii")
+        if acknowledgement != "OFF ok":
+            raise RuntimeError(f"receiver OFF command failed: {acknowledgement!r}")
+        ser.write(b"INFO?\n")
+        ser.flush()
+        info = _parse_info(_read_line(ser, time.monotonic() + 2.0, b"INFO "))
+    _validate_rawburst_info(info, selected_baud=selected_baud)
+    if info.get("radio") != "off" or info.get("rx_pll_offset_units") != 0:
+        raise RuntimeError("receiver OFF/status check did not confirm radio-off and centered state")
+    return {"off_ack": acknowledgement, "firmware": info,
+            "radio_off_verified": True, "centered": True}
+
+
 def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       sample_count: int, sample_rate_hz: float,
                       source_label: str, baud: int = 115200,
@@ -183,9 +228,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       source_finish_after_data_header: bool = False,
                       source_pll_offset_units: int = 0,
                       receiver_pll_offset_units: int = 0,
-                      source_off_control: bool = False) -> dict[str, Any]:
-    """Capture one finite CAP20 burst and save a sanitized, hash-checked receipt."""
+                      source_off_control: bool = False,
+                      capture_encoding: str = "cap20",
+                      capture_port_usb_identity_sha256: str | None = None,
+                      source_port_usb_identity_sha256: str | None = None) -> dict[str, Any]:
+    """Capture one finite CAP20 or capability-gated RAW32 burst with a checked receipt."""
     _validate_serial_baud(baud)
+    if capture_encoding not in {"cap20", "raw32"}:
+        raise ValueError("capture_encoding must be 'cap20' or 'raw32'")
     if not 1 <= channel <= 13:
         raise ValueError("channel must be 1..13 (2.4 GHz ISM channels only)")
     if not 2 <= sample_count <= RAW_BURST_MAX_SAMPLES:
@@ -222,10 +272,17 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         raise ValueError("source_label is required; use a controlled owned test source")
     if capture_port is not None and not capture_port.strip():
         raise ValueError("capture_port must be non-empty when provided")
+    for identity in (capture_port_usb_identity_sha256, source_port_usb_identity_sha256):
+        if identity is not None and not re.fullmatch(r"[0-9A-Fa-f]{64}", identity):
+            raise ValueError("USB hardware identity fingerprints must be SHA-256 hex strings")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     info = _request_rawburst_info(ser)
     _validate_rawburst_info(info, selected_baud=baud)
+    if capture_encoding == "raw32" and (
+            info.get("raw32_capable") is not True or
+            info.get("raw32_encoding") != RAW32_ENCODING):
+        raise RuntimeError("selected raw-burst firmware does not advertise raw32-le-u32 capability")
     serial_baud, serial_format, serial_baud_validation = _rawburst_serial_profile(info)
     rawburst_version = info.get("version")
 
@@ -274,33 +331,36 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
 
         cap_request_started = time.perf_counter()
         cap_request_write_monotonic_ns = time.perf_counter_ns()
-        ser.write(f"CAP20 {sample_count}\n".encode("ascii"))
+        command_name = "RAW32" if capture_encoding == "raw32" else "CAP20"
+        data_prefix = b"RAW32DATA " if capture_encoding == "raw32" else b"DATA "
+        end_prefix = b"RAW32END " if capture_encoding == "raw32" else b"END "
+        ser.write(f"{command_name} {sample_count}\n".encode("ascii"))
         ser.flush()
         data_line = _read_result_line(ser, time.monotonic() + timeout_s,
-                                      (b"DATA ", b"ERR "))
+                                      (data_prefix, b"ERR "))
         data_header_received_monotonic_ns = time.perf_counter_ns()
         if data_line.startswith(b"ERR "):
             raise RuntimeError(data_line.decode("ascii", errors="replace"))
         fields = data_line.decode("ascii").split()
-        expected_data_fields = 5 if rawburst_version in {
-            "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"
-        } else 4
+        expected_header = "RAW32DATA" if capture_encoding == "raw32" else "DATA"
+        if not fields or fields[0] != expected_header:
+            raise ValueError(f"malformed {expected_header} header marker")
+        expected_data_fields = 5 if rawburst_version in RAWBURST_VERSION_TIMED_HEADER else 4
         if len(fields) != expected_data_fields:
-            raise ValueError("malformed DATA header")
+            raise ValueError(f"malformed {expected_header} header")
         received_count = int(fields[1], 10)
         expected_crc = int(fields[2], 16)
         capture_cycles = int(fields[3], 10)
         command_recognition_to_capture_start_cycles = (
-            int(fields[4], 10) if rawburst_version in {
-                "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"
-            } else None
+            int(fields[4], 10) if rawburst_version in RAWBURST_VERSION_TIMED_HEADER
+            else None
         )
         if received_count != sample_count:
             raise ValueError("device returned a different sample count")
         if (capture_cycles <= 0 or
                 (command_recognition_to_capture_start_cycles is not None and
                  not 0 < command_recognition_to_capture_start_cycles < 80_000)):
-            raise ValueError("CAP20 timing counters are out of the expected bounded range")
+            raise ValueError(f"{command_name} timing counters are out of the expected bounded range")
         if source_finish_after_data_header and source_finish is not None:
             source_control = source_control or {}
             finish_result = source_finish()
@@ -313,13 +373,13 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             source_control["finish"] = finish_result
             source_finish_complete_monotonic_ns = time.perf_counter_ns()
             source_finish_called = True
-        payload_size = (sample_count * 20 + 7) // 8
+        payload_size = sample_count * 4 if capture_encoding == "raw32" else (sample_count * 20 + 7) // 8
         payload = _read_exact(ser, payload_size, time.monotonic() + timeout_s)
         payload_complete = time.perf_counter()
         actual_crc = zlib.crc32(payload) & 0xffffffff
         if actual_crc != expected_crc:
-            raise ValueError("CAP20 payload CRC-32 mismatch")
-        end_line = _read_line(ser, time.monotonic() + 2.0, b"END ").decode("ascii")
+            raise ValueError(f"{command_name} payload CRC-32 mismatch")
+        end_line = _read_line(ser, time.monotonic() + 2.0, end_prefix).decode("ascii")
         end_complete = time.perf_counter()
         ending = dict(re.findall(r"([a-z_]+)=([0-9]+)", end_line))
         if (int(ending.get("changed", -1)) != sample_count or
@@ -327,6 +387,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                 int(ending.get("guard", -1)) != 0 or
                 int(ending.get("radio_off", -1)) != 1):
             raise RuntimeError("capture integrity or post-capture radio-off check failed")
+        if capture_encoding == "raw32" and int(ending.get("seq", 0)) <= 0:
+            raise ValueError("RAW32 trailer has no valid capture sequence")
         if source_finish is not None and not source_finish_called:
             source_control = source_control or {}
             finish_result = source_finish()
@@ -416,11 +478,15 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "cpu_mhz": info["cpu_mhz"],
             "flash_bytes": info.get("flash_bytes"),
             "capture_map_safe": info["map_safe"],
+            "raw32_capable": info.get("raw32_capable") is True,
+            "raw32_encoding": info.get("raw32_encoding"),
             "rx_pll_offset_readback_available": False,
             "phy_xtal_selector_initial_info": info.get("phy_xtal_selector"),
             "phy_xtal_selector_initial_info_known": info.get("phy_xtal_selector_known"),
         },
         "capture_port": capture_port,
+        "capture_port_usb_identity_sha256": capture_port_usb_identity_sha256,
+        "source_port_usb_identity_sha256": source_port_usb_identity_sha256,
         "serial_baud": serial_baud,
         "serial_format": serial_format,
         "serial_baud_validation": serial_baud_validation,
@@ -446,7 +512,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "target_unwritten_and_overrun_error_gates_passed": True,
             "radio_off": int(ending["radio_off"]) == 1,
             "scope": (
-                "Target emits DATA only when capture() returns success; its source checks count, "
+                f"Target emits {expected_header} only when capture() returns success; its source checks count, "
                 "unwritten words, overrun/guard region, and radio-off before payload delivery."
             ),
         },
@@ -455,23 +521,27 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
         "capture_counter_start_to_done_scope": (
             "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling"
-            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5", "0.1.6"} else
+            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"} else
             "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
         ),
         "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
         "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
         "command_recognition_to_capture_counter_start_scope": (
             "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"
-            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"} else None
+            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"} else None
         ),
-        "encoding": "cap20-lsb-first-signed-10-bit-A-B",
+        "encoding": RAW32_ENCODING if capture_encoding == "raw32" else CAP20_ENCODING,
         "complex_convention": "I=A/512, Q=-B/512",
-        "normalization": "dimensionless signed 10-bit codes; not calibrated RF amplitude",
+        "normalization": (
+            "dimensionless signed 10-bit A/B codes from low 20 word bits; upper 12 bits are opaque"
+            if capture_encoding == "raw32" else
+            "dimensionless signed 10-bit codes; not calibrated RF amplitude"
+        ),
         "payload_file": output_path.as_posix(),
         "payload_bytes": len(payload),
         "payload_sha256": digest,
         "transport_timing": {
-            "start_event": "host wrote CAP20 request line",
+            "start_event": f"host wrote {command_name} request line",
             "payload_complete_ms": (payload_complete - cap_request_started) * 1000.0,
             "end_line_complete_ms": (end_complete - cap_request_started) * 1000.0,
             "request_to_payload_effective_kbps":
@@ -503,16 +573,24 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "continuity_status": "finite snapshot; inter-capture gaps and sample clock unmeasured",
         "scope": "Target capture and transport checks passed; no absolute RF, calibrated sensitivity, bandwidth, or compliance claim.",
     }
+    if capture_encoding == "raw32":
+        receipt["capture_sequence"] = int(ending["seq"])
+        receipt["payload_crc32_algorithm"] = "CRC-32/ISO-HDLC over all four little-endian bytes per sample word"
+        receipt["upper_word_bits_interpretation"] = (
+            "bits 20..31 are transported verbatim but remain opaque; they are not treated as sample extension bits"
+        )
     if source_control is not None:
         if source_guard_reply_monotonic_ns is not None:
-            source_control["capture_timing"] = {
-                "gate_readback_reply_to_cap20_write_ms": max(
+            capture_command = "RAW32" if capture_encoding == "raw32" else "CAP20"
+            capture_timing = {
+                "capture_command": capture_command,
+                "gate_readback_reply_to_capture_command_write_ms": max(
                     0.0, (cap_request_write_monotonic_ns -
                           source_guard_reply_monotonic_ns) / 1_000_000.0),
                 "gate_readback_reply_to_data_header_ms": max(
                     0.0, (data_header_received_monotonic_ns -
                           source_guard_reply_monotonic_ns) / 1_000_000.0),
-                "cap20_write_to_data_header_ms": max(
+                "capture_command_write_to_data_header_ms": max(
                     0.0, (data_header_received_monotonic_ns -
                           cap_request_write_monotonic_ns) / 1_000_000.0),
                 "source_finish_after_data_header": source_finish_called,
@@ -540,6 +618,12 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                 ),
                 "clock": "host monotonic; bounds host events only",
             }
+            if capture_encoding == "cap20":
+                capture_timing["gate_readback_reply_to_cap20_write_ms"] = (
+                    capture_timing["gate_readback_reply_to_capture_command_write_ms"])
+                capture_timing["cap20_write_to_data_header_ms"] = (
+                    capture_timing["capture_command_write_to_data_header_ms"])
+            source_control["capture_timing"] = capture_timing
         receipt["source_control"] = source_control
     receipt_path = output_path.with_suffix(output_path.suffix + ".capture.json")
     receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n",
@@ -557,11 +641,16 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                  receiver_pll_offset_units: int = 0,
                  source_off_control: bool = False,
                  source_symbol_index: int | None = None,
-                 source_signal_mode: str = "ook") -> dict[str, Any]:
+                 source_signal_mode: str = "ook",
+                 capture_encoding: str = "cap20",
+                 capture_port_usb_identity_sha256: str | None = None,
+                 source_port_usb_identity_sha256: str | None = None) -> dict[str, Any]:
     """Open explicit CH340 ports and acquire one snapshot, optionally with a fixed peer burst."""
     if source_port and source_port.casefold() == port.casefold():
         raise ValueError("receiver and source must use two different ESP8266 ports")
     _validate_serial_baud(baud)
+    if capture_encoding not in {"cap20", "raw32"}:
+        raise ValueError("capture_encoding must be 'cap20' or 'raw32'")
     if source_port and channel != 1:
         raise ValueError("the built-in fixed toneburst source is channel 1 / 2412 MHz")
     if (not isinstance(source_pll_offset_units, int)
@@ -592,9 +681,15 @@ def capture_port(port: str, output_path: Path, *, channel: int,
         raise ValueError("source_signal_mode must be 'ook' or 'ask-level'")
     if source_signal_mode != "ook" and source_symbol_index is None:
         raise ValueError("a non-default source signal mode requires --source-symbol-index")
-    validate_candidate(port)
+    if capture_port_usb_identity_sha256 is not None:
+        validate_candidate_fingerprint(port, capture_port_usb_identity_sha256)
+    else:
+        validate_candidate(port)
     if source_port:
-        validate_candidate(source_port)
+        if source_port_usb_identity_sha256 is not None:
+            validate_candidate_fingerprint(source_port, source_port_usb_identity_sha256)
+        else:
+            validate_candidate(source_port)
     with ExitStack() as stack:
         ser = stack.enter_context(_connect(port, baud, timeout=0.25))
         if source_port is None:
@@ -607,7 +702,10 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                                      timeout_s=timeout_s,
                                      source_pll_offset_units=source_pll_offset_units,
                                      receiver_pll_offset_units=receiver_pll_offset_units,
-                                     source_off_control=source_off_control)
+                                     source_off_control=source_off_control,
+                                     capture_encoding=capture_encoding,
+                                     capture_port_usb_identity_sha256=capture_port_usb_identity_sha256,
+                                     source_port_usb_identity_sha256=source_port_usb_identity_sha256)
         tx_ser = stack.enter_context(_connect(source_port, 115200, timeout=0.25))
         if source_symbol_index is not None:
             peer = FixedAskFramePeer(
@@ -625,7 +723,10 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                 source_capture_guard=peer.verify_capture_gate,
                 source_finish_after_data_header=True,
                 source_pll_offset_units=source_pll_offset_units,
-                receiver_pll_offset_units=receiver_pll_offset_units)
+                receiver_pll_offset_units=receiver_pll_offset_units,
+                capture_encoding=capture_encoding,
+                capture_port_usb_identity_sha256=capture_port_usb_identity_sha256,
+                source_port_usb_identity_sha256=source_port_usb_identity_sha256)
         peer = FixedToneburstPeer(tx_ser, source_pll_offset_units)
         peer.preflight()
         return capture_on_serial(
@@ -637,7 +738,10 @@ def capture_port(port: str, output_path: Path, *, channel: int,
             source_finish=peer.finish, source_abort=peer.abort,
             source_capture_guard=peer.verify_capture_gate,
             source_pll_offset_units=source_pll_offset_units,
-            receiver_pll_offset_units=receiver_pll_offset_units)
+            receiver_pll_offset_units=receiver_pll_offset_units,
+            capture_encoding=capture_encoding,
+            capture_port_usb_identity_sha256=capture_port_usb_identity_sha256,
+            source_port_usb_identity_sha256=source_port_usb_identity_sha256)
 
 
 class FixedToneburstPeer:
