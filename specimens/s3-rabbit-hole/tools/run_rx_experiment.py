@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import struct
@@ -204,6 +205,23 @@ def parse_iqs_report(line: str) -> dict:
     return values
 
 
+def classify_iqs_telemetry_error(marker: bytes, tail: bytes) -> dict:
+    """Classify a line-oriented firmware error that shares the binary marker prefix."""
+    response = marker + tail
+    normalized = response.rstrip(b"\r\n")
+    if normalized == b"IQTELERR":
+        return {
+            "code": "IQTELERR",
+            "message": "firmware completed the command without an exportable telemetry block",
+            "response_hex": response.hex(),
+        }
+    return {
+        "code": "unexpected_telemetry_prefix",
+        "message": "telemetry response did not start with the IQTEL2 binary marker",
+        "response_hex": response.hex(),
+    }
+
+
 def capture_cap20(port: Port, port_name: str, output_dir: Path, samples: int = 4096) -> dict:
     port.serial.write(f"RX CAP20 {samples} 6\n".encode("ascii"))
     start = port.line()
@@ -252,6 +270,7 @@ def capture_iqs(
     telemetry: bool = False,
     firmware_sha256: str | None = None,
 ) -> dict:
+    capture_started_utc = datetime.now(timezone.utc).isoformat()
     command = "RX IQSTEL" if telemetry else f"RX IQS {duration_ms} {decimation} {bits} 6"
     if telemetry:
         if (duration_ms, decimation, bits) != (4500, 128, 8):
@@ -335,12 +354,76 @@ def capture_iqs(
         port.trace_phase = "telemetry-header"
         marker = port.read_exact(len(IQS_TEL_MAGIC))
         if marker != IQS_TEL_MAGIC:
-            tail = port.read_line_bytes().decode("ascii", errors="replace").strip()
+            tail_bytes = port.read_line_bytes()
+            telemetry_error = classify_iqs_telemetry_error(marker, tail_bytes)
+            rxidle_reply = None
+            idle_status = None
+            idle_error = None
+            if telemetry_error["code"] == "IQTELERR":
+                try:
+                    port.trace_phase = "rxidle-after-telemetry-error"
+                    rxidle_reply = port.line()
+                    if rxidle_reply != "RXIDLE":
+                        raise RuntimeError(f"unexpected receive teardown reply: {rxidle_reply!r}")
+                    idle_status = verify_idle(port, "after_iqs_telemetry_error")
+                except Exception as exc:
+                    idle_error = f"{type(exc).__name__}: {exc}"
+            failure_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-failure.json"
+            trace_path = None
+            trace_count = 0
             if port.read_trace is not None:
                 trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
+                trace_count = len(port.read_trace)
                 trace_path.write_text(json.dumps(port.read_trace, indent=2) + "\n", encoding="utf-8")
                 port.read_trace = None
-            raise RuntimeError(f"telemetry marker missing ({marker!r}, following line {tail!r})")
+            failure_receipt = {
+                "schema": "s3-rabbit-hole-iqs-telemetry-host-failure/1",
+                "result": "FAIL",
+                "port": port_name,
+                "capture_started_utc": capture_started_utc,
+                "command": command,
+                "duration_ms": duration_ms,
+                "input_rate_hz": input_rate,
+                "decimation": decimation,
+                "output_rate_hz": input_rate // decimation,
+                "component_bits": bits,
+                "shift": shift,
+                "mode": mode,
+                "center_mhz": center_mhz,
+                "firmware_image_sha256_supplied": firmware_sha256.upper() if firmware_sha256 else None,
+                "device_report": reports,
+                "frames_received": frame_count,
+                "samples_received": sample_count,
+                "crc_errors": crc_errors,
+                "sequence_gap_events": sequence_gaps,
+                "sample_index_gap_events": sample_index_gaps,
+                "gap_flag_frames": gap_flags,
+                "drop_flag_frames": drop_flags,
+                "iqs_artifact": path.name,
+                "iqs_artifact_bytes": path.stat().st_size,
+                "iqs_artifact_sha256": sha256_file(path),
+                "telemetry_error": telemetry_error,
+                "marker_bytes_hex": marker.hex(),
+                "tail_bytes_hex": tail_bytes.hex(),
+                "rxidle_reply": rxidle_reply,
+                "idle_verification": idle_status,
+                "idle_verification_error": idle_error,
+                "host_read_trace": (
+                    {
+                        "artifact": trace_path.name,
+                        "artifact_bytes": trace_path.stat().st_size,
+                        "artifact_sha256": sha256_file(trace_path),
+                        "read_calls": trace_count,
+                    }
+                    if trace_path
+                    else None
+                ),
+            }
+            failure_path.write_text(json.dumps(failure_receipt, indent=2) + "\n", encoding="utf-8")
+            raise RuntimeError(
+                f"telemetry unavailable ({telemetry_error['code']}); "
+                f"device report={reports!r}; failure receipt={failure_path}"
+            )
         header = marker + port.read_exact(IQS_TEL_HEADER.size - len(marker))
         header_values = IQS_TEL_HEADER.unpack(header)
         if (
@@ -351,7 +434,7 @@ def capture_iqs(
             or header_values[5] > IQS_TEL_MAX_RECORDS
             or header_values[6] != header_values[5] * IQS_TEL_RECORD_BYTES
         ):
-            raise RuntimeError("malformed IQTEL1 header identity or payload length")
+            raise RuntimeError("malformed IQTEL2 header identity or payload length")
         payload_bytes = header_values[6]
         port.trace_phase = "telemetry-payload"
         telemetry_raw = header + port.read_exact(payload_bytes)

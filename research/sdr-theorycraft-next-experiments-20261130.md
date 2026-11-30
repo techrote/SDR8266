@@ -30,10 +30,16 @@ V3 permits no retry. The separate V4 plan is frozen (SHA-256
 source-off admission and full schema-v3 mock rehearsal passed (mock SHA-256
 `DFEA54B0D8D599A079C5E925BB2953E376624CD217CA780864D8395B39C0117E`), and 40
 focused tests pass. Active-disconnect recovery is source-backed but simulated.
-Physical V4 remains NOT-RUN and source-on gated pending its hash-bound run
-lock. The opt-in S3 IQS telemetry image is built (SHA-256
+Physical V4 was attempted but BLOCKED before COM16 opened because the port was
+absent; COM24 was not opened, no source START was written, and the hash-bound
+run lock was not created. It remains source-on gated. The opt-in S3 IQS
+telemetry image is built (SHA-256
 `257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416`) and 13
-parser/receipt tests pass; physical COM27 telemetry is NOT-RUN. The
+parser/receipt tests pass; on COM27 it failed before capture at `esp_wifi_init`
+with `ESP_ERR_NO_MEM`. The telemetry-disabled image delivered 562,593 complex
+pairs over 4.5 s with zero observed framing/index gaps or device drops. This
+implicates added telemetry memory pressure, with the exact allocation still
+unlocalized. The
 probes-disabled candidate is not byte-identical to the frozen safe-RX image;
 the original image and receipt pinned by V4 remain unchanged. See the current
 [evidence record](../docs/EVIDENCE.md#s3-iqs-telemetry-build-and-frozen-v4-mock-rehearsal--2026-11-30).

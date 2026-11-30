@@ -54,24 +54,23 @@ index 58b5530..989ce64 100644
  }
 +#endif
 diff --git a/main/common/ring_capture.c b/main/common/ring_capture.c
-index 02d3887..5025fd4 100644
+index 02d3887..765865f 100644
 --- a/main/common/ring_capture.c
 +++ b/main/common/ring_capture.c
-@@ -270,6 +270,195 @@ static uint8_t txq[TXQ_SIZE];
+@@ -270,6 +270,193 @@ static uint8_t txq[TXQ_SIZE];
  static uint32_t txq_head, txq_tail; /* free-running byte counters */
  _Static_assert((TXQ_SIZE & (TXQ_SIZE - 1u)) == 0, "queue size");
  
 +#if CONFIG_IDF_TARGET_ESP32S3 && defined(S3_IQS_TELEMETRY)
-+#define IQS_TEL_MAX_RECORDS 1536u
-+#define IQS_TEL_MAGIC      "IQTEL1"
-+#define IQS_TEL_VERSION    1u
++#define IQS_TEL_MAX_RECORDS 1200u
++#define IQS_TEL_MAGIC      "IQTEL2"
++#define IQS_TEL_VERSION    2u
 +#define IQS_TEL_HEADER_LEN 136u
-+#define IQS_TEL_RECORD_LEN 16u
++#define IQS_TEL_RECORD_LEN 12u
 +
 +typedef struct __attribute__((packed)) {
 +    uint32_t enqueue_us_from_start;
 +    uint32_t sample_index;
-+    uint32_t frame_sequence;
 +    uint16_t queue_bytes_after;
 +    uint8_t enqueued;
 +    uint8_t reserved;
@@ -157,7 +156,7 @@ index 02d3887..5025fd4 100644
 +    histogram[bin]++;
 +}
 +
-+static IRAM_ATTR void iqs_tel_note_enqueue(bool pushed, uint32_t sequence, uint64_t sample_index) {
++static IRAM_ATTR void iqs_tel_note_enqueue(bool pushed, uint64_t sample_index) {
 +    if (!iqs_tel.active) return;
 +    if (pushed)
 +        iqs_tel.enqueued++;
@@ -182,7 +181,6 @@ index 02d3887..5025fd4 100644
 +    }
 +    event->enqueue_us_from_start = (uint32_t)offset_us;
 +    event->sample_index = (uint32_t)sample_index;
-+    event->frame_sequence = sequence;
 +    event->queue_bytes_after = (uint16_t)queued;
 +    event->enqueued = pushed ? 1u : 0u;
 +    event->reserved = 0;
@@ -253,7 +251,7 @@ index 02d3887..5025fd4 100644
  RING_HOT static bool txq_push(const void *data, size_t n) {
      if (TXQ_SIZE - (txq_head - txq_tail) < n) return false;
      const uint8_t *s = data;
-@@ -290,6 +479,9 @@ RING_HOT static void txq_pump(void) {
+@@ -290,6 +477,9 @@ RING_HOT static void txq_pump(void) {
      if (n > 64) n = 64;
      int written = ring_write(txq + off, n);
      if (written > 0) txq_tail += (uint32_t)written;
@@ -263,20 +261,20 @@ index 02d3887..5025fd4 100644
  }
  
  RING_HOT static bool host_input(void) {
-@@ -911,7 +1103,11 @@ IRAM_ATTR static void iqs_flush(void) {
+@@ -911,7 +1101,11 @@ IRAM_ATTR static void iqs_flush(void) {
      uint32_t len = sizeof(h) + iqs.fill;
      uint32_t crc = esp_rom_crc32_le(0, iqs.out, len);
      memcpy(iqs.out + len, &crc, 4);
 -    if (txq_push(iqs.out, len + 4)) {
 +    bool pushed = txq_push(iqs.out, len + 4);
 +#if defined(S3_IQS_TELEMETRY)
-+    iqs_tel_note_enqueue(pushed, iqs.frame, iqs.frame_index);
++    iqs_tel_note_enqueue(pushed, iqs.frame_index);
 +#endif
 +    if (pushed) {
          st.res->frames++;
          iqs.frame++;
          iqs.flags = 0;
-@@ -1544,6 +1740,19 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+@@ -1544,6 +1738,19 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
      const bool capture = cfg->mode == RING_MODE_CAPTURE;
  #if CONFIG_IDF_TARGET_ESP32S3
      const bool iq = cfg->mode == RING_MODE_IQ;
@@ -296,7 +294,7 @@ index 02d3887..5025fd4 100644
      if (iq) {
          unsigned d = cfg->iq_dec, l = 0;
          /* Validate before deriving log2: an unbounded shift loop never ends on Xtensa. */
-@@ -1717,6 +1926,13 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+@@ -1717,6 +1924,13 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
      uint64_t index = 0;
      unsigned b = 0;
      bool prepared = false;
@@ -310,7 +308,7 @@ index 02d3887..5025fd4 100644
  
      for (unsigned unit = 0;; unit++) {
          const unsigned next = (b + 1) % RING_BANKS;
-@@ -2032,4 +2248,7 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
+@@ -2032,4 +2246,7 @@ RING_HOT void ring_capture_run(const ring_config_t *cfg, ring_result_t *r) {
      /* Drain the queue with a deadline; the host may have stopped reading. */
      int64_t deadline = esp_timer_get_time() + 500000;
      while (txq_head != txq_tail && esp_timer_get_time() < deadline) txq_pump();

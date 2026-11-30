@@ -6,13 +6,13 @@ import struct
 import zlib
 
 HEADER = struct.Struct("<6sBBHHIIIIIIIHHIIIIIIHH16I")
-RECORD = struct.Struct("<IIIHBB")
-MAGIC = b"IQTEL1"
-VERSION = 1
+RECORD = struct.Struct("<IIHBB")
+MAGIC = b"IQTEL2"
+VERSION = 2
 HEADER_BYTES = 136
-RECORD_BYTES = 16
+RECORD_BYTES = 12
 QUEUE_CAPACITY_BYTES = 16_384
-MAX_RECORDS = 1_536
+MAX_RECORDS = 1_200
 FLAG_CAPTURE_OK = 1 << 0
 FLAG_OVERFLOW = 1 << 1
 FLAG_DRAIN_INCOMPLETE = 1 << 2
@@ -38,9 +38,9 @@ class TelemetryBlock:
 
 
 def parse_block(raw: bytes) -> TelemetryBlock:
-    """Validate the complete IQTEL1 block and return decoded records."""
+    """Validate an IQTEL2 block and reconstruct frame sequences."""
     if len(raw) < HEADER_BYTES:
-        raise ValueError(f"short IQTEL1 header: {len(raw)}/{HEADER_BYTES} bytes")
+        raise ValueError(f"short IQTEL2 header: {len(raw)}/{HEADER_BYTES} bytes")
     values = HEADER.unpack_from(raw)
     (
         magic,
@@ -68,56 +68,55 @@ def parse_block(raw: bytes) -> TelemetryBlock:
         *histograms,
     ) = values
     if magic != MAGIC or version != VERSION or header_bytes != HEADER_BYTES or record_bytes != RECORD_BYTES:
-        raise ValueError("unsupported IQTEL1 header identity or version")
+        raise ValueError("unsupported IQTEL2 header identity or version")
     if flags & ~KNOWN_FLAGS:
-        raise ValueError(f"unknown IQTEL1 flags: 0x{flags:04X}")
+        raise ValueError(f"unknown IQTEL2 flags: 0x{flags:04X}")
     if reserved0 or reserved1:
-        raise ValueError("IQTEL1 reserved header fields must be zero")
+        raise ValueError("IQTEL2 reserved header fields must be zero")
     if record_count > MAX_RECORDS or payload_bytes != record_count * RECORD_BYTES:
-        raise ValueError("IQTEL1 record count/payload length mismatch")
+        raise ValueError("IQTEL2 record count/payload length mismatch")
     if len(raw) != HEADER_BYTES + payload_bytes:
-        raise ValueError(f"IQTEL1 block length mismatch: {len(raw)} bytes")
+        raise ValueError(f"IQTEL2 block length mismatch: {len(raw)} bytes")
     if bool(flags & FLAG_DRAIN_INCOMPLETE) != bool(queue_remaining_bytes):
-        raise ValueError("IQTEL1 drain flag disagrees with queued-byte count")
+        raise ValueError("IQTEL2 drain flag disagrees with queued-byte count")
     if bool(flags & FLAG_CAPTURE_OK) == bool(flags & FLAG_CAPTURE_ERROR):
-        raise ValueError("IQTEL1 capture flags must identify exactly one capture disposition")
+        raise ValueError("IQTEL2 capture flags must identify exactly one capture disposition")
     if queue_high_water_bytes > QUEUE_CAPACITY_BYTES or queue_remaining_bytes > QUEUE_CAPACITY_BYTES:
-        raise ValueError("IQTEL1 queue statistic exceeds the fixed TX queue capacity")
+        raise ValueError("IQTEL2 queue statistic exceeds the fixed TX queue capacity")
     if accepted_bytes > accepted_write_calls * 64:
-        raise ValueError("IQTEL1 accepted-byte count exceeds the 64-byte pump bound")
+        raise ValueError("IQTEL2 accepted-byte count exceeds the 64-byte pump bound")
     if zero_write_attempts + accepted_write_calls != pump_nonempty_calls:
-        raise ValueError("IQTEL1 pump outcome counters do not reconcile")
+        raise ValueError("IQTEL2 pump outcome counters do not reconcile")
     if fifo_not_writable > zero_write_attempts or max_consecutive_zero_writes > zero_write_attempts:
-        raise ValueError("IQTEL1 zero-write counters do not reconcile")
+        raise ValueError("IQTEL2 zero-write counters do not reconcile")
     pump_histogram = histograms[:8]
     accepted_histogram = histograms[8:]
     if sum(pump_histogram) != max(0, pump_nonempty_calls - 1):
-        raise ValueError("IQTEL1 pump interval histogram count does not reconcile")
+        raise ValueError("IQTEL2 pump interval histogram count does not reconcile")
     if sum(accepted_histogram) != max(0, accepted_write_calls - 1):
-        raise ValueError("IQTEL1 accepted-write interval histogram count does not reconcile")
+        raise ValueError("IQTEL2 accepted-write interval histogram count does not reconcile")
 
     payload = raw[HEADER_BYTES:]
     actual_crc = zlib.crc32(payload) & 0xFFFFFFFF
     if actual_crc != payload_crc32:
-        raise ValueError(f"IQTEL1 payload CRC mismatch: {actual_crc:08X} != {payload_crc32:08X}")
+        raise ValueError(f"IQTEL2 payload CRC mismatch: {actual_crc:08X} != {payload_crc32:08X}")
     events = []
-    previous_time = previous_index = previous_sequence = None
+    previous_time = previous_index = None
+    derived_sequence = 0
     enqueued_events = dropped_events = 0
     for ordinal in range(record_count):
-        timestamp_us, sample_index, frame_sequence, queue_after, enqueued, reserved = RECORD.unpack_from(
+        timestamp_us, sample_index, queue_after, enqueued, reserved = RECORD.unpack_from(
             payload, ordinal * RECORD_BYTES
         )
         if reserved or enqueued not in (0, 1) or queue_after > QUEUE_CAPACITY_BYTES:
-            raise ValueError(f"invalid IQTEL1 event {ordinal}")
+            raise ValueError(f"invalid IQTEL2 event {ordinal}")
         if timestamp_us > total_elapsed_us:
-            raise ValueError(f"IQTEL1 event {ordinal} occurs after reported run end")
+            raise ValueError(f"IQTEL2 event {ordinal} occurs after reported run end")
         if previous_time is not None and timestamp_us < previous_time:
-            raise ValueError(f"IQTEL1 event timestamps move backward at event {ordinal}")
+            raise ValueError(f"IQTEL2 event timestamps move backward at event {ordinal}")
         if previous_index is not None and sample_index <= previous_index:
-            raise ValueError(f"IQTEL1 sample indices do not advance at event {ordinal}")
-        if previous_sequence is not None and frame_sequence < previous_sequence:
-            raise ValueError(f"IQTEL1 frame sequence moves backward at event {ordinal}")
-        previous_time, previous_index, previous_sequence = timestamp_us, sample_index, frame_sequence
+            raise ValueError(f"IQTEL2 sample indices do not advance at event {ordinal}")
+        previous_time, previous_index = timestamp_us, sample_index
         enqueued_events += enqueued
         dropped_events += 1 - enqueued
         events.append(
@@ -125,15 +124,16 @@ def parse_block(raw: bytes) -> TelemetryBlock:
                 "ordinal": ordinal,
                 "enqueue_us_from_start": timestamp_us,
                 "sample_index": sample_index,
-                "frame_sequence": frame_sequence,
+                "frame_sequence": derived_sequence,
                 "queue_bytes_after": queue_after,
                 "enqueued": bool(enqueued),
             }
         )
+        derived_sequence += enqueued
 
     overflow = bool(flags & FLAG_OVERFLOW)
     if not overflow and (enqueued_events != frames_enqueued or dropped_events != frames_dropped):
-        raise ValueError("IQTEL1 event outcomes do not reconcile with frame totals")
+        raise ValueError("IQTEL2 event outcomes do not reconcile with frame totals")
     header = {
         "magic": magic.decode("ascii"),
         "version": version,

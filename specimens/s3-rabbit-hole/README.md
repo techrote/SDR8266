@@ -109,14 +109,19 @@ profile accepts no parameters: it runs the established 16 MS/s internal ring,
 decimation 128, 8-bit I/Q output, 125 kcomplex-samples/s, for 4.5 seconds.
 There is no TX or GPIO command.
 
-The 24 KiB event buffer is allocated before `rx_radio_start()`. During IQS, the
+The original 19,336-byte event block was allocated from internal 8-bit-capable
+SRAM before `rx_radio_start()`. Its 1,200-record limit covers the observed
+1,099 frame events in the fixed 4.5-second profile with roughly 9% headroom.
+Ordinary safe-RX builds keep their original configuration. The revised IQTEL2
+candidate uses 12-byte records and a 14,536-byte block; the host reconstructs
+frame sequence from the count of prior successful enqueues. During IQS, the
 firmware records each frame enqueue attempt's device-relative microsecond time,
-sample index, sequence, queue occupancy and success/drop result. Core-0
+sample index, queue occupancy and success/drop result. Core-0
 telemetry records nonempty pump calls, accepted writes/bytes, zero-write runs,
 queue high-water, FIFO-not-writable checks, and logarithmic cycle-interval
 histograms. It does not log or send diagnostic data while IQS is active. After
 the IQS terminal report and bounded queue drain, the firmware shuts the radio
-down, then sends an `IQTEL1` block with a payload CRC, followed by `RXIDLE`.
+down, then sends an `IQTEL2` block with a payload CRC, followed by `RXIDLE`.
 Missing telemetry, record overflow, a bad CRC or an incomplete drain invalidates
 the telemetry result. The reader also logs each host serial read's size,
 monotonic interval and driver `in_waiting` values; those are host-observation
@@ -149,9 +154,63 @@ python specimens\s3-rabbit-hole\tools\run_rx_experiment.py `
 
 This command uses COM27 and hardware when explicitly run; no physical run is
 part of building or testing the parser. It writes the raw IQS stream, raw
-`IQTEL1` block, host read trace and a hash-linked JSON receipt. The counters
+`IQTEL2` block, host read trace and a hash-linked JSON receipt. On a telemetry
+failure it also records the device report, returned marker bytes, teardown
+acknowledgment, idle state and read trace before exiting. The counters
 can distinguish irregular enqueue timing or queue growth from regular
 peripheral FIFO acceptance followed by host read batching. They cannot separate
 USB endpoint, Windows buffering and Python scheduling without additional host
 USB tracing, and they do not establish RF sample-clock accuracy, calibrated
 frequency, sensitivity or absolute capture-to-host latency.
+
+The first physical telemetry-enabled image allocated a 24,712-byte block in
+internal SRAM and failed at `esp_wifi_init` with `ESP_ERR_NO_MEM` before IQS
+started. The telemetry-disabled 8-bit/125 ksample/s baseline then captured
+562,593 contiguous complex pairs for 4.5 seconds on COM27, confirming that the
+receiver profile itself still ran. The earlier IQTEL1 candidate trims only telemetry
+capacity from 1,536 to 1,200 records, saving 5,376 internal bytes while keeping
+the capture settings, record contents and internal IQ queue unchanged. Host
+parsing rejects blocks that exceed the same 1,200-record bound. This is a
+description of the earlier IQTEL1 build-level memory reduction. Its 2026-11-30
+COM27 retest did pass radio
+initialization, but returned before any IQS frame and did not produce a valid
+telemetry block. The retained host trace and empty I/Q file do not preserve the
+device's parsed IQSEND status detail; `IQTELERR` is consistent with the source
+fallback and bytes read, while the exact early setup failure remains unknown.
+COM27 was restored app-only to the known WiDAC image and radio-off status was
+reverified. The IQTEL2 candidate removes the redundant per-record sequence
+field to recover another 4,800 internal bytes while keeping 1,200 records; it
+reduces the block to 14,536 bytes. It built with the pinned ESP-IDF 5.5.5
+compatibility toolchain as a 663,968-byte app image, SHA-256
+`4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D`; see
+the [build receipt](artifacts/iqs-telemetry-v2-build-receipt.json) and
+[image](artifacts/esp-sdr-s3-iqs-telemetry-v2-0.1.0.bin). This v2 image has
+been physically run on COM27. Radio initialization passed, then the IQS
+command returned status 1 / detail 4 (`RING_FAIL_ARG` / failed `fir_setup`),
+with zero elapsed capture time, frames or samples. The runner captured the
+exact `IQTELERR\n` response and confirmed `RXIDLE` plus radio-off SAFEINFO.
+COM27 was restored app-only to the known WiDAC image and reverified radio-off.
+See the [attempt receipt](../../evidence/physical/auxiliary/s3-iqs-telemetry/run-20261130T1116Z-iqtel2/com27-iqtel2-fir-setup-failure-attempt.json).
+This confirms the telemetry buffer reduction solved the earlier init failure
+but still leaves insufficient internal memory for IQS FIR setup. A dynamic
+PSRAM allocation is the next *unbuilt* alternative. In the pinned IDF, an
+explicit `MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT` allocation should keep this
+14,536-byte telemetry block out of internal SRAM while leaving the FIR and IQS
+buffers internal. The handler already allocates telemetry before radio start
+and returns an error if that allocation fails. This is a proposed path, not a
+measured outcome.
+
+An alternative attempt enabled octal PSRAM and placed the full event buffer
+there. The app did not link: the ESP-IDF configuration moved `_bss_end` to
+`0x3fcb1360`, past the receiver's fixed RF-ring start at `0x3fcb0000` by
+`0x1360`, failing the linker guard. Dynamic allocation may avoid placing the
+telemetry array in static BSS, but the new link map must still pass all three
+S3 layout guards. The supplied module has only package-reported 2 MiB PSRAM;
+its working bus mode and usable capacity have not been independently
+established. The failed candidate selected octal mode, so do not reuse that
+setting by assumption. First build a small startup probe for PSRAM detection,
+capability-heap availability and full-block write/read/CRC. Keep external BSS
+placement disabled, use no internal fallback or DMA capability, test a forced
+allocation failure before RX start, and audit the capture hot path: ESP-IDF
+documents that PSRAM accesses fault while flash cache is disabled. No dynamic
+PSRAM firmware has been built or flashed.

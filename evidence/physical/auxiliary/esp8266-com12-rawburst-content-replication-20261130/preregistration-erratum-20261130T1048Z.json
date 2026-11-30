@@ -1,0 +1,10 @@
+{
+  "schema": "sdr8266-com12-phase-slope-preregistration-erratum/1",
+  "created_utc": "2026-11-30T10:48:00Z",
+  "parent_preregistration": "preregistration-com12-phase-slope-20261130T1039Z.json",
+  "parent_sha256": "9710C51DCAD209F54419A34AA56E46B93B83E4CA3E639A19E1E3DCE593B66F45",
+  "correction": "The preregistration's prior_comparator field incorrectly identified the historical TX source firmware as 0.1.18. Its hash-linked original capture receipt shows Board A / COM21 rawburst RX 0.1.1 at 80 MHz and Board B / COM24 TX 0.1.16 at 80 MHz. The current COM12 run used Board C rawburst 0.1.5 at 160 MHz / 460800 baud and Board B TX 0.1.18.",
+  "effect_on_protocol_or_gate": "None. The current device profiles, source-offset order, numerical analysis, thresholds, and captured-data set are unchanged. The exact firmware differences are now explicit, and the result must be described as an independent pairing screen rather than a same-image replication.",
+  "historical_source_evidence": "evidence/physical/rx/rawburst-rxlo-offset-20261129T1825Z/rawburst-rxlo-scan-01-tx-minus12.cap20.capture.json",
+  "current_source_evidence": "evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/rawburst-rxlo-scan-01-tx-minus12.cap20.capture.json"
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "ordinal": 0,
+    "phase": "rx-active",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 17,
+    "start_ns": 570740164558600,
+    "end_ns": 570740233467200,
+    "in_waiting_before": 0,
+    "in_waiting_after": 28
+  },
+  {
+    "ordinal": 1,
+    "phase": "iqs-configuration",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 28,
+    "start_ns": 570740233499000,
+    "end_ns": 570740233917500,
+    "in_waiting_before": 28,
+    "in_waiting_after": 31
+  },
+  {
+    "ordinal": 2,
+    "phase": "iqs-frame-prefix-or-terminal",
+    "method": "read",
+    "requested_bytes": 4,
+    "returned_bytes": 4,
+    "start_ns": 570740234497200,
+    "end_ns": 570740234566300,
+    "in_waiting_before": 31,
+    "in_waiting_after": 27
+  },
+  {
+    "ordinal": 3,
+    "phase": "iqsend-terminal",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 27,
+    "start_ns": 570740234588700,
+    "end_ns": 570740234966100,
+    "in_waiting_before": 27,
+    "in_waiting_after": 0
+  },
+  {
+    "ordinal": 4,
+    "phase": "telemetry-header",
+    "method": "read",
+    "requested_bytes": 6,
+    "returned_bytes": 6,
+    "start_ns": 570740235065400,
+    "end_ns": 570740236133100,
+    "in_waiting_before": 0,
+    "in_waiting_after": 3
+  },
+  {
+    "ordinal": 5,
+    "phase": "telemetry-header",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 3,
+    "start_ns": 570740236178700,
+    "end_ns": 570740236232700,
+    "in_waiting_before": 10,
+    "in_waiting_after": 7
+  }
+]

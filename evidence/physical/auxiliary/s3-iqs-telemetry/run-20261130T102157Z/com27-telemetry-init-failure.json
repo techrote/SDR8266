@@ -1,0 +1,28 @@
+{
+  "schema": "s3-rabbit-hole-iqs-telemetry-attempt/1",
+  "created_utc": "2026-11-30T10:21:57Z",
+  "result": "FAIL_BEFORE_CAPTURE",
+  "port": "COM27",
+  "chip": "ESP32-S3 revision 0.2",
+  "firmware": {
+    "profile": "esp32s3",
+    "source_revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty",
+    "telemetry_enabled": true,
+    "app_image_bytes": 664000,
+    "app_image_sha256": "257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416"
+  },
+  "host_tool": "specimens/s3-rabbit-hole/tools/run_rx_experiment.py --iqs-telemetry",
+  "device_reply": "ERR rx_init stage=2 code=257",
+  "failed_stage": "esp_wifi_init",
+  "error_interpretation": "ESP_ERR_NO_MEM (0x101) in the locally pinned ESP-IDF 5.5.5 headers",
+  "capture": {
+    "iqs_command_issued": false,
+    "frames_received": 0,
+    "iqs_artifact_written": false,
+    "telemetry_block_received": false
+  },
+  "post_attempt_status": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+  "rf_transmission": "none",
+  "interpretation": "The telemetry-enabled image failed before IQS acquisition. The telemetry-disabled candidate subsequently completed a separate 4.5 s receive capture on the same board. This associates the failure with the added telemetry memory pressure, but the exact allocator state and causal allocation were not instrumented.",
+  "calibration": "none; no RF level, frequency, bandwidth or sensitivity claim"
+}

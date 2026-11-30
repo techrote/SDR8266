@@ -1,0 +1,6 @@
+{
+  "stage": "after_malformed_telemetry_marker",
+  "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+  "startup_prefix_discarded": false,
+  "result": "PASS"
+}

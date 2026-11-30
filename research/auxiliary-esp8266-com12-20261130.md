@@ -149,3 +149,36 @@ COM12 finished on the 460800-baud 0.1.5 profile, with radio off. The full
 [run-order receipt](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
 and [physical artifacts](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/)
 retain each capture and status receipt.
+
+## Board C rawburst sample-content phase-slope screen — 2026-11-30
+
+COM12 / Board C was independently reidentified as ESP8266EX / 4 MiB,
+rawburst 0.1.5, 160 MHz, 460800 baud 8N1, radio off. COM24 / Board B was
+reidentified as TX 0.1.18, centered and radio off. COM21 / Board A was not
+opened. The preregistered [14-capture protocol](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-com12-phase-slope-20261130T1039Z.json)
+held the requested receiver offset at +12 and repeated each of seven TX PLL
+settings twice in an interleaved order. Every 2,048-sample CAP20 record passed
+count, CRC, hash, guard and radio-off checks. All fourteen source controls
+passed the live gate query, 30 ms bound, TX stop, center restoration and
+shutdown readbacks. COM12 and COM24 independently reported radio off after
+the run.
+
+The predeclared sample-domain gate **PASSes**: minimum lag-one coherence is
+0.99636, group-median slopes are strictly increasing over the ordered TX
+settings, and fitted R² is 0.95485 against the 0.95 threshold. This is one
+independent pairing screen, not a fully matched image replication: COM12 uses
+0.1.5 / 160 MHz / 460800 baud and COM24 TX 0.1.18, whereas the historical
+positive COM21 run used RX 0.1.1 / 80 MHz and TX 0.1.16 / 80 MHz. The
+preregistration's source-version typo is recorded in a separate
+[erratum](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-erratum-20261130T1048Z.json);
+the frozen preregistration was not rewritten.
+
+The [raw capture set and run receipt](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/)
+and hash-validating [analysis](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/scan-analysis.json)
+retain all fourteen inputs. The first offline analyzer invocation stopped
+before analyzing data because its target-version allowlist omitted 0.1.5;
+the [compatibility amendment](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/analysis-compatibility-amendment-20261130T104216Z.json)
+records that only the allowlist changed. The numerical method and thresholds
+are unchanged. The requested PLL units and 40 MS/s conversion remain
+uncalibrated; this result does not establish absolute RF frequency, power,
+sensitivity, bandwidth or compliance.

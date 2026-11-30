@@ -1,0 +1,30 @@
+{
+  "schema": "s3-rabbit-hole-wifi-preflight/1",
+  "created_utc": "2026-11-30T10:52:39Z",
+  "port": "COM27",
+  "result": "PASS",
+  "read_only": true,
+  "transport": "native USB Serial/JTAG; DTR/RTS low",
+  "rf_activity": "none; radio remained uninitialized",
+  "startup_console_bytes_drained": 0,
+  "console_lines_skipped_after_command": 0,
+  "info": {
+    "profile": "s3-metal-snapshot",
+    "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+    "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+    "sdk": "v5.5.5",
+    "sdk_sha": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "backend_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+    "chip_revision": 2,
+    "cpu_mhz": 240,
+    "init_mode": "none",
+    "initialization_attempted": false,
+    "initialized": false,
+    "direct_rx_enabled": false,
+    "wifi_driver_initialized": false,
+    "nvs_enabled": false,
+    "rx_ready": false,
+    "transfer_failures": 0,
+    "continuous_capture": false
+  }
+}

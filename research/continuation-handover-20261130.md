@@ -1,0 +1,86 @@
+# SDR8266 campaign handover — 2026-11-30 11:30 UTC
+
+This is a deliberate stop point after closing the current COM12/S3 telemetry
+round and running the repository's host suite. Continue only after the owner
+resumes the campaign.
+
+## Specimen inventory and naming
+
+The inventory is **three ESP8266 boards, two ESP32-S3 boards, and one hybrid
+RP2040/Pico clone with an ESP8285N08**. COM27 is the second S3. Do not call any
+ESP8266 a third S3. USB port names remain locators, not permanent identities.
+
+## Work closed in this increment
+
+- The COM12 rawburst 0.1.5 matched-baud screen measured a 2.444x median
+  end-to-end payload-rate increase between the 115200 and 460800 baud host
+  profiles. The metric includes the tested capture path and is not pure UART
+  goodput; sample contents were not interpreted. The separate 14-capture
+  COM12-versus-COM24 phase-slope screen passed its sample-domain gate
+  (minimum lag-one coherence 0.99636, R² 0.95485 against a 0.95 threshold).
+  This is one independent pairing screen, not calibrated RF characterization
+  or matched image replication.
+- COM27's IQTEL2 receive telemetry image (663,968 bytes,
+  SHA-256 `4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D`)
+  initialized the receiver, then failed before acquisition in `fir_setup`:
+  status 1 / detail 4, zero elapsed capture time, frames and sample pairs.
+  The host preserved exact `IQTELERR\n`, the `RXIDLE` acknowledgment and
+  radio-off readback. This identifies the immediate failure; it does not prove
+  that telemetry storage is the only memory pressure source.
+- COM27 was restored app-only to the known WiDAC `s3-metal-snapshot` image,
+  write-verified, and read-only status confirmed radio initialization was not
+  attempted and RX was disabled. See
+  [post-restore status](../evidence/physical/auxiliary/s3-iqs-telemetry/com27-v2-post-restore-metal-status-20261130T1118Z.json).
+- The full repository `unittest` suite passed: 470 tests in 62.213 seconds
+  under Python 3.13.16. The targeted Python compile check and `git diff
+  --check` passed. The `pytest` module is not installed; no package was added.
+  The IQTEL2 image hash matches its build receipt. The full test run was
+  software-only; no transmitter was enabled in this closure round.
+
+See the [COM12 matched-rate evidence](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
+[COM12 phase-slope result](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/scan-analysis.json),
+[COM27 IQTEL2 failure and restoration receipt](../evidence/physical/auxiliary/s3-iqs-telemetry/run-20261130T1116Z-iqtel2/com27-iqtel2-fir-setup-failure-attempt.json),
+and [IQTEL2 build receipt](../specimens/s3-rabbit-hole/artifacts/iqs-telemetry-v2-build-receipt.json).
+
+## Current known device state
+
+- COM27: restored WiDAC `s3-metal-snapshot`; radio uninitialized/off and RX
+  disabled at the verified 11:18 UTC status check.
+- COM12: last recorded as radio-off after its receive characterization.
+- COM24: last recorded with its bounded source stopped and radio off.
+- COM16 was absent from the 10:33 UTC enumeration used by the V4 gate attempt;
+  that attempt did not open either COM16 or COM24. No COM16 work was part of
+  the COM27 telemetry round.
+- COM21 was not touched or rechecked in this round.
+
+The three ESP8266s, both S3s and the RP2040/ESP8285 specimen remain separate
+hardware families with separate firmware and flash assumptions.
+
+## Next queued technical direction — not started
+
+An explicit PSRAM-only allocation for the 14,536-byte IQTEL2 block is the best
+next candidate for recovering internal memory before FIR setup. It must use
+`MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT` without internal fallback or DMA
+capability; the IQS and FIR working buffers stay internal. The receiver
+currently allocates telemetry before radio start and already returns a
+pre-start error if allocation fails.
+
+Do not reuse the previous octal mode by assumption. The hardware records report
+2 MiB PSRAM but do not establish the bus mode or usable capacity. The prior
+octal PSRAM build failed the fixed S3 linker guard with `_bss_end=0x3fcb1360`
+past the RF ring at `0x3fcb0000`; a dynamic allocation may remove the event
+array from static placement, but the next link map must prove all guards pass.
+Keep external BSS placement disabled. Before another radio run, build a small
+boot probe, establish the actual PSRAM mode/capability heap, check a full-buffer
+write/read/CRC, exercise an allocation-failure path before RX, and verify no
+PSRAM access can overlap a cache-disabled path. ESP-IDF documents that PSRAM
+access is unavailable while flash cache is disabled ([ESP-IDF 5.5 S3 external
+RAM guide](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/external-ram.html)).
+No dynamic-PSRAM candidate has been built or flashed.
+
+## Delivery state
+
+The current branch is `campaign/initial-implementation`; PR #16 remains open
+and Draft/HOLD. The current changes have not been merged. The principal issue
+and receive/comparison milestone issues should point to this handover after the
+branch update. No automatic merge is permitted.

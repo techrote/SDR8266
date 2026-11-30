@@ -42,11 +42,11 @@ try {
     Remove-Item -LiteralPath $actualPatch -Force -ErrorAction SilentlyContinue
 }
 if (-not $ArtifactPath) {
-    if ($EnableIqsTelemetry) { $ArtifactPath = Join-Path $PSScriptRoot 'artifacts/esp-sdr-s3-iqs-telemetry-0.1.0.bin' }
+    if ($EnableIqsTelemetry) { $ArtifactPath = Join-Path $PSScriptRoot 'artifacts/esp-sdr-s3-iqs-telemetry-v2-0.1.0.bin' }
     else { $ArtifactPath = Join-Path $PSScriptRoot 'artifacts/esp-sdr-s3-safe-rx-0.1.0.bin' }
 }
 if (-not $ReceiptPath) {
-    if ($EnableIqsTelemetry) { $ReceiptPath = Join-Path $PSScriptRoot 'artifacts/iqs-telemetry-build-receipt.json' }
+    if ($EnableIqsTelemetry) { $ReceiptPath = Join-Path $PSScriptRoot 'artifacts/iqs-telemetry-v2-build-receipt.json' }
     else { $ReceiptPath = Join-Path $PSScriptRoot 'artifacts/build-receipt.json' }
 }
 $artifactDirectory = Split-Path -Parent $ArtifactPath
@@ -109,6 +109,9 @@ $record = [ordered]@{
     application_offset = '0x10000'
     probes_enabled = $enabledFeatures
     features = $enabledFeatures
+    telemetry_profile = $(if ($EnableIqsTelemetry) {
+        [ordered]@{ protocol_version = 2; capture_ms = 4500; expected_sample_rate_complex_hz = 125000; max_records = 1200; record_bytes = 12; buffer_bytes = 14536 }
+    } else { $null })
     diagnostic_command = $(if ($EnableIqsTelemetry) { 'RX IQSTEL' } else { $null })
     artifact = [System.IO.Path]::GetFileName($ArtifactPath)
     bytes = (Get-Item -LiteralPath $ArtifactPath).Length

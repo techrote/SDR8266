@@ -30,7 +30,7 @@ def _pack_cap20(iq: np.ndarray) -> bytes:
 
 
 def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray,
-                     receiver_offset: int = 0) -> Path:
+                     receiver_offset: int = 0, version: str = "0.1.1") -> Path:
     payload_path = root / f"{name}.cap20"
     payload = _pack_cap20(iq)
     payload_path.write_bytes(payload)
@@ -54,7 +54,7 @@ def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray,
     receipt = {
         "result": "PASS",
         "claim_class": "PHYSICAL-FINITE-RAWBURST",
-        "device": {"firmware": "sdr8266-rawburst", "version": "0.1.1", "chip": "ESP8266EX"},
+        "device": {"firmware": "sdr8266-rawburst", "version": version, "chip": "ESP8266EX"},
         "source_pll_offset_units_requested": offset,
         "receiver_pll_offset_units_requested": receiver_offset,
         "receiver_pll_offset_hardware_readback": False,
@@ -204,6 +204,29 @@ class RawBurstOffsetTests(unittest.TestCase):
                 expected_source_offsets_units=offsets)
             self.assertEqual(report["result"], "PASS")
             self.assertTrue(report["offset_fit"]["monotonic_decreasing"])
+
+    def test_nonzero_receiver_lo_scan_accepts_rawburst_015_receipts(self) -> None:
+        sample_rate = 40_000_000.0
+        samples = np.arange(2048)
+        rx_offset = 12
+        offsets = (-12, -9, -6, -3, 0, 3, 6)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipts = []
+            for offset in offsets:
+                cycles = 0.0016 + (offset - rx_offset) * 976.5625 / sample_rate
+                for repeat in range(2):
+                    iq = 0.55 * np.exp(2j * np.pi * cycles * samples) + (0.2 + 0.12j)
+                    receipts.append(_capture_receipt(
+                        root, f"rawburst-015-{offset}-{repeat}", offset, iq,
+                        rx_offset, version="0.1.5"))
+            report = analyze_receiver_lo_offset_scan(
+                receipts, sample_rate,
+                expected_receiver_offset_units=rx_offset,
+                expected_source_offsets_units=offsets)
+        self.assertEqual(report["result"], "PASS")
+        self.assertTrue(report["offset_fit"]["monotonic_increasing"])
+        self.assertFalse(report["captures"][0]["relative_offset_hz_is_calibrated"])
 
     def test_nonzero_receiver_lo_scan_rejects_near_dc_and_mixed_rx_offset(self) -> None:
         sample_rate = 40_000_000.0

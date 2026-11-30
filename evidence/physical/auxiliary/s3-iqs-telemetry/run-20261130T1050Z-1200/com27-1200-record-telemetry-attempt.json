@@ -1,0 +1,60 @@
+{
+  "schema": "s3-iqs-telemetry-physical-attempt/1",
+  "result": "FAIL",
+  "started_utc": "2026-11-30T10:50Z (directory timestamp; exact command timestamp not persisted)",
+  "specimen": {
+    "port": "COM27",
+    "family": "ESP32-S3",
+    "board_role": "second of two known S3 boards"
+  },
+  "app_image_sha256": "3DF43E3195E7DA02A5C24BB5447FF00A833D8E2771D511744CE92B11F72999EC",
+  "command": "RX IQSTEL",
+  "profile": {
+    "input_rate_hz": 16000000,
+    "decimation": 128,
+    "output_rate_complex_hz_nominal": 125000,
+    "component_bits": 8,
+    "duration_ms": 4500,
+    "center_mhz": 2412
+  },
+  "device_start": {
+    "rxactive_reply": "observed",
+    "inference": "RXACTIVE is emitted only after rx_radio_start succeeds, so Wi-Fi initialization passed for this image"
+  },
+  "stream": {
+    "frames_saved": 0,
+    "samples_saved": 0,
+    "iq_artifact": "com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+    "iq_artifact_bytes": 0,
+    "iq_artifact_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  "telemetry": {
+    "marker_read_hex": "495154454c45",
+    "marker_text": "IQTELE",
+    "following_line_text": "RR",
+    "combined_reply_inferred": "IQTELERR",
+    "valid_block_received": false,
+    "exact_IQSEND_report_text": "not preserved by the runner"
+  },
+  "host_trace": {
+    "artifact": "com27-iqs-telemetry-host-reads.json",
+    "bytes": 1620,
+    "sha256": "EBEE1873AD5B7CA4AC49B09F00E04CAE542760BA97F3A9D9D15CBAF5A33652C0",
+    "observation": "six-byte prefix read and three-byte line read are consistent with the IQTELERR fallback; not a raw byte transcript"
+  },
+  "post_failure_radio_status": {
+    "artifact": "com27-post-failure-safeinfo.json",
+    "sha256": "FFD7ED8E4ED77B112444C4C28B88EA3E4A1370D3E9ABAC488D1CB50A13FAE18C",
+    "result": "PASS radio off, Wi-Fi uninitialized, RX not ready"
+  },
+  "restoration": {
+    "image": "known WiDAC s3-metal-snapshot",
+    "app_image_sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+    "app_only_write_verified": true,
+    "radio_off_status_receipt": "../com27-post-restore-metal-status-20261130T1051Z.json"
+  },
+  "transmission": "none; receive-only command",
+  "interpretation": "The 1200-record telemetry image passed RX radio initialization but returned before any IQS frame or valid telemetry block. Likely an early ring/IQS setup failure after Wi-Fi init; the exact IQSEND status/detail was not saved. The firmware result accessor also rejects unfinalized or undrained telemetry, so cause is not established.",
+  "preflight_receipt": "../com27-preflight-status-20261130T1049Z.json",
+  "build_receipt": "specimens/s3-rabbit-hole/artifacts/iqs-telemetry-1200-record-build-receipt-20261130.json"
+}

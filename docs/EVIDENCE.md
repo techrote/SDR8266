@@ -657,8 +657,19 @@ The opt-in `S3_IQS_TELEMETRY` diagnostic image was built against the pinned
 ESP-SDR/ESP-DSP sources and local ESP-IDF 5.5.5 compatibility toolchain. The
 image is 664,000 bytes, SHA-256
 `257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416`; 13
-parser/receipt tests pass. This is build and host-parser evidence only:
-physical COM27 telemetry is **NOT-RUN**. The probes-disabled candidate is
+parser/receipt tests pass. The telemetry-enabled image was then run on COM27
+but failed before IQS acquisition: `ERR rx_init stage=2 code=257`, mapped to
+`esp_wifi_init` / `ESP_ERR_NO_MEM` (`0x101`) by the pinned local ESP-IDF
+headers. No IQS frame or telemetry block was sent. A fresh SAFEINFO probe
+reported radio off, and a separate telemetry-disabled run on COM27 then
+captured 4.5 s of 8-bit complex IQS at nominal 125 ksample/s: 1,099 frames,
+562,593 complex pairs, zero CRC/sequence/sample-index gaps or drop flags,
+zero device drops, and 248.8 kB/s host payload goodput. Its [experiment
+receipt](../evidence/physical/auxiliary/s3-iqs-telemetry/disabled-baseline-20261130T102526Z/com27-iqs-baud2000000-experiment.json)
+and [raw IQS](../evidence/physical/auxiliary/s3-iqs-telemetry/disabled-baseline-20261130T102526Z/com27-iqs-8b_125ksps_baud2000000.iqs)
+are retained. The [telemetry failure receipt](../evidence/physical/auxiliary/s3-iqs-telemetry/run-20261130T102157Z/com27-telemetry-init-failure.json)
+records the error; added telemetry memory pressure is implicated but the
+exact allocator failure was not instrumented. The probes-disabled candidate is
 662,000 bytes (SHA-256
 `F0F7605CD1BD533C31F2A6E684C526DDDA891C60C31BF1EF26E6CD7CECE926C2`) and is
 not byte-identical to the frozen safe-RX image at 661,968 bytes (first
@@ -675,11 +686,60 @@ preregistration SHA-256 is
 schema-v3 offline mock rehearsal passed with SHA-256
 `DFEA54B0D8D599A079C5E925BB2953E376624CD217CA780864D8395B39C0117E`.
 Forty focused tests pass. The active-disconnect deadline, reconnect and
-verified-off path is source-backed but simulated in the mock. Physical V4 is
-**NOT-RUN**; the fixed run-lock/admission receipt has not been produced. These
-results do not change V3's **INCONCLUSIVE** disposition or authorize a V3
-retry. See the [frozen plan](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json)
+verified-off path is source-backed but simulated in the mock. A physical V4
+attempt was **BLOCKED before opening either port** because COM16 was absent.
+No randomization or run lock was created, and the runner wrote zero source
+START commands. A later read-only COM24 TX status probe verified its radio off.
+See the [execution gate failure](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-v4-20261130T101613Z/execution-gate-failure.json),
+[COM24 status recheck](../evidence/physical/auxiliary/esp8266-com12-matched-rawburst-015-source-off-20261130/preflight-recheck-com24.json),
+[frozen plan](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json)
 and [mock rehearsal](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/offline-mock-rehearsal-v4.json).
+The plan remains source-on gated until COM16 is present; these results do not
+change V3's **INCONCLUSIVE** disposition or authorize a V3 retry.
+
+## COM27 reduced-buffer telemetry retry — 2026-11-30 10:50 UTC
+
+The app-only 1,200-record telemetry image (SHA-256
+`3DF43E3195E7DA02A5C24BB5447FF00A833D8E2771D511744CE92B11F72999EC`)
+passed COM27 Wi-Fi initialization: the bounded command received
+`RXACTIVE bounded`. It then returned an IQSEND terminal before any IQS frame;
+the raw `.iqs` artifact is zero bytes. The host error contained a six-byte
+`IQTELE` prefix and following `RR` line. Together these match the firmware's
+`IQTELERR` fallback, but the terminal bytes were not retained as a raw
+transcript and the parsed IQSEND status/detail was not saved. The physical
+attempt therefore **FAILS** to produce I/Q or telemetry, while the precise
+post-initialization failure remains unknown. Low internal memory during IQS
+buffer/FIR setup is a source-informed hypothesis, not a measured cause.
+
+The [attempt receipt](../evidence/physical/auxiliary/s3-iqs-telemetry/run-20261130T1050Z-1200/com27-1200-record-telemetry-attempt.json)
+links the candidate image, empty capture, 1,620-byte host read trace and a
+post-failure SAFEINFO result showing radio off, Wi-Fi uninitialized and RX not
+ready. COM27 was restored with a verified app-only write to the known WiDAC
+image; its subsequent [metal status](../evidence/physical/auxiliary/s3-iqs-telemetry/com27-post-restore-metal-status-20261130T1051Z.json)
+confirms the expected image and radio-off state. The command was receive-only;
+no transmission occurred.
+
+The host runner now records a device failure report and verifies the idle
+reply before exiting on this protocol error. The IQTEL2 candidate removes the
+per-record sequence field, reconstructing sequence from accepted enqueue
+counts and reducing the 1,200-record block from 19,336 to 14,536 bytes. It
+built against ESP-IDF 5.5.5 as a 663,968-byte image, SHA-256
+`4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D`; see
+the [build receipt](../specimens/s3-rabbit-hole/artifacts/iqs-telemetry-v2-build-receipt.json)
+and [app image](../specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-iqs-telemetry-v2-0.1.0.bin).
+On COM27 this v2 image passed radio initialization, then failed before capture
+at `ring_capture_run` FIR setup: device status 1 / detail 4, zero units/pairs,
+zero elapsed time, and no I/Q or telemetry block. This maps to the explicit
+`fir_setup(d)` failure branch in the pinned source. The host preserved the
+device report, exact `IQTELERR\n` bytes, `RXIDLE` teardown and SAFEINFO radio-off
+check in the [host failure receipt](../evidence/physical/auxiliary/s3-iqs-telemetry/run-20261130T1116Z-iqtel2/com27-iqs-telemetry-host-failure.json).
+The [attempt receipt](../evidence/physical/auxiliary/s3-iqs-telemetry/run-20261130T1116Z-iqtel2/com27-iqtel2-fir-setup-failure-attempt.json)
+links its build, flash, capture, trace and recovery evidence. COM27 was restored
+app-only to the known WiDAC image and its radio-off state was reverified
+([restore status](../evidence/physical/auxiliary/s3-iqs-telemetry/com27-v2-post-restore-metal-status-20261130T1118Z.json)).
+The earlier 1,536-record `ESP_ERR_NO_MEM` result, v1 early IQS failure, v2 FIR
+setup failure, and telemetry-disabled 4.5-second capture remain separate
+observations.
 
 ## COM12 ESP8266 source-off CAP20 transport check — 2026-11-30
 
@@ -745,3 +805,56 @@ are recorded in the [installation receipt](../evidence/physical/auxiliary/esp826
 The six capture receipt hashes are bound by the [run-order receipt](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json)
 and revalidated by the [analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json).
 COM12 finished on the 460800-baud rawburst 0.1.5 profile with radio off.
+
+## COM12 rawburst sample-content phase-slope screen — 2026-11-30
+
+Board C / COM12 was identified as ESP8266EX / 4 MiB, rawburst 0.1.5,
+160 MHz, 460800 baud 8N1, radio off. Board B / COM24 was TX 0.1.18,
+centered, radio off. Board A / COM21 was not opened. The frozen
+[preregistration](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-com12-phase-slope-20261130T1039Z.json)
+specified receiver PLL request +12 and the same seven TX offsets, two repeats
+per setting, and analysis thresholds as the earlier COM21 screen. The
+historical comparator is identified more precisely in the separate
+[preregistration erratum](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-erratum-20261130T1048Z.json):
+it used RX 0.1.1 / 80 MHz and TX 0.1.16, while this run used RX 0.1.5 /
+160 MHz / 460800 baud and TX 0.1.18. The plans and source profiles are not
+fully matched.
+
+All fourteen 2,048-sample CAP20 captures passed count, CRC, SHA-256, guard,
+overrun/unwritten and receiver radio-off checks. Every 30 ms source pulse
+passed the live gate query, stop, TX center-restore and shutdown checks. The
+predeclared phase-slope gate **PASSes**: minimum lag-one coherence 0.99636,
+strictly increasing group medians and R² 0.95485 against a 0.95 threshold.
+This is one independent Board C pairing result, not calibrated RF frequency
+or a cross-session repeatability claim.
+
+The [capture run](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/scan-run.json),
+[hash-validating analysis](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/scan-analysis.json),
+[COM12 postflight](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/postflight-com12.json)
+and [COM24 postflight](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/postflight-com24.json)
+are retained with all raw records. The first analysis invocation rejected
+version 0.1.5 before reading sample data; the
+[pre-analysis amendment](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/analysis-compatibility-amendment-20261130T104216Z.json)
+records the identity-allowlist-only change. The decoder, numeric estimator
+and gates were unchanged. Requested PLL values and 40 MS/s remain uncalibrated;
+the result says nothing about absolute RF frequency, power, sensitivity,
+bandwidth or compliance. See the [COM12 research journal](../research/auxiliary-esp8266-com12-20261130.md)
+and [RX physical report](RX-PHYSICAL-TEST.md).
+
+## Continuation close and PSRAM gate — 2026-11-30
+
+The repository's offline `unittest` suite completed **470/470 PASS** on
+Windows/Python 3.13.16. The targeted compile check and `git diff --check` also
+passed. `pytest` is not installed in the active environment; it was not added.
+The v2 app image SHA-256 matches its build receipt. The machine-readable check
+is [host-suite-handover-20261130.json](../evidence/offline/host-suite-handover-20261130.json).
+
+The specimen inventory is three ESP8266 boards, two ESP32-S3 boards and one
+RP2040/Pico clone with an ESP8285N08. The COM27 IQTEL2 receiver experiment ended
+at FIR setup with status 1/detail 4 before acquisition; the exact response and
+successful radio-off restoration are recorded above. A dynamic PSRAM-only
+telemetry allocation remains unbuilt. The prior octal-mode PSRAM candidate
+failed the fixed linker guard, and the supplied S3's PSRAM bus mode and usable
+capacity have not been established. Do not treat this candidate as qualified;
+the staged next steps and stop point are in the
+[campaign handover](../research/continuation-handover-20261130.md).

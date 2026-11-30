@@ -781,12 +781,14 @@ The RF gate was not observed at the exact internal acquisition instant, host/
 USB queue delay is unmeasured, and the source's requested power setting is not
 calibrated.
 
-Board A was restored with esptool hash verification to the known rawburst
-0.1.3 image and reports 80 MHz, safe map and radio off. Board C remains on the
-verified rawburst 0.1.4 image at 160 MHz with radio off. Board B remains on TX
-0.1.18; its final INFO, shutdown and tone-gate readbacks report radio off and
-`TG 0 0 0 0`. No persistent flash backup or unique chip identifier is included
-in the public evidence.
+At the end of the earlier clock-scaling comparison, Board A had been restored
+to rawburst 0.1.3 / 80 MHz and Board C was on rawburst 0.1.4 / 160 MHz. The
+subsequent COM12 transport campaign installed rawburst 0.1.5 / 160 MHz at
+460800 baud. After the COM12 sample-content screen below, Board C / COM12
+reports rawburst 0.1.5 radio off; Board B / COM24 reports TX 0.1.18 centered
+with shutdown checks and radio off. Board A / COM21 was not opened by that
+screen. No persistent flash backup or unique chip identifier is included in
+the public evidence.
 
 Board A evidence: [pre-registration](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-preregistration-20261130.json),
 [clock-calibration plan](../evidence/physical/rx/rawburst-ccount-board-a-160mhz-preregistration-20261130.json),
@@ -805,6 +807,38 @@ Board C evidence: [pre-registration](../evidence/physical/rx/rawburst-cadence-bo
 [installed status](../evidence/physical/rx/board-c-rawburst160-postflight-20261130T0221Z.json).
 
 The analysis utility is [compare_rawburst_clock_scaling.py](../tools/compare_rawburst_clock_scaling.py).
+
+## Board C rawburst phase-slope response screen — 2026-11-30
+
+The auxiliary Board C / COM12 was reidentified as ESP8266EX / 4 MiB,
+rawburst 0.1.5 / 160 MHz / 460800 baud 8N1, radio off. Board B / COM24 was
+TX 0.1.18, centered, radio off. Board A / COM21 was left unopened. A frozen
+[preregistration](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-com12-phase-slope-20261130T1039Z.json)
+specified receiver PLL request +12, 2,048 samples per finite CAP20 record,
+seven TX PLL settings repeated twice in a balanced interleaved order, and
+the same phase-slope thresholds as the earlier COM21 scan. The 40 MS/s value
+remains an analysis assumption.
+
+All 14 captures passed CAP20 framing, CRC, hash, exact count, guard and
+post-capture radio-off checks. All 14 source events passed the pre-capture
+active-gate query, 30 ms bound, explicit TX stop, TX center restore and
+shutdown readbacks. The hash-validating [analysis](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/scan-analysis.json)
+passes the preregistered sample-domain gate: minimum lag-one coherence
+0.99636, strictly increasing group medians and R² 0.95485 (threshold 0.95).
+The exact fourteen raw records and run receipt are in the [run directory](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z/).
+
+This is a promising independent Board C pairing screen, not a fully matched
+image replication or cross-session qualification. The earlier positive COM21
+scan used rawburst RX 0.1.1 at 80 MHz and TX 0.1.16; this run used RX 0.1.5
+at 160 MHz / 460800 baud and TX 0.1.18. The preregistration's erroneous
+historical source version is corrected in the [erratum](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-erratum-20261130T1048Z.json)
+without rewriting the frozen plan. The first analysis attempt stopped on an
+identity-version allowlist omission before analyzing any samples; the
+[compatibility amendment](../evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/analysis-compatibility-amendment-20261130T104216Z.json)
+records the analysis-only fix and the unchanged method/gates. The result is a
+relative response to requested settings only. PLL units and sample rate are
+uncalibrated, and no absolute RF frequency, power, sensitivity, bandwidth or
+compliance conclusion follows.
 
 ## Matched COM12 rawburst 0.1.5 source-off baud comparison — 2026-11-30
 

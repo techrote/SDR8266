@@ -205,8 +205,13 @@ and the [bounded telemetry design](../research/s3-iqs-transport-telemetry-design
 An opt-in `RX IQSTEL` diagnostic build is now recorded in the
 [S3 specimen](../specimens/s3-rabbit-hole/README.md): image SHA-256
 `257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416`, with
-13 parser/receipt tests passing. Physical COM27 telemetry remains NOT-RUN.
-The probes-disabled candidate (662,000 bytes; SHA-256
+13 parser/receipt tests passing. On COM27 this image failed before acquisition
+with `esp_wifi_init` / `ESP_ERR_NO_MEM`; the telemetry-disabled candidate then
+captured 562,593 complex pairs over 4.5 s with no framing/index gaps or device
+drops. Added telemetry memory pressure is implicated but not yet localized.
+Physical V4 was attempted but blocked before COM16 opened because that port was
+absent; COM24 was never opened and no source START was written. The
+probes-disabled candidate (662,000 bytes; SHA-256
 `F0F7605CD1BD533C31F2A6E684C526DDDA891C60C31BF1EF26E6CD7CECE926C2`) is not
 byte-identical to the frozen safe-RX image (661,968 bytes; first differing
 offset 113); the 32-byte size difference does not establish that only 32
