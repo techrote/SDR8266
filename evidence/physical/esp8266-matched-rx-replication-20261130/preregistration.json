@@ -1,0 +1,862 @@
+{
+  "acquisition_integrity_gates": {
+    "CAP20_samples_each": 2048,
+    "CRC32_and_SHA256_required": true,
+    "all_56_captures_required": true,
+    "exact_changed_sample_count_required": true,
+    "firmware_report_is_not_RF_measurement": true,
+    "firmware_success_path_checks_unwritten_and_overrun_before_DATA": true,
+    "outside_and_guard_words_zero_required": true,
+    "payload_bytes_each": 5120,
+    "receiver_RADIO_OFF_and_RX_PLL_center_restore_after_each_capture": true,
+    "source_off_control_requires_TX_status_off_before_and_after_capture": true,
+    "source_on_requires_gate_readback_stop_ack_and_shutdown_checks": true
+  },
+  "analysis": {
+    "active_response_per_receiver": {
+      "capture_count": 14,
+      "group_median_r_squared_minimum": 0.95,
+      "group_median_strict_monotonicity": "either orientation",
+      "minimum_lag1_coherence": 0.8
+    },
+    "calibrated_frequency_claim": false,
+    "fixed_analyzer": "tools/analyze_rawburst_matched_receiver_scan.py",
+    "overall_pass": "Both Boards A and C must pass active, paired-delta and negative sham-control gates. Otherwise the matched result is INCONCLUSIVE; gate thresholds are not adjusted after capture.",
+    "paired_active_minus_off": {
+      "group_median_r_squared_minimum": 0.95,
+      "strict_monotonicity": "same orientation as active response"
+    },
+    "source_off_sham_control": "The same active-response gate must not pass when source-offset values are used only as sham labels on the source-off captures."
+  },
+  "artifacts": {
+    "board_a_restore": {
+      "build_receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "build_receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "map_receipt_file": "evidence/build/rawburst-memory-map-0.1.3.json",
+      "map_receipt_sha256": "9B6ADA870C3B2FB960E122782A49BF2E83A138E92FBE0401EAAD854518AB8800"
+    },
+    "matched_receiver": {
+      "build_receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "build_receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "map_receipt_file": "evidence/build/rawburst-memory-map-460800baud-20261130.json",
+      "map_receipt_sha256": "C207625C762BC06D81FF3D1563BD27CFA33B84BE75700EBE8FAFFC90626647B5"
+    },
+    "source": {
+      "build_receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+      "build_receipt_sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0",
+      "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C"
+    }
+  },
+  "created_utc": "2026-11-30T12:33:56.031489+00:00",
+  "firmware_profile": {
+    "matched_receiver": {
+      "channel": 1,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 160,
+      "firmware": "sdr8266-rawburst",
+      "flash_bytes": 4194304,
+      "runtime_uart_baud": 460800,
+      "rx_offset_units_requested": 12,
+      "serial_format": "8N1",
+      "version": "0.1.5"
+    },
+    "receiver_restore": {
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-rawburst",
+      "flash_bytes": 4194304,
+      "runtime_uart_baud": 115200,
+      "serial_format": "8N1",
+      "version": "0.1.3"
+    },
+    "source": {
+      "channel": 1,
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-tx-fixed-2412",
+      "firmware_hard_gate_deadline_ms": 100,
+      "fixed_apwr_code": 32,
+      "fixed_ask_code": 63,
+      "nominal_center_hz": 2412000000,
+      "power_measurement_available": false,
+      "rawburst_window_requested_ms": 30,
+      "version": "0.1.18"
+    }
+  },
+  "firmware_source_snapshots": {
+    "board_a_restore": {
+      "files_sha256": {
+        "specimens/rawburst/platformio.ini": "CC981C0DBBFFBFF42E73DDDBA8639B5EDC229FBBF076DA6BA72409D62057E095",
+        "specimens/rawburst/src/main.cpp": "D2E5EFF43C87F9AFCDD9C5EAD4514836B277E949F0B32DAB34BFBC303227A3C7"
+      },
+      "source_commit": "b4ee35a02623f8df353af1c91264a20be7aec798"
+    },
+    "matched_receiver": {
+      "files_sha256": {
+        "specimens/rawburst/platformio.ini": "082FD2E3755CC9CB85510EE4BE1D4F01FC63597B0B5438DD1AD936F3764BB903",
+        "specimens/rawburst/src/main.cpp": "F0BAB9E47210E2C5A194FFF33A7741DAE688AD378B2262DA5DABBDEB7B77A6F7"
+      },
+      "source_commit": "c07e4baca1cb194b1f5dcec84aaed6b9f6b8a307"
+    },
+    "source": {
+      "files_sha256": {
+        "specimens/tx/platformio.ini": "A00A01649356ED89C09AAF2D56F4645136DD572B5DB419FDA542E29598060C8A",
+        "specimens/tx/src/main.cpp": "4DF5E35AD5E4BB9EA74E51C19C69B88C37A55F09BED6499ABA82CF56D80CA54E"
+      },
+      "source_commit": "950ade37d992d943d8e8b8e66c29164a57739e96"
+    }
+  },
+  "frozen_git_commit": "006c12b592477d187336d84afc498d5d726ff6d4",
+  "hardware_scope": {
+    "excluded_specimens_operated": [],
+    "initial_firmware_state": {
+      "Board A": {
+        "bss_end": "0x3fff3328",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34664,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff09e4",
+        "version": "0.1.3"
+      },
+      "Board B": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47728,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "hello",
+        "version": "0.1.18",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "Board C": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      }
+    },
+    "initial_status_created_utc": "2026-11-30T12:19:21.402752+00:00",
+    "initial_status_receipt": "evidence/physical/esp8266-matched-rx-replication-20261130/live-status-preflight-20261130T121921Z.json",
+    "initial_status_receipt_sha256": "5B4E6783B773FC32FF4667B6768A79C8FE9D12EF870E5CB7A22A476E484C0740",
+    "receiver_a": {
+      "alias": "Board A",
+      "current_port_locator": "COM21",
+      "expected_matched_port_baud": 460800
+    },
+    "receiver_c": {
+      "alias": "Board C",
+      "current_port_locator": "COM12",
+      "expected_matched_port_baud": 460800
+    },
+    "source": {
+      "alias": "Board B",
+      "current_port_locator": "COM24",
+      "expected_firmware": "sdr8266-tx-fixed-2412 0.1.18"
+    }
+  },
+  "host_environment": {
+    "numpy": "2.5.5",
+    "pyserial": "3.5",
+    "python": "3.13.16",
+    "software_check_receipt": "evidence/offline/matched-receiver-implementation-20261130.json"
+  },
+  "implementation_sources": {
+    "python/sdr8266/formats.py": "25FD8DEECAA73931D5A805E5E42D927FC8780E18475C83B4CA756400122CDD31",
+    "python/sdr8266/rawburst.py": "B05B1BF4FD29B6AEF4293DC391C5D9F9F70EAE97A781287D66CA54F9816F11B0",
+    "python/sdr8266/rawburst_capture.py": "0D0474D676E1EFCD734150F31585056B11FDF42AF274C0DBB645FB8342B4A6A5",
+    "python/sdr8266/rawburst_offset.py": "7B483F7E366CC3736CAEA782CE5A39083A05D75D8374BF533FA3DA583BBA4B7D",
+    "python/sdr8266/rxwire.py": "A22DBBC81AFEC7EFBA44B594B84F2E71E870C9048660D8D49463C1801954DA1D",
+    "python/sdr8266/serialbench.py": "DCF78E6C1DC0F21C325B6BA438068A1736BBB2B722DCC0913ED56ED9144BA80B",
+    "python/sdr8266/txcontrol.py": "3C7AE08C71EABCBC55D345553C3F7BFCE73CA736AEBCE753DD029E7EDB21E215",
+    "requirements.txt": "F199D585D9506CB61BDE54DBBC832E2F8B48AB889D61BEEB473903C7E9C0C562",
+    "specimens/rawburst/platformio.ini": "D3D8225DC76EF2ACA6254BF8F0B3C1AA23F6326E56D76F32D1CFAB2698D9DAC2",
+    "specimens/rawburst/src/main.cpp": "F0BAB9E47210E2C5A194FFF33A7741DAE688AD378B2262DA5DABBDEB7B77A6F7",
+    "tools/analyze_rawburst_matched_receiver_scan.py": "331A9CFD4EE4D8CE28AA91EF469C5F5A0DDEB3964CE515EFA7BC0F940ABC081B",
+    "tools/capture_rawburst.py": "3E2E50F2BD39359BE42BB28F2F270E0E84ED03ED168926FE8BC16B5176F7986C",
+    "tools/run_rawburst_matched_receiver_scan.py": "E2CA89D0830380866B749A067436921A1293E3C1D58303D5D47FFEAF3726F3E7"
+  },
+  "interpretation_limits": [
+    "RX/TX PLL units have no hardware readback and 40 MS/s is a replay assumption rather than a measured RF sample rate.",
+    "End-to-end capture transport cadence is not a calibrated RF sample clock.",
+    "A relative phase-slope replication does not measure absolute carrier, RF output power, sensitivity, bandwidth, spectrum, EIRP or compliance.",
+    "The owned TX uses uncalibrated ASK/APWR values; no third-party communication is decoded.",
+    "Finite captures do not establish continuous reception or behavior between snapshots."
+  ],
+  "method": {
+    "capture_channel": 1,
+    "capture_count": 56,
+    "nominal_channel_center_hz": 2412000000,
+    "nominal_max_cumulative_rf_gate_time_ms": 840,
+    "randomization": {
+      "generator": "Python 3.13.16 random.Random(82661130).shuffle",
+      "orders_generated_before_capture": true,
+      "seed": 82661130
+    },
+    "receiver_order_by_replicate": [
+      [
+        "A",
+        "C"
+      ],
+      [
+        "C",
+        "A"
+      ]
+    ],
+    "receiver_pll_offset_hardware_readback": false,
+    "receiver_pll_offset_units_requested": 12,
+    "repetitions_per_tx_offset": 2,
+    "replicate_offset_order_units": [
+      [
+        -9,
+        0,
+        -12,
+        -3,
+        -6,
+        6,
+        3
+      ],
+      [
+        3,
+        0,
+        6,
+        -6,
+        -9,
+        -12,
+        -3
+      ]
+    ],
+    "sample_count_per_capture": 2048,
+    "sample_rate_hz_replay_assumption": 40000000,
+    "sample_rate_is_physical_measurement": false,
+    "source_condition_order": {
+      "replicate_1_board_A": [
+        "source_off",
+        "source_on"
+      ],
+      "replicate_1_board_C": [
+        "source_on",
+        "source_off"
+      ],
+      "replicate_2_board_A": [
+        "source_on",
+        "source_off"
+      ],
+      "replicate_2_board_C": [
+        "source_off",
+        "source_on"
+      ]
+    },
+    "source_condition_pairing": "one source-on and one source-off capture for every receiver, replicate and sham/source offset label",
+    "source_off_control_count": 28,
+    "source_offsets_units": [
+      -12,
+      -9,
+      -6,
+      -3,
+      0,
+      3,
+      6
+    ],
+    "source_on_capture_count": 28,
+    "source_pll_offset_hardware_readback": false
+  },
+  "mission": "SDR8266-RX-001 / SDR8266-TX-001",
+  "planned_run_directory": "evidence/physical/esp8266-matched-rx-replication-20261130/run-001",
+  "pre_capture_installation": {
+    "board_a_only": true,
+    "expected_chip_family": "ESP8266EX",
+    "expected_flash_size_bytes": 4194304,
+    "flash_verify_is_complete_image_hash_readback": false,
+    "matched_image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+    "matched_image_write": "esptool 4.14.0 write_flash --verify --flash_size keep 0x0 dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+    "post_restore_identity": "INFO? must report rawburst 0.1.3, ESP8266EX, 80 MHz, 4 MiB, map-safe, 115200 baud, radio off",
+    "post_write_identity": "INFO? must report rawburst 0.1.5, ESP8266EX, 160 MHz, 4 MiB, map-safe, 460800 baud, radio off",
+    "read_only_rom_identity": [
+      "chip_id",
+      "flash_id"
+    ],
+    "restore_after_analysis": "esptool 4.14.0 write_flash --verify --flash_size keep 0x0 dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+    "restore_image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+    "scope": "One ordinary reversible application-image write on Board A only. No flash-wide erase, OTP/security change, S3, or hybrid access.",
+    "source_and_receiver_radio_off_during_flash": true,
+    "unique_chip_identifier": "omit from Git receipts"
+  },
+  "prior_art_basis": {
+    "comparison": "Prior Board A and Board C positive phase-slope screens used different receiver firmware/clock/host profiles; the historical Board B-as-receiver screen failed its R-squared gate. This batch tests matched A/C replication with source-off controls.",
+    "existing_com12_gate": "PASS, minimum lag-one coherence 0.99636 and group-median R-squared 0.95485; one pairing only and not a matched A/C replication.",
+    "failed_or_inconclusive_sweeps_repeated": false
+  },
+  "repository_branch": "campaign/initial-implementation",
+  "result": "FROZEN; NOT EXECUTED",
+  "schedule": [
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 1,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 2,
+      "source_pll_offset_units_requested": -9,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 3,
+      "source_pll_offset_units_requested": -9,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 4,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 5,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 6,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 7,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 8,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 9,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 10,
+      "source_pll_offset_units_requested": -12,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 11,
+      "source_pll_offset_units_requested": -12,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 12,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 13,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 14,
+      "source_pll_offset_units_requested": -3,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 15,
+      "source_pll_offset_units_requested": -3,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 16,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 17,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 18,
+      "source_pll_offset_units_requested": -6,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 19,
+      "source_pll_offset_units_requested": -6,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 20,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 21,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 22,
+      "source_pll_offset_units_requested": 6,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 23,
+      "source_pll_offset_units_requested": 6,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 24,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 25,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 26,
+      "source_pll_offset_units_requested": 3,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 27,
+      "source_pll_offset_units_requested": 3,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 1,
+      "sequence_index": 28,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 29,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 30,
+      "source_pll_offset_units_requested": 3,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 31,
+      "source_pll_offset_units_requested": 3,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 32,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 33,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 34,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 35,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 36,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 0
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 37,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 38,
+      "source_pll_offset_units_requested": 6,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 39,
+      "source_pll_offset_units_requested": 6,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 40,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": 6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 41,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 42,
+      "source_pll_offset_units_requested": -6,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 43,
+      "source_pll_offset_units_requested": -6,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 44,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -6
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 45,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 46,
+      "source_pll_offset_units_requested": -9,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 47,
+      "source_pll_offset_units_requested": -9,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 48,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -9
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 49,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 50,
+      "source_pll_offset_units_requested": -12,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 51,
+      "source_pll_offset_units_requested": -12,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 52,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -12
+    },
+    {
+      "condition": "source_off",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 53,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "C",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 54,
+      "source_pll_offset_units_requested": -3,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_on",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 55,
+      "source_pll_offset_units_requested": -3,
+      "tx_offset_label_units": -3
+    },
+    {
+      "condition": "source_off",
+      "receiver": "A",
+      "receiver_pll_offset_units_requested": 12,
+      "replicate": 2,
+      "sequence_index": 56,
+      "source_pll_offset_units_requested": 0,
+      "tx_offset_label_units": -3
+    }
+  ],
+  "schema": "sdr8266-matched-rawburst-receiver-source-attribution-preregistration/1",
+  "scientific_question": "Does the sample-domain phase-slope response to Board B controlled TX PLL offsets reproduce on Boards A and C with the same receiver image/settings, and does the response disappear in paired source-off sham controls?",
+  "stop_and_recovery": {
+    "abort_on_first_failed_preflight_or_capture": true,
+    "final_receiver_RX_PLL_offset_units_zero": true,
+    "final_source_and_both_receivers_must_report_radio_off": true,
+    "no_other_hardware_access": true,
+    "no_retries_or_threshold_changes": true,
+    "on_source_state_uncertainty_issue_TX_ESTOP_then_independent_status": true,
+    "restore_board_a_after_analysis_to_pinned_0.1.3_80MHz_image": true
+  }
+}
