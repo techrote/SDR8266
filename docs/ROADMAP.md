@@ -10,7 +10,7 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M2 | #7 WORKBENCH | Windows replay/spectrum/waterfall, tuning, audio demodulation/exports, plus bounded receiver-only finite capture | #4 for DSP; #3 for capture; continuous streaming is a later measured gate |
 | M2 parallel | #5 TX | Offline feasibility, fail-closed controller, relative peer contrast and bounded 2.4 GHz ISM source tests; TX 0.1.18 one-shot gate and TX 0.1.19 fixed ASK/OOK windows physically exercised | Keep modeled, standard Wi-Fi, and custom-PHY emissions distinct; no calibrated RF or compliance claim from firmware readback or peer capture |
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
-| M4 | #8 COMPARE | Replayed evidence, comparison with WiDAC/S3, curated specimens | Relevant ESP-SDR and DSP evidence is now recorded; matched receiver stimulus, transport, and memory gates remain open |
+| M4 | #8 COMPARE | Replayed evidence, comparison with WiDAC/S3, curated specimens | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons remain open |
 
 ## Initial implementation status — updated 2026-11-30
 
