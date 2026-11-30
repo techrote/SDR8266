@@ -1,0 +1,1429 @@
+{
+  "analysis": {
+    "counter_wraps": 0,
+    "first_half_fit": {
+      "cpu_mhz_estimated": 160.00389779884398,
+      "cycles_per_second": 160003897.79884398,
+      "r_squared": 0.9999999978245885,
+      "residual_rms_cycles": 21539.43190339212,
+      "slope_95pct_normal_approx_cycles_per_second": [
+        160001786.56309593,
+        160006009.03459203
+      ],
+      "slope_standard_error_cycles_per_second": 1077.1610959472087
+    },
+    "maximum_absolute_split_difference_ppm": 500.0,
+    "minimum_fit_samples": 91,
+    "minimum_r_squared": 0.9999,
+    "overall_fit": {
+      "cpu_mhz_estimated": 160.00371545815554,
+      "cycles_per_second": 160003715.45815554,
+      "r_squared": 0.9999999994122231,
+      "residual_rms_cycles": 22619.18949034848,
+      "slope_95pct_normal_approx_cycles_per_second": [
+        160002951.31484413,
+        160004479.60146695
+      ],
+      "slope_standard_error_cycles_per_second": 389.86903643739373
+    },
+    "result": "PASS",
+    "rtt_limit_ms": 20.0,
+    "rtt_ms": {
+      "maximum": 5.8604,
+      "median": 5.2293,
+      "p95": 5.6506
+    },
+    "samples": [
+      {
+        "counter_unwrapped": 321523356,
+        "midpoint_ns": 540032206145000.0,
+        "rtt_ns": 5012800,
+        "sequence": 1,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 353423200,
+        "midpoint_ns": 540032405943300.0,
+        "rtt_ns": 4530800,
+        "sequence": 2,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 385558744,
+        "midpoint_ns": 540032606465300.0,
+        "rtt_ns": 4816200,
+        "sequence": 3,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 417548980,
+        "midpoint_ns": 540032806371600.0,
+        "rtt_ns": 4901600,
+        "sequence": 4,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 449554578,
+        "midpoint_ns": 540033006381450.0,
+        "rtt_ns": 4948900,
+        "sequence": 5,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 481543315,
+        "midpoint_ns": 540033206307600.0,
+        "rtt_ns": 5060400,
+        "sequence": 6,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 513442655,
+        "midpoint_ns": 540033405947350.0,
+        "rtt_ns": 4435900,
+        "sequence": 7,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 545594515,
+        "midpoint_ns": 540033606605250.0,
+        "rtt_ns": 4984700,
+        "sequence": 8,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 577534781,
+        "midpoint_ns": 540033806484750.0,
+        "rtt_ns": 4761300,
+        "sequence": 9,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 609597925,
+        "midpoint_ns": 540034006770650.0,
+        "rtt_ns": 5245300,
+        "sequence": 10,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 641587683,
+        "midpoint_ns": 540034206619250.0,
+        "rtt_ns": 5231700,
+        "sequence": 11,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 673564097,
+        "midpoint_ns": 540034406402850.0,
+        "rtt_ns": 5229300,
+        "sequence": 12,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 705554403,
+        "midpoint_ns": 540034606392900.0,
+        "rtt_ns": 5100200,
+        "sequence": 13,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 737470639,
+        "midpoint_ns": 540034806152800.0,
+        "rtt_ns": 4550800,
+        "sequence": 14,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 769549387,
+        "midpoint_ns": 540035006459850.0,
+        "rtt_ns": 4951100,
+        "sequence": 15,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 801629602,
+        "midpoint_ns": 540035206793950.0,
+        "rtt_ns": 5411300,
+        "sequence": 16,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 833545292,
+        "midpoint_ns": 540035406397250.0,
+        "rtt_ns": 4826700,
+        "sequence": 17,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 865461426,
+        "midpoint_ns": 540035606003450.0,
+        "rtt_ns": 4616700,
+        "sequence": 18,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 897540170,
+        "midpoint_ns": 540035806353200.0,
+        "rtt_ns": 4827800,
+        "sequence": 19,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 929619429,
+        "midpoint_ns": 540036006748200.0,
+        "rtt_ns": 5161400,
+        "sequence": 20,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 961535561,
+        "midpoint_ns": 540036206358600.0,
+        "rtt_ns": 4879400,
+        "sequence": 21,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 993614241,
+        "midpoint_ns": 540036406641050.0,
+        "rtt_ns": 5251300,
+        "sequence": 22,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1025532011,
+        "midpoint_ns": 540036606456600.0,
+        "rtt_ns": 4940800,
+        "sequence": 23,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1057613283,
+        "midpoint_ns": 540036806755050.0,
+        "rtt_ns": 5334100,
+        "sequence": 24,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1089573449,
+        "midpoint_ns": 540037006607700.0,
+        "rtt_ns": 5001800,
+        "sequence": 25,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1121549898,
+        "midpoint_ns": 540037206420750.0,
+        "rtt_ns": 4838900,
+        "sequence": 26,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1153540204,
+        "midpoint_ns": 540037406416550.0,
+        "rtt_ns": 4872500,
+        "sequence": 27,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1185604512,
+        "midpoint_ns": 540037606607650.0,
+        "rtt_ns": 5406500,
+        "sequence": 28,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1217521328,
+        "midpoint_ns": 540037806410050.0,
+        "rtt_ns": 4789900,
+        "sequence": 29,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1249601405,
+        "midpoint_ns": 540038006524850.0,
+        "rtt_ns": 5538700,
+        "sequence": 30,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1281681243,
+        "midpoint_ns": 540038206894000.0,
+        "rtt_ns": 5483400,
+        "sequence": 31,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1313599903,
+        "midpoint_ns": 540038406512250.0,
+        "rtt_ns": 5312500,
+        "sequence": 32,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1345591165,
+        "midpoint_ns": 540038606479050.0,
+        "rtt_ns": 5492900,
+        "sequence": 33,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1377508017,
+        "midpoint_ns": 540038806336550.0,
+        "rtt_ns": 4637900,
+        "sequence": 34,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1409587651,
+        "midpoint_ns": 540039006508750.0,
+        "rtt_ns": 5460900,
+        "sequence": 35,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1441667422,
+        "midpoint_ns": 540039206907900.0,
+        "rtt_ns": 5623200,
+        "sequence": 36,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1473584580,
+        "midpoint_ns": 540039406480700.0,
+        "rtt_ns": 5445800,
+        "sequence": 37,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1505664350,
+        "midpoint_ns": 540039606883850.0,
+        "rtt_ns": 5648100,
+        "sequence": 38,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1537647966,
+        "midpoint_ns": 540039806727200.0,
+        "rtt_ns": 5650600,
+        "sequence": 39,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1569645917,
+        "midpoint_ns": 540040006708100.0,
+        "rtt_ns": 5665600,
+        "sequence": 40,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1601643903,
+        "midpoint_ns": 540040206737150.0,
+        "rtt_ns": 5532100,
+        "sequence": 41,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1633641855,
+        "midpoint_ns": 540040406771650.0,
+        "rtt_ns": 5556300,
+        "sequence": 42,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1665560549,
+        "midpoint_ns": 540040606361950.0,
+        "rtt_ns": 5379500,
+        "sequence": 43,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1697493169,
+        "midpoint_ns": 540040806147400.0,
+        "rtt_ns": 4744000,
+        "sequence": 44,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1729576009,
+        "midpoint_ns": 540041006547550.0,
+        "rtt_ns": 4983300,
+        "sequence": 45,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1761567204,
+        "midpoint_ns": 540041206369600.0,
+        "rtt_ns": 5350600,
+        "sequence": 46,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1793558056,
+        "midpoint_ns": 540041406489350.0,
+        "rtt_ns": 5358300,
+        "sequence": 47,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1825548840,
+        "midpoint_ns": 540041606251900.0,
+        "rtt_ns": 5020600,
+        "sequence": 48,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1857630692,
+        "midpoint_ns": 540041806682600.0,
+        "rtt_ns": 5124600,
+        "sequence": 49,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1889550443,
+        "midpoint_ns": 540042006341300.0,
+        "rtt_ns": 4776800,
+        "sequence": 50,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1921541227,
+        "midpoint_ns": 540042206300500.0,
+        "rtt_ns": 4868400,
+        "sequence": 51,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1953533615,
+        "midpoint_ns": 540042406360700.0,
+        "rtt_ns": 4705200,
+        "sequence": 52,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 1985613797,
+        "midpoint_ns": 540042606605050.0,
+        "rtt_ns": 5305100,
+        "sequence": 53,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2017532047,
+        "midpoint_ns": 540042806328850.0,
+        "rtt_ns": 4840100,
+        "sequence": 54,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2049614309,
+        "midpoint_ns": 540043006657800.0,
+        "rtt_ns": 5372800,
+        "sequence": 55,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2081695582,
+        "midpoint_ns": 540043206930000.0,
+        "rtt_ns": 5671200,
+        "sequence": 56,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2113686398,
+        "midpoint_ns": 540043406911050.0,
+        "rtt_ns": 5530700,
+        "sequence": 57,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2145603522,
+        "midpoint_ns": 540043606420750.0,
+        "rtt_ns": 5331300,
+        "sequence": 58,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2177683804,
+        "midpoint_ns": 540043806872350.0,
+        "rtt_ns": 5667100,
+        "sequence": 59,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2209514640,
+        "midpoint_ns": 540044006095950.0,
+        "rtt_ns": 4788100,
+        "sequence": 60,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2241594784,
+        "midpoint_ns": 540044206344900.0,
+        "rtt_ns": 5340800,
+        "sequence": 61,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2273674658,
+        "midpoint_ns": 540044406819150.0,
+        "rtt_ns": 5403300,
+        "sequence": 62,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2305667422,
+        "midpoint_ns": 540044606759300.0,
+        "rtt_ns": 5553600,
+        "sequence": 63,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2337495218,
+        "midpoint_ns": 540044806110400.0,
+        "rtt_ns": 4784600,
+        "sequence": 64,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2369635200,
+        "midpoint_ns": 540045006513450.0,
+        "rtt_ns": 5399300,
+        "sequence": 65,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2401684863,
+        "midpoint_ns": 540045206848300.0,
+        "rtt_ns": 5520000,
+        "sequence": 66,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2433513139,
+        "midpoint_ns": 540045406124650.0,
+        "rtt_ns": 4666100,
+        "sequence": 67,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2465503923,
+        "midpoint_ns": 540045606122100.0,
+        "rtt_ns": 4722000,
+        "sequence": 68,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2497587309,
+        "midpoint_ns": 540045806441100.0,
+        "rtt_ns": 4888200,
+        "sequence": 69,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2529578058,
+        "midpoint_ns": 540046006430250.0,
+        "rtt_ns": 5027100,
+        "sequence": 70,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2561658306,
+        "midpoint_ns": 540046206789000.0,
+        "rtt_ns": 5443000,
+        "sequence": 71,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2593577068,
+        "midpoint_ns": 540046406426700.0,
+        "rtt_ns": 4895000,
+        "sequence": 72,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2625569800,
+        "midpoint_ns": 540046606232750.0,
+        "rtt_ns": 5129100,
+        "sequence": 73,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2657577990,
+        "midpoint_ns": 540046806252050.0,
+        "rtt_ns": 5114100,
+        "sequence": 74,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2689495730,
+        "midpoint_ns": 540047006119050.0,
+        "rtt_ns": 4718500,
+        "sequence": 75,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2721649639,
+        "midpoint_ns": 540047206704700.0,
+        "rtt_ns": 5214600,
+        "sequence": 76,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2753568879,
+        "midpoint_ns": 540047406367700.0,
+        "rtt_ns": 4957600,
+        "sequence": 77,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2785649503,
+        "midpoint_ns": 540047606552900.0,
+        "rtt_ns": 5681200,
+        "sequence": 78,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2817640797,
+        "midpoint_ns": 540047806469700.0,
+        "rtt_ns": 5535000,
+        "sequence": 79,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2849558194,
+        "midpoint_ns": 540048006355750.0,
+        "rtt_ns": 4820700,
+        "sequence": 80,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2881638238,
+        "midpoint_ns": 540048206463350.0,
+        "rtt_ns": 5548900,
+        "sequence": 81,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2913633320,
+        "midpoint_ns": 540048406708800.0,
+        "rtt_ns": 5234600,
+        "sequence": 82,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2945552014,
+        "midpoint_ns": 540048606239100.0,
+        "rtt_ns": 4802800,
+        "sequence": 83,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 2977616936,
+        "midpoint_ns": 540048806536750.0,
+        "rtt_ns": 5316900,
+        "sequence": 84,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3009592838,
+        "midpoint_ns": 540049006458600.0,
+        "rtt_ns": 5402200,
+        "sequence": 85,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3041642059,
+        "midpoint_ns": 540049206679600.0,
+        "rtt_ns": 5014200,
+        "sequence": 86,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3073633253,
+        "midpoint_ns": 540049406516300.0,
+        "rtt_ns": 5263400,
+        "sequence": 87,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3105626019,
+        "midpoint_ns": 540049606400050.0,
+        "rtt_ns": 5348900,
+        "sequence": 88,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3137545325,
+        "midpoint_ns": 540049806124650.0,
+        "rtt_ns": 4874900,
+        "sequence": 89,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3169625640,
+        "midpoint_ns": 540050006554950.0,
+        "rtt_ns": 5111700,
+        "sequence": 90,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3201616836,
+        "midpoint_ns": 540050206389700.0,
+        "rtt_ns": 5441000,
+        "sequence": 91,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3233534130,
+        "midpoint_ns": 540050406211200.0,
+        "rtt_ns": 4660600,
+        "sequence": 92,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3265614822,
+        "midpoint_ns": 540050606444000.0,
+        "rtt_ns": 5372600,
+        "sequence": 93,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3297609190,
+        "midpoint_ns": 540050806367200.0,
+        "rtt_ns": 5277400,
+        "sequence": 94,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3329689504,
+        "midpoint_ns": 540051006791950.0,
+        "rtt_ns": 5480100,
+        "sequence": 95,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3361607143,
+        "midpoint_ns": 540051206309450.0,
+        "rtt_ns": 5262500,
+        "sequence": 96,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3393600009,
+        "midpoint_ns": 540051406361500.0,
+        "rtt_ns": 5308000,
+        "sequence": 97,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3425680289,
+        "midpoint_ns": 540051606736150.0,
+        "rtt_ns": 5462700,
+        "sequence": 98,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3457689539,
+        "midpoint_ns": 540051806785000.0,
+        "rtt_ns": 5307800,
+        "sequence": 99,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3489681546,
+        "midpoint_ns": 540052006699500.0,
+        "rtt_ns": 5860400,
+        "sequence": 100,
+        "used_in_fit": true
+      },
+      {
+        "counter_unwrapped": 3521602016,
+        "midpoint_ns": 540052206571750.0,
+        "rtt_ns": 4971900,
+        "sequence": 101,
+        "used_in_fit": true
+      }
+    ],
+    "samples_excluded_for_rtt": 0,
+    "samples_received": 101,
+    "samples_used_in_fit": 101,
+    "scope": "ESP8266 CCOUNT cycles/s estimated from host QPC/perf_counter request-reply midpoints; query/reply bracket width and USB/host latency are retained, and split-fit difference exposes gross timing drift.",
+    "second_half_fit": {
+      "cpu_mhz_estimated": 160.00400196919773,
+      "cycles_per_second": 160004001.96919772,
+      "r_squared": 0.9999999974892515,
+      "residual_rms_cycles": 23602.499835838866,
+      "slope_95pct_normal_approx_cycles_per_second": [
+        160001757.10289586,
+        160006246.83549958
+      ],
+      "slope_standard_error_cycles_per_second": 1145.339949925587
+    },
+    "split_difference_ppm": 0.6510495924558486
+  },
+  "baud": 115200,
+  "claim_class": "PHYSICAL-RADIO-OFF-CLOCK-CALIBRATION",
+  "created_utc": "2026-11-30T02:18:53.499174+00:00",
+  "device_alias": "Board C",
+  "duration_s_requested": 20.0,
+  "failure": null,
+  "firmware_after": {
+    "bss_end": "0x3fff3328",
+    "capture_storage": "0x3ffe8000",
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 160,
+    "data_start": "0x3ffe8000",
+    "encoding": "CAP20-LSB20-S10",
+    "firmware": "sdr8266-rawburst",
+    "flash_bytes": 4194304,
+    "heap_free": 34664,
+    "map_safe": true,
+    "max_samples": 2048,
+    "radio": "off",
+    "rx_pll_center_restore_issued": false,
+    "rx_pll_offset_readback_available": false,
+    "rx_pll_offset_unit_hz_nominal": 976.5625,
+    "rx_pll_offset_units": 0,
+    "saved_words": "0x3fff09e4",
+    "version": "0.1.4"
+  },
+  "firmware_before": {
+    "bss_end": "0x3fff3328",
+    "capture_storage": "0x3ffe8000",
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 160,
+    "data_start": "0x3ffe8000",
+    "encoding": "CAP20-LSB20-S10",
+    "firmware": "sdr8266-rawburst",
+    "flash_bytes": 4194304,
+    "heap_free": 34664,
+    "map_safe": true,
+    "max_samples": 2048,
+    "radio": "off",
+    "rx_pll_center_restore_issued": false,
+    "rx_pll_offset_readback_available": false,
+    "rx_pll_offset_unit_hz_nominal": 976.5625,
+    "rx_pll_offset_units": 0,
+    "saved_words": "0x3fff09e4",
+    "version": "0.1.4"
+  },
+  "max_rtt_ms": 20.0,
+  "mission": "SDR8266-RX-001",
+  "port": "COM12",
+  "preregistration_file": "evidence/physical/rx/rawburst-ccount-board-c-160mhz-preregistration-20261130.json",
+  "preregistration_sha256": "5E7DD3391E49C132EB901E5B645598A588F6C3184490D12D6592692CC6A68528",
+  "query_count_requested": 101,
+  "radio_enabled": false,
+  "result": "PASS",
+  "samples": [
+    {
+      "ccount": 321523356,
+      "host_reply_monotonic_ns": 540032208651400,
+      "host_send_monotonic_ns": 540032203638600,
+      "sequence": 1
+    },
+    {
+      "ccount": 353423200,
+      "host_reply_monotonic_ns": 540032408208700,
+      "host_send_monotonic_ns": 540032403677900,
+      "sequence": 2
+    },
+    {
+      "ccount": 385558744,
+      "host_reply_monotonic_ns": 540032608873400,
+      "host_send_monotonic_ns": 540032604057200,
+      "sequence": 3
+    },
+    {
+      "ccount": 417548980,
+      "host_reply_monotonic_ns": 540032808822400,
+      "host_send_monotonic_ns": 540032803920800,
+      "sequence": 4
+    },
+    {
+      "ccount": 449554578,
+      "host_reply_monotonic_ns": 540033008855900,
+      "host_send_monotonic_ns": 540033003907000,
+      "sequence": 5
+    },
+    {
+      "ccount": 481543315,
+      "host_reply_monotonic_ns": 540033208837800,
+      "host_send_monotonic_ns": 540033203777400,
+      "sequence": 6
+    },
+    {
+      "ccount": 513442655,
+      "host_reply_monotonic_ns": 540033408165300,
+      "host_send_monotonic_ns": 540033403729400,
+      "sequence": 7
+    },
+    {
+      "ccount": 545594515,
+      "host_reply_monotonic_ns": 540033609097600,
+      "host_send_monotonic_ns": 540033604112900,
+      "sequence": 8
+    },
+    {
+      "ccount": 577534781,
+      "host_reply_monotonic_ns": 540033808865400,
+      "host_send_monotonic_ns": 540033804104100,
+      "sequence": 9
+    },
+    {
+      "ccount": 609597925,
+      "host_reply_monotonic_ns": 540034009393300,
+      "host_send_monotonic_ns": 540034004148000,
+      "sequence": 10
+    },
+    {
+      "ccount": 641587683,
+      "host_reply_monotonic_ns": 540034209235100,
+      "host_send_monotonic_ns": 540034204003400,
+      "sequence": 11
+    },
+    {
+      "ccount": 673564097,
+      "host_reply_monotonic_ns": 540034409017500,
+      "host_send_monotonic_ns": 540034403788200,
+      "sequence": 12
+    },
+    {
+      "ccount": 705554403,
+      "host_reply_monotonic_ns": 540034608943000,
+      "host_send_monotonic_ns": 540034603842800,
+      "sequence": 13
+    },
+    {
+      "ccount": 737470639,
+      "host_reply_monotonic_ns": 540034808428200,
+      "host_send_monotonic_ns": 540034803877400,
+      "sequence": 14
+    },
+    {
+      "ccount": 769549387,
+      "host_reply_monotonic_ns": 540035008935400,
+      "host_send_monotonic_ns": 540035003984300,
+      "sequence": 15
+    },
+    {
+      "ccount": 801629602,
+      "host_reply_monotonic_ns": 540035209499600,
+      "host_send_monotonic_ns": 540035204088300,
+      "sequence": 16
+    },
+    {
+      "ccount": 833545292,
+      "host_reply_monotonic_ns": 540035408810600,
+      "host_send_monotonic_ns": 540035403983900,
+      "sequence": 17
+    },
+    {
+      "ccount": 865461426,
+      "host_reply_monotonic_ns": 540035608311800,
+      "host_send_monotonic_ns": 540035603695100,
+      "sequence": 18
+    },
+    {
+      "ccount": 897540170,
+      "host_reply_monotonic_ns": 540035808767100,
+      "host_send_monotonic_ns": 540035803939300,
+      "sequence": 19
+    },
+    {
+      "ccount": 929619429,
+      "host_reply_monotonic_ns": 540036009328900,
+      "host_send_monotonic_ns": 540036004167500,
+      "sequence": 20
+    },
+    {
+      "ccount": 961535561,
+      "host_reply_monotonic_ns": 540036208798300,
+      "host_send_monotonic_ns": 540036203918900,
+      "sequence": 21
+    },
+    {
+      "ccount": 993614241,
+      "host_reply_monotonic_ns": 540036409266700,
+      "host_send_monotonic_ns": 540036404015400,
+      "sequence": 22
+    },
+    {
+      "ccount": 1025532011,
+      "host_reply_monotonic_ns": 540036608927000,
+      "host_send_monotonic_ns": 540036603986200,
+      "sequence": 23
+    },
+    {
+      "ccount": 1057613283,
+      "host_reply_monotonic_ns": 540036809422100,
+      "host_send_monotonic_ns": 540036804088000,
+      "sequence": 24
+    },
+    {
+      "ccount": 1089573449,
+      "host_reply_monotonic_ns": 540037009108600,
+      "host_send_monotonic_ns": 540037004106800,
+      "sequence": 25
+    },
+    {
+      "ccount": 1121549898,
+      "host_reply_monotonic_ns": 540037208840200,
+      "host_send_monotonic_ns": 540037204001300,
+      "sequence": 26
+    },
+    {
+      "ccount": 1153540204,
+      "host_reply_monotonic_ns": 540037408852800,
+      "host_send_monotonic_ns": 540037403980300,
+      "sequence": 27
+    },
+    {
+      "ccount": 1185604512,
+      "host_reply_monotonic_ns": 540037609310900,
+      "host_send_monotonic_ns": 540037603904400,
+      "sequence": 28
+    },
+    {
+      "ccount": 1217521328,
+      "host_reply_monotonic_ns": 540037808805000,
+      "host_send_monotonic_ns": 540037804015100,
+      "sequence": 29
+    },
+    {
+      "ccount": 1249601405,
+      "host_reply_monotonic_ns": 540038009294200,
+      "host_send_monotonic_ns": 540038003755500,
+      "sequence": 30
+    },
+    {
+      "ccount": 1281681243,
+      "host_reply_monotonic_ns": 540038209635700,
+      "host_send_monotonic_ns": 540038204152300,
+      "sequence": 31
+    },
+    {
+      "ccount": 1313599903,
+      "host_reply_monotonic_ns": 540038409168500,
+      "host_send_monotonic_ns": 540038403856000,
+      "sequence": 32
+    },
+    {
+      "ccount": 1345591165,
+      "host_reply_monotonic_ns": 540038609225500,
+      "host_send_monotonic_ns": 540038603732600,
+      "sequence": 33
+    },
+    {
+      "ccount": 1377508017,
+      "host_reply_monotonic_ns": 540038808655500,
+      "host_send_monotonic_ns": 540038804017600,
+      "sequence": 34
+    },
+    {
+      "ccount": 1409587651,
+      "host_reply_monotonic_ns": 540039009239200,
+      "host_send_monotonic_ns": 540039003778300,
+      "sequence": 35
+    },
+    {
+      "ccount": 1441667422,
+      "host_reply_monotonic_ns": 540039209719500,
+      "host_send_monotonic_ns": 540039204096300,
+      "sequence": 36
+    },
+    {
+      "ccount": 1473584580,
+      "host_reply_monotonic_ns": 540039409203600,
+      "host_send_monotonic_ns": 540039403757800,
+      "sequence": 37
+    },
+    {
+      "ccount": 1505664350,
+      "host_reply_monotonic_ns": 540039609707900,
+      "host_send_monotonic_ns": 540039604059800,
+      "sequence": 38
+    },
+    {
+      "ccount": 1537647966,
+      "host_reply_monotonic_ns": 540039809552500,
+      "host_send_monotonic_ns": 540039803901900,
+      "sequence": 39
+    },
+    {
+      "ccount": 1569645917,
+      "host_reply_monotonic_ns": 540040009540900,
+      "host_send_monotonic_ns": 540040003875300,
+      "sequence": 40
+    },
+    {
+      "ccount": 1601643903,
+      "host_reply_monotonic_ns": 540040209503200,
+      "host_send_monotonic_ns": 540040203971100,
+      "sequence": 41
+    },
+    {
+      "ccount": 1633641855,
+      "host_reply_monotonic_ns": 540040409549800,
+      "host_send_monotonic_ns": 540040403993500,
+      "sequence": 42
+    },
+    {
+      "ccount": 1665560549,
+      "host_reply_monotonic_ns": 540040609051700,
+      "host_send_monotonic_ns": 540040603672200,
+      "sequence": 43
+    },
+    {
+      "ccount": 1697493169,
+      "host_reply_monotonic_ns": 540040808519400,
+      "host_send_monotonic_ns": 540040803775400,
+      "sequence": 44
+    },
+    {
+      "ccount": 1729576009,
+      "host_reply_monotonic_ns": 540041009039200,
+      "host_send_monotonic_ns": 540041004055900,
+      "sequence": 45
+    },
+    {
+      "ccount": 1761567204,
+      "host_reply_monotonic_ns": 540041209044900,
+      "host_send_monotonic_ns": 540041203694300,
+      "sequence": 46
+    },
+    {
+      "ccount": 1793558056,
+      "host_reply_monotonic_ns": 540041409168500,
+      "host_send_monotonic_ns": 540041403810200,
+      "sequence": 47
+    },
+    {
+      "ccount": 1825548840,
+      "host_reply_monotonic_ns": 540041608762200,
+      "host_send_monotonic_ns": 540041603741600,
+      "sequence": 48
+    },
+    {
+      "ccount": 1857630692,
+      "host_reply_monotonic_ns": 540041809244900,
+      "host_send_monotonic_ns": 540041804120300,
+      "sequence": 49
+    },
+    {
+      "ccount": 1889550443,
+      "host_reply_monotonic_ns": 540042008729700,
+      "host_send_monotonic_ns": 540042003952900,
+      "sequence": 50
+    },
+    {
+      "ccount": 1921541227,
+      "host_reply_monotonic_ns": 540042208734700,
+      "host_send_monotonic_ns": 540042203866300,
+      "sequence": 51
+    },
+    {
+      "ccount": 1953533615,
+      "host_reply_monotonic_ns": 540042408713300,
+      "host_send_monotonic_ns": 540042404008100,
+      "sequence": 52
+    },
+    {
+      "ccount": 1985613797,
+      "host_reply_monotonic_ns": 540042609257600,
+      "host_send_monotonic_ns": 540042603952500,
+      "sequence": 53
+    },
+    {
+      "ccount": 2017532047,
+      "host_reply_monotonic_ns": 540042808748900,
+      "host_send_monotonic_ns": 540042803908800,
+      "sequence": 54
+    },
+    {
+      "ccount": 2049614309,
+      "host_reply_monotonic_ns": 540043009344200,
+      "host_send_monotonic_ns": 540043003971400,
+      "sequence": 55
+    },
+    {
+      "ccount": 2081695582,
+      "host_reply_monotonic_ns": 540043209765600,
+      "host_send_monotonic_ns": 540043204094400,
+      "sequence": 56
+    },
+    {
+      "ccount": 2113686398,
+      "host_reply_monotonic_ns": 540043409676400,
+      "host_send_monotonic_ns": 540043404145700,
+      "sequence": 57
+    },
+    {
+      "ccount": 2145603522,
+      "host_reply_monotonic_ns": 540043609086400,
+      "host_send_monotonic_ns": 540043603755100,
+      "sequence": 58
+    },
+    {
+      "ccount": 2177683804,
+      "host_reply_monotonic_ns": 540043809705900,
+      "host_send_monotonic_ns": 540043804038800,
+      "sequence": 59
+    },
+    {
+      "ccount": 2209514640,
+      "host_reply_monotonic_ns": 540044008490000,
+      "host_send_monotonic_ns": 540044003701900,
+      "sequence": 60
+    },
+    {
+      "ccount": 2241594784,
+      "host_reply_monotonic_ns": 540044209015300,
+      "host_send_monotonic_ns": 540044203674500,
+      "sequence": 61
+    },
+    {
+      "ccount": 2273674658,
+      "host_reply_monotonic_ns": 540044409520800,
+      "host_send_monotonic_ns": 540044404117500,
+      "sequence": 62
+    },
+    {
+      "ccount": 2305667422,
+      "host_reply_monotonic_ns": 540044609536100,
+      "host_send_monotonic_ns": 540044603982500,
+      "sequence": 63
+    },
+    {
+      "ccount": 2337495218,
+      "host_reply_monotonic_ns": 540044808502700,
+      "host_send_monotonic_ns": 540044803718100,
+      "sequence": 64
+    },
+    {
+      "ccount": 2369635200,
+      "host_reply_monotonic_ns": 540045009213100,
+      "host_send_monotonic_ns": 540045003813800,
+      "sequence": 65
+    },
+    {
+      "ccount": 2401684863,
+      "host_reply_monotonic_ns": 540045209608300,
+      "host_send_monotonic_ns": 540045204088300,
+      "sequence": 66
+    },
+    {
+      "ccount": 2433513139,
+      "host_reply_monotonic_ns": 540045408457700,
+      "host_send_monotonic_ns": 540045403791600,
+      "sequence": 67
+    },
+    {
+      "ccount": 2465503923,
+      "host_reply_monotonic_ns": 540045608483100,
+      "host_send_monotonic_ns": 540045603761100,
+      "sequence": 68
+    },
+    {
+      "ccount": 2497587309,
+      "host_reply_monotonic_ns": 540045808885200,
+      "host_send_monotonic_ns": 540045803997000,
+      "sequence": 69
+    },
+    {
+      "ccount": 2529578058,
+      "host_reply_monotonic_ns": 540046008943800,
+      "host_send_monotonic_ns": 540046003916700,
+      "sequence": 70
+    },
+    {
+      "ccount": 2561658306,
+      "host_reply_monotonic_ns": 540046209510500,
+      "host_send_monotonic_ns": 540046204067500,
+      "sequence": 71
+    },
+    {
+      "ccount": 2593577068,
+      "host_reply_monotonic_ns": 540046408874200,
+      "host_send_monotonic_ns": 540046403979200,
+      "sequence": 72
+    },
+    {
+      "ccount": 2625569800,
+      "host_reply_monotonic_ns": 540046608797300,
+      "host_send_monotonic_ns": 540046603668200,
+      "sequence": 73
+    },
+    {
+      "ccount": 2657577990,
+      "host_reply_monotonic_ns": 540046808809100,
+      "host_send_monotonic_ns": 540046803695000,
+      "sequence": 74
+    },
+    {
+      "ccount": 2689495730,
+      "host_reply_monotonic_ns": 540047008478300,
+      "host_send_monotonic_ns": 540047003759800,
+      "sequence": 75
+    },
+    {
+      "ccount": 2721649639,
+      "host_reply_monotonic_ns": 540047209312000,
+      "host_send_monotonic_ns": 540047204097400,
+      "sequence": 76
+    },
+    {
+      "ccount": 2753568879,
+      "host_reply_monotonic_ns": 540047408846500,
+      "host_send_monotonic_ns": 540047403888900,
+      "sequence": 77
+    },
+    {
+      "ccount": 2785649503,
+      "host_reply_monotonic_ns": 540047609393500,
+      "host_send_monotonic_ns": 540047603712300,
+      "sequence": 78
+    },
+    {
+      "ccount": 2817640797,
+      "host_reply_monotonic_ns": 540047809237200,
+      "host_send_monotonic_ns": 540047803702200,
+      "sequence": 79
+    },
+    {
+      "ccount": 2849558194,
+      "host_reply_monotonic_ns": 540048008766100,
+      "host_send_monotonic_ns": 540048003945400,
+      "sequence": 80
+    },
+    {
+      "ccount": 2881638238,
+      "host_reply_monotonic_ns": 540048209237800,
+      "host_send_monotonic_ns": 540048203688900,
+      "sequence": 81
+    },
+    {
+      "ccount": 2913633320,
+      "host_reply_monotonic_ns": 540048409326100,
+      "host_send_monotonic_ns": 540048404091500,
+      "sequence": 82
+    },
+    {
+      "ccount": 2945552014,
+      "host_reply_monotonic_ns": 540048608640500,
+      "host_send_monotonic_ns": 540048603837700,
+      "sequence": 83
+    },
+    {
+      "ccount": 2977616936,
+      "host_reply_monotonic_ns": 540048809195200,
+      "host_send_monotonic_ns": 540048803878300,
+      "sequence": 84
+    },
+    {
+      "ccount": 3009592838,
+      "host_reply_monotonic_ns": 540049009159700,
+      "host_send_monotonic_ns": 540049003757500,
+      "sequence": 85
+    },
+    {
+      "ccount": 3041642059,
+      "host_reply_monotonic_ns": 540049209186700,
+      "host_send_monotonic_ns": 540049204172500,
+      "sequence": 86
+    },
+    {
+      "ccount": 3073633253,
+      "host_reply_monotonic_ns": 540049409148000,
+      "host_send_monotonic_ns": 540049403884600,
+      "sequence": 87
+    },
+    {
+      "ccount": 3105626019,
+      "host_reply_monotonic_ns": 540049609074500,
+      "host_send_monotonic_ns": 540049603725600,
+      "sequence": 88
+    },
+    {
+      "ccount": 3137545325,
+      "host_reply_monotonic_ns": 540049808562100,
+      "host_send_monotonic_ns": 540049803687200,
+      "sequence": 89
+    },
+    {
+      "ccount": 3169625640,
+      "host_reply_monotonic_ns": 540050009110800,
+      "host_send_monotonic_ns": 540050003999100,
+      "sequence": 90
+    },
+    {
+      "ccount": 3201616836,
+      "host_reply_monotonic_ns": 540050209110200,
+      "host_send_monotonic_ns": 540050203669200,
+      "sequence": 91
+    },
+    {
+      "ccount": 3233534130,
+      "host_reply_monotonic_ns": 540050408541500,
+      "host_send_monotonic_ns": 540050403880900,
+      "sequence": 92
+    },
+    {
+      "ccount": 3265614822,
+      "host_reply_monotonic_ns": 540050609130300,
+      "host_send_monotonic_ns": 540050603757700,
+      "sequence": 93
+    },
+    {
+      "ccount": 3297609190,
+      "host_reply_monotonic_ns": 540050809005900,
+      "host_send_monotonic_ns": 540050803728500,
+      "sequence": 94
+    },
+    {
+      "ccount": 3329689504,
+      "host_reply_monotonic_ns": 540051009532000,
+      "host_send_monotonic_ns": 540051004051900,
+      "sequence": 95
+    },
+    {
+      "ccount": 3361607143,
+      "host_reply_monotonic_ns": 540051208940700,
+      "host_send_monotonic_ns": 540051203678200,
+      "sequence": 96
+    },
+    {
+      "ccount": 3393600009,
+      "host_reply_monotonic_ns": 540051409015500,
+      "host_send_monotonic_ns": 540051403707500,
+      "sequence": 97
+    },
+    {
+      "ccount": 3425680289,
+      "host_reply_monotonic_ns": 540051609467500,
+      "host_send_monotonic_ns": 540051604004800,
+      "sequence": 98
+    },
+    {
+      "ccount": 3457689539,
+      "host_reply_monotonic_ns": 540051809438900,
+      "host_send_monotonic_ns": 540051804131100,
+      "sequence": 99
+    },
+    {
+      "ccount": 3489681546,
+      "host_reply_monotonic_ns": 540052009629700,
+      "host_send_monotonic_ns": 540052003769300,
+      "sequence": 100
+    },
+    {
+      "ccount": 3521602016,
+      "host_reply_monotonic_ns": 540052209057700,
+      "host_send_monotonic_ns": 540052204085800,
+      "sequence": 101
+    }
+  ],
+  "schema": "sdr8266-ccount-clock-calibration/1",
+  "scope": "Radio-off target CCOUNT cycles/s estimated from host request/reply midpoints. This calibrates processor CCOUNT rate, not the rawburst RF acquisition clock.",
+  "serial_format": "115200 baud, 8N1"
+}

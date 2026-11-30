@@ -93,3 +93,24 @@ RF acquisition clock or sample rate. The [Board C run](../evidence/physical/rx/r
 [clock calibration](../evidence/physical/rx/board-c-rawburst-ccount-calibration-20261130T0144Z.json),
 and [restoration receipt](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json)
 retain the evidence.
+
+## Matched 80/160 MHz rawburst cadence — 2026-11-30
+
+Board A and Board C were each tested with rawburst 0.1.4 at 160 MHz against
+their own 0.1.3 80 MHz baselines. Both new 25-capture runs passed integrity,
+radio-off, source-gate admission and TX stop checks. At 160 MHz the measured
+slope doubled from 2.00390625 to 4.0078125 CCOUNT cycles per requested word;
+independent radio-off CCOUNT calibrations yielded normalized 160/80 wall-time
+ratios of 0.999990 on Board A and 1.000000 on Board C. Both meet the
+preregistered [0.90, 1.10] wall-clock cadence gate. This is evidence for stable
+finite requested-word-to-DONE timing across CPU settings on both units, not an
+RF sample-rate measurement or a continuous-stream qualification.
+
+The candidate [160 MHz image](../dist/rawburst-0.1.4/sdr8266-rx-rawburst-160-0.1.4.bin)
+is 284,256 bytes, SHA-256
+`7A8016EDDB0E6FB816AB89FC4864B5596740545744EBCEBFDEE15F937FDAA3A1`. Board A
+was restored to 0.1.3 and Board C retains 0.1.4; both report radio off. Board
+B's TX 0.1.18 source also reports radio off and a zero gate after the runs.
+See the detailed [physical RX record](RX-PHYSICAL-TEST.md#matched-80160-mhz-finite-done-cadence-experiment--2026-11-30),
+[Board A comparison](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z/clock-scaling-comparison.json)
+and [Board C comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json).

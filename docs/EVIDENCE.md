@@ -487,3 +487,24 @@ finite control/capture path; they still do not measure RF sample cadence.
 - [Analysis](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json)
 - [Board C CCOUNT calibration](../evidence/physical/rx/board-c-rawburst-ccount-calibration-20261130T0144Z.json)
 - [Board C restoration/postflight](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json)
+
+## Matched rawburst 80/160 MHz clock scaling — 2026-11-30
+
+Board A and Board C each repeated the same randomized finite CAP20 scan at
+160 MHz against Board B's bounded 30 ms source. Both 25-capture runs passed
+all integrity/radio-off checks and all 25 source stop checks. Their slope was
+4.0078125 CCOUNT cycles/requested word, twice the same-board 80 MHz slope of
+2.00390625. Separate radio-off CCOUNT calibrations put both 160/80 normalized
+wall-time ratios at approximately 1.0000; the preregistered wall-clock cadence
+gate passed on both units. This measures finite first-observed-DONE timing,
+not the undocumented RF ADC/sample clock. Absolute RF sample rate remains
+**INCONCLUSIVE**.
+
+- [Board A preregistration](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-preregistration-20261130.json)
+- [Board A captures and analyzer](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z)
+- [Board A normalized comparison](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z/clock-scaling-comparison.json)
+- [Board C preregistration](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-preregistration-20261130.json)
+- [Board C captures and analyzer](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z)
+- [Board C normalized comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json)
+- [160 MHz firmware image and build receipt](../dist/rawburst-0.1.4/sdr8266-rx-rawburst-160-0.1.4.bin)
+- [Board A restored / Board C retained status](../evidence/physical/rx/board-a-post-restore-rawburst013-20261130T0227Z.json), [Board C status](../evidence/physical/rx/board-c-rawburst160-postflight-20261130T0221Z.json)

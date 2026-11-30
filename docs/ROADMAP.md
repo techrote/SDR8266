@@ -243,3 +243,17 @@ fresh status probes confirm Boards A, B and C are radio-off. See the [RX
 physical report](RX-PHYSICAL-TEST.md#independent-rawburst-receiver-board-replication--2026-11-30-0145-utc),
 [analysis](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json)
 and [restoration receipt](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json).
+
+## Matched rawburst 80/160 MHz cadence replication — 2026-11-30
+
+The preregistered 160 MHz profile passed on Board C and Board A with all 25
+captures and 25 bounded-source stop checks passing on each. The measured
+cycles/requested-word slope doubled from 2.00390625 to 4.0078125, while
+independently calibrated 160/80 wall-time ratios were 1.000000 and 0.999990.
+The predeclared finite DONE wall-clock cadence gate passed on both units.
+This does not identify the RF sample rate; continuous capture and calibrated
+RF limits remain open. Board A was restored to rawburst 0.1.3 / 80 MHz, Board C
+retains rawburst 0.1.4 / 160 MHz, and Board B's TX source reports radio and
+gate off. The full evidence is in the [RX physical report](RX-PHYSICAL-TEST.md#matched-80160-mhz-finite-done-cadence-experiment--2026-11-30),
+[Board A comparison](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z/clock-scaling-comparison.json)
+and [Board C comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json).

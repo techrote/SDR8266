@@ -738,3 +738,70 @@ same source board and host. It qualifies only finite CAP20 transport and the
 measured CPU-cycle scaling in the tested count range. It does not qualify
 continuous capture, calibrated RF rate/frequency/amplitude, sensitivity,
 bandwidth, spectrum or regulatory compliance.
+
+## Matched 80/160 MHz finite DONE-cadence experiment — 2026-11-30
+
+The rawburst specimen now has a pinned 160 MHz build profile, firmware 0.1.4,
+beside the existing 80 MHz 0.1.3 profile. Both use the same ESP-12E/4 MiB/DOUT
+layout, SRAM capture map, capture commands, CAP20 encoding and host protocol.
+The 160 MHz image is 284,256 bytes, SHA-256
+`7A8016EDDB0E6FB816AB89FC4864B5596740545744EBCEBFDEE15F937FDAA3A1`; its
+image checksum and linked-SRAM gate passed. The [build receipt](../evidence/build/rx-rawburst-160-0.1.4.json),
+[memory-map receipt](../evidence/build/rawburst-memory-map-160mhz-20261130.json),
+[image](../dist/rawburst-0.1.4/sdr8266-rx-rawburst-160-0.1.4.bin) and
+[hash list](../dist/SHA256SUMS.txt) identify the artifact.
+
+The clock-scaling protocol was committed before each physical flash. On Board C
+/ COM12 and then Board A / COM21, firmware 0.1.4 completed the same randomized
+25-capture count scan against Board B / COM24's bounded fixed 30 ms channel-1
+source. Each scan passed **25/25** CAP20 count/CRC/hash/sentinel/guard/radio-off
+checks and **25/25** TX_STOPPED shutdown checks. Both hash-verifying analyzers
+checked 51 artifacts and passed the finite cadence gates. At 160 MHz, each
+receiver measured 4.0078125 CCOUNT cycles/requested word (95% normal-approx
+interval 4.002282–4.013343), R²=0.9999886, zero block-slope CV and strictly
+increasing per-count medians of 5,525 / 6,545 / 7,565 / 8,605 / 9,625 cycles.
+The earlier same-board 80 MHz scans measured 2.00390625 cycles/requested word.
+
+Independent radio-off 101-query calibrations measured CCOUNT at 160.003715 MHz
+on Board C and 160.004407 MHz on Board A (R² above 0.999999998). Using those
+clock estimates, the preregistered 160/80 ratio of normalized microseconds per
+requested word was **1.000000 on Board C** and **0.999990 on Board A**; both
+pass the predeclared wall-clock-cadence interval [0.90, 1.10]. Thus the CPU
+cycle slope doubled while the calibrated time to first observed DONE per
+requested word stayed effectively constant on both receiver units. This
+supports a repeatable wall-clock finite-capture/DONE cadence across the tested
+CPU settings. It does **not** measure the undocumented RF sampling clock or
+prove that each requested word corresponds to one RF ADC sample. Absolute RF
+sample rate, continuous capture, calibrated frequency/amplitude, bandwidth,
+sensitivity, spectrum and compliance remain **INCONCLUSIVE or NOT-RUN**.
+
+The source-gate admission passed in every capture; the nominal reported-clock
+budget remained **PASS_CONDITIONAL** with minimum estimated margin above 21 ms.
+The RF gate was not observed at the exact internal acquisition instant, host/
+USB queue delay is unmeasured, and the source's requested power setting is not
+calibrated.
+
+Board A was restored with esptool hash verification to the known rawburst
+0.1.3 image and reports 80 MHz, safe map and radio off. Board C remains on the
+verified rawburst 0.1.4 image at 160 MHz with radio off. Board B remains on TX
+0.1.18; its final INFO, shutdown and tone-gate readbacks report radio off and
+`TG 0 0 0 0`. No persistent flash backup or unique chip identifier is included
+in the public evidence.
+
+Board A evidence: [pre-registration](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-preregistration-20261130.json),
+[clock-calibration plan](../evidence/physical/rx/rawburst-ccount-board-a-160mhz-preregistration-20261130.json),
+[raw captures and analysis](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z),
+[clock-scaling comparison](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z/clock-scaling-comparison.json),
+[CCOUNT calibration](../evidence/physical/rx/board-a-rawburst160-ccount-calibration-20261130T0225Z.json),
+[flash/restore logs](../evidence/physical/rx/board-a-flash-rawburst160-20261130T0224Z.log),
+[restored status](../evidence/physical/rx/board-a-post-restore-rawburst013-20261130T0227Z.json).
+
+Board C evidence: [pre-registration](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-preregistration-20261130.json),
+[clock-calibration plan](../evidence/physical/rx/rawburst-ccount-board-c-160mhz-preregistration-20261130.json),
+[raw captures and analysis](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z),
+[clock-scaling comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json),
+[CCOUNT calibration](../evidence/physical/rx/board-c-rawburst160-ccount-calibration-20261130T0220Z.json),
+[flash log](../evidence/physical/rx/board-c-flash-rawburst160-20261130T0218Z.log),
+[installed status](../evidence/physical/rx/board-c-rawburst160-postflight-20261130T0221Z.json).
+
+The analysis utility is [compare_rawburst_clock_scaling.py](../tools/compare_rawburst_clock_scaling.py).

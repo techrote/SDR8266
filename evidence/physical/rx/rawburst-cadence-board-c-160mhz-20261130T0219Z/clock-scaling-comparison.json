@@ -1,0 +1,62 @@
+{
+  "absolute_rf_sample_rate_hz": "INCONCLUSIVE",
+  "board": "C",
+  "claim_class": "PHYSICAL-FINITE-RAWBURST-CLOCK-SCALING",
+  "created_utc": "2026-11-30T02:20:31.294011+00:00",
+  "interpretation": "Normalized finite DONE cadence is stable in wall-clock time across the CPU clock change.",
+  "measurements": {
+    "160_mhz": {
+      "capture_integrity": "PASS",
+      "capture_start_to_done_cycles_per_requested_word": 4.0078125,
+      "ccount_calibration_r_squared": 0.9999999994122231,
+      "ccount_cycles_per_second_estimated": 160003715.45815554,
+      "clock_calibration_file": "evidence/physical/rx/board-c-rawburst160-ccount-calibration-20261130T0220Z.json",
+      "clock_calibration_sha256": "A99E3DF5EC10CB45996C6EFEF9FB069FB0E1BBB06E1D9D94D049CE8100BDDFEB",
+      "clock_preregistration_file": "evidence/physical/rx/rawburst-ccount-board-c-160mhz-preregistration-20261130.json",
+      "clock_preregistration_sha256": "5E7DD3391E49C132EB901E5B645598A588F6C3184490D12D6592692CC6A68528",
+      "cpu_mhz_reported": 160,
+      "firmware_version": "0.1.4",
+      "normalized_microseconds_per_requested_word": 0.02504824646430245,
+      "relative_cadence_result": "PASS",
+      "scan_file": "evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/scan-analysis.json",
+      "scan_preregistration_file": "evidence/physical/rx/rawburst-cadence-board-c-160mhz-preregistration-20261130.json",
+      "scan_preregistration_sha256": "1EDF6C1C587E856859914DE5C13A088CB1AA4A73941171461841EAD9B55CD479",
+      "scan_sha256": "B9AB91779B0E4A35EF513752686F33BFAC34A1DDCFAC49088145263D7109A756"
+    },
+    "80_mhz": {
+      "capture_integrity": "PASS",
+      "capture_start_to_done_cycles_per_requested_word": 2.00390625,
+      "ccount_calibration_r_squared": 0.999999999334241,
+      "ccount_cycles_per_second_estimated": 80001891.75755638,
+      "clock_calibration_file": "evidence/physical/rx/board-c-rawburst-ccount-calibration-20261130T0144Z.json",
+      "clock_calibration_sha256": "61760D93D746C22CA6B035D5910AD4C77A164DDB0D9B142E8589454F488A2E89",
+      "clock_preregistration_file": "evidence/physical/rx/rawburst-ccount-board-c-preregistration-20261130.json",
+      "clock_preregistration_sha256": "F5A195602C5C9BB942AEFD956CD2FA2D21F50962A248EDD4C3AE285E8DFA6CB1",
+      "cpu_mhz_reported": 80,
+      "firmware_version": "0.1.3",
+      "normalized_microseconds_per_requested_word": 0.025048235810132904,
+      "relative_cadence_result": "PASS",
+      "scan_file": "evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json",
+      "scan_preregistration_file": "evidence/physical/rx/rawburst-cadence-board-c-independent-preregistration-20261130.json",
+      "scan_preregistration_sha256": "707E2168212EE68DE00868811B857C1F03E6AE7D4264C56491F0F63AFED9F004",
+      "scan_sha256": "E35B0C199316DC403A28075B0A8C53C06E9B3DBD9B04CC760131B40C049D2B70"
+    }
+  },
+  "mission": "SDR8266-RX-001",
+  "predeclared_intervals": {
+    "cpu_cycle_cadence_invariant": [
+      0.45,
+      0.55
+    ],
+    "wall_clock_cadence_invariant": [
+      0.9,
+      1.1
+    ]
+  },
+  "preregistration_file": "evidence/physical/rx/rawburst-cadence-board-c-160mhz-preregistration-20261130.json",
+  "preregistration_sha256": "1EDF6C1C587E856859914DE5C13A088CB1AA4A73941171461841EAD9B55CD479",
+  "ratio_160_to_80_normalized_microseconds_per_requested_word": 1.0000004253461052,
+  "result": "PASS_WALL_CLOCK_CADENCE_INVARIANT",
+  "schema": "sdr8266-rawburst-clock-scaling-comparison/1",
+  "scope": "This compares requested finite capture words to first-observed DONE using target CCOUNT cycles and independent radio-off CCOUNT calibration. It does not measure or infer a calibrated RF ADC/sample clock, RF bandwidth, sensitivity, or continuous capture rate."
+}
