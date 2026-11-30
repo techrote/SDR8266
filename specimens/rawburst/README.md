@@ -48,36 +48,53 @@ and no RF response or transmitter output power was measured. The exact firmware
 image and SRAM qualification are in the [build receipt](../../evidence/build/rx-rawburst-460800-0.1.5.json)
 and [map receipt](../../evidence/build/rawburst-memory-map-460800baud-20261130.json).
 
-## Matched 0.1.5 baud comparison plan — NOT RUN
+## Matched 0.1.5 source-off baud comparison — PASS, 2026-11-30
 
-The existing 2.4365× historical result is confounded: its low-rate captures
+COM12 / Board C completed the preregistered three-pair 115200/460800 AB/BA/AB
+comparison using the same rawburst 0.1.5 image, 160 MHz CPU, channel 1, 2,048
+CAP20 words and 8N1 format at both rates. All six captures passed payload CRC,
+exact sample count, guard/outside and receiver radio-off checks. The median
+request-to-payload completion times were 569.4525 ms at 115200 baud and
+232.9957 ms at 460800 baud; corresponding effective payload rates were
+71.9287 and 175.7972 kbit/s. These include target capture, framing, UART
+delivery and host scheduling. The 2.4440x ratio is a matched end-to-end
+transport result, not a pure UART-goodput ratio. CAP20 content was not decoded
+or interpreted, and ambient RF was not characterized.
+
+The [hash-validating analysis](../../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
+[AB/BA/AB receipt](../../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
+[firmware installation receipt](../../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/installation-receipt.json),
+and all raw captures/sidecars are in the
+[physical evidence directory](../../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/).
+COM12 finished on rawburst 0.1.5 at 460800 baud, 8N1, with radio off.
+
+The earlier 2.4365× historical result remains confounded: its low-rate captures
 used firmware 0.1.4 with no commanded source, while its high-rate captures
-used firmware 0.1.5 with controlled COM24 pulses. The matched comparison will
-use COM12 / Board C with rawburst 0.1.5 at 160 MHz, channel 1 and 2,048 CAP20
-words for both 115200 and 460800 baud, 8N1. No source port will be opened and
-no RF stimulus will be commanded in either profile.
+used firmware 0.1.5 with controlled COM24 pulses. The matched comparison
+isolates the UART profile more cleanly by keeping COM12 firmware and acquisition
+settings fixed; no source port was opened and no RF stimulus was commanded.
 
-Use three captures per profile in paired order to balance order effects while
-leaving the high-rate profile installed at the end:
+The registered order balanced the profile order while leaving the high-rate
+profile installed at the end:
 
 1. Pair 1: 115200, then 460800.
 2. Pair 2: 460800, then 115200.
 3. Pair 3: 115200, then 460800.
 
-Before starting, reidentify COM12 and verify the current receiver is radio off.
-After each profile install, confirm `rawburst_info.py` reports firmware 0.1.5,
-160 MHz, the requested runtime baud and 8N1; run the host capture tool at that
-reported baud. Make three 2,048-word channel-1 CAP20 captures per rate, with no
-`--source-port` argument and no COM24 access. Require payload CRC/count/guard
-and RX post-capture radio-off checks plus receipts with the exact firmware and
-serial profile. Compare per-rate request-to-payload time and effective payload
-kbit/s, retaining pair/order labels. These values include target capture,
-framing, UART delivery and host scheduling. Do not decode payload IQ or infer
-RF response. Finish by reinstalling and verifying the 460800 profile with
-radio off. This source-off plan has not been run physically.
+Before starting, COM12 was reidentified and the current receiver was verified
+radio off. After each profile install, `rawburst_info.py` confirmed firmware
+0.1.5, 160 MHz, the requested runtime baud and 8N1. Three 2,048-word channel-1
+CAP20 captures were made per rate with no `--source-port` argument and no COM24
+access. Every capture passed payload CRC/count/guard and receiver radio-off
+checks. The run-order receipt retains the paired sequence and hash links. These
+timings include target capture, framing, UART delivery and host scheduling.
+Payload IQ was not decoded and no RF response is inferred. The final 460800
+profile was installed and verified with radio off. The physical source-off
+trial is complete.
 
-Store each future profile's three `capture-NN.cap20` payloads and matching
-`.capture.json` receipts in separate `115200` and `460800` subdirectories.
+Each profile's three `capture-NN.cap20` payloads and matching
+`.capture.json` receipts are retained in separate `115200` and `460800`
+subdirectories.
 The capture receipts record COM port, header/payload CRC-32, received count,
 payload hash and receiver end checks. Analyze only those matched source-off
 groups with a six-entry `matched-run-order.json`. Use schema

@@ -1,0 +1,241 @@
+{
+  "claim_class": "PHYSICAL-RECEIPT-ANALYSIS",
+  "descriptive_median_effective_payload_rate_ratio_460800_over_115200": {
+    "interpretation": "Matched same-board, same-firmware, source-off comparison of the host payload-rate metric. It is not a pure UART goodput ratio; capture, framing and host scheduling contribute.",
+    "value": 2.4440472507973667
+  },
+  "groups": [
+    {
+      "capture_count": 3,
+      "captures": [
+        {
+          "capture_port": "COM12",
+          "capture_receipt": "capture-01.cap20.capture.json",
+          "capture_receipt_sha256": "AA7B37F873ABBF8D4F0B37BA3EC0B276DFB52FA866EA45BDEFD7DA250CD5CB69",
+          "channel": 1,
+          "cpu_mhz": 160,
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 569.6019999450073,
+          "payload_crc32": "5B5871A1",
+          "payload_file": "capture-01.cap20",
+          "payload_sha256": "03B73121319CE78CFB81D1BB80D5220C76100F6B968FF90AC5F97FB45B23F23B",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 71.90985987400768,
+          "sample_count": 2048,
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "source_mode": "source-off; host commanded no RF stimulus"
+        },
+        {
+          "capture_port": "COM12",
+          "capture_receipt": "capture-02.cap20.capture.json",
+          "capture_receipt_sha256": "CADFA824433E47004485CF32F4CA39A2AB54C1650987F0B28324CCD00E020E35",
+          "channel": 1,
+          "cpu_mhz": 160,
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 569.3093999288976,
+          "payload_crc32": "98CD795F",
+          "payload_file": "capture-02.cap20",
+          "payload_sha256": "625ABF3E5EB3ED61DEC7D11B49B00134F4660EC01CFBD7F81270FA5103F61A74",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 71.94681838226383,
+          "sample_count": 2048,
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "source_mode": "source-off; host commanded no RF stimulus"
+        },
+        {
+          "capture_port": "COM12",
+          "capture_receipt": "capture-03.cap20.capture.json",
+          "capture_receipt_sha256": "66F2C0BA5E3C7C2E872009B64EBD3F5715E839E7582A1F5A62F814F1D6928A5E",
+          "channel": 1,
+          "cpu_mhz": 160,
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 569.4524999707937,
+          "payload_crc32": "EA692F5E",
+          "payload_file": "capture-03.cap20",
+          "payload_sha256": "6C5299C910896E1B019A432D4D2F10354CBB0722F16AB7FFE9B0C76D841A193A",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 71.92873857275325,
+          "sample_count": 2048,
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "source_mode": "source-off; host commanded no RF stimulus"
+        }
+      ],
+      "channel": 1,
+      "cpu_mhz": 160,
+      "firmware_version": "0.1.5",
+      "payload_complete_from_CAP20_write_ms": {
+        "maximum": 569.6019999450073,
+        "median": 569.4524999707937,
+        "minimum": 569.3093999288976
+      },
+      "port": "COM12",
+      "request_to_payload_effective_kbps": {
+        "maximum": 71.94681838226383,
+        "median": 71.92873857275325,
+        "minimum": 71.90985987400768,
+        "scope": "5,120 payload bytes / CAP20-write-to-payload-complete duration; includes target capture, framing, UART delivery and host scheduling; not pure UART goodput"
+      },
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied_not_measured": 40000000.0,
+      "serial": {
+        "baud": 115200,
+        "format": "8N1"
+      },
+      "source_mode": "source-off; no host RF stimulus command; ambient RF not characterized"
+    },
+    {
+      "capture_count": 3,
+      "captures": [
+        {
+          "capture_port": "COM12",
+          "capture_receipt": "capture-01.cap20.capture.json",
+          "capture_receipt_sha256": "754477B05A70D165C49F1485FCCF4E8DB018DBB0AF74DD3BEA1F3865CD6576BA",
+          "channel": 1,
+          "cpu_mhz": 160,
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 232.87509998772293,
+          "payload_crc32": "E62379F9",
+          "payload_file": "capture-01.cap20",
+          "payload_sha256": "CF92E73D58C9C05D2101421FE650A3B165C23FB9964BD06C484C5F86CEAEEAD8",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 175.8882766004583,
+          "sample_count": 2048,
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "source_mode": "source-off; host commanded no RF stimulus"
+        },
+        {
+          "capture_port": "COM12",
+          "capture_receipt": "capture-02.cap20.capture.json",
+          "capture_receipt_sha256": "A4E2D2ADEB19E7C1B2F886DE8CF5C347577E34D92454F06CB84A8298008F3652",
+          "channel": 1,
+          "cpu_mhz": 160,
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 232.99609997775406,
+          "payload_crc32": "662EE1DD",
+          "payload_file": "capture-02.cap20",
+          "payload_sha256": "552C71579175C0E8C1BFF3B3BF359CF945DBA22D9B9C9141CCC12B2184EE4B57",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 175.79693395688068,
+          "sample_count": 2048,
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "source_mode": "source-off; host commanded no RF stimulus"
+        },
+        {
+          "capture_port": "COM12",
+          "capture_receipt": "capture-03.cap20.capture.json",
+          "capture_receipt_sha256": "F4311A220003916A12A046419B3E79145507D3438F49F3733629EA86600593FA",
+          "channel": 1,
+          "cpu_mhz": 160,
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 232.99569997470826,
+          "payload_crc32": "E357F18D",
+          "payload_file": "capture-03.cap20",
+          "payload_sha256": "719AAFC03B0BD12B041431379A5A94BA2B3D3895502879AC15BF110BBEF0992D",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 175.79723576206007,
+          "sample_count": 2048,
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "source_mode": "source-off; host commanded no RF stimulus"
+        }
+      ],
+      "channel": 1,
+      "cpu_mhz": 160,
+      "firmware_version": "0.1.5",
+      "payload_complete_from_CAP20_write_ms": {
+        "maximum": 232.99609997775406,
+        "median": 232.99569997470826,
+        "minimum": 232.87509998772293
+      },
+      "port": "COM12",
+      "request_to_payload_effective_kbps": {
+        "maximum": 175.8882766004583,
+        "median": 175.79723576206007,
+        "minimum": 175.79693395688068,
+        "scope": "5,120 payload bytes / CAP20-write-to-payload-complete duration; includes target capture, framing, UART delivery and host scheduling; not pure UART goodput"
+      },
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied_not_measured": 40000000.0,
+      "serial": {
+        "baud": 460800,
+        "format": "8N1"
+      },
+      "source_mode": "source-off; no host RF stimulus command; ambient RF not characterized"
+    }
+  ],
+  "limitations": [
+    "Payload bytes were hashed, sized and CRC checked only; CAP20 words were not unpacked or interpreted.",
+    "No RF stimulus was commanded, but ambient RF presence was not characterized.",
+    "The 40 MHz sample-rate field is user supplied and is not a measured acquisition rate.",
+    "Request-to-payload timing includes target capture, framing, UART delivery and host scheduling.",
+    "No RF response, signal amplitude, sensitivity, noise floor, bandwidth or frequency accuracy is inferred.",
+    "This analyzer accepts only paired rawburst 0.1.5 source-off groups; historical 0.1.4 and 0.1.5 source-on groups remain separate."
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-com12-matched-rawburst-015-source-off-baud-analysis/1",
+  "validated_run_order": {
+    "entries": [
+      {
+        "baud": 115200,
+        "capture_file": "capture-01.cap20",
+        "capture_receipt_sha256": "AA7B37F873ABBF8D4F0B37BA3EC0B276DFB52FA866EA45BDEFD7DA250CD5CB69",
+        "group": "115200",
+        "pair_index": 1,
+        "sequence_index": 1
+      },
+      {
+        "baud": 460800,
+        "capture_file": "capture-01.cap20",
+        "capture_receipt_sha256": "754477B05A70D165C49F1485FCCF4E8DB018DBB0AF74DD3BEA1F3865CD6576BA",
+        "group": "460800",
+        "pair_index": 1,
+        "sequence_index": 2
+      },
+      {
+        "baud": 460800,
+        "capture_file": "capture-02.cap20",
+        "capture_receipt_sha256": "A4E2D2ADEB19E7C1B2F886DE8CF5C347577E34D92454F06CB84A8298008F3652",
+        "group": "460800",
+        "pair_index": 2,
+        "sequence_index": 3
+      },
+      {
+        "baud": 115200,
+        "capture_file": "capture-02.cap20",
+        "capture_receipt_sha256": "CADFA824433E47004485CF32F4CA39A2AB54C1650987F0B28324CCD00E020E35",
+        "group": "115200",
+        "pair_index": 2,
+        "sequence_index": 4
+      },
+      {
+        "baud": 115200,
+        "capture_file": "capture-03.cap20",
+        "capture_receipt_sha256": "66F2C0BA5E3C7C2E872009B64EBD3F5715E839E7582A1F5A62F814F1D6928A5E",
+        "group": "115200",
+        "pair_index": 3,
+        "sequence_index": 5
+      },
+      {
+        "baud": 460800,
+        "capture_file": "capture-03.cap20",
+        "capture_receipt_sha256": "F4311A220003916A12A046419B3E79145507D3438F49F3733629EA86600593FA",
+        "group": "460800",
+        "pair_index": 3,
+        "sequence_index": 6
+      }
+    ],
+    "receipt_file": "evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json",
+    "receipt_sha256": "0CFE1D6CB478CD35822535548B01045D1B43F7BC25265B69896FC2356BCD20C6"
+  }
+}

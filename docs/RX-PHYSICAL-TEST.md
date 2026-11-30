@@ -805,3 +805,28 @@ Board C evidence: [pre-registration](../evidence/physical/rx/rawburst-cadence-bo
 [installed status](../evidence/physical/rx/board-c-rawburst160-postflight-20261130T0221Z.json).
 
 The analysis utility is [compare_rawburst_clock_scaling.py](../tools/compare_rawburst_clock_scaling.py).
+
+## Matched COM12 rawburst 0.1.5 source-off baud comparison — 2026-11-30
+
+COM12 / Board C was reidentified as ESP8266EX with 4 MiB flash and a 26 MHz
+crystal. Rawburst 0.1.5 at 160 MHz was flashed and write-verified in both
+115200 and 460800 baud profiles. The same 8N1, channel-1, 2,048-word CAP20
+path ran six times in 115200→460800 / 460800→115200 / 115200→460800 order.
+No source port was opened and no RF stimulus was commanded. All six payloads
+passed CRC, exact sample count, outside/guard and post-capture radio-off
+checks. The final installed profile is rawburst 0.1.5 at 460800 baud, radio off.
+
+| Runtime baud | Request-to-payload completion | Effective payload rate |
+|---|---:|---:|
+| 115200 | 569.3094–569.6020 ms; median 569.4525 ms | 71.9099–71.9468 kbit/s; median 71.9287 kbit/s |
+| 460800 | 232.8751–232.9961 ms; median 232.9957 ms | 175.7969–175.8883 kbit/s; median 175.7972 kbit/s |
+
+The 2.4440× median ratio is a same-firmware end-to-end delivery result. Timing
+includes target capture, framing, UART transfer and host scheduling; it is not
+pure UART goodput. CAP20 words were not unpacked or interpreted. The 40 MHz
+sample-rate field is user supplied, not measured; ambient RF was not
+characterized.
+
+See the hash-validating [analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
+[run order](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
+and [capture artifacts](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/).

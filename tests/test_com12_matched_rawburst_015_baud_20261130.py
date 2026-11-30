@@ -208,6 +208,7 @@ class MatchedCom12Rawburst015BaudTests(unittest.TestCase):
                 finally:
                     os.chdir(previous_cwd)
         self.assertEqual(result["result"], "PASS")
+        self.assertFalse(Path(result["validated_run_order"]["receipt_file"]).is_absolute())
 
     def test_each_baud_group_requires_exactly_three_capture_pairs(self) -> None:
         (self.low / "capture-03.cap20").unlink()

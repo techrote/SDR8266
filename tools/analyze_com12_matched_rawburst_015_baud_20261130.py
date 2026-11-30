@@ -68,6 +68,14 @@ def _sha256_and_size(path: Path) -> tuple[str, int]:
     return digest.hexdigest().upper(), size
 
 
+def _display_path(path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
 def _positive_finite(value: Any) -> bool:
     return (isinstance(value, (int, float)) and not isinstance(value, bool) and
             math.isfinite(value) and value > 0)
@@ -300,7 +308,7 @@ def _validate_run_order(path: Path, low_dir: Path, high_dir: Path) -> dict[str, 
     _require(len(seen_slots) == len(EXPECTED_RUN_ORDER),
              "run-order receipt does not use six unique capture slots")
     return {
-        "receipt_file": path.as_posix(),
+        "receipt_file": _display_path(path),
         "receipt_sha256": _sha256_and_size(path)[0],
         "entries": normalized,
     }

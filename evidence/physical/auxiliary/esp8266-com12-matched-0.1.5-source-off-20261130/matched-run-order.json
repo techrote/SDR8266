@@ -1,0 +1,60 @@
+{
+  "channel": 1,
+  "cpu_mhz": 160,
+  "entries": [
+    {
+      "baud": 115200,
+      "capture_file": "capture-01.cap20",
+      "capture_receipt_sha256": "AA7B37F873ABBF8D4F0B37BA3EC0B276DFB52FA866EA45BDEFD7DA250CD5CB69",
+      "group": "115200",
+      "pair_index": 1,
+      "sequence_index": 1
+    },
+    {
+      "baud": 460800,
+      "capture_file": "capture-01.cap20",
+      "capture_receipt_sha256": "754477B05A70D165C49F1485FCCF4E8DB018DBB0AF74DD3BEA1F3865CD6576BA",
+      "group": "460800",
+      "pair_index": 1,
+      "sequence_index": 2
+    },
+    {
+      "baud": 460800,
+      "capture_file": "capture-02.cap20",
+      "capture_receipt_sha256": "A4E2D2ADEB19E7C1B2F886DE8CF5C347577E34D92454F06CB84A8298008F3652",
+      "group": "460800",
+      "pair_index": 2,
+      "sequence_index": 3
+    },
+    {
+      "baud": 115200,
+      "capture_file": "capture-02.cap20",
+      "capture_receipt_sha256": "CADFA824433E47004485CF32F4CA39A2AB54C1650987F0B28324CCD00E020E35",
+      "group": "115200",
+      "pair_index": 2,
+      "sequence_index": 4
+    },
+    {
+      "baud": 115200,
+      "capture_file": "capture-03.cap20",
+      "capture_receipt_sha256": "66F2C0BA5E3C7C2E872009B64EBD3F5715E839E7582A1F5A62F814F1D6928A5E",
+      "group": "115200",
+      "pair_index": 3,
+      "sequence_index": 5
+    },
+    {
+      "baud": 460800,
+      "capture_file": "capture-03.cap20",
+      "capture_receipt_sha256": "F4311A220003916A12A046419B3E79145507D3438F49F3733629EA86600593FA",
+      "group": "460800",
+      "pair_index": 3,
+      "sequence_index": 6
+    }
+  ],
+  "firmware_version": "0.1.5",
+  "port": "COM12",
+  "result": "PASS",
+  "sample_count": 2048,
+  "schema": "sdr8266-com12-matched-rawburst-015-source-off-run-order/1",
+  "source_mode": "source-off"
+}

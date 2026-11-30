@@ -118,3 +118,34 @@ The source-off baseline's 40 MHz replay value is not a measured sample rate.
 The payloads were hash-checked only; no IQ words, signal content or RF response
 were decoded or interpreted. Neither group establishes calibrated RF level,
 sensitivity, bandwidth, frequency accuracy or compliance.
+
+## Matched rawburst 0.1.5 source-off baud comparison — 2026-11-30
+
+After the prior controlled-source run, COM12 was positively reidentified by
+read-only ROM queries as ESP8266EX with 4 MiB flash and a 26 MHz crystal. The
+COM12 CH340 mapping and existing rawburst receiver radio-off status were
+confirmed. No unique chip identifier is included in the public evidence.
+
+The 115200 and 460800 applications are both rawburst 0.1.5 at 160 MHz, 8N1,
+with the same channel-1 / 2,048-word capture path. The 284,288-byte images
+were validated before flashing; each upload completed with write verification.
+The registered order was 115200 then 460800, 460800 then 115200, and
+115200 then 460800. No source port was opened and no RF stimulus was
+commanded. All six captures passed CRC, exact word count, outside/guard and
+post-capture radio-off checks.
+
+At 115200 baud, request-to-payload completion was 569.3094–569.6020 ms
+(median 569.4525 ms), or 71.9099–71.9468 kbit/s effective payload delivery
+(median 71.9287 kbit/s). At 460800 baud, completion was 232.8751–232.9961 ms
+(median 232.9957 ms), or 175.7969–175.8883 kbit/s (median 175.7972 kbit/s).
+The median rate ratio is 2.4440×. This end-to-end metric includes target
+capture, framing, UART and host scheduling, so it is not a pure UART measure.
+The capture payloads were hash/CRC checked but not unpacked or interpreted.
+The 40 MHz sample-rate field is supplied metadata; ambient RF was not
+characterized.
+
+COM12 finished on the 460800-baud 0.1.5 profile, with radio off. The full
+[analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
+[run-order receipt](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
+and [physical artifacts](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/)
+retain each capture and status receipt.
