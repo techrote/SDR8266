@@ -547,3 +547,16 @@ and [operator summary](../evidence/physical/auxiliary/cross-family-com16-com24-2
 preserve the gate failure and safe-off checks. Next work is a no-RF latency
 investigation of receiver initialization/admission; retain the 20 ms gate and
 do not interpret a source-on result until a new preregistered plan can satisfy it.
+
+## Hybrid RP2040/ESP8285 and COM12 specimen — 2026-11-30
+
+Read-only discovery positively matched the counterfeit Pico W RP2040 to the
+private FNR-002 Board A identity. The owner then performed the runbook's
+dual-button USB reconnect. A guarded RAM-only UART bridge identified the live
+ESP8285N08 ROM as the matching private specimen and read its 1 MiB flash ID;
+it issued no flash-read/write or RF command. The RP2040 was subsequently
+returned to BOOTSEL and the bridge unloaded; no RP flash write occurred. The
+ESP8285 ROM was positively confirmed immediately before the RP-only return to
+BOOTSEL, but its state after that endpoint disappeared is unverified. See the
+[specimen journal](../research/hybrid-rp2040-esp8285n08-20261130.md), the
+[sanitized receipt](../evidence/physical/auxiliary/hybrid-rp2040-esp8285n08-com12-readonly-20261130.json).
