@@ -399,3 +399,13 @@ Pico access occurred. Current Board A/B/C live firmware remains
 ESP8266 repository and offline tools. When devices enumerate, reidentify all
 three CH340 boards and collect fresh status/off receipts before preregistration
 or any install/source event.
+
+## Offline RAW32 spreadsheet exporter — 2026-11-30 19:20 UTC
+
+The new [RAW32 CSV exporter](../tools/export_rawburst_raw32_csv.py), implemented in [rawburst_raw32_csv.py](../python/sdr8266/rawburst_raw32_csv.py), writes one spreadsheet row per validated full-word capture sample. It retains the exact 32-bit word in decimal and hex, signed A/B, dimensionless I/Q, opaque upper-12-bit values, and the exact 0x5AA match flag. The .csv.json companion binds payload, source capture receipt and CSV hashes, reports profile/rate basis without claiming physical sample rate or calibrated RF amplitude, and omits chip/flash IDs and UART transcripts. Existing outputs are preserved unless --force is used. See [export instructions](../docs/rawburst-csv-export.md).
+
+Focused export tests passed 4/4. The complete local suite passed **616 tests**; Python compileall, direct CLI help, and git diff --check passed. No hardware was opened, reset, flashed or transmitted to by this host-only implementation.
+
+The independent PHY re-audit verified the pinned local libphy.a hash 6320879D112258C817C0E9825B9C19A15B8F4711448FEB89B4D8FD29E48780E5 and symbol placement for ram_rxiq_get_mis; its callback table slot is invoked by SDK and ROM cover helpers. The ABI, argument meanings, timing requirements and side effects remain unknown. Do not call the function from application firmware with guessed arguments. The six-capture 0.1.7 sentinel batch remains the immediate physical candidate and still needs fresh A/B/C identity and radio-off receipts. After it is completed and restored, the preferred next experiment is a distinct 0.1.8 two-pattern (0x5AA/0xA55) by source-state screen with trailer echo and a balanced schedule; it needs separate firmware, build/map receipts, host schema, tests and preregistration.
+
+Latest availability remains the 19:11 UTC metadata-only receipt: excluded COM16/COM27 S3 interfaces only, no CH340 candidate, no endpoint opened. Live Board A/B/C firmware remains **UNVERIFIED**; 0.1.7 is **NOT-FROZEN** and **NOT-RUN**. The Pico remains unused and its cable is free.

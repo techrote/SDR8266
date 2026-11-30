@@ -1054,3 +1054,24 @@ passed both `host-windows` and `firmware` on
 [Actions run 46490016075](https://github.com/techrote/SDR8266/actions/runs/46490016075).
 The result was recorded on [mission issue #1](https://github.com/techrote/SDR8266/issues/1#issuecomment-7288743329)
 and [Draft/HOLD PR #16](https://github.com/techrote/SDR8266/pull/16#issuecomment-7288743822).
+
+## RAW32 CSV inspection and current device availability — 2026-11-30
+
+The new [single-capture exporter](../tools/export_rawburst_raw32_csv.py) uses
+[the validated RAW32 reader/exporter](../python/sdr8266/rawburst_raw32_csv.py)
+and has four focused synthetic tests. It exports full words, signed A/B,
+normalized I/Q and opaque upper-word/sentinel fields, with a SHA-256-bound
+provenance companion and explicit overwrite protection. It does not open
+hardware. The companion marks sample rate unmeasured and omits chip IDs and
+serial transcripts. Usage and field conventions are in
+[the Windows CSV guide](rawburst-csv-export.md).
+
+The full local suite passes **616 tests**; compileall, CLI help and diff checks
+pass. This remains host implementation evidence, not physical execution.
+
+The latest Windows availability record is the sanitized
+[19:11 UTC metadata receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1911Z.json):
+only excluded COM16/COM27 S3 USB interfaces appeared and neither was opened.
+No ESP8266 CH340 candidate was present. RAW32 0.1.7 remains **NOT-FROZEN** and
+**NOT-RUN**, with current live A/B/C firmware **UNVERIFIED**. No Pico access
+occurred; its cable is available.

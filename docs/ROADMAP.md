@@ -605,3 +605,11 @@ Pico access occurred. Current Board A/B/C live firmware remains
 ESP8266 repository and offline tools. When devices enumerate, reidentify all
 three CH340 boards and collect fresh status/off receipts before preregistration
 or any install/source event.
+
+## RAW32 spreadsheet inspection exporter — 2026-11-30 19:20 UTC
+
+A host-only tool now exports a validated rawburst 0.1.7 RAW32 capture to a word-preserving CSV. Each row includes the original 32-bit word (decimal and hex), signed A/B codes, normalized I/Q, opaque upper-12-bit values and fixed-0x5AA match status. Its JSON companion binds the input payload, capture receipt and CSV by SHA-256, labels the sample rate as user-supplied and unmeasured, disclaims calibrated amplitude, and omits unique chip IDs and serial transcripts. Existing outputs require explicit --force to replace. See [implementation](../python/sdr8266/rawburst_raw32_csv.py), [CLI](../tools/export_rawburst_raw32_csv.py), [synthetic tests](../tests/test_rawburst_raw32_csv.py) and the [Windows export guide](rawburst-csv-export.md).
+
+Verification passed: **616** unittest tests, Python compileall, direct CLI help, and git diff --check.
+
+The physical fixed-sentinel batch remains **NOT-FROZEN** and **NOT-RUN**. The latest metadata-only inventory at 19:11 UTC found only excluded COM16/COM27 S3 interfaces; no endpoint was opened and no ESP8266 CH340 appeared. Current live Board A/B/C firmware is **UNVERIFIED**. The Pico was not accessed and its cable remains available. After fresh identification, complete the existing 0.1.7 batch and restoration before considering a separate 0.1.8 pattern-by-source-state screen. The local ram_rxiq_get_mis callback ABI and side effects remain unknown; do not call it with guessed arguments.
