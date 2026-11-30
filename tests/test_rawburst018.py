@@ -47,10 +47,12 @@ def _info(*, radio: str = "off", version: str = RAWBURST_018_VERSION) -> dict[st
 
 class Fake018Serial:
     def __init__(self, *, prefill: str = "5AA", sequence: int = 7,
+                 command_start_cycles: int = 1200,
                  trailer_changes: dict[str, str] | None = None,
                  omit_prefill: bool = False) -> None:
         self.prefill = prefill
         self.sequence = sequence
+        self.command_start_cycles = command_start_cycles
         self.trailer_changes = trailer_changes or {}
         self.omit_prefill = omit_prefill
         self.buffer = bytearray()
@@ -83,7 +85,7 @@ class Fake018Serial:
             payload = self.payload[:count * 4]
             payload_crc = zlib.crc32(payload) & 0xFFFFFFFF
             self.buffer.extend(
-                f"RAW32DATA {count} {payload_crc:08x} 600 1200\n".encode("ascii"))
+                f"RAW32DATA {count} {payload_crc:08x} 600 {self.command_start_cycles}\n".encode("ascii"))
             self.buffer.extend(payload)
             trailer = {
                 "seq": str(self.sequence),
@@ -211,7 +213,9 @@ class Rawburst018Tests(unittest.TestCase):
                     adapter.readline()
 
     def test_capture_integration_records_host_verified_prefill_without_global_patching(self) -> None:
-        serial = Fake018Serial()
+        # 0.1.8's command-to-capture CCOUNT includes its full prefill write and
+        # readback; a value above the legacy 80,000-cycle cap remains valid.
+        serial = Fake018Serial(command_start_cycles=250_000)
         timed_headers_before = set(rawburst_capture.RAWBURST_VERSION_TIMED_HEADER)
         validator_before = rawburst_capture._validate_rawburst_info
 
@@ -236,10 +240,37 @@ class Rawburst018Tests(unittest.TestCase):
         self.assertEqual(receipt["prefill_readback"]["result"], "PASS")
         self.assertEqual(receipt["prefill_readback"]["words_reported"], 2048)
         self.assertEqual(receipt["prefill_readback"]["mismatches_reported"], 0)
+        self.assertEqual(receipt["command_recognition_to_capture_counter_start_cpu_cycles"],
+                         250_000)
+        self.assertEqual(receipt["command_recognition_to_capture_start_counter_limit_cycles"],
+                         0xFFFFFFFF)
+        self.assertIn("no legacy 80,000-cycle timing gate",
+                      receipt["command_recognition_to_capture_start_counter_interpretation"])
+        self.assertIn("before sample-count parsing",
+                      receipt["command_recognition_to_capture_counter_start_scope"])
         self.assertEqual(saved["raw32_prefill_echoed"], "0xA55")
         self.assertEqual(payload_saved, serial.payload)
         self.assertEqual(set(rawburst_capture.RAWBURST_VERSION_TIMED_HEADER), timed_headers_before)
         self.assertIs(rawburst_capture._validate_rawburst_info, validator_before)
+
+    def test_capture_rejects_018_timing_header_outside_uint32(self) -> None:
+        serial = Fake018Serial(command_start_cycles=0x1_0000_0000)
+
+        @contextmanager
+        def connect(*_args: object, **_kwargs: object):
+            yield serial
+
+        with tempfile.TemporaryDirectory() as temp, \
+                patch("sdr8266.rawburst018.validate_candidate_fingerprint"), \
+                patch.object(rawburst_capture, "_connect", side_effect=connect):
+            output = Path(temp) / "overflow.raw32"
+            with self.assertRaisesRegex(ValueError, "outside its configured range"):
+                capture_raw32_018_port(
+                    "COM21", output, prefill=0x5AA, channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000, source_label="invalid uint32 timing control",
+                    receiver_usb_identity_sha256="C" * 64, source_off_control=True)
+            self.assertFalse(output.exists())
+            self.assertIn(b"OFF\n", serial.commands)
 
     def test_bad_prefill_receipt_causes_off_recovery_and_no_capture_file(self) -> None:
         serial = Fake018Serial(trailer_changes={"prefill_crc32": "00000000"})

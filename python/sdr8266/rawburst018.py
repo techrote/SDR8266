@@ -260,6 +260,10 @@ def capture_raw32_018_port(
             "timeout_s": timeout_s,
             "receiver_pll_offset_units": receiver_pll_offset_units,
             "capture_encoding": "raw32",
+            # 0.1.8 times from command recognition through all 2,048 prefill
+            # writes/readbacks. Preserve this diagnostic counter as a uint32;
+            # the legacy <80,000-cycle gate predates that bounded work.
+            "max_command_recognition_to_capture_start_cycles": 0xFFFFFFFF,
             "capture_port_usb_identity_sha256": receiver_usb_identity_sha256,
             "source_port_usb_identity_sha256": source_usb_identity_sha256,
         }
@@ -288,9 +292,13 @@ def capture_raw32_018_port(
         "CCOUNT starts after the armed register read and immediately before the pulse write; "
         "it includes pulse assert/deassert writes and status polling")
     receipt["command_recognition_to_capture_counter_start_scope"] = (
-        "CCOUNT starts when a complete RAW32 request line is recognized and ends after the "
-        "armed register read before the pulse; includes count validation, receiver preflight, "
-        "interrupt masking, 2048-word prefill and readback, and count/arm register setup")
+        "CCOUNT starts after complete RAW32 line reception and prefill-selector validation, "
+        "before sample-count parsing; it ends after the armed register read before the pulse. "
+        "It includes count validation, receiver preflight, interrupt masking, 2048-word prefill "
+        "and readback, and count/arm register setup")
+    receipt["command_recognition_to_capture_start_counter_interpretation"] = (
+        "positive uint32 diagnostic; no legacy 80,000-cycle timing gate because the 0.1.8 "
+        "counter includes the bounded full-buffer prefill and readback; not an RF sample clock")
     receipt["prefill_readback"] = {
         "result": "PASS",
         "verification": "all 2048 full words equal the host-reconstructed marker before capture arm",

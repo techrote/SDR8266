@@ -1176,8 +1176,54 @@ at [21:29 UTC](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/prefl
 the target build, the linked map and the complete implementation hash set. At
 freeze, A was rawburst 0.1.3, B TX 0.1.18 and C rawburst 0.1.5; all were
 centered and radio off. The target build and map checks pass. The plan is still
-**NOT-RUN**: no target image has been installed for this batch and no source
-pulse has been issued. See the
-[batch report](../research/rawburst018-prefill-screen-20261130.md) for software
-and firmware identity details; physical result and restoration evidence will
-be added there after execution.
+**NOT-RUN** as of the initial 21:29 freeze: no target image had been installed
+at that point. The later first physical attempt and its recovery are recorded
+below.
+
+### RAW32 0.1.8 prefill screen — first attempt — 2026-11-30 22:12 UTC
+
+The exact 0.1.8 image installed successfully on A then C. Each 285,472-byte
+image write passed esptool verification and full readback SHA; both devices
+reported rawburst 0.1.8, and Board B remained TX 0.1.18 stopped/off. The
+committed plan's first schedule row then failed before any capture was
+accepted: Board C, sequence 1, bounded-active returned
+`RAW32 timing counters are out of the expected bounded range`. The runner
+stopped at sequence 1, completed 0/32 captures, retained no RAW32 payload, and
+verified all-board safe-off. The failed row was not retried. Its immutable
+[run-order receipt](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-01/run-order.json)
+has SHA-256 `29C8EE4B38B08CE9B8F9D767A448575C38A1F394DB210C7278709EA6E4B50AFD`.
+
+Source inspection found the timing-contract mismatch: the 0.1.8 CCOUNT starts
+before the full 2,048-word prefill write/readback, but the host adapter reused
+the legacy `<80,000`-cycle cap. The actual timing field was not retained by the
+failed host receipt, so its value is unknown. The host correction now treats
+the 0.1.8 command-to-capture value as a positive uint32 operation diagnostic,
+with the scientific prefill gates unchanged; 0.1.7 retains its prior bound.
+
+Restoration is **RESTORED-UNVERIFIED** because the run did not complete, but
+both original images pass full readback: A 284,304 bytes, SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`; C
+284,288 bytes, SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
+The restore receipt is
+[`restoration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/restoration.json),
+SHA-256 `C284FC355043A69650B78081AED6D5D9E35CBC1961EB6EBAE2232B7D34A3E9D6`.
+A separate 22:20 status-only postflight again passed A/B/C original profiles
+centered and radio off:
+[`postflight-20261130T2220Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/postflight-20261130T2220Z/).
+The 663-test local suite, `compileall`, and `git diff --check` pass for the
+counter-contract correction. No new source transmission occurred after the
+first failed row. No RF/sample interpretation is qualified by this attempt.
+
+See the [full batch record](../research/rawburst018-prefill-screen-20261130.md).
+
+### Resume identity/off preflight — 2026-11-30 22:37 UTC
+
+Status-only reidentification passed on the three in-scope ESP8266 boards:
+A/COM21 fingerprint `64F198...A41B` rawburst 0.1.3 / 80 MHz / 115200;
+B/COM24 `2DE889...218C` TX 0.1.18 / 80 MHz / 115200; and C/COM12
+`2E6858...572D` rawburst 0.1.5 / 160 MHz / 460800. All are centered or stopped,
+and radio-off verification passed. COM28 is unassigned and unopened. The full
+status-only collection is in
+[`preflight-20261130T2237Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/).
+No new install or RF event occurred. Pico and S3 devices remain untouched.

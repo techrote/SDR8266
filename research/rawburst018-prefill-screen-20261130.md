@@ -1,10 +1,10 @@
 # RAW32 0.1.8 prefill-selection screen
 
-**Current disposition (2026-11-30 22:04 UTC):** preregistered, **NOT-RUN**.
-The target build, linked memory-map checks, dedicated 0.1.8 hosted workflow
-and broader repository Windows/firmware qualification pass on `3474d94`. No
-0.1.8 image has been installed in this batch and no source event has been
-issued.
+**Current disposition (2026-11-30 22:22 UTC):** first plan **FAIL** at sequence
+1; A/C were restored and independently status-checked, all radios off. A host
+counter-contract correction is implemented and the full local suite passes
+663 tests. The replacement plan/source commit is pending; do not install again
+until that plan is committed and its hosted qualification passes.
 
 ## Question and reason for this batch
 
@@ -22,12 +22,14 @@ selection, a full pre-arm readback/CRC, and matched source-off pairs.
 
 ## Frozen design
 
-The current exact plan is
+The first executed plan is
 [`preregistration-20261130T2200Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json),
 SHA-256 `89D1F15A62A198A5D5BD722CF2E9A4CA90ADCFD2A7C7EDAE0F15EBB6279CB53A`.
-The earlier [`preregistration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
-is retained as superseded history: CI exposed a workflow source-hash change,
-so it must not be used for installation or acquisition.
+It remains immutable with its **FAIL** result and is not reusable. The original
+`preregistration.json` is retained as superseded history after the earlier CI
+workflow source change. A replacement plan will bind the version-specific
+uint32 timing-counter contract and the post-restoration preflight; its
+committed file/hash are to be linked here before the next installation.
 It uses four randomized blocks and crosses receivers A/C, selected prefill
 `0x5AA`/`0xA55`, and source-off/bounded-active conditions for 32 captures.
 Each receiver/prefill pair within a block has adjacent off/on captures, with
@@ -77,7 +79,7 @@ the linked map receipt is
 Both report PASS; the map locates the 8,192-byte capture area at `0x3FFE8000`,
 with a 64-byte guard, saved copy and heap placement checks passing.
 
-The fresh 22:00:03 UTC status-only preflight is
+The 22:00:03 UTC status-only pre-install preflight was
 [`preflight-20261130T2200Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2200Z/):
 
 - Board A / COM21: ESP8266EX / 4 MiB, rawburst 0.1.3, 80 MHz / 115200,
@@ -106,14 +108,69 @@ and C to 0.1.5 using the exact preregistered images; Board B stays on TX 0.1.18
 with source off. End with independently identity-bound all-board radio-off
 verification.
 
-After this screen is executed and restored, the next physical candidate is a
-small source-window overlap check: query Board B's gate again immediately after
-the RAW32 header and before draining the payload. Existing code checks the
-source before requesting capture, while the target parses, prefill-verifies
-and acquires before returning that header. This is a timing hypothesis, not
-evidence that any current source pulse missed the acquisition. Keep gate
-overlap distinct from sample association and use a small active/sham pilot.
-The Board A/B offset-placement crossover remains a later candidate with stale
-preflight that must be regenerated. The next offline candidate is a post-hoc
-lower-20-bit code-geometry report for validated 0.1.8 captures, reusing the
-existing implementation descriptively without changing the registered gates.
+## First physical attempt and recovery — 2026-11-30
+
+The preregistered installation passed on A then C. Both complete 285,472-byte
+readbacks matched the 0.1.8 image SHA, both receivers reported 0.1.8, and the
+installer verified A/B/C radio-off. The frozen run then stopped at its first
+row: Board C, sequence 1, bounded-active. The runner returned **FAIL** with
+`RAW32 timing counters are out of the expected bounded range`, completed 0/32
+captures, and preserved no sample payload. It invoked receiver OFF and source
+emergency stop; all-board safe-off passed. No row was retried or replaced.
+
+The restoration receipt is `RESTORED-UNVERIFIED` because the scheduled run did
+not complete. It nevertheless verifies the exact A image (284,304 bytes,
+SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`)
+and C image (284,288 bytes, SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`) by full
+readback, and reports both profiles centered/off. An
+independent status-only postflight at 22:20 UTC again passed A/COM21 0.1.3 / 80
+MHz / 115200, B/COM24 TX 0.1.18 / 80 MHz / 115200, and C/COM12 0.1.5 / 160 MHz
+/ 460800, all radio off. COM28 remained unassigned/unopened.
+
+Source inspection explains the parser gate: 0.1.8 captures the command-start
+counter after complete line reception and prefill-token validation but before
+sample-count parsing; that interval includes its 2,048-word prefill write/readback,
+whereas the shared host adapter applied the older `<80,000`-cycle cap designed before that work was
+added. The failed receipt does not retain the actual `RAW32DATA` timing value,
+so its magnitude is unknown. The host adapter now accepts the 0.1.8 value only
+as a positive uint32 diagnostic, keeps the legacy bound for 0.1.7, and records
+that the counter is neither an RF sample clock nor a source-overlap measurement.
+The scientific prefill score and gates are unchanged. Focused tests pass 54/54;
+the full local suite passes 663 tests, compileall and diff checks pass. No
+firmware source or image changed in this correction.
+
+The post-restoration status receipt is
+[`postflight-20261130T2220Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/postflight-20261130T2220Z/).
+Failed run and recovery receipts remain under
+[`run-0.1.8-screen-01`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-01/),
+[`installation.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/installation.json),
+and [`restoration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/restoration.json).
+Do not analyze those as capture evidence. The next attempt must use a new
+committed plan and distinct installation/run/restoration filenames; it is a
+new attempt after a host implementation correction, not a continuation of the
+failed schedule.
+
+After a complete prefill screen is restored, implement the next acquisition
+improvement from observed results. A post-header TX gate query cannot prove
+capture overlap: prior RAW32 receipts put the header about 131 ms after the
+pre-capture gate reply, beyond the 30 ms TX window. At best it is an
+off-state/transport diagnostic, and the pending TX_STOPPED line must be drained
+before any query. Do not treat it as source/sample synchronization.
+
+## Resume preflight — 2026-11-30 22:37 UTC
+
+Fresh status-only identification rechecked A/COM21 as the original rawburst
+0.1.3 / 80 MHz / 115200 board, B/COM24 as fixed TX 0.1.18 / 80 MHz / 115200,
+and C/COM12 as rawburst 0.1.5 / 160 MHz / 460800. All three CH340 fingerprints
+match the established A/B/C map; all profiles are centered/stopped and radio
+off. COM28 is present but remains unassigned and unopened. The complete
+preflight collection is
+[`preflight-20261130T2237Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/).
+No firmware was installed and no source event was issued during this recheck.
+
+The replacement preregistration will be
+`preregistration-20261130T2237Z.json`, generated from this collection only
+after the parser correction is committed. Installation, restoration, and
+verification will use correspondingly timestamped new paths; the first failed
+attempt remains immutable.

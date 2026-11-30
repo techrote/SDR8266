@@ -689,3 +689,37 @@ These are host/build results, not physical execution. The current frozen plan
 remains **NOT-RUN**; commit and push it before installing or transmitting.
 Recheck all identities immediately before installation. No Pico or S3
 operation is in scope.
+
+## RAW32 0.1.8 first physical attempt — 2026-11-30 22:22 UTC
+
+The 0.1.8 installation passed on A/C with complete 285,472-byte image
+readbacks. Its frozen first run then **FAIL**ed at sequence 1 (Board C,
+bounded-active) with `RAW32 timing counters are out of the expected bounded
+range`; 0/32 captures were accepted and the runner verified all boards radio
+off. The immutable [run-order](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-01/run-order.json)
+records the failure. A/C were restored to their exact 0.1.3/0.1.5 images with
+full image readback. Because the run was incomplete, restoration is correctly
+`RESTORED-UNVERIFIED`; an independent 22:20 status-only postflight passes all
+three original profiles centered and radio off.
+
+The identified implementation mismatch is the 0.1.8 command-to-capture CCOUNT:
+it includes the full prefill write/readback, but the shared parser reused the
+older `<80,000`-cycle limit. The actual value is not in the failed receipt.
+The host fix keeps that field as a positive uint32 diagnostic for 0.1.8 while
+preserving the 0.1.7 bound; the predeclared pattern score and scientific gates
+are unchanged. Focused tests pass 54/54, the full suite passes **663 tests**,
+and compileall/diff checks pass. Source fix and replacement plan are being
+committed/qualified separately before any second installation. No conclusion
+about prefill-following or source association comes from this failed attempt.
+
+## Resume after first RAW32 0.1.8 failure — 2026-11-30 22:38 UTC
+
+The parser contract is corrected and locally qualified: 0.1.8 retains its
+command-to-capture counter as positive uint32 diagnostic data while 0.1.7 keeps
+the legacy `<80,000`-cycle bound. Counter timing begins after complete line
+reception/prefill-selector validation, before count parsing, and includes the
+full 2,048-word prefill/readback. Fresh status-only identity/profile/off checks
+passed on A/B/C; exact fingerprints match the established map. Next: commit the
+correction, pass both hosted workflows, freeze a new plan from
+`preflight-20261130T2237Z`, revalidate identities immediately before install,
+then execute the separate 32-capture attempt and exact restoration.

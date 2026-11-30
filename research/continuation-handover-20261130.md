@@ -548,3 +548,42 @@ B's TX gate immediately after the RAW32 header and before payload drain. Keep
 acquisition integrity, gate overlap and sample association as separate
 outcomes. This is a hypothesis-driven next candidate, not evidence that the
 current 30 ms source window was missed.
+
+## Active continuation — 0.1.8 timing-contract correction — 2026-11-30 22:22 UTC
+
+The `03c8baa` preregistration was committed/pushed and both hosted workflows
+passed. Immediate live identity/source/hash validation passed. A/C then flashed
+the exact 0.1.8 target and full image readbacks matched. The frozen schedule
+stopped at sequence 1 (C, bounded-active) before any capture payload was
+accepted: `RAW32 timing counters are out of the expected bounded range`.
+The run receipt says 0/32 complete, `FAIL`, all-board safe-off PASS; preserve it
+unchanged at [`run-0.1.8-screen-01/run-order.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-01/run-order.json).
+
+Exact A/C restores passed write verification and full image readback to
+0.1.3/0.1.5. The recovery receipt is `RESTORED-UNVERIFIED` only because the run
+was incomplete. Independent status-only postflight at 22:20 UTC passes A/B/C
+profiles centered/off; no further source event was issued. COM28 remains
+unassigned. Pico cable remains free; Pico and S3 untouched.
+
+Diagnosis from source (counter value itself not recorded): firmware 0.1.8
+starts the command-to-capture CCOUNT after full line reception and prefill-token
+validation, before sample-count parsing, and includes the 2,048-word prefill
+write/readback. The host parser incorrectly
+carried over the older `<80,000`-cycle cap. The fix now validates the 0.1.8
+field as a positive uint32 diagnostic, retains the cap for earlier timed
+firmware, and makes no change to the registered pattern gates. Targeted tests
+54/54 and full suite 663/663 pass; compileall and diff checks pass. Firmware
+image/map are unchanged. Commit this correction, wait for both hosted workflows,
+generate/commit a replacement preregistration from a fresh off-state preflight,
+recheck live identities, and use distinct install/run/restore paths. Do not
+analyze the failed run or restart its schedule.
+
+## Active continuation — resumed identity check — 2026-11-30 22:38 UTC
+
+After the intentional pause, CH340 enumeration again found COM12/COM21/COM24
+plus unassigned COM28. Fresh status-only identification at 22:37:52Z passed:
+A COM21/rawburst 0.1.3, B COM24/fixed TX 0.1.18, C COM12/rawburst 0.1.5;
+their fingerprints match the established A/B/C identities and all three end
+centered/stopped and radio off. The [preflight collection](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/)
+is the source for the replacement preregistration. No firmware was installed
+and no RF stimulus was issued during this check.

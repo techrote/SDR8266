@@ -230,12 +230,17 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       receiver_pll_offset_units: int = 0,
                       source_off_control: bool = False,
                       capture_encoding: str = "cap20",
+                      max_command_recognition_to_capture_start_cycles: int = 79_999,
                       capture_port_usb_identity_sha256: str | None = None,
                       source_port_usb_identity_sha256: str | None = None) -> dict[str, Any]:
     """Capture one finite CAP20 or capability-gated RAW32 burst with a checked receipt."""
     _validate_serial_baud(baud)
     if capture_encoding not in {"cap20", "raw32"}:
         raise ValueError("capture_encoding must be 'cap20' or 'raw32'")
+    if (not isinstance(max_command_recognition_to_capture_start_cycles, int) or
+            isinstance(max_command_recognition_to_capture_start_cycles, bool) or
+            not 1 <= max_command_recognition_to_capture_start_cycles <= 0xFFFFFFFF):
+        raise ValueError("timed-header counter limit must be a positive uint32 value")
     if not 1 <= channel <= 13:
         raise ValueError("channel must be 1..13 (2.4 GHz ISM channels only)")
     if not 2 <= sample_count <= RAW_BURST_MAX_SAMPLES:
@@ -357,10 +362,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         )
         if received_count != sample_count:
             raise ValueError("device returned a different sample count")
-        if (capture_cycles <= 0 or
-                (command_recognition_to_capture_start_cycles is not None and
-                 not 0 < command_recognition_to_capture_start_cycles < 80_000)):
-            raise ValueError(f"{command_name} timing counters are out of the expected bounded range")
+        if not 0 < capture_cycles <= 0xFFFFFFFF:
+            raise ValueError(f"{command_name} capture counter is outside its uint32 field")
+        if (command_recognition_to_capture_start_cycles is not None and
+                not 0 < command_recognition_to_capture_start_cycles <=
+                max_command_recognition_to_capture_start_cycles):
+            raise ValueError(
+                f"{command_name} command-to-capture-start counter is outside its configured range"
+            )
         if source_finish_after_data_header and source_finish is not None:
             source_control = source_control or {}
             finish_result = source_finish()
@@ -525,6 +534,9 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
         ),
         "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
+        "command_recognition_to_capture_start_counter_limit_cycles": (
+            max_command_recognition_to_capture_start_cycles
+            if command_recognition_to_capture_start_cycles is not None else None),
         "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
         "command_recognition_to_capture_counter_start_scope": (
             "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"

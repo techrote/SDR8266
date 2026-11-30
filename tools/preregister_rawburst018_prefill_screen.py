@@ -319,6 +319,15 @@ def freeze(output: Path, preflight_dir: Path) -> dict[str, Any]:
             },
             "replicate_unit": "capture; source-off/active comparisons are paired captures; words are within-capture observations",
             "calibration": "requested sample rate and carrier are uncalibrated; no absolute physical interpretation",
+            "timing_counters": {
+                "command_recognition_to_capture_start": (
+                    "starts after complete RAW32 line reception and prefill-selector validation, before "
+                    "sample-count parsing; retain as a positive uint32 firmware-operation diagnostic. "
+                    "0.1.8 includes the full 2048-word prefill write/readback and arm setup, so the "
+                    "prefill-free <80000-cycle legacy gate does not apply"),
+                "capture_start_to_done": "retain as a separate positive uint32 hardware-path diagnostic",
+                "disposition": "neither counter is an RF sample clock or a source-overlap measurement; neither changes the predeclared pattern-follow gate",
+            },
         },
         "stop_criteria": [
             "stop before flashing if any A/B/C fingerprint, profile, preflight receipt, firmware artifact, linked map, or source hash does not match",

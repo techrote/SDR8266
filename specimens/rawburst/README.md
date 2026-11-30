@@ -701,21 +701,24 @@ Build and qualify the isolated image with:
 .venv\Scripts\python.exe tools\build_rawburst018_receipt.py
 ```
 
-The exact image, build receipt and map receipt are frozen into the current
-[`0.1.8 preregistration`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json)
-along with fresh A/B/C CH340 fingerprints and the 32-entry schedule. The older
-`preregistration.json` is superseded because its source manifest predates the
-final CI workflow. Commit and push the current plan before installing or
-starting any source event. The identity-gated installer flashes A then C and
-verifies complete flash readback. The run can then be performed and closed
-with:
+The first installed 0.1.8 plan,
+[`preregistration-20261130T2200Z.json`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json),
+is preserved with its **FAIL** run receipt. Its command-to-capture timing gate
+reused the prefill-free 0.1.7 `<80,000`-cycle bound even though 0.1.8 includes
+the full prefill write/readback in that counter. The replacement plan is
+[`preregistration-20261130T2237Z.json`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json),
+which binds the version-scoped host parser and a fresh post-restoration A/B/C
+off-state check. Commit and push that plan before installing or starting any
+source event. The identity-gated installer flashes A then C and verifies
+complete flash readback. Use new receipt paths so the failed first attempt
+remains unchanged:
 
 ```powershell
 $Py = '.\.venv\Scripts\python.exe'
 $Batch = 'evidence/physical/rawburst-0.1.8-prefill-screen-20261130'
-$Plan = Join-Path $Batch 'preregistration-20261130T2200Z.json'
-$Install = Join-Path $Batch 'installation.json'
-$RunDir = Join-Path $Batch 'run-0.1.8-screen-01'
+$Plan = Join-Path $Batch 'preregistration-20261130T2237Z.json'
+$Install = Join-Path $Batch 'installation-20261130T2237Z.json'
+$RunDir = Join-Path $Batch 'run-0.1.8-screen-02'
 $RunOrder = Join-Path $RunDir 'run-order.json'
 
 & $Py tools/install_rawburst018_prefill_receivers.py --preregistration $Plan --output $Install
@@ -729,18 +732,19 @@ if ($LASTEXITCODE -ne 0) {
 $RunExit = $LASTEXITCODE
 
 if (Test-Path $RunOrder) {
-  $Restore = Join-Path $Batch 'restoration.json'
+  $Restore = Join-Path $Batch 'restoration-20261130T2237Z.json'
   & $Py tools/restore_rawburst018_prefill_receivers.py --preregistration $Plan --installation-receipt $Install --run-order $RunOrder --output $Restore
 } else {
-  $Restore = Join-Path $Batch 'restoration-no-run-order.json'
+  $Restore = Join-Path $Batch 'restoration-no-run-order-20261130T2237Z.json'
   & $Py tools/restore_rawburst018_prefill_receivers.py --preregistration $Plan --installation-receipt $Install --output $Restore
 }
 $RestoreExit = $LASTEXITCODE
+if ($RestoreExit -ne 0) { throw 'Restoration did not PASS; keep the boards untouched and resolve recovery before analysis.' }
 
 if ($RunExit -eq 0 -and (Test-Path $RunOrder) -and $RestoreExit -eq 0) {
-  & $Py tools/analyze_rawburst018_prefill_screen.py --preregistration $Plan --run-order $RunOrder --output (Join-Path $Batch 'analysis.json')
+  & $Py tools/analyze_rawburst018_prefill_screen.py --preregistration $Plan --run-order $RunOrder --output (Join-Path $RunDir 'analysis.json')
   if ($LASTEXITCODE -ne 0) { throw 'Analysis did not PASS; retain restoration evidence and stop claims.' }
-  & $Py tools/verify_rawburst018_prefill_restoration.py --preregistration $Plan --installation-receipt $Install --run-order $RunOrder --restoration-receipt $Restore --output (Join-Path $Batch 'restoration-verification.json')
+  & $Py tools/verify_rawburst018_prefill_restoration.py --preregistration $Plan --installation-receipt $Install --run-order $RunOrder --restoration-receipt $Restore --output (Join-Path $Batch 'restoration-verification-20261130T2237Z.json')
 }
 ```
 

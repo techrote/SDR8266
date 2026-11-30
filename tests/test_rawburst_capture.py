@@ -154,12 +154,14 @@ class FakeSerial:
 class FakeRaw32Serial(FakeSerial):
     def __init__(self, payload: bytes, *, corrupt_crc: bool = False,
                  header_count: int = 5,
+                 command_start_cycles: int = 1200,
                  end: bytes = b"RAW32END seq=7 changed=5 outside=0 guard=0 radio_off=1\n",
                  raw32_capable: bool = True, truncate_payload: bool = False) -> None:
         super().__init__(payload, rawburst_version="0.1.7",
                          raw32_capable=raw32_capable)
         self.corrupt_raw32_crc = corrupt_crc
         self.header_count = header_count
+        self.command_start_cycles = command_start_cycles
         self.raw32_end = end
         self.truncate_payload = truncate_payload
 
@@ -170,7 +172,7 @@ class FakeRaw32Serial(FakeSerial):
             if self.corrupt_raw32_crc:
                 crc ^= 1
             self.buffer.extend(
-                f"RAW32DATA {self.header_count} {crc:08x} 4200 1200\n".encode())
+                f"RAW32DATA {self.header_count} {crc:08x} 4200 {self.command_start_cycles}\n".encode())
             self.buffer.extend(self.payload[:-1] if self.truncate_payload else self.payload)
             self.buffer.extend(self.raw32_end)
             return len(data)
@@ -430,6 +432,19 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertEqual(saved["capture_sequence"], 7)
         self.assertIn(b"RAW32 5\n", fake.commands)
         self.assertNotIn(b"CAP20 5\n", fake.commands)
+
+    def test_rawburst_017_retains_legacy_command_to_capture_counter_bound(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "late.raw32"
+            fake = FakeRaw32Serial(self.raw32_payload, command_start_cycles=80_000)
+            with self.assertRaisesRegex(ValueError, "command-to-capture-start counter"):
+                capture_on_serial(
+                    fake, output, channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000,
+                    source_label="legacy 0.1.7 timing-bound control",
+                    capture_encoding="raw32")
+            self.assertFalse(output.exists())
+        self.assertIn(b"OFF\n", fake.commands)
 
     def test_raw32_missing_capability_fails_before_receiver_or_capture_command(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
