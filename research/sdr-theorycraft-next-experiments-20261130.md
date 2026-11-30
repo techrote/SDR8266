@@ -23,6 +23,26 @@ point to a stream-resident source experiment before a more invasive capture
 firmware change. ESP-SDR documents its indexed, CRC-protected IQS frames and
 decimator in the [pinned IQS description](https://github.com/ESPARGOS/esp-sdr/blob/3ab3b65bb62f2d9427ee33c2c3b627427e729294/docs/iq-stream.md).
 
+**Current disposition:** V3 completed but remains **INCONCLUSIVE** because
+host frame-completion times do not define non-overlapping sample intervals;
+V3 permits no retry. The separate V4 plan is frozen (SHA-256
+`DB84D0A73B655AFDB55897E572BBA6A3B6C00B7E43E4E7B5058453FF07445A77`). Its
+source-off admission and full schema-v3 mock rehearsal passed (mock SHA-256
+`DFEA54B0D8D599A079C5E925BB2953E376624CD217CA780864D8395B39C0117E`), and 40
+focused tests pass. Active-disconnect recovery is source-backed but simulated.
+Physical V4 remains NOT-RUN and source-on gated pending its hash-bound run
+lock. The opt-in S3 IQS telemetry image is built (SHA-256
+`257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416`) and 13
+parser/receipt tests pass; physical COM27 telemetry is NOT-RUN. The
+probes-disabled candidate is not byte-identical to the frozen safe-RX image;
+the original image and receipt pinned by V4 remain unchanged. See the current
+[evidence record](../docs/EVIDENCE.md#s3-iqs-telemetry-build-and-frozen-v4-mock-rehearsal--2026-11-30).
+
+The ranked outline below predates frozen V4 and is retained as design history.
+Its six-pair / 1.5 s sketch is superseded; do not execute it. Any source-on
+run must follow the exact [frozen V4 preregistration](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json)
+and its remaining admission gate.
+
 ## Ranked experiments
 
 | Rank | Experiment | Information gain / cost | Gate and kill criterion |

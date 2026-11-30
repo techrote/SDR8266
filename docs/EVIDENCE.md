@@ -53,7 +53,7 @@ The first campaign implementation is in Draft/HOLD. Qualification is deliberatel
 | COM16/COM27 IQS host-timing replication | #7/#8 | [timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json), [COM27 receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-timing-receipt.json), [journal](../research/cross-family-iqs-source-on-20261130.md) | PASS for independent raw-frame reparse and reproducible timing audit | Existing pinned receive-only image built and app-only executed; both S3s restored to WiDAC idle | PASS for continuous sample-index/CRC integrity on both; formal V3 source attribution INCONCLUSIVE because host frame receipt times are bursty | 818/1,098 COM16 and 815/1,098 COM27 adjacent receipt intervals are shorter than nominal frame span. Host completion is not a per-frame sample clock; neither buffering stage nor source response is identified |
 | COM12 initial read-only ESP8266 identity snapshot | #2/#3 | [receipt](../evidence/physical/auxiliary/esp8266-com12-20261130/identity-receipt.json), [specimen note](../research/auxiliary-esp8266-com12-20261130.md), [archived cadence analysis](../research/esp8266-rx-cadence-analysis-20261130.md) | PASS for read-only identity parsing and offline archived CCOUNT analysis | At the initial snapshot the reported 0.1.4 identity matched the pinned artifact; installed bytes were not read/hash-verified then | PASS for the initial read-only status: ESP8266EX, 4 MiB, reported 160 MHz and radio off | This is historical pre-install evidence, superseded by the later matched 0.1.5 transport trial. Archived Board A IQ_EST cadence is a finite estimator result, not a calibrated ADC rate |
 | COM12 matched rawburst 0.1.5 source-off baud comparison | #2/#3/#8 | [hash-validating analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json), [AB/BA/AB order](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json), [captures and status receipts](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130), [specimen instructions](../specimens/rawburst/README.md) | PASS for 9 analyzer tests including run-order and capture-receipt hash gates | PASS; rawburst 0.1.5 at 160 MHz built and flashed in both 115200 and 460800 profiles; final high-rate image write verification passed | PASS for all six source-off captures: 2,048 words, CRC/count/guard checks and radio-off teardown | Median request-to-payload times were 569.4525 ms / 232.9957 ms; effective payload rates 71.9287 / 175.7972 kbit/s; 2.4440× end-to-end ratio. Same firmware, CPU, channel, count and source-off condition. Not pure UART goodput; 40 MHz is user-supplied, CAP20 samples were not interpreted, and ambient RF was not characterized |
-| ESP8266-to-S3 source association V3 | #5/#8 | [V3 timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json), [research note](../research/cross-family-iqs-source-on-20261130.md), [V4 draft](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json) | PASS for exact schedule/recovery receipt validation and paired-analysis guard | PASS for receive-only target build; COM16 restored to WiDAC app and COM24 remained fixed source firmware | Physical bounded pilot and safe-off checks PASS; source-attribution disposition INCONCLUSIVE due invalid host-time sample mapping | Two sample-index origin sensitivities are post-hoc only. No calibrated RF amplitude, waveform, spectrum, sensitivity or compliance result; V3 permits no retry |
+| ESP8266-to-S3 source association V3 / V4 | #5/#8 | [V3 timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json), [research note](../research/cross-family-iqs-source-on-20261130.md), [V4 frozen preregistration](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json), [V4 mock receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/offline-mock-rehearsal-v4.json) | PASS for exact V3 schedule/recovery receipt validation, V4 source-off admission and schema-v3 mock rehearsal | Receive-only target build; COM16 restored to WiDAC app and COM24 remained fixed source firmware | V3 physical source attribution INCONCLUSIVE; V4 source-on NOT-RUN and gated | V3 post-hoc origin sensitivities are non-confirmatory and V3 permits no retry. No calibrated RF amplitude, waveform, spectrum, sensitivity or compliance result |
 | ESP8266 versus ESP32-S3 scalar FIR comparison | #4/#8 | [S3 firmware](../specimens/s3-dspbench), [build receipt](../evidence/build/s3-dspbench-0.1.0.json), [physical results](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json), [restore verification](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/restore-verification.json), [specimen journal](../research/additional-specimens-20261129.md) | PASS for deterministic host oracle, CRCs and float-to-Q15 numeric error | PASS, pinned ESP-IDF 5.5.5 S3 image; existing WiDAC partition table matched | PASS for identical radio-off workload on COM16/COM27; both restored to original WiDAC app bytes and safe idle startup | For 8×256 outputs × 17 taps, S3 float/Q15 medians were 441,409/353,974 cycles on COM16 and 441,461/355,248 on COM27; Q15 error 0.354208 RMS / 0.962891 peak LSB. This specific batch is not a general modem benchmark; whole-runtime ESP8266/S3 heap figures are not directly comparable |
 
 ## Initial matched-duration receive-estimator screen — 2026-11-28 12:33 UTC
@@ -650,6 +650,36 @@ needed to localize delivery stalls. This is source-derived analysis, not a new
 physical measurement; it does not change the cross-family V3 INCONCLUSIVE
 disposition. See the [audit and source references](../research/s3-iqs-host-timing-path-20261130.md)
 and the separate [bounded receive-only telemetry design](../research/s3-iqs-transport-telemetry-design-20261130.md).
+
+## S3 IQS telemetry build and frozen V4 mock rehearsal — 2026-11-30
+
+The opt-in `S3_IQS_TELEMETRY` diagnostic image was built against the pinned
+ESP-SDR/ESP-DSP sources and local ESP-IDF 5.5.5 compatibility toolchain. The
+image is 664,000 bytes, SHA-256
+`257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416`; 13
+parser/receipt tests pass. This is build and host-parser evidence only:
+physical COM27 telemetry is **NOT-RUN**. The probes-disabled candidate is
+662,000 bytes (SHA-256
+`F0F7605CD1BD533C31F2A6E684C526DDDA891C60C31BF1EF26E6CD7CECE926C2`) and is
+not byte-identical to the frozen safe-RX image at 661,968 bytes (first
+differing offset 113). The 32-byte length difference does not mean only 32
+bytes differ. The original safe-RX artifact and build receipt pinned by V4
+remain unchanged. See the [diagnostic build receipt](../specimens/s3-rabbit-hole/artifacts/iqs-telemetry-build-receipt.json),
+[image](../specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-iqs-telemetry-0.1.0.bin),
+[disabled-candidate receipt](../specimens/s3-rabbit-hole/artifacts/safe-rx-disabled-candidate-build-receipt.json),
+and [parser/receipt tests](../tests/test_s3_iqs_telemetry.py).
+
+The V4 plan is frozen, not executed, and remains source-on gated. Its
+preregistration SHA-256 is
+`DB84D0A73B655AFDB55897E572BBA6A3B6C00B7E43E4E7B5058453FF07445A77`; its
+schema-v3 offline mock rehearsal passed with SHA-256
+`DFEA54B0D8D599A079C5E925BB2953E376624CD217CA780864D8395B39C0117E`.
+Forty focused tests pass. The active-disconnect deadline, reconnect and
+verified-off path is source-backed but simulated in the mock. Physical V4 is
+**NOT-RUN**; the fixed run-lock/admission receipt has not been produced. These
+results do not change V3's **INCONCLUSIVE** disposition or authorize a V3
+retry. See the [frozen plan](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json)
+and [mock rehearsal](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/offline-mock-rehearsal-v4.json).
 
 ## COM12 ESP8266 source-off CAP20 transport check — 2026-11-30
 

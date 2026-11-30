@@ -182,11 +182,17 @@ non-confirmatory. See the [full V3 analysis](../research/cross-family-iqs-source
 [timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json),
 and [COM27 timing replication](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/COM27-TIMING-NOTE.md).
 
-The offline [V4 preregistration draft](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json)
-switches to a continuous sample-index axis with a fixed capture-origin grid.
-It remains Draft/HOLD and requires a fresh source-off integrity run and full
-mock rehearsal before another bounded source-on experiment; V3 allows no
-repeat or added pulse.
+The [V4 preregistration](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4.json)
+is now frozen (SHA-256
+`DB84D0A73B655AFDB55897E572BBA6A3B6C00B7E43E4E7B5058453FF07445A77`),
+using one continuous sample-index axis and a fixed capture-origin grid. Its
+source-off receipt and schema-v3 full-schedule mock rehearsal passed; the mock
+receipt is SHA-256
+`DFEA54B0D8D599A079C5E925BB2953E376624CD217CA780864D8395B39C0117E`.
+Forty focused V4 tests pass. Active-disconnect deadline/reconnect/recovery is
+source-backed but simulated in protocol mocks. V4 remains
+NOT-EXECUTED/SOURCE-ON-GATED: the physical V4 run and its fixed run-lock
+receipt are NOT-RUN. V3 remains INCONCLUSIVE and permits no retry.
 
 An independent source audit found that IQS1 has a sample index but no
 per-frame device timestamp; host completion time is recorded only after
@@ -196,3 +202,13 @@ its pump's FIFO acceptance is not proof of Windows receipt. Existing data do
 not isolate the bottleneck. A receive-only telemetry proposal and source
 locations are recorded in the [S3 IQS host-timing audit](../research/s3-iqs-host-timing-path-20261130.md)
 and the [bounded telemetry design](../research/s3-iqs-transport-telemetry-design-20261130.md).
+An opt-in `RX IQSTEL` diagnostic build is now recorded in the
+[S3 specimen](../specimens/s3-rabbit-hole/README.md): image SHA-256
+`257EABD409540C3EEF2340121D897899517C1410A1E15BCF12157ED887434416`, with
+13 parser/receipt tests passing. Physical COM27 telemetry remains NOT-RUN.
+The probes-disabled candidate (662,000 bytes; SHA-256
+`F0F7605CD1BD533C31F2A6E684C526DDDA891C60C31BF1EF26E6CD7CECE926C2`) is not
+byte-identical to the frozen safe-RX image (661,968 bytes; first differing
+offset 113); the 32-byte size difference does not establish that only 32
+bytes differ. The original V4-pinned safe-RX image and receipt remain
+unchanged.
