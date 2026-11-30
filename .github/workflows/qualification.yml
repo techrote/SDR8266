@@ -91,6 +91,11 @@ jobs:
         run: pio run -e rawburst460800
       - name: Qualify 460800-baud raw-burst SRAM placement
         run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst460800/firmware.elf --output dist/rawburst-memory-map-460800baud.json
+      - name: Build matched rawburst 0.1.5 at 115200 baud
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst015115200
+      - name: Qualify matched 115200-baud raw-burst SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst015115200/firmware.elf --output dist/rawburst-memory-map-0.1.5-115200baud.json
       - name: Build bounded owned-source fixture
         working-directory: specimens/ap-fixture
         run: pio run

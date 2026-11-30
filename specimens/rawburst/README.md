@@ -20,8 +20,10 @@ The `rawburst460800` target is firmware 0.1.5 at 160 MHz, using runtime UART
 and 0.1.4 profiles remain at 115200. INFO identifies the runtime baud and
 format; host identity/capture tools reject a selected rate that differs from
 the firmware profile. Three physical COM12 captures now pass at this setting
-with a controlled COM24 source, but the paired 115200 comparison used 0.1.4
-with no commanded source; no isolated baud-rate or RF improvement follows.
+with a controlled COM24 source, but the earlier 115200 comparison used 0.1.4
+with no commanded source; the 2.4365× rate ratio is confounded and does not
+measure an isolated baud-rate effect. `rawburst015115200` is a matched 0.1.5,
+160 MHz profile at 115200 baud for a source-off COM12 transport comparison.
 
 ## COM12 physical transport trial — 2026-11-30
 
@@ -46,9 +48,56 @@ and no RF response or transmitter output power was measured. The exact firmware
 image and SRAM qualification are in the [build receipt](../../evidence/build/rx-rawburst-460800-0.1.5.json)
 and [map receipt](../../evidence/build/rawburst-memory-map-460800baud-20261130.json).
 
-Build and qualify the default target from this directory:
+## Matched 0.1.5 baud comparison plan — NOT RUN
+
+The existing 2.4365× historical result is confounded: its low-rate captures
+used firmware 0.1.4 with no commanded source, while its high-rate captures
+used firmware 0.1.5 with controlled COM24 pulses. The matched comparison will
+use COM12 / Board C with rawburst 0.1.5 at 160 MHz, channel 1 and 2,048 CAP20
+words for both 115200 and 460800 baud, 8N1. No source port will be opened and
+no RF stimulus will be commanded in either profile.
+
+Use three captures per profile in paired order to balance order effects while
+leaving the high-rate profile installed at the end:
+
+1. Pair 1: 115200, then 460800.
+2. Pair 2: 460800, then 115200.
+3. Pair 3: 115200, then 460800.
+
+Before starting, reidentify COM12 and verify the current receiver is radio off.
+After each profile install, confirm `rawburst_info.py` reports firmware 0.1.5,
+160 MHz, the requested runtime baud and 8N1; run the host capture tool at that
+reported baud. Make three 2,048-word channel-1 CAP20 captures per rate, with no
+`--source-port` argument and no COM24 access. Require payload CRC/count/guard
+and RX post-capture radio-off checks plus receipts with the exact firmware and
+serial profile. Compare per-rate request-to-payload time and effective payload
+kbit/s, retaining pair/order labels. These values include target capture,
+framing, UART delivery and host scheduling. Do not decode payload IQ or infer
+RF response. Finish by reinstalling and verifying the 460800 profile with
+radio off. This source-off plan has not been run physically.
+
+Store each future profile's three `capture-NN.cap20` payloads and matching
+`.capture.json` receipts in separate `115200` and `460800` subdirectories.
+The capture receipts record COM port, header/payload CRC-32, received count,
+payload hash and receiver end checks. Analyze only those matched source-off
+groups with:
 
 ```powershell
+.\.venv\Scripts\python.exe tools\analyze_com12_matched_rawburst_015_baud_20261130.py `
+  --115200-dir evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\115200 `
+  --460800-dir evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\460800 `
+  --output evidence\physical\auxiliary\esp8266-com12-matched-0.1.5-source-off-20261130\matched-analysis.json
+```
+
+The analyzer requires exactly three matching captures per baud and rejects
+other firmware versions or any host-commanded source. It hashes, sizes and
+CRC-checks payload bytes without unpacking CAP20 words. The earlier 0.1.4
+source-off and 0.1.5 controlled-source groups remain separate historical data.
+
+Build and qualify the targets from the repository root:
+
+```powershell
+Set-Location specimens\rawburst
 ..\..\.venv\Scripts\pio.exe run
 cd ..\..
 .\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
@@ -59,6 +108,7 @@ cd ..\..
 Build the 160 MHz variant and check its independently linked map with:
 
 ```powershell
+Set-Location specimens\rawburst
 ..\..\.venv\Scripts\pio.exe run -e rawburst160
 cd ..\..
 .\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
@@ -69,6 +119,7 @@ cd ..\..
 Build the 460800-baud profile and qualify the linked SRAM layout independently:
 
 ```powershell
+Set-Location specimens\rawburst
 ..\..\.venv\Scripts\pio.exe run -e rawburst460800
 cd ..\..
 .\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
@@ -78,6 +129,21 @@ cd ..\..
   --output-dir evidence\build `
   --binary-dir dist\rawburst-0.1.5 `
   --environment rawburst460800
+```
+
+Build and qualify the matched 0.1.5 / 115200 profile with:
+
+```powershell
+Set-Location specimens\rawburst
+..\..\.venv\Scripts\pio.exe run -e rawburst015115200
+cd ..\..
+.\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
+  --elf specimens\rawburst\.pio\build\rawburst015115200\firmware.elf `
+  --output evidence\build\rawburst-memory-map-0.1.5-115200baud-20261130.json
+.\.venv\Scripts\python.exe tools\firmware_receipts.py `
+  --output-dir evidence\build `
+  --binary-dir dist\rawburst-0.1.5-115200 `
+  --environment rawburst015115200
 ```
 
 The image may be uploaded through the ESP8266 ROM loader at 115200 baud, but

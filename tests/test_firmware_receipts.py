@@ -11,6 +11,8 @@ class FirmwareReceiptConfigTests(unittest.TestCase):
         self.assertIn(("rx", "rx160", "rx-iqest"), TARGETS)
         self.assertIn(("rawburst", "rawburst", "rx-rawburst"), TARGETS)
         self.assertIn(("rawburst", "rawburst160", "rx-rawburst-160"), TARGETS)
+        self.assertIn(("rawburst", "rawburst460800", "rx-rawburst-460800"), TARGETS)
+        self.assertIn(("rawburst", "rawburst015115200", "rx-rawburst-160-115200"), TARGETS)
 
         version80, settings80 = _version_and_settings("rx", "rx")
         version160, settings160 = _version_and_settings("rx", "rx160")
@@ -35,6 +37,21 @@ class FirmwareReceiptConfigTests(unittest.TestCase):
         self.assertEqual(settings160["cpu_hz"], "160000000L")
         self.assertEqual(settings160["board_profile"], settings["board_profile"])
         self.assertEqual(settings160["platform"], settings["platform"])
+
+    def test_rawburst_015_uart_profiles_match_except_for_runtime_baud(self) -> None:
+        version_low, settings_low = _version_and_settings("rawburst", "rawburst015115200")
+        version_high, settings_high = _version_and_settings("rawburst", "rawburst460800")
+        self.assertEqual(version_low, "0.1.5")
+        self.assertEqual(version_high, version_low)
+        self.assertEqual(settings_low["cpu_hz"], "160000000L")
+        self.assertEqual(settings_high["cpu_hz"], settings_low["cpu_hz"])
+        self.assertEqual(settings_low["runtime_serial_baud"], "115200")
+        self.assertEqual(settings_high["runtime_serial_baud"], "460800")
+        self.assertEqual(settings_low["runtime_serial_format"], "8N1")
+        self.assertEqual(settings_high["runtime_serial_format"], "8N1")
+        for key in ("platform", "framework", "board_profile", "cpu_hz", "flash_hz", "flash_mode"):
+            with self.subTest(setting=key):
+                self.assertEqual(settings_low[key], settings_high[key])
 
 
 if __name__ == "__main__":

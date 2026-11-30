@@ -47,6 +47,10 @@ dist/rawburst-0.1.4/*
 dist/rawburst-0.1.5/*
 !dist/rawburst-0.1.5/SHA256SUMS.txt
 !dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin
+!dist/rawburst-0.1.5-115200/
+dist/rawburst-0.1.5-115200/*
+!dist/rawburst-0.1.5-115200/SHA256SUMS.txt
+!dist/rawburst-0.1.5-115200/sdr8266-rx-rawburst-160-115200-0.1.5.bin
 !dist/tx-0.1.9/
 dist/tx-0.1.9/*
 !dist/tx-0.1.9/SHA256SUMS.txt

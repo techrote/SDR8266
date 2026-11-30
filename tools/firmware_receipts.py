@@ -22,6 +22,7 @@ TARGETS = (
     ("rawburst", "rawburst", "rx-rawburst"),
     ("rawburst", "rawburst160", "rx-rawburst-160"),
     ("rawburst", "rawburst460800", "rx-rawburst-460800"),
+    ("rawburst", "rawburst015115200", "rx-rawburst-160-115200"),
     ("ap-fixture", "apfixture", "ap-fixture"),
     ("tx", "fixed2412", "tx-fixed-2412"),
 )
@@ -45,7 +46,7 @@ def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[st
         if line.startswith("framework-arduinoespressif8266"):
             framework = line
             break
-    return match.group(1), {
+    settings = {
         "platform": platform,
         "framework": framework,
         "board_profile": values.get("board", ""),
@@ -53,6 +54,11 @@ def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[st
         "flash_hz": values.get("board_build.f_flash", ""),
         "flash_mode": values.get("board_build.flash_mode", ""),
     }
+    serial_baud = re.search(r"SDR_SERIAL_BAUD=(\d+)", values.get("build_flags", ""))
+    if serial_baud:
+        settings["runtime_serial_baud"] = serial_baud.group(1)
+        settings["runtime_serial_format"] = "8N1"
+    return match.group(1), settings
 
 
 def collect(output_dir: Path, binary_dir: Path | None,

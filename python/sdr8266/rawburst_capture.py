@@ -39,11 +39,22 @@ def _validate_serial_baud(baud: int) -> int:
 
 def _rawburst_serial_profile(info: dict[str, Any]) -> tuple[int, str, str]:
     version = info.get("version")
-    expected_baud = 460800 if version == "0.1.5" else 115200
     reported_baud = info.get("serial_baud")
-    if "serial_baud" not in info:
-        if version == "0.1.5":
+    serial_format = info.get("serial_format")
+    if version == "0.1.5":
+        if "serial_baud" not in info:
             raise RuntimeError("raw-burst 0.1.5 must report its runtime serial baud")
+        if (not isinstance(reported_baud, int) or isinstance(reported_baud, bool) or
+                reported_baud not in SUPPORTED_RAWBURST_SERIAL_BAUDS):
+            raise RuntimeError(
+                f"raw-burst 0.1.5 reports unsupported serial baud {reported_baud!r}"
+            )
+        if serial_format != "8N1":
+            raise RuntimeError("raw-burst 0.1.5 must explicitly report serial format 8N1")
+        return reported_baud, "8N1", "firmware-reported"
+
+    expected_baud = 115200
+    if "serial_baud" not in info:
         validation = "legacy-known-profile-default"
     else:
         validation = "firmware-reported"
@@ -53,7 +64,8 @@ def _rawburst_serial_profile(info: dict[str, Any]) -> tuple[int, str, str]:
                 f"raw-burst {version} reports serial baud {reported_baud!r}; "
                 f"its pinned profile requires {expected_baud}"
             )
-    serial_format = info.get("serial_format", "8N1")
+    if serial_format is None:
+        serial_format = "8N1"
     if serial_format != "8N1":
         raise RuntimeError("raw-burst serial format must be 8N1")
     return expected_baud, "8N1", validation
@@ -162,6 +174,7 @@ def identify_rawburst_port(port: str, baud: int = 115200) -> dict[str, Any]:
 def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       sample_count: int, sample_rate_hz: float,
                       source_label: str, baud: int = 115200,
+                      capture_port: str | None = None,
                       timeout_s: float = 10.0,
                       source_start: Any = None, source_finish: Any = None,
                       source_abort: Any = None,
@@ -201,6 +214,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         raise ValueError("finishing after the data header requires a controlled source stop handler")
     if not source_label or not source_label.strip():
         raise ValueError("source_label is required; use a controlled owned test source")
+    if capture_port is not None and not capture_port.strip():
+        raise ValueError("capture_port must be non-empty when provided")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     info = _request_rawburst_info(ser)
@@ -282,7 +297,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         payload_size = (sample_count * 20 + 7) // 8
         payload = _read_exact(ser, payload_size, time.monotonic() + timeout_s)
         payload_complete = time.perf_counter()
-        if zlib.crc32(payload) & 0xffffffff != expected_crc:
+        actual_crc = zlib.crc32(payload) & 0xffffffff
+        if actual_crc != expected_crc:
             raise ValueError("CAP20 payload CRC-32 mismatch")
         end_line = _read_line(ser, time.monotonic() + 2.0, b"END ").decode("ascii")
         end_complete = time.perf_counter()
@@ -383,6 +399,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "capture_map_safe": info["map_safe"],
             "rx_pll_offset_readback_available": False,
         },
+        "capture_port": capture_port,
         "serial_baud": serial_baud,
         "serial_format": serial_format,
         "serial_baud_validation": serial_baud_validation,
@@ -390,6 +407,15 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "center_frequency_hz_nominal": 2_412_000_000 + (channel - 1) * 5_000_000,
         "frequency_status": "configured Wi-Fi channel center; not independently calibrated",
         "sample_count": sample_count,
+        "received_sample_count": received_count,
+        "payload_crc32_expected": f"{expected_crc:08X}",
+        "payload_crc32_actual": f"{actual_crc:08X}",
+        "capture_end_checks": {
+            "changed": int(ending["changed"]),
+            "outside": int(ending["outside"]),
+            "guard": int(ending["guard"]),
+            "radio_off": int(ending["radio_off"]),
+        },
         "sample_rate_hz_user_supplied": float(sample_rate_hz),
         "sample_rate_is_physical_measurement": False,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
@@ -532,6 +558,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                                      sample_rate_hz=sample_rate_hz,
                                      source_label=source_label,
                                      baud=baud,
+                                     capture_port=port,
                                      timeout_s=timeout_s,
                                      source_pll_offset_units=source_pll_offset_units,
                                      receiver_pll_offset_units=receiver_pll_offset_units)
@@ -546,6 +573,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                 ser, output_path, channel=channel, sample_count=sample_count,
                 sample_rate_hz=sample_rate_hz, source_label=source_label,
                 baud=baud,
+                capture_port=port,
                 timeout_s=timeout_s, source_start=peer.start,
                 source_finish=peer.finish, source_abort=peer.abort,
                 source_capture_guard=peer.verify_capture_gate,
@@ -558,6 +586,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
             ser, output_path, channel=channel, sample_count=sample_count,
             sample_rate_hz=sample_rate_hz, source_label=source_label,
             baud=baud,
+            capture_port=port,
             timeout_s=timeout_s, source_start=peer.start,
             source_finish=peer.finish, source_abort=peer.abort,
             source_capture_guard=peer.verify_capture_gate,
