@@ -511,3 +511,40 @@ and `git diff --check` passed, and the isolated 0.1.8 target rebuilt. This is
 software/build evidence, not target execution or RF/sample calibration. The
 Pico/ESP8285 remained untouched and its cable is available; S3 devices remain
 outside scope.
+
+## Active continuation — 0.1.8 prefill batch re-frozen — 2026-11-30 22:04 UTC
+
+This section supersedes the 21:50 freeze note. The source change is only the
+0.1.8 CI workflow; no firmware source or profile changed. Commit `f08393b`
+fixed the initial CI artifact collision with `--force`, but Actions then
+exposed that explicit relative output paths cannot be recorded relative to the
+absolute repository root. Commit [`3474d94`](https://github.com/techrote/SDR8266/commit/3474d94fbc4d9a2cf0cdd4291f662723e457c826)
+uses the receipt tool's in-repository defaults. The dedicated Windows/firmware
+0.1.8 workflow passes on run 6; the wider repository host job passes and its
+firmware matrix was still running at 22:04 UTC.
+The wider firmware matrix subsequently completed successfully on run 291.
+
+A fresh status-only probe at 22:00:03 UTC confirmed A/COM21 rawburst 0.1.3 / 80
+MHz / 115200 / centered / off; B/COM24 TX 0.1.18 / 80 MHz / centered / off
+with shutdown checks; and C/COM12 rawburst 0.1.5 / 160 MHz / 460800 / centered
+/ off. All three CH340 identities matched the previous A/B/C assignments.
+COM28 remains unassigned and unopened. No flash or source event has occurred.
+The Pico cable remains free; no Pico or S3 operation occurred.
+
+The current preregistration is
+[`preregistration-20261130T2200Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json),
+SHA-256 `89D1F15A62A198A5D5BD722CF2E9A4CA90ADCFD2A7C7EDAE0F15EBB6279CB53A`.
+Its direct source/artifact/preflight validation passes without opening a
+device. The older `preregistration.json` remains superseded because its
+workflow source hash predates the final CI source. Commit/push the current
+plan, wait for relevant hosted qualification, re-enumerate and compare A/B/C
+CH340 fingerprints, then run install → 32-capture screen → fixed analysis →
+exact A/C restore → independent restoration verification. On early runner
+failure with no `run-order.json`, restore without `--run-order` and retain
+`RESTORED-UNVERIFIED`; if the installation receipt is absent, do not run.
+
+After this batch, prioritize a small source-window overlap gate: query Board
+B's TX gate immediately after the RAW32 header and before payload drain. Keep
+acquisition integrity, gate overlap and sample association as separate
+outcomes. This is a hypothesis-driven next candidate, not evidence that the
+current 30 ms source window was missed.

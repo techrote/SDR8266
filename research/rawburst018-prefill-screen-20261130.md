@@ -1,8 +1,10 @@
 # RAW32 0.1.8 prefill-selection screen
 
-**Current disposition (2026-11-30 21:50 UTC):** preregistered, **NOT-RUN**.
-The target build and linked memory-map checks pass. No 0.1.8 image has been
-installed in this batch and no source event has been issued.
+**Current disposition (2026-11-30 22:04 UTC):** preregistered, **NOT-RUN**.
+The target build, linked memory-map checks, dedicated 0.1.8 hosted workflow
+and broader repository Windows/firmware qualification pass on `3474d94`. No
+0.1.8 image has been installed in this batch and no source event has been
+issued.
 
 ## Question and reason for this batch
 
@@ -20,9 +22,12 @@ selection, a full pre-arm readback/CRC, and matched source-off pairs.
 
 ## Frozen design
 
-The exact plan is
-[`preregistration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json),
-SHA-256 `0D05AB026DCCD829AD5123FB65ECC326AF7F62B0E73E50B13670B8E3A916C92A`.
+The current exact plan is
+[`preregistration-20261130T2200Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json),
+SHA-256 `89D1F15A62A198A5D5BD722CF2E9A4CA90ADCFD2A7C7EDAE0F15EBB6279CB53A`.
+The earlier [`preregistration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
+is retained as superseded history: CI exposed a workflow source-hash change,
+so it must not be used for installation or acquisition.
 It uses four randomized blocks and crosses receivers A/C, selected prefill
 `0x5AA`/`0xA55`, and source-off/bounded-active conditions for 32 captures.
 Each receiver/prefill pair within a block has adjacent off/on captures, with
@@ -72,8 +77,8 @@ the linked map receipt is
 Both report PASS; the map locates the 8,192-byte capture area at `0x3FFE8000`,
 with a 64-byte guard, saved copy and heap placement checks passing.
 
-The fresh 21:29:27 UTC status-only preflight is
-[`preflight-20261130T2129Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2129Z/):
+The fresh 22:00:03 UTC status-only preflight is
+[`preflight-20261130T2200Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2200Z/):
 
 - Board A / COM21: ESP8266EX / 4 MiB, rawburst 0.1.3, 80 MHz / 115200,
   centered, radio off.
@@ -101,10 +106,14 @@ and C to 0.1.5 using the exact preregistered images; Board B stays on TX 0.1.18
 with source off. End with independently identity-bound all-board radio-off
 verification.
 
-After this screen is executed and restored, the next physical candidate is the
-Board A/B TX/RX offset-placement crossover already implemented elsewhere in
-the branch. Its old preflight is stale; regenerate that experiment's
-preregistration from fresh A/B identities. The next offline candidate is a
-post-hoc lower-20-bit code-geometry report for validated 0.1.8 captures,
-reusing the existing code-geometry implementation. It must remain descriptive
-and keep the registered prefill/source-state dispositions unchanged.
+After this screen is executed and restored, the next physical candidate is a
+small source-window overlap check: query Board B's gate again immediately after
+the RAW32 header and before draining the payload. Existing code checks the
+source before requesting capture, while the target parses, prefill-verifies
+and acquires before returning that header. This is a timing hypothesis, not
+evidence that any current source pulse missed the acquisition. Keep gate
+overlap distinct from sample association and use a small active/sham pilot.
+The Board A/B offset-placement crossover remains a later candidate with stale
+preflight that must be regenerated. The next offline candidate is a post-hoc
+lower-20-bit code-geometry report for validated 0.1.8 captures, reusing the
+existing implementation descriptively without changing the registered gates.

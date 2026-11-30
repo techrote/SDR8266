@@ -701,33 +701,47 @@ Build and qualify the isolated image with:
 .venv\Scripts\python.exe tools\build_rawburst018_receipt.py
 ```
 
-The exact image, build receipt and map receipt are frozen into the
-[`0.1.8 preregistration`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
-along with fresh A/B/C CH340 fingerprints and the 32-entry schedule. Commit
-and push that file before installing or starting any source event. The
-identity-gated installer flashes A then C and verifies complete flash
-readback. The run can then be performed and closed with:
+The exact image, build receipt and map receipt are frozen into the current
+[`0.1.8 preregistration`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json)
+along with fresh A/B/C CH340 fingerprints and the 32-entry schedule. The older
+`preregistration.json` is superseded because its source manifest predates the
+final CI workflow. Commit and push the current plan before installing or
+starting any source event. The identity-gated installer flashes A then C and
+verifies complete flash readback. The run can then be performed and closed
+with:
 
 ```powershell
-$batch = "evidence\physical\rawburst-0.1.8-prefill-screen-20261130"
-$plan = "$batch\preregistration.json"
-$install = "$batch\installation.json"
-$run = "$batch\run-001"
-.venv\Scripts\python.exe tools\install_rawburst018_prefill_receivers.py `
-  --preregistration $plan --output $install
-.venv\Scripts\python.exe tools\run_rawburst018_prefill_screen.py `
-  --preregistration $plan --installation-receipt $install --output-dir $run
-.venv\Scripts\python.exe tools\analyze_rawburst018_prefill_screen.py `
-  --preregistration $plan --run-order "$run\run-order.json" `
-  --output "$run\analysis.json"
-.venv\Scripts\python.exe tools\restore_rawburst018_prefill_receivers.py `
-  --preregistration $plan --installation-receipt $install `
-  --run-order "$run\run-order.json" --output "$batch\restoration.json"
-.venv\Scripts\python.exe tools\verify_rawburst018_prefill_restoration.py `
-  --preregistration $plan --installation-receipt $install `
-  --run-order "$run\run-order.json" `
-  --restoration-receipt "$batch\restoration.json" `
-  --output "$batch\restoration-verification.json"
+$Py = '.\.venv\Scripts\python.exe'
+$Batch = 'evidence/physical/rawburst-0.1.8-prefill-screen-20261130'
+$Plan = Join-Path $Batch 'preregistration-20261130T2200Z.json'
+$Install = Join-Path $Batch 'installation.json'
+$RunDir = Join-Path $Batch 'run-0.1.8-screen-01'
+$RunOrder = Join-Path $RunDir 'run-order.json'
+
+& $Py tools/install_rawburst018_prefill_receivers.py --preregistration $Plan --output $Install
+if ($LASTEXITCODE -ne 0) {
+  if (-not (Test-Path $Install)) { throw 'No installation receipt; stop. Do not run the screen.' }
+  & $Py tools/restore_rawburst018_prefill_receivers.py --preregistration $Plan --installation-receipt $Install --output (Join-Path $Batch 'restoration-after-install-failure.json')
+  throw 'Install did not PASS; inspect recovery receipt, do not run the screen.'
+}
+
+& $Py tools/run_rawburst018_prefill_screen.py --preregistration $Plan --installation-receipt $Install --output-dir $RunDir
+$RunExit = $LASTEXITCODE
+
+if (Test-Path $RunOrder) {
+  $Restore = Join-Path $Batch 'restoration.json'
+  & $Py tools/restore_rawburst018_prefill_receivers.py --preregistration $Plan --installation-receipt $Install --run-order $RunOrder --output $Restore
+} else {
+  $Restore = Join-Path $Batch 'restoration-no-run-order.json'
+  & $Py tools/restore_rawburst018_prefill_receivers.py --preregistration $Plan --installation-receipt $Install --output $Restore
+}
+$RestoreExit = $LASTEXITCODE
+
+if ($RunExit -eq 0 -and (Test-Path $RunOrder) -and $RestoreExit -eq 0) {
+  & $Py tools/analyze_rawburst018_prefill_screen.py --preregistration $Plan --run-order $RunOrder --output (Join-Path $Batch 'analysis.json')
+  if ($LASTEXITCODE -ne 0) { throw 'Analysis did not PASS; retain restoration evidence and stop claims.' }
+  & $Py tools/verify_rawburst018_prefill_restoration.py --preregistration $Plan --installation-receipt $Install --run-order $RunOrder --restoration-receipt $Restore --output (Join-Path $Batch 'restoration-verification.json')
+}
 ```
 
 The runner stops at the first identity, prefill-readback, capture-integrity or
@@ -735,6 +749,13 @@ source-stop failure, preserves partial evidence and closes all three boards
 radio-off. Restore A to rawburst 0.1.3 / 80 MHz / 115200 and C to rawburst
 0.1.5 / 160 MHz / 460800 with exact write/readback hashes. The final
 verification binds the run-order, restoration and all three safe-off states.
+
+If the runner exits before creating `run-order.json`, still run restoration but
+omit its optional `--run-order` argument. This recovery path restores each
+identified receiver and ESTOPs Board B, and must report
+`RESTORED-UNVERIFIED`. If a partial `run-order.json` exists, pass it to
+restoration; do not retry or replace a failed capture. The independent verifier
+reports PASS only after a complete 32-capture run and full restoration.
 
 ## Offline sub-cycle model review
 

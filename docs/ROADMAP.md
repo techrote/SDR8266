@@ -660,12 +660,15 @@ device. Without a complete run-order, recovery is `RESTORED-UNVERIFIED`.
 The 80 MHz / 115200 build passes at 285,472 bytes with SHA-256
 `D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0`. The
 linked layout passes for the 8,192-byte capture buffer, 64-byte guard, saved
-copy and heap. Preflight at 21:29:27 UTC positively reidentified A/COM21 on
-rawburst 0.1.3, B/COM24 on TX 0.1.18, and C/COM12 on rawburst 0.1.5; all are
-centered and radio off. COM28 was unassigned and unopened. The preregistration
-is hash-bound to this preflight and the complete source set:
-[`preregistration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
-(SHA-256 `0D05AB026DCCD829AD5123FB65ECC326AF7F62B0E73E50B13670B8E3A916C92A`).
+copy and heap. A fresh status-only preflight at 22:00:03 UTC positively
+reidentified A/COM21 on rawburst 0.1.3, B/COM24 on TX 0.1.18, and C/COM12 on
+rawburst 0.1.5; all are centered and radio off. COM28 was unassigned and
+unopened. The current preregistration is hash-bound to that preflight and the
+complete source set:
+[`preregistration-20261130T2200Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2200Z.json)
+(SHA-256 `89D1F15A62A198A5D5BD722CF2E9A4CA90ADCFD2A7C7EDAE0F15EBB6279CB53A`).
+The earlier `preregistration.json` is retained as superseded history because
+the CI workflow source changed; it cannot pass the current source-hash gate.
 
 Its 32 captures form four blocks × A/C × two complementary prefills ×
 source-off/bounded-active. It includes 16 adjacent matched off/on pairs with
@@ -678,7 +681,11 @@ attribution, RF level or sample-clock calibration is inferred. See the
 [batch note](../research/rawburst018-prefill-screen-20261130.md).
 
 Local verification passed **661 unittest tests**, compileall, diff checks,
-target build and map qualification. These are host/build results, not physical
-execution. The frozen plan remains **NOT-RUN**; commit and push the plan and
-evidence before installing or transmitting, then recheck all three identities.
-No Pico or S3 operation is in scope.
+target build and map qualification. The dedicated 0.1.8 hosted workflow and
+the broader repository Windows/firmware qualification both pass on commit
+`3474d94` ([prefill run](https://github.com/techrote/SDR8266/actions/runs/46522740443),
+[full qualification](https://github.com/techrote/SDR8266/actions/runs/46522740659)).
+These are host/build results, not physical execution. The current frozen plan
+remains **NOT-RUN**; commit and push it before installing or transmitting.
+Recheck all identities immediately before installation. No Pico or S3
+operation is in scope.
