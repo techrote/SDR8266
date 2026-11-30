@@ -22,6 +22,51 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 
+def zoom_frequency_limits(current: tuple[float, float], anchor: float,
+                          factor: float,
+                          bounds: tuple[float, float]) -> tuple[float, float]:
+    """Zoom a shared baseband-frequency window around the pointer, within bounds."""
+    left, right = map(float, current)
+    bound_left, bound_right = map(float, bounds)
+    if not all(math.isfinite(value) for value in
+               (left, right, anchor, factor, bound_left, bound_right)):
+        raise ValueError("plot limits, anchor and zoom factor must be finite")
+    if right <= left or bound_right <= bound_left:
+        raise ValueError("plot and full-band limits must be increasing")
+    if factor <= 0:
+        raise ValueError("zoom factor must be positive")
+
+    full_span = bound_right - bound_left
+    old_span = min(right - left, full_span)
+    min_span = max(full_span * 1e-6, 1e-9)
+    new_span = min(full_span, max(min_span, old_span * factor))
+    anchor_fraction = min(1.0, max(0.0, (anchor - left) / (right - left)))
+    new_left = anchor - anchor_fraction * new_span
+    new_right = new_left + new_span
+    if new_left < bound_left:
+        new_left, new_right = bound_left, bound_left + new_span
+    if new_right > bound_right:
+        new_left, new_right = bound_right - new_span, bound_right
+    return float(new_left), float(new_right)
+
+
+def pan_frequency_limits(start: tuple[float, float], delta_frequency: float,
+                         bounds: tuple[float, float]) -> tuple[float, float]:
+    """Shift a frequency window by the pointer delta, clamped to the full band."""
+    left, right = map(float, start)
+    bound_left, bound_right = map(float, bounds)
+    if not all(math.isfinite(value) for value in
+               (left, right, delta_frequency, bound_left, bound_right)):
+        raise ValueError("plot limits and pan delta must be finite")
+    if right <= left or bound_right <= bound_left:
+        raise ValueError("plot and full-band limits must be increasing")
+
+    full_span = bound_right - bound_left
+    span = min(right - left, full_span)
+    new_left = min(bound_right - span, max(bound_left, left + delta_frequency))
+    return float(new_left), float(new_left + span)
+
+
 def launch(repo_root: Path, geometry: str = "1180x760") -> None:
     sys.path.insert(0, str(repo_root / "python"))
     app = SDRWorkbench(repo_root, geometry)
@@ -72,6 +117,8 @@ class SDRWorkbench:
         self._capture_button: ttk.Button | None = None
         self.capture_busy = False
         self._sample_generation = 0
+        self._frequency_view_limits: tuple[float, float] | None = None
+        self._plot_pan_start: tuple[float, tuple[float, float]] | None = None
         self._capture_previous_status: str | None = None
         self.capture_action_button: ttk.Button | None = None
         self._capture_status_var: tk.StringVar | None = None
@@ -155,6 +202,10 @@ class SDRWorkbench:
         self.ax_waterfall = self.figure.add_subplot(212, sharex=self.ax_spectrum)
         self.canvas = FigureCanvasTkAgg(self.figure, master=plot_frame)
         self.canvas.get_tk_widget().grid(row=0, column=0, sticky="nsew")
+        self.canvas.mpl_connect("scroll_event", self._on_plot_scroll)
+        self.canvas.mpl_connect("button_press_event", self._on_plot_press)
+        self.canvas.mpl_connect("motion_notify_event", self._on_plot_motion)
+        self.canvas.mpl_connect("button_release_event", self._on_plot_release)
 
         footer = ttk.Frame(root, padding=(8, 2, 8, 6))
         footer.grid(row=4, column=0, sticky="ew")
@@ -414,6 +465,7 @@ class SDRWorkbench:
                 iq_path = receipt_path.parent / receipt["complex_file"]
                 iq, metadata = self.read_cf32(iq_path)
                 self._sample_generation += 1
+                self._frequency_view_limits = None
                 self.iq = iq
                 self.metadata = metadata
                 self.metadata["capture_receipt_file"] = receipt["receipt_file"]
@@ -544,6 +596,7 @@ class SDRWorkbench:
             is_cap20 = Path(path).suffix.lower() == ".cap20"
             iq, metadata = self.read_cap20(path) if is_cap20 else self.read_cf32(path)
             self._sample_generation += 1
+            self._frequency_view_limits = None
             self.iq = iq
             self.metadata = metadata
             self.rate = float(metadata["sample_rate_hz"])
@@ -564,6 +617,7 @@ class SDRWorkbench:
         self.rate = 24000.0
         iq, metadata = self.fixtures.make_fixture("nfm", self.rate, 2.0, 1000.0, 8266)
         self._sample_generation += 1
+        self._frequency_view_limits = None
         self.iq, self.metadata = iq, metadata
         self.source_name = "Original synthetic NFM · 1 kHz + 1.5 kHz audio"
         self.data_origin = "SYNTHETIC"
@@ -643,6 +697,65 @@ class SDRWorkbench:
         freqs = np.fft.fftshift(np.fft.fftfreq(matrix.shape[1], 1.0 / self.rate))
         return freqs, matrix
 
+    def _full_frequency_limits(self) -> tuple[float, float]:
+        half_rate_khz = self.rate / 2000.0
+        return -half_rate_khz, half_rate_khz
+
+    def _set_frequency_limits(self, limits: tuple[float, float]) -> None:
+        self._frequency_view_limits = zoom_frequency_limits(
+            limits, sum(limits) / 2.0, 1.0, self._full_frequency_limits())
+        self.ax_spectrum.set_xlim(*self._frequency_view_limits)
+        self.figure.canvas.draw_idle()
+
+    def _plot_event_is_in_view(self, event: Any) -> bool:
+        return event.inaxes is self.ax_spectrum or event.inaxes is self.ax_waterfall
+
+    def _on_plot_scroll(self, event: Any) -> None:
+        """Scroll zooms frequency only and only while the pointer is over a plot."""
+        if not self._plot_event_is_in_view(event) or event.xdata is None:
+            return
+        step = getattr(event, "step", 0)
+        if step > 0 or event.button == "up":
+            direction = 1
+        elif step < 0 or event.button == "down":
+            direction = -1
+        else:
+            return
+        factor = 0.8 if direction > 0 else 1.25
+        limits = zoom_frequency_limits(
+            self.ax_spectrum.get_xlim(), float(event.xdata), factor,
+            self._full_frequency_limits())
+        self._set_frequency_limits(limits)
+
+    def _on_plot_press(self, event: Any) -> None:
+        if not self._plot_event_is_in_view(event) or event.button != 1:
+            return
+        if getattr(event, "dblclick", False):
+            self.reset_plot_view()
+            self._plot_pan_start = None
+            return
+        if event.xdata is not None:
+            self._plot_pan_start = (float(event.xdata),
+                                    tuple(map(float, self.ax_spectrum.get_xlim())))
+
+    def _on_plot_motion(self, event: Any) -> None:
+        if self._plot_pan_start is None or not self._plot_event_is_in_view(event):
+            return
+        if event.xdata is None:
+            return
+        start_x, start_limits = self._plot_pan_start
+        limits = pan_frequency_limits(
+            start_limits, start_x - float(event.xdata), self._full_frequency_limits())
+        self._set_frequency_limits(limits)
+
+    def _on_plot_release(self, event: Any) -> None:
+        if event.button == 1:
+            self._plot_pan_start = None
+
+    def reset_plot_view(self) -> None:
+        self._plot_pan_start = None
+        self._set_frequency_limits(self._full_frequency_limits())
+
     def apply(self) -> None:
         if self.iq.size == 0:
             return
@@ -670,7 +783,15 @@ class SDRWorkbench:
             f"{self.source_name}   ·   {rate_display} ({rate_basis})   ·   {self.mode_var.get()}",
             loc="left", fontsize=10,
         )
-        self.ax_spectrum.set_xlim(-self.rate / 2000, self.rate / 2000)
+        self.ax_spectrum.set_title(
+            "Wheel: zoom · drag: pan · double-click: full band",
+            loc="right", fontsize=8, color="#666666",
+        )
+        requested_view = self._frequency_view_limits or self._full_frequency_limits()
+        self._frequency_view_limits = zoom_frequency_limits(
+            requested_view, sum(requested_view) / 2.0, 1.0,
+            self._full_frequency_limits())
+        self.ax_spectrum.set_xlim(*self._frequency_view_limits)
         self.ax_spectrum.grid(True, alpha=0.2)
         self.ax_waterfall.imshow(waterfall, aspect="auto", origin="lower", cmap="inferno",
                                  extent=(wf_freqs[0] / 1000, wf_freqs[-1] / 1000, 0, waterfall.shape[0]),
@@ -678,7 +799,7 @@ class SDRWorkbench:
         self.ax_waterfall.set_ylabel("Capture time · windows")
         axis_basis = "assumed rate" if rate_basis == "assumed" else f"{rate_basis} rate"
         self.ax_waterfall.set_xlabel(f"Complex-baseband frequency · kHz ({axis_basis})")
-        self.ax_waterfall.set_xlim(-self.rate / 2000, self.rate / 2000)
+        self.ax_waterfall.set_xlim(*self._frequency_view_limits)
         self.figure.canvas.draw_idle()
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         self.processing_var.set(f"DSP {elapsed_ms:.1f} ms · audio {audio.size:,} · FIR {self.audio_delay}")
