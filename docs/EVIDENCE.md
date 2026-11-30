@@ -1075,3 +1075,11 @@ only excluded COM16/COM27 S3 USB interfaces appeared and neither was opened.
 No ESP8266 CH340 candidate was present. RAW32 0.1.7 remains **NOT-FROZEN** and
 **NOT-RUN**, with current live A/B/C firmware **UNVERIFIED**. No Pico access
 occurred; its cable is available.
+
+## RAW32 replay in the Windows Workbench — 2026-11-30
+
+Commit bda1536 adds a .raw32 file filter and sends captures through read_raw32(). The Workbench preserves the source capture receipt, labels RAW32 CAPTURE REPLAY distinctly, and displays the nominal sample rate as assumed. Failure tests confirm malformed RAW32 opens leave the prior sample set, metadata, rate, generation, origin and receipt intact. No Workbench serial or radio command is involved in replay.
+
+The full suite passes **618 tests**. Focused Workbench state/input checks pass 12/12 and layout-policy tests pass 3/3. Real Tk geometry and CAP20 replay qualification passes at standard 1180x760 and minimum 900x580 sizes; the plot area and controls meet their bounds. The [layout receipt](../evidence/ui/workbench-layout-20261130T193629Z.json) records offline serial state, no audio and assumed 40 MS/s metadata. This is geometry qualification, not screenshot review.
+
+The 19:11 UTC [availability receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1911Z.json) remains the latest device inventory: only excluded COM16/COM27 S3 interfaces, neither opened; no CH340 candidate. The RAW32 physical batch remains **NOT-RUN** and current A/B/C live firmware **UNVERIFIED**. The Pico remains unused; its cable is available.

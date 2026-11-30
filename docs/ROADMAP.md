@@ -613,3 +613,11 @@ A host-only tool now exports a validated rawburst 0.1.7 RAW32 capture to a word-
 Verification passed: **616** unittest tests, Python compileall, direct CLI help, and git diff --check.
 
 The physical fixed-sentinel batch remains **NOT-FROZEN** and **NOT-RUN**. The latest metadata-only inventory at 19:11 UTC found only excluded COM16/COM27 S3 interfaces; no endpoint was opened and no ESP8266 CH340 appeared. Current live Board A/B/C firmware is **UNVERIFIED**. The Pico was not accessed and its cable remains available. After fresh identification, complete the existing 0.1.7 batch and restoration before considering a separate 0.1.8 pattern-by-source-state screen. The local ram_rxiq_get_mis callback ABI and side effects remain unknown; do not call it with guessed arguments.
+
+## RAW32 direct Workbench replay — 2026-11-30 19:37 UTC
+
+Commit bda1536 adds direct .raw32 loading to the Windows Workbench through the strict read_raw32() validator. The UI labels the source RAW32 CAPTURE REPLAY, retains the capture receipt for diagnostics, and shows the nominal rate as assumed. Failed opens preserve the active sample buffer, metadata, rate, selection generation and receipt.
+
+The complete suite passes **618 tests**. The focused Workbench state tests pass 12/12; layout-policy tests pass 3/3; compileall and diff checks pass. The real Tk geometry receipt passes at 1180×760 (plot 1164×544 px) and 900×580 (plot 884×364 px); controls fit and the existing 2,048-sample CAP20 replay displays its 40 MS/s rate as assumed, with gaps/drops unknown and audio/serial off. See [layout receipt](../evidence/ui/workbench-layout-20261130T193629Z.json).
+
+Physical RAW32 0.1.7 remains **NOT-FROZEN** and **NOT-RUN**. Latest availability is the 19:11 UTC metadata-only receipt; A/B/C live firmware remains **UNVERIFIED**. The Pico remains unused and its cable is free.
