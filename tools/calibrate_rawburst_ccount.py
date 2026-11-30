@@ -138,7 +138,7 @@ def calibrate(port: str, board: str, *, sample_count: int = 101,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--board", choices=("A", "B"), required=True)
+    parser.add_argument("--board", choices=("A", "B", "C"), required=True)
     parser.add_argument("--port", required=True,
                         help="explicit current CH340 port for rawburst 0.1.3")
     parser.add_argument("--preregistration", type=Path, default=PREREGISTRATION,

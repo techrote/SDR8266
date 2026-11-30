@@ -49,7 +49,7 @@ def probe(port: str, board: str) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--board", choices=("A", "B"), required=True,
+    parser.add_argument("--board", choices=("A", "B", "C"), required=True,
                         help="safe project alias for the identified ESP8266")
     parser.add_argument("--port", required=True, help="current explicitly identified CH340 port")
     parser.add_argument("--output", type=Path, help="optional status receipt JSON")
