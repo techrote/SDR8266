@@ -67,5 +67,5 @@
   "latest_timing_evidence": "evidence/physical/auxiliary/s3-txq-timing-r8-20261130/timing-sweep-analysis.json",
   "timing_crossover_disposition": "Eight receive-only captures on S3-B; four each of r6 timing-off and r8 timing-on; all zero-drop with CRC/index/sequence checks and final radio-off verification. Added sampling reduced median nonempty pump calls by 13.96%, raised median queue high-water by 1172 bytes, and changed median framed goodput by -0.095%. Descriptive single-board evidence only.",
   "r7_preflight": "No RX command was sent because spool CAPS omitted timing capability; r7-preflight-abort.json records successful baseline restoration.",
-  "next_experiment": "Post-capture usb_serial_jtag_write_bytes deterministic payload benchmark with separate driver-ring admission and drain measurements; keep RX stopped."
+  "next_experiment": "Radio-off spool-shaped PSRAM copy crossover: per-frame CPU memcpy, per-frame AHB GDMA with bursts disabled, and eight-frame staging with 32-byte bursts; use twelve rotated-order trials, full integrity checks and separate submission/completion timings. Benchmark post-capture usb_serial_jtag_write_bytes afterward."
 }

@@ -61,6 +61,39 @@ The r8 clock report was 240 MHz. Its mean sampled pump span was 79.8 cycles per 
 
 See the [specimen results](../specimens/s3-spool/README.md#queue-pump-timing-comparison--2026-11-30), [analysis JSON](../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/timing-sweep-analysis.json), and [raw run receipts and artifacts](../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/). The initial r7 image lacked the timing capability in the spool `CAPS` response. The host correctly refused before issuing `RX`; [the preflight abort receipt](../evidence/physical/auxiliary/s3-txq-timing-20261130/r7-preflight-abort.json) and baseline restoration remain preserved separately.
 
-## Next R&D step — post-capture driver-backed USB transport
+## Next R&D step — spool-shaped PSRAM copy crossover
 
-Keep receiver acquisition stopped and compare the current direct FIFO writer with ESP-IDF `usb_serial_jtag_write_bytes()` using a fixed deterministic payload, identical framing and host read policy, and one final `usb_serial_jtag_wait_tx_done()`. Measure driver-ring admission separately from payload drain. The pinned IDF source shows the driver ISR cannot drain its queued TX ring while the capture loop masks local interrupts, so the driver-backed route must be assessed as a post-capture transfer path before any live-pump consideration. VFS/stdio has different buffering and write semantics and should remain a separate variant. Reuse explicit enrolled identity, app-only updates and verified baseline restore; keep results limited to finite transport measurements.
+The spool results verify data integrity but do not time PSRAM append copies.
+First run a radio-disabled three-path comparison on the same quad-PSRAM
+configuration: per-frame CPU `memcpy` into PSRAM; per-frame AHB GDMA
+`esp_async_memcpy` with bursts disabled; and CPU staging of eight complete
+1,052-byte frames followed by one 8,416-byte AHB GDMA copy with 32-byte bursts.
+The final spool shape is 1,098 full 1,052-byte frames plus one 908-byte frame,
+1,156,004 bytes total. Two full frames plus the final frame make a 3,012-byte
+CPU-copied tail for the batched path.
+
+Frame size matters: 1,052 modulo 32 is 28, so consecutive frame starts rotate
+through 32-byte alignment; an individual frame cannot use 32-byte data bursts.
+Eight frames total 8,416 bytes, divisible by 32. Use internal source and staging
+buffers, a 32-byte-aligned PSRAM destination with guards, deterministic input,
+full destination CRC/content verification, twelve trials with rotated path
+order, and no console output inside measured sections. Report end-to-end time,
+throughput, per-copy latency distributions, DMA submission separately from
+completion, staging cost, heap cost and all errors. Fail closed on unexpected
+memory mode/size, placement, alignment, allocation or integrity state.
+
+Pinned primary references are the IDF 5.5.5
+[AHB-GDMA async memcpy test](https://github.com/espressif/esp-idf/blob/b774170ff46c393eeb5e495ea37936038d3f4f4f/components/esp_hw_support/test_apps/dma/main/test_async_memcpy.c),
+[GDMA implementation](https://github.com/espressif/esp-idf/blob/b774170ff46c393eeb5e495ea37936038d3f4f4f/components/esp_hw_support/dma/async_memcpy_gdma.c),
+and [external RAM guidance](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/external-ram.html).
+The vendor example demonstrates API feasibility, not performance on this board.
+This test remains a radio-off memory-copy benchmark, not evidence of live
+receiver benefit; CPU cache writes may beat DMA for short chunks and PSRAM DMA
+bandwidth is limited.
+
+Afterward, benchmark ESP-IDF's `usb_serial_jtag_write_bytes()` separately with
+RX stopped. Use deterministic data and the same host read policy; measure
+driver-ring admission separately from host receipt/drain. The interrupt-driven
+driver ISR cannot drain its TX ring inside the current interrupt-masked live
+capture loop, so this is a separate post-capture transfer path, not an
+equivalent live-pump replacement. Keep VFS/stdio as a separate experiment.

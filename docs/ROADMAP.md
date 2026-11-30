@@ -342,12 +342,17 @@ the radio-off IQTEL2 baseline, and S3-A stayed on baseline. These finite
 ambient-code captures do not qualify continuous rate, calibrated RF timing or
 signal quality.
 
-Next, benchmark the ESP-IDF driver-backed USB transmit ring in a separate
-post-capture path with a deterministic payload and identical host read policy.
-Keep its ring-admission rate distinct from payload-drain goodput; the current
-capture loop masks interrupts, preventing the driver ISR from servicing its
-queued ring while capture is active. The older campaign handover remains a
-historical stop-point record: [2026-11-30 handover](../research/continuation-handover-20261130.md).
+Next, measure the radio-off PSRAM append cost with a spool-shaped CPU-copy vs
+AHB-GDMA crossover. The 1,052-byte IQS frame size does not align to 32-byte DMA
+bursts; eight frames form an aligned 8,416-byte batch, with the final 3,012-byte
+tail copied by CPU. Use deterministic source data, twelve rotated-order trials,
+full CRC/content and guard checks, and report DMA submission and completion
+separately. The pinned source investigation and protocol are in the
+[S3 follow-up note](../research/S3-SPOOL-FOLLOWUP.md). Then test the ESP-IDF
+driver-backed USB transmit ring as a separate post-capture path; the current
+capture loop masks interrupts, so its ISR cannot service the queued ring during
+live acquisition. The older campaign handover remains a historical stop-point
+record: [2026-11-30 handover](../research/continuation-handover-20261130.md).
 
 ## Matched COM12 rawburst 0.1.5 source-off transport comparison — 2026-11-30
 

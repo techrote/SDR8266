@@ -144,6 +144,41 @@ The eight capture receipts, raw IQS and IQTEL blocks, losslessly gzip-compressed
 
 **Disposition: PROMISING, limited to this finite single-board comparison.** Timing samples expose long gaps between failed FIFO attempts and later acceptance, while the nearly unchanged host goodput and the reduced retry count show that added sampling affects the pump loop. The result does not establish continuous stream reliability or calibrated RF timing/quality.
 
-## Next investigation
+## Next R&D experiment — spool-shaped PSRAM copy crossover
 
-Benchmark the driver-backed `usb_serial_jtag_write_bytes()` path separately with RX stopped, using a fixed deterministic payload, identical framing and host read policy, and a single final `wait_tx_done()`. Measure driver-ring admission separately from payload drain. Keep VFS/stdio out of the binary bulk comparison because their buffering and write semantics differ. The earlier [ESP-IDF R&D review](../../research/S3-SPOOL-FOLLOWUP.md) records the source-level reasons and cautions.
+The physical spool tests prove allocation, data integrity and guarded teardown;
+they do not measure append-copy cost. Run a radio-disabled, deterministic
+comparison on the qualified quad-PSRAM S3 profile:
+
+1. CPU `memcpy` of 1,098 full 1,052-byte IQS frames plus the 908-byte final
+   frame directly into PSRAM.
+2. AHB GDMA `esp_async_memcpy` for each frame with data bursts disabled, waiting
+   for each transfer before reusing its internal source buffer.
+3. CPU-stage eight consecutive frames (8,416 bytes) into a 32-byte-aligned
+   internal buffer, then AHB GDMA copy that group with 32-byte data bursts;
+   CPU-copy the 3,012-byte tail.
+
+An individual 1,052-byte frame is not 32-byte aligned in size (the next frame
+starts 28 bytes farther around the alignment boundary). Eight frames total
+8,416 bytes and are 32-byte aligned, which makes the batched burst path a
+meaningful separate case. Use an internal-memory source, one 1,156,004-byte
+PSRAM destination, 32-byte guards, deterministic bytes and full destination
+CRC/content checks. Rotate the three path orders across twelve trials. Record
+per-path elapsed time and throughput; per-copy median/p95/max latency; DMA
+submission and completion separately; staging cost; pre/post internal and
+PSRAM heap; driver installation cost; and integrity errors. Keep console I/O
+outside timed regions and fail before timing if memory mode, placement,
+alignment, allocations or guard setup is wrong.
+
+This will measure a memory-copy workload, not RF capture timing or live receiver
+improvement. ESP-IDF 5.5.5's [AHB-GDMA async-copy test](https://github.com/espressif/esp-idf/blob/b774170ff46c393eeb5e495ea37936038d3f4f4f/components/esp_hw_support/test_apps/dma/main/test_async_memcpy.c)
+provides a matching pinned example; its [GDMA copy implementation](https://github.com/espressif/esp-idf/blob/b774170ff46c393eeb5e495ea37936038d3f4f4f/components/esp_hw_support/dma/async_memcpy_gdma.c)
+and [PSRAM guidance](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/external-ram.html)
+describe alignment, cache maintenance and limited external-memory DMA
+bandwidth. Do not assume DMA will outperform CPU copies.
+
+After the copy-path comparison, benchmark the driver-backed
+`usb_serial_jtag_write_bytes()` path separately with RX stopped, a deterministic
+payload, identical framing/host read policy, and one final `wait_tx_done()`.
+Measure driver-ring admission separately from payload drain; keep this transport
+test distinct from live-capture reliability.
