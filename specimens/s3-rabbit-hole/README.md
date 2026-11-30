@@ -213,4 +213,42 @@ capability-heap availability and full-block write/read/CRC. Keep external BSS
 placement disabled, use no internal fallback or DMA capability, test a forced
 allocation failure before RX start, and audit the capture hot path: ESP-IDF
 documents that PSRAM accesses fault while flash cache is disabled. No dynamic
-PSRAM firmware has been built or flashed.
+PSRAM firmware had been built or flashed at that earlier handover point.
+
+## Quad-PSRAM implementation and qualification — 2026-11-30 follow-up
+
+The later [quad-PSRAM investigation](../../research/s3-psram-continuation-20261130.md)
+establishes working 2 MiB quad PSRAM at 40 MHz on COM27 and provides a separate
+qualified IQTEL2 candidate. It puts the 14,536-byte telemetry block in PSRAM
+without fallback; the 16 KiB USB queue stays internal but is allocated at
+runtime before radio startup to clear the fixed static-layout guard. IQS/FIR
+DMA memory stays internal. All original ring guards remain enforced. Three
+4.5-second captures and independent replay passed 3,297 frames / 1,687,813
+complex samples with zero observed CRC/gap/drop counts. COM27 is restored to
+WiDAC with radio initialization disabled. This finite COM27 result does not
+qualify COM16, calibrated RF, longer capture or 80 MHz PSRAM.
+
+Prepare a separate ESP-SDR checkout at
+`3ab3b65bb62f2d9427ee33c2c3b627427e729294`, apply
+`patches/safe-rx-quad-psram-adaptation.patch` and initialize its pinned ESP-DSP
+submodule. The patch uses LF line endings. Then build without opening a port:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File specimens/s3-rabbit-hole/build-psram.ps1 -FirmwareRoot <patched-checkout>
+```
+
+The [build receipt](artifacts/iqtel2-quad-psram-build-receipt.json) identifies
+the measured 671,296-byte image SHA-256
+`E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`.
+After independent identity checking and verified app-only installation at
+`0x10000`, the bounded receive command is:
+
+```powershell
+python specimens/s3-rabbit-hole/tools/run_rx_experiment.py --port COM27 --iqs-telemetry --firmware-sha256 E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA --source-patch specimens/s3-rabbit-hole/patches/safe-rx-quad-psram-adaptation.patch --output-dir new-quad-telemetry-run
+```
+
+Restore and verify the known WiDAC image after the experiment. The earlier
+internal-memory image and V4-pinned source image remain separately retained.
+See the [offline replay](../s3-psram-probe/analyze_qualification.py) and
+[qualification receipt](../../evidence/physical/auxiliary/s3-psram-probe-20261130/qualification.json)
+for reproducible physical evidence and the journal for memory benchmark scope.

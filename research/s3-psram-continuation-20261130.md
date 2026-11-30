@@ -69,9 +69,71 @@ On COM27 it passed the fixed 4.5-second 8-bit/125 ksample/s IQTEL2 profile:
 562,600 complex samples, 1,099 contiguous frames, zero CRC/index/sequence gaps
 or device drops, and 1,099 complete CRC-checked telemetry records. The queue
 high-water mark was 1,328/16,384 bytes and it drained completely. Host payload
-goodput was 248,782 bytes/s. This is one session; repeatability and standalone
-memory-access cost remain to be measured.
+goodput was 248,782 bytes/s. Two further captures and a separate radio-disabled
+memory performance specimen now complete the bounded qualification below.
 
 The target was restored to WiDAC with radio uninitialized afterward. See
 [telemetry result](../evidence/physical/auxiliary/s3-psram-probe-20261130/quad-iqtel2-run1/com27-iqs-telemetry-experiment.json)
 and [session/restoration receipt](../evidence/physical/auxiliary/s3-psram-probe-20261130/com27-telemetry-session.json).
+
+## Completed bounded qualification
+
+All three 4.5-second captures pass independent raw-frame CRC, sequence/index,
+telemetry CRC/event correspondence, artifact-hash and radio-off receipt checks.
+Totals are 3,297 contiguous frames and 1,687,813 complex samples. Host payload
+goodput is 248,782–248,834 bytes/s. Queue high-water is 1,264–1,328 bytes out
+of 16,384, with zero remaining bytes after drain. Every run has zero reported
+drops. Producer enqueue intervals have 4,040 µs medians and maxima of
+4,243–4,246 µs; they are software timestamps, not RF sample-clock calibration.
+The repeated runs include two image installations; runs 2–3 also exercise
+reinitialization/teardown on the same running app.
+
+Two radio-disabled memory benchmark sessions each run 31 repetitions per
+kernel at configured 240 MHz CPU / 40 MHz quad PSRAM. All data checks pass:
+
+| CPU store kernel | Internal SRAM | Quad PSRAM |
+|---|---:|---:|
+| 1,200 × 12-byte records, warm | 22.0067 cycles/record | 22.0067 cycles/record |
+| Same records, after 128 KiB PSRAM cache churn | 22.0067 cycles/record | 194.9533 cycles/record |
+| Sequential 64 KiB stores | 83.226 MiB/s | 9.744 MiB/s |
+
+These are volatile CPU store-loop costs. The cache-churn preparation and
+post-store verification are outside the timed region; the elapsed store loop
+includes loop/addressing overhead, but excludes the real enqueue's timestamp,
+counter and other bookkeeping work. The timing does not drain the cache to
+prove every final write reached the physical chip. The 64 KiB workload exceeds
+cache capacity but is not a raw bus, DMA, USB or application-bandwidth result.
+The warm result depends on cache residency and does not justify moving the
+USB queue or DMA working buffers to PSRAM. Benchmark source executes kernels
+in a fixed order; these are two short sessions on one board, not thermal,
+long-duration or cross-board qualification. 80 MHz PSRAM was not tested.
+
+COM27 was restored app-only to WiDAC again after the repeats and benchmarks.
+The final status confirms radio/driver uninitialized and RX disabled. The
+ESP8266s, Pico/ESP8285 and absent COM16 were not operated.
+
+- [Independent replay and metrics](../evidence/physical/auxiliary/s3-psram-probe-20261130/qualification.json)
+- [Final session, exact image identities and restoration](../evidence/physical/auxiliary/s3-psram-probe-20261130/com27-qualification-session.json)
+- [Benchmark session 1](../evidence/physical/auxiliary/s3-psram-probe-20261130/com27-memory-performance-1.json)
+- [Benchmark session 2](../evidence/physical/auxiliary/s3-psram-probe-20261130/com27-memory-performance-2.json)
+
+Host read traces are retained losslessly as gzip files; each experiment receipt
+records the compressed artifact SHA-256 and the original uncompressed SHA-256.
+The replay tool validates both. The 32 focused parser, negative-case, memory
+and retained-capture tests pass. Hosted CI is not yet asserted for this branch.
+
+## Disposition and continuation
+
+The quad-PSRAM investigation and bounded receive telemetry implementation are
+complete for COM27 at the tested settings. The startup memory probe, exact
+source/build artifacts, negative linker result, corrected layout, three
+captures, two memory benchmarks and independent replay are retained. No goal
+requires further ESP8266 work or an S3 source-pilot run in this increment.
+
+Optional later work: reproduce on COM16 when it becomes available, extend
+duration in a separately bounded profile with appropriately sized telemetry,
+or investigate host delivery batching using the newly available device events.
+The real receiver's forced-allocation-failure path has been reviewed in source
+but not physically fault-injected; only the standalone memory probe injection
+was executed. RF calibration, generic demodulation and 80 MHz PSRAM performance
+remain separate work. None is promoted by this finite transport result.

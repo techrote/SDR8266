@@ -72,3 +72,26 @@ working quad mode and reported size above were established by target execution.
 ESP-IDF documents [capability allocation and cache access restrictions](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/external-ram.html).
 Before receiver use, keep DMA working buffers internal, retain fixed RF-ring
 linker guards, and ensure telemetry writes cannot overlap cache-disabled work.
+
+## Memory performance and receiver integration
+
+The completed [S3 investigation](../../research/s3-psram-continuation-20261130.md)
+records the receiver integration and two standalone memory benchmark sessions.
+To build the benchmark app, add `-Performance` to `build.ps1`. It writes the
+separate `s3-psram-quad-perf-0.1.0.bin` and performance build receipt. After
+identity-checked app-only installation, run:
+
+```powershell
+python specimens/s3-psram-probe/run_performance.py --port COM27 --image specimens/s3-psram-probe/artifacts/s3-psram-quad-perf-0.1.0.bin --output new-memory-performance.json
+```
+
+The internal/PSRAM kernels use 31 repetitions, verify every stored value and
+report cycles for warm and deliberately cache-churned 12-byte record stores
+plus a sequential 64 KiB store loop. Read the journal's timing/cache limitations
+before interpreting the rates. No radio is initialized by the benchmark.
+
+Replay the retained qualification without opening a port:
+
+```powershell
+python specimens/s3-psram-probe/analyze_qualification.py evidence/physical/auxiliary/s3-psram-probe-20261130 --output new-qualification.json
+```

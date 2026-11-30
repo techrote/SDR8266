@@ -1,0 +1,174 @@
+{
+  "schema": "s3-quad-psram-performance/1",
+  "port": "COM27",
+  "created_utc": "2026-11-30T12:01:38.544497+00:00",
+  "result": "PASS",
+  "image_sha256": "DECF3B1956A9D405C93533D55B0E5FDB094BEC7B0EAB7B331A773BB7B3BB8C70",
+  "records": [
+    {
+      "type": "info",
+      "profile": "s3-quad-psram-perf-0.1.0",
+      "cpu_mhz": 240,
+      "psram_mhz": 40,
+      "initialized": true,
+      "physical_bytes": 2097152,
+      "radio_initialized": false
+    },
+    {
+      "type": "record_write",
+      "memory": "internal",
+      "cache": "warm",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 26408,
+      "median_cycles": 26408,
+      "max_cycles": 26505
+    },
+    {
+      "type": "record_write",
+      "memory": "psram",
+      "cache": "warm",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 26408,
+      "median_cycles": 26408,
+      "max_cycles": 26408
+    },
+    {
+      "type": "record_write",
+      "memory": "psram",
+      "cache": "evicted",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 233942,
+      "median_cycles": 233944,
+      "max_cycles": 233944
+    },
+    {
+      "type": "record_write",
+      "memory": "internal",
+      "cache": "evicted",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 26408,
+      "median_cycles": 26408,
+      "max_cycles": 26408
+    },
+    {
+      "type": "stream_write",
+      "memory": "internal",
+      "bytes": 65536,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 180233,
+      "median_cycles": 180233,
+      "max_cycles": 180343
+    },
+    {
+      "type": "stream_write",
+      "memory": "psram",
+      "bytes": 65536,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 1539469,
+      "median_cycles": 1539469,
+      "max_cycles": 1539470
+    },
+    {
+      "type": "done",
+      "radio_initialized": false
+    }
+  ],
+  "error": null,
+  "scope": "cache-backed CPU store kernels; no RF, DMA or USB bandwidth measurement",
+  "analysis": [
+    {
+      "type": "record_write",
+      "memory": "internal",
+      "cache": "warm",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 26408,
+      "median_cycles": 26408,
+      "max_cycles": 26505,
+      "median_us_at_configured_cpu": 110.03333333333333,
+      "median_cycles_per_record": 22.006666666666668
+    },
+    {
+      "type": "record_write",
+      "memory": "psram",
+      "cache": "warm",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 26408,
+      "median_cycles": 26408,
+      "max_cycles": 26408,
+      "median_us_at_configured_cpu": 110.03333333333333,
+      "median_cycles_per_record": 22.006666666666668
+    },
+    {
+      "type": "record_write",
+      "memory": "psram",
+      "cache": "evicted",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 233942,
+      "median_cycles": 233944,
+      "max_cycles": 233944,
+      "median_us_at_configured_cpu": 974.7666666666667,
+      "median_cycles_per_record": 194.95333333333335
+    },
+    {
+      "type": "record_write",
+      "memory": "internal",
+      "cache": "evicted",
+      "records": 1200,
+      "bytes": 14400,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 26408,
+      "median_cycles": 26408,
+      "max_cycles": 26408,
+      "median_us_at_configured_cpu": 110.03333333333333,
+      "median_cycles_per_record": 22.006666666666668
+    },
+    {
+      "type": "stream_write",
+      "memory": "internal",
+      "bytes": 65536,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 180233,
+      "median_cycles": 180233,
+      "max_cycles": 180343,
+      "median_us_at_configured_cpu": 750.9708333333333,
+      "cached_store_loop_mib_per_second": 83.22560241465214
+    },
+    {
+      "type": "stream_write",
+      "memory": "psram",
+      "bytes": 65536,
+      "repetitions": 31,
+      "errors": 0,
+      "min_cycles": 1539469,
+      "median_cycles": 1539469,
+      "max_cycles": 1539470,
+      "median_us_at_configured_cpu": 6414.454166666666,
+      "cached_store_loop_mib_per_second": 9.743619390841907
+    }
+  ]
+}

@@ -128,10 +128,13 @@
     },
     "telemetry_consistent_with_iqs": true,
     "telemetry_host_read_trace": {
-      "artifact": "com27-iqs-telemetry-host-reads.json",
-      "artifact_bytes": 1204002,
-      "artifact_sha256": "EF6141E45BBB1E80C3F72C149C3B9D4B8163B5FEC6097E5DACB97C5144BF59A4",
-      "read_calls": 4404
+      "artifact": "com27-iqs-telemetry-host-reads.json.gz",
+      "artifact_bytes": 66660,
+      "artifact_sha256": "E2138ADD57D57FA421D8406B225A59C26B4A9BF6829F111408EE10BA374A2DE8",
+      "read_calls": 4404,
+      "compression": "gzip",
+      "uncompressed_bytes": 1204002,
+      "uncompressed_sha256": "EF6141E45BBB1E80C3F72C149C3B9D4B8163B5FEC6097E5DACB97C5144BF59A4"
     },
     "firmware_image_sha256_supplied": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA"
   },
