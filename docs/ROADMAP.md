@@ -496,3 +496,7 @@ RX 0.1.6 and TX 0.1.20 build cleanly with sampled PHY-selector telemetry. They a
 Offline work added a hash-validating CAP20 CSV exporter, a complex single-tone fitting path and synthetic qualification, plus a batch report over the completed 24-capture RX-LO screen. The batch found larger tone-fit fractions in 12/12 active/sham pairs, but 11/12 active frequency fits are at the `1/2048` search boundary; the report treats them as edge-limited. The registered RX-LO outcome remains **INCONCLUSIVE**. The offline 2-FSK replay can test both complex-frequency senses and reports ambiguity when both match.
 
 The unrelated Pico W / ESP8285 hybrid remains out of the planned work, and its USB cable is free for other use. No absolute RF/sample-rate calibration, power, spectrum, sensitivity, bandwidth or compliance result follows from these software and sample-domain results.
+
+## Physical batch availability check — 2026-11-30 16:17 UTC
+
+Immediately before installation, Windows port metadata enumeration found no ESP8266 CH340 interface; it listed only two excluded S3 USB interfaces. No serial endpoint was opened, no firmware/status query or explicit reset/flash/capture/source command was sent, and no custom RF stimulus occurred. The offset-placement run remains **NOT-RUN** until Board A and Board B are freshly enumerated and positively identified. See the sanitized [availability receipt](../evidence/physical/esp8266-offset-placement-20261130/preflight-unavailable-1617z.json). The S3s and Pico/ESP8285 were not operated.
