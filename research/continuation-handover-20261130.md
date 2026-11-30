@@ -587,3 +587,32 @@ their fingerprints match the established A/B/C identities and all three end
 centered/stopped and radio off. The [preflight collection](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/)
 is the source for the replacement preregistration. No firmware was installed
 and no RF stimulus was issued during this check.
+
+## Active continuation — replacement prefill plan frozen — 2026-11-30 22:50 UTC
+
+Correction commit [`0b6629a`](https://github.com/techrote/SDR8266/commit/0b6629a513b08ac2f8b47fdc38f2265a9ba31570)
+contains the failed first attempt, full restoration evidence, fresh 22:37
+status-only A/B/C preflight, version-specific timing parser fix, tests, and
+operator instructions. Local validation: 663/663 tests, compileall and diff
+checks pass. Hosted focused 0.1.8 qualification
+[46530201694](https://github.com/techrote/SDR8266/actions/runs/46530201694) and
+full repository qualification
+[46530201754](https://github.com/techrote/SDR8266/actions/runs/46530201754) pass.
+
+Replacement plan
+[`preregistration-20261130T2237Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json)
+has SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`.
+Direct non-hardware validation passes: all 32 rows, source hashes, firmware and
+restore artifacts, linked map, and 22:37 preflight collection/individual hashes
+match. It remains **NOT-RUN**. Commit and qualify it; before installation, rerun
+live fingerprint/profile/off checks. Use `installation-20261130T2237Z.json`,
+`run-0.1.8-screen-02/`, and a distinct 2237Z restoration receipt. The exact
+first run and recovery remain immutable. No second installation or source
+transmission has occurred.
+
+The current 22:37 preflight showed A COM21/rawburst 0.1.3/80 MHz/115200,
+B COM24/TX 0.1.18/80 MHz/115200, C COM12/rawburst 0.1.5/160 MHz/460800;
+all identified and off. COM28 remains unassigned/unopened. Pico and S3 devices
+remain outside scope. The next research candidate after the physical batch is a
+receiver PREPARE/READY then explicit GO handshake so the source starts after
+prefill readback; it must not claim RF/sample overlap from host timing alone.

@@ -1115,3 +1115,16 @@ centered/stopped settings and radio-off states. COM28 was present but remained
 unassigned and unopened. The retained collection is
 [`preflight-20261130T2237Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/).
 This is a fresh identity/state check, not a new source or capture experiment.
+## RAW32 0.1.8 parser correction and replacement plan — 2026-11-30 22:50 UTC
+
+Commit `0b6629a` fixes the version-specific timing-counter contract. The full
+local suite passes 663 tests; compileall and diff checks pass. Hosted focused
+qualification passes on [run 46530201694](https://github.com/techrote/SDR8266/actions/runs/46530201694)
+and full repository qualification passes on
+[run 46530201754](https://github.com/techrote/SDR8266/actions/runs/46530201754).
+The replacement plan is frozen **NOT-RUN** at
+[`preregistration-20261130T2237Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json),
+SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`.
+Its 32 rows and current source, firmware, linked map and 22:37 preflight hashes
+validate without hardware. Commit and host-qualify this plan before the second
+installation; recheck live identities immediately before any flash.

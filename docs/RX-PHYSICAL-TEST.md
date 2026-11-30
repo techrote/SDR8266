@@ -1227,3 +1227,13 @@ and radio-off verification passed. COM28 is unassigned and unopened. The full
 status-only collection is in
 [`preflight-20261130T2237Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/).
 No new install or RF event occurred. Pico and S3 devices remain untouched.
+### Corrected parser and replacement plan — 2026-11-30 22:50 UTC
+
+Commit `0b6629a` keeps the 0.1.7 `<80,000`-cycle bound while accepting the
+0.1.8 command-to-capture counter as positive uint32 diagnostic data. The local
+suite passes 663 tests; both hosted workflows pass. The replacement plan
+[`preregistration-20261130T2237Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json)
+is **NOT-RUN**, SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`;
+its 32-row schedule and implementation/artifact/map/preflight hashes validate
+without hardware. Commit and qualify the plan, then reidentify A/B/C immediately
+before any installation.

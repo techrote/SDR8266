@@ -723,3 +723,13 @@ passed on A/B/C; exact fingerprints match the established map. Next: commit the
 correction, pass both hosted workflows, freeze a new plan from
 `preflight-20261130T2237Z`, revalidate identities immediately before install,
 then execute the separate 32-capture attempt and exact restoration.
+## RAW32 0.1.8 correction qualified; second attempt frozen — 2026-11-30 22:50 UTC
+
+Commit `0b6629a` passes 663 local tests, compileall, diff checks, the focused
+0.1.8 workflow and the full repository host/firmware workflow. Replacement plan
+[`preregistration-20261130T2237Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json)
+is hash-bound to the corrected parser and 22:37 A/B/C status-only preflight;
+SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`.
+The plan is **NOT-RUN**. Next: commit and qualify the plan, reidentify all three
+fingerprints immediately before install, run the new 32-row schedule, then
+restore A/C and independently verify all three radio-off states.

@@ -1,10 +1,13 @@
 # RAW32 0.1.8 prefill-selection screen
 
-**Current disposition (2026-11-30 22:22 UTC):** first plan **FAIL** at sequence
-1; A/C were restored and independently status-checked, all radios off. A host
-counter-contract correction is implemented and the full local suite passes
-663 tests. The replacement plan/source commit is pending; do not install again
-until that plan is committed and its hosted qualification passes.
+**Current disposition (2026-11-30 22:50 UTC):** the first plan **FAIL**ed at
+sequence 1; A/C were restored and independently status-checked, all radios off.
+The host counter-contract correction is committed as `0b6629a`, passes the full
+663-test local suite and both hosted workflows, and the replacement plan is
+frozen **NOT-RUN** at
+[`preregistration-20261130T2237Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json)
+(SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`).
+Commit and qualify that plan before any installation or source event.
 
 ## Question and reason for this batch
 
@@ -27,9 +30,9 @@ The first executed plan is
 SHA-256 `89D1F15A62A198A5D5BD722CF2E9A4CA90ADCFD2A7C7EDAE0F15EBB6279CB53A`.
 It remains immutable with its **FAIL** result and is not reusable. The original
 `preregistration.json` is retained as superseded history after the earlier CI
-workflow source change. A replacement plan will bind the version-specific
-uint32 timing-counter contract and the post-restoration preflight; its
-committed file/hash are to be linked here before the next installation.
+workflow source change. The replacement plan binds the version-specific uint32
+timing-counter contract and fresh post-restoration preflight; its hash and exact
+path are recorded in the current disposition above.
 It uses four randomized blocks and crosses receivers A/C, selected prefill
 `0x5AA`/`0xA55`, and source-off/bounded-active conditions for 32 captures.
 Each receiver/prefill pair within a block has adjacent off/on captures, with
@@ -169,8 +172,11 @@ preflight collection is
 [`preflight-20261130T2237Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/).
 No firmware was installed and no source event was issued during this recheck.
 
-The replacement preregistration will be
-`preregistration-20261130T2237Z.json`, generated from this collection only
-after the parser correction is committed. Installation, restoration, and
-verification will use correspondingly timestamped new paths; the first failed
-attempt remains immutable.
+The replacement preregistration is
+[`preregistration-20261130T2237Z.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json),
+SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`.
+Its direct non-hardware validation passes with all 32 rows and source, artifact,
+map, and fresh preflight hashes matching. It is still **NOT-RUN** and must be
+committed and hosted-qualified before installation. Installation, restoration,
+and verification use new timestamped paths; the first failed attempt remains
+immutable.

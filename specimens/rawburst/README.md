@@ -708,8 +708,11 @@ reused the prefill-free 0.1.7 `<80,000`-cycle bound even though 0.1.8 includes
 the full prefill write/readback in that counter. The replacement plan is
 [`preregistration-20261130T2237Z.json`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json),
 which binds the version-scoped host parser and a fresh post-restoration A/B/C
-off-state check. Commit and push that plan before installing or starting any
-source event. The identity-gated installer flashes A then C and verifies
+off-state check. Its SHA-256 is
+`073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`; direct
+source/artifact/map/preflight validation passes and its disposition is
+**NOT-RUN**. Commit and push that plan before installing or starting any source
+event. The identity-gated installer flashes A then C and verifies
 complete flash readback. Use new receipt paths so the failed first attempt
 remains unchanged:
 
