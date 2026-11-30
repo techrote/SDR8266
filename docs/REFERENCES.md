@@ -38,3 +38,12 @@ The exact arithmetic host reference and the D=15 target continuation are summari
 Internal ADC rate, estimator output cadence, host-delivered complex sample rate and usable bandwidth are different. A narrowband I/Q receiver is not evidence of a wideband general-purpose SDR. Serial capture artifacts and finite decodes are not proof of continuous signal fidelity. A peer receiver can show functional detection and relative changes; it cannot establish calibrated EIRP or regulatory compliance. Full-duplex, arbitrary constellation support and exact calibrated amplitude remain unverified.
 
 Record upstream license text and path-specific rights before importing; no repository-wide license asserted. Do not redistribute third-party recordings or private data. Refer to original source and use deterministic generated fixtures for this project.
+
+## Matched rawburst source-attribution batch — 2026-11-30
+
+This batch added no new external source. Exact local firmware source snapshots
+for the matched RX 0.1.5 profile, Board B TX 0.1.18, and Board A RX 0.1.3
+restoration are pinned by commit and file SHA-256 in the
+[preregistration](../evidence/physical/esp8266-matched-rx-replication-20261130/preregistration.json).
+The primary analysis reuses the existing relative rawburst phase-slope method;
+its sample-rate and PLL-unit interpretation remains uncalibrated.

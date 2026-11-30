@@ -858,3 +858,30 @@ failed the fixed linker guard, and the supplied S3's PSRAM bus mode and usable
 capacity have not been established. Do not treat this candidate as qualified;
 the staged next steps and stop point are in the
 [campaign handover](../research/continuation-handover-20261130.md).
+
+## Matched Board A / Board C rawburst source-attribution batch — 2026-11-30
+
+The [frozen preregistration](../evidence/physical/esp8266-matched-rx-replication-20261130/preregistration.json)
+and exact host/firmware/source hashes bind the matched receiver batch. Board A
+was verified as ESP8266EX / 4 MiB, installed with rawburst 0.1.5 / 160 MHz /
+460800 baud for the run, then restored to rawburst 0.1.3 / 80 MHz. Board C
+remained on rawburst 0.1.5 / 160 MHz / 460800 baud; Board B remained TX 0.1.18.
+
+All 56 CAP20 payloads passed hash/CRC/count/guard/outside/radio-off gates.
+All 28 bounded 30 ms source events passed gate, stop and shutdown checks; 28
+source-off controls carried explicit off metadata and had verified source-off
+status before and after capture. The scientific gate is **INCONCLUSIVE**:
+Board C passed the seven-offset active phase-slope gate (minimum coherence
+0.99565, R² 0.98923); Board A failed (one low-coherence record, nonmonotonic
+full-range medians, R² 0.92089). The source-off sham gate did not pass on either
+receiver. Paired phase subtraction failed because the sham estimates were
+mostly low-coherence. Exploratory coherence contrasts and the post-hoc
+four-offset Board A branch are reported separately and did not alter the
+frozen result. Absolute PLL/sample-rate and RF calibration remain **NOT-RUN**.
+
+The [batch summary](../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json)
+links the hash-validating [run order](../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/run-order.json),
+[analysis](../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/analysis.json),
+[installation and restoration receipts](../evidence/physical/esp8266-matched-rx-replication-20261130/),
+and [final source/receiver safe-off check](../evidence/physical/esp8266-matched-rx-replication-20261130/final-safe-off.json).
+Board A, Board C and Board B all finished radio off.

@@ -1,0 +1,259 @@
+{
+  "claim_class": "PHYSICAL-DERIVED",
+  "created_utc": "2026-11-30T12:54:49.324948+00:00",
+  "evidence": {
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\board-a-match-installation.json": "E6489B1EFBD1CD9DC34C122E774FB000AE9848D89DA60A160FB51AE76BF61EE7",
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\board-a-rom-identity-before-match-install.json": "BDB71BF257695194393F9727250EFB7B5429E995B5D323B5C4A36EB5052F646F",
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\final-safe-off.json": "E3BA120EA814711BD7199F6831CFC265640B8641C3D1B5645BF9DE3E63717647",
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\pre-restore-status.json": "7720C54C8518D57DE1290D37DCFA30C39C1D88296F04A0EAF394C3E48B69D113",
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\run-001\\analysis.json": "F0CA7CAD5CE792969A433F32203CE00382D192F1B5EBD82A0B6F52582AD1B64A",
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\run-001\\run-order.json": "EA4FE5542D3BCDEAD0094F229B32799C559E7C08FE534A331CDBB79DD98B3831",
+    "evidence\\physical\\esp8266-matched-rx-replication-20261130\\run-001\\run-summary.json": "13E23398BD711ED86B67B1A2218DF3C99DCB3840C9AA41D962F1CD1805798FCE"
+  },
+  "experiment_window_utc": {
+    "end": "2026-11-30T12:40:25.850522+00:00",
+    "start": "2026-11-30T12:38:04.340537+00:00"
+  },
+  "exploratory_diagnostics": {
+    "board_a_negative_TX_branch": {
+      "classification": "POST-HOC diagnostic; not the seven-offset preregistered gate and not a PASS.",
+      "group_median_phase_slope_cycles_per_sample": [
+        -0.0002775779087212322,
+        -0.00024669062814656323,
+        -0.0001640108245463822,
+        -9.712524029840376e-05
+      ],
+      "offsets_units": [
+        -12,
+        -9,
+        -6,
+        -3
+      ],
+      "r_squared": 0.9724140582919555,
+      "strictly_increasing": true
+    },
+    "claim": "EXPLORATORY_ONLY; these did not change the frozen seven-offset gate or final disposition.",
+    "interpretation": "Board A medians flatten near requested TX offsets 0,+3,+6; this is consistent with a near-DC/mean-removal ambiguity or board-specific relative LO difference, but does not establish either mechanism.",
+    "paired_lag1_coherence": {
+      "A": {
+        "active_coherence_greater_than_paired_off": 13,
+        "active_records_ge_0_8": 13,
+        "median_active_minus_off": 0.48392228755908834,
+        "pairs": 14
+      },
+      "C": {
+        "active_coherence_greater_than_paired_off": 14,
+        "active_records_ge_0_8": 14,
+        "median_active_minus_off": 0.47056593324842655,
+        "pairs": 14
+      }
+    }
+  },
+  "firmware_artifact_hashes": {
+    "board_a_restore": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+    "matched_receiver": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+    "source": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C"
+  },
+  "frozen_plan": {
+    "file": "evidence/physical/esp8266-matched-rx-replication-20261130/preregistration.json",
+    "frozen_git_commit": "006c12b592477d187336d84afc498d5d726ff6d4",
+    "plan_commit": "14cee84",
+    "sha256": "216FC4D376DA197DB1037A5FCBE6E2467F34C85FE4009163C89EE03B916C722B"
+  },
+  "gates": {
+    "acquisition_integrity": "PASS",
+    "acquisition_integrity_passed": 56,
+    "acquisition_integrity_total": 56,
+    "bounded_TX_gate_start_stop_and_shutdown": "PASS",
+    "bounded_TX_passed": 28,
+    "bounded_TX_total": 28,
+    "calibrated_RF_interpretation": "NOT-RUN",
+    "independent_final_safe_off": "PASS",
+    "matched_phase_slope_replication": "INCONCLUSIVE",
+    "runner_final_safe_off": "PASS",
+    "source_off_control_markers": "PASS",
+    "source_off_controls_passed": 28,
+    "source_off_controls_total": 28
+  },
+  "limits": [
+    "Requested TX/RX PLL settings are uncalibrated and have no hardware readback.",
+    "40 MS/s is replay metadata, not a measured RF sample rate.",
+    "Firmware-gate readback and relative phase do not measure RF power, absolute frequency, spectrum or compliance.",
+    "No third-party communication was decoded."
+  ],
+  "method": {
+    "completed_captures": 56,
+    "planned_captures": 56,
+    "receiver_offset_units_requested": 12,
+    "sample_rate_hz_replay_assumption": 40000000,
+    "sample_rate_is_calibrated": false,
+    "samples_per_capture": 2048,
+    "source_off_controls": 28,
+    "source_offsets_units": [
+      -12,
+      -9,
+      -6,
+      -3,
+      0,
+      3,
+      6
+    ],
+    "source_on_pulses": 28
+  },
+  "next_candidate": "Preregister a small Board A receiver-PLL bracket against a fixed Board B source setting, with source-off controls and optional Board C comparison. Test whether a different requested RX offset moves Board A away from the observed near-DC flattening. Freeze settings, repetitions, gates and stops first; do not subtract phase estimates from incoherent sham captures.",
+  "receiver_results": {
+    "A": {
+      "active_capture_count": 14,
+      "active_capture_count_coherence_ge_0_8": 13,
+      "active_group_median_fit": {
+        "frequency_interpretation_is_calibrated": false,
+        "group_median_phase_slope_cycles_per_sample": [
+          -0.0002775779087212322,
+          -0.00024669062814656323,
+          -0.0001640108245463822,
+          -9.712524029840376e-05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intercept_cycles_per_sample": -5.898187856596859e-05,
+        "monotonic_decreasing": false,
+        "monotonic_increasing": false,
+        "offset_units": [
+          -12,
+          -9,
+          -6,
+          -3,
+          0,
+          3,
+          6
+        ],
+        "r_squared": 0.9208850998474067,
+        "slope_cycles_per_sample_per_unit": 1.773959294051435e-05,
+        "slope_hz_per_unit_at_user_rate": 709.583717620574,
+        "user_sample_rate_hz": 40000000.0
+      },
+      "active_min_lag1_coherence": 0.0,
+      "active_response_result": "FAIL",
+      "alias": "Board A",
+      "exploratory_active_coherence_gt_paired_off": 13,
+      "exploratory_coherence_pairs": 14,
+      "exploratory_median_active_minus_off_coherence": 0.48392228755908834,
+      "paired_phase_delta_fit": {
+        "group_median_phase_slope_cycles_per_sample": [
+          0.001438434252550115,
+          0.02930639173310568,
+          0.019848291862180494,
+          0.02081078215349441,
+          0.05010123799293077,
+          0.027869191149977917,
+          -0.001727178108547063
+        ],
+        "intercept_cycles_per_sample": 0.021731082572284736,
+        "monotonic_decreasing": false,
+        "monotonic_increasing": false,
+        "offset_units": [
+          -12,
+          -9,
+          -6,
+          -3,
+          0,
+          3,
+          6
+        ],
+        "r_squared": 0.006128015762001393,
+        "slope_cycles_per_sample_per_unit": 0.0002128774747762283
+      },
+      "paired_phase_delta_gate_passed": false,
+      "source_attribution_result": "INCONCLUSIVE",
+      "source_off_capture_count": 14,
+      "source_off_max_lag1_coherence": 0.9042980914269593,
+      "source_off_min_lag1_coherence": 0.471040444911978,
+      "source_off_same_response_gate_passed": false
+    },
+    "C": {
+      "active_capture_count": 14,
+      "active_capture_count_coherence_ge_0_8": 14,
+      "active_group_median_fit": {
+        "frequency_interpretation_is_calibrated": false,
+        "group_median_phase_slope_cycles_per_sample": [
+          -0.00040992156859080974,
+          -0.00036022678539360226,
+          -0.00026197724733473254,
+          -0.00018061061954752872,
+          -0.00011390984650593097,
+          -7.566750626840601e-05,
+          -1.2557595088282174e-06
+        ],
+        "intercept_cycles_per_sample": -0.000131110498081222,
+        "monotonic_decreasing": false,
+        "monotonic_increasing": true,
+        "offset_units": [
+          -12,
+          -9,
+          -6,
+          -3,
+          0,
+          3,
+          6
+        ],
+        "r_squared": 0.989227327588704,
+        "slope_cycles_per_sample_per_unit": 2.3133135551489745e-05,
+        "slope_hz_per_unit_at_user_rate": 925.3254220595898,
+        "user_sample_rate_hz": 40000000.0
+      },
+      "active_min_lag1_coherence": 0.995653109528883,
+      "active_response_result": "PASS",
+      "alias": "Board C",
+      "exploratory_active_coherence_gt_paired_off": 14,
+      "exploratory_coherence_pairs": 14,
+      "exploratory_median_active_minus_off_coherence": 0.47056593324842655,
+      "paired_phase_delta_fit": {
+        "group_median_phase_slope_cycles_per_sample": [
+          0.0013125254383706455,
+          0.0027772909405722234,
+          -0.002990331808189366,
+          -0.07553655945612502,
+          0.004437418674289491,
+          0.011595512539208692,
+          0.007794886537454386
+        ],
+        "intercept_cycles_per_sample": -0.00564020541288117,
+        "monotonic_decreasing": false,
+        "monotonic_increasing": false,
+        "offset_units": [
+          -12,
+          -9,
+          -6,
+          -3,
+          0,
+          3,
+          6
+        ],
+        "r_squared": 0.01269640532298455,
+        "slope_cycles_per_sample_per_unit": 0.0005298961544881315
+      },
+      "paired_phase_delta_gate_passed": false,
+      "source_attribution_result": "INCONCLUSIVE",
+      "source_off_capture_count": 14,
+      "source_off_max_lag1_coherence": 0.8056881962565748,
+      "source_off_min_lag1_coherence": 0.5021832286021974,
+      "source_off_same_response_gate_passed": false
+    }
+  },
+  "restoration": {
+    "board_a_receipt": "evidence/physical/esp8266-matched-rx-replication-20261130/board-a-restoration.json",
+    "board_a_receipt_sha256": "2737D566817A8814DF66618791EE60D27E29D1B131488533A47EB4BE0553B200",
+    "final_profiles": {
+      "Board_A": "rawburst 0.1.3 / 80 MHz / 115200 / radio off",
+      "Board_B": "fixed TX 0.1.18 / 80 MHz / radio off",
+      "Board_C": "rawburst 0.1.5 / 160 MHz / 460800 / radio off"
+    },
+    "final_safe_off_receipt": "evidence/physical/esp8266-matched-rx-replication-20261130/final-safe-off.json",
+    "final_safe_off_receipt_sha256": "E3BA120EA814711BD7199F6831CFC265640B8641C3D1B5645BF9DE3E63717647",
+    "final_safe_off_verified": true,
+    "result": "PASS"
+  },
+  "result": "INCONCLUSIVE",
+  "schema": "sdr8266-matched-rawburst-receiver-source-attribution-batch-summary/1"
+}

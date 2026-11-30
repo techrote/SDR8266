@@ -359,3 +359,26 @@ characterized. COM12 finished on rawburst 0.1.5 / 460800 with radio off.
 See the [hash-linked analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
 [run-order receipt](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
 and the [raw captures and sidecars](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/).
+
+## Matched ESP8266 receiver/source result — 2026-11-30
+
+Issue #3 now has a same-image Board A / Board C rawburst 0.1.5 comparison
+with independent Board B TX 0.1.18 source-off controls. The 56-capture
+integrity and shutdown gates passed, but the seven-offset phase-slope
+replication is **INCONCLUSIVE**: Board C passed (R² 0.98923, minimum
+coherence 0.99565); Board A failed the full-range gate (R² 0.92089, with
+medians flattening at the near-zero end). Board A's post-hoc negative-offset
+subset is exploratory only. The batch does not measure RF sample rate or
+absolute frequency. See the [RX result](RX-PHYSICAL-TEST.md#matched-board-a--board-c-rawburst-source-attribution-replication--2026-11-30-1238-1240-utc)
+and [machine-readable batch summary](../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json).
+
+Issue #5's Board B source gate also passed in all 28 events: each requested
+30 ms window had active-gate, TX stop, center-restore and shutdown checks.
+This remains a bounded command/recovery observation, not RF output
+measurement; see the [TX report](TX-PHYSICAL-TEST.md#board-b-bounded-source-events-for-matched-ac-rawburst-experiment--2026-11-30).
+
+The next candidate is a small Board A receiver-PLL bracket at a fixed Board B
+source setting, with sham controls and an optional Board C reference. It will
+test whether moving Board A away from the apparent near-DC flattening restores
+a monotonic sample-domain response. Freeze its settings and gates before any
+source event. The previous uncalibrated 40 MS/s value remains replay metadata.

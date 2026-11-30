@@ -558,3 +558,20 @@ conditionally timed, and the absolute RF acquisition rate remains unmeasured.
 See the [repeat run](../../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z),
 [preregistration](../../evidence/physical/rx/rawburst-cadence-high-count-repeat-preregistration-20261130.json)
 and [analysis](../../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z/scan-analysis.json).
+
+## Matched Board A / Board C follow-up — 2026-11-30
+
+Rawburst 0.1.5 / 160 MHz / 460800 baud was tested on both receivers against
+Board B TX 0.1.18 with 56 finite captures, paired source-off controls and a
+frozen seven-offset phase-slope gate. Every acquisition-integrity and source
+shutdown gate passed. Board C's active phase response passed (R² 0.98923),
+Board A's full-range response did not (R² 0.92089); the matched replication is
+**INCONCLUSIVE**. This points toward an uncalibrated receiver-specific
+near-DC/LO difference, but does not establish its cause. The complete
+[preregistration](../../evidence/physical/esp8266-matched-rx-replication-20261130/preregistration.json),
+[run/analysis](../../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/analysis.json),
+[batch summary](../../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json)
+and [final safe-off state](../../evidence/physical/esp8266-matched-rx-replication-20261130/final-safe-off.json)
+are retained. Board A was restored to rawburst 0.1.3 / 80 MHz; Board C
+remains rawburst 0.1.5 / 160 MHz / 460800 baud. Both receivers finished radio
+off. No calibrated RF sample clock or absolute frequency was measured.

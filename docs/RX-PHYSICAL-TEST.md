@@ -864,3 +864,67 @@ characterized.
 See the hash-validating [analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
 [run order](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
 and [capture artifacts](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/).
+
+## Matched Board A / Board C rawburst source-attribution replication — 2026-11-30 12:38–12:40 UTC
+
+This batch tested whether the controlled TX PLL phase-slope response reproduced
+on Boards A and C with the same receiver image and settings, and whether it
+was absent in source-off sham controls. The [frozen preregistration](../evidence/physical/esp8266-matched-rx-replication-20261130/preregistration.json)
+was committed before any source pulse. It specified two randomized TX-offset
+orders, reversed A/C receiver order between replicates, and balanced
+source-on/source-off order: 56 captures total, 28 bounded source events and
+28 controls. Each capture used rawburst 0.1.5, 160 MHz, 460800 baud 8N1,
+channel 1, 2,048 samples, requested RX offset +12, and one of seven fixed TX
+offsets from −12 through +6 units. The supplied 40 MS/s replay value is not a
+physical sample-rate measurement.
+
+Board A / COM21 was first read-only identified as ESP8266EX / 4 MiB / rawburst
+0.1.3 / 80 MHz / radio off. A read-only ROM probe independently confirmed
+ESP8266EX and 4 MiB flash; the unique chip ID was omitted. Board A was then
+flashed with the exact [rawburst 0.1.5 image](../dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin)
+(SHA-256 `85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`).
+Esptool 4.14.0 write verification passed and runtime INFO confirmed the
+matched profile with radio off. This verifies the written image region; no
+full-flash dump/hash was made. Board C was already on the same profile, and
+Board B / COM24 was TX 0.1.18 with its radio and gate off.
+
+All 56 captures passed payload CRC/hash, exact count, outside/guard and
+receiver radio-off checks. The firmware returns a DATA payload only on the
+successful capture path, which rejects unwritten and overrun conditions; this
+is source-path evidence, not a separate internal-register readback. All 28 TX
+starts reported the fixed 30 ms RAWBURST_WINDOW profile and active gate
+readback; each stop, center restore, gate/PBUS/Wi-Fi/TX-clock and radio-off
+shutdown check passed. The source was independently status-checked off before
+and after every capture. The hash-validating [run order](../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/run-order.json)
+and [analysis](../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/analysis.json)
+retain the raw CAP20 files and sidecars.
+
+The preregistered seven-offset result is **INCONCLUSIVE**. Board C passes its
+active phase-slope gate: minimum lag-one coherence 0.99565 and group-median
+R² 0.98923, strictly monotonic across all seven offsets. Board A fails that
+gate: one of 14 active records has coherence 0, the group medians flatten to
+zero at requested TX offsets 0, +3 and +6, and the full-range fit is
+nonmonotonic with R² 0.92089. The source-off sham series does not pass the
+active gate on either receiver. The predeclared paired active-minus-sham phase
+fit also fails (R² 0.00613 on A and 0.01270 on C); the sham phase estimates
+are mostly low-coherence and are not a reliable numerical phase reference.
+No threshold was changed after the run.
+
+A separate **exploratory-only** summary finds source-on lag-one coherence
+higher than its paired source-off capture in 13/14 Board A pairs and 14/14
+Board C pairs. A post-hoc four-offset Board A subset (TX −12, −9, −6, −3)
+has monotonic group medians and R² 0.97241, but this is not the frozen
+gate and is not a PASS. The observed flattening is consistent with a
+board-specific near-DC/mean-removal ambiguity or relative LO difference; this
+mechanism is not established. Requested PLL units have no hardware readback,
+and the RF sample rate is uncalibrated. See the [batch summary](../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json)
+for independent integrity, source-control, scientific and restoration
+outcomes.
+
+After analysis, Board A was restored to the pinned rawburst 0.1.3 / 80 MHz
+image (SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`);
+esptool verification and runtime INFO passed. Final independent status
+checks passed: Board A rawburst 0.1.3 / 80 MHz, Board C rawburst 0.1.5 /
+160 MHz / 460800 baud, and Board B TX 0.1.18 all report radio off; both
+receivers are on channel 0 with RX offset zero. No calibrated RF output,
+frequency, sensitivity, bandwidth, spectrum or compliance claim follows.

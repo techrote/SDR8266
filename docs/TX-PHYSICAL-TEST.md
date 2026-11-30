@@ -1084,3 +1084,23 @@ not calibrated, and no spectrum, occupied-bandwidth, EIRP or compliance
 measurement was made. See the [installation and source receipt](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/installation-receipt.json),
 [three capture/source receipts](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/),
 and [hash-validating transport analysis](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/baud-comparison-analysis.json).
+
+## Board B bounded source events for matched A/C rawburst experiment — 2026-11-30
+
+Board B / COM24 running the pinned TX 0.1.18 image provided 28 host-started
+RAWBURST_WINDOW events during the matched Board A / Board C receiver test.
+Each requested pulse was fixed at 30 ms on channel 1 / nominal 2412 MHz, with
+a 100 ms firmware hard-gate deadline and requested TX PLL offsets from −12 to
++6 units. Every capture verified the gate active before CAP20, then verified
+`TX_STOPPED`, PLL center restoration and gate/PBUS/manual-mode/Wi-Fi/TX-clock
+shutdown checks. Per-capture source status was radio-off before and after each
+active and sham capture, and final source status passed after the run.
+
+This establishes bounded firmware command and shutdown behavior for this
+source/receiver session. It does not independently measure actual radiation,
+carrier accuracy, RF power, spectrum, occupied bandwidth, EIRP or compliance.
+The source image SHA-256 is
+`B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C`; the
+full run and per-capture stop records are linked from the [RX report](RX-PHYSICAL-TEST.md#matched-board-a--board-c-rawburst-source-attribution-replication--2026-11-30-1238-1240-utc)
+and [batch summary](../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json).
+Board B finished TX 0.1.18 with radio and gate off.
