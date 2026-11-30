@@ -185,4 +185,7 @@ The separate [IQS host-timing source audit](s3-iqs-host-timing-path-20261130.md)
 explains why the host completion clock cannot be used as a frame sample clock,
 how the 16 KiB whole-frame queue and native USB Serial/JTAG pump behave in the
 pinned source, and which receive-only telemetry would distinguish queue service
-from downstream delivery stalls. It does not change V3's INCONCLUSIVE result.
+from downstream delivery stalls. The separate [telemetry design](s3-iqs-transport-telemetry-design-20261130.md)
+fixes a bounded 16-byte event format and defines the checks needed before a
+receive-only run; none of that instrumentation has been built or measured. This
+does not change V3's INCONCLUSIVE result.

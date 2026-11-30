@@ -194,4 +194,5 @@ pyserial receives each complete frame. The pinned S3 implementation's 16 KiB
 whole-frame queue can buffer 15 standard frames (61.44 ms at 125 kpair/s), and
 its pump's FIFO acceptance is not proof of Windows receipt. Existing data do
 not isolate the bottleneck. A receive-only telemetry proposal and source
-locations are recorded in the [S3 IQS host-timing audit](../research/s3-iqs-host-timing-path-20261130.md).
+locations are recorded in the [S3 IQS host-timing audit](../research/s3-iqs-host-timing-path-20261130.md)
+and the [bounded telemetry design](../research/s3-iqs-transport-telemetry-design-20261130.md).

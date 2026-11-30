@@ -647,7 +647,8 @@ as the frame sample clock, distinguishes whole-frame software queueing from
 peripheral FIFO acceptance, and scopes the next receive-only instrumentation
 needed to localize delivery stalls. This is source-derived analysis, not a new
 physical measurement; it does not change the cross-family V3 INCONCLUSIVE
-disposition. See the [audit and source references](../research/s3-iqs-host-timing-path-20261130.md).
+disposition. See the [audit and source references](../research/s3-iqs-host-timing-path-20261130.md)
+and the separate [bounded receive-only telemetry design](../research/s3-iqs-transport-telemetry-design-20261130.md).
 
 ## COM12 ESP8266 source-off CAP20 transport check — 2026-11-30
 
