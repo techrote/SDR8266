@@ -635,6 +635,11 @@ def main() -> None:
         help="run the fixed 4.5 s receive-only IQS transport telemetry command (requires diagnostic firmware)",
     )
     parser.add_argument("--firmware-sha256", help="optional exact installed app image SHA-256 for the receipt")
+    parser.add_argument(
+        "--source-patch", type=Path,
+        default=Path(__file__).resolve().parents[1] / "patches" / "safe-rx-adaptation.patch",
+        help="exact applied source patch for the firmware receipt",
+    )
     parser.add_argument("--iqs-decimation", type=int, default=64)
     parser.add_argument("--iqs-bits", type=int, choices=(4, 8, 16), default=8)
     args = parser.parse_args()
@@ -646,6 +651,8 @@ def main() -> None:
         parser.error("--firmware-sha256 must be 64 hexadecimal characters")
     if not 64 <= args.iqs_decimation <= 1024 or args.iqs_decimation & (args.iqs_decimation - 1):
         parser.error("IQS decimation must be a power of two from 64 through 1024")
+    if args.iqs_telemetry and not args.source_patch.is_file():
+        parser.error("--source-patch must identify the installed telemetry firmware patch")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     port = Port(args.port, args.baudrate)
     try:
@@ -670,7 +677,7 @@ def main() -> None:
                 firmware_sha256=args.firmware_sha256,
             )
             after = verify_idle(port, "final")
-            patch_path = Path(__file__).resolve().parents[1] / "patches" / "safe-rx-adaptation.patch"
+            patch_path = args.source_patch
             receipt = {
                 "schema": "s3-rabbit-hole-iqs-telemetry-experiment/1",
                 "port": args.port,

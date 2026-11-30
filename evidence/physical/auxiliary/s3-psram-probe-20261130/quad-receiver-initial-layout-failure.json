@@ -1,0 +1,19 @@
+{
+  "schema": "s3-quad-psram-layout-attempt/1",
+  "result": "FAIL",
+  "gate": "S3 RF ring overlaps BSS",
+  "exit_code": 1,
+  "source_patch_sha256": "7B444DCA3E8A8A8B8E25250592257F11C2B0A833653BBCCCF59CE22988075B96",
+  "map_sha256": "9FA01B9FFB7417F676D7B77D3DB0C3D27D70CD85DB0855BD7B0D1C1E9E93AF84",
+  "symbols": {
+    "_data_end": "0x3fc9ca80",
+    "_bss_end": "0x3fcb0f00",
+    "_iram_end": "0x40388600"
+  },
+  "bss_limit": "0x3fcb0000",
+  "bss_overrun_bytes": 3840,
+  "physical_execution": "NOT-RUN",
+  "psram_mode": "quad",
+  "telemetry_allocation": "dynamic external-only",
+  "source_patch": "specimens/s3-rabbit-hole/patches/safe-rx-quad-psram-link-failed.patch"
+}
