@@ -61,7 +61,7 @@ The pinned external project also uses the GPL-3.0 ESPARGOS receiver backend for 
 - **Cross-family scalar DSP cost:** PASS for the exact 17-tap FIR batch, with CRC-identical output and scoped CCOUNT cycle ratios reported above. General modem/DSP throughput is NOT-RUN. **Direct memory comparison:** NOT-RUN because the heap/runtime accounting differs across ESP8266 and ESP-IDF S3.
 - **Audio:** separate source-recovery results exist for the S3 finite digital link and synthetic DSP tests exist for ESP8266; there is no matched audio stimulus or continuous on-device reconstruction.
 
-Next work for #8 is to reproduce the ESPARGOS ESP-SDR finite capture and decimated IQS USB stream beside the WiDAC finite snapshot, while keeping source startup radio-off and comparing indexed gaps, CRC, host goodput and replay. The unmodified ESP-SDR startup enables NVS, Wi-Fi and promiscuous RX, so it needs a safe-off adaptation before any firmware install. Any physical receiver comparison needs a shared known stimulus and calibrated or explicitly relative acquisition procedure.
+The ESP-SDR finite capture, sparse spectrum, and decimated IQS paths have now been reproduced on COM16/COM27 using a local safe-off adaptation. The upstream startup remains unsuitable for blind installation: `app_main()` initializes NVS/Wi-Fi, enables promiscuous RX, tunes channel 1, and prepares reception. The local adaptation is a separate, pinned specimen with explicit radio-off startup and bounded operator admission; its build and physical results are recorded below. Remaining #8 work is a matched cross-family stimulus and receiver/transport comparison, broader compute workloads, and directly comparable memory accounting. Any RF response must remain explicitly relative until measured against a calibrated reference.
 
 ## Newly attached USB specimens — identity boundary
 
@@ -73,7 +73,7 @@ The [WiDAC finite snapshot probe](https://github.com/techrote/WiDAC-ESP32S3-SDR/
 
 The source-linked [ESP-SDR investigation](../research/esp32s3-sdr-prior-art-20261130.md) reviewed exact ESPARGOS/esp-sdr commit `3ab3b65bb62f2d9427ee33c2c3b627427e729294`, whose S3 profile pins ESP-IDF commit `25fe69f946311abdaf9ad56591f25fedbc20ac98`. It distinguishes finite CAP16/CAP20 raw-IQ snapshots, continuous ring capture with selected spectrum windows, and indexed/CRC decimated `IQS1` I/Q over native USB. Those products cannot be conflated with CSI packet estimates or the external-FPGA GPIO export. The upstream project reports gap-free 250 kcomplex-samples/s for 4/8-bit IQS and 125 kcomplex-samples/s for 16-bit; these are upstream measurements, not COM16/COM27 results.
 
-The raw upstream image is not admissible as-is: `app_main()` initializes NVS and Wi-Fi, enters NULL mode, enables promiscuous reception, tunes channel 1 and prepares RX at startup. Future S3 work must add explicit radio-off startup and bounded operator admission before any install. The WiDAC image remains the known safe baseline.
+The raw upstream image is not admissible as-is: `app_main()` initializes NVS and Wi-Fi, enters NULL mode, enables promiscuous reception, tunes channel 1 and prepares RX at startup. A separate receive-only adaptation added explicit radio-off startup and bounded operator admission, then was built and exercised on COM16/COM27; both boards were restored to the WiDAC baseline. The source patch, local IDF compatibility deviation, image, and physical receipts are retained in the [S3 specimen](../specimens/s3-rabbit-hole/README.md) and [journal](../research/esp32s3-sdr-rabbit-holes-20261130.md).
 
 Separately, both restored S3 boards passed a radio-off FIR benchmark against the ESP8266 reference. The results establish a narrow workload comparison only; S3 float benefited more than Q15 from the target FPU, while whole-runtime memory figures remain incomparable. The [physical receipt](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json), [restore checks](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/restore-verification.json), [S3 benchmark specimen](../specimens/s3-dspbench/README.md), and [specimen journal](../research/additional-specimens-20261129.md) retain the method and exact output.
 
@@ -137,5 +137,27 @@ use is code-inferred because the receipt exposes no worker-state flag.
 The [research journal](../research/esp32s3-sdr-rabbit-holes-20261130.md) and
 [physical evidence](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/)
 record failed high-rate continuity and NVS/linker experiments as well as the
-working safe-off adaptation. The next comparative experiment can use an
-ESP8266 as a bounded reference source; no S3 TX command was added or used.
+working safe-off adaptation. A later ESP8266-source comparison depends on
+resolving the source-off RX admission latency described below; no S3 TX command
+was added or used.
+
+## Cross-family source admission attempt — 2026-11-30
+
+A preregistered COM16 receive / COM24 bounded-source attempt was **ABORTED
+BEFORE TX**. The single source-off CAP20 passed count, CRC, and payload-length
+checks (4,096 pairs, 10,240 bytes, 264 µs reported device capture time), but
+host command-to-`RXACTIVE` latency was 59.9897 ms, exceeding the 20 ms
+admission limit and the source's 30 ms pulse window. Therefore no source-on TX
+or paired capture occurred: same-stimulus cross-family RF response is
+**NOT-RUN**, and no sensitivity/frequency/level comparison follows. COM24
+reported radio off with `TG 0 0 0 0`; COM16 passed app-only restoration to the
+owner-held WiDAC image and reports radio uninitialized/off.
+
+The [final disposition](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/final-disposition.json),
+[source-off trial](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-trial.json),
+[raw 10,240-byte payload](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-cap20.bin),
+and [result summary](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/result.md)
+retain the measurements. Next investigate receiver initialization/admission
+latency without RF. A future RF comparison needs a new preregistered schedule
+that meets the same explicit overlap gate; do not loosen the threshold based
+on this failed admission.

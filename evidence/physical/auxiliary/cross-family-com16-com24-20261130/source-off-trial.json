@@ -1,0 +1,128 @@
+{
+  "schema": "cross-family-source-off-cap20-trial/1",
+  "created_utc": "2026-11-30T03:15:01.625Z",
+  "condition": "OFF",
+  "ports": {
+    "receiver": "COM16",
+    "source": "COM24"
+  },
+  "rf_transmission": "none",
+  "sample_pairs_requested": 4096,
+  "rate_code": 6,
+  "nominal_input_rate_hz": 16000000,
+  "nominal_sample_horizon_us": 256,
+  "tune_mhz": 2412,
+  "trial_count": 1,
+  "source_before": {
+    "stage": "before_capture",
+    "identity": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304
+    },
+    "radio_off": {
+      "radio": "off",
+      "channel": 0,
+      "center_mhz": 0,
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "pbus_teardown_ok": true,
+      "manual_mode_off_readback": true,
+      "wifi_off_readback": true
+    },
+    "gate_query": {
+      "command": "TX GATE?",
+      "reply": "TG 0 0 0 0"
+    },
+    "result": "PASS"
+  },
+  "receiver_setup": {
+    "firmware_version": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\",\"build_date\":\"2026-11-30\",\"build_timestamp\":\"2026-11-30T02:15:45Z\",\"profile\":\"esp32s3\"}",
+    "capabilities": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_RINGCAP",
+    "tune": "OK stored",
+    "idle_checks": [
+      {
+        "command": "SAFEINFO?",
+        "response_host_mono_ns": 543421002060200,
+        "elapsed_ms": 2.9272,
+        "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+        "preceding_lines": [],
+        "stage": "before_tune",
+        "result": "PASS"
+      },
+      {
+        "command": "SAFEINFO?",
+        "response_host_mono_ns": 543421009801600,
+        "elapsed_ms": 2.2488,
+        "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+        "preceding_lines": [],
+        "stage": "after_tune_before_capture",
+        "result": "PASS"
+      }
+    ]
+  },
+  "command": "RX CAP20 4096 6",
+  "timing": {
+    "command_send_host_mono_ns": 543421009806300,
+    "rxactive_receive_host_mono_ns": 543421069796000,
+    "command_to_rxactive_ms": 59.9897,
+    "preregistered_maximum_ms": 20.0,
+    "result": "FAIL",
+    "basis": "Host monotonic command-send to RXACTIVE receipt; RXACTIVE is emitted after Wi-Fi/PHY initialization and immediately before CAP20 dispatch."
+  },
+  "capture": {
+    "rxactive_reply": "RXACTIVE bounded",
+    "data_header": "DATA 4096 c3900647 264",
+    "sample_count": 4096,
+    "payload_bytes_expected": 10240,
+    "payload_bytes_actual": 10240,
+    "capture_elapsed_us_device": 264,
+    "crc32_expected": "C3900647",
+    "crc32_actual": "C3900647",
+    "payload_sha256": "F376658E2EE127812CD70D492A60149DC764B20277348B5548A7B230F10D3154",
+    "payload_artifact": "source-off-cap20.bin",
+    "payload_complete_host_mono_ns": 543421111155200,
+    "rxidle": "RXIDLE",
+    "result": "PASS"
+  },
+  "receiver_after": {
+    "command": "SAFEINFO?",
+    "response_host_mono_ns": 543421117509600,
+    "elapsed_ms": 2.8775,
+    "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+    "preceding_lines": [],
+    "stage": "after_capture",
+    "result": "PASS"
+  },
+  "source_after": {
+    "stage": "after_capture",
+    "identity": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304
+    },
+    "radio_off": {
+      "radio": "off",
+      "channel": 0,
+      "center_mhz": 0,
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "pbus_teardown_ok": true,
+      "manual_mode_off_readback": true,
+      "wifi_off_readback": true
+    },
+    "gate_query": {
+      "command": "TX GATE?",
+      "reply": "TG 0 0 0 0"
+    },
+    "result": "PASS"
+  },
+  "safe_idle_result": "PASS",
+  "source_on_admitted": false,
+  "source_on_authorization_gate": "Parent must review this source-off result before any TX activity.",
+  "trial_result": "FAIL"
+}

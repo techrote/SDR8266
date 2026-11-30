@@ -774,3 +774,28 @@ gaps despite 2–8 Mbaud virtual-COM settings. This is transport characterizatio
 not calibrated RF sensitivity or absolute-level evidence. No known RF stimulus
 or S3 transmission was used. See the [S3 journal](../research/esp32s3-sdr-rabbit-holes-20261130.md)
 and [evidence catalogue](EVIDENCE.md).
+
+## Hosted qualification — integrated head 465379d — 2026-11-30
+
+The PR workflow [run 46343324681](https://github.com/techrote/SDR8266/actions/runs/46343324681)
+passed both `host-windows` and `firmware` jobs. The firmware job built the
+ESP8266 rawburst 160 MHz specimen and passed its linked SRAM-map, image, and
+receipt checks; the hosted result does not replace the two-board physical
+cadence measurements. The ESP-SDR S3 image and captures remain identified by
+their local pinned build and physical receipts. PR #16 remains open as
+Draft/HOLD; no merge was performed.
+
+## Cross-family source admission attempt — 2026-11-30
+
+The preregistered COM16 ESP-SDR / COM24 ESP8266-source attempt was **ABORTED
+BEFORE TX**. One source-off CAP20 passed integrity (4,096 pairs, 10,240 bytes,
+264 µs device-reported capture time), but the host measured 59.9897 ms from
+command write to `RXACTIVE`, exceeding the 20 ms admission gate and 30 ms
+source window. No source-on TX or paired RF capture occurred; a cross-family
+RF response is **NOT-RUN**. Recovery was successful: COM24 reports radio/gate
+off, and COM16 was restored app-only to WiDAC with radio initialization off.
+See the [final disposition](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/final-disposition.json),
+[source-off receipt](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-trial.json),
+and [raw payload](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-cap20.bin).
+The next work is a no-RF receiver-initialization latency investigation; do not
+weaken the preregistered admission gate to make the RF comparison proceed.
