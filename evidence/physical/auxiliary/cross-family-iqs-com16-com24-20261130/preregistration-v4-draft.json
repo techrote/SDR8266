@@ -27,6 +27,7 @@
       "device": "ESP32-S3",
       "mode": "bounded receive-only IQS",
       "firmware": "ESP-SDR S3 safe-RX adaptation 0.1.0",
+      "revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty",
       "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin",
       "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
       "application_write_scope_if_needed": "Application region at 0x10000 only; verify artifact hash before writing, verify the write, and restore the owner WiDAC app-only image afterward. No bootloader or partition-table writes.",
@@ -65,6 +66,14 @@
     },
     "other_devices": "Out of scope. Do not access COM27, COM12, other ESP8266 boards, ESP8285/Pico hardware, or unrelated devices for this experiment."
   },
+  "source_off_admission_receipt": {
+    "path": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-4500ms/receiver-only/run-receipt.json",
+    "sha256": "923991BC44842608C2824695B8563499FF7CE05CF684858D1D86F0C1EFD91A29"
+  },
+  "installation_source_receipt": {
+    "path": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/installation-source-receipt-v4-historical.json",
+    "sha256": "A465AF971F1A1317275BE1572C3E3D5ADCB326F35B395C6B257DB7EC288CE3B3"
+  },
   "timing_model": {
     "primary_axis": "IQS sample_index only. Host frame-completion timestamps are retained for transport diagnostics and origin-bracket audit, but are never used as individual frame sample times or to interpolate/reorder sample windows.",
     "anchor": "Host perf_counter_ns completion time of the first valid IQS frame, recorded after its CRC bytes are read. Call this F0; its sample_index must be 0.",
@@ -100,11 +109,236 @@
   "experimental_schedule": {
     "unit": "Five adjacent OFF/ON pairs; each pair contains one source-OFF 30 ms observation window and one source-ON 30 ms pulse window.",
     "randomization": {
-      "assignments": "Use the 10 balanced assignments containing exactly two ON-then-OFF pairs and three OFF-then-ON pairs.",
-      "draw": "Uniformly select one of the 10 assignments with a fresh cryptographic random seed generated after the draft and mock rehearsal are frozen, but before the source port is opened. Record the seed, enumerated assignment list, selected order, and hash in the run receipt.",
+      "seed_to_index_algorithm": "HMAC-SHA256-rejection-v1",
+      "assignment_enumeration": "Canonical order is the lexicographic combinations of exactly two ON-then-OFF pair positions from [0,1,2,3,4]. All other positions are OFF-then-ON. Pair order within each row is the chronological condition order.",
+      "seed_and_hash_encoding": "seed_hex is exactly 32 bytes from the OS CSPRNG; seed_sha256 hashes those raw bytes. Hash assignment arrays as compact UTF-8 JSON with array order preserved, separators comma/colon and no spaces; selected_order_sha256 uses the same encoding for one assignment.",
+      "assignments": [
+        [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ]
+      ],
+      "draw": "Generate 32 seed bytes from the operating system CSPRNG after the frozen plan, controller, analyzer and passing full mock rehearsal are hash-locked. For counter=0,1,... compute HMAC-SHA256(key=seed_bytes, message=UTF8('SDR8266-V4-PAIR-ORDER-v1') || NUL || raw 32-byte preregistration SHA-256 || uint64_be(counter)). Interpret the 32-byte digest as an unsigned big-endian integer x. Let limit=2^256-(2^256 mod 10); reject x>=limit and increment counter, otherwise selected_index=x mod 10. This rejection sampling is uniform over the ten listed assignments. Record seed_hex, seed_sha256, algorithm, counter, all ten assignments, assignments_sha256, selected_index, selected_order, selected_order_sha256, preregistration_sha256, draw-complete monotonic/UTC times, and source-port-open monotonic/UTC times. Draw completion must precede COM24 open on the same host monotonic clock.",
       "no_resampling": "Do not redraw or alter the order because of observed data. A failed pair aborts the one bounded run; no replacement pulse or second run is permitted."
     },
     "condition_windows": {
+      "duration_ms": 30,
       "off": "Use the controller-recorded 30 ms OFF window start/end, with source TG verified exactly off immediately before and after.",
       "on": "Use the host perf_counter_ns receipt of the validated TX_STARTING acknowledgement as the preregistered proxy start, and end 30 ms later. The source firmware drains that acknowledgement before enabling its gate. This is a controller event proxy, not an externally measured RF edge.",
       "inter_event": "Use the existing TX 0.1.18 ARM/START/automatic-stop/ESTOP-safe controller path and its bounded inter-event spacing. Verify the gate off before each event and after each pulse. Do not overlap source events."
@@ -124,11 +358,11 @@
     "required_before_any_source_on_run": [
       {
         "gate": "COM16 identity and safe startup",
-        "pass_condition": "Reidentify COM16 independently; exact safe-RX version/capabilities; startup radio-off state; 2412 MHz tune accepted while radio remains off. If app installation is needed, use only the pinned app image and restore the owner app afterward."
+        "pass_condition": "Reidentify COM16 independently; exact safe-RX revision/capabilities; installation receipt PASS with receiver_artifact_sha256 equal to the preregistered image SHA; startup radio-off state; 2412 MHz tune accepted while radio remains off. If app installation is needed, write only the application region and restore the owner app afterward."
       },
       {
         "gate": "COM24 identity and source disabled",
-        "pass_condition": "Reidentify COM24 as ESP8266EX TX 0.1.18; INFO confirms radio off and shutdown checks pass; TX GATE? is exactly TG 0 0 0 0; verify the fixed LOW_POWER_ISM_2412 profile values."
+        "pass_condition": "Reidentify COM24 as ESP8266EX TX 0.1.18; source artifact receipt reports source_artifact_sha256 equal to the preregistered TX image SHA; INFO confirms radio off and shutdown checks pass; TX GATE? is exactly TG 0 0 0 0; verify the fixed LOW_POWER_ISM_2412 profile values."
       },
       {
         "gate": "source-off 4.5 s receiver gate",
@@ -140,15 +374,22 @@
       },
       {
         "gate": "fixed run lock",
-        "pass_condition": "Freeze hashes of this preregistration, controller, analyzer, mock receipt, selected randomization seed/order, and analysis implementation before opening COM24. The physical run uses no unregistered settings."
+        "pass_condition": "Before opening COM24, create a run-lock receipt binding the frozen preregistration SHA-256, V4 controller SHA-256, analyzer SHA-256, focused test/source SHA-256, passing mock-rehearsal receipt SHA-256, installation/source artifact receipt SHA-256, seed bytes/hash, canonical assignment list/hash, selected index/order/hash, and draw/source-port-open monotonic timestamps. Verify draw completion precedes source-port open on that same clock. The physical run uses no unregistered settings."
       }
     ],
     "failure_behavior": "Any failed admission gate means no source-on. During a run, any identity, stream integrity, schedule, active-gate, stop, or communication failure immediately latches abort, attempts TX ESTOP once, verifies TG off and radio off, allows the bounded receiver capture to terminate, then restores the receiver image if needed. Record a failed/inconclusive receipt; do not retry or add pulses."
   },
   "analysis_plan": {
+    "metric_id": "UNCTR_MEAN_I2_PLUS_Q2_PER_IQS_FRAME_V1",
     "primary_frame_metric": "For each eligible frame, calculate the uncentered mean of I^2+Q^2 over its complex pairs using signed 8-bit I and Q. Retain per-frame I/Q means as descriptive secondary values; do not subtract frame means in the primary metric.",
     "pair_effect": "At each common origin D, calculate each pair's delta_dB = 10*log10(median(P_on_frames)/median(P_off_frames)); the test statistic is the arithmetic mean of the five pair deltas.",
     "origin_selection": "Evaluate the complete fixed 21-point D grid. The observed statistic is the maximum mean paired delta over all eligible D values. Record all pointwise statistics and all maximizing D values; never inspect or select one D separately for each pair.",
+    "tie_rule": "all_maximizing_origins_must_pass_effect_thresholds",
+    "tie_rule_detail": "The selected minimum D among tied maximizers is descriptive only. The positive-pair count and median paired-delta thresholds must each pass independently at every D tied for the observed maximum mean statistic. If any maximizing D fails either effect threshold, disposition is INCONCLUSIVE.",
+    "iqsend_elapsed_target_us": 4500000,
+    "iqsend_elapsed_tolerance_ms": 10,
+    "expected_sample_count": 562500,
+    "sample_count_tolerance_percent": 1,
     "exact_randomization_null": {
       "space": "Enumerate all 10 balanced assignments with exactly two ON-then-OFF pairs among five positions.",
       "procedure": "For each assignment, recalculate all five paired deltas at every D in the full 21-point grid and retain that assignment's maximum mean paired delta.",
@@ -159,16 +400,17 @@
       "valid_pairs": 5,
       "positive_pair_deltas": 4,
       "minimum_median_pair_delta_db": 3.0,
-      "maximum_exact_lag_adjusted_p": 0.10,
+      "maximum_exact_lag_adjusted_p": 0.1,
       "interior_origin_required": true,
-      "candidate_disposition": "EXPLORATORY_SOURCE_ASSOCIATION_LEAD only if the complete integrity and coverage gates pass, all five pairs are valid, at least four deltas are positive, median paired delta is at least 3.0 dB, exact max-statistic p is <=0.10, and every maximizing origin is interior to the registered grid.",
+      "candidate_disposition": "EXPLORATORY_SOURCE_ASSOCIATION_LEAD only if the complete integrity and coverage gates pass, all five pairs are valid, at every origin tied for the observed maximum mean statistic at least four pair deltas are positive and median paired delta is at least 3.0 dB, exact max-statistic p is <=0.10, and every maximizing origin is interior to the registered grid.",
       "otherwise": "INCONCLUSIVE; not evidence of no receiver response. No grid widening, additional pairs, pulses, or rerun under this preregistration."
     },
     "reporting": "Report the raw IQS SHA-256; capture and source identities; exact settings; random seed and order; all source gate windows and shutdown readbacks; all frame/index/CRC/gap/drop counts; D grid and per-D statistics; per-pair frame indices, counts, medians, and deltas; all 10 permutation maxima; p-value; and all failed/aborted checks."
   },
   "required_outputs": [
-    "preregistration-v4-draft.json",
+    "frozen preregistration-v4.json and SHA-256",
     "frozen execution-lock receipt",
+    "COM16/COM24 artifact identity and installation/source receipt",
     "source-off 4.5 s admission receipt and raw IQS hash",
     "full offline mock-rehearsal receipt",
     "one bounded source-on run receipt and raw IQS hash, only if all gates pass",
