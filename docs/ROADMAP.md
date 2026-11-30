@@ -591,3 +591,17 @@ The principal issue and existing Draft/HOLD PR have been updated:
 [issue #1 continuation](https://github.com/techrote/SDR8266/issues/1#issuecomment-7288743329)
 and [PR #16 continuation](https://github.com/techrote/SDR8266/pull/16#issuecomment-7288743822).
 PR #16 remains open and Draft/HOLD; there was no merge.
+
+## Availability recheck — 2026-11-30 19:11 UTC
+
+A new metadata-only Windows serial inventory found only COM16 and COM27 with
+VID:PID `303A:1001`, both excluded S3 interfaces. Neither endpoint was opened;
+no CH340/ESP8266 endpoint was present. The sanitized
+[receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1911Z.json)
+records zero serial queries, resets, flashes, captures or source commands. No
+Pico access occurred. Current Board A/B/C live firmware remains
+**UNVERIFIED**, and the fixed-sentinel RAW32 profile remains **NOT-FROZEN** and
+**NOT-RUN**. The Pico cable is available; current continuation work is on the
+ESP8266 repository and offline tools. When devices enumerate, reidentify all
+three CH340 boards and collect fresh status/off receipts before preregistration
+or any install/source event.
