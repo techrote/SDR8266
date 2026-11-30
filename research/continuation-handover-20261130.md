@@ -313,6 +313,8 @@ post-hoc code-domain descriptions and do not change the registered matched
 receiver **INCONCLUSIVE** result. No calibrated RF or sample-clock conclusion
 follows.
 
+Hosted qualification for geometry-analysis commit [`fa91590`](https://github.com/techrote/SDR8266/commit/fa915904f21d2b166471d26464f4317f9ff5515b) passed both `host-windows` and `firmware` on [push run 46466964492](https://github.com/techrote/SDR8266/actions/runs/46466964492) and [PR run 46466985225](https://github.com/techrote/SDR8266/actions/runs/46466985225).
+
 Next executable physical step when fresh CH340 boards return: status-identify
 Board A and Board B by firmware/profile, install and readback-verify the pinned
 RX 0.1.6 / TX 0.1.20 images, recheck centered/radio-off/gate-off state, generate

@@ -977,3 +977,6 @@ The descriptive medians are circularity 0.858574 for Board A source-on (13/14
 defined records) vs 0.045766 source-off, and 0.458086 vs 0.034314 for Board C
 (14/14 active records defined). The registered source-attribution result
 remains **INCONCLUSIVE**; see the [method note](rawburst-code-geometry.md).
+
+Hosted Windows host/offline qualification and all ESP8266 firmware builds
+passed for commit [`fa91590`](https://github.com/techrote/SDR8266/commit/fa915904f21d2b166471d26464f4317f9ff5515b): [push run 46466964492](https://github.com/techrote/SDR8266/actions/runs/46466964492) and [PR run 46466985225](https://github.com/techrote/SDR8266/actions/runs/46466985225).

@@ -528,3 +528,5 @@ description; the registered phase-slope result remains **INCONCLUSIVE** and
 no source attribution or physical sample calibration follows. See the
 [method](rawburst-code-geometry.md), [analysis](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json)
 and [independent check](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry-verification.json).
+
+Hosted qualification for code-geometry commit [`fa91590`](https://github.com/techrote/SDR8266/commit/fa915904f21d2b166471d26464f4317f9ff5515b) passed both `host-windows` and `firmware` on [push run 46466964492](https://github.com/techrote/SDR8266/actions/runs/46466964492) and [PR run 46466985225](https://github.com/techrote/SDR8266/actions/runs/46466985225).
