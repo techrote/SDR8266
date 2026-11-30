@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import json
 import hashlib
 import json
 import struct
@@ -203,10 +204,10 @@ def resolve_enrolled_port(identity_map_path: Path, board_id: str) -> str:
     return port.device
 
 
-def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, patch_path: Path) -> str:
+def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, patch_path: Path) -> dict:
     """Require exact local image and source-patch identities for matched captures."""
     receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
-    if receipt.get("schema") != "s3-psram-spool-build/1":
+    if receipt.get("schema") not in ("s3-psram-spool-build/1", "s3-psram-spool-build/2"):
         raise RuntimeError("candidate receipt is not an S3 PSRAM spool build")
     image = receipt_path.parent / receipt.get("artifact", "")
     if not image.is_file() or image.stat().st_size != receipt.get("bytes"):
@@ -221,7 +222,75 @@ def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, pa
     patch_sha = hashlib.sha256(patch_bytes).hexdigest().upper()
     if patch_sha != receipt.get("source_patch_sha256_lf"):
         raise RuntimeError("source patch hash does not match the candidate build receipt")
-    return actual_sha
+    queue_bytes = receipt.get("txq_capacity_bytes", 16_384)
+    if queue_bytes not in (16_384, 32_768):
+        raise RuntimeError("candidate receipt declares an unsupported internal TX queue size")
+    segment_bytes = receipt.get("txq_segment_bytes", queue_bytes)
+    segment_count = receipt.get("txq_segment_count", 1)
+    if (type(segment_bytes) is not int or type(segment_count) is not int
+            or segment_bytes <= 0 or segment_count <= 0
+            or segment_bytes * segment_count != queue_bytes):
+        raise RuntimeError("candidate receipt has an invalid internal TX queue segmentation")
+    segment_memory = receipt.get("txq_segment_memory", ["internal"] * segment_count)
+    if (not isinstance(segment_memory, list) or len(segment_memory) != segment_count
+            or any(memory not in ("internal", "psram") for memory in segment_memory)):
+        raise RuntimeError("candidate receipt has an invalid TX queue memory layout")
+    admission = receipt.get("txq_internal_admission")
+    if admission is not None:
+        required = (
+            "pre_rx_min_free_bytes",
+            "pre_rx_min_largest_block_bytes",
+            "after_wifi_min_free_bytes",
+            "after_wifi_min_largest_block_bytes",
+        )
+        if any(not isinstance(admission.get(key), int) or admission[key] <= 0 for key in required):
+            raise RuntimeError("candidate receipt has an invalid internal queue admission gate")
+    return {
+        "image_sha256": actual_sha,
+        "txq_capacity_bytes": queue_bytes,
+        "txq_segment_bytes": segment_bytes,
+        "txq_segment_count": segment_count,
+        "txq_segment_memory": segment_memory,
+        "txq_internal_admission": admission,
+    }
+
+
+def parse_iqs_queue_admission(line: str, expected_capacity: int, thresholds: dict) -> dict:
+    parts = line.split()
+    if not parts or parts[0] != "IQSQUEUE":
+        raise RuntimeError(f"missing IQS queue admission record: {line!r}")
+    fields = {}
+    for part in parts[1:]:
+        if "=" not in part:
+            raise RuntimeError("malformed IQS queue admission field")
+        key, value = part.split("=", 1)
+        if key in fields:
+            raise RuntimeError(f"duplicate IQS queue admission field: {key}")
+        fields[key] = value
+    names = ("capacity", "free_before", "largest_before", "free_alloc", "largest_alloc",
+             "free_wifi", "largest_wifi", "result")
+    if set(fields) != set(names):
+        raise RuntimeError("IQS queue admission record has missing or unknown fields")
+    try:
+        metrics = {key: int(fields[key]) for key in names[:-1]}
+    except ValueError as exc:
+        raise RuntimeError("IQS queue admission metric is not an integer") from exc
+    if metrics["capacity"] != expected_capacity:
+        raise RuntimeError("running firmware TX queue size disagrees with its candidate receipt")
+    if fields["result"] not in ("PASS", "FAIL"):
+        raise RuntimeError("IQS queue admission result is invalid")
+    if fields["result"] != "PASS":
+        raise RuntimeError("firmware denied the internal queue memory admission gate")
+    checks = (
+        ("free_alloc", "pre_rx_min_free_bytes"),
+        ("largest_alloc", "pre_rx_min_largest_block_bytes"),
+        ("free_wifi", "after_wifi_min_free_bytes"),
+        ("largest_wifi", "after_wifi_min_largest_block_bytes"),
+    )
+    if any(metrics[metric] < thresholds[threshold] for metric, threshold in checks):
+        raise RuntimeError("firmware reported PASS below the candidate's internal heap reserve")
+    return {"schema": "s3-iqs-queue-admission/1", **metrics, "result": fields["result"],
+            "thresholds": dict(thresholds)}
 
 
 def verify_idle(port: Port, stage: str) -> dict:
@@ -318,6 +387,9 @@ def capture_iqs(
     bits: int,
     telemetry: bool = False,
     firmware_sha256: str | None = None,
+    txq_capacity_bytes: int = 16_384,
+    txq_internal_admission: dict | None = None,
+    txq_segment_memory: list[str] | None = None,
 ) -> dict:
     capture_started_utc = datetime.now(timezone.utc).isoformat()
     command = "RX IQSTEL" if telemetry else f"RX IQS {duration_ms} {decimation} {bits} 6"
@@ -329,7 +401,79 @@ def capture_iqs(
     port.serial.write((command + "\n").encode("ascii"))
     start = port.line()
     if start != "RXACTIVE bounded":
+        pre_rx_refusal = (
+            start.startswith("IQSQUEUE ") and "result=FAIL" in start
+        ) or start == "ERR spool_admission"
+        if telemetry and txq_internal_admission is not None and pre_rx_refusal:
+            # Queue preparation can fail before Wi-Fi startup, or the internal
+            # heap gate can refuse after Wi-Fi was initialized. Distinguish
+            # those cases while requiring the same verified final idle state.
+            rxidle = port.line()
+            if rxidle != "RXIDLE":
+                raise RuntimeError(f"pre-RX refusal did not confirm RXIDLE: {rxidle!r}")
+            idle_verification = verify_idle(port, "after_queue_admission_failure")
+            fields = dict(part.split("=", 1) for part in start.split()[1:] if "=" in part)
+            wifi_heap_observed = "reason" not in fields and int(fields.get("free_wifi", "0")) > 0
+            failure_phase = "post_wifi_heap_admission" if wifi_heap_observed else "pre_radio_queue_preparation"
+            refusal_path = output_dir / "pre-rx-refusal.json"
+            if refusal_path.exists():
+                raise RuntimeError(f"refusing to overwrite pre-RX refusal evidence: {refusal_path}")
+            refusal = {
+                "schema": "s3-iqs-pre-rx-refusal/1",
+                "observed_utc": datetime.now(timezone.utc).isoformat(),
+                "port": port_name,
+                "command": command,
+                "firmware_image_sha256": firmware_sha256.upper() if firmware_sha256 else None,
+                "txq_capacity_bytes": txq_capacity_bytes,
+                "txq_internal_admission": txq_internal_admission,
+                "firmware_reply": start,
+                "failure_phase": failure_phase,
+                "rxidle_reply": rxidle,
+                "idle_verification": idle_verification,
+                "radio_path_started": False,
+                "wifi_radio_startup_attempted": wifi_heap_observed,
+                "receiver_sampling_started": False,
+                "rf_transmission": "none",
+                "capture_data_written": False,
+                "result": "FAIL",
+            }
+            refusal_path.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            raise RuntimeError(f"firmware refused capture during {failure_phase}: {start}")
         raise RuntimeError(f"IQS did not arm receive path: {start!r}")
+    queue_admission = None
+    if telemetry and txq_internal_admission is not None:
+        queue_line = port.line()
+        try:
+            queue_admission = parse_iqs_queue_admission(
+                queue_line, txq_capacity_bytes, txq_internal_admission
+            )
+        except Exception:
+            if queue_line.startswith("IQSQUEUE ") and "result=FAIL" in queue_line:
+                rxidle = port.line()
+                if rxidle == "RXIDLE":
+                    idle_verification = verify_idle(port, "after_queue_admission_failure")
+                    refusal_path = output_dir / "queue-admission-refusal.json"
+                    if refusal_path.exists():
+                        raise RuntimeError(f"refusing to overwrite queue refusal evidence: {refusal_path}")
+                    refusal = {
+                        "schema": "s3-iqs-queue-admission-refusal/1",
+                        "observed_utc": datetime.now(timezone.utc).isoformat(),
+                        "port": port_name,
+                        "command": command,
+                        "firmware_image_sha256": firmware_sha256.upper() if firmware_sha256 else None,
+                        "txq_capacity_bytes": txq_capacity_bytes,
+                        "txq_internal_admission": txq_internal_admission,
+                        "rxactive_ack": start,
+                        "firmware_reply": queue_line,
+                        "rxidle_reply": rxidle,
+                        "idle_verification": idle_verification,
+                        "radio_path_started": True,
+                        "capture_started": False,
+                        "capture_data_written": False,
+                        "result": "FAIL",
+                    }
+                    refusal_path.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            raise
     port.trace_phase = "iqs-configuration"
     config = port.line().split()
     if len(config) != 7 or config[0] != "IQS":
@@ -490,7 +634,7 @@ def capture_iqs(
         telemetry_path = output_dir / f"{port_name.lower()}-iqs-telemetry.bin"
         telemetry_path.write_bytes(telemetry_raw)
         try:
-            telemetry_block = parse_iqs_telemetry(telemetry_raw)
+            telemetry_block = parse_iqs_telemetry(telemetry_raw, queue_capacity_bytes=txq_capacity_bytes)
         except Exception:
             if port.read_trace is not None:
                 trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
@@ -561,6 +705,9 @@ def capture_iqs(
         "payload_bytes": payload_total,
         "framed_bytes": bytes_total,
         "host_framed_goodput_bytes_per_second": bytes_total / wall_s if wall_s else 0.0,
+        "txq_capacity_bytes": txq_capacity_bytes,
+        "txq_segment_memory": txq_segment_memory or ["internal"],
+        "txq_admission": queue_admission,
         "host_payload_goodput_bytes_per_second": payload_total / wall_s if wall_s else 0.0,
         "host_stream_wall_seconds": wall_s,
         "device_report": reports,
@@ -720,13 +867,15 @@ def main() -> None:
     elif not args.port:
         parser.error("--port or enrolled --board-id/--identity-map is required")
     candidate_sha256 = None
+    candidate_details = None
     if args.require_spool_profile:
         if not args.iqs_telemetry or not args.candidate_receipt or not args.firmware_sha256:
             parser.error("--require-spool-profile requires --iqs-telemetry, --candidate-receipt and --firmware-sha256")
         try:
-            candidate_sha256 = validate_spool_candidate(
+            candidate_details = validate_spool_candidate(
                 args.candidate_receipt, args.firmware_sha256, args.source_patch
             )
+            candidate_sha256 = candidate_details["image_sha256"]
         except Exception as exc:
             parser.error(str(exc))
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -749,6 +898,8 @@ def main() -> None:
             capabilities = set(caps.split()[1:])
             if not {"RX_IQS_TEL", "RX_IQS_SPOOL_V1", "SPOOL_EXPORT_V1"}.issubset(capabilities):
                 raise RuntimeError("firmware CAPS does not advertise the required spool and IQTEL modes")
+            if candidate_details["txq_internal_admission"] is not None and "RX_IQS_TEL_QMEM_V1" not in capabilities:
+                raise RuntimeError("candidate receipt requires queue admission reporting absent from CAPS")
         if args.iqs_telemetry:
             if "RX_IQS_TEL" not in caps.split():
                 raise RuntimeError("firmware CAPS does not advertise RX_IQS_TEL")
@@ -762,6 +913,9 @@ def main() -> None:
                 8,
                 telemetry=True,
                 firmware_sha256=args.firmware_sha256,
+                txq_capacity_bytes=(candidate_details["txq_capacity_bytes"] if candidate_details else 16_384),
+                txq_internal_admission=(candidate_details["txq_internal_admission"] if candidate_details else None),
+                txq_segment_memory=(candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
             )
             after = verify_idle(port, "final")
             patch_path = args.source_patch
@@ -777,6 +931,10 @@ def main() -> None:
                 "firmware_image_sha256": args.firmware_sha256.upper() if args.firmware_sha256 else None,
                 "candidate_build_receipt": repo_relative(args.candidate_receipt) if args.candidate_receipt else None,
                 "candidate_image_sha256_verified_locally": candidate_sha256,
+                "txq_capacity_bytes": (candidate_details["txq_capacity_bytes"] if candidate_details else 16_384),
+                "txq_segment_bytes": (candidate_details["txq_segment_bytes"] if candidate_details else 16_384),
+                "txq_segment_count": (candidate_details["txq_segment_count"] if candidate_details else 1),
+                "txq_segment_memory": (candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
                 "specimen_source_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
                 "safe_rx_patch_sha256": sha256_file(patch_path),
                 "source_patch": repo_relative(patch_path),

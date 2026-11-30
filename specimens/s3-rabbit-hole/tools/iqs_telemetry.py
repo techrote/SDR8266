@@ -37,8 +37,10 @@ class TelemetryBlock:
         )
 
 
-def parse_block(raw: bytes) -> TelemetryBlock:
+def parse_block(raw: bytes, *, queue_capacity_bytes: int = QUEUE_CAPACITY_BYTES) -> TelemetryBlock:
     """Validate an IQTEL2 block and reconstruct frame sequences."""
+    if queue_capacity_bytes not in (16_384, 32_768):
+        raise ValueError("unsupported TX queue capacity")
     if len(raw) < HEADER_BYTES:
         raise ValueError(f"short IQTEL2 header: {len(raw)}/{HEADER_BYTES} bytes")
     values = HEADER.unpack_from(raw)
@@ -81,7 +83,7 @@ def parse_block(raw: bytes) -> TelemetryBlock:
         raise ValueError("IQTEL2 drain flag disagrees with queued-byte count")
     if bool(flags & FLAG_CAPTURE_OK) == bool(flags & FLAG_CAPTURE_ERROR):
         raise ValueError("IQTEL2 capture flags must identify exactly one capture disposition")
-    if queue_high_water_bytes > QUEUE_CAPACITY_BYTES or queue_remaining_bytes > QUEUE_CAPACITY_BYTES:
+    if queue_high_water_bytes > queue_capacity_bytes or queue_remaining_bytes > queue_capacity_bytes:
         raise ValueError("IQTEL2 queue statistic exceeds the fixed TX queue capacity")
     if accepted_bytes > accepted_write_calls * 64:
         raise ValueError("IQTEL2 accepted-byte count exceeds the 64-byte pump bound")
@@ -108,7 +110,7 @@ def parse_block(raw: bytes) -> TelemetryBlock:
         timestamp_us, sample_index, queue_after, enqueued, reserved = RECORD.unpack_from(
             payload, ordinal * RECORD_BYTES
         )
-        if reserved or enqueued not in (0, 1) or queue_after > QUEUE_CAPACITY_BYTES:
+        if reserved or enqueued not in (0, 1) or queue_after > queue_capacity_bytes:
             raise ValueError(f"invalid IQTEL2 event {ordinal}")
         if timestamp_us > total_elapsed_us:
             raise ValueError(f"IQTEL2 event {ordinal} occurs after reported run end")
@@ -149,6 +151,7 @@ def parse_block(raw: bytes) -> TelemetryBlock:
         "frames_enqueued": frames_enqueued,
         "frames_dropped": frames_dropped,
         "queue_high_water_bytes": queue_high_water_bytes,
+        "queue_capacity_bytes": queue_capacity_bytes,
         "pump_nonempty_calls": pump_nonempty_calls,
         "accepted_write_calls": accepted_write_calls,
         "accepted_bytes": accepted_bytes,
@@ -156,7 +159,7 @@ def parse_block(raw: bytes) -> TelemetryBlock:
         "max_consecutive_zero_writes": max_consecutive_zero_writes,
         "fifo_not_writable": fifo_not_writable,
         "queue_remaining_bytes": queue_remaining_bytes,
-        "queue_capacity_bytes": QUEUE_CAPACITY_BYTES,
+        "queue_capacity_bytes": queue_capacity_bytes,
         "pump_interval_histogram_cycles": list(pump_histogram),
         "accepted_interval_histogram_cycles": list(accepted_histogram),
         "interval_histogram_bins": "<=1000, <=2000, <=4000, <=8000, <=16000, <=32000, <=64000, >64000 cycles",

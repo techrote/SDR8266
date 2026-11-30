@@ -1,0 +1,15 @@
+{
+  "schema": "s3-txq-sweep-attempt/1",
+  "observed_utc": "2026-11-30T15:04:55Z",
+  "board_id": "S3-B",
+  "port": "COM27",
+  "queue_capacity_bytes": 16384,
+  "firmware_image_sha256": "98179F46AB1743CF324BD43D8BB830DB5CB7BA4362033CFC638CA6F5CA2E77E6",
+  "command": "RX IQSTEL",
+  "first_reply": "ERR spool_admission",
+  "radio_path_started": false,
+  "post_attempt_safeinfo": "PASS",
+  "captured_frames": 0,
+  "result": "FAIL",
+  "diagnosis": "pre-RX spool admission failed; exact admission subcondition not yet exposed"
+}

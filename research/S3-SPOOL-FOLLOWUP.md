@@ -33,3 +33,26 @@ The current data path uses ESP-IDF's low-level USB Serial/JTAG FIFO API directly
 ## Evidence scope
 
 The queue events and counters above are available in the [independent comparison summary](../evidence/physical/auxiliary/s3-spool-20261130/comparison-summary.json) and [failed-run telemetry receipt](../evidence/physical/auxiliary/s3-spool-20261130/comparison-01-stream/com27-iqs-telemetry-experiment.json). The pilot still supports only this narrow statement: finite spool capture completed 3/3 times without drops, while live streaming dropped two frames in one of three ambient runs. Comparative reliability remains **INCONCLUSIVE**.
+
+## Physical follow-up — internal and hybrid queue sweep
+
+The follow-up experiment completed ten 4.5-second captures per profile on S3-B / COM27, using the same host, 2.412 GHz channel, 125 kcomplex-pair/s configured IQS stream, 8-bit I/Q, native USB Serial/JTAG, and exact per-image build receipts. The [gzip-verified 20-run summary](../evidence/physical/auxiliary/s3-txq-sweep-20261130/comparison-summary-gzip-verified.json) rechecks IQS and IQTEL2 hashes, the uncompressed host-read-trace SHA values after lossless decompression, frame/drop counters, full queue drain and radio-off checks. The [compression manifest](../evidence/physical/auxiliary/s3-txq-sweep-20261130/host-trace-compression-manifest.json) records both storage and original trace identities.
+
+| Profile | Zero-drop captures | Drops | Queue high-water | Framed host goodput |
+|---|---:|---:|---:|---:|
+| 16 KiB internal-only | 4/10 | 9 frames in 6 runs | 14,770–16,380 B | 251.9–252.6 kB/s |
+| 32 KiB hybrid (16 KiB internal + 16 KiB PSRAM) | 10/10 | 0 | 13,816–20,016 B | 251.8–252.9 kB/s |
+
+Hybrid high-water exceeded 16,384 bytes in 8/10 runs, so the spill segment held live queue contents in the physical experiment. Host goodput ranges overlap; the observed change is fewer drops from burst capacity, not increased steady transport rate. This is **PROMISING but INCONCLUSIVE for general reliability**: ten captures on one S3 board and one host are not a population qualification or an RF quality comparison. No calibrated source was used and no TX occurred.
+
+The 32 KiB internal-only r5 attempt was fail-closed after Wi-Fi startup. It observed 16,572 bytes free internal heap against the 20,480-byte reserve (largest block 7,680 bytes, above its 4,096-byte floor); no receiver sampling or I/Q capture began. Wi-Fi was torn down, RXIDLE returned, and SAFEINFO passed. The [interpretation sidecar](../evidence/physical/auxiliary/s3-txq-sweep-20261130/pilot-txq32768-r5-run01/interpretation.json) clarifies the original host receipt's overly broad pre-RX label.
+
+The hybrid r6 implementation keeps the first 16 KiB queue segment in internal RAM and allocates the second segment explicitly with `MALLOC_CAP_SPIRAM`. ESP-IDF documents PSRAM as allocator-managed memory with cache restrictions and application responsibility for coordinating access; the S3 queue uses CPU accesses rather than DMA, and no flash writes occurred during captures ([ESP-IDF 5.5 external RAM guide](https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32s3/api-guides/external-ram.html)). The ten physical runs had no CRC, sequence, sample-index, gap-flag or drop-flag errors in the hybrid stream, which is bounded empirical evidence for this use, not proof of indefinite stability.
+
+Exact hybrid candidate: [r6 app](../specimens/s3-spool/artifacts/esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r6-0.1.0.bin), SHA-256 `27022C8CC87A9B8F18462639F94762FE3B66001CA0EE7CD120D61CB16FBDF256`; [build receipt](../specimens/s3-spool/artifacts/psram-spool-build-receipt-txq32768-hybrid-r6.json); [source patch](../specimens/s3-rabbit-hole/patches/safe-rx-quad-psram-spool-txq-hybrid-r6.patch). A separate-output deterministic rebuild reproduced the image hash. S3-B was then restored to the qualified baseline and both S3 boards passed enrolled read-only preflight in [the sweep evidence directory](../evidence/physical/auxiliary/s3-txq-sweep-20261130/).
+
+## Next R&D step — bounded pump and FIFO timing
+
+Begin on S3-B with the hybrid queue and no scheduling change. Add bounded aggregate telemetry for the elapsed duration of consecutive USB FIFO-not-writable bursts, pump interval and work time, producer enqueue intervals and queue occupancy. Retain host read-batch sizes plus drop/gap/CRC/drain and safe-idle checks. Avoid per-poll timestamping and event-by-event logging, which could perturb the behavior. Run telemetry-off and telemetry-on captures to estimate instrumentation overhead before comparing queue profiles. Keep S3-A on baseline and restore S3-B afterward.
+
+Use the timing to distinguish delayed pump service, peripheral FIFO backpressure and bursty host reads. If an isolated scheduling change is justified, make it a separate image and compare against r6. Treat an interrupt-driven USB Serial/JTAG VFS path as a distinct transport experiment because its buffering and flush behavior differ; do not present it as a simple cadence adjustment. All results remain finite-capture evidence, not proof of indefinite rate stability.
