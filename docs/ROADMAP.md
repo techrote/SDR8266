@@ -342,17 +342,47 @@ the radio-off IQTEL2 baseline, and S3-A stayed on baseline. These finite
 ambient-code captures do not qualify continuous rate, calibrated RF timing or
 signal quality.
 
-Next, measure the radio-off PSRAM append cost with a spool-shaped CPU-copy vs
-AHB-GDMA crossover. The 1,052-byte IQS frame size does not align to 32-byte DMA
-bursts; eight frames form an aligned 8,416-byte batch, with the final 3,012-byte
-tail copied by CPU. Use deterministic source data, twelve rotated-order trials,
-full CRC/content and guard checks, and report DMA submission and completion
-separately. The pinned source investigation and protocol are in the
-[S3 follow-up note](../research/S3-SPOOL-FOLLOWUP.md). Then test the ESP-IDF
-driver-backed USB transmit ring as a separate post-capture path; the current
-capture loop masks interrupts, so its ISR cannot service the queued ring during
-live acquisition. The older campaign handover remains a historical stop-point
-record: [2026-11-30 handover](../research/continuation-handover-20261130.md).
+The radio-off spool-shaped PSRAM copy crossover completed on S3-B / COM27.
+Twelve balanced CPU-versus-batched AHB-GDMA trials passed all content, CRC,
+guard and radio-state checks. Median throughput was 7.802 MB/s for CPU frame
+copies and 12.702 MB/s for eight-frame staging/GDMA (1.63x) within this
+serialized 1,156,004-byte memory test. The unaligned per-frame DMA path passed
+the first spool but repeatedly timed out on later same-handle spools. Factor-5
+and factor-7 destination permutations changed the timeout locations and allowed
+the former failing PSRAM slot to pass, weakening a fixed-address hypothesis.
+The sampled internal heap stayed flat after an initial 184-byte allocation
+change.
+
+A v0.6 test passed two sequential per-frame copies with the no-burst DMA handle
+uninstalled and reinstalled between spools. Rates were 6.625310 and 6.627703
+MB/s, CRC32/guard/radio checks passed, and handle installation took 424 us.
+This supports a handle-lifetime or transaction-state lead but does not prove
+the cause: there was no unchanged-handle control in that run, and the public
+API hides raw GDMA EOF/descriptor status. The pinned IDF implementation rebuilds
+descriptor lists and cache-alignment stash per copy; its async wrapper only
+reports RX EOF through a callback that discards the raw event flags.
+The v0.7 four-spool backlog-2 run timed out at the same 1,756 cumulative
+callbacks; each of the two rotating transaction objects had completed 878
+copies. This weakens a per-object reuse threshold and favors shared-handle,
+channel or global-age/phase effects, but raw completion status remains unknown.
+S3-B ended on the qualified IQTEL2 baseline with radio off. Exact firmware,
+measurements and limitations are in the [specimen record](../specimens/s3-psram-probe/README.md#spool-shaped-psram-copy-investigation),
+[S3 follow-up note](../research/S3-SPOOL-FOLLOWUP.md#spool-shaped-psram-copy-crossover),
+[v0.6 physical evidence](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-reinstall-v0.6/)
+and [v0.7 diagnostic evidence](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-backlog2-v0.7/).
+
+Add raw RX normal/abnormal EOF, RX descriptor-error, TX event,
+`gdma_start` return and async-copy FSM transition accounting to a reproducible
+pinned-driver diagnostic. Keep per-frame DMA out of the receiver until this
+completion behavior is understood.
+
+After the DMA completion mechanism is understood, test the ESP-IDF
+driver-backed USB transmit ring as a separate
+post-capture path; the current capture loop masks interrupts, so its ISR cannot
+service the queued ring during live acquisition. A clean memory-copy result is
+not evidence of receiver-loop timing or DMA integration suitability. The older
+campaign handover remains a historical stop-point record:
+[2026-11-30 handover](../research/continuation-handover-20261130.md).
 
 ## Matched COM12 rawburst 0.1.5 source-off transport comparison — 2026-11-30
 

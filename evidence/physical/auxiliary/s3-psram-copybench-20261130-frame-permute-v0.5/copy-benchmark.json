@@ -1,0 +1,190 @@
+{
+  "schema": "s3-psram-spool-copybench/1",
+  "board_id": "S3-B",
+  "mode": "frame-permute",
+  "port": "COM27",
+  "created_utc": "2026-11-30T19:08:22.443908+00:00",
+  "result": "FAIL",
+  "image_sha256": "53425F15354856621CC15A2F5B12DC54CDF17C3A3E689432BEE87812FCA205CC",
+  "build_receipt_sha256": "A9F11D67C2C00A291CD6B78FD8F0325B4E9AC0D84AC4B10429843DDD8D5F7046",
+  "firmware_info": {
+    "type": "info",
+    "profile": "s3-quad-psram-copybench-0.5.0",
+    "cpu_mhz": 240,
+    "psram_mhz": 40,
+    "psram_initialized": true,
+    "psram_bytes": 2097152,
+    "radio_initialized": false
+  },
+  "setup": {
+    "type": "setup",
+    "mode": "frame_permute",
+    "trials": 2,
+    "bytes": 1156004,
+    "state_bytes": 13608,
+    "source_period_bytes": 67328,
+    "frame_dma_install_us": 556,
+    "batch_dma_install_us": 0,
+    "internal_free_after_alloc": 296452,
+    "internal_largest_after_alloc": 245760,
+    "psram_free_after_alloc": 939044,
+    "psram_largest_after_alloc": 933888,
+    "internal_free_after_dma_install": 295968,
+    "internal_largest_after_dma_install": 245760,
+    "radio_initialized": false
+  },
+  "trials": [
+    {
+      "type": "trial",
+      "path": "dma_frame",
+      "trial": 0,
+      "destination_mapping": "sequential",
+      "result": "PASS",
+      "bytes": 1156004,
+      "operations": 1099,
+      "dma_operations": 1099,
+      "elapsed_us": 174489,
+      "bytes_per_second": 6625082,
+      "latency_p50_cycles": 37936,
+      "latency_p95_cycles": 38074,
+      "latency_max_cycles": 105332,
+      "submission_p50_cycles": 14807,
+      "submission_p95_cycles": 14823,
+      "submission_max_cycles": 69436,
+      "staging_p50_cycles": 0,
+      "staging_p95_cycles": 0,
+      "staging_max_cycles": 0,
+      "tail_cpu_cycles": 0,
+      "expected_crc32": "76505282",
+      "actual_crc32": "76505282",
+      "data_errors": 0,
+      "guards_ok": true,
+      "radio_initialized": false
+    }
+  ],
+  "heap_samples": [
+    {
+      "type": "heap_samples",
+      "trial": 0,
+      "heap_samples": [
+        [
+          0,
+          0,
+          295968,
+          245760
+        ],
+        [
+          0,
+          128,
+          295784,
+          245760
+        ],
+        [
+          0,
+          256,
+          295784,
+          245760
+        ],
+        [
+          0,
+          384,
+          295784,
+          245760
+        ],
+        [
+          0,
+          512,
+          295784,
+          245760
+        ],
+        [
+          0,
+          640,
+          295784,
+          245760
+        ],
+        [
+          0,
+          768,
+          295784,
+          245760
+        ],
+        [
+          0,
+          896,
+          295784,
+          245760
+        ],
+        [
+          0,
+          1024,
+          295784,
+          245760
+        ],
+        [
+          0,
+          1099,
+          295784,
+          245760
+        ]
+      ]
+    }
+  ],
+  "summary": null,
+  "errors": [
+    {
+      "type": "error",
+      "stage": "dma_completion_timeout",
+      "trial": 1,
+      "path": "dma_frame",
+      "operation_index": 643,
+      "src_offset": 3156,
+      "dst_offset": 114668,
+      "bytes": 1052,
+      "application_callbacks": 1742,
+      "semaphore_give_failures": 0,
+      "callback_timeout_ms": 5000,
+      "heap_samples": [
+        [
+          1,
+          0,
+          295784,
+          245760
+        ],
+        [
+          1,
+          128,
+          295784,
+          245760
+        ],
+        [
+          1,
+          256,
+          295784,
+          245760
+        ],
+        [
+          1,
+          384,
+          295784,
+          245760
+        ],
+        [
+          1,
+          512,
+          295784,
+          245760
+        ],
+        [
+          1,
+          640,
+          295784,
+          245760
+        ]
+      ],
+      "radio_initialized": false
+    },
+    "RuntimeError: device copy benchmark failed during dma_completion_timeout"
+  ],
+  "scope": "radio-disabled internal-source to quad-PSRAM memory-copy comparison; no RF capture or transmission"
+}

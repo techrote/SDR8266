@@ -121,7 +121,10 @@ def verify_application(board_id: str, identity_map: dict[str, Any], expected_cap
             if safe != PREP.SAFEINFO:
                 raise FlashError("application is not in verified radio-off startup state")
             version = json.loads(version_line[len("VERSION "):])
-            if version.get("revision") != EXPECTED_UPSTREAM + "-dirty" or version.get("profile") != EXPECTED_PROFILE:
+            expected_revision = ("s3-quad-psram-copybench-0.7.0"
+                                 if expected_caps_mode == "copybench"
+                                 else EXPECTED_UPSTREAM + "-dirty")
+            if version.get("revision") != expected_revision or version.get("profile") != EXPECTED_PROFILE:
                 raise FlashError("running firmware identity does not match the pinned receive image")
             caps = set(caps_line.split()[1:])
             if expected_caps_mode == "spool":
@@ -130,6 +133,10 @@ def verify_application(board_id: str, identity_map: dict[str, Any], expected_cap
             elif expected_caps_mode == "baseline":
                 if "RX_IQS_TEL" not in caps or "RX_IQS_SPOOL_V1" in caps:
                     raise FlashError("qualified baseline capabilities did not become active")
+            elif expected_caps_mode == "copybench":
+                if caps != {"SAFEINFO", "COPYBENCH_V7", "FRAMEONLY_V1", "FRAMEPERMUTE_V2",
+                            "FRAMEREINSTALL_V1", "FRAMEBACKLOG2_V1"}:
+                    raise FlashError("radio-disabled PSRAM copy benchmark capabilities did not become active")
             else:
                 raise FlashError("unknown capability verification mode")
             return found.device, version_line, caps_line
@@ -234,7 +241,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--identity-map", required=True)
     parser.add_argument("--image", required=True)
     parser.add_argument("--sha256", required=True)
-    parser.add_argument("--capability-mode", choices=("spool", "baseline"), required=True)
+    parser.add_argument("--capability-mode", choices=("spool", "baseline", "copybench"), required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--private-log-dir", default="C:/Users/_/.codex/hardware-private/SDR8266-S3-pair/spool-run-20261130/esptool")
     return parser.parse_args()

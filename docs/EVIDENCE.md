@@ -886,3 +886,103 @@ radio-off verification; S3-A remained on baseline. The first r7 candidate was
 rejected before RX because its spool `CAPS` reply omitted the timing feature;
 see the [preflight abort receipt](../evidence/physical/auxiliary/s3-txq-timing-20261130/r7-preflight-abort.json).
 No transmission occurred.
+
+## S3 spool-shaped PSRAM copy crossover — 2026-11-30
+
+On S3-B / COM27, a radio-disabled ESP-IDF 5.5.5 / pinned commit
+`b774170ff46c393eeb5e495ea37936038d3f4f4f` benchmark copied the 1,156,004-byte
+spool shape from internal RAM to quad PSRAM. Firmware 0.2.0 completed 12
+balanced CPU-frame versus eight-frame staged AHB-GDMA trials each. Every trial
+passed full content comparison, CRC32 `76505282`, guard and radio-state checks.
+Median serialized copy time/rate was 148,159 us / 7.802 MB/s for CPU frame
+copies and 91,013 us / 12.702 MB/s for the staged 8,416-byte DMA path (1.63x).
+This is a single-board memory-copy result, not live receiver timing or proof
+that DMA should be integrated into capture.
+
+The separate per-frame no-burst AHB-GDMA mode passed one full copy at 6.670
+MB/s, then timed out on the second full-spool copy. It ran with only that DMA
+handle installed, so the failure does not require a second handle or mode
+transition. An earlier diagnostic image accepted a request but observed no
+application completion callback or semaphore signal within five seconds; the
+application callback counter was unchanged, semaphore-give failures were zero,
+and raw GDMA EOF/descriptor status was not available. The zero-based operation
+index was 657 (the 658th transfer), and callback/semaphore counters are in the
+[attempt 04 receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261130-attempt04/copy-benchmark.json).
+The firmware reset before releasing potentially DMA-owned memory. All four
+candidate attempts have passing app-only restoration receipts, and S3-B ended
+on the qualified IQTEL2 baseline with radio off.
+
+The exact 0.2.0 image is [here](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-0.2.0.bin),
+191,312 bytes, SHA-256
+`12706C60A3051C20F896EE075D221F2E1EB3D7A437A34CE8C03E9A0A9DB5C421`;
+the [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-0.2.0.json)
+binds the source and configuration. Full run data and images are in the
+[CPU/batch evidence directory](../evidence/physical/auxiliary/s3-psram-copybench-20261130-cpu-batch/)
+and [per-frame repeat directory](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-repeat/).
+The earlier three-path attempts, zero-trial parser failures and all restore
+receipts remain in the [experiment evidence collection](../evidence/physical/auxiliary/).
+The v0.3 isolated repeat passed the first copy at 6.636 MB/s and again timed out
+on trial 1 at zero-based operation index 657 (658th transfer), destination
+offset 691,164, length 1,052 bytes. Application callback count was 1,756, exactly
+the 1,099 callbacks from trial 0 plus 657 from trial 1; semaphore-give failures
+were zero. This reproduces attempt 04's same second-spool offset in the isolated
+mode. The result identifies a missing application callback, but raw GDMA
+EOF/descriptor status remains unknown. Exact v0.3 image, build receipt and
+[physical receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-repeat-v0.3/) are retained.
+At the v0.3 checkpoint, the repository host suite completed 537/537 tests and
+the focused copybench suite passed 11/11 tests; the v0.3 firmware built with
+the pinned ESP-IDF 5.5.5 toolchain.
+
+The v0.4 factor-5 and v0.5 factor-7 destination permutations both passed the
+first sequential spool and timed out on the second spool using the same handle.
+The former destination slot 657 was reached and passed under factor 5; the
+timeouts then occurred at operations 649 and 643, on different destination
+slots. Internal free/largest heap samples stayed flat at 295,784 / 245,760 B
+after the initial 184-byte change. This weakens fixed-address and monotonic
+heap-loss explanations. See the [v0.4 receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-permute-v0.4/copy-benchmark.json)
+and [v0.5 receipt](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-permute-v0.5/copy-benchmark.json).
+
+The v0.6 handle-reinstall experiment then passed both full sequential copies,
+at 6.625310 and 6.627703 MB/s, with CRC32 `76505282`, guards and radio-off
+checks passing. Uninstalling/reinstalling the no-burst handle between spools
+took 424 us; S3-B was restored app-only to IQTEL2 with radio-off verification.
+The 193,360-byte image SHA-256 is
+`98B658C1B063AD9FE0CC3D0F704465CC388F31780BDBF5CDAFEDE2D407CB8AA6`; the
+[build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-0.6.0.json)
+and [physical evidence](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-reinstall-v0.6/)
+retain the executable image, trials and restore receipt. A pass following
+reinstallation is consistent with handle-lifetime or transaction-state
+involvement, but does not establish cause because the run lacks an
+unchanged-handle control and the public wrapper hides raw GDMA status.
+Pinned-IDF source review found per-operation descriptor/stash replacement and
+an RX EOF wrapper that discards flags and registers no descriptor-error/TX
+callbacks. A backlog-2 two-spool test is the next discriminator; a direct
+GDMA or instrumented-IDF probe is needed to observe raw event status.
+
+The v0.7 four-spool backlog-2 diagnostic did not complete all four spools. Its
+first sequential spool passed all content/CRC/guard checks at 6.648592 MB/s
+with 1,099 callbacks. The second spool timed out at local operation 657,
+source offset 17,884 and destination offset 691,164, after 1,756 cumulative
+callbacks; semaphore-give failures were zero. The pinned driver rotates two
+transaction objects for serialized `backlog=2` operation, so each had completed
+878 transfers when this timeout occurred. This weakens a strict
+per-transaction threshold near 1,750 and favors shared-handle/channel or global
+age/phase effects, but does not identify raw GDMA status or prove the mechanism.
+Internal free memory was 295,904 B after install, settled at 295,536 B after
+the first 128 operations, then stayed flat; largest free block remained
+245,760 B. The [193,648-byte image](../specimens/s3-psram-probe/artifacts/s3-psram-spool-copybench-0.7.0.bin)
+has SHA-256 `DAA7E999FE42A47FF308B77F2090DA97CFCA63FBED22CE8FFE575F6FAB30A69A`;
+the [build receipt](../specimens/s3-psram-probe/artifacts/copybench-build-receipt-0.7.0.json)
+and [physical run directory](../evidence/physical/auxiliary/s3-psram-copybench-20261130-frame-backlog2-v0.7/)
+retain candidate flash identity, the raw timeout and the passing IQTEL2 restore.
+S3-B ended radio-off on the qualified IQTEL2 baseline.
+
+After the v0.7 host callback accounting changes, the repository host suite
+passed 544/544 tests and the focused copybench suite passed 18/18 tests on the
+checked-in Windows `.venv`; Python compilation, firmware build and
+`git diff --check` also passed.
+
+The next discriminator requires visibility below `esp_async_memcpy`: count RX
+normal/abnormal EOF, RX descriptor error, TX EOF/descriptor error, `gdma_start`
+results and driver state transitions in a reproducible pinned-IDF copy or
+direct-GDMA diagnostic. The public wrapper does not expose those events.

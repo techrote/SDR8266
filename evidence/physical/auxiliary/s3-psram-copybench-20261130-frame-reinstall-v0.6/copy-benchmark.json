@@ -1,0 +1,310 @@
+{
+  "schema": "s3-psram-spool-copybench/1",
+  "board_id": "S3-B",
+  "mode": "frame-reinstall",
+  "port": "COM27",
+  "created_utc": "2026-11-30T19:16:34.973013+00:00",
+  "result": "PASS",
+  "image_sha256": "98B658C1B063AD9FE0CC3D0F704465CC388F31780BDBF5CDAFEDE2D407CB8AA6",
+  "build_receipt_sha256": "5AE519B04295B1C81A797E7ACB7DE870FF80AB610811DEE0D5F7FA6CAF2F8F89",
+  "firmware_info": {
+    "type": "info",
+    "profile": "s3-quad-psram-copybench-0.6.0",
+    "cpu_mhz": 240,
+    "psram_mhz": 40,
+    "psram_initialized": true,
+    "psram_bytes": 2097152,
+    "radio_initialized": false
+  },
+  "setup": {
+    "type": "setup",
+    "mode": "frame_reinstall",
+    "trials": 2,
+    "bytes": 1156004,
+    "state_bytes": 13616,
+    "source_period_bytes": 67328,
+    "frame_dma_install_us": 535,
+    "batch_dma_install_us": 0,
+    "internal_free_after_alloc": 296452,
+    "internal_largest_after_alloc": 245760,
+    "psram_free_after_alloc": 939044,
+    "psram_largest_after_alloc": 933888,
+    "internal_free_after_dma_install": 295968,
+    "internal_largest_after_dma_install": 245760,
+    "radio_initialized": false
+  },
+  "trials": [
+    {
+      "type": "trial",
+      "path": "dma_frame",
+      "trial": 0,
+      "destination_mapping": "sequential",
+      "result": "PASS",
+      "bytes": 1156004,
+      "operations": 1099,
+      "dma_operations": 1099,
+      "elapsed_us": 174483,
+      "bytes_per_second": 6625310,
+      "latency_p50_cycles": 37938,
+      "latency_p95_cycles": 38076,
+      "latency_max_cycles": 109565,
+      "submission_p50_cycles": 14806,
+      "submission_p95_cycles": 14824,
+      "submission_max_cycles": 72817,
+      "staging_p50_cycles": 0,
+      "staging_p95_cycles": 0,
+      "staging_max_cycles": 0,
+      "tail_cpu_cycles": 0,
+      "expected_crc32": "76505282",
+      "actual_crc32": "76505282",
+      "data_errors": 0,
+      "guards_ok": true,
+      "radio_initialized": false
+    },
+    {
+      "type": "trial",
+      "path": "dma_frame",
+      "trial": 1,
+      "destination_mapping": "sequential",
+      "result": "PASS",
+      "bytes": 1156004,
+      "operations": 1099,
+      "dma_operations": 1099,
+      "elapsed_us": 174420,
+      "bytes_per_second": 6627703,
+      "latency_p50_cycles": 37935,
+      "latency_p95_cycles": 38076,
+      "latency_max_cycles": 92429,
+      "submission_p50_cycles": 14806,
+      "submission_p95_cycles": 14821,
+      "submission_max_cycles": 57901,
+      "staging_p50_cycles": 0,
+      "staging_p95_cycles": 0,
+      "staging_max_cycles": 0,
+      "tail_cpu_cycles": 0,
+      "expected_crc32": "76505282",
+      "actual_crc32": "76505282",
+      "data_errors": 0,
+      "guards_ok": true,
+      "radio_initialized": false
+    }
+  ],
+  "heap_samples": [
+    {
+      "type": "heap_samples",
+      "trial": 0,
+      "heap_samples": [
+        [
+          0,
+          0,
+          295968,
+          245760
+        ],
+        [
+          0,
+          128,
+          295784,
+          245760
+        ],
+        [
+          0,
+          256,
+          295784,
+          245760
+        ],
+        [
+          0,
+          384,
+          295784,
+          245760
+        ],
+        [
+          0,
+          512,
+          295784,
+          245760
+        ],
+        [
+          0,
+          640,
+          295784,
+          245760
+        ],
+        [
+          0,
+          768,
+          295784,
+          245760
+        ],
+        [
+          0,
+          896,
+          295784,
+          245760
+        ],
+        [
+          0,
+          1024,
+          295784,
+          245760
+        ],
+        [
+          0,
+          1099,
+          295784,
+          245760
+        ]
+      ]
+    },
+    {
+      "type": "heap_samples",
+      "trial": 1,
+      "heap_samples": [
+        [
+          1,
+          0,
+          295968,
+          245760
+        ],
+        [
+          1,
+          128,
+          295784,
+          245760
+        ],
+        [
+          1,
+          256,
+          295784,
+          245760
+        ],
+        [
+          1,
+          384,
+          295784,
+          245760
+        ],
+        [
+          1,
+          512,
+          295784,
+          245760
+        ],
+        [
+          1,
+          640,
+          295784,
+          245760
+        ],
+        [
+          1,
+          768,
+          295784,
+          245760
+        ],
+        [
+          1,
+          896,
+          295784,
+          245760
+        ],
+        [
+          1,
+          1024,
+          295784,
+          245760
+        ],
+        [
+          1,
+          1099,
+          295784,
+          245760
+        ]
+      ]
+    }
+  ],
+  "dma_reinstall": {
+    "type": "reinstall",
+    "result": "PASS",
+    "install_us": 424,
+    "internal_free": 295968,
+    "internal_largest": 245760,
+    "radio_initialized": false
+  },
+  "summary": {
+    "dma_frame": {
+      "elapsed_us": {
+        "count": 2,
+        "min": 174420.0,
+        "median": 174451.5,
+        "p95_nearest_rank": 174483.0,
+        "max": 174483.0,
+        "mean": 174451.5
+      },
+      "bytes_per_second": {
+        "count": 2,
+        "min": 6625310.0,
+        "median": 6626506.5,
+        "p95_nearest_rank": 6627703.0,
+        "max": 6627703.0,
+        "mean": 6626506.5
+      },
+      "latency_p50_cycles": {
+        "count": 2,
+        "min": 37935.0,
+        "median": 37936.5,
+        "p95_nearest_rank": 37938.0,
+        "max": 37938.0,
+        "mean": 37936.5
+      },
+      "latency_p95_cycles": {
+        "count": 2,
+        "min": 38076.0,
+        "median": 38076.0,
+        "p95_nearest_rank": 38076.0,
+        "max": 38076.0,
+        "mean": 38076.0
+      },
+      "latency_max_cycles": {
+        "count": 2,
+        "min": 92429.0,
+        "median": 100997.0,
+        "p95_nearest_rank": 109565.0,
+        "max": 109565.0,
+        "mean": 100997.0
+      },
+      "submission_p50_cycles": {
+        "count": 2,
+        "min": 14806.0,
+        "median": 14806.0,
+        "p95_nearest_rank": 14806.0,
+        "max": 14806.0,
+        "mean": 14806.0
+      },
+      "submission_p95_cycles": {
+        "count": 2,
+        "min": 14821.0,
+        "median": 14822.5,
+        "p95_nearest_rank": 14824.0,
+        "max": 14824.0,
+        "mean": 14822.5
+      },
+      "submission_max_cycles": {
+        "count": 2,
+        "min": 57901.0,
+        "median": 65359.0,
+        "p95_nearest_rank": 72817.0,
+        "max": 72817.0,
+        "mean": 65359.0
+      },
+      "crc32_values": [
+        "76505282"
+      ],
+      "all_guards_and_contents_pass": true
+    }
+  },
+  "errors": [],
+  "scope": "radio-disabled internal-source to quad-PSRAM memory-copy comparison; no RF capture or transmission",
+  "safeinfo_before": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+  "safeinfo_after": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000"
+}
