@@ -41,7 +41,7 @@ jobs:
       - name: Qualify capture-buffer placement and linked guards
         run: python tools/qualify_rawburst_map.py --elf specimens/rawburst018/.pio/build/rawburst018080raw32/firmware.elf --output evidence/build/rawburst-memory-map-0.1.8-raw32.json
       - name: Validate image and write build receipt
-        run: python tools/build_rawburst018_receipt.py --binary-dir dist/rawburst-0.1.8-prefill --receipt evidence/build/rx-rawburst-raw32-prefill-0.1.8.json
+        run: python tools/build_rawburst018_receipt.py --binary-dir dist/rawburst-0.1.8-prefill --receipt evidence/build/rx-rawburst-raw32-prefill-0.1.8.json --force
       - uses: actions/upload-artifact@v4
         with:
           name: sdr8266-rawburst018-prefill-${{ github.sha }}
