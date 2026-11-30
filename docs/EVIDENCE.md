@@ -885,3 +885,43 @@ links the hash-validating [run order](../evidence/physical/esp8266-matched-rx-re
 [installation and restoration receipts](../evidence/physical/esp8266-matched-rx-replication-20261130/),
 and [final source/receiver safe-off check](../evidence/physical/esp8266-matched-rx-replication-20261130/final-safe-off.json).
 Board A, Board C and Board B all finished radio off.
+
+## ESP8266 continuation software additions — 2026-11-30
+
+The independent rawburst phase verifier re-decodes the 56 retained CAP20
+records and recomputes lag-one phase/coherence without importing the primary
+analysis routine. Its checker disposition is **PASS**: all per-capture metrics
+and the frozen Board A **FAIL** / Board C **PASS** gates matched; the physical
+experiment remains **INCONCLUSIVE**. See the [machine report](../evidence/offline/independent-matched-rawburst-phase-20261130.json),
+[verifier](../tools/verify_matched_rawburst_phase.py) and [focused tests](../tests/test_verify_matched_rawburst_phase.py).
+
+The replay workbench now supports pointer-centered frequency zoom, shared
+spectrum/waterfall panning and full-band reset. The frequency view is bounded
+by the displayed sample-rate metadata and keeps its assumed/measured status;
+this is a host navigation feature, not RF calibration. Controls and limits are
+in the [workbench note](workbench-plot-navigation.md) and [implementation](../tools/workbench.py).
+
+The offline 2-FSK path passes four deterministic synthetic dispositions. Both
+positive noisy cases recover the exact expected frame under opposite CFO
+signs; a CRC-valid unexpected frame and noise-only input remain
+**INCONCLUSIVE**. The noise-only case produced a preamble-like candidate
+without CRC and is not a false-alarm-rate estimate. See the [qualification
+receipt](../evidence/offline/2fsk-synthetic-20261130.json), [method note](2FSK-REPLAY.md)
+and [tests](../tests/test_fsk.py). No physical FSK source or capture was run.
+
+The Board A near-DC RX-LO method, fixed-profile runner and separate analyzer
+are implemented for a hash-pinned 24-capture experiment with 12 bounded source
+events and 12 source-off controls. A new rawburst 0.1.3 loader path is covered
+by the offline phase-analysis tests. Fresh Board A/B/C radio-off profiles were
+recorded at 14:06 UTC in the
+[preflight receipts](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
+The complete host suite passed 516 tests in 66.748 seconds; Python compileall
+and `git diff --check` passed. Independent peer review gave the screen design a
+GO pending the release gates. The physical result remains **NOT-RUN** until
+the pinned preregistration is committed and the controlled capture batch is
+completed; no source pulse has occurred.
+
+The Windows layout qualifier also passed locally at 1180×760 and 900×580. Its
+[receipt](../evidence/ui/workbench-layout-20261130.json) records validated
+CAP20 replay-state and plot geometry; it opened no serial ports or audio and
+captured no screenshot.

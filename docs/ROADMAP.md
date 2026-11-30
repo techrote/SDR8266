@@ -12,6 +12,36 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
 | M4 | #8 COMPARE | Replayed evidence, comparison with WiDAC/S3, curated specimens | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons remain open |
 
+## Resumed ESP8266 continuation — 2026-11-30
+
+The active hardware scope for this continuation is **Boards A, B and C, all
+ESP8266**. The two ESP32-S3 specimens are out of scope for physical work; the
+hybrid remains optional read-only discovery. Historical S3 evidence stays in
+the dated record and is not a current task.
+
+Fresh status-only probes identify Board A as rawburst 0.1.3 / 80 MHz / 115200,
+Board B as TX 0.1.18 / 80 MHz, and Board C as rawburst 0.1.5 / 160 MHz /
+460800. All three report radio off. The exact machine receipts are linked in
+the [continuation handover](../research/continuation-handover-20261130.md).
+
+The recent matched Board A / C seven-offset replication was **INCONCLUSIVE**:
+Board C passed the active phase-slope gate, Board A failed it with a coherence-
+zero record and near-zero flattening, and sham phase was generally too
+incoherent for subtraction. The separate Board C / Board B fourteen-capture
+screen passed its sample-domain gate. These results motivate a smaller Board A
+fixed-TX near-DC screen with a symmetric requested-relative ±6 pair and −12
+far control.
+
+The implementation batch is in progress: independently test the live rawburst
+0.1.3 CAP20 phase-loader path, add a hash-pinned fixed-TX RX-offset runner and
+pair analyzer, and retain the Windows replay workbench's compact pan/zoom
+navigation. Before physical execution, freeze the exact schedule, controls,
+scientific gates and abort rules in a committed preregistration. The planned
+screen has four randomized blocks, 24 captures, 12 bounded 30 ms source events
+and 12 source-off controls. Stop on the first identity, integrity, bounded-stop
+or receiver-restoration failure. The sample-rate value remains replay metadata;
+four repeats will be reported as screening evidence, not full qualification.
+
 ## Initial implementation status — updated 2026-11-30
 
 The 2026-11-29 receiver crossover did not reproduce an earlier E4-positive long-code result: RX 0.1.15/TX 0.1.16, RX 0.1.10/TX 0.1.16, and the exact historical RX 0.1.10/TX 0.1.14 pair were all INCONCLUSIVE under the same bounded `k=11` / +8 comparison. RX 0.1.16 was then built and tested at D=15 with six interleaved source-off/active low-IF pairs: transport was complete and cycle-derived cadence was 13.8–14.4k complex records/s, but no coded frame or calibrated characteristic was established. A matched RX 0.1.17 160 MHz screen then delivered 25.3k/s active cadence versus 13.9k/s at 80 MHz (1.82x), with complete transport but no low-IF frame decode. See the [crossover report](RX-PHYSICAL-TEST.md#firmware-crossover-after-non-reproduced-e4-result--2026-11-29-1526-1541-utc) and [D=15 physical report](RX-PHYSICAL-TEST.md#d15-low-if-peer-contrast-and-cadence--2026-11-29-1611-1613-utc). At that earlier point both boards reported radio off: Board A RX 0.1.16, AGC restored, 5,952 free heap bytes; Board B TX 0.1.16, shutdown checks passing. Hosted qualification for commit 2949ae5 passed both workflows: [push run 46280570191](https://github.com/techrote/SDR8266/actions/runs/46280570191) and [PR run 46280574880](https://github.com/techrote/SDR8266/actions/runs/46280574880), covering Windows host tests/offline qualification and all four ESP8266 builds. The older positive remains historical evidence and is not upgraded to reproducible reception.
@@ -382,3 +412,41 @@ source setting, with sham controls and an optional Board C reference. It will
 test whether moving Board A away from the apparent near-DC flattening restores
 a monotonic sample-domain response. Freeze its settings and gates before any
 source event. The previous uncalibrated 40 MS/s value remains replay metadata.
+
+## Current continuation state — 2026-11-30 13:09 UTC
+
+This section supersedes the preceding candidate-queue paragraph for the
+resumed campaign. The active physical scope is Boards A/B/C, all ESP8266; the
+S3 specimens are historical and excluded from this continuation. The optional
+hybrid is read-only unless separately authorized. Live profiles and radio-off
+status are recorded in the [handover](../research/continuation-handover-20261130.md).
+
+The A/C seven-offset replication is **INCONCLUSIVE**, with C passing and A
+failing the active full-range phase-slope gate. The smaller Board A fixed-TX
+screen at RX +6/−6/+12 is in implementation and has **NOT-RUN** status until
+its exact plan is committed. Four blocks are a bounded screen; no RF or sample
+clock calibration is implied.
+
+Independent software work is complete in the current branch: the retained
+56-capture phase metrics have an independent verifier; the Windows workbench
+has shared pan/zoom controls; and original 2-FSK discriminator/replay code
+passes its four-case synthetic qualification. The FSK path has no physical
+receiver or transmitter qualification. Detailed artifacts are indexed in
+[EVIDENCE.md](EVIDENCE.md), [RX-PHYSICAL-TEST.md](RX-PHYSICAL-TEST.md) and
+[2FSK-REPLAY.md](2FSK-REPLAY.md).
+
+## Recheck and implementation status — 2026-11-30 14:06 UTC
+
+Fresh read-only INFO/STATUS checks again matched Board A / COM21 to rawburst
+0.1.3 / 80 MHz, Board B / COM24 to TX 0.1.18 / 80 MHz, and Board C / COM12 to
+rawburst 0.1.5 / 160 MHz / 460800; all three reported radio off. Receipts are
+in the [resumed preflight folder](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
+
+The rawburst 0.1.3 phase loader, controlled RX-LO runner, preregistration
+generator/validator and independent analyzer are implemented. Full host verification passed 516
+tests; compileall and `git diff --check` passed. The Windows workbench layout
+qualifier passed at 1180×760 and 900×580. An independent peer review found no
+high-impact safety, integrity, timing or gate defect. The screen itself remains
+**NOT-RUN** until the implementation is committed, a frozen plan is generated
+and committed, and the runner re-identifies Boards A and B immediately before
+the first capture. No source event has occurred in this batch.

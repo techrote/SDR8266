@@ -76,6 +76,20 @@ def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray,
 
 
 class RawBurstOffsetTests(unittest.TestCase):
+    def test_rawburst_013_capture_is_supported_by_phase_loader(self) -> None:
+        samples = np.arange(2048)
+        iq = 0.55 * np.exp(2j * np.pi * 0.0001 * samples) + (0.2 + 0.12j)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = _capture_receipt(root, "rawburst-013", 0, iq,
+                                    receiver_offset=6, version="0.1.3")
+
+            loaded, identity = _load_capture(path)
+
+        self.assertEqual(loaded["receipt"]["device"]["version"], "0.1.3")
+        self.assertEqual(loaded["receiver_offset"], 6)
+        self.assertEqual(identity["sample_count"], 2048)
+
     def test_source_off_control_requires_explicit_opt_in_in_phase_loader(self) -> None:
         samples = np.arange(2048)
         iq = 0.5 * np.exp(2j * np.pi * 0.001 * samples) + (0.1 + 0.05j)

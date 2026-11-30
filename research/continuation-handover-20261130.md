@@ -84,3 +84,70 @@ The current branch is `campaign/initial-implementation`; PR #16 remains open
 and Draft/HOLD. The current changes have not been merged. The principal issue
 and receive/comparison milestone issues should point to this handover after the
 branch update. No automatic merge is permitted.
+
+## Resumed ESP8266 continuation — 2026-11-30 13:09 UTC
+
+This section supersedes the S3-focused next-action queue above for the active
+continuation. The historical S3 work remains recorded as history; it is outside
+this run's physical scope. The active physical inventory is Boards A, B and C,
+all ESP8266. The counterfeit Pico W / ESP8285 remains optional read-only
+discovery and is not part of the present batch.
+
+Fresh status-only INFO/STATUS receipts positively identify the current
+profiles, without using port numbers as device identity:
+
+- Board A, initially COM21: ESP8266EX / 4 MiB, rawburst 0.1.3 / 80 MHz /
+  115200 baud, channel 0, RX offset 0, radio off.
+- Board B, initially COM24: ESP8266EX / 4 MiB, TX 0.1.18 / 80 MHz, channel 0,
+  TX offset 0, tone gate off, shutdown checks passed, radio off.
+- Board C, initially COM12: ESP8266EX / 4 MiB, rawburst 0.1.5 / 160 MHz /
+  460800 baud, channel 0, RX offset 0, radio off.
+
+Receipts are in
+[`evidence/physical/esp8266-rx-offset-bracket-20261130/preflight`](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight/).
+No flash operation or custom transmission occurred during this status check.
+Board C is not used by the current experiment.
+
+The matched A/C source-attribution result remains **INCONCLUSIVE**: A failed
+the full seven-offset slope gate near requested zero relative offset while C
+passed; source-off sham phase estimates were usually too incoherent for
+subtraction. The separate 14-capture C/B requested-setting screen passed its
+sample-domain gate. These results support a smaller Board A near-DC screen,
+not a repeated seven-offset sweep.
+
+Current implementation in progress: add an independently tested RX 0.1.3
+phase-loader path, a preregistered Board A RX-offset screen at requested RX
+offsets +6, −6 and +12 with Board B TX fixed at zero, and a separate Windows
+workbench plot-navigation improvement. The physical method is four randomized
+blocks (24 total captures: 12 active and 12 source-off controls), counterbalanced
+active/sham order, one fixed 30 ms channel-1 source event per active capture,
+with active-only near-DC spread analysis and a paired coherence association
+gate. Four repeats are a screen, not full qualification. The runner aborts on
+the first failed identity, integrity, TX stop or restore gate. There have been
+no source pulses in this resumed batch; freeze and commit the exact plan and
+software before running it.
+
+Absolute PLL/RF frequency, RF sample rate, power, spectrum, sensitivity,
+bandwidth and compliance remain uncalibrated or NOT-RUN. Final physical
+continuation must reidentify Boards A and B, use only their live-confirmed
+profiles, and record Board A receiver-off/center and Board B source-off/gate
+state before ending.
+
+## Fresh ESP8266 status recheck — 2026-11-30 14:06 UTC
+
+The current CH340 enumeration contained COM12, COM21 and COM24. Each was
+queried read-only and matched to its expected ESP8266 role by firmware INFO or
+TX STATUS; no S3 endpoint was present in the enumeration. Fresh receipts are
+in [preflight-resumed](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/):
+
+- Board A / COM21: ESP8266EX, 4 MiB, rawburst 0.1.3 / 80 MHz / 115200 baud,
+  channel 0, RX offset 0, radio off.
+- Board B / COM24: ESP8266EX, 4 MiB, TX 0.1.18 / 80 MHz / 115200 baud,
+  channel 0, TX offset 0, tone gate off, shutdown checks passed, radio off.
+- Board C / COM12: ESP8266EX, 4 MiB, rawburst 0.1.5 / 160 MHz / 460800 baud,
+  channel 0, RX offset 0, radio off.
+
+No capture, reset, flash or RF stimulus occurred. The focused Board A RX-LO
+screen remains **NOT-RUN**. Its preregistration generator now requires the
+fresh Board A and Board B receipts above; Board C is status-only and is not an
+experimental participant.

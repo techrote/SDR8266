@@ -928,3 +928,52 @@ checks passed: Board A rawburst 0.1.3 / 80 MHz, Board C rawburst 0.1.5 /
 160 MHz / 460800 baud, and Board B TX 0.1.18 all report radio off; both
 receivers are on channel 0 with RX offset zero. No calibrated RF output,
 frequency, sensitivity, bandwidth, spectrum or compliance claim follows.
+
+## Focused Board A RX-LO screen — 2026-11-30, method finalized
+
+This follow-up is designed to test whether the Board A near-zero phase-slope
+flattening in the matched A/C run follows requested relative TX-minus-RX
+setting. Board B remains fixed at TX offset 0; Board A receives at requested
+RX offsets +6, −6 and +12, corresponding to requested relative settings −6,
++6 and −12. The first two form the symmetric near pair; −12 is the farther
+control. Requested units are uncalibrated and are not a frequency measurement.
+
+The frozen design contains four independently shuffled blocks, with one
+active/source-off pair at every RX setting in each block: 24 CAP20 captures,
+12 active source events and 12 explicit source-off controls. Pair order is
+counterbalanced twice each way per RX setting. Active captures use the existing
+rawburst 0.1.3 / TX 0.1.18 protocol at 2,048 samples and 115,200 baud. Each
+active capture starts one operator-requested 30 ms `RAWBURST_WINDOW` pulse at
+the fixed LOW_POWER_ISM_2412 profile; firmware enforces its 100 ms hard gate.
+No firmware flash is planned. Receiver center restoration and radio-off plus
+source gate-off/status checks are required for every capture and final postflight.
+
+Admission timing is a separate safety gate: a source-active readback must leave
+at least 1.5 ms of the gate's host-reported lower bound after subtracting the
+measured gate-reply-to-CAP20-host-write interval, and that interval must be at
+most 1.0 ms. This is host timing only; it does not establish a shared RF/sample
+clock or prove overlap with the receiver's internal acquisition trigger.
+
+Analysis keeps acquisition integrity, bounded TX, source association and
+near-DC spread as separate gates. The existing fixed-TX RX-LO analyzer receives
+only the 12 active captures. Paired lag-one coherence is screened against each
+sham; phase subtraction is omitted unless both paired records have coherence
+at least 0.8. The association screen requires active coherence to exceed its
+paired sham in at least 9/12 pairs and median active-minus-sham coherence of
+at least 0.20. These are deliberately lower screening floors than the previous
+matched A/C screen's active-over-sham result (27/28 pairs, median differences
+0.484 on A and 0.471 on C); they are not significance or false-alarm thresholds.
+Four blocks are a bounded screen, not the earlier twelve-block
+qualification. The first identity, integrity, source stop or restoration
+failure aborts later scheduled captures and source events. Absolute RF/sample
+rate calibration is not a gate for this relative screen.
+
+Fresh status-only profile checks at 14:06 UTC identified Board A / COM21 as
+rawburst 0.1.3 / 80 MHz / 115200, Board B / COM24 as TX 0.1.18 / 80 MHz, and
+Board C / COM12 as rawburst 0.1.5 / 160 MHz / 460800; all three were radio off.
+The receipts are retained under
+[`evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed`](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
+The method and runner are implemented and independently reviewed, but the
+committed preregistration and physical run are still pending. The result is
+**NOT-RUN** until the committed preregistration and physical receipt are linked
+here.

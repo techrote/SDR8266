@@ -83,7 +83,7 @@ def _load_capture(receipt_path: Path, *,
         raise ValueError(f"not a passing physical rawburst receipt: {receipt_path.name}")
     device = receipt.get("device") or {}
     if (device.get("firmware") != "sdr8266-rawburst" or
-            device.get("version") not in {"0.1.0", "0.1.1", "0.1.5"} or
+            device.get("version") not in {"0.1.0", "0.1.1", "0.1.3", "0.1.5"} or
             device.get("chip") != "ESP8266EX"):
         raise ValueError(f"unexpected rawburst target identity in {receipt_path.name}")
     # Early zero-offset CAP20 receipts predate the optional TX offset field;
