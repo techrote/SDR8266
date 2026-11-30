@@ -973,7 +973,10 @@ rawburst 0.1.3 / 80 MHz / 115200, Board B / COM24 as TX 0.1.18 / 80 MHz, and
 Board C / COM12 as rawburst 0.1.5 / 160 MHz / 460800; all three were radio off.
 The receipts are retained under
 [`evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed`](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
-The method and runner are implemented and independently reviewed, but the
-committed preregistration and physical run are still pending. The result is
-**NOT-RUN** until the committed preregistration and physical receipt are linked
-here.
+The method and runner are implemented and independently reviewed. The
+committed [frozen preregistration](../evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json)
+has SHA-256 `7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`
+and validates all 24 schedule entries and pinned inputs. It has not been
+executed; the physical result is **NOT-RUN** and no source pulse has occurred.
+The run order, analysis and final board-state receipts will be linked here
+after execution.

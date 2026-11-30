@@ -443,10 +443,13 @@ rawburst 0.1.5 / 160 MHz / 460800; all three reported radio off. Receipts are
 in the [resumed preflight folder](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
 
 The rawburst 0.1.3 phase loader, controlled RX-LO runner, preregistration
-generator/validator and independent analyzer are implemented. Full host verification passed 516
-tests; compileall and `git diff --check` passed. The Windows workbench layout
-qualifier passed at 1180×760 and 900×580. An independent peer review found no
-high-impact safety, integrity, timing or gate defect. The screen itself remains
-**NOT-RUN** until the implementation is committed, a frozen plan is generated
-and committed, and the runner re-identifies Boards A and B immediately before
-the first capture. No source event has occurred in this batch.
+generator/validator and independent analyzer are implemented. Full host
+verification passed 516 tests; compileall and `git diff --check` passed. The
+Windows workbench layout qualifier passed at 1180×760 and 900×580. An
+independent peer review found no high-impact safety, integrity, timing or gate
+defect. The frozen 24-capture plan is hash-validated against 17 implementation
+inputs and the fresh Board A/B receipts; its SHA-256 is
+`7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`. The
+screen remains **NOT-RUN** until the plan commit is pushed and the runner
+re-identifies Boards A and B immediately before the first capture. No source
+event has occurred in this batch.

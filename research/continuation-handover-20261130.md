@@ -151,3 +151,33 @@ No capture, reset, flash or RF stimulus occurred. The focused Board A RX-LO
 screen remains **NOT-RUN**. Its preregistration generator now requires the
 fresh Board A and Board B receipts above; Board C is status-only and is not an
 experimental participant.
+
+## Frozen Board A RX-LO screen — 2026-11-30 14:13 UTC
+
+The software batch was committed as `67aa681` (`Add controlled Board A RX-LO
+screen`). The preregistration is
+[`evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json`](../evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json),
+SHA-256 `7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`.
+Its validator accepts the exact narrative, device profiles, restoration,
+thresholds, 24-entry balanced schedule, 17 implementation hashes, firmware
+artifacts and fresh Board A/B status receipts. No source event has occurred.
+
+Before the physical run, push the software and plan commits and confirm the
+campaign worktree is clean. Re-enumerate CH340 ports, then use only the live
+Board A rawburst 0.1.3 port and Board B TX 0.1.18 port. The runner performs
+another read-only profile/off check before the first capture. Current locators
+are COM21 and COM24; abort if enumeration or identity differs. Execute:
+
+```powershell
+.venv\Scripts\python.exe tools/run_rawburst_rxlo_controlled_scan.py `
+  --receiver-port COM21 --source-port COM24 `
+  --preregistration evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json `
+  --output-dir evidence/physical/esp8266-rx-offset-bracket-20261130/run-001
+```
+
+The 24-capture screen has 12 fixed 30 ms TX events and 12 source-off controls;
+stop at the first runner failure. Analyze only a complete run with final
+Board A/Board B safe-off verified, then perform a fresh read-only status check
+on parked Board C. Record all three final states before closing the physical
+session. Results remain **NOT-RUN** until that batch produces retained captures,
+sidecars, run order, postflight and analysis.

@@ -917,9 +917,12 @@ recorded at 14:06 UTC in the
 [preflight receipts](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
 The complete host suite passed 516 tests in 66.748 seconds; Python compileall
 and `git diff --check` passed. Independent peer review gave the screen design a
-GO pending the release gates. The physical result remains **NOT-RUN** until
-the pinned preregistration is committed and the controlled capture batch is
-completed; no source pulse has occurred.
+GO pending the release gates. The frozen 24-capture
+[preregistration](../evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json)
+has SHA-256 `7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`;
+its schedule and all 17 implementation inputs validate. It binds 12 active
+events, 12 source-off controls and the fresh A/B preflight hashes. The physical
+result remains **NOT-RUN**; no source pulse has occurred.
 
 The Windows layout qualifier also passed locally at 1180×760 and 900×580. Its
 [receipt](../evidence/ui/workbench-layout-20261130.json) records validated
