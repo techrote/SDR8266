@@ -88,8 +88,9 @@ def compare(scan_80_path: Path, clock_80_path: Path,
             preregistration_path: Path) -> dict[str, Any]:
     preregistration_raw = preregistration_path.read_bytes()
     preregistration = json.loads(preregistration_raw)
+    board = preregistration.get("specimens", {}).get("receiver", {}).get("board")
     if (preregistration.get("schema") != "sdr8266-rawburst-cadence-preregistration/1" or
-            preregistration.get("specimens", {}).get("receiver", {}).get("board") != "C" or
+            board not in {"A", "C"} or
             preregistration.get("specimens", {}).get("receiver", {}).get("required_firmware") !=
             "sdr8266-rawburst 0.1.4" or
             preregistration.get("specimens", {}).get("receiver", {}).get(
@@ -145,7 +146,7 @@ def compare(scan_80_path: Path, clock_80_path: Path,
         "claim_class": "PHYSICAL-FINITE-RAWBURST-CLOCK-SCALING",
         "result": result,
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "board": "C",
+        "board": board,
         "preregistration_file": _board_c_artifact(preregistration_path),
         "preregistration_sha256": hashlib.sha256(preregistration_raw).hexdigest().upper(),
         "measurements": {"80_mhz": low, "160_mhz": high},

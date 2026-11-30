@@ -312,7 +312,7 @@ def analyze_scan(capture_dir: Path, *, preregistration_path: Path = PREREGISTRAT
     )
     source_dispositions = {
         "live_gate_admission": "PASS",
-        "nominal_80mhz_gate_budget": "PASS_CONDITIONAL" if budget_pass else "FAIL",
+        "nominal_reported_cpu_clock_gate_budget": "PASS_CONDITIONAL" if budget_pass else "FAIL",
         "direct_gate_readback_at_acquisition_instant": "NOT_AVAILABLE",
     }
     result = "PASS" if cadence_pass else "FAIL"
@@ -344,14 +344,15 @@ def analyze_scan(capture_dir: Path, *, preregistration_path: Path = PREREGISTRAT
             "per_block_slope_population_cv": slope_cv,
             "maximum_block_slope_cv": block_slope_cv_limit,
             "command_recognition_to_counter_start_control_fit": control_fit,
-            "nominal_capture_word_rate_hz_if_cpu_is_80mhz": 80_000_000.0 / fit["slope"] if fit["slope"] > 0 else None,
+            "nominal_capture_word_rate_hz_if_cpu_uses_reported_mhz":
+                float(receiver_cpu_mhz) * 1_000_000.0 / fit["slope"] if fit["slope"] > 0 else None,
             "scope": f"Finite capture-counter-start-to-DONE CPU-cycle cadence versus requested capture words. {capture_counter_scope} This is not the undocumented RF ADC rate.",
         },
         "source_gate_timing": {
             "dispositions": source_dispositions,
             "per_capture_budget": budgets,
             "minimum_required_post_budget_margin_us": source_gate_threshold_us,
-            "scope": "Live source gate is sampled before CAP20. The derived budget uses host timestamps, ideal 8N1 wire time, and firmware-reported 80 MHz. It omits unmeasured host/USB queue delay and does not directly read the RF gate at the acquisition instant, so PASS is conditional and is not proof of exact source overlap.",
+            "scope": f"Live source gate is sampled before CAP20. The derived budget uses host timestamps, ideal 8N1 wire time, and firmware-reported {receiver_cpu_mhz} MHz. It omits unmeasured host/USB queue delay and does not directly read the RF gate at the acquisition instant, so PASS is conditional and is not proof of exact source overlap.",
         },
         "absolute_sample_rate_hz": {
             "result": "INCONCLUSIVE",

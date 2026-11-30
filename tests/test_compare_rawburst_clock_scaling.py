@@ -29,7 +29,7 @@ class RawburstClockScalingComparisonTests(unittest.TestCase):
             scan_plan.write_text(json.dumps({
                 "schema": "sdr8266-rawburst-cadence-preregistration/1",
                 "specimens": {"receiver": {
-                    "board": "C", "required_firmware": "sdr8266-rawburst 0.1.4",
+                    "board": "A", "required_firmware": "sdr8266-rawburst 0.1.4",
                     "cpu_mhz_reported": 160,
                 }},
                 "predeclared_gates": {"clock_scaling_interpretation": {
