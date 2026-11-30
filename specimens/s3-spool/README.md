@@ -84,4 +84,6 @@ The analysis refuses to overwrite an existing summary and revalidates spool enve
 
 ## Next experiment
 
-This pilot resolves implementation and safe finite capture, but not comparative reliability. The next useful round is a larger, predeclared live/spool matrix on the same candidate image, preferably with a repeatable owner-controlled 2.4 GHz ISM stimulus. If no fixed stimulus is available, describe captures as ambient and avoid comparing signal content. Track queue pressure, dropped frames, CRC/sequence continuity, PSRAM admission, export time and radio-off behavior. Keep S3-A on baseline; restore S3-B after any candidate run. Do not raise the rate until this profile is better understood.
+The next useful experiment is a 16 KiB versus 32 KiB internal live-queue capacity sweep at the existing 125 kcomplex-pair/s, 4.5-second profile. The [R&D review](../../research/S3-SPOOL-FOLLOWUP.md) ties the one observed live-stream failure to two frame pushes with less than one frame of room left, while explaining why a larger buffer may only absorb a finite rate mismatch. Keep S3-A on baseline, require an internal-heap reserve before RX, predeclare repeated alternating runs, and restore S3-B afterward. The six-run pilot is motivation, not part of the new trial count.
+
+Keep USB pump-cadence changes and the 250 kcomplex-pair/s spool as later experiments. Do not move the live queue to PSRAM or infer continuous throughput from finite captures.

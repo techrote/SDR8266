@@ -33,7 +33,9 @@ S3-B was restored to the qualified baseline app-only at `0x10000`, ROM identity 
 
 ## Next useful experiment
 
-Do not advance to the higher-rate 250 kcomplex-pair/s profile from this inconclusive pilot. First run a larger, predeclared live/spool comparison on the same image, preferably with a repeatable owner-controlled 2.4 GHz ISM stimulus. Keep the outcomes scoped to finite sample/frame counts, queue pressure, dropped frames, CRC/sequence continuity, PSRAM admission, export time and safe-off. If no fixed stimulus is available, keep ambient runs explicitly descriptive. Preserve S3-A as the baseline control and restore S3-B after the candidate run.
+The next S3 experiment is a controlled 16 KiB versus 32 KiB internal TX-queue capacity sweep at the same 125 kcomplex-pair/s, 4.5-second profile. The [follow-up R&D review](S3-SPOOL-FOLLOWUP.md) records the exact failed-run drop times, queue occupancy, USB FIFO-poll counters, internal-heap gate and proposed run order. Treat the earlier six-run pilot as motivation, not as part of the new sample count. Keep S3-A on baseline, fail closed before RX if internal heap reserve is inadequate, and restore S3-B after the candidate run.
+
+Investigate low-level USB pump cadence separately after adding elapsed duration for FIFO-not-writable bursts. Consider the 2-second/250 kcomplex-pair/s spool only after the queue experiment; it requires its own build and all normal memory, guard, CRC and safe-stop gates. All results remain finite-capture evidence.
 
 When rebuilding, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File specimens/s3-spool/build-spool.ps1`. Use `specimens/s3-spool/tools/flash_s3_app.py` for positively enrolled app-only deployment and restore. The receive runners and complete command lines are in the specimen README. Do not send RF transmission commands during this next step.
 
