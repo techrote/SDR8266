@@ -1047,3 +1047,25 @@ The schedule contains four randomized blocks, four active cells and matched sour
 RX rawburst 0.1.6 / 80 MHz / 115200 and TX 0.1.20 / 80 MHz are build-qualified with PHY crystal-selector telemetry. Images are respectively 284,576 bytes / SHA-256 `DC19697D4419EBFED8648EF3891793BFF3AC6757F62F28627403C1E439C82996` and 290,064 bytes / SHA-256 `BF6C7B461DCF2117DA938D8F838DC59B8324DD0AC2727723D45E624661C68A87`. The RX map keeps the 8,192-byte capture buffer at `0x3FFE8000` with its 64-byte guard and passes the SRAM placement gate.
 
 INIT/ARM acknowledgments report `phy_xtal_selector_sampled` and `requested_offset_helper_called`. The latter reports only whether the requested nonzero-offset branch ran; center-restoration helper calls are tracked by shutdown receipts. These fields are implementation telemetry, not PLL hardware readback. The built images have not yet been installed and this crossover is **NOT-RUN** at this update. Board C remains a status-only specimen outside the run.
+
+## Post-hoc matched-run code geometry — 2026-11-30
+
+The hash-validating offline [code-geometry analyzer](../tools/analyze_rawburst_code_geometry.py)
+was applied to all 56 records from the completed matched Board A/C run. It
+reports encoded A/B code occupancy, population covariance, complex
+pseudocovariance, circularity and covariance-ellipse shape without setting a
+new decision threshold. All payloads, adjacent capture receipts, run-order
+hashes and source-status receipts validate. The [independent scalar verifier](../tools/verify_rawburst_code_geometry.py)
+reproduces every per-capture metric with zero numeric difference.
+
+Board A source-on circularity has median 0.858574 across 13/14 defined records;
+source-off median is 0.045766. One active Board A capture has zero centered
+variance, making circularity undefined. Board C medians are 0.458086 active
+(14/14 defined) and 0.034314 source-off. Active circularity is higher in 12/14
+paired records on each receiver. Neither receiver has an encoded endpoint hit.
+These descriptive code-domain differences do not change the preregistered
+matched receiver **INCONCLUSIVE** result or prove RF attribution, physical
+sample meaning, sample-clock rate, or calibrated amplitude. Full definitions,
+limits, and hashes are in the [method note](rawburst-code-geometry.md),
+[machine analysis](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json)
+and [verification receipt](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry-verification.json).

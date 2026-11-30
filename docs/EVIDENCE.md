@@ -964,3 +964,16 @@ Eleven of 12 source-on frequency fits land exactly at the search boundary, ±1/2
 The offline 2-FSK replay now accepts normal, inverted, or automatic I/Q sense. Automatic mode preserves a PASS frame recovery when both senses match but marks the orientation ambiguous; CFO sign is reported in the original input convention. This remains synthetic/replay modem work, not a physical 2-FSK link qualification.
 
 A new Board A/B offset-placement screen is implemented and build-qualified, but **NOT-RUN** at this update. Every active capture must pass a live TX/gate readback and retain at least 2,500 µs of conservative source-window margin at the CAP20 host write, calculated from the host-reply lower bound minus the measured reply-to-write delay. After the software commit, fresh Windows port enumeration found no ESP8266 CH340 endpoints, so no firmware was installed and no RF stimulus was issued; see the sanitized [availability receipt](../evidence/physical/esp8266-offset-placement-20261130/preflight-unavailable-1617z.json). Hosted qualification for the updated commit passed both `host-windows` and `firmware` jobs on [Actions run 46460641401](https://github.com/techrote/SDR8266/actions/runs/46460641401). The four-cell attribution gates, firmware images, current status and later physical disposition are linked from the [continuation handover](../research/continuation-handover-20261130.md) and [RX report](RX-PHYSICAL-TEST.md).
+
+## Matched Board A/C CAP20 code geometry — post-hoc
+
+The [code-geometry analysis](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json)
+validates all 56 CAP20 payloads, capture receipts, run-order hashes and 112
+source-status references from the matched Board A/C physical run. An independent
+[scalar verifier](../tools/verify_rawburst_code_geometry.py) reproduces all
+reported per-capture metrics and the 28 on/off pairs with zero numeric
+difference ([receipt](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry-verification.json)).
+The descriptive medians are circularity 0.858574 for Board A source-on (13/14
+defined records) vs 0.045766 source-off, and 0.458086 vs 0.034314 for Board C
+(14/14 active records defined). The registered source-attribution result
+remains **INCONCLUSIVE**; see the [method note](rawburst-code-geometry.md).

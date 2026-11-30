@@ -15,6 +15,130 @@ import numpy as np
 DEFAULT_LAGS = (1, 2, 4, 8, 16, 32, 64, 128)
 
 
+def summarize_code_geometry(iq: np.ndarray) -> dict[str, Any]:
+    """Describe the finite CAP20 component-code geometry without RF claims.
+
+    ``iq`` must contain values decoded with the repository's CAP20 convention
+    (I=A/512, Q=-B/512). Covariance is population covariance (division by N),
+    and the ellipse is the covariance ellipse in decoded I/Q coordinates.
+    Endpoint counts refer to the encoded signed 10-bit A and B values; they do
+    not by themselves show clipping or physical saturation.
+    """
+    values = np.asarray(iq, dtype=np.complex128)
+    if values.ndim != 1 or values.size == 0:
+        raise ValueError("CAP20 I/Q input must be a nonempty one-dimensional record")
+    if not np.all(np.isfinite(values.real)) or not np.all(np.isfinite(values.imag)):
+        raise ValueError("CAP20 I/Q input contains non-finite values")
+
+    a_scaled = values.real * 512.0
+    b_scaled = -values.imag * 512.0
+    a_rounded = np.rint(a_scaled)
+    b_rounded = np.rint(b_scaled)
+    quantization_tolerance = 1.0e-7
+    if (np.any(np.abs(a_scaled - a_rounded) > quantization_tolerance)
+            or np.any(np.abs(b_scaled - b_rounded) > quantization_tolerance)):
+        raise ValueError("CAP20 components must be exact normalized signed 10-bit codes")
+    if (np.any(a_rounded < -512) or np.any(a_rounded > 511)
+            or np.any(b_rounded < -512) or np.any(b_rounded > 511)):
+        raise ValueError("CAP20 component code is outside the signed 10-bit range")
+
+    a_codes = a_rounded.astype(np.int16)
+    b_codes = b_rounded.astype(np.int16)
+    # Use the decoded complex convention for the geometry. The B encoder sign
+    # is inverted by Q=-B/512, so its geometric coordinate is -B.
+    i_values = a_codes.astype(np.float64) / 512.0
+    q_values = -b_codes.astype(np.float64) / 512.0
+    mean_i = float(np.mean(i_values))
+    mean_q = float(np.mean(q_values))
+    centered_i = i_values - mean_i
+    centered_q = q_values - mean_q
+    variance_i = float(np.mean(centered_i * centered_i))
+    variance_q = float(np.mean(centered_q * centered_q))
+    covariance_iq = float(np.mean(centered_i * centered_q))
+    total_variance = variance_i + variance_q
+    anisotropy = math.hypot(variance_i - variance_q, 2.0 * covariance_iq)
+
+    eigenvalue_max = max(0.0, (total_variance + anisotropy) / 2.0)
+    eigenvalue_min = max(0.0, (total_variance - anisotropy) / 2.0)
+    eigenvalues = [eigenvalue_min, eigenvalue_max]
+    degeneracy_tolerance = 16.0 * np.finfo(np.float64).eps * max(
+        total_variance, np.finfo(np.float64).tiny
+    )
+
+    if total_variance == 0.0:
+        circularity: float | None = None
+        ellipse_ratio: float | None = None
+        ellipse_ratio_status = "undefined_zero_variance"
+        orientation_radians: float | None = None
+        orientation_status = "undefined_zero_variance"
+    else:
+        circularity = min(1.0, anisotropy / total_variance)
+        if eigenvalue_min == 0.0:
+            ellipse_ratio = None
+            ellipse_ratio_status = "infinite_rank_one"
+        else:
+            ellipse_ratio = float(eigenvalue_max / eigenvalue_min)
+            ellipse_ratio_status = "finite"
+        if anisotropy <= degeneracy_tolerance:
+            orientation_radians = None
+            orientation_status = "undefined_isotropic_covariance"
+        else:
+            orientation_radians = float(
+                0.5 * math.atan2(2.0 * covariance_iq, variance_i - variance_q)
+            )
+            orientation_status = "defined_modulo_pi"
+
+    count = int(values.size)
+    endpoint_counts = {
+        "minus_512": {
+            "A": int(np.count_nonzero(a_codes == -512)),
+            "B": int(np.count_nonzero(b_codes == -512)),
+        },
+        "plus_511": {
+            "A": int(np.count_nonzero(a_codes == 511)),
+            "B": int(np.count_nonzero(b_codes == 511)),
+        },
+    }
+    return {
+        "sample_count": count,
+        "encoded_component_code_occupancy": {
+            "A_distinct_code_count": int(np.unique(a_codes).size),
+            "A_min_code": int(np.min(a_codes)),
+            "A_max_code": int(np.max(a_codes)),
+            "B_distinct_code_count": int(np.unique(b_codes).size),
+            "B_min_code": int(np.min(b_codes)),
+            "B_max_code": int(np.max(b_codes)),
+            "signed_10_bit_endpoint_counts": endpoint_counts,
+            "endpoint_component_code_count": int(sum(
+                endpoint_counts[endpoint][component]
+                for endpoint in endpoint_counts for component in ("A", "B")
+            )),
+        },
+        "component_mean_normalized": {"I": mean_i, "Q": mean_q},
+        "component_covariance_normalized_squared": {
+            "II": variance_i,
+            "IQ": covariance_iq,
+            "QQ": variance_q,
+        },
+        "covariance_eigenvalues_normalized_squared_minor_major": eigenvalues,
+        "ellipse_eigenvalue_ratio_major_minor": ellipse_ratio,
+        "ellipse_ratio_status": ellipse_ratio_status,
+        "major_axis_orientation_radians_iq_modulo_pi": orientation_radians,
+        "orientation_status": orientation_status,
+        "complex_pseudocovariance_normalized_squared": {
+            "real": float(variance_i - variance_q),
+            "imag": float(2.0 * covariance_iq),
+            "magnitude": anisotropy,
+        },
+        "circularity_coefficient": circularity,
+        "scope": (
+            "Descriptive finite CAP20 code geometry only. Endpoint-code occupancy does not establish "
+            "clipping or physical saturation; covariance and circularity do not establish RF source "
+            "attribution, calibrated amplitude, sample rate, bandwidth, or physical I/Q semantics."
+        ),
+    }
+
+
 def estimate_multilag(iq: np.ndarray, lags: Iterable[int] = DEFAULT_LAGS) -> dict[str, Any]:
     """Return mean-removed complex autocorrelation estimates at several lags."""
     values = np.asarray(iq, dtype=np.complex128)

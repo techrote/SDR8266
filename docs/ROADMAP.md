@@ -502,3 +502,29 @@ The unrelated Pico W / ESP8285 hybrid remains out of the planned work, and its U
 Immediately before installation, Windows port metadata enumeration found no ESP8266 CH340 interface; it listed only two excluded S3 USB interfaces. No serial endpoint was opened, no firmware/status query or explicit reset/flash/capture/source command was sent, and no custom RF stimulus occurred. The offset-placement run remains **NOT-RUN** until Board A and Board B are freshly enumerated and positively identified. See the sanitized [availability receipt](../evidence/physical/esp8266-offset-placement-20261130/preflight-unavailable-1617z.json). The S3s and Pico/ESP8285 were not operated.
 
 Hosted qualification passed both `host-windows` and `firmware` jobs for commit `2ac5f6f` on [Actions run 46460641401](https://github.com/techrote/SDR8266/actions/runs/46460641401).
+
+## Post-availability CAP20 geometry continuation — 2026-11-30
+
+Fresh Windows serial metadata enumeration again found only COM16 and COM27,
+both `VID_303A&PID_1001` S3 interfaces; no ESP8266 CH340 interface was present.
+Neither excluded port was opened. The offset-placement experiment remains
+**NOT-RUN** pending fresh Board A/B identification; no receiver/source firmware
+or RF setting changed. The Pico W / ESP8285 is not planned in this batch and
+its USB cable remains free. The exact metadata-only enumeration is in the
+[16:48 availability receipt](../evidence/physical/esp8266-offset-placement-20261130/preflight-unavailable-1648z.json).
+
+Offline work added a CAP20 code-geometry summary and a hash-validating analyzer
+for the completed 56-capture Board A/C matched run. It reports encoded A/B code
+occupancy, component covariance, complex pseudocovariance, circularity and
+ellipse orientation/ratio. All 56 payloads and sidecars, run-order hashes and
+112 source-status references validate; 28 matched source-on/off pairs are
+complete. An independent standard-library scalar unpacker reproduced all
+per-capture fields with zero numeric difference. Board A active/off median
+circularities are 0.858574 (13/14 defined active records) / 0.045766; Board C
+is 0.458086 / 0.034314 (14/14 defined active records). Circularity was higher
+in 12/14 pairs per receiver, and no signed 10-bit endpoint code occurred. One
+Board A active record has zero centered variance. This is a post-hoc code-domain
+description; the registered phase-slope result remains **INCONCLUSIVE** and
+no source attribution or physical sample calibration follows. See the
+[method](rawburst-code-geometry.md), [analysis](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json)
+and [independent check](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry-verification.json).

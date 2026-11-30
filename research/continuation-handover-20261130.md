@@ -284,3 +284,39 @@ Focused offset-placement plan/runner tests passed 18/18 after audit hardening; t
 Immediately before firmware installation, read-only Windows port metadata enumeration found no ESP8266 CH340 endpoint; it listed only the two excluded S3 USB interfaces. Neither S3 serial endpoint was opened or operated. No ESP8266 firmware/status query, explicit reset, flash, capture, source command, or custom RF stimulus occurred in this check. The offset-placement physical run remains **NOT-RUN**, and the 15:40 Board A/B profiles are the last verified firmware state. The sanitized availability receipt is [here](../evidence/physical/esp8266-offset-placement-20261130/preflight-unavailable-1617z.json). Do not run or flash until fresh A/B CH340 endpoints appear and their firmware profiles are positively reidentified. Offline build, tests, and implementation are complete for this batch; the Pico cable remains free for the other agent.
 
 Hosted qualification for commit `2ac5f6f` passed both `host-windows` and `firmware` jobs on [Actions run 46460641401](https://github.com/techrote/SDR8266/actions/runs/46460641401). The PR remains open Draft/HOLD; no merge was attempted.
+
+## Offline CAP20 geometry continuation — 2026-11-30 16:48 UTC
+
+Current read-only Windows serial metadata enumeration again found only COM16
+and COM27 (`VID_303A&PID_1001`), both excluded S3 interfaces. No ESP8266 CH340
+was present, and neither S3 serial endpoint was opened. The latest sanitized
+receipt is [preflight-unavailable-1648z](../evidence/physical/esp8266-offset-placement-20261130/preflight-unavailable-1648z.json).
+No live firmware status query was possible; the last verified A/B profiles
+remain the earlier radio-off rawburst 0.1.3 / TX 0.1.18 profiles. Offset
+placement remains **NOT-RUN** pending fresh A/B identity. The Pico/ESP8285 is
+not planned; its USB cable remains free.
+
+Added `summarize_code_geometry`, a hash-validating 56-capture matched-run
+analyzer, and an independent standard-library scalar verifier. The analysis
+checks payload/receipt/run-order hashes, CAP20 CRC/count/guard/overrun/off-state
+flags, source-status references, and all 28 matched pairs. Full host suite:
+577 tests passed in 139.339 seconds. The independent verifier passed with zero
+numeric difference over all 56 captures and 28 pairs. See the [method](../docs/rawburst-code-geometry.md),
+[analysis](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json)
+and [verification receipt](../evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry-verification.json).
+
+Board A source-on/off median circularity is 0.858574 (13/14 active records
+defined) / 0.045766; Board C is 0.458086 / 0.034314 (14/14 active records
+defined). Circularity is higher in 12/14 pairs per receiver. One A active
+record has zero centered variance; no A/B endpoint codes occur. These are
+post-hoc code-domain descriptions and do not change the registered matched
+receiver **INCONCLUSIVE** result. No calibrated RF or sample-clock conclusion
+follows.
+
+Next executable physical step when fresh CH340 boards return: status-identify
+Board A and Board B by firmware/profile, install and readback-verify the pinned
+RX 0.1.6 / TX 0.1.20 images, recheck centered/radio-off/gate-off state, generate
+and commit the selector-aware preregistration, then run the existing bounded
+32-capture offset-placement controller with its 2,500 µs admission rule and
+restore both boards. Board C stays excluded from that run. If ESP8266 ports
+remain absent, continue offline work without operating COM16/COM27 or the Pico.

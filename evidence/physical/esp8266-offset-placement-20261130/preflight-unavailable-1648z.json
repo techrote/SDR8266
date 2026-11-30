@@ -1,0 +1,15 @@
+{
+  "schema": "sdr8266-esp8266-port-availability/1",
+  "created_utc": "2026-11-30T16:48:43Z",
+  "method": "Windows Win32_SerialPort metadata enumeration only; no serial endpoint opened",
+  "expected_esp8266_usb_bridge": "CH340 / VID_1A86&PID_7523",
+  "expected_bridge_count": 3,
+  "enumerated_expected_bridge_count": 0,
+  "enumerated_s3_interface_count": 2,
+  "excluded_s3_interfaces_opened_or_operated": false,
+  "firmware_status_queries_performed": false,
+  "explicit_reset_flash_capture_or_source_command_performed": false,
+  "custom_rf_stimulus_performed": false,
+  "physical_run_result": "NOT-RUN",
+  "reason": "Only the two excluded S3 USB interfaces were enumerated; no ESP8266 CH340 endpoint was present."
+}

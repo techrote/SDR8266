@@ -1,0 +1,17 @@
+{
+  "capture_count_verified": 56,
+  "claim_class": "INDEPENDENT-OFFLINE-VERIFICATION",
+  "created_utc": "2026-11-30T16:49:24+00:00",
+  "geometry_fields_verified_per_capture": 27,
+  "hardware_accessed": false,
+  "independent_decoder": "standard-library scalar LSB-first 20-bit unpacking; no NumPy or primary decoder imports",
+  "maximum_absolute_numeric_difference": 0.0,
+  "pair_count_verified": 28,
+  "registered_parent_result_preserved": "INCONCLUSIVE",
+  "report_file": "evidence/offline/esp8266-matched-rx-replication-20261130-code-geometry.json",
+  "report_sha256": "43DBEADFFF64AA89FB880E0FA0E16A9957527CAA830707027323F0AE0E530316",
+  "result": "PASS",
+  "schema": "sdr8266-rawburst-code-geometry-independent-verification/1",
+  "verifier_source": "tools/verify_rawburst_code_geometry.py",
+  "verifier_source_sha256": "B403BE8B1E0584BEA400587AE33298C2ABE9779D4CEEB5B33D8FD8675CF989D5"
+}
