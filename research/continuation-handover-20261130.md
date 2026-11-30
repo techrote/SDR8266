@@ -367,7 +367,7 @@ batch and update issue #1 and Draft/HOLD PR #16. When the boards return, first
 reidentify all three ESP8266 devices and confirm their off profiles; freeze the
 preregistration before any flashing or source event.
 
-## Active continuation — RAW32 verification and sub-cycle model review — 2026-11-30 18:48 UTC
+## Active continuation — RAW32 verification and sub-cycle model review — 2026-11-30 19:02 UTC
 
 Current batch is ESP8266-only. The latest metadata-only availability receipt is
 [`availability-unavailable-20261130T1848Z.json`](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1848Z.json): only excluded COM16/COM27 S3 interfaces (`303A:1001`) were enumerated; neither endpoint was opened. No CH340 ESP8266 interface appeared. Full PNP instance suffixes were not retained. Current live Board A/B/C firmware state is **UNVERIFIED**. Last status-only profiles remain the 17:21 receipts in the same batch folder: A rawburst 0.1.3 / 80 MHz / 115200, B TX 0.1.18 / 80 MHz, C rawburst 0.1.5 / 160 MHz / 460800; all then reported radio off.
@@ -384,4 +384,4 @@ The full local suite passes **612 tests**. Python compileall, direct analyzer he
 
 After the fixed-sentinel 0.1.7 batch is physically restored, the leading representation follow-up is a distinct rawburst 0.1.8 profile with allowlisted `0x5AA`/`0xA55` upper-bit prefill selection and trailer echo, followed by a balanced pattern × source-on/off screen. Do not change 0.1.7 while this prerequisite is incomplete. That later profile needs separate source/build/map hashes, command and analyzer schemas, synthetic tests and preregistration. It has not been implemented. The optional Pico W / ESP8285 is not planned; its USB cable remains free. No S3 work is in scope.
 
-Current delivery next: finish source/artifact review, record this update in the specimen guide and evidence indexes, then commit/push the coherent host/DSP/firmware batch. Poll hosted qualification and update issue #1 and existing PR #16 while preserving Draft/HOLD. No merge. When all three ESP8266s reappear, repeat status-only identity and off checks before preregistration, flash or any source event.
+Commit [`66f93ec`](https://github.com/techrote/SDR8266/commit/66f93ec12db76609c18bf66e0326d63599c35993) is pushed. Hosted qualification passed both jobs on [run 46490016075](https://github.com/techrote/SDR8266/actions/runs/46490016075). The campaign issue and PR are updated: [issue #1](https://github.com/techrote/SDR8266/issues/1#issuecomment-7288743329) and [PR #16](https://github.com/techrote/SDR8266/pull/16#issuecomment-7288743822). PR #16 remains Draft/HOLD; no merge. The next physical action is wait for fresh CH340 enumeration, reidentify all three ESP8266s, and confirm radio-off profiles before generating a preregistration or performing any flash/source event.

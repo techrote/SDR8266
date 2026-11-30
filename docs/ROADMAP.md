@@ -579,5 +579,15 @@ The next experiment candidate is a separate rawburst 0.1.8 two-pattern upper
 word prefill test, after fixed-sentinel 0.1.7 reaches physical restoration.
 Keep 0.1.7 unchanged. It needs its own command, trailer echo, preregistration,
 analysis, firmware/map receipts and tests. The Pico/ESP8285 is not scheduled;
-its cable remains available. Hosted CI, commit/push and GitHub issue/PR updates
-are pending this final review.
+its cable remains available.
+
+## Publication and hosted qualification — 2026-11-30 19:02 UTC
+
+Implementation commit [`66f93ec`](https://github.com/techrote/SDR8266/commit/66f93ec12db76609c18bf66e0326d63599c35993)
+is pushed to `campaign/initial-implementation`. Hosted qualification passed
+both `host-windows` and `firmware` on
+[run 46490016075](https://github.com/techrote/SDR8266/actions/runs/46490016075).
+The principal issue and existing Draft/HOLD PR have been updated:
+[issue #1 continuation](https://github.com/techrote/SDR8266/issues/1#issuecomment-7288743329)
+and [PR #16 continuation](https://github.com/techrote/SDR8266/pull/16#issuecomment-7288743822).
+PR #16 remains open and Draft/HOLD; there was no merge.

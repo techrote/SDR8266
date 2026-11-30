@@ -1047,3 +1047,10 @@ RAW32 physical batch remains **NOT-RUN**: the 18:48 UTC metadata receipt lists
 only excluded COM16/COM27 S3 interfaces and no ESP8266 CH340 bridge; neither
 port was opened. See the sanitized
 [availability receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1848Z.json).
+
+Hosted qualification for implementation commit
+[`66f93ec`](https://github.com/techrote/SDR8266/commit/66f93ec12db76609c18bf66e0326d63599c35993)
+passed both `host-windows` and `firmware` on
+[Actions run 46490016075](https://github.com/techrote/SDR8266/actions/runs/46490016075).
+The result was recorded on [mission issue #1](https://github.com/techrote/SDR8266/issues/1#issuecomment-7288743329)
+and [Draft/HOLD PR #16](https://github.com/techrote/SDR8266/pull/16#issuecomment-7288743822).
