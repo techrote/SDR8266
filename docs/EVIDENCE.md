@@ -470,3 +470,20 @@ still **INCONCLUSIVE**. See the [preregistration](../evidence/physical/rx/rawbur
 [run and captures](../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z),
 [analysis](../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z/scan-analysis.json)
 and [postflight status](../evidence/physical/rx/board-a-post-highcount-repeat-20261130T0117Z.json).
+
+## Independent ESP8266 receiver-unit cadence replication — 2026-11-30
+
+The third ESP8266, Board C / COM12, independently reproduced the focused
+rawburst 0.1.3 finite CAP20 counter slope against the same Board B / COM24 TX
+0.1.18 source. All 25 captures and all 25 TX stop checks passed. The analyzer
+verified 51 run artifacts and reports slope 2.00390625 CCOUNT cycles/requested
+word, R² 0.9999631, and zero variation in per-block slopes. A radio-off
+101-query calibration measured Board C CCOUNT at 80.001892 MHz, about 6 ppm
+above Board A. These results strengthen board-to-board reproducibility of the
+finite control/capture path; they still do not measure RF sample cadence.
+
+- [Preregistered Board C method](../evidence/physical/rx/rawburst-cadence-board-c-independent-preregistration-20261130.json)
+- [Raw captures and hash manifest](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z)
+- [Analysis](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json)
+- [Board C CCOUNT calibration](../evidence/physical/rx/board-c-rawburst-ccount-calibration-20261130T0144Z.json)
+- [Board C restoration/postflight](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json)

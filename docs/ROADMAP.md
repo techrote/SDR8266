@@ -222,3 +222,24 @@ Do not pool these sessions. Next, keep issue #3 scoped to diagnosing E4/rawburst
 The new [preregistered matrix](../evidence/physical/link/ask-profile-matrix-preregistration-20261129T2210Z.json) completed nine balanced low-power fixed-profile source schedules and 18 matched finite captures. All capture hashes/framing/replays and bounded TX shutdown checks passed. E4 decoded 9/9 active fixed frames (3/3 for each of three immutable profiles); all nine radio-off controls and all nine CF32 magnitude decodes were negative. The separate [replay analysis](../evidence/physical/link/ask-profile-matrix-20261129T2210Z.analysis.json) verifies the result from retained data.
 
 This is a PASS for the exact within-session E4 matrix, not a resolution of the preceding 0/3 same-firmware session; across-session repeatability remains **INCONCLUSIVE**. Issue #3 should now record placement, orientation and session timing alongside any repeat before diagnosing receiver firmware. Issue #6 has one bounded fixed-frame link matrix but no general payload or continuous-link qualification. Both ESP8266 radios were reidentified off at completion ([A](../evidence/physical/rx/board-a-post-profile-matrix-20261129221847Z.json), [B](../evidence/physical/tx/board-b-post-profile-matrix-20261129221847Z.json)).
+
+## Independent receiver-board cadence replication — 2026-11-30 01:45 UTC
+
+Board C / COM12 was identified as ESP8266EX / 4 MiB / 26 MHz crystal / CH340,
+then flashed with verified rawburst 0.1.3. The prospective randomized 25-
+capture experiment used Board B / COM24 as the same bounded low-power channel-1
+source. All captures, integrity guards, 25 TX_STOPPED checks and receiver
+radio-off checks passed. The preregistered slope was 2.00390625 CCOUNT cycles
+per requested word (R²=0.9999631), exactly matching the two independent Board
+A scans and their per-count medians.
+
+A radio-off Board C CCOUNT calibration estimated 80.001892 MHz (101/101
+samples, R²=0.9999999993, −12.76 ppm half-fit difference), 6.06 ppm above the
+Board A calibration. This calibrates the CPU counter, not the RF sample clock.
+The nominal source budget passed conditionally; direct gate state at the actual
+capture instant and host/USB queue delay remain unavailable. Absolute RF
+sample rate remains **INCONCLUSIVE**. COM12 was restored to verified TX 0.1.16;
+fresh status probes confirm Boards A, B and C are radio-off. See the [RX
+physical report](RX-PHYSICAL-TEST.md#independent-rawburst-receiver-board-replication--2026-11-30-0145-utc),
+[analysis](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json)
+and [restoration receipt](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json).

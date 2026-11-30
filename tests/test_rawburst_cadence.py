@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,16 @@ from run_rawburst_cadence_scan import (  # noqa: E402
 
 
 class RawBurstCadenceTests(unittest.TestCase):
+    def test_board_c_alias_is_available_in_status_and_clock_tools(self) -> None:
+        for script in ("rawburst_info.py", "calibrate_rawburst_ccount.py"):
+            with self.subTest(script=script):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "tools" / script), "--help"],
+                    cwd=ROOT, capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("{A,B,C}", result.stdout)
+
     def test_linear_fit_reports_exact_slope_and_intercept(self) -> None:
         fit = linear_fit([128, 256, 512, 1024], [1256, 1512, 2024, 3048])
         self.assertAlmostEqual(fit["slope"], 2.0)

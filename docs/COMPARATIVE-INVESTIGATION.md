@@ -76,3 +76,20 @@ The source-linked [ESP-SDR investigation](../research/esp32s3-sdr-prior-art-2026
 The raw upstream image is not admissible as-is: `app_main()` initializes NVS and Wi-Fi, enters NULL mode, enables promiscuous reception, tunes channel 1 and prepares RX at startup. Future S3 work must add explicit radio-off startup and bounded operator admission before any install. The WiDAC image remains the known safe baseline.
 
 Separately, both restored S3 boards passed a radio-off FIR benchmark against the ESP8266 reference. The results establish a narrow workload comparison only; S3 float benefited more than Q15 from the target FPU, while whole-runtime memory figures remain incomparable. The [physical receipt](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json), [restore checks](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/restore-verification.json), [S3 benchmark specimen](../specimens/s3-dspbench/README.md), and [specimen journal](../research/additional-specimens-20261129.md) retain the method and exact output.
+
+## Independent ESP8266 receiver-unit replication — 2026-11-30
+
+The newly connected ESP8266 Board C / COM12 reproduced Board A's focused
+rawburst 0.1.3 finite-capture counter slope with the same Board B / COM24
+source. Each board's 25-capture randomized scan passed the same preregistered
+gates and produced 2.00390625 CCOUNT cycles per requested word, R²=0.9999631,
+and identical per-count medians. Board C's separate radio-off CCOUNT
+calibration was 80.001892 MHz; Board A's was 80.001407 MHz, a 6.06 ppm
+difference. This rules out a meaningful measured CPU-clock offset as an
+explanation for the matching slopes. Since both receivers use the same
+firmware and host path, the agreement is evidence for repeatability of the
+finite capture-control cadence, not independent validation of the undocumented
+RF acquisition clock or sample rate. The [Board C run](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json),
+[clock calibration](../evidence/physical/rx/board-c-rawburst-ccount-calibration-20261130T0144Z.json),
+and [restoration receipt](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json)
+retain the evidence.

@@ -74,5 +74,3 @@ def run() -> dict[str, object]:
         "error_rms_micro_lsb": int(rms_error_lsb * 1_000_000.0 + 0.5),
         "error_peak_micro_lsb": int(peak_error_lsb * 1_000_000.0 + 0.5),
     }
-
-\n

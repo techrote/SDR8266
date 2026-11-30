@@ -680,3 +680,61 @@ are retained in the [repeat run directory](../evidence/physical/rx/rawburst-cade
 with its [preregistration](../evidence/physical/rx/rawburst-cadence-high-count-repeat-preregistration-20261130.json),
 [Board A postflight](../evidence/physical/rx/board-a-post-highcount-repeat-20261130T0117Z.json)
 and [Board B postflight](../evidence/physical/tx/board-b-post-highcount-repeat-20261130T0117Z.json).
+
+## Independent rawburst receiver-board replication — 2026-11-30 01:45 UTC
+
+The added ESP8266 Board C / COM12 was independently identified as ESP8266EX,
+26 MHz crystal, 4 MiB flash and CH340 bridge. Its prior TX 0.1.16 INFO status
+reported radio, Wi-Fi and tone gate off. TX 0.1.16 does not implement the
+`TX GATE?` status command (`ERR UNKNOWN_COMMAND`); the independent source Board B
+/ COM24 is TX 0.1.18 and returned an all-zero inactive gate response. Board A
+/ COM21 remained rawburst 0.1.3 and radio off.
+
+The new Board C schedule was committed before the experiment with seed
+`20261130`, the same five counts, five randomized blocks, source profile and
+acceptance gates as the earlier focused repeat. COM12 was flashed with the
+verified 284,304-byte rawburst 0.1.3 image (SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`). Its
+postflash status reported ESP8266EX / 4 MiB / 80 MHz, `map_safe=true` and radio
+off.
+
+All **25/25** finite CAP20 captures passed count, CRC, exact length, payload
+hash, sentinel/guard and receiver radio-off checks; all **25/25** bounded
+source schedules passed TX_STOPPED shutdown checks. The hash-verifying
+analyzer checked 51 run artifacts. The preregistered finite timing gate
+**PASS**ed with a 2.00390625 CCOUNT-cycle/requested-word slope (95% normal
+interval 1.998929–2.008883), R²=0.9999631, 0.263% maximum group-median
+residual, strictly increasing medians and zero block-slope CV. Per-count
+medians were again 2,436 / 2,958 / 3,462 / 3,984 / 4,488 cycles, exactly
+matching both Board A high-count runs.
+
+Board C's independent radio-off calibration used 101/101 timed CCOUNT queries
+and estimated **80.001892 MHz** (R²=0.9999999993; first/second-half difference
+−12.76 ppm; median RTT 5.06 ms). This is 6.06 ppm above Board A's measured
+80.001407 MHz. The CPU-clock calibration supports comparing the CCOUNT timing
+results; it does not calibrate the raw RF acquisition clock. The absolute
+sample rate therefore remains **INCONCLUSIVE**. The live source-gate admission
+passed and the nominal 80 MHz budget is **PASS_CONDITIONAL** (minimum estimated
+margin 22.067 ms through observed DONE); gate state at the internal acquisition
+instant and host/USB output-queue delay remain unavailable.
+
+COM12 was restored with esptool verification to the known TX 0.1.16 image
+(SHA-256 `5EC14E3C03B3745C8FFF81F26B3EFCBF390B3797CAA23899C06C82DF83C69B34`).
+Fresh Board A / COM21, Board B / COM24 and Board C / COM12 status receipts all
+pass with radio off. The evidence consists of the
+[pre-registration](../evidence/physical/rx/rawburst-cadence-board-c-independent-preregistration-20261130.json),
+[raw run and captures](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z),
+[analysis](../evidence/physical/rx/rawburst-cadence-board-c-independent-20261130T0145Z/scan-analysis.json),
+[preflight](../evidence/physical/rx/board-c-pre-independent-cadence-20261130.json),
+[postflash receiver status](../evidence/physical/rx/board-c-rawburst013-postflash-20261130T0143Z.json),
+[Board C CCOUNT pre-registration](../evidence/physical/rx/rawburst-ccount-board-c-preregistration-20261130.json),
+[CCOUNT calibration](../evidence/physical/rx/board-c-rawburst-ccount-calibration-20261130T0144Z.json),
+[flash log](../evidence/physical/rx/board-c-flash-rawburst013-20261130T0142Z.log),
+[restore log](../evidence/physical/rx/board-c-restore-tx0116-20261130T0145Z.log),
+and [postflight/restoration receipt](../evidence/physical/rx/board-c-post-independent-cadence-20261130T0145Z.json).
+
+This is an independent receiver-unit replication on a second board, with the
+same source board and host. It qualifies only finite CAP20 transport and the
+measured CPU-cycle scaling in the tested count range. It does not qualify
+continuous capture, calibrated RF rate/frequency/amplitude, sensitivity,
+bandwidth, spectrum or regulatory compliance.
