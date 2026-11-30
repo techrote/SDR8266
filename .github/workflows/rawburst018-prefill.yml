@@ -1,0 +1,53 @@
+name: SDR8266 rawburst 0.1.8 prefill qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install host dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile and test rawburst 0.1.8 tooling
+        run: |
+          python -m compileall -q python tools tests
+          python -m unittest tests.test_rawburst018 tests.test_rawburst018_analysis tests.test_rawburst018_workflows -v
+
+  firmware-esp8266:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Install pinned build frontends
+        run: python -m pip install -r requirements-build.txt
+      - name: Build isolated rawburst 0.1.8 selector/readback target
+        working-directory: specimens/rawburst018
+        run: pio run
+      - name: Qualify capture-buffer placement and linked guards
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst018/.pio/build/rawburst018080raw32/firmware.elf --output evidence/build/rawburst-memory-map-0.1.8-raw32.json
+      - name: Validate image and write build receipt
+        run: python tools/build_rawburst018_receipt.py --binary-dir dist/rawburst-0.1.8-prefill --receipt evidence/build/rx-rawburst-raw32-prefill-0.1.8.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdr8266-rawburst018-prefill-${{ github.sha }}
+          path: |
+            dist/rawburst-0.1.8-prefill/
+            evidence/build/rawburst-memory-map-0.1.8-raw32.json
+            evidence/build/rx-rawburst-raw32-prefill-0.1.8.json
+          if-no-files-found: error
+          retention-days: 30

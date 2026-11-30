@@ -675,6 +675,67 @@ The separate restoration step is required before declaring session closure.
 At the current handover, no ESP8266 CH340 interface was present in Windows
 metadata enumeration, so installation and acquisition remain **NOT-RUN**.
 
+## RAW32 prefill-selection screen — 0.1.8
+
+The isolated `specimens/rawburst018` target adds two exact RAW32 prefill tokens,
+`5AA` and `A55`, trailer echo, and a full 2,048-word readback/CRC before each
+capture is armed. A mismatch requests radio-off and fails the capture before
+the source gate. It leaves the committed 0.1.7 image and parser unchanged.
+
+The 32-capture physical design crosses receiver A/C, selected prefill, and
+Board B source-off/bounded-active state in four randomized blocks. Each
+receiver/prefill pair contains adjacent source-off and one explicit 30 ms
+Board B event, with pair order counterbalanced. Four blocks are screening
+replicates; words inside a capture are not treated as independent trials.
+Integrity, source state, and the opaque upper-word pattern score are separate
+gates. Source-on/off histogram distance is descriptive only; this screen does
+not qualify source attribution or interpret the upper bits as ADC/IQ data.
+
+Build and qualify the isolated image with:
+
+```powershell
+.venv\Scripts\pio.exe run -d specimens\rawburst018
+.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
+  --elf specimens\rawburst018\.pio\build\rawburst018080raw32\firmware.elf `
+  --output evidence\build\rawburst-memory-map-0.1.8-raw32.json
+.venv\Scripts\python.exe tools\build_rawburst018_receipt.py
+```
+
+The exact image, build receipt and map receipt are frozen into the
+[`0.1.8 preregistration`](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
+along with fresh A/B/C CH340 fingerprints and the 32-entry schedule. Commit
+and push that file before installing or starting any source event. The
+identity-gated installer flashes A then C and verifies complete flash
+readback. The run can then be performed and closed with:
+
+```powershell
+$batch = "evidence\physical\rawburst-0.1.8-prefill-screen-20261130"
+$plan = "$batch\preregistration.json"
+$install = "$batch\installation.json"
+$run = "$batch\run-001"
+.venv\Scripts\python.exe tools\install_rawburst018_prefill_receivers.py `
+  --preregistration $plan --output $install
+.venv\Scripts\python.exe tools\run_rawburst018_prefill_screen.py `
+  --preregistration $plan --installation-receipt $install --output-dir $run
+.venv\Scripts\python.exe tools\analyze_rawburst018_prefill_screen.py `
+  --preregistration $plan --run-order "$run\run-order.json" `
+  --output "$run\analysis.json"
+.venv\Scripts\python.exe tools\restore_rawburst018_prefill_receivers.py `
+  --preregistration $plan --installation-receipt $install `
+  --run-order "$run\run-order.json" --output "$batch\restoration.json"
+.venv\Scripts\python.exe tools\verify_rawburst018_prefill_restoration.py `
+  --preregistration $plan --installation-receipt $install `
+  --run-order "$run\run-order.json" `
+  --restoration-receipt "$batch\restoration.json" `
+  --output "$batch\restoration-verification.json"
+```
+
+The runner stops at the first identity, prefill-readback, capture-integrity or
+source-stop failure, preserves partial evidence and closes all three boards
+radio-off. Restore A to rawburst 0.1.3 / 80 MHz / 115200 and C to rawburst
+0.1.5 / 160 MHz / 460800 with exact write/readback hashes. The final
+verification binds the run-order, restoration and all three safe-off states.
+
 ## Offline sub-cycle model review
 
 The existing 24-record CAP20 RX-LO screen can be reanalyzed with the
