@@ -508,3 +508,20 @@ not the undocumented RF ADC/sample clock. Absolute RF sample rate remains
 - [Board C normalized comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json)
 - [160 MHz firmware image and build receipt](../dist/rawburst-0.1.4/sdr8266-rx-rawburst-160-0.1.4.bin)
 - [Board A restored / Board C retained status](../evidence/physical/rx/board-a-post-restore-rawburst013-20261130T0227Z.json), [Board C status](../evidence/physical/rx/board-c-rawburst160-postflight-20261130T0221Z.json)
+
+## Auxiliary ESP32-S3 receive and transport exploration — 2026-11-30
+
+COM16 and COM27 independently ran the bounded receive-only ESP-SDR adaptation.
+Both were returned to the known WiDAC app and verified radio-uninitialized.
+Finite CAP20 and sparse-spectrum acquisition worked; gap-free host IQS was
+measured at 8-bit complex / 125 ksample/s on both boards (~244 kB/s payload).
+At 250 ksample/s the stream had sample-index gaps, and 2–8 Mbaud virtual-COM
+settings did not raise the framed throughput ceiling. No calibrated stimulus
+was available; absolute RF response remains NOT-RUN.
+
+- [Specimen research journal](../research/esp32s3-sdr-rabbit-holes-20261130.md)
+- [Safe receive specimen, pinned source patch and reproduction instructions](../specimens/s3-rabbit-hole/README.md)
+- [COM16 capture and stream receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com16/com16-experiment.json)
+- [COM16 gap-free 8-bit / 125 ksample/s receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/rate-sweep/com16-iqs-baud2000000-experiment.json)
+- [COM27 independent stream receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27/com27-iqs-baud2000000-experiment.json)
+- [COM16 restored status](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com16-post-restoration-status.json) · [COM27 restored status](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-post-restoration-status.json)

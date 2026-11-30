@@ -1,0 +1,52 @@
+
+C:\cyd-diviner\s3-rabbit-hole-build-4m\esp_sdr.elf:     file format elf32-xtensa-le
+
+
+Disassembly of section .iram0.vectors:
+
+Disassembly of section .iram0.text:
+
+Disassembly of section .flash.text:
+
+4200aa88 <app_main>:
+4200aa88:	006136        	entry	a1, 48
+4200aa8b:	d84fa1        	l32r	a10, 42000bc8 <_stext+0xba8> (3c0884f0 <_flash_rodata_start+0x83d0>)
+4200aa8e:	0b0c      	movi.n	a11, 0
+4200aa90:	6a9465        	call8	420753d8 <esp_log_level_set>
+4200aa93:	d84e81        	l32r	a8, 42000bcc <_stext+0xbac> (3c08b7d0 <s_vfs_null_dir+0x40>)
+4200aa96:	01ad      	mov.n	a10, a1
+4200aa98:	0898      	l32i.n	a9, a8, 0
+4200aa9a:	1888      	l32i.n	a8, a8, 4
+4200aa9c:	0199      	s32i.n	a9, a1, 0
+4200aa9e:	1189      	s32i.n	a8, a1, 4
+4200aaa0:	fd9025        	call8	420083a4 <usb_serial_jtag_driver_install>
+4200aaa3:	0a9c      	beqz.n	a10, 4200aab7 <app_main+0x2f>
+4200aaa5:	d84ae1        	l32r	a14, 42000bd0 <_stext+0xbb0> (3c085084 <_flash_rodata_start+0x4f64>)
+4200aaa8:	d84bd1        	l32r	a13, 42000bd4 <_stext+0xbb4> (3c08b7d8 <__func__$1>)
+4200aaab:	d84bb1        	l32r	a11, 42000bd8 <_stext+0xbb8> (3c0850ac <_flash_rodata_start+0x4f8c>)
+4200aaae:	4fa2c2        	movi	a12, 0x24f
+4200aab1:	d84d81        	l32r	a8, 42000be8 <_stext+0xbc8> (4037ebd8 <_esp_error_check_failed>)
+4200aab4:	0008e0        	callx8	a8
+4200aab7:	6763e5        	call8	420720f4 <esp_event_loop_create_default>
+4200aaba:	011a16        	beqz	a10, 4200aacf <app_main+0x47>
+4200aabd:	d847e1        	l32r	a14, 42000bdc <_stext+0xbbc> (3c0850d0 <_flash_rodata_start+0x4fb0>)
+4200aac0:	d845d1        	l32r	a13, 42000bd4 <_stext+0xbb4> (3c08b7d8 <__func__$1>)
+4200aac3:	d845b1        	l32r	a11, 42000bd8 <_stext+0xbb8> (3c0850ac <_flash_rodata_start+0x4f8c>)
+4200aac6:	50a2c2        	movi	a12, 0x250
+4200aac9:	d84781        	l32r	a8, 42000be8 <_stext+0xbc8> (4037ebd8 <_esp_error_check_failed>)
+4200aacc:	0008e0        	callx8	a8
+4200aacf:	64a0a2        	movi	a10, 100
+4200aad2:	fd7b25        	call8	42008284 <usb_serial_jtag_wait_tx_done>
+4200aad5:	fd82e5        	call8	42008304 <usb_serial_jtag_driver_uninstall>
+4200aad8:	011a16        	beqz	a10, 4200aaed <app_main+0x65>
+4200aadb:	d841e1        	l32r	a14, 42000be0 <_stext+0xbc0> (3c0850f0 <_flash_rodata_start+0x4fd0>)
+4200aade:	d83dd1        	l32r	a13, 42000bd4 <_stext+0xbb4> (3c08b7d8 <__func__$1>)
+4200aae1:	d83db1        	l32r	a11, 42000bd8 <_stext+0xbb8> (3c0850ac <_flash_rodata_start+0x4f8c>)
+4200aae4:	52a2c2        	movi	a12, 0x252
+4200aae7:	d84081        	l32r	a8, 42000be8 <_stext+0xbc8> (4037ebd8 <_esp_error_check_failed>)
+4200aaea:	0008e0        	callx8	a8
+4200aaed:	0000e5        	call8	4200aafc <burst_serial_init>
+4200aaf0:	00b025        	call8	4200b5f4 <ring_capture_init>
+4200aaf3:	d83ca1        	l32r	a10, 42000be4 <_stext+0xbc4> (4200a2a8 <handle_command>)
+4200aaf6:	003325        	call8	4200ae28 <burst_serial_serve>
+4200aaf9:	f01d      	retw.n

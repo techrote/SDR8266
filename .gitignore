@@ -104,6 +104,9 @@ captures-local/
 *.flashdump
 *.pcap
 *.pcapng
+# Auxiliary S3 build inputs and board-specific recovery image
+specimens/s3-rabbit-hole/firmware/
+specimens/s3-rabbit-hole/artifacts/restore/s3-metal-snapshot-app.bin
 # Local IDE/OS
 .vscode/
 .idea/

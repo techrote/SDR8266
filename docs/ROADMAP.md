@@ -257,3 +257,19 @@ retains rawburst 0.1.4 / 160 MHz, and Board B's TX source reports radio and
 gate off. The full evidence is in the [RX physical report](RX-PHYSICAL-TEST.md#matched-80160-mhz-finite-done-cadence-experiment--2026-11-30),
 [Board A comparison](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z/clock-scaling-comparison.json)
 and [Board C comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json).
+
+## Auxiliary ESP32-S3 receive exploration — 2026-11-30
+
+The two owner-confirmed S3 boards ran the pinned ESP-SDR receive path with
+radio-off startup and bounded operator-triggered captures. Gap-free USB IQS
+was measured at 8-bit complex / 125 ksample/s on both; 250 ksample/s produced
+gaps and higher virtual-COM baud settings did not raise the ~251 kB/s framed
+ceiling. CAP20 and sparse-spectrum modes are distinct products. Both boards
+were restored to the known WiDAC application with radio uninitialized. See
+the [comparative record](COMPARATIVE-INVESTIGATION.md#esp32-s3-receive-and-native-usb-transport--2026-11-30)
+and [specimen journal](../research/esp32s3-sdr-rabbit-holes-20261130.md).
+
+The useful next cross-family experiment is a matched receive-only S3 capture
+with a bounded ESP8266 reference source and explicit source-off controls. Keep
+all level and frequency interpretation relative until a calibrated RF
+reference is available.

@@ -114,3 +114,28 @@ B's TX 0.1.18 source also reports radio off and a zero gate after the runs.
 See the detailed [physical RX record](RX-PHYSICAL-TEST.md#matched-80160-mhz-finite-done-cadence-experiment--2026-11-30),
 [Board A comparison](../evidence/physical/rx/rawburst-cadence-board-a-160mhz-20261130T0225Z/clock-scaling-comparison.json)
 and [Board C comparison](../evidence/physical/rx/rawburst-cadence-board-c-160mhz-20261130T0219Z/clock-scaling-comparison.json).
+
+## ESP32-S3 receive and native USB transport — 2026-11-30
+
+The [receive-only ESP-SDR adaptation](../specimens/s3-rabbit-hole/README.md)
+was exercised on the two owner-confirmed S3 boards, COM16 and COM27, then both
+were restored to the known WiDAC app with radio initialization disabled. COM16
+completed a 4,096-pair nominal 16 MS/s finite snapshot and a 1.0005-second
+continuous acquisition that emitted 52 sparse, gap-free spectrum frames while
+abandoning 3,732 FFT windows. Those products do not represent continuous host
+IQ delivery.
+
+The indexed IQS stream was gap-free on both boards at 8-bit complex / 125
+ksample/s for 1.5 seconds (187,595 and 187,594 pairs, respectively), with about
+244 kB/s payload goodput and no sequence, CRC, index, or device-drop errors.
+At 250 ksample/s, indexed gaps appeared; changing the virtual COM rate from
+2 to 8 Mbaud did not improve the measured ~251 kB/s framed ceiling. No known
+RF stimulus was available, so this characterizes acquisition and host delivery,
+not receiver sensitivity or absolute RF levels. The second-core worker's live
+use is code-inferred because the receipt exposes no worker-state flag.
+
+The [research journal](../research/esp32s3-sdr-rabbit-holes-20261130.md) and
+[physical evidence](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/)
+record failed high-rate continuity and NVS/linker experiments as well as the
+working safe-off adaptation. The next comparative experiment can use an
+ESP8266 as a bounded reference source; no S3 TX command was added or used.

@@ -1,2 +1,4 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text
+# This is a unified-diff artifact; blank hunk lines are data, not source edits.
+specimens/s3-rabbit-hole/patches/safe-rx-adaptation.patch whitespace=-blank-at-eol

@@ -1,0 +1,14 @@
+esptool.py v4.12.0
+File size: 661968 (bytes)
+Image version: 1
+Entry point: 403754b8
+6 segments
+
+Segment 1: len 0x14fe8 load 0x3c080020 file_offs 0x00000018 [DROM]
+Segment 2: len 0x0413c load 0x3fc97400 file_offs 0x00015008 [BYTE_ACCESSIBLE,MEM_INTERNAL,DRAM]
+Segment 3: len 0x06ec4 load 0x40374000 file_offs 0x0001914c [MEM_INTERNAL,IRAM]
+Segment 4: len 0x75514 load 0x42000020 file_offs 0x00020018 [IROM]
+Segment 5: len 0x0c448 load 0x4037aec4 file_offs 0x00095534 [MEM_INTERNAL,IRAM]
+Segment 6: len 0x00020 load 0x50000000 file_offs 0x000a1984 [RTC_DATA]
+Checksum: 02 (valid)
+Validation Hash: 60bb58fd4c4705698822fa36e14c46f6b7afc3d4c96465c18defcf88495a3e48 (valid)

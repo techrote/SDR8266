@@ -1,0 +1,329 @@
+diff --git a/main/common/burst_gain.h b/main/common/burst_gain.h
+index 58b5530..989ce64 100644
+--- a/main/common/burst_gain.h
++++ b/main/common/burst_gain.h
+@@ -87,10 +87,11 @@ static void gain_apply(void) {
+     force_rx_gain(manual, gain_code, 0);
+ #endif
+ }
+-#if CONFIG_IDF_TARGET_ESP32S3
++#if CONFIG_IDF_TARGET_ESP32S3 && !defined(ESP_SDR_RECEIVE_ONLY)
+ /* S3 gain changes refresh stale calibration and verify the latched gain. */
+ static void gain_reconfigure(void);
+ #endif
++#if !defined(ESP_SDR_RECEIVE_ONLY)
+ static bool gain_command(const char *line) {
+     unsigned code;
+     char extra;
+@@ -124,3 +125,4 @@ static bool gain_command(const char *line) {
+     reply("OK\n");
+     return true;
+ }
++#endif
+diff --git a/main/targets/esp32s3/receiver.c b/main/targets/esp32s3/receiver.c
+index 6b042aa..0d7bfdb 100644
+--- a/main/targets/esp32s3/receiver.c
++++ b/main/targets/esp32s3/receiver.c
+@@ -27,6 +27,7 @@
+ #include "rx_lo.h"
+ #include "esp_rom_sys.h"
+ #include "ring_capture.h"
++#include "esp_system.h"
+ 
+ /* Vendor S3 adctrig uses the 64 KiB aperture at 0x3fcd0000 (MAC_DUMP_USAGE=4).
+  * The continuous ring also uses the two banks below it. Keep all three, in
+@@ -71,6 +72,13 @@ static bool frequency_valid(unsigned mhz) {
+ }
+ static unsigned frequency_mhz = 2412;
+ static bool rx_ready;
++/* The stock ESP-SDR image starts Wi-Fi/PHY reception in app_main().  This
++ * specimen keeps the receiver off until one explicitly prefixed, bounded RX
++ * command arrives, then stops Wi-Fi before returning to the command loop. */
++static bool rx_wifi_initialized;
++static bool rx_wifi_started;
++static int rx_init_stage;
++static esp_err_t rx_init_error;
+ #ifdef S3_RF_PROBE
+ static unsigned rx_clock = 0;
+ static unsigned rx_source, rx_mode, rx_flag, rx_wide, rx_prep = 3, rx_pack, rx_agc;
+@@ -106,8 +114,8 @@ int cmd_parse(char *cmd, char *name, int *argc, char **argv) {
+ static void reply(const char *s) {
+     (void)send_bytes(s, strlen(s));
+ }
++#define ESP_SDR_RECEIVE_ONLY 1
+ #include "burst_gain.h"
+-#include "burst_limits.h"
+ 
+ static void prepare_rx(void) {
+     if (rx_ready && !rx_recalibration_stale()) {
+@@ -136,6 +144,91 @@ static void prepare_rx(void) {
+     gain_apply();
+     rx_ready = true;
+ }
++
++static bool rx_radio_stop(void);
++
++static bool rx_radio_start(void) {
++    if (rx_wifi_initialized || rx_wifi_started) return false;
++    rx_init_stage = 1;
++    rx_init_error = ESP_OK;
++    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
++    /* This capture profile uses no stored Wi-Fi configuration. Disable the
++     * driver's NVS dependency rather than initializing or mutating NVS. */
++    cfg.nvs_enable = 0;
++    rx_init_stage = 2;
++    esp_err_t err = esp_wifi_init(&cfg);
++    if (err != ESP_OK) {
++        rx_init_error = err;
++        return false;
++    }
++    rx_wifi_initialized = true;
++    rx_init_stage = 3;
++    if ((err = esp_wifi_set_storage(WIFI_STORAGE_RAM)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 4;
++    if ((err = esp_wifi_set_mode(WIFI_MODE_NULL)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 5;
++    if ((err = esp_wifi_start()) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_wifi_started = true;
++    rx_init_stage = 6;
++    if ((err = esp_wifi_set_ps(WIFI_PS_NONE)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 7;
++    if ((err = esp_wifi_set_promiscuous(true)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 8;
++    if ((err = esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE)) != ESP_OK) {
++        rx_init_error = err;
++        (void)rx_radio_stop();
++        return false;
++    }
++    rx_init_stage = 9;
++    prepare_rx();
++    rx_init_stage = 0;
++    rx_init_error = ESP_OK;
++    return rx_ready;
++}
++
++static bool rx_radio_stop(void) {
++    bool ok = true;
++    if (rx_wifi_started) {
++        /* This API only stops the PHY's test-tone generator; no TX command is
++         * present in this adapted command surface. */
++        phy_stop_tx_tone(1);
++        phy_pbus_xpd_tx_off();
++        if (esp_wifi_set_promiscuous(false) != ESP_OK) ok = false;
++        if (esp_wifi_stop() != ESP_OK) ok = false;
++    }
++    if (rx_wifi_initialized && esp_wifi_deinit() != ESP_OK) ok = false;
++    rx_wifi_started = false;
++    rx_wifi_initialized = false;
++    rx_ready = false;
++    gain_applied = false;
++    if (!ok) {
++        /* Any uncertain radio teardown forces a processor reset into the
++         * radio-uninitialized startup path before this session can continue. */
++        esp_restart();
++    }
++    return ok;
++}
++#if !defined(ESP_SDR_RECEIVE_ONLY)
+ /* Changing gain needs no channel/PBUS reconfiguration. That setup releases
+  * forced gain and briefly selects the PHY's default gain. */
+ static void gain_reconfigure(void) {
+@@ -144,6 +237,7 @@ static void gain_reconfigure(void) {
+     else
+         gain_apply();
+ }
++#endif
+ #include "filter_probe.h"
+ #include "dump_probe.h"
+ 
+@@ -452,86 +546,90 @@ static bool ring_command(const char *line) {
+ #define BURST_MAX_RATE 6
+ #include "burst_commands.h"
+ 
++static bool rx_operation_valid(const char *line) {
++    unsigned f[7] = {0};
++    int n;
++    if (!strncmp(line, "CAP ", 4) || !strncmp(line, "CAP20 ", 6) || !strncmp(line, "CAP16 ", 6)) {
++        const char *args = line + (!strncmp(line, "CAP ", 4) ? 4 : 6);
++        n = burst_parse_uints(args, f, 7);
++        return n == 2 && f[0] >= 256 && f[0] <= IQ_WORDS &&
++               (f[1] == 0 || f[1] == 1 || f[1] == BURST_MAX_RATE);
++    }
++    if (!strncmp(line, "IQS ", 4)) {
++        n = burst_parse_uints(line + 4, f, 7);
++        return n >= 4 && n <= 6 && f[0] > 0 && f[0] <= 5000 && f[1] >= 64 && f[1] <= 1024 &&
++               !(f[1] & (f[1] - 1)) && (f[2] == 4 || f[2] == 8 || f[2] == 16) &&
++               (f[3] == 0 || f[3] == 1 || f[3] == 6) && (n < 5 || f[4] <= 24) &&
++               (n < 6 || f[5] == 0 || f[5] == 2);
++    }
++    if (!strncmp(line, "SPEC ", 5)) {
++        n = burst_parse_uints(line + 5, f, 7);
++        return n >= 4 && n <= 7 && f[0] > 0 && f[0] <= 5000 && f[1] >= 1 && f[1] <= 64 &&
++               f[2] >= 1 && f[2] <= 1000 && f[3] <= 1 &&
++               (n < 5 || f[4] == 0 || f[4] == 1 || f[4] == 6) &&
++               (n < 6 || ring_capture_valid_nfft(f[5])) && (n < 7 || f[6] <= 1);
++    }
++    if (!strncmp(line, "RINGCAP ", 8)) {
++        n = burst_parse_uints(line + 8, f, 7);
++        return n == 2 && f[0] >= 1 && f[0] <= RING_BANKS && (f[1] == 0 || f[1] == 1 || f[1] == 6);
++    }
++    return false;
++}
++
++static bool handle_receive_operation(char *line) {
++    if (strncmp(line, "RX ", 3)) return false;
++    char *operation = line + 3;
++    if (!rx_operation_valid(operation)) {
++        reply("ERR rx_args\n");
++        return true;
++    }
++    if (!rx_radio_start()) {
++        (void)rx_radio_stop();
++        char error[64];
++        snprintf(error, sizeof(error), "ERR rx_init stage=%d code=%d\n", rx_init_stage, rx_init_error);
++        reply(error);
++        return true;
++    }
++    reply("RXACTIVE bounded\n");
++    memmove(line, operation, strlen(operation) + 1);
++    if (!ring_command(line) && !burst_common_command(line)) reply("ERR rx_command\n");
++    rx_radio_stop();
++    reply("RXIDLE\n");
++    return true;
++}
++
+ static void handle_command(char *line) {
+     if (burst_version_command(line)) return;
+-    if (burst_gpio_command(line)) return;
+-#ifdef FILTER_REGISTER_PROBE
+-    if (filter_probe_command(line)) return;
+-#endif
+-#ifdef S3_RF_PROBE
+-    if (dump_probe_command(line)) return;
+-#endif
+-    if (limits_command(line)) return;
+-    if (gain_command(line)) return;
+-    if (ring_command(line)) return;
+-    if (burst_common_command(line)) return;
+-    unsigned n;
+-    unsigned rate __attribute__((unused)); /* only the diagnostic probes use it */
+-    char extra;
+-    if (!strcmp(line, "CAPS")) {
+-        reply("CAPS VERSION GPIO UARTBAUD RXLIMITS SERIALLEASE "
+-#if CONFIG_ESP_SDR_UART_ENABLED
+-              "DUALSERIAL "
+-#endif
+-              "TUNEEXT RX40 RX16 LPFANA GAIN HWAGC IQ8 RING SPEC SPECN SPECCAPS SPECSTAT DCT\n");
+-    } else if (sscanf(line, "BANDWIDTH %u %c", &n, &extra) == 1 &&
+-               (!n || (n >= RX_BANDWIDTH_MIN && n <= RX_BANDWIDTH_MAX))) {
+-        rx_filter = rx_bandwidth_dcap(n);
+-        reply("OK\n");
+-    } else if (!strcmp(line, "LPF AUTO")) {
+-        rx_filter = -1;
+-        reply("OK\n");
+-    } else if (sscanf(line, "LPF %u %c", &n, &extra) == 1 && n <= 63) {
+-        rx_filter = n;
+-        reply("OK\n");
+-    } else if (!strcmp(line, "LPF?")) {
+-        char answer[80];
+-        snprintf(answer, sizeof(answer), "LPF %d %u %u\n", rx_filter, rom_chip_i2c_readReg(0x67, 0, 4) & 63,
+-                 rom_chip_i2c_readReg(0x67, 0, 5) & 63);
++    if (handle_receive_operation(line)) return;
++    if (!strcmp(line, "SAFEINFO?")) {
++        char answer[160];
++        snprintf(answer, sizeof(answer),
++                 "SAFEINFO radio=off wifi_initialized=%u wifi_started=%u rx_ready=%u nvs=driver-disabled "
++                 "rx=operator-command tx=not-exposed max_rx_ms=5000\n",
++                 (unsigned)rx_wifi_initialized, (unsigned)rx_wifi_started, (unsigned)rx_ready);
+         reply(answer);
++    } else if (!strcmp(line, "CAPS")) {
++        reply("CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_RINGCAP\n");
++    } else {
++        unsigned mhz;
++        char extra;
++        if (sscanf(line, "FREQ %u %c", &mhz, &extra) == 1 && frequency_valid(mhz)) {
++            frequency_mhz = mhz;
++            rx_ready = false;
++            reply("OK stored\n");
++        } else {
++            reply("ERR command\n");
++        }
+     }
+-#ifdef SAMPLE_RATE_PROBE
+-    else if (sscanf(line, "RXPROBE %u %u %c", &n, &rate, &extra) == 2 && n < 2048 && rate < 8) {
+-        probe_source = n;
+-        probe_clock = rate;
+-        probe_capture = true;
+-        capture(16380, 0, 20);
+-        probe_capture = false;
+-    } else if (sscanf(line, "ADCCLOCK %u %c", &n, &extra) == 1 && n <= 4) {
+-        probe_adc = n;
+-        reply("OK\n");
+-    } else if (!strcmp(line, "ADCCLOCK?")) {
+-        char h[64];
+-        snprintf(h, sizeof(h), "ADC %u\n", rom_chip_i2c_readReg(0x66, 0, 4));
+-        reply(h);
+-    }
+-#endif
+-    else
+-        reply("ERR command\n");
+ }
+ 
+ void app_main(void) {
+     esp_log_level_set("*", ESP_LOG_NONE);
+-    esp_err_t e = nvs_flash_init();
+-    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-        e = nvs_flash_init();
+-    }
+-    ESP_ERROR_CHECK(e);
++    /* USB and DSP initialization are radio independent.  Wi-Fi/NVS and the
++     * undocumented PHY are untouched until an explicit RX <bounded-op>. */
+     usb_serial_jtag_driver_config_t usb = {.tx_buffer_size = 8192, .rx_buffer_size = 8192};
+     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+     ESP_ERROR_CHECK(esp_event_loop_create_default());
+-    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_NULL));
+-    ESP_ERROR_CHECK(esp_wifi_start());
+-    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+-    ESP_ERROR_CHECK(esp_wifi_set_promiscuous(true));
+-    ESP_ERROR_CHECK(esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE));
+-    prepare_rx();
+-    esp_log_level_set("*", ESP_LOG_NONE);
+-    /* USB may be unplugged when the host uses the UART bridge. */
+     (void)usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(100));
+     ESP_ERROR_CHECK(usb_serial_jtag_driver_uninstall());
+     burst_serial_init();
+diff --git a/sdkconfig.defaults.esp32s3 b/sdkconfig.defaults.esp32s3
+index 9d8f7b0..f1e1972 100644
+--- a/sdkconfig.defaults.esp32s3
++++ b/sdkconfig.defaults.esp32s3
+@@ -1,5 +1,5 @@
+ CONFIG_IDF_TARGET="esp32s3"
+-CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y
++CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+ CONFIG_ESP_PHY_ENABLE_CERT_TEST=y
+ CONFIG_ESP_PHY_DEBUG=y
+ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

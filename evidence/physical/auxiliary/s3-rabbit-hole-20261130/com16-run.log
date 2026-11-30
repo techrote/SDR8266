@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\tools\run_rx_experiment.py", line 399, in <module>
+    main()
+  File "C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\tools\run_rx_experiment.py", line 367, in main
+    cap = capture_cap20(port, args.port, args.output_dir)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\tools\run_rx_experiment.py", line 105, in capture_cap20
+    raise RuntimeError(f"CAP20 did not arm receive path: {start!r}")
+RuntimeError: CAP20 did not arm receive path: 'ERR rx_init'

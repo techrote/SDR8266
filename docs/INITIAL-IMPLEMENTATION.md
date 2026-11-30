@@ -759,3 +759,18 @@ The journal now includes isolated offline feasibility builds of the current RX 0
 ## Auxiliary COM12 / dual-S3 receive comparison — 2026-11-29 22:59 UTC
 
 The owner-confirmed extra ESP8266 COM12 was ROM-identified as ESP8266EX/4 MiB and flashed with TX 0.1.16. COM16 and COM27 were both ROM-identified as matching ESP32-S3 boards and flashed with the exact pinned WiDAC `s3-metal-snapshot` image; all flash-region hashes passed. Two counter-ordered sessions collected one source-off baseline and one finite snapshot during a COM12 fixed profile-0 1.2 s frame on each S3 at the requested 2412 MHz tune / gain-index 40 and nominal 16 MS/s setting. All eight 65,520-byte captures passed CRC, tail-canary, register-restore and transfer checks; both COM12 frame-complete and shutdown checks passed. Active/baseline native-code complex RMS ratios were 3.618× and 87.939× on COM16, and 1.845× and 75.568× on COM27. The source-off baseline changed 8.76×/10.68× between sessions, leaving attribution **INCONCLUSIVE** despite the reversed-order positive results. Independent `metal info` queries confirmed both S3s back at radio-uninitialized startup after each run. See the [specimen journal](../research/additional-specimens-20261129.md), [counter-order analysis](../evidence/physical/auxiliary/s3-pair-counterbalanced-summary-20261129.json), [two raw sessions](../evidence/physical/auxiliary), and [provisioning receipts](../evidence/physical/auxiliary).
+
+## Auxiliary S3 receive reconstruction — 2026-11-30
+
+COM16 and COM27 were independently identified as ESP32-S3 revision 0.2 / 4 MiB
+and temporarily flashed app-only with a bounded, receive-only ESP-SDR adaptation.
+It produced a 4,096-pair finite CAP20 snapshot, continuous internal acquisition
+with sparse spectrum frames, and indexed IQS streaming. Both boards were restored
+to the known WiDAC app and final read-only receipts confirm radio uninitialized.
+
+The stable host-delivery point was 8-bit complex IQ at 125 ksample/s for 1.5 s
+on both boards (~244 kB/s payload, no gaps). At 250 ksample/s the stream had
+gaps despite 2–8 Mbaud virtual-COM settings. This is transport characterization,
+not calibrated RF sensitivity or absolute-level evidence. No known RF stimulus
+or S3 transmission was used. See the [S3 journal](../research/esp32s3-sdr-rabbit-holes-20261130.md)
+and [evidence catalogue](EVIDENCE.md).

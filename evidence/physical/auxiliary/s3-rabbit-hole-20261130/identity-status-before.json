@@ -1,0 +1,32 @@
+{
+  "boards": [
+    {
+      "failure": {
+        "message": "unexpected COM16 line: b'I (125) esp_image: segment 3: paddr=00086954 vaddr=3fc9b5fc sizeMETAL {\"schema\":'",
+        "type": "RuntimeError"
+      },
+      "port": "COM16",
+      "result": "FAIL"
+    },
+    {
+      "failure": {
+        "message": "unexpected COM27 line: b'I (124) esp_image: segment 3: paddr=00086954 vaddr=3fc9b5fc sizeMETAL {\"schema\":'",
+        "type": "RuntimeError"
+      },
+      "port": "COM27",
+      "result": "FAIL"
+    }
+  ],
+  "claim_class": "PHYSICAL-STATUS-ONLY",
+  "created_utc": "2026-11-30T01:24:10.110646+00:00",
+  "mission": "SDR8266-COMPARE-001",
+  "rf_activity": "none; no PHY initialization, capture or transmission",
+  "schema": "sdr8266-s3-rabbit-hole-status/1",
+  "transport": {
+    "command": "metal info",
+    "dtr": false,
+    "interface": "USB Serial/JTAG",
+    "read_only": true,
+    "rts": false
+  }
+}

@@ -1,0 +1,121 @@
+Activating ESP-IDF 5.5
+Setting IDF_PATH to 'C:\Users\_\.codex\esp-idf-v5.5.5'.
+* Checking python version ... 3.12.10
+* Checking python dependencies ... OK
+* Deactivating the current ESP-IDF environment (if any) ... OK
+* Establishing a new ESP-IDF environment ... OK
+* Identifying shell ... pwsh.exe
+* Detecting outdated tools in system ... OK - no outdated tools found
+
+Done! You can now compile ESP-IDF projects.
+Go to the project directory and run:
+
+  idf.py build
+
+Executing action: reconfigure
+Running cmake in directory C:\cyd-diviner\s3-rabbit-hole-build-4m
+Executing "cmake -G Ninja -DPYTHON_DEPS_CHECKED=1 -DPYTHON=C:\Users\_\.codex\idf-tools-v5.5.5\python_env\idf5.5_py3.12_env\Scripts\python.exe -DESP_PLATFORM=1 -DIDF_TARGET=esp32s3 -DSDKCONFIG=C:\cyd-diviner\s3-rabbit-hole-build-4m\sdkconfig -DSDKCONFIG_DEFAULTS=C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\firmware\sdkconfig.defaults.esp32s3 -DESP_SDR_STREAMING=OFF -DRING_PROBE=OFF -DSAMPLE_RATE_PROBE=OFF -DFILTER_REGISTER_PROBE=OFF -DS3_RF_PROBE=OFF -DCCACHE_ENABLE=1 C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\firmware"...
+-- Component directory C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_blockdev does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - ON
+-- ccache will be used for faster recompilation
+-- Building ESP-IDF components for target esp32s3
+"idf_component.yml" file was found for components:
+	C:/cyd-diviner/SDR8266/specimens/s3-rabbit-hole/firmware/components/esp-dsp
+However, the component manager is not enabled.
+-- ESP-TEE is currently supported only on the esp32c6;esp32h2;esp32c5 SoCs
+-- Project sdkconfig file C:/cyd-diviner/s3-rabbit-hole-build-4m/sdkconfig
+Loading defaults file C:/cyd-diviner/SDR8266/specimens/s3-rabbit-hole/firmware/sdkconfig.defaults.esp32s3...
+
+-- Compiler supported targets: xtensa-esp-elf
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- USING O3
+-- App "esp_sdr" version: 3ab3b65-dirty
+-- Adding linker script C:/cyd-diviner/s3-rabbit-hole-build-4m/esp-idf/esp_system/ld/memory.ld
+-- Adding linker script C:/cyd-diviner/s3-rabbit-hole-build-4m/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.api.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.bt_funcs.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.libgcc.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.wdt.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.version.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_master.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_50.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_smp.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_dtm.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_test.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_scan.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.libc.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom/esp32s3/ld/esp32s3.rom.newlib.ld
+-- Adding linker script C:/Users/_/.codex/esp-idf-v5.5.5/components/soc/esp32s3/ld/esp32s3.peripherals.ld
+-- Components: app_update bootloader bootloader_support cxx efuse esp-dsp esp_app_format esp_bootloader_format esp_coex esp_common esp_driver_gpio esp_driver_uart esp_driver_usb_serial_jtag esp_event esp_hw_support esp_mm esp_netif esp_netif_stack esp_partition esp_phy esp_pm esp_psram esp_ringbuf esp_rom esp_security esp_system esp_timer esp_vfs_console esp_wifi esptool_py freertos hal heap log lwip main mbedtls newlib nvs_flash partition_table pthread soc spi_flash vfs wpa_supplicant xtensa
+-- Component paths: C:/Users/_/.codex/esp-idf-v5.5.5/components/app_update C:/Users/_/.codex/esp-idf-v5.5.5/components/bootloader C:/Users/_/.codex/esp-idf-v5.5.5/components/bootloader_support C:/Users/_/.codex/esp-idf-v5.5.5/components/cxx C:/Users/_/.codex/esp-idf-v5.5.5/components/efuse C:/cyd-diviner/SDR8266/specimens/s3-rabbit-hole/firmware/components/esp-dsp C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_app_format C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_bootloader_format C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_coex C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_common C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_driver_gpio C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_driver_uart C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_driver_usb_serial_jtag C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_event C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_hw_support C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_mm C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_netif C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_netif_stack C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_partition C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_phy C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_pm C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_psram C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_ringbuf C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_rom C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_security C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_system C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_timer C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_vfs_console C:/Users/_/.codex/esp-idf-v5.5.5/components/esp_wifi C:/Users/_/.codex/esp-idf-v5.5.5/components/esptool_py C:/Users/_/.codex/esp-idf-v5.5.5/components/freertos C:/Users/_/.codex/esp-idf-v5.5.5/components/hal C:/Users/_/.codex/esp-idf-v5.5.5/components/heap C:/Users/_/.codex/esp-idf-v5.5.5/components/log C:/Users/_/.codex/esp-idf-v5.5.5/components/lwip C:/cyd-diviner/SDR8266/specimens/s3-rabbit-hole/firmware/main C:/Users/_/.codex/esp-idf-v5.5.5/components/mbedtls C:/Users/_/.codex/esp-idf-v5.5.5/components/newlib C:/Users/_/.codex/esp-idf-v5.5.5/components/nvs_flash C:/Users/_/.codex/esp-idf-v5.5.5/components/partition_table C:/Users/_/.codex/esp-idf-v5.5.5/components/pthread C:/Users/_/.codex/esp-idf-v5.5.5/components/soc C:/Users/_/.codex/esp-idf-v5.5.5/components/spi_flash C:/Users/_/.codex/esp-idf-v5.5.5/components/vfs C:/Users/_/.codex/esp-idf-v5.5.5/components/wpa_supplicant C:/Users/_/.codex/esp-idf-v5.5.5/components/xtensa
+-- Configuring done (10.5s)
+-- Generating done (1.1s)
+-- Build files have been written to: C:/cyd-diviner/s3-rabbit-hole-build-4m
+Executing action: all (aliases: build)
+Running ninja in directory C:\cyd-diviner\s3-rabbit-hole-build-4m
+Executing "ninja all"...
+[1/11] Performing build step for 'bootloader'
+
+[1/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\cyd-diviner\s3-rabbit-hole-build-4m\bootloader\esp-idf\esptool_py && C:\Users\_\.codex\idf-tools-v5.5.5\python_env\idf5.5_py3.12_env\Scripts\python.exe C:/Users/_/.codex/esp-idf-v5.5.5/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/cyd-diviner/s3-rabbit-hole-build-4m/bootloader/bootloader.bin"
+
+
+Bootloader binary size 0x50c0 bytes. 0x2f40 bytes (37%) free.
+
+
+
+[2/11] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\cyd-diviner\s3-rabbit-hole-build-4m\esp-idf\main && C:\Users\_\.codex\idf-tools-v5.5.5\python_env\idf5.5_py3.12_env\Scripts\python.exe C:/cyd-diviner/SDR8266/specimens/s3-rabbit-hole/firmware/tools/generate_version.py --root C:/cyd-diviner/SDR8266/specimens/s3-rabbit-hole/firmware --profile esp32s3 --output C:/cyd-diviner/s3-rabbit-hole-build-4m/esp-idf/main/generated/build_version.h"
+
+[3/11] No install step for 'bootloader'
+
+[4/11] Completed 'bootloader'
+
+[5/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/common/burst_version.c.obj
+
+[6/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/targets/esp32s3/receiver.c.obj
+
+[7/11] Linking C static library esp-idf\main\libmain.a
+
+[8/11] Generating esp-idf/esp_system/ld/sections.ld
+
+[9/11] Linking CXX executable esp_sdr.elf
+
+[10/11] Generating binary image from built executable
+
+esptool.py v4.12.0
+
+
+Creating esp32s3 image...
+
+
+Merged 2 ELF sections
+
+
+Successfully created esp32s3 image.
+
+
+Generated C:/cyd-diviner/s3-rabbit-hole-build-4m/esp_sdr.bin
+
+[11/11] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\cyd-diviner\s3-rabbit-hole-build-4m\esp-idf\esptool_py && C:\Users\_\.codex\idf-tools-v5.5.5\python_env\idf5.5_py3.12_env\Scripts\python.exe C:/Users/_/.codex/esp-idf-v5.5.5/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/cyd-diviner/s3-rabbit-hole-build-4m/partition_table/partition-table.bin C:/cyd-diviner/s3-rabbit-hole-build-4m/esp_sdr.bin"
+
+esp_sdr.bin binary size 0xa19d0 bytes. Smallest app partition is 0x100000 bytes. 0x5e630 bytes (37%) free.
+
+
+
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_size 4MB --flash_freq 80m 0x0 ..\s3-rabbit-hole-build-4m\bootloader\bootloader.bin 0x8000 ..\s3-rabbit-hole-build-4m\partition_table\partition-table.bin 0x10000 ..\s3-rabbit-hole-build-4m\esp_sdr.bin
+or from the "C:\cyd-diviner\s3-rabbit-hole-build-4m" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_reset write_flash "@flash_args"
+Built C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\artifacts\esp-sdr-s3-safe-rx-0.1.0.bin (661968 bytes, SHA-256 89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7). No serial port was opened and no device was flashed.
