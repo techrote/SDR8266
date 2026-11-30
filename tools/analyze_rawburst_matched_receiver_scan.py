@@ -139,6 +139,8 @@ def analyze_run(run_order_path: Path, output_path: Path) -> dict[str, Any]:
             method.get("repetitions_per_tx_offset") != 2):
         raise ValueError("frozen analysis method does not match the registered receiver profile")
     expected_schedule = build_schedule(method.get("replicate_offset_order_units", []))
+    if prereg.get("schedule") != expected_schedule:
+        raise ValueError("frozen explicit capture order differs from its offset-order method")
     identity_path, identity = _read_hashed(
         run_order["identity_preflight"], run_order["identity_preflight_sha256"], run_dir)
     postflight_path, postflight = _read_hashed(

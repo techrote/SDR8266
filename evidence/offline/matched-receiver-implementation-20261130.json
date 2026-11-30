@@ -1,16 +1,10 @@
 {
   "checks": [
     {
-      "command": ".venv\\Scripts\\python.exe -m unittest tests.test_rawburst_matched_receiver_scan tests.test_rawburst_capture tests.test_rawburst_offset",
-      "elapsed_seconds": 11.182,
-      "result": "PASS",
-      "tests": 51
-    },
-    {
       "command": ".venv\\Scripts\\python.exe -m unittest discover -s tests",
-      "elapsed_seconds": 57.393,
+      "elapsed_seconds": 105.81,
       "result": "PASS",
-      "tests": 478
+      "tests": 479
     },
     {
       "command": ".venv\\Scripts\\python.exe -m compileall -q python tools tests",
@@ -22,7 +16,7 @@
     }
   ],
   "claim_class": "HOST-SOFTWARE",
-  "created_utc": "2026-11-30T12:27:12.691412+00:00",
+  "created_utc": "2026-11-30T12:32:09.513384+00:00",
   "environment": {
     "numpy": "2.5.5",
     "platform": "win32",

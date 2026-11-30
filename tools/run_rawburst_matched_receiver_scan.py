@@ -237,9 +237,13 @@ def run_scan(board_a_port: str, board_c_port: str, source_port: str,
     method = preregistration.get("method") or {}
     if (method.get("receiver_pll_offset_units_requested") != EXPECTED_RX_OFFSET or
             method.get("sample_count_per_capture") != EXPECTED_SAMPLES or
+            method.get("sample_rate_hz_replay_assumption") != SAMPLE_RATE_ASSUMPTION_HZ or
+            method.get("repetitions_per_tx_offset") != 2 or
             method.get("source_offsets_units") != list(EXPECTED_TX_OFFSETS)):
         raise ValueError("preregistration method does not match this runner's fixed profile")
     schedule = build_schedule(method.get("replicate_offset_order_units", []))
+    if preregistration.get("schedule") != schedule:
+        raise ValueError("the explicit capture order differs from the frozen method")
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

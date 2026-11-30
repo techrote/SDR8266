@@ -185,19 +185,23 @@ def _registered_inputs() -> dict:
 
 
 def _preregistration(path: Path) -> Path:
+    offset_orders = [
+        [-9, 0, -12, -3, -6, 6, 3], [3, 0, 6, -6, -9, -12, -3],
+    ]
+    method = {
+        "receiver_pll_offset_units_requested": 12,
+        "source_offsets_units": list(EXPECTED_TX_OFFSETS),
+        "sample_count_per_capture": SAMPLES,
+        "sample_rate_hz_replay_assumption": RATE,
+        "repetitions_per_tx_offset": 2,
+        "replicate_offset_order_units": offset_orders,
+    }
     _json(path, {
         "schema": "sdr8266-matched-rawburst-receiver-source-attribution-preregistration/1",
         "result": "FROZEN; NOT EXECUTED",
         **_registered_inputs(),
-        "method": {
-            "receiver_pll_offset_units_requested": 12,
-            "source_offsets_units": list(EXPECTED_TX_OFFSETS),
-            "sample_count_per_capture": SAMPLES,
-            "sample_rate_hz_replay_assumption": RATE,
-            "repetitions_per_tx_offset": 2,
-            "replicate_offset_order_units": [
-                [-9, 0, -12, -3, -6, 6, 3], [3, 0, 6, -6, -9, -12, -3]],
-        },
+        "method": method,
+        "schedule": build_schedule(offset_orders),
     })
     return path
 
@@ -217,6 +221,7 @@ def _make_fixture(root: Path, *, sham_tracks_source: bool = False) -> tuple[Path
             "repetitions_per_tx_offset": 2,
             "replicate_offset_order_units": offsets_orders,
         },
+        "schedule": build_schedule(offsets_orders),
     })
     schedule = build_schedule(offsets_orders)
     identity_path = root / "identity-preflight.json"
@@ -348,6 +353,23 @@ class MatchedReceiverScanTests(unittest.TestCase):
         self.assertEqual(len(capture_calls), 56)
         self.assertEqual(len(source_status_calls), 114)
         self.assertEqual(sum(bool(call.get("source_off_control")) for call in capture_calls), 28)
+
+    def test_runner_rejects_schedule_drift_before_hardware_access(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            prereg = _preregistration(root / "plan.json")
+            frozen = json.loads(prereg.read_text(encoding="utf-8"))
+            frozen["schedule"][0]["condition"] = "source_on"
+            prereg.write_text(json.dumps(frozen), encoding="utf-8")
+            output = root / "run"
+            with self.assertRaisesRegex(ValueError, "explicit capture order"):
+                run_scan(
+                    "COM21", "COM12", "COM24", prereg, output,
+                    identify_fn=lambda *_args, **_kwargs: self.fail("hardware identity was queried"),
+                    capture_fn=lambda *_args, **_kwargs: self.fail("capture was attempted"),
+                    source_status_fn=lambda *_args, **_kwargs: self.fail("TX status was queried"),
+                )
+            self.assertFalse(output.exists())
 
     def test_runner_stops_after_first_capture_failure_and_verifies_final_state(self) -> None:
         info = {**PROFILE, "radio": "off", "map_safe": True, "channel": 0,
