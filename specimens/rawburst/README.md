@@ -575,3 +575,9 @@ and [final safe-off state](../../evidence/physical/esp8266-matched-rx-replicatio
 are retained. Board A was restored to rawburst 0.1.3 / 80 MHz; Board C
 remains rawburst 0.1.5 / 160 MHz / 460800 baud. Both receivers finished radio
 off. No calibrated RF sample clock or absolute frequency was measured.
+
+## Rawburst 0.1.6 selector telemetry profile
+
+The `rawburst080selector` PlatformIO environment builds the bounded 2,048-sample CAP20 receiver at 80 MHz / 115200 baud with `SDR_REPORT_PHY_XTAL_SELECTOR=1`. INIT reports the PHY selector sampled after channel setup and whether the requested nonzero RX offset branch called `set_rf_freq_offset`. The flag does not report center-restoration calls; OFF receipts cover restoration separately.
+
+The build output is `specimens/rawburst/.pio/build/rawburst080selector/firmware.bin`; the retained image and target/map receipts are indexed under `dist/rawburst-selector-0.1.6/` and `evidence/build/`. The 8,192-byte capture buffer and 64-byte guard pass the same static SRAM placement gate as the prior receiver. Selector telemetry is implementation evidence only; the PHY does not expose requested-offset hardware readback, and the nominal 40 MS/s replay rate remains uncalibrated.

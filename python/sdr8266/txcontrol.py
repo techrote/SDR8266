@@ -183,6 +183,7 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.17"),
                 ("sdr8266-tx-fixed-2412", "0.1.18"),
                 ("sdr8266-tx-fixed-2412", "0.1.19"),
+                ("sdr8266-tx-fixed-2412", "0.1.20"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -205,6 +206,7 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
             ("sdr8266-tx-fixed-2412", "0.1.17"),
             ("sdr8266-tx-fixed-2412", "0.1.18"),
             ("sdr8266-tx-fixed-2412", "0.1.19"),
+            ("sdr8266-tx-fixed-2412", "0.1.20"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
@@ -1005,6 +1007,7 @@ def capture_custom_ask_frame(
             ("sdr8266-tx-fixed-2412", "0.1.17"),
             ("sdr8266-tx-fixed-2412", "0.1.18"),
             ("sdr8266-tx-fixed-2412", "0.1.19"),
+            ("sdr8266-tx-fixed-2412", "0.1.20"),
         }:
             required_capabilities = {"fixed-ask-frame", "fixed-ask-frame-profiles-0-1-2"}
             if not required_capabilities.issubset(capabilities):
@@ -1033,6 +1036,7 @@ def capture_custom_ask_frame(
             ("sdr8266-tx-fixed-2412", "0.1.17"),
             ("sdr8266-tx-fixed-2412", "0.1.18"),
             ("sdr8266-tx-fixed-2412", "0.1.19"),
+            ("sdr8266-tx-fixed-2412", "0.1.20"),
         }:
             completion_profile_id = None
         if frame_profile_id != 0 and frame_modulation != "ASK":

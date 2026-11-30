@@ -20,11 +20,13 @@ TARGETS = (
     ("rx", "rx", "rx-iqest"),
     ("rx", "rx160", "rx-iqest"),
     ("rawburst", "rawburst", "rx-rawburst"),
+    ("rawburst", "rawburst080selector", "rx-rawburst-selector"),
     ("rawburst", "rawburst160", "rx-rawburst-160"),
     ("rawburst", "rawburst460800", "rx-rawburst-460800"),
     ("rawburst", "rawburst015115200", "rx-rawburst-160-115200"),
     ("ap-fixture", "apfixture", "ap-fixture"),
     ("tx", "fixed2412", "tx-fixed-2412"),
+    ("tx", "fixed2412selector", "tx-fixed-2412-selector"),
 )
 
 

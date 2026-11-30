@@ -449,7 +449,50 @@ Windows workbench layout qualifier passed at 1180×760 and 900×580. An
 independent peer review found no high-impact safety, integrity, timing or gate
 defect. The frozen 24-capture plan is hash-validated against 17 implementation
 inputs and the fresh Board A/B receipts; its SHA-256 is
-`7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`. The
-screen remains **NOT-RUN** until the plan commit is pushed and the runner
-re-identifies Boards A and B immediately before the first capture. No source
-event has occurred in this batch.
+`7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`.
+
+## Board A fixed-TX screen result — 2026-11-30 14:15–14:17 UTC
+
+The frozen 24-capture plan completed with all 24 CAP20 integrity checks,
+12/12 bounded TX shutdowns, 12/12 gate-timing checks, explicit source-off
+controls and final Board A/B safe-off **PASS**. Board C was status-checked
+afterward and also reported centered/radio-off. The source-association screen
+passed: active lag-one coherence exceeded the paired source-off record in
+12/12 pairs, with median contrast 0.5082.
+
+The preregistered near-DC phase-slope spread result is **INCONCLUSIVE**. The
+requested relative +6 group (Board A RX −6) had median slope +0.0002546
+cycles/sample and MAD 8.25e−6; relative −6 and the −12 far control both had
+zero slope and zero MAD across four captures. The result is asymmetric and
+does not meet the two-sided spread hypothesis. Sham coherence was below 0.8,
+so paired phase subtraction was unavailable. The relative coherence result is
+not an RF power measurement; RX/TX offsets and the 40 MS/s replay rate remain
+uncalibrated. See the full [RX report](RX-PHYSICAL-TEST.md#board-a-fixed-tx-screen-result--2026-11-30-1415-1417-utc)
+and [hash-linked run evidence](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/).
+
+An independent peer replay now confirms all 24 CAP20 hashes/CRCs and reproduces
+the active phase/coherence metrics using separate unpacking and arithmetic. A
+reusable standard-library verifier also compares all 24 per-capture metric
+rows; its [verification receipt](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/independent-verification.json)
+preserves the registered **INCONCLUSIVE** result. The next candidate is a
+Board A/Board B offset-placement crossover: reproduce relative −6/+6 with the
+nonzero requested setting applied either on the receiver board or on the
+source board. The four randomized blocks and paired source-off controls give
+32 captures and 16 bounded pulses. Both firmware commands call the same private
+SDK PLL helper, so this tests board-side application and radio context, not two
+distinct SDK setter implementations. Earlier 36/60-capture screens used a
+different receiver profile and role assignment; this smaller same-profile
+crossover addresses an unanswered board-path question. Freeze its design and
+criteria before any source event.
+
+## Resumed implementation and physical batch — 2026-11-30 15:56 UTC
+
+The active continuation uses only the three ESP8266 boards. A fresh CH340 inventory and firmware INFO/STATUS reidentified Board A / COM21 on rawburst 0.1.3 / 80 MHz / 115200, Board B / COM24 on TX 0.1.18 / 80 MHz, and Board C / COM12 on rawburst 0.1.5 / 160 MHz / 460800. All were centered/off. These status receipts are in [preflight-current](../evidence/physical/esp8266-offset-placement-20261130/preflight-current/); no explicit reset, flash, capture, or RF stimulus was issued during this check. COM16/COM27 and the hybrid were not queried.
+
+The new TX/RX offset-placement screen tests matched requested relative settings −6/+6 while placing the nonzero request on Board A's receiver path or Board B's source path. It has four randomized blocks, one active/source-off pair per cell per block, 32 total CAP20 captures and 16 short bounded pulses. Every active capture requires a live TX/gate readback and at least 2,500 µs conservative gate margin at the CAP20 host write (host-reported remaining-time lower bound minus observed readback-reply-to-write delay). Source association must pass in every cell, and per-block contrasts must agree in at least 3/4 blocks. Selector telemetry, strict schedule/hash validation, interrupt recovery and independent per-board restoration are implemented. The Board C locator is excluded from this physical run; it remains at its verified profile.
+
+RX 0.1.6 and TX 0.1.20 build cleanly with sampled PHY-selector telemetry. They are not yet installed and the 32-capture screen is **NOT-RUN** at this update. First commit/push the code and evidence, then reidentify A/B, flash the exact images, verify readback/identity/radio-off, freeze and commit the preregistration, and execute only from that clean revision.
+
+Offline work added a hash-validating CAP20 CSV exporter, a complex single-tone fitting path and synthetic qualification, plus a batch report over the completed 24-capture RX-LO screen. The batch found larger tone-fit fractions in 12/12 active/sham pairs, but 11/12 active frequency fits are at the `1/2048` search boundary; the report treats them as edge-limited. The registered RX-LO outcome remains **INCONCLUSIVE**. The offline 2-FSK replay can test both complex-frequency senses and reports ambiguity when both match.
+
+The unrelated Pico W / ESP8285 hybrid remains out of the planned work, and its USB cable is free for other use. No absolute RF/sample-rate calibration, power, spectrum, sensitivity, bandwidth or compliance result follows from these software and sample-domain results.

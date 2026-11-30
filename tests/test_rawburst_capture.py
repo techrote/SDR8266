@@ -16,6 +16,7 @@ from sdr8266.rawburst_capture import (
     FixedAskFramePeer, FixedToneburstPeer, _parse_info, _request_rawburst_info,
     _validate_rawburst_info, _validate_serial_baud, capture_on_serial, capture_port,
 )
+from sdr8266.rawburst_gates import MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US
 
 
 def _cap20(words: list[int]) -> bytes:
@@ -26,7 +27,7 @@ def _cap20(words: list[int]) -> bytes:
 
 def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
           center_restore_issued: bool = False, serial_baud: int = 460800,
-          serial_format: str = "8N1") -> bytes:
+          serial_format: str = "8N1", phy_xtal_selector: int | None = None) -> bytes:
     return ("INFO " + json.dumps({
         "firmware": "sdr8266-rawburst", "version": version,
         "chip": "ESP8266EX", "cpu_mhz": 160 if version in {"0.1.4", "0.1.5"} else 80,
@@ -37,6 +38,9 @@ def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
         "rx_pll_center_restore_issued": center_restore_issued,
         **({"serial_baud": serial_baud, "serial_format": serial_format}
            if version == "0.1.5" else {}),
+        **({"phy_xtal_selector": phy_xtal_selector if phy_xtal_selector is not None else -1,
+            "phy_xtal_selector_known": phy_xtal_selector is not None}
+           if version == "0.1.6" else {}),
     }) + "\n").encode()
 
 
@@ -59,6 +63,7 @@ class FakeSerial:
         self.command_recognition_to_capture_start_cycles = command_recognition_to_capture_start_cycles
         self.drop_info_replies = drop_info_replies
         self.center_restore_issued = False
+        self.phy_xtal_selector: int | None = None
 
     def write(self, data: bytes) -> int:
         self.commands.append(data)
@@ -70,14 +75,22 @@ class FakeSerial:
                     "off", receiver_offset=self.receiver_offset,
                     version=self.rawburst_version,
                     serial_baud=self.serial_baud,
-                    center_restore_issued=self.center_restore_issued))
+                    center_restore_issued=self.center_restore_issued,
+                    phy_xtal_selector=self.phy_xtal_selector))
         elif data.startswith(b"INIT "):
             fields = data.decode("ascii").strip().split()
             self.receiver_offset = int(fields[2])
             self.center_restore_issued = False
+            self.phy_xtal_selector = 1 if self.rawburst_version == "0.1.6" else None
+            selector_ack = (f" phy_xtal_selector={self.phy_xtal_selector}"
+                            if self.phy_xtal_selector is not None else "")
+            if self.phy_xtal_selector is not None:
+                selector_ack = (f" phy_xtal_selector_sampled={self.phy_xtal_selector}"
+                                f" requested_offset_helper_called={'true' if self.receiver_offset else 'false'}")
             self.buffer.extend((
                 "INIT ok channel=1 lease_ms=8000 gain=RF0/VGA0 "
-                f"rx_pll_offset_units={self.receiver_offset} pll_offset_readback=false\n"
+                f"rx_pll_offset_units={self.receiver_offset} pll_offset_readback=false"
+                f"{selector_ack}\n"
             ).encode())
         elif data == b"CAP20 5\n":
             if self.receiver_offset and self.restore_rx_pll:
@@ -87,7 +100,7 @@ class FakeSerial:
             if self.corrupt_crc:
                 crc ^= 1
             data = f"DATA 5 {crc:08x} 4200"
-            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5"}:
+            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"}:
                 data += f" {self.command_recognition_to_capture_start_cycles}"
             self.buffer.extend((data + "\n").encode())
             self.buffer.extend(self.payload)
@@ -123,10 +136,13 @@ class FakeSerial:
 
 class FakeToneburstSerial:
     def __init__(self, offset: int, *, restore_offset: bool = True,
-                 gate_line: bytes = b"TG 1 1 0 28000\n") -> None:
+                 gate_line: bytes = b"TG 1 1 0 28000\n",
+                 version: str = "0.1.18", phy_xtal_selector: int | None = 1) -> None:
         self.offset = offset
         self.restore_offset = restore_offset
         self.gate_line = gate_line
+        self.version = version
+        self.phy_xtal_selector = phy_xtal_selector
         self.buffer = bytearray()
         self.commands: list[bytes] = []
         self.pending_stop = b""
@@ -139,7 +155,7 @@ class FakeToneburstSerial:
         if data == b"INFO\n":
             info = {
                 "type": "hello" if len(self.commands) == 1 else "info",
-                "firmware": "sdr8266-tx-fixed-2412", "version": "0.1.18",
+                "firmware": "sdr8266-tx-fixed-2412", "version": self.version,
                 "protocol": 1, "chip": "ESP8266EX", "cpu_mhz": 80,
                 "flash_bytes": 4194304, "heap_free": 47000,
                 "capabilities": "fixed-toneburst,rawburst-window,fixed-ask-frame-profiles-0-1-2",
@@ -153,12 +169,18 @@ class FakeToneburstSerial:
                 "wifi_off_readback": True, "tx_clock_disable_issued": True,
                 "tx_clock_readback": False,
             }
+            if self.version == "0.1.20":
+                info["phy_xtal_selector"] = -1
+                info["phy_xtal_selector_known"] = False
             self.buffer.extend((json.dumps(info) + "\n").encode())
         elif data.startswith(b"TX ARM LOW_POWER_ISM_2412"):
             suffix = "" if self.offset == 0 else f" pll_offset_units={self.offset}"
+            selector = (f" phy_xtal_selector_sampled={self.phy_xtal_selector} "
+                        f"requested_offset_helper_called={'true' if self.offset else 'false'}"
+                        if self.version == "0.1.20" and self.phy_xtal_selector is not None else "")
             self.buffer.extend((
                 "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
-                f"arm_ms=5000 radio=armed{suffix}\n"
+                f"arm_ms=5000 radio=armed{selector}{suffix}\n"
             ).encode())
         elif data == b"TX START RAWBURST_WINDOW\n":
             suffix = "" if self.offset == 0 else f" pll_offset_units={self.offset}"
@@ -379,6 +401,19 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertIn("after the armed register read", receipt["capture_counter_start_to_done_scope"])
         self.assertIn("count/arm register setup",
                       receipt["command_recognition_to_capture_counter_start_scope"])
+
+    def test_rawburst_016_requires_and_records_runtime_phy_selector(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = capture_on_serial(
+                FakeSerial(self.payload, rawburst_version="0.1.6"),
+                Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="selector telemetry fixture")
+        self.assertEqual(receipt["device"]["version"], "0.1.6")
+        self.assertEqual(receipt["receiver_phy_xtal_selector_sampled"], 1)
+        self.assertFalse(receipt["receiver_requested_offset_helper_called"])
+        self.assertIn("phy_xtal_selector_sampled=1", receipt["receiver_pll_offset_init_ack"])
+        self.assertEqual(receipt["device"]["phy_xtal_selector_initial_info"], -1)
+        self.assertFalse(receipt["device"]["phy_xtal_selector_initial_info_known"])
 
     def test_rawburst_014_160mhz_records_counter_boundaries(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -670,6 +705,23 @@ class RawBurstCaptureTests(unittest.TestCase):
         finished = peer.finish()
         self.assertTrue(finished["pll_offset_center_restore_verified"])
 
+    def test_fixed_toneburst_peer_records_tx_020_runtime_phy_selector(self) -> None:
+        fake = FakeToneburstSerial(-6, version="0.1.20", phy_xtal_selector=2)
+        peer = FixedToneburstPeer(fake, -6)
+        self.assertEqual(peer.preflight()["version"], "0.1.20")
+        started = peer.start()
+        self.assertEqual(started["phy_xtal_selector_sampled"], 2)
+        self.assertTrue(started["requested_offset_helper_called"])
+        self.assertIn(b"TX START RAWBURST_WINDOW\n", fake.commands)
+
+    def test_fixed_toneburst_peer_fails_before_start_without_tx_020_selector(self) -> None:
+        fake = FakeToneburstSerial(6, version="0.1.20", phy_xtal_selector=None)
+        peer = FixedToneburstPeer(fake, 6)
+        peer.preflight()
+        with self.assertRaisesRegex(RuntimeError, "PHY crystal selector"):
+            peer.start()
+        self.assertNotIn(b"TX START RAWBURST_WINDOW\n", fake.commands)
+
     def test_capture_window_gate_readback_passes_with_active_pulse_margin(self) -> None:
         fake = FakeToneburstSerial(-12)
         peer = FixedToneburstPeer(fake, -12)
@@ -680,7 +732,10 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertTrue(guard["tone_gate_register_readback"])
         self.assertEqual(guard["pulse_index"], 0)
         self.assertEqual(guard["remaining_us_at_firmware_readback"], 28000)
-        self.assertGreaterEqual(guard["remaining_us_lower_bound_at_host_reply"], 2500)
+        self.assertGreaterEqual(
+            guard["remaining_us_lower_bound_at_host_reply"],
+            MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US,
+        )
         self.assertGreater(guard["_host_reply_monotonic_ns"], 0)
         self.assertTrue(peer.finish()["shutdown_checks_passed"])
 
@@ -720,6 +775,28 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertTrue(recovery["receiver"]["radio_off_verified"])
         self.assertTrue(recovery["receiver"]["pll_center_verified"])
         self.assertTrue(recovery["source"]["radio_off_verified"])
+
+    def test_keyboard_interrupt_during_capture_runs_receiver_and_source_recovery(self) -> None:
+        fake = FakeSerial(self.payload)
+        aborted: list[bool] = []
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(KeyboardInterrupt) as caught:
+                capture_on_serial(
+                    fake, Path(temp) / "capture.cap20", channel=1,
+                    sample_count=5, sample_rate_hz=40_000_000,
+                    source_label="owned-source",
+                    source_start=lambda: {"ack": "started"},
+                    source_capture_guard=lambda: (_ for _ in ()).throw(KeyboardInterrupt()),
+                    source_abort=lambda: aborted.append(True) or {
+                        "radio_off_verified": True,
+                        "pll_offset_center_restore_verified": True,
+                    })
+        self.assertIn(b"OFF\n", fake.commands)
+        self.assertIn(b"INFO?\n", fake.commands)
+        self.assertNotIn(b"CAP20 5\n", fake.commands)
+        self.assertEqual(aborted, [True])
+        self.assertTrue(caught.exception.capture_recovery["receiver"]["radio_off_verified"])
+        self.assertTrue(caught.exception.capture_recovery["source"]["radio_off_verified"])
 
     def test_offset_toneburst_fails_closed_without_center_restore(self) -> None:
         fake = FakeToneburstSerial(12, restore_offset=False)

@@ -16,7 +16,7 @@ from sdr8266.artifacts import append_suffix
 from sdr8266.txcontrol import (CustomTxCaptureError, _decode_ask_metrics,
                                _pilot_metric_detection_summary,
                                _frame_completion_passed, _pilot_completion_passed, _safe_shutdown,
-                               _shutdown_response_passed, _ARM_ACK,
+                               _shutdown_response_passed, _ARM_ACK, _read_tx_info,
                                capture_custom_ask_frame,
                                capture_custom_envelope_pilot,
                                capture_custom_toneburst_comparison,
@@ -131,6 +131,13 @@ class FakeSerial:
 
 
 class TxControlTests(unittest.TestCase):
+    def test_read_only_info_accepts_selector_diagnostic_tx_version(self):
+        info = {**tx_info(), "version": "0.1.20",
+                "phy_xtal_selector": -1, "phy_xtal_selector_known": False}
+        parsed = _read_tx_info(FakeSerial(info=info))
+        self.assertEqual(parsed["version"], "0.1.20")
+        self.assertFalse(parsed["phy_xtal_selector_known"])
+
     def test_pilot_gate_requires_one_qualified_metric_to_pass_every_pair(self):
         rows = [
             {"metric_results": {

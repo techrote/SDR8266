@@ -16,6 +16,17 @@ assumptions; the tool does not translate estimates into calibrated RF units.
 The carrier-offset estimate uses principal phase differences and is ambiguous
 modulo the supplied sample rate; it is reported as record-relative only.
 
+The decoder accepts `--iq-sense normal|inverted|auto` (default `normal`).
+`inverted` conjugates the input to handle a reversed complex-frequency
+convention. `auto` tries both senses. If both recover the expected frame, the
+report keeps the recovered frame and `PASS` disposition but sets
+`iq_sense_ambiguous=true`; `iq_sense_selected` is `ambiguous`, and
+`iq_sense_representative` identifies the trial whose candidate is shown at
+top level. The fitted carrier-offset sign is reported in the original input
+IQ convention, including when inverted sense is used. This remains
+known-frame recovery for the configured five-byte preamble/sync/CRC format;
+it does not establish a general-purpose 2-FSK modem.
+
 Run the deterministic model qualification and replay a saved finite CF32 file:
 
 ```powershell
@@ -24,7 +35,8 @@ python tools/replay_2fsk.py `
   --input path\to\capture.cf32 `
   --output path\to\capture.2fsk-replay.json `
   --symbol-rate-bps 33.3333333333 `
-  --deviation-hz 120
+  --deviation-hz 120 `
+  --iq-sense auto
 ```
 
 `replay_2fsk.py` reads the CF32 metadata sidecar, hashes both input files, and

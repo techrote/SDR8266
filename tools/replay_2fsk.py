@@ -30,6 +30,8 @@ def main() -> int:
     parser.add_argument("--expected-frame-hex", default=FSK_FRAME.hex(),
                         help="five-byte frame in hex; preamble/sync are fixed and CRC-8 is checked")
     parser.add_argument("--clock-search-fraction", type=float, default=0.03)
+    parser.add_argument("--iq-sense", choices=("normal", "inverted", "auto"), default="normal",
+                        help="complex-frequency orientation; auto tries both I/Q senses")
     args = parser.parse_args()
 
     input_path = _resolve(args.input)
@@ -48,6 +50,7 @@ def main() -> int:
             args.deviation_hz,
             expected_frame=expected_frame,
             clock_search_fraction=args.clock_search_fraction,
+            iq_sense=args.iq_sense,
         )
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"replay failed: {exc}", file=sys.stderr)
@@ -73,6 +76,7 @@ def main() -> int:
         label = str(output_path.resolve())
     selected = report.get("selected_candidate") or {}
     print(f"{label}: {report['result']}; CRC {report['crc_valid']}; "
+          f"I/Q sense {report['iq_sense_selected']}; "
           f"frame {selected.get('frame_hex', 'none')}; CFO record-relative "
           f"{selected.get('estimated_carrier_offset_hz_record_relative', 'n/a')} Hz")
     return 0 if report["result"] == "PASS" else 1

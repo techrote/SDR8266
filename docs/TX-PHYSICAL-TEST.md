@@ -1104,3 +1104,27 @@ The source image SHA-256 is
 full run and per-capture stop records are linked from the [RX report](RX-PHYSICAL-TEST.md#matched-board-a--board-c-rawburst-source-attribution-replication--2026-11-30-1238-1240-utc)
 and [batch summary](../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json).
 Board B finished TX 0.1.18 with radio and gate off.
+
+## Board B bounded events for Board A RX-LO screen — 2026-11-30 14:15–14:17 UTC
+
+Board B / COM24 on TX 0.1.18 supplied 12 explicit 30 ms `RAWBURST_WINDOW`
+pulses at its fixed requested TX offset 0 and channel 1 / nominal 2412 MHz.
+The host confirmed the active gate before CAP20; each stop reported
+`TX_STOPPED`, centered the requested PLL setting and passed gate/PBUS/manual
+mode/Wi-Fi/TX-clock/radio-off shutdown checks. Status-only source gate/radio-off
+checks passed before and after all 24 captures, including the 12 source-off
+controls. Gate-reply-to-CAP20-host-write delay ranged from 0.0113 to 0.0158 ms;
+this is a host timing observation, not an RF-off or receiver-trigger timestamp.
+
+Board B ended TX 0.1.18 at channel 0 / requested offset 0 with its tone gate
+off and shutdown checks passing. This is a firmware control/recovery PASS, not
+an independently measured RF output, power, spectrum or compliance result.
+See the [run order](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/run-order.json),
+[postflight](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/postflight.json)
+and [RX analysis](RX-PHYSICAL-TEST.md#board-a-fixed-tx-screen-result--2026-11-30-1415-1417-utc).
+
+## TX 0.1.20 selector-telemetry build — 2026-11-30
+
+TX 0.1.20 adds per-ARM crystal-selector sampling and an explicit requested-offset-helper flag to the existing bounded fixed-2412 source. Its prior safety behavior is retained: startup is radio-off, custom TX requires explicit host commands, the `RAWBURST_WINDOW` is 30 ms with a 100 ms hard deadline, and stop/recovery reports gate, PBUS, manual-mode, Wi-Fi, TX-clock and offset-center state. The new build is 290,064 bytes with SHA-256 `BF6C7B461DCF2117DA938D8F838DC59B8324DD0AC2727723D45E624661C68A87`.
+
+This build has not yet been flashed or used for physical RF activity at this update. Its selector telemetry is not a hardware PLL readback or RF measurement; APWR/ASK settings, absolute output, spectrum and compliance remain uncalibrated or NOT-RUN. The next registered use is the short Board A/B offset-placement screen linked in [RX-PHYSICAL-TEST.md](RX-PHYSICAL-TEST.md).

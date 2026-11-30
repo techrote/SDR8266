@@ -16,6 +16,9 @@ extern "C" uint8_t chip6_phy_init_ctrl[];
 #ifndef SDR_FIRMWARE_VERSION
 #define SDR_FIRMWARE_VERSION "dev"
 #endif
+#ifndef SDR_REPORT_PHY_XTAL_SELECTOR
+#define SDR_REPORT_PHY_XTAL_SELECTOR 0
+#endif
 
 namespace {
 constexpr uint8_t kChannel = 1;
@@ -117,6 +120,10 @@ uint32_t pulseStartedUs = 0;
 uint32_t txStartedMs = 0;
 int32_t txPllOffsetUnits = 0;
 bool txPllOffsetRestoreIssued = false;
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+uint8_t txPllXtalSelector = 0;
+bool txPllXtalSelectorKnown = false;
+#endif
 enum class TxMode : uint8_t {
   kNone, kToneburst, kRawburstWindow, kOokFrame, kAskLevelFrame,
   kEnvelopePilot, kLongCodePilot
@@ -140,13 +147,17 @@ inline void writeRegister(uint32_t address, uint32_t value) {
 }
 
 bool applyTxPllOffset(int32_t offsetUnits) {
+  const uint8_t xtalSelector = chip6_phy_init_ctrl[1];
   if (offsetUnits < -kMaxPllOffsetUnits || offsetUnits > kMaxPllOffsetUnits ||
-      chip6_phy_init_ctrl[1] > 2u) {
+      xtalSelector > 2u) {
     return false;
   }
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  txPllXtalSelector = xtalSelector;
+  txPllXtalSelectorKnown = true;
+#endif
   if (offsetUnits != 0) {
-    set_rf_freq_offset(chip6_phy_init_ctrl[1], kCenterMHz,
-                       static_cast<int>(offsetUnits));
+    set_rf_freq_offset(xtalSelector, kCenterMHz, static_cast<int>(offsetUnits));
     delay(20);
   }
   txPllOffsetUnits = offsetUnits;
@@ -343,12 +354,25 @@ bool radioOff() {
                             (readRegister(kRxControl) & kRxStopMask) == 0;
     ok = manualModeOffReadback && ok;
   }
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  if (phyReady && txPllOffsetUnits != 0) {
+    if (!txPllXtalSelectorKnown || txPllXtalSelector > 2u) {
+      ok = false;
+    } else {
+      set_rf_freq_offset(txPllXtalSelector, kCenterMHz, 0);
+      delay(20);
+      txPllOffsetUnits = 0;
+      txPllOffsetRestoreIssued = true;
+    }
+  }
+#else
   if (phyReady && txPllOffsetUnits != 0 && chip6_phy_init_ctrl[1] <= 2u) {
     set_rf_freq_offset(chip6_phy_init_ctrl[1], kCenterMHz, 0);
     delay(20);
     txPllOffsetUnits = 0;
     txPllOffsetRestoreIssued = true;
   }
+#endif
   txActive = false;
   txMode = TxMode::kNone;
   pulseOn = false;
@@ -414,6 +438,9 @@ void printInfo(const char *type) {
                 "\"tx_pll_offset_supported\":true,\"tx_pll_offset_max_units\":%ld,"
                 "\"tx_pll_offset_units\":%ld,\"tx_pll_offset_unit_hz\":976.5625,"
                 "\"tx_pll_offset_center_restore_issued\":%s,"
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+                "\"phy_xtal_selector\":%d,\"phy_xtal_selector_known\":%s,"
+#endif
                 "\"cpu_mhz\":%u,\"flash_bytes\":%u,\"heap_free\":%u,"
                 "\"radio\":\"%s\",\"channel\":%u,\"center_mhz\":%u,"
                 "\"tx_window_ms\":%u,\"ask\":%u,\"apwr_code\":%u,"
@@ -425,6 +452,10 @@ void printInfo(const char *type) {
                 type, SDR_FIRMWARE_VERSION,
                 static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(txPllOffsetUnits),
                 txPllOffsetRestoreIssued ? "true" : "false",
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+                txPllXtalSelectorKnown ? static_cast<int>(txPllXtalSelector) : -1,
+                txPllXtalSelectorKnown ? "true" : "false",
+#endif
                 ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
                 ESP.getFreeHeap(), state, txActive || txArmed ? kChannel : 0,
                 txActive || txArmed ? kCenterMHz : 0,
@@ -483,6 +514,11 @@ void armTx(int32_t pllOffsetUnits = 0) {
                 "arm_ms=%lu radio=armed",
                 kChannel, kCenterMHz, kToneCode, kAsk, kAnalogScaleCode,
                 static_cast<unsigned long>(kArmWindowMs));
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  Serial.printf(" phy_xtal_selector_sampled=%d requested_offset_helper_called=%s",
+                txPllXtalSelectorKnown ? static_cast<int>(txPllXtalSelector) : -1,
+                txPllOffsetUnits != 0 ? "true" : "false");
+#endif
   if (txPllOffsetUnits != 0) {
     Serial.printf(" pll_offset_units=%ld", static_cast<long>(txPllOffsetUnits));
   }

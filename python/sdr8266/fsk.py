@@ -107,14 +107,69 @@ def decode_2fsk(iq: np.ndarray, sample_rate_hz: float,
                 expected_frame: bytes = FSK_FRAME,
                 clock_search_fraction: float = 0.03,
                 clock_search_steps: int = 61,
-                guard_fraction: float = 0.20) -> dict[str, Any]:
+                guard_fraction: float = 0.20,
+                iq_sense: str = "normal") -> dict[str, Any]:
     """Decode a finite known-preamble 2-FSK frame using a differential discriminator.
 
     The sample start and symbol period are searched over the supplied finite
     record. A common frequency offset is estimated from the known preamble and
-    sync bits; no calibrated RF frequency is reported.
+    sync bits; no calibrated RF frequency is reported. ``iq_sense="inverted"``
+    conjugates the input to handle a reversed complex-frequency convention.
+    ``iq_sense="auto"`` tries both conventions and selects the expected frame
+    when one is recovered.
     """
+    if iq_sense not in ("normal", "inverted", "auto"):
+        raise ValueError("iq_sense must be 'normal', 'inverted', or 'auto'")
+    if iq_sense == "auto":
+        trials = {
+            sense: decode_2fsk(
+                iq, sample_rate_hz, symbol_rate_bps, deviation_hz,
+                expected_frame=expected_frame,
+                clock_search_fraction=clock_search_fraction,
+                clock_search_steps=clock_search_steps,
+                guard_fraction=guard_fraction,
+                iq_sense=sense,
+            )
+            for sense in ("normal", "inverted")
+        }
+
+        def trial_score(result: dict[str, Any]) -> tuple[bool, bool, int, float]:
+            candidate = result["selected_candidate"]
+            if candidate is None:
+                return False, False, -10_000, float("-inf")
+            return (
+                bool(candidate["expected_frame_match"]),
+                bool(candidate["crc_valid"]),
+                -int(candidate["preamble_sync_bit_errors"]),
+                float(candidate["discriminator_quality"]),
+            )
+
+        selected_sense = max(("normal", "inverted"), key=lambda sense: trial_score(trials[sense]))
+        selected = dict(trials[selected_sense])
+        matched_senses = [
+            sense for sense in ("normal", "inverted")
+            if trials[sense]["expected_frame_match"] and trials[sense]["crc_valid"]
+        ]
+        sense_ambiguous = len(matched_senses) > 1
+        selected["iq_sense_requested"] = "auto"
+        selected["iq_sense_selected"] = "ambiguous" if sense_ambiguous else selected_sense
+        selected["iq_sense_representative"] = selected_sense
+        selected["iq_sense_ambiguous"] = sense_ambiguous
+        selected["iq_sense_trials"] = {
+            sense: {
+                "result": trials[sense]["result"],
+                "expected_frame_match": trials[sense]["expected_frame_match"],
+                "crc_valid": trials[sense]["crc_valid"],
+                "candidate_count_crc_valid": trials[sense]["candidate_count_crc_valid"],
+                "selected_candidate": trials[sense]["selected_candidate"],
+            }
+            for sense in ("normal", "inverted")
+        }
+        return selected
+
     values = np.asarray(iq, dtype=np.complex128)
+    if iq_sense == "inverted":
+        values = np.conjugate(values)
     if values.ndim != 1:
         raise ValueError("I/Q input must be a one-dimensional record")
     _check_frame(expected_frame)
@@ -194,12 +249,17 @@ def decode_2fsk(iq: np.ndarray, sample_rate_hz: float,
             valid_crc = crc8(payload[1:4]) == payload[4]
             matches_expected = payload == expected_frame
             row = int(plausible[local_row])
+            estimated_carrier_offset = float((high[row] + low[row]) * 0.5)
+            if iq_sense == "inverted":
+                # The discriminator ran on conjugated samples. Report the
+                # offset in the original record's complex-frequency sense.
+                estimated_carrier_offset = -estimated_carrier_offset
             candidate: dict[str, Any] = {
                 "frame_start_sample": int(usable_starts[row]),
                 "symbol_period_samples": float(period),
                 "symbol_rate_bps_estimate": float(sample_rate_hz / period),
                 "preamble_sync_bit_errors": int(cal_errors[row]),
-                "estimated_carrier_offset_hz_record_relative": float((high[row] + low[row]) * 0.5),
+                "estimated_carrier_offset_hz_record_relative": estimated_carrier_offset,
                 "estimated_deviation_hz_record_relative": float(contrast[row] * 0.5),
                 "frequency_contrast_hz_record_relative": float(contrast[row]),
                 "discriminator_quality": float(quality[row]),
@@ -254,6 +314,10 @@ def decode_2fsk(iq: np.ndarray, sample_rate_hz: float,
         "clock_search_fraction": float(clock_search_fraction),
         "clock_search_steps": int(clock_search_steps),
         "guard_fraction": float(guard_fraction),
+        "iq_sense_requested": iq_sense,
+        "iq_sense_selected": iq_sense,
+        "iq_sense_representative": iq_sense,
+        "iq_sense_ambiguous": False,
         "expected_frame_hex": expected_frame.hex(),
         "scope": (
             "Finite-sample differential 2-FSK discriminator replay. Carrier offset and deviation "

@@ -81,6 +81,11 @@ jobs:
       - name: Build finite raw-I/Q burst receiver
         working-directory: specimens/rawburst
         run: pio run
+      - name: Build raw-I/Q receiver with PHY selector telemetry
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst080selector
+      - name: Qualify selector receiver SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst080selector/firmware.elf --output dist/rawburst-memory-map-selector-0.1.6.json
       - name: Qualify raw-burst SRAM placement
         run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst/firmware.elf --output dist/rawburst-memory-map.json
       - name: Build 160 MHz raw-I/Q cadence specimen
@@ -104,6 +109,9 @@ jobs:
       - name: Build fail-closed native TX fixed-waveform candidate
         working-directory: specimens/tx
         run: pio run
+      - name: Build bounded TX source with PHY selector telemetry
+        working-directory: specimens/tx
+        run: pio run -e fixed2412selector
       - name: Validate images and create receipts
         run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
       - uses: actions/upload-artifact@v4

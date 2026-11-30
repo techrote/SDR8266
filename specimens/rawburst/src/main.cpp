@@ -12,6 +12,9 @@
 #ifndef SDR_SERIAL_BAUD
 #define SDR_SERIAL_BAUD 115200
 #endif
+#ifndef SDR_REPORT_PHY_XTAL_SELECTOR
+#define SDR_REPORT_PHY_XTAL_SELECTOR 0
+#endif
 #ifndef SDR_RAWBURST_CPU_MHZ
 #define SDR_RAWBURST_CPU_MHZ 80
 #endif
@@ -108,6 +111,10 @@ uint32_t rxDeadline = 0;
 uint8_t rxChannel = 0;
 int32_t rxPllOffsetUnits = 0;
 bool rxPllCenterRestoreIssued = false;
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+uint8_t rxPllXtalSelector = 0;
+bool rxPllXtalSelectorKnown = false;
+#endif
 bool rxReady = false;
 bool operationBusy = false;
 
@@ -149,6 +156,18 @@ bool radioOff() {
   if ((readReg(kControl) & kArm) != 0) return false;
   bool pllRestored = true;
   if (rxReady && rxPllOffsetUnits != 0) {
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+    if (!rxPllXtalSelectorKnown || rxChannel < 1u || rxChannel > 13u ||
+        rxPllXtalSelector > 2u) {
+      pllRestored = false;
+    } else {
+      set_rf_freq_offset(rxPllXtalSelector,
+                         static_cast<int>(2412u + 5u * (rxChannel - 1u)), 0);
+      delay(20);
+      rxPllOffsetUnits = 0;
+      rxPllCenterRestoreIssued = true;
+    }
+#else
     if (rxChannel < 1u || rxChannel > 13u || chip6_phy_init_ctrl[1] > 2u) {
       pllRestored = false;
     } else {
@@ -158,6 +177,7 @@ bool radioOff() {
       rxPllOffsetUnits = 0;
       rxPllCenterRestoreIssued = true;
     }
+#endif
   }
   if ((readReg(kPbusCommand) & 1u) != 0) {
     reinterpret_cast<PbusWorkModeFn>(0x40007648u)();
@@ -183,6 +203,9 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
   if (rxReady || wifi_get_opmode() != NULL_MODE) {
     if (!radioOff()) return false;
   }
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  rxPllXtalSelectorKnown = false;
+#endif
 #if SDR_RAWBURST_CPU_MHZ == 160
   if (ESP.getCpuFreqMHz() != kExpectedCpuMHz) {
     system_update_cpu_freq(static_cast<uint8_t>(kExpectedCpuMHz));
@@ -201,6 +224,11 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
   if (!wifi_set_sleep_type(NONE_SLEEP_T)) return false;
   delay(50);
   if (!wifi_set_channel(channel) || wifi_get_channel() != channel) return false;
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  rxPllXtalSelector = chip6_phy_init_ctrl[1];
+  if (rxPllXtalSelector > 2u) return false;
+  rxPllXtalSelectorKnown = true;
+#endif
 
   // Configure the private receive estimator path and fixed minimum-gain profile.
   ram_pbus_debugmode();
@@ -222,9 +250,15 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
     return false;
   }
   if (pllOffsetUnits != 0) {
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+    set_rf_freq_offset(rxPllXtalSelector,
+                       static_cast<int>(2412u + 5u * (channel - 1u)),
+                       static_cast<int>(pllOffsetUnits));
+#else
     set_rf_freq_offset(chip6_phy_init_ctrl[1],
                        static_cast<int>(2412u + 5u * (channel - 1u)),
                        static_cast<int>(pllOffsetUnits));
+#endif
     delay(20);
     rxPllOffsetUnits = pllOffsetUnits;
     rxPllCenterRestoreIssued = false;
@@ -446,6 +480,9 @@ void reportIdentity() {
       "\"flash_bytes\":%u,\"radio\":\"%s\",\"channel\":%u,"
       "\"rx_pll_offset_units\":%ld,\"rx_pll_offset_unit_hz_nominal\":976.5625,"
       "\"rx_pll_offset_readback_available\":false,"
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+      "\"phy_xtal_selector\":%d,\"phy_xtal_selector_known\":%s,"
+#endif
       "\"rx_pll_center_restore_issued\":%s,"
       "\"max_samples\":%lu,\"encoding\":\"CAP20-LSB20-S10\","
       "\"data_start\":\"0x%08lx\",\"capture_storage\":\"0x%08lx\","
@@ -455,6 +492,10 @@ void reportIdentity() {
       static_cast<unsigned>(SDR_SERIAL_BAUD), ESP.getFlashChipSize(),
       rxReady ? "rx-idle" : "off",
       rxChannel, static_cast<long>(rxPllOffsetUnits),
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+      rxPllXtalSelectorKnown ? static_cast<int>(rxPllXtalSelector) : -1,
+      rxPllXtalSelectorKnown ? "true" : "false",
+#endif
       rxPllCenterRestoreIssued ? "true" : "false",
       static_cast<unsigned long>(kMaxSamples),
       static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&_data_start)),
@@ -541,10 +582,20 @@ void handleCommand(char *line) {
     const bool ok = initializeReceiver(static_cast<uint8_t>(channel), pllOffsetUnits);
     if (!ok) radioOff();
     Serial.printf("INIT %s channel=%u lease_ms=%lu gain=RF0/VGA0 "
-                  "rx_pll_offset_units=%ld pll_offset_readback=false\n",
+                  "rx_pll_offset_units=%ld pll_offset_readback=false"
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+                  " phy_xtal_selector_sampled=%d requested_offset_helper_called=%s"
+#endif
+                  "\n",
                   ok ? "ok" : "failed", wifi_get_channel(),
                   static_cast<unsigned long>(kRxLeaseMs),
-                  static_cast<long>(ok ? rxPllOffsetUnits : 0));
+                  static_cast<long>(ok ? rxPllOffsetUnits : 0)
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+                  , ok && rxPllXtalSelectorKnown
+                        ? static_cast<int>(rxPllXtalSelector) : -1,
+                  ok && rxPllOffsetUnits != 0 ? "true" : "false"
+#endif
+                  );
     return;
   }
   if (strcmp(line, "CAP20") == 0 && space && !strchr(space, ' ')) {

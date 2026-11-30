@@ -977,6 +977,73 @@ The method and runner are implemented and independently reviewed. The
 committed [frozen preregistration](../evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json)
 has SHA-256 `7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`
 and validates all 24 schedule entries and pinned inputs. It has not been
-executed; the physical result is **NOT-RUN** and no source pulse has occurred.
-The run order, analysis and final board-state receipts will be linked here
-after execution.
+modified after freeze. It was committed before the first source pulse; the
+completed run order, analysis and final board-state receipts follow below.
+
+## Board A fixed-TX screen result — 2026-11-30 14:15–14:17 UTC
+
+The frozen 24-capture schedule ran on freshly identified Board A / COM21
+(rawburst 0.1.3 / 80 MHz) and Board B / COM24 (TX 0.1.18 / 80 MHz). Board B's
+requested TX offset stayed at 0; Board A's requested RX offsets were +6, −6
+and +12. The run retained all 24 CAP20 payloads and sidecars. Every payload
+passed hash/CRC/count/guard/overrun/unwritten checks, each receiver restore and
+radio-off check passed, and all 12 source pulses passed `TX_STOPPED`, center
+restore and shutdown checks. Board B's status-only gate/radio-off checks passed
+before and after every capture. The source gate reply-to-CAP20 host-write delay
+ranged from 0.0113 to 0.0158 ms; the lowest remaining host-reported gate margin
+at the write was 23.679 ms. These host intervals do not measure RF timing or
+prove the internal acquisition trigger overlapped the source window.
+
+The [hash-linked run order](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/run-order.json),
+[run summary](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/run-summary.json),
+[postflight](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/postflight.json)
+and [analysis](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/analysis.json)
+retain the outcome. Acquisition integrity, bounded TX, host gate-admission
+timing, explicit source-off controls and final Board A/B safe-off are **PASS**.
+The source-association gate also **PASS**es: active lag-one coherence exceeds
+the paired source-off capture in 12/12 pairs, with median contrast 0.508211.
+Coherence is not an RF power measurement. Source-off sham coherence remained
+below 0.8, so paired phase subtraction is unavailable.
+
+The preregistered near-DC spread result is **INCONCLUSIVE**. For requested
+relative TX-minus-RX +6 (Board A RX −6), the active median slope was
+`+0.000254600` cycles/sample with MAD `8.25e−6`; for relative −6 (RX +6) and
+the −12 far control (RX +12), all four active slope estimates at each setting
+were zero. The symmetric pair therefore did not show the predeclared spread
+pattern. This is an asymmetric sample-domain observation consistent with
+requested-setting-dependent behavior; it does not establish actual synthesizer
+offsets or explain why the other groups returned zero phase slope. Board A's
+RX offset has no hardware readback; the nominal PLL scale and 40 MS/s replay
+rate remain uncalibrated.
+
+The runner verified Board A on its rawburst 0.1.3 / 80 MHz profile at channel 0,
+RX offset 0 and radio off, and Board B TX 0.1.18 at channel 0, offset 0, gate
+off and radio off. The final [Board C status-only receipt](../evidence/physical/esp8266-rx-offset-bracket-20261130/postflight/board-c-status.json)
+also reports rawburst 0.1.5 / 160 MHz, centered and radio off. No board was
+flashed, and no absolute RF frequency, power, spectrum, sensitivity, bandwidth
+or compliance measurement was made.
+
+### Post-hoc multi-lag check — DERIVED-DESCRIPTIVE
+
+The existing `summarize_short_record` routine in
+[`python/sdr8266/rawburst_quality.py`](../python/sdr8266/rawburst_quality.py)
+was applied to the 12 active records as an alternate finite-record diagnostic.
+It did not change any preregistered threshold or disposition. For requested
+relative +6, group-median phase slope stayed near `0.000254` cycles/sample at
+lags 1, 2, 4, 8, 16, 32 and 64; it was `0.0002669` at lag 128. Median
+coherence at lags 1, 8, 32 and 128 was 0.99992, 0.99927, 0.99324 and 0.92889.
+At relative −6 and −12, the median slope remained zero at every tested lag;
+lag-128 median coherence was 0.91319 and 0.95204 respectively. This indicates
+that the sample asymmetry is not confined to the one-sample estimator, while
+remaining an alternate calculation on the same CAP20 records rather than an
+independent physical measurement or frequency calibration.
+
+## TX/RX offset-placement crossover — implementation and pre-run state — 2026-11-30
+
+The registered question is whether matched requested TX-minus-RX settings of −6 and +6 yield different finite sample-domain phase responses when Board A's receiver path or Board B's source path receives the nonzero offset request. The four cells are `(TX 0, RX +6)`, `(TX −6, RX 0)`, `(TX 0, RX −6)`, and `(TX +6, RX 0)`. These are uncalibrated requested units; both firmware paths call the same private SDK helper, so this compares board assignment and radio context, not separate setter implementations.
+
+The schedule contains four randomized blocks, four active cells and matched source-off controls: 32 captures total, 16 explicit 30 ms source windows. Each active capture must show TX-active and gate-register readbacks, with the lower-bound remaining time at host reply minus measured reply-to-CAP20-write delay at least 2,500 µs; all 16 active captures must pass. Association is screened separately for each cell (at least 3/4 active coherences above paired sham and median contrast ≥0.20); every active record must also have lag-one coherence ≥0.8. Assignment contrasts use per-block source-minus-receiver slope differences; dependence requires the predeclared tolerance and same direction in at least 3/4 blocks. Any cell failing source association leaves the global disposition **INCONCLUSIVE**. All absolute frequency, sample-rate and RF interpretation remains unavailable.
+
+RX rawburst 0.1.6 / 80 MHz / 115200 and TX 0.1.20 / 80 MHz are build-qualified with PHY crystal-selector telemetry. Images are respectively 284,576 bytes / SHA-256 `DC19697D4419EBFED8648EF3891793BFF3AC6757F62F28627403C1E439C82996` and 290,064 bytes / SHA-256 `BF6C7B461DCF2117DA938D8F838DC59B8324DD0AC2727723D45E624661C68A87`. The RX map keeps the 8,192-byte capture buffer at `0x3FFE8000` with its 64-byte guard and passes the SRAM placement gate.
+
+INIT/ARM acknowledgments report `phy_xtal_selector_sampled` and `requested_offset_helper_called`. The latter reports only whether the requested nonzero-offset branch ran; center-restoration helper calls are tracked by shutdown receipts. These fields are implementation telemetry, not PLL hardware readback. The built images have not yet been installed and this crossover is **NOT-RUN** at this update. Board C remains a status-only specimen outside the run.

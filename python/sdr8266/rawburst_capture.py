@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .rawburst import RAW_BURST_MAX_SAMPLES
+from .rawburst_gates import MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US
 from .rxwire import MAX_RX_PLL_OFFSET_UNITS, RX_PLL_OFFSET_UNIT_HZ
 from .serialbench import _connect, validate_candidate
 from .txcontrol import (
@@ -121,8 +122,8 @@ def _validate_rawburst_info(info: dict[str, Any], selected_baud: int = 115200) -
     _validate_serial_baud(selected_baud)
     if info.get("firmware") != "sdr8266-rawburst":
         raise RuntimeError("selected port is not running the raw-burst specimen")
-    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5"}:
-        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.5")
+    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"}:
+        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.6")
     if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
         raise RuntimeError("raw-burst status requires an ESP8266EX with radio off")
     if info.get("flash_bytes") != 4_194_304:
@@ -235,15 +236,28 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
     source_stop_ack_monotonic_ns: int | None = None
     source_finish_complete_monotonic_ns: int | None = None
     init_ack = ""
+    receiver_phy_xtal_selector: int | None = None
     try:
         ser.write(f"INIT {channel} {receiver_pll_offset_units}\n".encode("ascii"))
         ser.flush()
         init = _read_line(ser, time.monotonic() + 3.0, b"INIT ").decode("ascii")
         init_offset = re.search(r"(?:^|\s)rx_pll_offset_units=(-?\d+)(?:\s|$)", init)
+        init_selector = re.search(
+            r"(?:^|\s)phy_xtal_selector_sampled=(\d+)(?:\s|$)", init)
+        init_helper_called = re.search(
+            r"(?:^|\s)requested_offset_helper_called=(true|false)(?:\s|$)", init)
         if (not init.startswith("INIT ok ") or init_offset is None or
                 int(init_offset.group(1)) != receiver_pll_offset_units or
                 "pll_offset_readback=false" not in init):
             raise RuntimeError(f"receiver initialization failed: {init}")
+        if init_selector is not None:
+            receiver_phy_xtal_selector = int(init_selector.group(1))
+        if rawburst_version == "0.1.6":
+            if (receiver_phy_xtal_selector not in {0, 1, 2} or
+                    init_helper_called is None or
+                    (init_helper_called.group(1) == "true") !=
+                    (receiver_pll_offset_units != 0)):
+                raise RuntimeError("raw-burst 0.1.6 did not report its sampled selector/requested-offset helper state")
         init_ack = init
 
         if source_start is not None:
@@ -269,7 +283,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             raise RuntimeError(data_line.decode("ascii", errors="replace"))
         fields = data_line.decode("ascii").split()
         expected_data_fields = 5 if rawburst_version in {
-            "0.1.2", "0.1.3", "0.1.4", "0.1.5"
+            "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"
         } else 4
         if len(fields) != expected_data_fields:
             raise ValueError("malformed DATA header")
@@ -278,7 +292,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         capture_cycles = int(fields[3], 10)
         command_recognition_to_capture_start_cycles = (
             int(fields[4], 10) if rawburst_version in {
-                "0.1.2", "0.1.3", "0.1.4", "0.1.5"
+                "0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"
             } else None
         )
         if received_count != sample_count:
@@ -323,7 +337,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                 source_stop_ack_monotonic_ns = finish_result.pop(
                     "_host_stop_ack_received_monotonic_ns", None)
             source_control["finish"] = finish_result
-    except Exception as exc:
+    except (Exception, KeyboardInterrupt) as exc:
         recovery: dict[str, Any] = {}
         try:
             ser.write(b"OFF\n")
@@ -403,6 +417,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "flash_bytes": info.get("flash_bytes"),
             "capture_map_safe": info["map_safe"],
             "rx_pll_offset_readback_available": False,
+            "phy_xtal_selector_initial_info": info.get("phy_xtal_selector"),
+            "phy_xtal_selector_initial_info_known": info.get("phy_xtal_selector_known"),
         },
         "capture_port": capture_port,
         "serial_baud": serial_baud,
@@ -439,14 +455,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
         "capture_counter_start_to_done_scope": (
             "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling"
-            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5"} else
+            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5", "0.1.6"} else
             "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
         ),
         "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
         "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
         "command_recognition_to_capture_counter_start_scope": (
             "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"
-            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5"} else None
+            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6"} else None
         ),
         "encoding": "cap20-lsb-first-signed-10-bit-A-B",
         "complex_convention": "I=A/512, Q=-B/512",
@@ -478,6 +494,9 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "receiver_pll_offset_hz_requested_nominal": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
         "receiver_pll_offset_hardware_readback": False,
         "receiver_pll_offset_init_ack": init_ack,
+        "receiver_phy_xtal_selector_sampled": receiver_phy_xtal_selector,
+        "receiver_requested_offset_helper_called": (
+            init_helper_called.group(1) == "true" if init_helper_called else None),
         "receiver_pll_center_restore_issued": bool(
             post.get("rx_pll_center_restore_issued", False)),
         "radio_state_after_capture": "off",
@@ -632,7 +651,7 @@ class FixedToneburstPeer:
     def preflight(self) -> dict[str, Any]:
         info = _read_tx_info(self.ser)
         if (info.get("firmware") != "sdr8266-tx-fixed-2412" or
-                info.get("version") not in {"0.1.18", "0.1.19"} or
+                info.get("version") not in {"0.1.18", "0.1.19", "0.1.20"} or
                 "rawburst-window" not in set(
                     str(info.get("capabilities", "")).split(",")) or
                 info.get("chip") != "ESP8266EX" or
@@ -662,6 +681,16 @@ class FixedToneburstPeer:
         if (not armed.startswith(expected) or
                 _reported_pll_offset_units(armed) != (self.pll_offset_units or None)):
             raise RuntimeError(f"fixed toneburst arm profile mismatch: {armed!r}")
+        selector_match = re.search(
+            r"(?:^|\s)phy_xtal_selector_sampled=(\d+)(?:\s|$)", armed)
+        selector = int(selector_match.group(1)) if selector_match else None
+        helper_match = re.search(
+            r"(?:^|\s)requested_offset_helper_called=(true|false)(?:\s|$)", armed)
+        helper_called = helper_match.group(1) == "true" if helper_match else None
+        if self.initial_info.get("version") == "0.1.20":
+            if (selector not in {0, 1, 2} or helper_called is None or
+                    helper_called != (self.pll_offset_units != 0)):
+                raise RuntimeError("TX 0.1.20 did not report PHY crystal selector/requested-offset helper state")
         self.ser.write(b"TX START RAWBURST_WINDOW\n")
         started = _read_tx_line(self.ser, 2.0, "TX_STARTING ")
         required = ("mode=rawburst-window pulse_ms=30 sdk_timer_gate_deadline_ms=100",
@@ -678,6 +707,8 @@ class FixedToneburstPeer:
                 "intentional_settle_delay_after_start_ack_ms": 0,
                 "source_pll_offset_units_requested": self.pll_offset_units,
                 "source_pll_offset_hz_requested": self.pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
+                "phy_xtal_selector_sampled": selector,
+                "requested_offset_helper_called": helper_called,
                 "initial_firmware": _public_tx_info(self.initial_info)}
 
     def verify_capture_gate(self) -> dict[str, Any]:
@@ -700,7 +731,8 @@ class FixedToneburstPeer:
         remaining_at_reply_lower_bound_us = remaining_us - query_round_trip_us
         if (active != 1 or gate != 1 or pulse_index != 0 or
                 ask_code_readback not in {None, 63} or
-                remaining_us > 30_000 or remaining_at_reply_lower_bound_us < 2_500):
+                remaining_us > 30_000 or
+                remaining_at_reply_lower_bound_us < MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US):
             raise RuntimeError(
                 "source capture-window gate lacked active-pulse capture margin "
                 f"(active={active}, gate={gate}, pulse_index={pulse_index}, "
@@ -873,7 +905,7 @@ class FixedAskFramePeer:
         if (active != 1 or gate != self.expected_gate or
                 symbol_index != self.symbol_index or ask_code != self.expected_ask_code or
                 remaining_us > self._SYMBOL_MS * 1000 or
-                remaining_lower_bound_us < 2500):
+                remaining_lower_bound_us < MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US):
             raise RuntimeError(
                 "fixed OOK source lacked expected bounded symbol at capture admission "
                 f"(active={active}, gate={gate}, symbol={symbol_index}, ask={ask_code}, "

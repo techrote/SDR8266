@@ -179,5 +179,102 @@ The 24-capture screen has 12 fixed 30 ms TX events and 12 source-off controls;
 stop at the first runner failure. Analyze only a complete run with final
 Board A/Board B safe-off verified, then perform a fresh read-only status check
 on parked Board C. Record all three final states before closing the physical
-session. Results remain **NOT-RUN** until that batch produces retained captures,
-sidecars, run order, postflight and analysis.
+session. At this 14:13 UTC handover point the screen was **NOT-RUN**; the
+planned output files did not yet exist. This pre-execution status is superseded
+by the executed result section below.
+
+## Executed Board A RX-LO screen — 2026-11-30 14:15–14:18 UTC
+
+The preceding frozen instructions were executed on the pushed
+`campaign/initial-implementation` branch. The committed plan ran 24/24 captures
+(12 active, 12 source-off) without flash or reset. Acquisition integrity,
+bounded TX start/stop/shutdown, host gate-admission timing, source-off status
+checks and final Board A/Board B safe-off all passed. Board C received only a
+postflight status query and also remained centered/radio-off. See the
+[run-order receipt](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/run-order.json),
+[analysis](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/analysis.json),
+[Board A/B postflight](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/postflight.json)
+and [Board C postflight](../evidence/physical/esp8266-rx-offset-bracket-20261130/postflight/board-c-status.json).
+
+The preregistered near-DC spread disposition is **INCONCLUSIVE**. Active
+coherence exceeded paired sham in 12/12 pairs (median contrast 0.508211), but
+all source-off coherence was below 0.8, so phase subtraction was unavailable.
+The active sample slopes were asymmetric: requested relative +6 (Board A RX
+−6) had median `+0.000254600` cycles/sample and MAD `8.25e−6`; relative −6
+(RX +6) and the −12 far control (RX +12) each returned zero slope in all four
+captures. This is a source-associated coherent code-domain response and an
+asymmetric sample-domain result, not calibrated frequency, RF power or a
+resolved LO mechanism. Requested PLL offsets and the replay 40 MS/s remain
+uncalibrated. No exact internal RF acquisition-trigger overlap was observed.
+
+An independent peer replay manually unpacked all 24 little-endian CAP20 words,
+verified every run-order hash and sidecar CRC, and reproduced the active slope,
+coherence, DC and centered-RMS metrics without importing the primary analyzer
+or offset module. The separate standard-library verifier in
+[`tools/verify_rawburst_rxlo_controlled_scan.py`](../tools/verify_rawburst_rxlo_controlled_scan.py)
+rechecks the complete chain and compares all 24 metric rows. Its
+[verification receipt](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/independent-verification.json)
+preserves the registered **INCONCLUSIVE** result.
+
+An alternate post-hoc multi-lag calculation with the existing
+`summarize_short_record` routine retained the +6 median phase slope near
+0.000254 cycles/sample through lags 1–64 (0.0002669 at lag 128); relative −6
+and −12 remained zero across tested lags. This is another calculation on the
+same records and does not identify a physical frequency or LO mechanism.
+
+## Next candidate — TX/RX setter crossover
+
+Historical 36- and 60-capture common-mode screens used Board B as the receiver
+with rawburst 0.1.1, so they do not resolve the new Board A rawburst 0.1.3
+asymmetry. The next candidate is a bounded offset-placement crossover with
+Board A as receiver and Board B as source: compare `(source 0, receiver +6)`
+with `(source −6, receiver 0)` at requested relative −6, and `(source 0,
+receiver −6)` with `(source +6, receiver 0)` at relative +6. Repeat all four
+active cells across four randomized blocks with one paired source-off capture
+per cell: 32 captures, 16 bounded 30 ms pulses. Both firmware paths call the
+same private SDK PLL helper. This tests whether the sample response follows
+the requested relative setting and which board receives the nonzero offset
+request; it cannot distinguish two separate SDK setter implementations. The
+exact schedule, board selectors, analysis criteria and implementation hashes
+must be frozen before any pulse. The last completed experiment left Boards A,
+B and C radio-off.
+
+## Resumed checkout and device check — 2026-11-30
+
+The checkout is on `campaign/initial-implementation` at `fecbf70`, with the
+completed screen evidence and documentation awaiting a coherent record commit.
+Fresh Windows enumeration returned only COM16 and COM27 (`VID_303A&PID_1001`);
+no ESP8266 CH340 endpoint appeared. Neither excluded port was opened, and no
+hardware was queried or changed. The three ESP8266s remain at their last
+positively verified radio-off profiles from the completed screen, but their
+current live state has not been rechecked in this resumption. Do not begin the
+offset-placement crossover until the ESP8266 boards enumerate and fresh
+read-only status receipts positively identify Boards A and B. Offline work can
+continue meanwhile.
+
+## Resumed implementation continuation — 2026-11-30 15:56 UTC
+
+The user's current scope supersedes older S3 queues and role assumptions: Boards A/B/C are ESP8266 only; no S3 endpoint was opened. The Pico W / ESP8285 is out of this batch and the user has released its USB cable for other use.
+
+Fresh enumeration found CH340 COM12, COM21 and COM24 alongside excluded COM16/COM27 and RP2 BOOT. Status-only firmware queries positively reidentified:
+
+- Board A / COM21: ESP8266EX / 4 MiB, rawburst 0.1.3 / 80 MHz / 115200 baud, channel 0, centered, radio off.
+- Board B / COM24: ESP8266EX / 4 MiB, TX 0.1.18 / 80 MHz, channel 0, centered, gate off, shutdown checks passing, radio off.
+- Board C / COM12: ESP8266EX / 4 MiB, rawburst 0.1.5 / 160 MHz / 460800 baud, channel 0, centered, radio off.
+
+The exact status receipts are [A](../evidence/physical/esp8266-offset-placement-20261130/preflight-current/board-a-status.json), [B](../evidence/physical/esp8266-offset-placement-20261130/preflight-current/board-b-status.json), and [C](../evidence/physical/esp8266-offset-placement-20261130/preflight-current/board-c-status.json). No explicit reset, flash, capture, source command, or RF stimulus was issued during these probes; serial-port open may cause the adapter's normal auto-reset behavior.
+
+The selected first physical batch is the four-cell Board A/B offset-placement crossover. It matches requested relative −6/+6 while assigning the nonzero offset to the RX side or TX side, uses four randomized blocks, 16 active / 16 real source-off shams, and 16 short bounded source events. Board C is deliberately not opened inside this experiment. The corrected preregistration locks exact 32-entry randomized order, code/build/restoration hashes, expected status profiles, no-C policy for this run, per-cell source association, active coherence, stable selector values, the 2,500 µs lower-bound gate-margin criterion at the CAP20 host write, stop rules and restoration identities.
+
+Independent read-only audits led to these pre-run safeguards: each assignment cell requires at least 3/4 active coherence values above its paired sham and median contrast ≥0.20, and an unassociated cell cannot drive a slope classification; Ctrl+C within CAP20 triggers receiver OFF/source abort and the outer runner proceeds to identity-checked ESTOP, safe-off checks and restoration. Restoration attempts Board A and Board B independently after both safe-off checks pass, and each flash requires the full expected live profile; ESTOP rejects absent/out-of-range prior-offset telemetry. Fixed-plan validation rejects schedule-seed edits, altered thresholds/method, and incomplete implementation-file hash lists. The shared, preregistered source-admission floor is 2,500 µs after subtracting the measured gate-reply-to-CAP20-write delay from the host-reply lower bound.
+
+Builds completed with PlatformIO ESP8266 4.2.1, Arduino core 3.1.2 and pinned Xtensa toolchain. RX 0.1.6 is 284,576 bytes, SHA-256 `DC19697D4419EBFED8648EF3891793BFF3AC6757F62F28627403C1E439C82996`; the map gate passes at `_bss_end=0x3FFF33D0`, buffer `0x3FFE8000`/8,192 bytes, guard 64. TX 0.1.20 is 290,064 bytes, SHA-256 `BF6C7B461DCF2117DA938D8F838DC59B8324DD0AC2727723D45E624661C68A87`. These images are built but are not installed yet. Original Board A/B restoration images remain pinned as rawburst 0.1.3 and TX 0.1.18; restoration uses `esptool write_flash --verify --flash_size keep`, exact-length flash readback SHA and fresh radio-off firmware identity.
+
+Other executable offline improvements completed:
+
+- `tools/export_rawburst_capture_csv.py` exports hash/receipt-validated CAP20 records as Windows-friendly UTF-8-BOM/CRLF CSV, signed codes and normalized I/Q, with a sanitized JSON provenance companion.
+- `tools/analyze_rawburst_tonefit.py` and the tone-fit qualifier fit a finite single complex sinusoid plus DC. Synthetic qualification passes 3/3 cases.
+- `tools/analyze_rawburst_tonefit_batch.py` rechecks the earlier 24-capture Board A RX-LO run and reports a higher fitted single-tone fraction in all 12 source-on/sham pairs (medians 0.35464 vs 0.02175, paired median delta 0.33342; all four blocks 3/3 positive). The search-bound audit found 11/12 active frequency fits exactly at ±1/2048 cycles/sample; these are marked edge-limited, not treated as frequency estimates. This descriptive report does not change the registered RX-LO **INCONCLUSIVE** disposition or prove RF source attribution.
+- The offline known-frame 2-FSK replay supports `normal`, `inverted` and `auto` I/Q sense; automatic mode reports ambiguous orientation if both branches match and flips CFO sign back to the original IQ convention.
+
+Focused offset-placement plan/runner tests passed 18/18 after audit hardening; the CAP20 host API tests passed 36/36 after centralizing the gate margin. The full repository suite passed 567 tests in 104.166 seconds. `compileall`, CLI help for the changed plan tools, and `git diff --check` passed; both selector firmware builds were reproduced with their receipt hashes. Physical crossover status is **NOT-RUN**; Board A/B remain on rawburst 0.1.3 and TX 0.1.18, radio off at the 15:40 UTC status receipts. Next: commit and push software, reidentify Board A/B, install and readback-verify the selector images, generate and commit the exact preregistration, run 32 captures, analyze/hash-check results, restore both original images and report each gate accurately.

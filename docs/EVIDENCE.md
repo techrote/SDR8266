@@ -916,15 +916,51 @@ by the offline phase-analysis tests. Fresh Board A/B/C radio-off profiles were
 recorded at 14:06 UTC in the
 [preflight receipts](../evidence/physical/esp8266-rx-offset-bracket-20261130/preflight-resumed/).
 The complete host suite passed 516 tests in 66.748 seconds; Python compileall
-and `git diff --check` passed. Independent peer review gave the screen design a
-GO pending the release gates. The frozen 24-capture
+and `git diff --check` passed. Independent peer review recommended GO, and the
+screen completed its registered release gates. The frozen 24-capture
 [preregistration](../evidence/physical/esp8266-rx-offset-bracket-20261130/preregistration.json)
 has SHA-256 `7739D150B4FD3D32D5CBE1C5F102E7236E57AAA722E5BB8EA235DD12ECE1C533`;
 its schedule and all 17 implementation inputs validate. It binds 12 active
-events, 12 source-off controls and the fresh A/B preflight hashes. The physical
-result remains **NOT-RUN**; no source pulse has occurred.
+events, 12 source-off controls and the fresh A/B preflight hashes. The
+[completed run order](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/run-order.json)
+records 24/24 captures; acquisition integrity, bounded TX shutdown, gate
+admission timing, explicit source-off controls and final Board A/B safe-off all
+passed. The [registered analysis](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/analysis.json)
+is **INCONCLUSIVE** for near-DC phase-slope spread. Paired source association
+passed: active coherence exceeded its source-off pair in 12/12 pairs with
+median contrast 0.5082. All sham coherence values were below the 0.8 phase
+subtraction floor, so no paired phase delta is reported.
+
+Active phase slope was asymmetric by requested relative setting: the +6 group
+(RX −6) had median `0.0002546` cycles/sample and MAD `8.25e−6`; the −6 group
+(RX +6) and −12 far control (RX +12) each had median and MAD zero. Thus the
+paired source association is supported by this screen, while symmetric
+near-offset spread is not. Requested PLL units and the supplied 40 MS/s replay
+rate remain uncalibrated. Final Board A/B safe-off passed in the run, and
+parked Board C was freshly verified radio off in its
+[postflight receipt](../evidence/physical/esp8266-rx-offset-bracket-20261130/postflight/board-c-status.json).
+The experiment did not measure absolute RF output, power, spectrum, sensitivity,
+bandwidth or compliance.
+
+The independent standard-library verifier in
+[`tools/verify_rawburst_rxlo_controlled_scan.py`](../tools/verify_rawburst_rxlo_controlled_scan.py)
+recomputed the CAP20 integrity chain and compared all 24 per-capture metric
+rows. The retained [verification receipt](../evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/independent-verification.json)
+preserves the registered **INCONCLUSIVE** disposition.
 
 The Windows layout qualifier also passed locally at 1180×760 and 900×580. Its
 [receipt](../evidence/ui/workbench-layout-20261130.json) records validated
 CAP20 replay-state and plot geometry; it opened no serial ports or audio and
 captured no screenshot.
+
+## ESP8266 instrumentation and independent tone-fit review — 2026-11-30
+
+The Windows-side [CAP20 CSV exporter](rawburst-csv-export.md) validates the payload and adjacent receipt, then writes signed component codes, normalized I/Q, and a sanitized provenance companion. Values remain dimensionless; sample-rate metadata remains uncalibrated.
+
+The [single-tone fitter](rawburst-tonefit.md) passes synthetic qualification (3/3 deterministic cases) and eight focused tests. The hash-linked [paired batch report](../evidence/offline/rawburst-tonefit-rxlo-boundary-review-20261130.json) rechecks all 24 prior RX-LO payloads, receipts, source status hashes and run summaries. Explained fit fraction is higher in all 12 active/sham pairs (medians 0.35464 vs 0.02175; median paired difference 0.33342), with 3/3 positive pairs in each of four blocks. This is descriptive post-hoc sample-domain output; strongest-frequency selection is not a detection test.
+
+Eleven of 12 source-on frequency fits land exactly at the search boundary, ±1/2048 cycles/sample. Those estimates are edge-limited and may hide a closer-to-DC optimum. None of the 12 source-off fits hit that boundary. The registered near-DC screen remains **INCONCLUSIVE**; this batch does not establish RF attribution or calibrated frequency. Method and limits are in [rawburst-tonefit-batch.md](rawburst-tonefit-batch.md).
+
+The offline 2-FSK replay now accepts normal, inverted, or automatic I/Q sense. Automatic mode preserves a PASS frame recovery when both senses match but marks the orientation ambiguous; CFO sign is reported in the original input convention. This remains synthetic/replay modem work, not a physical 2-FSK link qualification.
+
+A new Board A/B offset-placement screen is implemented and build-qualified, but **NOT-RUN** at this update. Every active capture must pass a live TX/gate readback and retain at least 2,500 µs of conservative source-window margin at the CAP20 host write, calculated from the host-reply lower bound minus the measured reply-to-write delay. Its four-cell attribution gates, firmware images, current status and later physical disposition are linked from the [continuation handover](../research/continuation-handover-20261130.md) and [RX report](RX-PHYSICAL-TEST.md).
