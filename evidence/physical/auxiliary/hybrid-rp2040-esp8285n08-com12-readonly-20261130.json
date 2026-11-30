@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "observed_date_utc": "2026-11-30",
+  "scope": [
+    "FNR-002 hybrid RP2040 plus ESP8285N08 specimen",
+    "ESP8266 Board C on COM12"
+  ],
+  "disposition": "READ_ONLY; no firmware, flash, SRAM, reset, RX, or TX operation",
+  "hybrid_rp2040": {
+    "usb_mode": "RPI-RP2 BOOTSEL (USB VID:PID 2e8a:0003)",
+    "chip": "RP2040 B2",
+    "reported_flash_bytes": 2097152,
+    "private_uid_match_to_existing_fnr002_board_a": true,
+    "usb_topology_matches_private_mapping": false,
+    "session_mapping_reconciled_after_private_uid_match": true,
+    "session_mapping_guard_validation": "PASS; no bypass; original private mapping untouched",
+    "rp_application_executing": false,
+    "stored_rp_application_metadata": "fnr_rp2040_hid (not executing)",
+    "esp8285_live_identity_queried": false,
+    "esp8285_live_image_queried": false,
+    "esp8285_radio_state": "UNKNOWN",
+    "actions": {
+      "flash_read_or_write": false,
+      "sram_load": false,
+      "reset_or_reconnect": false,
+      "gpio_or_uart_operation": false,
+      "radio_rx_or_tx": false
+    }
+  },
+  "observer_candidate": {
+    "source_repository": "techrote/faikeow-now-reciever",
+    "source_commit": "24d490f3e7692c17a3fd5d0ed1e631e3c6ace1d9",
+    "working_tree_clean": true,
+    "artifact": "build/observer/fnr_observer.uf2",
+    "artifact_sha256": "a1ab31c4627d8582e73dd428bbf9891e56daef36a143126f857e244c0bdbc0ed",
+    "static_sram_uf2_validation": "PASS: 346 SRAM blocks",
+    "physical_load": "NOT-RUN",
+    "reason": "ESP8285 boot/radio behavior while RP2040 is in BOOTSEL is undocumented; Board A's dual-ROM button sequence for the current nonblank RP image is not explicitly established, so no device mode change or load was attempted.",
+    "gpio_behavior": "GPIO0-29 configured as SIO inputs with pulls disabled; no output drivers. GP0/GP1 UART peripheral muxing is changed to input/SIO. USB CDC only; optional pin capture is input-only.",
+    "rf_commands": false,
+    "flash_program_or_erase_commands": false
+  },
+  "uart_bridge_candidate": {
+    "source_repository": "techrote/faikeow-now-reciever",
+    "source_commit": "24d490f3e7692c17a3fd5d0ed1e631e3c6ace1d9",
+    "artifact": "build/candidate-bridge/fnr_candidate_bridge.uf2",
+    "artifact_sha256": "1e19bc4de2b110df8023e77009e87440c62444e2d67ade33a20fccae209d3346",
+    "static_sram_uf2_validation": "PASS: 125 SRAM blocks",
+    "physical_load": "NOT-RUN",
+    "function": "USB CDC to verified UART0 GP0/GP1 only; no reset/download GPIO or flash operation",
+    "intended_rom_commands_if_gate_passes": ["chip_id", "flash_id"]
+  },
+  "recovery_gate": {
+    "runbook_dual_button_sequence_documented": true,
+    "explicit_successful_example_board": "B",
+    "board_a_current_rp_image_is_nonblank": true,
+    "parent_authorized_documented_recovery_sequence_for_this_specimen": true,
+    "physical_button_and_power_control_available_to_agent": false,
+    "physical_button_or_power_action_performed": false,
+    "disposition": "WAITING for owner to perform documented dual-button power reconnection; SRAM bridge remains unloaded"
+  },
+  "com12": {
+    "port_at_observation": "COM12",
+    "usb_uart_bridge": "CH340",
+    "chip": "ESP8266EX",
+    "firmware": "sdr8266-rawburst",
+    "firmware_version": "0.1.4",
+    "cpu_mhz": 160,
+    "flash_bytes": 4194304,
+    "radio": "off",
+    "pll_offset_units": 0,
+    "capture_map_safe": true,
+    "max_samples": 2048,
+    "query": "INFO? only",
+    "capture_or_tune_performed": false
+  },
+  "next_gate": "Obtain a Board-A-specific documented or owner-confirmed physical sequence that yields RP BOOTSEL plus ESP ROM with the current nonblank RP image. Only after that gate, load the reviewed RAM-only bridge through the reconciled guarded mapping and issue chip_id/flash_id only; no app boot, read_flash, flash writes, or RF commands."
+}
