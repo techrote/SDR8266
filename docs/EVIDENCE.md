@@ -50,6 +50,9 @@ The first campaign implementation is in Draft/HOLD. Qualification is deliberatel
 
 | ESP32-S3 SDR prior-art survey | #8 | [source-linked survey](../research/esp32s3-sdr-prior-art-20261130.md), [additional-specimen record](../research/additional-specimens-20261129.md) | PASS for fixed-revision, license, toolchain and architecture review | N/A; source-only survey | NOT-RUN by the survey; separate local target tests are listed below | ESPARGOS ESP-SDR is a useful onboard raw-IQ/decimated USB reference; CSI, finite raw IQ, sparse-spectrum processing, USB IQ streaming and external-FPGA export are distinct paths. Upstream performance reports are not transferred to these boards |
 | ESP-SDR S3 safe receive adaptation 0.1.0 | #8 | [specimen and build](../specimens/s3-rabbit-hole/README.md), [build receipt](../specimens/s3-rabbit-hole/artifacts/build-receipt.json), [image](../specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin), [physical journal](../research/esp32s3-sdr-rabbit-holes-20261130.md), [physical evidence](../evidence/physical/auxiliary/s3-rabbit-hole-20261130) | PASS for host framing/CRC/gap validation and tool compile | PASS; pinned ESP-IDF 5.5.5 safe-off compatibility build | PASS for finite CAP20 and sparse SPEC; gap-free IQS at 8-bit/125 ksample/s for 1.5 s on both S3s; FAIL continuity at 250 ksample/s; both restored to WiDAC radio-off startup | No calibrated stimulus; absolute RF level/frequency/sensitivity NOT-RUN. 52 SPEC frames are sparse-window outputs, not host IQ delivery. IQS worker-core status is code-inferred |
+| COM16/COM27 IQS host-timing replication | #7/#8 | [timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json), [COM27 receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-timing-receipt.json), [journal](../research/cross-family-iqs-source-on-20261130.md) | PASS for independent raw-frame reparse and reproducible timing audit | Existing pinned receive-only image built and app-only executed; both S3s restored to WiDAC idle | PASS for continuous sample-index/CRC integrity on both; formal V3 source attribution INCONCLUSIVE because host frame receipt times are bursty | 818/1,098 COM16 and 815/1,098 COM27 adjacent receipt intervals are shorter than nominal frame span. Host completion is not a per-frame sample clock; neither buffering stage nor source response is identified |
+| COM12 auxiliary ESP8266 read-only identity | #2/#3 | [receipt](../evidence/physical/auxiliary/esp8266-com12-20261130/identity-receipt.json), [specimen note](../research/auxiliary-esp8266-com12-20261130.md), [archived cadence analysis](../research/esp8266-rx-cadence-analysis-20261130.md) | PASS for read-only identity parsing and offline archived CCOUNT analysis | Existing pinned rawburst 0.1.4 artifact matches reported version/config; installed bytes were not read | PASS for read-only identity/status: ESP8266EX, 4 MiB, reported 160 MHz and radio off | The bridge and firmware identities are reported separately; COM12's installed flash image was not hashed. Archived Board A IQ_EST cadence is a finite estimator result, not a calibrated ADC rate |
+| ESP8266-to-S3 source association V3 | #5/#8 | [V3 timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json), [research note](../research/cross-family-iqs-source-on-20261130.md), [V4 draft](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json) | PASS for exact schedule/recovery receipt validation and paired-analysis guard | PASS for receive-only target build; COM16 restored to WiDAC app and COM24 remained fixed source firmware | Physical bounded pilot and safe-off checks PASS; source-attribution disposition INCONCLUSIVE due invalid host-time sample mapping | Two sample-index origin sensitivities are post-hoc only. No calibrated RF amplitude, waveform, spectrum, sensitivity or compliance result; V3 permits no retry |
 | ESP8266 versus ESP32-S3 scalar FIR comparison | #4/#8 | [S3 firmware](../specimens/s3-dspbench), [build receipt](../evidence/build/s3-dspbench-0.1.0.json), [physical results](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json), [restore verification](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/restore-verification.json), [specimen journal](../research/additional-specimens-20261129.md) | PASS for deterministic host oracle, CRCs and float-to-Q15 numeric error | PASS, pinned ESP-IDF 5.5.5 S3 image; existing WiDAC partition table matched | PASS for identical radio-off workload on COM16/COM27; both restored to original WiDAC app bytes and safe idle startup | For 8×256 outputs × 17 taps, S3 float/Q15 medians were 441,409/353,974 cycles on COM16 and 441,461/355,248 on COM27; Q15 error 0.354208 RMS / 0.962891 peak LSB. This specific batch is not a general modem benchmark; whole-runtime ESP8266/S3 heap figures are not directly comparable |
 
 ## Initial matched-duration receive-estimator screen — 2026-11-28 12:33 UTC
@@ -547,6 +550,82 @@ and [operator summary](../evidence/physical/auxiliary/cross-family-com16-com24-2
 preserve the gate failure and safe-off checks. Next work is a no-RF latency
 investigation of receiver initialization/admission; retain the 20 ms gate and
 do not interpret a source-on result until a new preregistered plan can satisfy it.
+
+## Cross-family S3 IQS source-off duration validation — 2026-11-30
+
+The new continuous-IQS candidate passed its required 2.5 s source-off physical
+check on COM16. The S3 returned 611 valid IQS1 frames containing 312,561
+complex pairs over 2,500,496 device-reported microseconds; CRC, sequence,
+sample-index, gap/drop flags, device drops, and abandoned work were all zero.
+The host received 625,122 payload bytes at about 245.0 kB/s and 642,230 framed
+bytes at about 251.7 kB/s. Radio-off teardown passed. COM24 was positively
+identified as the existing ESP8266EX TX 0.1.18 unit and read back radio/gate
+off before and after the receiver run; no TX occurred.
+
+COM16 was temporarily flashed with the reviewed safe-RX application only at
+`0x10000`, then restored app-only to the owner WiDAC image. Both esptool
+`--verify` operations passed; final read-only METAL status reports the recorded
+WiDAC source/SDK and an uninitialized, radio-off state. This closes only the
+source-off duration/continuity prerequisite. It does not establish a source
+response, calibrated RF level, receiver sensitivity, frequency accuracy,
+bandwidth, or compliance. The five-pair source-on pilot remains **NOT-RUN**.
+At the time of this source-off validation, the pilot had not run. The later
+V3 source-on attempt and its INCONCLUSIVE timing analysis are recorded in the
+dedicated section below; this historical paragraph is not the current state.
+The exact pilot runner has now passed a second receiver-only physical smoke
+(611 frames, 312,560 pairs, zero loss) after its first invocation safely
+rejected a boot-console prefix before RX; the bounded startup drain fixes that
+framing case. See the
+[runner-smoke receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-runner-smoke-2/receiver-only-smoke-receipt.json)
+and preserved
+[preflight failure](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-runner-smoke/run-receipt.json).
+
+- [Source-off receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/source-off-iqs-2500ms-receipt.json)
+- [Raw IQS stream](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/com16-iqs-8b_125ksps_baud2000000.iqs)
+- [Parsed run result](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/com16-iqs-baud2000000-experiment.json)
+- [Pilot design and remaining gates](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/design.md)
+
+## Cross-family S3 IQS bounded source pilot — 2026-11-30
+
+After the 4.5 s source-off gate and full mock rehearsal passed, COM16 completed
+one preregistered five-pair capture alongside five bounded 30 ms source events
+from COM24's fixed low-power channel-1 profile. Every start, automatic stop,
+operator stop, gate-off readback, and final radio-off check passed. The
+concurrent 4.5 s IQS stream contained 1,099 frames and 562,591 complex pairs,
+with zero CRC/sequence/index/flag/drop errors. COM16 was restored app-only to
+the owner WiDAC image; COM24 ended radio/gate off.
+
+The experiment's formal source-attribution result is **INCONCLUSIVE**. The
+registered per-frame host-time mapping assigned intervals that overlap: 818 of
+1,098 COM16 host completion gaps were shorter than a nominal next-frame sample
+span, and six of ten selected condition windows contained 32.768 ms of nominal
+samples inside 30 ms. A constant lag cannot fix that. The +19.34 dB host-time
+arithmetic is retained as diagnostic only. Two post-hoc contiguous
+sample-index origin mappings give different, non-confirmatory sensitivities;
+neither changes the disposition or authorizes a V3 retry.
+
+- [V3 result, both timing sensitivities, and next-design rationale](../research/cross-family-iqs-source-on-20261130.md)
+- [Authoritative V3 timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json)
+- [Corrected canonical V3 analysis](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3.json)
+- [V3 preregistration and final disposition](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v3.json)
+- [V4 sample-index preregistration draft](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json) · [origin rationale](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-rationale.md)
+- [COM27 independent receive-only timing replication](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/COM27-TIMING-NOTE.md)
+
+## ESP8266 archived IQ_EST cadence follow-up — 2026-11-30
+
+An offline parser applied CCOUNT-unwrapped interval analysis to a preserved
+Board A receive capture. It validated 4,096 records over 64 frames with no CRC
+or sequence errors. Median cadence was 8,541 CCOUNT cycles (9,366.585
+estimator results/s at the firmware-reported 80 MHz CPU clock); 4,063 of 4,095
+intervals equaled that median, while two exceeded the ±10% screen. One occurs
+after record 255, coinciding with the 256-record watchdog service point. That
+is a plausible timing cause, not a proven mechanism or an RF-sample-loss
+finding. The physical receiver result remains a finite estimator cadence, not
+a calibrated ADC rate.
+
+- [Analysis note](../research/esp8266-rx-cadence-analysis-20261130.md)
+- [Hash-linked offline receipt](../evidence/offline/esp8266-rx-cadence-board-a-archive-20261128.json)
+- [Analyzer and parser](../tools/analyze_rx_cadence.py) · [library implementation](../python/sdr8266/rxcadence.py)
 
 ## Hybrid RP2040/ESP8285 and COM12 specimen — 2026-11-30
 

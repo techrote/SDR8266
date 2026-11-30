@@ -1,12 +1,18 @@
 # Additional connected specimens — 2026-11-29
 
-Exploratory inventory of three newly attached USB devices. This is not a new qualification programme. Initial discovery was read-only. The owner confirmed COM12 is identical to the ESP8266 board type used in this campaign and COM16 and COM27 are identical to the S3 model/make used for WiDAC and the other recorded S3 work. On 2026-11-29 the owner explicitly authorized ROM-mode identification and firmware flashing on these boards without requiring flash backups. Each port has a single assigned operator.
+Exploratory inventory of three USB devices added on 2026-11-29. This is not a new qualification programme. Initial discovery was read-only. The owner confirmed COM12 is identical to the ESP8266 board type used in this campaign and COM16 and COM27 are identical to the S3 model/make used for WiDAC and the other recorded S3 work. On 2026-11-29 the owner explicitly authorized ROM-mode identification and firmware flashing on these boards without requiring flash backups. Each port has a single assigned operator. The total current campaign inventory is three ESP8266 boards, two ESP32-S3 boards, and one separate RP2040/ESP8285 hybrid.
 
 ## COM12 — reported ESP8266 candidate
 
 Windows Plug-and-Play enumeration reports a WCH CH340 USB-to-UART bridge (VID:PID `1A86:7523`) at COM12. ROM identification confirmed ESP8266EX, a 26 MHz crystal and 4 MiB flash (JEDEC `C4:6016`). The pinned TX 0.1.16 fixed-source image (289,104 bytes; SHA-256 `5EC14E3C03B3745C8FFF81F26B3EFCBF390B3797CAA23899C06C82DF83C69B34`) was installed with the ESP-12E, 80 MHz CPU, 4 MiB DOUT/40 MHz profile and esptool hash verification passed. Postflight reports firmware 0.1.16, radio off, tone gate off, PBUS teardown and manual/Wi-Fi shutdown checks passed. The sanitized provisioning record is [here](../evidence/physical/auxiliary/esp8266-com12-tx0116-provisioning-20261129T223603Z.json). In the paired S3 experiment below, COM12 emitted one explicit fixed profile-0 ASK frame and returned a frame-complete radio-off record with all shutdown checks passing.
 
 COM12 is available as the dedicated fixed-frame 2.4 GHz reference source and is radio-off after that one bounded run.
+
+This is the historical 2026-11-29 state. A later read-only COM12 query on
+2026-11-30 reports ESP8266EX rawburst 0.1.4 at 160 MHz, with radio off; the
+installed flash image was not read or hash-verified. See the
+[current identity receipt](../evidence/physical/auxiliary/esp8266-com12-20261130/identity-receipt.json)
+and [current specimen note](auxiliary-esp8266-com12-20261130.md).
 
 ## COM16 — reported ESP32-S3 candidate
 

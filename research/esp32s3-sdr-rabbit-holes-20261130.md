@@ -130,6 +130,53 @@ USB-OTG coexistence or DMA path into the undocumented capture engine was
 established. ESP32-S3 has no RP2040-style PIO; the separate I2S/GDMA/RMT
 peripherals do not establish a generic DMA tap into the Wi-Fi receiver.
 
-No files outside the specimen-specific `specimens/s3-rabbit-hole`, this
-research note, and the corresponding `evidence/physical/auxiliary` directory
-were changed by this subtask. Changes remain uncommitted for parent review.
+## COM16 cross-family source-off IQS validation
+
+A follow-up receiver-only check validated the full 2.5 s IQS duration proposed
+for a cross-family experiment. COM16 delivered 611 frames / 312,561 complex
+pairs with zero CRC, sequence, sample-index, gap/drop, device-drop, or abandoned
+work events; the stream rate was about 245.0 kB/s payload. The S3 returned to
+radio-off, and COM24's fixed-profile ESP8266 source was verified radio/gate-off
+before and after. COM16 was temporarily installed with the safe-RX image app-only
+and restored to its original WiDAC app with verification. No source-on event or
+RF comparison occurred, and the receiver samples remain uncalibrated. See the
+[source-off receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/source-off-iqs-2500ms-receipt.json),
+[raw stream](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/com16-iqs-8b_125ksps_baud2000000.iqs), and
+[run report](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/com16-iqs-baud2000000-experiment.json).
+The exact pilot runner's COM16 receiver-only mode also passed a physical 2.5 s
+smoke, preserving per-frame host timestamps and the full parsed frame metadata.
+Its first invocation rejected late boot-console text before RX; a bounded
+startup drain fixed framing, and the following run passed with 611 frames,
+312,560 pairs, zero loss, and restored COM16/COM24 safe-off states. This was a
+historical runner smoke; the later V3 source-on outcome and its formal
+INCONCLUSIVE timing disposition are recorded below.
+See the [runner-smoke receipt](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-runner-smoke-2/receiver-only-smoke-receipt.json).
+
+## Cross-family source pilot and timing-model failure — 2026-11-30
+
+The 4.5 s source-off admission capture passed first. The one authorized V3
+source-on run then completed five 30 ms COM24 source windows while COM16
+captured 1,099 IQS frames / 562,591 complex pairs. IQS CRC, sequence, index,
+flags, gaps, and device-drop checks passed, as did each source stop/gate
+readback. COM16 was restored app-only to the known WiDAC image and verified
+radio-uninitialized/off; COM24 finished with radio/gate off.
+
+V3 is **INCONCLUSIVE for source attribution** because its preregistered host
+completion-time mapping is physically invalid: 818/1,098 COM16 host receipt
+gaps are shorter than a nominal 4.096 ms frame. A separate source-off capture
+on COM27 independently found 815/1,098 such gaps with a continuous sample-index
+timeline. The host times mark USB/Windows delivery and cannot be used as
+per-frame sample timestamps; a constant lag cannot resolve inferred interval
+overlap. The preliminary +19.34 dB arithmetic and two distinct post-hoc
+sample-index sensitivities are non-confirmatory only. These findings do not
+locate the buffering stage and do not establish a source-attribution effect.
+
+- [V3 disposition and origin sensitivities](cross-family-iqs-source-on-20261130.md)
+- [V3 timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json)
+- [COM27 timing receipt](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-timing-receipt.json)
+- [COM27 reproduction note](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/COM27-TIMING-NOTE.md)
+- [V4 sample-index preregistration draft](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json)
+
+The V4 draft switches to a contiguous sample-index timeline and one fixed
+capture-origin uncertainty grid. It is offline only and remains Draft/HOLD;
+the V3 authorization permits no further source starts.

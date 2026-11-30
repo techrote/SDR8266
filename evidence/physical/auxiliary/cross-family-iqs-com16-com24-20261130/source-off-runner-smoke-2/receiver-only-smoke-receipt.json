@@ -1,0 +1,101 @@
+{
+  "schema": "sdr8266-cross-family-pilot-runner-receiver-only-smoke/1",
+  "mission": "SDR8266-COMPARE-001",
+  "recorded_utc": "2026-11-30T05:15:58.213Z",
+  "evidence_class": "PHYSICAL-RECEIVE-AND-USB-TRANSPORT",
+  "result": "PASS_RECEIVER_ONLY_RUNNER; NO_TX",
+  "ports": {
+    "receiver": "COM16",
+    "source_status_only": "COM24",
+    "other_ports_accessed": []
+  },
+  "software": {
+    "runner": "specimens/s3-rabbit-hole/tools/cross_family_iqs_tx_pilot.py",
+    "mode": "receiver-only (no --execute-authorized-pilot flag)",
+    "run_receipt": "source-off-runner-smoke-2/run-receipt.json",
+    "startup_bytes_discarded_before_commands": 0,
+    "host_os": "Windows",
+    "python_environment": "repository .venv, pyserial 3.5"
+  },
+  "receiver_firmware": {
+    "name": "ESP-SDR S3 safe-RX adaptation 0.1.0",
+    "revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty",
+    "profile": "esp32s3",
+    "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin",
+    "bytes": 661968,
+    "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+    "app_only_install_at": "0x10000",
+    "install_verification": "esptool --verify PASS; see source-off-2500ms/safe-rx-runner-smoke-install.log"
+  },
+  "capture": {
+    "command": "RX IQS 2500 128 8 6",
+    "configuration_line": "IQS 16000000 128 8 7 0 2412",
+    "nominal_input_rate_hz": 16000000,
+    "nominal_complex_sample_rate_hz": 125000,
+    "component_bits": 8,
+    "shift": 7,
+    "mode": 0,
+    "center_mhz": 2412,
+    "host_line_setting_baud": 2000000,
+    "transport": "ESP32-S3 native USB Serial/JTAG, DTR/RTS low",
+    "requested_duration_ms": 2500,
+    "device_elapsed_us": 2500489,
+    "frames": 611,
+    "complex_pairs": 312560,
+    "payload_bytes": 625120,
+    "framed_bytes": 642228,
+    "raw_stream": "source-off-runner-smoke-2/com16-iqs.iqs",
+    "raw_bytes": 642228,
+    "raw_sha256": "C2ADED2F10EC087072038E5937EB3176604196E19DAE82B3DC5E949D0D12453F",
+    "crc_sequence_index_gap_flag_drop_flag_errors": 0,
+    "device_report": {
+      "status": 0,
+      "detail": 0,
+      "units": 3254,
+      "pairs": 40007731,
+      "elapsed_us": 2500489,
+      "late_max": 6,
+      "work_max": 0,
+      "frames": 611,
+      "drops": 0,
+      "abandoned": 0,
+      "ffts": 0,
+      "stopped_by_host": 0
+    },
+    "rxidle": "RXIDLE",
+    "final_safeinfo": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+    "result": "PASS"
+  },
+  "source_off": {
+    "runner_opened_com24": false,
+    "post_capture_read_only_status": "source-off-runner-smoke-2/com24-source-off-status.json",
+    "firmware": "sdr8266-tx-fixed-2412",
+    "version": "0.1.18",
+    "radio": "off",
+    "gate_query": "TG 0 0 0 0",
+    "shutdown_readbacks_pass": true,
+    "rf_transmission": "none"
+  },
+  "restoration": {
+    "owner_image": "specimens/s3-rabbit-hole/artifacts/restore/s3-metal-snapshot-app.bin",
+    "bytes": 584560,
+    "sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+    "write_scope": "COM16 app only at 0x10000; bootloader and partition table untouched",
+    "esptool": "4.14.0 --verify PASS; see source-off-runner-smoke-2/owner-widac-restore.log",
+    "read_only_status": "source-off-runner-smoke-2/com16-owner-widac-status.json",
+    "radio_uninitialized_off": true,
+    "result": "PASS"
+  },
+  "failed_setup_attempt": {
+    "receipt": "source-off-runner-smoke/run-receipt.json",
+    "failure": "first receiver-only invocation read late S3 boot-console text concatenated with SAFEINFO; identity preflight rejected the line before RX, no source port opened, no RX/TX operation occurred",
+    "fix": "bounded startup-console drain before command/reply framing",
+    "follow_up": "this receiver-only physical smoke passed after the fix"
+  },
+  "limitations": [
+    "This is a single source-off receiver/transport run, not a source-response or communication result.",
+    "No calibrated RF stimulus or absolute amplitude, frequency accuracy, sensitivity, bandwidth, or compliance measurement was available.",
+    "The raw native codes are uncalibrated; no DSP or audio reconstruction claim is made."
+  ],
+  "unique_hardware_identifiers": "omitted"
+}

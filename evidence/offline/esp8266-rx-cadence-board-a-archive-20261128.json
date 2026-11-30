@@ -1,0 +1,109 @@
+{
+  "capture_integrity": "PASS",
+  "claim_class": "DERIVED_FROM_PHYSICAL_WIRE_CAPTURE",
+  "cpu_clock_mhz_assumed": 80.0,
+  "cycle_counter_wrap_count": 0,
+  "deviation_screen": {
+    "count": 2,
+    "events": [
+      {
+        "cycle_delta": 10964,
+        "direction": "long",
+        "interval_index": 0,
+        "ratio_to_median": 1.283690434375366
+      },
+      {
+        "cycle_delta": 9620,
+        "direction": "long",
+        "interval_index": 255,
+        "ratio_to_median": 1.126331811263318
+      }
+    ],
+    "events_truncated": false,
+    "interpretation": "Timestamp interval deviations only; these do not establish a dropped IQ_EST result, missed RF sample, RF sample rate, or cause.",
+    "median_relative_threshold": 0.1
+  },
+  "expected_sample_count": 4096,
+  "frame_parser": {
+    "bytes_seen": 34065,
+    "crc_errors": 0,
+    "duplicate_or_reordered": 0,
+    "frames_ok": 64,
+    "malformed": 0,
+    "resync_bytes": 14,
+    "sequence_gaps": 0
+  },
+  "halves": {
+    "first_median_interval_cycles": 8541.0,
+    "second_median_interval_cycles": 8541.0,
+    "second_minus_first_fraction": 0.0
+  },
+  "hardware_accessed": false,
+  "interval_count": 4095,
+  "interval_cycles": {
+    "coefficient_of_variation": 0.004857963496637749,
+    "frequent_values": [
+      {
+        "count": 4063,
+        "cycle_delta": 8541
+      },
+      {
+        "count": 15,
+        "cycle_delta": 8540
+      },
+      {
+        "count": 14,
+        "cycle_delta": 8579
+      },
+      {
+        "count": 1,
+        "cycle_delta": 8546
+      },
+      {
+        "count": 1,
+        "cycle_delta": 9620
+      },
+      {
+        "count": 1,
+        "cycle_delta": 10964
+      }
+    ],
+    "maximum": 10964,
+    "mean": 8541.982661782662,
+    "median": 8541.0,
+    "median_absolute_deviation": 0.0,
+    "median_absolute_deviation_fraction": 0.0,
+    "minimum": 8540,
+    "p01": 8541.0,
+    "p05": 8541.0,
+    "p95": 8541.0,
+    "p99": 8541.0,
+    "standard_deviation": 41.49663995985273
+  },
+  "iq_frame_count": 64,
+  "limitations": [
+    "The ESP8266 IQ_EST record is a windowed estimator result, not a raw ADC sample.",
+    "The CPU clock is an input assumption from firmware/device metadata, not calibrated here.",
+    "CCOUNT interval variation can describe firmware-loop timing but does not alone prove RF acquisition loss.",
+    "No RF frequency, bandwidth, amplitude, sensitivity, source identity, or calibration is inferred."
+  ],
+  "linear_fit": {
+    "absolute_residual_max_cycles": 3189.7729992717505,
+    "absolute_residual_p99_cycles": 825.0936026027426,
+    "fitted_cycles_per_sample": 8541.237203787367,
+    "residual_rms_cycles": 234.41632818144973
+  },
+  "parsed_frame_count": 64,
+  "radio_command_sent": false,
+  "rate_hz": {
+    "from_linear_fit": 9366.324584045775,
+    "from_mean_interval": 9365.507185811177,
+    "from_median_interval": 9366.584709050463
+  },
+  "sample_count": 4096,
+  "sample_count_matches_expectation": true,
+  "schema": "sdr8266-iq-est-cadence-analysis-v1",
+  "source_wire_bytes": 34065,
+  "source_wire_file": "board-a-ap-channel-response-20261128T0920Z-r01-ch13-off.s26wire",
+  "source_wire_sha256": "6dc436cc273673afa68bb2042fe512eebb8cda028880085bf9525cce26cb8193"
+}

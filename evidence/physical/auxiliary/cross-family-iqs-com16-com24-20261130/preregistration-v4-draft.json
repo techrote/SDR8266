@@ -1,0 +1,185 @@
+{
+  "schema": "sdr8266-cross-family-iqs-v4-preregistration/1",
+  "status": "DRAFT/HOLD; NOT EXECUTED; SOURCE-ON GATED",
+  "created_utc": "2026-11-30",
+  "physical_execution_performed": false,
+  "offline_authoring_scope": {
+    "hardware_access": false,
+    "serial_ports_opened": [],
+    "rf_transmissions": 0,
+    "v3_files_modified": false
+  },
+  "purpose": "Fresh, bounded cross-family source-association replication using the ESP32-S3 IQS sample-index timeline and one preregistered capture-origin offset.",
+  "claim_scope": "At most an exploratory association between five controlled source-on windows and relative uncalibrated ESP32-S3 native IQ sample-code power. This does not establish calibrated RF amplitude, absolute frequency, sensitivity, receiver bandwidth, transmitter output, spectral quality, or regulatory compliance.",
+  "prior_v3_disposition": {
+    "result": "INCONCLUSIVE; host-receipt-time analysis invalidated by physical timing inconsistency",
+    "evidence": [
+      "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json",
+      "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3.json",
+      "evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-timing-receipt.json"
+    ],
+    "reason": "On COM16, 818 of 1,098 adjacent host-completion gaps (74.5%) are shorter than the corresponding nominal IQS frame duration. The independent COM27 receive-only replication found 815 of 1,098 (74.2%). These completion times describe USB/host delivery, not non-overlapping sample intervals.",
+    "sensitivity_only": "All V3 post-hoc sample-index timing analyses, including their selected origins, effects, and p-values, are sensitivity analyses only. They are not confirmatory evidence and are not used to select this design's origin range, statistic, or decision thresholds."
+  },
+  "devices_and_fixed_configuration": {
+    "receiver": {
+      "port": "COM16",
+      "device": "ESP32-S3",
+      "mode": "bounded receive-only IQS",
+      "firmware": "ESP-SDR S3 safe-RX adaptation 0.1.0",
+      "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin",
+      "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+      "application_write_scope_if_needed": "Application region at 0x10000 only; verify artifact hash before writing, verify the write, and restore the owner WiDAC app-only image afterward. No bootloader or partition-table writes.",
+      "restore": {
+        "image": "owner WiDAC s3-metal-snapshot application image",
+        "sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+        "verify": "Application-region write verification plus read-only METAL status confirming radio uninitialized/off."
+      },
+      "command": "RX IQS 4500 128 8 6",
+      "configuration_line": "IQS 16000000 128 8 7 0 2412",
+      "nominal_pair_rate_hz": 125000,
+      "sample_format": "Interleaved signed 8-bit I,Q complex pairs",
+      "nominal_frame_count": 512,
+      "nominal_frame_interval_ms": 4.096,
+      "transport": "Native USB Serial/JTAG, line setting 2000000 baud, DTR/RTS low"
+    },
+    "source": {
+      "port": "COM24",
+      "device": "ESP8266EX",
+      "firmware": "sdr8266-tx-fixed-2412 0.1.18",
+      "artifact_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "profile": "LOW_POWER_ISM_2412",
+      "reported_fixed_values": {
+        "channel": 1,
+        "center_mhz_nominal": 2412,
+        "tone_k": 0,
+        "ask": 63,
+        "apwr_code": 32,
+        "measured_rf_power": false
+      },
+      "one_shot_mode": "RAWBURST_WINDOW",
+      "pulse_ms": 30,
+      "sdk_timer_deadline_ms": 100,
+      "scope": "Low-power 2.4 GHz ISM channel 1 only; reported RF frequency and output are not independently calibrated.",
+      "no_change": "Do not change profile, channel, center frequency, tone, ASK/APWR codes, pulse length, or mode. No startup transmission, repeat, sweep, or retry."
+    },
+    "other_devices": "Out of scope. Do not access COM27, COM12, other ESP8266 boards, ESP8285/Pico hardware, or unrelated devices for this experiment."
+  },
+  "timing_model": {
+    "primary_axis": "IQS sample_index only. Host frame-completion timestamps are retained for transport diagnostics and origin-bracket audit, but are never used as individual frame sample times or to interpolate/reorder sample windows.",
+    "anchor": "Host perf_counter_ns completion time of the first valid IQS frame, recorded after its CRC bytes are read. Call this F0; its sample_index must be 0.",
+    "origin_parameter": {
+      "definition": "D is the single unknown delay from sample index 0's nominal time to F0. For every sample index n, estimated sample time is F0 - D + n / 125000 seconds. Do not fit a separate offset, drift, or timestamp for any later frame, pair, or condition.",
+      "sign": "D is positive: captured samples precede host completion of their first complete frame.",
+      "grid_start_ms": 4.096,
+      "grid_end_ms": 24.576,
+      "grid_step_ms": 1.024,
+      "grid_points": 21,
+      "exact_grid_rule": "D_k = 4.096 ms + k * 1.024 ms for integer k in [0,20], inclusive.",
+      "instrumentation_basis": {
+        "source_off_config_to_first_frame_complete_ms": {
+          "com16_4500ms_gate": 23.6612,
+          "com16_v3_pilot": 23.868,
+          "com27_4500ms_replication": "Not separately timestamped against the config line in its receipt; timing receipt confirms the same 512-pair nominal frame extent and host-completion semantics."
+        },
+        "minimum": "One complete 512-pair nominal frame occupies 512/125000 = 4.096 ms before its first complete host receipt.",
+        "maximum": "The worst measured source-off config-receipt-to-first-frame-complete interval is 23.868 ms. Round upward to the next 512-pair frame boundary, 6 * 4.096 = 24.576 ms, to include frame-quantization and host line/read scheduling margin.",
+        "step": "1.024 ms is one quarter of the nominal 4.096 ms frame interval, giving a fixed edge-location grid without selecting from RF response data.",
+        "boundary_rule": "If the maximizing D is either endpoint, report INCONCLUSIVE; do not extend the range or rerun under this preregistration."
+      },
+      "scope_limit": "This is a bounded nuisance-offset model grounded in source-off transport observations and the IQS frame extent; it is not a calibrated device timestamp or proof that absolute sample cadence is exactly 125 ksample-pairs/s."
+    },
+    "frame_eligibility": {
+      "continuity": "Require first sample_index=0; every frame has count>0; sequence increments by one; and each next sample_index equals prior sample_index + prior count. Require all CRCs valid, flags=0, 8-bit format, decimation=128, shift=7, expected 2412 MHz reported configuration, no IQSEND errors, zero device drops, zero abandoned frames, and status=0.",
+      "primary_time_interval": "For a frame with sample_index s and count c, its nominal sample interval is [F0-D+s/125000, F0-D+(s+c)/125000).",
+      "no_overlap_or_gap": "Frames are represented only by their contiguous sample-index extents. Their sample intervals cannot overlap or gap when the continuity gate passes.",
+      "window_membership": "At each fixed D, include a frame only when its entire half-open nominal sample interval lies inside the mapped 30 ms condition interval. Preserve frame-edge and incomplete frames in raw evidence but exclude them from that D's primary median. No power-driven exclusion is allowed.",
+      "per_condition_minimum": "Require at least 3 complete eligible frames for every condition in every pair at every D in the registered grid. If any grid point fails this coverage requirement, the run is not eligible for confirmatory-style association scoring and is reported INCONCLUSIVE."
+    }
+  },
+  "experimental_schedule": {
+    "unit": "Five adjacent OFF/ON pairs; each pair contains one source-OFF 30 ms observation window and one source-ON 30 ms pulse window.",
+    "randomization": {
+      "assignments": "Use the 10 balanced assignments containing exactly two ON-then-OFF pairs and three OFF-then-ON pairs.",
+      "draw": "Uniformly select one of the 10 assignments with a fresh cryptographic random seed generated after the draft and mock rehearsal are frozen, but before the source port is opened. Record the seed, enumerated assignment list, selected order, and hash in the run receipt.",
+      "no_resampling": "Do not redraw or alter the order because of observed data. A failed pair aborts the one bounded run; no replacement pulse or second run is permitted."
+    },
+    "condition_windows": {
+      "off": "Use the controller-recorded 30 ms OFF window start/end, with source TG verified exactly off immediately before and after.",
+      "on": "Use the host perf_counter_ns receipt of the validated TX_STARTING acknowledgement as the preregistered proxy start, and end 30 ms later. The source firmware drains that acknowledgement before enabling its gate. This is a controller event proxy, not an externally measured RF edge.",
+      "inter_event": "Use the existing TX 0.1.18 ARM/START/automatic-stop/ESTOP-safe controller path and its bounded inter-event spacing. Verify the gate off before each event and after each pulse. Do not overlap source events."
+    },
+    "run_budget": {
+      "iqs_duration_ms": 4500,
+      "maximum_source_on_events": 5,
+      "maximum_active_pulse_time_ms": 150,
+      "maximum_session_count": 1,
+      "retries": 0,
+      "no_source_on_after_cutoff": true,
+      "iqs_end_guard_ms": 200,
+      "abort_cutoff_ms": 4300
+    }
+  },
+  "source_on_admission_gates": {
+    "required_before_any_source_on_run": [
+      {
+        "gate": "COM16 identity and safe startup",
+        "pass_condition": "Reidentify COM16 independently; exact safe-RX version/capabilities; startup radio-off state; 2412 MHz tune accepted while radio remains off. If app installation is needed, use only the pinned app image and restore the owner app afterward."
+      },
+      {
+        "gate": "COM24 identity and source disabled",
+        "pass_condition": "Reidentify COM24 as ESP8266EX TX 0.1.18; INFO confirms radio off and shutdown checks pass; TX GATE? is exactly TG 0 0 0 0; verify the fixed LOW_POWER_ISM_2412 profile values."
+      },
+      {
+        "gate": "source-off 4.5 s receiver gate",
+        "pass_condition": "Run RX IQS 4500 128 8 6 with the source port unopened and no source commands. Require full integrity, continuous indices, zero flags/drops/abandoned banks, status=0, RXIDLE teardown, and final COM16 radio-off status. Preserve raw stream hash and timing receipt."
+      },
+      {
+        "gate": "offline full-controller mock rehearsal",
+        "pass_condition": "Exercise the entire planned five-pair 4.5 s timeline with mocked serial and no hardware/COM access. Verify randomized schedule accounting, origin/sample-index analysis input, exact 10-order max-statistic enumeration, command and timing receipts, cutoff, no-retry behavior, emergency stop, timeout/disconnect/reset safe-off, and final gate-off requirements. All positive and fault-path assertions pass."
+      },
+      {
+        "gate": "fixed run lock",
+        "pass_condition": "Freeze hashes of this preregistration, controller, analyzer, mock receipt, selected randomization seed/order, and analysis implementation before opening COM24. The physical run uses no unregistered settings."
+      }
+    ],
+    "failure_behavior": "Any failed admission gate means no source-on. During a run, any identity, stream integrity, schedule, active-gate, stop, or communication failure immediately latches abort, attempts TX ESTOP once, verifies TG off and radio off, allows the bounded receiver capture to terminate, then restores the receiver image if needed. Record a failed/inconclusive receipt; do not retry or add pulses."
+  },
+  "analysis_plan": {
+    "primary_frame_metric": "For each eligible frame, calculate the uncentered mean of I^2+Q^2 over its complex pairs using signed 8-bit I and Q. Retain per-frame I/Q means as descriptive secondary values; do not subtract frame means in the primary metric.",
+    "pair_effect": "At each common origin D, calculate each pair's delta_dB = 10*log10(median(P_on_frames)/median(P_off_frames)); the test statistic is the arithmetic mean of the five pair deltas.",
+    "origin_selection": "Evaluate the complete fixed 21-point D grid. The observed statistic is the maximum mean paired delta over all eligible D values. Record all pointwise statistics and all maximizing D values; never inspect or select one D separately for each pair.",
+    "exact_randomization_null": {
+      "space": "Enumerate all 10 balanced assignments with exactly two ON-then-OFF pairs among five positions.",
+      "procedure": "For each assignment, recalculate all five paired deltas at every D in the full 21-point grid and retain that assignment's maximum mean paired delta.",
+      "p_value": "One-sided exact max-statistic p = count(permutation maximum >= observed maximum) / 10. Include the observed assignment. Minimum attainable p is 0.10; no asymptotic approximation or Monte Carlo permutation is used.",
+      "ties": "Count ties as greater than or equal to the observed maximum."
+    },
+    "thresholds": {
+      "valid_pairs": 5,
+      "positive_pair_deltas": 4,
+      "minimum_median_pair_delta_db": 3.0,
+      "maximum_exact_lag_adjusted_p": 0.10,
+      "interior_origin_required": true,
+      "candidate_disposition": "EXPLORATORY_SOURCE_ASSOCIATION_LEAD only if the complete integrity and coverage gates pass, all five pairs are valid, at least four deltas are positive, median paired delta is at least 3.0 dB, exact max-statistic p is <=0.10, and every maximizing origin is interior to the registered grid.",
+      "otherwise": "INCONCLUSIVE; not evidence of no receiver response. No grid widening, additional pairs, pulses, or rerun under this preregistration."
+    },
+    "reporting": "Report the raw IQS SHA-256; capture and source identities; exact settings; random seed and order; all source gate windows and shutdown readbacks; all frame/index/CRC/gap/drop counts; D grid and per-D statistics; per-pair frame indices, counts, medians, and deltas; all 10 permutation maxima; p-value; and all failed/aborted checks."
+  },
+  "required_outputs": [
+    "preregistration-v4-draft.json",
+    "frozen execution-lock receipt",
+    "source-off 4.5 s admission receipt and raw IQS hash",
+    "full offline mock-rehearsal receipt",
+    "one bounded source-on run receipt and raw IQS hash, only if all gates pass",
+    "sample-index analysis receipt with exact randomization enumeration",
+    "post-run COM16 restore/off status and COM24 source-off status"
+  ],
+  "limitations": [
+    "The 125000 pair/s rate is nominal; no external sample-clock calibration exists.",
+    "The source's reported LOW_POWER_ISM_2412 settings are not a calibrated RF measurement.",
+    "The 30 ms host TX_STARTING acknowledgement remains a software-control proxy rather than an independent RF-edge measurement.",
+    "A receiver code-power association cannot identify a specific RF waveform or prove causality against all possible contemporaneous interference.",
+    "A single five-pair exploratory run cannot establish repeatability, calibrated sensitivity, spectral quality, or compliance."
+  ]
+}

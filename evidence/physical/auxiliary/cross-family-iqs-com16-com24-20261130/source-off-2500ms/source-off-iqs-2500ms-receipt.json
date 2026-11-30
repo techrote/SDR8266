@@ -1,0 +1,161 @@
+{
+  "schema": "sdr8266-cross-family-source-off-iqs-validation/1",
+  "mission": "SDR8266-COMPARE-001",
+  "recorded_utc": "2026-11-30T04:56:33.483Z",
+  "capture_file_creation_utc": "2026-11-30T04:52:57.109Z",
+  "evidence_class": "PHYSICAL-RECEIVE-AND-USB-TRANSPORT",
+  "disposition": "PASS_SOURCE_OFF_2500MS_RECEIVER_GATE; NO_TX",
+  "ports": {
+    "receiver": "COM16",
+    "source_status_only": "COM24"
+  },
+  "hardware": {
+    "COM16": {
+      "chip": "ESP32-S3 QFN56 revision 0.2",
+      "flash": "4 MiB embedded XMC",
+      "transport": "native USB Serial/JTAG CDC",
+      "receiver_firmware": {
+        "name": "ESP-SDR S3 safe-RX adaptation 0.1.0",
+        "upstream_revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+        "build_sdk": "ESP-IDF 5.5.5 commit b774170ff46c393eeb5e495ea37936038d3f4f4f",
+        "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin",
+        "bytes": 661968,
+        "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7"
+      }
+    },
+    "COM24": {
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304,
+      "firmware": "sdr8266-tx-fixed-2412 0.1.18",
+      "profile": "LOW_POWER_ISM_2412 fixed profile, not changed"
+    }
+  },
+  "flash_operations": {
+    "tool": "esptool 4.14.0",
+    "safe_rx_install": {
+      "operation": "application-only write with --verify",
+      "offset": "0x10000",
+      "bootloader_and_partition_table_written": false,
+      "tool_log": "safe-rx-install.log",
+      "result": "PASS; Hash of data verified"
+    },
+    "owner_app_restore": {
+      "operation": "application-only write with --verify",
+      "offset": "0x10000",
+      "bootloader_and_partition_table_written": false,
+      "artifact": "specimens/s3-rabbit-hole/artifacts/restore/s3-metal-snapshot-app.bin",
+      "bytes": 584560,
+      "sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+      "tool_log": "owner-widac-restore.log",
+      "result": "PASS; Hash of data verified"
+    }
+  },
+  "receiver_configuration": {
+    "command": "RX IQS 2500 128 8 6",
+    "tune_reply": "OK stored",
+    "center_mhz_reported": 2412,
+    "internal_input_rate_nominal_hz": 16000000,
+    "decimation": 128,
+    "complex_sample_rate_nominal_hz": 125000,
+    "sample_encoding": "8-bit complex IQS1 framed stream; raw native codes, no RF calibration",
+    "host_line_setting_baud": 2000000,
+    "transport": "USB Serial/JTAG with DTR/RTS low"
+  },
+  "capture": {
+    "run_receipt": "com16-iqs-baud2000000-experiment.json",
+    "raw_artifact": "com16-iqs-8b_125ksps_baud2000000.iqs",
+    "raw_bytes": 642230,
+    "raw_sha256": "811039D40C24C3F05A1B5A31BFA562C7572EEACC365CCCF6AC249DBA47239B93",
+    "requested_duration_ms": 2500,
+    "device_elapsed_us": 2500496,
+    "host_stream_wall_seconds": 2.5511918000411242,
+    "complex_pairs_received": 312561,
+    "frames_received": 611,
+    "first_sample_index": 0,
+    "last_sample_index": 312560,
+    "crc_errors": 0,
+    "sequence_gap_events": 0,
+    "sample_index_gap_events": 0,
+    "gap_flag_frames": 0,
+    "drop_flag_frames": 0,
+    "device_report": {
+      "status": 0,
+      "detail": 0,
+      "units": 3254,
+      "pairs": 40007864,
+      "elapsed_us": 2500496,
+      "late_max": 6,
+      "work_max": 0,
+      "frames": 611,
+      "drops": 0,
+      "abandoned": 0,
+      "ffts": 0,
+      "stopped_by_host": 0,
+      "status_name": "OK"
+    },
+    "payload_goodput_bytes_per_second": 245031.3614170143,
+    "framed_goodput_bytes_per_second": 251737.24687796796,
+    "result": "PASS"
+  },
+  "source_off_checks": {
+    "COM24_before_receiver_capture": {
+      "firmware": "sdr8266-tx-fixed-2412 0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "wifi_off_readback": true,
+      "gate_reply": "TG 0 0 0 0",
+      "result": "PASS"
+    },
+    "COM24_after_capture": {
+      "firmware": "sdr8266-tx-fixed-2412 0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "wifi_off_readback": true,
+      "gate_reply": "TG 0 0 0 0",
+      "result": "PASS"
+    },
+    "transmission": "none"
+  },
+  "recovery": {
+    "COM16_owner_app_status": {
+      "profile": "s3-metal-snapshot",
+      "source_commit": "b1b1337317b077f31752557f1318417774e07873",
+      "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+      "sdk": "ESP-IDF 5.5.5 commit b774170ff46c393eeb5e495ea37936038d3f4f4f",
+      "chip_revision": 2,
+      "cpu_mhz": 240,
+      "init_mode": "none",
+      "initialized": false,
+      "direct_rx_enabled": false,
+      "wifi_driver_initialized": false,
+      "nvs_enabled": false,
+      "rx_ready": false,
+      "transfer_failures": 0,
+      "continuous_capture": false,
+      "radio_uninitialized_off": true
+    },
+    "COM24_left_on": "existing fixed TX 0.1.18 profile, radio/gate off; no reflashing",
+    "result": "PASS"
+  },
+  "limitations": [
+    "This qualifies only a single 2.5 s source-off S3 IQS receiver/USB session and teardown.",
+    "No source-on transmission or paired experiment occurred.",
+    "No calibrated RF stimulus, amplitude, sensitivity, frequency accuracy, or compliance measurement was available.",
+    "A physical source-off pass does not itself qualify the TX runner or the planned paired pilot."
+  ],
+  "unique_hardware_identifiers": "omitted",
+  "follow_up_runner_smoke": {
+    "receipt": "source-off-runner-smoke-2/receiver-only-smoke-receipt.json",
+    "result": "PASS; exact pilot runner receiver-only path, 611 frames/312560 pairs, zero integrity/drop events; COM16 restored and COM24 verified off",
+    "first_runner_attempt_failure": "source-off-runner-smoke/run-receipt.json; startup console prefix caused a safe preflight rejection before RX; startup drain added and second physical run passed"
+  }
+}

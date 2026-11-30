@@ -1,0 +1,50 @@
+{
+  "schema": "cross-family-v3-final-hardware-status/1",
+  "observed_utc": "2026-11-30T06:15:35.111Z",
+  "ports_accessed": [
+    "COM16",
+    "COM24"
+  ],
+  "COM27_accessed": false,
+  "COM16": {
+    "profile": "s3-metal-snapshot",
+    "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+    "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+    "sdk": "v5.5.5",
+    "sdk_sha": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "backend_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+    "chip_revision": 2,
+    "cpu_mhz": 240,
+    "init_mode": "none",
+    "initialization_attempted": false,
+    "initialized": false,
+    "direct_rx_enabled": false,
+    "wifi_driver_initialized": false,
+    "nvs_enabled": false,
+    "rx_ready": false,
+    "transfer_failures": 0,
+    "continuous_capture": false
+  },
+  "COM16_radio_uninitialized_off": true,
+  "COM16_boot_console_prefix_bytes_on_reply": 0,
+  "COM16_early_boot_console_bytes_drained": 0,
+  "COM24": {
+    "firmware": "sdr8266-tx-fixed-2412",
+    "version": "0.1.18",
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "flash_bytes": 4194304,
+    "ask": 63,
+    "apwr_code": 32,
+    "radio": "off",
+    "gate": {
+      "active": 0,
+      "gate": 0,
+      "index": 0,
+      "remaining_us": 0
+    }
+  },
+  "COM24_radio_gate_off": true,
+  "RF_commands_sent": [],
+  "result": "PASS"
+}

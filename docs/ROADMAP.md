@@ -282,3 +282,44 @@ and write a new preregistration before another source-on attempt. See the
 [final disposition](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/final-disposition.json),
 [source-off receipt](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-trial.json),
 and [raw payload](../evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-cap20.bin).
+
+## Corrected specimen inventory and cross-family timing follow-up — 2026-11-30
+
+The current inventory is **three ESP8266 boards (COM21, COM24, COM12), two
+ESP32-S3 boards (COM16, COM27), and one separate RP2040/ESP8285N08 hybrid**.
+COM27 is the second S3; the Pico hybrid is not an ESP32-S3. Port numbers are
+current locators and are rechecked independently before hardware operations.
+
+Board C / COM12 was identified read-only as ESP8266EX / 4 MiB with reported
+rawburst 0.1.4 at 160 MHz and radio off; the installed flash bytes were not
+read/hash-verified. A separate archived Board A IQ_EST analysis added CCOUNT
+cadence distribution detail without treating sparse outliers as RF sample
+loss. The COM12 identity receipt and cadence analysis are indexed in
+[EVIDENCE.md](EVIDENCE.md).
+
+COM27 independently repeated COM16's bounded source-off 8-bit / 125 ksample/s
+IQS stream. Framing, CRCs and sample indices were continuous, but 815/1,098
+host frame-completion gaps were shorter than a nominal frame span. The COM16
+source-off capture had the same pattern (818/1,098). Therefore host frame
+completion is not a valid per-frame sample clock. V3's five-pair COM24 source
+pilot completed all source-off, bounded-start, stop and radio/gate-off checks,
+but its preregistered source-attribution analysis is **INCONCLUSIVE** because
+the host-time model assigns overlapping sample intervals. Its preliminary
++19.34 dB arithmetic is retained only as invalid diagnostic data, and V3
+permits no retry.
+
+An offline V4 draft now defines one contiguous sample-index timeline and a
+fixed first-frame capture-origin grid chosen without using V3 power values.
+It remains Draft/HOLD and has not been executed. Before any fresh source-on
+run, complete the specified source-off integrity gate and exact full-schedule
+mock rehearsal, freeze code/data hashes and a new random order, then preserve
+the bounded 2.4 GHz ISM source conditions. See the [V3 timing audit and V4
+draft](../research/cross-family-iqs-source-on-20261130.md). This is a new
+pre-registration, not an extension of V3.
+
+Parallel continuation: retain the Board C finite rawburst receiver as a
+radio-off receiver specimen; investigate and instrument S3 queue/USB service
+timing on saved data before another high-rate capture; keep DSP and Windows
+workbench replay work independent of physical RF gates. No calibrated RF
+amplitude, sample-clock rate, sensitivity, spectrum, or compliance result was
+established in this increment.

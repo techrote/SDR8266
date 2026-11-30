@@ -61,7 +61,7 @@ The pinned external project also uses the GPL-3.0 ESPARGOS receiver backend for 
 - **Cross-family scalar DSP cost:** PASS for the exact 17-tap FIR batch, with CRC-identical output and scoped CCOUNT cycle ratios reported above. General modem/DSP throughput is NOT-RUN. **Direct memory comparison:** NOT-RUN because the heap/runtime accounting differs across ESP8266 and ESP-IDF S3.
 - **Audio:** separate source-recovery results exist for the S3 finite digital link and synthetic DSP tests exist for ESP8266; there is no matched audio stimulus or continuous on-device reconstruction.
 
-The ESP-SDR finite capture, sparse spectrum, and decimated IQS paths have now been reproduced on COM16/COM27 using a local safe-off adaptation. The upstream startup remains unsuitable for blind installation: `app_main()` initializes NVS/Wi-Fi, enables promiscuous RX, tunes channel 1, and prepares reception. The local adaptation is a separate, pinned specimen with explicit radio-off startup and bounded operator admission; its build and physical results are recorded below. Remaining #8 work is a matched cross-family stimulus and receiver/transport comparison, broader compute workloads, and directly comparable memory accounting. Any RF response must remain explicitly relative until measured against a calibrated reference.
+The ESP-SDR finite capture, sparse spectrum, and decimated IQS paths have now been reproduced on COM16/COM27 using a local safe-off adaptation. The upstream startup remains unsuitable for blind installation: `app_main()` initializes NVS/Wi-Fi, enables promiscuous RX, tunes channel 1, and prepares reception. The local adaptation is a separate, pinned specimen with explicit radio-off startup and bounded operator admission; its build and physical results are recorded below. A matched cross-family source pilot has since completed, but source attribution is inconclusive because its preregistered host-time sample model was invalid. Remaining #8 work is a fresh sample-index-timed comparison, broader compute workloads, and directly comparable memory accounting. Any RF response remains relative until measured against a calibrated reference.
 
 ## Newly attached USB specimens — identity boundary
 
@@ -137,9 +137,9 @@ use is code-inferred because the receipt exposes no worker-state flag.
 The [research journal](../research/esp32s3-sdr-rabbit-holes-20261130.md) and
 [physical evidence](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/)
 record failed high-rate continuity and NVS/linker experiments as well as the
-working safe-off adaptation. A later ESP8266-source comparison depends on
-resolving the source-off RX admission latency described below; no S3 TX command
-was added or used.
+working safe-off adaptation. The receive adaptation includes no S3 TX command;
+the later bounded ESP8266-source pilot used a separately reviewed COM24 source
+and is assessed below.
 
 ## Cross-family source admission attempt — 2026-11-30
 
@@ -161,3 +161,29 @@ retain the measurements. Next investigate receiver initialization/admission
 latency without RF. A future RF comparison needs a new preregistered schedule
 that meets the same explicit overlap gate; do not loosen the threshold based
 on this failed admission.
+
+## Cross-family V3 source pilot and timing audit — 2026-11-30
+
+A later, separately preregistered COM16/COM24 run passed its 4.5 s source-off
+gate, the full mock schedule, and all source interlock/recovery checks. COM24
+executed exactly five 30 ms bounded source windows. The concurrent COM16 IQS
+capture had 1,099 frames and 562,591 complex pairs with zero integrity/drop
+events. COM16 was restored to the owner WiDAC app; COM24 ended radio/gate off.
+
+The formal result is **INCONCLUSIVE**: 818/1,098 COM16 host frame-completion
+gaps are shorter than the nominal 4.096 ms sample span, causing the registered
+per-frame host-time mapping to infer overlapping sample intervals. The same
+burst pattern was independently reproduced by a source-off receive-only run
+on COM27 (815/1,098 intervals). A shared lag cannot correct relative overlap.
+Two sample-index origin sensitivities were computed after the run with
+different anchor conventions; their small effect-size difference illustrates
+why neither can substitute for a preregistered mapping. Both remain
+non-confirmatory. See the [full V3 analysis](../research/cross-family-iqs-source-on-20261130.md),
+[timing audit](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-timing-audit-final.json),
+and [COM27 timing replication](../evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/COM27-TIMING-NOTE.md).
+
+The offline [V4 preregistration draft](../evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v4-draft.json)
+switches to a continuous sample-index axis with a fixed capture-origin grid.
+It remains Draft/HOLD and requires a fresh source-off integrity run and full
+mock rehearsal before another bounded source-on experiment; V3 allows no
+repeat or added pulse.

@@ -1,0 +1,1191 @@
+{
+  "schema": "sdr8266-cross-family-iqs-paired-analysis/1",
+  "created_utc": "2026-11-30T06:29:45.545Z",
+  "disposition": "EXPLORATORY_SOURCE_ASSOCIATION_LEAD",
+  "claim_scope": "Relative changes in uncalibrated ESP32-S3 native IQS sample-code power associated with the pre-registered COM24 pulse windows only. Not calibrated RF amplitude, frequency, sensitivity, bandwidth, emission level, or compliance.",
+  "inputs": {
+    "preregistration": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v3-analysis-lock.json",
+    "preregistration_sha256": "B18970F9BC7770A2BBABE9D9D5FD4AEF749CC00968807DCD6E6041BAC9CD77C9",
+    "run_receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/run-receipt.json",
+    "run_receipt_sha256": "8310CC4A8225867429D62B4A647DE677D298ED9E48EECCF4B01A3B6A067047AF",
+    "raw_iqs": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/com16-iqs.iqs",
+    "raw_iqs_sha256": "3A40305702C627AD8F194431D941FF04DEC796E333759E5D149F9276EDEA12D2",
+    "source_preflight": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-4500ms/source-on-v3-preflight.json",
+    "post_source_status": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/post-source-on-source-status.json",
+    "final_hardware_status": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/final-hardware-status.json",
+    "frame_power_csv": "frame-power-v3.csv",
+    "frame_power_csv_sha256": "6DB7C8718B227681AABAE906E84318C2345D995CFDCC93BE9317B5FBC88FB3A6"
+  },
+  "capture_integrity": {
+    "result": "PASS",
+    "frame_count": 1099,
+    "complex_pairs": 562591,
+    "device_report": {
+      "status": 0,
+      "detail": 0,
+      "units": 5857,
+      "pairs": 72011718,
+      "elapsed_us": 4500737,
+      "late_max": 6,
+      "work_max": 0,
+      "frames": 1099,
+      "drops": 0,
+      "abandoned": 0,
+      "ffts": 0,
+      "stopped_by_host": 0
+    },
+    "frame_crc_sequence_index_flags_errors": 0,
+    "source_start_writes": 5,
+    "potential_source_starts": 5,
+    "source_final_radio_gate_off": true
+  },
+  "metric": {
+    "definition": "Per-frame uncentered mean(I^2+Q^2), then median frame power inside each complete interior condition window; pair delta is 10*log10(median_on/median_off).",
+    "representation": "Interleaved signed 8-bit I,Q complex samples, 125000 pairs/s; raw CRC32 rechecked independently.",
+    "on_window_anchor": "For the 30 ms ON interval, use the host perf_counter_ns receipt time of TX_STARTING (source_events[].start.ack_ns) as the recorded host-time proxy and end the interval 30 ms later. The source-control review preregistered that Serial.flush drains TX_STARTING before the firmware enables the gate. This is not an externally measured RF edge. For OFF intervals, use the runner recorded window_start_ns/window_end_ns.",
+    "off_window_anchor": "runner-recorded 30 ms OFF window start/end"
+  },
+  "lag_search": {
+    "registered_grid_ms": [
+      0.0,
+      4.096,
+      8.192,
+      12.288,
+      16.384,
+      20.48,
+      24.576,
+      28.672,
+      32.768,
+      36.864,
+      40.96,
+      45.056,
+      49.152,
+      53.248,
+      57.344,
+      61.44,
+      65.536,
+      69.632,
+      73.728,
+      77.824,
+      81.92,
+      86.016,
+      90.112,
+      94.208,
+      98.304
+    ],
+    "minimum_complete_frames_per_condition_per_pair": 3,
+    "eligible_lag_count": 25,
+    "complete_grid_evaluable": true,
+    "selected_lag_ms": 12.288,
+    "all_observed_best_lags_ms": [
+      12.288
+    ],
+    "boundary_best": false,
+    "observed_mean_delta_by_lag": [
+      {
+        "lag_ms": 0.0,
+        "mean_delta_db": 10.99897161993551,
+        "pair_deltas_db": [
+          17.11093289146325,
+          20.14119523441455,
+          13.533605608289998,
+          3.4014150573585105,
+          0.8077093081512419
+        ]
+      },
+      {
+        "lag_ms": 4.096,
+        "mean_delta_db": 14.272429815149577,
+        "pair_deltas_db": [
+          17.11093289146325,
+          20.62487021185364,
+          18.622147558655037,
+          14.112223767672658,
+          0.8919746461033023
+        ]
+      },
+      {
+        "lag_ms": 8.192,
+        "mean_delta_db": 15.034340251804243,
+        "pair_deltas_db": [
+          20.484604502324718,
+          20.570998534338013,
+          19.831381830533545,
+          13.953229662638488,
+          0.33148672918645644
+        ]
+      },
+      {
+        "lag_ms": 12.288,
+        "mean_delta_db": 19.340939042669152,
+        "pair_deltas_db": [
+          18.166293305158458,
+          20.570998534338013,
+          20.21631461647597,
+          18.24510197670222,
+          19.505986780671098
+        ]
+      },
+      {
+        "lag_ms": 16.384,
+        "mean_delta_db": 18.505304452477425,
+        "pair_deltas_db": [
+          18.266545534285854,
+          20.787052576312472,
+          20.64682341933802,
+          16.682152748591093,
+          16.14394798385969
+        ]
+      },
+      {
+        "lag_ms": 20.48,
+        "mean_delta_db": 18.894694906622355,
+        "pair_deltas_db": [
+          18.266545534285854,
+          21.5423334155259,
+          20.8020503409858,
+          16.682152748591093,
+          17.180392493723136
+        ]
+      },
+      {
+        "lag_ms": 24.576,
+        "mean_delta_db": 18.636229109419062,
+        "pair_deltas_db": [
+          17.65092219417238,
+          19.652993052849478,
+          20.617180998109347,
+          16.19509420456755,
+          19.06495509739656
+        ]
+      },
+      {
+        "lag_ms": 28.672,
+        "mean_delta_db": 18.49735611515754,
+        "pair_deltas_db": [
+          17.1884489812425,
+          19.652993052849478,
+          20.645473898297986,
+          16.448393167431124,
+          18.551471475966615
+        ]
+      },
+      {
+        "lag_ms": 32.768,
+        "mean_delta_db": 16.083887085583118,
+        "pair_deltas_db": [
+          3.5848663113089234,
+          18.669368407872803,
+          20.123716604923942,
+          17.399641918902624,
+          20.641842184907304
+        ]
+      },
+      {
+        "lag_ms": 36.864,
+        "mean_delta_db": 14.840156942957698,
+        "pair_deltas_db": [
+          3.367898791496258,
+          12.80003348573201,
+          19.829327891036744,
+          17.778462062811165,
+          20.425062483712317
+        ]
+      },
+      {
+        "lag_ms": 40.96,
+        "mean_delta_db": 10.892374972747005,
+        "pair_deltas_db": [
+          -1.6220351098465622,
+          3.0330313277388585,
+          14.456506395043334,
+          18.62795188834179,
+          19.966420362457605
+        ]
+      },
+      {
+        "lag_ms": 45.056,
+        "mean_delta_db": 11.980265607027132,
+        "pair_deltas_db": [
+          2.8334394329261654,
+          3.0330313277388585,
+          14.38667774578397,
+          19.68503024758591,
+          19.963149281100755
+        ]
+      },
+      {
+        "lag_ms": 49.152,
+        "mean_delta_db": 7.496217272690863,
+        "pair_deltas_db": [
+          -0.9965252223296555,
+          1.0085931770191747,
+          -0.8379554055695665,
+          20.43766675971643,
+          17.869307054617934
+        ]
+      },
+      {
+        "lag_ms": 53.248,
+        "mean_delta_db": 4.277224887582339,
+        "pair_deltas_db": [
+          -0.3104270405996327,
+          1.4227732689186514,
+          -1.5786308349742604,
+          3.981224470204055,
+          17.871184574362882
+        ]
+      },
+      {
+        "lag_ms": 57.344,
+        "mean_delta_db": 4.805340284638073,
+        "pair_deltas_db": [
+          -0.8847354697781156,
+          4.577644643931059,
+          2.022584693443906,
+          4.824433327204415,
+          13.486774228389102
+        ]
+      },
+      {
+        "lag_ms": 61.44,
+        "mean_delta_db": 1.8671056318726529,
+        "pair_deltas_db": [
+          -2.462281752623394,
+          4.577644643931059,
+          -0.2726249770268901,
+          4.3334932436560365,
+          3.159297001426453
+        ]
+      },
+      {
+        "lag_ms": 65.536,
+        "mean_delta_db": 2.119302771085432,
+        "pair_deltas_db": [
+          -2.462281752623394,
+          5.444300067120284,
+          1.6307911975442921,
+          2.8244073419595255,
+          3.159297001426453
+        ]
+      },
+      {
+        "lag_ms": 69.632,
+        "mean_delta_db": 1.4445896497929174,
+        "pair_deltas_db": [
+          -2.557955233752429,
+          5.406602234065113,
+          3.1116572184598197,
+          1.875428510554239,
+          -0.6127844803621557
+        ]
+      },
+      {
+        "lag_ms": 73.728,
+        "mean_delta_db": -0.21145774291117295,
+        "pair_deltas_db": [
+          -4.238355142974902,
+          3.979400086720376,
+          2.633644887753206,
+          -1.4866102862571675,
+          -1.9453682597973774
+        ]
+      },
+      {
+        "lag_ms": 77.824,
+        "mean_delta_db": -0.23652428486796911,
+        "pair_deltas_db": [
+          -5.0119468820345725,
+          3.979400086720376,
+          4.805676132476852,
+          -2.4527835303923102,
+          -2.5029672311101905
+        ]
+      },
+      {
+        "lag_ms": 81.92,
+        "mean_delta_db": -0.9983903588087046,
+        "pair_deltas_db": [
+          -4.335445875172699,
+          0.11142146729861772,
+          4.064066594579748,
+          -0.7867574476829707,
+          -4.045236533066219
+        ]
+      },
+      {
+        "lag_ms": 86.016,
+        "mean_delta_db": -2.0227207389694044,
+        "pair_deltas_db": [
+          -4.495607731937839,
+          -1.9328095296913932,
+          2.9258191442433357,
+          -1.3698274035022657,
+          -5.24117817395886
+        ]
+      },
+      {
+        "lag_ms": 90.112,
+        "mean_delta_db": -0.46021497617672086,
+        "pair_deltas_db": [
+          -3.4470321023028228,
+          -1.15544503929512,
+          2.914656626969144,
+          0.7205433054384215,
+          -1.333797671693227
+        ]
+      },
+      {
+        "lag_ms": 94.208,
+        "mean_delta_db": -0.9390922936960521,
+        "pair_deltas_db": [
+          -3.0935285185542156,
+          -1.133152042926098,
+          1.1379273359268354,
+          -0.28045259018087254,
+          -1.3262556527459095
+        ]
+      },
+      {
+        "lag_ms": 98.304,
+        "mean_delta_db": -0.8115646823923088,
+        "pair_deltas_db": [
+          -1.8514834108878595,
+          -1.307682802690238,
+          1.0654044013019395,
+          -0.6378059469394768,
+          -1.3262556527459095
+        ]
+      }
+    ]
+  },
+  "paired_results_at_selected_lag": [
+    {
+      "pair": 1,
+      "recorded_order": [
+        "OFF",
+        "ON"
+      ],
+      "off_median_frame_power_code2": 8.8818359375,
+      "on_median_frame_power_code2": 582.2802734375,
+      "delta_db": 18.166293305158458,
+      "positive": true,
+      "off_window": {
+        "frame_count": 8,
+        "frame_sequences": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "sample_indices": [
+          11776,
+          12288,
+          12800,
+          13312,
+          13824,
+          14336,
+          14848,
+          15360
+        ],
+        "median_frame_power_code2": 8.8818359375,
+        "mean_frame_power_code2": 8.244873046875,
+        "frame_mean_i_codes": [
+          -0.30859375,
+          -0.912109375,
+          0.005859375,
+          -0.400390625,
+          -0.3671875,
+          -0.53515625,
+          -1.201171875,
+          -1.8828125
+        ],
+        "frame_mean_q_codes": [
+          -1.20703125,
+          -1.927734375,
+          -0.5859375,
+          -0.15625,
+          -0.26171875,
+          -1.369140625,
+          -1.30859375,
+          -2.283203125
+        ]
+      },
+      "on_window": {
+        "frame_count": 4,
+        "frame_sequences": [
+          101,
+          102,
+          103,
+          104
+        ],
+        "sample_indices": [
+          51712,
+          52224,
+          52736,
+          53248
+        ],
+        "median_frame_power_code2": 582.2802734375,
+        "mean_frame_power_code2": 598.0595703125,
+        "frame_mean_i_codes": [
+          1.205078125,
+          2.451171875,
+          3.763671875,
+          3.40234375
+        ],
+        "frame_mean_q_codes": [
+          1.0390625,
+          1.984375,
+          0.376953125,
+          -0.05078125
+        ]
+      }
+    },
+    {
+      "pair": 2,
+      "recorded_order": [
+        "OFF",
+        "ON"
+      ],
+      "off_median_frame_power_code2": 4.1962890625,
+      "on_median_frame_power_code2": 478.591796875,
+      "delta_db": 20.570998534338013,
+      "positive": true,
+      "off_window": {
+        "frame_count": 8,
+        "frame_sequences": [
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170
+        ],
+        "sample_indices": [
+          83456,
+          83968,
+          84480,
+          84992,
+          85504,
+          86016,
+          86528,
+          87040
+        ],
+        "median_frame_power_code2": 4.1962890625,
+        "mean_frame_power_code2": 4.398193359375,
+        "frame_mean_i_codes": [
+          -0.34375,
+          -1.015625,
+          -0.837890625,
+          -1.02734375,
+          -0.705078125,
+          -1.48046875,
+          -1.572265625,
+          -0.814453125
+        ],
+        "frame_mean_q_codes": [
+          -0.58203125,
+          0.091796875,
+          0.1796875,
+          0.0546875,
+          0.2734375,
+          -1.11328125,
+          -0.21875,
+          0.15625
+        ]
+      },
+      "on_window": {
+        "frame_count": 8,
+        "frame_sequences": [
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248
+        ],
+        "sample_indices": [
+          123392,
+          123904,
+          124416,
+          124928,
+          125440,
+          125952,
+          126464,
+          126976
+        ],
+        "median_frame_power_code2": 478.591796875,
+        "mean_frame_power_code2": 482.875,
+        "frame_mean_i_codes": [
+          -1.62109375,
+          -1.55078125,
+          -1.04296875,
+          -1.03125,
+          -2.9609375,
+          -1.935546875,
+          -2.201171875,
+          -2.845703125
+        ],
+        "frame_mean_q_codes": [
+          -0.771484375,
+          0.251953125,
+          -0.056640625,
+          -0.18359375,
+          -1.271484375,
+          -1.046875,
+          -0.9765625,
+          -1.615234375
+        ]
+      }
+    },
+    {
+      "pair": 3,
+      "recorded_order": [
+        "ON",
+        "OFF"
+      ],
+      "off_median_frame_power_code2": 4.3095703125,
+      "on_median_frame_power_code2": 452.9658203125,
+      "delta_db": 20.21631461647597,
+      "positive": true,
+      "off_window": {
+        "frame_count": 4,
+        "frame_sequences": [
+          435,
+          436,
+          437,
+          438
+        ],
+        "sample_indices": [
+          222720,
+          223232,
+          223744,
+          224256
+        ],
+        "median_frame_power_code2": 4.3095703125,
+        "mean_frame_power_code2": 6.90380859375,
+        "frame_mean_i_codes": [
+          -2.58203125,
+          -1.048828125,
+          -1.46875,
+          -0.876953125
+        ],
+        "frame_mean_q_codes": [
+          0.302734375,
+          0.015625,
+          -0.505859375,
+          -0.630859375
+        ]
+      },
+      "on_window": {
+        "frame_count": 8,
+        "frame_sequences": [
+          373,
+          374,
+          375,
+          376,
+          377,
+          378,
+          379,
+          380
+        ],
+        "sample_indices": [
+          190976,
+          191488,
+          192000,
+          192512,
+          193024,
+          193536,
+          194048,
+          194560
+        ],
+        "median_frame_power_code2": 452.9658203125,
+        "mean_frame_power_code2": 407.177490234375,
+        "frame_mean_i_codes": [
+          -0.17578125,
+          -2.091796875,
+          -0.234375,
+          0.130859375,
+          0.107421875,
+          -3.177734375,
+          -1.642578125,
+          -0.38671875
+        ],
+        "frame_mean_q_codes": [
+          -0.353515625,
+          -0.638671875,
+          -0.59765625,
+          0.2421875,
+          -0.5390625,
+          -0.169921875,
+          0.009765625,
+          1.140625
+        ]
+      }
+    },
+    {
+      "pair": 4,
+      "recorded_order": [
+        "ON",
+        "OFF"
+      ],
+      "off_median_frame_power_code2": 5.4716796875,
+      "on_median_frame_power_code2": 365.2841796875,
+      "delta_db": 18.24510197670222,
+      "positive": true,
+      "off_window": {
+        "frame_count": 4,
+        "frame_sequences": [
+          576,
+          577,
+          578,
+          579
+        ],
+        "sample_indices": [
+          294912,
+          295424,
+          295936,
+          296448
+        ],
+        "median_frame_power_code2": 5.4716796875,
+        "mean_frame_power_code2": 6.3544921875,
+        "frame_mean_i_codes": [
+          -0.765625,
+          -0.283203125,
+          -1.36328125,
+          -0.41796875
+        ],
+        "frame_mean_q_codes": [
+          -0.302734375,
+          -0.142578125,
+          -0.373046875,
+          0.82421875
+        ]
+      },
+      "on_window": {
+        "frame_count": 4,
+        "frame_sequences": [
+          517,
+          518,
+          519,
+          520
+        ],
+        "sample_indices": [
+          264704,
+          265216,
+          265728,
+          266240
+        ],
+        "median_frame_power_code2": 365.2841796875,
+        "mean_frame_power_code2": 356.1787109375,
+        "frame_mean_i_codes": [
+          -1.224609375,
+          -1.04296875,
+          -0.419921875,
+          -2.3671875
+        ],
+        "frame_mean_q_codes": [
+          0.2265625,
+          1.134765625,
+          0.724609375,
+          0.75390625
+        ]
+      }
+    },
+    {
+      "pair": 5,
+      "recorded_order": [
+        "OFF",
+        "ON"
+      ],
+      "off_median_frame_power_code2": 3.484375,
+      "on_median_frame_power_code2": 310.9736328125,
+      "delta_db": 19.505986780671098,
+      "positive": true,
+      "off_window": {
+        "frame_count": 8,
+        "frame_sequences": [
+          587,
+          588,
+          589,
+          590,
+          591,
+          592,
+          593,
+          594
+        ],
+        "sample_indices": [
+          300544,
+          301056,
+          301568,
+          302080,
+          302592,
+          303104,
+          303616,
+          304128
+        ],
+        "median_frame_power_code2": 3.484375,
+        "mean_frame_power_code2": 5.8466796875,
+        "frame_mean_i_codes": [
+          -0.490234375,
+          -0.375,
+          -1.09375,
+          -0.90234375,
+          -0.85546875,
+          -1.01171875,
+          -2.291015625,
+          -0.529296875
+        ],
+        "frame_mean_q_codes": [
+          0.44921875,
+          0.11328125,
+          -0.51953125,
+          -0.078125,
+          -0.017578125,
+          -0.083984375,
+          -0.134765625,
+          0.1875
+        ]
+      },
+      "on_window": {
+        "frame_count": 8,
+        "frame_sequences": [
+          665,
+          666,
+          667,
+          668,
+          669,
+          670,
+          671,
+          672
+        ],
+        "sample_indices": [
+          340480,
+          340992,
+          341504,
+          342016,
+          342528,
+          343040,
+          343552,
+          344064
+        ],
+        "median_frame_power_code2": 310.9736328125,
+        "mean_frame_power_code2": 257.3544921875,
+        "frame_mean_i_codes": [
+          -1.01171875,
+          -0.650390625,
+          -0.67578125,
+          -1.95703125,
+          -0.818359375,
+          -0.00390625,
+          -1.228515625,
+          0.873046875
+        ],
+        "frame_mean_q_codes": [
+          0.28125,
+          -0.015625,
+          0.220703125,
+          1.318359375,
+          0.935546875,
+          1.048828125,
+          1.1875,
+          0.68359375
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "selected_mean_delta_db": 19.340939042669152,
+    "median_paired_effect_db": 19.505986780671098,
+    "positive_pairs": 5,
+    "lag_adjusted_exact_p": 0.1
+  },
+  "exact_randomization": {
+    "procedure": "Enumerate all balanced assignments choosing two ON_OFF positions among five, in itertools.combinations order; for each, repeat the full common lag search and retain the maximum mean paired delta.",
+    "observed_pair_order": [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    "observed_maximum_mean_delta_db": 19.340939042669152,
+    "lag_adjusted_exact_p": 0.1,
+    "permutation_maxima": [
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          1
+        ],
+        "maximum_mean_delta_db": 2.8712489421628136,
+        "best_lag_ms": [
+          53.248
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          2
+        ],
+        "maximum_mean_delta_db": 7.6900837934985,
+        "best_lag_ms": [
+          32.768
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          3
+        ],
+        "maximum_mean_delta_db": 8.230009523850551,
+        "best_lag_ms": [
+          49.152
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          4
+        ],
+        "maximum_mean_delta_db": 1.8282843195561196,
+        "best_lag_ms": [
+          77.824
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          2
+        ],
+        "maximum_mean_delta_db": 4.296994206452252,
+        "best_lag_ms": [
+          24.576
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          3
+        ],
+        "maximum_mean_delta_db": 7.42796216411102,
+        "best_lag_ms": [
+          49.152
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          4
+        ],
+        "maximum_mean_delta_db": 0.22447764619426894,
+        "best_lag_ms": [
+          86.016
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          2,
+          3
+        ],
+        "maximum_mean_delta_db": 19.340939042669152,
+        "best_lag_ms": [
+          12.288
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          2,
+          4
+        ],
+        "maximum_mean_delta_db": 9.320453695074265,
+        "best_lag_ms": [
+          8.192
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          3,
+          4
+        ],
+        "maximum_mean_delta_db": 6.969192827916244,
+        "best_lag_ms": [
+          8.192
+        ],
+        "eligible_lag_count": 25
+      }
+    ]
+  },
+  "acceptance_thresholds": {
+    "minimum_valid_pairs": 5,
+    "minimum_positive_pairs": 4,
+    "minimum_median_paired_effect_db": 3.0,
+    "maximum_lag_adjusted_p": 0.1,
+    "candidate_disposition": "EXPLORATORY_SOURCE_ASSOCIATION_LEAD only if all five pairs are valid, at least four deltas are positive, median delta is at least 3.0 dB, exact lag-adjusted p<=0.10, and the best lag is not a grid boundary.",
+    "otherwise": "INCONCLUSIVE; do not interpret as proof of no RF response. Do not repeat or add pulses under this preregistration."
+  },
+  "acceptance_checks": {
+    "all_five_pairs_valid": true,
+    "minimum_positive_pairs_met": true,
+    "median_paired_effect_met": true,
+    "lag_adjusted_exact_p_met": true,
+    "best_lag_not_grid_boundary": true,
+    "complete_preregistered_lag_grid_evaluable": true
+  },
+  "notes": [
+    "No capture frame was excluded based on its measured power; only frames not wholly inside a condition window at a given common lag were excluded by the registered edge rule.",
+    "The measured source is the ESP8266\u2019s reported fixed LOW_POWER_ISM_2412 configuration; RF output power and spectrum were not independently measured.",
+    "An INCONCLUSIVE result is not evidence of no response. Do not add pulses or expand the lag range under this preregistration."
+  ]
+}

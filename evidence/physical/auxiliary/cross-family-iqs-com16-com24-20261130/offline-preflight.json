@@ -1,0 +1,366 @@
+{
+  "schema": "sdr8266-cross-family-iqs-offline-preflight/1",
+  "created_utc": "2026-11-30",
+  "result": "SUPERSEDED",
+  "execution_scope": {
+    "host_only": true,
+    "hardware_access": false,
+    "serial_ports_opened": [],
+    "physical_source_starts": 0,
+    "physical_rf_transmissions": 0,
+    "mock_source_starts_in_accepted_schedule": 5,
+    "commit_performed": false
+  },
+  "inputs": {
+    "preregistration": "preregistration.json",
+    "iqs_command": "RX IQS 1500 128 8 6",
+    "iqs_duration_ms": 1500,
+    "iqs_output_rate_hz_nominal": 125000,
+    "simulated_ready_frame_count": 8,
+    "simulated_pairs_per_ready_frame": 512,
+    "ready_frame_cadence_assumption_ms": 4.096,
+    "simulated_ready_time_ms": 32.768,
+    "simulated_iqs_readiness_checks": {
+      "complete_frames": 8,
+      "crc_errors": 0,
+      "sequence_gaps": 0,
+      "sample_index_gaps": 0,
+      "gap_or_drop_flags": 0,
+      "device_drops": 0
+    },
+    "baseline_after_ready_ms": 100,
+    "serial_baud": 115200,
+    "pulse_ms": 30,
+    "sdk_hard_deadline_ms": 100,
+    "predicted_active_query_rtt_ms": 3.796,
+    "predicted_gate_remaining_us": 26204,
+    "parser_scheduler_guard_ms": 200,
+    "completion_cutoff_ms_after_iqs_config": 1300,
+    "pair_order": [
+      {
+        "pair": 1,
+        "order": [
+          "OFF",
+          "ON"
+        ]
+      },
+      {
+        "pair": 2,
+        "order": [
+          "OFF",
+          "ON"
+        ]
+      },
+      {
+        "pair": 3,
+        "order": [
+          "ON",
+          "OFF"
+        ]
+      },
+      {
+        "pair": 4,
+        "order": [
+          "ON",
+          "OFF"
+        ]
+      },
+      {
+        "pair": 5,
+        "order": [
+          "OFF",
+          "ON"
+        ]
+      }
+    ]
+  },
+  "wire_time_ms": {
+    "pre_arm_gate_off_query_wire_ms": 1.736111,
+    "arm_command_plus_ack_wire_ms": 9.895833,
+    "start_command_plus_ack_wire_ms": 18.055556,
+    "active_gate_query_wire_ms": 2.34375,
+    "automatic_tx_stopped_wire_ms": 44.444444,
+    "operator_stop_command_plus_ack_wire_ms": 45.138889,
+    "post_stop_gate_query_wire_ms": 1.736111,
+    "empirical_gate_query_rtt_ms": 3.796
+  },
+  "event_budget_ms": {
+    "active_event_exact": 155.126722,
+    "active_event_preregistered_allowance": 155.0,
+    "off_event_exact": 37.592,
+    "off_event_preregistered_allowance": 38.0,
+    "transition_allowance_total": 100,
+    "transition_allowance_per_pair": 20.0
+  },
+  "timeline_ms_after_iqs_config": {
+    "eighth_ready_frame": 32.768,
+    "baseline_complete_and_first_pair_start": 132.768,
+    "five_pair_schedule_complete": 1196.361611,
+    "completion_cutoff": 1300,
+    "margin_to_cutoff": 103.638389,
+    "guarded_completion": 1396.361611,
+    "margin_to_iqs_duration_after_guard": 103.638389
+  },
+  "pair_schedule": [
+    {
+      "pair": 1,
+      "order": [
+        "OFF",
+        "ON"
+      ],
+      "events": [
+        {
+          "condition": "OFF",
+          "start_ms_after_iqs_config": 132.768,
+          "pre_window_gate_off_complete_ms": 136.564,
+          "off_window_ms": 30,
+          "post_window_gate_off_complete_ms": 170.36,
+          "event_duration_ms": 37.592,
+          "mock_source_start_count_after_event": 0
+        },
+        {
+          "condition": "ON",
+          "start_ms_after_iqs_config": 170.36,
+          "pre_arm_gate_off_complete_ms": 174.156,
+          "arm_ack_complete_ms": 184.051833,
+          "tx_starting_ack_complete_ms": 202.107389,
+          "active_gate_query_complete_ms": 205.903389,
+          "active_gate_query_rtt_ms": 3.796,
+          "predicted_gate_remaining_us_at_readback": 26204,
+          "pulse_gate_off_ms_after_start": 30,
+          "pulse_gate_off_at_ms_after_iqs_config": 232.107389,
+          "sdk_hard_deadline_ms": 100,
+          "automatic_stop_readback_complete_ms": 276.551833,
+          "operator_stop_readback_complete_ms": 321.690722,
+          "final_gate_off_readback_complete_ms": 325.486722,
+          "event_duration_ms": 155.126722,
+          "mock_source_start_count_after_event": 1
+        }
+      ],
+      "transition_allowance_ms": 20.0,
+      "pair_end_ms_after_transition": 345.486722
+    },
+    {
+      "pair": 2,
+      "order": [
+        "OFF",
+        "ON"
+      ],
+      "events": [
+        {
+          "condition": "OFF",
+          "start_ms_after_iqs_config": 345.486722,
+          "pre_window_gate_off_complete_ms": 349.282722,
+          "off_window_ms": 30,
+          "post_window_gate_off_complete_ms": 383.078722,
+          "event_duration_ms": 37.592,
+          "mock_source_start_count_after_event": 1
+        },
+        {
+          "condition": "ON",
+          "start_ms_after_iqs_config": 383.078722,
+          "pre_arm_gate_off_complete_ms": 386.874722,
+          "arm_ack_complete_ms": 396.770556,
+          "tx_starting_ack_complete_ms": 414.826111,
+          "active_gate_query_complete_ms": 418.622111,
+          "active_gate_query_rtt_ms": 3.796,
+          "predicted_gate_remaining_us_at_readback": 26204,
+          "pulse_gate_off_ms_after_start": 30,
+          "pulse_gate_off_at_ms_after_iqs_config": 444.826111,
+          "sdk_hard_deadline_ms": 100,
+          "automatic_stop_readback_complete_ms": 489.270556,
+          "operator_stop_readback_complete_ms": 534.409444,
+          "final_gate_off_readback_complete_ms": 538.205444,
+          "event_duration_ms": 155.126722,
+          "mock_source_start_count_after_event": 2
+        }
+      ],
+      "transition_allowance_ms": 20.0,
+      "pair_end_ms_after_transition": 558.205444
+    },
+    {
+      "pair": 3,
+      "order": [
+        "ON",
+        "OFF"
+      ],
+      "events": [
+        {
+          "condition": "ON",
+          "start_ms_after_iqs_config": 558.205444,
+          "pre_arm_gate_off_complete_ms": 562.001444,
+          "arm_ack_complete_ms": 571.897278,
+          "tx_starting_ack_complete_ms": 589.952833,
+          "active_gate_query_complete_ms": 593.748833,
+          "active_gate_query_rtt_ms": 3.796,
+          "predicted_gate_remaining_us_at_readback": 26204,
+          "pulse_gate_off_ms_after_start": 30,
+          "pulse_gate_off_at_ms_after_iqs_config": 619.952833,
+          "sdk_hard_deadline_ms": 100,
+          "automatic_stop_readback_complete_ms": 664.397278,
+          "operator_stop_readback_complete_ms": 709.536167,
+          "final_gate_off_readback_complete_ms": 713.332167,
+          "event_duration_ms": 155.126722,
+          "mock_source_start_count_after_event": 3
+        },
+        {
+          "condition": "OFF",
+          "start_ms_after_iqs_config": 713.332167,
+          "pre_window_gate_off_complete_ms": 717.128167,
+          "off_window_ms": 30,
+          "post_window_gate_off_complete_ms": 750.924167,
+          "event_duration_ms": 37.592,
+          "mock_source_start_count_after_event": 3
+        }
+      ],
+      "transition_allowance_ms": 20.0,
+      "pair_end_ms_after_transition": 770.924167
+    },
+    {
+      "pair": 4,
+      "order": [
+        "ON",
+        "OFF"
+      ],
+      "events": [
+        {
+          "condition": "ON",
+          "start_ms_after_iqs_config": 770.924167,
+          "pre_arm_gate_off_complete_ms": 774.720167,
+          "arm_ack_complete_ms": 784.616,
+          "tx_starting_ack_complete_ms": 802.671556,
+          "active_gate_query_complete_ms": 806.467556,
+          "active_gate_query_rtt_ms": 3.796,
+          "predicted_gate_remaining_us_at_readback": 26204,
+          "pulse_gate_off_ms_after_start": 30,
+          "pulse_gate_off_at_ms_after_iqs_config": 832.671556,
+          "sdk_hard_deadline_ms": 100,
+          "automatic_stop_readback_complete_ms": 877.116,
+          "operator_stop_readback_complete_ms": 922.254889,
+          "final_gate_off_readback_complete_ms": 926.050889,
+          "event_duration_ms": 155.126722,
+          "mock_source_start_count_after_event": 4
+        },
+        {
+          "condition": "OFF",
+          "start_ms_after_iqs_config": 926.050889,
+          "pre_window_gate_off_complete_ms": 929.846889,
+          "off_window_ms": 30,
+          "post_window_gate_off_complete_ms": 963.642889,
+          "event_duration_ms": 37.592,
+          "mock_source_start_count_after_event": 4
+        }
+      ],
+      "transition_allowance_ms": 20.0,
+      "pair_end_ms_after_transition": 983.642889
+    },
+    {
+      "pair": 5,
+      "order": [
+        "OFF",
+        "ON"
+      ],
+      "events": [
+        {
+          "condition": "OFF",
+          "start_ms_after_iqs_config": 983.642889,
+          "pre_window_gate_off_complete_ms": 987.438889,
+          "off_window_ms": 30,
+          "post_window_gate_off_complete_ms": 1021.234889,
+          "event_duration_ms": 37.592,
+          "mock_source_start_count_after_event": 4
+        },
+        {
+          "condition": "ON",
+          "start_ms_after_iqs_config": 1021.234889,
+          "pre_arm_gate_off_complete_ms": 1025.030889,
+          "arm_ack_complete_ms": 1034.926722,
+          "tx_starting_ack_complete_ms": 1052.982278,
+          "active_gate_query_complete_ms": 1056.778278,
+          "active_gate_query_rtt_ms": 3.796,
+          "predicted_gate_remaining_us_at_readback": 26204,
+          "pulse_gate_off_ms_after_start": 30,
+          "pulse_gate_off_at_ms_after_iqs_config": 1082.982278,
+          "sdk_hard_deadline_ms": 100,
+          "automatic_stop_readback_complete_ms": 1127.426722,
+          "operator_stop_readback_complete_ms": 1172.565611,
+          "final_gate_off_readback_complete_ms": 1176.361611,
+          "event_duration_ms": 155.126722,
+          "mock_source_start_count_after_event": 5
+        }
+      ],
+      "transition_allowance_ms": 20.0,
+      "pair_end_ms_after_transition": 1196.361611
+    }
+  ],
+  "negative_cases": [
+    {
+      "case": "bad_iqs_readiness",
+      "accepted": false,
+      "rejection_reasons": [
+        "fewer_than_8_valid_iqs_frames"
+      ],
+      "valid_iqs_frames": 7,
+      "predicted_tg_rtt_ms": 3.796,
+      "predicted_gate_remaining_us": 26204,
+      "schedule_extra_delay_ms": 0.0,
+      "predicted_operation_end_ms_after_iqs_config": 1196.361611,
+      "source_start_count": 0,
+      "rejected_before_mock_source_start": true
+    },
+    {
+      "case": "tg_rtt_over_10ms",
+      "accepted": false,
+      "rejection_reasons": [
+        "predicted_tg_rtt_over_10_ms"
+      ],
+      "valid_iqs_frames": 8,
+      "predicted_tg_rtt_ms": 10.001,
+      "predicted_gate_remaining_us": 20001,
+      "schedule_extra_delay_ms": 0.0,
+      "predicted_operation_end_ms_after_iqs_config": 1196.361611,
+      "source_start_count": 0,
+      "rejected_before_mock_source_start": true
+    },
+    {
+      "case": "remaining_below_20000us",
+      "accepted": false,
+      "rejection_reasons": [
+        "predicted_gate_remaining_below_20000_us"
+      ],
+      "valid_iqs_frames": 8,
+      "predicted_tg_rtt_ms": 3.796,
+      "predicted_gate_remaining_us": 19999,
+      "schedule_extra_delay_ms": 0.0,
+      "predicted_operation_end_ms_after_iqs_config": 1196.361611,
+      "source_start_count": 0,
+      "rejected_before_mock_source_start": true
+    },
+    {
+      "case": "schedule_overrun",
+      "accepted": false,
+      "rejection_reasons": [
+        "schedule_completion_after_1300_ms_cutoff"
+      ],
+      "valid_iqs_frames": 8,
+      "predicted_tg_rtt_ms": 3.796,
+      "predicted_gate_remaining_us": 26204,
+      "schedule_extra_delay_ms": 104.63838888888858,
+      "predicted_operation_end_ms_after_iqs_config": 1301.0,
+      "source_start_count": 0,
+      "rejected_before_mock_source_start": true
+    }
+  ],
+  "interpretation_and_limitations": [
+    "All timing is deterministic host-only simulation using preregistered serial byte counts and the recorded 3.796 ms gate-query RTT reference; it is not physical timing qualification.",
+    "The 8-frame readiness fixture assumes 512 complex pairs per frame solely to model an explicit 4.096 ms cadence; no hardware frame size is asserted by this rehearsal.",
+    "The 30 ms gate-off occurs before the separate 100 ms SDK hard deadline. Stop/readback serial traffic continues after gate-off; it does not extend the pulse.",
+    "Bad RTT and remaining-time rejection cases are pre-start predicted admission inputs in the mock and prove zero mock starts when those inputs are rejected. On real firmware, the active TG query is only available after TX START; a failing live readback may mean one bounded pulse has already begun. The physical controller must immediately STOP/ESTOP, verify off, and prohibit every later start.",
+    "A source-on physical trial remains outside this rehearsal and requires a separate preregistration review/approval."
+  ],
+  "wire_only_model_result": "PASS",
+  "admission_evidence_valid": false,
+  "superseded_by": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/full-stream-rehearsal.json",
+  "supersession_reason": "The earlier arithmetic model omitted the ESP8266 TX phyStart() 100 ms + 40 ms initialization on each of five TX ARM operations, did not parse the complete recorded IQS1 fixture, and did not exercise interleaved source/receiver failure states. Corrected full-stream rehearsal rejects its original 1.5 s schedule before any mock START.",
+  "note": "Historical wire-only model receipt; its original PASS described only that incomplete model and is not physical or schedule admission."
+}
