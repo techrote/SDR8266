@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from sdr8266.rawburst_offset import (
+    _load_capture,
     analyze_offset_receipts,
     analyze_fixed_tx_receiver_lo_scan,
     analyze_receiver_lo_offset_scan,
@@ -56,6 +57,8 @@ def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray,
         "claim_class": "PHYSICAL-FINITE-RAWBURST",
         "device": {"firmware": "sdr8266-rawburst", "version": version, "chip": "ESP8266EX"},
         "source_pll_offset_units_requested": offset,
+        "source_rf_stimulus_commanded_by_capture_host": True,
+        "source_off_control": False,
         "receiver_pll_offset_units_requested": receiver_offset,
         "receiver_pll_offset_hardware_readback": False,
         "radio_state_after_capture": "off",
@@ -73,6 +76,26 @@ def _capture_receipt(root: Path, name: str, offset: int, iq: np.ndarray,
 
 
 class RawBurstOffsetTests(unittest.TestCase):
+    def test_source_off_control_requires_explicit_opt_in_in_phase_loader(self) -> None:
+        samples = np.arange(2048)
+        iq = 0.5 * np.exp(2j * np.pi * 0.001 * samples) + (0.1 + 0.05j)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = _capture_receipt(root, "source-off", 0, iq, receiver_offset=12,
+                                    version="0.1.5")
+            receipt = json.loads(path.read_text(encoding="utf-8"))
+            receipt.pop("source_control")
+            receipt["source_off_control"] = True
+            receipt["source_rf_stimulus_commanded_by_capture_host"] = False
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "not valid input to an active TX-offset scan"):
+                _load_capture(path)
+            loaded, _ = _load_capture(path, allow_source_off_control=True)
+
+        self.assertTrue(loaded["source_off_control"])
+        self.assertEqual(loaded["receiver_offset"], 12)
+
     def test_lag_one_estimator_recovers_small_offset_with_unknown_dc(self) -> None:
         samples = np.arange(2048)
         expected = 12 * 976.5625 / 40_000_000

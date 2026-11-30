@@ -29,6 +29,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, help="explicit COM port, e.g. COM21")
     parser.add_argument("--source-port", help="peer ESP8266 COM port running fixed TX 0.1.18 or newer")
+    parser.add_argument("--source-off-control", action="store_true",
+                        help="mark a preregistered source-off control; requires an independently verified off source")
     parser.add_argument(
         "--source-pll-offset-units", type=_bounded_int(-12, 12), metavar="-12..12", default=0,
         help="bounded nominal TX offset; requires --source-port; not frequency calibrated",
@@ -56,7 +58,8 @@ def main() -> int:
                                baud=args.baud, timeout_s=args.timeout,
                                source_port=args.source_port,
                                source_pll_offset_units=args.source_pll_offset_units,
-                               receiver_pll_offset_units=args.receiver_pll_offset_units)
+                               receiver_pll_offset_units=args.receiver_pll_offset_units,
+                               source_off_control=args.source_off_control)
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

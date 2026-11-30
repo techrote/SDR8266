@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "command": ".venv\\Scripts\\python.exe -m unittest tests.test_rawburst_matched_receiver_scan tests.test_rawburst_capture tests.test_rawburst_offset",
+      "elapsed_seconds": 11.182,
+      "result": "PASS",
+      "tests": 51
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m unittest discover -s tests",
+      "elapsed_seconds": 57.393,
+      "result": "PASS",
+      "tests": 478
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m compileall -q python tools tests",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS"
+    }
+  ],
+  "claim_class": "HOST-SOFTWARE",
+  "created_utc": "2026-11-30T12:27:12.691412+00:00",
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "win32",
+    "pyserial": "3.5",
+    "python": "3.13.16"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-offline-check-receipt/1",
+  "scope": "Software checks only; no hardware access or RF operation occurred during these checks."
+}

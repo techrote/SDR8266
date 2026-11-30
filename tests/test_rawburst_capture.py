@@ -359,6 +359,10 @@ class RawBurstCaptureTests(unittest.TestCase):
             self.assertGreater(timing["request_to_payload_effective_kbps"], 0.0)
             self.assertIn("not pure UART", timing["scope"])
             self.assertTrue(Path(receipt["receipt_file"]).is_file())
+            self.assertEqual(receipt["payload_crc32_expected"],
+                             receipt["payload_crc32_actual"])
+            self.assertTrue(receipt["capture_integrity_gates"][
+                "target_unwritten_and_overrun_error_gates_passed"])
             self.assertEqual(fake.commands, [b"INFO?\n", b"INIT 1 0\n",
                                              b"CAP20 5\n", b"INFO?\n"])
 
@@ -586,7 +590,7 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertTrue(result["radio_off_verified"])
         self.assertTrue(result["pll_offset_center_restore_verified"])
 
-    def test_receiver_offset_requires_controlled_source(self) -> None:
+    def test_receiver_offset_requires_controlled_source_or_explicit_off_control(self) -> None:
         fake = FakeSerial(self.payload)
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(ValueError, "requires a controlled TX source"):
@@ -594,6 +598,55 @@ class RawBurstCaptureTests(unittest.TestCase):
                     fake, Path(temp) / "capture.cap20", channel=1, sample_count=5,
                     sample_rate_hz=40_000_000, source_label="owned-source",
                     receiver_pll_offset_units=-12)
+
+            receipt = capture_on_serial(
+                FakeSerial(self.payload), Path(temp) / "source-off.cap20", channel=1,
+                sample_count=5, sample_rate_hz=40_000_000,
+                source_label="verified source-off control",
+                receiver_pll_offset_units=12, source_off_control=True)
+
+        self.assertTrue(receipt["source_off_control"])
+        self.assertFalse(receipt["source_rf_stimulus_commanded_by_capture_host"])
+        self.assertNotIn("source_control", receipt)
+        self.assertIn("independent transmitter status is linked", receipt["source_state_scope"])
+        self.assertTrue(receipt["receiver_pll_center_restore_issued"])
+
+    def test_source_off_control_cannot_start_or_open_a_source(self) -> None:
+        fake = FakeSerial(self.payload)
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "cannot start a controlled source"):
+                capture_on_serial(
+                    fake, Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                    sample_rate_hz=40_000_000, source_label="invalid source-off control",
+                    source_start=lambda: {"ack": "started"}, source_off_control=True)
+
+            with patch("sdr8266.rawburst_capture.validate_candidate"), \
+                    patch("sdr8266.rawburst_capture._connect") as connect:
+                connect.return_value.__enter__.return_value = FakeSerial(self.payload)
+                with self.assertRaisesRegex(ValueError, "cannot be combined with --source-port"):
+                    capture_port(
+                        "COM21", Path(temp) / "invalid.cap20", channel=1,
+                        sample_count=5, sample_rate_hz=40_000_000,
+                        source_label="invalid source-off control", source_port="COM24",
+                        receiver_pll_offset_units=12, source_off_control=True)
+                connect.assert_not_called()
+
+    def test_capture_port_applies_receiver_offset_without_opening_off_source(self) -> None:
+        fake = FakeSerial(self.payload)
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("sdr8266.rawburst_capture.validate_candidate"), \
+                    patch("sdr8266.rawburst_capture._connect") as connect:
+                connect.return_value.__enter__.return_value = fake
+                receipt = capture_port(
+                    "COM21", Path(temp) / "source-off.cap20", channel=1,
+                    sample_count=5, sample_rate_hz=40_000_000,
+                    source_label="verified source-off control", baud=115200,
+                    receiver_pll_offset_units=12, source_off_control=True)
+                self.assertEqual(connect.call_count, 1)
+                self.assertEqual(connect.call_args.args[0], "COM21")
+        self.assertTrue(receipt["source_off_control"])
+        self.assertEqual(receipt["receiver_pll_offset_units_requested"], 12)
+        self.assertIn(b"INIT 1 12\n", fake.commands)
 
     def test_receiver_offset_fails_closed_without_center_restore_issuance(self) -> None:
         fake = FakeSerial(self.payload, restore_rx_pll=False)

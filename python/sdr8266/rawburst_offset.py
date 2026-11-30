@@ -74,7 +74,9 @@ def _portable_path(path: Path) -> str:
         return resolved.as_posix()
 
 
-def _load_capture(receipt_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+def _load_capture(receipt_path: Path, *,
+                  allow_source_off_control: bool = False
+                  ) -> tuple[dict[str, Any], dict[str, Any]]:
     receipt_path = receipt_path.resolve()
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     if receipt.get("result") != "PASS" or receipt.get("claim_class") != "PHYSICAL-FINITE-RAWBURST":
@@ -104,7 +106,14 @@ def _load_capture(receipt_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     source = receipt.get("source_control") or {}
     start = source.get("start") or {}
     finish = source.get("finish") or {}
-    if not finish.get("shutdown_checks_passed"):
+    source_off_control = receipt.get("source_off_control") is True
+    if source_off_control:
+        if not allow_source_off_control:
+            raise ValueError(f"source-off control is not valid input to an active TX-offset scan: {receipt_path.name}")
+        if (offset != 0 or source or
+                receipt.get("source_rf_stimulus_commanded_by_capture_host") is not False):
+            raise ValueError(f"source-off control contains source activity metadata: {receipt_path.name}")
+    elif not finish.get("shutdown_checks_passed"):
         raise ValueError(f"TX shutdown was not verified in {receipt_path.name}")
     if offset:
         start_ack = str(start.get("start_ack", ""))
@@ -128,6 +137,7 @@ def _load_capture(receipt_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "receipt": receipt,
         "offset": offset,
         "receiver_offset": receiver_offset,
+        "source_off_control": source_off_control,
         "payload_path": payload_path,
         "iq": iq,
         "decoder": decoder,

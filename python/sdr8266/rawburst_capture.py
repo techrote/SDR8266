@@ -181,7 +181,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       source_capture_guard: Any = None,
                       source_finish_after_data_header: bool = False,
                       source_pll_offset_units: int = 0,
-                      receiver_pll_offset_units: int = 0) -> dict[str, Any]:
+                      receiver_pll_offset_units: int = 0,
+                      source_off_control: bool = False) -> dict[str, Any]:
     """Capture one finite CAP20 burst and save a sanitized, hash-checked receipt."""
     _validate_serial_baud(baud)
     if not 1 <= channel <= 13:
@@ -204,7 +205,11 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         raise ValueError(
             f"receiver PLL offset must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
         )
-    if receiver_pll_offset_units and source_start is None:
+    if not isinstance(source_off_control, bool):
+        raise ValueError("source_off_control must be a boolean")
+    if source_off_control and source_start is not None:
+        raise ValueError("a source-off control cannot start a controlled source")
+    if receiver_pll_offset_units and source_start is None and not source_off_control:
         raise ValueError("a nonzero receiver PLL offset requires a controlled TX source")
     if source_capture_guard is not None and source_start is None:
         raise ValueError("a source capture guard requires a controlled TX source")
@@ -416,6 +421,19 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "guard": int(ending["guard"]),
             "radio_off": int(ending["radio_off"]),
         },
+        "capture_integrity_gates": {
+            "firmware_success_path": True,
+            "crc32_match": actual_crc == expected_crc,
+            "exact_sample_count": received_count == sample_count,
+            "outside_buffer_zero": int(ending["outside"]) == 0,
+            "guard_zero": int(ending["guard"]) == 0,
+            "target_unwritten_and_overrun_error_gates_passed": True,
+            "radio_off": int(ending["radio_off"]) == 1,
+            "scope": (
+                "Target emits DATA only when capture() returns success; its source checks count, "
+                "unwritten words, overrun/guard region, and radio-off before payload delivery."
+            ),
+        },
         "sample_rate_hz_user_supplied": float(sample_rate_hz),
         "sample_rate_is_physical_measurement": False,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
@@ -446,10 +464,13 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         },
         "source_label": source_label.strip(),
         "source_rf_stimulus_commanded_by_capture_host": source_start is not None,
+        "source_off_control": source_off_control,
         "source_state_scope": (
             "capture host invoked a controlled source callback; see source_control"
             if source_start is not None else
-            "no host-controlled source command was issued; ambient RF presence was not characterized"
+            ("preregistered source-off control; independent transmitter status is linked by the run receipt; "
+             "ambient RF presence was not characterized" if source_off_control else
+             "no host-controlled source command was issued; ambient RF presence was not characterized")
         ),
         "source_pll_offset_units_requested": source_pll_offset_units,
         "source_pll_offset_hz_requested": source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
@@ -515,6 +536,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                  source_port: str | None = None,
                  source_pll_offset_units: int = 0,
                  receiver_pll_offset_units: int = 0,
+                 source_off_control: bool = False,
                  source_symbol_index: int | None = None,
                  source_signal_mode: str = "ook") -> dict[str, Any]:
     """Open explicit CH340 ports and acquire one snapshot, optionally with a fixed peer burst."""
@@ -537,7 +559,11 @@ def capture_port(port: str, output_path: Path, *, channel: int,
         raise ValueError(
             f"receiver PLL offset must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
         )
-    if receiver_pll_offset_units and not source_port:
+    if not isinstance(source_off_control, bool):
+        raise ValueError("source_off_control must be a boolean")
+    if source_off_control and source_port:
+        raise ValueError("source_off_control cannot be combined with --source-port")
+    if receiver_pll_offset_units and not source_port and not source_off_control:
         raise ValueError("a nonzero receiver PLL offset requires --source-port")
     if (source_symbol_index is not None and
             (not isinstance(source_symbol_index, int) or isinstance(source_symbol_index, bool)
@@ -561,7 +587,8 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                                      capture_port=port,
                                      timeout_s=timeout_s,
                                      source_pll_offset_units=source_pll_offset_units,
-                                     receiver_pll_offset_units=receiver_pll_offset_units)
+                                     receiver_pll_offset_units=receiver_pll_offset_units,
+                                     source_off_control=source_off_control)
         tx_ser = stack.enter_context(_connect(source_port, 115200, timeout=0.25))
         if source_symbol_index is not None:
             peer = FixedAskFramePeer(
