@@ -72,6 +72,51 @@ def _parse_info(line: bytes) -> dict[str, Any]:
     return value
 
 
+def _validate_rawburst_info(info: dict[str, Any]) -> None:
+    if info.get("firmware") != "sdr8266-rawburst":
+        raise RuntimeError("selected port is not running the raw-burst specimen")
+    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3"}:
+        raise RuntimeError("raw-burst receiver requires firmware 0.1.1, 0.1.2, or 0.1.3")
+    if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
+        raise RuntimeError("raw-burst status requires an ESP8266EX with radio off")
+    if info.get("flash_bytes") != 4_194_304:
+        raise RuntimeError("raw-burst specimen requires the identified 4 MiB ESP8266 board profile")
+    if info.get("cpu_mhz") != 80 or info.get("map_safe") is not True:
+        raise RuntimeError("raw-burst firmware clock or linked memory-map gate failed")
+    if info.get("encoding") != "CAP20-LSB20-S10":
+        raise RuntimeError("unexpected raw-burst sample encoding")
+    if (info.get("rx_pll_offset_units") != 0 or
+            info.get("rx_pll_offset_readback_available") is not False):
+        raise RuntimeError("raw-burst status requires a centered RX PLL and honest readback status")
+
+
+def _request_rawburst_info(ser: SerialLike, attempts: int = 3,
+                           timeout_s: float = 2.0) -> dict[str, Any]:
+    if attempts < 1 or timeout_s <= 0:
+        raise ValueError("raw-burst INFO retry count and timeout must be positive")
+    last_timeout: TimeoutError | None = None
+    for _attempt in range(attempts):
+        reset_input = getattr(ser, "reset_input_buffer", None)
+        if callable(reset_input):
+            reset_input()
+        ser.write(b"INFO?\n")
+        ser.flush()
+        try:
+            return _parse_info(_read_line(ser, time.monotonic() + timeout_s, b"INFO "))
+        except TimeoutError as exc:
+            last_timeout = exc
+    raise TimeoutError("raw-burst INFO query timed out after startup retry") from last_timeout
+
+
+def identify_rawburst_port(port: str, baud: int = 115200) -> dict[str, Any]:
+    """Read one rawburst INFO reply and require the receiver to be radio-off."""
+    validate_candidate(port)
+    with _connect(port, baud, timeout=0.25) as ser:
+        info = _request_rawburst_info(ser)
+    _validate_rawburst_info(info)
+    return info
+
+
 def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       sample_count: int, sample_rate_hz: float,
                       source_label: str, timeout_s: float = 10.0,
@@ -114,24 +159,9 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         raise ValueError("source_label is required; use a controlled owned test source")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    ser.write(b"INFO?\n")
-    ser.flush()
-    info = _parse_info(_read_line(ser, time.monotonic() + 2.0, b"INFO "))
-    if info.get("firmware") != "sdr8266-rawburst":
-        raise RuntimeError("selected port is not running the raw-burst specimen")
-    if info.get("version") != "0.1.1":
-        raise RuntimeError("raw-burst receiver PLL control requires firmware 0.1.1")
-    if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
-        raise RuntimeError("raw-burst preflight requires an ESP8266EX with radio off")
-    if info.get("flash_bytes") != 4_194_304:
-        raise RuntimeError("raw-burst specimen requires the identified 4 MiB ESP8266 board profile")
-    if info.get("cpu_mhz") != 80 or info.get("map_safe") is not True:
-        raise RuntimeError("raw-burst firmware clock or linked memory-map gate failed")
-    if info.get("encoding") != "CAP20-LSB20-S10":
-        raise RuntimeError("unexpected sample encoding")
-    if (info.get("rx_pll_offset_units") != 0 or
-            info.get("rx_pll_offset_readback_available") is not False):
-        raise RuntimeError("raw-burst preflight requires a centered RX PLL and honest readback status")
+    info = _request_rawburst_info(ser)
+    _validate_rawburst_info(info)
+    rawburst_version = info.get("version")
 
     source_control: dict[str, Any] | None = None
     source_guard_reply_monotonic_ns: int | None = None
@@ -173,13 +203,21 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         if data_line.startswith(b"ERR "):
             raise RuntimeError(data_line.decode("ascii", errors="replace"))
         fields = data_line.decode("ascii").split()
-        if len(fields) != 4:
+        expected_data_fields = 5 if rawburst_version in {"0.1.2", "0.1.3"} else 4
+        if len(fields) != expected_data_fields:
             raise ValueError("malformed DATA header")
         received_count = int(fields[1], 10)
         expected_crc = int(fields[2], 16)
         capture_cycles = int(fields[3], 10)
+        command_recognition_to_capture_start_cycles = (
+            int(fields[4], 10) if rawburst_version in {"0.1.2", "0.1.3"} else None
+        )
         if received_count != sample_count:
             raise ValueError("device returned a different sample count")
+        if (capture_cycles <= 0 or
+                (command_recognition_to_capture_start_cycles is not None and
+                 not 0 < command_recognition_to_capture_start_cycles < 80_000)):
+            raise ValueError("CAP20 timing counters are out of the expected bounded range")
         if source_finish_after_data_header and source_finish is not None:
             source_control = source_control or {}
             finish_result = source_finish()
@@ -302,7 +340,18 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "sample_count": sample_count,
         "sample_rate_hz_user_supplied": float(sample_rate_hz),
         "sample_rate_is_physical_measurement": False,
-        "trigger_to_done_cpu_cycles": capture_cycles,
+        "capture_counter_start_to_done_cpu_cycles": capture_cycles,
+        "capture_counter_start_to_done_scope": (
+            "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling"
+            if rawburst_version in {"0.1.1", "0.1.3"} else
+            "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
+        ),
+        "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
+        "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
+        "command_recognition_to_capture_counter_start_scope": (
+            "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"
+            if rawburst_version in {"0.1.2", "0.1.3"} else None
+        ),
         "encoding": "cap20-lsb-first-signed-10-bit-A-B",
         "complex_convention": "I=A/512, Q=-B/512",
         "normalization": "dimensionless signed 10-bit codes; not calibrated RF amplitude",

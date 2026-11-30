@@ -1,0 +1,63 @@
+{
+  "schema": "sdr8266-s3-dspbench-build/1",
+  "claim_class": "BUILD",
+  "created_utc": "2026-11-30T00:34:09Z",
+  "result": "PASS",
+  "profile": "s3-dspbench",
+  "version": "0.1.0",
+  "source_digest": "4006f37926d8a4a3000ad41dfba33f652f7a3f73c3b62c7cc502a719a7f2c071",
+  "build": {
+    "target": "esp32s3",
+    "idf": "ESP-IDF v5.5.5",
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "compiler": "xtensa-esp32s3-elf-gcc 14.2.0 (esp-14.2.0_20260121)",
+    "compiler_flags": [
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=off"
+    ],
+    "optimization_config": "CONFIG_COMPILER_OPTIMIZATION_PERF",
+    "idf_esptool": "4.12.0",
+    "build_command": "specimens/s3-dspbench/build.ps1",
+    "flash_mode": "DIO",
+    "flash_frequency_hz": 80000000,
+    "flash_capacity_bytes": 4194304,
+    "cpu_hz": 240000000,
+    "console": "USB Serial/JTAG",
+    "psram_enabled": false,
+    "app_flash_offset": "0x10000",
+    "app_partition_bytes": 1310720,
+    "image": {
+      "path": "specimens/s3-dspbench/artifacts/s3-dspbench-0.1.0.bin",
+      "size_bytes": 181312,
+      "sha256": "25292727BF7B65EFC59848963618472B12CFEA4A9FB129DA0ECAF3534388B96E"
+    },
+    "partition_table_sha256": "64B0450EB90AB040CF6BA74F734A47DAD4A5B792DF61EB6633565EAAD7480A8C",
+    "partition_table_matches_existing_widac": true,
+    "linked_radio_objects": {
+      "wifi_object_count": 0,
+      "phy_objects": [
+        "esp_phy/libesp_phy.a(phy_override.c.obj)"
+      ],
+      "phy_init_symbols_linked": false,
+      "interpretation": "Only generic efuse and temperature-sensor override symbols are present; no RF initialization path is called."
+    }
+  },
+  "dsp_fixture": {
+    "samples": 256,
+    "taps": 17,
+    "repetitions": 8,
+    "alternating_trials": 7,
+    "expected_input_crc32": "0221b2a1",
+    "expected_float_output_crc32": "5ceeb33a",
+    "expected_q15_output_crc32": "71b93792",
+    "expected_error_rms_micro_lsb": 354208,
+    "expected_error_peak_micro_lsb": 962891
+  },
+  "radio_state": {
+    "wifi_driver_initialized": false,
+    "phy_initialized": false,
+    "rf_init_called": false,
+    "tx_or_rx_performed": false
+  }
+}

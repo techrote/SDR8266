@@ -31,3 +31,63 @@ After both sessions, DTR/RTS-low `metal info` queries confirmed each exact app a
 ## Safe continuation
 
 COM12 and both S3s are now verified back in radio-off/idle states. The two counter-ordered sessions consistently show larger uncalibrated native-code magnitudes in the source-enabled snapshots, but source attribution remains INCONCLUSIVE because each condition had one finite window per session and baseline levels varied greatly. Do not reallocate COM21, COM24, or the separately tracked RP2040/ESP8285 specimen. Further S3 work should use repeated randomized captures or a known attenuated stimulus, without making this an additional qualification programme.
+
+## COM16/COM27 present-state and preservation check — 2026-11-29/30
+
+Windows re-enumeration mapped COM16 and COM27 to Espressif USB Serial/JTAG CDC (`303A:1001`). Read-only ROM probes confirmed both are ESP32-S3 QFN56 revision 0.2, 40 MHz crystal, 4 MiB embedded XMC flash, and 2 MiB package-reported PSRAM. Both were in ROM download mode at the start of this check. Private full-flash reads of exactly 4 MiB were size- and SHA-256-verified outside the repository. On each, the bootloader, partition table, and app regions match the recorded `s3-metal-snapshot` image hashes above; the private dumps and full-flash digests are not published.
+
+The documented ROM watchdog reset returned both devices to the existing app without a flash write. After USB re-enumeration, read-only `metal info` on both confirmed source commit `b1b1337317b077f31752557f1318417774e07873`, ESP-IDF 5.5.5, 240 MHz, `init_mode=none`, `initialization_attempted=false`, `initialized=false`, `direct_rx_enabled=false`, `wifi_driver_initialized=false`, `nvs_enabled=false`, `rx_ready=false`, zero transfer failures, and `continuous_capture=false`. esptool reported a Windows port-configuration exception after each watchdog reset, but the same COM ports reappeared and the subsequent app identity/status queries passed. No PHY initialization, receive capture, flash modification, or transmission was performed during this check.
+
+The next useful cross-family experiment is a radio-disabled S3 replay of the ESP8266 foundation 17-tap float/Q15 FIR benchmark on both specimens, through native USB Serial/JTAG command/result I/O. It would compare target cycle counts, fixed scratch/heap use, and numerical error using the same deterministic 256-sample vector; no existing S3 benchmark currently closes this compute-comparison gap. A fresh physical RX comparison is not proposed until an owned RF stimulus is within the assigned hardware scope. The current S3s remain on the verified WiDAC snapshot image while that plan is reviewed.
+
+## Radio-disabled S3 versus ESP8266 scalar FIR comparison — 2026-11-30
+
+Built and ran `s3-dspbench` 0.1.0 on COM16 and COM27 over USB Serial/JTAG. The firmware contains only the deterministic 17-tap scalar float/Q15 FIR specimen and two bounded serial commands; startup and all measurements reported `init_mode=none`, Wi-Fi driver false, PHY initialization false and no RF initialization call. The main task was pinned to S3 core 0. No RF capture, PHY initialization or transmission occurred. The target used ESP-IDF 5.5.5 commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`, GCC 14.2.0, `-O2 -fno-fast-math -ffp-contract=off`, 240 MHz, 4 MiB DIO/80 MHz flash and disabled PSRAM. Its generated partition table SHA-256 exactly matches the existing WiDAC partition table. The linked image contains no Wi-Fi object files; one generic `esp_phy/phy_override.c` object is present for efuse/temperature-sensor symbols, with no PHY initialization symbol or call.
+
+Both boards produced the host-oracle CRCs exactly: input `0221b2a1`, float output `5ceeb33a`, Q15 output `71b93792`; float-to-Q15 error was 0.354208 RMS and 0.962891 peak LSB. The matched batch is 8 passes × 256 outputs × 17 taps, with seven alternating raw cycle intervals per kernel:
+
+| Target | Clock | Float median cycles | Q15 median cycles | Batch time from CCOUNT |
+|---|---:|---:|---:|---|
+| ESP8266 Board A | 80 MHz | 5,849,224 | 472,566 | 73.12 ms float; 5.91 ms Q15 |
+| ESP8266 Board B | 80 MHz | 5,849,222 | 472,566 | 73.12 ms float; 5.91 ms Q15 |
+| ESP32-S3 COM16 | 240 MHz | 441,409 | 353,974 | 1.839 ms float; 1.475 ms Q15 |
+| ESP32-S3 COM27 | 240 MHz | 441,461 | 355,248 | 1.839 ms float; 1.480 ms Q15 |
+
+For this kernel and exact batch, the S3 cycle-count-derived elapsed time is about 39.8× lower for float and 4.0× lower for Q15 than ESP8266 Board A. Q15 is only about 1.25× faster than float on S3, compared with 12.38× on ESP8266; the S3's FPU changes the preferred implementation for this workload. These are target CCOUNT measurements normalized by configured CPU clocks, not host-timed end-to-end throughput or a general modem/DSP benchmark. Toolchains, runtime and architectures differ. Scratch is identical at 2,112 bytes float and 1,056 bytes Q15. The S3 reported 375,232 bytes free internal 8-bit heap and a 319,488-byte largest block before and after each run; the ESP8266 foundation firmware reported 47,848 bytes free heap. Those whole-runtime heap figures are not directly comparable.
+
+The command/response round trip was 42.8 ms on COM16 and 46.2 ms on COM27; it includes USB, scheduling and JSON transport and is not a streaming-rate measurement. All raw cycle arrays, target INFO, bounded responses and host-oracle values are in the [pair result receipt](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/results.json). The reproducible [build receipt](../evidence/build/s3-dspbench-0.1.0.json), [firmware image](../specimens/s3-dspbench/artifacts/s3-dspbench-0.1.0.bin), and [specimen runbook](../specimens/s3-dspbench/README.md) preserve the executable procedure.
+
+After the comparison, both boards were restored using app-only writes at `0x10000` from the matching original app region in the private verified full-flash reads. `esptool 4.14.0 --verify` passed for both writes; neither bootloader nor partition table was written. Read-only `metal info` then verified the exact WiDAC source commit/digest, radio-uninitialized startup and zero transfer failures on both. See the [restore verification receipt](../evidence/physical/auxiliary/s3-dspbench-pair-20261130/restore-verification.json). COM16 and COM27 are back on `s3-metal-snapshot`, idle and radio-off.
+
+## Read-only ESP-SDR S3 source review — 2026-11-30
+
+Inspected [ESPARGOS/esp-sdr](https://github.com/ESPARGOS/esp-sdr/tree/3ab3b65bb62f2d9427ee33c2c3b627427e729294) at exact commit `3ab3b65bb62f2d9427ee33c2c3b627427e729294` (GPL-3.0); its pinned `esp-dsp` submodule is `a53a0756833c045311ea1d79a2badf495cdfde4c`, and its S3 profile requests ESP-IDF commit `25fe69f946311abdaf9ad56591f25fedbc20ac98`. Relevant source is `main/targets/esp32s3/receiver.c`, `main/common/ring_capture.c`, and the upstream [`iq-stream.md`](https://github.com/ESPARGOS/esp-sdr/blob/3ab3b65bb62f2d9427ee33c2c3b627427e729294/docs/iq-stream.md) and [`spectrum.md`](https://github.com/ESPARGOS/esp-sdr/blob/3ab3b65bb62f2d9427ee33c2c3b627427e729294/docs/spectrum.md). This directly targets the COM16/COM27 chip family and native USB Serial/JTAG path.
+
+The source exposes three different receive products that must not be conflated: bounded raw `CAP16`/`CAP20` snapshots; `SPEC`, which analyzes selected windows of a continuously running ring but does not deliver every I/Q sample; and S3-only `IQS`, which rotates three internal SRAM banks, uses the second core for two-stage FIR decimation, then sends indexed `IQS1` frames over native USB. `IQS` supports 16/40/80 MS/s internal settings, decimation 64–1024, 4/8/16-bit components and phase rotation at fs/4; output headers carry sequence/index, gap/drop flags, gain, shift and CRC. At 16 MS/s, its nominal 8-bit/decimation-64 output is 250 kcomplex-samples/s. Upstream documentation reports 60-second gap-free runs at 250 kS/s for 4/8-bit and 125 kS/s for 16-bit; it reports about 80% delivery at 16-bit/250 kS/s. These are upstream-reported measurements, not measurements on these S3 specimens.
+
+The installed WiDAC `s3-metal-snapshot` image is a separate finite-snapshot path; its provenance explicitly says no continuous ring/FIR/FFT was imported. The ESP-SDR ring and `IQS` code therefore offer a concrete next S3 receive experiment, while the S3 result does not transfer to ESP8266 acquisition. A future adaptation should compare `IQS` with the already measured finite WiDAC snapshot and the ESP8266 raw-burst path using sample-index/gap/CRC and host-goodput evidence. Reuse of upstream implementation code also carries its GPL-3.0 license obligations.
+
+Do not flash the reviewed upstream image unchanged: its `app_main()` unconditionally initializes NVS and Wi-Fi, selects NULL mode, starts the driver, enables promiscuous receive, tunes channel 1 and calls `prepare_rx()` before serving commands. That startup behavior differs from the currently installed WiDAC image's verified `init_mode=none` startup and violates the radio-off default needed for controlled admission. Any adaptation must restore an explicit safe-off startup and bounded operator-controlled receive before a physical run. The S3 profile also pins a different ESP-IDF revision than the current WiDAC snapshot build. This source review was read-only: no build, flash, RF initialization, capture or transmission was performed; both S3s remain restored and idle.
+
+### S3 app-image provenance caveat
+
+During the DSP-bench restoration review, the specialist's locally reviewed WiDAC app artifact was reported with SHA-256 prefix `0AAEB8…`, which differs from the exact app-region SHA-256 `9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D` verified on both boards. The relative path `sdr-metal-reviewed/rx/s3_metal_snapshot.bin` was not present at the repository root used for that check, and the full hash for the differing local artifact was not retained, so its contents cannot now be compared. The restore writes came from identical app regions in the private full-flash reads and passed esptool verification. The provenance evidence supports that restoration path; it does not establish that the unavailable local artifact was flashed or byte-identical to the board app.
+
+## ESP8266 port re-enumeration — 2026-11-30 01:08–01:17 UTC
+
+The first `Win32_SerialPort` query listed the Espressif USB Serial/JTAG ports
+but omitted the three WCH CH340 ports. `Get-PnpDevice -Class Ports -PresentOnly`,
+`pnputil /enum-devices /class Ports /connected`, and .NET
+`SerialPort.GetPortNames()` showed COM12, COM21 and COM24 as connected CH340
+devices. ROM-only esptool 4.14 `chip_id` and `flash_id` probes confirmed each
+is an ESP8266EX with a 26 MHz crystal and 4 MiB flash; unique chip identifiers
+are intentionally not published.
+
+Status-only probes then reported COM21 / Board A on rawburst 0.1.3, 80 MHz,
+map-safe and radio off; COM24 / Board B on fixed TX 0.1.18, channel 1 / APWR32 /
+ASK63, radio and tone gate off; and COM12 on fixed TX 0.1.16, radio and Wi-Fi
+off. COM21 and COM24 completed a second bounded cadence run with 25 source-stop
+checks and passed final radio-off probes. No firmware was flashed during this
+re-enumeration; the status of COM12 remained unchanged. The three ESP8266 ports
+are therefore available to future research, but this same-pair repeat does
+not provide an independent receiver-board replication.

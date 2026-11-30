@@ -85,7 +85,8 @@ struct CaptureResult {
   CaptureError error;
   uint32_t requested;
   uint32_t sequence;
-  uint32_t triggerCycles;
+  uint32_t commandRecognitionToCaptureStartCycles;
+  uint32_t captureCounterStartToDoneCycles;
   uint32_t statusWord;
   uint32_t changed;
   uint32_t outside;
@@ -218,7 +219,7 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
   return true;
 }
 
-bool capture(uint16_t count) {
+bool capture(uint16_t count, uint32_t commandReceivedCycles) {
   lastCapture = {};
   lastCapture.requested = count;
   if (operationBusy) {
@@ -276,6 +277,8 @@ bool capture(uint16_t count) {
   writeReg(kControl, readReg(kControl) | kArm);
   const uint32_t armed = readReg(kControl);
   const uint32_t started = cycleCounter();
+  lastCapture.commandRecognitionToCaptureStartCycles =
+      started - commandReceivedCycles;
   writeReg(kControl, readReg(kControl) | kPulse);
   writeReg(kControl, readReg(kControl) & ~kPulse);
   uint32_t completed = readReg(kControl);
@@ -296,7 +299,7 @@ bool capture(uint16_t count) {
   __asm__ volatile("wsr.ps %0\n\trsync" :: "a"(previousStatus) : "memory");
 
   lastCapture.sequence = sequence;
-  lastCapture.triggerCycles = elapsedCycles;
+  lastCapture.captureCounterStartToDoneCycles = elapsedCycles;
   lastCapture.statusWord = statusWord;
   for (uint32_t i = 0; i < count; ++i) {
     lastCapture.changed += sdr8266_raw_saved_words[i] != (marker ^ i);
@@ -365,9 +368,10 @@ uint32_t cap20Crc(uint16_t count) {
 
 bool sendCap20(uint16_t count) {
   uint8_t block[64];
-  Serial.printf("DATA %u %08lx %lu\n", count,
+  Serial.printf("DATA %u %08lx %lu %lu\n", count,
                 static_cast<unsigned long>(cap20Crc(count)),
-                static_cast<unsigned long>(lastCapture.triggerCycles));
+                static_cast<unsigned long>(lastCapture.captureCounterStartToDoneCycles),
+                static_cast<unsigned long>(lastCapture.commandRecognitionToCaptureStartCycles));
   Serial.flush();
   uint32_t accumulator = 0;
   unsigned held = 0;
@@ -476,6 +480,21 @@ void handleCommand(char *line) {
     reportIdentity();
     return;
   }
+  if (strcmp(line, "CCOUNT?") == 0 && space && !strchr(space, ' ')) {
+    if (operationBusy || rxReady) {
+      Serial.print("ERR CCOUNT requires radio off\n");
+      return;
+    }
+    uint32_t sequence = 0;
+    if (!parseUnsigned(space, sequence)) {
+      Serial.print("ERR CCOUNT sequence\n");
+      return;
+    }
+    Serial.printf("CCOUNT %lu %lu\n",
+                  static_cast<unsigned long>(sequence),
+                  static_cast<unsigned long>(cycleCounter()));
+    return;
+  }
   if (strcmp(line, "OFF") == 0 && !space) {
     Serial.printf("OFF %s\n", radioOff() ? "ok" : "failed");
     return;
@@ -506,12 +525,13 @@ void handleCommand(char *line) {
     return;
   }
   if (strcmp(line, "CAP20") == 0 && space && !strchr(space, ' ')) {
+    const uint32_t commandReceivedCycles = cycleCounter();
     uint32_t count = 0;
     if (!parseUnsigned(space, count) || count < 2u || count > kMaxSamples) {
       Serial.print("ERR CAP20 samples 2..2048\n");
       return;
     }
-    if (!capture(static_cast<uint16_t>(count))) {
+    if (!capture(static_cast<uint16_t>(count), commandReceivedCycles)) {
       Serial.printf("ERR capture=%s radio_off=%lu\n", errorName(lastCapture.error),
                     static_cast<unsigned long>(lastCapture.radioOff));
       return;

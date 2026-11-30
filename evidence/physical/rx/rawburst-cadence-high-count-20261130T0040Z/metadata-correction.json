@@ -1,0 +1,230 @@
+{
+  "affected_sidecar_count": 25,
+  "claim_class": "DERIVED-METADATA-CORRECTION",
+  "corrections": {
+    "capture_counter_start_to_done_scope": {
+      "corrected": "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling",
+      "previous": "CCOUNT begins immediately before capture control/arm/pulse register writes and ends after DONE is first observed; includes setup writes and status polling"
+    },
+    "command_recognition_to_capture_counter_start_scope": {
+      "corrected": "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup",
+      "previous": "CCOUNT from complete CAP20 recognition to the prior shared start; setup coverage was incompletely described."
+    }
+  },
+  "created_utc": "2026-11-30T00:50:53.924534+00:00",
+  "invariants": [
+    "CAP20 payload files unchanged",
+    "sample counts, CRCs, cycle-counter numeric values, source-control values and capture result fields unchanged",
+    "only explanatory receipt metadata and its hashes changed"
+  ],
+  "mission": "SDR8266-RX-001",
+  "original_analysis_sha256": "D315C796114EA767A9B77FB8F332EB4F3F173282E55B75621BA7325946EEF9CD",
+  "reason": "The generic host receipt builder applied the rawburst 0.1.2 start-counter description to rawburst 0.1.3. The firmware source and high-count preregistration show that 0.1.3 samples capture-start after the armed-register read, immediately before the pulse write.",
+  "run_file": "scan-run.json",
+  "schema": "sdr8266-capture-receipt-metadata-correction/1",
+  "separate_counter_calibration": "The companion radio-off CCOUNT calibration is evidence/physical/rx/board-a-rawburst-ccount-calibration-20261130T0033Z.json; the scan gate-budget calculation remains explicitly based on the firmware-reported 80 MHz and stays conditional.",
+  "sidecar_hashes_after_correction": [
+    {
+      "file": "cadence-01-block-01-n-1792.cap20.capture.json",
+      "sha256": "9D2DC87EA5D03F0B41E7A904773E22D4FF1EA2BDD7829174CC2BBA2EB08A1798"
+    },
+    {
+      "file": "cadence-02-block-01-n-1536.cap20.capture.json",
+      "sha256": "6D2D4A4F6D0EB54A5DF68FD62C47AE951D1B9CDBF4181559808BE4C3E07F2A84"
+    },
+    {
+      "file": "cadence-03-block-01-n-2048.cap20.capture.json",
+      "sha256": "AEA8FA2FE0007588DBE2FD2E99F50D408D9EC2F0961B9AE0181DC4C31B4893BF"
+    },
+    {
+      "file": "cadence-04-block-01-n-1024.cap20.capture.json",
+      "sha256": "1897BDE4AA081B2D12418882E3BAE8479E0B1678E527777DC7F8E6F6747B13D5"
+    },
+    {
+      "file": "cadence-05-block-01-n-1280.cap20.capture.json",
+      "sha256": "A899C52411703FDE03CA6AD57E32DF56024F05EA8F757516373566B589E43B31"
+    },
+    {
+      "file": "cadence-06-block-02-n-1280.cap20.capture.json",
+      "sha256": "3932A7CD946E8BC7C40566E4F7884016F952284F6A5E7B0D5948701B512684DB"
+    },
+    {
+      "file": "cadence-07-block-02-n-1792.cap20.capture.json",
+      "sha256": "B417791496036B7EA10848A2B92FE8CAAD9954C796E0B43C1B4503DDE528DED0"
+    },
+    {
+      "file": "cadence-08-block-02-n-2048.cap20.capture.json",
+      "sha256": "8A8AD98BD4814FF5E86EBD8A54612C1A7B18146712D654317DF1B14BC98DF75A"
+    },
+    {
+      "file": "cadence-09-block-02-n-1024.cap20.capture.json",
+      "sha256": "41F7882AE8E96601E5790B36D42059D2D38CC43BFE3AA9AC1BF749C4C5ACFB2C"
+    },
+    {
+      "file": "cadence-10-block-02-n-1536.cap20.capture.json",
+      "sha256": "75AAC31DF03752EA3F8B2AE8120D547E2CB007C41B606A5912CA04DE3A32995C"
+    },
+    {
+      "file": "cadence-11-block-03-n-1280.cap20.capture.json",
+      "sha256": "A7D7856D7F2026B704DDAD7FC97692DF0242E2485EEFFC026BBC2D432CB06618"
+    },
+    {
+      "file": "cadence-12-block-03-n-1792.cap20.capture.json",
+      "sha256": "3904738A47EF6B7A1A2E72274357D72EA2C19399A4F7AFF07749EEC2F68345C9"
+    },
+    {
+      "file": "cadence-13-block-03-n-2048.cap20.capture.json",
+      "sha256": "1EADE5ADEF2314D28A0DC09097E29076A1ACBFAD5DD9BFC9CF20F81DB1E36D18"
+    },
+    {
+      "file": "cadence-14-block-03-n-1024.cap20.capture.json",
+      "sha256": "7E1F521EA1DFA2ADE6FC7A88CA646858FDC3C0D497ADA8EFB8085875CD13D4F0"
+    },
+    {
+      "file": "cadence-15-block-03-n-1536.cap20.capture.json",
+      "sha256": "81230F6EF1EC3E505786D017EBE2B4A56EB445BB2D652D805817C76D0DBF1C5D"
+    },
+    {
+      "file": "cadence-16-block-04-n-2048.cap20.capture.json",
+      "sha256": "C64FB4FC3D34EB22566F604C9F39FC7C6B9BDA066421CBA0AC45B362978E262D"
+    },
+    {
+      "file": "cadence-17-block-04-n-1536.cap20.capture.json",
+      "sha256": "EB7713A9F184ADC39B82AD6A02EABBC65EB7D8CF7F8D7679BE6BF60EC41C806F"
+    },
+    {
+      "file": "cadence-18-block-04-n-1792.cap20.capture.json",
+      "sha256": "9ED60AB969631C28BC1FFBDF5FF9F5A1B69CE37F264FA1A80C66BF19E371D2EA"
+    },
+    {
+      "file": "cadence-19-block-04-n-1280.cap20.capture.json",
+      "sha256": "10DE5B3843EE0581CF885AECEED1983670F01180637818ACDAF447D7A0B33DF5"
+    },
+    {
+      "file": "cadence-20-block-04-n-1024.cap20.capture.json",
+      "sha256": "60EDBEFC1F7DA9C8A71B7ECB9CC6D4568182A4DD08081165C0A1D821B4D9A04A"
+    },
+    {
+      "file": "cadence-21-block-05-n-1280.cap20.capture.json",
+      "sha256": "CBD2CA0DCE0E53F571225D26D20A74693FD809B7780DF825747DC933E259AAEC"
+    },
+    {
+      "file": "cadence-22-block-05-n-1792.cap20.capture.json",
+      "sha256": "764543389A50C0ABA12EA5D82BD74926231F6C6B27CD2C18BEF5493FABDE4818"
+    },
+    {
+      "file": "cadence-23-block-05-n-2048.cap20.capture.json",
+      "sha256": "BE1560EC772F1CEB73114638B914EBFBED24653C66234709FC0BA39B3E913DDE"
+    },
+    {
+      "file": "cadence-24-block-05-n-1024.cap20.capture.json",
+      "sha256": "13C9E35AAE33D90D854DFB1D40DEEF15BA1F2D3780229741DA4454EC5C193607"
+    },
+    {
+      "file": "cadence-25-block-05-n-1536.cap20.capture.json",
+      "sha256": "285B23E296A9591B14296DDF4992CFBA239EA5736CADF1CE5074C1AA30A4C5ED"
+    }
+  ],
+  "sidecar_hashes_before_correction": [
+    {
+      "file": "cadence-01-block-01-n-1792.cap20.capture.json",
+      "sha256": "60435A0AC4EE6B7512264FCA7CEC66B95BD3B9F77BF29698E8587720D9508A7B"
+    },
+    {
+      "file": "cadence-02-block-01-n-1536.cap20.capture.json",
+      "sha256": "1DCEB1212DFB8E40881975B7AA04A2E58C0D6B9619ABB5465FAE43C743BA4465"
+    },
+    {
+      "file": "cadence-03-block-01-n-2048.cap20.capture.json",
+      "sha256": "7AE3F7D74DDEF0A0DCC6BBB7ABF5615A8AE486350E304B217E7868F538F69249"
+    },
+    {
+      "file": "cadence-04-block-01-n-1024.cap20.capture.json",
+      "sha256": "9EC68722654FB2EE4AA3C58116653142646C85E78924AE6ED071E6A3A7BD7773"
+    },
+    {
+      "file": "cadence-05-block-01-n-1280.cap20.capture.json",
+      "sha256": "932349DB9AC2EC44CB19B23924AB59B4DB303A0DBBFDDCB85EFA824B1B3C0BA4"
+    },
+    {
+      "file": "cadence-06-block-02-n-1280.cap20.capture.json",
+      "sha256": "FBC08B97B1032AD5F7A4FDBCA785E6F116BAD22B1B5EF1E1C4CBB3B9276E96DB"
+    },
+    {
+      "file": "cadence-07-block-02-n-1792.cap20.capture.json",
+      "sha256": "7C1EDFC069B940EEDB3C88982256826F26C82556ADF99755DEC17B9266F41F8B"
+    },
+    {
+      "file": "cadence-08-block-02-n-2048.cap20.capture.json",
+      "sha256": "19DC63112D1D9AF0123D2D1ADE72EBFC452F4E715F82F06384AA2C719CBD27D9"
+    },
+    {
+      "file": "cadence-09-block-02-n-1024.cap20.capture.json",
+      "sha256": "7B74B5A6C7D5663E819BB8E0088BAA424AB0EA3C2A77E7E6B3368B5DAD5D738E"
+    },
+    {
+      "file": "cadence-10-block-02-n-1536.cap20.capture.json",
+      "sha256": "75FF728934BA679D399DA83BC3DB704F35FC4CE8CA6A279DBCEA18CEAAF40D97"
+    },
+    {
+      "file": "cadence-11-block-03-n-1280.cap20.capture.json",
+      "sha256": "6E7BF63564F7D78076CA3FADA4D8D7638DDCED6325712304B5745DF557A47CCC"
+    },
+    {
+      "file": "cadence-12-block-03-n-1792.cap20.capture.json",
+      "sha256": "66612AF6A6541B5D417C57F2BEA1BE06760BF082D1412E541E83D441B807AFB9"
+    },
+    {
+      "file": "cadence-13-block-03-n-2048.cap20.capture.json",
+      "sha256": "656C03B279935A2F244F8866E82038C09817D4592EC2B7516BC0789A67BD4310"
+    },
+    {
+      "file": "cadence-14-block-03-n-1024.cap20.capture.json",
+      "sha256": "49ED83D9068213E614FF2C45E4B500EF24C396030A62FEB3DCD1C8DD06715A4C"
+    },
+    {
+      "file": "cadence-15-block-03-n-1536.cap20.capture.json",
+      "sha256": "9769F9C8AAA01A9BB91A5F6A43F31F620AF7A9442B591498C4F102F08B927B87"
+    },
+    {
+      "file": "cadence-16-block-04-n-2048.cap20.capture.json",
+      "sha256": "5A5ADA3E647B9CA2E0A8EC47F4B6FAC31850C1837BA49F59DD57A54F19F738E2"
+    },
+    {
+      "file": "cadence-17-block-04-n-1536.cap20.capture.json",
+      "sha256": "6F163DFF8A885D4B890EA9C87E2096381E8B5090F6C4C135DE53EA78423E3383"
+    },
+    {
+      "file": "cadence-18-block-04-n-1792.cap20.capture.json",
+      "sha256": "11EF60B46F6B3091FD7E05A23654F7CCEEEFC1E92EE6324A0B92A6916FF06668"
+    },
+    {
+      "file": "cadence-19-block-04-n-1280.cap20.capture.json",
+      "sha256": "D673FE2D90CC00A9F20D74A73C86041D85C829F43435A575FCF2A8C1747174F0"
+    },
+    {
+      "file": "cadence-20-block-04-n-1024.cap20.capture.json",
+      "sha256": "55C49F58B0675A1F9B06BC7F46DF89732139A2958DEE310665132A70E4ABD924"
+    },
+    {
+      "file": "cadence-21-block-05-n-1280.cap20.capture.json",
+      "sha256": "4218EBEC6A3D001A36846BAD4E69FC3D0C1F1F59FEF22D4C7C9E8D9FF92FF235"
+    },
+    {
+      "file": "cadence-22-block-05-n-1792.cap20.capture.json",
+      "sha256": "5A1544003411C38618834A764EB2E0A91ED0FBB3C813131171C3D368817BB453"
+    },
+    {
+      "file": "cadence-23-block-05-n-2048.cap20.capture.json",
+      "sha256": "EDF8E2E6564343E11AA1D83AEDD7DB13CCD618805ADABD3DE1A99D57D9206F23"
+    },
+    {
+      "file": "cadence-24-block-05-n-1024.cap20.capture.json",
+      "sha256": "7CA58DE0F9386FC9DD9A551D776748A99A1DEBD40BA986D6E0C05ED0C7B06DBE"
+    },
+    {
+      "file": "cadence-25-block-05-n-1536.cap20.capture.json",
+      "sha256": "1B1C99034B88DDC79D93C9F9F4CEFE3A18A1B6395E6E562A4B6AB790A818EB8D"
+    }
+  ]
+}

@@ -233,3 +233,143 @@ two runs. The requested PLL offsets and 40 MS/s replay rate remain
 uncalibrated, and the TX gate state is unknown at the short snapshot instant.
 Both boards were restored to RX/TX 0.1.16 and freshly report radio off; see the
 [physical result](../../docs/RX-PHYSICAL-TEST.md#role-reversed-rx-lo-replication-result--2026-11-29-1837-1838-utc).
+
+## Rawburst 0.1.2 counter timing scan
+
+Rawburst 0.1.2 adds one decimal field to the `DATA` line while leaving the
+packed CAP20 payload and CRC unchanged:
+
+```text
+DATA <count> <crc32> <capture-counter-start-to-DONE-cycles> <command-recognition-to-counter-start-cycles>
+```
+
+The first count starts immediately before capture-control, arm and pulse
+register writes and ends when `DONE` is first observed. It includes those
+control writes and status polling. The second starts when a complete `CAP20`
+line is recognized and ends at the shared counter start; it includes count
+validation, receiver checks, interrupt masking and initialization of all 2,048
+sentinel words. These intervals use the ESP8266 CCOUNT CPU counter. The
+firmware-reported 80 MHz clock is not independently calibrated.
+
+The preregistered [24-capture randomized protocol](../../evidence/physical/rx/rawburst-cadence-preregistration-20261129.json)
+uses Board A as the finite receiver and Board B as a one-shot 30 ms channel-1
+source. Its count sweep measures target capture-counter timing versus requested
+capture words; it does not measure the undocumented RF ADC rate or establish a
+continuous stream. The live source gate is queried before each CAP20 request.
+The host analyzer reports a conditional timing budget but cannot directly read
+the RF gate at the acquisition instant or account for unmeasured host/USB queue
+delay.
+
+Build and verify the new receiver before flashing:
+
+```powershell
+Set-Location specimens\rawburst
+..\..\.venv\Scripts\pio.exe run
+Set-Location ..\..
+.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
+  --elf specimens\rawburst\.pio\build\rawburst\firmware.elf `
+  --output evidence\build\rawburst-memory-map-0.1.2.json
+```
+
+After a fresh COM21/COM24 identity and radio-off preflight, run into a new
+empty directory and analyze without modifying the capture set:
+
+```powershell
+.venv\Scripts\python.exe tools\run_rawburst_cadence_scan.py `
+  --receiver-port COM21 --source-port COM24 `
+  --output-dir evidence\physical\rx\rawburst-cadence-<new-run-id>
+.venv\Scripts\python.exe tools\analyze_rawburst_cadence_scan.py `
+  --capture-dir evidence\physical\rx\rawburst-cadence-<new-run-id> `
+  --output evidence\physical\rx\rawburst-cadence-<new-run-id>\scan-analysis.json
+```
+
+The acceptance checks, including a 1,000 µs minimum residual in the nominal
+80 MHz gate budget, are fixed in the preregistration. Any budget PASS is
+conditional and does not prove direct source overlap. Absolute sample rate in
+Hz remains **INCONCLUSIVE** without independent CPU and acquisition-clock
+calibration.
+
+### First 0.1.2 physical result
+
+The 24-capture randomized Board A / Board B run completed with valid CAP20
+framing, CRCs, payload hashes, guards, receiver shutdown, and TX stop checks in
+every trial. The preregistered cadence gate **FAILED**: the overall fit was
+1.6073 CPU cycles/requested sample with R²=0.96792 (required ≥0.98), the
+maximum per-count-median residual was 11.78% of fitted span (allowed ≤10%), and
+the 256- and 512-sample medians both measured 2,541 cycles. Four block slopes
+were identical, so their CV was 0%. The exact per-count results and conditional
+source-gate budgets are in the hash-checked
+[analysis receipt](../../evidence/physical/rx/rawburst-cadence-20261130T0013Z/scan-analysis.json).
+Keep this FAIL as the first-version result; do not retune its gates.
+
+The nominal 80 MHz budget passed conditionally in all 24 trials, with a
+minimum estimated remaining margin of about 22.03 ms through observed DONE.
+That estimate uses the reported CPU rate, host timestamps, and ideal UART
+wire-time. It does not measure host/USB queue delay or directly observe the RF
+gate at acquisition.
+
+## Rawburst 0.1.3 counter boundary and CCOUNT calibration
+
+Rawburst 0.1.3 preserves the CAP20 wire payload and changes the capture-start
+counter boundary to the historical location immediately after the `armed`
+register read and immediately before the pulse write. The `capture start to
+DONE` interval therefore covers the pulse control writes and polling through
+the first observed DONE. The `command recognition to capture start` interval
+begins after the full `CAP20` line is recognized and includes validation,
+receiver checks, sentinel fill, count/arm programming, and the `armed` read.
+These are distinct intervals from 0.1.2, whose start was taken before count
+and arm programming.
+
+Firmware 0.1.3 also accepts `CCOUNT? <sequence>` only when the receiver is
+radio-off. The command reads the ESP8266 processor cycle counter and does not
+initialize Wi-Fi, enable the PHY, or capture RF. Reproduce the preregistered
+calibration on the identified Board A / COM21 with:
+
+```powershell
+.venv\Scripts\python.exe tools\calibrate_rawburst_ccount.py `
+  --board A --port COM21 `
+  --output evidence\physical\rx\board-a-rawburst-ccount-calibration-<new-run-id>.json
+```
+
+The 2026-11-30 Board A calibration passed with 101/101 samples retained,
+80.001407 MHz estimated CCOUNT rate, R²=0.9999999990, −7.19 ppm first/second
+half difference, and 5.55 ms median request/reply RTT. The hash-linked
+[physical receipt](../../evidence/physical/rx/board-a-rawburst-ccount-calibration-20261130T0033Z.json)
+records the host QPC timing brackets. This calibrates the CPU counter rate;
+the RF acquisition sample clock remains **unmeasured**.
+
+### Focused high-count result — rawburst 0.1.3
+
+The first 0.1.2 scan failed its full-range cadence gate, with a flat 256/512
+median. A separate preregistration therefore focused on 1,024–2,048 samples
+using rawburst 0.1.3's corrected capture-start boundary. The unchanged gates
+were applied prospectively to five randomized blocks and five counts. All
+25/25 physical captures passed payload count, CRC, hash, guard and radio-off
+checks; the TX source stop checks passed in all 25 trials. The focused cadence
+gate **PASS**ed: the least-squares slope was 2.00390625 CPU cycles per requested
+CAP20 word (95% normal-approximation interval 1.998929–2.008883), R²=0.999963,
+group-median residual fraction 0.263%, and each count's five observed values
+were identical. The five block slopes also matched exactly (CV=0%).
+
+At the firmware-reported 80 MHz, this slope corresponds to about 39.92 million
+requested CAP20 words/s through the finite capture/DONE path. It is not an RF
+ADC/sample-rate measurement or host-delivered rate. Live gate admission passed;
+the nominal gate-budget margin through observed DONE was at least 21.82 ms, but
+host/USB queue delay was not measured and the exact acquisition gate was not
+read back. See the [preregistration](../../evidence/physical/rx/rawburst-cadence-high-count-preregistration-20261130.json),
+[run and raw captures](../../evidence/physical/rx/rawburst-cadence-high-count-20261130T0040Z),
+the [metadata-correction record](../../evidence/physical/rx/rawburst-cadence-high-count-20261130T0040Z/metadata-correction.json),
+and [hash-checked analysis](../../evidence/physical/rx/rawburst-cadence-high-count-20261130T0040Z/scan-analysis.json).
+
+### Same-board temporal repeat
+
+A second independently randomized 25-capture run on Board A / COM21 with Board
+B / COM24 as the bounded source exactly repeated the focused cadence result:
+2.00390625 CCOUNT cycles/requested word, R²=0.9999631, and zero block-slope
+variation. All capture and source-stop checks passed, and the analysis verified
+51 run artifacts. This strengthens temporal repeatability on that board pair;
+it is not an independent receiver-board replication. The source gate remains
+conditionally timed, and the absolute RF acquisition rate remains unmeasured.
+See the [repeat run](../../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z),
+[preregistration](../../evidence/physical/rx/rawburst-cadence-high-count-repeat-preregistration-20261130.json)
+and [analysis](../../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z/scan-analysis.json).

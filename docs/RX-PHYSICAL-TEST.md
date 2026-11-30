@@ -592,3 +592,91 @@ A preregistered, randomized three-block matrix returned Board A / COM21 to RX IQ
 The E4 scalar estimator decoded the expected complete frame and CRC in **9/9 active captures**, with **3/3 for each profile**. None of the nine paired radio-off baselines produced an exact profile frame; CF32 complex-I/Q magnitude also produced **0/9** exact decodes. These are per-matrix results. The same RX 0.1.10 / TX 0.1.16 profile-0 configuration decoded 0/3 active frames in the preceding 21:17–21:26 session, so across-session repeatability remains **INCONCLUSIVE** and the cause is unknown. This does not establish arbitrary payload reception, a generic complex-I/Q demodulator, continuous reception, sensitivity, or calibrated RF power/frequency.
 
 The [preregistration](../evidence/physical/link/ask-profile-matrix-preregistration-20261129T2210Z.json) fixes profile order and capture policy; the hash-rechecking [analysis](../evidence/physical/link/ask-profile-matrix-20261129T2210Z.analysis.json) replays all 18 captures. Final post-run identity shows Board A RX 0.1.10 and Board B TX 0.1.16, both radio off ([A](../evidence/physical/rx/board-a-post-profile-matrix-20261129221847Z.json), [B](../evidence/physical/tx/board-b-post-profile-matrix-20261129221847Z.json)).
+
+## Rawburst finite capture-counter cadence — 2026-11-30
+
+Board A / COM21 ran rawburst 0.1.2 while Board B / COM24 supplied the
+owner-controlled TX 0.1.18 30 ms channel-1 source. The preregistered 24-capture
+randomized schedule passed all CAP20 framing, CRC, payload-hash, guard, radio
+shutdown and source-stop checks. The relative cadence gate **FAILED**: the
+cycle-count fit had R²=0.967917 (required ≥0.98), maximum group-median residual
+was 11.78% (limit 10%), and the 256- and 512-sample medians were both 2,541
+cycles. The [analysis](../evidence/physical/rx/rawburst-cadence-20261130T0013Z/scan-analysis.json)
+preserves all per-count values and conditional source-gate budgets. The
+estimated budget margin passed conditionally, but host/USB queue delay was not
+measured and the source gate was not read at the internal capture instant.
+
+Board A was then flashed to rawburst 0.1.3 after build and linked-memory-map
+checks passed. The flash was hash-verified; post-flash INFO reported ESP8266EX,
+4 MiB, 80 MHz, map-safe capture storage and radio off. A preregistered
+radio-off host-QPC calibration returned 101/101 CCOUNT samples, estimated
+80.001407 MHz, R²=0.9999999990, and −7.19 ppm first/second-half slope
+difference; median RTT was 5.55 ms. See the
+[calibration receipt](../evidence/physical/rx/board-a-rawburst-ccount-calibration-20261130T0033Z.json).
+This measures processor CCOUNT rate only. The rawburst RF acquisition clock
+and absolute sample rate remain **unmeasured**. Board B remained TX 0.1.18 and
+radio-off after the bounded source runs.
+
+## Focused high-count CAP20 cadence — 2026-11-30
+
+After the 0.1.2 full-range cadence gate failed on its 256/512-sample plateau,
+a new preregistered experiment used Board A / COM21 rawburst 0.1.3, whose
+capture-start counter is sampled after the `armed` read, immediately before
+the pulse write. Board B / COM24 supplied one explicit fixed 30 ms
+LOW_POWER_ISM_2412 gate pulse per trial. Five randomized blocks covered
+1,024, 1,280, 1,536, 1,792 and 2,048 requested CAP20 words; no threshold from
+the earlier run was changed.
+
+All 25 captures passed count, CRC, exact payload length, hash, sentinel/guard,
+and post-capture radio-off checks; all 25 sources passed TX_STOPPED shutdown
+checks. The focused cadence gate **PASS**ed with a 2.00390625 CCOUNT-cycle per
+requested word slope (95% normal-approximation interval 1.998929–2.008883),
+R²=0.9999631, 0.263% maximum group-median residual fraction, and strictly
+increasing medians. The observed medians were 2,436 / 2,958 / 3,462 / 3,984 /
+4,488 cycles; every repeated value was identical and the five block slopes
+matched exactly (CV=0%). At the reported 80 MHz this is a conditional finite
+capture/DONE cadence of about 39.92 million requested words per second. It is
+not an RF ADC sample rate or host-delivered IQ rate.
+
+All gate checks passed admission. The conditional nominal 80 MHz timing model
+estimated at least 21.82 ms remaining through observed DONE; host/USB output
+queue delay was not measured, so exact RF-source overlap is **NOT AVAILABLE**.
+The independent radio-off CPU calibration estimates CCOUNT at 80.001407 MHz
+with R²=0.9999999990 and −7.19 ppm first/second-half slope difference; this
+calibrates the ESP8266 CPU counter only. Raw RF acquisition cadence in physical
+time, absolute sample rate, RF frequency, sensitivity, bandwidth and spectrum
+remain unmeasured. The [preregistration](../evidence/physical/rx/rawburst-cadence-high-count-preregistration-20261130.json),
+[run artifacts](../evidence/physical/rx/rawburst-cadence-high-count-20261130T0040Z),
+[analysis](../evidence/physical/rx/rawburst-cadence-high-count-20261130T0040Z/scan-analysis.json),
+[receipt-scope correction](../evidence/physical/rx/rawburst-cadence-high-count-20261130T0040Z/metadata-correction.json),
+[CCOUNT calibration](../evidence/physical/rx/board-a-rawburst-ccount-calibration-20261130T0033Z.json),
+and postflight identities ([Board A](../evidence/physical/rx/board-a-rawburst013-post-highcount-20261130T0041Z.json),
+[Board B](../evidence/physical/tx/board-b-tx0118-post-highcount-20261130T0041Z.json)) preserve the evidence.
+
+## Independent high-count cadence repeat — 2026-11-30 01:16 UTC
+
+A second prospective run used a new randomized schedule seed (`20261201`) and
+the same five-count, five-block method and thresholds. Board A / COM21 remained
+rawburst 0.1.3; Board B / COM24 remained the fixed TX 0.1.18 source. All 25
+captures passed count, CRC, payload hash, sentinel/guard and receiver radio-off
+checks. All 25 bounded source sessions passed TX_STOPPED shutdown checks. The
+analyzer hash-checked 51 run artifacts and returned PASS for capture integrity
+and the preregistered cadence gate.
+
+The repeat exactly matches the first run's timing values: 2.00390625 CCOUNT
+cycles per requested CAP20 word (95% normal-approximation interval
+1.998929–2.008883), R²=0.9999630669, 0.263% maximum group-median residual,
+zero block-slope CV, and identical per-count medians of 2,436 / 2,958 / 3,462 /
+3,984 / 4,488 cycles. This is a temporal repeat on the same receiver and
+source pair; it does not establish board-to-board reproducibility.
+
+The minimum nominal 80 MHz budget margin through observed DONE was 21.664 ms.
+The live gate admission passed, but RF gate readback at the actual acquisition
+instant and host/USB queue delay are unavailable. Thus source overlap remains
+conditional. The absolute RF acquisition sample rate remains **INCONCLUSIVE**;
+the 40 MHz replay assumption is not a measured ADC or host-delivered rate.
+Preflight and postflight receipts, preregistration, raw captures and analysis
+are retained in the [repeat run directory](../evidence/physical/rx/rawburst-cadence-high-count-repeat-20261130T0116Z),
+with its [preregistration](../evidence/physical/rx/rawburst-cadence-high-count-repeat-preregistration-20261130.json),
+[Board A postflight](../evidence/physical/rx/board-a-post-highcount-repeat-20261130T0117Z.json)
+and [Board B postflight](../evidence/physical/tx/board-b-post-highcount-repeat-20261130T0117Z.json).

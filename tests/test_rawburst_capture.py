@@ -12,7 +12,9 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from sdr8266.rawburst_capture import (
-    FixedAskFramePeer, FixedToneburstPeer, capture_on_serial,
+    FixedAskFramePeer, FixedToneburstPeer, _parse_info, _request_rawburst_info,
+    _validate_rawburst_info,
+    capture_on_serial,
 )
 
 
@@ -22,10 +24,10 @@ def _cap20(words: list[int]) -> bytes:
     return packed.to_bytes((20 * len(words) + 7) // 8, "little")
 
 
-def _info(radio: str, *, receiver_offset: int = 0,
+def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
           center_restore_issued: bool = False) -> bytes:
     return ("INFO " + json.dumps({
-        "firmware": "sdr8266-rawburst", "version": "0.1.1",
+        "firmware": "sdr8266-rawburst", "version": version,
         "chip": "ESP8266EX", "cpu_mhz": 80, "flash_bytes": 4194304,
         "radio": radio, "map_safe": True, "encoding": "CAP20-LSB20-S10",
         "rx_pll_offset_units": receiver_offset,
@@ -36,7 +38,10 @@ def _info(radio: str, *, receiver_offset: int = 0,
 
 class FakeSerial:
     def __init__(self, payload: bytes, *, corrupt_crc: bool = False,
-                 end: bytes | None = None, restore_rx_pll: bool = True) -> None:
+                 end: bytes | None = None, restore_rx_pll: bool = True,
+                 rawburst_version: str = "0.1.1",
+                 command_recognition_to_capture_start_cycles: int = 1200,
+                 drop_info_replies: int = 0) -> None:
         self.buffer = bytearray()
         self.payload = payload
         self.corrupt_crc = corrupt_crc
@@ -44,14 +49,21 @@ class FakeSerial:
         self.commands: list[bytes] = []
         self.receiver_offset = 0
         self.restore_rx_pll = restore_rx_pll
+        self.rawburst_version = rawburst_version
+        self.command_recognition_to_capture_start_cycles = command_recognition_to_capture_start_cycles
+        self.drop_info_replies = drop_info_replies
         self.center_restore_issued = False
 
     def write(self, data: bytes) -> int:
         self.commands.append(data)
         if data == b"INFO?\n":
-            self.buffer.extend(_info(
-                "off", receiver_offset=self.receiver_offset,
-                center_restore_issued=self.center_restore_issued))
+            if self.drop_info_replies:
+                self.drop_info_replies -= 1
+            else:
+                self.buffer.extend(_info(
+                    "off", receiver_offset=self.receiver_offset,
+                    version=self.rawburst_version,
+                    center_restore_issued=self.center_restore_issued))
         elif data.startswith(b"INIT "):
             fields = data.decode("ascii").strip().split()
             self.receiver_offset = int(fields[2])
@@ -67,7 +79,10 @@ class FakeSerial:
             crc = zlib.crc32(self.payload) & 0xFFFFFFFF
             if self.corrupt_crc:
                 crc ^= 1
-            self.buffer.extend(f"DATA 5 {crc:08x} 4200\n".encode())
+            data = f"DATA 5 {crc:08x} 4200"
+            if self.rawburst_version in {"0.1.2", "0.1.3"}:
+                data += f" {self.command_recognition_to_capture_start_cycles}"
+            self.buffer.extend((data + "\n").encode())
             self.buffer.extend(self.payload)
             self.buffer.extend(self.end)
         elif data == b"OFF\n":
@@ -79,6 +94,9 @@ class FakeSerial:
 
     def flush(self) -> None:
         pass
+
+    def reset_input_buffer(self) -> None:
+        self.buffer.clear()
 
     def readline(self) -> bytes:
         try:
@@ -267,6 +285,19 @@ class RawBurstCaptureTests(unittest.TestCase):
     def setUp(self) -> None:
         self.payload = _cap20([0x00100, 0x80200, 0xFFE00, 0x001FF, 0x00401])
 
+    def test_rawburst_status_accepts_only_identified_radio_off_receiver(self) -> None:
+        _validate_rawburst_info(_parse_info(_info("off", version="0.1.3")))
+        with self.assertRaisesRegex(RuntimeError, "radio off"):
+            _validate_rawburst_info(_parse_info(_info("rx-idle", version="0.1.3")))
+        with self.assertRaisesRegex(RuntimeError, "raw-burst specimen"):
+            _validate_rawburst_info({"firmware": "unrelated", "version": "0.1.3"})
+
+    def test_rawburst_info_retries_after_a_startup_query_is_missed(self) -> None:
+        fake = FakeSerial(self.payload, drop_info_replies=1)
+        info = _request_rawburst_info(fake, timeout_s=0.01)
+        self.assertEqual(info["version"], "0.1.1")
+        self.assertEqual(fake.commands, [b"INFO?\n", b"INFO?\n"])
+
     def test_capture_requires_identity_and_records_sanitized_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "capture.cap20"
@@ -289,6 +320,31 @@ class RawBurstCaptureTests(unittest.TestCase):
             self.assertTrue(Path(receipt["receipt_file"]).is_file())
             self.assertEqual(fake.commands, [b"INFO?\n", b"INIT 1 0\n",
                                              b"CAP20 5\n", b"INFO?\n"])
+
+    def test_rawburst_013_records_correct_counter_boundaries(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = capture_on_serial(
+                FakeSerial(self.payload, rawburst_version="0.1.3",
+                           command_recognition_to_capture_start_cycles=1536),
+                Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="owned-fixture")
+        self.assertEqual(receipt["device"]["version"], "0.1.3")
+        self.assertEqual(receipt["capture_counter_start_to_done_cpu_cycles"], 4200)
+        self.assertEqual(receipt["command_recognition_to_capture_counter_start_cpu_cycles"], 1536)
+        self.assertIn("after the armed register read", receipt["capture_counter_start_to_done_scope"])
+        self.assertIn("count/arm register setup",
+                      receipt["command_recognition_to_capture_counter_start_scope"])
+        self.assertFalse(receipt["sample_rate_is_physical_measurement"])
+
+    def test_rawburst_012_receipt_preserves_earlier_counter_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = capture_on_serial(
+                FakeSerial(self.payload, rawburst_version="0.1.2"),
+                Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="owned-fixture")
+        self.assertEqual(receipt["device"]["version"], "0.1.2")
+        self.assertIn("before count/arm/pulse register writes",
+                      receipt["capture_counter_start_to_done_scope"])
 
     def test_controlled_source_callbacks_bracket_the_capture(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
