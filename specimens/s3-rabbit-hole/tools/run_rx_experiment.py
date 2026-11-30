@@ -14,11 +14,13 @@ from pathlib import Path
 
 import serial
 from iqs_telemetry import (
-    HEADER as IQS_TEL_HEADER,
     MAGIC as IQS_TEL_MAGIC,
+    MAGIC_V3 as IQS_TEL_MAGIC_V3,
     MAX_RECORDS as IQS_TEL_MAX_RECORDS,
     RECORD_BYTES as IQS_TEL_RECORD_BYTES,
     VERSION as IQS_TEL_VERSION,
+    VERSION_V3 as IQS_TEL_VERSION_V3,
+    header_struct_for_prefix as iqs_telemetry_header_for_prefix,
     parse_block as parse_iqs_telemetry,
 )
 
@@ -207,7 +209,8 @@ def resolve_enrolled_port(identity_map_path: Path, board_id: str) -> str:
 def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, patch_path: Path) -> dict:
     """Require exact local image and source-patch identities for matched captures."""
     receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
-    if receipt.get("schema") not in ("s3-psram-spool-build/1", "s3-psram-spool-build/2"):
+    schema = receipt.get("schema")
+    if schema not in ("s3-psram-spool-build/1", "s3-psram-spool-build/2", "s3-psram-spool-build/3"):
         raise RuntimeError("candidate receipt is not an S3 PSRAM spool build")
     image = receipt_path.parent / receipt.get("artifact", "")
     if not image.is_file() or image.stat().st_size != receipt.get("bytes"):
@@ -235,6 +238,11 @@ def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, pa
     if (not isinstance(segment_memory, list) or len(segment_memory) != segment_count
             or any(memory not in ("internal", "psram") for memory in segment_memory)):
         raise RuntimeError("candidate receipt has an invalid TX queue memory layout")
+    txq_timing_telemetry = receipt.get("txq_timing_telemetry", False)
+    if type(txq_timing_telemetry) is not bool or txq_timing_telemetry != (schema == "s3-psram-spool-build/3"):
+        raise RuntimeError("candidate timing telemetry flag disagrees with its build receipt schema")
+    if txq_timing_telemetry and (queue_bytes != 32_768 or segment_memory != ["internal", "psram"]):
+        raise RuntimeError("timing telemetry requires the 32 KiB internal/PSRAM hybrid queue")
     admission = receipt.get("txq_internal_admission")
     if admission is not None:
         required = (
@@ -251,6 +259,7 @@ def validate_spool_candidate(receipt_path: Path, supplied_sha256: str | None, pa
         "txq_segment_bytes": segment_bytes,
         "txq_segment_count": segment_count,
         "txq_segment_memory": segment_memory,
+        "txq_timing_telemetry": txq_timing_telemetry,
         "txq_internal_admission": admission,
     }
 
@@ -335,7 +344,7 @@ def classify_iqs_telemetry_error(marker: bytes, tail: bytes) -> dict:
         }
     return {
         "code": "unexpected_telemetry_prefix",
-        "message": "telemetry response did not start with the IQTEL2 binary marker",
+        "message": "telemetry response did not start with a supported IQTEL binary marker",
         "response_hex": response.hex(),
     }
 
@@ -546,7 +555,7 @@ def capture_iqs(
     if telemetry:
         port.trace_phase = "telemetry-header"
         marker = port.read_exact(len(IQS_TEL_MAGIC))
-        if marker != IQS_TEL_MAGIC:
+        if marker not in (IQS_TEL_MAGIC, IQS_TEL_MAGIC_V3):
             tail_bytes = port.read_line_bytes()
             telemetry_error = classify_iqs_telemetry_error(marker, tail_bytes)
             rxidle_reply = None
@@ -617,17 +626,19 @@ def capture_iqs(
                 f"telemetry unavailable ({telemetry_error['code']}); "
                 f"device report={reports!r}; failure receipt={failure_path}"
             )
-        header = marker + port.read_exact(IQS_TEL_HEADER.size - len(marker))
-        header_values = IQS_TEL_HEADER.unpack(header)
-        if (
-            header_values[0] != IQS_TEL_MAGIC
-            or header_values[1] != IQS_TEL_VERSION
-            or header_values[2] != IQS_TEL_HEADER.size
-            or header_values[3] != IQS_TEL_RECORD_BYTES
-            or header_values[5] > IQS_TEL_MAX_RECORDS
-            or header_values[6] != header_values[5] * IQS_TEL_RECORD_BYTES
-        ):
-            raise RuntimeError("malformed IQTEL2 header identity or payload length")
+        prefix = marker + port.read_exact(2)
+        try:
+            header_struct = iqs_telemetry_header_for_prefix(prefix)
+        except ValueError as exc:
+            raise RuntimeError(f"malformed IQTEL header identity: {exc}") from exc
+        header = prefix + port.read_exact(header_struct.size - len(prefix))
+        header_values = header_struct.unpack(header)
+        expected_version = IQS_TEL_VERSION_V3 if marker == IQS_TEL_MAGIC_V3 else IQS_TEL_VERSION
+        if (header_values[1] != expected_version or header_values[2] != header_struct.size
+                or header_values[3] != IQS_TEL_RECORD_BYTES
+                or header_values[5] > IQS_TEL_MAX_RECORDS
+                or header_values[6] != header_values[5] * IQS_TEL_RECORD_BYTES):
+            raise RuntimeError(f"malformed {marker.decode('ascii')} header identity or payload length")
         payload_bytes = header_values[6]
         port.trace_phase = "telemetry-payload"
         telemetry_raw = header + port.read_exact(payload_bytes)
@@ -900,6 +911,8 @@ def main() -> None:
                 raise RuntimeError("firmware CAPS does not advertise the required spool and IQTEL modes")
             if candidate_details["txq_internal_admission"] is not None and "RX_IQS_TEL_QMEM_V1" not in capabilities:
                 raise RuntimeError("candidate receipt requires queue admission reporting absent from CAPS")
+            if candidate_details["txq_timing_telemetry"] and "RX_IQS_TEL_TIMING_V1" not in capabilities:
+                raise RuntimeError("candidate receipt requires timing telemetry absent from CAPS")
         if args.iqs_telemetry:
             if "RX_IQS_TEL" not in caps.split():
                 raise RuntimeError("firmware CAPS does not advertise RX_IQS_TEL")
@@ -935,6 +948,7 @@ def main() -> None:
                 "txq_segment_bytes": (candidate_details["txq_segment_bytes"] if candidate_details else 16_384),
                 "txq_segment_count": (candidate_details["txq_segment_count"] if candidate_details else 1),
                 "txq_segment_memory": (candidate_details["txq_segment_memory"] if candidate_details else ["internal"]),
+                "txq_timing_telemetry": (candidate_details["txq_timing_telemetry"] if candidate_details else False),
                 "specimen_source_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
                 "safe_rx_patch_sha256": sha256_file(patch_path),
                 "source_patch": repo_relative(patch_path),

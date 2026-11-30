@@ -71,6 +71,26 @@ def make_block(events=None, *, flags=telemetry.FLAG_CAPTURE_OK, total_elapsed_us
     return telemetry.HEADER.pack(*fields) + payload
 
 
+def make_v3_block():
+    v2 = make_block()
+    fields = list(telemetry.HEADER.unpack_from(v2))
+    fields[0] = telemetry.MAGIC_V3
+    fields[1] = telemetry.VERSION_V3
+    fields[2] = telemetry.HEADER_BYTES_V3
+    fields[14] = 3  # two accepted writes and one failed FIFO attempt
+    fields[17] = 1
+    fields[18] = 1
+    fields[19] = 1
+    fields[22:30] = [2, 0, 0, 0, 0, 0, 0, 0]
+    fields[30:38] = [1, 0, 0, 0, 0, 0, 0, 0]
+    fields.extend([
+        240_000_000, 900, *([1] + [0] * 7),
+        2_000, 800, *([3] + [0] * 7),
+    ])
+    payload = v2[telemetry.HEADER_BYTES:]
+    return telemetry.HEADER_V3.pack(*fields) + payload
+
+
 class IqsTelemetryTests(unittest.TestCase):
     def test_firmware_record_capacity_matches_host_reader(self):
         patch_path = MODULE_PATH.parents[1] / "patches" / "safe-rx-adaptation.patch"
@@ -89,6 +109,29 @@ class IqsTelemetryTests(unittest.TestCase):
         self.assertEqual(block.events[1]["enqueue_us_from_start"], 4100)
         self.assertEqual(block.events[1]["frame_sequence"], 1)
         self.assertEqual(block.header["pump_interval_histogram_cycles"], [0, 1, 0, 0, 0, 0, 0, 0])
+
+    def test_valid_iqtel3_decodes_timing_fields_and_keeps_metric_scope_explicit(self):
+        block = telemetry.parse_block(make_v3_block(), queue_capacity_bytes=32768)
+        self.assertEqual(block.header["magic"], "IQTEL3")
+        self.assertEqual(block.header["header_bytes"], 216)
+        self.assertEqual(block.header["cpu_frequency_hz"], 240_000_000)
+        self.assertEqual(block.header["fifo_block_count"], 1)
+        self.assertEqual(block.header["fifo_block_max_cycles"], 900)
+        self.assertEqual(sum(block.header["pump_work_histogram_cycles"]), 3)
+        self.assertIn("includes time between pump calls", block.header["fifo_block_interval_definition"])
+
+    def test_iqtel3_rejects_bad_timing_histograms_and_header_length(self):
+        valid = make_v3_block()
+        fields = list(telemetry.HEADER_V3.unpack_from(valid))
+        fields[38] = 0
+        with self.assertRaisesRegex(ValueError, "CPU frequency"):
+            telemetry.parse_block(telemetry.HEADER_V3.pack(*fields) + valid[telemetry.HEADER_BYTES_V3:])
+        fields = list(telemetry.HEADER_V3.unpack_from(valid))
+        fields[51] += 1  # pump-work histogram count no longer matches pump calls
+        with self.assertRaisesRegex(ValueError, "pump-work histogram"):
+            telemetry.parse_block(telemetry.HEADER_V3.pack(*fields) + valid[telemetry.HEADER_BYTES_V3:])
+        with self.assertRaisesRegex(ValueError, "unsupported IQTEL header"):
+            telemetry.parse_block(b"IQTEL3\x03\x88" + valid[8:])
 
     def test_crc_and_exact_length_are_required(self):
         valid = make_block()
@@ -324,7 +367,7 @@ class QueueAdmissionTests(unittest.TestCase):
 
 
 class CandidateReceiptTests(unittest.TestCase):
-    def make_candidate(self, directory: Path, segment_memory: list[str]) -> tuple[Path, Path, str]:
+    def make_candidate(self, directory: Path, segment_memory: list[str], *, timing: bool = False) -> tuple[Path, Path, str]:
         image = directory / "candidate.bin"
         image.write_bytes(b"firmware-image")
         patch = directory / "candidate.patch"
@@ -333,7 +376,7 @@ class CandidateReceiptTests(unittest.TestCase):
         image_sha = hashlib.sha256(image.read_bytes()).hexdigest().upper()
         patch_sha = hashlib.sha256(patch.read_bytes().replace(b"\r\n", b"\n")).hexdigest().upper()
         receipt.write_text(json.dumps({
-            "schema": "s3-psram-spool-build/2",
+            "schema": "s3-psram-spool-build/3" if timing else "s3-psram-spool-build/2",
             "artifact": image.name,
             "bytes": image.stat().st_size,
             "sha256": image_sha,
@@ -342,6 +385,7 @@ class CandidateReceiptTests(unittest.TestCase):
             "txq_segment_bytes": 16384,
             "txq_segment_count": 2,
             "txq_segment_memory": segment_memory,
+            "txq_timing_telemetry": timing,
         }), encoding="utf-8")
         return receipt, patch, image_sha
 
@@ -350,6 +394,12 @@ class CandidateReceiptTests(unittest.TestCase):
             receipt, patch, image_sha = self.make_candidate(Path(temporary), ["internal", "psram"])
             candidate = runner.validate_spool_candidate(receipt, image_sha, patch)
             self.assertEqual(candidate["txq_segment_memory"], ["internal", "psram"])
+
+    def test_timed_hybrid_candidate_requires_timing_schema(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt, patch, image_sha = self.make_candidate(Path(temporary), ["internal", "psram"], timing=True)
+            candidate = runner.validate_spool_candidate(receipt, image_sha, patch)
+            self.assertTrue(candidate["txq_timing_telemetry"])
 
     def test_invalid_queue_memory_layout_is_rejected(self):
         for layout in (["internal"], ["internal", "external"]):

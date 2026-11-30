@@ -118,10 +118,32 @@ python specimens/s3-spool/analyze_queue_sweep.py `
   --output evidence/physical/auxiliary/s3-txq-sweep-20261130/recomputed-summary.json
 ```
 
-## Next experiment
+## Queue-pump timing comparison — 2026-11-30
 
-Start with a measure-only hybrid-queue build on S3-B. Collect bounded histograms and maxima for consecutive USB FIFO-not-writable burst duration, pump interval/work time, queue occupancy and producer enqueue intervals; retain host read-batch sizes and the existing drop, gap, CRC, drain and radio-off checks. Compare telemetry-off and telemetry-on captures first so instrumentation overhead is visible. Do not timestamp each failed FIFO poll or add pacing/sleeps in this step. Keep S3-A on baseline and restore S3-B after physical runs. A later 16 KiB comparison can determine whether the timing evidence transfers to the control queue. The prior [R&D review](../../research/S3-SPOOL-FOLLOWUP.md) discusses finite rate mismatch and transport limits.
+The [crossover runner](run_txq_timing_sweep.ps1) compared four r6 IQTEL2 captures without added cycle sampling and four r8 IQTEL3 timing captures on S3-B / COM27. All eight used the same 32 KiB hybrid queue (16 KiB internal + 16 KiB PSRAM), fixed 4.5 s receive-only profile and 2 Mbit/s USB Serial/JTAG host setting. The [analysis tool](analyze_txq_timing.py) rechecks each image/flash receipt, IQS and telemetry artifact hash, host-read trace hash, receive disposition and final baseline restore.
 
-If timing shows host-read bursts or peripheral FIFO backpressure, investigate ESP-IDF's interrupt-driven USB Serial/JTAG VFS path as a separate transport implementation; its buffering and flush behavior make it more than a pump-cadence change. Keep the initial result scoped to finite capture.
+| Metric | r6 timing-off | r8 timing-on |
+|---|---:|---:|
+| Captures passing with zero drops / CRC errors / gaps | 4/4 | 4/4 |
+| Median framed host goodput | 252,236 B/s | 251,995 B/s |
+| Median queue high-water | 16,874 B | 18,046 B |
+| Median nonempty pump calls | 3,355,730 | 2,887,122 |
+| Host binary `read()` calls per run | 4,406 | 4,406 |
+| Mean returned bytes per binary read call | 265.7 B | 265.7 B |
+| Median binary read-call size | 6 B | 6 B |
 
-Do not treat finite queue captures as proof of continuous RF bandwidth, calibrated sample timing, or signal quality.
+These are pyserial binary read calls covering frame prefixes, headers, payloads, CRCs and telemetry; the observed call sizes do not represent USB packet sizes.
+
+With timing enabled, median pump-call count fell 13.96%, median queue high-water rose 1,172 B, and median framed goodput changed by -0.095%. This is a measured instrumentation perturbation on one board/host; it is not a general overhead estimate. There were still no capture drops in the four r8 repetitions.
+
+The r8 CPU clock report was 240 MHz. Median mean measured pump span was 79.8 cycles per nonempty call. The mean accumulated span was 959,714 us per run, but the end sample precedes the timing histogram/counter updates, so this is not total CPU usage or a complete measure of instrumentation overhead. The median of per-run maximum failed-attempt-to-next-accept intervals was 5.159 ms (range 4.988–5.276 ms). This interval starts at the sampled first failed FIFO attempt and ends at the next accepted write; it includes time between pump calls and must not be interpreted as continuous FIFO-full duration. About half of the completed intervals landed in the >64,000-cycle histogram bin.
+
+The exact r8 image is [esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r8-0.1.0.bin](artifacts/esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r8-0.1.0.bin), SHA-256 `2CDB4F93A133F8EB1922F704F8ADDE3957959526AB5DC3CAFDE19ADAEC1EED42`. Its [build receipt](artifacts/psram-spool-build-receipt-txq32768-hybrid-r8.json) binds source patch SHA-256 `8125380B2FA71BF031FAD3F100E04B21292DF1730087A45BA0432BC3664CED6C` and records 35% app-partition headroom with the existing static layout guards passing. The original r7 image is retained with SHA-256 `6D68EAC83092E8423A9871AB42EB00949D58CFA100E570C2A3A227A9C1CACC1D`; its host preflight correctly refused acquisition because its spool `CAPS` branch omitted the timing capability. That failed preflight started no RX command, and S3-B was restored and verified radio-off; see the [abort receipt](../../evidence/physical/auxiliary/s3-txq-timing-20261130/r7-preflight-abort.json).
+
+The eight capture receipts, raw IQS and IQTEL blocks, losslessly gzip-compressed host-read traces and app-only flash receipts are in [the r8 physical evidence folder](../../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/). Each receipt preserves compressed and original byte counts and SHA-256 values; the analyzer checks both. Reconstruct a trace with `python -m gzip -d <trace>.json.gz`. Compression saved 10,171,994 bytes across these eight runs and the initial r7-aborted run. The reproducible [analysis JSON](../../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/timing-sweep-analysis.json) and [summary](../../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/timing-sweep-analysis.md) preserve per-run metrics. S3-B finished on the known IQTEL2 baseline (SHA-256 `E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`) with ROM identity, app write and radio-off startup verified. S3-A stayed on its baseline. No transmit command or external source was used.
+
+**Disposition: PROMISING, limited to this finite single-board comparison.** Timing samples expose long gaps between failed FIFO attempts and later acceptance, while the nearly unchanged host goodput and the reduced retry count show that added sampling affects the pump loop. The result does not establish continuous stream reliability or calibrated RF timing/quality.
+
+## Next investigation
+
+Benchmark the driver-backed `usb_serial_jtag_write_bytes()` path separately with RX stopped, using a fixed deterministic payload, identical framing and host read policy, and a single final `wait_tx_done()`. Measure driver-ring admission separately from payload drain. Keep VFS/stdio out of the binary bulk comparison because their buffering and write semantics differ. The earlier [ESP-IDF R&D review](../../research/S3-SPOOL-FOLLOWUP.md) records the source-level reasons and cautions.

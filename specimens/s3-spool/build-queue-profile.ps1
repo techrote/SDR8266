@@ -4,9 +4,10 @@ param(
     [int]$TxQueueBytes,
     [ValidateSet('internal', 'hybrid')]
     [string]$MemoryLayout = 'internal',
-    [ValidateSet('r5', 'r6')]
+    [ValidateSet('r5', 'r6', 'r7', 'r8')]
     [string]$Revision = 'r5',
-    [string]$BuildTimestamp = '2026-11-30T14:36:00Z',
+    [switch]$TimingTelemetry,
+    [string]$BuildTimestamp = '2026-11-30T16:52:00Z',
     [string]$FirmwareRoot = 'C:/cyd-diviner/s3-spool-firmware-queue',
     [string]$IdfRoot = 'C:/Users/_/.codex/esp-idf-v5.5.5',
     [string]$IdfToolsRoot = 'C:/Users/_/.codex/idf-tools-v5.5.5',
@@ -14,11 +15,17 @@ param(
     [string]$ArtifactOutputDirectory = ''
 )
 $ErrorActionPreference = 'Stop'
-if ($MemoryLayout -eq 'hybrid' -and ($TxQueueBytes -ne 32768 -or $Revision -ne 'r6')) {
-    throw 'The hybrid memory layout requires a 32768-byte r6 candidate'
+if ($MemoryLayout -eq 'hybrid' -and ($TxQueueBytes -ne 32768 -or $Revision -notin @('r6', 'r7', 'r8'))) {
+    throw 'The hybrid memory layout requires a 32768-byte r6, r7 or r8 candidate'
 }
 if ($MemoryLayout -eq 'internal' -and $Revision -ne 'r5') {
     throw 'The internal layout is the immutable r5 comparison profile'
+}
+if ($TimingTelemetry -and ($MemoryLayout -ne 'hybrid' -or $Revision -notin @('r7', 'r8'))) {
+    throw 'Timing telemetry is only available in a 32768-byte hybrid r7 or r8 profile'
+}
+if ($Revision -in @('r7', 'r8') -and -not $TimingTelemetry) {
+    throw 'The r7 and r8 profiles require -TimingTelemetry'
 }
 $firmware = (Resolve-Path -LiteralPath $FirmwareRoot).Path
 if ((& git -C $IdfRoot rev-parse HEAD).Trim() -ne 'b774170ff46c393eeb5e495ea37936038d3f4f4f') { throw 'Unexpected IDF revision' }
@@ -28,7 +35,11 @@ if ((& git -C "$firmware/components/esp-dsp" rev-parse HEAD).Trim() -ne 'a53a075
 if ($LASTEXITCODE -ne 0) { throw 'Firmware source has whitespace errors' }
 $untracked = (& git -C $firmware status --porcelain --untracked-files=normal | Where-Object { $_ -match '^\?\?' })
 if ($untracked) { throw "Unrecorded firmware source file: $untracked" }
-$patchName = if ($MemoryLayout -eq 'hybrid') {
+$patchName = if ($Revision -eq 'r8') {
+    'safe-rx-quad-psram-spool-txq-timing-r8.patch'
+} elseif ($Revision -eq 'r7') {
+    'safe-rx-quad-psram-spool-txq-timing-r7.patch'
+} elseif ($MemoryLayout -eq 'hybrid') {
     'safe-rx-quad-psram-spool-txq-hybrid-r6.patch'
 } else {
     'safe-rx-quad-psram-spool-txq-sweep.patch'
@@ -55,17 +66,20 @@ $env:Path = (Split-Path -Parent $python) + ';' + $env:Path
 . (Join-Path $IdfRoot 'export.ps1')
 $build = Join-Path $BuildRoot "txq-$TxQueueBytes-$MemoryLayout-$Revision"
 $hybrid = if ($MemoryLayout -eq 'hybrid') { 'ON' } else { 'OFF' }
+$timing = if ($TimingTelemetry) { 'ON' } else { 'OFF' }
 $defaults = "$firmware/sdkconfig.defaults.esp32s3;$PSScriptRoot/../s3-rabbit-hole/sdkconfig.psram.defaults"
 & $python "$IdfRoot/tools/idf.py" -C $firmware -B $build `
     -D IDF_TARGET=esp32s3 -D "SDKCONFIG=$build/sdkconfig" `
     -D "SDKCONFIG_DEFAULTS=$defaults" -D ESP_SDR_STREAMING=OFF `
     -D RING_PROBE=OFF -D SAMPLE_RATE_PROBE=OFF -D FILTER_REGISTER_PROBE=OFF `
     -D S3_RF_PROBE=OFF -D S3_IQS_TELEMETRY=ON -D S3_IQS_SPOOL=ON `
-    -D "S3_IQS_TXQ_BYTES:STRING=$TxQueueBytes" -D "S3_IQS_TXQ_HYBRID:BOOL=$hybrid" build
+    -D "S3_IQS_TXQ_BYTES:STRING=$TxQueueBytes" -D "S3_IQS_TXQ_HYBRID:BOOL=$hybrid" `
+    -D "S3_IQS_TXQ_TIMING:BOOL=$timing" build
 if ($LASTEXITCODE -ne 0) { throw 'Queue profile build failed; do not flash' }
 $cache = Get-Content -LiteralPath "$build/CMakeCache.txt"
 if ($cache -notcontains "S3_IQS_TXQ_BYTES:STRING=$TxQueueBytes") { throw 'CMake did not retain the requested TX queue capacity' }
 if ($cache -notcontains "S3_IQS_TXQ_HYBRID:BOOL=$hybrid") { throw 'CMake did not retain the requested queue memory layout' }
+if ($cache -notcontains "S3_IQS_TXQ_TIMING:BOOL=$timing") { throw 'CMake did not retain the requested timing telemetry mode' }
 $config = Get-Content -LiteralPath "$build/sdkconfig"
 foreach ($required in @('CONFIG_SPIRAM_MODE_QUAD=y','CONFIG_SPIRAM_SPEED_40M=y',
     'CONFIG_SPIRAM_USE_CAPS_ALLOC=y','# CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY is not set',
@@ -118,7 +132,7 @@ New-Item -ItemType Directory -Path (Split-Path -Parent $artifact) -Force | Out-N
 Copy-Item -LiteralPath "$build/esp_sdr.bin" -Destination $artifact
 $segmentCount = [int]($TxQueueBytes / [Math]::Min($TxQueueBytes, 16384))
 $segmentMemory = if ($MemoryLayout -eq 'hybrid') { @('internal', 'psram') } else { @('internal') * $segmentCount }
-$schema = if ($MemoryLayout -eq 'hybrid') { 's3-psram-spool-build/2' } else { 's3-psram-spool-build/1' }
+$schema = if ($TimingTelemetry) { 's3-psram-spool-build/3' } elseif ($MemoryLayout -eq 'hybrid') { 's3-psram-spool-build/2' } else { 's3-psram-spool-build/1' }
 $record = [ordered]@{
     schema = $schema
     source_patch_sha256_lf = $expected
@@ -136,6 +150,7 @@ $record = [ordered]@{
     txq_segment_bytes = [Math]::Min($TxQueueBytes, 16384)
     txq_segment_count = $segmentCount
     txq_segment_memory = $segmentMemory
+    txq_timing_telemetry = [bool]$TimingTelemetry
     txq_internal_admission = [ordered]@{
         pre_rx_min_free_bytes = 40960
         pre_rx_min_largest_block_bytes = 8192

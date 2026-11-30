@@ -858,3 +858,31 @@ failed the fixed linker guard, and the supplied S3's PSRAM bus mode and usable
 capacity have not been established. Do not treat this candidate as qualified;
 the staged next steps and stop point are in the
 [campaign handover](../research/continuation-handover-20261130.md).
+
+## S3 hybrid-queue pump-timing crossover — 2026-11-30
+
+An eight-capture crossover on enrolled S3-B / COM27 compared r6 IQTEL2
+without added timing samples against r8 IQTEL3 timing, using the same 32 KiB
+hybrid queue, 4.5 s receive-only configuration and native USB Serial/JTAG
+transport. All captures passed with zero frame drops, CRC errors, sequence
+gaps and sample-index gaps. Median framed goodput was 252,236 B/s for r6 and
+251,995 B/s for r8; median queue high-water was 16,874 and 18,046 bytes. Added
+timing sampling reduced median nonempty pump calls by 13.96% while goodput
+changed by -0.095%. The measured first-failed-attempt-to-next-accepted-write
+interval includes time between pump calls and is not a continuous peripheral
+FIFO-full duration. This is finite, single-board evidence, not a general
+overhead or reliability qualification.
+
+The exact r8 image is [esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r8-0.1.0.bin](../specimens/s3-spool/artifacts/esp-sdr-iqs-spool-quad-psram-txq32768-hybrid-r8-0.1.0.bin),
+SHA-256 `2CDB4F93A133F8EB1922F704F8ADDE3957959526AB5DC3CAFDE19ADAEC1EED42`;
+its [build receipt](../specimens/s3-spool/artifacts/psram-spool-build-receipt-txq32768-hybrid-r8.json)
+and [source patch](../specimens/s3-rabbit-hole/patches/safe-rx-quad-psram-spool-txq-timing-r8.patch)
+bind the source and toolchain identities. The [analysis](../evidence/physical/auxiliary/s3-txq-timing-r8-20261130/timing-sweep-analysis.json)
+rehashes capture and telemetry artifacts, verifies compressed and decompressed
+host-read traces, and validates app-only flash and final restore receipts.
+S3-B was restored to the IQTEL2 baseline
+(`E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA`) with
+radio-off verification; S3-A remained on baseline. The first r7 candidate was
+rejected before RX because its spool `CAPS` reply omitted the timing feature;
+see the [preflight abort receipt](../evidence/physical/auxiliary/s3-txq-timing-20261130/r7-preflight-abort.json).
+No transmission occurred.
