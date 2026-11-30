@@ -710,11 +710,12 @@ the full prefill write/readback in that counter. The replacement plan is
 which binds the version-scoped host parser and a fresh post-restoration A/B/C
 off-state check. Its SHA-256 is
 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`; direct
-source/artifact/map/preflight validation passes and its disposition is
-**NOT-RUN**. Commit and push that plan before installing or starting any source
-event. The identity-gated installer flashes A then C and verifies
-complete flash readback. Use new receipt paths so the failed first attempt
-remains unchanged:
+source/artifact/map/preflight validation passed. The plan was committed and
+hosted-qualified before use. The completed second attempt is recorded below;
+this frozen plan and its output paths must not be executed again. The
+identity-gated installer flashed A then C and verified complete image
+readbacks. The command sequence below preserves the exact invocation; use a
+new preflight, plan and receipt paths for any later experiment.
 
 ```powershell
 $Py = '.\.venv\Scripts\python.exe'
@@ -763,6 +764,32 @@ identified receiver and ESTOPs Board B, and must report
 `RESTORED-UNVERIFIED`. If a partial `run-order.json` exists, pass it to
 restoration; do not retry or replace a failed capture. The independent verifier
 reports PASS only after a complete 32-capture run and full restoration.
+
+### Completed run 02 — 2026-11-30
+
+Installation, all 32 capture integrity checks, all-board safe-off, exact A/C
+restoration, and independent restoration verification passed. The frozen
+prefill-follow analysis remains **FAIL**: all four cells scored 0.0, and all
+65,536 returned words had upper bits `0x003`. A separate
+[post-hoc lower-20 analysis](../../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/low20-exploratory-posthoc.json)
+found uncentered signed A/B code-norm RMS higher in all 16 matched active/off
+pairs (median `82.6423×`, range `13.3724×`–`155.2052×`). This was not
+preregistered and remains **EXPLORATORY / NOT-CONFIRMATORY**. The fixed
+analysis, payloads, restoration, independent verifier and fresh 23:12 UTC
+A/B/C status/off collection are linked in the
+[full research report](../../research/rawburst018-prefill-screen-20261130.md).
+
+The newest status-only check found A/COM21 rawburst 0.1.3 / 80 MHz / 115200,
+B/COM24 TX 0.1.18 / 80 MHz / 115200, and C/COM12 rawburst 0.1.5 / 160 MHz /
+460800, all centered/stopped and radio-off. COM28 remained unassigned and
+unopened. No Pico or S3 was accessed.
+
+The subsequent 23:36 UTC status-only collection again passed all three board
+identities/profiles, centered/stopped state and radio-off checks. It supersedes
+23:12 as the newest status receipt; the current report links its collection
+hash. No capture or RF stimulus occurred during that recheck. The hash-validating
+post-hoc analysis passes its tamper tests; full local qualification passes
+669 tests and Python compileall.
 
 ## Offline sub-cycle model review
 

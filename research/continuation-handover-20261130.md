@@ -616,3 +616,71 @@ all identified and off. COM28 remains unassigned/unopened. Pico and S3 devices
 remain outside scope. The next research candidate after the physical batch is a
 receiver PREPARE/READY then explicit GO handshake so the source starts after
 prefill readback; it must not claim RF/sample overlap from host timing alone.
+
+## Active continuation — 0.1.8 physical screen complete; lower-word follow-up — 2026-11-30 23:18 UTC
+
+The 2237Z replacement plan has now completed 32/32 captures. Acquisition
+integrity and final safe-off **PASS**; the frozen prefill-follow gate is
+**FAIL**. Every capture's upper bits were `0x003`, so all four pattern-follow
+cells scored 0.0. The corrected run-order SHA-256 is
+`8C54A26F3712286E3EA32EC25AEE1F66DE2CE1BEACAB134FB965317F10A1822C`; the
+target image remains `D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0`.
+The run-order binds the installation, fixed plan, source manifest and all 32
+payload/sidecar hashes.
+
+Separate new host tool `tools/analyze_rawburst018_low20_posthoc.py` and module
+`python/sdr8266/rawburst018_low20.py` independently revalidate payload length,
+SHA-256, CRC-32, sidecars, prefill readbacks, source gate/stop receipts and the
+registered analysis. Its machine result is
+`evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/low20-exploratory-posthoc.json`,
+SHA-256 `7C0497E636883619A789B0B6D35D91BEAE5F9FD5243777641A60715D0FD214CE`.
+Lower-20 signed A/B code-norm RMS was higher in all 16 active/off pairs,
+median `82.6423×`, range `13.3724×`–`155.2052×`; A and C each had 8/8 higher
+pairs. This is **POST-HOC / EXPLORATORY**, not a revised prefill result or
+confirmatory source-attribution PASS. All RF-amplitude, ADC-voltage, sample-
+clock and exact RF/sample-overlap interpretations remain uncalibrated.
+
+Restoration and independent verification both **PASS**. Board C's first
+restored-profile query at 115200 timed out; the recorded retry at 460800
+identified rawburst 0.1.5, then exact image readback passed. Fresh preflight
+`preflight-20261130T2312Z` SHA-256
+`F9B1F23529E7D36AE578DFCFFB8C54620C547B8F7FAD222E3B5721271A29E4C3` passed
+A/COM21 rawburst 0.1.3 / 80 MHz / 115200, B/COM24 TX 0.1.18 / 80 MHz / 115200,
+and C/COM12 rawburst 0.1.5 / 160 MHz / 460800; all centered/stopped and
+radio-off. COM28 remains unassigned/unopened. No Pico or S3 operation occurred.
+
+Next batch: implement a hash-checked, smaller independent source-state screen
+with one fixed prefill, four matched off/on pairs per receiver, a predeclared
+lower-20 code-norm response gate, balanced event/control order, and independent
+restoration. Build the gate margin into the runner before any physical event.
+The PREPARE/READY→GO firmware handshake remains a useful separate candidate;
+this run's residual gate and CCOUNT observations do not support claiming the
+30 ms window was missed. Run four focused tests currently pass for the new host
+analyzer; run the full local suite, compileall and diff checks before commit.
+
+## Active continuation — fresh status-only reconciliation — 2026-11-30 23:37 UTC
+
+After the completed 0.1.8 run, fresh CH340 fingerprints again map A/COM21,
+B/COM24 and C/COM12; distinct COM28 remains unassigned and unopened. The
+status-only [preflight collection](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2336Z/collection.json)
+passes all three expected firmware identities/profiles, centered/stopped state
+and radio-off checks (SHA-256
+`7A41FC29B22F52200DEFBFC63AAB47F2C0F99B94D3AB6C49981AFFEEE6184EC0`). No
+capture or RF stimulus occurred. Pico and S3 remain untouched/out of scope.
+
+The uncommitted batch is the completed 0.1.8 physical evidence plus a
+hash-validating exploratory lower-20 analyzer and tests. The registered
+prefill gate remains FAIL; the 16/16 lower-word active/off result is
+post-hoc. The independent audit confirmed the metric math. Its identified
+schedule/sidecar provenance gap is closed with hash-bound cross-checks, exact
+implementation hashes and tamper tests; six focused tests pass. The full
+local qualification passes 669 tests, compileall for `python/`, `tests/` and
+`tools/`, CLI help and `git diff --check`. Next: commit and push this evidence
+batch, wait for hosted qualification, and report it on issue #1 and Draft/HOLD
+PR #16. The next implementation candidate is a separate receiver
+PREPARE/READY→one-shot GO protocol, followed by a smaller preregistered
+lower-word source-state replication. Use one fixed prefill, balanced order,
+independent A/C pairs, a conservative source-margin admission gate, and exact
+restoration. Treat the current signal as commanded-source-state association;
+the 0.1.8 timing makes temporal overlap plausible but does not establish exact
+RF/sample overlap or calibrated RF emission.

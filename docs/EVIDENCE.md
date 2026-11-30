@@ -1128,3 +1128,38 @@ SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`.
 Its 32 rows and current source, firmware, linked map and 22:37 preflight hashes
 validate without hardware. Commit and host-qualify this plan before the second
 installation; recheck live identities immediately before any flash.
+
+## RAW32 0.1.8 completed run and post-hoc lower-word analysis — 2026-11-30
+
+The corrected plan completed 32/32 captures with acquisition-integrity PASS,
+all-board radio-off, exact receiver restoration and independent restoration
+verification PASS. Its frozen pattern-follow analysis remains **FAIL**: every
+receiver/source cell scored 0.0, and all 65,536 words had upper bits `0x003`.
+The paired upper-bit histogram distances are zero because that metric only
+uses this constant field.
+
+The separate
+[post-hoc low-20 artifact](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/low20-exploratory-posthoc.json)
+revalidates all payloads/sidecars and reports the repository's signed A/B
+code-norm RMS. Active/off ratios are greater than 1 in 16/16 pairs, with
+median `82.6423×` and range `13.3724×`–`155.2052×` (A 8/8, C 8/8). This is
+**DERIVED-POSTHOC / EXPLORATORY_NOT_CONFIRMATORY**: it cannot upgrade the
+preregistered FAIL or establish calibrated RF amplitude, ADC voltage, exact
+RF/sample overlap, or generic I/Q recovery. The timing receipts show at least
+`22.162 ms` conservative TX-gate remainder at the host reply and a receiver
+command-to-capture-start count of `918618`–`918896` CPU cycles. The `143.6 ms`
+header-delivery time is post-acquisition.
+
+The reusable [hash-validating analyzer](../tools/analyze_rawburst018_low20_posthoc.py)
+and [code metrics](../python/sdr8266/rawburst018_low20.py) have focused
+synthetic/tamper tests. The [full batch report](../research/rawburst018-prefill-screen-20261130.md)
+links preregistration, installation, raw captures, both analyses, restoration,
+independent verification and the fresh 23:12 UTC all-board off-state check.
+The full local suite passes **669 tests**; Python compileall, analyzer CLI help
+and `git diff --check` pass.
+
+A later 23:36 UTC status-only identity/profile check again passed A/COM21,
+B/COM24 and C/COM12, with all radios off and receiver/source settings
+centered/stopped. Its [collection receipt](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2336Z/collection.json)
+has SHA-256 `7A41FC29B22F52200DEFBFC63AAB47F2C0F99B94D3AB6C49981AFFEEE6184EC0`.
+COM28 remained unopened; no Pico or S3 operation occurred.

@@ -1,0 +1,386 @@
+{
+  "analysis_implementation_sha256": {
+    "cli": "056EC6BF4B679E4FE41C43A6E8824C779F5BF3333F50662EBC5EA8A416BD8F70",
+    "module": "15F3F1642D0F2543998F4CFCDFB34956EDA73BB475BD6630BA3077F5A463691A"
+  },
+  "capture_count": 32,
+  "claim_class": "DERIVED-POSTHOC",
+  "created_utc": "2026-11-30T23:45:24.593723+00:00",
+  "interpretation_boundary": "The preregistered 0.1.8 prefill-follow gate remains FAIL. These lower-20 results were selected after inspecting the same captures and are post-hoc descriptive evidence only. All words had upper bits 0x003; no upper-bit prefill-following was observed. The source was a bounded, software-commanded Board B event and its gate/stop states were firmware readbacks. This analysis does not establish calibrated RF power, exact RF-to-sample overlap, sample-clock calibration, or a generic I/Q receive path.",
+  "metric_definition": {
+    "component_a": "signed two's-complement bits 0..9",
+    "component_b": "signed two's-complement bits 10..19",
+    "interpretation": "code-domain paired response only; not calibrated RF amplitude, ADC voltage, field strength, sample rate, or generic complex-I/Q demodulation",
+    "normalization": "divide both integer codes by 512; dimensionless code scale",
+    "primary_exploratory_metric": "sqrt(mean(A^2 + B^2)) after the 1/512 code normalization; no mean removal",
+    "secondary_exploratory_metric": "sqrt(mean((A-mean(A))^2 + (B-mean(B))^2)) after the 1/512 code normalization",
+    "source": "RAW32 lower 20 bits, interpreted only with the repository's CAP20-LSB20-S10 code convention"
+  },
+  "mission": "SDR8266-RX-001",
+  "pair_count": 16,
+  "paired_lower20_code_norm_rms_ratio": {
+    "active_higher_count": 16,
+    "pair_count": 16,
+    "paired_ratio": {
+      "maximum": 155.20520183149085,
+      "median": 82.64226677339855,
+      "minimum": 13.372375952373407
+    }
+  },
+  "paired_mean_removed_lower20_code_norm_rms_ratio": {
+    "active_higher_count": 16,
+    "pair_count": 16,
+    "paired_ratio": {
+      "maximum": 107.38878045655997,
+      "median": 75.85114437283583,
+      "minimum": 5.825609498021131
+    }
+  },
+  "pairs": [
+    {
+      "block": 1,
+      "bounded_active_lower20_code_norm_rms": 0.6522572011697236,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.455506380840478,
+      "bounded_active_sequence": 8,
+      "gate_remaining_us_at_firmware_readback": 27522,
+      "gate_remaining_us_lower_bound_at_host_reply": 23687,
+      "gate_reply_to_capture_command_write_ms": 0.0172,
+      "lower20_code_norm_rms_ratio": 131.13604510183714,
+      "mean_removed_lower20_code_norm_rms_ratio": 105.62209390842966,
+      "pair_id": "B1-A-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.0049738971513377285,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.004312605099794601,
+      "source_off_sequence": 7
+    },
+    {
+      "block": 1,
+      "bounded_active_lower20_code_norm_rms": 0.6272029022640626,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.4445101586840847,
+      "bounded_active_sequence": 5,
+      "gate_remaining_us_at_firmware_readback": 27558,
+      "gate_remaining_us_lower_bound_at_host_reply": 23771,
+      "gate_reply_to_capture_command_write_ms": 0.0144,
+      "lower20_code_norm_rms_ratio": 106.3952135656941,
+      "mean_removed_lower20_code_norm_rms_ratio": 95.31786712648734,
+      "pair_id": "B1-A-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.005895029308595672,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.004663450537496997,
+      "source_off_sequence": 6
+    },
+    {
+      "block": 1,
+      "bounded_active_lower20_code_norm_rms": 0.5864545892886165,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.30929669363899226,
+      "bounded_active_sequence": 1,
+      "gate_remaining_us_at_firmware_readback": 27546,
+      "gate_remaining_us_lower_bound_at_host_reply": 23761,
+      "gate_reply_to_capture_command_write_ms": 0.0169,
+      "lower20_code_norm_rms_ratio": 84.60443746571305,
+      "mean_removed_lower20_code_norm_rms_ratio": 83.28953598185515,
+      "pair_id": "B1-C-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.00693172375889012,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.0037135120275657843,
+      "source_off_sequence": 2
+    },
+    {
+      "block": 1,
+      "bounded_active_lower20_code_norm_rms": 0.5905697835235307,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.22199972376680194,
+      "bounded_active_sequence": 4,
+      "gate_remaining_us_at_firmware_readback": 27391,
+      "gate_remaining_us_lower_bound_at_host_reply": 23321,
+      "gate_reply_to_capture_command_write_ms": 0.0281,
+      "lower20_code_norm_rms_ratio": 58.20409887810468,
+      "mean_removed_lower20_code_norm_rms_ratio": 30.850637972495992,
+      "pair_id": "B1-C-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.010146532545076345,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.007195952445609698,
+      "source_off_sequence": 3
+    },
+    {
+      "block": 2,
+      "bounded_active_lower20_code_norm_rms": 0.6682221980312573,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.45331988063793266,
+      "bounded_active_sequence": 13,
+      "gate_remaining_us_at_firmware_readback": 27414,
+      "gate_remaining_us_lower_bound_at_host_reply": 23549,
+      "gate_reply_to_capture_command_write_ms": 0.0189,
+      "lower20_code_norm_rms_ratio": 83.84282648566536,
+      "mean_removed_lower20_code_norm_rms_ratio": 59.222027218563696,
+      "pair_id": "B2-A-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.007969938825303122,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.007654582288527862,
+      "source_off_sequence": 14
+    },
+    {
+      "block": 2,
+      "bounded_active_lower20_code_norm_rms": 0.6516076106068692,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.44951497395559226,
+      "bounded_active_sequence": 12,
+      "gate_remaining_us_at_firmware_readback": 27736,
+      "gate_remaining_us_lower_bound_at_host_reply": 23878,
+      "gate_reply_to_capture_command_write_ms": 0.0133,
+      "lower20_code_norm_rms_ratio": 47.57234974173509,
+      "mean_removed_lower20_code_norm_rms_ratio": 105.05002783332648,
+      "pair_id": "B2-A-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.013697192048414117,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.0042790562099497735,
+      "source_off_sequence": 11
+    },
+    {
+      "block": 2,
+      "bounded_active_lower20_code_norm_rms": 0.5938066656277542,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.2693478227969901,
+      "bounded_active_sequence": 10,
+      "gate_remaining_us_at_firmware_readback": 27368,
+      "gate_remaining_us_lower_bound_at_host_reply": 23520,
+      "gate_reply_to_capture_command_write_ms": 0.013,
+      "lower20_code_norm_rms_ratio": 77.79906959320914,
+      "mean_removed_lower20_code_norm_rms_ratio": 71.77073154844236,
+      "pair_id": "B2-C-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.007632567699493232,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.003752892258248631,
+      "source_off_sequence": 9
+    },
+    {
+      "block": 2,
+      "bounded_active_lower20_code_norm_rms": 0.5963087755250261,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.18838736616688134,
+      "bounded_active_sequence": 15,
+      "gate_remaining_us_at_firmware_readback": 27546,
+      "gate_remaining_us_lower_bound_at_host_reply": 23732,
+      "gate_reply_to_capture_command_write_ms": 0.0175,
+      "lower20_code_norm_rms_ratio": 67.27088033112011,
+      "mean_removed_lower20_code_norm_rms_ratio": 40.693953138942284,
+      "pair_id": "B2-C-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.00886429273096889,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.00462937000796325,
+      "source_off_sequence": 16
+    },
+    {
+      "block": 3,
+      "bounded_active_lower20_code_norm_rms": 0.6664506995793512,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.44586658333872775,
+      "bounded_active_sequence": 20,
+      "gate_remaining_us_at_firmware_readback": 27544,
+      "gate_remaining_us_lower_bound_at_host_reply": 23765,
+      "gate_reply_to_capture_command_write_ms": 0.0147,
+      "lower20_code_norm_rms_ratio": 145.93253483880753,
+      "mean_removed_lower20_code_norm_rms_ratio": 102.66529860162358,
+      "pair_id": "B3-A-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.004566841111308672,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.004342914201894472,
+      "source_off_sequence": 19
+    },
+    {
+      "block": 3,
+      "bounded_active_lower20_code_norm_rms": 0.6629573756381103,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.4632690553086672,
+      "bounded_active_sequence": 21,
+      "gate_remaining_us_at_firmware_readback": 27298,
+      "gate_remaining_us_lower_bound_at_host_reply": 23466,
+      "gate_reply_to_capture_command_write_ms": 0.0209,
+      "lower20_code_norm_rms_ratio": 97.2256497895748,
+      "mean_removed_lower20_code_norm_rms_ratio": 74.37657707126809,
+      "pair_id": "B3-A-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.006818749754544681,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.0062286955591511015,
+      "source_off_sequence": 22
+    },
+    {
+      "block": 3,
+      "bounded_active_lower20_code_norm_rms": 0.5932511175644858,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.2887774915652805,
+      "bounded_active_sequence": 23,
+      "gate_remaining_us_at_firmware_readback": 27570,
+      "gate_remaining_us_lower_bound_at_host_reply": 23736,
+      "gate_reply_to_capture_command_write_ms": 0.0185,
+      "lower20_code_norm_rms_ratio": 75.20189162451899,
+      "mean_removed_lower20_code_norm_rms_ratio": 77.32571167440358,
+      "pair_id": "B3-C-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.007888779188249314,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.0037345597643024583,
+      "source_off_sequence": 24
+    },
+    {
+      "block": 3,
+      "bounded_active_lower20_code_norm_rms": 0.5950106316631398,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.20214436215105316,
+      "bounded_active_sequence": 18,
+      "gate_remaining_us_at_firmware_readback": 27499,
+      "gate_remaining_us_lower_bound_at_host_reply": 23678,
+      "gate_reply_to_capture_command_write_ms": 0.0189,
+      "lower20_code_norm_rms_ratio": 76.60211857556071,
+      "mean_removed_lower20_code_norm_rms_ratio": 41.137725547692966,
+      "pair_id": "B3-C-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.007767547983365739,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.004913843909933654,
+      "source_off_sequence": 17
+    },
+    {
+      "block": 4,
+      "bounded_active_lower20_code_norm_rms": 0.6794203734818952,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.46115383495261303,
+      "bounded_active_sequence": 27,
+      "gate_remaining_us_at_firmware_readback": 27393,
+      "gate_remaining_us_lower_bound_at_host_reply": 23540,
+      "gate_reply_to_capture_command_write_ms": 0.0116,
+      "lower20_code_norm_rms_ratio": 145.12446312937485,
+      "mean_removed_lower20_code_norm_rms_ratio": 106.62648407078412,
+      "pair_id": "B4-A-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.004681639186332141,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.0043249464612044744,
+      "source_off_sequence": 28
+    },
+    {
+      "block": 4,
+      "bounded_active_lower20_code_norm_rms": 0.6765719608566032,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.4614022356191269,
+      "bounded_active_sequence": 32,
+      "gate_remaining_us_at_firmware_readback": 26682,
+      "gate_remaining_us_lower_bound_at_host_reply": 22162,
+      "gate_reply_to_capture_command_write_ms": 0.0185,
+      "lower20_code_norm_rms_ratio": 155.20520183149085,
+      "mean_removed_lower20_code_norm_rms_ratio": 107.38878045655997,
+      "pair_id": "B4-A-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "A",
+      "source_off_lower20_code_norm_rms": 0.004359209310466088,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.004296559041433286,
+      "source_off_sequence": 31
+    },
+    {
+      "block": 4,
+      "bounded_active_lower20_code_norm_rms": 0.6169222626968084,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.2663902228546711,
+      "bounded_active_sequence": 30,
+      "gate_remaining_us_at_firmware_readback": 27532,
+      "gate_remaining_us_lower_bound_at_host_reply": 23761,
+      "gate_reply_to_capture_command_write_ms": 0.0174,
+      "lower20_code_norm_rms_ratio": 13.372375952373407,
+      "mean_removed_lower20_code_norm_rms_ratio": 5.825609498021131,
+      "pair_id": "B4-C-0x5AA",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.046134080053837664,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.045727442415280276,
+      "source_off_sequence": 29
+    },
+    {
+      "block": 4,
+      "bounded_active_lower20_code_norm_rms": 0.5996779967937118,
+      "bounded_active_mean_removed_lower20_code_norm_rms": 0.19694185700929387,
+      "bounded_active_sequence": 25,
+      "gate_remaining_us_at_firmware_readback": 27237,
+      "gate_remaining_us_lower_bound_at_host_reply": 23297,
+      "gate_reply_to_capture_command_write_ms": 0.0163,
+      "lower20_code_norm_rms_ratio": 81.44170706113172,
+      "mean_removed_lower20_code_norm_rms_ratio": 44.373570539704694,
+      "pair_id": "B4-C-0xA55",
+      "prefill": "0xA55",
+      "receiver_alias": "C",
+      "source_off_lower20_code_norm_rms": 0.007363278821545107,
+      "source_off_mean_removed_lower20_code_norm_rms": 0.00443826932595099,
+      "source_off_sequence": 26
+    }
+  ],
+  "payload_integrity": "all payload/sidecar hashes, lengths, CRCs and prefill readback gates revalidated",
+  "per_receiver": {
+    "A": {
+      "lower20_code_norm_rms": {
+        "active_higher_count": 8,
+        "pair_count": 8,
+        "paired_ratio": {
+          "maximum": 155.20520183149085,
+          "median": 118.76562933376562,
+          "minimum": 47.57234974173509
+        }
+      },
+      "mean_removed_lower20_code_norm_rms": {
+        "active_higher_count": 8,
+        "pair_count": 8,
+        "paired_ratio": {
+          "maximum": 107.38878045655997,
+          "median": 103.85766321747502,
+          "minimum": 59.222027218563696
+        }
+      }
+    },
+    "C": {
+      "lower20_code_norm_rms": {
+        "active_higher_count": 8,
+        "pair_count": 8,
+        "paired_ratio": {
+          "maximum": 84.60443746571305,
+          "median": 75.90200510003984,
+          "minimum": 13.372375952373407
+        }
+      },
+      "mean_removed_lower20_code_norm_rms": {
+        "active_higher_count": 8,
+        "pair_count": 8,
+        "paired_ratio": {
+          "maximum": 83.28953598185515,
+          "median": 42.75564804369883,
+          "minimum": 5.825609498021131
+        }
+      }
+    }
+  },
+  "preregistration_sha256": "073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7",
+  "registered_analysis_sha256": "1828364E6E9B5676A7E3956CEC1BEA20FD4E790DEBBA5EBC574C623BA1BB84CC",
+  "registered_screen_result": "PASS",
+  "registered_screen_scientific_disposition": "FAIL",
+  "result": "PASS",
+  "run_order_sha256": "8C54A26F3712286E3EA32EC25AEE1F66DE2CE1BEACAB134FB965317F10A1822C",
+  "schema": "sdr8266-rawburst018-low20-posthoc-analysis/1",
+  "scientific_disposition": "EXPLORATORY_NOT_CONFIRMATORY",
+  "target_image_sha256": "D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0",
+  "timing_scope": {
+    "active_gate_remaining_us_at_firmware_readback": {
+      "maximum": 27736.0,
+      "median": 27510.5,
+      "minimum": 26682.0
+    },
+    "active_gate_remaining_us_lower_bound_at_host_reply": {
+      "maximum": 23878.0,
+      "median": 23682.5,
+      "minimum": 22162.0
+    },
+    "interpretation": "separate firmware/host timing observations; not a shared RF/sample clock or independent measurement of radiation",
+    "receiver_command_to_capture_start_cpu_cycles": {
+      "maximum": 918896.0,
+      "median": 918755.5,
+      "minimum": 918618.0
+    }
+  },
+  "upper12_histogram_over_all_samples": {
+    "0x003": 65536
+  }
+}

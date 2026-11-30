@@ -1227,6 +1227,57 @@ and radio-off verification passed. COM28 is unassigned and unopened. The full
 status-only collection is in
 [`preflight-20261130T2237Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2237Z/).
 No new install or RF event occurred. Pico and S3 devices remain untouched.
+
+## RAW32 0.1.8 result and lower-word post-hoc analysis — 2026-11-30 23:06 UTC
+
+The corrected frozen plan completed all 32 captures on Boards A/C. Installation,
+sample counts, payload/sidecar hashes and CRCs, guards, pre-arm prefill
+readback, source stops, and all-board safe-off passed. The fixed preregistered
+analyzer reports acquisition **PASS** and scientific **FAIL**: all four
+receiver × source-state pattern-follow cells scored 0.0, and every returned
+word had upper bits `0x003`. The selected `0x5AA`/`0xA55` patterns were not
+present in the returned upper bits. Upper-bit source-on/off histogram TV was
+0.0; this statistic is limited to the same upper-bit point mass.
+
+A distinct hash-checking offline analysis
+([tool](../tools/analyze_rawburst018_low20_posthoc.py),
+[machine result](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/low20-exploratory-posthoc.json))
+then decoded the repository's lower-20 signed A/B code convention. The
+dimensionless uncentered code-norm RMS was higher in all 16 matched
+bounded-active/off pairs: median `82.6423×`, range `13.3724×`–`155.2052×`.
+Board A was 8/8 (median `118.7656×`); Board C was 8/8 (median `75.9020×`).
+Mean-removed ratios were also higher in 16/16 pairs (range `5.8256×`–
+`107.3888×`). This is post-hoc exploratory evidence because these features
+were not registered for the screen. It suggests a strong commanded-source-
+state-associated code response worth an independent preregistered replication,
+but it does not change the registered prefill **FAIL** or establish calibrated
+RF amplitude, ADC voltage, exact sample overlap, or generic I/Q demodulation.
+
+On active rows, the minimum conservative source-gate lower bound at the host
+reply was `22.162 ms`; the receiver's command-to-capture-start diagnostic was
+`918618`–`918896` cycles at reported 80 MHz. The approximately `143.6 ms`
+RAW32 data-header latency occurs after acquisition and includes data delivery;
+it is not evidence that the source window missed the capture. These are
+separate host and firmware observations, not a shared RF/sample clock.
+
+Restoration and independent verification both passed. Board C's initial
+restored-profile query at 115200 timed out; its recorded retry at 460800 found
+the expected rawburst 0.1.5 profile, followed by exact image readback PASS. A
+fresh 23:12 UTC status-only preflight then passed all three established
+ESP8266 identities, centered/stopped profiles and radio-off checks. See the
+[full batch report](../research/rawburst018-prefill-screen-20261130.md) and
+[run-order](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/run-order.json).
+
+The next experiment should be a smaller independent replication with one
+fixed prefill, balanced source-on/off pairs across A/C, and the lower-20
+code-norm metric and threshold fixed before acquisition. Preserve separate
+acquisition-integrity, firmware source-gate/stop, code-domain association, and
+calibration outcomes.
+
+At 23:36 UTC a new status-only identity/profile check again passed all three
+boards, centered/stopped and radio-off. Its collection is
+[`preflight-20261130T2336Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2336Z/collection.json)
+(SHA-256 `7A41FC29B22F52200DEFBFC63AAB47F2C0F99B94D3AB6C49981AFFEEE6184EC0`).
 ### Corrected parser and replacement plan — 2026-11-30 22:50 UTC
 
 Commit `0b6629a` keeps the 0.1.7 `<80,000`-cycle bound while accepting the

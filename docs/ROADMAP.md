@@ -733,3 +733,38 @@ SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7`.
 The plan is **NOT-RUN**. Next: commit and qualify the plan, reidentify all three
 fingerprints immediately before install, run the new 32-row schedule, then
 restore A/C and independently verify all three radio-off states.
+
+## RAW32 0.1.8 result and lower-word follow-up — 2026-11-30 23:15 UTC
+
+The replacement 32-capture screen completed with acquisition-integrity
+**PASS**, all devices radio-off, exact A/C restoration and independent
+restoration verification **PASS**. Its original preregistered prefill-follow
+gate is **FAIL**: all four cells scored 0.0 and every returned word had opaque
+upper bits `0x003`. The upper-bit source-on/off TV distances are zero because
+that analysis only uses the constant upper field.
+
+A separate hash-validating post-hoc analysis found lower-20 signed A/B
+code-norm RMS higher in all 16 bounded-active/off pairs (median `82.6423×`,
+range `13.3724×`–`155.2052×`; A 8/8, C 8/8). This is **EXPLORATORY /
+NOT-CONFIRMATORY** and does not revise the registered result or calibrate
+amplitude, sample timing or RF output. The per-capture source-gate lower bound
+at host reply was at least `22.162 ms`; the receiver's command-to-capture-start
+counter was approximately `11.5 ms` at its reported CPU profile. The
+`143.6 ms` payload-header delay happens after acquisition.
+
+Run artifacts, restoration, a fresh 23:12 UTC A/B/C all-off check, and exact
+hashes are linked in the [batch report](../research/rawburst018-prefill-screen-20261130.md).
+The new offline analyzer is
+[`analyze_rawburst018_low20_posthoc.py`](../tools/analyze_rawburst018_low20_posthoc.py).
+Next, preregister a smaller independent replication with one fixed prefill,
+four matched pairs per receiver, and a fixed lower-20 code-norm response gate.
+Keep source-gate/stop, acquisition integrity, code-domain association and
+calibration as separate outcomes. A PREPARE/READY→GO protocol remains a
+separate acquisition improvement; the existing run's host/firmware timing does
+not justify claiming a missed window.
+
+Fresh 23:36 UTC status-only identity/profile verification again passed all
+three ESP8266 boards centered/stopped and radio-off; its receipt and exact
+hash are linked in the [batch report](../research/rawburst018-prefill-screen-20261130.md).
+The current local suite passes **669 tests**, plus compileall, analyzer CLI
+help and `git diff --check`.
