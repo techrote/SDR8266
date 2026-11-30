@@ -9,6 +9,10 @@ $firmware = (Resolve-Path -LiteralPath $FirmwareRoot).Path
 if ((& git -C $IdfRoot rev-parse HEAD).Trim() -ne 'b774170ff46c393eeb5e495ea37936038d3f4f4f') { throw 'Unexpected IDF revision' }
 if ((& git -C $firmware rev-parse HEAD).Trim() -ne '3ab3b65bb62f2d9427ee33c2c3b627427e729294') { throw 'Unexpected ESP-SDR revision' }
 if ((& git -C "$firmware/components/esp-dsp" rev-parse HEAD).Trim() -ne 'a53a0756833c045311ea1d79a2badf495cdfde4c') { throw 'Unexpected ESP-DSP revision' }
+& git -C $firmware diff --check
+if ($LASTEXITCODE -ne 0) { throw 'Firmware source has whitespace errors' }
+$untracked = (& git -C $firmware status --porcelain --untracked-files=normal | Where-Object { $_ -match '^\?\?' })
+if ($untracked) { throw "Unrecorded firmware source file: $untracked" }
 $patch = Join-Path $PSScriptRoot 'patches/safe-rx-quad-psram-adaptation.patch'
 $temporary = [System.IO.Path]::GetTempFileName()
 try {
