@@ -643,3 +643,42 @@ Commit bda1536 adds direct .raw32 loading to the Windows Workbench through the s
 The complete suite passes **618 tests**. The focused Workbench state tests pass 12/12; layout-policy tests pass 3/3; compileall and diff checks pass. The real Tk geometry receipt passes at 1180×760 (plot 1164×544 px) and 900×580 (plot 884×364 px); controls fit and the existing 2,048-sample CAP20 replay displays its 40 MS/s rate as assumed, with gaps/drops unknown and audio/serial off. See [layout receipt](../evidence/ui/workbench-layout-20261130T193629Z.json).
 
 Physical RAW32 0.1.7 remains **NOT-FROZEN** and **NOT-RUN**. Latest availability is the 19:11 UTC metadata-only receipt; A/B/C live firmware remains **UNVERIFIED**. The Pico remains unused and its cable is free.
+
+## RAW32 0.1.8 prefill-selection screen — frozen, **NOT-RUN** — 2026-11-30 21:50 UTC
+
+Commit [`efab782`](https://github.com/techrote/SDR8266/commit/efab782f4dd0426c1d8d4bafa7648f3b0a75bf5a)
+implements an isolated 0.1.8 RAW32 receiver that accepts only `0x5AA` and
+`0xA55` prefill selections, verifies the full 2,048-word buffer by readback and
+CRC before arming, and echoes the selected pattern in its trailer. The
+identity-gated host workflow installs one target image on Boards A/C, checks
+finite capture integrity separately from pattern-following and source-state
+descriptions, and restores their exact prior images. Recovery validates paths
+before hardware work, enforces the complete source/build manifest, checks
+device identity in stored statuses, and continues per board after a missing
+device. Without a complete run-order, recovery is `RESTORED-UNVERIFIED`.
+
+The 80 MHz / 115200 build passes at 285,472 bytes with SHA-256
+`D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0`. The
+linked layout passes for the 8,192-byte capture buffer, 64-byte guard, saved
+copy and heap. Preflight at 21:29:27 UTC positively reidentified A/COM21 on
+rawburst 0.1.3, B/COM24 on TX 0.1.18, and C/COM12 on rawburst 0.1.5; all are
+centered and radio off. COM28 was unassigned and unopened. The preregistration
+is hash-bound to this preflight and the complete source set:
+[`preregistration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
+(SHA-256 `0D05AB026DCCD829AD5123FB65ECC326AF7F62B0E73E50B13670B8E3A916C92A`).
+
+Its 32 captures form four blocks × A/C × two complementary prefills ×
+source-off/bounded-active. It includes 16 adjacent matched off/on pairs with
+counterbalanced order and at most sixteen explicit 30 ms Board B events. The
+fixed score compares requested-prefill bit agreement against its complement:
+cell PASS requires all four block scores ≥0.90, cell FAIL requires all four
+absolute scores ≤0.10, and other outcomes are INCONCLUSIVE. Source-on/off
+histogram distance is descriptive only. No upper-word semantics, source
+attribution, RF level or sample-clock calibration is inferred. See the
+[batch note](../research/rawburst018-prefill-screen-20261130.md).
+
+Local verification passed **661 unittest tests**, compileall, diff checks,
+target build and map qualification. These are host/build results, not physical
+execution. The frozen plan remains **NOT-RUN**; commit and push the plan and
+evidence before installing or transmitting, then recheck all three identities.
+No Pico or S3 operation is in scope.

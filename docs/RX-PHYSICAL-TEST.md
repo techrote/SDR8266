@@ -1148,3 +1148,36 @@ COM27 S3 interfaces; neither was opened and no serial query or radio action
 occurred. Current live ESP8266 firmware is **UNVERIFIED** until positive
 reidentification. See the sanitized
 [availability receipt](../evidence/physical/esp8266-raw32-matched-receivers-20261130/preflight/availability-unavailable-20261130T1848Z.json).
+
+## RAW32 0.1.8 prefill-selection screen — frozen preregistration — 2026-11-30
+
+The six-capture 0.1.7 RAW32 report found no `0x5AA` upper-word matches and a
+constant upper value `0x003`, but it did not include source-off captures or a
+second buffer-fill pattern. The new screen asks whether captured upper-12-bit
+values follow either selected pre-arm fill (`0x5AA` or `0xA55`) on two
+receivers, with a source-off sham and one short bounded source event in each
+matched pair. The pre-arm pattern readback is separately checked over all 2,048
+words with an independent host CRC. Neither gate interprets upper bits as
+sample format or RF data.
+
+The frozen plan at
+[`preregistration.json`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration.json)
+specifies four blocks, two receivers, complementary prefills, source-off and
+bounded-active conditions, and 32 captures total. The replicate unit is the
+capture; words within a capture are not treated as independent trials. The
+requested-versus-complement bit-agreement score is averaged across the two
+prefill captures per block/receiver/source condition. Each cell passes only
+when all four block scores are at least 0.90, fails only when all four absolute
+scores are at most 0.10, and is otherwise INCONCLUSIVE. Paired source-on/off
+histogram distance has no threshold and is descriptive only.
+
+The preregistration binds the A/B/C status-only identity/profile/off receipts
+at [21:29 UTC](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2129Z/),
+the target build, the linked map and the complete implementation hash set. At
+freeze, A was rawburst 0.1.3, B TX 0.1.18 and C rawburst 0.1.5; all were
+centered and radio off. The target build and map checks pass. The plan is still
+**NOT-RUN**: no target image has been installed for this batch and no source
+pulse has been issued. See the
+[batch report](../research/rawburst018-prefill-screen-20261130.md) for software
+and firmware identity details; physical result and restoration evidence will
+be added there after execution.

@@ -463,3 +463,51 @@ The next implementation candidate is a separate two-pattern (`0x5AA` /
 `0xA55`) RAW32 profile with trailer echo and a balanced source-on/source-off
 schedule. It must establish source-state behavior without treating host command
 cadence as RF sample timing. Continue on ESP8266; no Pico or S3 work is active.
+
+## Resumed implementation — RAW32 0.1.8 prefill screen frozen — 2026-11-30 21:50 UTC
+
+This update supersedes the preceding 19:11 availability note and the older
+“0.1.8 candidate” queue. The 0.1.7 physical result is complete and preserved
+in [the six-capture report](raw32-matched-receiver-batch-20261130.md): all six
+captures had 0/2,048 matches to prefill `0x5AA`, upper bits were `0x003`, and
+that run had no source-off control. The two-pattern screen therefore addresses
+an unanswered buffer-selection question; source-on/off histogram distance
+remains descriptive and cannot establish source attribution.
+
+Implementation commit [`efab782`](https://github.com/techrote/SDR8266/commit/efab782f4dd0426c1d8d4bafa7648f3b0a75bf5a)
+adds an isolated rawburst 0.1.8 firmware image, strict host adapter, frozen
+schedule generator, runner, analyzer, restoration and independent-verification
+tools. Review corrections validate every evidence path before device work,
+bind the image and PlatformIO hashes to the full source manifest, require all
+24 implementation hashes, check every recorded device identity, and let
+restoration proceed independently per positively identified board. A restore
+without a complete run-order is labeled `RESTORED-UNVERIFIED`.
+
+The pinned target build and linked map both pass. The image is 285,472 bytes,
+SHA-256 `D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0`,
+built cleanly from `efab782`; the 8,192-byte capture area, 64-byte guard,
+saved copy and heap placement pass the linker-map gate. The preregistration is
+frozen as `NOT-RUN`, SHA-256
+`0D05AB026DCCD829AD5123FB65ECC326AF7F62B0E73E50B13670B8E3A916C92A`.
+It fixes 32 captures in four blocks, with 16 adjacent matched off/on pairs,
+counterbalanced pair order, two receivers (A/C), complementary `0x5AA` /
+`0xA55` prefills, and at most sixteen explicit 30 ms Board B events. The
+pattern-follow effect gates, integrity gates, source-state controls and
+interpretation boundaries are in the preregistration and
+[batch note](rawburst018-prefill-screen-20261130.md).
+
+Fresh status-only preflight at 21:29:27 UTC reidentified all three devices by
+their CH340 fingerprints: A COM21 rawburst 0.1.3 / 80 MHz / 115200, B COM24 TX
+0.1.18 / 80 MHz / 115200, and C COM12 rawburst 0.1.5 / 160 MHz / 460800. All
+were centered and radio off; B shutdown checks passed. COM28 was unassigned and
+unopened. The source commit, target image, map/build receipts, preflight and
+preregistration are prepared for publication. **No firmware was installed and
+no custom source event occurred in this batch yet.** Acquisition remains
+**NOT-RUN** until these frozen files are committed and pushed, CI qualifies the
+revision, and the three identities are rechecked immediately before install.
+
+Verification to date: 661 repository unittest tests passed, Python compileall
+and `git diff --check` passed, and the isolated 0.1.8 target rebuilt. This is
+software/build evidence, not target execution or RF/sample calibration. The
+Pico/ESP8285 remained untouched and its cable is available; S3 devices remain
+outside scope.
