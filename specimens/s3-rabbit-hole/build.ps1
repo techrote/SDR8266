@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$IdfToolsRoot,
     [Parameter(Mandatory=$true)][string]$BuildDirectory,
     [string]$ArtifactPath,
-    [string]$ReceiptPath
+    [string]$ReceiptPath,
+    [switch]$EnableIqsTelemetry
 )
 $ErrorActionPreference = 'Stop'
 $firmware = (Resolve-Path -LiteralPath $FirmwareRoot).Path
@@ -40,8 +41,14 @@ try {
 } finally {
     Remove-Item -LiteralPath $actualPatch -Force -ErrorAction SilentlyContinue
 }
-if (-not $ArtifactPath) { $ArtifactPath = Join-Path $PSScriptRoot 'artifacts/esp-sdr-s3-safe-rx-0.1.0.bin' }
-if (-not $ReceiptPath) { $ReceiptPath = Join-Path $PSScriptRoot 'artifacts/build-receipt.json' }
+if (-not $ArtifactPath) {
+    if ($EnableIqsTelemetry) { $ArtifactPath = Join-Path $PSScriptRoot 'artifacts/esp-sdr-s3-iqs-telemetry-0.1.0.bin' }
+    else { $ArtifactPath = Join-Path $PSScriptRoot 'artifacts/esp-sdr-s3-safe-rx-0.1.0.bin' }
+}
+if (-not $ReceiptPath) {
+    if ($EnableIqsTelemetry) { $ReceiptPath = Join-Path $PSScriptRoot 'artifacts/iqs-telemetry-build-receipt.json' }
+    else { $ReceiptPath = Join-Path $PSScriptRoot 'artifacts/build-receipt.json' }
+}
 $artifactDirectory = Split-Path -Parent $ArtifactPath
 $receiptDirectory = Split-Path -Parent $ReceiptPath
 New-Item -ItemType Directory -Force -Path $artifactDirectory,$receiptDirectory | Out-Null
@@ -51,6 +58,7 @@ if (-not (Test-Path -LiteralPath $pythonExe)) { throw "ESP-IDF Python missing: $
 New-Item -ItemType Directory -Force -Path $BuildDirectory | Out-Null
 $env:IDF_TOOLS_PATH = $idfToolsRoot
 $env:IDF_COMPONENT_MANAGER = '0'
+$telemetryOption = if ($EnableIqsTelemetry) { 'ON' } else { 'OFF' }
 $env:Path = $pythonDirectory + ';' + $env:Path
 . (Join-Path $idfRoot 'export.ps1')
 $idfPy = Join-Path $idfRoot 'tools/idf.py'
@@ -65,6 +73,7 @@ $idfArgs = @(
     '-D', 'SAMPLE_RATE_PROBE=OFF',
     '-D', 'FILTER_REGISTER_PROBE=OFF',
     '-D', 'S3_RF_PROBE=OFF',
+    '-D', "S3_IQS_TELEMETRY=$telemetryOption",
     'reconfigure'
 )
 & $pythonExe $idfPy @idfArgs
@@ -84,6 +93,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Safe RX adaptation build failed.' }
 $app = Join-Path $BuildDirectory 'esp_sdr.bin'
 if (-not (Test-Path -LiteralPath $app)) { throw "Expected app image missing: $app" }
 Copy-Item -LiteralPath $app -Destination $ArtifactPath -Force
+$enabledFeatures = @()
+if ($EnableIqsTelemetry) { $enabledFeatures += 'S3_IQS_TELEMETRY' }
 $record = [ordered]@{
     schema = 's3-rabbit-hole-build/1'
     upstream_commit = $upstream
@@ -96,7 +107,9 @@ $record = [ordered]@{
     flash_mode = 'DIO'
     flash_frequency = '80MHz'
     application_offset = '0x10000'
-    probes_enabled = @()
+    probes_enabled = $enabledFeatures
+    features = $enabledFeatures
+    diagnostic_command = $(if ($EnableIqsTelemetry) { 'RX IQSTEL' } else { $null })
     artifact = [System.IO.Path]::GetFileName($ArtifactPath)
     bytes = (Get-Item -LiteralPath $ArtifactPath).Length
     sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $ArtifactPath).Hash

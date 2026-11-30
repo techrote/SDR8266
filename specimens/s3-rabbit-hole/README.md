@@ -99,3 +99,59 @@ The upstream IQS documentation reports 250 kcomplex/s for 4/8-bit samples and
 COM16/COM27 receive and transport results, including the lower gap-free 8-bit
 rate, are in `research/esp32s3-sdr-rabbit-holes-20261130.md` and
 `evidence/physical/auxiliary/s3-rabbit-hole-20261130/`.
+
+## Optional IQS transport telemetry profile
+
+The separate `S3_IQS_TELEMETRY` build option adds a fixed `RX IQSTEL` command
+to this safe receive-only specimen. It is disabled in the ordinary safe-RX
+image and is advertised in `CAPS` only by the diagnostic image. The telemetry
+profile accepts no parameters: it runs the established 16 MS/s internal ring,
+decimation 128, 8-bit I/Q output, 125 kcomplex-samples/s, for 4.5 seconds.
+There is no TX or GPIO command.
+
+The 24 KiB event buffer is allocated before `rx_radio_start()`. During IQS, the
+firmware records each frame enqueue attempt's device-relative microsecond time,
+sample index, sequence, queue occupancy and success/drop result. Core-0
+telemetry records nonempty pump calls, accepted writes/bytes, zero-write runs,
+queue high-water, FIFO-not-writable checks, and logarithmic cycle-interval
+histograms. It does not log or send diagnostic data while IQS is active. After
+the IQS terminal report and bounded queue drain, the firmware shuts the radio
+down, then sends an `IQTEL1` block with a payload CRC, followed by `RXIDLE`.
+Missing telemetry, record overflow, a bad CRC or an incomplete drain invalidates
+the telemetry result. The reader also logs each host serial read's size,
+monotonic interval and driver `in_waiting` values; those are host-observation
+timestamps, not RF sample timestamps.
+
+Build the separate image with the pinned ESP-IDF 5.5.5 toolchain:
+
+```powershell
+& C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\build.ps1 `
+  -FirmwareRoot C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\firmware `
+  -IdfRoot C:\Users\_\.codex\esp-idf-v5.5.5 `
+  -IdfToolsRoot C:\Users\_\.codex\idf-tools-v5.5.5 `
+  -BuildDirectory C:\cyd-diviner\s3-iqs-telemetry-build `
+  -EnableIqsTelemetry
+```
+
+The firmware build script verifies the pinned ESP-SDR and ESP-DSP revisions,
+the ESP-IDF commit and the complete local source patch before building. It
+keeps the ordinary safe-RX artifact and receipt separate. To execute a
+physical telemetry run, first install that diagnostic application through the
+documented app-only workflow, then run:
+
+```powershell
+python specimens\s3-rabbit-hole\tools\run_rx_experiment.py `
+  --port COM27 `
+  --output-dir evidence\physical\auxiliary\s3-iqs-telemetry\run-001 `
+  --iqs-telemetry `
+  --firmware-sha256 <64-hex-app-image-sha256>
+```
+
+This command uses COM27 and hardware when explicitly run; no physical run is
+part of building or testing the parser. It writes the raw IQS stream, raw
+`IQTEL1` block, host read trace and a hash-linked JSON receipt. The counters
+can distinguish irregular enqueue timing or queue growth from regular
+peripheral FIFO acceptance followed by host read batching. They cannot separate
+USB endpoint, Windows buffering and Python scheduling without additional host
+USB tracing, and they do not establish RF sample-clock accuracy, calibrated
+frequency, sensitivity or absolute capture-to-host latency.

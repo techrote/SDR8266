@@ -11,12 +11,66 @@ import zlib
 from pathlib import Path
 
 import serial
+from iqs_telemetry import (
+    HEADER as IQS_TEL_HEADER,
+    MAGIC as IQS_TEL_MAGIC,
+    MAX_RECORDS as IQS_TEL_MAX_RECORDS,
+    RECORD_BYTES as IQS_TEL_RECORD_BYTES,
+    VERSION as IQS_TEL_VERSION,
+    parse_block as parse_iqs_telemetry,
+)
 
 IQS_HEADER = struct.Struct("<4sIQHBBHBB")
 SPEC_HEADER = struct.Struct("<4sIQIHBBHBB")
 REPORT_FIELDS = (
     "status detail units pairs elapsed_us late_max work_max frames drops abandoned ffts stopped_by_host"
 ).split()
+
+
+def evaluate_iqs_capture(
+    *,
+    reports: dict,
+    frame_count: int,
+    sample_count: int,
+    crc_errors: int,
+    sequence_gaps: int,
+    sample_index_gaps: int,
+    gap_flags: int,
+    drop_flags: int,
+    bytes_total: int,
+    telemetry_requested: bool = False,
+    telemetry_summary: dict | None = None,
+) -> tuple[str, bool | None, str]:
+    """Return continuity, telemetry consistency, and the receipt disposition."""
+    continuity_ok = (
+        frame_count > 0
+        and sample_count > 0
+        and not crc_errors
+        and not sequence_gaps
+        and not sample_index_gaps
+        and not gap_flags
+        and not drop_flags
+    )
+    continuity = "PASS" if continuity_ok else "FAIL"
+
+    telemetry_consistent: bool | None = None
+    if telemetry_requested:
+        telemetry_consistent = bool(
+            telemetry_summary is not None
+            and telemetry_summary.get("complete")
+            and telemetry_summary.get("frames_enqueued") == reports["frames"]
+            and telemetry_summary.get("frames_dropped") == reports["drops"]
+            and telemetry_summary.get("accepted_bytes") == bytes_total
+            and telemetry_summary.get("queue_remaining_bytes") == 0
+        )
+
+    passed = (
+        reports["status"] == 0
+        and reports["frames"] == frame_count
+        and continuity == "PASS"
+        and (not telemetry_requested or telemetry_consistent is True)
+    )
+    return continuity, telemetry_consistent, "PASS" if passed else "FAIL"
 
 
 class Port:
@@ -28,6 +82,8 @@ class Port:
         self.serial.dtr = False
         self.serial.rts = False
         self.serial.open()
+        self.read_trace: list[dict] | None = None
+        self.trace_phase = "unassigned"
         # Native USB Serial/JTAG can enumerate while the S3 is still emitting
         # early boot logs. Let the radio-off startup finish, then discard only
         # that pre-command console output so it cannot prefix SAFEINFO replies.
@@ -48,8 +104,30 @@ class Port:
     def close(self) -> None:
         self.serial.close()
 
-    def line(self) -> str:
+    def read_line_bytes(self) -> bytes:
+        before = self.serial.in_waiting if self.read_trace is not None else 0
+        start_ns = time.perf_counter_ns() if self.read_trace is not None else 0
         raw = self.serial.readline()
+        if self.read_trace is not None:
+            end_ns = time.perf_counter_ns()
+            after = self.serial.in_waiting
+            self.read_trace.append(
+                {
+                    "ordinal": len(self.read_trace),
+                    "phase": self.trace_phase,
+                    "method": "readline",
+                    "requested_bytes": None,
+                    "returned_bytes": len(raw),
+                    "start_ns": start_ns,
+                    "end_ns": end_ns,
+                    "in_waiting_before": before,
+                    "in_waiting_after": after,
+                }
+            )
+        return raw
+
+    def line(self) -> str:
+        raw = self.read_line_bytes()
         if not raw:
             raise TimeoutError("serial line timeout")
         return raw.decode("ascii", errors="replace").strip()
@@ -60,7 +138,25 @@ class Port:
         while len(result) < size:
             if time.monotonic() >= deadline:
                 raise TimeoutError(f"short serial read: {len(result)}/{size}")
+            before = self.serial.in_waiting if self.read_trace is not None else 0
+            start_ns = time.perf_counter_ns() if self.read_trace is not None else 0
             block = self.serial.read(size - len(result))
+            if self.read_trace is not None:
+                end_ns = time.perf_counter_ns()
+                after = self.serial.in_waiting
+                self.read_trace.append(
+                    {
+                        "ordinal": len(self.read_trace),
+                        "phase": self.trace_phase,
+                        "method": "read",
+                        "requested_bytes": size - len(result),
+                        "returned_bytes": len(block),
+                        "start_ns": start_ns,
+                        "end_ns": end_ns,
+                        "in_waiting_before": before,
+                        "in_waiting_after": after,
+                    }
+                )
             if block:
                 result.extend(block)
         return bytes(result)
@@ -153,17 +249,28 @@ def capture_iqs(
     duration_ms: int,
     decimation: int,
     bits: int,
+    telemetry: bool = False,
+    firmware_sha256: str | None = None,
 ) -> dict:
-    port.serial.write(f"RX IQS {duration_ms} {decimation} {bits} 6\n".encode("ascii"))
+    command = "RX IQSTEL" if telemetry else f"RX IQS {duration_ms} {decimation} {bits} 6"
+    if telemetry:
+        if (duration_ms, decimation, bits) != (4500, 128, 8):
+            raise ValueError("IQS telemetry uses its fixed 4.5 s / 125 ksample/s / 8-bit profile")
+        port.read_trace = []
+    port.trace_phase = "rx-active"
+    port.serial.write((command + "\n").encode("ascii"))
     start = port.line()
     if start != "RXACTIVE bounded":
         raise RuntimeError(f"IQS did not arm receive path: {start!r}")
+    port.trace_phase = "iqs-configuration"
     config = port.line().split()
     if len(config) != 7 or config[0] != "IQS":
         raise RuntimeError(f"unexpected IQS configuration: {config!r}")
     input_rate, got_decimation, got_bits, shift, mode, center_mhz = map(int, config[1:])
     if (got_decimation, got_bits) != (decimation, bits):
         raise RuntimeError(f"device accepted unexpected IQS settings: {config!r}")
+    if telemetry and (input_rate, shift, mode, center_mhz) != (16_000_000, 7, 0, 2412):
+        raise RuntimeError(f"telemetry profile returned unexpected IQS configuration: {config!r}")
 
     path = output_dir / f"{port_name.lower()}-iqs-{label}.iqs"
     sample_count = frame_count = bytes_total = payload_total = 0
@@ -174,11 +281,14 @@ def capture_iqs(
     stream_started = time.perf_counter()
     with path.open("wb") as f:
         while True:
+            port.trace_phase = "iqs-frame-prefix-or-terminal"
             prefix = port.read_exact(4)
             if prefix != b"IQS1":
-                terminal = (prefix + port.serial.readline()).decode("ascii", errors="replace").strip()
+                port.trace_phase = "iqsend-terminal"
+                terminal = (prefix + port.read_line_bytes()).decode("ascii", errors="replace").strip()
                 reports = parse_iqs_report(terminal)
                 break
+            port.trace_phase = "iqs-frame-header"
             suffix = port.read_exact(IQS_HEADER.size - 4)
             header = prefix + suffix
             magic, sequence, sample_index, count, frame_bits, flags, frame_decimation, gain, frame_shift = (
@@ -192,7 +302,9 @@ def capture_iqs(
                 payload_size = count * 2
             else:
                 payload_size = count * 4
+            port.trace_phase = "iqs-frame-payload"
             payload = port.read_exact(payload_size)
+            port.trace_phase = "iqs-frame-crc"
             crc_bytes = port.read_exact(4)
             expected_crc = struct.unpack("<I", crc_bytes)[0]
             actual_crc = zlib.crc32(header + payload) & 0xFFFFFFFF
@@ -217,21 +329,85 @@ def capture_iqs(
             payload_total += payload_size
             bytes_total += len(frame)
     wall_s = time.perf_counter() - stream_started
+    telemetry_summary = None
+    telemetry_path = None
+    if telemetry:
+        port.trace_phase = "telemetry-header"
+        marker = port.read_exact(len(IQS_TEL_MAGIC))
+        if marker != IQS_TEL_MAGIC:
+            tail = port.read_line_bytes().decode("ascii", errors="replace").strip()
+            if port.read_trace is not None:
+                trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
+                trace_path.write_text(json.dumps(port.read_trace, indent=2) + "\n", encoding="utf-8")
+                port.read_trace = None
+            raise RuntimeError(f"telemetry marker missing ({marker!r}, following line {tail!r})")
+        header = marker + port.read_exact(IQS_TEL_HEADER.size - len(marker))
+        header_values = IQS_TEL_HEADER.unpack(header)
+        if (
+            header_values[0] != IQS_TEL_MAGIC
+            or header_values[1] != IQS_TEL_VERSION
+            or header_values[2] != IQS_TEL_HEADER.size
+            or header_values[3] != IQS_TEL_RECORD_BYTES
+            or header_values[5] > IQS_TEL_MAX_RECORDS
+            or header_values[6] != header_values[5] * IQS_TEL_RECORD_BYTES
+        ):
+            raise RuntimeError("malformed IQTEL1 header identity or payload length")
+        payload_bytes = header_values[6]
+        port.trace_phase = "telemetry-payload"
+        telemetry_raw = header + port.read_exact(payload_bytes)
+        telemetry_path = output_dir / f"{port_name.lower()}-iqs-telemetry.bin"
+        telemetry_path.write_bytes(telemetry_raw)
+        try:
+            telemetry_block = parse_iqs_telemetry(telemetry_raw)
+        except Exception:
+            if port.read_trace is not None:
+                trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
+                trace_path.write_text(json.dumps(port.read_trace, indent=2) + "\n", encoding="utf-8")
+                port.read_trace = None
+            raise
+        telemetry_summary = {
+            **telemetry_block.header,
+            "event_count": len(telemetry_block.events),
+            "event_enqueues": sum(event["enqueued"] for event in telemetry_block.events),
+            "event_drops": sum(not event["enqueued"] for event in telemetry_block.events),
+            "artifact": telemetry_path.name,
+            "artifact_bytes": len(telemetry_raw),
+            "artifact_sha256": sha256_file(telemetry_path),
+        }
+    port.trace_phase = "rxidle"
     idle = port.line()
     if idle != "RXIDLE":
         raise RuntimeError(f"IQS teardown acknowledgment missing: {idle!r}")
+    trace_path = None
+    trace_hash = None
+    trace_count = 0
+    if telemetry:
+        trace = port.read_trace or []
+        port.read_trace = None
+        trace_count = len(trace)
+        trace_path = output_dir / f"{port_name.lower()}-iqs-telemetry-host-reads.json"
+        trace_path.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
+        trace_hash = sha256_file(trace_path)
     idle_status = verify_idle(port, f"after_iqs_{label}")
     if reports is None:
         raise RuntimeError("missing IQSEND report")
     path_hash = sha256_file(path)
-    continuity = (
-        "PASS"
-        if not crc_errors and not sequence_gaps and not sample_index_gaps and not gap_flags and not drop_flags
-        else "FAIL"
+    continuity, telemetry_consistent, result_disposition = evaluate_iqs_capture(
+        reports=reports,
+        frame_count=frame_count,
+        sample_count=sample_count,
+        crc_errors=crc_errors,
+        sequence_gaps=sequence_gaps,
+        sample_index_gaps=sample_index_gaps,
+        gap_flags=gap_flags,
+        drop_flags=drop_flags,
+        bytes_total=bytes_total,
+        telemetry_requested=telemetry,
+        telemetry_summary=telemetry_summary,
     )
     result = {
-        "command": f"RX IQS {duration_ms} {decimation} {bits} 6",
-        "result": "PASS" if reports["status"] == 0 and reports["frames"] == frame_count and not crc_errors else "FAIL",
+        "command": command,
+        "result": result_disposition,
         "continuity": continuity,
         "duration_ms": duration_ms,
         "input_rate_hz": input_rate,
@@ -261,6 +437,16 @@ def capture_iqs(
         "artifact_bytes": path.stat().st_size,
         "artifact_sha256": path_hash,
     }
+    if telemetry_summary is not None:
+        result["transport_telemetry"] = telemetry_summary
+        result["telemetry_consistent_with_iqs"] = telemetry_consistent
+        result["telemetry_host_read_trace"] = {
+            "artifact": trace_path.name,
+            "artifact_bytes": trace_path.stat().st_size,
+            "artifact_sha256": trace_hash,
+            "read_calls": trace_count,
+        }
+        result["firmware_image_sha256_supplied"] = firmware_sha256.upper() if firmware_sha256 else None
     return result
 
 
@@ -360,6 +546,12 @@ def main() -> None:
     parser.add_argument("--stress-ms", type=int, default=1000)
     parser.add_argument("--baudrate", type=int, default=2_000_000)
     parser.add_argument("--iqs-only", action="store_true", help="run one bounded IQS stream")
+    parser.add_argument(
+        "--iqs-telemetry",
+        action="store_true",
+        help="run the fixed 4.5 s receive-only IQS transport telemetry command (requires diagnostic firmware)",
+    )
+    parser.add_argument("--firmware-sha256", help="optional exact installed app image SHA-256 for the receipt")
     parser.add_argument("--iqs-decimation", type=int, default=64)
     parser.add_argument("--iqs-bits", type=int, choices=(4, 8, 16), default=8)
     args = parser.parse_args()
@@ -367,6 +559,8 @@ def main() -> None:
         parser.error("durations must be in the firmware's 1–5,000 ms receive bound")
     if args.baudrate < 115_200:
         parser.error("baudrate must be at least 115200")
+    if args.firmware_sha256 and (len(args.firmware_sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in args.firmware_sha256)):
+        parser.error("--firmware-sha256 must be 64 hexadecimal characters")
     if not 64 <= args.iqs_decimation <= 1024 or args.iqs_decimation & (args.iqs_decimation - 1):
         parser.error("IQS decimation must be a power of two from 64 through 1024")
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -378,6 +572,43 @@ def main() -> None:
         tune = port.command("FREQ 2412")
         if not version.startswith("VERSION ") or not caps.startswith("CAPS ") or tune != "OK stored":
             raise RuntimeError(f"unexpected identity/configuration replies: {version!r}, {caps!r}, {tune!r}")
+        if args.iqs_telemetry:
+            if "RX_IQS_TEL" not in caps.split():
+                raise RuntimeError("firmware CAPS does not advertise RX_IQS_TEL")
+            stream = capture_iqs(
+                port,
+                args.port,
+                args.output_dir,
+                "telemetry_8b_125ksps_4500ms",
+                4500,
+                128,
+                8,
+                telemetry=True,
+                firmware_sha256=args.firmware_sha256,
+            )
+            after = verify_idle(port, "final")
+            patch_path = Path(__file__).resolve().parents[1] / "patches" / "safe-rx-adaptation.patch"
+            receipt = {
+                "schema": "s3-rabbit-hole-iqs-telemetry-experiment/1",
+                "port": args.port,
+                "transport": "native USB Serial/JTAG; DTR/RTS held low",
+                "host_line_setting_baudrate": args.baudrate,
+                "claim_class": "PHYSICAL-RECEIVE-AND-USB-TRANSPORT",
+                "rf_transmission": "none",
+                "firmware_version": version,
+                "firmware_image_sha256": args.firmware_sha256.upper() if args.firmware_sha256 else None,
+                "specimen_source_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+                "safe_rx_patch_sha256": sha256_file(patch_path),
+                "capabilities": caps,
+                "tune_reply": tune,
+                "idle_checks": [before, after],
+                "iqs_stream": stream,
+                "calibration": "none; native codes and transport internals only; no signal-level claim",
+            }
+            path = args.output_dir / f"{args.port.lower()}-iqs-telemetry-experiment.json"
+            path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(receipt, indent=2))
+            return
         if args.iqs_only:
             output_ksps = f"{16_000 / args.iqs_decimation:g}"
             stream = capture_iqs(
