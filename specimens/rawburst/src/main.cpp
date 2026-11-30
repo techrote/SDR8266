@@ -53,6 +53,8 @@ struct CaptureStorage {
 static_assert(sizeof(CaptureStorage) == 0x2040u, "capture storage size changed");
 static_assert(kExpectedCpuMHz == 80u || kExpectedCpuMHz == 160u,
               "rawburst CPU clock must be 80 or 160 MHz");
+static_assert(SDR_SERIAL_BAUD == 115200 || SDR_SERIAL_BAUD == 460800,
+              "rawburst serial baud must be one of the pinned 115200/460800 profiles");
 
 // The core linker script begins .data at 0x3FFE8000. Keep this initialized
 // object first in this translation unit; the map gate rejects any other layout.
@@ -440,6 +442,7 @@ void reportIdentity() {
   Serial.printf(
       "INFO {\"firmware\":\"sdr8266-rawburst\",\"version\":\"%s\","
       "\"chip\":\"ESP8266EX\",\"cpu_mhz\":%u,"
+      "\"serial_baud\":%u,\"serial_format\":\"8N1\","
       "\"flash_bytes\":%u,\"radio\":\"%s\",\"channel\":%u,"
       "\"rx_pll_offset_units\":%ld,\"rx_pll_offset_unit_hz_nominal\":976.5625,"
       "\"rx_pll_offset_readback_available\":false,"
@@ -448,7 +451,8 @@ void reportIdentity() {
       "\"data_start\":\"0x%08lx\",\"capture_storage\":\"0x%08lx\","
       "\"saved_words\":\"0x%08lx\",\"bss_end\":\"0x%08lx\","
       "\"map_safe\":%s,\"heap_free\":%u}\n",
-      SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(), ESP.getFlashChipSize(),
+      SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(),
+      static_cast<unsigned>(SDR_SERIAL_BAUD), ESP.getFlashChipSize(),
       rxReady ? "rx-idle" : "off",
       rxChannel, static_cast<long>(rxPllOffsetUnits),
       rxPllCenterRestoreIssued ? "true" : "false",
@@ -573,7 +577,7 @@ void handleCommand(char *line) {
 }  // namespace
 
 void setup() {
-  Serial.begin(SDR_SERIAL_BAUD);
+  Serial.begin(SDR_SERIAL_BAUD, SERIAL_8N1);
   Serial.setDebugOutput(false);
   delay(100);
   const bool off = radioOff();

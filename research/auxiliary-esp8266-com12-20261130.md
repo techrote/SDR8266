@@ -8,12 +8,14 @@ the current host mapping; recheck the COM number and USB location after a
 disconnect or port change. Unique chip and Windows device-instance identifiers
 are omitted.
 
-A read-only `INFO?` serial query identifies the running firmware as
-`sdr8266-rawburst` 0.1.4 on ESP8266EX, with 4 MiB flash and 160 MHz CPU. The
-firmware reports `radio=off`, channel 0, RX offset 0 and `map_safe=true`; this
-is a software status report, not an independent RF measurement. The firmware
-exposes a maximum 2,048-word finite CAP20 capture. The exact carrier-board
-make/revision is not reported and remains unspecified here.
+A read-only `INFO?` serial query initially identified `sdr8266-rawburst` 0.1.4
+on ESP8266EX, with 4 MiB flash and 160 MHz CPU. Following the later 460800-baud
+trial below, the final read-only status identifies rawburst 0.1.5 at 460800
+baud, 8N1; the firmware reports `radio=off`, channel 0, RX offset 0 and
+`map_safe=true`. These are software status reports, not independent RF
+measurements. The firmware exposes a maximum 2,048-word finite CAP20 capture.
+The exact carrier-board make/revision is not reported and remains unspecified
+here.
 
 The name, version, CPU and flash configuration match the pinned
 [rawburst 0.1.4 build receipt](../evidence/build/rx-rawburst-160-0.1.4.json)
@@ -76,3 +78,43 @@ integrity only; no signal or communication content was analyzed. The supplied
 40 MHz replay value is not a measured RF acquisition rate. These results do
 not establish calibrated RF amplitude/frequency, sensitivity, bandwidth, noise
 floor, or compliance.
+
+## Rawburst 0.1.5 / 460800-baud controlled-source transport trial — 2026-11-30
+
+After verifying the COM12 Board C identity, rawburst 0.1.5 was installed. The
+new [build receipt](../evidence/build/rx-rawburst-460800-0.1.5.json) records a
+284,288-byte image with SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`; the
+[SRAM layout receipt](../evidence/build/rawburst-memory-map-460800baud-20261130.json)
+passes the linked capture-storage, guard, saved-copy and heap-placement checks.
+The profile uses runtime 460800 baud, 8N1, while ROM upload remains at 115200.
+
+Three sequential 2,048-word CAP20 captures ran on COM12 at 460800 baud while
+COM24 supplied an owner-controlled 30 ms channel-1 / 2412 MHz transmit pulse
+for each capture. Firmware reports the requested analog setting but does not
+measure RF output power. Each 5,120-byte payload and capture receipt is
+retained in the [trial evidence folder](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/).
+All three capture payload CRC/count/guard/radio-off gates passed; each capture
+receipt also records the COM24 `TX_STOPPED` acknowledgement, transmitter radio
+off, gate off, PBUS teardown, Wi-Fi off, TX-clock disable and centered PLL
+readbacks. Separate [COM24 preflight](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/com24-source-preflight.json)
+and [postflight](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/com24-source-postflight.json)
+receipts report TX 0.1.18 radio off. COM12's [postflight status](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/postflight-info.json)
+reports rawburst 0.1.5 at 460800 baud, 8N1, map-safe and radio off.
+
+The hash-validating [analysis receipt](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/baud-comparison-analysis.json)
+reports 232.8077–233.7085 ms request-to-payload completion (median 233.6515
+ms) and 175.2611–175.9392 kbit/s effective payload rate (median 175.3038
+kbit/s). The duration includes target capture, framing, UART transfer and host
+scheduling, so the rate is not pure UART goodput. The three payload SHA-256
+values are `2531B6195C05AC9573F66897025E993C8ED41DE3216348A796A4D3432CAD900E`,
+`DCC9EE2C616EBE5991E5DFD5B79CFA8C41D8976641D7D28D51EDC96DF553B731`, and
+`EF7F76CC5BFD7AC09E5560FA66964D467B4D8DF6E2593213A7A683CC3F1AB678`.
+
+Against the earlier 0.1.4/115200 source-off group, the median effective-rate
+ratio is 2.4365×, explicitly **descriptive only**: both firmware version and
+source condition differ, so the trial does not isolate a baud-rate effect.
+The source-off baseline's 40 MHz replay value is not a measured sample rate.
+The payloads were hash-checked only; no IQ words, signal content or RF response
+were decoded or interpreted. Neither group establishes calibrated RF level,
+sensitivity, bandwidth, frequency accuracy or compliance.

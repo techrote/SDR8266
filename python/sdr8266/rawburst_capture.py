@@ -25,6 +25,39 @@ from .txcontrol import (
     _shutdown_fields_passed,
 )
 
+SUPPORTED_RAWBURST_SERIAL_BAUDS = frozenset({115200, 460800})
+
+
+def _validate_serial_baud(baud: int) -> int:
+    """Reject unprofiled rates before any serial port is inspected or opened."""
+    if (not isinstance(baud, int) or isinstance(baud, bool) or
+            baud not in SUPPORTED_RAWBURST_SERIAL_BAUDS):
+        rates = ", ".join(str(rate) for rate in sorted(SUPPORTED_RAWBURST_SERIAL_BAUDS))
+        raise ValueError(f"unsupported raw-burst serial baud {baud!r}; supported rates: {rates}")
+    return baud
+
+
+def _rawburst_serial_profile(info: dict[str, Any]) -> tuple[int, str, str]:
+    version = info.get("version")
+    expected_baud = 460800 if version == "0.1.5" else 115200
+    reported_baud = info.get("serial_baud")
+    if "serial_baud" not in info:
+        if version == "0.1.5":
+            raise RuntimeError("raw-burst 0.1.5 must report its runtime serial baud")
+        validation = "legacy-known-profile-default"
+    else:
+        validation = "firmware-reported"
+        if (not isinstance(reported_baud, int) or isinstance(reported_baud, bool) or
+                reported_baud != expected_baud):
+            raise RuntimeError(
+                f"raw-burst {version} reports serial baud {reported_baud!r}; "
+                f"its pinned profile requires {expected_baud}"
+            )
+    serial_format = info.get("serial_format", "8N1")
+    if serial_format != "8N1":
+        raise RuntimeError("raw-burst serial format must be 8N1")
+    return expected_baud, "8N1", validation
+
 
 class SerialLike(Protocol):
     def write(self, data: bytes) -> int: ...
@@ -72,16 +105,17 @@ def _parse_info(line: bytes) -> dict[str, Any]:
     return value
 
 
-def _validate_rawburst_info(info: dict[str, Any]) -> None:
+def _validate_rawburst_info(info: dict[str, Any], selected_baud: int = 115200) -> None:
+    _validate_serial_baud(selected_baud)
     if info.get("firmware") != "sdr8266-rawburst":
         raise RuntimeError("selected port is not running the raw-burst specimen")
-    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4"}:
-        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.4")
+    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5"}:
+        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.5")
     if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
         raise RuntimeError("raw-burst status requires an ESP8266EX with radio off")
     if info.get("flash_bytes") != 4_194_304:
         raise RuntimeError("raw-burst specimen requires the identified 4 MiB ESP8266 board profile")
-    expected_cpu_mhz = 160 if info.get("version") == "0.1.4" else 80
+    expected_cpu_mhz = 160 if info.get("version") in {"0.1.4", "0.1.5"} else 80
     if info.get("cpu_mhz") != expected_cpu_mhz or info.get("map_safe") is not True:
         raise RuntimeError("raw-burst firmware clock or linked memory-map gate failed")
     if info.get("encoding") != "CAP20-LSB20-S10":
@@ -89,6 +123,12 @@ def _validate_rawburst_info(info: dict[str, Any]) -> None:
     if (info.get("rx_pll_offset_units") != 0 or
             info.get("rx_pll_offset_readback_available") is not False):
         raise RuntimeError("raw-burst status requires a centered RX PLL and honest readback status")
+    expected_baud, _serial_format, _evidence = _rawburst_serial_profile(info)
+    if selected_baud != expected_baud:
+        raise RuntimeError(
+            f"selected host baud {selected_baud} does not match firmware profile baud "
+            f"{expected_baud} for raw-burst {info.get('version')}"
+        )
 
 
 def _request_rawburst_info(ser: SerialLike, attempts: int = 3,
@@ -111,16 +151,18 @@ def _request_rawburst_info(ser: SerialLike, attempts: int = 3,
 
 def identify_rawburst_port(port: str, baud: int = 115200) -> dict[str, Any]:
     """Read one rawburst INFO reply and require the receiver to be radio-off."""
+    _validate_serial_baud(baud)
     validate_candidate(port)
     with _connect(port, baud, timeout=0.25) as ser:
         info = _request_rawburst_info(ser)
-    _validate_rawburst_info(info)
+    _validate_rawburst_info(info, selected_baud=baud)
     return info
 
 
 def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       sample_count: int, sample_rate_hz: float,
-                      source_label: str, timeout_s: float = 10.0,
+                      source_label: str, baud: int = 115200,
+                      timeout_s: float = 10.0,
                       source_start: Any = None, source_finish: Any = None,
                       source_abort: Any = None,
                       source_capture_guard: Any = None,
@@ -128,6 +170,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       source_pll_offset_units: int = 0,
                       receiver_pll_offset_units: int = 0) -> dict[str, Any]:
     """Capture one finite CAP20 burst and save a sanitized, hash-checked receipt."""
+    _validate_serial_baud(baud)
     if not 1 <= channel <= 13:
         raise ValueError("channel must be 1..13 (2.4 GHz ISM channels only)")
     if not 2 <= sample_count <= RAW_BURST_MAX_SAMPLES:
@@ -161,7 +204,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     info = _request_rawburst_info(ser)
-    _validate_rawburst_info(info)
+    _validate_rawburst_info(info, selected_baud=baud)
+    serial_baud, serial_format, serial_baud_validation = _rawburst_serial_profile(info)
     rawburst_version = info.get("version")
 
     source_control: dict[str, Any] | None = None
@@ -204,14 +248,18 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         if data_line.startswith(b"ERR "):
             raise RuntimeError(data_line.decode("ascii", errors="replace"))
         fields = data_line.decode("ascii").split()
-        expected_data_fields = 5 if rawburst_version in {"0.1.2", "0.1.3", "0.1.4"} else 4
+        expected_data_fields = 5 if rawburst_version in {
+            "0.1.2", "0.1.3", "0.1.4", "0.1.5"
+        } else 4
         if len(fields) != expected_data_fields:
             raise ValueError("malformed DATA header")
         received_count = int(fields[1], 10)
         expected_crc = int(fields[2], 16)
         capture_cycles = int(fields[3], 10)
         command_recognition_to_capture_start_cycles = (
-            int(fields[4], 10) if rawburst_version in {"0.1.2", "0.1.3", "0.1.4"} else None
+            int(fields[4], 10) if rawburst_version in {
+                "0.1.2", "0.1.3", "0.1.4", "0.1.5"
+            } else None
         )
         if received_count != sample_count:
             raise ValueError("device returned a different sample count")
@@ -335,6 +383,9 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "capture_map_safe": info["map_safe"],
             "rx_pll_offset_readback_available": False,
         },
+        "serial_baud": serial_baud,
+        "serial_format": serial_format,
+        "serial_baud_validation": serial_baud_validation,
         "channel": channel,
         "center_frequency_hz_nominal": 2_412_000_000 + (channel - 1) * 5_000_000,
         "frequency_status": "configured Wi-Fi channel center; not independently calibrated",
@@ -344,14 +395,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
         "capture_counter_start_to_done_scope": (
             "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling"
-            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4"} else
+            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5"} else
             "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
         ),
         "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
         "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
         "command_recognition_to_capture_counter_start_scope": (
             "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"
-            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4"} else None
+            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5"} else None
         ),
         "encoding": "cap20-lsb-first-signed-10-bit-A-B",
         "complex_convention": "I=A/512, Q=-B/512",
@@ -368,6 +419,12 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             "scope": "includes target capture, header, UART delivery and host scheduling; not pure UART baud goodput",
         },
         "source_label": source_label.strip(),
+        "source_rf_stimulus_commanded_by_capture_host": source_start is not None,
+        "source_state_scope": (
+            "capture host invoked a controlled source callback; see source_control"
+            if source_start is not None else
+            "no host-controlled source command was issued; ambient RF presence was not characterized"
+        ),
         "source_pll_offset_units_requested": source_pll_offset_units,
         "source_pll_offset_hz_requested": source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
         "receiver_pll_offset_units_requested": receiver_pll_offset_units,
@@ -437,6 +494,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
     """Open explicit CH340 ports and acquire one snapshot, optionally with a fixed peer burst."""
     if source_port and source_port.casefold() == port.casefold():
         raise ValueError("receiver and source must use two different ESP8266 ports")
+    _validate_serial_baud(baud)
     if source_port and channel != 1:
         raise ValueError("the built-in fixed toneburst source is channel 1 / 2412 MHz")
     if (not isinstance(source_pll_offset_units, int)
@@ -473,6 +531,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
                                      sample_count=sample_count,
                                      sample_rate_hz=sample_rate_hz,
                                      source_label=source_label,
+                                     baud=baud,
                                      timeout_s=timeout_s,
                                      source_pll_offset_units=source_pll_offset_units,
                                      receiver_pll_offset_units=receiver_pll_offset_units)
@@ -486,6 +545,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
             return capture_on_serial(
                 ser, output_path, channel=channel, sample_count=sample_count,
                 sample_rate_hz=sample_rate_hz, source_label=source_label,
+                baud=baud,
                 timeout_s=timeout_s, source_start=peer.start,
                 source_finish=peer.finish, source_abort=peer.abort,
                 source_capture_guard=peer.verify_capture_gate,
@@ -497,6 +557,7 @@ def capture_port(port: str, output_path: Path, *, channel: int,
         return capture_on_serial(
             ser, output_path, channel=channel, sample_count=sample_count,
             sample_rate_hz=sample_rate_hz, source_label=source_label,
+            baud=baud,
             timeout_s=timeout_s, source_start=peer.start,
             source_finish=peer.finish, source_abort=peer.abort,
             source_capture_guard=peer.verify_capture_gate,

@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 import zlib
+from unittest.mock import patch
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from sdr8266.rawburst_capture import (
     FixedAskFramePeer, FixedToneburstPeer, _parse_info, _request_rawburst_info,
-    _validate_rawburst_info,
-    capture_on_serial,
+    _validate_rawburst_info, _validate_serial_baud, capture_on_serial, capture_port,
 )
 
 
@@ -28,12 +28,14 @@ def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
           center_restore_issued: bool = False) -> bytes:
     return ("INFO " + json.dumps({
         "firmware": "sdr8266-rawburst", "version": version,
-        "chip": "ESP8266EX", "cpu_mhz": 160 if version == "0.1.4" else 80,
+        "chip": "ESP8266EX", "cpu_mhz": 160 if version in {"0.1.4", "0.1.5"} else 80,
         "flash_bytes": 4194304,
         "radio": radio, "map_safe": True, "encoding": "CAP20-LSB20-S10",
         "rx_pll_offset_units": receiver_offset,
         "rx_pll_offset_readback_available": False,
         "rx_pll_center_restore_issued": center_restore_issued,
+        **({"serial_baud": 460800, "serial_format": "8N1"}
+           if version == "0.1.5" else {}),
     }) + "\n").encode()
 
 
@@ -81,7 +83,7 @@ class FakeSerial:
             if self.corrupt_crc:
                 crc ^= 1
             data = f"DATA 5 {crc:08x} 4200"
-            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4"}:
+            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5"}:
                 data += f" {self.command_recognition_to_capture_start_cycles}"
             self.buffer.extend((data + "\n").encode())
             self.buffer.extend(self.payload)
@@ -293,6 +295,26 @@ class RawBurstCaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "raw-burst specimen"):
             _validate_rawburst_info({"firmware": "unrelated", "version": "0.1.3"})
 
+    def test_rawburst_015_baud_profile_must_match_host_selection(self) -> None:
+        info_015 = _parse_info(_info("off", version="0.1.5"))
+        _validate_rawburst_info(info_015, selected_baud=460800)
+        with self.assertRaisesRegex(RuntimeError, "does not match firmware profile baud"):
+            _validate_rawburst_info(info_015, selected_baud=115200)
+        info_014 = _parse_info(_info("off", version="0.1.4"))
+        _validate_rawburst_info(info_014, selected_baud=115200)
+        with self.assertRaisesRegex(RuntimeError, "does not match firmware profile baud"):
+            _validate_rawburst_info(info_014, selected_baud=460800)
+
+    def test_rawburst_rejects_unprofiled_serial_rates(self) -> None:
+        with self.assertRaisesRegex(ValueError, "supported rates: 115200, 460800"):
+            _validate_serial_baud(921600)
+        with patch("sdr8266.rawburst_capture.validate_candidate") as inspect_port:
+            with self.assertRaisesRegex(ValueError, "unsupported raw-burst serial baud"):
+                capture_port("COM21", Path("unused.cap20"), channel=1,
+                             sample_count=5, sample_rate_hz=1.0,
+                             source_label="offline rejection", baud=921600)
+            inspect_port.assert_not_called()
+
     def test_rawburst_info_retries_after_a_startup_query_is_missed(self) -> None:
         fake = FakeSerial(self.payload, drop_info_replies=1)
         info = _request_rawburst_info(fake, timeout_s=0.01)
@@ -348,6 +370,23 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertEqual(receipt["capture_counter_start_to_done_cpu_cycles"], 4200)
         self.assertEqual(receipt["command_recognition_to_capture_counter_start_cpu_cycles"], 3072)
         self.assertIn("after the armed register read", receipt["capture_counter_start_to_done_scope"])
+
+    def test_rawburst_015_receipt_records_uart_profile_and_source_off_scope(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "capture.cap20"
+            receipt = capture_on_serial(
+                FakeSerial(self.payload, rawburst_version="0.1.5"), output,
+                channel=1, sample_count=5, sample_rate_hz=40_000_000,
+                source_label="source-off transport check; no RF stimulus commanded",
+                baud=460800)
+            saved = json.loads(Path(receipt["receipt_file"]).read_text(encoding="utf-8"))
+        for serialized in (receipt, saved):
+            self.assertEqual(serialized["serial_baud"], 460800)
+            self.assertEqual(serialized["serial_format"], "8N1")
+            self.assertEqual(serialized["serial_baud_validation"], "firmware-reported")
+            self.assertFalse(serialized["source_rf_stimulus_commanded_by_capture_host"])
+            self.assertIn("ambient RF presence was not characterized",
+                          serialized["source_state_scope"])
 
     def test_rawburst_014_rejects_80mhz_info(self) -> None:
         info = _parse_info(_info("off", version="0.1.4").replace(b'"cpu_mhz": 160', b'"cpu_mhz": 80'))

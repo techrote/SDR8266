@@ -664,3 +664,29 @@ not analyzed. See the [run summary](../evidence/physical/auxiliary/esp8266-com12
 [postflight](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/postflight.json),
 [three payloads and capture receipts](../evidence/physical/auxiliary/esp8266-com12-transport-20261130/),
 and [specimen note](../research/auxiliary-esp8266-com12-20261130.md).
+
+## COM12 rawburst 0.1.5 / 460800-baud controlled-source transport — 2026-11-30
+
+COM12 / Board C ran rawburst 0.1.5 at 460800 baud, 8N1, for three sequential
+2,048-word CAP20 captures. COM24 supplied the controlled 30 ms channel-1 /
+2412 MHz TX pulse for each capture. All payload CRC/count/guard/radio-off gates
+passed, and all three per-capture TX-stop receipts report the COM24 transmitter
+radio off with gate, PBUS, manual mode, Wi-Fi and TX-clock shutdown checks
+passing. The COM24 preflight and postflight status receipts also pass. The
+requested analog TX setting is firmware state, not a measured RF power.
+
+The [analysis receipt](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/baud-comparison-analysis.json)
+revalidates all three 5,120-byte payload SHA-256 values and reports 232.8077–
+233.7085 ms request-to-payload completion (median 233.6515 ms) and 175.2611–
+175.9392 kbit/s effective payload rate (median 175.3038 kbit/s). These timing
+values include target capture, framing, UART transfer and host scheduling;
+they are not pure UART goodput. Compared with the earlier 0.1.4/115200
+source-off group's 71.9491 kbit/s median, the 2.4365× ratio is descriptive
+only because firmware and source conditions differ. The raw payloads were
+hash-checked only; no IQ decoding, signal-content interpretation or RF-response
+inference was performed. The [firmware build receipt](../evidence/build/rx-rawburst-460800-0.1.5.json)
+records a 284,288-byte image, SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`; its
+[linked SRAM map qualification](../evidence/build/rawburst-memory-map-460800baud-20261130.json)
+passes. See the [full COM12 specimen note](../research/auxiliary-esp8266-com12-20261130.md)
+and [capture/source evidence folder](../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/).

@@ -15,6 +15,37 @@ firmware 0.1.3 at 80 MHz. The `rawburst160` target is firmware 0.1.4 at
 finite DONE-cadence comparison. The 160 MHz profile is an experimental timing
 variant, not evidence of a higher RF sample rate.
 
+The `rawburst460800` target is firmware 0.1.5 at 160 MHz, using runtime UART
+460800 baud, 8N1, while leaving the ROM upload rate at 115200. Existing 0.1.3
+and 0.1.4 profiles remain at 115200. INFO identifies the runtime baud and
+format; host identity/capture tools reject a selected rate that differs from
+the firmware profile. Three physical COM12 captures now pass at this setting
+with a controlled COM24 source, but the paired 115200 comparison used 0.1.4
+with no commanded source; no isolated baud-rate or RF improvement follows.
+
+## COM12 physical transport trial — 2026-11-30
+
+COM12 / Board C ran rawburst 0.1.5 at 460800 baud, 8N1, for three 2,048-word
+CAP20 snapshots while COM24 supplied one controlled 30 ms channel-1 / 2412 MHz
+pulse per capture. Payload CRC/count/guard/off-state gates and COM24 source
+stop/shutdown readbacks passed for all three captures. The request-to-payload
+completion median was 233.6515 ms (232.8077–233.7085 ms); the effective payload
+rate was 175.3038 kbit/s median (175.2611–175.9392 kbit/s). Both measures include
+target capture, framing, UART delivery and host scheduling, not pure UART goodput.
+
+The final COM12 [read-only status](../../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/postflight-info.json)
+reports rawburst 0.1.5 at 460800 baud, 8N1, map-safe and radio off. The final
+COM24 [source status](../../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/com24-source-postflight.json)
+reports TX 0.1.18 radio off with shutdown checks passed.
+
+The [analysis receipt](../../evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/baud-comparison-analysis.json)
+hash-checks the payloads and source/TX shutdown records. Its 2.4365× rate ratio
+against the earlier 0.1.4/115200 source-off captures is descriptive only:
+firmware and source conditions differ. No IQ content was decoded or interpreted,
+and no RF response or transmitter output power was measured. The exact firmware
+image and SRAM qualification are in the [build receipt](../../evidence/build/rx-rawburst-460800-0.1.5.json)
+and [map receipt](../../evidence/build/rawburst-memory-map-460800baud-20261130.json).
+
 Build and qualify the default target from this directory:
 
 ```powershell
@@ -34,6 +65,52 @@ cd ..\..
   --elf specimens\rawburst\.pio\build\rawburst160\firmware.elf `
   --output evidence\build\rawburst-memory-map-160mhz-20261130.json
 ```
+
+Build the 460800-baud profile and qualify the linked SRAM layout independently:
+
+```powershell
+..\..\.venv\Scripts\pio.exe run -e rawburst460800
+cd ..\..
+.\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
+  --elf specimens\rawburst\.pio\build\rawburst460800\firmware.elf `
+  --output evidence\build\rawburst-memory-map-460800baud-20261130.json
+.\.venv\Scripts\python.exe tools\firmware_receipts.py `
+  --output-dir evidence\build `
+  --binary-dir dist\rawburst-0.1.5 `
+  --environment rawburst460800
+```
+
+The image may be uploaded through the ESP8266 ROM loader at 115200 baud, but
+the running application and host instrument must both use 460800 baud:
+
+```powershell
+.\.venv\Scripts\pio.exe run -d specimens\rawburst -e rawburst460800 -t upload --upload-port COM21
+.\.venv\Scripts\python.exe tools\rawburst_info.py --board A --port COM21 --baud 460800
+```
+
+Only run the upload after re-enumerating ports and positively matching COM21
+to Board A. For the next physical pass, the read-only ROM identity checks are:
+
+```powershell
+.\.venv\Scripts\python.exe tools\sdr8266.py ports
+.\.venv\Scripts\python.exe -m esptool --chip esp8266 --port COM21 --baud 115200 chip_id
+.\.venv\Scripts\python.exe -m esptool --chip esp8266 --port COM21 --baud 115200 flash_id
+```
+
+Confirm ESP8266EX and the expected 4 MiB flash, query the current firmware with
+its matching status utility at its current baud, require radio-off, and verify
+the private original backup hash before writing. If recovery is needed,
+re-enter the board's established ESP8266 ROM download mode and restore the
+verified private image at 115200 baud:
+
+```powershell
+.\.venv\Scripts\python.exe -m esptool --chip esp8266 --port COM21 --baud 115200 `
+  write_flash --flash_size keep --flash_mode keep 0x000000 `
+  C:\cyd-diviner\private-backups\SDR8266\com21-original-4m.bin
+```
+
+Verify the write and re-query status before resuming experiments. Do not try
+the application-rate baud in ROM mode.
 
 The capture engine writes 2,048 packed words at `0x3FFE8000` and has sixteen
 guard words after them. The saved copy remains in `.bss`. Both the target

@@ -44,7 +44,8 @@ def main() -> int:
                         help="explicit replay rate; the instrument does not calibrate it")
     parser.add_argument("--source-label", required=True,
                         help="name of the owner-controlled test source; ambient capture is unsupported")
-    parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--baud", type=int, choices=(115200, 460800), default=115200,
+                        help="runtime UART profile; must match firmware INFO (default: 115200)")
     parser.add_argument("--timeout", type=float, default=10.0)
     args = parser.parse_args()
     try:

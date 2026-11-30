@@ -21,6 +21,7 @@ TARGETS = (
     ("rx", "rx160", "rx-iqest"),
     ("rawburst", "rawburst", "rx-rawburst"),
     ("rawburst", "rawburst160", "rx-rawburst-160"),
+    ("rawburst", "rawburst460800", "rx-rawburst-460800"),
     ("ap-fixture", "apfixture", "ap-fixture"),
     ("tx", "fixed2412", "tx-fixed-2412"),
 )
@@ -55,7 +56,8 @@ def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[st
 
 
 def collect(output_dir: Path, binary_dir: Path | None,
-            selected: list[str] | None = None) -> list[dict[str, object]]:
+            selected: list[str] | None = None,
+            environment: str | None = None) -> list[dict[str, object]]:
     output_dir.mkdir(parents=True, exist_ok=True)
     if binary_dir is not None:
         binary_dir.mkdir(parents=True, exist_ok=True)
@@ -73,6 +75,10 @@ def collect(output_dir: Path, binary_dir: Path | None,
     targets = TARGETS if selected is None else tuple(
         target for target in TARGETS if target[0] in set(selected)
     )
+    if environment is not None:
+        targets = tuple(target for target in targets if target[1] == environment)
+        if not targets:
+            raise ValueError(f"no selected firmware receipt target uses environment {environment!r}")
     for specimen, environment, specimen_id in targets:
         version, settings = _version_and_settings(specimen, environment)
         source = ROOT / "specimens" / specimen / ".pio" / "build" / environment / "firmware.bin"
@@ -124,8 +130,10 @@ def main() -> int:
                         help="copy firmware images here; omit to validate in place without copying")
     parser.add_argument("--specimen", choices=sorted({item[0] for item in TARGETS}),
                         action="append", help="collect only this specimen; may be repeated")
+    parser.add_argument("--environment", choices=sorted({item[1] for item in TARGETS}),
+                        help="collect only this PlatformIO environment, useful for variants")
     args = parser.parse_args()
-    results = collect(args.output_dir, args.binary_dir, args.specimen)
+    results = collect(args.output_dir, args.binary_dir, args.specimen, args.environment)
     print(json.dumps(results, indent=2, sort_keys=True))
     return 0
 

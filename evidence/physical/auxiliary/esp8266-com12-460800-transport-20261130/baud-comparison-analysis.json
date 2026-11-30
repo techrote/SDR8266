@@ -1,0 +1,156 @@
+{
+  "board_alias": "Board C",
+  "claim_class": "PHYSICAL-RECEIPT-ANALYSIS",
+  "descriptive_median_goodput_ratio_460800_over_115200": {
+    "interpretation": "Descriptive only. The receiver firmware versions differ (0.1.4 vs 0.1.5), and the 115200 group is source-off while the 460800 group uses a controlled COM24 source; this ratio does not isolate a baud-rate effect.",
+    "value": 2.436497947225661
+  },
+  "groups": [
+    {
+      "capture_count": 3,
+      "capture_records": [
+        {
+          "capture_receipt": "evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-01.cap20.capture.json",
+          "capture_receipt_sha256": "A0A54EBFAE5AEF335B657183826E7FCDCE5800413B794001DC6021BF7B6EB143",
+          "firmware_version": "0.1.4",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 569.2016000393778,
+          "payload_file": "evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-01.cap20",
+          "payload_sha256": "92E1A01A70D1B064836B1AFE306BDD3438106E9507164BDA6A901E8192FEC71C",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 71.96044423832673,
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "source_mode": "source-off"
+        },
+        {
+          "capture_receipt": "evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-02.cap20.capture.json",
+          "capture_receipt_sha256": "56B47DA55AD215F8E0D5F651B8A41300782FA890D86D9EE70F3D762FC6899222",
+          "firmware_version": "0.1.4",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 569.2914000246674,
+          "payload_file": "evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-02.cap20",
+          "payload_sha256": "791DE2AC04526C54B10FD5564BDD751D17BD8849ED826C445B4FA654F11162FD",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 71.94909320292771,
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "source_mode": "source-off"
+        },
+        {
+          "capture_receipt": "evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-03.cap20.capture.json",
+          "capture_receipt_sha256": "ADE63CB548039529BA7C47C8C3B4331339320ECA30C28ABF728D8016DFC401BA",
+          "firmware_version": "0.1.4",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 569.3057000171393,
+          "payload_file": "evidence/physical/auxiliary/esp8266-com12-transport-20261130/capture-03.cap20",
+          "payload_sha256": "9B634B52A0B9E5345146458D99B0CEBA9995E7321EC1A1CA6F1A179B7C624832",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 71.94728596387999,
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "source_mode": "source-off"
+        }
+      ],
+      "controlled_source_shutdown_passed": null,
+      "firmware_version": "0.1.4",
+      "group": "evidence/physical/auxiliary/esp8266-com12-transport-20261130",
+      "passed_capture_count": 3,
+      "payload_complete_from_CAP20_write_ms": {
+        "maximum": 569.3057000171393,
+        "median": 569.2914000246674,
+        "minimum": 569.2016000393778
+      },
+      "request_to_payload_effective_kbps": {
+        "maximum": 71.96044423832673,
+        "median": 71.94909320292771,
+        "minimum": 71.94728596387999,
+        "scope": "payload bytes / host CAP20-write-to-payload-complete duration; includes target capture, framing, UART and host scheduling"
+      },
+      "runtime_serial": {
+        "baud": 115200,
+        "format": "8N1"
+      },
+      "source_mode": "source-off"
+    },
+    {
+      "capture_count": 3,
+      "capture_records": [
+        {
+          "capture_receipt": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/capture-01.cap20.capture.json",
+          "capture_receipt_sha256": "D91322C0F7E4294A8DF2775843839B7FF150E8CC479149CD8D4E2C7DB5CDBA71",
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 232.80769994016737,
+          "payload_file": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/capture-01.cap20",
+          "payload_sha256": "2531B6195C05AC9573F66897025E993C8ED41DE3216348A796A4D3432CAD900E",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 175.93919793257228,
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "source_mode": "controlled-COM24-one-shot",
+          "tx_shutdown_checks_passed": true
+        },
+        {
+          "capture_receipt": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/capture-02.cap20.capture.json",
+          "capture_receipt_sha256": "96A32FD12D41CF98A7B882FC831C84078094C48EAB6A91B273FAE57C8EA9BE0C",
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 233.708499930799,
+          "payload_file": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/capture-02.cap20",
+          "payload_sha256": "DCC9EE2C616EBE5991E5DFD5B79CFA8C41D8976641D7D28D51EDC96DF553B731",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 175.26106244372045,
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "source_mode": "controlled-COM24-one-shot",
+          "tx_shutdown_checks_passed": true
+        },
+        {
+          "capture_receipt": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/capture-03.cap20.capture.json",
+          "capture_receipt_sha256": "7FC47E0749EE2D7970BC1801E317C6C9684607AF2FAEE29D6783B00CF26B7CD8",
+          "firmware_version": "0.1.5",
+          "payload_bytes": 5120,
+          "payload_complete_from_CAP20_write_ms": 233.65149996243417,
+          "payload_file": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/capture-03.cap20",
+          "payload_sha256": "EF7F76CC5BFD7AC09E5560FA66964D467B4D8DF6E2593213A7A683CC3F1AB678",
+          "radio_state_after_capture": "off",
+          "request_to_payload_effective_kbps": 175.30381789368113,
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "source_mode": "controlled-COM24-one-shot",
+          "tx_shutdown_checks_passed": true
+        }
+      ],
+      "controlled_source_shutdown_passed": true,
+      "firmware_version": "0.1.5",
+      "group": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130",
+      "passed_capture_count": 3,
+      "payload_complete_from_CAP20_write_ms": {
+        "maximum": 233.708499930799,
+        "median": 233.65149996243417,
+        "minimum": 232.80769994016737
+      },
+      "request_to_payload_effective_kbps": {
+        "maximum": 175.93919793257228,
+        "median": 175.30381789368113,
+        "minimum": 175.26106244372045,
+        "scope": "payload bytes / host CAP20-write-to-payload-complete duration; includes target capture, framing, UART and host scheduling"
+      },
+      "runtime_serial": {
+        "baud": 460800,
+        "format": "8N1"
+      },
+      "source_mode": "controlled-COM24-one-shot"
+    }
+  ],
+  "limitations": [
+    "Raw CAP20 payload bytes were hashed and sized only; no IQ words were decoded or analyzed.",
+    "Request-to-payload duration and effective kbit/s include target capture, framing, UART transfer and host scheduling; they are not pure UART goodput.",
+    "The 40 MHz replay value in capture receipts is not a measured acquisition rate.",
+    "No RF response, signal amplitude, sensitivity, noise-floor, frequency-accuracy or bandwidth inference is made."
+  ],
+  "port": "COM12",
+  "result": "PASS",
+  "schema": "sdr8266-com12-rawburst-baud-transport-analysis/1"
+}

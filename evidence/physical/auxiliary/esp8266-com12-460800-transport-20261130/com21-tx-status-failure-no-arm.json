@@ -1,0 +1,15 @@
+{
+  "action": "status",
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261130T075721Z",
+  "device_alias": "Board A",
+  "failure": {
+    "message": "no TX specimen INFO response; no arm/start command was sent",
+    "type": "TimeoutError"
+  },
+  "mission": "SDR8266-TX-001",
+  "receipt_file": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/source-preflight.json",
+  "result": "FAIL",
+  "scope": "Status/ESTOP operation failed; no host start operation was attempted.",
+  "software_version": "0.1.0"
+}
