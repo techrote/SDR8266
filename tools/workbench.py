@@ -79,7 +79,7 @@ class SDRWorkbench:
     def __init__(self, repo_root: Path, geometry: str = "1180x760") -> None:
         from sdr8266 import dsp, fixtures
         from sdr8266.formats import read_cf32, write_cf32, write_wav
-        from sdr8266.rawburst_replay import read_cap20
+        from sdr8266.rawburst_replay import read_cap20, read_raw32
         from sdr8266.serialbench import candidates, identify_exchange
         from sdr8266.workbench_capture import capture_with_operator_source
 
@@ -87,6 +87,7 @@ class SDRWorkbench:
         self.fixtures = fixtures
         self.read_cf32 = read_cf32
         self.read_cap20 = read_cap20
+        self.read_raw32 = read_raw32
         self.write_cf32 = write_cf32
         self.write_wav = write_wav
         self.list_candidates = candidates
@@ -585,24 +586,38 @@ class SDRWorkbench:
         self._log("Cleared the displayed identity; the serial port was already closed and no RF control was sent.")
 
     def load_file(self) -> None:
-        path = filedialog.askopenfilename(title="Open I/Q capture or CAP20 rawburst",
-                                         filetypes=(("CAP20 rawburst + receipt", "*.cap20"),
+        path = filedialog.askopenfilename(title="Open I/Q capture, CAP20, or RAW32 rawburst",
+                                         filetypes=(("RAW32 rawburst + receipt", "*.raw32"),
+                                                    ("CAP20 rawburst + receipt", "*.cap20"),
                                                     ("SDR8266 CF32", "*.cf32"),
                                                     ("Complex samples", "*.cfile *.iq"),
                                                     ("All files", "*.*")))
         if not path:
             return
         try:
-            is_cap20 = Path(path).suffix.lower() == ".cap20"
-            iq, metadata = self.read_cap20(path) if is_cap20 else self.read_cf32(path)
+            suffix = Path(path).suffix.lower()
+            is_cap20 = suffix == ".cap20"
+            is_raw32 = suffix == ".raw32"
+            if is_cap20:
+                iq, metadata = self.read_cap20(path)
+            elif is_raw32:
+                iq, metadata = self.read_raw32(path)
+            else:
+                iq, metadata = self.read_cf32(path)
             self._sample_generation += 1
             self._frequency_view_limits = None
             self.iq = iq
             self.metadata = metadata
             self.rate = float(metadata["sample_rate_hz"])
             self.source_name = Path(path).name
-            self.data_origin = "CAPTURE REPLAY" if is_cap20 else "REPLAY"
-            self.capture_receipt = metadata.pop("source_capture_receipt", None) if is_cap20 else None
+            if is_raw32:
+                self.data_origin = "RAW32 CAPTURE REPLAY"
+            else:
+                self.data_origin = "CAPTURE REPLAY" if is_cap20 else "REPLAY"
+            self.capture_receipt = (
+                metadata.pop("source_capture_receipt", None)
+                if is_cap20 or is_raw32 else None
+            )
             self._log(
                 f"Loaded {self.source_name}: {iq.size:,} complex samples at "
                 f"{self._sample_rate_display()} ({self._sample_rate_basis_label()}); "

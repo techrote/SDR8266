@@ -299,6 +299,53 @@ class WorkbenchUiStateTests(unittest.TestCase):
         self.assertIn("40 MS/s (assumed)", app.logs[-1])
         app.apply.assert_called_once()
 
+    def test_open_raw32_uses_validated_decoder_and_retains_capture_receipt(self):
+        app = SDRWorkbench.__new__(SDRWorkbench)
+        app.capture_busy = False
+        app._sample_generation = 2
+        app._frequency_view_limits = None
+        iq = np.asarray([1 + 2j, 3 + 4j], dtype=np.complex64)
+        capture_receipt = {"result": "PASS", "payload_sha256": "abc"}
+        metadata = {
+            "sample_rate_hz": 40_000_000.0,
+            "sample_rate_hz_user_supplied": 40_000_000.0,
+            "sample_rate_is_physical_measurement": False,
+            "continuity_status": "finite snapshot; clock unmeasured",
+            "source_capture_receipt": capture_receipt,
+        }
+        app.read_raw32 = Mock(return_value=(iq, metadata))
+        app.read_cap20 = Mock(side_effect=AssertionError("RAW32 must not use CAP20 reader"))
+        app.read_cf32 = Mock(side_effect=AssertionError("RAW32 must not use CF32 reader"))
+        app.iq = np.asarray([9 + 9j])
+        app.metadata = {"sample_rate_hz": 24000.0}
+        app.rate = 24000.0
+        app.source_name = "old.cf32"
+        app.data_origin = "SYNTHETIC"
+        app.capture_receipt = None
+        app.logs = []
+        app._diag_text = None
+        app._log = app.logs.append
+        app.apply = Mock()
+
+        with patch("workbench.filedialog.askopenfilename",
+                   return_value="capture.raw32") as choose_file, \
+             patch("workbench.messagebox.showerror") as show_error:
+            app.load_file()
+
+        choose_file.assert_called_once()
+        self.assertIn("*.raw32", str(choose_file.call_args.kwargs["filetypes"]))
+        app.read_raw32.assert_called_once_with("capture.raw32")
+        app.read_cap20.assert_not_called()
+        app.read_cf32.assert_not_called()
+        show_error.assert_not_called()
+        self.assertEqual(app._sample_generation, 3)
+        np.testing.assert_array_equal(app.iq, iq)
+        self.assertEqual(app.data_origin, "RAW32 CAPTURE REPLAY")
+        self.assertEqual(app.source_name, "capture.raw32")
+        self.assertIs(app.capture_receipt, capture_receipt)
+        self.assertIn("40 MS/s (assumed)", app.logs[-1])
+        app.apply.assert_called_once()
+
     def test_failed_cap20_open_preserves_current_samples(self):
         app = SDRWorkbench.__new__(SDRWorkbench)
         app._sample_generation = 5
@@ -323,11 +370,50 @@ class WorkbenchUiStateTests(unittest.TestCase):
 
         self.assertIs(app.iq, previous_iq)
         self.assertIs(app.metadata, previous_metadata)
+        self.assertEqual(app.rate, 12000.0)
         self.assertEqual(app._sample_generation, 5)
         self.assertEqual(app.source_name, "current.cf32")
         self.assertEqual(app.data_origin, "REPLAY")
         self.assertIs(app.capture_receipt, previous_receipt)
         self.assertIn("payload SHA-256 mismatch", app.logs[-1])
+        show_error.assert_called_once()
+
+    def test_failed_raw32_open_preserves_current_samples(self):
+        app = SDRWorkbench.__new__(SDRWorkbench)
+        app._sample_generation = 5
+        previous_iq = np.asarray([5 + 6j])
+        previous_metadata = {"sample_rate_hz": 12000.0}
+        previous_receipt = {"result": "PASS", "origin": "current"}
+        app.iq = previous_iq
+        app.metadata = previous_metadata
+        app.rate = 12000.0
+        app.source_name = "current.cf32"
+        app.data_origin = "REPLAY"
+        app.capture_receipt = previous_receipt
+        app.read_raw32 = Mock(side_effect=ValueError("RAW32 payload SHA-256 mismatch"))
+        app.read_cap20 = Mock()
+        app.read_cf32 = Mock()
+        app.logs = []
+        app._diag_text = None
+        app._log = app.logs.append
+        app.apply = Mock()
+
+        with patch("workbench.filedialog.askopenfilename", return_value="bad.raw32"), \
+             patch("workbench.messagebox.showerror") as show_error:
+            app.load_file()
+
+        self.assertIs(app.iq, previous_iq)
+        self.assertIs(app.metadata, previous_metadata)
+        self.assertEqual(app.rate, 12000.0)
+        self.assertEqual(app._sample_generation, 5)
+        self.assertEqual(app.source_name, "current.cf32")
+        self.assertEqual(app.data_origin, "REPLAY")
+        self.assertIs(app.capture_receipt, previous_receipt)
+        self.assertIn("RAW32 payload SHA-256 mismatch", app.logs[-1])
+        app.read_raw32.assert_called_once_with("bad.raw32")
+        app.read_cap20.assert_not_called()
+        app.read_cf32.assert_not_called()
+        app.apply.assert_not_called()
         show_error.assert_called_once()
 
     def test_assumed_rate_basis_is_explicit_in_workbench(self):
