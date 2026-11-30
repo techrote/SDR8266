@@ -140,6 +140,8 @@ def analyze_scan(capture_dir: Path, *, preregistration_path: Path = PREREGISTRAT
         raise ValueError("run receipt does not identify the supplied preregistration")
     method = plan["method"]
     receiver_firmware_version = plan["specimens"]["receiver"]["required_firmware"].split()[-1]
+    receiver_cpu_mhz = plan["specimens"]["receiver"].get(
+        "cpu_mhz_reported", 160 if receiver_firmware_version == "0.1.4" else 80)
     source_firmware_version = plan["specimens"]["source"]["required_firmware"].split()[-1]
     capture_counter_scope = method.get("capture_counter_start_to_done_scope")
     if not capture_counter_scope:
@@ -194,7 +196,7 @@ def analyze_scan(capture_dir: Path, *, preregistration_path: Path = PREREGISTRAT
                 receipt.get("device", {}).get("firmware") != "sdr8266-rawburst" or
                 receipt.get("device", {}).get("version") != receiver_firmware_version or
                 receipt.get("device", {}).get("chip") != "ESP8266EX" or
-                receipt.get("device", {}).get("cpu_mhz") != 80 or
+                receipt.get("device", {}).get("cpu_mhz") != receiver_cpu_mhz or
                 receipt.get("channel") != 1 or receipt.get("sample_count") != sample_count or
                 receipt.get("payload_bytes") != math.ceil(sample_count * 20 / 8) or
                 receipt.get("payload_sha256") != payload_hash or

@@ -49,6 +49,7 @@ def calibrate(port: str, board: str, *, sample_count: int = 101,
               minimum_fit_samples: int = 91,
               minimum_r_squared: float = 0.9999,
               maximum_split_difference_ppm: float = 500.0,
+              expected_firmware_version: str = "0.1.3",
               preregistration_file: str = "",
               preregistration_sha256: str = "") -> dict[str, Any]:
     if not 3 <= sample_count <= 301:
@@ -68,8 +69,9 @@ def calibrate(port: str, board: str, *, sample_count: int = 101,
         try:
             info_before = _request_rawburst_info(ser)
             _validate_rawburst_info(info_before)
-            if info_before.get("version") != "0.1.3":
-                raise RuntimeError("CCOUNT calibration requires rawburst firmware 0.1.3")
+            if info_before.get("version") != expected_firmware_version:
+                raise RuntimeError(
+                    f"CCOUNT calibration requires rawburst firmware {expected_firmware_version}")
             start_ns = time.perf_counter_ns()
             span_ns = int(duration_s * 1_000_000_000)
             for index in range(sample_count):
@@ -140,7 +142,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--board", choices=("A", "B", "C"), required=True)
     parser.add_argument("--port", required=True,
-                        help="explicit current CH340 port for rawburst 0.1.3")
+                        help="explicit current serial port for the preregistered rawburst board")
     parser.add_argument("--preregistration", type=Path, default=PREREGISTRATION,
                         help="fixed physical clock-calibration protocol")
     parser.add_argument("--output", required=True, type=Path,
@@ -153,10 +155,11 @@ def main() -> int:
         raw_plan = prereg_path.read_bytes()
         preregistration = json.loads(raw_plan)
         method = preregistration["method"]
+        required_firmware = preregistration.get("specimen", {}).get("required_firmware", "")
         if (preregistration.get("schema") != "sdr8266-ccount-clock-calibration-preregistration/1" or
                 preregistration.get("claim_class") != "PREREGISTERED-RADIO-OFF-CLOCK-METHOD" or
-                preregistration.get("specimen", {}).get("required_firmware") !=
-                "sdr8266-rawburst 0.1.3" or
+                required_firmware not in {"sdr8266-rawburst 0.1.3",
+                                          "sdr8266-rawburst 0.1.4"} or
                 args.board != preregistration.get("specimen", {}).get("board") or
                 args.port.casefold() != preregistration.get("specimen", {}).get(
                     "port_at_registration", "").casefold()):
@@ -174,6 +177,7 @@ def main() -> int:
             minimum_r_squared=preregistration["predeclared_gates"]["clock_fit"]["minimum_r_squared"],
             maximum_split_difference_ppm=preregistration["predeclared_gates"]["clock_fit"][
                 "maximum_absolute_first_second_half_difference_ppm"],
+            expected_firmware_version=required_firmware.split()[-1],
             preregistration_file=preregistration_file,
             preregistration_sha256=hashlib.sha256(raw_plan).hexdigest().upper(),
         )

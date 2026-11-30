@@ -12,6 +12,9 @@
 #ifndef SDR_SERIAL_BAUD
 #define SDR_SERIAL_BAUD 115200
 #endif
+#ifndef SDR_RAWBURST_CPU_MHZ
+#define SDR_RAWBURST_CPU_MHZ 80
+#endif
 
 extern "C" {
 extern char _data_start;
@@ -30,6 +33,7 @@ constexpr uintptr_t kControl = 0x3ff20e20u;
 constexpr uintptr_t kStatus = 0x3ff20e24u;
 constexpr uintptr_t kLayout = 0x3ff20e4cu;
 constexpr uintptr_t kCpuClock = 0x3ff00014u;
+constexpr uint32_t kExpectedCpuMHz = SDR_RAWBURST_CPU_MHZ;
 constexpr uint32_t kArm = 1u << 31;
 constexpr uint32_t kDone = 1u << 18;
 constexpr uint32_t kPulse = 1u << 19;
@@ -47,6 +51,8 @@ struct CaptureStorage {
   volatile uint32_t guard[kGuardWords];
 };
 static_assert(sizeof(CaptureStorage) == 0x2040u, "capture storage size changed");
+static_assert(kExpectedCpuMHz == 80u || kExpectedCpuMHz == 160u,
+              "rawburst CPU clock must be 80 or 160 MHz");
 
 // The core linker script begins .data at 0x3FFE8000. Keep this initialized
 // object first in this translation unit; the map gate rejects any other layout.
@@ -175,8 +181,16 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
   if (rxReady || wifi_get_opmode() != NULL_MODE) {
     if (!radioOff()) return false;
   }
+#if SDR_RAWBURST_CPU_MHZ == 160
+  if (ESP.getCpuFreqMHz() != kExpectedCpuMHz) {
+    system_update_cpu_freq(static_cast<uint8_t>(kExpectedCpuMHz));
+  }
+  if (ESP.getCpuFreqMHz() != kExpectedCpuMHz ||
+      (readReg(kCpuClock) & 1u) == 0u || chip6_phy_init_ctrl[1] > 2u) return false;
+#else
   if ((readReg(kCpuClock) & 1u) != 0u) system_update_cpu_freq(80u);
   if ((readReg(kCpuClock) & 1u) != 0u || chip6_phy_init_ctrl[1] > 2u) return false;
+#endif
 
   WiFi.persistent(false);
   wifi_station_set_auto_connect(0);
@@ -245,7 +259,12 @@ bool capture(uint16_t count, uint32_t commandReceivedCycles) {
     radioOff();
     return false;
   }
+#if SDR_RAWBURST_CPU_MHZ == 160
+  if (ESP.getCpuFreqMHz() != kExpectedCpuMHz ||
+      (readReg(kCpuClock) & 1u) == 0u) {
+#else
   if ((readReg(kCpuClock) & 1u) != 0u) {
+#endif
     lastCapture.error = CaptureError::Clock;
     operationBusy = false;
     radioOff();

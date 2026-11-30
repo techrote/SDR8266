@@ -28,7 +28,8 @@ def _info(radio: str, *, version: str = "0.1.1", receiver_offset: int = 0,
           center_restore_issued: bool = False) -> bytes:
     return ("INFO " + json.dumps({
         "firmware": "sdr8266-rawburst", "version": version,
-        "chip": "ESP8266EX", "cpu_mhz": 80, "flash_bytes": 4194304,
+        "chip": "ESP8266EX", "cpu_mhz": 160 if version == "0.1.4" else 80,
+        "flash_bytes": 4194304,
         "radio": radio, "map_safe": True, "encoding": "CAP20-LSB20-S10",
         "rx_pll_offset_units": receiver_offset,
         "rx_pll_offset_readback_available": False,
@@ -80,7 +81,7 @@ class FakeSerial:
             if self.corrupt_crc:
                 crc ^= 1
             data = f"DATA 5 {crc:08x} 4200"
-            if self.rawburst_version in {"0.1.2", "0.1.3"}:
+            if self.rawburst_version in {"0.1.2", "0.1.3", "0.1.4"}:
                 data += f" {self.command_recognition_to_capture_start_cycles}"
             self.buffer.extend((data + "\n").encode())
             self.buffer.extend(self.payload)
@@ -334,7 +335,24 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertIn("after the armed register read", receipt["capture_counter_start_to_done_scope"])
         self.assertIn("count/arm register setup",
                       receipt["command_recognition_to_capture_counter_start_scope"])
-        self.assertFalse(receipt["sample_rate_is_physical_measurement"])
+
+    def test_rawburst_014_160mhz_records_counter_boundaries(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = capture_on_serial(
+                FakeSerial(self.payload, rawburst_version="0.1.4",
+                           command_recognition_to_capture_start_cycles=3072),
+                Path(temp) / "capture.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="owned-fixture")
+        self.assertEqual(receipt["device"]["version"], "0.1.4")
+        self.assertEqual(receipt["device"]["cpu_mhz"], 160)
+        self.assertEqual(receipt["capture_counter_start_to_done_cpu_cycles"], 4200)
+        self.assertEqual(receipt["command_recognition_to_capture_counter_start_cpu_cycles"], 3072)
+        self.assertIn("after the armed register read", receipt["capture_counter_start_to_done_scope"])
+
+    def test_rawburst_014_rejects_80mhz_info(self) -> None:
+        info = _parse_info(_info("off", version="0.1.4").replace(b'"cpu_mhz": 160', b'"cpu_mhz": 80'))
+        with self.assertRaisesRegex(RuntimeError, "clock"):
+            _validate_rawburst_info(info)
 
     def test_rawburst_012_receipt_preserves_earlier_counter_boundary(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

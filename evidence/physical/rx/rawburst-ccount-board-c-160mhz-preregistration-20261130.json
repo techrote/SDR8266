@@ -1,0 +1,43 @@
+{
+  "claim_class": "PREREGISTERED-RADIO-OFF-CLOCK-METHOD",
+  "limitations": [
+    "A host send/reply midpoint is an estimate of the target CCOUNT read time, not a hardware-synchronized timestamp.",
+    "USB/CH340 buffering and Windows latency can be asymmetric or correlated; RTT and first/second-half slopes are retained to expose large timing uncertainty and drift.",
+    "The CCOUNT clock calibration does not establish the undocumented ESP8266 RF ADC/sample clock.",
+    "No radio, receiver, Wi-Fi PHY, capture, or transmitter operation is enabled by this experiment."
+  ],
+  "method": {
+    "baud": 115200,
+    "counter_wrap_method": "Unwrap modulo 2^32; reject any adjacent delta at or above 2^31.",
+    "duration_s": 20.0,
+    "host_clock": "Python perf_counter_ns / Windows QPC",
+    "maximum_rtt_ms_in_fit": 20.0,
+    "minimum_samples_in_fit": 91,
+    "nominal_interval_ms": 200,
+    "radio_state": "Radio remains off for the entire session; no INIT, capture, Wi-Fi or RF operation is issued.",
+    "sample_count": 101,
+    "serial_format": "8N1",
+    "target_command": "CCOUNT? <sequence>; firmware rejects unless receiver is radio-off and no operation is active.",
+    "timestamp_method": "Record host time immediately before write and after complete CCOUNT response; fit unwrapped CCOUNT against each host send/reply midpoint and retain the full bracket width."
+  },
+  "mission": "SDR8266-RX-001",
+  "predeclared_gates": {
+    "absolute_clock_rate": "Report cycles/s and estimated MHz with the RTT distribution, fit interval and half-fit comparison. The estimate calibrates CCOUNT rate only; it does not calibrate the raw RF acquisition clock or establish RF sample rate.",
+    "clock_fit": {
+      "disposition": "PASS only if all fit gates pass and pre/post device identity agrees.",
+      "maximum_absolute_first_second_half_difference_ppm": 500.0,
+      "minimum_fit_samples": 91,
+      "minimum_r_squared": 0.9999
+    },
+    "identity_and_radio_off": "PASS only if pre/post INFO identifies rawburst 0.1.4 on ESP8266EX with 4 MiB flash, map_safe=true, 160 MHz reported and radio=off."
+  },
+  "purpose": "Radio-off Board C / COM12 CCOUNT calibration with rawburst 0.1.4 at the configured 160 MHz CPU clock, to normalize the prospective same-board capture cadence comparison.",
+  "registered_utc": "2026-11-30T02:06:21.709264+00:00",
+  "schema": "sdr8266-ccount-clock-calibration-preregistration/1",
+  "specimen": {
+    "board": "C",
+    "port_at_registration": "COM12",
+    "required_firmware": "sdr8266-rawburst 0.1.4",
+    "required_status": "ESP8266EX, 4 MiB flash, 160 MHz reported, map_safe=true, radio=off, centered PLL"
+  }
+}

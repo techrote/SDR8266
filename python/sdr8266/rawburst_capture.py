@@ -75,13 +75,14 @@ def _parse_info(line: bytes) -> dict[str, Any]:
 def _validate_rawburst_info(info: dict[str, Any]) -> None:
     if info.get("firmware") != "sdr8266-rawburst":
         raise RuntimeError("selected port is not running the raw-burst specimen")
-    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3"}:
-        raise RuntimeError("raw-burst receiver requires firmware 0.1.1, 0.1.2, or 0.1.3")
+    if info.get("version") not in {"0.1.1", "0.1.2", "0.1.3", "0.1.4"}:
+        raise RuntimeError("raw-burst receiver requires firmware 0.1.1 through 0.1.4")
     if info.get("chip") != "ESP8266EX" or info.get("radio") != "off":
         raise RuntimeError("raw-burst status requires an ESP8266EX with radio off")
     if info.get("flash_bytes") != 4_194_304:
         raise RuntimeError("raw-burst specimen requires the identified 4 MiB ESP8266 board profile")
-    if info.get("cpu_mhz") != 80 or info.get("map_safe") is not True:
+    expected_cpu_mhz = 160 if info.get("version") == "0.1.4" else 80
+    if info.get("cpu_mhz") != expected_cpu_mhz or info.get("map_safe") is not True:
         raise RuntimeError("raw-burst firmware clock or linked memory-map gate failed")
     if info.get("encoding") != "CAP20-LSB20-S10":
         raise RuntimeError("unexpected raw-burst sample encoding")
@@ -203,14 +204,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         if data_line.startswith(b"ERR "):
             raise RuntimeError(data_line.decode("ascii", errors="replace"))
         fields = data_line.decode("ascii").split()
-        expected_data_fields = 5 if rawburst_version in {"0.1.2", "0.1.3"} else 4
+        expected_data_fields = 5 if rawburst_version in {"0.1.2", "0.1.3", "0.1.4"} else 4
         if len(fields) != expected_data_fields:
             raise ValueError("malformed DATA header")
         received_count = int(fields[1], 10)
         expected_crc = int(fields[2], 16)
         capture_cycles = int(fields[3], 10)
         command_recognition_to_capture_start_cycles = (
-            int(fields[4], 10) if rawburst_version in {"0.1.2", "0.1.3"} else None
+            int(fields[4], 10) if rawburst_version in {"0.1.2", "0.1.3", "0.1.4"} else None
         )
         if received_count != sample_count:
             raise ValueError("device returned a different sample count")
@@ -343,14 +344,14 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
         "capture_counter_start_to_done_scope": (
             "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling"
-            if rawburst_version in {"0.1.1", "0.1.3"} else
+            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4"} else
             "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
         ),
         "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
         "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
         "command_recognition_to_capture_counter_start_scope": (
             "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"
-            if rawburst_version in {"0.1.2", "0.1.3"} else None
+            if rawburst_version in {"0.1.2", "0.1.3", "0.1.4"} else None
         ),
         "encoding": "cap20-lsb-first-signed-10-bit-A-B",
         "complex_convention": "I=A/512, Q=-B/512",

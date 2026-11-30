@@ -1,7 +1,7 @@
 {
   "bytes": 284304,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-30T01:02:39.562655+00:00",
+  "created_utc": "2026-11-30T02:08:43.988367+00:00",
   "firmware_file": "sdr8266-rx-rawburst-0.1.3.bin",
   "image_header_and_checksum": "PASS",
   "platformio_core": "6.2.0",

@@ -8,9 +8,14 @@ general-purpose RF interface.
 
 ## Build and memory gate
 
-The pinned target is Arduino ESP8266 core 3.1.2, PlatformIO Espressif 8266
-4.2.1, ESP-12E profile, 80 MHz CPU, 40 MHz flash and DOUT. Build and qualify
-the linked map from this directory:
+The pinned targets use Arduino ESP8266 core 3.1.2, PlatformIO Espressif 8266
+4.2.1, ESP-12E profile, 40 MHz flash and DOUT. The default `rawburst` target is
+firmware 0.1.3 at 80 MHz. The `rawburst160` target is firmware 0.1.4 at
+160 MHz; its capture path and wire format are held constant for a same-board
+finite DONE-cadence comparison. The 160 MHz profile is an experimental timing
+variant, not evidence of a higher RF sample rate.
+
+Build and qualify the default target from this directory:
 
 ```powershell
 ..\..\.venv\Scripts\pio.exe run
@@ -18,6 +23,16 @@ cd ..\..
 .\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
   --elf specimens\rawburst\.pio\build\rawburst\firmware.elf `
   --output evidence\build\rawburst-memory-map.json
+```
+
+Build the 160 MHz variant and check its independently linked map with:
+
+```powershell
+..\..\.venv\Scripts\pio.exe run -e rawburst160
+cd ..\..
+.\.venv\Scripts\python.exe tools\qualify_rawburst_map.py `
+  --elf specimens\rawburst\.pio\build\rawburst160\firmware.elf `
+  --output evidence\build\rawburst-memory-map-160mhz-20261130.json
 ```
 
 The capture engine writes 2,048 packed words at `0x3FFE8000` and has sixteen

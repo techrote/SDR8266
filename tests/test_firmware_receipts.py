@@ -10,6 +10,7 @@ class FirmwareReceiptConfigTests(unittest.TestCase):
         self.assertIn(("rx", "rx", "rx-iqest"), TARGETS)
         self.assertIn(("rx", "rx160", "rx-iqest"), TARGETS)
         self.assertIn(("rawburst", "rawburst", "rx-rawburst"), TARGETS)
+        self.assertIn(("rawburst", "rawburst160", "rx-rawburst-160"), TARGETS)
 
         version80, settings80 = _version_and_settings("rx", "rx")
         version160, settings160 = _version_and_settings("rx", "rx160")
@@ -28,6 +29,12 @@ class FirmwareReceiptConfigTests(unittest.TestCase):
         self.assertEqual(settings["cpu_hz"], "80000000L")
         self.assertEqual(settings["board_profile"], "esp12e")
         self.assertEqual(settings["platform"], "espressif8266@4.2.1")
+
+        version160, settings160 = _version_and_settings("rawburst", "rawburst160")
+        self.assertEqual(version160, "0.1.4")
+        self.assertEqual(settings160["cpu_hz"], "160000000L")
+        self.assertEqual(settings160["board_profile"], settings["board_profile"])
+        self.assertEqual(settings160["platform"], settings["platform"])
 
 
 if __name__ == "__main__":
