@@ -69,7 +69,8 @@ class WorkbenchAudioTests(unittest.TestCase):
         app.ax_spectrum = Mock()
         app.ax_waterfall = Mock()
         app._waterfall = Mock(return_value=(
-            np.linspace(-12, 12, 64), np.zeros((2, 64), dtype=np.float64)))
+            np.linspace(-12, 12, 64), np.asarray([0.005, 0.015]),
+            np.zeros((2, 64), dtype=np.float64)))
         app._frequency_view_limits = None
         app.status_var = _Value("")
         app.processing_var = _Value("")

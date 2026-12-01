@@ -14,3 +14,10 @@ The view is bounded to the displayed complex-baseband band, based on the
 current sample-rate metadata. The existing axis continues to label that rate
 as assumed, measured, generated or metadata-derived; zooming does not calibrate
 the sample clock or frequency.
+
+The waterfall now timestamps each analysis frame at its center sample. The
+axis shows capture-relative microseconds, milliseconds or seconds using the
+same rate basis label as the frequency axis. When a capture has more than 100
+frames, the display keeps the latest 100 but retains their offsets from the
+start of the complete record. A sample rate marked assumed therefore produces
+assumed time coordinates; the view does not establish physical sample timing.

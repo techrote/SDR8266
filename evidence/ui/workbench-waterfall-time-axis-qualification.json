@@ -1,0 +1,212 @@
+{
+  "audio_played": false,
+  "claim_class": "NATIVE-EXECUTED",
+  "data_origin": "CAPTURE REPLAY",
+  "desktop_px": {
+    "height": 1440,
+    "width": 2560
+  },
+  "git_head": "d2be78725231ad6e8b7992f23e031d8868b290db",
+  "initial_data_origin": "SYNTHETIC",
+  "layout_policy": "standard window scales to available desktop; minimum window remains 900x580",
+  "mission": "SDR8266-WORKBENCH-LAYOUT-001",
+  "result": "PASS",
+  "runner_sha256": "8fa04ae461489c02626014cc6136ee398bd0a1fb507b1ab84b9bfc61be4fc4a9",
+  "runtime": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16",
+    "tk": "8.6.15"
+  },
+  "sample_count": 2048,
+  "sample_rate_hz": 40000000.0,
+  "scope": "Tk geometry and validated CAP20 replay state; this does not replace visual inspection.",
+  "screenshot_captured": false,
+  "serial_ports_opened": false,
+  "sizes": [
+    {
+      "actual_geometry": "1180x760+234+234",
+      "cap20_replay": {
+        "audio_played": false,
+        "capture_receipt_loaded": true,
+        "data_origin": "CAPTURE REPLAY",
+        "frequency_axis_label": "Complex-baseband frequency \u00b7 kHz (assumed rate)",
+        "measurement_dropped_samples": null,
+        "measurement_gaps": null,
+        "pass": true,
+        "sample_count": 2048,
+        "sample_rate_basis": "assumed",
+        "sample_rate_display": "40 MS/s",
+        "sample_rate_hz": 40000000.0,
+        "serial_state": "offline",
+        "spectrum_title": "rawburst-board-a-active-01.cap20   \u00b7   40 MS/s (assumed)   \u00b7   NFM",
+        "status": "CAPTURE REPLAY \u00b7 40 MS/s assumed \u00b7 2,048 complex \u00b7 gaps unknown \u00b7 drops unknown",
+        "time_axis_label": "Capture time \u00b7 \u00b5s (assumed Fs)",
+        "time_tick_labels": [
+          "12.7875",
+          "25.5875",
+          "38.3875"
+        ]
+      },
+      "control_rows_fit": true,
+      "minimum_plot_px": {
+        "height": 500,
+        "width": 1000
+      },
+      "name": "standard",
+      "plot_area_pass": true,
+      "plot_px": {
+        "height": 544,
+        "width": 1164
+      },
+      "requested_geometry": "1180x760",
+      "rows": [
+        {
+          "class": "TFrame",
+          "height_px": 42,
+          "requested_height_px": 42,
+          "requested_width_px": 761,
+          "row": 0,
+          "width_px": 1180
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 52,
+          "requested_height_px": 52,
+          "requested_width_px": 716,
+          "row": 1,
+          "width_px": 1164
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 81,
+          "requested_height_px": 81,
+          "requested_width_px": 846,
+          "row": 2,
+          "width_px": 1164
+        },
+        {
+          "class": "TFrame",
+          "height_px": 547,
+          "requested_height_px": 603,
+          "requested_width_px": 1016,
+          "row": 3,
+          "width_px": 1180
+        },
+        {
+          "class": "TFrame",
+          "height_px": 27,
+          "requested_height_px": 27,
+          "requested_width_px": 707,
+          "row": 4,
+          "width_px": 1180
+        }
+      ],
+      "sample_count": 2048,
+      "sample_rate_hz": 40000000.0,
+      "screen_px": {
+        "height": 1440,
+        "width": 2560
+      },
+      "tk_version": "8.6.15",
+      "window_px": {
+        "height": 760,
+        "width": 1180
+      },
+      "window_size_pass": true
+    },
+    {
+      "actual_geometry": "900x580+260+260",
+      "cap20_replay": {
+        "audio_played": false,
+        "capture_receipt_loaded": true,
+        "data_origin": "CAPTURE REPLAY",
+        "frequency_axis_label": "Complex-baseband frequency \u00b7 kHz (assumed rate)",
+        "measurement_dropped_samples": null,
+        "measurement_gaps": null,
+        "pass": true,
+        "sample_count": 2048,
+        "sample_rate_basis": "assumed",
+        "sample_rate_display": "40 MS/s",
+        "sample_rate_hz": 40000000.0,
+        "serial_state": "offline",
+        "spectrum_title": "rawburst-board-a-active-01.cap20   \u00b7   40 MS/s (assumed)   \u00b7   NFM",
+        "status": "CAPTURE REPLAY \u00b7 40 MS/s assumed \u00b7 2,048 complex \u00b7 gaps unknown \u00b7 drops unknown",
+        "time_axis_label": "Capture time \u00b7 \u00b5s (assumed Fs)",
+        "time_tick_labels": [
+          "12.7875",
+          "25.5875",
+          "38.3875"
+        ]
+      },
+      "control_rows_fit": true,
+      "minimum_plot_px": {
+        "height": 350,
+        "width": 850
+      },
+      "name": "minimum",
+      "plot_area_pass": true,
+      "plot_px": {
+        "height": 364,
+        "width": 884
+      },
+      "requested_geometry": "900x580",
+      "rows": [
+        {
+          "class": "TFrame",
+          "height_px": 42,
+          "requested_height_px": 42,
+          "requested_width_px": 761,
+          "row": 0,
+          "width_px": 900
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 52,
+          "requested_height_px": 52,
+          "requested_width_px": 716,
+          "row": 1,
+          "width_px": 884
+        },
+        {
+          "class": "TLabelframe",
+          "height_px": 81,
+          "requested_height_px": 81,
+          "requested_width_px": 846,
+          "row": 2,
+          "width_px": 884
+        },
+        {
+          "class": "TFrame",
+          "height_px": 367,
+          "requested_height_px": 603,
+          "requested_width_px": 1016,
+          "row": 3,
+          "width_px": 900
+        },
+        {
+          "class": "TFrame",
+          "height_px": 27,
+          "requested_height_px": 27,
+          "requested_width_px": 707,
+          "row": 4,
+          "width_px": 900
+        }
+      ],
+      "sample_count": 2048,
+      "sample_rate_hz": 40000000.0,
+      "screen_px": {
+        "height": 1440,
+        "width": 2560
+      },
+      "tk_version": "8.6.15",
+      "window_px": {
+        "height": 580,
+        "width": 900
+      },
+      "window_size_pass": true
+    }
+  ],
+  "source": "tools/workbench.py",
+  "source_sha256": "7089bba6f9d06c7121b070ecf2a6a1bc7c7fa8514e9667ab0caa7fe8b8402952",
+  "working_tree_dirty": true
+}

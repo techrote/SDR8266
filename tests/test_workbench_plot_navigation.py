@@ -142,6 +142,7 @@ class WorkbenchPlotNavigationTests(unittest.TestCase):
         )
         app.ax_waterfall = SimpleNamespace(
             clear=Mock(), imshow=Mock(), set_ylabel=Mock(), set_xlabel=Mock(),
+            set_yticks=Mock(), set_yticklabels=Mock(),
             set_xlim=Mock(),
         )
         app.figure = SimpleNamespace(canvas=SimpleNamespace(draw_idle=Mock()))
@@ -150,7 +151,8 @@ class WorkbenchPlotNavigationTests(unittest.TestCase):
         )))
         app._process_audio = Mock(return_value=np.zeros(16))
         app._waterfall = Mock(return_value=(
-            np.asarray([-1.0, 0.0, 1.0]), np.zeros((2, 3)),
+            np.asarray([-1.0, 0.0, 1.0]), np.asarray([0.00025, 0.00075]),
+            np.zeros((2, 3)),
         ))
         app.processing_var = _Value("")
         app.status_var = _Value("")
@@ -167,6 +169,28 @@ class WorkbenchPlotNavigationTests(unittest.TestCase):
         self.assertEqual(app._frequency_view_limits, (-2.0, 3.0))
         app.ax_spectrum.set_xlim.assert_called_with(-2.0, 3.0)
         app.ax_waterfall.set_xlim.assert_called_with(-2.0, 3.0)
+        app.ax_waterfall.set_yticks.assert_called_once_with([0.5, 1.5])
+        app.ax_waterfall.set_yticklabels.assert_called_once_with(["250", "750"])
+        app.ax_waterfall.set_ylabel.assert_called_once_with(
+            "Capture time · µs (metadata Fs)"
+        )
+
+    def test_waterfall_time_centres_are_absolute_when_only_the_tail_is_shown(self):
+        app = SDRWorkbench.__new__(SDRWorkbench)
+        app.iq = np.ones(100_000, dtype=np.complex128)
+        app.rate = 40_000_000.0
+        from sdr8266.spectrogram import finite_spectrogram
+        app.finite_spectrogram = finite_spectrogram
+
+        frequencies, times, matrix = app._waterfall()
+
+        frame_count = 1 + (app.iq.size - 1024) // 512
+        first_start = (frame_count - 100) * 512
+        last_start = (frame_count - 1) * 512
+        self.assertEqual(matrix.shape, (100, 1024))
+        self.assertEqual(frequencies.size, matrix.shape[1])
+        self.assertAlmostEqual(times[0], (first_start + 511.5) / app.rate)
+        self.assertAlmostEqual(times[-1], (last_start + 511.5) / app.rate)
 
     def test_new_synthetic_input_resets_frequency_view(self):
         app = SDRWorkbench.__new__(SDRWorkbench)

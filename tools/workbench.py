@@ -87,6 +87,7 @@ class SDRWorkbench:
         from sdr8266 import dsp, fixtures
         from sdr8266.formats import read_cf32, write_cf32, write_wav
         from sdr8266.rawburst_replay import read_cap20, read_raw32
+        from sdr8266.spectrogram import finite_spectrogram
         from sdr8266.serialbench import candidates, identify_exchange
         from sdr8266.workbench_capture import capture_with_operator_source
 
@@ -95,6 +96,7 @@ class SDRWorkbench:
         self.read_cf32 = read_cf32
         self.read_cap20 = read_cap20
         self.read_raw32 = read_raw32
+        self.finite_spectrogram = finite_spectrogram
         self.write_cf32 = write_cf32
         self.write_wav = write_wav
         self.list_candidates = candidates
@@ -787,22 +789,13 @@ class SDRWorkbench:
             "claim_class": self.metadata.get("claim_class", "NATIVE-EXECUTED"),
         }
 
-    def _waterfall(self) -> tuple[np.ndarray, np.ndarray]:
+    def _waterfall(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         nfft = min(1024, max(64, 2 ** int(math.floor(math.log2(max(64, min(1024, self.iq.size)))))))
         hop = max(1, nfft // 2)
-        rows = []
-        for start in range(0, max(1, self.iq.size - nfft + 1), hop):
-            block = self.iq[start:start + nfft]
-            if block.size < nfft:
-                break
-            _, db = self.dsp.spectrum(block, self.rate, nfft)
-            rows.append(db)
-        if not rows:
-            _, db = self.dsp.spectrum(self.iq, self.rate, min(max(2, self.iq.size), nfft))
-            rows = [db]
-        matrix = np.asarray(rows[-100:])
-        freqs = np.fft.fftshift(np.fft.fftfreq(matrix.shape[1], 1.0 / self.rate))
-        return freqs, matrix
+        return self.finite_spectrogram(
+            self.iq, self.rate, segment_length=nfft, overlap=nfft - hop,
+            max_frames=100,
+        )
 
     def _full_frequency_limits(self) -> tuple[float, float]:
         half_rate_khz = self.rate / 2000.0
@@ -870,7 +863,7 @@ class SDRWorkbench:
         try:
             audio = self._process_audio()
             freqs, db = self.dsp.spectrum(self.iq, self.rate, min(4096, self.iq.size))
-            wf_freqs, waterfall = self._waterfall()
+            wf_freqs, wf_times_s, waterfall = self._waterfall()
         except Exception as exc:
             self._log(f"DSP update failed: {exc}")
             messagebox.showerror("DSP setting error", str(exc))
@@ -903,7 +896,25 @@ class SDRWorkbench:
         self.ax_waterfall.imshow(waterfall, aspect="auto", origin="lower", cmap="inferno",
                                  extent=(wf_freqs[0] / 1000, wf_freqs[-1] / 1000, 0, waterfall.shape[0]),
                                  vmin=-100, vmax=0, interpolation="nearest")
-        self.ax_waterfall.set_ylabel("Capture time · windows")
+        time_span_s = (float(wf_times_s[-1] - wf_times_s[0])
+                       if wf_times_s.size > 1 else float(self.iq.size / self.rate))
+        if time_span_s < 0.001:
+            time_scale, time_unit = 1_000_000.0, "µs"
+        elif time_span_s < 1.0:
+            time_scale, time_unit = 1_000.0, "ms"
+        else:
+            time_scale, time_unit = 1.0, "s"
+        time_tick_indices = np.unique(np.rint(np.linspace(
+            0, wf_times_s.size - 1, min(5, wf_times_s.size),
+        )).astype(int))
+        self.ax_waterfall.set_yticks((time_tick_indices + 0.5).tolist())
+        self.ax_waterfall.set_yticklabels([
+            f"{wf_times_s[index] * time_scale:g}"
+            for index in time_tick_indices
+        ])
+        self.ax_waterfall.set_ylabel(
+            f"Capture time · {time_unit} ({rate_basis} Fs)"
+        )
         axis_basis = "assumed rate" if rate_basis == "assumed" else f"{rate_basis} rate"
         self.ax_waterfall.set_xlabel(f"Complex-baseband frequency · kHz ({axis_basis})")
         self.ax_waterfall.set_xlim(*self._frequency_view_limits)

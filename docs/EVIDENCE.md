@@ -1446,6 +1446,20 @@ hardware was used. See the
 [machine receipt](../evidence/audio/duration-aware-replay-qualification.json)
 and [Workbench layout geometry receipt](../evidence/ui/workbench-layout-20261201T070049Z.json).
 
+## Workbench capture-time waterfall — 2026-12-01
+
+The finite I/Q waterfall now displays each frame's center time relative to the
+start of the complete capture. It keeps at most the latest 100 rows for bounded
+rendering while retaining the original frame timestamps. A 40 MS/s value marked
+assumed produces assumed time and frequency axes; this does not calibrate the
+sample clock. The feature is covered by synthetic tone-transition and bounded
+frame tests plus a no-serial/no-audio geometry qualification at the standard
+and minimum Workbench sizes. See the
+[plot interaction and time-axis note](workbench-plot-navigation.md),
+[spectrogram implementation](../python/sdr8266/spectrogram.py),
+[tests](../tests/test_spectrogram.py), and
+[layout/replay receipt](../evidence/ui/workbench-waterfall-time-axis-qualification.json).
+
 ## Board C serial-session crossover — 2026-12-01
 
 The fresh-open/persistent-open experiment completed 8/8 captures under the

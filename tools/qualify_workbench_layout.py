@@ -103,6 +103,10 @@ def inspect_size(name: str, geometry: str, minimum_plot: tuple[int, int]) -> dic
             "sample_rate_basis": app._sample_rate_basis_label(),
             "spectrum_title": app.ax_spectrum.get_title(loc="left"),
             "frequency_axis_label": app.ax_waterfall.get_xlabel(),
+            "time_axis_label": app.ax_waterfall.get_ylabel(),
+            "time_tick_labels": [
+                label.get_text() for label in app.ax_waterfall.get_yticklabels()
+            ],
             "status": app.status_var.get(),
             "measurement_gaps": app.last_report.get("gaps"),
             "measurement_dropped_samples": app.last_report.get("dropped_samples"),
@@ -117,6 +121,10 @@ def inspect_size(name: str, geometry: str, minimum_plot: tuple[int, int]) -> dic
             and "40 MS/s assumed" in str(cap20_replay["status"])
             and "40 MS/s (assumed)" in str(cap20_replay["spectrum_title"])
             and "assumed rate" in str(cap20_replay["frequency_axis_label"])
+            and "Capture time" in str(cap20_replay["time_axis_label"])
+            and "µs" in str(cap20_replay["time_axis_label"])
+            and "assumed Fs" in str(cap20_replay["time_axis_label"])
+            and len(cap20_replay["time_tick_labels"]) >= 2
             and "gaps unknown" in str(cap20_replay["status"])
             and "drops unknown" in str(cap20_replay["status"])
             and cap20_replay["measurement_gaps"] is None
