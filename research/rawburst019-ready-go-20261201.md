@@ -305,3 +305,36 @@ and C/0.1.5), and independent final off verification. Keep all S3/Pico/hybrid
 interfaces closed. The implementation follow-up should version the acqdiag
 schema and extend installation, runner, analysis and restoration to bind both
 receiver identities rather than copying the old 16-row sweep.
+
+## Matched A/C v2 implementation status — 2026-12-01 05:48 UTC
+
+The proposed cross-receiver replication is now executable in a versioned v2
+workflow. Its fixed schedule is A-P1, C-P1, C-P2, A-P2, with one active-first
+and one off-first adjacent pair for each receiver. Both receiver images are
+RAW32 0.1.9 / 80 MHz / 115200; Board B stays TX 0.1.18 at requested offset 0.
+The plan permits eight captures and at most four acknowledged 30 ms channel-1
+windows. It gates each receiver independently on both source-off controls being
+above 0.001 mean-removed RMS and both active/off ratios being >=3.0. No
+receiver-averaging can turn a failure or inconclusive pair into a PASS.
+
+The implementation includes fresh status-only A/B/C preflight validation,
+source/build/code hash binding, exact A/C image install/readback and restore, a
+stop-on-first-failure runner, primary per-pair analysis, and a standard-library
+verifier that independently decodes lower-20 signed fields and rechecks
+byte/token/guard/source-stop evidence. Independent design review confirmed
+this addresses a real gap: the earlier 0.1.8 ratios were post-hoc, the 56-capture
+A/C phase-slope screen was inconclusive under different settings, and the
+completed 0.1.9 result had only Board C. The experiment supports a small
+fixed-profile, two-pair receiver screen only; it cannot establish RF
+causality/output, calibrated sample rate/amplitude, exact RF/capture overlap,
+generic I/Q semantics or population-level repeatability.
+
+An audit found final safe-off was preceded by a checkpoint write that could
+abort cleanup. Install/run now safe-off before their terminal writes; restore
+continues exact A/C app images and final safe-off even if checkpoint persistence
+fails. Such runs are marked FAIL and not analyzed. The full host suite passes
+777 tests, including 36 focused v2 tests, with compileall/CLI checks passing.
+As of this entry the v2 plan is NOT-FROZEN and NOT-RUN; the 04:46 A/B/C all-off
+state is the last recorded physical state. Commit/hosted software checks, fresh
+status-only preflight, a separately committed/hosted plan and final
+restoration/off checks remain gates to physical execution.

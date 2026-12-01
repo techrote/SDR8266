@@ -178,3 +178,114 @@ The historical 16-row attempt plans and receipts, their implementation notes,
 and the Attempt 3 disposition are linked from
 [`docs/RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md) and
 [`research/rawburst019-ready-go-20261201.md`](../../research/rawburst019-ready-go-20261201.md).
+
+## Centered matched Board A/C replication — v2
+
+This is the next experiment after the completed single-Board-C screen. It asks
+whether the centered commanded-source-state code-domain result reproduces on
+both Boards A and C with the same RAW32 0.1.9 / 80 MHz / 115200 receiver image.
+Board B remains TX 0.1.18 at requested offset 0. The fixed schedule contains
+two adjacent source-off/active pairs per receiver, one active-first and one
+off-first per board, and no more than four 30 ms channel-1 windows. Each
+receiver is judged separately: both source-off mean-removed RMS values must be
+strictly above 0.001 and both active/off ratios must be at least 3. Overall
+replication passes only if A and C each pass. A control-floor miss is
+INCONCLUSIVE for that pair; it is never pooled with the other receiver.
+
+The scientific claim is limited to the fixed receiver profiles, commanded
+Board B state, lower-20 signed code-domain RMS and the stated two-pair screen.
+The off control is firmware radio-off status, not a measurement of ambient RF.
+Source gate/status readbacks do not independently measure RF output or prove
+exact RF/capture overlap. This experiment does not calibrate frequency, sample
+rate or amplitude and does not establish generic complex-I/Q semantics or
+population-level repeatability. The schedule, fixed threshold and interpretation
+must be frozen before installation; do not add rows or revise gates after seeing
+capture data.
+
+After the v2 code commit has passed hosted qualification, positively reidentify
+the three ESP8266 boards from current USB enumeration and their frozen hardware
+fingerprints. Use the status-only tool to collect fresh A/B/C profiles. It
+requires Board A rawburst 0.1.3 / 80 MHz / 115200, Board B TX 0.1.18 stopped,
+and Board C rawburst 0.1.5 / 160 MHz / 460800. It ends with all three boards
+radio-off. Port names are live locators; do not assign board ownership from a
+COM number alone.
+
+Example PowerShell sequence from the repository root (replace the three port
+variables with the freshly identified CH340 locators):
+
+```powershell
+$preflightDir = "evidence\physical\rawburst-0.1.9-acqdiag-v2-20261201\preflight-<UTC-stamp>"
+.venv\Scripts\python.exe tools\prepare_raw32_preflight.py `
+  --board-a-port $boardA --board-b-port $boardB --board-c-port $boardC `
+  --output-dir $preflightDir
+
+$collectionPath = Join-Path $preflightDir "collection.json"
+$collection = Get-Content $collectionPath -Raw | ConvertFrom-Json
+$stamp = [DateTimeOffset]::Parse($collection.created_utc).UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'")
+$collectionHash = (Get-FileHash $collectionPath -Algorithm SHA256).Hash.Substring(0, 10)
+$runRoot = "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-$stamp-$collectionHash"
+$plan = "$runRoot/preregistration.json"
+.venv\Scripts\python.exe tools\preregister_rawburst019_acqdiag_v2.py `
+  --preflight-dir $preflightDir --output $plan
+```
+
+Commit and push the generated plan, then wait for its hosted checks to pass
+before installing either receiver. The preflight must still be within 30
+minutes and all frozen source/build hashes must match. The install and run paths
+are fixed in the plan; the runner rechecks live USB fingerprints and installed
+profiles before any capture. Board A/C flash operations are exact app-image
+writes with full image-length readback. Board A restores from the exact 0.1.3
+image and Board C from the exact 0.1.5 image; this is not a full-flash restore.
+
+```powershell
+$frozen = Get-Content $plan -Raw | ConvertFrom-Json
+$installation = $frozen.outputs.installation_checkpoint
+$runOrder = $frozen.outputs.run_order
+$analysis = $frozen.outputs.analysis
+$verification = $frozen.outputs.independent_verification
+$restoration = $frozen.outputs.restoration_checkpoint
+
+.venv\Scripts\python.exe tools\install_rawburst019_acqdiag_v2.py `
+  --preregistration $plan --output $installation
+
+.venv\Scripts\python.exe tools\run_rawburst019_acqdiag_v2.py `
+  --preregistration $plan --installation-checkpoint $installation `
+  --output-dir (Split-Path $runOrder)
+
+.venv\Scripts\python.exe tools\restore_rawburst019_acqdiag_v2.py `
+  --preregistration $plan --installation-checkpoint $installation `
+  --run-order $runOrder --output $restoration
+```
+
+Restoration is mandatory after a run PASS, FAIL, or interruption. If no
+run-order file was created, omit only `--run-order`; restore from the frozen
+plan and installation checkpoint. Analyze only after a complete 8/8 run,
+restoration PASS and final A/B/C radio-off PASS:
+
+```powershell
+.venv\Scripts\python.exe tools\analyze_rawburst019_acqdiag_v2.py `
+  --preregistration $plan --installation-checkpoint $installation `
+  --run-order $runOrder --restoration $restoration --output $analysis
+
+.venv\Scripts\python.exe tools\verify_rawburst019_acqdiag_v2.py `
+  --run-order $runOrder --analysis $analysis --preregistration $plan `
+  --installation-checkpoint $installation --restoration $restoration `
+  --output $verification
+```
+
+Each tool runs final A/B/C safe-off before its final receipt write. The
+restoration tool continues exact A/C image restores and final safe-off after a
+checkpoint write error, reports the persistence failures, and exits with a
+non-PASS result. If the evidence volume fails during capture, do not resume or
+repeat the TX schedule. Use the frozen plan and existing installation
+checkpoint to run the restoration command immediately; the runner's 30 ms
+firmware timeout is only a backstop. After storage is available, collect fresh
+status-only A/B/C receipts to document the restored profiles and off state.
+An incomplete run is not eligible for scientific analysis.
+
+If installation fails after the initial installation checkpoint was written,
+inspect that checkpoint and restore immediately with the same restoration
+command, omitting `--run-order` because acquisition has not started. A
+checkpoint write failure before any flash command means no installation was
+attempted; in that case, use the status-only preflight tool to confirm the
+profiles and radio-off state.

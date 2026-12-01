@@ -26,32 +26,41 @@ and passed independent verification. The detailed
 preregistration, six raw captures, analysis, independent integrity check,
 failed restoration and verified recovery. All boards ended radio off.
 
-## RAW32 0.1.9 Attempt 3 and current acquisition diagnostic — 2026-12-01
+## RAW32 0.1.9 continuation — 2026-12-01
 
-Attempt 3 is **FAIL / NOT-ANALYZED** as a schedule: one C/B1 bounded-active
-record passed strict RAW32 replay and all capture/source-stop gates, then a
-host predicate rejected the correct active source-off marker and accepted
-0/16 rows. Exact A/C image restoration/profile checks and final A/B/C radio-off
-checks passed. The retained record decodes to a constant lower-20 complex code;
-its zero mean-removed Hann AC spectrum does not establish RF absence or explain
-the code. The [immutable result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md)
-and [spectrum report](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json)
-separate integrity, source state and description.
+Attempt 3 of the earlier READY/GO workflow remains **FAIL / NOT-ANALYZED** as
+a schedule: one C/B1 bounded-active record passed strict replay and source-stop
+gates, then a host predicate rejected its valid active marker and accepted
+0/16 rows. Exact A/C image restoration and final A/B/C radio-off checks passed.
+Its constant lower-20 code record does not establish RF absence. Preserve the
+[immutable result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md)
+and [spectrum report](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json).
 
-The current replacement is an eight-capture, single-Board-C diagnostic at
-requested RX offsets 0/+12 with adjacent, counterbalanced bounded-active and
-source-off pairs. The +12 setting is exploratory, not a validated positive
-control; its active-content consistency screen is separate, and each offset's
-paired result stands on its own. Final attempt-03 plan
-[`preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json)
-is **NOT-RUN**, SHA-256
-`D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`. The
-03:46 UTC status-only A/B/C preflight passed and is bound to that plan. The
-full repository suite passes **736 tests**; `compileall`, `git diff --check`
-and exact offline plan validation pass. These are host-only checks, not target
-execution or physical qualification. Current source/evidence changes await
-commit and hosted CI. See the [diagnostic design and tools](../specimens/rawburst019/README.md)
-and [dated research record](../research/rawburst019-ready-go-20261201.md).
+The corrected single-Board-C acquisition diagnostic later completed 8/8 on
+the separate `rawburst-0.1.9-acqdiag-20261201/attempt-03/` path. Acquisition
+integrity, four bounded 30 ms source windows, protocol rejection probes, exact
+C 0.1.5 app-image restoration and final A/B/C radio-off checks passed. Its two
+centered active/off ratios were 8.1108 and 52.6146; exploratory RX +12 ratios
+were 102.7373 and 152.0727. Independent standard-library replay reproduced
+all metrics exactly. This remains one-receiver, two-pair code-domain evidence;
+it does not establish calibrated RF output, sample rate, exact overlap or
+generic complex-I/Q semantics. See the
+[physical report](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
+[dated research record](../research/rawburst019-ready-go-20261201.md), and
+[specimen workflow](../specimens/rawburst019/README.md).
+
+The current follow-up is the matched Board A/C v2 implementation. It freezes
+eight centered captures under the same RAW32 0.1.9 / 80 MHz / 115200 receiver
+profile, with two adjacent counterbalanced source-off/active pairs per board,
+four maximum 30 ms windows and separate per-receiver RMS gates. At 05:48 UTC
+the v2 plan is **NOT-FROZEN / NOT-RUN** and no new device query has occurred
+since the 04:46 restored/off checks. The repository suite passes **777 tests**,
+including 36 focused v2 tests; compileall and CLI checks pass. These are
+host-side results only. Code/docs are not yet committed or hosted-qualified.
+The next gates are commit/push and hosted qualification, then a fresh status-only
+A/B/C preflight, a new immutable plan, its hosted qualification, and only then
+the authorized physical batch. S3 and Pico/ESP8285 endpoints remain outside
+this continuation.
 
 ## Specific tests
 For serial: deterministic bytes and checksum, throughput, drops, reconnect and framing corruption. For I/Q: synthetic known tone and sign/order test, sample cadence and gap evidence, PSD/noise/DC/image estimates, distinguish calibrated from relative values. For DSP: independent analytic/oracle fixtures, frequency/phase conventions, error/quality/latency metrics and negative cases. For audio: WAV rate/format, waveform alignment, fidelity, duration, gaps and conservative playback levels. For links: independent frame identity and conditional-vs-whole-stream error semantics. Owner authorization permits bounded custom experiments only at low power in the 2.4 GHz ISM band; use a tested fail-closed controller. A peer ESP8266 may provide functional detection/relative comparison for those tests. Calibrated EIRP, spectral-mask or regulatory-compliance claims require independent calibrated RF measurement and remain NOT-RUN until supplied.

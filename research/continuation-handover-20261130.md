@@ -980,3 +980,60 @@ versioned multi-receiver schema/tool path, fresh status-only identity checks,
 new preregistration/evidence paths, exact A 0.1.3 and C 0.1.5 app-image
 restores, and final all-board off verification. Existing ESP8266 authorization
 applies; all S3/Pico/ESP8285 interfaces remain closed.
+
+## Active continuation — matched A/C v2 implementation — 2026-12-01 05:48 UTC
+
+**Current mission:** implement and run the centered-only matched Board A/C
+replication described above. The v2 software is implemented locally; its plan
+is still **NOT-FROZEN / NOT-RUN**. Do not reuse the 03:46 single-board
+preflight, the prior attempt-03 plan, or its evidence directory.
+
+**Protocol frozen in software:** Boards A and C will use identical RAW32 0.1.9
+/ 80 MHz / 115200 settings. Board B remains TX 0.1.18 at requested offset 0.
+Each receiver gets two adjacent source-off/active pairs, one active-first and
+one off-first, in schedule A-P1, C-P1, C-P2, A-P2. The eight-capture run allows
+at most four 30 ms channel-1 windows. Per receiver, both source-off
+mean-removed RMS values must be above 0.001 and both active/off ratios must be
+at least 3. A receiver control-floor miss is **INCONCLUSIVE** for that pair;
+cross-receiver PASS requires both A and C to pass. The method measures
+commanded-source-state association in lower-20 sample-code RMS, not calibrated
+RF detection, output, sample rate, exact overlap or generic complex-I/Q
+behavior.
+
+**Device state / scope:** last physical closeout at 04:46 UTC restored Board C
+to exact rawburst 0.1.5 / 160 MHz / 460800 baud app image; Board A remained
+rawburst 0.1.3 / 80 MHz / 115200; Board B remained TX 0.1.18 stopped. All three
+radios were verified off. No fresh device query has occurred for v2. Reidentify
+the three ESP8266 boards and collect new status-only A/B/C receipts after
+hosted software qualification. Do not open or operate any S3 or Pico/ESP8285
+endpoint.
+
+**Implementation:** preregistration validates a <=30-minute v2-path preflight,
+durable USB fingerprints, baseline profiles, exact A/C restore images, target
+image/map/build receipts, output confinement and all code hashes. Separate
+install/run/analyze/restore tools bind receipts and stop on first row failure;
+the standard-library verifier independently decodes RAW32 lower-20 signed
+fields, checks payload/CRC/READY/END/guard and TX stop evidence, and recomputes
+the pair and receiver results without pooling. The runner distinguishes
+attempted active rows from accepted source-start/gate/stop/post-capture-off
+receipts. A methods audit found checkpoint writes could block final safe-off;
+install/run now safe-off before the terminal checkpoint, and restore continues
+exact A/C image restores and final safe-off across checkpoint-write failures
+while reporting a non-PASS evidence result.
+
+**Local verification:** 36 focused v2 tests passed. The full suite passed 777
+tests in 63.181 s; compileall, selected CLI help and the fail-closed mocked
+workflow checks passed. These are host-only results. Current files are
+uncommitted and no hosted checks for this batch have run.
+
+**Next executable sequence:** stage/review and commit the complete v2 software
+and recovery documentation; push `campaign/initial-implementation`; wait for
+full and RAW32 hosted jobs. If both pass, reidentify A/B/C, run
+`tools/prepare_raw32_preflight.py` into a new v2 evidence path, generate the
+unique plan with `tools/preregister_rawburst019_acqdiag_v2.py`, validate and
+commit/push it, then wait for hosted plan checks. Only then install the target
+on A/C and run the eight frozen rows once. Regardless of run PASS/FAIL or
+interrupt, use the v2 restorer on exact A 0.1.3 and C 0.1.5 images, then verify
+all three radios off before analysis. Never retry a capture row. After analysis
+and independent verification, update ROADMAP, RX report, Evidence index, this
+handover, issue #1 and PR #16; keep PR #16 Draft/HOLD and do not merge.

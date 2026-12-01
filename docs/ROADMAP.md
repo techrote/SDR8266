@@ -12,27 +12,33 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
 | M4 | #8 COMPARE | Compare retained WiDAC/S3 evidence and curate specimens; new cross-family physical operation is outside this continuation | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons belong to a separate campaign |
 
-## Current continuation status — 2026-12-01 04:58 UTC
+## Current continuation status — 2026-12-01 05:48 UTC
 
-The first corrected RAW32 0.1.9 acquisition diagnostic completed 8/8 on Board
-C. Both the centered and exploratory +12 commanded-source-state code-domain
-active/off screens passed at two pairs each; acquisition integrity, source
-stop checks, exact C app-image restoration and A/B/C radio-off checks passed.
-An independent verifier binds and reproduces the complete receipt chain. Its
-strict JSON parser rejects non-finite values, including exponent overflow,
-and the TX admission gate requires integer microsecond margins at the frozen
-10,000 us floor. The full suite passes 741 tests; compileall and diff checks
-pass. This is a one-receiver screen with no calibrated RF or sample-clock
-result. Closeout commit [`45cb341`](https://github.com/techrote/SDR8266/commit/45cb3418b3b8c6f0232f3f9e2be7f9babd2928df)
-passes all six hosted push/PR qualification runs: [full push](https://github.com/techrote/SDR8266/actions/runs/46579858947),
-[full PR](https://github.com/techrote/SDR8266/actions/runs/46579866040),
-[0.1.9 push](https://github.com/techrote/SDR8266/actions/runs/46579858751),
-[0.1.9 PR](https://github.com/techrote/SDR8266/actions/runs/46579865934),
-[0.1.8 push](https://github.com/techrote/SDR8266/actions/runs/46579858977), and
-[0.1.8 PR](https://github.com/techrote/SDR8266/actions/runs/46579865912).
-PR #16 remains open and Draft/HOLD. The next candidate is a centered-only
-Board A/C replication under matched 0.1.9 receiver settings. See the [physical closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
-[run receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
+The corrected Board C RAW32 0.1.9 diagnostic closed at 8/8 with all capture,
+source-stop, restoration and final A/B/C radio-off gates passing. Its independent
+verifier reproduces the code-domain metrics exactly. It is one receiver and two
+pairs, with no calibrated RF/sample-clock result. The closeout commit
+[`45cb341`](https://github.com/techrote/SDR8266/commit/45cb3418b3b8c6f0232f3f9e2be7f9babd2928df)
+passed all six hosted checks recorded below.
+
+The next batch is the matched centered A/C v2 workflow: eight captures, two
+adjacent counterbalanced source-off/active pairs per receiver, and at most four
+30 ms Board B source windows. Analysis gates each receiver independently and
+requires both to pass for replication. The executable preregistration,
+installation, run, analysis, restoration and independent verification tools
+are implemented locally, including a safer final safe-off/checkpoint order.
+**The plan is NOT-FROZEN / NOT-RUN.** The full local suite passes 777 tests,
+including 36 focused v2 tests; compileall and CLI checks pass. No fresh device
+query has occurred since the 04:46 physical closeout. The last recorded profiles
+were A/0.1.3, B/TX 0.1.18 and C/0.1.5, all radio-off after exact C app-image
+restoration. No A/C v2 flash or source event has occurred.
+
+Next: commit and push the software batch, wait for hosted qualification, then
+collect a fresh status-only A/B/C identity/profile/off preflight and freeze a
+new plan. Commit and qualify that plan before installation or TX. PR #16 remains
+open Draft/HOLD. No S3/Pico/ESP8285 device is part of this batch. See the [physical
+closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
+[completed run](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
 [independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json),
 and [active continuation record](../research/continuation-handover-20261130.md).
 

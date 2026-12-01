@@ -1522,3 +1522,42 @@ and final A/B/C status checks verify all radios off. This is an app-image
 restore, not a full-flash restore. No S3, Pico/ESP8285 or unassigned endpoint
 was operated. Keep this attempt's plan and outputs immutable; a replication
 must use a new preregistration and new output directory.
+
+## Matched Board A/C centered replication — v2 implementation, 2026-12-01
+
+This follow-up addresses the remaining receiver-reproducibility gap: the
+completed centered 0.1.9 screen above used only Board C. Historical 0.1.8
+active/off ratios are post-hoc because their registered upper-bit prefill gate
+failed; the earlier A/C phase-slope experiment used different firmware and
+settings and was inconclusive. Neither is treated as confirmation for this
+protocol.
+
+The v2 tools and tests now implement an eight-capture centered-only screen.
+Boards A and C use the same RAW32 0.1.9 / 80 MHz / 115200 image; Board B stays
+on TX 0.1.18 at requested offset 0. Each receiver gets two adjacent
+source-off/active pairs, one active-first and one off-first, in fixed A-P1,
+C-P1, C-P2, A-P2 order. The run allows at most four 30 ms channel-1 source
+windows. Each receiver passes only if both source-off controls exceed 0.001
+mean-removed RMS and both active/off ratios reach 3.0. A low control floor
+makes that pair inconclusive; cross-board PASS requires both receivers to
+pass independently.
+
+The primary analysis and independent verifier keep acquisition integrity,
+source-state validation and code-domain contrast separate. The verifier
+independently decodes signed lower-20 fields and replays payload CRC,
+prefill/token/lease, buffer guard and source stop checks. A methods review
+found that a receipt-write failure could skip final safe-off. The v2 install
+and run tools now issue safe-off before their terminal checkpoint; restoration
+continues exact A/C image writes and final A/B/C safe-off after checkpoint
+write failures, while marking evidence persistence failure as **FAIL**.
+
+At 05:48 UTC the v2 plan is **NOT-FROZEN / NOT-RUN**. The latest recorded
+physical state is still the prior 04:46 closeout: A/0.1.3, B/TX 0.1.18 and
+C/0.1.5, all radio-off after C's exact app-image restore. No fresh v2 preflight,
+flash, capture or source event has occurred. Local qualification is 36 focused
+v2 tests plus 777 full-suite tests, with compileall and CLI checks passing.
+These are host results, not physical qualification. A fresh status-only A/B/C
+preflight, software commit/hosted qualification, separately committed/hosted
+plan, exact A/C restoration, and final all-board radio-off verification remain
+required before interpreting the screen. The [specimen workflow](../specimens/rawburst019/README.md)
+contains commands and the storage-failure recovery path.
