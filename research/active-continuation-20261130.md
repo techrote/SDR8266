@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 20:49 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 21:01 UTC
 
 ## Current active batch — row-timed bounded-source screen
 
@@ -32,7 +32,7 @@ ppm and -450 ppm device/host slopes across uint32 wrap. A separate legal-bound
 counterexample shows the fourth pulse can have no definitely-on row at the
 maximum map/edge bounds; a deterministic test preserves that case and the
 post-run inconclusive outcome. This is modeled timing, not a physical result.
-The full repository suite passes **1,071 tests** on the current worktree, and
+The full repository suite passed **1,071 tests** on the preceding worktree, and
 the focused row-timing/clock/receipt suite passes **31 tests**. All 15 target
 builds and complete firmware receipt collection pass locally. Hosted
 qualification on `5bf75f8` and the subsequent `9272e71` head passes all 12
@@ -44,9 +44,22 @@ The consumer now requires the aggregate flag and verifies each A/B/C safe-off
 result, radio-off flag, port and USB identity against its selected device.
 Four focused regression cases accept the producer-shaped collection and reject
 a mismatched identity, mismatched port and stale collection. The actual 20:40
-collection now passes this contract. The full current suite passes 1,071 tests;
-hosted qualification of this correction is pending before plan freeze and any
-physical run.
+collection passes this contract. A second consumer in
+`run_raw32_pulse_envelope.py` had the same obsolete `.all_off` assumption; it
+now checks the aggregate plus each Board A/B/C safe-off result, radio-off state,
+alias, port and identity against the frozen plan. Three runner regressions
+cover producer-shaped acceptance, identity mismatch and a false aggregate.
+The runner suite passes 9 tests and preregistration suite 4 tests. The full
+repository suite passes **1,074 tests**; compileall, runner CLI help and diff
+checks pass.
+
+All 12 hosted checks pass on `c68332d`, which contains the preregistration fix
+but predates the runner correction. They do not qualify the current runner
+source. The correction needs its own commit and all hosted checks before plan
+freeze or physical execution. The 20:40:55 UTC preflight is fresh until
+21:10:55 UTC; refresh all-board identity/safe-off and freeze a new plan if it
+expires before the run. No target image has been flashed; no capture or
+controlled TX event has occurred.
 
 Target artifacts: [BANK32-0.1.1 build receipt](../evidence/build/rawburst-bank-runtime-0.1.1-20261201.json)
 and [map receipt](../evidence/build/rawburst-bank-runtime-0.1.1-map-20261201.json);
@@ -65,8 +78,9 @@ hashes, clocks, experiment gates, and stop/restore procedure are pinned in the
 method note. The original 1,062-test qualification was local only; hosted
 qualification on `204af71` had two firmware receipt failures and the remaining
 checks passed. Commit `5bf75f8` fixes the workflow and coverage policy and passes
-all hosted jobs. Push the current legal-counterexample commit and wait for
-every hosted check on the current correction commit. Only then run a fresh
+all hosted jobs. Commit `c68332d` fixes preregistration's safe-off schema
+binding and passes all 12 hosted checks; the run-time consumer fix is the next
+commit and still needs exact-head hosted qualification. Then run a fresh
 all-board status-only preflight if required and freeze the schema-v3 NOT-RUN plan,
 execute the one-shot experiment, independently replay raw evidence, and record
 physical disposition, restoration and final all-board radio-off states.

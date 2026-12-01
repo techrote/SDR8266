@@ -114,6 +114,40 @@ def _utc_age(created_utc: str) -> float:
     return max(0.0, age)
 
 
+def _verify_preflight_collection(plan: dict[str, Any], collection_path: Path) -> float:
+    collection = _read_json(collection_path)
+    safe_off = collection.get("preflight_safe_off", {})
+    if (collection.get("schema") != "sdr8266-raw32-preflight-collection/1" or
+            collection.get("result") != "PASS" or
+            collection.get("preflight_profiles_passed") is not True or
+            collection.get("all_devices_radio_off_verified") is not True or
+            not isinstance(safe_off, dict) or set(safe_off) != set("ABC")):
+        raise ValueError("preflight collection did not pass A/B/C all-board safe-off")
+
+    ports = collection.get("selected_ports", {})
+    identities = collection.get("usb_identity_sha256_by_alias", {})
+    boards = plan.get("boards", {})
+    if (not isinstance(ports, dict) or set(ports) != set("ABC") or
+            not isinstance(identities, dict) or set(identities) != set("ABC") or
+            not isinstance(boards, dict) or set(boards) != set("ABC")):
+        raise ValueError("preflight collection does not bind all three planned boards")
+    for alias in "ABC":
+        board = boards[alias]
+        receipt = safe_off[alias]
+        expected_identity = str(board.get("usb_identity_sha256", "")).upper()
+        port = board.get("port_at_preflight")
+        if (not isinstance(receipt, dict) or
+                receipt.get("device_alias") != f"Board {alias}" or
+                receipt.get("result") != "PASS" or
+                receipt.get("radio_off_verified") is not True or
+                port is None or ports[alias] != port or
+                str(identities[alias]).upper() != expected_identity or
+                receipt.get("port") != port or
+                str(receipt.get("usb_identity_sha256", "")).upper() != expected_identity):
+            raise ValueError(f"Board {alias} final safe-off receipt differs from its frozen identity")
+    return _utc_age(str(collection.get("created_utc", "")))
+
+
 def verify_plan(plan_path: Path) -> tuple[dict[str, Any], str]:
     plan_path = _path(plan_path, "preregistration")
     plan = _read_json(plan_path)
@@ -156,10 +190,7 @@ def verify_plan(plan_path: Path) -> tuple[dict[str, Any], str]:
     collection_path = _path(collection_binding.get("file", ""), "preflight collection")
     if not collection_path.is_file() or _sha256(collection_path) != collection_binding.get("sha256"):
         raise ValueError("preflight collection changed after plan freeze")
-    collection = _read_json(collection_path)
-    preflight_age = _utc_age(str(collection.get("created_utc", "")))
-    if collection.get("result") != "PASS" or collection.get("preflight_safe_off", {}).get("all_off") is not True:
-        raise ValueError("preflight collection did not pass all-board safe-off")
+    preflight_age = _verify_preflight_collection(plan, collection_path)
     for alias in "ABC":
         binding = plan["preflight_receipts"].get("boards", {}).get(alias, {})
         receipt_path = _path(binding.get("file", ""), f"Board {alias} preflight")

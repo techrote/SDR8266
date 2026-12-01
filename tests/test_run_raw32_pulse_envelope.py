@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,7 +14,59 @@ sys.path.insert(0, str(ROOT / "tools"))
 import run_raw32_pulse_envelope as runner  # noqa: E402
 
 
+def _preflight_binding_fixture() -> tuple[dict, dict]:
+    ports = {"A": "COM21", "B": "COM24", "C": "COM12"}
+    identities = {alias: f"{index:064X}" for index, alias in enumerate("ABC", 1)}
+    collection = {
+        "schema": "sdr8266-raw32-preflight-collection/1",
+        "result": "PASS",
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "preflight_profiles_passed": True,
+        "all_devices_radio_off_verified": True,
+        "selected_ports": ports,
+        "usb_identity_sha256_by_alias": identities,
+        "preflight_safe_off": {
+            alias: {"device_alias": f"Board {alias}", "result": "PASS",
+                    "radio_off_verified": True, "port": ports[alias],
+                    "usb_identity_sha256": identities[alias]}
+            for alias in "ABC"
+        },
+    }
+    plan = {"boards": {alias: {"port_at_preflight": ports[alias],
+                                "usb_identity_sha256": identities[alias]}
+                        for alias in "ABC"}}
+    return collection, plan
+
+
 class PulseEnvelopeRestorationTests(unittest.TestCase):
+    def test_runner_accepts_producer_shaped_preflight_safe_off(self) -> None:
+        collection, plan = _preflight_binding_fixture()
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            collection_path = Path(temporary) / "collection.json"
+            collection_path.write_text(json.dumps(collection), encoding="utf-8")
+            age = runner._verify_preflight_collection(plan, collection_path)
+
+        self.assertGreaterEqual(age, 0)
+        self.assertLess(age, 2)
+
+    def test_runner_rejects_mismatched_per_board_safe_off_identity(self) -> None:
+        collection, plan = _preflight_binding_fixture()
+        collection["preflight_safe_off"]["C"]["usb_identity_sha256"] = "F" * 64
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            collection_path = Path(temporary) / "collection.json"
+            collection_path.write_text(json.dumps(collection), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Board C final safe-off receipt"):
+                runner._verify_preflight_collection(plan, collection_path)
+
+    def test_runner_rejects_false_collection_radio_off_aggregate(self) -> None:
+        collection, plan = _preflight_binding_fixture()
+        collection["all_devices_radio_off_verified"] = False
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            collection_path = Path(temporary) / "collection.json"
+            collection_path.write_text(json.dumps(collection), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "A/B/C all-board safe-off"):
+                runner._verify_preflight_collection(plan, collection_path)
+
     def test_runner_rejects_unfrozen_coverage_failure_policy(self) -> None:
         seed = runner.DEFAULT_SCHEDULE_SEED
         plan = {

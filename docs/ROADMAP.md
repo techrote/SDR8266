@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active row-timed screen — preregistration contract fix — 2026-12-01 20:49 UTC
+## Active row-timed screen — freeze and runner contract fixes — 2026-12-01 21:01 UTC
 
 The 24-bank A/C row-timed bounded-source implementation is **NOT-RUN**. No
 target image from this batch has been flashed or transmitted. The [20:40 UTC
@@ -26,17 +26,22 @@ fourth pulse can lack a fully classifiable row when the clock and edge
 envelopes reach their registered maxima; this is a modeled timing outcome, not
 a physical observation, and is now covered by a deterministic test.
 
-Commit `5bf75f8` and later head `9272e71` pass all 12 hosted checks. A local
-freeze attempt found that the preregistration expected
-`preflight_safe_off.all_off`, a field the actual preflight producer does not
-write. The consumer now checks the emitted aggregate
-`all_devices_radio_off_verified` flag plus each A/B/C final safe-off result,
-radio state, port and USB identity. Four regression cases cover acceptance,
-identity mismatch, port mismatch and stale collections. The 20:40 UTC receipt
-now passes the fixed contract. The full suite passes **1,071 tests**;
-compileall, CLI help and `git diff --check` pass. Hosted checks for the schema
-correction are pending. Then refresh preflight if needed, freeze the plan and
-execute only the fixed one-shot screen. PR #16 remains Draft/HOLD; no merge.
+Commit `5bf75f8`, `9272e71` and `c68332d` each pass all 12 hosted checks. A
+local freeze attempt found that the preregistration expected
+`preflight_safe_off.all_off`, a field the producer does not write. The freeze
+tool now checks `all_devices_radio_off_verified` and each A/B/C safe-off result,
+radio state, port and USB identity. Four regression cases cover producer-shape
+acceptance, identity mismatch, port mismatch and stale collections. A second
+consumer in the runner had the same obsolete `.all_off` check; a read-only
+safety audit found it before any physical run. The runner now binds the
+aggregate and each board's safe-off alias, radio state, port and identity to
+the frozen plan. Three regression cases cover producer-shape acceptance,
+identity mismatch and a false aggregate. The runner suite passes 9 tests and
+the preregistration suite 4 tests; the full suite passes **1,074 tests**.
+Compileall, CLI help and diff checks pass. The 12 checks on `c68332d` predate
+the runner correction; the new commit needs exact-head hosted qualification.
+Refresh the 20:40:55 UTC preflight if it expires before the run, then freeze a
+new plan and execute the one-shot screen. PR #16 remains Draft/HOLD; no merge.
 
 ## Superseded continuation snapshot — 2026-12-01 17:01 UTC
 
