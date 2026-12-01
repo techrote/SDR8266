@@ -1,0 +1,1063 @@
+{
+  "schema": "sdr-renaissance-esp8266-v8-review-v1",
+  "claim_class": "DERIVED-POSTHOC",
+  "execution": "Independent raw-byte calculation in V8; Python CLI supplied for hosted replay.",
+  "source_revisions": {
+    "historical_pll": "5d02da6c50889f3b7b7aa23c9603528d5865594e",
+    "latest_esp8266": "ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0"
+  },
+  "raw32": {
+    "classification": "DERIVED / POST-HOC; no prospective physical decoder qualification",
+    "rows": [
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-01-C-5AA-bounded-active.raw32",
+        "blob_sha": "d70b4f10a270ede48c4996c417585d024ea703a2",
+        "sha256": "6fa6e0c400bb0ef0d8e06cbd53f1cb2d65aecef8f8cd851598d7353431f00b7f",
+        "sequence": 1,
+        "board": "C",
+        "block": 1,
+        "prefill": "0x5AA",
+        "pair": "B1-C-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5864545892886165,
+        "slope": 0,
+        "coherence": 0.999769423619027,
+        "centered_rms": 0.30929669363899226,
+        "dc_i": 0.498046875,
+        "dc_q": -0.014623641967773438
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-02-C-5AA-source-off.raw32",
+        "blob_sha": "e65976827a7ccd19a3270a5b34a65c6709070c46",
+        "sha256": "5fd6ec0eeb6dbb0e14b45eb7d19736e7c751cf3b623dac059fd498da46fd61d4",
+        "sequence": 2,
+        "board": "C",
+        "block": 1,
+        "prefill": "0x5AA",
+        "pair": "B1-C-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.00693172375889012,
+        "slope": -0.007244946436630674,
+        "coherence": 0.5116000689854563,
+        "centered_rms": 0.0037135120275657843,
+        "dc_i": -0.0008325576782226562,
+        "dc_q": -0.005793571472167969
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-03-C-A55-source-off.raw32",
+        "blob_sha": "4df85e1ec266fb6bc7447637f47dc93d37e05013",
+        "sha256": "9d147a0f2a7f7eacd8ef34c8c65b73a8d2e71adb7f9d6c7a3cf4f41e7ed97d5b",
+        "sequence": 3,
+        "board": "C",
+        "block": 1,
+        "prefill": "0xA55",
+        "pair": "B1-C-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.010146532545076345,
+        "slope": 0.10907711921381694,
+        "coherence": 0.6812047830897734,
+        "centered_rms": 0.007195952445609698,
+        "dc_i": -0.0006885528564453125,
+        "dc_q": -0.0071201324462890625
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-04-C-A55-bounded-active.raw32",
+        "blob_sha": "123a041df5d32b04721889ed33f04c68fc1bbb4b",
+        "sha256": "2593ccdf3b6be17921eb8fa2b76341a528961f279046e4973fb1b4399b4e6d94",
+        "sequence": 4,
+        "board": "C",
+        "block": 1,
+        "prefill": "0xA55",
+        "pair": "B1-C-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5905697835235307,
+        "slope": 0.000011802885881953115,
+        "coherence": 0.9996300732321244,
+        "centered_rms": 0.22199972376680194,
+        "dc_i": 0.4979524612426758,
+        "dc_q": -0.2270069122314453
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-05-A-A55-bounded-active.raw32",
+        "blob_sha": "412f196bddb7c38dd6f1f1e1d055121dfca216fa",
+        "sha256": "e5f0010a9aa9776d62ce0adefef5e111388cba085fac4c0ccbe941f7d760b69b",
+        "sequence": 5,
+        "board": "A",
+        "block": 1,
+        "prefill": "0xA55",
+        "pair": "B1-A-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6272029022640626,
+        "slope": 0.00013870463105030705,
+        "coherence": 0.9997703115706346,
+        "centered_rms": 0.4445101586840847,
+        "dc_i": 0.27025318145751953,
+        "dc_q": -0.35036754608154297
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-06-A-A55-source-off.raw32",
+        "blob_sha": "3819567f3d6d9cd1a4bd879efa420a252f948dc8",
+        "sha256": "fe3dfbd982b4104a9bd058c5903de8604053b0e7e58808b73e088b0cf1c43948",
+        "sequence": 6,
+        "board": "A",
+        "block": 1,
+        "prefill": "0xA55",
+        "pair": "B1-A-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.005895029308595672,
+        "slope": -0.04008426722837339,
+        "coherence": 0.5147767720098981,
+        "centered_rms": 0.004663450537496997,
+        "dc_i": -0.0034284591674804688,
+        "dc_q": -0.001117706298828125
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-07-A-5AA-source-off.raw32",
+        "blob_sha": "31e15fd5f4b3f387bcc2bce607dcf9979d96b225",
+        "sha256": "5c59406ffcfddc12c7fa9d06795c60e9b5b691895e70aa7991f59e1522695149",
+        "sequence": 7,
+        "board": "A",
+        "block": 1,
+        "prefill": "0x5AA",
+        "pair": "B1-A-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.0049738971513377285,
+        "slope": -0.03573275769103021,
+        "coherence": 0.48722137452651104,
+        "centered_rms": 0.004312605099794601,
+        "dc_i": -0.0022296905517578125,
+        "dc_q": -0.0010814666748046875
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-08-A-5AA-bounded-active.raw32",
+        "blob_sha": "2921fb427a11137ab193be6f205b1ef3844f6415",
+        "sha256": "22946061751423c6a2f6fb5ef724edf97c7a506a4b3a2db5630bd375f5b1a888",
+        "sequence": 8,
+        "board": "A",
+        "block": 1,
+        "prefill": "0x5AA",
+        "pair": "B1-A-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6522572011697236,
+        "slope": 0.00009615356807599464,
+        "coherence": 0.9998844187668531,
+        "centered_rms": 0.455506380840478,
+        "dc_i": -0.4667625427246094,
+        "dc_q": 0.009280204772949219
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-09-C-5AA-source-off.raw32",
+        "blob_sha": "a085cd394646f7bea80334f2f3c63e1145688264",
+        "sha256": "d119c00bd39a5a359a531ef340a11728aefe82f788520facd79efcf3834cbc75",
+        "sequence": 9,
+        "board": "C",
+        "block": 2,
+        "prefill": "0x5AA",
+        "pair": "B2-C-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.007632567699493232,
+        "slope": -0.0059194093745862176,
+        "coherence": 0.5281772352903392,
+        "centered_rms": 0.003752892258248631,
+        "dc_i": 0.0015172958374023438,
+        "dc_q": -0.006470680236816406
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-10-C-5AA-bounded-active.raw32",
+        "blob_sha": "1dd84e40aea36b704b0b5122a15091e1a0e53c93",
+        "sha256": "889f8954051779a141f350693485b5187e315b3f212164526c16c43900467413",
+        "sequence": 10,
+        "board": "C",
+        "block": 2,
+        "prefill": "0x5AA",
+        "pair": "B2-C-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5938066656277542,
+        "slope": 0.000021412234453505764,
+        "coherence": 0.9596169521335909,
+        "centered_rms": 0.2693478227969901,
+        "dc_i": -0.46064186096191406,
+        "dc_q": 0.2605133056640625
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-11-A-A55-source-off.raw32",
+        "blob_sha": "9235d790bbebd33cda24ab7fae0f6659557b1276",
+        "sha256": "3f37ea7ebb924aa6ef48b4983707f5196f849e5d8adf4a09b2477f0196faa76a",
+        "sequence": 11,
+        "board": "A",
+        "block": 2,
+        "prefill": "0xA55",
+        "pair": "B2-A-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.013697192048414117,
+        "slope": -0.025307989541593395,
+        "coherence": 0.4827766759603067,
+        "centered_rms": 0.0042790562099497735,
+        "dc_i": -0.0032024383544921875,
+        "dc_q": 0.01261138916015625
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-12-A-A55-bounded-active.raw32",
+        "blob_sha": "baff9ef54bbebcc3625bba4070182e8934063da0",
+        "sha256": "3750a2b4fb93f5a0023ca6f8ac27d309dab55199f808a153baeefa2eef3c67ad",
+        "sequence": 12,
+        "board": "A",
+        "block": 2,
+        "prefill": "0xA55",
+        "pair": "B2-A-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6516076106068692,
+        "slope": 0.00009564736707326352,
+        "coherence": 0.9998423452779789,
+        "centered_rms": 0.44951497395559226,
+        "dc_i": 0.1594247817993164,
+        "dc_q": -0.4439735412597656
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-13-A-5AA-bounded-active.raw32",
+        "blob_sha": "ae5fba7e0fec43323cb06f41c66c8947104c4f5a",
+        "sha256": "e226d0cef3a1aa6117cffcf95ed47702771cee1eaa5e78c11d28dc6bb7f346f6",
+        "sequence": 13,
+        "board": "A",
+        "block": 2,
+        "prefill": "0x5AA",
+        "pair": "B2-A-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6682221980312573,
+        "slope": 0.00006013815709778346,
+        "coherence": 0.9998542169518938,
+        "centered_rms": 0.45331988063793266,
+        "dc_i": -0.12878131866455078,
+        "dc_q": 0.47374820709228516
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-14-A-5AA-source-off.raw32",
+        "blob_sha": "d2987b6dc97d8cddf6d76f037f83a36b48876c6a",
+        "sha256": "4eb0cbc8d1695eab5c7a626db9f6c185a19af05ad972ae3fc8613697cbef2b05",
+        "sequence": 14,
+        "board": "A",
+        "block": 2,
+        "prefill": "0x5AA",
+        "pair": "B2-A-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.007969938825303122,
+        "slope": -0.09208992415190109,
+        "coherence": 0.6220951939567747,
+        "centered_rms": 0.007654582288527862,
+        "dc_i": 0.0021333694458007812,
+        "dc_q": 0.0006132125854492188
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-15-C-A55-bounded-active.raw32",
+        "blob_sha": "e5f6945383a8bf1c239b6ae0ca8fd2c1c1d07ab1",
+        "sha256": "a3cbe346c7f7981e1214a7b92e5244cd19137722ca3bcb9531814bd13174efaf",
+        "sequence": 15,
+        "board": "C",
+        "block": 2,
+        "prefill": "0xA55",
+        "pair": "B2-C-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5963087755250261,
+        "slope": 0.00011648348933483776,
+        "coherence": 0.9993929562836251,
+        "centered_rms": 0.18838736616688134,
+        "dc_i": -0.30860137939453125,
+        "dc_q": -0.4741935729980469
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-16-C-A55-source-off.raw32",
+        "blob_sha": "3c02ae4b811b66e624e4182664b8b95dbc24dc40",
+        "sha256": "a7ad2fca2c98e0377040e44f66d7611643ff2a31f86cbd3584dfd5807491c5fd",
+        "sequence": 16,
+        "board": "C",
+        "block": 2,
+        "prefill": "0xA55",
+        "pair": "B2-C-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.00886429273096889,
+        "slope": -0.02361357606509715,
+        "coherence": 0.6889247577799551,
+        "centered_rms": 0.00462937000796325,
+        "dc_i": 0.0035877227783203125,
+        "dc_q": -0.006653785705566406
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-17-C-A55-source-off.raw32",
+        "blob_sha": "fdb00fd36fa192b1b96584cb3bc8062344556eba",
+        "sha256": "dfc6c4f39480dfa1bcf78654c50f54948a62ccd3fef92e5cb32525c09b0f3568",
+        "sequence": 17,
+        "board": "C",
+        "block": 3,
+        "prefill": "0xA55",
+        "pair": "B3-C-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.007767547983365739,
+        "slope": -0.05259057661439607,
+        "coherence": 0.6789357286828452,
+        "centered_rms": 0.004913843909933654,
+        "dc_i": -0.000370025634765625,
+        "dc_q": -0.00600433349609375
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-18-C-A55-bounded-active.raw32",
+        "blob_sha": "edd03e448c646e737315ede7d53129db707cdf83",
+        "sha256": "89400a03cc1d01262cf2dcef1d494f9e3ecede4a650b2a39ce603d5d7e2cf1c9",
+        "sequence": 18,
+        "board": "C",
+        "block": 3,
+        "prefill": "0xA55",
+        "pair": "B3-C-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5950106316631398,
+        "slope": 0.00003617136220573815,
+        "coherence": 0.9994919324198493,
+        "centered_rms": 0.20214436215105316,
+        "dc_i": -0.4926605224609375,
+        "dc_q": 0.2654447555541992
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-19-A-5AA-source-off.raw32",
+        "blob_sha": "36937e981af14f464989a16e81cae2880aa63056",
+        "sha256": "ba44a868cfd2a119ded3d03c6cd536fc7eee48f3b9988f23ca9b9413a2fc335c",
+        "sequence": 19,
+        "board": "A",
+        "block": 3,
+        "prefill": "0x5AA",
+        "pair": "B3-A-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.004566841111308672,
+        "slope": -0.03511098091464923,
+        "coherence": 0.4929621700217215,
+        "centered_rms": 0.004342914201894472,
+        "dc_i": -0.000469207763671875,
+        "dc_q": -0.0013322830200195312
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-20-A-5AA-bounded-active.raw32",
+        "blob_sha": "7bd7c7a40f029fecec48f85d737f48ee00496b0a",
+        "sha256": "398366c30bc1b20bff254dff7e641ed436bfb13acbebff20cd0944c396e573e9",
+        "sequence": 20,
+        "board": "A",
+        "block": 3,
+        "prefill": "0x5AA",
+        "pair": "B3-A-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6664506995793512,
+        "slope": 0.00004002743353117834,
+        "coherence": 0.9999079054083623,
+        "centered_rms": 0.44586658333872775,
+        "dc_i": 0.013478279113769531,
+        "dc_q": 0.49515438079833984
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-21-A-A55-bounded-active.raw32",
+        "blob_sha": "dc2e50432dd894dcf087d58018ca17de8b429c9a",
+        "sha256": "430a0ab6973dde6f4d0ba1f1a3e4c6e32bc2f4a4cf80c6e64057d8f7676dce4f",
+        "sequence": 21,
+        "board": "A",
+        "block": 3,
+        "prefill": "0xA55",
+        "pair": "B3-A-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6629573756381103,
+        "slope": 0.00008700059439460622,
+        "coherence": 0.9998497725881789,
+        "centered_rms": 0.4632690553086672,
+        "dc_i": -0.14379119873046875,
+        "dc_q": 0.4519052505493164
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-22-A-A55-source-off.raw32",
+        "blob_sha": "73b1c50bc4bd28ebcd3d6f794f52851e049301e4",
+        "sha256": "8052fed77b8545f1761e0ebd08169378938d8c33f8109541ac1de3e6faa0a910",
+        "sequence": 22,
+        "board": "A",
+        "block": 3,
+        "prefill": "0xA55",
+        "pair": "B3-A-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.006818749754544681,
+        "slope": -0.043375392128574074,
+        "coherence": 0.7391305976514498,
+        "centered_rms": 0.0062286955591511015,
+        "dc_i": -0.0026674270629882812,
+        "dc_q": -0.0007638931274414062
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-23-C-5AA-bounded-active.raw32",
+        "blob_sha": "f48645127d358e3c7d2f8dc0733da9a1056e3099",
+        "sha256": "3279bb1d6c7b63f6fcc34a14455ccfddf5e78a4722efdd436aac94b8d15cf72d",
+        "sequence": 23,
+        "board": "C",
+        "block": 3,
+        "prefill": "0x5AA",
+        "pair": "B3-C-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5932511175644858,
+        "slope": 0,
+        "coherence": 0.9997239192272431,
+        "centered_rms": 0.2887774915652805,
+        "dc_i": 0.14319133758544922,
+        "dc_q": -0.498046875
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-24-C-5AA-source-off.raw32",
+        "blob_sha": "63322c7b938eea0d69b42c1c25d2f279378bcf41",
+        "sha256": "a408a46f625f578cfe42c7e6c132f79c6c3d855f2aaa59e56fd749d95dbb3928",
+        "sequence": 24,
+        "board": "C",
+        "block": 3,
+        "prefill": "0x5AA",
+        "pair": "B3-C-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.007888779188249314,
+        "slope": 0.005305071405144935,
+        "coherence": 0.5243234370736456,
+        "centered_rms": 0.0037345597643024583,
+        "dc_i": -0.0013380050659179688,
+        "dc_q": -0.0068187713623046875
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-25-C-A55-bounded-active.raw32",
+        "blob_sha": "1f9568c5640bdba1233f3daa3939f73b384ba208",
+        "sha256": "66b7187f57d496586874c5c710823453ad37599f9ee8ef80a800fbf24f5731bc",
+        "sequence": 25,
+        "board": "C",
+        "block": 4,
+        "prefill": "0xA55",
+        "pair": "B4-C-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.5996779967937118,
+        "slope": 0.000057340469059207996,
+        "coherence": 0.999465549406874,
+        "centered_rms": 0.19694185700929387,
+        "dc_i": -0.28252506256103516,
+        "dc_q": -0.4909248352050781
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-26-C-A55-source-off.raw32",
+        "blob_sha": "d4e94d0525e00688fd91c6c4c5f470844b7ca90c",
+        "sha256": "9fea4a7afb866929fce3103d00537ff1c6b497a3a677f86a67b8e2e58e28d266",
+        "sequence": 26,
+        "board": "C",
+        "block": 4,
+        "prefill": "0xA55",
+        "pair": "B4-C-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.007363278821545107,
+        "slope": 0.08790857088704446,
+        "coherence": 0.5211820947138232,
+        "centered_rms": 0.00443826932595099,
+        "dc_i": 0.0013933181762695312,
+        "dc_q": -0.005707740783691406
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-27-A-5AA-bounded-active.raw32",
+        "blob_sha": "a5818c6ad68ea46b3b764037f534b077bb2f24b0",
+        "sha256": "8ac434e64a10c7582fc91ef083918c22821925ec72ae69c838c5decb08941214",
+        "sequence": 27,
+        "board": "A",
+        "block": 4,
+        "prefill": "0x5AA",
+        "pair": "B4-A-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6794203734818952,
+        "slope": 0.00001762422250525923,
+        "coherence": 0.9999183069440427,
+        "centered_rms": 0.46115383495261303,
+        "dc_i": 0.4959526062011719,
+        "dc_q": 0.05459117889404297
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-28-A-5AA-source-off.raw32",
+        "blob_sha": "82a5f941e3e77522b8d64eb7b51936beb625bbe5",
+        "sha256": "15a0aadc95d18ec8663adbbcc867804d4e751d6a8ee9539ab5b3f34d4f745e51",
+        "sequence": 28,
+        "board": "A",
+        "block": 4,
+        "prefill": "0x5AA",
+        "pair": "B4-A-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.004681639186332141,
+        "slope": -0.05654394767448674,
+        "coherence": 0.4870279772505033,
+        "centered_rms": 0.0043249464612044744,
+        "dc_i": -0.0016946792602539062,
+        "dc_q": 0.000583648681640625
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-29-C-5AA-source-off.raw32",
+        "blob_sha": "6bf42de9706dc33ecc16d9d009d14cfcc7eeb2e0",
+        "sha256": "5b93ac0aa7064dd69d12a95dd94939aa48dbc7b4ebae9d10c1033cb7e93784a9",
+        "sequence": 29,
+        "board": "C",
+        "block": 4,
+        "prefill": "0x5AA",
+        "pair": "B4-C-0x5AA",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.046134080053837664,
+        "slope": 0.0011163683381613697,
+        "coherence": 0.9220160727525564,
+        "centered_rms": 0.045727442415280276,
+        "dc_i": 0.00130462646484375,
+        "dc_q": -0.005970954895019531
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-30-C-5AA-bounded-active.raw32",
+        "blob_sha": "a646efc1f4090043be5265a8fcbbcf793dcdef1d",
+        "sha256": "8f784792c15c51e2848e50f2eb0dfe7d4ef81a0af3adbc6ede2f8a1b0d534bb4",
+        "sequence": 30,
+        "board": "C",
+        "block": 4,
+        "prefill": "0x5AA",
+        "pair": "B4-C-0x5AA",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6169222626968084,
+        "slope": 0,
+        "coherence": 0.999778227064316,
+        "centered_rms": 0.2663902228546711,
+        "dc_i": -0.5,
+        "dc_q": -0.24419116973876953
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-31-A-A55-source-off.raw32",
+        "blob_sha": "b28c36f7bece104343bc643f069fd8550d65fa0a",
+        "sha256": "bf8474af4709580ff815382e13d34b6673d18464ae85a74ba7f65ca1ed964924",
+        "sequence": 31,
+        "board": "A",
+        "block": 4,
+        "prefill": "0xA55",
+        "pair": "B4-A-0xA55",
+        "state": "source-off",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.004359209310466088,
+        "slope": -0.02048900207206238,
+        "coherence": 0.4974733986437831,
+        "centered_rms": 0.004296559041433286,
+        "dc_i": 0.0006437301635742188,
+        "dc_q": -0.00035762786865234375
+      },
+      {
+        "path": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/run-0.1.8-screen-02/capture-32-A-A55-bounded-active.raw32",
+        "blob_sha": "5d75414d0f8b62b45501a4ebaa34d1c78eb98e50",
+        "sha256": "c5cab33252e3cb8d8b8eb3f841b5016bcbcb546cd5d1ce5a8956ec672a307789",
+        "sequence": 32,
+        "board": "A",
+        "block": 4,
+        "prefill": "0xA55",
+        "pair": "B4-A-0xA55",
+        "state": "bounded-active",
+        "n": 2048,
+        "upper12": {
+          "3": 2048
+        },
+        "rms": 0.6765719608566032,
+        "slope": 0.00005926841125072941,
+        "coherence": 0.9998853485773633,
+        "centered_rms": 0.4614022356191269,
+        "dc_i": -0.48237037658691406,
+        "dc_q": -0.11034679412841797
+      }
+    ],
+    "pairs": [
+      {
+        "pair": "B1-A-0x5AA",
+        "board": "A",
+        "block": 1,
+        "prefill": "0x5AA",
+        "on": 8,
+        "off": 7,
+        "rms_ratio": 131.13604510183714,
+        "centered_ratio": 105.62209390842966
+      },
+      {
+        "pair": "B1-A-0xA55",
+        "board": "A",
+        "block": 1,
+        "prefill": "0xA55",
+        "on": 5,
+        "off": 6,
+        "rms_ratio": 106.3952135656941,
+        "centered_ratio": 95.31786712648734
+      },
+      {
+        "pair": "B1-C-0x5AA",
+        "board": "C",
+        "block": 1,
+        "prefill": "0x5AA",
+        "on": 1,
+        "off": 2,
+        "rms_ratio": 84.60443746571305,
+        "centered_ratio": 83.28953598185515
+      },
+      {
+        "pair": "B1-C-0xA55",
+        "board": "C",
+        "block": 1,
+        "prefill": "0xA55",
+        "on": 4,
+        "off": 3,
+        "rms_ratio": 58.20409887810468,
+        "centered_ratio": 30.850637972495992
+      },
+      {
+        "pair": "B2-A-0x5AA",
+        "board": "A",
+        "block": 2,
+        "prefill": "0x5AA",
+        "on": 13,
+        "off": 14,
+        "rms_ratio": 83.84282648566536,
+        "centered_ratio": 59.222027218563696
+      },
+      {
+        "pair": "B2-A-0xA55",
+        "board": "A",
+        "block": 2,
+        "prefill": "0xA55",
+        "on": 12,
+        "off": 11,
+        "rms_ratio": 47.57234974173509,
+        "centered_ratio": 105.05002783332648
+      },
+      {
+        "pair": "B2-C-0x5AA",
+        "board": "C",
+        "block": 2,
+        "prefill": "0x5AA",
+        "on": 10,
+        "off": 9,
+        "rms_ratio": 77.79906959320914,
+        "centered_ratio": 71.77073154844236
+      },
+      {
+        "pair": "B2-C-0xA55",
+        "board": "C",
+        "block": 2,
+        "prefill": "0xA55",
+        "on": 15,
+        "off": 16,
+        "rms_ratio": 67.27088033112011,
+        "centered_ratio": 40.693953138942284
+      },
+      {
+        "pair": "B3-A-0x5AA",
+        "board": "A",
+        "block": 3,
+        "prefill": "0x5AA",
+        "on": 20,
+        "off": 19,
+        "rms_ratio": 145.93253483880753,
+        "centered_ratio": 102.66529860162358
+      },
+      {
+        "pair": "B3-A-0xA55",
+        "board": "A",
+        "block": 3,
+        "prefill": "0xA55",
+        "on": 21,
+        "off": 22,
+        "rms_ratio": 97.2256497895748,
+        "centered_ratio": 74.37657707126809
+      },
+      {
+        "pair": "B3-C-0x5AA",
+        "board": "C",
+        "block": 3,
+        "prefill": "0x5AA",
+        "on": 23,
+        "off": 24,
+        "rms_ratio": 75.20189162451899,
+        "centered_ratio": 77.32571167440358
+      },
+      {
+        "pair": "B3-C-0xA55",
+        "board": "C",
+        "block": 3,
+        "prefill": "0xA55",
+        "on": 18,
+        "off": 17,
+        "rms_ratio": 76.60211857556071,
+        "centered_ratio": 41.137725547692966
+      },
+      {
+        "pair": "B4-A-0x5AA",
+        "board": "A",
+        "block": 4,
+        "prefill": "0x5AA",
+        "on": 27,
+        "off": 28,
+        "rms_ratio": 145.12446312937485,
+        "centered_ratio": 106.62648407078412
+      },
+      {
+        "pair": "B4-A-0xA55",
+        "board": "A",
+        "block": 4,
+        "prefill": "0xA55",
+        "on": 32,
+        "off": 31,
+        "rms_ratio": 155.20520183149085,
+        "centered_ratio": 107.38878045655997
+      },
+      {
+        "pair": "B4-C-0x5AA",
+        "board": "C",
+        "block": 4,
+        "prefill": "0x5AA",
+        "on": 30,
+        "off": 29,
+        "rms_ratio": 13.372375952373407,
+        "centered_ratio": 5.825609498021131
+      },
+      {
+        "pair": "B4-C-0xA55",
+        "board": "C",
+        "block": 4,
+        "prefill": "0xA55",
+        "on": 25,
+        "off": 26,
+        "rms_ratio": 81.44170706113172,
+        "centered_ratio": 44.373570539704694
+      }
+    ],
+    "groups": {
+      "A": {
+        "pairs": 8,
+        "raw_ratio_median": 118.76562933376562,
+        "raw_ratio_min": 47.57234974173509,
+        "raw_ratio_max": 155.20520183149085,
+        "centered_ratio_median": 103.85766321747502,
+        "centered_ratio_min": 59.222027218563696,
+        "centered_ratio_max": 107.38878045655997,
+        "min_on_rms": 0.6272029022640626,
+        "max_off_rms": 0.013697192048414117,
+        "global_gap": 45.79061898578557,
+        "active_coherence_median": 0.9998693178593734,
+        "off_coherence_median": 0.4952177843327523
+      },
+      "C": {
+        "pairs": 8,
+        "raw_ratio_median": 75.90200510003984,
+        "raw_ratio_min": 13.372375952373407,
+        "raw_ratio_max": 84.60443746571305,
+        "centered_ratio_median": 42.75564804369883,
+        "centered_ratio_min": 5.825609498021131,
+        "centered_ratio_max": 83.28953598185515,
+        "min_on_rms": 0.5864545892886165,
+        "max_off_rms": 0.046134080053837664,
+        "global_gap": 12.711960195244693,
+        "active_coherence_median": 0.9995610028259869,
+        "off_coherence_median": 0.6035564819865922
+      },
+      "all": {
+        "pairs": 16,
+        "raw_ratio_median": 82.64226677339855,
+        "raw_ratio_min": 13.372375952373407,
+        "raw_ratio_max": 155.20520183149085,
+        "centered_ratio_median": 75.85114437283583,
+        "centered_ratio_min": 5.825609498021131,
+        "centered_ratio_max": 107.38878045655997,
+        "min_on_rms": 0.5864545892886165,
+        "max_off_rms": 0.046134080053837664,
+        "global_gap": 12.711960195244693,
+        "active_coherence_median": 0.9997742693174753,
+        "off_coherence_median": 0.5227527658937343
+      }
+    },
+    "leave_one_block_out": [
+      {
+        "board": "A",
+        "held_out_block": 1,
+        "threshold": 0.09447324797364877,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 47.57234974173509
+      },
+      {
+        "board": "A",
+        "held_out_block": 2,
+        "threshold": 0.06539678612793437,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 91.98209713533385
+      },
+      {
+        "board": "A",
+        "held_out_block": 3,
+        "threshold": 0.09268720842507652,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 45.79061898578557
+      },
+      {
+        "board": "A",
+        "held_out_block": 4,
+        "threshold": 0.09268720842507652,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 45.79061898578557
+      },
+      {
+        "board": "C",
+        "held_out_block": 1,
+        "threshold": 0.16543607390695853,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 12.859281400478174
+      },
+      {
+        "board": "C",
+        "held_out_block": 2,
+        "threshold": 0.16448569229626483,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 12.711960195244693
+      },
+      {
+        "board": "C",
+        "held_out_block": 3,
+        "threshold": 0.16448569229626483,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 12.711960195244693
+      },
+      {
+        "board": "C",
+        "held_out_block": 4,
+        "threshold": 0.0771393581540988,
+        "correct": 4,
+        "test_count": 4,
+        "train_gap": 57.798522468958765
+      }
+    ],
+    "cross_board_threshold": [
+      {
+        "training_board": "A",
+        "testing_board": "C",
+        "threshold": 0.09268720842507652,
+        "correct": 16,
+        "test_count": 16
+      },
+      {
+        "training_board": "C",
+        "testing_board": "A",
+        "threshold": 0.16448569229626483,
+        "correct": 16,
+        "test_count": 16
+      }
+    ]
+  },
+  "pll": {
+    "groups": {
+      "center": {
+        "shifts": [
+          -72.44976816074188,
+          0,
+          6.0430847772277225
+        ],
+        "ratio": 17.536892170288212,
+        "jitters": [
+          0.07372079046200014,
+          0.08117983777123776,
+          0.07848987188463973
+        ],
+        "median_shift": 0
+      },
+      "rx_minus4": {
+        "shifts": [
+          4305.86326181592,
+          4277.5803821062445,
+          4372.5775193798445
+        ],
+        "ratio": 22.691399758729435,
+        "jitters": [
+          0.07807809043989776,
+          0.07109757002109907,
+          0.08047877295009488
+        ],
+        "median_shift": 4305.86326181592
+      },
+      "rx_plus4": {
+        "shifts": [
+          -4021.8480271270037,
+          -3965.2168052988295,
+          -3936.34437596302
+        ],
+        "ratio": 27.87961821654056,
+        "jitters": [
+          0.07277341304594209,
+          0.0738821032357183,
+          0.0752899059431998
+        ],
+        "median_shift": -3965.2168052988295
+      },
+      "tx_minus4": {
+        "shifts": [
+          -3953.1827634011092,
+          -3946.072752548656,
+          -3884.602062807882
+        ],
+        "ratio": 22.537667580564335,
+        "jitters": [
+          0.07400263099168738,
+          0.0793081354354017,
+          0.0720225465622941
+        ],
+        "median_shift": -3946.072752548656
+      },
+      "tx_plus4": {
+        "shifts": [
+          4060.892690149626,
+          4111.52246579602,
+          4187.869018023617
+        ],
+        "ratio": 15.171511505444798,
+        "jitters": [
+          0.07215361217744139,
+          0.07206822127700069,
+          0.07504597118884182
+        ],
+        "median_shift": 4111.52246579602
+      }
+    },
+    "tx_slope_hz_per_unit": 1007.1994022930844,
+    "rx_slope_hz_per_unit": -1033.8850083893437,
+    "relative_abs_slope_difference": 0.026148459080471947
+  },
+  "bindings": {
+    "source_run_sha256": "8c54a26f3712286e3ea32ec25aee1f66de2ce1beacab134fb965317f10a1822c",
+    "source_plan_sha256": "073320ff3d1b1a7c8411c9937f15abaeadc3ba1973db83e19c868cbd71fdfaf7",
+    "count": 32,
+    "failures": []
+  },
+  "limits": [
+    "Retrospective same-campaign classifications are not prospective hardware qualification.",
+    "Signed10 code interpretation is the existing transport convention, not calibrated ADC or RF units.",
+    "PLL Hz use estimator-output cadence and do not calibrate RF carrier.",
+    "Original physical evidence was read, not modified."
+  ]
+}
