@@ -2,7 +2,63 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 16:36 UTC
+## Current continuation status — 2026-12-01 17:01 UTC
+
+The corrected Board C source-off bank smoke and exact app-image restoration
+passed; the all-board radio-off receipt is **PASS**. Commit `56df5b1` passed
+all 12 hosted jobs before the run. The separate standard-library verifier
+passes 33 checks on the saved plan, image readbacks, metadata/payload, timing
+fields and final safe-off; four synthetic verifier tests pass. The full local
+suite passes **1,013 tests in 80.682 seconds**, with compileall and diff checks
+passing. See the [completed two-attempt report](../research/raw32-bank-smoke-20261201.md)
+and linked machine receipts.
+
+The scientific next batch is the separate 24-bank time-resolved pulse-envelope
+screen, preceded by implementing its missing bounded TX 0.1.22 gate-readback
+trace and dual-serial bank/TX coordinator. The source-off smoke does not
+establish source association or sample semantics; the next screen's 64-word
+rows remain descriptive. Its proposal is
+[here](../research/raw32-bank-pulse-envelope-next-experiment-20261201.md).
+PR #16 remains open Draft/HOLD; no merge.
+
+## Superseded status snapshot — 2026-12-01 16:51 UTC
+
+Corrected source-off `BANK32-0.1.0` execution on Board C is **PASS**. Commit
+`56df5b1` passed all 12 hosted push/PR jobs before the physical run. The
+successor plan and its complete [run](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/run.json),
+[capture sidecar](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/capture/bank.bank.json),
+[installation](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/installation.json),
+and [restoration](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/restoration.json)
+receipts are linked from the [batch report](../research/raw32-bank-smoke-20261201.md).
+
+All 32×64 rows passed count/status, marker, metadata/payload CRC, guard/outside,
+lease and timing gates. The firmware wait-release maximum was 17 µs; the later
+metadata-start maximum was 33 µs, within the unchanged 1,000 µs limit and in the
+source-defined order. Inter-row starts were 2,178–2,206 µs, median 2,200 µs.
+These are one-run CPU-local scheduling measurements, not RF timing or sample
+clock calibration. Heap was 31,864 bytes before INIT and 30,896 bytes at
+receiver-off completion.
+
+Exact Board C 0.1.5 app-image readback restoration passed, as did the final
+all-board radio-off checks. No `TX START` command or controlled source event
+occurred; ambient RF was not measured. Final Board C profile is RAWBURST 0.1.5
+at 160 MHz/460800 baud; A is RAWBURST 0.1.3 and B is stopped TX 0.1.18. COM28
+was enumerated but unmatched and unopened. No S3 or Pico/ESP8285 device was
+operated.
+
+**Next selected implementation:** add the bounded TX 0.1.22 gate-readback
+timing-trace producer plus a dual-serial bank/TX coordinator, then preregister
+the separate 24-bank, two-receiver pulse-envelope screen. Use four source-off,
+four PHY-prepared gate-off and four bounded-active banks per receiver; treat
+each bank as one replicate and short-window q64/pulse-gap metrics as descriptive.
+Do not transfer the full-record `q=0.16` gate to 64-word rows. The
+[proposal](../research/raw32-bank-pulse-envelope-next-experiment-20261201.md)
+and its source/stop requirements remain design-only until that implementation
+is complete.
+
+PR #16 remains open Draft/HOLD; no merge.
+
+## Superseded pre-run status snapshot — 2026-12-01 16:36 UTC
 
 The first frozen Board C `BANK32-0.1.0` source-off plan remains immutable and
 its physical run is **FAIL** at the host's strict `BANKEND max_lateness_us`

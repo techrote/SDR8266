@@ -1,11 +1,11 @@
-# RAW32 bank source-off smoke — first execution and parser correction
+# RAW32 bank source-off smoke — executions and parser correction
 
 **Physical disposition:** the first source-off run is **FAIL** at the host
-`BANKEND` timing-consistency check. Its 32-row payload/metadata were retained;
-the target firmware reached bank end and verified receiver-off. Exact Board C
-application-image restoration and final A/B/C radio-off are **PASS**. This
-does not establish sample semantics, source association, calibrated sample
-rate, RF timing or RF output.
+`BANKEND` timing-consistency check; a separate corrected run is **PASS** for
+finite bank acquisition and restoration. Both captured payload/metadata and
+receipts are retained. Board C exact application-image restoration and final
+A/B/C radio-off are **PASS** for both attempts. Neither run establishes sample
+semantics, source association, calibrated sample rate, RF timing or RF output.
 
 ## Frozen plan and device identities
 
@@ -88,3 +88,63 @@ must use a new preflight, a new plan binding the corrected host source, and a
 new output directory. It is one source-off capture, not a retry or replacement
 row within the failed plan. Wait for all hosted checks on that exact successor
 head before flashing. Keep the original capture and receipts unchanged.
+
+## Corrected one-shot execution — PASS / restored — 2026-12-01
+
+The separate successor plan
+[`run-20261201T1633Z-corrected/preregistration.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
+SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`,
+passed offline validation, was committed at `56df5b1`, and all 12 push/PR
+hosted jobs passed before execution. Its matching 16:33:57 UTC fingerprinted
+[A/B/C preflight](../evidence/physical/raw32-bank-preflight-20261201T1633Z/collection.json)
+passed identity/profile and source-off/radio-off gates. COM28 was enumerated
+but remained unmatched and unopened.
+
+The run completed at 16:47 UTC with **PASS** and restoration **PASS**. The
+291,184-byte BANK32-0.1.0 image
+(`CC86BCD46125A728815609A67319E5249D3D9B188DAD4028AF3591EDBFDF1D23`)
+matched exact flash readback. Board C began at the frozen 0.1.5 image, restored
+that exact 284,288-byte app image
+(`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`), and
+passed profile verification.
+All A/B/C final safe-off checks passed. No `TX START` command or controlled
+source event occurred; ambient RF was not measured.
+
+The receiver saved and delivered 32 rows × 64 RAW32 words: 512 metadata bytes
+and 8,192 payload bytes. Independent standard-library recomputation matches
+the sidecar SHA-256, CRC-32, row counts/status/markers and schedule values:
+
+- Metadata SHA-256 `9A6A33331B119A1683FA78ABBA74D7B5B5789EF065ECE126FDCA4F5AF6F4DD6B`,
+  CRC-32 `61616B81`.
+- Payload SHA-256 `5F82C2C110A3621F530146D4EE34689AC5534A4CC959DDDAA6162034DDBE0607`,
+  CRC-32 `108F3F9E`.
+- Every row reported the exact success status and 64 changed words; no payload
+  word equalled its corresponding `5AA` prefill marker. BANKEND reported 2,048
+  changed words, zero guard/outside/missed-deadline/prefill mismatches,
+  `lease_ok=1`, and receiver off before transfer.
+- Firmware wait-release max lateness was 17 µs; later metadata-start max was
+  33 µs. Metadata rows ranged from 10–33 µs late. Inter-row starts ranged
+  2,178–2,206 µs, median 2,200 µs. Local acquisition duration was 69,592 µs.
+  These are CPU-local `micros()`/schedule observations, not RF edges, a shared
+  receiver/source clock or calibrated sample rate.
+- Free heap was 31,864 bytes before INIT and 30,896 bytes in the receiver-off
+  completion INFO. This is a one-run runtime observation, not a memory margin
+  qualification across operating conditions.
+
+The standalone independent [verifier](../tools/verify_raw32_bank_smoke.py)
+replays the immutable plan, receipts, metadata and payload without importing
+the capture parser or runner. It passes 33 checks in the separate
+[verification receipt](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/independent-verification.json),
+SHA-256 `79D527058B9A4831A583F863405569E27BEE85D1E248E1C7F8673864BCD56E06`.
+Its four synthetic fault tests cover payload corruption, invalid checkpoint
+ordering, restore/off failure, and the passing path in
+[`test_raw32_bank_smoke_verifier.py`](../tests/test_raw32_bank_smoke_verifier.py).
+The full repository suite passes **1,013 tests in 80.682 seconds**; compileall
+and `git diff --check` pass.
+
+The corrected physical acquisition/integrity/restoration gate is **PASS**.
+Source association, sample semantics, source timing, calibrated sample rate,
+absolute frequency/power, RF spectrum and compliance remain **NOT-RUN**. The
+separate 64-word time-resolved pulse-envelope screen remains the next
+scientific direction; its bounded TX timing trace producer and dual-serial
+coordinator are not implemented yet.

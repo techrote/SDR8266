@@ -1,6 +1,50 @@
-# Active continuation — SDR8266 — updated 2026-12-01 16:36 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 17:01 UTC
 
-## Current continuation — corrected BANK32 source-off plan
+## Current continuation — corrected BANK32 smoke PASS
+
+Commit `56df5b1` corrected the two-checkpoint lateness validation, retained the
+first failed run and froze a successor plan. All 12 hosted push/PR jobs passed
+before its physical execution. The one-shot Board C run completed **PASS** at
+16:47 UTC, with exact C 0.1.5 app-image restoration and final A/B/C radio-off
+checks **PASS**. Receipts, hashes and limits are in the
+[`raw32-bank-smoke-20261201.md` report](raw32-bank-smoke-20261201.md) and its
+linked machine files. The first failed plan/run remain immutable.
+
+Independent raw-file recomputation matches the capture sidecar. The 512-byte
+metadata CRC/SHA are `61616B81` /
+`9A6A33331B119A1683FA78ABBA74D7B5B5789EF065ECE126FDCA4F5AF6F4DD6B`; the
+8,192-byte payload CRC/SHA are `108F3F9E` /
+`5F82C2C110A3621F530146D4EE34689AC5534A4CC959DDDAA6162034DDBE0607`.
+Firmware wait-release max lateness was 17 µs and later metadata-start maximum
+33 µs; per-row lateness ranged 10–33 µs and the inter-row interval median was
+2,200 µs (range 2,178–2,206). Free heap was 31,864 bytes before INIT and
+30,896 bytes after capture. These are local CPU scheduling and one-run memory
+observations, not an RF clock or sample calibration.
+
+The independent standard-library [verifier](../tools/verify_raw32_bank_smoke.py)
+passes 33 gates and its
+[receipt](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/independent-verification.json)
+hashes to `79D527058B9A4831A583F863405569E27BEE85D1E248E1C7F8673864BCD56E06`.
+Four synthetic verifier cases pass. The full repository suite passes 1,013
+tests in 80.682 seconds; compileall and `git diff --check` pass.
+
+No `TX START` command or controlled source event occurred; ambient RF was not
+measured. COM28 was enumerated but unmatched and unopened. The Pico cable is
+free; S3 and Pico/ESP8285 endpoints remain outside scope.
+
+**Next selected implementation:** the separate 24-bank time-resolved pulse-
+envelope screen is the best way to test whether 64-word rows follow the fixed
+four-pulse toneburst, since TX022 already passed the full-record source-state
+screen on A and C while the microblock result remained descriptive. Before
+that physical screen, implement the missing bounded TX 0.1.22 gate-readback
+timing trace and dual-serial bank/TX coordinator. Keep the eight trace edges
+fixed, source start operator-gated, timeout/ESTOP source-off, and report each
+64-word bank descriptively without reusing the full-record `q=0.16` threshold.
+See the [design proposal](raw32-bank-pulse-envelope-next-experiment-20261201.md).
+
+## Superseded pre-run snapshot — 2026-12-01 16:36 UTC
+
+## Superseded continuation — corrected BANK32 source-off plan
 
 The physical scope remains ESP8266 Boards A/B/C. S3 and Pico/ESP8285 are
 outside scope; the Pico cable is free. The first Board C `BANK32-0.1.0`

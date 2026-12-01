@@ -1,9 +1,11 @@
 # RAW32 bank pulse-envelope follow-up — 2026-12-01
 
-**Status: design recommendation only / NOT-PREREGISTERED / NOT-RUN.** The
-immediate physical gate remains one source-off `BANK32-0.1.0` smoke after the
-runtime has been pushed and hosted workflows pass. This note does not authorize
-or schedule a source-on run by itself.
+**Status: source-off prerequisite PASS / design recommendation only / NOT-PREREGISTERED / NOT-RUN.**
+The corrected single-bank `BANK32-0.1.0` smoke passed on Board C after exact
+app-image restoration and all-board safe-off. Its integrity/runtime result is
+recorded in [the dated report](raw32-bank-smoke-20261201.md). This proposal
+remains design-only and does not authorize or schedule a source-on run by
+itself.
 
 ## Question
 

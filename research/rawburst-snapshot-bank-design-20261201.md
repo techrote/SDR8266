@@ -1,6 +1,6 @@
 # RAW32 finite snapshot bank — implementation and experiment status — 2026-12-01
 
-**Status: TARGET BUILD PASS / TARGET EXECUTED / SOURCE-OFF SMOKE FAIL / RESTORATION PASS.**
+**Status: TARGET BUILD PASS / FIRST SOURCE-OFF RUN FAIL / CORRECTED SOURCE-OFF SMOKE PASS / RESTORATION PASS.**
 The 32×64 receiver is implemented in an isolated specimen and has a host
 fake-serial validator. This design note is not a physical preregistration and
 does not authorize source transmission by itself.
@@ -33,7 +33,7 @@ final A/B/C radio-off passed. No TX START command or controlled source event
 occurred; ambient RF was not measured. See the
 [attempt report](raw32-bank-smoke-20261201.md).
 
-**Parser correction and successor plan — 2026-12-01 16:36 UTC:** host checks now
+**Superseded successor-plan snapshot — 2026-12-01 16:36 UTC:** host checks now
 preserve the BANKEND line and rows before validation, bound both CPU-local
 lateness values at 1,000 µs, and check their source-defined order rather than
 equality. Fresh A/B/C status/off profiles passed at 16:33:57 UTC. The new
@@ -42,11 +42,35 @@ SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`,
 remains **NOT-RUN** pending commit and hosted checks. The original failed plan,
 payload and restoration receipts remain immutable.
 
+**Corrected smoke result — 2026-12-01 16:47 UTC:** the separate successor plan
+ran after commit `56df5b1` passed all 12 hosted push/PR jobs. Board C completed
+all 32×64 rows; independent raw-file recomputation matches the metadata/payload
+CRC, SHA, status/count, prefill-marker and schedule fields in the primary
+receipt. Firmware wait-release maximum lateness is 17 µs, the later metadata
+start maximum is 33 µs, and row intervals are 2,178–2,206 µs (median 2,200).
+These remain CPU-local timing values. Exact Board C 0.1.5 app-image
+restoration and final A/B/C radio-off passed. No `TX START` command or
+controlled source event was sent; ambient RF was not measured. See the
+[two-attempt report](raw32-bank-smoke-20261201.md).
+
+The separate standard-library [independent verifier](../tools/verify_raw32_bank_smoke.py)
+passes 33 checks and writes
+[`independent-verification.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/independent-verification.json),
+SHA-256 `79D527058B9A4831A583F863405569E27BEE85D1E248E1C7F8673864BCD56E06`.
+Its four synthetic fault tests pass. The complete local suite passes 1,013
+tests; compileall and diff checks pass.
+
+Next implementation is the missing bounded TX 0.1.22 gate-readback trace and
+dual-serial bank/TX coordinator for the separate 24-bank pulse-envelope
+screen. The proposal remains design-only; this smoke establishes no source
+association or sample semantics.
+
 The host now keeps the wire summary and rows before validation, checks both
 lateness metrics against the same 1,000 µs bound, and verifies the expected
 firmware-release ≤ later-metadata-start relationship. This is a semantic
-validation correction, not a threshold change. A successor plan and capture
-are required; the first plan remains **FAIL**.
+validation correction, not a threshold change. The first plan and capture
+remain **FAIL** and immutable; the separate corrected plan and capture passed.
+No source-on experiment has been run.
 
 ## Scientific question and limits
 

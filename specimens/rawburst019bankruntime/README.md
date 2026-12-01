@@ -1,6 +1,6 @@
 # RAW32 finite snapshot bank — executable candidate
 
-**Status: TARGET BUILD PASS / FIRST BOARD C RUN HOST ACCEPTANCE FAIL / RESTORATION PASS / CORRECTED SOURCE-OFF PLAN NOT-RUN.**
+**Status: TARGET BUILD PASS / FIRST BOARD C RUN FAIL / CORRECTED SOURCE-OFF SMOKE PASS / RESTORATION PASS.**
 This is an isolated receive-only successor to the pinned RAWBURST 0.1.9 source.
 The original `specimens/rawburst019` source/config and the compile-only
 `specimens/rawburst019banklayout` study remain unchanged. The first physical
@@ -12,11 +12,12 @@ the exact failure and restoration receipts.
 The first host failure was caused by requiring equality between firmware's
 wait-release lateness and the later metadata-start timestamp. The corrected
 host parser preserves both checkpoints, bounds each at 1,000 µs and checks
-their expected order. Its one-shot source-off successor plan
+their expected order. Its distinct successor source-off plan
 ([`preregistration.json`](../../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
 SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`)
-is **NOT-RUN** pending hosted checks on the committed correction. The failed
-plan and its capture remain unchanged.
+ran **PASS** after all 12 hosted jobs passed on `56df5b1`. Board C's exact
+0.1.5 app image and final A/B/C radio-off checks passed. The first failed plan
+and capture remain unchanged; see the [two-attempt report](../../research/raw32-bank-smoke-20261201.md).
 
 ## Bounded runtime
 

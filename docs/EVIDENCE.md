@@ -13,7 +13,7 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
-## RAW32 bank source-off smoke — first execution **FAIL**, restored — 2026-12-01
+## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 
 The [16:07 frozen pre-run snapshot](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json)
 was executed once at 16:14–16:16 UTC. It is immutable and must not be rerun.
@@ -37,11 +37,40 @@ correction now retains the raw line and rows before validating, applies fixed
 the restoration receipt. Fresh status-only A/B/C identification and safe-off
 passed at 16:33:57 UTC; the collection is
 [here](../evidence/physical/raw32-bank-preflight-20261201T1633Z/collection.json).
-The successor [source-off plan](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
+The distinct successor plan and its physical outcome are recorded below. No
+sample-clock, RF-timing, source-association or calibration claim follows from
+the first run.
+
+## Corrected RAW32 bank source-off smoke — **PASS / restored** — 2026-12-01 16:47 UTC
+
+The new [one-shot plan](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
 SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`,
-passes offline structural/source/artifact validation and remains **NOT-RUN**
-pending commit and hosted qualification. No sample-clock, RF-timing,
-source-association or calibration claim follows from this bank smoke.
+was executed only after its source commit `56df5b1` passed all 12 hosted
+push/PR jobs. The [run](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/run.json),
+[capture sidecar](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/capture/bank.bank.json),
+[installation](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/installation.json),
+and [restoration](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/restoration.json)
+receipts all pass. All 32×64 rows pass status/count, prefill-marker, metadata
+and payload CRC, guard/outside, lease and receiver-off gates. The firmware
+wait-release lateness maximum is 17 µs; the later metadata-start maximum is
+33 µs. Row starts are 10–33 µs late; inter-row intervals are 2,178–2,206 µs,
+median 2,200 µs. These describe one CPU-local schedule, not RF edges or a
+calibrated sample clock.
+
+The exact Board C 0.1.5 app image read back after restoration; fresh A/B/C
+radio-off checks passed. No `TX START` command or controlled source event was
+sent; ambient RF was not measured. The raw payload, metadata, full hashes, heap
+figures and independent recomputation are in the
+[dated report](../research/raw32-bank-smoke-20261201.md). The experiment
+establishes finite bank execution and acquisition integrity only; source
+association and sample semantics remain **NOT-RUN**.
+
+The independent standard-library [verifier](../tools/verify_raw32_bank_smoke.py)
+passed 33 checks on the saved plan, receipts and binary data. Its separate
+[receipt](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/independent-verification.json)
+hashes to `79D527058B9A4831A583F863405569E27BEE85D1E248E1C7F8673864BCD56E06`.
+The four synthetic verifier tests pass, and the full suite passes 1,013 tests;
+compileall and diff checks pass.
 
 ## TX 0.1.21 source-state screen — 2026-12-01
 
