@@ -117,6 +117,10 @@ jobs:
       - name: Build bounded TX source with PHY selector telemetry
         working-directory: specimens/tx
         run: pio run -e fixed2412selector
+      - name: Build isolated TX burst timing telemetry target
+        run: pio run -d specimens/tx-burst-timing -e fixed2412timing
+      - name: Build and statically qualify bounded RAW32 snapshot bank
+        run: python tools/build_rawburst_bank_runtime.py
       - name: Validate images and create receipts
         run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
       - uses: actions/upload-artifact@v4
