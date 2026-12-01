@@ -13,6 +13,42 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
+## RAW32 pulse-envelope attempt — **STOPPED_FIRST_FAILURE / restored** — 2026-12-01
+
+The frozen 24-bank A/C plan was not modified or rerun. Its separate physical
+execution stopped after the first Board C source-off bank because the
+predeclared software clock-map uncertainty exceeded its limits. That 32×64
+bank passed acquisition count, status, CRC/hash, marker, guard and final
+receiver-off gates. No TX ARM/START or RF stimulus was sent; source association
+is **NOT-RUN**. Exact A/B/C application-image restoration and final all-board
+radio-off checks passed. See the [dated result](../research/raw32-pulse-envelope-run-20261201.md),
+[frozen plan](../evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/preregistration.json),
+[run receipt](../evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/run.json),
+and [restoration receipt](../evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/restoration.json).
+
+The retained source-off bank's fixed full-bank TX021 q was corrected and
+independently cross-checked at **0.01070014355197763**, at or below 0.16. The
+[derived receipt](../evidence/derived/raw32-pulse-envelope-bank-q-recheck-20261201.json)
+records runtime agreement with `tx021_reference.analyze_raw32_bytes`. This is
+one post-hoc descriptive bank, not source-association evidence. Its row q values
+remain descriptive and are not thresholded.
+
+## UART SYNC diagnostic — **TARGET-BUILD / PHYSICAL NOT-RUN** — 2026-12-01
+
+Two matched 80 MHz serial-only ESP8266 images build and pass image validation:
+[115200 receipt](../evidence/build/uart-sync-diagnostic-0.1.0-115200.json) and
+[460800 receipt](../evidence/build/uart-sync-diagnostic-0.1.0-460800.json).
+The target has no Wi-Fi, PHY, receiver, or transmitter APIs. The balanced
+54-cell/324-exchange host run, frozen plan builder, source hash checks, and
+exact-image recovery path are implemented. No diagnostic image has been
+flashed. The expected 8N1 response slopes, ±20% tolerance, and per-board and
+combined software-clock budgets are fixed in the
+[active continuation](../research/active-continuation-20261130.md). Its
+diagnostic-image clock maps do not qualify another firmware session after a
+reset. The full local suite passes 1,098 tests; both target builds and focused
+diagnostic/provenance/recovery tests pass. Physical execution awaits exact-head
+hosted qualification and fresh board identity/status preflight.
+
 ## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 
 The [16:07 frozen pre-run snapshot](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json)

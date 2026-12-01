@@ -2,7 +2,85 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active row-timed screen — freeze and runner contract fixes — 2026-12-01 21:01 UTC
+## Active implementation — UART SYNC transport diagnostic — 2026-12-01 22:26 UTC
+
+The radio-free serial diagnostic firmware, preregistration builder, three-board
+runner, exact-image restoration/recovery path, and independent analyzer are
+implemented. Both 80 MHz ESP8266 target images build and pass image validation:
+115200 baud SHA-256
+`21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E`; 460800
+baud SHA-256
+`C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C`. Source
+SHA-256 is
+`5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`.
+
+The fixed physical schedule is 54 board/baud/length/block cells, six exchanges
+per cell (324 total), with three randomized blocks of 9/41/73-byte responses.
+The preregistered monotonic and ±20% 8N1 slope gate predicts 86.8056 µs/byte at
+115200 and 21.7014 µs/byte at 460800. The 9-byte/460800 software-clock budget
+is ≤1.25 ms per board and ≤2.5 ms for B+A and B+C. This budget characterizes
+only the serial diagnostic image; restoration resets its timebase, so any
+later source/RX experiment must map clocks in that experiment's own instrumented
+firmware session. The SYNC target has no Wi-Fi, PHY, RX, or TX APIs and uses no
+capture or RF stimulus. Physical execution remains **NOT-RUN** pending
+exact-head hosted qualification and fresh identity/status preflight.
+
+The saved source-off 32×64 bank was independently reanalyzed using the fixed
+TX021 full-bank q metric. The new derived receipt reports q=
+`0.01070014355197763` (at or below 0.16), with an explicit PASS against the
+independent `tx021_reference.analyze_raw32_bytes` implementation. This is one
+post-hoc source-off bank and does not assess transfer or source association;
+the 32 row q values remain descriptive. If the transport diagnostic does not
+meet its numerical budget, the next physical question is whether this fixed
+whole-bank q rule transfers to sparse bank acquisition. The candidate design
+is a separate 24-bank A/C screen: four randomized blocks, each receiver
+capturing one source-off, one PHY-prepared ARM-only and one bounded-active bank.
+It uses no SYNC quality gate. Start TX 0.1.24 after `BANKSTART` with the
+existing ≥2 ms delay and ≤15 ms start-ACK limit; require its complete eight-edge
+trace, stop acknowledgement and the receiver's full 32×64 integrity gates.
+Apply `q=0.16` only to each complete 2,048-word capture: all four active banks
+must exceed it and all source-off/ARM-only banks must be at or below it on each
+receiver. ARM-only is not verified RF-off. The ~94 ms bank and 70 ms source
+window do not provide shared-clock or row-edge alignment. Stop at the first
+identity/protocol/integrity/timing/stop/off failure, do not replace captures,
+restore exact A/B/C applications, and verify all-board radio-off. Eight active
+events cap total commanded gate-on time at 320 ms. Do not classify 64-word rows
+at 0.16.
+
+Verification: **1,098 unittest tests passed in 92.200 s**; focused diagnostic,
+provenance, restoration, and bank-q tests passed 24/24; both target images
+built, `compileall`, CLI help, and `git diff --check` passed. No diagnostic
+firmware has been flashed. See the [active continuation](../research/active-continuation-20261130.md),
+[pulse-envelope run report](../research/raw32-pulse-envelope-run-20261201.md),
+and [derived bank-q receipt](../evidence/derived/raw32-pulse-envelope-bank-q-recheck-20261201.json).
+Next: exact-head CI, fresh A/B/C preflight, freeze, and run the no-RF timing
+diagnostic; update issue #1 and Draft/HOLD PR #16 after the evidence-bearing
+physical result. No merge.
+
+## Closed row-timed attempt — 2026-12-01 21:34 UTC (historical)
+
+The frozen 24-bank A/C experiment remains **NOT-RUN**; its separate execution
+stopped at the first source-off bank after a valid 32×64 capture because the
+software clock-map uncertainty gate failed. Acquisition integrity passed for
+that one bank; source association is **NOT-RUN**, and no `TX START` or controlled
+RF stimulus occurred. Independent payload/metadata hashes and exact A/B/C
+application restoration are recorded in the
+[run report](../research/raw32-pulse-envelope-run-20261201.md) and
+[machine receipts](../evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/).
+
+A fresh status-only identity/off check at 21:33:45 UTC again positively matched
+A/COM21 RAWBURST 0.1.3, B/COM24 TX 0.1.18 stopped/off, and C/COM12 RAWBURST
+0.1.5; all three final radio-off checks passed. COM28 was unmatched and
+unopened. The Pico and excluded S3 devices were not used.
+
+This historical entry's selected serial-only SYNC diagnostic has been built;
+its implementation and current scope are recorded at the top of this roadmap.
+The diagnostic-image clock maps do not qualify a later source/RX session after
+the timebase resets. Any later timing screen must map clocks in its own
+instrumented session. The full protocol, schedule, and interpretation gates
+are in the [dated run report](../research/raw32-pulse-envelope-run-20261201.md).
+
+## Superseded pre-run snapshot — row-timed screen — 2026-12-01 21:01 UTC
 
 The 24-bank A/C row-timed bounded-source implementation is **NOT-RUN**. No
 target image from this batch has been flashed or transmitted. The [20:40 UTC

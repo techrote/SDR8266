@@ -125,6 +125,8 @@ jobs:
         run: python -m platformio run -d specimens/tx-burst-timing-0.1.24 -e fixed2412timing0124
       - name: Build and statically qualify bounded RAW32 snapshot bank
         run: python tools/build_rawburst_bank_runtime.py
+      - name: Build radio-off UART SYNC diagnostic at both baud rates
+        run: python tools/build_uart_sync_diagnostic.py
       - name: Validate images and create receipts
         run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
       - uses: actions/upload-artifact@v4

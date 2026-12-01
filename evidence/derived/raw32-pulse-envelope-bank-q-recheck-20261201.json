@@ -1,0 +1,226 @@
+{
+  "bank": {
+    "binary_metadata_rows_match_sidecar": true,
+    "final_receiver_radio_off": true,
+    "firmware_version": "BANK32-0.1.1",
+    "period_us": 3000,
+    "rows": 32,
+    "samples_per_row": 64,
+    "total_samples": 2048
+  },
+  "claim_class": "DERIVED-RAW32-CODE-DOMAIN-DESCRIPTIVE",
+  "implementation": {
+    "module": "python/sdr8266/raw32_bank_q.py",
+    "module_sha256": "5F35303A7E1BA828574086E505B595FEAFBE7783F0C1F5FBEF81FB4941CF24FF",
+    "reference_function": "analyze_raw32_bytes",
+    "reference_module": "python/sdr8266/tx021_reference.py",
+    "reference_module_sha256": "8D20834AE3CFD772775881C080F9AF2825297C476B435E28EBF1F2D1BC07EA5B"
+  },
+  "inputs": {
+    "bank_sidecar_path": "C:\\cyd-diviner\\SDR8266\\evidence\\physical\\raw32-pulse-envelope-20261201\\run-20261201T2109Z\\execution\\bank-01.bank.json",
+    "bank_sidecar_sha256": "A74575548438A838D1ED2A2B29A92E430EEF0E1638F47F5780C4AF2A6294C95F",
+    "metadata_bytes": 640,
+    "metadata_crc32": "9587B9B9",
+    "metadata_path": "C:\\cyd-diviner\\SDR8266\\evidence\\physical\\raw32-pulse-envelope-20261201\\run-20261201T2109Z\\execution\\bank-01.metadata.bin",
+    "metadata_sha256": "3F33C35E656A7C3525B5F0813714256B70C3DDC16C048959C9C8A323D5CD8689",
+    "payload_bytes": 8192,
+    "payload_crc32": "7872E624",
+    "payload_path": "C:\\cyd-diviner\\SDR8266\\evidence\\physical\\raw32-pulse-envelope-20261201\\run-20261201T2109Z\\execution\\bank-01.raw32",
+    "payload_sha256": "96B443D352B3E5E0D3D8E5C03EE28C177EAE996A93602354330579606E6C7A7C"
+  },
+  "metric": {
+    "decode": "little-endian u32; A=bits 0..9 and B=bits 10..19 signed 10-bit; upper 12 bits ignored",
+    "definition": "sqrt(mean((A/512)^2 + (B/512)^2)) over all 2,048 words",
+    "full_bank_q": 0.01070014355197763,
+    "id": "TX021_Q_FULL_BANK_2048_V1",
+    "independent_reference": {
+      "agreement": "PASS",
+      "function": "analyze_raw32_bytes",
+      "module": "python/sdr8266/tx021_reference.py",
+      "payload_crc32": "7872E624",
+      "payload_sha256": "96B443D352B3E5E0D3D8E5C03EE28C177EAE996A93602354330579606E6C7A7C",
+      "q_rms": 0.01070014355197763
+    },
+    "interpretation_limit": "full-bank scalar code-domain summary only; row q values are descriptive. This receipt does not establish source association, generic complex-I/Q meaning, an RF/sample clock, calibrated RF amplitude, or pulse timing.",
+    "row_q_values": [
+      {
+        "q_rms": 0.010048396302371424,
+        "row": 0,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.009092394750750035,
+        "row": 1,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007797226280601226,
+        "row": 2,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.006342959500374307,
+        "row": 3,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.006726063141580034,
+        "row": 4,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.02983514312142115,
+        "row": 5,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.006896702583899187,
+        "row": 6,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007751224544134543,
+        "row": 7,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.030513671624967993,
+        "row": 8,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.006600832927048718,
+        "row": 9,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.00904968407854035,
+        "row": 10,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.00741721559129068,
+        "row": 11,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007697208384001194,
+        "row": 12,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.009232260938080585,
+        "row": 13,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.008727813931503651,
+        "row": 14,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.008593611282616232,
+        "row": 15,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.009216106488367614,
+        "row": 16,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007861934662160458,
+        "row": 17,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.0069697765740333,
+        "row": 18,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.006286324799601432,
+        "row": 19,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007685584100926364,
+        "row": 20,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.006514484406311687,
+        "row": 21,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007631103324261613,
+        "row": 22,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007724263681424011,
+        "row": 23,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007385001690553796,
+        "row": 24,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.007433270189276528,
+        "row": 25,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.008358028695617036,
+        "row": 26,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.005497231566991065,
+        "row": 27,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.008775488650200893,
+        "row": 28,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.008228661887867538,
+        "row": 29,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.008060338876571864,
+        "row": 30,
+        "sample_count": 64
+      },
+      {
+        "q_rms": 0.0074971447913984805,
+        "row": 31,
+        "sample_count": 64
+      }
+    ],
+    "row_threshold_applied": false,
+    "threshold": 0.16,
+    "threshold_position": "AT_OR_BELOW"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-raw32-bank-q-analysis/1",
+  "scientific_disposition": "NOT-ASSESSED",
+  "validated_checks": [
+    "sidecar schema and acquisition PASS",
+    "32x64 fixed dimensions and binary lengths",
+    "payload and metadata SHA-256 and CRC-32",
+    "full-bank q agreement with independent TX021 reference implementation",
+    "BANKDATA CRC binding",
+    "binary metadata schedule/status and sidecar row equivalence",
+    "per-row changed count and status",
+    "payload marker change checks",
+    "BANKEND guard/outside/lease/radio-off gates",
+    "final receiver radio-off readback"
+  ]
+}

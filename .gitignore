@@ -123,6 +123,11 @@ dist/tx-burst-timing-0.1.23/*
 dist/tx-burst-timing-0.1.24/*
 !dist/tx-burst-timing-0.1.24/SHA256SUMS.txt
 !dist/tx-burst-timing-0.1.24/sdr8266-tx-fixed-2412-timing-0.1.24.bin
+!dist/uart-sync-diagnostic-0.1.0/
+dist/uart-sync-diagnostic-0.1.0/*
+!dist/uart-sync-diagnostic-0.1.0/SHA256SUMS.txt
+!dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-115200.bin
+!dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-460800.bin
 # Checked-in build receipts are evidence, not local compiler output.
 !evidence/build/
 !evidence/build/*.json

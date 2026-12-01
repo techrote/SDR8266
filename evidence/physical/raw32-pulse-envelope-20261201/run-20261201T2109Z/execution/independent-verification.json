@@ -1,0 +1,101 @@
+{
+  "bank": {
+    "capture_integrity": "PASS",
+    "capture_receipt_geometry": {
+      "changed_words": 2048,
+      "firmware_integrity_flags": {
+        "changed_count": "PASS",
+        "firmware_end_gates": "PASS",
+        "metadata_crc32": "PASS",
+        "payload_crc32": "PASS",
+        "prefill_marker": "PASS",
+        "row_count": "PASS",
+        "row_status": "PASS",
+        "schedule_lateness": "PASS"
+      },
+      "result": "PASS",
+      "rows": 32,
+      "samples_per_row": 64
+    },
+    "clock_map": {
+      "combined_limit_ns": 2500000,
+      "combined_uncertainty_ns": 3740233,
+      "gate": "FAIL",
+      "interpretation": "The single-map gate failed for both clocks. The maximum half non-device RTT exceeds the 1.25 ms limit by itself; max fit residuals are much smaller. This identifies host/device path latency as the dominant measured component, without separating UART wire time, USB/driver delay, host scheduling, or path asymmetry.",
+      "passes_combined_limit": false,
+      "receiver": {
+        "exchange_count": 6,
+        "max_fit_residual_ns": 231154,
+        "max_half_non_device_rtt_ns": 1779150,
+        "passes_single_map_limit": false,
+        "single_map_limit_ns": 1250000,
+        "uncertainty_ns": 2010305
+      },
+      "recomputed_with": "sdr8266.duplex_clock_alignment.DeviceClockMap.fit",
+      "source": {
+        "exchange_count": 6,
+        "max_fit_residual_ns": 126127,
+        "max_half_non_device_rtt_ns": 1603800,
+        "passes_single_map_limit": false,
+        "single_map_limit_ns": 1250000,
+        "uncertainty_ns": 1729928
+      }
+    },
+    "condition": "source-off",
+    "error": {
+      "message": "capture: empirical software clock-map uncertainty exceeded the frozen limit",
+      "type": "PulseEnvelopeBankError"
+    },
+    "index": 1,
+    "metadata": {
+      "bytes": 640,
+      "crc32": "9587B9B9",
+      "file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/bank-01.metadata.bin",
+      "matches_capture_receipt": true,
+      "sha256": "3F33C35E656A7C3525B5F0813714256B70C3DDC16C048959C9C8A323D5CD8689"
+    },
+    "payload": {
+      "bytes": 8192,
+      "crc32": "7872E624",
+      "file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/bank-01.raw32",
+      "matches_capture_receipt": true,
+      "sha256": "96B443D352B3E5E0D3D8E5C03EE28C177EAE996A93602354330579606E6C7A7C"
+    },
+    "receiver": "C",
+    "result": "FAIL",
+    "source_radio_off_verified": true,
+    "source_start_command_sent": false
+  },
+  "claim_class": "OFFLINE-INDEPENDENT-VERIFICATION",
+  "created_utc": "2026-12-01T21:23:58.624544+00:00",
+  "experiment_result": "STOPPED_FIRST_FAILURE",
+  "gates": {
+    "calibrated_rf_or_sample_clock": "NOT-ESTABLISHED",
+    "final_all_board_radio_off": "PASS",
+    "partial_bank_acquisition_integrity": "PASS",
+    "restoration": "PASS",
+    "source_association": "NOT-RUN",
+    "timing_alignment": "FAIL"
+  },
+  "inputs": {
+    "capture_sidecar": {
+      "file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/bank-01.bank.json",
+      "sha256": "A74575548438A838D1ED2A2B29A92E430EEF0E1638F47F5780C4AF2A6294C95F"
+    },
+    "duplex_receipt": {
+      "file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/bank-01.duplex.json",
+      "sha256": "0E1F4C69EF38AABCF0F30523C7E75E70A0EB2DF68B7F0BCDF9DD0D71A25C4EED"
+    },
+    "plan": {
+      "file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/preregistration.json",
+      "sha256": "BF37194F038B5D93C4F57BCC6EC0781762E1005F16D2A66B4B26C8B7C02A34CF"
+    },
+    "run": {
+      "file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/run.json",
+      "sha256": "A7F4E9EAD5E44DC73AA581D157D2F92E975A09B857FFF321B1A6F21DA7829C2C"
+    }
+  },
+  "schema": "sdr8266-raw32-pulse-bank-independent-verification/1",
+  "verification_result": "PASS",
+  "verification_scope": "Independent standard-library payload/metadata size, SHA-256 and CRC-32 recomputation; fixed DeviceClockMap fit decomposition; restoration and final radio-off receipt checks. No source-association or calibration claim."
+}

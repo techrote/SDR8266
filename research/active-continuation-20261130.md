@@ -1,6 +1,132 @@
-# Active continuation — SDR8266 — updated 2026-12-01 21:01 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 22:26 UTC
 
-## Current active batch — row-timed bounded-source screen
+## Current implementation batch — UART SYNC diagnostic (built; physical NOT-RUN)
+
+The radio-free serial diagnostic firmware, balanced schedule, executor,
+restoration path and independent analyzer are implemented. Target builds for
+115200 and 460800 baud passed; the full repository suite passed **1,098 tests**
+in 92.200 s. The focused diagnostic, provenance, recovery and RAW32-q tests
+pass 24/24; compileall, CLI help and `git diff --check` pass. No board has been
+flashed for this diagnostic.
+
+The fixed schedule contains 54 board/baud/length/block cells and 324
+`SYNC` exchanges. Three blocks randomize 9/41/73-byte responses within each
+baud session; A/C run 115200 then 460800 and B reverses the baud order. A
+preregistered monotonic response and ±20% 8N1 slope gate tests predicted
+86.8056 µs/byte at 115200 and 21.7014 µs/byte at 460800. The 9-byte/460800
+software-clock budget is ≤1.25 ms per diagnostic-image device and ≤2.5 ms for
+B+A or B+C. Passing this budget is a diagnostic transport result only: firmware
+changes reset the timebase, so any later source/RX comparison must map clocks
+inside that experiment's own instrumented session.
+
+Target image SHA-256: 115200 `21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E`;
+460800 `C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C`.
+The source SHA-256 is `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`.
+The source has no Wi-Fi, PHY, RX, or TX APIs. Run only after exact-head hosted
+qualification, then refresh status-only A/B/C fingerprint/profile/radio-off
+checks, freeze the plan within ten minutes of preflight, and execute without
+TX, capture or RF stimulus. The runner restores exact original application
+images and verifies fresh original-profile radio-off state, including a
+postflight collection. The last known hardware check is the 21:33:45 UTC
+preflight linked below; it is stale for a new freeze. The Pico remains unused
+and its cable is free; no S3 endpoint is in scope.
+
+The saved source-off BANK32 bank was independently reanalyzed with the fixed
+whole-bank TX021 metric: `q=0.01070014355197763`, below 0.16, with an explicit
+PASS against `tx021_reference.analyze_raw32_bytes`. This is one post-hoc bank,
+not a replicated control or source-association result. A preliminary summary
+value was superseded by this hash-linked machine receipt. If diagnostic timing
+is a no-go, a distinct fallback is a separate 24-bank q transfer screen:
+four randomized blocks with one source-off, one ARM-only and one bounded-active
+bank on each receiver A/C per block. Reuse BANK32 capture and dual-serial TX
+0.1.24 machinery, but omit the failed SYNC gate and do not alter the frozen
+pulse-envelope plan. Start one 70 ms source event after `BANKSTART` with the
+existing ≥2 ms delay and ≤15 ms start-ACK bound; require the complete eight-edge
+firmware timing trace (≤2 ms lateness) and pattern-complete stop. Source-off
+sends no ARM or START; ARM-only verifies PHY-prepared/gate-off but is not
+verified RF-off. Keep the 0.16 threshold only on the complete 2,048-word bank:
+for each receiver require all four active banks above and all eight controls at
+or below threshold. The bank lasts about 94 ms, so this is a whole-capture
+transfer screen, not row-to-RF alignment. Stop on first identity, protocol,
+integrity, timing, stop or safe-off failure, make no replacement captures, then
+restore exact A/B/C images and verify all-board radio-off. Aggregate active
+commanded gate-on time is capped at 320 ms across eight 40 ms events.
+
+Next executable step: review the final diff, commit this coherent no-RF batch,
+push the branch, require exact-head CI success, then reidentify A/B/C and freeze
+the physical plan. After the measured result, update issue #1 and Draft/HOLD PR
+#16. No merge.
+
+## Superseded physical batch — row-timed source screen, first attempt — 2026-12-01 21:34 UTC
+
+The frozen 24-bank A/C plan is
+[`run-20261201T2109Z/preregistration.json`](../evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/preregistration.json),
+SHA-256 `BF37194F038B5D93C4F57BCC6EC0781762E1005F16D2A66B4B26C8B7C02A34CF`.
+It remains immutable and `NOT-RUN`; its separate execution receipt is
+**STOPPED_FIRST_FAILURE** at bank 1. The first cell was Board C / source-off.
+All 32×64 raw words were captured and passed the capture's row/status/CRC/end
+gates. The empirical software clock-map gate failed: Board B's map uncertainty
+was 1,729,928 ns, Board C's was 2,010,305 ns, and combined uncertainty was
+3,740,233 ns against 1,250,000 ns per device / 2,500,000 ns combined. No
+`TX START` was sent, no source-association comparison ran, and the 24-bank
+schedule stopped without retries. Full evidence and limitations are in the
+[physical result report](raw32-pulse-envelope-run-20261201.md).
+
+The independent
+[bank verification receipt](../evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/execution/independent-verification.json)
+recomputes the 8,192-byte payload SHA-256/CRC-32 as
+`96B443D352B3E5E0D3D8E5C03EE28C177EAE996A93602354330579606E6C7A7C` /
+`7872E624` and the 640-byte metadata SHA-256/CRC-32 as
+`3F33C35E656A7C3525B5F0813714256B70C3DDC16C048959C9C8A323D5CD8689` /
+`9587B9B9`. It confirms **restoration PASS**: original A/B/C application
+images were written and read back by hash, with all three final radio-off
+checks **PASS**. The devices were restored to A/COM21 RAWBURST 0.1.3,
+B/COM24 TX 0.1.18 stopped/off, and C/COM12 RAWBURST 0.1.5 centered/off. A new
+21:33:45 UTC status-only check positively reidentified the same three boards
+by their saved USB fingerprints and again passed centered/stopped and radio-
+off for all three. Its collection is
+[`raw32-pulse-envelope-preflight-20261201T2133Z/collection.json`](../evidence/physical/raw32-pulse-envelope-preflight-20261201T2133Z/collection.json).
+COM28 was enumerated but left unopened; no Pico or S3 endpoint was used, and
+the Pico cable remains free.
+
+The failure mechanism is measurable: six SYNC exchanges per device gave max
+half non-device RTTs of 1.604 ms (source) and 1.779 ms (receiver), already over
+the 1.25 ms limit; maximum fit residuals were only 0.126 ms and 0.231 ms.
+This points to host/device path latency as the dominant measured term, but does
+not separate UART wire time, USB/driver delay, host scheduling, or path
+asymmetry. It is an empirical software-clock result, not an RF edge or sample
+clock measurement.
+
+**Historical next implementation (superseded above):** create a dedicated serial-only diagnostic image with
+no Wi-Fi, PHY, capture, or TX code. Build matched 115200 and 460800 baud
+targets from the same source. A fixed `SYNC` command will return 9, 41, or 73
+bytes while preserving the same marker and two device timestamps in the first
+nine bytes; the remaining bytes will be deterministic padding. Measure all
+six baud/length cells on A/B/C in three randomized blocks, with six exchanges
+per cell per block. Fit `DeviceClockMap` separately for each board/cell and
+compare within-block median non-device RTT slopes against 8N1 response
+serialization predictions of 86.8 µs/byte at 115200 and 21.7 µs/byte at
+460800; lock the slope tolerance before collection. The command remains fixed
+so only response airtime changes within each baud.
+
+Run no capture, ARM, or `TX START`; flashing this image temporarily replaces
+each board's current app image and requires exact restoration to the pinned
+A/B/C applications plus fresh all-board radio-off verification. Advance a
+later source screen only if each 9-byte 460800 clock map is ≤1.25 ms and both
+B+A and B+C combined maps are ≤2.5 ms. The revised interpretation above
+supersedes this carry-over: diagnostic-image maps reset when firmware is
+restored and cannot qualify a later source/RX session. Map clocks in the actual
+instrumented firmware session. The fixed thresholds and failed 24-bank plan
+remain unchanged. This diagnostic estimates UART response time; intercept and
+spread still include USB/driver delay, host scheduling, and path asymmetry.
+The historical COM12 2.444× payload result motivates testing higher baud but
+does not establish SYNC precision.
+
+Software qualification for the current runner fix is commit `caed66a`, with
+all 12 hosted checks and 1,074 local tests passing. PR #16 remains Draft/HOLD;
+update Issue #1 and PR #16 with this closed result. No merge.
+
+## Superseded pre-run snapshot — row-timed bounded-source screen — 2026-12-01 21:01 UTC
 
 The selected experiment is the 24-bank matched A/C comparison documented in
 the [row-timing method note](raw32-rowtimed-pulse-envelope-20261201.md). The
@@ -95,7 +221,7 @@ screen's thresholds.
 
 ## Previous implementation snapshot — corrected BANK32 smoke PASS (superseded)
 
-## Current continuation — corrected BANK32 smoke PASS
+## Superseded continuation — corrected BANK32 smoke PASS — 2026-12-01 16:47 UTC
 
 Commit `56df5b1` corrected the two-checkpoint lateness validation, retained the
 first failed run and froze a successor plan. All 12 hosted push/PR jobs passed
@@ -263,7 +389,7 @@ are qualified. See
 
 ## Superseded continuation snapshot — 2026-12-01 15:32 UTC
 
-## Current continuation — bank runtime and ASK decoder result
+## Superseded continuation — bank runtime and ASK decoder result — 2026-12-01 15:32 UTC
 
 Repository: `C:\cyd-diviner\SDR8266`, branch `campaign/initial-implementation`.
 Remote head was `8963fb3`; eight local commits are ahead, ending with
@@ -425,7 +551,7 @@ unmatched CH340 and was never opened. COM16/COM27 were observed only as
 Espressif PnP metadata and were never opened. The Pico/ESP8285 was not accessed;
 its cable is free.
 
-## Current evidence batch
+## Superseded evidence batch — 2026-12-01 08:29 UTC
 
 - Frozen [eight-row plan](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json),
   SHA-256 `EB59787B703F5B1061A19582FA1D0A1AE18A1FB8147504AC4A73F0B99A962EF6`.
