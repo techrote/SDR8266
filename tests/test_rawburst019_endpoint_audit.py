@@ -12,7 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.rawburst019_endpoint_audit import Cohort, _audit_cohort, audit_corpus, code_occupancy
+from sdr8266.rawburst019_endpoint_audit import (
+    Cohort, _audit_cohort, _path, audit_corpus, code_occupancy,
+)
 
 
 def digest(payload):
@@ -90,6 +92,14 @@ class EndpointAuditTests(unittest.TestCase):
             spec = self._write_ledger(root, ledger, rows=2)
             with self.assertRaisesRegex(ValueError, "repeated path"):
                 _audit_cohort(root, spec)
+
+    def test_path_rejects_absolute_and_escaping_references(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaisesRegex(ValueError, "outside evidence root"):
+                _path(root, "../outside.json")
+            with self.assertRaisesRegex(ValueError, "outside evidence root"):
+                _path(root, (root / "absolute.json").as_posix())
 
     def test_historical_corpus_preserves_failed_runs_and_control_semantics(self):
         result = audit_corpus(ROOT)

@@ -61,10 +61,22 @@ def _source_hash(path: Path) -> str:
 
 def _path(root, name):
     root = Path(root).resolve()
-    path = (root / name).resolve()
-    if not path.is_relative_to(root) or Path(name).is_absolute():
+    relative = Path(name)
+    if relative.is_absolute() or relative.drive or relative.root:
         raise ValueError(f"file outside evidence root: {name}")
-    return path
+    path = (root / relative).resolve()
+    current = path
+    while True:
+        try:
+            if current.samefile(root):
+                return path
+        except OSError:
+            pass
+        parent = current.parent
+        if parent == current:
+            break
+        current = parent
+    raise ValueError(f"file outside evidence root: {name}")
 
 
 def _verified(path, expected):

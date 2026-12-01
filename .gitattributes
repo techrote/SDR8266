@@ -4,3 +4,5 @@ evidence/** -text
 specimens/s3-rabbit-hole/patches/safe-rx-adaptation.patch whitespace=-blank-at-eol
 specimens/tx/platformio.ini text eol=lf
 specimens/tx/src/main.cpp text eol=lf
+specimens/rawburst019/platformio.ini text eol=lf
+specimens/rawburst019/src/main.cpp text eol=lf
