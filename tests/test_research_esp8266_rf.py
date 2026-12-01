@@ -6,6 +6,7 @@ import importlib.util
 from pathlib import Path
 import struct
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -122,6 +123,43 @@ class ResearchEsp8266Tests(unittest.TestCase):
             rec[field] = value
             with self.assertRaises(ValueError, msg=field):
                 rf.validate_binding(expected, row, rec)
+
+
+    def test_retained_channel_receipt_has_exact_crlf_digest_reconstruction(self):
+        # Actual retained file: introduced as this LF Git object in 191fb905.
+        path = ("evidence/physical/tx/board-a-rx014-board-b-toneburst-"
+                "channel-sweep-20261128T1330Z-A-ch01.comparison.json")
+        raw = (ROOT / path).read_bytes()
+        actual = "5fd212e8bb1565599be7c83abc1d6962a94f772c1721fad412b8634a977bfae7"
+        recorded = "22ad7938f60c632796a85fd4d9a667ee97d0450ed18bf830f96fcc49afbde0a8"
+        self.assertEqual(rf.sha256(raw), actual)
+        audit = rf.verify_channel_comparison_bytes(path, raw, recorded)
+        self.assertEqual(audit["status"], "RECORDED_SHA_MATCHES_CRLF_RECONSTRUCTION")
+        self.assertEqual(audit["retained_sha256"], actual)
+        self.assertEqual(audit["reconstructed_sha256"], recorded)
+        self.assertEqual((audit["retained_bytes"], audit["reconstructed_bytes"]), (4844, 4962))
+        self.assertEqual((audit["lf_count"], audit["cr_count"]), (118, 0))
+        self.assertEqual(rf.verify_channel_comparison_bytes(path, raw, actual)["status"], "EXACT_BYTES")
+
+    def test_channel_newline_audit_rejects_changed_content_and_mixed_endings(self):
+        path = "evidence/physical/tx/board-a-rx014-board-b-toneburst-test.comparison.json"
+        raw = b'{\n  "receiver_channel": 1\n}\n'
+        expected = rf.sha256(raw.replace(b"\n", b"\r\n"))
+        for changed in (raw.replace(b": 1", b": 2"), raw.rstrip(b"\n"),
+                        raw.replace(b"\n", b"\r\n", 1), raw + b" "):
+            with self.assertRaises(ValueError):
+                rf.verify_channel_comparison_bytes(path, changed, expected)
+        with self.assertRaises(ValueError):
+            rf.verify_channel_comparison_bytes("evidence/physical/raw.cf32", raw, expected)
+
+    def test_binary_source_hashes_remain_exact(self):
+        raw = b"\x00\n\x01\n"
+        source = rf.Source(".", rf.BASE_REF)
+        with mock.patch.object(rf.subprocess, "check_output", return_value=raw):
+            with self.assertRaises(ValueError):
+                source.read("evidence/physical/capture.cf32",
+                            rf.sha256(raw.replace(b"\n", b"\r\n")))
+            self.assertEqual(source.read("evidence/physical/capture.cf32", rf.sha256(raw)), raw)
 
     def test_unsafe_source_paths_rejected(self):
         for p in ("../raw", "/raw", "C:/raw", "a\\b", "a/../raw"):

@@ -149,6 +149,40 @@ short-count plateau remains a failed timing model.
 Absolute RF sample rate, carrier frequency and cross-board coherence remain
 unmeasured. Reusing nominal 40 MS/s in replay cannot calibrate it.
 
+
+### Receipt byte provenance
+
+**OBSERVED / DERIVED:** The added channel replay exposed a historical byte-hash
+mismatch in **all 32 unique comparison JSONs** (26 sweep, six focused; two
+focused comparisons are referenced twice). The files at the pinned revision
+are LF-only. In every case, inserting CR before each LF, with no other byte
+change, exactly reconstructs the SHA-256 recorded in the original analysis
+manifest. These are **explained original-byte mismatches**, not exact-byte
+receipt validation.
+
+For the first sweep comparison, retained SHA-256 is
+`5fd212e8bb1565599be7c83abc1d6962a94f772c1721fad412b8634a977bfae7`
+(4,844 bytes, 118 LF, zero CR). The recorded digest
+`22ad7938f60c632796a85fd4d9a667ee97d0450ed18bf830f96fcc49afbde0a8`
+matches its 4,962-byte CRLF reconstruction. Git blob
+`8edb8c0791c84cba0e1e1c5c61235cd707abeb80` is identical at the file's
+[introduction, 191fb905](https://github.com/techrote/SDR8266/commit/191fb9051606e564ffc11ec140b65178f27b951a)
+and the pinned base. The [evidence no-text-conversion rule](https://github.com/techrote/SDR8266/blob/131dc4e27828d42bbc928e50aee66a4fb4452269/.gitattributes)
+was added later in 131dc4e. Historical newline conversion is consistent with
+these facts; the exact writer/tool was not established, and no later semantic
+edit is needed to explain this example.
+
+The replay records both hashes, lengths and reconstruction status for each
+comparison, admits only an exact hash match or this exact LF-only-to-CRLF
+proof, and rejects changed content, mixed newlines or other unexplained
+mismatches. `Source.read` still requires exact binary digests. All **52 sweep
+CF32 hashes** match their original per-file hashes unchanged. The focused
+summaries do not provide per-file raw hashes: those **24 CF32 records** are
+bound to the immutable Git revision and newly derived hashes, a distinct
+provenance level. This finding changes provenance accounting, not the decoded
+sample values or channel ratios. Original files and manifests remain intact.
+
+
 ## 5. Negative-result archaeology
 
 | Retained result | Assumption constrained |
@@ -322,7 +356,11 @@ The first hosted replay exposed a validator bug that equated global schedule
 sequence with firmware capture sequence. The repair retains both bindings
 and adds a real-schema regression: global row8 / firmware sequence1 is valid,
 but a mismatched readback sequence is rejected. The defect concerned the
-new analyzer, not the preserved original captures.
+new analyzer, not the preserved original captures. A later replay exposed
+the channel comparison CRLF/LF digest discrepancy documented in section 4;
+the repair preserves that discrepancy explicitly and retains strict raw-byte
+validation. Regression tests cover the actual first receipt, changed JSON,
+mixed newline rejection and unchanged binary checksum enforcement.
 
 Remaining unknowns include full IQ_EST/E4 semantics, aperture/conversion
 cadence, phase continuity across records, gain compression, calibrated

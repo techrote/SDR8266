@@ -1,0 +1,48 @@
+{
+  "schema": "sdr8266-renaissance-execution-validation-v1",
+  "mission": "SDR-RENAISSANCE-SYNTHESIS-001",
+  "status": "IN_PROGRESS",
+  "hardware_operations": "NOT-RUN",
+  "merge": "NOT-PERFORMED",
+  "source_snapshot": "source-snapshot.json",
+  "execution_history": [
+    {
+      "commit": "6f522f44474f2aeb04f46f4e0f051ed99a3e9149",
+      "analysis_run": 46544671136,
+      "result": "FAIL",
+      "cause": "New analyzer incorrectly equated global schedule and firmware capture sequence; fixed with regression."
+    },
+    {
+      "commit": "a1f1f502fa6dee27052a33a8ce4293da1f92623c",
+      "analysis_run": 46545141445,
+      "result": "PASS",
+      "qualification_runs": [
+        46545141466,
+        46545147384
+      ],
+      "qualification_result": "PASS",
+      "scope": "Baseline corpus,DSP,ESP8266 PLL/RAW32,S3 complete streams/spools."
+    },
+    {
+      "commit": "f6644e431a7e1ea2bc29ad1e364a69492c73b67e",
+      "analysis_run": 46546555206,
+      "result": "FAIL",
+      "qualification_runs": [
+        46546555302,
+        46546565807
+      ],
+      "qualification_result": "PASS",
+      "passed": [
+        "all unit tests",
+        "corpus",
+        "DSP baseline",
+        "clock ablation",
+        "observability models",
+        "S3 full replay"
+      ],
+      "cause": "Expanded channel replay discovered recorded CRLF hashes versus retained LF comparison JSONs. Narrow digest reconstruction now audited; raw checks unchanged."
+    }
+  ],
+  "execution_boundary": "V8 independently exercised scientific cores after local executor loss. Hosted Python/Node supplies full entrypoint and binary/gzip replay. No target execution is inferred from builds.",
+  "remaining": "Run hosted full replay after channel provenance fix; then record final results and generated receipts."
+}

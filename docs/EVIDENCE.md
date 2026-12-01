@@ -1,5 +1,9 @@
 # Evidence and qualification contract
 
+## Cross-branch synthesis, 2026-12-01
+
+[SDR-RENAISSANCE-SYNTHESIS-001](../research/SDR-RENAISSANCE-SYNTHESIS-001.md) freezes the complete six-branch intake, separates inventory from targeted independent replay, and records derived RF, DSP, queue, memory and clock findings. Its [source snapshot](../evidence/derived/sdr-renaissance-001/source-snapshot.json), [execution record](../evidence/derived/sdr-renaissance-001/execution-validation.json) and [future protocols](../research/sdr-renaissance-next-experiments.json) preserve provenance and uncertainty. Original evidence and historical gates are unchanged. OBSERVED/DERIVED/MODEL/HYPOTHESIS/SPECULATION/REFUTED/INCONCLUSIVE are interpretation labels and do not elevate PHYSICAL, NATIVE-EXECUTED or TARGET-BUILD scope.
+
 ## Claim classes
 
 - EXTERNAL: reported by upstream; cite pinned source and assumptions.

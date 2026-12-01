@@ -1,5 +1,9 @@
 # SDR8266
 
+## Cross-platform research synthesis — 1 December 2026
+
+The [SDR Renaissance synthesis](research/SDR-RENAISSANCE-SYNTHESIS-001.md) reconciles six frozen branches, independently replays retained RF/transport evidence, prototypes estimator-domain receivers, and ranks the next discrimination experiments. It includes the latest ESP8266 RAW32 results, S3 queue-service and DMA limits, and explicit provenance corrections. This is **cloud research / Draft-HOLD**, with no new physical operation or mainline merge. [Derived receipts and validation](evidence/derived/sdr-renaissance-001/) · [Draft PR #21](https://github.com/techrote/SDR8266/pull/21).
+
 Experimental narrowband software-defined radio research on three owner-supplied ESP8266 boards, with two ESP32-S3 specimens and one RP2040/ESP8285 hybrid available for comparative work. The original baseline uses ordinary USB-to-UART connections and requires no soldering or additional wiring.
 
 **Corrected specimen inventory:** three ESP8266 boards (Board A / COM21, Board B / COM24, Board C / COM12), two ESP32-S3 boards (COM16 and COM27), and one RP2040 Pico clone with an ESP8285N08 coprocessor. COM27 is the second S3. COM12's latest read-only probe reports rawburst 0.1.5 at 460800 baud, ESP8266EX, 4 MiB flash, 160 MHz, and radio off; the app image was write-verified during installation, while no full-flash readback was performed. The latest cross-family run restored COM16 and COM27 to the owner WiDAC app and verified radio-uninitialized/off, while COM24's fixed source finished radio/gate off. The hybrid's ESP8285 was last confirmed in ROM during its identity check; its subsequent state was not re-probed. See the [COM12 matched transport receipt](evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/installation-receipt.json), [hybrid journal](research/hybrid-rp2040-esp8285n08-20261130.md), and [evidence catalogue](docs/EVIDENCE.md).

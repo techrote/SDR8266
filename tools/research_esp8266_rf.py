@@ -312,6 +312,42 @@ def analyze_pll(base_source, historical_source):
 
 
 
+
+def verify_channel_comparison_bytes(path, raw, expected):
+    """Explain this historical JSON digest discrepancy without relaxing raw checks.
+
+    The 2026-11-28 channel manifests hash CRLF serializations, while the Git
+    objects already contain LF. Accept only exact bytes or an exact SHA-256
+    match after LF->CRLF reconstruction of an LF-only comparison JSON.
+    No semantic canonicalization, whitespace trimming or binary fallback.
+    """
+    path = safe_path(path)
+    if (not path.startswith("evidence/physical/tx/board-a-rx014-board-b-toneburst-")
+            or not path.endswith(".comparison.json")):
+        raise ValueError("newline audit is restricted to channel comparison JSON")
+    if (not isinstance(expected, str) or len(expected) != 64
+            or any(c not in "0123456789abcdefABCDEF" for c in expected)):
+        raise ValueError("comparison SHA-256 must be 64 hexadecimal digits")
+    expected = expected.lower()
+    actual = sha256(raw)
+    audit = {"path": path, "recorded_sha256": expected,
+             "retained_sha256": actual, "retained_bytes": len(raw),
+             "lf_count": raw.count(b"\n"), "cr_count": raw.count(b"\r")}
+    if actual == expected:
+        audit["status"] = "EXACT_BYTES"
+        return audit
+    if b"\r" not in raw and b"\n" in raw:
+        reconstructed = raw.replace(b"\n", b"\r\n")
+        reconstructed_sha = sha256(reconstructed)
+        if reconstructed_sha == expected:
+            audit.update(status="RECORDED_SHA_MATCHES_CRLF_RECONSTRUCTION",
+                         reconstruction="LF_TO_CRLF",
+                         reconstructed_sha256=reconstructed_sha,
+                         reconstructed_bytes=len(reconstructed))
+            return audit
+    raise ValueError("unexplained channel comparison SHA-256 mismatch: " + path)
+
+
 def analyze_channels(source):
     """Recompute the 52-record sweep and 24-record focused repeat separately."""
     names = [
@@ -319,14 +355,22 @@ def analyze_channels(source):
         "board-a-rx014-board-b-toneburst-focus-ch1-vs5-20261128T1355Z.analysis.json",
         "board-a-rx014-board-b-toneburst-focus-ch1-vs11-20261128T1355Z.analysis.json",
     ]
-    output = {}
+    output, comparison_audits = {}, {}
     for index, name in enumerate(names):
         summary = source.json("evidence/physical/tx/" + name)
         campaign = "sweep" if index == 0 else "focused"
         bucket = output.setdefault(campaign, {"rows": [], "groups": {}})
         seen = {r["path"] for r in bucket["rows"]}
         for entry in summary["comparison_receipts"]:
-            comparison = source.json(entry["comparison_file"], entry["comparison_sha256"])
+            comparison_path = entry["comparison_file"]
+            comparison_raw = source.read(comparison_path)
+            audit = verify_channel_comparison_bytes(
+                comparison_path, comparison_raw, entry["comparison_sha256"])
+            if (comparison_path in comparison_audits
+                    and comparison_audits[comparison_path] != audit):
+                raise ValueError("conflicting channel comparison digest bindings")
+            comparison_audits[comparison_path] = audit
+            comparison = json.loads(comparison_raw)
             channel = int(comparison["receiver_channel"])
             expected_raw = {c["complex_file"]: c["complex_sha256"]
                             for c in entry.get("captures", [])}
@@ -335,12 +379,15 @@ def analyze_channels(source):
                     path = ref.removesuffix(".capture.json") + ".cf32"
                     if path in seen:
                         continue
+                    if campaign == "sweep" and path not in expected_raw:
+                        raise ValueError("channel sweep raw hash binding is missing")
                     raw = source.read(path, expected_raw.get(path))
                     z = np.frombuffer(raw, dtype="<c8")
                     if len(raw) % 8 or len(z) != comparison["receiver_sample_count"]:
                         raise ValueError("channel CF32 count mismatch")
                     bucket["rows"].append({"path": path, "sha256": sha256(raw),
                         "channel": channel, "role": role, "rms": rms(z),
+                        "raw_hash_binding": "RECORDED_EXACT" if path in expected_raw else "PINNED_REVISION_ONLY",
                         "order": "forward" if "-forward-" in path else
                                  "reverse" if "-reverse-" in path else None})
                     seen.add(path)
@@ -359,6 +406,8 @@ def analyze_channels(source):
     if len(output["sweep"]["rows"]) != 52 or len(output["focused"]["rows"]) != 24:
         raise ValueError("channel campaign record accounting differs")
     return {"claim_class": "DERIVED-DESCRIPTIVE", "campaigns": output,
+        "comparison_receipt_hash_audit": [comparison_audits[p] for p in sorted(comparison_audits)],
+        "raw_validation": "Sweep CF32 hashes remain exact; focused CF32 has no original per-file hashes in these summaries and is pinned by Git revision plus derived SHA-256.",
         "selectivity": "INCONCLUSIVE",
         "limits": "Sequence-code response ratios and order effects; no calibrated filter rejection or RF mechanism."}
 
