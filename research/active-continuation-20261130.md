@@ -1,4 +1,44 @@
-# Active continuation — SDR8266 — updated 2026-12-01 09:30 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 11:20 UTC
+
+## Current continuation — 2026-12-01 11:20 UTC
+
+The active hardware scope is the three ESP8266 boards A/B/C. The two S3
+boards and Pico/ESP8285 remain historical inventory and are outside this
+campaign; the Pico and its cable are not in use.
+
+Fresh status-only preflight at 11:20:07 UTC remapped the archived USB
+fingerprints to A=COM21, B=COM24, C=COM12. Profiles are A RAWBURST 0.1.3 at
+80 MHz/115200, B TX 0.1.18 stopped, C RAWBURST 0.1.5 at 160 MHz/460800; all
+three are radio-off and centered. COM28 was unmatched and unopened. No target
+image has been installed and no campaign capture or custom TX has occurred.
+
+The selected batch is one C-only 18-row source-state screen: Board B TX 0.1.21
+and Board C RAWBURST 0.1.9; six blocks use all six permutations of source-off,
+ARM-only gate-off, and bounded-active. There are six scheduled 30 ms channel-1
+windows. The sole primary detector is the fixed q=0.16 rule. PR #21's 0.1.8
+screen and four existing 0.1.9 C pairs are prior art, not new validation or an
+independent temporal replicate. ARM-only is PHY-prepared gate-off, not verified
+RF-off. Calibration remains out of scope.
+
+The [NOT-RUN preregistration](../evidence/physical/tx021-source-state-20261201/run-20261201T112020Z-E0E0BA6C361593A9/preregistration.json)
+has SHA-256 `FDE279337684F4CB2E9D7ADBA8C52DCA6F886F0D4F0D3D6FD7049910D5F92272`.
+It pins target/restore images, host sources and the 11:20 all-off preflight.
+The source batch passes the 32 focused tests and all 896 repository tests;
+compileall, staged whitespace check, plan build and plan verification pass.
+The software/plan commit and hosted CI are pending. Before physical execution,
+repeat identity/status preflight if the current preflight exceeds its 30-minute
+age limit. The runner requires explicit `--allow-bounded-active`; it stops on
+the first failed row, restores attempted B/C targets by exact application
+image readback, then requires fresh identity-bound A/B/C radio-off status.
+
+Next after this batch: execute the frozen screen, analyze separate acquisition
+integrity/source-state/q gates, record restoration, and update issue #1 and
+Draft/HOLD PR #16 without merging. A useful follow-on is a host-only,
+archive-hash-pinned `ram_rxiq_get_mis` ABI disassembly auditor; do not call the
+undocumented callback with guessed arguments.
+
+The earlier 09:30 summary below is retained as historical context. Its proposed
+next action has been superseded by the C-only q-threshold batch above.
 
 ## Objective and current outcome
 
@@ -83,7 +123,7 @@ by the frozen physical plan and matches its receipt, so it remains byte-exact;
 all other files pass `git diff --cached --check`. Hosted qualification and
 issue/PR updates are pending. Do not merge PR #16.
 
-## Next executable work
+## Superseded next executable work — 2026-12-01 09:30 UTC
 
 Keep the frozen plan and all source files it pins immutable. The schema-2
 successor corrects persistent-first bookkeeping and has focused coverage for
