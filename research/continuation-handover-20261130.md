@@ -899,7 +899,7 @@ analysis. Never retry a row. Update issue #1 and PR #16 with the result while
 keeping PR #16 Draft/HOLD; do not merge. Keep COM28, all S3 interfaces and the
 Pico/ESP8285 closed.
 
-## Active continuation record — 2026-12-01 04:58 UTC
+## Active continuation record — 2026-12-01 05:05 UTC
 
 **Objective / completed batch:** implement and execute the first corrected
 RAW32 0.1.9 Board C acquisition diagnostic. The final frozen plan at
@@ -956,14 +956,18 @@ and [independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261
 The separate 16-row READY/GO failure remains under
 `rawburst-0.1.9-ready-go-20261201/attempt-03/`; do not conflate the trees.
 
-**Current artifacts and immediate work:** branch `campaign/initial-implementation`;
-last pushed head `eabcee07a9e006e240004126872af3b8a52b4a33`; PR #16 is open
-Draft/HOLD. The experimental implementation and plan passed hosted CI before
-physical execution. The closeout verifier, regression tests, evidence and
-documentation are local/uncommitted. The full suite passes 741 tests;
-compileall, targeted verifier tests and `git diff --check` pass. Commit this
-closeout, push, wait for hosted checks, and update issue #1 and PR #16 while
-keeping the PR Draft/HOLD. Do not merge.
+**Current artifacts and immediate work:** closeout commit
+[`45cb341`](https://github.com/techrote/SDR8266/commit/45cb3418b3b8c6f0232f3f9e2be7f9babd2928df)
+is pushed to `campaign/initial-implementation`; PR #16 remains open
+Draft/HOLD. The full suite passes 741 tests; compileall, targeted verifier
+tests and `git diff --check` pass. All six hosted jobs pass: [full push](https://github.com/techrote/SDR8266/actions/runs/46579858947),
+[full PR](https://github.com/techrote/SDR8266/actions/runs/46579866040),
+[0.1.9 push](https://github.com/techrote/SDR8266/actions/runs/46579858751),
+[0.1.9 PR](https://github.com/techrote/SDR8266/actions/runs/46579865934),
+[0.1.8 push](https://github.com/techrote/SDR8266/actions/runs/46579858977), and
+[0.1.8 PR](https://github.com/techrote/SDR8266/actions/runs/46579865912). Update
+issue #1 and PR #16 with this closeout while preserving Draft/HOLD. Do not
+merge.
 
 **Next candidate:** centered-only 8-capture Board A/C replication on identical
 RAW32 0.1.9 / 80 MHz / 115200 receiver profiles, Board B TX 0.1.18 centered;

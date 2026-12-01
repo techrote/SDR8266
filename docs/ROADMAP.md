@@ -23,8 +23,15 @@ strict JSON parser rejects non-finite values, including exponent overflow,
 and the TX admission gate requires integer microsecond margins at the frozen
 10,000 us floor. The full suite passes 741 tests; compileall and diff checks
 pass. This is a one-receiver screen with no calibrated RF or sample-clock
-result. The next candidate is a centered-only Board A/C replication under
-matched 0.1.9 receiver settings. See the [physical closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
+result. Closeout commit [`45cb341`](https://github.com/techrote/SDR8266/commit/45cb3418b3b8c6f0232f3f9e2be7f9babd2928df)
+passes all six hosted push/PR qualification runs: [full push](https://github.com/techrote/SDR8266/actions/runs/46579858947),
+[full PR](https://github.com/techrote/SDR8266/actions/runs/46579866040),
+[0.1.9 push](https://github.com/techrote/SDR8266/actions/runs/46579858751),
+[0.1.9 PR](https://github.com/techrote/SDR8266/actions/runs/46579865934),
+[0.1.8 push](https://github.com/techrote/SDR8266/actions/runs/46579858977), and
+[0.1.8 PR](https://github.com/techrote/SDR8266/actions/runs/46579865912).
+PR #16 remains open and Draft/HOLD. The next candidate is a centered-only
+Board A/C replication under matched 0.1.9 receiver settings. See the [physical closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
 [run receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
 [independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json),
 and [active continuation record](../research/continuation-handover-20261130.md).
