@@ -2,14 +2,6 @@ name: SDR renaissance retained-evidence analysis
 on:
   push:
     branches: [research/sdr-renaissance-synthesis-001]
-  pull_request:
-    paths:
-      - 'tools/research_*.py'
-      - 'tools/research_*.mjs'
-      - 'tests/test_research_*.py'
-      - 'tests/test_research_*.mjs'
-      - 'evidence/derived/sdr-renaissance-001/**'
-      - '.github/workflows/renaissance-analysis.yml'
 permissions:
   contents: read
 jobs:
@@ -39,14 +31,21 @@ jobs:
         working-directory: synthesis
         run: |
           node --test tests/test_research_corpus_accounting.mjs
+          node tests/test_renaissance_dsp.mjs
           python -m unittest discover -s tests -p 'test_research_*.py' -v
       - name: Recompute six-branch accounting
         working-directory: synthesis
         run: node tools/research_corpus_accounting.mjs . dist/renaissance/corpus-accounting.json
+      - name: Recompute DSP receiver and equal-window spectra
+        if: ${{ !cancelled() }}
+        working-directory: synthesis
+        run: node tools/research_estimator_dsp.mjs --verify evidence/derived/sdr-renaissance-001/dsp-analysis.json --output dist/renaissance/dsp-analysis.json
       - name: Recompute ESP8266 source-bound measurements
+        if: ${{ !cancelled() }}
         working-directory: synthesis
         run: python tools/research_esp8266_rf.py --latest-repository ../esp8266-corpus --output dist/renaissance/esp8266-analysis.json
       - name: Recompute complete S3 wire and telemetry evidence
+        if: ${{ !cancelled() }}
         working-directory: synthesis
         run: python tools/research_s3_architecture.py --output dist/renaissance/s3-architecture.json
       - name: Publish compact replay receipts in job log

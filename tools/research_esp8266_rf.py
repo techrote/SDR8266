@@ -114,8 +114,14 @@ def validate_binding(expected, row, receipt):
               "receiver_alias", "source_mode"):
         if row.get(k) != expected.get(k):
             raise ValueError("run row does not match frozen schedule: " + k)
-    if row["sequence"] != receipt.get("capture_sequence"):
-        raise ValueError("capture sequence differs from schedule")
+    # Schedule sequence is global; firmware capture_sequence is scoped to the
+    # individual acquisition session (all retained 0.1.8 rows report 1).
+    # Bind both independently rather than equating their namespaces.
+    sequence = row.get("capture_sequence")
+    if (not isinstance(sequence, int) or isinstance(sequence, bool) or sequence < 1
+            or sequence != receipt.get("capture_sequence")
+            or sequence != receipt.get("prefill_readback", {}).get("firmware_capture_sequence")):
+        raise ValueError("firmware capture sequence binding differs")
     on = row["source_mode"] == "bounded-active"
     if row["source_mode"] not in {"bounded-active", "source-off"}:
         raise ValueError("unknown source condition")

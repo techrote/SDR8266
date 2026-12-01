@@ -18,7 +18,7 @@ spec.loader.exec_module(rf)
 def receipt_fixture():
     expected = dict(sequence=1, block=1, pair_id="B1-A-0x5AA", pair_order="on-first",
                     prefill="0x5AA", receiver_alias="A", source_mode="bounded-active")
-    row = dict(expected, receiver_usb_identity_sha256="a", receiver_port_at_preflight="test",
+    row = dict(expected, capture_sequence=1, receiver_usb_identity_sha256="a", receiver_port_at_preflight="test",
                source_status_before={"radio_off_verified": True},
                source_status_after={"radio_off_verified": True})
     receipt = dict(capture_sequence=1, source_rf_stimulus_commanded_by_capture_host=True,
@@ -28,6 +28,7 @@ def receipt_fixture():
         sample_count=2048, received_sample_count=2048, encoding="raw32-le-u32",
         capture_end_checks={"changed":2048, "guard":0, "outside":0, "radio_off":1},
         prefill_readback={"result":"PASS","words_reported":2048,"mismatches_reported":0,
+                         "firmware_capture_sequence":1,
                          "crc32_host_expected":"ABC","crc32_reported":"ABC"},
         source_control={"capture_gate_check":{"tx_active_readback":True,
                         "tone_gate_register_readback":True},
@@ -91,6 +92,15 @@ class ResearchEsp8266Tests(unittest.TestCase):
 
     def test_frozen_condition_binding_passes(self):
         rf.validate_binding(*receipt_fixture())
+
+    def test_real_schema_global_and_firmware_sequences_are_distinct(self):
+        # Retained 0.1.8 schedule rows 1..32 each have firmware sequence 1.
+        expected, row, rec = receipt_fixture()
+        expected["sequence"] = row["sequence"] = 8
+        rf.validate_binding(expected, row, rec)
+        rec["prefill_readback"]["firmware_capture_sequence"] = 2
+        with self.assertRaises(ValueError):
+            rf.validate_binding(expected, row, rec)
 
     def test_relabeling_active_as_off_is_rejected(self):
         expected, row, rec = receipt_fixture()
