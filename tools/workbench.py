@@ -73,8 +73,15 @@ def launch(repo_root: Path, geometry: str = "1180x760") -> None:
     app.root.mainloop()
 
 
+class AudioTooShortError(ValueError):
+    """Raised when a finite capture is too short for useful audio replay."""
+
+
 class SDRWorkbench:
     MODES = ("AM", "NFM", "USB", "LSB", "CW")
+    AUDIO_OUTPUT_RATE_HZ = 48_000
+    MIN_AUDIO_DURATION_S = 0.25
+    MAX_AUDIO_MINIMUM_MS = 60_000
 
     def __init__(self, repo_root: Path, geometry: str = "1180x760") -> None:
         from sdr8266 import dsp, fixtures
@@ -107,6 +114,11 @@ class SDRWorkbench:
         self.capture_receipt: dict[str, Any] | None = None
         self.audio = np.empty(0, dtype=np.float64)
         self.audio_delay = 0
+        self.audio_output_rate_hz = float(self.AUDIO_OUTPUT_RATE_HZ)
+        self.audio_duration_s = 0.0
+        self.audio_source_duration_s = 0.0
+        self.audio_minimum_duration_s = self.MIN_AUDIO_DURATION_S
+        self.audio_status = "NOT-PROCESSED"
         self.last_report: dict[str, Any] = {}
         self.serial_info: dict[str, Any] | None = None
         self.last_exchange: dict[str, Any] | None = None
@@ -130,6 +142,8 @@ class SDRWorkbench:
         self.mode_var = tk.StringVar(value="NFM")
         self.offset_var = tk.StringVar(value="0")
         self.cutoff_var = tk.StringVar(value="3000")
+        self.min_replay_ms_var = tk.StringVar(
+            value=str(round(self.MIN_AUDIO_DURATION_S * 1000)))
         self.deviation_var = tk.StringVar(value="1500")
         self.beat_var = tk.StringVar(value="700")
         self.gain_var = tk.DoubleVar(value=-12.0)
@@ -193,6 +207,11 @@ class SDRWorkbench:
                   orient="horizontal").grid(row=1, column=1, columnspan=2, padx=2, pady=(3, 0), sticky="w")
         ttk.Button(controls, text="Play", command=self.play_audio).grid(row=1, column=3, padx=(8, 2), pady=(3, 0), sticky="w")
         ttk.Button(controls, text="Stop", command=self.stop_audio).grid(row=1, column=4, padx=2, pady=(3, 0), sticky="w")
+        ttk.Label(controls, text="Min replay (ms)").grid(row=1, column=5, padx=(9, 3), pady=(3, 0), sticky="e")
+        ttk.Spinbox(
+            controls, from_=0, to=self.MAX_AUDIO_MINIMUM_MS, increment=50,
+            textvariable=self.min_replay_ms_var, width=7,
+        ).grid(row=1, column=6, padx=2, pady=(3, 0), sticky="w")
 
         plot_frame = ttk.Frame(root, padding=(8, 1, 8, 2))
         plot_frame.grid(row=3, column=0, sticky="nsew")
@@ -683,17 +702,90 @@ class SDRWorkbench:
     def _process_audio(self) -> np.ndarray:
         if self.iq.size == 0:
             raise ValueError("load a capture or generate a synthetic fixture first")
+        minimum_duration_s = self._minimum_audio_duration_s()
         mode = self.mode_var.get()
         offset = float(self.offset_var.get())
         cutoff = float(self.cutoff_var.get())
         deviation = float(self.deviation_var.get())
         beat = float(self.beat_var.get())
-        if cutoff >= self.rate / 2:
-            raise ValueError("audio low-pass cutoff must be below half the sample rate")
-        self.audio, self.audio_delay = self.dsp.demodulate(
+        if cutoff >= min(self.rate, self.AUDIO_OUTPUT_RATE_HZ) / 2:
+            raise ValueError("audio low-pass cutoff must be below both input and 48 kHz output Nyquist")
+        demodulated, self.audio_delay = self.dsp.demodulate(
             self.iq, self.rate, mode, offset_hz=offset, cutoff_hz=cutoff,
             deviation_hz=deviation, beat_hz=beat, taps=129)
-        return self.audio * (10.0 ** (float(self.gain_var.get()) / 20.0))
+        # Delay compensation removes the FIR startup interval. Restore that
+        # unavailable tail with zeros so the buffer still spans the capture's
+        # full N / Fs duration instead of shortening or stretching the event.
+        if demodulated.size < self.iq.size:
+            demodulated = np.pad(demodulated, (0, self.iq.size - demodulated.size))
+        gained = demodulated * (10.0 ** (float(self.gain_var.get()) / 20.0))
+        self.audio_source_duration_s = float(self.iq.size / self.rate)
+        output_count = max(1, int(round(self.iq.size * self.AUDIO_OUTPUT_RATE_HZ / self.rate)))
+        self.audio = self.dsp.resample_sinc(
+            gained, self.rate, self.AUDIO_OUTPUT_RATE_HZ,
+            cutoff_hz=cutoff, output_count=output_count,
+        )
+        self.audio_output_rate_hz = float(self.AUDIO_OUTPUT_RATE_HZ)
+        self.audio_duration_s = float(self.audio.size / self.audio_output_rate_hz)
+        self.audio_minimum_duration_s = minimum_duration_s
+        self.audio_status = (
+            "READY" if self.audio_source_duration_s >= minimum_duration_s
+            else "TOO-SHORT"
+        )
+        return self.audio
+
+    def _minimum_audio_duration_s(self) -> float:
+        """Read and validate the operator-selected minimum replay duration."""
+        try:
+            duration_ms = float(self.min_replay_ms_var.get())
+        except (TypeError, ValueError) as exc:
+            raise ValueError("minimum replay duration must be a number of milliseconds") from exc
+        if (not math.isfinite(duration_ms) or duration_ms < 0
+                or duration_ms > self.MAX_AUDIO_MINIMUM_MS):
+            raise ValueError(
+                "minimum replay duration must be between 0 and "
+                f"{self.MAX_AUDIO_MINIMUM_MS:,} ms"
+            )
+        return duration_ms / 1000.0
+
+    @staticmethod
+    def _format_audio_duration(duration_s: float) -> str:
+        if duration_s < 0.001:
+            return f"{duration_s * 1_000_000:.1f} µs"
+        if duration_s < 1.0:
+            return f"{duration_s * 1000.0:.1f} ms"
+        return f"{duration_s:.3f} s"
+
+    def _require_audio_replay_duration(self) -> None:
+        minimum_duration_s = self._minimum_audio_duration_s()
+        if self.audio_source_duration_s < minimum_duration_s:
+            duration = self._format_audio_duration(self.audio_source_duration_s)
+            minimum = self._format_audio_duration(minimum_duration_s)
+            raise AudioTooShortError(
+                f"TOO-SHORT: capture duration {duration} is below the "
+                f"{minimum} minimum for audio replay/export."
+            )
+
+    def _audio_export_provenance(self, audio: np.ndarray) -> dict[str, Any]:
+        """Return the limited, credential-free metadata for an exported WAV."""
+        return {
+            "schema": "SDR8266-WAV-PROVENANCE-1",
+            "audio_format": "mono PCM16",
+            "input_sample_rate_hz": float(self.rate),
+            "input_sample_rate_basis": self._sample_rate_basis_label(),
+            "input_sample_count": int(self.iq.size),
+            "input_duration_s": self.audio_source_duration_s,
+            "output_sample_rate_hz": self.audio_output_rate_hz,
+            "output_sample_count": int(audio.size),
+            "output_duration_s": self.audio_duration_s,
+            "mode": str(self.mode_var.get()),
+            "audio_cutoff_hz": float(self.cutoff_var.get()),
+            "audio_gain_db": float(self.gain_var.get()),
+            "filter_delay_samples_trimmed": int(self.audio_delay),
+            "minimum_replay_duration_s": float(self.audio_minimum_duration_s),
+            "status": self.audio_status,
+            "claim_class": self.metadata.get("claim_class", "NATIVE-EXECUTED"),
+        }
 
     def _waterfall(self) -> tuple[np.ndarray, np.ndarray]:
         nfft = min(1024, max(64, 2 ** int(math.floor(math.log2(max(64, min(1024, self.iq.size)))))))
@@ -817,13 +909,19 @@ class SDRWorkbench:
         self.ax_waterfall.set_xlim(*self._frequency_view_limits)
         self.figure.canvas.draw_idle()
         elapsed_ms = (time.perf_counter() - started) * 1000.0
-        self.processing_var.set(f"DSP {elapsed_ms:.1f} ms · audio {audio.size:,} · FIR {self.audio_delay}")
+        duration_text = self._format_audio_duration(self.audio_duration_s)
+        self.processing_var.set(
+            f"DSP {elapsed_ms:.1f} ms · audio {audio.size:,} @ 48 kHz · "
+            f"{duration_text} · {self.audio_status} · FIR {self.audio_delay}"
+        )
         gaps_value = self.metadata.get("gap_count", 0)
         dropped_value = self.metadata.get("dropped_samples", 0)
         gaps = "unknown" if gaps_value is None else str(int(gaps_value))
         dropped = "unknown" if dropped_value is None else str(int(dropped_value))
         gaps_report = None if gaps_value is None else int(gaps_value)
         dropped_report = None if dropped_value is None else int(dropped_value)
+        audio_minimum_duration_s = getattr(
+            self, "audio_minimum_duration_s", self.MIN_AUDIO_DURATION_S)
         self.status_var.set(
             f"{self.data_origin} · {rate_display} {rate_basis} · {self.iq.size:,} complex · "
             f"gaps {gaps} · drops {dropped}"
@@ -840,6 +938,11 @@ class SDRWorkbench:
             "digital_tune_hz": float(self.offset_var.get()),
             "audio_cutoff_hz": float(self.cutoff_var.get()),
             "audio_samples": int(audio.size),
+            "audio_sample_rate_hz": self.audio_output_rate_hz,
+            "audio_duration_s": self.audio_duration_s,
+            "audio_source_duration_s": self.audio_source_duration_s,
+            "audio_status": self.audio_status,
+            "audio_minimum_duration_s": audio_minimum_duration_s,
             "filter_delay_samples_trimmed": self.audio_delay,
             "dsp_update_ms": elapsed_ms,
             "data_origin": self.data_origin,
@@ -850,25 +953,41 @@ class SDRWorkbench:
     def save_audio(self) -> None:
         if self.iq.size == 0:
             return
-        path = filedialog.asksaveasfilename(defaultextension=".wav",
-                                           filetypes=(("Mono PCM16 WAV", "*.wav"),))
-        if not path:
-            return
         try:
             audio = self._process_audio()
-            self.write_wav(path, audio, self.rate, peak=0.5)
-            self._log(f"Saved mono PCM16 WAV at {self.rate:g} Hz with a -6 dBFS peak ceiling.")
+            self._require_audio_replay_duration()
+            path = filedialog.asksaveasfilename(
+                defaultextension=".wav", filetypes=(("Mono PCM16 WAV", "*.wav"),))
+            if not path:
+                return
+            self.write_wav(path, audio, self.AUDIO_OUTPUT_RATE_HZ, peak=0.5)
+            sidecar_path = Path(path).with_suffix(Path(path).suffix + ".json")
+            sidecar_path.write_text(
+                json.dumps(self._audio_export_provenance(audio), indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            self._log(
+                f"Saved mono PCM16 WAV at 48 kHz, {audio.size:,} samples, "
+                f"{self._format_audio_duration(self.audio_duration_s)}; input "
+                f"{self._sample_rate_display()} ({self._sample_rate_basis_label()}); "
+                f"-6 dBFS peak ceiling; provenance {sidecar_path.name}."
+            )
         except Exception as exc:
             self._log(f"WAV export failed: {exc}")
             messagebox.showerror("WAV export failed", str(exc))
 
     def play_audio(self) -> None:
         try:
-            import winsound
             audio = self._process_audio()
-            self.write_wav(self._wav_tmp, audio, self.rate, peak=0.25)
+            self._require_audio_replay_duration()
+            import winsound
+            self.write_wav(self._wav_tmp, audio, self.AUDIO_OUTPUT_RATE_HZ, peak=0.25)
             winsound.PlaySound(str(self._wav_tmp), winsound.SND_FILENAME | winsound.SND_ASYNC)
-            self._log("Started conservative asynchronous WAV monitoring at a -12 dBFS peak ceiling.")
+            self._log(
+                f"Started {self._format_audio_duration(self.audio_duration_s)} mono audio "
+                f"at 48 kHz; input {self._sample_rate_display()} "
+                f"({self._sample_rate_basis_label()}); -12 dBFS peak ceiling."
+            )
         except Exception as exc:
             self._log(f"Audio playback failed: {exc}")
             messagebox.showerror("Audio playback unavailable", str(exc))

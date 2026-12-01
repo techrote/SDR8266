@@ -155,6 +155,10 @@ class WorkbenchPlotNavigationTests(unittest.TestCase):
         app.processing_var = _Value("")
         app.status_var = _Value("")
         app.audio_delay = 64
+        app.audio_output_rate_hz = 48_000.0
+        app.audio_duration_s = 16 / 48_000.0
+        app.audio_source_duration_s = 16 / 24_000.0
+        app.audio_status = "TOO-SHORT"
         app.last_report = {}
         app._refresh_diagnostics = Mock()
 

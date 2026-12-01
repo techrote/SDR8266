@@ -1,0 +1,55 @@
+{
+  "cases": {
+    "4096_sample_record_disposition": {
+      "duration_error_limit_s": 1.0416666666666666e-05,
+      "duration_error_s": 1.766666666666678e-06,
+      "expected_disposition": "TOO-SHORT",
+      "input_sample_count": 4096,
+      "input_sample_rate_hz": 40000000,
+      "minimum_replay_duration_s": 0.25,
+      "observed_disposition": "TOO-SHORT",
+      "output_duration_s": 0.00010416666666666667,
+      "output_sample_count": 5,
+      "output_sample_rate_hz": 48000,
+      "source_duration_s": 0.0001024,
+      "status": "PASS"
+    },
+    "40msps_duration_and_alias": {
+      "alias_hz": 18000.0,
+      "alias_ratio_limit": 0.001,
+      "alias_to_pass_peak_ratio": 2.1503826377504528e-06,
+      "duration_error_limit_s": 1.0416666666666666e-05,
+      "duration_error_s": 0.0,
+      "expected_output_sample_count": 1200,
+      "input_sample_count": 1000000,
+      "input_sample_rate_hz": 40000000,
+      "observed_output_sample_count": 1200,
+      "output_sample_rate_hz": 48000,
+      "pass_tone_expected_peak": 0.4,
+      "pass_tone_hz": 5000.0,
+      "pass_tone_peak": 0.40001234992937884,
+      "pass_tone_tolerance": 0.02,
+      "rejected_tone_hz": 30000.0,
+      "source_duration_s": 0.025,
+      "status": "PASS"
+    }
+  },
+  "claim_class": "HOST-SYNTHETIC-ANALYTIC",
+  "fixed_criteria": {
+    "alias_to_pass_amplitude_ratio_at_most": 0.001,
+    "duration_error_at_most_output_samples": 0.5,
+    "minimum_replay_duration_s": 0.25,
+    "mixed_tone_passband_peak_tolerance": 0.02,
+    "output_rate_hz": 48000
+  },
+  "hardware_used": false,
+  "input_sample_rate_calibration": "not applicable; synthetic sample coordinates",
+  "limitations": [
+    "Synthetic analytic evidence only; no physical RF or listening study.",
+    "Input RF/sample-rate scale remains whatever the capture metadata states.",
+    "The 250 ms minimum is a usability policy, not a demodulation limit."
+  ],
+  "qualification": "duration-aware anti-aliased mono audio conversion",
+  "schema": "SDR8266-AUDIO-REPLAY-QUALIFICATION-1",
+  "status": "PASS"
+}

@@ -14,6 +14,7 @@ from typing import Literal
 import numpy as np
 
 Array = np.ndarray
+MAX_RESAMPLE_KERNEL_TAPS = 16_385
 
 
 def _complex(iq: Array) -> Array:
@@ -265,31 +266,97 @@ def demodulate(iq: Array, sample_rate_hz: float, mode: str, *,
     return audio, delay
 
 
-def resample_sinc(samples: Array, input_rate_hz: float, output_rate_hz: float,
-                  half_taps: int = 12) -> Array:
-    """Windowed-sinc resampling for offline fixtures and short captures."""
-    _check_rate(input_rate_hz)
-    _check_rate(output_rate_hz)
+def _resample_sinc_stage(samples: Array, input_rate_hz: float,
+                         output_rate_hz: float, half_taps: int,
+                         output_count: int, cutoff_hz: float | None) -> Array:
+    """One bounded-support windowed-sinc stage, with output-domain support."""
     x = np.asarray(samples).reshape(-1)
-    if x.size == 0 or half_taps < 2:
-        raise ValueError("samples must be nonempty and half_taps >= 2")
-    count = max(1, int(round(x.size * output_rate_hz / input_rate_hz)))
-    positions = np.arange(count, dtype=np.float64) * input_rate_hz / output_rate_hz
-    result = np.empty(count, dtype=np.result_type(x.dtype, np.float64))
-    offsets = np.arange(-half_taps + 1, half_taps + 1)
-    window = np.hanning(offsets.size + 2)[1:-1]
-    for start in range(0, count, 2048):
-        stop = min(count, start + 2048)
-        p = positions[start:stop]
-        centers = np.floor(p).astype(np.int64)
+    rate_ratio = min(1.0, output_rate_hz / input_rate_hz)
+    if cutoff_hz is not None:
+        if not math.isfinite(cutoff_hz) or cutoff_hz <= 0:
+            raise ValueError("cutoff_hz must be positive and finite")
+        if cutoff_hz >= min(input_rate_hz, output_rate_hz) / 2.0:
+            raise ValueError("cutoff_hz must be below both input and output Nyquist")
+        rate_ratio = min(rate_ratio, 2.0 * cutoff_hz / input_rate_hz)
+    if not math.isfinite(rate_ratio) or rate_ratio <= 0:
+        raise ValueError("resampler cutoff/rate ratio must be positive and finite")
+
+    max_radius = (MAX_RESAMPLE_KERNEL_TAPS - 1) // 2
+    required_radius = half_taps / rate_ratio
+    if (not math.isfinite(required_radius)
+            or half_taps > max_radius
+            or required_radius > max_radius):
+        raise ValueError(
+            "resampler kernel would exceed the "
+            f"{MAX_RESAMPLE_KERNEL_TAPS:,}-tap limit; use a higher cutoff "
+            "or a less extreme rate conversion"
+        )
+    radius = max(half_taps, int(math.ceil(required_radius)))
+    offsets = np.arange(-radius, radius + 1, dtype=np.int64)
+    window = np.kaiser(offsets.size, 8.6)
+    result = np.empty(output_count, dtype=np.result_type(x.dtype, np.float64))
+    positions_per_output = input_rate_hz / output_rate_hz
+    # Bound each temporary 2-D matrix to about one million entries even when
+    # the input-to-output ratio is large (for example 40 MS/s to 48 kHz).
+    rows_per_block = max(1, min(2048, 1_000_000 // offsets.size))
+    for start in range(0, output_count, rows_per_block):
+        stop = min(output_count, start + rows_per_block)
+        positions = np.arange(start, stop, dtype=np.float64) * positions_per_output
+        centers = np.floor(positions).astype(np.int64)
         indices = centers[:, None] + offsets[None, :]
-        weights = np.sinc(p[:, None] - indices) * window[None, :]
+        delta = positions[:, None] - indices
+        weights = rate_ratio * np.sinc(rate_ratio * delta) * window[None, :]
         valid = (indices >= 0) & (indices < x.size)
         weights *= valid
         weights /= np.maximum(np.sum(weights, axis=1, keepdims=True), 1e-15)
         clipped = np.clip(indices, 0, x.size - 1)
         result[start:stop] = np.sum(x[clipped] * weights, axis=1)
     return result
+
+
+def resample_sinc(samples: Array, input_rate_hz: float, output_rate_hz: float,
+                  half_taps: int = 12, *, cutoff_hz: float | None = None,
+                  output_count: int | None = None) -> Array:
+    """Anti-aliased windowed-sinc resampling with duration-based output count.
+
+    ``half_taps`` is the interpolation support measured in output-rate cycles.
+    Large downsampling ratios are split into 2:1 stages so a low audio rate
+    does not require one enormous temporary kernel. ``cutoff_hz`` optionally
+    limits the final passband; without it, the cutoff is the lower Nyquist.
+    ``output_count`` can pin the final integer length to the original capture
+    duration after staged decimation.
+    """
+    _check_rate(input_rate_hz)
+    _check_rate(output_rate_hz)
+    x = np.asarray(samples).reshape(-1)
+    if (x.size == 0 or not isinstance(half_taps, (int, np.integer))
+            or half_taps < 2):
+        raise ValueError("samples must be nonempty and half_taps >= 2")
+    if not np.all(np.isfinite(x)):
+        raise ValueError("samples must be finite")
+    if output_count is not None and (
+            not isinstance(output_count, (int, np.integer)) or output_count < 1):
+        raise ValueError("output_count must be a positive integer")
+
+    desired_count = (
+        int(output_count) if output_count is not None else max(
+            1, int(round(x.size * output_rate_hz / input_rate_hz)))
+    )
+    current = x
+    current_rate = input_rate_hz
+    while current_rate / output_rate_hz > 2.0 and current.size > 1:
+        next_rate = current_rate / 2.0
+        intermediate_count = (current.size + 1) // 2
+        current = _resample_sinc_stage(
+            current, current_rate, next_rate, half_taps,
+            intermediate_count, None,
+        )
+        current_rate = next_rate
+
+    return _resample_sinc_stage(
+        current, current_rate, output_rate_hz, half_taps,
+        desired_count, cutoff_hz,
+    )
 
 
 def spectrum(samples: Array, sample_rate_hz: float, fft_size: int | None = None,
