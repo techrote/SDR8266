@@ -1245,9 +1245,12 @@ the ARM condition enters `WIFI_STA`, so it is not an RF-off sham. Current
 Board B remains TX 0.1.18, last verified stopped/radio-off at 08:29 UTC; all
 three ESP8266 boards have had no physical operation since restoration.
 
-Next: finish the staged diff check, commit and push the implementation/evidence
-batch, wait for hosted qualification, then update issue #1 and Draft/HOLD PR
-#16. Before any arm-only physical follow-up, build a new pinned host controller
+Implementation/evidence commit `73b02cb` is local on
+`campaign/initial-implementation`; push and hosted qualification are pending.
+The staged diff check has one intentional blank-at-EOF warning in a source file
+whose exact hash is frozen by the completed plan; other files pass. After hosted
+qualification, update issue #1 and Draft/HOLD PR #16. Before any arm-only
+physical follow-up, build a new pinned host controller
 and frozen source-off/arm-only/bounded-active plan for TX 0.1.21, then perform a
 fresh A/B/C identity/status check and record verified restoration and all-board
 radio-off. No S3 or Pico/ESP8285 operation is in scope; the Pico cable remains

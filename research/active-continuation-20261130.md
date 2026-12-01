@@ -69,19 +69,19 @@ Detailed methods and exact receipt hashes are in the
 
 ## Repository and qualification
 
-Branch: `campaign/initial-implementation`; current base commit `2d01aba` (the
-working tree is not yet committed).
+Branch: `campaign/initial-implementation`; implementation/evidence commit
+`73b02cb` follows base `2d01aba`. The code and raw receipts are committed
+locally; push and hosted qualification are pending.
 The working tree contains the session-crossover workflow, endpoint-corpus
 replay, Welch PSD utility, supplemental verifier/analyzer compatibility
 wrappers, versioned successor workflow, TX ARM telemetry build, physical
 receipts and dated documentation. The full local suite passes **863 tests in
 66.121 s**; compileall and selected Welch, endpoint and schema-2 CLI help checks
-pass. `git diff --check` passed on the implementation agents' focused changes;
-the complete staged check reports one trailing blank line at EOF in
+pass. The staged diff check reports one trailing blank line at EOF in
 `tools/rawburst019_bootmode_common.py`. That file's exact source hash is pinned
 by the frozen physical plan and matches its receipt, so it remains byte-exact;
-all other staged files pass `git diff --cached --check`. Hosted qualification
-and issue/PR updates are pending. Do not merge PR #16.
+all other files pass `git diff --cached --check`. Hosted qualification and
+issue/PR updates are pending. Do not merge PR #16.
 
 ## Next executable work
 

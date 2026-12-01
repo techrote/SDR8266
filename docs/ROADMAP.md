@@ -42,9 +42,9 @@ profiles and all radios off. COM28 remains unmatched and untouched. No S3 or
 Pico/ESP8285 serial endpoint was opened or operated; the Pico cable is free.
 The full local suite passes **863 tests in 66.121 s**; compileall and all
 selected Welch, endpoint and schema-2 CLI help checks pass. The TX 0.1.21 target
-build and image/checksum validation pass. Review/stage the complete diff, commit
-and push; hosted qualification and updates to issue #1 and Draft/HOLD PR #16
-are pending. Before the next physical run, use fresh status-only identity
+build and image/checksum validation pass. The implementation/evidence batch is
+committed locally as `73b02cb`; push, hosted qualification and updates to issue
+#1 and Draft/HOLD PR #16 are pending. Before the next physical run, use fresh status-only identity
 checks, a source controller that records ARM/readback and proves no `TX START`,
 a frozen source-off/arm-only/bounded-active design, and final A/B/C radio-off
 checks. Do not characterize ARM as zero RF or the ROM clock as read back.
