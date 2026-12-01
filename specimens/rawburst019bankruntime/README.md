@@ -1,9 +1,22 @@
 # RAW32 finite snapshot bank — executable candidate
 
-**Status: TARGET BUILD PASS / TARGET NOT RUN / PHYSICAL NOT RUN.** This is an
-isolated receive-only successor to the pinned RAWBURST 0.1.9 source. The
-original `specimens/rawburst019` source/config and the compile-only
-`specimens/rawburst019banklayout` study remain unchanged.
+**Status: TARGET BUILD PASS / FIRST BOARD C RUN HOST ACCEPTANCE FAIL / RESTORATION PASS / CORRECTED SOURCE-OFF PLAN NOT-RUN.**
+This is an isolated receive-only successor to the pinned RAWBURST 0.1.9 source.
+The original `specimens/rawburst019` source/config and the compile-only
+`specimens/rawburst019banklayout` study remain unchanged. The first physical
+source-off smoke completed all 32 rows and transferred their metadata/payload,
+but the old host parser rejected the `BANKEND` timing-summary equality. The
+separate [attempt report](../../research/raw32-bank-smoke-20261201.md) retains
+the exact failure and restoration receipts.
+
+The first host failure was caused by requiring equality between firmware's
+wait-release lateness and the later metadata-start timestamp. The corrected
+host parser preserves both checkpoints, bounds each at 1,000 µs and checks
+their expected order. Its one-shot source-off successor plan
+([`preregistration.json`](../../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
+SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`)
+is **NOT-RUN** pending hosted checks on the committed correction. The failed
+plan and its capture remain unchanged.
 
 ## Bounded runtime
 
@@ -29,10 +42,18 @@ schedule only; it is not an RF edge or calibrated sample clock. CRCs protect
 metadata and payload transport. Host checks and the exact schema are in
 `python/sdr8266/rawburst_bank.py` and `tools/capture_raw32_bank.py`.
 
-The firmware starts radio-off and exposes no transmitter. Physical flashing,
-source association, runtime heap, target cadence, abort recovery and physical
-capture remain **NOT-RUN** until a fresh fingerprint-bound receiver preflight
-and source-off smoke pass.
+The firmware starts radio-off and exposes no transmitter. On the one Board C
+source-off execution, `INFO` reported 31,864 bytes free heap before capture;
+the capture-time metadata recorded 32 row starts 10–34 µs after their local
+CPU schedule, with 2,179–2,207 µs inter-row intervals (median 2,199 µs). These
+are one-run `micros()` schedule observations, not RF edges, sample-clock
+calibration or a cross-board clock. Full payload and metadata CRCs passed, and
+the receiver was off before transfer. The host's later equality check returned
+FAIL because firmware wait-release lateness and metadata start lateness are
+different checkpoints. The firmware-reported BANKEND number was not saved by
+that parser path. Board C was restored to the exact 0.1.5 app image and all
+three boards ended verified radio-off. Controlled source association, physical
+abort testing and signal/sample interpretation remain **NOT-RUN**.
 
 ## Build and static map
 

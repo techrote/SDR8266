@@ -304,8 +304,20 @@ def _parse_end(line: bytes, rows: list[dict[str, int]], max_lateness: int,
     if (end["acquisition_us"] <= rows[-1]["start_us"] or
             end["acquisition_us"] >= 8_000_000):
         raise RuntimeError("BANKEND acquisition duration is outside the active receiver lease")
-    if end["max_lateness_us"] != max_lateness:
-        raise RuntimeError("BANKEND max_lateness_us differs from the host row-metadata calculation")
+    # Firmware measures lateness when its wait loop reaches the scheduled row.
+    # The row metadata timestamp is taken later, after guard/register setup and
+    # immediately before the capture pulse. These CPU-local checkpoints are not
+    # equal by definition: the later metadata timestamp must be at least as
+    # late, and both independently remain inside the same fixed 1 ms bound.
+    if end["max_lateness_us"] > MAX_ROW_LATENESS_US:
+        raise RuntimeError(
+            f"BANKEND firmware schedule lateness {end['max_lateness_us']} us "
+            f"exceeds the fixed {MAX_ROW_LATENESS_US} us bound")
+    if end["max_lateness_us"] > max_lateness:
+        raise RuntimeError(
+            f"BANKEND firmware lateness {end['max_lateness_us']} us exceeds "
+            f"later row-metadata start lateness {max_lateness} us")
+    end["metadata_start_lateness_us_max"] = max_lateness
     if any(row["changed"] != BANK_SAMPLES for row in rows):
         raise RuntimeError("BANKEND total changed count conflicts with row metadata")
     return end
@@ -534,16 +546,25 @@ def capture_raw32_bank_on_serial(
             raise RuntimeError("BANKDATA metadata or payload CRC-32 mismatch")
 
         rows, max_lateness = _parse_metadata(metadata)
+        receipt["rows"] = rows
+        receipt["metadata_start_lateness_us_max"] = max_lateness
         marker_mismatches = _validate_payload_markers(payload, ready["first_seq"])
         if marker_mismatches:
             raise RuntimeError(f"RAW32 marker check failed for rows {marker_mismatches}")
         end_line = _read_result_line(ser, timeout_s, b"BANKEND ")
         end_received_ns = time.perf_counter_ns()
         bank_end_seen = True
-        end = _parse_end(end_line, rows, max_lateness, ready)
         receipt["end_wire_line"] = end_line.decode("ascii")
+        end = _parse_end(end_line, rows, max_lateness, ready)
         receipt["end"] = end
-        receipt["rows"] = rows
+        receipt["schedule_timing"] = {
+            "firmware_wait_release_max_lateness_us": end["max_lateness_us"],
+            "row_metadata_start_max_lateness_us": max_lateness,
+            "scope": (
+                "independent CPU-local checkpoints: firmware wait release precedes "
+                "guard/register setup; row metadata start is recorded just before "
+                "the capture pulse. Both are bounded by 1000 us; no RF/sample clock."),
+        }
         receipt["host_timing"] = {
             "go_write_start_monotonic_ns": go_write_start_ns,
             "go_write_complete_monotonic_ns": go_write_complete_ns,

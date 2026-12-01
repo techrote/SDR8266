@@ -13,6 +13,36 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
+## RAW32 bank source-off smoke — first execution **FAIL**, restored — 2026-12-01
+
+The [16:07 frozen pre-run snapshot](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json)
+was executed once at 16:14–16:16 UTC. It is immutable and must not be rerun.
+The [run receipt](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/run.json)
+is **FAIL** at the host's strict `BANKEND max_lateness_us` equality check,
+after the target delivered its 32×64 bank. The prior app-image readback,
+installation, payload/metadata integrity, row markers, and all-board final
+radio-off receipts are recorded in the linked
+[installation](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/installation.json),
+[capture sidecar](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/capture/bank.bank.json),
+and [restoration](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/restoration.json).
+The exact Board C application image was restored and read back. No `TX START`
+command or controlled source event was sent; ambient RF was not measured.
+
+The [dated report](../research/raw32-bank-smoke-20261201.md) explains that
+firmware wait-release lateness and the later metadata-start timestamp are
+distinct CPU-local checkpoints. The old parser did not preserve the consumed
+`BANKEND` line, so its numeric firmware value is unrecoverable. A host-side
+correction now retains the raw line and rows before validating, applies fixed
+1,000 µs bounds and the checkpoint ordering, and reports final radio-off from
+the restoration receipt. Fresh status-only A/B/C identification and safe-off
+passed at 16:33:57 UTC; the collection is
+[here](../evidence/physical/raw32-bank-preflight-20261201T1633Z/collection.json).
+The successor [source-off plan](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
+SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`,
+passes offline structural/source/artifact validation and remains **NOT-RUN**
+pending commit and hosted qualification. No sample-clock, RF-timing,
+source-association or calibration claim follows from this bank smoke.
+
 ## TX 0.1.21 source-state screen — 2026-12-01
 
 The frozen 18-row Board C RAW32 screen completed with runner execution,
@@ -99,7 +129,7 @@ held-out result. The fixed-profile E4 comparator remains a separate 9/9 active,
 [replay chronology and exact hashes](../research/complex-ask-training-decoder-20261201.md)
 and [implementation](../python/sdr8266/askiq_train.py).
 
-## RAW32 bank source-off smoke — frozen pre-run — 2026-12-01 16:07 UTC
+## RAW32 bank smoke — superseded frozen pre-run snapshot — 2026-12-01 16:07 UTC
 
 The new executor is locally qualified and the one-shot Board C smoke plan is
 **NOT-RUN**. The frozen plan
@@ -118,7 +148,29 @@ The host suite passes 1,004 tests, including 12 focused smoke-runner fault
 tests. The target rebuild/map, compileall, CLI help and diff checks pass.
 Hosted checks are pending a commit containing the cross-platform esptool fix,
 executor, plan, preflight and refreshed build receipts. No target flash or
-capture has started.
+capture had started at this pre-run snapshot.
+
+## RAW32 bank source-off smoke — first target execution — 2026-12-01 16:16 UTC
+
+The frozen plan ran once on Board C. BANK32 install/profile, dynamic heap,
+one-shot 32-row capture, metadata/payload length and CRCs, row status/count,
+marker and 1,000 µs metadata-start bounds all passed. The host then failed the
+run at `BANKEND max_lateness_us differs from the host row-metadata calculation`.
+The payload and metadata are retained with SHA-256
+`9D3BEB827385E7DF5D29B7B1E29AB77B1A98C3AE5D5D0C7134B62E86ADF8D56D` and
+`479F9F3DBE7CFE51507B329CC9D4C33FB8987D103EC367B2921E4FDDF239FDFB`.
+Restoration to the exact Board C 0.1.5 app image and final A/B/C radio-off
+checks passed. No `TX START` command or controlled source event was sent;
+ambient RF was not measured.
+
+The mismatch was a host definition error: firmware measures schedule-release
+lateness before guard/register setup, while metadata records a later timestamp
+just before the capture pulse. The BANKEND wire line was consumed but not saved
+before the old parser raised; its numeric field cannot be reconstructed. The
+host now records wire line/rows first and validates the two local timing
+measurements independently within the same fixed 1,000 µs limit. The first
+plan/capture remain immutable and **FAIL**; a new preflight and successor plan
+are required. See the [attempt and correction record](../research/raw32-bank-smoke-20261201.md).
 
 ## RAW32 bank target preflight — status-only — 2026-12-01 15:29 UTC
 

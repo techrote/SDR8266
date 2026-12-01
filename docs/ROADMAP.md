@@ -2,7 +2,78 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 16:07 UTC
+## Current continuation status — 2026-12-01 16:36 UTC
+
+The first frozen Board C `BANK32-0.1.0` source-off plan remains immutable and
+its physical run is **FAIL** at the host's strict `BANKEND max_lateness_us`
+equality check. The target transferred all 32 rows; payload/metadata integrity,
+row status/count, payload markers and metadata-start schedule passed. The old
+parser did not preserve the consumed BANKEND line, so its firmware lateness
+value is unrecoverable. The [dated report](../research/raw32-bank-smoke-20261201.md)
+links the exact run and restoration.
+
+The corrected parser saves the raw end line and rows before checks, bounds both
+CPU-local lateness metrics to 1,000 µs, and enforces their source-defined order
+instead of equality. The threshold is unchanged. The full suite passes **1,009
+tests in 84.144 seconds**; compileall, CLI help and `git diff --check` pass.
+
+Fresh status-only A/B/C identification at 16:33:57 UTC matched the saved
+fingerprints and expected profiles: A/COM21 RAWBURST 0.1.3, B/COM24 TX 0.1.18,
+C/COM12 RAWBURST 0.1.5. All three ended centered/source-off and radio-off.
+COM28 was enumerated but unmatched and unopened. The successor source-off plan
+is [NOT-RUN](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
+SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`;
+it passes offline structural/source/artifact validation. The plan and preflight
+are not yet committed or hosted-qualified; wait for all checks on the new head
+before flashing.
+
+Board C's first attempt restoration read back the exact 284,288-byte 0.1.5 app
+image; A/B/C radio-off receipts passed. No `TX START` command or controlled
+source event was sent; ambient RF was not measured. This is app-image
+restoration, not a full-flash restore. PR #16 remains open Draft/HOLD. S3 and
+Pico/ESP8285 remain outside scope; the Pico cable is free.
+
+## Superseded status snapshot — 2026-12-01 16:20 UTC
+
+The frozen Board C `BANK32-0.1.0` source-off plan
+[`preregistration.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json),
+SHA-256 `38BA1DA20B75918A6BE97E0B3EF72275C9C429F406C0C6DEDDC08D44AD1E61CC`,
+was executed once at 16:14–16:16 UTC. The run disposition is **FAIL** at the
+host's strict `BANKEND max_lateness_us` equality check. The target installed,
+initialized, captured and transferred all 32 rows; metadata/payload lengths
+and CRCs, row status/count, payload markers and metadata-start lateness passed.
+The [dated report](../research/raw32-bank-smoke-20261201.md) links the exact
+run and raw files.
+
+The parser compared different timestamps: firmware measures row schedule
+release before guard/register setup; metadata stores a later `start_us` just
+before the capture pulse. Retained row metadata gives 34 µs maximum start
+lateness, under the fixed 1,000 µs bound. The old parser consumed but did not
+persist the `BANKEND` line before raising, so its firmware lateness number is
+unrecoverable. The host correction now records the line and rows first, and
+checks both values as distinct CPU-schedule measurements under the same fixed
+bound. The original plan and capture remain immutable; a successor plan is
+required.
+
+Restoration is **PASS**: Board C's exact 0.1.5 app image readback matched all
+284,288 bytes and its frozen SHA-256; A/B/C final radio-off checks passed.
+Board B received status and ESTOP only. No TX START or controlled source event
+occurred. This is app-image restoration, not a full-flash restore. Absolute RF
+and sample-clock interpretation remain uncalibrated.
+
+The active branch head is `e333a1c`; its full suite passed 1,004 tests and all
+12 hosted jobs passed before the run. The corrected parser passes 16 focused
+bank-parser tests, and the runner CLI safe-off summary is now derived from the
+restoration receipt. Full-suite and hosted checks for these latest local
+corrections are pending. Next, create a fresh fingerprinted A/B/C preflight,
+freeze a new one-shot source-off plan, and wait for CI on that exact head. Do
+not reuse the failed plan or its output directory. No TX/source or pulse
+envelope work is unblocked yet.
+
+PR #16 remains open Draft/HOLD. S3 and Pico/ESP8285 remain outside scope; the
+Pico cable is free.
+
+## Superseded pre-run snapshot — 2026-12-01 16:07 UTC
 
 The one-shot Board C `BANK32-0.1.0` source-off smoke is implemented and frozen,
 but **NOT-RUN**. Its immutable plan is

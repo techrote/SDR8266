@@ -64,21 +64,51 @@ class BankSmokeRunnerTests(unittest.TestCase):
         return {"result": "PASS", "radio_off_verified": True}
 
     def _restoration_pass(self, *_args, **kwargs):
-        path = kwargs.get("installation_checkpoint_path")
-        self.assertIsNotNone(path)
-        self.assertTrue(path.is_file())
+        checkpoint_path = kwargs.get("installation_checkpoint_path")
+        self.assertIsNotNone(checkpoint_path)
+        self.assertTrue(checkpoint_path.is_file())
         receipt = {
             "schema": smoke.RESTORE_SCHEMA,
             "result": "PASS",
-            "installation_checkpoint_file": smoke._relative(path),
-            "installation_checkpoint_sha256": smoke._sha256(path),
+            "installation_checkpoint_file": smoke._relative(checkpoint_path),
+            "installation_checkpoint_sha256": smoke._sha256(checkpoint_path),
             "restored_profile_verified": True,
             "all_devices_radio_off_verified": True,
             "all_board_safe_off": {"all_off": True},
         }
-        output_path = _args[3]
+        output_path = self.directory / "restoration.json"
         output_path.write_text(json.dumps(receipt), encoding="utf-8")
         return receipt
+
+    def test_cli_summary_reports_restoration_safe_off_even_when_capture_failed(self) -> None:
+        self.assertTrue(smoke._summary_radio_off_verified({
+            "result": "FAIL",
+            "restoration": {
+                "result": "PASS",
+                "all_devices_radio_off_verified": True,
+                "all_board_safe_off": {"all_off": True},
+            },
+        }))
+        self.assertFalse(smoke._summary_radio_off_verified({
+            "result": "FAIL",
+            "restoration": {
+                "result": "FAIL",
+                "all_devices_radio_off_verified": True,
+                "all_board_safe_off": {"all_off": False},
+            },
+        }))
+        self.assertFalse(smoke._summary_radio_off_verified({
+            "result": "FAIL",
+            "restoration": {
+                "result": "FAIL",
+                "all_devices_radio_off_verified": True,
+                "all_board_safe_off": None,
+            },
+        }))
+        self.assertTrue(smoke._summary_radio_off_verified({
+            "result": "FAIL",
+            "final_all_board_safe_off": {"all_off": True},
+        }))
 
     def _run_patches(self, *, profile_side_effect=None, capture_side_effect=None,
                      prior_readback=None, restore_side_effect=None):

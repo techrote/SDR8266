@@ -58,7 +58,11 @@ class FakeBankReceiver:
         metadata = bytearray()
         payload = bytearray()
         for row in range(32):
-            start_us = 1000 + row * 2200 + (1 if row == 5 else 0)
+            if self.fault == "metadata_lateness_above_firmware_max":
+                row_lateness = 4 if row == 5 else 0
+            else:
+                row_lateness = 1 if row == 5 else 0
+            start_us = 1000 + row * 2200 + row_lateness
             elapsed_cycles = 80_000 + row
             status_word = rawburst_bank.ROW_STATUS_OK
             changed = 64
@@ -123,10 +127,20 @@ class FakeBankReceiver:
             self.buffer.extend(self.payload)
             changed = 2047 if self.fault == "bad_end_count" else 2048
             prefill_crc = _expected_prefill_crc32("5AA", 2048, FIRST_SEQ)
+            firmware_lateness = 1
+            if self.fault == "lower_firmware_lateness":
+                firmware_lateness = 0
+            elif self.fault == "higher_firmware_lateness":
+                firmware_lateness = 2
+            elif self.fault == "over_bound_firmware_lateness":
+                firmware_lateness = 1001
+            elif self.fault == "metadata_lateness_above_firmware_max":
+                firmware_lateness = 2
             self.buffer.extend((
                 f"BANKEND rows=32 changed={changed} outside=0 guard=0 radio_off=1 "
                 f"prefill_words=2048 prefill_mismatches=0 prefill_crc32={prefill_crc:08X} "
-                "acquisition_us=75000 max_lateness_us=1 missed_deadlines=0 lease_ok=1\n"
+                f"acquisition_us=75000 max_lateness_us={firmware_lateness} "
+                "missed_deadlines=0 lease_ok=1\n"
             ).encode("ascii"))
             self.radio = "off"
             self.bank_active = False
@@ -188,6 +202,10 @@ class RawburstBankTests(unittest.TestCase):
         self.assertTrue(receipt["radio_off_verified"])
         self.assertEqual(receipt["integrity"]["prefill_marker"], "PASS")
         self.assertEqual(receipt["rows"][5]["lateness_us"], 1)
+        self.assertEqual(receipt["schedule_timing"][
+            "firmware_wait_release_max_lateness_us"], 1)
+        self.assertEqual(receipt["schedule_timing"][
+            "row_metadata_start_max_lateness_us"], 1)
         self.assertTrue(receipt_path.is_file())
         self.assertEqual(json.loads(receipt_path.read_text())["result"], "PASS")
         self.assertIn(b"INIT 1 0\n", serial.commands)
@@ -195,6 +213,50 @@ class RawburstBankTests(unittest.TestCase):
         self.assertIn(f"BANK GO {NONCE}\n".encode(), serial.commands)
         self.assertFalse(any(command == b"BANK ABORT\n" for command in serial.commands))
         self.assertEqual(serial.commands[-1], b"INFO?\n")
+
+    def test_earlier_firmware_lateness_metric_is_compared_as_a_bounded_checkpoint(self):
+        _, output, serial = self.run_capture("lower_firmware_lateness")
+        receipt = rawburst_bank.capture_raw32_bank_on_serial(
+            serial, output, nonce=NONCE)
+
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["schedule_timing"][
+            "firmware_wait_release_max_lateness_us"], 0)
+        self.assertEqual(receipt["schedule_timing"][
+            "row_metadata_start_max_lateness_us"], 1)
+
+    def test_later_metadata_maximum_can_exceed_firmware_aggregate_maximum(self):
+        _, output, serial = self.run_capture("metadata_lateness_above_firmware_max")
+        receipt = rawburst_bank.capture_raw32_bank_on_serial(
+            serial, output, nonce=NONCE)
+
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["schedule_timing"][
+            "firmware_wait_release_max_lateness_us"], 2)
+        self.assertEqual(receipt["schedule_timing"][
+            "row_metadata_start_max_lateness_us"], 4)
+
+    def test_end_summary_lateness_failure_preserves_wire_line_and_rows(self):
+        _, output, serial = self.run_capture("higher_firmware_lateness")
+        with self.assertRaisesRegex(
+                RuntimeError, "firmware lateness 2 us exceeds later row-metadata"):
+            rawburst_bank.capture_raw32_bank_on_serial(serial, output, nonce=NONCE)
+
+        receipt = json.loads(output.with_suffix(".bank.json").read_text())
+        self.assertIn("max_lateness_us=2", receipt["end_wire_line"])
+        self.assertEqual(len(receipt["rows"]), 32)
+        self.assertEqual(receipt["metadata_start_lateness_us_max"], 1)
+        self.assertTrue(receipt["radio_off_verified"])
+
+    def test_end_summary_cannot_exceed_fixed_row_lateness_bound(self):
+        _, output, serial = self.run_capture("over_bound_firmware_lateness")
+        with self.assertRaisesRegex(
+                RuntimeError, "firmware schedule lateness 1001 us exceeds"):
+            rawburst_bank.capture_raw32_bank_on_serial(serial, output, nonce=NONCE)
+
+        receipt = json.loads(output.with_suffix(".bank.json").read_text())
+        self.assertIn("max_lateness_us=1001", receipt["end_wire_line"])
+        self.assertTrue(receipt["radio_off_verified"])
 
     def test_info_capability_failure_sends_no_mutating_commands(self):
         _, output, serial = self.run_capture("bank_capability")

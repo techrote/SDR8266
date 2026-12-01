@@ -859,6 +859,16 @@ def run_smoke(plan_path: Path) -> dict[str, Any]:
     return run_receipt
 
 
+def _summary_radio_off_verified(result: dict[str, Any]) -> bool:
+    restoration = result.get("restoration")
+    if isinstance(restoration, dict):
+        safe_off = restoration.get("all_board_safe_off")
+        return (restoration.get("all_devices_radio_off_verified") is True and
+                isinstance(safe_off, dict) and safe_off.get("all_off") is True)
+    final = result.get("final_all_board_safe_off")
+    return isinstance(final, dict) and final.get("all_off") is True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -881,7 +891,7 @@ def main() -> int:
         print(json.dumps({
             "result": result.get("result"),
             "phase": result.get("phase"),
-            "radio_off_verified": result.get("all_devices_radio_off_verified"),
+            "radio_off_verified": _summary_radio_off_verified(result),
             "interrupted": result.get("interrupted", False),
         }, indent=2, sort_keys=True))
         return 0 if result.get("result") == "PASS" else 1

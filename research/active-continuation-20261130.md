@@ -1,6 +1,80 @@
-# Active continuation — SDR8266 — updated 2026-12-01 16:07 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 16:36 UTC
 
-## Current continuation — BANK32 source-off smoke — NOT-RUN
+## Current continuation — corrected BANK32 source-off plan
+
+The physical scope remains ESP8266 Boards A/B/C. S3 and Pico/ESP8285 are
+outside scope; the Pico cable is free. The first Board C `BANK32-0.1.0`
+source-off run is **FAIL** at the host's strict `BANKEND max_lateness_us`
+equality check after transfer of all 32 rows. Integrity and receiver-off
+checks passed; exact Board C 0.1.5 app-image restoration and final A/B/C
+radio-off receipts passed. The old parser did not retain the consumed BANKEND
+line, so its firmware lateness value is unrecoverable. See the
+[`raw32-bank-smoke-20261201.md` report](raw32-bank-smoke-20261201.md).
+
+The corrected parser preserves the BANKEND line and row metadata before
+validation, independently bounds both CPU-local lateness checkpoints at
+1,000 µs, and checks their expected order rather than requiring equality. The
+focused parser/runner tests pass 30/30; the full suite passes 1,009 tests in
+84.144 seconds. Compileall, CLI help and `git diff --check` pass.
+
+Fresh status-only preflight at 16:33:57 UTC matched saved identities and
+profiles: A/COM21 RAWBURST 0.1.3, B/COM24 TX 0.1.18, C/COM12 RAWBURST 0.1.5.
+All three ended centered/source-off and radio-off. COM28 was enumerated but
+unmatched and unopened. The new plan is
+[`run-20261201T1633Z-corrected/preregistration.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1633Z-corrected/preregistration.json),
+SHA-256 `5841DB08449286624E457CDE8BB02C07850570BB2C616E9B7F3D8502D8E9642B`;
+offline validation passes and it remains **NOT-RUN**. The corrected source,
+preflight and plan still need commit/push and hosted qualification.
+
+Next: commit and push the coherent correction, wait for all hosted checks on
+that exact head, then execute the successor source-off plan once and preserve
+the new run/restoration receipts. Never reuse the first plan or output path.
+No `TX START` command or controlled source event has been sent; ambient RF was
+not measured. The user authorized ESP8266 board operations under the stated
+2.4 GHz ISM boundary; this current plan uses no transmission.
+
+## Superseded first-run snapshot — 2026-12-01 16:20 UTC
+
+The physical scope remains the three ESP8266 boards A/B/C. No S3 or
+Pico/ESP8285 endpoint was opened or operated; the Pico cable is free. Branch
+`campaign/initial-implementation` is remote at `e333a1c`; local uncommitted
+work records the first smoke's failure and corrects its host timing summary
+validation.
+
+The frozen
+[`run-20261201T1607Z` plan](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json)
+was executed once. The target completed and delivered the 32×64 bank with
+valid metadata/payload CRCs, row status/count and markers. The host disposition
+is **FAIL** because it required exact equality between firmware wait-release
+lateness and a later metadata-start timestamp. The capture and receipts remain
+preserved unchanged. The consumed BANKEND wire line was not saved by the old
+exception path, so its numeric max-lateness value cannot be reconstructed.
+Full details and hashes are in the
+[`raw32-bank-smoke-20261201.md` report](raw32-bank-smoke-20261201.md).
+
+Restoration is **PASS**: C's exact 0.1.5 application image read back at
+284,288 bytes with the frozen SHA-256, and all A/B/C radio-off checks passed.
+No TX START command or controlled source event occurred; ambient RF was not
+measured. No S3 or Pico operation occurred.
+
+The host correction now stores the BANKEND line and decoded row metadata
+before validation, bounds both CPU-local lateness measurements at 1,000 µs,
+and checks their expected order instead of equality. The parser suite passes
+16/16. The smoke runner CLI summary reports
+radio-off from the final restoration/safe-off receipt. The 1,004-test full
+suite and all 12 hosted jobs passed on `e333a1c` before this correction; full
+local and hosted qualification for the correction is pending.
+
+**Next executable action:** run the complete suite, refresh A/B/C identity and
+safe-off evidence, freeze a new one-shot source-off plan under a new output
+directory, commit/push and wait for all six hosted workflows. Then run that
+successor plan once and verify the new run/restoration receipts. Never reuse
+the first plan or change its failed evidence. If the correction still fails,
+retain the new output and stop for another source-based diagnosis.
+
+## Superseded pre-run snapshot — 2026-12-01 16:07 UTC
+
+## Pre-run continuation snapshot — BANK32 source-off smoke — NOT-RUN
 
 The active physical scope is Boards A/B/C only (ESP8266). S3 endpoints and the
 Pico/ESP8285 specimen were not opened or operated; the Pico cable is free.
