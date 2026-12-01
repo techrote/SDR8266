@@ -297,12 +297,33 @@ def _verify_plan(plan: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], 
         "apwr_code": 32,
         "ask_code": 63,
         "pll_offset_units": 0,
-        "maximum_event_duration_ms": 30,
+        "commanded_gate_pulse_ms": 30,
+        "sdk_timer_gate_deadline_ms": 100,
+        "duration_scope": (
+            "firmware commands a 30 ms tone-gate pulse and advertises a 100 ms ESP8266 "
+            "SDK timer callback as a software fallback; it is not a hardware-timed "
+            "guarantee or an RF-duration measurement"),
         "maximum_bounded_events": 4,
         "start_disabled": True,
     }
     for key, expected_value in expected_source.items():
         _equal(source.get(key), expected_value, f"Board B source profile {key}")
+    fixed_analysis = plan.get("fixed_analysis")
+    if not isinstance(fixed_analysis, dict):
+        raise ValueError("plan fixed_analysis must be an object")
+    source_state = fixed_analysis.get("source_state_validation")
+    if not isinstance(source_state, dict):
+        raise ValueError("plan source_state_validation must be an object")
+    expected_source_state = {
+        "maximum_explicit_tx_events": 4,
+        "commanded_gate_pulse_ms": 30,
+        "sdk_timer_gate_deadline_ms": 100,
+        "duration_scope": expected_source["duration_scope"],
+        "minimum_host_estimated_go_admission_margin_us": 10_000,
+    }
+    for key, expected_value in expected_source_state.items():
+        _equal(source_state.get(key), expected_value,
+               f"source-state plan {key}")
     for key, alias in (("port_at_preflight", "B"),):
         _equal(source.get(key), ports[alias], f"Board B source {key}")
     _equal(_hash(source.get("usb_identity_sha256"), label="source identity"),
@@ -646,7 +667,8 @@ def _verify_capture_sidecar(row: dict[str, Any], sidecar: dict[str, Any], *,
         start_ack = start.get("start_ack", "")
         if (not isinstance(start_ack, str) or
                 any(field not in start_ack for field in (
-                    "pulse_ms=30", "channel=1", "center_mhz=2412", "tone_k=0",
+                    "mode=rawburst-window", "pulse_ms=30", "sdk_timer_gate_deadline_ms=100",
+                    "channel=1", "center_mhz=2412", "tone_k=0",
                     "ask=63", "apwr_code=32", "measured_rf_power=false"))):
             raise ValueError(f"capture {sequence} lacks an exact 30 ms start acknowledgement")
         _equal(start.get("source_pll_offset_units_requested"), 0,

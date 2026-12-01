@@ -91,6 +91,10 @@ class AcqdiagV2Fixture:
             }
             for alias in ("A", "C")
         }
+        duration_scope = (
+            "firmware commands a 30 ms tone-gate pulse and advertises a 100 ms ESP8266 "
+            "SDK timer callback as a software fallback; it is not a hardware-timed "
+            "guarantee or an RF-duration measurement")
         self.plan = {
             "schema": PLAN_SCHEMA,
             "mission": "SDR8266-RX-001",
@@ -108,14 +112,25 @@ class AcqdiagV2Fixture:
                 "version": "0.1.18", "cpu_mhz": 80, "serial_baud": 115200,
                 "channel": 1, "nominal_channel_center_mhz": 2412, "tone_k": 0,
                 "apwr_code": 32, "ask_code": 63, "pll_offset_units": 0,
-                "maximum_event_duration_ms": 30, "maximum_bounded_events": 4,
+                "commanded_gate_pulse_ms": 30, "sdk_timer_gate_deadline_ms": 100,
+                "duration_scope": duration_scope,
+                "maximum_bounded_events": 4,
                 "start_disabled": True, "port_at_preflight": self.ports["B"],
                 "usb_identity_sha256": self.identities["B"],
             },
-            "fixed_analysis": {"content": {
-                "control_rms_floor": 0.001,
-                "minimum_active_to_off_rms_ratio": 3.0,
-            }},
+            "fixed_analysis": {
+                "source_state_validation": {
+                    "maximum_explicit_tx_events": 4,
+                    "commanded_gate_pulse_ms": 30,
+                    "sdk_timer_gate_deadline_ms": 100,
+                    "duration_scope": duration_scope,
+                    "minimum_host_estimated_go_admission_margin_us": 10_000,
+                },
+                "content": {
+                    "control_rms_floor": 0.001,
+                    "minimum_active_to_off_rms_ratio": 3.0,
+                },
+            },
             "artifacts": self.artifact_refs,
             "schedule": _expected_schedule(),
             "outputs": self.output_paths,
@@ -343,6 +358,7 @@ class AcqdiagV2Fixture:
             sidecar["source_control"] = {
                 "start": {
                     "start_ack": "TX_STARTING mode=rawburst-window pulse_ms=30 "
+                    "sdk_timer_gate_deadline_ms=100 "
                     "channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
                     "measured_rf_power=false",
                     "source_pll_offset_units_requested": 0,
@@ -656,6 +672,20 @@ class VerifyRawburst019AcqdiagV2Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TX_STOPPED"):
             self._verify()
 
+    def test_rejects_active_source_without_100ms_timer_fallback_ack(self) -> None:
+        row = self.fixture.order["captures"][0]
+        sidecar_path = self.fixture.run_dir / row["capture_receipt_file"]
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        sidecar["source_control"]["start"]["start_ack"] = sidecar[
+            "source_control"]["start"]["start_ack"].replace(
+                "sdk_timer_gate_deadline_ms=100 ", "")
+        _write_json(sidecar_path, sidecar)
+        row["capture_receipt_sha256"] = _sha(sidecar_path)
+        row["capture_result"] = sidecar
+        self.fixture.refresh_chain()
+        with self.assertRaisesRegex(ValueError, "exact 30 ms start acknowledgement"):
+            self._verify()
+
     def test_rejects_inaccurate_primary_pair_summary(self) -> None:
         self.fixture.analysis["pair_results"][0]["result"] = "FAIL"
         _write_json(self.fixture.analysis_path, self.fixture.analysis)
@@ -690,6 +720,19 @@ class VerifyRawburst019AcqdiagV2Tests(unittest.TestCase):
         self.fixture.plan["schedule"][0]["source_pll_offset_units"] = 1
         _write_json(self.fixture.plan_path, self.fixture.plan)
         with self.assertRaisesRegex(ValueError, "plan schedule row 1 differs"):
+            self._verify()
+
+    def test_rejects_plan_that_omits_sdk_timer_fallback_deadline(self) -> None:
+        self.fixture.plan["source_profile"]["sdk_timer_gate_deadline_ms"] = 30
+        _write_json(self.fixture.plan_path, self.fixture.plan)
+        with self.assertRaisesRegex(ValueError, "source profile sdk_timer_gate_deadline_ms"):
+            self._verify()
+
+    def test_rejects_fixed_analysis_with_wrong_sdk_timer_deadline(self) -> None:
+        self.fixture.plan["fixed_analysis"]["source_state_validation"][
+            "sdk_timer_gate_deadline_ms"] = 30
+        _write_json(self.fixture.plan_path, self.fixture.plan)
+        with self.assertRaisesRegex(ValueError, "source-state plan sdk_timer_gate_deadline_ms"):
             self._verify()
 
 

@@ -235,6 +235,13 @@ class Rawburst019AcqdiagV2PreregTests(unittest.TestCase):
         self.assertEqual(gates["minimum_active_to_off_rms_ratio"], 3.0)
         self.assertEqual(gates["per_receiver_pass"], "both matched pairs pass after valid controls")
         self.assertTrue(gates["no_cross_receiver_averaging"])
+        self.assertEqual(plan["source_profile"]["commanded_gate_pulse_ms"], 30)
+        self.assertEqual(plan["source_profile"]["sdk_timer_gate_deadline_ms"], 100)
+        self.assertIn("software fallback", plan["source_profile"]["duration_scope"])
+        self.assertNotIn("maximum_event_duration_ms", plan["source_profile"])
+        source_gate = plan["fixed_analysis"]["source_state_validation"]
+        self.assertEqual(source_gate["commanded_gate_pulse_ms"], 30)
+        self.assertEqual(source_gate["sdk_timer_gate_deadline_ms"], 100)
         self.assertEqual(plan["receiver_profiles_during_run"]["A"]["version"], "0.1.9")
         self.assertEqual(plan["receiver_profiles_during_run"]["C"]["version"], "0.1.9")
         self.assertEqual(plan["artifacts"]["restore_A"]["image_sha256"], self._hash(

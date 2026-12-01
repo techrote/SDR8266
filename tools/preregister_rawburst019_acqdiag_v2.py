@@ -44,9 +44,14 @@ SAMPLE_COUNT = 2048
 PREFILL = "0x5AA"
 CONTROL_RMS_FLOOR = 0.001
 MIN_ACTIVE_TO_OFF_RMS_RATIO = 3.0
-MAX_TX_WINDOW_MS = 30
+COMMANDED_TX_PULSE_MS = 30
+TX_SDK_TIMER_GATE_DEADLINE_MS = 100
 MAX_TX_EVENTS = 4
 MIN_GO_ADMISSION_MARGIN_US = 10_000
+TX_DURATION_SCOPE = (
+    "firmware commands a 30 ms tone-gate pulse and advertises a 100 ms ESP8266 "
+    "SDK timer callback as a software fallback; it is not a hardware-timed "
+    "guarantee or an RF-duration measurement")
 
 # These sources and build tools participate in either the target firmware,
 # finite-capture transport, safety protocol, preflight, or v2 execution. The
@@ -545,9 +550,12 @@ def _analysis_gates() -> dict[str, Any]:
         },
         "source_state_validation": {
             "maximum_explicit_tx_events": MAX_TX_EVENTS,
-            "maximum_event_duration_ms": MAX_TX_WINDOW_MS,
+            "commanded_gate_pulse_ms": COMMANDED_TX_PULSE_MS,
+            "sdk_timer_gate_deadline_ms": TX_SDK_TIMER_GATE_DEADLINE_MS,
+            "duration_scope": TX_DURATION_SCOPE,
             "minimum_host_estimated_go_admission_margin_us": MIN_GO_ADMISSION_MARGIN_US,
             "active_event_requires": [
+                "TX_STARTING acknowledgement reports the commanded 30 ms pulse and 100 ms SDK timer callback deadline",
                 "TX gate and active readback",
                 "PREPARE/READY/GO token and lease checks",
                 "normal stop acknowledgement and shutdown checks",
@@ -700,7 +708,9 @@ def build_plan(
             "ask_code": 63,
             "pll_offset_units": 0,
             "bounded_event": "one operator-commanded RAWBURST_WINDOW per active capture",
-            "maximum_event_duration_ms": MAX_TX_WINDOW_MS,
+            "commanded_gate_pulse_ms": COMMANDED_TX_PULSE_MS,
+            "sdk_timer_gate_deadline_ms": TX_SDK_TIMER_GATE_DEADLINE_MS,
+            "duration_scope": TX_DURATION_SCOPE,
             "maximum_bounded_events": MAX_TX_EVENTS,
             "start_disabled": True,
             "absolute_rf_output_calibrated": False,

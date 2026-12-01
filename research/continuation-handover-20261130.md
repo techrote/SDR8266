@@ -981,24 +981,29 @@ new preregistration/evidence paths, exact A 0.1.3 and C 0.1.5 app-image
 restores, and final all-board off verification. Existing ESP8266 authorization
 applies; all S3/Pico/ESP8285 interfaces remain closed.
 
-## Active continuation — matched A/C v2 implementation — 2026-12-01 05:48 UTC
+## Active continuation — matched A/C v2 implementation — 2026-12-01 06:11 UTC
 
 **Current mission:** implement and run the centered-only matched Board A/C
-replication described above. The v2 software is implemented locally; its plan
-is still **NOT-FROZEN / NOT-RUN**. Do not reuse the 03:46 single-board
-preflight, the prior attempt-03 plan, or its evidence directory.
+replication described above. The base v2 implementation commit is pushed; the
+safety-audit correction is committed locally as `62ed21c` and awaits push/hosted
+qualification. Its plan is still **NOT-FROZEN / NOT-RUN**. Do not reuse the
+03:46 single-board preflight, the prior attempt-03 plan, or its evidence
+directory.
 
 **Protocol frozen in software:** Boards A and C will use identical RAW32 0.1.9
 / 80 MHz / 115200 settings. Board B remains TX 0.1.18 at requested offset 0.
 Each receiver gets two adjacent source-off/active pairs, one active-first and
 one off-first, in schedule A-P1, C-P1, C-P2, A-P2. The eight-capture run allows
-at most four 30 ms channel-1 windows. Per receiver, both source-off
-mean-removed RMS values must be above 0.001 and both active/off ratios must be
-at least 3. A receiver control-floor miss is **INCONCLUSIVE** for that pair;
-cross-receiver PASS requires both A and C to pass. The method measures
-commanded-source-state association in lower-20 sample-code RMS, not calibrated
-RF detection, output, sample rate, exact overlap or generic complex-I/Q
-behavior.
+at most four commanded 30 ms channel-1 gate pulses. Board B separately reports
+a 100 ms ESP8266 SDK timer callback deadline as a software gate-off fallback;
+this is not a hardware-timed guarantee or an RF-duration measurement. Both
+values are frozen and the exact start receipt is checked. Per receiver, both
+source-off mean-removed RMS values must be above 0.001 and both active/off
+ratios must be at least 3. A receiver control-floor miss is **INCONCLUSIVE**
+for that pair; cross-receiver PASS requires both A and C to pass. The method
+measures commanded-source-state association in lower-20 sample-code RMS, not
+calibrated RF detection, output, sample rate, exact overlap or generic
+complex-I/Q behavior.
 
 **Device state / scope:** last physical closeout at 04:46 UTC restored Board C
 to exact rawburst 0.1.5 / 160 MHz / 460800 baud app image; Board A remained
@@ -1021,14 +1026,13 @@ install/run now safe-off before the terminal checkpoint, and restore continues
 exact A/C image restores and final safe-off across checkpoint-write failures
 while reporting a non-PASS evidence result.
 
-**Local verification:** 36 focused v2 tests passed. The full suite passed 777
-tests in 63.181 s; compileall, selected CLI help and the fail-closed mocked
-workflow checks passed. These are host-only results. Current files are
-uncommitted and no hosted checks for this batch have run.
+**Local verification:** the corrected v2 code passes 39 focused tests and the
+full suite passes 780 tests in 64.379 s; compileall and selected CLI help pass.
+These are host-only results. Base commit `4863a40` passed all hosted checks. The corrected
+duration-schema code is not yet committed or hosted-qualified.
 
-**Next executable sequence:** stage/review and commit the complete v2 software
-and recovery documentation; push `campaign/initial-implementation`; wait for
-full and RAW32 hosted jobs. If both pass, reidentify A/B/C, run
+**Next executable sequence:** push `62ed21c` on `campaign/initial-implementation`
+and wait for full and RAW32 hosted jobs. If they pass, reidentify A/B/C, run
 `tools/prepare_raw32_preflight.py` into a new v2 evidence path, generate the
 unique plan with `tools/preregister_rawburst019_acqdiag_v2.py`, validate and
 commit/push it, then wait for hosted plan checks. Only then install the target
@@ -1037,3 +1041,9 @@ interrupt, use the v2 restorer on exact A 0.1.3 and C 0.1.5 images, then verify
 all three radios off before analysis. Never retry a capture row. After analysis
 and independent verification, update ROADMAP, RX report, Evidence index, this
 handover, issue #1 and PR #16; keep PR #16 Draft/HOLD and do not merge.
+
+**Next implementation candidate after this batch:** duration-aware Windows
+audio replay for finite captures. Convert with a documented anti-alias filter
+to a standard output rate while preserving input sample duration; mark very
+short records **TOO-SHORT** instead of padding them into apparent playback, and
+carry measured-versus-assumed input-rate status into WAV metadata and the UI.

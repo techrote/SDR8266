@@ -186,11 +186,14 @@ whether the centered commanded-source-state code-domain result reproduces on
 both Boards A and C with the same RAW32 0.1.9 / 80 MHz / 115200 receiver image.
 Board B remains TX 0.1.18 at requested offset 0. The fixed schedule contains
 two adjacent source-off/active pairs per receiver, one active-first and one
-off-first per board, and no more than four 30 ms channel-1 windows. Each
-receiver is judged separately: both source-off mean-removed RMS values must be
-strictly above 0.001 and both active/off ratios must be at least 3. Overall
-replication passes only if A and C each pass. A control-floor miss is
-INCONCLUSIVE for that pair; it is never pooled with the other receiver.
+off-first per board, and no more than four 30 ms commanded channel-1 pulses.
+The source also reports a separate 100 ms ESP8266 SDK timer callback deadline
+as a software gate-off fallback. That callback is not a hardware-timed
+guarantee or a measurement of RF duration. Each receiver is judged separately:
+both source-off mean-removed RMS values must be strictly above 0.001 and both
+active/off ratios must be at least 3. Overall replication passes only if A and
+C each pass. A control-floor miss is INCONCLUSIVE for that pair; it is never
+pooled with the other receiver.
 
 The scientific claim is limited to the fixed receiver profiles, commanded
 Board B state, lower-20 signed code-domain RMS and the stated two-pair screen.
@@ -278,9 +281,11 @@ restoration tool continues exact A/C image restores and final safe-off after a
 checkpoint write error, reports the persistence failures, and exits with a
 non-PASS result. If the evidence volume fails during capture, do not resume or
 repeat the TX schedule. Use the frozen plan and existing installation
-checkpoint to run the restoration command immediately; the runner's 30 ms
-firmware timeout is only a backstop. After storage is available, collect fresh
-status-only A/B/C receipts to document the restored profiles and off state.
+checkpoint to run the restoration command immediately. The TX firmware reports
+a 100 ms SDK timer callback deadline as a software gate-off fallback; it is not
+a hardware-timed guarantee or an RF-duration measurement. After storage is
+available, collect fresh status-only A/B/C receipts to document the restored
+profiles and off state.
 An incomplete run is not eligible for scientific analysis.
 
 If installation fails after the initial installation checkpoint was written,

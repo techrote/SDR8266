@@ -47,7 +47,9 @@ def _source_state_passes(checked: dict[str, Any], *, active: bool) -> bool:
             gate.get("pulse_duration_ms") == 30 and
             gate.get("tx_active_readback") is True and
             gate.get("tone_gate_register_readback") is True and
+            "mode=rawburst-window" in start.get("start_ack", "") and
             "pulse_ms=30" in start.get("start_ack", "") and
+            "sdk_timer_gate_deadline_ms=100" in start.get("start_ack", "") and
             "channel=1" in start.get("start_ack", "") and
             "center_mhz=2412" in start.get("start_ack", "") and
             "tone_k=0" in start.get("start_ack", "") and

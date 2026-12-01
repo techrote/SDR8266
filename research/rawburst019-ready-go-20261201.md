@@ -306,16 +306,20 @@ interfaces closed. The implementation follow-up should version the acqdiag
 schema and extend installation, runner, analysis and restoration to bind both
 receiver identities rather than copying the old 16-row sweep.
 
-## Matched A/C v2 implementation status — 2026-12-01 05:48 UTC
+## Matched A/C v2 implementation status — 2026-12-01 06:11 UTC
 
 The proposed cross-receiver replication is now executable in a versioned v2
 workflow. Its fixed schedule is A-P1, C-P1, C-P2, A-P2, with one active-first
 and one off-first adjacent pair for each receiver. Both receiver images are
 RAW32 0.1.9 / 80 MHz / 115200; Board B stays TX 0.1.18 at requested offset 0.
-The plan permits eight captures and at most four acknowledged 30 ms channel-1
-windows. It gates each receiver independently on both source-off controls being
-above 0.001 mean-removed RMS and both active/off ratios being >=3.0. No
-receiver-averaging can turn a failure or inconclusive pair into a PASS.
+The plan permits eight captures and at most four commanded 30 ms channel-1
+gate pulses. The firmware separately reports a 100 ms ESP8266 SDK timer
+callback as a software gate-off fallback; this is not a hardware-timed
+guarantee or an RF-duration measurement. The plan freezes both values and the
+runner/verifier require the exact start acknowledgment. It gates each receiver
+independently on both source-off controls being above 0.001 mean-removed RMS
+and both active/off ratios being >=3.0. No receiver-averaging can turn a
+failure or inconclusive pair into a PASS.
 
 The implementation includes fresh status-only A/B/C preflight validation,
 source/build/code hash binding, exact A/C image install/readback and restore, a
@@ -332,9 +336,11 @@ generic I/Q semantics or population-level repeatability.
 An audit found final safe-off was preceded by a checkpoint write that could
 abort cleanup. Install/run now safe-off before their terminal writes; restore
 continues exact A/C app images and final safe-off even if checkpoint persistence
-fails. Such runs are marked FAIL and not analyzed. The full host suite passes
-777 tests, including 36 focused v2 tests, with compileall/CLI checks passing.
-As of this entry the v2 plan is NOT-FROZEN and NOT-RUN; the 04:46 A/B/C all-off
-state is the last recorded physical state. Commit/hosted software checks, fresh
-status-only preflight, a separately committed/hosted plan and final
+fails. Such runs are marked FAIL and not analyzed. Base commit `4863a40` passed
+its hosted checks. After the safety-review correction, 39 focused v2 tests,
+all 780 repository tests in 64.379 s, compileall and selected CLI help pass
+locally. Correction commit `62ed21c` is committed locally and awaits
+push/hosted qualification. The v2 plan is NOT-FROZEN and NOT-RUN;
+the 04:46 A/B/C all-off state is the last recorded physical state. Fresh
+status-only preflight, a separately committed/hosted plan, and final
 restoration/off checks remain gates to physical execution.

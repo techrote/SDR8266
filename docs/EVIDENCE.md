@@ -49,18 +49,25 @@ generic complex-I/Q semantics. See the
 [dated research record](../research/rawburst019-ready-go-20261201.md), and
 [specimen workflow](../specimens/rawburst019/README.md).
 
-The current follow-up is the matched Board A/C v2 implementation. It freezes
-eight centered captures under the same RAW32 0.1.9 / 80 MHz / 115200 receiver
-profile, with two adjacent counterbalanced source-off/active pairs per board,
-four maximum 30 ms windows and separate per-receiver RMS gates. At 05:48 UTC
-the v2 plan is **NOT-FROZEN / NOT-RUN** and no new device query has occurred
-since the 04:46 restored/off checks. The repository suite passes **777 tests**,
-including 36 focused v2 tests; compileall and CLI checks pass. These are
-host-side results only. Code/docs are not yet committed or hosted-qualified.
-The next gates are commit/push and hosted qualification, then a fresh status-only
-A/B/C preflight, a new immutable plan, its hosted qualification, and only then
-the authorized physical batch. S3 and Pico/ESP8285 endpoints remain outside
-this continuation.
+The current follow-up is the matched Board A/C v2 implementation. It uses eight
+centered captures under the same RAW32 0.1.9 / 80 MHz / 115200 receiver profile,
+with two adjacent counterbalanced source-off/active pairs per board. Board B's
+commanded pulse is 30 ms; its separate 100 ms ESP8266 SDK timer callback is a
+software gate-off fallback, not a hardware-timed guarantee or RF-duration
+measurement. The runner and independent verifier require both values in the
+source start acknowledgment. The prior implementation commit
+[`4863a40`](https://github.com/techrote/SDR8266/commit/4863a408cb0ab8cc7e206d43bcd91a8516f30b6f)
+passed all hosted checks; an independent safety audit then found and corrected
+the duration schema locally. The corrected code passes 39 focused v2 tests,
+the 780-test full suite in 64.379 s, compileall, and selected CLI help. These
+are host-side results; correction commit `62ed21c` is committed locally and
+awaits push/hosted qualification.
+
+The v2 plan is **NOT-FROZEN / NOT-RUN**. No new device query has occurred since
+the 04:46 restored/off checks. Fresh status-only A/B/C identity/profile/off
+receipts, a new immutable plan and its hosted qualification remain gates before
+installation or TX. S3 and Pico/ESP8285 endpoints remain outside this
+continuation.
 
 ## Specific tests
 For serial: deterministic bytes and checksum, throughput, drops, reconnect and framing corruption. For I/Q: synthetic known tone and sign/order test, sample cadence and gap evidence, PSD/noise/DC/image estimates, distinguish calibrated from relative values. For DSP: independent analytic/oracle fixtures, frequency/phase conventions, error/quality/latency metrics and negative cases. For audio: WAV rate/format, waveform alignment, fidelity, duration, gaps and conservative playback levels. For links: independent frame identity and conditional-vs-whole-stream error semantics. Owner authorization permits bounded custom experiments only at low power in the 2.4 GHz ISM band; use a tested fail-closed controller. A peer ESP8266 may provide functional detection/relative comparison for those tests. Calibrated EIRP, spectral-mask or regulatory-compliance claims require independent calibrated RF measurement and remain NOT-RUN until supplied.

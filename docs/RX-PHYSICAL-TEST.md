@@ -1532,15 +1532,18 @@ failed; the earlier A/C phase-slope experiment used different firmware and
 settings and was inconclusive. Neither is treated as confirmation for this
 protocol.
 
-The v2 tools and tests now implement an eight-capture centered-only screen.
+The v2 tools and tests implement an eight-capture centered-only screen.
 Boards A and C use the same RAW32 0.1.9 / 80 MHz / 115200 image; Board B stays
 on TX 0.1.18 at requested offset 0. Each receiver gets two adjacent
 source-off/active pairs, one active-first and one off-first, in fixed A-P1,
-C-P1, C-P2, A-P2 order. The run allows at most four 30 ms channel-1 source
-windows. Each receiver passes only if both source-off controls exceed 0.001
-mean-removed RMS and both active/off ratios reach 3.0. A low control floor
-makes that pair inconclusive; cross-board PASS requires both receivers to
-pass independently.
+C-P1, C-P2, A-P2 order. The run allows at most four commanded 30 ms channel-1
+gate pulses. The firmware separately reports a 100 ms ESP8266 SDK timer
+callback as a software gate-off fallback. The callback is not a hardware-timed
+guarantee or an RF-duration measurement; both values are frozen in the plan and
+required in the start receipt. Each receiver passes only if both source-off
+controls exceed 0.001 mean-removed RMS and both active/off ratios reach 3.0. A
+low control floor makes that pair inconclusive; cross-board PASS requires both
+receivers to pass independently.
 
 The primary analysis and independent verifier keep acquisition integrity,
 source-state validation and code-domain contrast separate. The verifier
@@ -1551,13 +1554,17 @@ and run tools now issue safe-off before their terminal checkpoint; restoration
 continues exact A/C image writes and final A/B/C safe-off after checkpoint
 write failures, while marking evidence persistence failure as **FAIL**.
 
-At 05:48 UTC the v2 plan is **NOT-FROZEN / NOT-RUN**. The latest recorded
+At 06:09 UTC the v2 plan is **NOT-FROZEN / NOT-RUN**. The latest recorded
 physical state is still the prior 04:46 closeout: A/0.1.3, B/TX 0.1.18 and
 C/0.1.5, all radio-off after C's exact app-image restore. No fresh v2 preflight,
-flash, capture or source event has occurred. Local qualification is 36 focused
-v2 tests plus 777 full-suite tests, with compileall and CLI checks passing.
-These are host results, not physical qualification. A fresh status-only A/B/C
-preflight, software commit/hosted qualification, separately committed/hosted
-plan, exact A/C restoration, and final all-board radio-off verification remain
-required before interpreting the screen. The [specimen workflow](../specimens/rawburst019/README.md)
-contains commands and the storage-failure recovery path.
+flash, capture or source event has occurred. The initial implementation commit
+[`4863a40`](https://github.com/techrote/SDR8266/commit/4863a408cb0ab8cc7e206d43bcd91a8516f30b6f)
+passed its hosted checks. After a safety review corrected the duration schema,
+39 focused v2 tests, all 780 repository tests in 64.379 s, compileall and
+selected CLI help pass locally; correction commit `62ed21c` awaits
+push/hosted qualification. These are host results, not
+physical qualification. Fresh status-only A/B/C receipts, a separately
+committed/hosted plan, exact A/C restoration and final all-board radio-off
+verification remain required before interpreting the screen. The [specimen
+workflow](../specimens/rawburst019/README.md) contains commands and the
+storage-failure recovery path.

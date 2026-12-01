@@ -12,7 +12,7 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
 | M4 | #8 COMPARE | Compare retained WiDAC/S3 evidence and curate specimens; new cross-family physical operation is outside this continuation | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons belong to a separate campaign |
 
-## Current continuation status — 2026-12-01 05:48 UTC
+## Current continuation status — 2026-12-01 06:11 UTC
 
 The corrected Board C RAW32 0.1.9 diagnostic closed at 8/8 with all capture,
 source-stop, restoration and final A/B/C radio-off gates passing. Its independent
@@ -21,26 +21,39 @@ pairs, with no calibrated RF/sample-clock result. The closeout commit
 [`45cb341`](https://github.com/techrote/SDR8266/commit/45cb3418b3b8c6f0232f3f9e2be7f9babd2928df)
 passed all six hosted checks recorded below.
 
-The next batch is the matched centered A/C v2 workflow: eight captures, two
-adjacent counterbalanced source-off/active pairs per receiver, and at most four
-30 ms Board B source windows. Analysis gates each receiver independently and
-requires both to pass for replication. The executable preregistration,
-installation, run, analysis, restoration and independent verification tools
-are implemented locally, including a safer final safe-off/checkpoint order.
-**The plan is NOT-FROZEN / NOT-RUN.** The full local suite passes 777 tests,
-including 36 focused v2 tests; compileall and CLI checks pass. No fresh device
-query has occurred since the 04:46 physical closeout. The last recorded profiles
-were A/0.1.3, B/TX 0.1.18 and C/0.1.5, all radio-off after exact C app-image
-restoration. No A/C v2 flash or source event has occurred.
+The matched centered A/C v2 workflow uses eight captures, two adjacent
+counterbalanced source-off/active pairs per receiver, and no more than four
+commanded 30 ms Board B gate pulses. The firmware separately reports a 100 ms
+ESP8266 SDK timer callback as a software gate-off fallback. This is not a
+hardware-timed guarantee or an RF-duration measurement; the exact start token
+is required by the runner and independent verifier. Each receiver is judged
+separately, and both must pass for replication.
 
-Next: commit and push the software batch, wait for hosted qualification, then
-collect a fresh status-only A/B/C identity/profile/off preflight and freeze a
-new plan. Commit and qualify that plan before installation or TX. PR #16 remains
-open Draft/HOLD. No S3/Pico/ESP8285 device is part of this batch. See the [physical
-closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
+The implementation commit [`4863a40`](https://github.com/techrote/SDR8266/commit/4863a408cb0ab8cc7e206d43bcd91a8516f30b6f)
+passed its full and specimen hosted checks. A read-only safety review found the
+duration field described 30 ms as the maximum event duration; that schema and
+acknowledgment gate are now corrected locally. The corrected code passes 39
+focused v2 tests and the full 780-test suite in 64.379 s; compileall and
+selected CLI help pass. The
+correction commit `62ed21c` is committed locally and awaits push/hosted
+qualification. **The plan is NOT-FROZEN / NOT-RUN.**
+
+No fresh device query has occurred since the 04:46 physical closeout. Last
+recorded profiles were A/0.1.3, B/TX 0.1.18 and C/0.1.5, all radio-off after
+exact C app-image restoration. No A/C v2 flash or source event has occurred.
+Next: commit/push the duration correction and wait for hosted qualification;
+then collect fresh status-only A/B/C identities/profiles/off receipts, freeze a
+new plan, and qualify that plan before any installation or TX. PR #16 remains
+open Draft/HOLD. No S3/Pico/ESP8285 device is part of this batch. See the
+[physical closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
 [completed run](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
 [independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json),
 and [active continuation record](../research/continuation-handover-20261130.md).
+
+After the matched physical batch closes, the next useful host-only candidate is
+duration-aware audio replay: filtered rate conversion to an audio rate without
+extending capture duration, a **TOO-SHORT** disposition for sub-millisecond
+records, and explicit measured-versus-assumed input sample-rate labeling.
 
 ## Attempt 3 closure and initial acquisition diagnostic — superseded status, 2026-12-01
 

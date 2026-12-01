@@ -35,7 +35,7 @@ class Rawburst019AcqdiagV2WorkflowTests(unittest.TestCase):
         checked = {
             "source_control": {
                 "start": {
-                    "start_ack": "TX_STARTING pulse_ms=30 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 measured_rf_power=false",
+                    "start_ack": "TX_STARTING mode=rawburst-window pulse_ms=30 sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 measured_rf_power=false",
                     "source_pll_offset_units_requested": 0,
                 },
                 "capture_gate_check": {
@@ -64,6 +64,12 @@ class Rawburst019AcqdiagV2WorkflowTests(unittest.TestCase):
             "estimated_remaining_after_go_line_us"] = 22000
         checked["source_control"]["capture_gate_go_admission"][
             "required_remaining_after_go_line_us"] = 9999
+        self.assertFalse(runner._source_state_passes(checked, active=True))
+        checked["source_control"]["capture_gate_go_admission"][
+            "required_remaining_after_go_line_us"] = 10000
+        checked["source_control"]["start"]["start_ack"] = checked[
+            "source_control"]["start"]["start_ack"].replace(
+                "sdk_timer_gate_deadline_ms=100 ", "")
         self.assertFalse(runner._source_state_passes(checked, active=True))
 
     @staticmethod
@@ -94,7 +100,7 @@ class Rawburst019AcqdiagV2WorkflowTests(unittest.TestCase):
         if active:
             checked["source_control"] = {
                 "start": {
-                    "start_ack": "TX_STARTING pulse_ms=30 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 measured_rf_power=false",
+                    "start_ack": "TX_STARTING mode=rawburst-window pulse_ms=30 sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 measured_rf_power=false",
                     "source_pll_offset_units_requested": 0,
                 },
                 "capture_gate_check": {
