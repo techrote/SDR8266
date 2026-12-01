@@ -1,0 +1,390 @@
+{
+  "capture_results": [
+    {
+      "capture_receipt_file": "capture-01-C-rx12-bounded-active.raw32.capture.json",
+      "capture_receipt_sha256": "626A5344A318FFE569F7FE1FE22FAF100AFB874BFEB667EAD37951DBF7ED8022",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.9993959160320779,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.4945383248322199,
+        "normalized_complex_mean": {
+          "imag": 0.05467033386230469,
+          "magnitude": 0.3498155974628148,
+          "real": 0.3455171585083008
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": -0.00023861723739193453,
+        "sample_count": 2048,
+        "signed_a_code_max": 255,
+        "signed_a_code_min": -151,
+        "signed_b_code_max": 255,
+        "signed_b_code_min": -256,
+        "unique_signed_ab_pair_count": 838
+      },
+      "pair_id": "RX+12-P1",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "EB3F5669",
+      "payload_file": "capture-01-C-rx12-bounded-active.raw32",
+      "payload_sha256": "8782B67A795870B91822EF24E8E1846D6C44E30B8274E469F8593E8E6FF6E8F6",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 12,
+      "sequence": 1,
+      "source_mode": "bounded-active",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-02-C-rx12-source-off.raw32.capture.json",
+      "capture_receipt_sha256": "037A8AF071E589D9B81FA1A19124C486B02CB9758463C4499E85A4A8A640D365",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.5869612772327275,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.004813618090499583,
+        "normalized_complex_mean": {
+          "imag": -0.012298583984375,
+          "magnitude": 0.013183396480605429,
+          "real": 0.004748344421386719
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": -0.12358919559314217,
+        "sample_count": 2048,
+        "signed_a_code_max": 9,
+        "signed_a_code_min": -7,
+        "signed_b_code_max": 12,
+        "signed_b_code_min": 0,
+        "unique_signed_ab_pair_count": 100
+      },
+      "pair_id": "RX+12-P1",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "493F0B27",
+      "payload_file": "capture-02-C-rx12-source-off.raw32",
+      "payload_sha256": "0F2E6153D0850D928FD4DF5C14C9C23DB0D522DA64BCB9D5E0DD053F7D2E2E3A",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 12,
+      "sequence": 2,
+      "source_mode": "source-off",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-03-C-rx0-bounded-active.raw32.capture.json",
+      "capture_receipt_sha256": "0F40ED4E0FA92CE474238302B8B0C7A30ED3274C4128173C4584B3E7A0674E6B",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.9969325486613413,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.03926680819553921,
+        "normalized_complex_mean": {
+          "imag": 0.5,
+          "magnitude": 0.6957518821843212,
+          "real": -0.4838085174560547
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": 0.0,
+        "sample_count": 2048,
+        "signed_a_code_max": -162,
+        "signed_a_code_min": -256,
+        "signed_b_code_max": -256,
+        "signed_b_code_min": -256,
+        "unique_signed_ab_pair_count": 86
+      },
+      "pair_id": "RX+00-P1",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "3C37898D",
+      "payload_file": "capture-03-C-rx0-bounded-active.raw32",
+      "payload_sha256": "C8F198B21A33E55EC2C54D2489BEC5A2DDA6815AACDAA7F151C5615799CF51A9",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 0,
+      "sequence": 3,
+      "source_mode": "bounded-active",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-04-C-rx0-source-off.raw32.capture.json",
+      "capture_receipt_sha256": "7E911ED5C7887B2B9A9513535AE72D8F12B88A2ED40BFDC6F9B83BBA5DF63864",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.5794249091156305,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.004841284999210402,
+        "normalized_complex_mean": {
+          "imag": -0.006724357604980469,
+          "magnitude": 0.006756015308678487,
+          "real": -0.0006532669067382812
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": -0.11743217039483274,
+        "sample_count": 2048,
+        "signed_a_code_max": 5,
+        "signed_a_code_min": -7,
+        "signed_b_code_max": 12,
+        "signed_b_code_min": -2,
+        "unique_signed_ab_pair_count": 104
+      },
+      "pair_id": "RX+00-P1",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "93CEF833",
+      "payload_file": "capture-04-C-rx0-source-off.raw32",
+      "payload_sha256": "14C3AB8551F4CFDB231010F95A020324FE7EE7D3D1D4FEE0A73F3E4517D059E6",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 0,
+      "sequence": 4,
+      "source_mode": "source-off",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-05-C-rx12-source-off.raw32.capture.json",
+      "capture_receipt_sha256": "B339BEC873BACFE258BA65881002C2E66995D5C939FD9F651F474F0A9BFF6CA3",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.5312679519433401,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.00348490577279729,
+        "normalized_complex_mean": {
+          "imag": -0.007479667663574219,
+          "magnitude": 0.007713638232037049,
+          "real": 0.0018854141235351562
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": 0.015970250453080422,
+        "sample_count": 2048,
+        "signed_a_code_max": 7,
+        "signed_a_code_min": -6,
+        "signed_b_code_max": 8,
+        "signed_b_code_min": -1,
+        "unique_signed_ab_pair_count": 67
+      },
+      "pair_id": "RX+12-P2",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "F9194B64",
+      "payload_file": "capture-05-C-rx12-source-off.raw32",
+      "payload_sha256": "926A0CA46DFF06F0297FA2D90774333D71857DCAB5E040EE1733FD247993A303",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 12,
+      "sequence": 5,
+      "source_mode": "source-off",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-06-C-rx12-bounded-active.raw32.capture.json",
+      "capture_receipt_sha256": "96E438800EE72FC185E3FEC4B289DB90FE7DFE931A56C3EC904C0883C15A05AE",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.9999271198339224,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.5299591529071203,
+        "normalized_complex_mean": {
+          "imag": 0.17923927307128906,
+          "magnitude": 0.32219484105684154,
+          "real": 0.26773643493652344
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": -0.00019081957495908713,
+        "sample_count": 2048,
+        "signed_a_code_max": 255,
+        "signed_a_code_min": -256,
+        "signed_b_code_max": 255,
+        "signed_b_code_min": -256,
+        "unique_signed_ab_pair_count": 756
+      },
+      "pair_id": "RX+12-P2",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "978983C1",
+      "payload_file": "capture-06-C-rx12-bounded-active.raw32",
+      "payload_sha256": "59687CF3140EF13D89D84A7BA85B54460E4B86ABC19145FDA45EB09344811FD6",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 12,
+      "sequence": 6,
+      "source_mode": "bounded-active",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-07-C-rx0-source-off.raw32.capture.json",
+      "capture_receipt_sha256": "8984B0D0565E99EC85A508991BD5B5325182DDD5C09376DEF4F303101DFDBEA7",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.5002807640762145,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.0036480025941872723,
+        "normalized_complex_mean": {
+          "imag": -0.0070667266845703125,
+          "magnitude": 0.007298661883312191,
+          "real": -0.0018253326416015625
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": 0.005778424448910532,
+        "sample_count": 2048,
+        "signed_a_code_max": 6,
+        "signed_a_code_min": -7,
+        "signed_b_code_max": 10,
+        "signed_b_code_min": -1,
+        "unique_signed_ab_pair_count": 76
+      },
+      "pair_id": "RX+00-P2",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "7E762AFA",
+      "payload_file": "capture-07-C-rx0-source-off.raw32",
+      "payload_sha256": "23B9F1A3F18C33B9A2C3F6DE94C962F33D7CEC41CD02CE4301D009952EA73D58",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 0,
+      "sequence": 7,
+      "source_mode": "source-off",
+      "strict_source_receipt_integrity": "PASS"
+    },
+    {
+      "capture_receipt_file": "capture-08-C-rx0-bounded-active.raw32.capture.json",
+      "capture_receipt_sha256": "1CCCF2E167394EFC2C3EF81F89EC8DF9EF6FB1DE9A18E0AD649E0A85228A918F",
+      "independent_metrics": {
+        "all_samples_same_signed_ab_pair": false,
+        "constant_signed_ab_pair": null,
+        "lag1_coherence": 0.9958121575240568,
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.1919382345167387,
+        "normalized_complex_mean": {
+          "imag": -0.2090473175048828,
+          "magnitude": 0.5419416767106837,
+          "real": -0.5
+        },
+        "phase_slope_available": true,
+        "phase_slope_cycles_per_sample": 0.0,
+        "sample_count": 2048,
+        "signed_a_code_max": -256,
+        "signed_a_code_min": -256,
+        "signed_b_code_max": 255,
+        "signed_b_code_min": -222,
+        "unique_signed_ab_pair_count": 350
+      },
+      "pair_id": "RX+00-P2",
+      "payload_bytes": 8192,
+      "payload_crc32_iso_hdlc": "FAEE916D",
+      "payload_file": "capture-08-C-rx0-bounded-active.raw32",
+      "payload_sha256": "8618DA31192D75A4D31C0A06661C32C5B55D48E5EE0D0CDB5215A04EA9B02909",
+      "primary_analysis_max_abs_float_difference": 0.0,
+      "receiver_pll_offset_units_requested": 0,
+      "sequence": 8,
+      "source_mode": "bounded-active",
+      "strict_source_receipt_integrity": "PASS"
+    }
+  ],
+  "claim_class": "DERIVED-INDEPENDENT-REPLAY",
+  "created_utc": "2026-12-01T04:57:09.740472+00:00",
+  "gates": {
+    "active_event_count": 4,
+    "all_eight_metric_rows_match_primary_analysis": "PASS",
+    "all_eight_payload_hashes_and_crc32": "PASS",
+    "analysis_summaries_and_gate_dispositions_recomputed": "PASS",
+    "device_ports_usb_profiles_and_schedule_binding": "PASS",
+    "final_a_b_c_radio_off": "PASS",
+    "four_registered_pair_ratios_match": "PASS",
+    "frozen_plan_schema_hash_and_source_provenance": "PASS",
+    "installation_exact_target_readback": "PASS",
+    "nonfinite_json_numbers_rejected": "PASS",
+    "plan_maximum_active_events": 4,
+    "protocol_safety_probes": "PASS",
+    "receipt_paths_confined_to_repository_and_run_directory": "PASS",
+    "restoration_exact_c_image_readback": "PASS"
+  },
+  "installation_file": "evidence\\physical\\rawburst-0.1.9-acqdiag-20261201\\attempt-03\\installation.json",
+  "installation_sha256": "D60D2B52883DA2CC07C0AB5C4B4DF10F5C3FC343BF9AEEF47794EC92910C4782",
+  "interpretation_boundary": "Independent replay confirms payload/sidecar integrity and code-domain arithmetic. It does not establish RF causation or output, absolute frequency, sample rate, generic complex-I/Q semantics, or replication on another receiver.",
+  "method": {
+    "complex_convention": "I=A/512, Q=-B/512",
+    "implementation": "Python standard library only: json, hashlib, struct, zlib, math",
+    "maximum_float_difference": 1e-15,
+    "metrics": [
+      "unique signed A/B pairs",
+      "complex code mean",
+      "mean-removed RMS",
+      "lag-one coherence",
+      "phase slope in cycles/sample"
+    ],
+    "primary_modules_imported": false,
+    "signed_a": "sign-extend bits 0..9",
+    "signed_b": "sign-extend bits 10..19",
+    "word_order": "little-endian uint32"
+  },
+  "mission": "SDR8266-RX-001",
+  "offset_screens": {
+    "offset_0": {
+      "matched_pair_count": 2,
+      "pairs": [
+        "RX+00-P1",
+        "RX+00-P2"
+      ],
+      "result": "PASS",
+      "scope": "independent code-domain arithmetic; not RF detection or calibrated amplitude"
+    },
+    "offset_plus_12": {
+      "matched_pair_count": 2,
+      "pairs": [
+        "RX+12-P1",
+        "RX+12-P2"
+      ],
+      "result": "PASS",
+      "scope": "independent code-domain arithmetic; not RF detection or calibrated amplitude"
+    }
+  },
+  "pair_results": [
+    {
+      "active_rms_normalized_code_units": 0.03926680819553921,
+      "active_to_off_rms_ratio": 8.110823511101598,
+      "control_rms_floor": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "RX+00-P1",
+      "primary_ratio_abs_difference": 0.0,
+      "receiver_pll_offset_units_requested": 0,
+      "result": "PASS",
+      "source_off_rms_normalized_code_units": 0.004841284999210402
+    },
+    {
+      "active_rms_normalized_code_units": 0.1919382345167387,
+      "active_to_off_rms_ratio": 52.61461020410816,
+      "control_rms_floor": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "RX+00-P2",
+      "primary_ratio_abs_difference": 0.0,
+      "receiver_pll_offset_units_requested": 0,
+      "result": "PASS",
+      "source_off_rms_normalized_code_units": 0.0036480025941872723
+    },
+    {
+      "active_rms_normalized_code_units": 0.4945383248322199,
+      "active_to_off_rms_ratio": 102.7373413375414,
+      "control_rms_floor": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "RX+12-P1",
+      "primary_ratio_abs_difference": 0.0,
+      "receiver_pll_offset_units_requested": 12,
+      "result": "PASS",
+      "source_off_rms_normalized_code_units": 0.004813618090499583
+    },
+    {
+      "active_rms_normalized_code_units": 0.5299591529071203,
+      "active_to_off_rms_ratio": 152.07273523545766,
+      "control_rms_floor": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "RX+12-P2",
+      "primary_ratio_abs_difference": 0.0,
+      "receiver_pll_offset_units_requested": 12,
+      "result": "PASS",
+      "source_off_rms_normalized_code_units": 0.00348490577279729
+    }
+  ],
+  "preregistration_file": "evidence\\physical\\rawburst-0.1.9-acqdiag-20261201\\attempt-03\\preregistration.json",
+  "preregistration_sha256": "D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2",
+  "primary_analysis_file": "evidence\\physical\\rawburst-0.1.9-acqdiag-20261201\\attempt-03\\run\\analysis.json",
+  "primary_analysis_sha256": "79E8411C0C3EB2B9823F9B1B1185073D2B28725EFAF7362F186389BCFFD1A111",
+  "restoration_file": "evidence\\physical\\rawburst-0.1.9-acqdiag-20261201\\attempt-03\\restoration.json",
+  "restoration_sha256": "D2B2EBA342BBD171C6CE9E4323658C55272D78E80808C4C0A1B63580F4447F78",
+  "result": "PASS",
+  "run_order_file": "evidence\\physical\\rawburst-0.1.9-acqdiag-20261201\\attempt-03\\run\\run-order.json",
+  "run_order_sha256": "4E1FBEAB9AF9BCC28CC00A1632F65CA38F8F80438005DE21A156281B1F412AC1",
+  "schema": "sdr8266-rawburst019-acqdiag-independent-verification/1"
+}

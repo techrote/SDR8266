@@ -41,7 +41,7 @@ finite-capture path in [`rawburst_capture.py`](../../python/sdr8266/rawburst_cap
 The profile compatibility lock serializes temporary legacy parser profiles
 across threads.
 
-## 0.1.9 physical batches and current diagnostic candidate
+## 0.1.9 physical batches and completed acquisition diagnostic
 
 The original 16-capture matched-receiver screen used the preregistration,
 runner, analyzer and verifier linked above. It is now closed. Attempt 1 stopped
@@ -63,7 +63,7 @@ offline analyzer and its limits are documented in
 install and restoration receipts remain under
 [`attempt-03`](../../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/).
 
-The current candidate is a frozen eight-capture Board C diagnostic. It uses the
+The completed experiment used a frozen eight-capture Board C diagnostic. It used the
 exact 0.1.9/80 MHz/115200 profile, alternating adjacent bounded-active/source-off
 pairs at requested receiver offsets 0 and +12. Each offset has one active-first
 and one off-first pair; Board B remains TX 0.1.18 at requested offset 0, with at
@@ -87,9 +87,10 @@ SHA-256 `C1F235805B440E6499DD72C989548F335E5A10E9FBDEA205C5DA46E15F13BCF2`.
 That candidate was superseded before commit after a regression exposed that an
 inconclusive +12 control floor could also mask the centered outcome. The final
 replacement is [`attempt-03/preregistration.json`](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
-SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`;
-it is **NOT-RUN** and must be committed and hosted-qualified before install.
-Both plans bind the status-only A/B/C preflight at
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`.
+Its immutable `NOT-RUN` field records the state when frozen; the run and
+analysis receipts below record the completed execution. It binds the
+status-only A/B/C preflight at
 [`preflight-20261201T034606Z`](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/preflight-20261201T034606Z/),
 which passed with COM28 unassigned/unopened and no capture or RF stimulus.
 
@@ -98,21 +99,38 @@ The diagnostic implementation is in
 [`install_rawburst019_acqdiag_receiver.py`](../../tools/install_rawburst019_acqdiag_receiver.py),
 [`run_rawburst019_acqdiag.py`](../../tools/run_rawburst019_acqdiag.py),
 [`analyze_rawburst019_acqdiag.py`](../../tools/analyze_rawburst019_acqdiag.py),
-and [`restore_rawburst019_acqdiag_receiver.py`](../../tools/restore_rawburst019_acqdiag_receiver.py).
-The replacement plan's exact implementation hashes are validated offline. The
-run script performs live identity/profile checks again before installation
-and acquisition. Do not open COM28, any S3 endpoint, or the Pico/ESP8285. The
-candidate restores Board C to exact rawburst 0.1.5/160 MHz/460800 baud and
-finishes with all three ESP8266 boards verified radio-off.
+[`restore_rawburst019_acqdiag_receiver.py`](../../tools/restore_rawburst019_acqdiag_receiver.py),
+and the independent standard-library
+[`verify_rawburst019_acqdiag.py`](../../tools/verify_rawburst019_acqdiag.py).
+The run completed 8/8 captures with all four bounded 30 ms windows and
+wrong-nonce, expired-lease and duplicate-token checks passing. Both requested
+offsets passed their two-pair active/off code-domain RMS screens. The
+independent verifier confirmed all payload/sidecar hashes and CRCs, matched
+all reported metrics exactly, bound the frozen plan, source hashes, device
+identities, analysis summaries and exact installation/restoration images, and
+verified A/B/C radio-off receipts. See the [run order](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
+[analysis](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/analysis.json),
+[independent verification](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json),
+[installation](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/installation.json),
+and [restoration](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/restoration.json).
 
-Preserve any partial run and never retry a failed row. If the main runner
-stops, execute the restore command with its exact plan and install checkpoint;
-restoration has a recovery-mode validation path and probes the known firmware
-profiles so a failed app write cannot strand Board C outside the restore
-procedure. App-image readback is not a full-flash backup or restore.
+Interpret the PASS narrowly: one Board C / one image / two pairs per offset;
+the controls characterize source-off firmware status, not ambient RF. GO timing
+uses host estimates and does not provide a shared RF/sample clock. These
+receipts do not establish RF detection or output, calibrated carrier/sample
+rate, generic complex-I/Q semantics, or replication on a second receiver.
+Board C was restored to exact rawburst 0.1.5 / 160 MHz / 460800 baud by app
+image readback; A/B/C were verified radio-off. This was not a full-flash restore.
+No S3, Pico, ESP8285 or unassigned COM28 endpoint was operated.
 
-After the final plan commit and all hosted checks pass, run from the repository
-root:
+Attempt-03's output paths are closed; never rerun it or replace a row. Future
+plans must use new evidence paths. If a future runner stops, use its exact plan
+and installation checkpoint with the restoration tool; its recovery-mode path
+probes known firmware profiles. App-image readback is not a full-flash backup
+or restore.
+
+The following is the executed installation, run, restoration and analysis
+sequence retained for audit. Do not execute it again against attempt-03:
 
 ```powershell
 .venv\Scripts\python.exe tools\install_rawburst019_acqdiag_receiver.py `
@@ -141,6 +159,19 @@ radio-off PASS:
 .venv\Scripts\python.exe tools\analyze_rawburst019_acqdiag.py `
   --run-order evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\run-order.json `
   --output evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\analysis.json
+```
+
+The independent verifier produced the [final verification receipt](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json)
+with this command:
+
+```powershell
+.venv\Scripts\python.exe tools\verify_rawburst019_acqdiag.py `
+  --run-order evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\run-order.json `
+  --analysis evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\analysis.json `
+  --preregistration evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\preregistration.json `
+  --installation-checkpoint evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\installation.json `
+  --restoration evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\restoration.json `
+  --output evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\independent-verification-final.json
 ```
 
 The historical 16-row attempt plans and receipts, their implementation notes,

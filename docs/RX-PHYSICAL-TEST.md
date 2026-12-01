@@ -1455,8 +1455,70 @@ which passed identity/profile and all-radio-off checks, recorded COM28 as
 unassigned/unopened, and used no capture or RF stimulus. Hosted qualification
 of the implementation and replacement plan is still required before install.
 
-The code is implemented in the [preregistration, install, runner, analyzer and
-recovery tools](../specimens/rawburst019/README.md). It is not physically
-eligible until the implementation commit and hosted qualification pass, then
-a fresh status-only A/B/C preflight is recorded and a separate plan is
-committed. No new device operation occurred while preparing this candidate.
+The preceding candidate wording records its pre-run state and is superseded by
+the completed closeout below. The code is implemented in the [preregistration,
+install, runner, analyzer, recovery and independent verification tools](../specimens/rawburst019/README.md).
+
+## RAW32 0.1.9 Board C acquisition diagnostic — completed 2026-12-01
+
+The final preregistration was attempt-03 at
+[`rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`.
+Its immutable `NOT-RUN` field records its pre-execution state; the physical
+run and derived analysis are recorded separately. The experiment held Board C
+on RAW32 0.1.9 / 80 MHz / 115200 baud / 2,048 samples and Board B on TX 0.1.18
+at requested TX offset 0. It collected two adjacent bounded-active/source-off
+pairs at RX offsets 0 and +12, counterbalancing pair order and limiting the
+source to four acknowledged 30 ms channel-1 windows.
+
+**Acquisition integrity: PASS.** The
+[run-order receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
+SHA-256 `4E1FBEAB9AF9BCC28CC00A1632F65CA38F8F80438005DE21A156281B1F412AC1`,
+contains all eight planned captures. Each payload passed exact 2,048-sample,
+CRC/SHA, guard/outside, unwritten/overrun and receiver radio-off checks. Wrong
+nonce, expired lease and duplicate-consumed-token rejection probes passed
+without a valid GO for the negative probes.
+
+**Commanded source-state screen: PASS at both requested offsets.** The
+[primary analysis](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/analysis.json),
+SHA-256 `79E8411C0C3EB2B9823F9B1B1185073D2B28725EFAF7362F186389BCFFD1A111`,
+reports active/off mean-removed RMS ratios `8.1108` and `52.6146` at centered
+RX offset 0, and `102.7373` and `152.0727` at exploratory +12. All source-off
+RMS controls exceeded the preregistered `0.001` code-unit floor. The two
+centered active RMS values (`0.03927` and `0.19194`) differ substantially, so
+this two-pair screen does not establish stable amplitude or replication. The
++12 active-content consistency screen passed descriptively; +12 is not a
+validated positive control and does not gate the centered result.
+
+**Source-state checks: PASS; calibrated RF attribution: NOT ESTABLISHED.** The
+Board B gate readbacks, host-estimated GO-admission margins, stop acknowledgments
+and shutdown checks passed for all four commanded events. Firmware receipts
+do not provide a shared RF/sample clock or an independent measurement of RF
+output or exact RF/capture overlap. Source-off status checks characterize the
+source firmware; ambient RF was not characterized. The result is therefore a
+commanded-source-state code-domain response screen, not calibrated RF
+detection, carrier offset, output power, sample rate, sensitivity or generic
+complex-I/Q validation.
+
+The independent standard-library
+[verification receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json)
+passes the full chain: it rehashes the pinned implementation and build
+artifacts, checks A/B/C port and USB identities plus receiver/source profiles,
+confines capture files to the run directory, validates all eight payload and
+sidecar chains, recomputes lower-20 signed A/B metrics and the registered pair
+screens, and compares analysis summaries. Maximum absolute difference from
+the primary per-capture metrics was `0.0`. A post-run audit found that the
+first verifier draft accepted exponent overflow such as `1e999`; the final
+parser rejects non-finite values and requires integer admission margins at the
+fixed 10,000 us floor. The recorded run used finite integer margins and its
+result did not change. The verifier does not add an RF interpretation.
+
+Board C restoration passed exact 284,288-byte app-image readback to
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF` and
+restored 0.1.5 / 160 MHz / 460800 baud. The
+[restoration receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/restoration.json),
+SHA-256 `D2B2EBA342BBD171C6CE9E4323658C55272D78E80808C4C0A1B63580F4447F78`,
+and final A/B/C status checks verify all radios off. This is an app-image
+restore, not a full-flash restore. No S3, Pico/ESP8285 or unassigned endpoint
+was operated. Keep this attempt's plan and outputs immutable; a replication
+must use a new preregistration and new output directory.

@@ -1312,5 +1312,29 @@ inconclusive +12 control floor to mask a centered PASS. Final
 SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`,
 keeps +12 exploratory and assigns each offset its own paired result. A low
 source-off RMS makes that offset's pairing **INCONCLUSIVE** while leaving the
-other offset's outcome intact. The plan and implementation remain NOT-RUN
-pending commit and hosted qualification.
+other offset's outcome intact. The preceding 03:50 paragraph is a pre-run
+snapshot and is superseded by the completed closeout below.
+
+## RAW32 0.1.9 Board C acquisition diagnostic — completed 2026-12-01
+
+The executed preregistration is immutable attempt-03
+([plan](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`).
+It records `NOT-RUN` as its pre-execution state; the run-order, analysis and
+restoration files record subsequent physical and derived outcomes.
+
+- [Installation](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/installation.json): PASS; exact 287,216-byte 0.1.9 image readback on Board C, A/B/C identities and off checks valid. Receipt SHA-256 `D60D2B52883DA2CC07C0AB5C4B4DF10F5C3FC343BF9AEEF47794EC92910C4782`.
+- [Run order](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json): PASS, 8/8 rows; four bounded 30 ms source windows, source gate/admission/stop checks, wrong-nonce/expired-lease/duplicate-token probes, and per-capture acquisition integrity gates passed. SHA-256 `4E1FBEAB9AF9BCC28CC00A1632F65CA38F8F80438005DE21A156281B1F412AC1`.
+- [Primary analysis](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/analysis.json): PASS for the two-pair code-domain active/off RMS screens at requested offsets 0 and exploratory +12. Ratios: 8.1108, 52.6146, 102.7373, 152.0727. SHA-256 `79E8411C0C3EB2B9823F9B1B1185073D2B28725EFAF7362F186389BCFFD1A111`.
+- [Independent replay](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json): PASS for plan/source provenance, artifact hashes, identities/profiles, confined payload/sidecar paths, CRC/SHA, lower-20 signed A/B metrics, registered pair screens, analysis summaries, restoration and final off. Maximum primary-versus-independent metric difference `0.0`.
+- The final independent replay SHA-256 is `49706E8661D7226F095CFC9EE40A75CDF80587D0F01EE15141F299AE42A1B3AE`. Post-audit hardening rejects JSON non-finite and exponent-overflow values and validates the integer 10,000 us admission margin; all recorded values passed and the physical disposition is unchanged.
+- [Restoration](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/restoration.json): PASS, exact Board C 0.1.5 app-image readback hash `85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`; all three ESP8266 radios verified off. Receipt SHA-256 `D2B2EBA342BBD171C6CE9E4323658C55272D78E80808C4C0A1B63580F4447F78`.
+
+The scope is one Board C, one 0.1.9 image and two pairs per offset. The +12
+condition is exploratory, not a validated positive control. Source-off status
+does not characterize ambient RF; host GO timing does not calibrate RF/sample
+overlap; no absolute RF output, sample-rate calibration, generic complex-I/Q
+claim or second-receiver replication follows. App-image restoration is not a
+full-flash restore. No S3, Pico/ESP8285 or unassigned endpoint was operated.
+The immutable one-shot paths must not be rerun; replication needs a new plan
+and output directory.

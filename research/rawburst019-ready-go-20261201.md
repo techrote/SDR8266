@@ -244,3 +244,64 @@ preflight passed with COM28 unassigned/unopened and all three radios off. No
 install, capture or source event has occurred for any diagnostic plan. The
 implementation and final plan must be committed and hosted-qualified before
 the Board-C-only install and run.
+
+## Completed acquisition diagnostic — 2026-12-01 04:46 UTC
+
+This closeout supersedes the pre-run state above. It concerns the separate
+`rawburst-0.1.9-acqdiag-20261201/attempt-03/` tree; it is distinct from the
+earlier READY/GO failure's similarly named attempt-03 directory.
+
+The final, hosted-qualified plan (SHA-256
+`D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`)
+completed 8/8 captures on Board C. Acquisition integrity, source gate and
+admission checks, bounded 30 ms stop/recovery, negative/replay-token probes,
+the registered per-offset RMS screens, exact C 0.1.5 app-image restoration,
+and all-board radio-off gates passed. The centered and exploratory +12 screens
+both passed their two pairs; ratios were 8.1108 / 52.6146 and 102.7373 /
+152.0727 respectively. Centered active RMS was 0.03927 for the first pair and
+0.19194 for the second, so keep the conclusion at small-screen scale.
+
+The independent standard-library verifier
+[`tools/verify_rawburst019_acqdiag.py`](../tools/verify_rawburst019_acqdiag.py)
+does not import the primary replay/analyzer. Its
+[verification receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json)
+binds the frozen plan and implementation/build hashes, A/B/C identities and
+profiles, contained run paths, all eight payload/sidecar SHA/CRC chains,
+independently decoded signed lower-20 A/B metrics, registered pair screens,
+analysis summaries, restoration and final radio-off statuses. It reproduced
+all primary per-capture metrics exactly (maximum absolute difference 0.0).
+This PASS does not establish calibrated RF presence/output or exact overlap,
+sample-rate scale, generic I/Q semantics or second-receiver replication.
+
+The [run order](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json)
+has SHA-256 `4E1FBEAB9AF9BCC28CC00A1632F65CA38F8F80438005DE21A156281B1F412AC1`;
+the [analysis](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/analysis.json)
+has SHA-256 `79E8411C0C3EB2B9823F9B1B1185073D2B28725EFAF7362F186389BCFFD1A111`;
+the [restoration](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/restoration.json)
+has SHA-256 `D2B2EBA342BBD171C6CE9E4323658C55272D78E80808C4C0A1B63580F4447F78`.
+Board C returned to exact 0.1.5 / 160 MHz / 460800 baud app image. A/B/C were
+verified radio-off. This was not full-flash restoration; no S3, Pico/ESP8285,
+or COM28 endpoint was operated. The one-shot plan/output paths are closed.
+
+## Next R&D candidate — centered Board A/C replication
+
+The strongest follow-up is an 8-capture centered-only matched receiver screen:
+Boards A and C both on the same RAW32 0.1.9 / 80 MHz / 115200 image, Board B
+held at TX 0.1.18 / requested offset 0, two adjacent source-off/active pairs
+per receiver, one active-first and one off-first pair on each receiver, receiver
+order A→C then C→A, and no more than four 30 ms windows. Gate each receiver
+independently: both controls above the fixed 0.001 RMS floor and both
+active/off RMS ratios at least 3; the replication passes only if both receivers
+pass. Keep acquisition, source-state and safe-off outcomes separate. The
+question is whether centered Board C response reproduces on Board A under the
+same image/profile. Earlier 0.1.8 ratios were post-hoc and do not count as
+confirmatory. The 4.9x difference in centered active RMS motivates reporting
+per-pair variation.
+
+This candidate is not yet preregistered or executed. It is within existing
+ESP8266 authorization but requires fresh status-only A/B/C identity checks,
+new plan/source hashes, new evidence paths, per-board restore images (A/0.1.3
+and C/0.1.5), and independent final off verification. Keep all S3/Pico/hybrid
+interfaces closed. The implementation follow-up should version the acqdiag
+schema and extend installation, runner, analysis and restoration to bind both
+receiver identities rather than copying the old 16-row sweep.

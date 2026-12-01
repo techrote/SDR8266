@@ -12,6 +12,23 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
 | M4 | #8 COMPARE | Compare retained WiDAC/S3 evidence and curate specimens; new cross-family physical operation is outside this continuation | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons belong to a separate campaign |
 
+## Current continuation status — 2026-12-01 04:58 UTC
+
+The first corrected RAW32 0.1.9 acquisition diagnostic completed 8/8 on Board
+C. Both the centered and exploratory +12 commanded-source-state code-domain
+active/off screens passed at two pairs each; acquisition integrity, source
+stop checks, exact C app-image restoration and A/B/C radio-off checks passed.
+An independent verifier binds and reproduces the complete receipt chain. Its
+strict JSON parser rejects non-finite values, including exponent overflow,
+and the TX admission gate requires integer microsecond margins at the frozen
+10,000 us floor. The full suite passes 741 tests; compileall and diff checks
+pass. This is a one-receiver screen with no calibrated RF or sample-clock
+result. The next candidate is a centered-only Board A/C replication under
+matched 0.1.9 receiver settings. See the [physical closeout](RX-PHYSICAL-TEST.md#rawburst-019-board-c-acquisition-diagnostic--completed-2026-12-01),
+[run receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
+[independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json),
+and [active continuation record](../research/continuation-handover-20261130.md).
+
 ## Attempt 3 closure and initial acquisition diagnostic — superseded status, 2026-12-01
 
 Attempt 3 installed the exact 0.1.9 target on A/C and captured one valid
@@ -28,8 +45,8 @@ strict-replay RAW32 spectrum explorer reports constant-record DC and zero AC
 without a false largest-bin claim. The first eight-capture Board C diagnostic
 candidate was later refined after review; its +12 setting is not treated as a
 validated positive control, and the top-level disposition now preserves
-independent per-offset outcomes. The current preflight, final plan hash and CI
-gate are recorded in the newer [active continuation section](#active-continuation--board-c-acquisition-diagnostic--2026-12-01-0350-utc).
+independent per-offset outcomes. The pre-run plan and CI gate are recorded in
+the [dated continuation snapshot](#pre-run-continuation-snapshot--board-c-acquisition-diagnostic--2026-12-01-0350-utc-superseded); the current outcome is above.
 Attempt 3 receipts remain immutable.
 
 ### Eight-capture Board C diagnostic — initial candidate, superseded before commit
@@ -902,7 +919,7 @@ Pico/ESP8285 and S3 devices were not operated. Next physical work requires a
 commit/hosted qualification, fresh status-only preflight and a separate frozen
 plan; Attempt 3 will not be resumed or altered.
 
-## Active continuation — Board C acquisition diagnostic — 2026-12-01 03:50 UTC
+## Pre-run continuation snapshot — Board C acquisition diagnostic — 2026-12-01 03:50 UTC — superseded
 
 The 03:46 UTC status-only A/B/C preflight passed: A/COM21 rawburst 0.1.3 at
 80 MHz/115200, B/COM24 TX 0.1.18 stopped, and C/COM12 rawburst 0.1.5 at
@@ -927,3 +944,44 @@ coherent source/evidence commit and hosted qualification, are the remaining
 pre-install gates. After qualification, run the plan once, restore exact C
 rawburst 0.1.5 / 160 MHz / 460800 baud, and verify all three radios off before
 analysis. Do not retry failed rows or open any S3/Pico/unassigned endpoint.
+
+## Acquisition diagnostic closeout — 2026-12-01 04:46 UTC
+
+This closeout supersedes the 03:50 pre-run snapshot above. The plan-bound
+Board C attempt completed 8/8; acquisition integrity, source stop/recovery,
+wrong-nonce/expired-lease/duplicate-token probes, and restoration all passed.
+The centered and exploratory +12 code-domain active/off screens each passed
+two pairs, with ratios `8.1108`, `52.6146`, `102.7373`, and `152.0727`.
+Independent standard-library replay reproduced every primary metric exactly
+and verified the plan/source hashes, device identities/profiles, payloads,
+analysis summaries, exact C app-image restoration, and final A/B/C radio-off
+checks. This is one receiver and two pairs per offset; it does not calibrate RF
+output, sample rate, exact overlap or generic I/Q semantics. The preregistered
++12 setting remains exploratory.
+
+The receiver image was restored to C/0.1.5 / 160 MHz / 460800 baud; A/0.1.3
+and B/TX 0.1.18 remain centered/stopped, with all three radios verified off.
+This was app-image restoration, not a full-flash restore. No S3, Pico/ESP8285
+or unassigned endpoint was operated. See the [attempt-03 run order](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json),
+[analysis](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/analysis.json),
+[independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json),
+and [restoration](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/restoration.json).
+
+The first independent-verifier draft accepted JSON exponent overflow such as
+`1e999` as infinity in a comparison. This was found in audit after the replay;
+the final verifier rejects non-finite parsed floats and non-integer or altered
+source-admission margins. All stored admission values are finite integers at
+the fixed 10,000 us requirement, so this hardening did not change the result.
+The regenerated final report is SHA-256
+`49706E8661D7226F095CFC9EE40A75CDF80587D0F01EE15141F299AE42A1B3AE`.
+
+The next candidate is an 8-capture centered-only A/C replication under matched
+0.1.9 / 80 MHz / 115200 receiver settings and the same bounded Board B source.
+Use two adjacent source-off/active pairs per receiver, counterbalanced pair
+order, a maximum of four 30 ms source windows, receiver-specific control-floor
+and both-ratios-at-least-3 gates, and a cross-receiver PASS only if both
+receivers pass. The current Board C centered active RMS values differ by about
+4.9x, so report per-pair and per-receiver variation. This is a proposed next
+batch, not yet preregistered or executed; it requires fresh status-only
+identity checks and new evidence paths before using the existing ESP8266
+authorization. Keep all S3 and Pico interfaces closed.

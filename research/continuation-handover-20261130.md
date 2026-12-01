@@ -843,7 +843,11 @@ new preregistration tied to committed hashes before further receiver install
 or source transmission. Update issue #1 and Draft/HOLD PR #16 after the next
 coherent result. Do not merge.
 
-## Active continuation record — 2026-12-01 03:59 UTC
+## Pre-run continuation snapshot — 2026-12-01 03:59 UTC — superseded
+
+This was the active pre-run record at 03:59 UTC. Its run-not-yet-started
+status is superseded by the 04:46 UTC closeout below; retain the snapshot as
+execution plan history.
 
 **Objective / experiment:** advance the strict-replay RAW32 spectrum tool and
 run the preregistered eight-capture Board C acquisition diagnostic. It compares
@@ -894,3 +898,81 @@ exact C rawburst 0.1.5 / 160 MHz / 460800 and verify A/B/C radio-off before
 analysis. Never retry a row. Update issue #1 and PR #16 with the result while
 keeping PR #16 Draft/HOLD; do not merge. Keep COM28, all S3 interfaces and the
 Pico/ESP8285 closed.
+
+## Active continuation record — 2026-12-01 04:58 UTC
+
+**Objective / completed batch:** implement and execute the first corrected
+RAW32 0.1.9 Board C acquisition diagnostic. The final frozen plan at
+[`attempt-03/preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json)
+has SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`.
+Its immutable `NOT-RUN` value is the pre-execution field; the physical and
+analysis receipts below record the completed work.
+
+**Device ownership and verified state:** root operated only the three
+ESP8266 boards. Board A / COM21 is rawburst 0.1.3 / 80 MHz / 115200; Board B /
+COM24 is TX 0.1.18, centered, stopped; Board C / COM12 is rawburst 0.1.5 /
+160 MHz / 460800. The restoration receipt verifies all three radios off and
+the exact C app-image readback (not a full-flash restore). The Pico cable was
+not used; no Pico/ESP8285 or S3 endpoint was opened. COM28 was not opened.
+
+**Completed result:** 8/8 finite captures passed acquisition-integrity gates.
+Four bounded 30 ms Board B events passed gate/admission/stop checks; wrong
+nonce, expired lease and duplicate-token checks passed. Both the centered and
+exploratory +12 matched active/off code-domain RMS screens passed, two pairs
+each. Ratios: 8.1108, 52.6146, 102.7373 and 152.0727. Centered active RMS
+varied from 0.03927 to 0.19194. This is one Board C/image and two pairs per
+condition; it does not establish calibrated RF detection/output, sample-clock
+measurement, exact RF overlap, generic I/Q validation or independent receiver
+replication. Source-off firmware status does not characterize ambient RF.
+
+**Independent verification:**
+[`tools/verify_rawburst019_acqdiag.py`](../tools/verify_rawburst019_acqdiag.py)
+uses only the Python standard library and does not import the primary replay
+or analyzer. Its
+[final receipt](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json)
+binds the exact plan, source/build hashes, A/B/C identities/profiles, contained
+paths, eight payload/sidecar CRC/SHA chains, independently decoded metrics,
+registered pair/offset screens, analysis summaries, restoration and final
+radio-off state. Maximum primary-versus-independent metric difference was
+`0.0`.
+
+An independent audit found that the first verifier draft rejected `NaN` but
+accepted JSON exponent overflow such as `1e999` as infinity. The final parser
+rejects all non-finite parsed floats; source admission now requires integer
+microsecond margins and the fixed 10,000 us requirement. The recorded receipts
+contain finite integers, all pairs still verify, and the regenerated final
+receipt SHA-256 is
+`49706E8661D7226F095CFC9EE40A75CDF80587D0F01EE15141F299AE42A1B3AE`.
+
+Primary evidence:
+[installation](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/installation.json),
+[run order](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/run-order.json)
+(SHA-256 `4E1FBEAB9AF9BCC28CC00A1632F65CA38F8F80438005DE21A156281B1F412AC1`),
+[analysis](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/analysis.json)
+(SHA-256 `79E8411C0C3EB2B9823F9B1B1185073D2B28725EFAF7362F186389BCFFD1A111`),
+[restoration](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/restoration.json)
+(SHA-256 `D2B2EBA342BBD171C6CE9E4323658C55272D78E80808C4C0A1B63580F4447F78`),
+and [independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/run/independent-verification-final.json).
+The separate 16-row READY/GO failure remains under
+`rawburst-0.1.9-ready-go-20261201/attempt-03/`; do not conflate the trees.
+
+**Current artifacts and immediate work:** branch `campaign/initial-implementation`;
+last pushed head `eabcee07a9e006e240004126872af3b8a52b4a33`; PR #16 is open
+Draft/HOLD. The experimental implementation and plan passed hosted CI before
+physical execution. The closeout verifier, regression tests, evidence and
+documentation are local/uncommitted. The full suite passes 741 tests;
+compileall, targeted verifier tests and `git diff --check` pass. Commit this
+closeout, push, wait for hosted checks, and update issue #1 and PR #16 while
+keeping the PR Draft/HOLD. Do not merge.
+
+**Next candidate:** centered-only 8-capture Board A/C replication on identical
+RAW32 0.1.9 / 80 MHz / 115200 receiver profiles, Board B TX 0.1.18 centered;
+two adjacent source-off/active pairs per receiver, balanced order, receiver
+order A→C then C→A, at most four 30 ms windows. Require both controls above
+0.001 RMS and both active/off ratios >=3 per receiver; cross-receiver PASS
+only if both A and C pass. Report each pair because Board C centered active
+RMS varied ~4.9x. Earlier 0.1.8 ratios are post-hoc. This candidate needs a
+versioned multi-receiver schema/tool path, fresh status-only identity checks,
+new preregistration/evidence paths, exact A 0.1.3 and C 0.1.5 app-image
+restores, and final all-board off verification. Existing ESP8266 authorization
+applies; all S3/Pico/ESP8285 interfaces remain closed.
