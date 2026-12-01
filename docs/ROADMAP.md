@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 15:29 UTC
+## Current continuation status — 2026-12-01 15:32 UTC
 
 The TX021 RAW32 microblock reanalysis remains committed at `6b7d1f9`, with its
 documentation at `8963fb3`. Integrity is **PASS** and scientific disposition
@@ -50,13 +50,13 @@ generic complex-I/Q recovery claim follows. See the
 
 The full repository suite passes **992 tests in 80.170 seconds**;
 `compileall`, bank CLI help, and `git diff --check` pass. The checkout contains
-six local commits after remote head `8963fb3`, including the ASK implementation.
-The bank runtime/host build and documentation remain uncommitted. A fresh
+eight local commits after remote head `8963fb3`, including ASK commit `b08166a`,
+bank runtime/host commit `a4bc57f`, and continuation-doc commit `0c3d121`. A fresh
 status-only preflight at 15:29:23 UTC matched all three recorded ESP8266
 fingerprints and verified their expected A/B/C profiles radio-off; unmatched
 COM28 was left unopened. The [preflight collection](../evidence/physical/raw32-bank-preflight-20261201T1529Z/collection.json)
-records this identity and safe-off check. Next commit
-the bank batch, push the coherent work, qualify hosted workflows, then freshly
+records this identity and safe-off check. The bank implementation is committed;
+push all eight local commits and qualify hosted workflows, then freshly
 identify the ESP8266 receivers by fingerprint and restore exact images around
 one source-off bank smoke. The Pico/ESP8285 and ESP32-S3 endpoints remain out
 of this campaign; the Pico cable is free. If the smoke passes, the next physical

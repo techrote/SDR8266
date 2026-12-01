@@ -1,12 +1,14 @@
-# Active continuation — SDR8266 — updated 2026-12-01 15:29 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 15:32 UTC
 
 ## Current continuation — bank runtime and ASK decoder result
 
 Repository: `C:\cyd-diviner\SDR8266`, branch `campaign/initial-implementation`.
-Remote head was `8963fb3`; six local commits are ahead, ending with
-`b08166a` (training-only ASK replay). The bank runtime/host and its evidence
-documentation are uncommitted. No capture or RF stimulus was used in this
-offline implementation batch. The Pico/ESP8285 and ESP32-S3 remain excluded.
+Remote head was `8963fb3`; eight local commits are ahead, ending with
+`0c3d121` (continuation update) after `a4bc57f` (BANK32 runtime/host) and
+`b08166a` (training-only ASK replay).
+The runtime build and preflight receipts are committed; the full bank protocol
+has not been run. This batch used no capture or RF stimulus. The Pico/ESP8285
+and ESP32-S3 remain excluded.
 
 The TX021 18-capture RAW32 microblock reanalysis is complete at `6b7d1f9`
 with docs at `8963fb3`. Integrity is **PASS**; scientific disposition is
@@ -21,8 +23,8 @@ claimed. The [result](tx021-raw32-microblock-reanalysis-20261201.md) and
 the raw summaries; the ARM-only condition remains PHY-prepared gate-off, not
 verified RF-off.
 
-The new isolated `BANK32-0.1.0` firmware implements 32 direct rows × 64 RAW32
-words, full prefill/readback, one-shot nonce/lease, row status/count/marker,
+Commit `a4bc57f` adds the isolated `BANK32-0.1.0` receiver for 32 direct rows ×
+64 RAW32 words, full prefill/readback, one-shot nonce/lease, row status/count/marker,
 guard/outside checks, 1,000 µs CPU-schedule bound, abort and full radio-off
 before transfer. Target build, image header and static map pass; 512 B of
 metadata BSS and 1,260 B protocol `.rodata` are recorded. The 13-case host
@@ -49,16 +51,17 @@ physical confirmation threshold. CPU `micros()` and host command times are
 not RF edges or a shared sample clock. The TX edge-timing successor is also
 target-built but has not been flashed or physically timed.
 
-Verification on the current code passes **992 unittest tests in 80.170 s**,
+Verification on bank implementation commit `a4bc57f` passes **992 unittest
+tests in 80.170 s**; the latest `0c3d121` commit only updates continuation docs.
 `compileall`, bank CLI help, and `git diff --check`. Board A/B/C status and
 safe-off were freshly rechecked at 2026-12-01 15:29:23 UTC. Fingerprint mapping
 matched the recorded A/B/C identities; status profiles passed for A RAWBURST
 0.1.3 / 80 MHz / 115200, B TX 0.1.18 stopped, and C RAWBURST 0.1.5 / 160 MHz /
 460800. All report radio-off. COM28 was unmatched and left unopened. See the
 [fresh preflight collection](../evidence/physical/raw32-bank-preflight-20261201T1529Z/collection.json).
-Next commit the bank runtime/host batch, push the six ahead commits, qualify
-hosted workflows, then freshly reidentify devices before a source-off bank
-smoke on one receiver. Restore its exact application image and verify all
+Next push all eight ahead commits and qualify hosted workflows, then freshly
+reidentify devices before a source-off bank smoke on one receiver. Restore its
+exact application image and verify all
 three radios off. No active
 bank comparison is frozen. After a passing smoke, the highest-value candidate
 is a separately preregistered 24-bank pulse-envelope pilot: 12 each on A/C,
