@@ -177,6 +177,29 @@ class DeviceClockMapTests(unittest.TestCase):
         self.assertEqual(classify_mapped_interval(gap, events), "definitely-off")
         self.assertEqual(classify_mapped_interval(boundary, events), "ambiguous")
 
+    def test_legal_worst_case_envelopes_can_leave_a_pulse_without_a_row(self) -> None:
+        # A legal 8 ms fourth pulse at [68.2, 76.2] ms, with each independent
+        # clock at its 1.25 ms bound and a 100 us edge bracket, leaves only
+        # [70.70005, 73.69995] ms for a complete 2 us row transaction.
+        event = MappedDeviceInterval(
+            start=MappedTimestamp(0, 0, 68_200_000, 1_250_050),
+            end=MappedTimestamp(1, 1, 76_200_000, 1_250_050),
+        )
+
+        def row(start_ns: int) -> MappedDeviceInterval:
+            uncertainty = 1_250_000
+            return MappedDeviceInterval(
+                start=MappedTimestamp(0, 0, start_ns, uncertainty),
+                end=MappedTimestamp(2, 2, start_ns + 2_000, uncertainty),
+            )
+
+        # Row 23 is at +70 ms. Row 24 is nominally +73 ms and is legally
+        # 1 ms late at +74 ms.
+        states = [classify_mapped_interval(candidate, [event])
+                  for candidate in (row(70_000_000), row(74_000_000))]
+        self.assertEqual(states, ["ambiguous", "ambiguous"])
+        self.assertNotIn("definitely-on", states)
+
     def test_short_capture_uses_correlated_clock_map_uncertainty(self) -> None:
         event = MappedDeviceInterval(
             start=MappedTimestamp(0, 0, -500_000.0, 1_000),

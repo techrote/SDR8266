@@ -73,6 +73,17 @@ only if active on-minus-gap median q64 is positive and exceeds both matched
 control contrasts in at least three of four blocks. This is a descriptive
 screen, not a significance test.
 
+A pre-run deterministic boundary check found a legal case that misses one
+pulse's coverage. With TX START at +2 ms, first gate epoch at +6.2 ms, the
+fourth rising edge 2 ms late, and a 100 µs write/readback bracket, that pulse
+spans +68.2 to +76.2 ms. At the maximum 1.25 ms map envelope on each device,
+only about +70.7 to +73.7 ms can contain a definitely-on complete row. The
+adjacent legal row starts are +70 ms and +74 ms when one row is 1 ms late, so
+neither clears the bound. This is a derived timing example, not a physical
+observation; the other pulse rows may still pass. The fixed outcome remains
+`INCONCLUSIVE-TIMING-COVERAGE` without replacements or post-result threshold
+changes.
+
 Acquisition integrity, transmitter firmware state/stop, timing coverage,
 source association, and calibrated interpretation are separate gates. Runtime
 stop criteria are identity/profile mismatch, failed row or artifact integrity,

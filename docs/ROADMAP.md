@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active row-timed screen — qualification correction — 2026-12-01 20:24 UTC
+## Active row-timed screen — qualification correction — 2026-12-01 20:34 UTC
 
 The 24-bank A/C row-timed bounded-source implementation is **NOT-RUN**. No
 target image from this batch has been flashed or transmitted. The status-only
@@ -18,16 +18,19 @@ corrected: row-coverage minima are a fixed post-run gate, so valid balanced
 banks continue without replacement; inadequate coverage produces
 `INCONCLUSIVE-TIMING-COVERAGE`. The preregistration and analysis schemas are
 version 3. Independent synthetic clock-skew tests cover +300 ppm and -450 ppm
-maps, including uint32 wrap.
+maps, including uint32 wrap. A separate legal-bound counterexample shows the
+fourth pulse can lack a fully classifiable row when the clock and edge
+envelopes reach their registered maxima; this is a modeled timing outcome, not
+a physical observation, and is now covered by a deterministic test.
 
-Focused validation passes **30 tests** including the inadequate-coverage
-disposition case; the full repository suite passes **1,066 tests**. All 15
-receipt targets build locally, complete firmware receipt collection passes,
-compileall passes, and `git diff --check` is clean. Commit/push and hosted
-qualification of the correction remain pending. No physical action is
-authorized by the stale preflight; proceed only after hosted qualification,
-then refresh identity and safe-off before freezing the one-shot run plan.
-PR #16 remains Draft/HOLD; no merge.
+Commit `5bf75f8` passes all 12 hosted checks. Focused validation now passes
+**31 tests**, including the legal-bound row-coverage counterexample. The full
+suite now passes **1,067 tests**. All 15 receipt targets build locally,
+receipt collection, compileall and `git diff --check` pass. The current commit
+records the model/test update; hosted qualification of that head is pending.
+No physical action is authorized by the stale preflight; refresh identity and
+safe-off only after every check on the final head passes. PR #16 remains
+Draft/HOLD; no merge.
 
 ## Superseded continuation snapshot — 2026-12-01 17:01 UTC
 

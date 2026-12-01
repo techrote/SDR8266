@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 20:24 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 20:34 UTC
 
 ## Current active batch — row-timed bounded-source screen
 
@@ -26,11 +26,17 @@ the offline row-coverage interpretation: a valid balanced schedule continues
 through all fixed banks; inadequate final coverage is reported as
 `INCONCLUSIVE-TIMING-COVERAGE`, with no replacement rows. Plan and analysis
 schemas are version 3. Independent synthetic clock-skew tests exercise +300
-ppm and -450 ppm device/host slopes across uint32 wrap. The updated full
-repository suite passes **1,066 tests**; compileall, diff checks, all 15 target
-builds, and complete firmware receipt collection also pass locally. These
-corrections are in the worktree on top of `204af71`; commit/push and hosted
-qualification of the corrected workflow remain pending.
+ppm and -450 ppm device/host slopes across uint32 wrap. A separate legal-bound
+counterexample shows the fourth pulse can have no definitely-on row at the
+maximum map/edge bounds; a deterministic test preserves that case and the
+post-run inconclusive outcome. This is modeled timing, not a physical result.
+The full repository suite passes **1,067 tests** on the current worktree, and
+the focused row-timing/clock/receipt suite passes **31 tests**. All 15 target
+builds and complete firmware receipt collection pass locally. Hosted
+qualification on `5bf75f8` passes all 12 checks. The current commit records the
+legal-bound case and its deterministic regression test; all local checks pass.
+Hosted qualification on this final implementation/test head is pending before
+physical preflight.
 
 Target artifacts: [BANK32-0.1.1 build receipt](../evidence/build/rawburst-bank-runtime-0.1.1-20261201.json)
 and [map receipt](../evidence/build/rawburst-bank-runtime-0.1.1-map-20261201.json);
@@ -39,18 +45,19 @@ Images: receiver SHA-256
 `F5D973742DFC2D864A743F60BA489C0650D0271A16E713D9693DCB39E8F63E13` and
 source SHA-256
 `5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F`. Neither
-has been flashed. The previous full repository suite passed **1,062 tests in
-84.338 s**; the updated suite now passes 1,065 tests. Python compileall, CLI
-help and `git diff --check` pass.
+has been flashed. The earlier full repository suite passed **1,062 tests in
+84.338 s**; the corrected implementation suite passed **1,066 tests**. Python
+compileall, CLI help and `git diff --check` pass.
 
 Commit `204af71` adds this implementation/evidence batch on
 `campaign/initial-implementation`, following `58e2e09`. Exact firmware source
 hashes, clocks, experiment gates, and stop/restore procedure are pinned in the
 method note. The original 1,062-test qualification was local only; hosted
 qualification on `204af71` had two firmware receipt failures and the remaining
-checks passed. Next: commit and push the correction, and wait for every hosted
-check on that exact head. Only then run a fresh all-board status-only preflight,
-freeze the schema-v3 NOT-RUN plan,
+checks passed. Commit `5bf75f8` fixes the workflow and coverage policy and passes
+all hosted jobs. Push the current legal-counterexample commit and wait for
+every hosted check on that exact head. Only then run a fresh all-board
+status-only preflight and freeze the schema-v3 NOT-RUN plan,
 execute the one-shot experiment, independently replay raw evidence, and record
 physical disposition, restoration and final all-board radio-off states.
 
