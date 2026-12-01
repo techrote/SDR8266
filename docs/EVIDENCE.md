@@ -30,6 +30,17 @@ and [restoration](../evidence/physical/tx021-source-state-20261201/run-20261201T
 ARM-only is PHY-prepared gate-off, not verified RF-off. No RF calibration,
 absolute output or generic complex-I/Q claim follows.
 
+## Pinned `ram_rxiq_get_mis` ABI audit — 2026-12-01
+
+The host-only audit passes against the exact default `NONOSDK22x_190703`
+`libphy.a` hash. It verifies static callback, table-slot and conditional caller
+shape, plus the absence of a named direct callback invocation in the RX source.
+The source meanings of arguments/output and ordinary-path reachability remain
+**INCONCLUSIVE**; this is not a linked-image call-graph proof and the callback
+was not invoked. See the [machine receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json),
+[pinned audit tool](../tools/audit_ram_rxiq_get_mis_abi.py), and
+[focused tests](../tests/test_ram_rxiq_get_mis_abi_audit.py).
+
 ## Current ESP8266 RAW32 batch — 2026-11-30
 
 The six-capture A/C matched-receiver RAW32 experiment passed capture integrity,

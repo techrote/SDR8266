@@ -2,6 +2,28 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## Current continuation status — 2026-12-01 12:06 UTC
+
+The completed Board C TX 0.1.21 source-state screen, precision correction and
+full raw evidence are committed locally as `8cf17e6`. Host-only commits
+`bb892a1` and `b8e5799` add a hash-pinned static PHY callback ABI audit and a
+bounded capture-relative waterfall time axis. The full suite passes **912
+tests**; compileall and whitespace checks pass. Hosted qualification for this
+combined head and the issue #1 / Draft-HOLD PR #16 updates are pending; do not
+merge.
+
+The C-only q=0.16 result remains as described in the [dated report](../research/tx021-source-state-results-20261201.md): corrected analysis PASS,
+with its original precision-related analysis failure preserved and linked.
+ARM-only is a PHY-prepared gate-off condition, not a verified RF-off sham.
+The ABI audit establishes static structure only; callback semantics and normal
+path execution remain INCONCLUSIVE. The waterfall time scale follows the
+supplied sample-rate basis and does not calibrate the sample clock.
+
+Next physical candidate remains a balanced sequential A/C receiver replication
+with the same Board B source and equivalent RAWBURST 0.1.9 settings. It is not
+frozen. After hosted checks pass, inspect prior art, extend the plan/runner for
+two identity-bound receivers and prepare a fresh preflight and plan.
+
 ## Current continuation status — 2026-12-01 11:58 UTC
 
 The C-only TX 0.1.21 source-state batch completed at 11:37–11:42 UTC. The

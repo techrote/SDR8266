@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-01 11:58 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 12:06 UTC
 
-## Current continuation — 2026-12-01 11:58 UTC
+## Current continuation — 2026-12-01 12:06 UTC
 
 The active physical scope remains Boards A/B/C, all ESP8266. The two S3 boards
 and the Pico/ESP8285 hybrid are outside this continuation. No S3, Pico or
@@ -27,21 +27,24 @@ restoration: 6/6 per condition. ARM-only remains PHY-prepared gate-off, not
 verified RF-off. No calibrated RF or generic complex-I/Q interpretation is
 established.
 
-Local implementation work is pending integration and final hosted
-qualification. The current main worktree includes the physical receipts, the
-precision correction, a strict post-run reanalysis tool and focused tests.
-Two isolated host-only batches are ready for review: commit `0ca28f2` adds an
-archive-hash-pinned `ram_rxiq_get_mis` static ABI auditor; commit `746af9f` adds
-capture-relative waterfall time axes. Their results and limitations are in
-their branch commits; neither used hardware.
+The main branch now contains three coherent local commits: `8cf17e6` records
+the physical run and precision correction, `bb892a1` adds a source-pinned
+`ram_rxiq_get_mis` static ABI audit, and `b8e5799` adds capture-relative
+waterfall time axes. The full suite passes **912 tests**; compileall and
+`git diff --check` pass. The new ABI result is static only; callback output
+meaning and normal-path reachability remain INCONCLUSIVE. The waterfall time
+axis follows its supplied sample-rate basis and does not calibrate the clock.
+Hosted qualification for the combined head, push, and issue/PR updates remain
+pending.
 
 Next physical candidate: extend the TX021 runner and plan to a balanced,
 sequential Board A/C comparison using the same Board B source and equivalent
 RAWBURST 0.1.9 receiver settings. Keep q=0.16 and the three source states
 fixed, judge each receiver separately, then compare. This candidate is not
-frozen: first integrate the host implementations, run the complete suite and
-hosted checks, review retained prior art, and prepare a new source-closed plan.
-Issue #1 and Draft/HOLD PR #16 need the completed batch result; do not merge.
+frozen: after combined hosted checks pass, review retained prior art, extend
+the runner/plan for two receiver identities, and prepare a new source-closed
+plan. Issue #1 and Draft/HOLD PR #16 need the completed batch result; do not
+merge.
 
 The earlier 11:20 pre-run continuation and 09:30 historical summary below are
 retained for audit history, not as active work queues.
