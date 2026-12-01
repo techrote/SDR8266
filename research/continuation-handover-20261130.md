@@ -684,3 +684,46 @@ independent A/C pairs, a conservative source-margin admission gate, and exact
 restoration. Treat the current signal as commanded-source-state association;
 the 0.1.8 timing makes temporal overlap plausible but does not establish exact
 RF/sample overlap or calibrated RF emission.
+
+## Active continuation — 0.1.9 READY/GO probe setup failure and correction — 2026-12-01 01:55 UTC
+
+This section supersedes the earlier 0.1.9 **NOT-RUN / awaiting CI** status
+above. Dedicated and full hosted CI passed on `94e0d70`, as did local build
+receipt image validation. The frozen plan
+[`preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preregistration.json)
+remains unchanged with its original 16-capture schedule and metric.
+
+Installation on A/C passed exact 287,216-byte image write verification and
+readback (`286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C`);
+all three boards were radio-off. Attempt 1 stopped at the runner's first
+negative-protocol PREPARE with `ERR RAW32 PREPARE failed radio_off=1`: 0/16
+captures, no completed protocol probe, no valid GO, and no source event.
+`run/run-order.json` hash is
+`C8B5D0219693521D4DD24AF75AEDBEFF66F9895181AEB17211C20E00A0849E28`.
+
+Exact A/0.1.3 and C/0.1.5 app images were restored and fully read back; final
+A/B/C safe-off passed. Recovery is **RESTORED-UNVERIFIED** because acquisition
+was incomplete. See
+[`research/rawburst019-ready-go-20261201.md`](rawburst019-ready-go-20261201.md)
+and [RX physical report](../docs/RX-PHYSICAL-TEST.md).
+
+Source diagnosis: `probe_rawburst019_rejections()` sent PREPARE while the
+receiver remained off. Firmware requires `rxReady`, set only by `INIT`; the
+generic `radio_off=1` error confirms safe-off but not which guard returned
+false, so `rxReady=false` is an inference from the recorded status and exact
+host command path. The host probe has been corrected to INIT and verify
+channel-1 RX-idle before each of its two PREPAREs, including reinitialization
+after the wrong-token path. A regression test verifies both transitions and
+final off state. Local verification now passes 713 tests, compileall and
+`git diff --check`; this correction is not yet committed or hosted-qualified.
+
+Fresh 01:55 UTC status-only reidentification passed A/COM21 rawburst 0.1.3,
+B/COM24 TX 0.1.18, and C/COM12 rawburst 0.1.5 centered/stopped and radio-off.
+The collection is
+[`preflight-init-fix-20261201T0154Z`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preflight-init-fix-20261201T0154Z/collection.json),
+SHA-256 `85BC74742C2F839BD2CA66EB4A46B5C4629D2F61B119DA273E85655CD34BB69E`.
+COM28 was enumerated but unassigned and unopened. No Pico/ESP8285 or S3 device
+was accessed. Next: commit/push and hosted-qualify the probe correction; freeze
+a separate plan against this fresh preflight and its new implementation
+hashes; commit/qualify it; then run a distinct install/run/restore attempt.
+Never reuse or modify Attempt 1 receipts.

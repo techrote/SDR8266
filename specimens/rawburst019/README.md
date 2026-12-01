@@ -30,6 +30,11 @@ echoes the cached token/CRC; that is not a post-GO measurement that the buffer
 remained unchanged. A valid capture still has separate exact-count, CRC, guard,
 unwritten-word, overrun and radio-off gates. RAW32 bits 20–31 stay opaque.
 
+The pre-run wrong-nonce and expired-token probes explicitly initialize the
+receiver on channel 1 before each PREPARE. Each rejected GO returns it to
+radio-off, so the receiver is initialized again before the second probe. The
+probes never send a valid GO or open the source board.
+
 The host capture protocol is implemented in
 [`rawburst019.py`](../../python/sdr8266/rawburst019.py); it shares the guarded
 finite-capture path in [`rawburst_capture.py`](../../python/sdr8266/rawburst_capture.py).

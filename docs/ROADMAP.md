@@ -14,22 +14,33 @@ The original two-board plan is an investigation, not an assertion that all repor
 
 ## Current continuation — RAW32 0.1.9 READY/GO, 2026-12-01
 
-The immediate experiment is a preregistered same-hardware replication of the
-post-hoc lower20 code response using one identical 0.1.9 receiver image on
-Boards A and C and the fixed Board B source. The 16-capture schedule contains
-eight adjacent source-off / bounded-active pairs, four per receiver, with
-active/off pair order counterbalanced. The frozen plan is
-[`preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preregistration.json)
-and the isolated implementation, safety probes, fixed analysis and independent
-restore verifier are documented in
-[`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md).
+The scientific screen remains a preregistered same-hardware replication of
+the exploratory lower20 code response using one identical 0.1.9 receiver image
+on Boards A and C and the fixed Board B source. Its unchanged 16-capture
+schedule contains eight adjacent source-off / bounded-active pairs, four per
+receiver, with counterbalanced order. The original plan remains immutable at
+[`preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preregistration.json).
 
-The clean 80 MHz / 115200 target and linked layout qualify; local verification
-passes 712 tests, Python compileall and diff checks. The 00:47 UTC preflight
-found A/COM21, B/COM24 and C/COM12, each centered/stopped and radio off. The
-plan remains **NOT-RUN** pending hosted qualification. No receiver image has
-been installed and no source-on capture has occurred. S3s remain out of scope;
-the Pico/ESP8285 remains unused.
+Attempt 1 installed and read back the exact target image on A/C, then **FAIL**ed
+in the protocol preflight on `ERR RAW32 PREPARE failed radio_off=1`. The runner
+accepted 0/16 captures, completed no protocol safety probes, and issued no
+source event. It verified all-board radio-off. The exact A 0.1.3 and C 0.1.5
+app images were restored and full-readback verified; the recovery is
+**RESTORED-UNVERIFIED** because acquisition did not complete. See the
+[batch report](../research/rawburst019-ready-go-20261201.md) and
+[run-order receipt](../evidence/physical/rawburst-0.1.9-ready-go-20261201/run/run-order.json).
+
+Source inspection identified the setup error: the wrong-nonce/expiry probe
+sent PREPARE while the receiver was off, but firmware requires a preceding
+`INIT`. The corrected probe initializes and verifies channel-1 RX-idle before
+each PREPARE and reinitializes after the first fail-closed rejection. Local
+qualification passes 713 tests, compileall and diff checks. The fix is awaiting
+commit and hosted qualification; it has not yet been exercised on hardware.
+A fresh 01:55 UTC status-only preflight reidentified A/COM21, B/COM24 and
+C/COM12 and passed all centered/stopped radio-off checks. COM28 remained
+unassigned and unopened. S3s are out of scope; the Pico/ESP8285 remains unused.
+No RF calibration or generic I/Q claim follows from this preflight failure or
+from the unchanged scientific plan.
 
 ## Resumed ESP8266 continuation — 2026-11-30
 

@@ -1278,6 +1278,55 @@ At 23:36 UTC a new status-only identity/profile check again passed all three
 boards, centered/stopped and radio-off. Its collection is
 [`preflight-20261130T2336Z`](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2336Z/collection.json)
 (SHA-256 `7A41FC29B22F52200DEFBFC63AAB47F2C0F99B94D3AB6C49981AFFEEE6184EC0`).
+
+## RAW32 0.1.9 PREPARE/GO matched source-state screen — Attempt 1 stopped before capture — 2026-12-01
+
+After the dedicated and repository-wide hosted qualification passed, Board A
+and Board C were installed with the same 0.1.9 / 80 MHz / 115200 receiver
+image. Both 287,216-byte app-image write verifications and complete readback
+hashes matched `286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C`.
+The frozen schedule was eight adjacent source-off/active pairs across A/C;
+the source remained stopped during installation.
+
+Attempt 1 **FAIL**ed during the runner's protocol preflight on the first
+`RAW32 PREPARE` response, exactly `ERR RAW32 PREPARE failed radio_off=1`.
+Zero of 16 captures were accepted; the wrong-nonce/expiry probes did not
+complete; no valid GO or Board B source event was sent. The run-order receipt
+has SHA-256
+`C8B5D0219693521D4DD24AF75AEDBEFF66F9895181AEB17211C20E00A0849E28` and
+records all-board radio-off verification. No sample analysis was run.
+
+Source inspection found that the pre-run negative-protocol probe issued
+PREPARE without first sending `INIT 1 0`. Firmware `prepareRaw32()` requires
+`rxReady`; startup/OFF leaves it false, while the regular capture path
+initializes the receiver before PREPARE. The generic error response confirms
+radio-off but does not identify the failed guard; `rxReady=false` is therefore
+the source-backed inference from the off-state and exact command sequence.
+
+Both receivers were restored to their exact previous app images, with
+write-verification and full-length readback PASS: A/0.1.3
+(`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`) and
+C/0.1.5 (`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`).
+The recovery is **RESTORED-UNVERIFIED** because acquisition was incomplete;
+restored profiles and final A/B/C safe-off checks passed. The restoration hash
+is `C99B8146A90B8A067DD86668D1E30063AFF64BA8B2037814B2878447257B526B`.
+
+The host safety probe now explicitly initializes and verifies centered
+channel-1 RX-idle before both negative PREPAREs, with a second INIT after the
+wrong-token path turns the radio off. Its test verifies the INIT/PREPARE order,
+two invalid GO attempts, zero valid GO and final off state. Local verification
+passes 713 tests, compileall and `git diff --check`; hosted qualification of
+this correction and a separately frozen replacement plan are pending. A fresh
+01:55 UTC status-only check reidentified all three ESP8266 devices at their
+original profiles, radio-off. COM28 was left unopened. The experiment remains
+**NOT-RUN scientifically**: there is no capture or source-state result, and no
+claim about RF calibration, sample rate, exact overlap or generic I/Q follows.
+
+See the [batch record](../research/rawburst019-ready-go-20261201.md),
+[installation](../evidence/physical/rawburst-0.1.9-ready-go-20261201/installation.json),
+[failed run](../evidence/physical/rawburst-0.1.9-ready-go-20261201/run/run-order.json),
+[restoration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/restoration.json),
+and [post-restoration preflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preflight-init-fix-20261201T0154Z/collection.json).
 ### Corrected parser and replacement plan — 2026-11-30 22:50 UTC
 
 Commit `0b6629a` keeps the 0.1.7 `<80,000`-cycle bound while accepting the

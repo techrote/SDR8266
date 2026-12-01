@@ -144,10 +144,13 @@ def probe_rawburst019_rejections(port: str, *,
     validate_candidate_fingerprint(port, expected_usb_identity_sha256)
     wrong_nonce_result: dict[str, Any] | None = None
     expiry_result: dict[str, Any] | None = None
+    wrong_nonce_receiver_init: dict[str, Any] | None = None
+    expiry_receiver_init: dict[str, Any] | None = None
     with rawburst._connect(port, baud, timeout=0.25) as ser:
         before = rawburst._request_rawburst_info(ser)
         _validate_019_info(before, selected_baud=baud)
 
+        wrong_nonce_receiver_init = _initialize_probe_receiver(ser)
         wrong_adapter = _Rawburst019SerialAdapter(ser, token, secrets.token_hex(4).upper(), baud)
         wrong_ready = wrong_adapter.prepare(2048)
         nonce = wrong_ready["nonce"]
@@ -176,6 +179,9 @@ def probe_rawburst019_rejections(port: str, *,
             "off_ack": wrong_off_ack, "radio_off_verified": True,
         }
 
+        # The fail-closed wrong-token path turns the receiver back off, so the
+        # second PREPARE needs its own explicit receiver INIT as well.
+        expiry_receiver_init = _initialize_probe_receiver(ser)
         expired_adapter = _Rawburst019SerialAdapter(
             ser, token, secrets.token_hex(4).upper(), baud)
         expired_ready = expired_adapter.prepare(2048)
@@ -214,13 +220,36 @@ def probe_rawburst019_rejections(port: str, *,
         "board_port": port,
         "usb_identity_sha256": expected_usb_identity_sha256,
         "firmware_before": before,
+        "receiver_init_before_wrong_nonce_probe": wrong_nonce_receiver_init,
+        "receiver_init_before_expired_probe": expiry_receiver_init,
         "wrong_nonce_rejection": wrong_nonce_result,
         "expired_ready_rejection": expiry_result,
         "valid_go_sent": False,
         "source_port_opened": False,
         "radio_off_verified": True,
-        "scope": "Physical protocol safety probe; two PREPAREs, wrong-nonce and expired GO attempts, zero valid GO or TX source commands.",
+        "scope": "Physical protocol safety probe; two explicit receiver INIT/PREPARE cycles, wrong-nonce and expired GO attempts, zero valid GO or TX source commands.",
     }
+
+
+def _initialize_probe_receiver(ser: rawburst.SerialLike) -> dict[str, Any]:
+    """Explicitly enter RX-idle before a negative PREPARE/GO safety probe."""
+    command = b"INIT 1 0\n"
+    if ser.write(command) != len(command):
+        raise IOError("short channel-1 receiver INIT write for PREPARE/GO safety probe")
+    ser.flush()
+    acknowledgement = rawburst._read_line(
+        ser, rawburst.time.monotonic() + 3.0, b"INIT ").decode("ascii").strip()
+    if (not acknowledgement.startswith("INIT ok channel=1 ") or
+            "rx_pll_offset_units=0" not in acknowledgement or
+            "pll_offset_readback=false" not in acknowledgement):
+        raise RuntimeError(f"receiver INIT for PREPARE/GO safety probe failed: {acknowledgement!r}")
+    status = rawburst._request_rawburst_info(ser)
+    _validate_019_info(status, selected_baud=115200, require_off=False)
+    if (status.get("radio") != "rx-idle" or status.get("channel") != 1 or
+            status.get("rx_pll_offset_units") != 0):
+        raise RuntimeError("receiver INIT did not establish channel-1 centered RX-idle state")
+    return {"result": "PASS", "acknowledgement": acknowledgement,
+            "status": status, "radio_rx_idle_verified": True}
 
 
 @rawburst._serialize_profile_access

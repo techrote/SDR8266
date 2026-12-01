@@ -1164,7 +1164,7 @@ centered/stopped. Its [collection receipt](../evidence/physical/rawburst-0.1.8-p
 has SHA-256 `7A41FC29B22F52200DEFBFC63AAB47F2C0F99B94D3AB6C49981AFFEEE6184EC0`.
 COM28 remained unopened; no Pico or S3 operation occurred.
 
-## RAW32 0.1.9 READY/GO matched source-state screen — preregistered, **NOT-RUN** — 2026-12-01
+## RAW32 0.1.9 READY/GO matched source-state screen — Attempt 1 preflight **FAIL**, restored — 2026-12-01
 
 Commit [`ef39fec`](https://github.com/techrote/SDR8266/commit/ef39fece3686b384d70e4b46f69f719255d535b4)
 adds an isolated one-shot PREPARE/READY/GO receiver, strict host protocol and
@@ -1179,19 +1179,36 @@ linked RAM layout gate passes. The exact binary and build/map receipts are in
 The 00:47 UTC [status-only preflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preflight-20261201T0047Z/collection.json)
 positively identified A/COM21 rawburst 0.1.3, B/COM24 TX 0.1.18 and C/COM12
 rawburst 0.1.5. All three passed centered/stopped radio-off checks. COM28 was
-left unopened; no S3 or Pico operation occurred. The 01:23 UTC frozen
+left unopened; no S3 or Pico operation occurred. The frozen
 [preregistration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preregistration.json)
 has SHA-256 `CA3FAFA63485FE6993321536571B76CCD737291DDC11C43B1D551A076F56262D`.
 It registers 16 captures as eight adjacent source-off / bounded-active pairs
-across A and C, with at most eight explicit 30 ms Board B source events. Its
-preflight is under two hours old; installation and source-on acquisition have
-not begun.
+across A and C, with at most eight explicit 30 ms Board B source events.
+
+Attempt 1 installed and read back the exact image on A/C, then failed before
+any capture on `ERR RAW32 PREPARE failed radio_off=1`. The run-order is
+**FAIL**, SHA-256
+`C8B5D0219693521D4DD24AF75AEDBEFF66F9895181AEB17211C20E00A0849E28`, with 0/16
+captures, zero completed safety probes and no source event. All three boards
+reached verified radio-off. The [restoration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/restoration.json)
+is **RESTORED-UNVERIFIED** due to incomplete acquisition; exact A 0.1.3 and C
+0.1.5 app-image write/readback and restored-profile gates passed.
+
+The probe omission was traced to missing `INIT 1 0` before PREPARE. The
+firmware requires RX-idle; boot/off leaves `rxReady` false. The local correction
+initializes and verifies RX-idle before both negative PREPARE probes, with an
+added regression test. A fresh 01:55 UTC status-only check passed the restored
+A/B/C profiles and safe-off state; COM28 was enumerated but not opened. The
+updated [batch report](../research/rawburst019-ready-go-20261201.md) records
+source diagnosis, hashes and next steps. The correction passes 713 local
+unittest tests, compileall and diff checks and is awaiting hosted qualification.
 
 The registered endpoint is a dimensionless mean-removed signed-lower20
 code-norm RMS ratio, with separate acquisition, source-command and scientific
 gates. The 0.1.8 upper-word gate remains **FAIL** and its lower20 observation
-remains post-hoc exploratory. The current experiment can only test a
-same-hardware commanded-source-state association; it cannot establish RF
-calibration, exact sample overlap, sample rate, or generic I/Q meaning.
+remains post-hoc exploratory. The intended screen can only test a same-hardware
+commanded-source-state association; it cannot establish RF calibration, exact
+sample overlap, sample rate, or generic I/Q meaning. Attempt 1 was a host/firmware
+protocol setup failure and contributes no scientific observation.
 See [`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md)
 for the executable continuation and recovery commands.

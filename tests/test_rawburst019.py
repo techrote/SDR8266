@@ -348,6 +348,19 @@ class Rawburst019Tests(unittest.TestCase):
         self.assertGreater(result["expired_ready_rejection"]["wait_ms_after_ready"],
                            result["expired_ready_rejection"]["lease_ms"])
         self.assertEqual(sum(command.startswith(b"RAW32 GO ") for command in receiver.commands), 2)
+        init_commands = [i for i, command in enumerate(receiver.commands)
+                         if command == b"INIT 1 0\n"]
+        prepare_commands = [i for i, command in enumerate(receiver.commands)
+                            if command.startswith(b"RAW32 PREPARE ")]
+        self.assertEqual(len(init_commands), 2)
+        self.assertEqual(len(prepare_commands), 2)
+        self.assertTrue(all(init < prepare for init, prepare
+                            in zip(init_commands, prepare_commands)))
+        self.assertTrue(result["receiver_init_before_wrong_nonce_probe"][
+            "radio_rx_idle_verified"])
+        self.assertTrue(result["receiver_init_before_expired_probe"][
+            "radio_rx_idle_verified"])
+        self.assertEqual(receiver.radio, "off")
         sleep.assert_called_once_with(1.6)
 
     def test_duplicate_go_probe_checks_consumed_token_is_not_replayed(self) -> None:
