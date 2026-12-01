@@ -187,8 +187,10 @@ def build_and_receipt(*, force: bool = False) -> dict[str, Any]:
     if map_receipt["result"] != "PASS":
         raise ValueError("runtime ELF static map failed: " + ", ".join(map_receipt["issues"]))
 
-    esptool = _find_tool("esptool")
-    image_info = _run([esptool, "--chip", "esp8266", "image_info", str(RUNTIME_BIN)])
+    # The pinned esptool package exposes a Python module consistently across
+    # Windows and Linux; its console-script name differs between platforms.
+    image_info = _run([sys.executable, "-m", "esptool", "--chip", "esp8266",
+                       "image_info", str(RUNTIME_BIN)])
     if not re.search(r"Checksum: .*\(valid\)", image_info.stdout):
         raise ValueError("esptool image checksum/header validation did not pass")
 

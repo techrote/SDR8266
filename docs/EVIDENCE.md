@@ -99,6 +99,27 @@ held-out result. The fixed-profile E4 comparator remains a separate 9/9 active,
 [replay chronology and exact hashes](../research/complex-ask-training-decoder-20261201.md)
 and [implementation](../python/sdr8266/askiq_train.py).
 
+## RAW32 bank source-off smoke — frozen pre-run — 2026-12-01 16:07 UTC
+
+The new executor is locally qualified and the one-shot Board C smoke plan is
+**NOT-RUN**. The frozen plan
+[`preregistration.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json)
+hashes to `38BA1DA20B75918A6BE97E0B3EF72275C9C429F406C0C6DEDDC08D44AD1E61CC`.
+It pins a single 32×64 bank capture, makes no transmitter/source commands, and
+requires exact Board C app restore plus all-board final safe-off after any
+target flash attempt.
+
+Fresh status-only identity and safe-off preflight passed at 15:59:21 UTC for
+Board A/COM21, Board B/COM24 and Board C/COM12. A and C reported their expected
+centered RAWBURST profiles; B reported stopped TX 0.1.18 with shutdown checks
+passing. Unmatched COM28 was not opened. See the
+[collection](../evidence/physical/raw32-bank-preflight-20261201T1559Z/collection.json).
+The host suite passes 1,004 tests, including 12 focused smoke-runner fault
+tests. The target rebuild/map, compileall, CLI help and diff checks pass.
+Hosted checks are pending a commit containing the cross-platform esptool fix,
+executor, plan, preflight and refreshed build receipts. No target flash or
+capture has started.
+
 ## RAW32 bank target preflight — status-only — 2026-12-01 15:29 UTC
 
 Fresh enumeration fingerprint-mapped A/B/C to their recorded ESP8266 bridge

@@ -3,7 +3,7 @@
   "baseline_elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019bankruntime/.pio/build/rawburst019080raw32/firmware.elf",
   "baseline_elf_sha256": "AEC32760B1D11FB56112F16A92E22150F77527DDA0DE5025BB7571ACCD87DBE8",
   "claim_class": "TARGET-LAYOUT",
-  "created_utc": "2026-12-01T15:39:05.908307+00:00",
+  "created_utc": "2026-12-01T16:06:43.106869+00:00",
   "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019bankruntime/.pio/build/rawburst019bankruntime080raw32_bank32/firmware.elf",
   "elf_sha256": "C9F1416AB5910221A80B6D643E0BCC8D343B4BA17A9848CB6617155DC3CE79A5",
   "geometry_validation": {

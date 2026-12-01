@@ -2,7 +2,51 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 15:32 UTC
+## Current continuation status — 2026-12-01 16:07 UTC
+
+The one-shot Board C `BANK32-0.1.0` source-off smoke is implemented and frozen,
+but **NOT-RUN**. Its immutable plan is
+[`preregistration.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json),
+SHA-256 `38BA1DA20B75918A6BE97E0B3EF72275C9C429F406C0C6DEDDC08D44AD1E61CC`.
+It permits one finite 32×64 capture on C, sends no command to the source, and
+requires exact C app-image readback plus fresh A/B/C radio-off verification
+after every target flash attempt. It makes no source-association, sample-clock
+or RF calibration claim.
+
+The fresh status-only preflight at 15:59:21 UTC mapped A/COM21, B/COM24 and
+C/COM12 to the saved USB fingerprints. A reports RAWBURST 0.1.3 at
+80 MHz/115200, B reports stopped TX 0.1.18, and C reports RAWBURST 0.1.5 at
+160 MHz/460800. Centered/off and source shutdown checks pass for all three;
+COM28 remains unmatched and unopened. See the
+[preflight collection](../evidence/physical/raw32-bank-preflight-20261201T1559Z/collection.json).
+No bank image has been flashed and no capture or RF stimulus has occurred.
+
+The host executor now supports installation checkpoints, identity-based COM
+remapping after reset, fingerprint-gated BANK32 OFF, restoration-only recovery,
+exact C application-image readback, and best-effort safe-off for every
+uniquely identified board. Twelve focused fault-injection tests pass. The
+complete suite passes **1,004 tests in 82.468 seconds**; `compileall`, the
+bank build/fixed-map checks, all three relevant CLI help checks, and
+`git diff --check` pass. The target binary remains 291,184 bytes at SHA-256
+`CC86BCD46125A728815609A67319E5249D3D9B188DAD4028AF3591EDBFDF1D23`.
+
+Recent hosted CI runs exposed two workflow integration failures: at `01d9edf`
+the main firmware job lacked the TX timing artifact required by receipt
+validation; at `fd94ca6` both main firmware jobs could not locate the `esptool`
+console executable. The workflow now builds the timing target, and the bank
+builder invokes the pinned package through `python -m esptool`; the corrected
+builder passes locally. The smoke code, updated receipts, fresh preflight and
+frozen plan still need a commit and all six hosted checks before any flash.
+PR #16 remains open Draft/HOLD. S3 and Pico/ESP8285 remain outside scope; the
+Pico cable is free.
+
+The pulse-envelope follow-up remains a separate design-only batch. Its
+24-bank A/C protocol, three conditions and descriptive-only short-row analysis
+are in the [metastudy note](../research/raw32-bank-pulse-envelope-next-experiment-20261201.md).
+Do not run it until the source-off smoke passes and a new dual-serial runner,
+fresh preflight and separate frozen plan are qualified.
+
+## Superseded continuation snapshot — 2026-12-01 15:32 UTC
 
 The TX021 RAW32 microblock reanalysis remains committed at `6b7d1f9`, with its
 documentation at `8963fb3`. Integrity is **PASS** and scientific disposition

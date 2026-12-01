@@ -5,6 +5,17 @@ receiver is implemented in an isolated specimen and has a host fake-serial
 validator. This record is not a physical preregistration and it authorizes no
 source transmission by itself.
 
+**Pre-run update — 2026-12-01 16:07 UTC:** the source-off smoke executor and
+fault-injection coverage are complete, and the one-shot Board C plan is frozen
+at [the preregistration](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json)
+(SHA-256 `38BA1DA20B75918A6BE97E0B3EF72275C9C429F406C0C6DEDDC08D44AD1E61CC`).
+Its status remains **NOT-RUN** pending commit/push and all hosted workflows.
+The fresh 15:59:21 UTC A/B/C preflight passed and is
+[here](../evidence/physical/raw32-bank-preflight-20261201T1559Z/collection.json).
+The full suite passes 1,004 tests; build/map, compileall, CLI checks and diff
+checks pass. Do not treat the frozen plan as target execution or as a pulse
+experiment.
+
 ## Scientific question and limits
 
 Can short 64-word RAW32 snapshots preserve a reproducible response to the

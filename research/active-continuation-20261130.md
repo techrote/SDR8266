@@ -1,4 +1,54 @@
-# Active continuation — SDR8266 — updated 2026-12-01 15:32 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 16:07 UTC
+
+## Current continuation — BANK32 source-off smoke — NOT-RUN
+
+The active physical scope is Boards A/B/C only (ESP8266). S3 endpoints and the
+Pico/ESP8285 specimen were not opened or operated; the Pico cable is free.
+Branch `campaign/initial-implementation` is at remote head `fd94ca6` with the
+following BANK32 smoke implementation, build-receipt refresh, preflight and
+frozen plan currently uncommitted. PR #16 remains open Draft/HOLD.
+
+Fresh status-only preflight passed at 2026-12-01 15:59:21 UTC. Fingerprints
+mapped Board A/COM21 to RAWBURST 0.1.3 / 80 MHz / 115200, Board B/COM24 to
+stopped TX 0.1.18, and Board C/COM12 to RAWBURST 0.1.5 / 160 MHz / 460800.
+All centered/radio-off and source shutdown checks passed. COM28 was unmatched
+and left unopened. The [collection receipt](../evidence/physical/raw32-bank-preflight-20261201T1559Z/collection.json)
+is status-only; no capture or RF stimulus occurred.
+
+The exact one-shot source-off Board C plan is
+[`preregistration.json`](../evidence/physical/raw32-bank-smoke-20261201/run-20261201T1607Z/preregistration.json),
+SHA-256 `38BA1DA20B75918A6BE97E0B3EF72275C9C429F406C0C6DEDDC08D44AD1E61CC`.
+It pins BANK32 image/map/restore assets, A/B/C identities, implementation
+sources and a single 32×64 bank. The plan validates as `NOT-RUN`. The executor
+has fingerprint-based COM recovery, exact C image readback, BANK32 INFO/OFF/INFO,
+and all-board safe-off. Its 12 focused fault-injection tests pass.
+
+Full local qualification passes **1,004 tests in 82.468 seconds**,
+`compileall`, the bank target/map build, three CLI help checks, and
+`git diff --check`. Hosted qualification at `fd94ca6` had two main-workflow
+failure causes: the missing TX timing build artifact and the platform-specific
+`esptool` command name. Both are corrected locally; builder invocation through
+`python -m esptool` and the refreshed target receipt pass. No target flash has
+occurred. Commit and push this batch and wait for all six hosted checks. If the
+preflight exceeds 30 minutes before execution, make a new status-only
+preflight and successor plan; do not extend the frozen plan's age.
+
+**Next executable action:** on the exact fully qualified head, execute the
+frozen one-shot plan with `tools/run_raw32_bank_smoke.py run`, then verify its
+run/restoration receipts. The expected output directory is frozen in the
+plan. Recovery after an interrupted flash uses the same plan plus its
+`installation.json` checkpoint and `restore` subcommand. Keep the smoke
+source-off; no bank-source association, RF timing, sample rate or calibration
+claim follows. Preserve both operation and restoration dispositions. After the
+smoke, append the actual result here and in `docs/ROADMAP.md`, then update issue
+#1 and Draft/HOLD PR #16.
+
+The 24-bank A/C pulse-envelope proposal is only a follow-up design; do not run
+it until the smoke passes and a separate dual-serial implementation and plan
+are qualified. See
+[`raw32-bank-pulse-envelope-next-experiment-20261201.md`](raw32-bank-pulse-envelope-next-experiment-20261201.md).
+
+## Superseded continuation snapshot — 2026-12-01 15:32 UTC
 
 ## Current continuation — bank runtime and ASK decoder result
 
