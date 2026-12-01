@@ -7,7 +7,7 @@ bits contain additional sample precision.
 
 ## Firmware contract
 
-Build with the pinned ESP8266 platform/core from this directory:
+Build with the pinned ESP8266 platform/core from the repository root:
 
 ```powershell
 .venv\Scripts\pio.exe run -d specimens\rawburst019
@@ -51,6 +51,70 @@ channel-1 events. Source start requires the host runner; the firmware default
 is stopped. Active captures require a live gate check, a conservatively
 host-estimated GO margin, and normal stop/shutdown readbacks. These host and
 firmware checks do not establish independent RF power or exact sample overlap.
+
+After the frozen plan is committed and hosted qualification passes, run this
+single transaction from the repository root. It installs A then C, runs the
+schedule once, restores both exact app images even if installation or capture
+fails, and only analyzes/verifies a complete successful run:
+
+```powershell
+$Py = '.\.venv\Scripts\python.exe'
+$Batch = 'evidence/physical/rawburst-0.1.9-ready-go-20261201'
+$Plan = Join-Path $Batch 'preregistration.json'
+$Install = Join-Path $Batch 'installation.json'
+$RunDir = Join-Path $Batch 'run'
+$RunOrder = Join-Path $RunDir 'run-order.json'
+$Restore = Join-Path $Batch 'restoration.json'
+
+& $Py tools/install_rawburst019_prepare_go_receivers.py `
+  --preregistration $Plan --output $Install
+$InstallExit = $LASTEXITCODE
+if ($InstallExit -ne 0) {
+  if (Test-Path $Install) {
+    & $Py tools/restore_rawburst019_prepare_go_receivers.py `
+      --preregistration $Plan --installation-checkpoint $Install `
+      --output $Restore
+  }
+  throw 'Install failed. Keep the checkpoint and resolve restoration before any rerun.'
+}
+
+& $Py tools/run_rawburst019_ready_go.py `
+  --preregistration $Plan --installation-checkpoint $Install `
+  --output-dir $RunDir
+$RunExit = $LASTEXITCODE
+if (Test-Path $RunOrder) {
+  & $Py tools/restore_rawburst019_prepare_go_receivers.py `
+    --preregistration $Plan --installation-checkpoint $Install `
+    --run-order $RunOrder --output $Restore
+} else {
+  & $Py tools/restore_rawburst019_prepare_go_receivers.py `
+    --preregistration $Plan --installation-checkpoint $Install `
+    --output $Restore
+}
+$RestoreExit = $LASTEXITCODE
+if ($RestoreExit -ne 0) { throw 'Restoration failed. Preserve all evidence and recover before continuing.' }
+$RestoreReport = Get-Content $Restore -Raw | ConvertFrom-Json
+if ($RestoreReport.result -ne 'PASS') { throw 'Restoration is not independently marked PASS; stop and inspect the checkpoint.' }
+
+if ($RunExit -eq 0 -and (Test-Path $RunOrder)) {
+  $Analysis = Join-Path $RunDir 'analysis.json'
+  $Verification = Join-Path $RunDir 'independent-verification.json'
+  & $Py tools/analyze_rawburst019_ready_go.py `
+    --preregistration $Plan --run-order $RunOrder --output $Analysis
+  if ($LASTEXITCODE -ne 0) { throw 'Primary analysis failed; retain the restored run and inspect receipts.' }
+  & $Py tools/verify_rawburst019_ready_go.py `
+    --preregistration $Plan --installation-checkpoint $Install `
+    --run-order $RunOrder --analysis $Analysis --restoration $Restore `
+    --output $Verification
+  if ($LASTEXITCODE -ne 0) { throw 'Independent verification failed; retain all receipts and inspect the mismatch.' }
+}
+```
+
+The frozen plan is one-shot: stop on any failed capture or safety gate, preserve
+the partial run, and do not retry or replace rows. If restoration does not
+report PASS, leave the boards untouched and resolve the recorded recovery
+state first. Restoration verifies app-image writes/readbacks and firmware
+status; it is not a full-flash restore.
 
 The primary endpoint is the preregistered mean-removed signed lower-20
 code-norm RMS ratio within each adjacent pair. Its result is dimensionless and
