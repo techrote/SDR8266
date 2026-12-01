@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Reanalyze TX021 after the one documented post-run q precision repair.
+"""Reanalyze TX021 after documented post-run host-side corrections.
 
 This tool is intentionally pinned to the 2026-12-01 Board C run. It leaves the
-frozen plan and original analyzer failure untouched, verifies that the current
-plan differs from a rebuild only by the explicitly corrected q implementation
-hash, then delegates all row, identity, control, payload and restoration checks
-to the existing analyzer using its corrected float64 path. It performs no
-hardware I/O.
+frozen plan and original analyzer failure untouched. It reconstructs the exact
+historical plan while normalizing only the documented q precision correction
+and the post-run runner's exclusive campaign-claim correction. It then delegates
+all row, identity, control, payload and restoration checks to the existing
+analyzer using its corrected float64 path. It performs no hardware I/O.
 """
 
 from __future__ import annotations
@@ -40,12 +40,15 @@ PLAN_SHA256 = "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604"
 ORIGINAL_Q_SOURCE_SHA256 = "D6E6951671EE8DC8CFFE47C8987137C3921A0D4272C2E7E409E2D86BEB9D75D1"
 CORRECTED_Q_SOURCE_SHA256 = "2F39A8F6AEB6C6E4436ED521B53237A5702D3B5BA6F1EAB704AD186C6371CA81"
 Q_SOURCE_PATH = "python/sdr8266/tx021analysis.py"
+RUNNER_SOURCE_PATH = "tools/run_tx021_source_attribution.py"
+FROZEN_RUNNER_SOURCE_SHA256 = "6196F338AE2DB5126D67A76196A9733E9D306A9EFA72907329B166449902F194"
+CLAIM_RUNNER_SOURCE_SHA256 = "FA6193A82AA0ECB28251B741F29083ADDA7E6C8DCC98B5252486F9128CB5965B"
 INITIAL_ANALYSIS_SHA256 = "5371BC254C7982BB68C26ADA9CD399A14D65BBF3096F255DB93DADBFDC4E8D87"
 INITIAL_ANALYSIS_NAME = "analysis-initial-float32-precision-failure.json"
 
 
 def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> None:
-    """Validate the exact frozen plan with only its known post-run source fix."""
+    """Validate the exact frozen plan with its two explicitly known host corrections."""
     path = Path(plan_path).resolve()
     try:
         path.relative_to(ROOT.resolve())
@@ -62,11 +65,14 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
 
     pinned_sources = plan.get("implementation_file_sha256")
     if not isinstance(pinned_sources, dict) or \
-            pinned_sources.get(Q_SOURCE_PATH) != ORIGINAL_Q_SOURCE_SHA256:
-        raise ValueError("frozen plan does not contain the expected pre-run q source hash")
+            pinned_sources.get(Q_SOURCE_PATH) != ORIGINAL_Q_SOURCE_SHA256 or \
+            pinned_sources.get(RUNNER_SOURCE_PATH) != FROZEN_RUNNER_SOURCE_SHA256:
+        raise ValueError("frozen plan does not contain its exact pre-run q and runner hashes")
     current_q_source = _source_sha256(ROOT / Q_SOURCE_PATH)
     if current_q_source != CORRECTED_Q_SOURCE_SHA256:
         raise ValueError("current q source is not the reviewed float64 precision repair")
+    if _source_sha256(ROOT / RUNNER_SOURCE_PATH) != CLAIM_RUNNER_SOURCE_SHA256:
+        raise ValueError("current campaign runner is not the reviewed exclusive-claim correction")
 
     created = datetime.fromisoformat(str(plan["created_utc"]).replace("Z", "+00:00"))
     preflight_file = (ROOT / plan["preflight_collection"]["file"]).resolve()
@@ -84,9 +90,10 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
 
     rebuilt_original_view = copy.deepcopy(rebuilt)
     rebuilt_original_view["implementation_file_sha256"][Q_SOURCE_PATH] = ORIGINAL_Q_SOURCE_SHA256
+    rebuilt_original_view["implementation_file_sha256"][RUNNER_SOURCE_PATH] = FROZEN_RUNNER_SOURCE_SHA256
     if rebuilt_original_view != plan:
         raise ValueError(
-            "post-run plan rebuild differs beyond the one allowed q precision source hash")
+            "post-run plan rebuild differs beyond the two pinned host-side corrections")
 
     initial_path = path.parent / INITIAL_ANALYSIS_NAME
     if not initial_path.is_file() or _sha256(initial_path) != INITIAL_ANALYSIS_SHA256:

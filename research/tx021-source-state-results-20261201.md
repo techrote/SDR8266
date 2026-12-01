@@ -27,8 +27,14 @@ acquisition integrity, source-state validation, run execution, restoration,
 and sample-domain disposition **PASS**. Its post-run correction metadata names
 both analyzer source hashes and the preserved initial analysis. The
 [reanalysis tool](../tools/reanalyze_tx021_source_attribution_precision.py)
-accepts only this exact plan and one explicit source-hash difference; the
-frozen plan itself is unchanged.
+accepts only this exact plan and its two recorded host-side source changes:
+the q precision correction and the runner's later persistent exclusive-claim
+guard. It pins the original runner hash from the frozen plan and the exact
+post-run guarded runner hash; all other rebuilt plan content must still match.
+The physical TX021 run predates the claim guard, and its frozen plan and receipts
+remain unchanged. The guard was added after review found simultaneous invocations
+of one frozen schedule could race; it writes a durable atomic claim before
+future campaigns touch hardware.
 
 This is a single Board C session and a code-domain source-state screen. ARM-only
 means PHY-prepared with the tone gate verified off. Because the path enters

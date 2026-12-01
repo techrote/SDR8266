@@ -30,6 +30,29 @@ and [restoration](../evidence/physical/tx021-source-state-20261201/run-20261201T
 ARM-only is PHY-prepared gate-off, not verified RF-off. No RF calibration,
 absolute output or generic complex-I/Q claim follows.
 
+## TX022 matched A/C screen — implementation review, physical run NOT-RUN
+
+TX022 carries the fixed q=0.16 screen from the completed Board C result to a
+prospective Board A receiver and same-session Board C replication. Its
+preregistered design uses 24 captures and eight bounded 30 ms channel-1
+windows, with per-receiver dispositions and no pooling. The paired comparison
+is supplemental. The independent verifier recomputes signed-10-bit RAW32
+hash/CRC/q with standard-library arithmetic; source-state and restoration
+validation reuse the pinned TX021 validators. A persistent exclusive claim
+blocks concurrent or replayed use of one frozen plan before any device
+operation. The full local suite passes **928 tests**; 22 focused campaign/TX022
+tests, compileall, whitespace checks and CLI help pass. This revision still
+needs full hosted qualification. TX022 remains **NOT-FROZEN / NOT-RUN**.
+
+The 12:12:38 UTC status-only preflight found A/COM21 on RAWBURST 0.1.3 at
+80 MHz / 115200, B/COM24 on stopped TX 0.1.18, and C/COM12 on RAWBURST 0.1.5
+at 160 MHz / 460800; all were radio-off. This receipt is for identification
+history only and is too old to freeze a TX022 plan. Collect a fresh
+fingerprinted preflight after hosted checks pass. See the
+[design](../research/tx022-matched-receivers-design-20261201.md),
+[prior-art metastudy](../research/tx022-prior-art-metastudy-20261201.md), and
+[status receipt](../evidence/physical/tx022-matched-receivers-20261201/preflight-20261201T1213Z/collection.json).
+
 ## Pinned `ram_rxiq_get_mis` ABI audit — 2026-12-01
 
 The host-only audit passes against the exact default `NONOSDK22x_190703`

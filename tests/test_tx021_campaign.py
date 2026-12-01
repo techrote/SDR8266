@@ -4,6 +4,7 @@ import json
 import hashlib
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -175,6 +176,90 @@ class TX021CampaignRunnerTests(unittest.TestCase):
             runner.run_campaign(Path("missing-plan.json"), operations=operations.ops())
         self.assertEqual(operations.calls, [])
 
+    def test_atomic_claim_blocks_a_second_concurrent_runner_before_device_io(self) -> None:
+        temp = tempfile.TemporaryDirectory(dir=ROOT)
+        self.addCleanup(temp.cleanup)
+        plan_path, _plan_value = _plan(Path(temp.name))
+        first = FakeOperations()
+        second = FakeOperations()
+        entered_enumeration = threading.Event()
+        release_first = threading.Event()
+        original_enumeration = first.enumerate_candidates
+
+        def hold_first_after_claim() -> list[dict]:
+            entered_enumeration.set()
+            if not release_first.wait(timeout=10):
+                raise TimeoutError("test did not release first campaign runner")
+            return original_enumeration()
+
+        first_ops = first.ops()
+        first_ops.enumerate_candidates = hold_first_after_claim
+        outcome: dict[str, object] = {}
+
+        def run_first() -> None:
+            try:
+                outcome["result"] = runner.run_campaign(
+                    plan_path, allow_bounded_active=True, operations=first_ops)
+            except BaseException as exc:
+                outcome["error"] = exc
+
+        with (patch.object(runner, "validate_plan"),
+              patch.object(runner, "_age_check")):
+            thread = threading.Thread(target=run_first, daemon=True)
+            thread.start()
+            self.assertTrue(entered_enumeration.wait(timeout=5))
+            try:
+                with self.assertRaisesRegex(FileExistsError, "persistent execution claim"):
+                    runner.run_campaign(
+                        plan_path, allow_bounded_active=True, operations=second.ops())
+                self.assertEqual(second.calls, [])
+            finally:
+                release_first.set()
+            thread.join(timeout=15)
+
+        self.assertFalse(thread.is_alive())
+        self.assertNotIn("error", outcome, outcome.get("error"))
+        self.assertEqual(outcome["result"]["result"], "PASS")
+        campaign = plan_path.parent
+        claim_path = campaign / ".execution-claim.json"
+        self.assertTrue(claim_path.is_file())
+        claim = json.loads(claim_path.read_text(encoding="utf-8"))
+        self.assertEqual(claim["preregistration_sha256"], hashlib.sha256(
+            plan_path.read_bytes()).hexdigest().upper())
+        run = json.loads((campaign / "run-order.json").read_text(encoding="utf-8"))
+        self.assertEqual(run["execution_claim_sha256"], hashlib.sha256(
+            claim_path.read_bytes()).hexdigest().upper())
+
+    def test_exclusive_claim_creation_has_one_winner_when_callers_race(self) -> None:
+        temp = tempfile.TemporaryDirectory(dir=ROOT)
+        self.addCleanup(temp.cleanup)
+        plan_path, plan = _plan(Path(temp.name))
+        plan_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest().upper()
+        barrier = threading.Barrier(12)
+        lock = threading.Lock()
+        outcomes: list[str] = []
+
+        def compete() -> None:
+            barrier.wait(timeout=5)
+            try:
+                runner._claim_campaign(plan_path.parent, plan_path, plan, plan_sha)
+                result = "claimed"
+            except FileExistsError:
+                result = "rejected"
+            with lock:
+                outcomes.append(result)
+
+        threads = [threading.Thread(target=compete, daemon=True) for _ in range(12)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=5)
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(outcomes.count("claimed"), 1)
+        self.assertEqual(outcomes.count("rejected"), 11)
+        claim = json.loads((plan_path.parent / ".execution-claim.json").read_text())
+        self.assertEqual(claim["preregistration_sha256"], plan_sha)
+
     def test_failure_stops_at_first_row_and_restores_b_and_c(self) -> None:
         operations = FakeOperations(fail_sequence=2, restore_failure="B",
                                     safe_off_failure="B")
@@ -297,6 +382,7 @@ class TX021CampaignRunnerTests(unittest.TestCase):
         receipt = json.loads((campaign / "run-order.json").read_text())
         self.assertIn("fingerprint mismatch", receipt["failure"]["message"])
         self.assertEqual(receipt["all_devices_radio_off_verified"], False)
+        self.assertTrue((campaign / ".execution-claim.json").is_file())
 
 
 class TX021CampaignDispositionTests(unittest.TestCase):

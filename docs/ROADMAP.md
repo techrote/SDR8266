@@ -2,27 +2,35 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 12:06 UTC
+## Current continuation status — 2026-12-01 13:03 UTC
 
-The completed Board C TX 0.1.21 source-state screen, precision correction and
-full raw evidence are committed locally as `8cf17e6`. Host-only commits
-`bb892a1` and `b8e5799` add a hash-pinned static PHY callback ABI audit and a
-bounded capture-relative waterfall time axis. The full suite passes **912
-tests**; compileall and whitespace checks pass. Hosted qualification for this
-combined head and the issue #1 / Draft-HOLD PR #16 updates are pending; do not
-merge.
+The TX021 Board C q=0.16 batch, post-run precision correction, static PHY ABI
+audit, and capture-time waterfall are on `campaign/initial-implementation` at
+`b9914aa`. All six hosted workflows for that head passed; issue #1 and Draft/
+HOLD PR #16 were updated. The C-only result remains a code-domain PASS with the
+original float32 analysis failure preserved. ARM-only remains PHY-prepared
+gate-off, not verified RF-off; sample-clock scale and RF interpretation remain
+uncalibrated. Do not merge.
 
-The C-only q=0.16 result remains as described in the [dated report](../research/tx021-source-state-results-20261201.md): corrected analysis PASS,
-with its original precision-related analysis failure preserved and linked.
-ARM-only is a PHY-prepared gate-off condition, not a verified RF-off sham.
-The ABI audit establishes static structure only; callback semantics and normal
-path execution remain INCONCLUSIVE. The waterfall time scale follows the
-supplied sample-rate basis and does not calibrate the sample clock.
+The 1 ms audio replay floor and TX022 matched A/C implementation are in an
+isolated worktree. The TX022 design specifies 24 captures, eight operator-started 30 ms
+windows, A/C separate q dispositions, and exact A/B/C image restoration. Its
+paired board comparison is supplemental. A persistent atomic execution claim
+now blocks concurrent or repeated use of the same frozen schedule; report
+validation records that the standard-library q/hash/CRC reference is
+independent while source-state/restoration checks reuse the pinned TX021
+validators. Two focused audits prompted these hardening changes. Plan status is
+**NOT-FROZEN / NOT-RUN**; TX022 hosted qualification and a fresh preflight are
+still required before physical use.
 
-Next physical candidate remains a balanced sequential A/C receiver replication
-with the same Board B source and equivalent RAWBURST 0.1.9 settings. It is not
-frozen. After hosted checks pass, inspect prior art, extend the plan/runner for
-two identity-bound receivers and prepare a fresh preflight and plan.
+The latest status-only preflight mapped A/COM21 to RAWBURST 0.1.3, B/COM24 to
+stopped TX 0.1.18, and C/COM12 to RAWBURST 0.1.5; all were radio-off. No board
+has been operated since that 12:12:38 UTC receipt. Full local qualification is
+complete: **928 tests passed**, and compileall, diff checks, CLI help and 22
+focused campaign/TX022 tests pass. Next commit and integrate the host batch,
+push and wait for all six workflows, then take a new fingerprinted
+preflight and freeze TX022 within its 30-minute installation window. S3/Pico
+devices remain excluded; the Pico cable is free.
 
 ## Current continuation status — 2026-12-01 11:58 UTC
 

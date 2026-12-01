@@ -1,50 +1,57 @@
-# Active continuation — SDR8266 — updated 2026-12-01 12:06 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 13:03 UTC
 
-## Current continuation — 2026-12-01 12:06 UTC
+## Current continuation — TX022 matched-receiver implementation
 
-The active physical scope remains Boards A/B/C, all ESP8266. The two S3 boards
-and the Pico/ESP8285 hybrid are outside this continuation. No S3, Pico or
-unmatched device was opened or operated; the Pico cable remains free.
+Physical scope is Boards A/B/C only; all are ESP8266. The latest
+status-only identity preflight at 12:12:38 UTC mapped A/COM21 to RAWBURST
+0.1.3 (80 MHz / 115200), B/COM24 to TX 0.1.18 (stopped), and C/COM12 to
+RAWBURST 0.1.5 (160 MHz / 460800). All three radio-off checks passed. The
+[receipt](../evidence/physical/tx022-matched-receivers-20261201/preflight-20261201T1213Z/collection.json)
+is historical for identity/state only; no device was operated after it, and a
+new preflight is mandatory before plan freeze. S3 and Pico/ESP8285 devices
+remain outside scope; the Pico cable is free.
 
-The C-only TX 0.1.21 source-state batch is complete. The run started at
-11:37:27 UTC after all six `d2be787` hosted check runs had completed green by
-11:36:52 UTC. It recorded 18/18 captures, six bounded 30 ms channel-1 windows,
-no retries, source-state PASS and runner execution PASS. Exact B/C app-image
-restoration and fresh A/B/C radio-off checks passed by 11:42:22 UTC. Final
-profiles were A RAWBURST 0.1.3 / 80 MHz / 115200, B TX 0.1.18, and C RAWBURST
-0.1.5 / 160 MHz / 460800; all radios were off. COM28 remained unmatched and
-unopened. Details are in the [dated result](tx021-source-state-results-20261201.md).
+The completed TX021 Board C q=0.16 batch is documented in the
+[dated result](tx021-source-state-results-20261201.md). All six hosted checks
+passed before its physical run, raw evidence and exact restore receipts are
+preserved, issue #1 and Draft/HOLD PR #16 were updated, and no merge occurred.
+The original float32 analysis failure remains preserved alongside the
+post-run float64 correction. ARM-only remains PHY-prepared gate-off, not a
+verified RF-off sham; sample clock, RF magnitude/frequency, and generic I/Q
+meaning remain uncalibrated.
 
-The [frozen plan](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json)
-has SHA-256 `C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604`
-and was verified before execution. The first analysis is preserved as an
-acquisition-integrity FAIL / sample-domain INCONCLUSIVE caused by float32
-magnitude-square rounding; its maximum q difference from the integer oracle
-was `1.3039536e-8`. The post-run float64 precision repair changes no q
-definition, threshold or capture. The [corrected analysis](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json)
-reports PASS for integrity, source-state, fixed q=0.16 detector, execution and
-restoration: 6/6 per condition. ARM-only remains PHY-prepared gate-off, not
-verified RF-off. No calibrated RF or generic complex-I/Q interpretation is
-established.
+TX022 asks whether the unchanged q=0.16 detector transfers to A and reproduces
+on C under the same TX 0.1.21 source and identical RAWBURST 0.1.9 settings. The
+24-capture design, four-round schedule, fixed detector and prior-art boundary
+are in the [design](tx022-matched-receivers-design-20261201.md) and
+[metastudy](tx022-prior-art-metastudy-20261201.md). The tools bind six
+target/restore images, all source hashes, identities and 240 ms maximum
+commanded TX; paired A/C comparison is supplemental. Plan state is
+**NOT-FROZEN / NOT-RUN**.
 
-The main branch now contains three coherent local commits: `8cf17e6` records
-the physical run and precision correction, `bb892a1` adds a source-pinned
-`ram_rxiq_get_mis` static ABI audit, and `b8e5799` adds capture-relative
-waterfall time axes. The full suite passes **912 tests**; compileall and
-`git diff --check` pass. The new ABI result is static only; callback output
-meaning and normal-path reachability remain INCONCLUSIVE. The waterfall time
-axis follows its supplied sample-rate basis and does not calibrate the clock.
-Hosted qualification for the combined head, push, and issue/PR updates remain
-pending.
+Two code reviews found and closed a same-plan concurrent-run race with a
+persistent exclusive claim written before device operations. Added tests cover
+a blocked first runner and a 12-caller atomic-claim race. The verifier checks
+both receiver and campaign gate labels; its independent scope is RAW32
+hash/CRC/q, while source-state and restoration semantics reuse pinned TX021
+validators. Combined q disposition follows the independent A/C outcomes and
+does not use the supplemental comparison as a gate. The audio replay minimum
+is now configurable down to 1 ms, with sub-millisecond captures still rejected.
+Twenty-two focused campaign/TX022 tests pass. The full local suite passes
+**928 tests in 68.2 seconds**; compileall and `git diff --check` pass. Hosted
+checks have not yet qualified TX022.
 
-Next physical candidate: extend the TX021 runner and plan to a balanced,
-sequential Board A/C comparison using the same Board B source and equivalent
-RAWBURST 0.1.9 receiver settings. Keep q=0.16 and the three source states
-fixed, judge each receiver separately, then compare. This candidate is not
-frozen: after combined hosted checks pass, review retained prior art, extend
-the runner/plan for two receiver identities, and prepare a new source-closed
-plan. Issue #1 and Draft/HOLD PR #16 need the completed batch result; do not
-merge.
+## Next executable action
+
+Commit the coherent audio/TX022 host batch; integrate it on
+`campaign/initial-implementation`; push and wait
+for all six hosted workflows. Then reidentify A/B/C by fingerprints, collect a
+fresh status-only off preflight, freeze and independently rebuild TX022 within
+the 30-minute install window, and run the 24-row schedule once with explicit
+operator opt-in. Stop at the first failed row; restore every attempted target
+to its exact pinned application image and verify all A/B/C radios off. Analyze
+and independently verify each receiver separately, preserve any failures,
+then update issue #1 and Draft/HOLD PR #16. Do not merge.
 
 The earlier 11:20 pre-run continuation and 09:30 historical summary below are
 retained for audit history, not as active work queues.

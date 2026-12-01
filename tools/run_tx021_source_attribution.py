@@ -78,6 +78,37 @@ def _checkpoint(path: Path, value: dict[str, Any]) -> None:
             temp_path.unlink()
 
 
+def _claim_campaign(root: Path, plan_path: Path, plan: dict[str, Any],
+                    plan_sha256: str) -> tuple[Path, str]:
+    """Atomically reserve this one-shot campaign before any device operation.
+
+    The claim remains after success or a crash, so a frozen TX schedule cannot
+    be replayed implicitly. Recovery from an abandoned claim requires review and
+    a newly frozen plan with a new output root.
+    """
+    claim_path = root / ".execution-claim.json"
+    root.mkdir(parents=True, exist_ok=True)
+    claim = {
+        "schema": "sdr8266-physical-campaign-exclusive-claim/1",
+        "mission": plan["mission"],
+        "preregistration_file": plan_path.relative_to(ROOT).as_posix(),
+        "preregistration_sha256": plan_sha256,
+        "claimed_utc": _now(),
+        "replay_policy": "persistent claim; inspect evidence and freeze a new plan to retry",
+    }
+    data = (json.dumps(claim, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+    try:
+        with claim_path.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except FileExistsError as exc:
+        raise FileExistsError(
+            f"campaign already has a persistent execution claim: {claim_path}; "
+            "inspect its receipts and freeze a new plan rather than replaying it") from exc
+    return claim_path, hashlib.sha256(data).hexdigest().upper()
+
+
 def _repo_path(relative: str) -> Path:
     candidate = Path(relative)
     if candidate.is_absolute() or ".." in candidate.parts:
@@ -476,6 +507,11 @@ def run_campaign(preregistration_path: Path, *, allow_bounded_active: bool = Fal
     validate_plan(plan_path, plan)
     _age_check(plan)
     root = _repo_path(plan["outputs"]["root"])
+    claim_path = root / ".execution-claim.json"
+    if claim_path.exists():
+        raise FileExistsError(
+            f"campaign already has a persistent execution claim: {claim_path}; "
+            "inspect its receipts and freeze a new plan rather than replaying it")
     if root.exists():
         plan_file = plan_path.resolve()
         existing = [path for path in root.rglob("*") if path.is_file() and
@@ -492,12 +528,20 @@ def run_campaign(preregistration_path: Path, *, allow_bounded_active: bool = Fal
     schedule = plan.get("schedule")
     if not isinstance(schedule, list) or not schedule:
         raise ValueError("frozen plan has no capture schedule")
-    # Check all 18 planned destinations before the first identity or status
+    # Check every planned destination before the first identity or status
     # operation.  A stale late-row file must never be discovered mid-session.
     _preflight_capture_paths(root, schedule)
 
-    implementation = operations or _physical_operations()
     plan_sha = _sha256(plan_path)
+    claim_path, claim_sha = _claim_campaign(root, plan_path, plan, plan_sha)
+    # Recheck after the exclusive claim so no output created by a racing process
+    # can be overwritten after this process wins the campaign reservation.
+    for output in (install_path, run_path, restore_path, analysis_path):
+        if output.exists():
+            raise FileExistsError(f"refusing to overwrite campaign receipt after claim: {output}")
+    _preflight_capture_paths(root, schedule)
+
+    implementation = operations or _physical_operations()
     ports = dict(plan["device_scope"]["selected_ports"])
     identities = dict(plan["device_scope"]["usb_identity_sha256_by_alias"])
     run_order: dict[str, Any] = {
@@ -506,6 +550,8 @@ def run_campaign(preregistration_path: Path, *, allow_bounded_active: bool = Fal
         "preregistration_sha256": plan_sha, "ports": ports,
         "usb_identity_sha256_by_alias": identities,
         "custom_tx_operator_opt_in": "--allow-bounded-active supplied",
+        "execution_claim_file": claim_path.relative_to(ROOT).as_posix(),
+        "execution_claim_sha256": claim_sha,
         "planned_port_locators": ports,
         "fresh_enumeration": None,
         "preflight_status": {}, "installation_file": install_path.relative_to(ROOT).as_posix(),

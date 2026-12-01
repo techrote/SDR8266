@@ -22,7 +22,7 @@ PLAN = ROOT / (
 
 
 class TX021PrecisionReanalysisTests(unittest.TestCase):
-    def test_exact_postrun_precision_rebuild_is_the_only_allowed_difference(self) -> None:
+    def test_exact_postrun_rebuild_allows_only_two_pinned_host_corrections(self) -> None:
         plan = _read_json(PLAN)
         validate_postrun_precision_plan(PLAN, plan)
         self.assertEqual(PLAN_SHA256, "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604")
