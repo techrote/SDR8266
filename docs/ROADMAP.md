@@ -55,6 +55,28 @@ duration-aware audio replay: filtered rate conversion to an audio rate without
 extending capture duration, a **TOO-SHORT** disposition for sub-millisecond
 records, and explicit measured-versus-assumed input sample-rate labeling.
 
+## Resumed matched A/C v2 — 2026-12-01 06:24 UTC
+
+The duration correction is now pushed as `65c329f`, and all 12 current PR #16
+hosted check rows pass. PR #16 remains open Draft/HOLD. A fresh status-only
+receipt maps the saved A/B/C USB fingerprints to COM21/COM24/COM12; the fourth
+CH340 at COM28 remains unassigned and unopened. A reports rawburst 0.1.3 / 80
+MHz / 115200, B reports stopped TX 0.1.18, and C reports rawburst 0.1.5 / 160
+MHz / 460800. All three boards end radio-off. No A/C experimental flash,
+capture or source event has occurred.
+
+The eight-row v2 plan is **NOT-RUN** and validates locally against the fresh
+preflight. First generation exposed two host-tool defects: the target receipt
+records the full repository-relative image path, and preregistration age
+metadata was sampled a fraction of a second before the plan timestamp. The
+artifact matcher now accepts only the exact image-relative path or exact
+basename, the freeze time is captured once, and focused regression tests pass.
+The corrected source, tests, preflight and plan still need one coherent commit
+and hosted qualification before installing firmware or issuing any source
+event. See the [preflight](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/collection.json),
+[plan](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/preregistration.json),
+and [active continuation](../research/continuation-handover-20261130.md).
+
 ## Attempt 3 closure and initial acquisition diagnostic — superseded status, 2026-12-01
 
 Attempt 3 installed the exact 0.1.9 target on A/C and captured one valid

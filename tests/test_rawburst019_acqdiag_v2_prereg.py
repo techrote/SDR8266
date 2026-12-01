@@ -175,7 +175,7 @@ class Rawburst019AcqdiagV2PreregTests(unittest.TestCase):
             "specimen": "rx-rawburst-raw32-prepare-go-0.1.9",
             "bytes": target_image.stat().st_size,
             "sha256": self._hash(target_image),
-            "image_file": target_image.name,
+            "image_file": prereg.TARGET_IMAGE.as_posix(),
             "image_header_and_checksum": "PASS",
             "source_file": "specimens/rawburst019/src/main.cpp",
             "source_sha256": self._hash(source),
@@ -293,6 +293,20 @@ class Rawburst019AcqdiagV2PreregTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not bind the exact"):
             self._build_plan()
 
+    def test_target_build_receipt_accepts_exact_repository_relative_image_path(self) -> None:
+        plan = self._build_plan()
+        self.assertEqual(
+            plan["artifacts"]["rawburst019_target"]["image_file"],
+            prereg.TARGET_IMAGE.as_posix())
+
+    def test_target_build_receipt_rejects_a_different_image_path(self) -> None:
+        receipt_path = self.root / prereg.TARGET_RECEIPT
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        receipt["image_file"] = "dist/other-image.bin"
+        self._write_json(receipt_path, receipt)
+        with self.assertRaisesRegex(ValueError, "image name differs"):
+            self._build_plan()
+
     def test_implementation_hash_manifest_includes_all_v2_executors_and_generator(self) -> None:
         plan = self._build_plan()
         hashes = plan["implementation_file_sha256"]
@@ -325,6 +339,16 @@ class Rawburst019AcqdiagV2PreregTests(unittest.TestCase):
         self._write_json(board_a, tampered)
         with self.assertRaisesRegex(ValueError, "differs from current preflight"):
             prereg.validate_plan(output, written, repo_root=self.root)
+
+    def test_plan_generated_without_explicit_time_revalidates_at_its_frozen_time(self) -> None:
+        recent = datetime.now(timezone.utc)
+        self._write_preflight(recent)
+        plan = prereg.build_plan(self.preflight_dir, repo_root=self.root)
+        output = self.root / plan["outputs"]["preregistration"]
+        written = prereg.write_plan(output, self.preflight_dir, repo_root=self.root)
+        ports, identities = prereg.validate_plan(output, written, repo_root=self.root)
+        self.assertEqual(ports, self.ports)
+        self.assertEqual(identities, self.identities)
 
     def test_live_validation_rechecks_each_fingerprint_through_a_stub(self) -> None:
         plan = self._build_plan()

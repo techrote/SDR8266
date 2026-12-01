@@ -1047,3 +1047,55 @@ audio replay for finite captures. Convert with a documented anti-alias filter
 to a standard output rate while preserving input sample duration; mark very
 short records **TOO-SHORT** instead of padding them into apparent playback, and
 carry measured-versus-assumed input-rate status into WAV metadata and the UI.
+
+## Active continuation — fresh A/C status and v2 plan — 2026-12-01 06:24 UTC
+
+**Objective:** complete the matched centered Board A/C RAW32 0.1.9 replication
+screen, then choose one next implementation from the evidence. Historical
+S3, Pico/ESP8285 and other repository tasks are out of this active scope.
+
+**Repository:** `campaign/initial-implementation` was clean at `65c329f`
+before the current v2 validation fixes; that commit is pushed and its 12 PR
+#16 checks pass. PR #16 remains open Draft/HOLD. Current local edits fix the
+exact target image path check and make the preregistration freshness timestamp
+deterministic. A first plan attempt surfaced the exact errors `build receipt
+image name differs for rx-rawburst-raw32-prepare-go-0.1.9` and, after that
+fix, `frozen plan differs from current preflight, sources, artifacts or fixed
+design`; a 34 ms recomputation difference in age metadata caused the latter.
+Both causes are fixed and covered by tests. The failed generated draft was
+discarded before it was frozen or used.
+
+**Current physical identities and state:** current CH340 candidates matched
+saved fingerprints as Board A/COM21, Board B/COM24, Board C/COM12; COM28 is an
+unassigned CH340 and was not opened. Fresh status-only preflight at
+[`preflight-20261201T0618Z`](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/collection.json)
+reports A rawburst 0.1.3 / 80 MHz / 115200, B stopped TX 0.1.18, C rawburst
+0.1.5 / 160 MHz / 460800 and all radios off. No A/C flash, capture or source
+event occurred. The Pico and S3 endpoints were not opened or operated.
+
+**Experiment and plan:** the fixed v2 protocol gives each receiver two
+adjacent source-off/active pairs, counterbalances pair order, and allows four
+commanded 30 ms Board B gate events. The separate 100 ms SDK timer deadline is
+a firmware software fallback, not a hardware-timed RF duration bound. Each
+receiver independently needs both off controls above 0.001 RMS and both
+active/off ratios >=3.0; no cross-board pooling. The current
+[`preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/preregistration.json)
+is **NOT-RUN**, hashes to `DC6E05794B18708EDEA7EBD7271C190C46FAA756A0417BE7F5B89DE1E0F7B12C`,
+and validates against the fresh preflight.
+
+**Next executable step:** run full local tests and compile/help checks, finish
+the independent duration-aware audio host implementation in parallel, then
+commit the v2 preregistration fix, all preflight/plan evidence and relevant
+docs. Push and wait for the plan's hosted qualification. Re-enumerate CH340s
+and recheck the frozen A/B/C fingerprint map immediately before install; stop
+if mappings change. Install and run the eight-row schedule once, restore exact
+A 0.1.3/C 0.1.5 app images after any outcome, verify A/B/C all-off, then analyze
+and independently verify. Do not use COM28. Update issue #1 and PR #16 after
+the completed evidence-bearing batch; keep the PR Draft/HOLD.
+
+**Following research candidate:** after the physical result, assess strict
+within-record persistence/coherence on the exact eight RAW32 payloads, using
+four fixed 512-sample segments per capture and keeping each receiver and pair
+separate. Existing multi-lag and segmented-spectrum references can answer
+whether a whole-record code RMS contrast is sustained or transient; do not
+claim RF causality, calibrated rate/amplitude or generic I/Q semantics.

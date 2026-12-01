@@ -216,6 +216,11 @@ def _artifact(plan: dict[str, Any], name: str, *, expected_specimen: str | None 
             receipt.get("sha256", "").upper() != digest or
             receipt.get("bytes") != size):
         raise ValueError(f"{name} build receipt does not bind the exact image")
+    recorded_image = receipt.get("image_file", receipt.get("firmware_file"))
+    accepted_image_names = {path.name, entry["image_file"]}
+    if (not isinstance(recorded_image, str) or
+            recorded_image.replace("\\", "/") not in accepted_image_names):
+        raise ValueError(f"{name} build receipt image path differs from the frozen image")
     if expected_specimen is not None and receipt.get("specimen") != expected_specimen:
         raise ValueError(f"{name} build receipt specimen differs")
     return path, digest, size

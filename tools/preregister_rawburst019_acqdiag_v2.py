@@ -428,7 +428,8 @@ def _build_artifact(root: Path, image_rel: Path, receipt_rel: Path, *,
             (expected_schema is not None and receipt.get("schema") != expected_schema)):
         raise ValueError(f"build receipt does not bind the exact {expected_specimen} image")
     recorded_image = receipt.get("image_file", receipt.get("firmware_file"))
-    if recorded_image != image_path.name:
+    accepted_image_names = {image_path.name, image_rel.as_posix()}
+    if not isinstance(recorded_image, str) or recorded_image.replace("\\", "/") not in accepted_image_names:
         raise ValueError(f"build receipt image name differs for {expected_specimen}")
     return {
         "image_file": image_rel.as_posix(),
@@ -597,15 +598,15 @@ def build_plan(
         repo_root: Path = ROOT) -> dict[str, Any]:
     """Build, but do not write, a frozen v2 preregistration plan."""
     root = Path(repo_root).resolve()
-    collection, board_receipts, devices = load_preflight(
-        preflight_dir, now_utc=now_utc, repo_root=root)
-    baseline_ref = devices["identity_baseline"]
-    artifacts = _target_artifacts(root)
-    implementation_hashes = _implementation_hashes(root)
     created = datetime.now(timezone.utc) if now_utc is None else now_utc
     if created.tzinfo is None or created.utcoffset() is None:
         raise ValueError("now_utc must be timezone-aware")
     created = created.astimezone(timezone.utc)
+    collection, board_receipts, devices = load_preflight(
+        preflight_dir, now_utc=created, repo_root=root)
+    baseline_ref = devices["identity_baseline"]
+    artifacts = _target_artifacts(root)
+    implementation_hashes = _implementation_hashes(root)
     created_utc = created.isoformat()
     schedule = expected_schedule()
     outputs = _output_paths(root, _parse_utc(collection["created_utc"], "preflight timestamp"),

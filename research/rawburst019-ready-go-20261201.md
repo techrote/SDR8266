@@ -344,3 +344,24 @@ push/hosted qualification. The v2 plan is NOT-FROZEN and NOT-RUN;
 the 04:46 A/B/C all-off state is the last recorded physical state. Fresh
 status-only preflight, a separately committed/hosted plan, and final
 restoration/off checks remain gates to physical execution.
+
+## Superseding v2 continuation — 2026-12-01 06:24 UTC
+
+The duration clarification is now pushed as `65c329f`; all 12 PR #16 hosted
+check rows pass. Fresh fingerprint-based status-only identification mapped
+A/COM21, B/COM24 and C/COM12 and left the fourth CH340, COM28, unassigned and
+unopened. Profiles match the expected restoration baseline and all radios
+ended off. See the [preflight](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/collection.json).
+
+Initial plan generation exposed two validator defects before any firmware was
+flashed: the 0.1.9 build receipt names its exact repository-relative image,
+and the plan sampled preflight age slightly before its own creation time.
+Accepting only the exact relative path or basename and using one frozen UTC
+timestamp fix these checks. Regression tests cover wrong-path tampering and
+plan generation without an explicit timestamp. The corrected plan is
+[frozen **NOT-RUN**](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/preregistration.json),
+SHA-256 `DC6E05794B18708EDEA7EBD7271C190C46FAA756A0417BE7F5B89DE1E0F7B12C`,
+and locally validates against the fresh preflight. No capture or source event
+has occurred. The fixes, plan and status receipts require a coherent commit,
+push and hosted qualification before the one-shot install/run. This section
+supersedes the pending-check status above; earlier evidence remains unchanged.

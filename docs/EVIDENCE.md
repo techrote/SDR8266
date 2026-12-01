@@ -1354,3 +1354,21 @@ claim or second-receiver replication follows. App-image restoration is not a
 full-flash restore. No S3, Pico/ESP8285 or unassigned endpoint was operated.
 The immutable one-shot paths must not be rerun; replication needs a new plan
 and output directory.
+
+## Matched Board A/C v2 — fresh status and frozen NOT-RUN plan — 2026-12-01
+
+The status-only [preflight collection](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/collection.json)
+passed at 06:18:13 UTC. Saved USB hardware fingerprints identified A/COM21,
+B/COM24 and C/COM12; COM28 remains unassigned and unopened. A is rawburst
+0.1.3 / 80 MHz / 115200, B is stopped TX 0.1.18, and C is rawburst 0.1.5 /
+160 MHz / 460800. All three radios were verified off; no capture or source
+event occurred.
+
+The fixed [v2 preregistration](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/preregistration.json)
+is **NOT-RUN**, locally validates against that receipt and hashes to
+`DC6E05794B18708EDEA7EBD7271C190C46FAA756A0417BE7F5B89DE1E0F7B12C`. Its
+eight-row balanced schedule contains four adjacent pairs, two per receiver,
+with at most four commanded 30 ms source events. Interpretation remains
+limited to commanded-source-state code-domain comparison. The implementation
+and regression tests for plan validation require a coherent commit and hosted
+checks before flashing or transmission.

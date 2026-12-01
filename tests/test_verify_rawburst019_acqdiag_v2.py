@@ -66,7 +66,8 @@ class AcqdiagV2Fixture:
             digest = _sha(image)
             receipt = self.base / f"{name}-build.json"
             _write_json(receipt, {"result": "PASS", "sha256": digest,
-                                  "bytes": len(contents), "specimen": specimen})
+                                  "bytes": len(contents), "specimen": specimen,
+                                  "image_file": image.relative_to(ROOT).as_posix()})
             self.artifact_refs[name] = {
                 "image_file": image.relative_to(ROOT).as_posix(),
                 "image_sha256": digest,
@@ -565,6 +566,16 @@ class VerifyRawburst019AcqdiagV2Tests(unittest.TestCase):
         self.assertEqual(report["receiver_results"]["C"]["result"], "PASS")
         self.assertEqual(report["capture_results"][0]["metrics"][
             "mean_removed_rms_normalized_code_units"], 40 / 512)
+
+    def test_rejects_build_receipt_bound_to_a_different_image_path(self) -> None:
+        receipt_path = self.fixture.base / "rawburst019_target-build.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        receipt["image_file"] = "another-image.bin"
+        _write_json(receipt_path, receipt)
+        self.fixture.plan["artifacts"]["rawburst019_target"]["receipt_sha256"] = _sha(receipt_path)
+        _write_json(self.fixture.plan_path, self.fixture.plan)
+        with self.assertRaisesRegex(ValueError, "build receipt image path differs"):
+            self._verify()
 
     def test_signed_ten_bit_decode_ignores_opaque_upper_twelve_bits(self) -> None:
         payload = b"".join(

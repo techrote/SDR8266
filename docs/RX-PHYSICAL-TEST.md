@@ -1568,3 +1568,33 @@ committed/hosted plan, exact A/C restoration and final all-board radio-off
 verification remain required before interpreting the screen. The [specimen
 workflow](../specimens/rawburst019/README.md) contains commands and the
 storage-failure recovery path.
+
+## Matched Board A/C v2 — fresh preflight and frozen plan — 2026-12-01
+
+The corrected v2 source is based on `65c329f`, whose 12 PR #16 hosted check
+rows passed. After fingerprint matching the current CH340 inventory, the
+status-only collection positively identifies Board A at COM21, Board B at
+COM24, Board C at COM12, and leaves COM28 unassigned and unopened. All three
+expected profiles passed and the preflight ended with all radios off. No
+capture or RF stimulus occurred.
+
+The fresh [preflight collection](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/collection.json)
+was created at 06:18:13 UTC and has SHA-256
+`A0F0EC92CB996AFE1D87397D4A716444D657763EB3BCCEEA08A481E5430BD284`. The
+fixed eight-capture [preregistration](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/preregistration.json)
+was created at 06:24:15 UTC, validates against the preflight and has SHA-256
+`DC6E05794B18708EDEA7EBD7271C190C46FAA756A0417BE7F5B89DE1E0F7B12C`. It
+remains **NOT-RUN**. The plan caps the campaign at four operator-commanded
+30 ms gate pulses and separately checks the firmware's 100 ms SDK timer
+callback deadline; that callback is a software fallback, not a hardware-timed
+duration guarantee or RF measurement.
+
+During plan validation, the preregistration first rejected the target build
+receipt because it records the full repository-relative image path instead of
+only the basename. After fixing that comparison, validation exposed a second
+issue: the preflight age was sampled immediately before the plan creation
+timestamp, so recomputation differed by 34 ms. The image check now accepts
+only the exact relative path or basename, and preregistration freezes one
+timestamp for both freshness and plan metadata. Regression tests cover both
+cases. These plan/source corrections must be committed, pushed and hosted
+qualified before any install or source operation.
