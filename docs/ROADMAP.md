@@ -12,7 +12,7 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
 | M4 | #8 COMPARE | Compare retained WiDAC/S3 evidence and curate specimens; new cross-family physical operation is outside this continuation | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons belong to a separate campaign |
 
-## Current continuation — RAW32 0.1.9 Attempt 3 closed; runner correction in progress — 2026-12-01
+## Attempt 3 closure and initial acquisition diagnostic — superseded status, 2026-12-01
 
 Attempt 3 installed the exact 0.1.9 target on A/C and captured one valid
 C/B1 bounded-active record. The runner rejected its correct
@@ -23,22 +23,16 @@ mean-removed spectrum contains zero AC bins, with a separate DC mean; this
 finite code record does not establish RF absence or a source effect. See the
 [Attempt 3 result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md).
 
-The source comparison is a candidate follow-up, not a frozen physical run. The
-host predicate and active/control regression are corrected locally. The
+The host predicate and active/control regression are corrected. The
 strict-replay RAW32 spectrum explorer reports constant-record DC and zero AC
-without a false largest-bin claim. A separate eight-capture Board C diagnostic
-now has a fixed seeded schedule, source-state controls, an offset positive
-control, a matching analyzer, identity-bound installation and restoration
-tools, and recovery validation independent of the experiment source hashes.
-Focused host tests pass 24/24 and the full repository suite passes 735 tests;
-hosted qualification remains pending. No new preflight or preregistration
-exists yet. A/C original apps and
-profiles are restored; the last verified status had all three ESP8266s
-radio-off. Next: complete checks, commit and hosted-qualify, take a fresh
-status-only A/B/C preflight, then freeze a separate plan before touching
-hardware. Attempt 3 receipts remain immutable.
+without a false largest-bin claim. The first eight-capture Board C diagnostic
+candidate was later refined after review; its +12 setting is not treated as a
+validated positive control, and the top-level disposition now preserves
+independent per-offset outcomes. The current preflight, final plan hash and CI
+gate are recorded in the newer [active continuation section](#active-continuation--board-c-acquisition-diagnostic--2026-12-01-0350-utc).
+Attempt 3 receipts remain immutable.
 
-### Eight-capture Board C diagnostic — candidate, not frozen
+### Eight-capture Board C diagnostic — initial candidate, superseded before commit
 
 The independent acquisition review compared retained captures rather than
 repeating the previous 16-row source screen. Attempt 2's centered active
@@ -50,13 +44,12 @@ cause, so the next screen checks whether a requested +12 receiver offset
 produces repeatable dynamic content while centering, source state and pair
 order remain controlled.
 
-The candidate runs four adjacent active/off pairs on Board C at offsets 0 and
+This candidate runs four adjacent active/off pairs on Board C at offsets 0 and
 +12, with one active-first and one off-first pair per offset and no more than
-four 30 ms Board B events. Acquisition integrity, firmware source-state,
-content statistics and uncalibrated offset interpretation remain separate.
-The analyzer labels its 3x RMS rule as a descriptive screen, not significance
-or RF detection. It must be committed and hosted-qualified before a fresh
-preflight and new frozen plan can authorize execution.
+four 30 ms Board B events. Its initial positive-control designation and
+cross-offset disposition were corrected before commit or physical operation.
+Do not execute from this historical candidate description; use the final
+plan and independent per-offset rules in the active continuation section.
 
 The earlier candidate scientific screen was a preregistered same-hardware replication of
 the exploratory lower20 code response using one identical 0.1.9 receiver image
@@ -908,3 +901,29 @@ A/B/C radio-off checks passed. Current verified profiles are A/COM21 rawburst
 Pico/ESP8285 and S3 devices were not operated. Next physical work requires a
 commit/hosted qualification, fresh status-only preflight and a separate frozen
 plan; Attempt 3 will not be resumed or altered.
+
+## Active continuation — Board C acquisition diagnostic — 2026-12-01 03:50 UTC
+
+The 03:46 UTC status-only A/B/C preflight passed: A/COM21 rawburst 0.1.3 at
+80 MHz/115200, B/COM24 TX 0.1.18 stopped, and C/COM12 rawburst 0.1.5 at
+160 MHz/460800; all three radios were verified off. COM28 was unassigned and
+unopened. No S3/Pico/ESP8285 endpoint was operated.
+
+The first uncommitted plan is retained as superseded, **NOT-RUN** history
+because it treated RX +12 as an established positive control despite the
+historical Board A / 0.1.3 +12 null. A second uncommitted version corrected that
+label but still allowed an inconclusive +12 control floor to mask a centered
+PASS; it too is retained as superseded history. Final plan
+[`attempt-03`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json)
+is **NOT-RUN**, SHA-256
+`D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`.
+It keeps +12 exploratory and assigns each requested offset its own paired
+screen result. Acquisition integrity, source-state validation, per-offset
+code-domain response, RF output calibration and sample-clock calibration
+remain independent outcomes.
+
+Local analyzer/workflow regressions and final full-suite checks, followed by a
+coherent source/evidence commit and hosted qualification, are the remaining
+pre-install gates. After qualification, run the plan once, restore exact C
+rawburst 0.1.5 / 160 MHz / 460800 baud, and verify all three radios off before
+analysis. Do not retry failed rows or open any S3/Pico/unassigned endpoint.

@@ -843,53 +843,54 @@ new preregistration tied to committed hashes before further receiver install
 or source transmission. Update issue #1 and Draft/HOLD PR #16 after the next
 coherent result. Do not merge.
 
-## Active continuation record — 2026-12-01 software batch
+## Active continuation record — 2026-12-01 03:59 UTC
 
-**Objective / experiment:** finish the strict-replay RAW32 spectrum tool and
-the eight-capture Board C acquisition diagnostic. It tests whether requested
-RX offset +12 yields coherent dynamic lower-20 code content, while two
-counterbalanced adjacent source-off/active pairs at each of offsets 0/+12
-check reproducibility and commanded-source code-domain response. This is a
-diagnostic screen, not RF detection, significance or calibration. The full
-16-row Attempt 3 plan remains closed and immutable.
+**Objective / experiment:** advance the strict-replay RAW32 spectrum tool and
+run the preregistered eight-capture Board C acquisition diagnostic. It compares
+code statistics for requested RX offsets 0 and +12 with two adjacent,
+counterbalanced source-off/bounded-active pairs per offset. +12 is exploratory,
+not a validated positive control. Its active-record consistency screen is
+reported separately; a low +12 control floor cannot suppress a centered PASS.
+The four source events are each bounded to 30 ms. This is a descriptive
+code-domain screen, not RF detection, significance or calibration. Attempt 3's
+16-row plan and failure remain closed and immutable.
 
-**Device ownership and last verified state:** root owns only Boards A/B/C.
-Attempt 3 restoration at 02:41 UTC verified A/COM21 rawburst 0.1.3/80 MHz/
-115200, B/COM24 TX 0.1.18 stopped, and C/COM12 rawburst 0.1.5/160 MHz/
-460800; all radios off. Exact A/C app-image readback and profile checks passed.
-No physical device has been operated since that restoration in this continuation;
-take a new status-only A/B/C preflight before the next install. Do not open
-unassigned COM28 or any S3/Pico/ESP8285 port. Pico use is not planned near term;
-its cable is available for another agent.
+**Device ownership and latest verified state:** root owns only ESP8266 Boards
+A/B/C. Status-only preflight passed at 03:46 UTC: A/COM21 rawburst 0.1.3 /
+80 MHz / 115200, B/COM24 TX 0.1.18 stopped, C/COM12 rawburst 0.1.5 /
+160 MHz / 460800; all radios off. Exact USB fingerprints match the durable
+baseline. COM28 was enumerated as unassigned and unopened. This preflight used
+no capture or RF stimulus. No S3/Pico/ESP8285 endpoint has been operated in
+this continuation; the Pico remains available to another agent. Installation
+and runner tools will repeat live identity/profile checks before acquisition.
 
-**Current artifacts:** branch `campaign/initial-implementation`, base
-`31a5d01d29c3ffceb6fa4a59f7bde2da7954907f`, PR #16 remains Draft/HOLD. Attempt
-3 frozen plan SHA is
-`950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`; its
-single valid payload is SHA
-`EC080CF29C758D39F9000712D8C74B6A127A6EEDA6BCACF25B42FC8B15EAE3A6` and the
-capture sidecar SHA is
-`9E60F9DAE55A598D7D84BEA30B72FBED94A801F5D9387800CD52243C1B705EE5`. Its
-run result is **FAIL**, 0/16 accepted, no matched pairs, **NOT-ANALYZED**.
-Strict replay found one constant complex record; its zero AC spectrum does not
-establish RF absence. The new experiment plan has not been generated or
-frozen. Spectrum and acquisition diagnostic sources/tests are uncommitted.
+**Current artifacts:** branch `campaign/initial-implementation`, base/head
+`0db9d1c1520f4153c31c34aa743a137c39490dd0`, PR #16 remains open Draft/HOLD.
+The attempt-01 candidate (plan SHA
+`E7B138FE616ACDCFADE959A00F8CE47EA75F9FCBD43CB4C5BC092E64570EE269`) and
+attempt-02 candidate (SHA
+`C1F235805B440E6499DD72C989548F335E5A10E9FBDEA205C5DA46E15F13BCF2`) are
+retained as superseded **NOT-RUN** history. The current attempt-03 plan is
+**NOT-RUN**, SHA
+`D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`, and
+offline plan validation passes. No install, capture or source event has
+occurred for this diagnostic.
 
-**Completed software outcome:** fixed the old runner's inverted active/control
-marker check and added a regression. Added strict replay-only RAW32 spectrum
-analysis, seeded/counterbalanced acquisition schedule and fixed threshold
-validation, Board-C-only installation, one-shot run-order output with
-identity-linked captures, analyzer, and restoration recovery that remains
-available after experiment-source changes and tries known firmware/baud pairs.
-Focused suites pass 24 tests; the full repository suite passes 735 tests.
-`compileall` and `git diff --check` pass. Commit, push and hosted qualification
-are still pending.
+**Completed software outcome:** fixed the Attempt 3 active/control marker bug;
+added strict replay-only RAW32 spectrum analysis; and added the fixed-seed
+diagnostic, plan validation, Board-C-only install, one-shot runner, analyzer and
+recovery-safe restoration path. An independent review exposed the invalid
+positive-control assumption and a cross-offset disposition coupling; both are
+corrected with regressions. All 736 repository `unittest` tests pass;
+`compileall`, `git diff --check` and exact attempt-03 plan validation pass.
+Commit `0db9d1c` is hosted-qualified; these new corrections, plan and records
+are still uncommitted and require their own hosted qualification.
 
-**Next executable sequence:** finish full software checks; commit the coherent
-implementation/evidence batch; push and wait for full plus dedicated RAW32
-hosted CI; run fresh status-only preflight on A/B/C; generate and commit a new
-plan tied to those receipts. Only then install target 0.1.9 on C, run the
-eight-row schedule once with at most four explicit 30 ms source events, restore
-exact C 0.1.5/160 MHz/460800, and require all three boards radio-off. Preserve
-any failure and do not retry rows. After that coherent result, update issue #1
-and PR #16 with links while keeping the PR Draft/HOLD.
+**Next executable sequence:** stage and review the complete source/docs/evidence
+batch; commit and push; wait for full repository and dedicated RAW32 hosted
+checks. If all pass, run the Board-C-only install and frozen eight-row schedule
+once, stopping at the first failure. Regardless of runner outcome, restore
+exact C rawburst 0.1.5 / 160 MHz / 460800 and verify A/B/C radio-off before
+analysis. Never retry a row. Update issue #1 and PR #16 with the result while
+keeping PR #16 Draft/HOLD; do not merge. Keep COM28, all S3 interfaces and the
+Pico/ESP8285 closed.

@@ -63,16 +63,35 @@ offline analyzer and its limits are documented in
 install and restoration receipts remain under
 [`attempt-03`](../../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/).
 
-The next candidate is a separately frozen eight-capture Board C diagnostic.
-It uses the exact 0.1.9/80 MHz/115200 profile, alternating adjacent
-bounded-active/source-off pairs at requested receiver offsets 0 and +12. Each
-offset has one active-first and one off-first pair; Board B remains TX 0.1.18,
-offset 0, with at most four explicit 30 ms channel-1 source windows. The +12
-condition is a code-dynamics positive control, not a frequency reference. The
-fixed analyzer keeps strict acquisition replay, three source-off status checks,
-code diversity, DC mean, mean-removed RMS, lag-one coherence and phase slope as
-separate outputs. Its paired 3x RMS threshold is a screening rule, not a
-significance or RF-detection bound.
+The current candidate is a frozen eight-capture Board C diagnostic. It uses the
+exact 0.1.9/80 MHz/115200 profile, alternating adjacent bounded-active/source-off
+pairs at requested receiver offsets 0 and +12. Each offset has one active-first
+and one off-first pair; Board B remains TX 0.1.18 at requested offset 0, with at
+most four explicit 30 ms channel-1 source windows. The +12 setting is an
+exploratory secondary condition, not a validated positive control: the earlier
+Board A / rawburst 0.1.3 RX-offset screen had zero active slope at +12. The
+current analyzer reports the +12 active-record consistency screen separately;
+it cannot suppress the centered or paired outcomes. Per-offset active/off
+ratios, acquisition integrity, source-state checks, code diversity, DC mean,
+mean-removed RMS, lag-one coherence and phase slope remain separate outputs.
+The paired 3x RMS rule is a screening threshold, not a significance or
+RF-detection bound.
+
+The first uncommitted candidate plan is retained as superseded history at
+[`attempt-01/preregistration.json`](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-01/preregistration.json),
+SHA-256 `E7B138FE616ACDCFADE959A00F8CE47EA75F9FCBD43CB4C5BC092E64570EE269`.
+It has no captures and was superseded before installation because it required
+an unvalidated +12 positive control. The replacement plan is
+[`attempt-02/preregistration.json`](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-02/preregistration.json),
+SHA-256 `C1F235805B440E6499DD72C989548F335E5A10E9FBDEA205C5DA46E15F13BCF2`.
+That candidate was superseded before commit after a regression exposed that an
+inconclusive +12 control floor could also mask the centered outcome. The final
+replacement is [`attempt-03/preregistration.json`](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`;
+it is **NOT-RUN** and must be committed and hosted-qualified before install.
+Both plans bind the status-only A/B/C preflight at
+[`preflight-20261201T034606Z`](../../evidence/physical/rawburst-0.1.9-acqdiag-20261201/preflight-20261201T034606Z/),
+which passed with COM28 unassigned/unopened and no capture or RF stimulus.
 
 The diagnostic implementation is in
 [`preregister_rawburst019_acqdiag.py`](../../tools/preregister_rawburst019_acqdiag.py),
@@ -80,18 +99,49 @@ The diagnostic implementation is in
 [`run_rawburst019_acqdiag.py`](../../tools/run_rawburst019_acqdiag.py),
 [`analyze_rawburst019_acqdiag.py`](../../tools/analyze_rawburst019_acqdiag.py),
 and [`restore_rawburst019_acqdiag_receiver.py`](../../tools/restore_rawburst019_acqdiag_receiver.py).
-It is not ready for physical execution until this implementation is committed
-and hosted qualification passes, followed by a fresh status-only A/B/C
-preflight and a new committed preregistration. The preflight must reidentify
-only Boards A/B/C; no S3 or Pico/ESP8285 port is to be opened. The candidate
-restores Board C to exact rawburst 0.1.5/160 MHz/460800 baud and finishes with
-all three ESP8266 boards verified radio-off.
+The replacement plan's exact implementation hashes are validated offline. The
+run script performs live identity/profile checks again before installation
+and acquisition. Do not open COM28, any S3 endpoint, or the Pico/ESP8285. The
+candidate restores Board C to exact rawburst 0.1.5/160 MHz/460800 baud and
+finishes with all three ESP8266 boards verified radio-off.
 
 Preserve any partial run and never retry a failed row. If the main runner
 stops, execute the restore command with its exact plan and install checkpoint;
 restoration has a recovery-mode validation path and probes the known firmware
 profiles so a failed app write cannot strand Board C outside the restore
 procedure. App-image readback is not a full-flash backup or restore.
+
+After the final plan commit and all hosted checks pass, run from the repository
+root:
+
+```powershell
+.venv\Scripts\python.exe tools\install_rawburst019_acqdiag_receiver.py `
+  --preregistration evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\preregistration.json `
+  --output evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\installation.json
+
+.venv\Scripts\python.exe tools\run_rawburst019_acqdiag.py `
+  --preregistration evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\preregistration.json `
+  --installation-checkpoint evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\installation.json `
+  --output-dir evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run
+
+.venv\Scripts\python.exe tools\restore_rawburst019_acqdiag_receiver.py `
+  --preregistration evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\preregistration.json `
+  --installation-checkpoint evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\installation.json `
+  --run-order evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\run-order.json `
+  --output evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\restoration.json
+```
+
+Restoration is mandatory after any runner PASS, FAIL or interruption. If the
+runner did not create `run-order.json`, omit only the `--run-order` argument;
+still restore and record the outcome. Run analysis only after a complete
+eight-row PASS, protocol safety probes, restoration PASS and all-board
+radio-off PASS:
+
+```powershell
+.venv\Scripts\python.exe tools\analyze_rawburst019_acqdiag.py `
+  --run-order evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\run-order.json `
+  --output evidence\physical\rawburst-0.1.9-acqdiag-20261201\attempt-03\run\analysis.json
+```
 
 The historical 16-row attempt plans and receipts, their implementation notes,
 and the Attempt 3 disposition are linked from

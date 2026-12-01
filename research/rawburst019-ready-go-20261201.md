@@ -211,3 +211,36 @@ once without replacing failed rows, restore exact C 0.1.5/160 MHz/460800, and
 require all A/B/C radios off. Pico/S3 endpoints are excluded and remain
 unopened. Detailed execution instructions are in
 [`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md).
+
+## Replacement acquisition diagnostic — 2026-12-01 03:50 UTC
+
+The first eight-capture candidate is preserved as **SUPERSEDED / NOT-RUN**
+under `evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-01/` (plan
+SHA-256 `E7B138FE616ACDCFADE959A00F8CE47EA75F9FCBD43CB4C5BC092E64570EE269`).
+Read-only review found that its label and required +12 slope/dynamics screen
+called an unvalidated setting a positive control. Historical Board A / 0.1.3
+data had zero active slope at requested RX +12, so this setting is retained as
+an exploratory comparison condition, not a presumed success. This prior
+result uses a different receiver and firmware and does not predict Board C / 0.1.9.
+
+The analyzer now reports +12 active-record consistency separately and never
+uses it to suppress either requested offset's matched-pair outcome. When one
+offset's source-off RMS is below the fixed floor, that offset is
+**INCONCLUSIVE**; the other offset still receives its own disposition. New
+regressions cover both a +12 active-content failure and a +12 control-floor
+case alongside a centered pair-screen PASS. Analysis output schema is now
+`sdr8266-rawburst019-acqdiag-analysis/2`.
+
+Attempt 02 corrected the positive-control label but remained too coupled: an
+inconclusive +12 source-off floor could still override a centered PASS in the
+top-level disposition. That uncommitted, **NOT-RUN** plan remains preserved at
+`attempt-02/`. Final replacement plan is
+[`attempt-03/preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`.
+It binds the complete current source hashes, reports each offset's paired
+result independently, and retains the eight randomized/counterbalanced rows
+and maximum of four 30 ms source events. The bound 03:46 UTC status-only A/B/C
+preflight passed with COM28 unassigned/unopened and all three radios off. No
+install, capture or source event has occurred for any diagnostic plan. The
+implementation and final plan must be committed and hosted-qualified before
+the Board-C-only install and run.

@@ -254,7 +254,7 @@ class Rawburst019AcquisitionDiagnosticTests(unittest.TestCase):
         run_order_path.write_text(json.dumps(run_order), encoding="utf-8")
         return analyze_run_order(run_order, run_order_path=run_order_path)
 
-    def test_dynamic_records_pass_both_pair_screens_and_positive_control(self) -> None:
+    def test_dynamic_records_pass_both_pair_screens_and_offset12_consistency(self) -> None:
         report = self._analyze(self.run_order)
         self.assertEqual(report["analysis_result"], "PASS")
         self.assertEqual(report["capture_count"], 8)
@@ -263,7 +263,8 @@ class Rawburst019AcquisitionDiagnosticTests(unittest.TestCase):
         self.assertEqual(gates["source_state_validation"], "PASS")
         self.assertEqual(gates["rf_output_calibration"], "NOT-ASSESSED")
         self.assertEqual(gates["sample_clock_calibration"], "NOT-ASSESSED")
-        self.assertEqual(gates["positive_control_rx_plus_12"]["result"], "PASS")
+        self.assertEqual(
+            gates["offset_plus_12_active_content_consistency_screen"]["result"], "PASS")
         self.assertEqual(gates["commanded_source_state_ac_rms_screen"]["offset_0"]["result"],
                          "PASS")
         self.assertEqual(
@@ -293,24 +294,46 @@ class Rawburst019AcquisitionDiagnosticTests(unittest.TestCase):
         self.assertIn("not evidence of no RF",
                       report["centered_active_content_summary"]["scope"])
 
-    def test_centered_only_pass_is_labeled_consistently(self) -> None:
+    def test_offset12_consistency_failure_does_not_mask_centered_pair_pass(self) -> None:
         run_order = self._make_run_order()
-        n = np.arange(2048, dtype=np.float64)
         for row in run_order["captures"]:
             if (row["receiver_pll_offset_units_requested"] == 12 and
                     row["source_mode"] == "bounded-active"):
                 sequence = row["sequence"]
-                iq = (0.02 * np.exp(2j * np.pi * 0.075 * n)).astype(np.complex64)
+                # Historical +12 null behavior is represented here as constant
+                # records; this secondary screen must not gate the centered pairs.
+                iq = np.full(2048, complex(0.02, -0.01), dtype=np.complex64)
                 row.update(self._write_capture(
                     sequence=sequence, pair_id=row["pair_id"], offset=12,
                     mode="bounded-active", iq=iq))
                 row.update({"block": row["block"], "pair_order": row["pair_order"],
                             "prefill": "0x5AA"})
         report = self._analyze(run_order)
-        self.assertEqual(report["gates"]["positive_control_rx_plus_12"]["result"], "PASS")
+        self.assertEqual(
+            report["gates"]["offset_plus_12_active_content_consistency_screen"]["result"],
+            "FAIL")
         screens = report["gates"]["commanded_source_state_ac_rms_screen"]
         self.assertEqual(screens["offset_0"]["result"], "PASS")
         self.assertEqual(screens["offset_plus_12"]["result"], "FAIL")
+        self.assertEqual(report["diagnostic_disposition"],
+                         "CENTERED_CODE_AC_SCREEN_ONLY_PASS")
+
+    def test_offset12_control_floor_does_not_mask_centered_pair_pass(self) -> None:
+        run_order = self._make_run_order()
+        for row in run_order["captures"]:
+            if (row["receiver_pll_offset_units_requested"] == 12 and
+                    row["source_mode"] == "source-off"):
+                sequence = row["sequence"]
+                iq = np.full(2048, complex(-0.1, 0.05), dtype=np.complex64)
+                row.update(self._write_capture(
+                    sequence=sequence, pair_id=row["pair_id"], offset=12,
+                    mode="source-off", iq=iq))
+                row.update({"block": row["block"], "pair_order": row["pair_order"],
+                            "prefill": "0x5AA"})
+        report = self._analyze(run_order)
+        screens = report["gates"]["commanded_source_state_ac_rms_screen"]
+        self.assertEqual(screens["offset_0"]["result"], "PASS")
+        self.assertEqual(screens["offset_plus_12"]["result"], "INCONCLUSIVE")
         self.assertEqual(report["diagnostic_disposition"],
                          "CENTERED_CODE_AC_SCREEN_ONLY_PASS")
 

@@ -233,7 +233,10 @@ def build_plan(preflight_dir: Path) -> dict[str, Any]:
             "offsets": "requested RX units 0 and +12; Board B TX offset remains 0",
             "pair_order": "each offset has one active-first and one source-off-first pair",
             "source_off": "Board B firmware status checked off before INIT, after READY/PREPARE and after capture; ambient RF uncharacterized",
-            "positive_control": "+12 receiver offset is a content/coherence check, not a calibrated frequency reference",
+            "offset_plus_12": (
+                "+12 is an exploratory requested receiver setting, not a validated positive control; "
+                "its active-content screen is descriptive and does not gate the centered or paired results"
+            ),
         },
         "randomization": {
             "seed": SEED, "captures": 8, "matched_pairs": 4,
@@ -248,12 +251,12 @@ def build_plan(preflight_dir: Path) -> dict[str, Any]:
                 "lag-one coherence and phase slope in cycles/sample",
             ],
             "control_rms_floor_normalized": 0.001,
-            "positive_control_offset_units": 12,
-            "positive_control_minimum_lag1_coherence": 0.8,
+            "offset12_active_consistency_minimum_lag1_coherence": 0.8,
             "minimum_active_to_off_rms_ratio": 3.0,
-            "positive_control": (
-                "PASS only if both +12 bounded-active records have mean-removed RMS > 0.001, "
-                "lag-one coherence >= 0.8, and phase slopes with the same nonzero sign"
+            "offset12_active_content_consistency_screen": (
+                "Descriptive PASS only if both +12 bounded-active records have mean-removed RMS > 0.001, "
+                "lag-one coherence >= 0.8, and phase slopes with the same nonzero sign; failure is reported "
+                "separately and does not gate either offset's matched-pair result"
             ),
             "source_response_by_offset": (
                 "evaluate only pairs whose source-off RMS > 0.001; a diagnostic PASS requires "

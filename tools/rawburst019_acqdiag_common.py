@@ -18,7 +18,7 @@ from preregister_rawburst019_acqdiag import (
 from sdr8266.rawburst019_acqdiag import (
     CONTROL_RMS_FLOOR, EXPECTED_CAPTURES, EXPECTED_SAMPLE_COUNT,
     EXPECTED_RX_OFFSETS, MIN_ACTIVE_TO_OFF_RMS_RATIO,
-    MIN_POSITIVE_CONTROL_COHERENCE,
+    MIN_OFFSET12_ACTIVE_COHERENCE,
 )
 from sdr8266.rawburst_capture import emergency_rawburst_off
 from sdr8266.rawburst019 import emergency_rawburst019_off
@@ -110,8 +110,7 @@ def _validate_frozen_parameters(plan: dict[str, Any], ports: dict[str, str],
     analysis = plan.get("fixed_analysis", {})
     expected_analysis = {
         "control_rms_floor_normalized": CONTROL_RMS_FLOOR,
-        "positive_control_offset_units": 12,
-        "positive_control_minimum_lag1_coherence": MIN_POSITIVE_CONTROL_COHERENCE,
+        "offset12_active_consistency_minimum_lag1_coherence": MIN_OFFSET12_ACTIVE_COHERENCE,
         "minimum_active_to_off_rms_ratio": MIN_ACTIVE_TO_OFF_RMS_RATIO,
     }
     if any(analysis.get(key) != value for key, value in expected_analysis.items()):

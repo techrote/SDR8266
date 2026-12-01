@@ -26,7 +26,7 @@ and passed independent verification. The detailed
 preregistration, six raw captures, analysis, independent integrity check,
 failed restoration and verified recovery. All boards ended radio off.
 
-## RAW32 0.1.9 Attempt 3 and acquisition diagnostic candidate — 2026-12-01
+## RAW32 0.1.9 Attempt 3 and current acquisition diagnostic — 2026-12-01
 
 Attempt 3 is **FAIL / NOT-ANALYZED** as a schedule: one C/B1 bounded-active
 record passed strict RAW32 replay and all capture/source-stop gates, then a
@@ -38,16 +38,19 @@ the code. The [immutable result](../evidence/physical/rawburst-0.1.9-ready-go-20
 and [spectrum report](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json)
 separate integrity, source state and description.
 
-The replacement candidate is an eight-capture, single-Board-C diagnostic at
+The current replacement is an eight-capture, single-Board-C diagnostic at
 requested RX offsets 0/+12 with adjacent, counterbalanced bounded-active and
-source-off pairs. A code-dynamics positive control, fixed seed, analyzer
-thresholds, identity-bound install and restoration recovery are implemented;
-the plan is **NOT-FROZEN** pending full local and hosted qualification and a
-fresh status-only A/B/C preflight. The focused analyzer/workflow/spectrum suite
-passes 24 tests; this is **NATIVE-EXECUTED** validation, not target or physical
-qualification. The full repository suite passes **735 tests**, with
-`compileall` and `git diff --check` passing. These remain host-only checks. See
-the [diagnostic design and tools](../specimens/rawburst019/README.md)
+source-off pairs. The +12 setting is exploratory, not a validated positive
+control; its active-content consistency screen is separate, and each offset's
+paired result stands on its own. Final attempt-03 plan
+[`preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json)
+is **NOT-RUN**, SHA-256
+`D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`. The
+03:46 UTC status-only A/B/C preflight passed and is bound to that plan. The
+full repository suite passes **736 tests**; `compileall`, `git diff --check`
+and exact offline plan validation pass. These are host-only checks, not target
+execution or physical qualification. Current source/evidence changes await
+commit and hosted CI. See the [diagnostic design and tools](../specimens/rawburst019/README.md)
 and [dated research record](../research/rawburst019-ready-go-20261201.md).
 
 ## Specific tests
@@ -1294,3 +1297,20 @@ profiles are A/COM21 rawburst 0.1.3, B/COM24 TX 0.1.18 and C/COM12 rawburst
 0.1.5. COM28 remained unopened; this continuation did not operate S3/Pico/
 ESP8285 endpoints. Any further capture needs a new preregistration after the
 corrected source is committed and qualified.
+
+## RAW32 0.1.9 acquisition diagnostic — replacement plan — 2026-12-01 03:50 UTC
+
+The status-only [A/B/C preflight](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/preflight-20261201T034606Z/collection.json)
+passed at 03:46 UTC and binds the receiver diagnostic; all three ESP8266 radios
+were off. COM28 was unassigned and unopened. No capture or RF stimulus occurred.
+The original uncommitted [attempt-01 plan](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-01/preregistration.json)
+is retained as **SUPERSEDED / NOT-RUN** after review found that +12 was treated
+as an unvalidated positive control. [Attempt 02](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-02/preregistration.json)
+is also superseded before commit: its corrected label still allowed an
+inconclusive +12 control floor to mask a centered PASS. Final
+[attempt-03 plan](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`,
+keeps +12 exploratory and assigns each offset its own paired result. A low
+source-off RMS makes that offset's pairing **INCONCLUSIVE** while leaving the
+other offset's outcome intact. The plan and implementation remain NOT-RUN
+pending commit and hosted qualification.

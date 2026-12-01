@@ -73,8 +73,7 @@ class Rawburst019AcquisitionDiagnosticWorkflowTests(unittest.TestCase):
             },
             "fixed_analysis": {
                 "control_rms_floor_normalized": 0.001,
-                "positive_control_offset_units": 12,
-                "positive_control_minimum_lag1_coherence": 0.8,
+                "offset12_active_consistency_minimum_lag1_coherence": 0.8,
                 "minimum_active_to_off_rms_ratio": 3.0,
             },
         }

@@ -1407,7 +1407,7 @@ passed. COM28 stayed unopened and no S3/Pico/ESP8285 endpoint was operated.
 Any follow-up schedule uses its own preregistration bound to the corrected
 runner and fresh status-only preflight; Attempt 3's files remain immutable.
 
-## Board C acquisition-content diagnostic candidate — NOT-FROZEN — 2026-12-01
+## Board C acquisition-content diagnostic — preregistration correction — 2026-12-01
 
 The next candidate is an eight-record within-Board-C diagnostic, chosen after
 review of retained data. Attempt 2's 0.1.9 centered active capture contained
@@ -1415,20 +1415,45 @@ review of retained data. Attempt 2's 0.1.9 centered active capture contained
 lag-one coherence 0.99480; Attempt 3's centered active capture was constant
 with zero AC RMS. Earlier 0.1.8 centered active captures were nonconstant.
 Different firmware/clock conditions keep this a reproducibility question, not
-a cause attribution. A separate +12 requested RX offset is used as an
-off-center dynamic-content control while Board B stays at requested TX offset
-0. The requested PLL units and sample-rate scale remain uncalibrated.
+a cause attribution. A separate +12 requested RX offset is retained as an
+exploratory secondary condition while Board B stays at requested TX offset 0.
+It is not a validated positive control: the earlier Board A / rawburst 0.1.3
+RX-offset screen reported zero active slope at requested RX +12. That older
+result does not predict Board C / 0.1.9, but it rules out presuming a positive
+response. Requested PLL units and sample-rate scale remain uncalibrated.
 
 The fixed seeded order contains two adjacent active/off pairs at each offset,
 one active-first and one off-first per offset. Board B may produce at most four
 explicit 30 ms channel-1 windows. The predeclared analysis reports signed A/B
 pair diversity, normalized complex mean, mean-removed RMS, lag-one coherence
-and phase slope. It requires both +12 active records to exceed the RMS floor,
-coherence floor and same nonzero phase-slope sign for a positive-control PASS.
-At either offset, the paired active/off RMS screen requires two valid controls
-and both ratios >=3; control-floor cases are INCONCLUSIVE. These small-sample
-rules are diagnostic screens, not significance thresholds, RF detection or
-calibrated amplitude claims.
+and phase slope. Its +12 active-record consistency screen is reported
+descriptively and does not gate either offset's paired result or the centered
+result. At each offset, the paired active/off RMS screen requires two valid
+controls and both ratios >=3; if that offset's source-off controls are below
+the registered RMS floor, that offset is **INCONCLUSIVE** while the other
+offset retains its own outcome. These small-sample rules are diagnostic
+screens, not significance thresholds, RF detection or calibrated amplitude
+claims.
+
+The first preflight-bound candidate was replaced before commit, installation
+or source events because it treated +12 as a required positive control. Its
+unchanged **NOT-RUN** plan is retained at
+[`attempt-01/preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-01/preregistration.json),
+SHA-256 `E7B138FE616ACDCFADE959A00F8CE47EA75F9FCBD43CB4C5BC092E64570EE269`.
+Replacement **NOT-RUN** plan:
+[`attempt-02/preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-02/preregistration.json),
+SHA-256 `C1F235805B440E6499DD72C989548F335E5A10E9FBDEA205C5DA46E15F13BCF2`.
+That plan was superseded before commit after a regression exposed that its
+top-level disposition let an inconclusive +12 control floor mask a centered
+pair-screen PASS. Final **NOT-RUN** plan:
+[`attempt-03/preregistration.json`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/attempt-03/preregistration.json),
+SHA-256 `D4047CB72A4C2DC7FCAA304B9688AF8E661FBD500E8C92DFB4EAFC0E7E3FB7E2`.
+It assigns each requested offset its own result. Both plans bind the same
+status-only A/B/C collection at
+[`03:46 UTC`](../evidence/physical/rawburst-0.1.9-acqdiag-20261201/preflight-20261201T034606Z/collection.json),
+which passed identity/profile and all-radio-off checks, recorded COM28 as
+unassigned/unopened, and used no capture or RF stimulus. Hosted qualification
+of the implementation and replacement plan is still required before install.
 
 The code is implemented in the [preregistration, install, runner, analyzer and
 recovery tools](../specimens/rawburst019/README.md). It is not physically

@@ -21,14 +21,14 @@ import numpy as np
 from .rawburst_replay import read_raw32
 
 RUN_ORDER_SCHEMA = "sdr8266-rawburst019-acqdiag-run-order/1"
-ANALYSIS_SCHEMA = "sdr8266-rawburst019-acqdiag-analysis/1"
+ANALYSIS_SCHEMA = "sdr8266-rawburst019-acqdiag-analysis/2"
 EXPECTED_CAPTURES = 8
 EXPECTED_SAMPLE_COUNT = 2048
 EXPECTED_RX_OFFSETS = (0, 12)
 SOURCE_MODES = {"bounded-active", "source-off"}
 CONTROL_RMS_FLOOR = 0.001
 MIN_ACTIVE_TO_OFF_RMS_RATIO = 3.0
-MIN_POSITIVE_CONTROL_COHERENCE = 0.8
+MIN_OFFSET12_ACTIVE_COHERENCE = 0.8
 
 
 def _sha256(path: Path) -> str:
@@ -231,16 +231,16 @@ def _pair_screen(offset: int, pair_results: list[dict[str, Any]]) -> dict[str, A
     }
 
 
-def _positive_control(captures: list[dict[str, Any]]) -> dict[str, Any]:
+def _offset12_active_consistency(captures: list[dict[str, Any]]) -> dict[str, Any]:
     active = [capture for capture in captures
               if capture["receiver_pll_offset_units_requested"] == 12 and
               capture["source_mode"] == "bounded-active"]
     if len(active) != 2:
-        raise ValueError("+12 positive control requires exactly two active captures")
+        raise ValueError("+12 active-content screen requires exactly two active captures")
     rms_ok = all(row["metrics"]["mean_removed_rms_normalized_code_units"] >
                  CONTROL_RMS_FLOOR for row in active)
     coherence_ok = all(row["metrics"]["lag1_coherence"] >=
-                       MIN_POSITIVE_CONTROL_COHERENCE for row in active)
+                       MIN_OFFSET12_ACTIVE_COHERENCE for row in active)
     slopes = [row["metrics"]["phase_slope_cycles_per_sample"] for row in active]
     slope_signs = [1 if slope is not None and slope > 0 else
                    -1 if slope is not None and slope < 0 else 0
@@ -252,11 +252,14 @@ def _positive_control(captures: list[dict[str, Any]]) -> dict[str, Any]:
         "active_capture_count": len(active),
         "mean_removed_rms_above_floor": rms_ok,
         "minimum_lag1_coherence": min(row["metrics"]["lag1_coherence"] for row in active),
-        "required_lag1_coherence": MIN_POSITIVE_CONTROL_COHERENCE,
+        "required_lag1_coherence": MIN_OFFSET12_ACTIVE_COHERENCE,
         "phase_slopes_cycles_per_sample": slopes,
         "phase_slope_signs_match_nonzero": slope_sign_ok,
         "result": "PASS" if passed else "FAIL",
-        "scope": "off-center dynamic-content control only; requested offset is uncalibrated",
+        "scope": (
+            "descriptive active-record consistency screen; +12 is an exploratory requested setting, "
+            "not a validated positive control, and this screen does not gate paired or centered results"
+        ),
     }
 
 
@@ -395,7 +398,7 @@ def analyze_run_order(
         offset: _pair_screen(offset, pair_results_by_offset[offset])
         for offset in EXPECTED_RX_OFFSETS
     }
-    positive_control = _positive_control(analyzed)
+    offset12_consistency = _offset12_active_consistency(analyzed)
     centered_active = [row for row in analyzed
                        if row["receiver_pll_offset_units_requested"] == 0 and
                        row["source_mode"] == "bounded-active"]
@@ -408,17 +411,15 @@ def analyze_run_order(
     else:
         centered_content = "CENTERED_ACTIVE_RECORDS_ABOVE_AC_FLOOR"
 
-    if positive_control["result"] != "PASS":
-        disposition = "OFF_CENTER_POSITIVE_CONTROL_FAIL"
-    elif any(result["result"] == "INCONCLUSIVE" for result in per_offset.values()):
-        disposition = "INCONCLUSIVE_CONTROL_RMS_FLOOR"
-    elif (per_offset[0]["result"] == "PASS" and
+    if (per_offset[0]["result"] == "PASS" and
           per_offset[12]["result"] == "PASS"):
         disposition = "BOTH_OFFSETS_CODE_AC_SCREENS_PASS"
     elif per_offset[12]["result"] == "PASS" and per_offset[0]["result"] != "PASS":
         disposition = "OFFSET_SENSITIVE_CODE_AC_RESPONSE"
     elif per_offset[0]["result"] == "PASS" and per_offset[12]["result"] != "PASS":
         disposition = "CENTERED_CODE_AC_SCREEN_ONLY_PASS"
+    elif any(result["result"] == "INCONCLUSIVE" for result in per_offset.values()):
+        disposition = "NO_CODE_AC_SCREEN_PASS_CONTROL_RMS_INCONCLUSIVE"
     else:
         disposition = "NO_CODE_AC_SCREEN_PASS"
 
@@ -438,7 +439,7 @@ def analyze_run_order(
             "source_state_validation": "PASS",
             "execution_safe_off": "PASS",
             "content_quality": "DESCRIPTIVE; no minimum diversity is folded into transport integrity",
-            "positive_control_rx_plus_12": positive_control,
+            "offset_plus_12_active_content_consistency_screen": offset12_consistency,
             "commanded_source_state_ac_rms_screen": {
                 "offset_0": per_offset[0],
                 "offset_plus_12": per_offset[12],
