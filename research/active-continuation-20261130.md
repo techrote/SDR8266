@@ -20,16 +20,23 @@ screen and four existing 0.1.9 C pairs are prior art, not new validation or an
 independent temporal replicate. ARM-only is PHY-prepared gate-off, not verified
 RF-off. Calibration remains out of scope.
 
-The [NOT-RUN preregistration](../evidence/physical/tx021-source-state-20261201/run-20261201T112020Z-E0E0BA6C361593A9/preregistration.json)
-has SHA-256 `FDE279337684F4CB2E9D7ADBA8C52DCA6F886F0D4F0D3D6FD7049910D5F92272`.
-It pins target/restore images, host sources and the 11:20 all-off preflight.
-The source batch passes the 32 focused tests and all 896 repository tests;
-compileall, staged whitespace check, plan build and plan verification pass.
-The software/plan commit and hosted CI are pending. Before physical execution,
-repeat identity/status preflight if the current preflight exceeds its 30-minute
-age limit. The runner requires explicit `--allow-bounded-active`; it stops on
-the first failed row, restores attempted B/C targets by exact application
-image readback, then requires fresh identity-bound A/B/C radio-off status.
+The final [NOT-RUN preregistration](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json)
+has SHA-256 `C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604`.
+It pins target/restore images, host code, the design note and the 11:20 all-off
+preflight. The two earlier 11:20 and 11:28 plans are unrun historical
+snapshots; their source closure predates the final aggregate-result and design
+note pinning, so use only the 11:29 plan.
+
+The implementation passes 34 focused tests and 898 repository tests;
+compileall, plan build and plan verification pass. The aggregate result now
+requires terminal runner PASS and hash-validated restoration PASS, while
+`sample_domain_disposition` remains separate. Commit `1d10d98` is pushed;
+the aggregate correction and final plan need a follow-up commit and hosted CI.
+No campaign image or capture has been run. Before physical execution, repeat
+identity/status preflight if the current preflight exceeds its 30-minute age
+limit. The runner requires explicit `--allow-bounded-active`; it stops on the
+first failed row, restores attempted B/C targets by exact application image
+readback, then requires fresh identity-bound A/B/C radio-off status.
 
 Next after this batch: execute the frozen screen, analyze separate acquisition
 integrity/source-state/q gates, record restoration, and update issue #1 and

@@ -41,6 +41,7 @@ IMPLEMENTATION_FILES = (
     "tools/run_tx021_source_attribution.py",
     "tools/analyze_tx021_source_attribution.py",
     "tools/verify_tx021_source_attribution.py",
+    "research/tx021-source-state-design-20261201.md",
     "tools/install_raw32_matched_receivers.py",
     "tools/install_rawburst019_prepare_go_receivers.py",
     "tools/prepare_raw32_preflight.py",

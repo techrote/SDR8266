@@ -139,7 +139,10 @@ def _validate_restoration_receipt(run: dict[str, Any], plan: dict[str, Any],
     return {"result": receipt["result"], "receipt_sha256": _sha256(path)}
 
 
-def _aggregate_campaign_result(sample_result: str, restoration_result: str) -> str:
+def _aggregate_campaign_result(sample_result: str, execution_result: str,
+                               restoration_result: str) -> str:
+    if execution_result != "PASS":
+        return "FAIL"
     if restoration_result == "FAIL":
         return "FAIL"
     if restoration_result == "NOT-RUN":
@@ -208,7 +211,9 @@ def analyze(run_order_path: Path, *, output_path: Path | None = None) -> dict[st
     })
     report["sample_domain_disposition"] = report["result"]
     report["result"] = _aggregate_campaign_result(
-        report["sample_domain_disposition"], restoration_validation.get("result", "FAIL"))
+        report["sample_domain_disposition"], run.get("result", "NOT-RUN"),
+        restoration_validation.get("result", "FAIL"))
+    report["research_disposition"] = report["result"]
     if output_path is None:
         output_path = ROOT / plan["outputs"]["analysis"]
     output_path = Path(output_path).resolve()
@@ -237,6 +242,10 @@ def main() -> int:
         parser.error(str(exc))
     print(json.dumps({
         "result": result["result"],
+        "sample_domain_disposition": result["sample_domain_disposition"],
+        "run_execution_result": result["run_execution_result"],
+        "restoration_result": result["restoration_result"],
+        "restoration_validation": result["restoration_validation"],
         "acquisition_integrity": result["acquisition_integrity"],
         "source_state_validation": result["source_state_validation"],
         "primary_detector": result["primary_detector"],

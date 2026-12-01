@@ -299,5 +299,22 @@ class TX021CampaignRunnerTests(unittest.TestCase):
         self.assertEqual(receipt["all_devices_radio_off_verified"], False)
 
 
+class TX021CampaignDispositionTests(unittest.TestCase):
+    def test_execution_failure_cannot_aggregate_sample_pass(self) -> None:
+        self.assertEqual(
+            analyzer._aggregate_campaign_result("PASS", "FAIL", "PASS"), "FAIL")
+        self.assertEqual(
+            analyzer._aggregate_campaign_result("INCONCLUSIVE", "FAIL", "PASS"),
+            "FAIL")
+
+    def test_incomplete_sample_domain_remains_inconclusive_after_clean_run(self) -> None:
+        self.assertEqual(
+            analyzer._aggregate_campaign_result("INCONCLUSIVE", "PASS", "PASS"),
+            "INCONCLUSIVE")
+        self.assertEqual(
+            analyzer._aggregate_campaign_result("PASS", "PASS", "NOT-RUN"),
+            "INCONCLUSIVE")
+
+
 if __name__ == "__main__":
     unittest.main()

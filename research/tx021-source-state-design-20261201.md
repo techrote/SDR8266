@@ -71,6 +71,12 @@ bytes and CRC while its control gate fails; retain its integrity metrics and
 exclude it from the primary screen. Calibrated interpretation remains
 NOT-CALIBRATED.
 
+The aggregate campaign result also requires a terminal runner PASS and a
+hash-validated restoration PASS. The machine report preserves
+`sample_domain_disposition` separately, so an execution or restoration failure
+cannot hide a valid q decision or turn an incomplete screen into a scientific
+counterexample.
+
 An independent standard-library RAW32 oracle recomputes payload SHA-256, CRC-32
 and q from little-endian 32-bit words using explicit signed-10 extraction and
 `math.fsum`. The NumPy decoder and independent result must agree within the

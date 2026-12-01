@@ -451,9 +451,9 @@ class TX021AnalysisTests(unittest.TestCase):
             _validate_current_identity_mapping(run, plan, PLAN_SHA)
 
     def test_restoration_failure_forces_campaign_failure_without_rewriting_detector_result(self) -> None:
-        self.assertEqual(_aggregate_campaign_result("INCONCLUSIVE", "FAIL"), "FAIL")
-        self.assertEqual(_aggregate_campaign_result("PASS", "NOT-RUN"), "INCONCLUSIVE")
-        self.assertEqual(_aggregate_campaign_result("FAIL", "PASS"), "FAIL")
+        self.assertEqual(_aggregate_campaign_result("INCONCLUSIVE", "PASS", "FAIL"), "FAIL")
+        self.assertEqual(_aggregate_campaign_result("PASS", "PASS", "NOT-RUN"), "INCONCLUSIVE")
+        self.assertEqual(_aggregate_campaign_result("FAIL", "PASS", "PASS"), "FAIL")
 
 
 if __name__ == "__main__":
