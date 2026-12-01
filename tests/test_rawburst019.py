@@ -352,10 +352,18 @@ class Rawburst019Tests(unittest.TestCase):
                          if command == b"INIT 1 0\n"]
         prepare_commands = [i for i, command in enumerate(receiver.commands)
                             if command.startswith(b"RAW32 PREPARE ")]
-        self.assertEqual(len(init_commands), 2)
-        self.assertEqual(len(prepare_commands), 2)
-        self.assertTrue(all(init < prepare for init, prepare
-                            in zip(init_commands, prepare_commands)))
+        go_commands = [i for i, command in enumerate(receiver.commands)
+                       if command.startswith(b"RAW32 GO ")]
+        off_commands = [i for i, command in enumerate(receiver.commands)
+                        if command == b"OFF\n"]
+        self.assertEqual((len(init_commands), len(prepare_commands),
+                          len(go_commands), len(off_commands)), (2, 2, 2, 2))
+        self.assertLess(init_commands[0], prepare_commands[0])
+        self.assertLess(prepare_commands[0], go_commands[0])
+        self.assertLess(go_commands[0], off_commands[0])
+        self.assertLess(off_commands[0], init_commands[1])
+        self.assertLess(init_commands[1], prepare_commands[1])
+        self.assertLess(prepare_commands[1], go_commands[1])
         self.assertTrue(result["receiver_init_before_wrong_nonce_probe"][
             "radio_rx_idle_verified"])
         self.assertTrue(result["receiver_init_before_expired_probe"][
