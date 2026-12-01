@@ -1,19 +1,54 @@
-# Active continuation — SDR8266 — updated 2026-12-01 23:15 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 23:43 UTC
 
-## Current implementation batch — UART SYNC diagnostic (built; physical NOT-RUN)
+## Current implementation batch — UART SYNC diagnostic (first physical attempt stopped; restored)
 
 The radio-free serial diagnostic firmware, balanced schedule, executor,
 restoration path and independent analyzer are implemented. Target builds for
-115200 and 460800 baud passed. After fixing Windows line-ending-sensitive
-receipt hashes, the full repository suite passes **1,104 tests in 113.093 s**;
-focused preregistration, analysis and runner tests pass 19/19. Commit `5fc9cd3`
-is pushed and all 12 push/PR hosted jobs pass. The full identity/profile/off
-preflight passed on 2026-12-01 23:12:10 UTC. Its matching-identity map remains
-A/COM21, B/COM24, C/COM12; COM28 was unmatched and unopened. Board A is
-RAWBURST 0.1.3 / 80 MHz / 115200, Board B TX 0.1.18 / 80 MHz / 115200, and
-Board C RAWBURST 0.1.5 / 160 MHz / 460800; each is centered/stopped with radio
-off. The exact 54-cell successor plan is frozen below but remains NOT-RUN. No
-diagnostic image has been flashed.
+115200 and 460800 baud passed. The line-ending fix passed the prior
+**1,104-test** full suite and 19/19 focused tests. The new bounded INFO retry
+and two startup-race regressions pass the post-fix full suite (**1,106 tests in
+122.430 s**) and focused runner suite (6/6); compileall and diff checks pass.
+`5fc9cd3` is
+the qualified implementation head; its push and PR workflows passed all 12
+hosted jobs. Plan/preflight evidence is committed as `a445bf3`, also passing
+all six exact-head push/PR workflow runs (12 jobs). The image hashes are
+115200 `21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E` and
+460800 `C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C`;
+the source hash is
+`5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`.
+
+The fresh preflight at 2026-12-01 23:12:10 UTC fingerprint-matched A/COM21,
+B/COM24, C/COM12; COM28 was unmatched and unopened. A was RAWBURST 0.1.3 /
+80 MHz / 115200, B was stopped TX 0.1.18 / 80 MHz / 115200, and C was RAWBURST
+0.1.5 / 160 MHz / 460800. All expected centered/stopped radio-off checks
+passed. The immutable 54-cell plan SHA-256 is
+`29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
+`1108897813`.
+
+Its physical execution at 23:27:48–23:29:44 UTC stopped at the first
+installation handshake, Board A / 115200. The serial-only image flashed and
+read back at the frozen hash; the host then timed out waiting for `INFO` and
+logged garbled boot output. **Zero schedule cells** ran. The independent
+analysis is `INCOMPLETE`; acquisition integrity is `INCONCLUSIVE`, while the
+serialization and diagnostic-clock-map gates are `NOT-RUN`. There was no
+capture, TX command, or RF stimulus. The likely defect is that
+`_query_info`'s intended three-probe loop does not catch `_read_line`'s first
+timeout. Garbled output is consistent with ROM boot text at a different baud,
+but the raw bytes were not retained, so that reset hypothesis is not proven.
+
+Restoration is **PASS**. Board A's exact RAWBURST 0.1.3 image hash
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE` was
+reflashed and read back. B/C were not flashed and exact pre-run images were
+read back; all three final original-profile radio-off checks and fresh
+postflight passed. The run, installation, independent analysis, restoration
+and postflight receipts are in
+[`run-20261201T2312Z`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/).
+Do not edit or rerun this frozen plan. A host-only retry now catches bounded
+INFO timeouts, records each probe outcome, and adds a fixed 100 ms retry delay.
+Fake-serial tests cover boot noise/first-command loss followed by recovery and
+permanent timeout after three probes; the focused runner suite passes 6/6.
+After exact-head CI, the next attempt requires a fresh status-only preflight
+and a new immutable plan.
 
 The fixed schedule contains 54 board/baud/length/block cells and 324
 `SYNC` exchanges. Three blocks randomize 9/41/73-byte responses within each
@@ -28,51 +63,13 @@ inside that experiment's own instrumented session.
 Target image SHA-256: 115200 `21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E`;
 460800 `C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C`.
 The source SHA-256 is `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`.
-The source has no Wi-Fi, PHY, RX, or TX APIs. Commit `bc54d31` passed all 12
-hosted checks. A fresh status-only A/B/C preflight then passed at 22:37:05 UTC:
-A/COM21 RAWBURST 0.1.3 centered/off, B/COM24 TX 0.1.18 stopped/off, and C/COM12
-RAWBURST 0.1.5 centered/off. COM28 was unmatched and left unopened. Its
-[collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/collection.json)
-was within the ten-minute freeze window when attempted, but is now stale. The
-first plan-freeze attempt failed before creating a plan or opening a port
-because the preregistration consumer expected
-integer `cpu_hz=80000000`, while the passing build receipt records
-`"cpu_hz":"80000000L"`. Exact error and mechanism are in the
-[freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json).
-The preregistration checks exact CPU/flash settings, source/config/environment
-bindings, deterministic image paths and duplicate receipt metadata; the live
-runner reapplies the complete receipt check against the frozen artifact record.
-Commit `4f13699` pushed successfully, but its hosted Windows host job failed
-three test errors in 1,103 tests; the ESP8266 firmware build passed. The exact
-[failure receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
-links both push and PR runs. The independent audit confirmed that Windows
-`core.autocrlf` converted the unannotated C++/PlatformIO files from LF to CRLF,
-changing their raw hashes. The Git blobs and build receipts agree. The
-uncommitted correction normalizes UTF-8 text hashes to LF in the builder,
-preregistration and runner; 19 focused preregistration, analysis and runner
-tests pass, including simulated LF/CRLF inputs. The full local suite passes
-1,104/1,104. The fix is committed as `5fc9cd3`; its push and PR runs each passed
-all three workflow sets: [push main](https://github.com/techrote/SDR8266/actions/runs/46766188467),
-[push RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46766188548),
-[push PREPARE-GO](https://github.com/techrote/SDR8266/actions/runs/46766188495),
-[PR main](https://github.com/techrote/SDR8266/actions/runs/46766199559),
-[PR RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46766199544),
-and [PR PREPARE-GO](https://github.com/techrote/SDR8266/actions/runs/46766199573).
-
-The new plan
-[`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
-has SHA-256 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`,
-schedule seed `1108897813`, and all 54 planned cells. Read-only live plan
-validation passed; its status-only preflight was 10.7 seconds old at freeze.
-The exact preflight collection is
-[`collection.json`](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2311Z/collection.json).
-The plan remains NOT-RUN. No diagnostic image has been installed, no capture
-started, and no RF stimulus occurred. Commit the preflight and plan, require
-exact-head hosted qualification, then execute if the frozen preflight is still
-within its 30-minute run limit. The runner restores exact original application
-images and verifies fresh original-profile radio-off state, including a
-postflight collection. PR #16 remains OPEN / Draft/HOLD. The Pico remains
-unused and its cable is free; no S3 endpoint is in scope.
+The target source has no Wi-Fi, PHY, RX, or TX APIs. Earlier plan-freeze and
+Windows hash failures remain preserved in the
+[freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json)
+and [hosted failure receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json).
+The current physical status, frozen plan, and restoration are summarized at
+the top of this continuation. PR #16 remains OPEN / Draft/HOLD; do not merge.
+The Pico is unused and its cable is free; no S3 endpoint is in scope.
 
 The saved source-off BANK32 bank was independently reanalyzed with the fixed
 whole-bank TX021 metric: `q=0.01070014355197763`, below 0.16, with an explicit
@@ -99,10 +96,10 @@ diagnostic-image map gates pass, consider one matched high-baud instrument
 build with its own in-session clock map before row-timing work; the SYNC map
 cannot survive restoration or qualify that later experiment.
 
-Next executable step: commit and push the frozen plan/preflight, require
-exact-head CI success, then run the no-RF session while the preflight is still
-fresh. After the measured result and exact restoration, update issue #1 and
-Draft/HOLD PR #16. No merge.
+Next executable step: complete and qualify the host retry fix, obtain a fresh
+preflight, freeze and run a successor plan, then analyze its result and exact
+restoration. Update issue #1 and Draft/HOLD PR #16 after that evidence-bearing
+batch. No merge.
 
 ## Superseded physical batch — row-timed source screen, first attempt — 2026-12-01 21:34 UTC
 

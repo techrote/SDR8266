@@ -46,7 +46,7 @@ records the run and confirmed mechanism. Commit `5fc9cd3` normalizes UTF-8 text
 hashes to LF in the builder, preregistration and runner; 19 focused tests and
 the 1,104-test local suite pass, and all 12 push/PR hosted jobs passed.
 
-## UART SYNC diagnostic — **TARGET-BUILD / PHYSICAL NOT-RUN** — 2026-12-01
+## UART SYNC diagnostic — **TARGET-BUILD / first physical attempt STOPPED_FIRST_FAILURE / restored** — 2026-12-01
 
 Two matched 80 MHz serial-only ESP8266 images build and pass image validation:
 [115200 receipt](../evidence/build/uart-sync-diagnostic-0.1.0-115200.json) and
@@ -58,19 +58,41 @@ exact-image recovery path are implemented. The expected 8N1 response slopes,
 the [active continuation](../research/active-continuation-20261130.md). Its
 diagnostic-image clock maps do not qualify another firmware session after a
 reset. The full local suite passes 1,104 tests; both target builds and focused
-diagnostic, receipt-provenance and runner tests pass. Exact-head commit
+diagnostic, receipt-provenance and runner tests passed. Exact-head commit
 `5fc9cd3` passed all 12 push/PR hosted jobs. A fresh status-only preflight
 passed at 23:12:10 UTC: fingerprint-matched A/COM21 RAWBURST 0.1.3, B/COM24
 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 were centered/stopped and radio-
-off; COM28 was unmatched and unopened. The 54-cell plan is frozen
-`NOT-RUN`, SHA-256
+off; COM28 was unmatched and unopened. Plan SHA-256 is
 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
-`1108897813`. No diagnostic image has been flashed. Commit and push its
-preflight/plan evidence, require exact-head hosted qualification, then execute
-only while the frozen preflight remains within its 30-minute limit. If it
-expires, preserve this plan as `NOT-RUN` and freeze a separate plan from a new
-preflight. Run/restoration receipts and the independent analysis remain
-pending. The Pico is unused and its cable is free; no S3 endpoint is in scope.
+`1108897813`. The frozen plan is immutable; its exact-head evidence commit
+`a445bf3` passed all six push/PR workflow runs (12 jobs).
+
+The first execution stopped at Board A / 115200 before any scheduled exchange.
+Its serial-only image flash/readback passed, then the host timed out waiting
+for `INFO` while skipping garbled non-ASCII boot output. The
+[run receipt](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/run.json)
+records zero cells, `capture_started=false`, `target_tx_commands_sent=false`,
+and `rf_stimulus_used=false`. Independent analysis is
+[`INCOMPLETE`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/analysis.json);
+acquisition integrity is `INCONCLUSIVE`, and serialization and clock-map gates
+are `NOT-RUN`. A host retry gap is the leading defect: `_query_info` has a
+three-probe loop, but the first `_read_line` timeout escapes. The boot-output
+interpretation is plausible but not proven because raw bytes were not retained.
+
+Restoration is **PASS**: Board A's exact RAWBURST 0.1.3 image was reflashed and
+read back at its pinned SHA-256; Boards B and C were not flashed and their
+original image readbacks passed. All three final original-profile radio-off
+checks and the fresh postflight passed. See the
+[installation](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/installation.json),
+[restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/restoration.json),
+and [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/postflight/collection.json).
+The host retry fix and fake-serial regression are implemented locally; the
+focused runner tests pass 6/6; the post-fix full suite passes **1,106 tests in
+122.430 s**, and compileall and diff checks pass. The next attempt still
+requires exact-head hosted qualification, a fresh status-only preflight, and a
+separate new plan.
+Do not edit or reuse this stopped plan. The Pico is unused and its cable is
+free; no S3 endpoint is in scope.
 
 ## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 

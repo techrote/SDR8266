@@ -50,6 +50,38 @@ class _FakeSerial:
         return data
 
 
+class _StartupRaceFakeSerial(_FakeSerial):
+    def __init__(self, baud: int, clock: list[float],
+                 respond_on_attempt: int | None) -> None:
+        super().__init__(baud)
+        self.clock = clock
+        self.respond_on_attempt = respond_on_attempt
+        self.info_attempts = 0
+
+    def write(self, data: bytes) -> int:
+        if data != b"INFO?\n":
+            return super().write(data)
+        self.commands.append(data)
+        self.info_attempts += 1
+        if self.info_attempts == self.respond_on_attempt:
+            self.lines.append(
+                f"INFO SYNC-DIAG-0.1.0 baud={self.baud} reply_bytes=9 "
+                "radio=framework-boot-off-no-readback\n".encode("ascii"))
+        else:
+            # Model garbled ESP8266 ROM output after port-open reset, with the
+            # first command lost before the application is ready.
+            self.lines.append(b"\x00\xffROM boot noise\n")
+        return len(data)
+
+    def readline(self) -> bytes:
+        if self.lines:
+            return self.lines.pop(0)
+        # Advance a patched monotonic clock to the INFO timeout without making
+        # the regression test wait for real wall-clock time.
+        self.clock[0] += 2.1
+        return b""
+
+
 class UartSyncDiagnosticRunnerTests(unittest.TestCase):
     def test_live_target_recheck_rejects_frozen_artifact_tampering(self) -> None:
         artifact = runner._validated_target(
@@ -71,6 +103,40 @@ class UartSyncDiagnosticRunnerTests(unittest.TestCase):
         self.assertEqual(serial.commands, [b"INFO?\n", b"LEN 41\n", b"SYNC\n"])
         self.assertFalse(any(b"TX START" in command or b"TX ARM" in command
                              for command in serial.commands))
+
+    def test_info_query_retries_after_boot_noise_and_first_command_loss(self) -> None:
+        clock = [0.0]
+        serial = _StartupRaceFakeSerial(115200, clock, respond_on_attempt=2)
+        outcomes: list[dict] = []
+        with (mock.patch.object(runner.time, "monotonic",
+                                side_effect=lambda: clock[0]),
+              mock.patch.object(runner.time, "sleep") as sleep):
+            info = runner._query_info(serial, 115200, outcomes)
+
+        self.assertEqual(info["baud"], "115200")
+        self.assertEqual(serial.commands, [b"INFO?\n", b"INFO?\n"])
+        self.assertEqual([item["result"] for item in outcomes], ["TIMEOUT", "PASS"])
+        self.assertIn("ROM boot noise", outcomes[0]["error"])
+        self.assertEqual(outcomes[1]["attempt"], 2)
+        sleep.assert_called_once_with(runner.INFO_QUERY_RETRY_BACKOFF_S)
+
+    def test_info_query_stops_after_fixed_attempt_bound_on_permanent_timeout(self) -> None:
+        clock = [0.0]
+        serial = _StartupRaceFakeSerial(115200, clock, respond_on_attempt=None)
+        outcomes: list[dict] = []
+        with (mock.patch.object(runner.time, "monotonic",
+                                side_effect=lambda: clock[0]),
+              mock.patch.object(runner.time, "sleep") as sleep):
+            with self.assertRaisesRegex(TimeoutError, "after 3 attempts"):
+                runner._query_info(serial, 115200, outcomes)
+
+        self.assertEqual(serial.commands, [b"INFO?\n"] * runner.INFO_QUERY_MAX_ATTEMPTS)
+        self.assertEqual(len(outcomes), runner.INFO_QUERY_MAX_ATTEMPTS)
+        self.assertEqual([item["result"] for item in outcomes],
+                         ["TIMEOUT"] * runner.INFO_QUERY_MAX_ATTEMPTS)
+        self.assertEqual(sleep.call_count, runner.INFO_QUERY_MAX_ATTEMPTS - 1)
+        self.assertTrue(all(item["attempt"] == index
+                            for index, item in enumerate(outcomes, start=1)))
 
     def test_identity_resolution_leaves_unmatched_candidate_unopened(self) -> None:
         identities = {board: f"{board}" * 64 for board in "ABC"}

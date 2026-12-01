@@ -103,7 +103,7 @@ This one post-hoc source-off bank is a descriptive baseline only; it is neither
 a replicated control nor source-association evidence. Its 32 64-word q values
 are descriptive and are not compared against 0.16.
 
-## Follow-up timing diagnostic — plan frozen, physical NOT-RUN — 2026-12-01 23:15 UTC
+## Follow-up timing diagnostic — first execution stopped, restored — updated 2026-12-01 23:43 UTC
 
 The dedicated ESP8266 serial-only SYNC diagnostic and host tooling are now
 implemented; the firmware has no Wi-Fi, PHY, capture, or transmitter APIs.
@@ -149,17 +149,48 @@ target images remain bound to their validated build receipts.
 The immutable 54-cell plan
 [`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
 has SHA-256 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`
-and seed `1108897813`. It is `NOT-RUN`; no diagnostic image was flashed and no
-capture or RF stimulus occurred. Its fresh 23:12:10 UTC status-only preflight
-fingerprint-matched A/COM21 RAWBURST 0.1.3, B/COM24 stopped TX 0.1.18, and
-C/COM12 RAWBURST 0.1.5; all three were centered/stopped and radio-off, while
-unmatched COM28 was left unopened. See the
-[preflight collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2311Z/collection.json).
-The next step is to commit/push this plan and preflight, require exact-head
-hosted qualification, then execute while the frozen preflight remains within
-its 30-minute limit. If it expires, preserve this plan as `NOT-RUN` and freeze
-a new plan from a new status-only preflight. The Pico remains unused and its
-cable is free; no S3 endpoint is in scope.
+and seed `1108897813`. Its separate physical execution began at 23:27:48 UTC and
+stopped at the first handshake on Board A / 115200 before any schedule cell.
+The target image flashed and read back at the planned SHA-256, but the host
+timed out waiting for `INFO` while skipping garbled non-ASCII serial output.
+The exact run receipt records zero cells, no capture, no target TX command and
+no RF stimulus. Its independent analysis is `INCOMPLETE`; acquisition
+integrity is `INCONCLUSIVE`; serialization and diagnostic clock-map gates are
+`NOT-RUN`.
+
+The [installation receipt](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/installation.json),
+[run receipt](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/run.json),
+[offline analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/analysis.json),
+[restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/restoration.json),
+and [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/postflight/collection.json)
+are retained under the same evidence directory. Restoration passed at
+23:29:44 UTC: Board A's exact RAWBURST 0.1.3 image was reflashed and read back
+at `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`; B/C
+were never flashed and their exact original images were read back at
+`B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C` and
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`. All
+three final original-profile radio-off checks and fresh postflight passed.
+
+The board identities and target image/build receipt agree with the frozen
+preflight and artifact records. Source and PlatformIO settings use 115200 baud
+for Board A's target image. The observed skipped text is garbled at the
+application baud and is consistent with ESP8266 ROM boot output, but raw bytes
+were not retained, so a port-open reset is a hypothesis rather than a finding.
+The concrete host defect is that `_query_info`'s three-attempt loop does not
+catch the `TimeoutError` raised by its first `_read_line`; therefore a missed
+first probe stops before retry. A read-only audit found the existing
+`serialbench._read_info` already handles CH340 startup delay with bounded
+retries, though the SYNC command protocol needs its own regression. The
+host-only retry repair is implemented: `_query_info` now records timeout and
+protocol outcomes, retries at most three times with a fixed 100 ms backoff,
+and fails after the attempt bound. Fake-serial regressions cover boot noise
+and a lost first command followed by success, plus permanent timeout; the
+focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests in
+122.430 s**, and compileall and diff checks pass. This fix does not prove the
+reset hypothesis.
+Do not mutate or rerun this plan. A successor needs exact-head hosted
+qualification, a new status-only preflight and a new immutable plan. No Pico
+or S3 endpoint was used; the Pico cable remains free.
 
 Source SHA-256 is
 `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`. The
@@ -191,9 +222,9 @@ and the preflight collection hash. A successor validator now checks the exact
 serialized CPU/flash/build settings plus source, configuration and environment
 identity, with regression tests for both valid receipts and mismatched fields.
 Commit `5fc9cd3` subsequently passed the 1,104-test local suite, focused
-19-test suite, and all 12 hosted push/PR jobs. A new status-only preflight then
-passed and the successor 54-cell plan was frozen; its physical result is
-pending in the section above.
+19-test suite, and all 12 hosted push/PR jobs. Commit `a445bf3` later recorded
+the fresh status-only preflight and frozen successor plan; its first execution
+is described in the current section above.
 
 ## Hosted Windows hash failure — 2026-12-01 22:56 UTC
 

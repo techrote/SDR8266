@@ -31,6 +31,9 @@ from sdr8266.serialbench import (  # noqa: E402
 )
 from sdr8266.txcontrol import operate_tx_fixture  # noqa: E402
 
+INFO_QUERY_MAX_ATTEMPTS = 3
+INFO_QUERY_RETRY_BACKOFF_S = 0.1
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -157,22 +160,64 @@ def _validate_reply(reply: bytes, reply_bytes: int) -> None:
         raise ValueError("SYNC deterministic padding failed")
 
 
-def _query_info(ser: Any, baud: int) -> dict[str, str]:
-    for _attempt in range(3):
+def _query_info(ser: Any, baud: int,
+                attempt_outcomes: list[dict[str, Any]] | None = None) -> dict[str, str]:
+    outcomes = attempt_outcomes if attempt_outcomes is not None else []
+    last_timeout: TimeoutError | None = None
+    for attempt_number in range(1, INFO_QUERY_MAX_ATTEMPTS + 1):
         ser.reset_input_buffer()
         _write_line(ser, b"INFO?\n")
-        line = _read_line(ser, 2.0, "INFO ")
+        try:
+            line = _read_line(ser, 2.0, "INFO ")
+        except TimeoutError as exc:
+            last_timeout = exc
+            outcomes.append({
+                "attempt": attempt_number,
+                "result": "TIMEOUT",
+                "error": str(exc)[:1000],
+            })
+            if attempt_number < INFO_QUERY_MAX_ATTEMPTS:
+                time.sleep(INFO_QUERY_RETRY_BACKOFF_S)
+            continue
+        last_timeout = None
         parts = line.split(maxsplit=2)
         if len(parts) != 3 or parts[0] != "INFO" or parts[1] != "SYNC-DIAG-0.1.0":
+            outcomes.append({
+                "attempt": attempt_number,
+                "result": "IDENTITY-MISMATCH",
+                "response": line[:200],
+            })
+            if attempt_number < INFO_QUERY_MAX_ATTEMPTS:
+                time.sleep(INFO_QUERY_RETRY_BACKOFF_S)
             continue
         fields = _parse_fields(parts[2], "")
         expected_keys = {"baud", "reply_bytes", "radio"}
         if set(fields) != expected_keys:
+            outcomes.append({
+                "attempt": attempt_number,
+                "result": "PROTOCOL-ERROR",
+                "response": line[:200],
+                "error": "diagnostic INFO fields differ from the frozen protocol",
+            })
             raise ValueError("diagnostic INFO fields differ from the frozen protocol")
         if (fields["baud"] != str(baud) or fields["radio"] !=
                 "framework-boot-off-no-readback"):
+            outcomes.append({
+                "attempt": attempt_number,
+                "result": "PROFILE-MISMATCH",
+                "response": line[:200],
+            })
             raise RuntimeError("diagnostic INFO profile/boot scope mismatch")
+        outcomes.append({
+            "attempt": attempt_number,
+            "result": "PASS",
+            "response": line[:200],
+        })
         return fields
+    if last_timeout is not None:
+        raise TimeoutError(
+            f"no diagnostic INFO response after {INFO_QUERY_MAX_ATTEMPTS} attempts; "
+            f"last attempt: {last_timeout}") from last_timeout
     raise RuntimeError("diagnostic firmware identity did not match the frozen image")
 
 
@@ -405,8 +450,9 @@ def _check_plan(plan_path: Path, *, live: bool) -> tuple[dict[str, Any], str]:
     return plan, plan_sha
 
 
-def _sync_target_status(ser: Any, baud: int) -> dict[str, str]:
-    info = _query_info(ser, baud)
+def _sync_target_status(ser: Any, baud: int,
+                        attempt_outcomes: list[dict[str, Any]] | None = None) -> dict[str, str]:
+    info = _query_info(ser, baud, attempt_outcomes)
     reply_bytes = int(info["reply_bytes"])
     if reply_bytes not in method.REPLY_LENGTHS:
         raise RuntimeError("diagnostic firmware reports an unregistered SYNC reply length")
@@ -623,7 +669,22 @@ def run_plan(plan_path: Path) -> dict[str, Any]:
                 _write_json_atomic(installation_path, installation)
 
                 with _connect(ports[board], baud, timeout=0.2) as ser:
-                    info = _sync_target_status(ser, baud)
+                    info_attempts: list[dict[str, Any]] = []
+                    try:
+                        info = _sync_target_status(ser, baud, info_attempts)
+                    except BaseException as exc:
+                        attempt["target_info_attempts"] = info_attempts
+                        attempt["target_info_result"] = "FAIL"
+                        attempt["target_info_failure"] = {
+                            "type": type(exc).__name__, "message": str(exc)[:1000],
+                        }
+                        try:
+                            _write_json_atomic(installation_path, installation)
+                        except BaseException as receipt_exc:
+                            attempt["target_info_attempt_checkpoint_error"] = (
+                                f"{type(receipt_exc).__name__}: {receipt_exc}"[:500])
+                        raise
+                    attempt["target_info_attempts"] = info_attempts
                     attempt["target_info"] = info
                     attempt["target_firmware_scope"] = (
                         "serial-only application; source has no RF/TX APIs; framework boot off is not a readback")

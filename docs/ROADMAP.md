@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:15 UTC
+## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:43 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
 runner, exact-image restoration/recovery path, and independent analyzer are
@@ -24,22 +24,47 @@ source/RX experiment must map clocks in that experiment's instrumented session.
 The target has no Wi-Fi, PHY, RX, or TX APIs, and the run uses no capture or RF
 stimulus.
 
-The exact plan
+The exact 54-cell plan
 [`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
-is frozen `NOT-RUN`, SHA-256
+was frozen at SHA-256
 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
-`1108897813`. It binds the 54 cells, implementation/artifact hashes, and a
-status-only preflight. At 23:15 UTC that A/B/C check was about three minutes
-old and within the 30-minute run limit. The saved fingerprints identified
-A/COM21 as RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 as stopped TX 0.1.18 /
-80 MHz / 115200, and C/COM12 as RAWBURST 0.1.5 / 160 MHz / 460800; all three
-were centered/stopped and radio-off. COM28 was unmatched and left unopened.
-See the
-[preflight collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2311Z/collection.json).
-No diagnostic image has been flashed. Commit and push the plan/preflight,
-require exact-head hosted qualification, then run only while its frozen
-preflight remains within the 30-minute limit. If it expires, retain the plan
-as `NOT-RUN`, obtain a fresh preflight and freeze a separate plan.
+`1108897813`, and remains immutable. Its exact-head plan/evidence commit
+`a445bf3` passed all six push/PR workflow runs (12 jobs).
+
+The first physical execution at 23:27–23:29 UTC stopped at Board A / 115200
+before any scheduled exchange. The diagnostic image flashed and read back at
+the frozen hash, but the host timed out waiting for its `INFO` line while
+skipping non-ASCII boot output. The
+[execution receipt](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/run.json)
+records zero cells, no capture, no TX command, and no RF stimulus. Independent
+analysis is `INCOMPLETE`, acquisition integrity is `INCONCLUSIVE`, and the
+serialization and clock-map gates are `NOT-RUN`.
+
+The likely defect is the host startup handshake: `_query_info` intends three
+probes, but the first `_read_line` timeout escapes instead of retrying. The
+garbled line is consistent with ESP8266 ROM boot output sampled at a different
+baud, but the exact raw bytes were not retained and this reset hypothesis is
+not proven. Firmware source, PlatformIO baud macro, frozen artifact and
+flash/readback hashes agree. The code fix is host-only; this physical plan
+must not be reused or edited.
+
+Restoration and closeout passed at 23:29:44 UTC. Board A's exact original
+RAWBURST 0.1.3 application was reflashed and read back at its pinned hash;
+Boards B/C were not flashed and their exact pre-run image hashes had passed.
+All three final original-profile radio-off checks and the fresh all-board
+postflight passed. Receipts: [installation](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/installation.json),
+[restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/restoration.json),
+[postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/postflight/collection.json),
+and [offline analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/analysis.json).
+
+The host-only INFO startup retry is implemented locally: it catches a bounded
+INFO timeout, records each probe outcome, and waits a fixed 100 ms between at
+most three probes. Fake-serial tests cover boot noise plus first-command loss
+followed by recovery, and permanent timeout after the fixed attempt bound; the
+focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests in
+122.430 s**, and compileall and diff checks pass. Next commit and push the
+repair, require exact-head CI, obtain a fresh status-only preflight, and freeze
+a new plan before another physical attempt.
 
 The validator correction handles the literal `"80000000L"` CPU setting and
 checks exact CPU/flash values, source/config/environment, deterministic target
@@ -67,9 +92,9 @@ RF-off. This is whole-bank transfer evidence only, not row-to-RF alignment.
 The prior failed clock-map gate is not reused to block this experiment, and the
 known 115200 timing path is not repeated unchanged.
 
-Update issue #1 and Draft/HOLD PR #16 after the physical result and restoration.
-No merge. The Pico is not in use and its cable is free; no S3 endpoint is in
-scope.
+Update issue #1 and Draft/HOLD PR #16 after a completed qualified successor
+batch. No merge. The Pico is not in use and its cable is free; no S3 endpoint
+is in scope.
 
 ## Closed row-timed attempt — 2026-12-01 21:34 UTC (historical)
 
