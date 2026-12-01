@@ -33,6 +33,17 @@ records runtime agreement with `tx021_reference.analyze_raw32_bytes`. This is
 one post-hoc descriptive bank, not source-association evidence. Its row q values
 remain descriptive and are not thresholded.
 
+The first UART SYNC plan-freeze precheck then failed before plan creation or
+serial-port access because the preregistration validator expected integer
+`cpu_hz=80000000`, while the build receipt stores the PlatformIO literal
+`"80000000L"`. The exact error, attempt head and preflight digest are preserved
+in the [freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json).
+The validator fix checks exact CPU/flash settings, source/config/environment,
+deterministic image paths and duplicate build metadata; the live runner repeats
+the full artifact check against its frozen record. The regression suite and
+full local suite pass 18/18 focused and 1,103 total tests; exact-head CI and a
+new status-only preflight are still required before physical execution.
+
 ## UART SYNC diagnostic — **TARGET-BUILD / PHYSICAL NOT-RUN** — 2026-12-01
 
 Two matched 80 MHz serial-only ESP8266 images build and pass image validation:
@@ -45,9 +56,9 @@ flashed. The expected 8N1 response slopes, ±20% tolerance, and per-board and
 combined software-clock budgets are fixed in the
 [active continuation](../research/active-continuation-20261130.md). Its
 diagnostic-image clock maps do not qualify another firmware session after a
-reset. The full local suite passes 1,098 tests; both target builds and focused
-diagnostic/provenance/recovery tests pass. Physical execution awaits exact-head
-hosted qualification and fresh board identity/status preflight.
+reset. The full local suite passes 1,103 tests; both target builds and focused
+diagnostic, receipt-provenance and runner tests pass. Physical execution awaits
+exact-head hosted qualification and fresh board identity/status preflight.
 
 ## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 

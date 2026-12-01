@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active implementation — UART SYNC transport diagnostic — 2026-12-01 22:26 UTC
+## Active implementation — UART SYNC transport diagnostic — 2026-12-01 22:50 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
 runner, exact-image restoration/recovery path, and independent analyzer are
@@ -25,6 +25,18 @@ firmware session. The SYNC target has no Wi-Fi, PHY, RX, or TX APIs and uses no
 capture or RF stimulus. Physical execution remains **NOT-RUN** pending
 exact-head hosted qualification and fresh identity/status preflight.
 
+Commit `bc54d31` has now passed all 12 hosted checks. A fresh status-only
+preflight passed at 22:37:05 UTC and mapped the saved fingerprints to A/COM21,
+B/COM24 and C/COM12; all expected profiles were centered/stopped as applicable
+and radio-off. COM28 was unmatched and left unopened. Plan freeze then failed
+before writing a plan or opening a device: the validator expected integer
+`cpu_hz=80000000`, while the build receipt correctly records the PlatformIO
+literal as `"80000000L"`. The
+[failed freeze receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json)
+preserves the exact error. Validator correction and focused regressions are
+implemented; the corrected head needs local full-suite and exact-head hosted
+qualification plus a new status-only preflight before freezing or running.
+
 The saved source-off 32×64 bank was independently reanalyzed using the fixed
 TX021 full-bank q metric. The new derived receipt reports q=
 `0.01070014355197763` (at or below 0.16), with an explicit PASS against the
@@ -45,17 +57,27 @@ window do not provide shared-clock or row-edge alignment. Stop at the first
 identity/protocol/integrity/timing/stop/off failure, do not replace captures,
 restore exact A/B/C applications, and verify all-board radio-off. Eight active
 events cap total commanded gate-on time at 320 ms. Do not classify 64-word rows
-at 0.16.
+at 0.16. If the SYNC 460800 slope and diagnostic-image clock-map gates pass,
+consider a matched high-baud instrument build with a new in-session clock map
+before row-timing work; the SYNC map cannot qualify a later session after
+restoration. The sparse-bank q transfer screen remains the default
+timing-independent successor, and the known 115200 timing path should not be
+repeated unchanged.
 
-Verification: **1,098 unittest tests passed in 92.200 s**; focused diagnostic,
-provenance, restoration, and bank-q tests passed 24/24; both target images
-built, `compileall`, CLI help, and `git diff --check` passed. No diagnostic
-firmware has been flashed. See the [active continuation](../research/active-continuation-20261130.md),
+Verification: **1,103 unittest tests passed in 99.959 s**; focused
+preregistration, analysis and runner tests passed 18/18. Both target images
+remain bound to their validated receipts. No diagnostic firmware has been
+flashed. See the [active continuation](../research/active-continuation-20261130.md),
 [pulse-envelope run report](../research/raw32-pulse-envelope-run-20261201.md),
 and [derived bank-q receipt](../evidence/derived/raw32-pulse-envelope-bank-q-recheck-20261201.json).
-Next: exact-head CI, fresh A/B/C preflight, freeze, and run the no-RF timing
-diagnostic; update issue #1 and Draft/HOLD PR #16 after the evidence-bearing
-physical result. No merge.
+The preregistration correction now checks exact serialized CPU/flash settings,
+source/config/environment, deterministic target paths and duplicate receipt
+metadata; the live runner revalidates the full artifact binding. The exact
+freeze failure and focused tests are linked in the active continuation and
+pulse-envelope report. Next: compile/help/diff checks, commit and push this
+correction, wait for exact-head CI, run a fresh A/B/C status-only preflight,
+then freeze and run the no-RF diagnostic. Update issue #1 and Draft/HOLD PR #16
+after the evidence-bearing physical result. No merge.
 
 ## Closed row-timed attempt — 2026-12-01 21:34 UTC (historical)
 

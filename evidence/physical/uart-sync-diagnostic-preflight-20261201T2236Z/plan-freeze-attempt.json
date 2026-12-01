@@ -1,0 +1,26 @@
+{
+  "schema": "sdr8266-uart-sync-diagnostic-plan-freeze-attempt/1",
+  "claim_class": "NATIVE-EXECUTED",
+  "result": "FAILED_PRECHECK",
+  "observed_utc": "2026-12-01T22:39:28Z",
+  "repository_head": "bc54d313ea4fb688ee748e70c6ac8d1a9517e571",
+  "command": ".venv\\Scripts\\python.exe tools\\preregister_uart_sync_diagnostic.py --preflight-dir evidence\\physical\\uart-sync-diagnostic-preflight-20261201T2236Z --output evidence\\physical\\uart-sync-diagnostic-20261201\\run-20261201T2238Z\\preregistration.json",
+  "exception_type": "ValueError",
+  "exception_message": "115200 baud target settings differ from the frozen profile",
+  "mechanism": {
+    "receipt_file": "evidence/build/uart-sync-diagnostic-0.1.0-115200.json",
+    "setting": "cpu_hz",
+    "consumer_expected": 80000000,
+    "receipt_observed": "80000000L",
+    "interpretation": "The target build receipt preserves the PlatformIO literal as a string; preregistration incorrectly compared it with an integer."
+  },
+  "preflight_collection_file": "evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/collection.json",
+  "preflight_collection_sha256": "1745EDF26AF28115A418B1BAEC4483D240F751BF1D794849FFB69184790B8C85",
+  "plan_file_created": false,
+  "serial_ports_opened_by_freeze_command": false,
+  "target_flash_attempted": false,
+  "capture_started": false,
+  "rf_stimulus_used": false,
+  "repair": "Preregistration now compares the exact serialized CPU/flash/build settings and source/config/environment bindings; focused regression tests cover both target receipts and mismatched fields.",
+  "next_action": "Commit and qualify the validator correction, perform a fresh status-only A/B/C preflight, then freeze a new plan."
+}

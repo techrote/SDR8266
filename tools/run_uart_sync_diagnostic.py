@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from preregister_uart_sync_diagnostic import (  # noqa: E402
     IMPLEMENTATION_FILES, RESTORE_ARTIFACTS, _relative, _repo_path, _read_json,
+    _validated_target,
 )
 from sdr8266 import uart_sync_diagnostic as method  # noqa: E402
 from sdr8266.rawburst_capture import emergency_rawburst_off, identify_rawburst_port  # noqa: E402
@@ -104,6 +105,17 @@ def _write_line(ser: Any, payload: bytes) -> None:
     if written != len(payload):
         raise IOError(f"short serial command write ({written!r} of {len(payload)} bytes)")
     ser.flush()
+
+
+def _validate_target_artifact(artifact: dict[str, Any], baud: int) -> dict[str, Any]:
+    """Revalidate the full pinned build receipt against the frozen artifact record."""
+    receipt_path = _repo_path(artifact.get("receipt_file", ""), "diagnostic build receipt")
+    if not receipt_path.is_file() or _sha256(receipt_path) != artifact.get("receipt_sha256"):
+        raise ValueError(f"{baud} baud diagnostic build receipt changed after freeze")
+    verified = _validated_target(_relative(receipt_path), baud)
+    if verified != artifact:
+        raise ValueError(f"{baud} baud build receipt no longer matches the frozen artifact record")
+    return verified
 
 
 def _read_line(ser: Any, timeout_s: float, prefix: str) -> str:
@@ -364,21 +376,7 @@ def _check_plan(plan_path: Path, *, live: bool) -> tuple[dict[str, Any], str]:
     if live:
         for baud_text, artifact in plan["artifacts"]["diagnostic_by_baud"].items():
             baud = int(baud_text)
-            image = _repo_path(artifact.get("image_file", ""), "diagnostic image")
-            receipt = _repo_path(artifact.get("receipt_file", ""), "diagnostic build receipt")
-            if (not image.is_file() or image.stat().st_size != artifact.get("image_bytes") or
-                    _sha256(image) != artifact.get("image_sha256") or not receipt.is_file() or
-                    _sha256(receipt) != artifact.get("receipt_sha256")):
-                raise ValueError(f"{baud} baud image or build receipt changed after freeze")
-            build = _read_json(receipt, f"{baud} baud build receipt")
-            if (build.get("result") != "PASS" or
-                    build.get("image_header_and_checksum") != "PASS" or
-                    build.get("artifact_sha256") != artifact.get("image_sha256") or
-                    build.get("artifact_bytes") != artifact.get("image_bytes") or
-                    build.get("source_sha256") != artifact.get("source_sha256") or
-                    build.get("platformio_sha256") != artifact.get("platformio_sha256") or
-                    build.get("settings", {}).get("runtime_serial_baud") != str(baud)):
-                raise ValueError(f"{baud} baud receipt does not bind its frozen ESP8266 image")
+            _validate_target_artifact(artifact, baud)
     for board, artifact in plan["artifacts"]["restore_by_board"].items():
         image = _repo_path(artifact.get("image_file", ""), f"Board {board} restore image")
         receipt = _repo_path(artifact.get("receipt_file", ""), f"Board {board} restore receipt")

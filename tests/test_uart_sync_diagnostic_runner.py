@@ -51,6 +51,14 @@ class _FakeSerial:
 
 
 class UartSyncDiagnosticRunnerTests(unittest.TestCase):
+    def test_live_target_recheck_rejects_frozen_artifact_tampering(self) -> None:
+        artifact = runner._validated_target(
+            "evidence/build/uart-sync-diagnostic-0.1.0-115200.json", 115_200)
+        self.assertEqual(runner._validate_target_artifact(artifact, 115_200), artifact)
+        altered = dict(artifact, source_sha256="0" * 64)
+        with self.assertRaisesRegex(ValueError, "frozen artifact record"):
+            runner._validate_target_artifact(altered, 115_200)
+
     def test_serial_protocol_uses_exact_ack_and_fixed_sync_command(self) -> None:
         serial = _FakeSerial(460800)
 

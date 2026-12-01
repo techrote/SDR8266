@@ -140,8 +140,9 @@ This is motivated by, but not proven by, the prior COM12 source-off payload
 comparison: median end-to-end delivery was approximately 71.929 kbit/s at
 115200 and 175.797 kbit/s at 460800 (2.444×). That measurement includes the
 finite host/capture path and does not calibrate RF sample rate or clock-map
-uncertainty. The software suite passes **1,098 tests**; both target images
-build, and focused tests, compileall, CLI help, and diff checks pass. Physical
+uncertainty. The software suite passes **1,103 tests in 99.959 s**, with 18/18
+focused preregistration, analysis and runner tests. Both target images remain
+bound to their validated build receipts. Physical
 execution is **NOT-RUN** until the branch passes exact-head hosted qualification
 and the board identities/profiles/radio-off states are freshly checked.
 
@@ -159,3 +160,20 @@ restoration path keeps attempting other boards if one restore or receipt
 checkpoint fails; a failed or missing restoration receipt makes the overall
 result not-pass. Recovery uses `--restore-only` with the frozen plan and
 installation checkpoint.
+
+## Plan-freeze precheck failure — 2026-12-01 22:39 UTC
+
+The first preregistration attempt used a fresh status-only A/B/C preflight,
+but stopped in build-receipt validation before creating a frozen plan or
+opening any serial port. The exact failure was
+`ValueError: 115200 baud target settings differ from the frozen profile`:
+the receipt stores the PlatformIO CPU setting as the string `"80000000L"`,
+while the validator compared it to integer `80000000`. No diagnostic image was
+flashed; no capture or RF stimulus occurred. The
+[attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json)
+binds the failure to source commit `bc54d313ea4fb688ee748e70c6ac8d1a9517e571`
+and the preflight collection hash. A successor validator now checks the exact
+serialized CPU/flash/build settings plus source, configuration and environment
+identity, with regression tests for both valid receipts and mismatched fields.
+This correction still requires local full-suite and exact-head hosted
+qualification, followed by a new status-only preflight before freezing a plan.

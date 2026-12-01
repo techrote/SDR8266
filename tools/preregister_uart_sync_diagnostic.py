@@ -63,6 +63,7 @@ IMPLEMENTATION_FILES = (
     "tests/test_uart_sync_diagnostic.py",
     "tests/test_uart_sync_diagnostic_analysis.py",
     "tests/test_uart_sync_diagnostic_runner.py",
+    "tests/test_preregister_uart_sync_diagnostic.py",
 )
 
 
@@ -182,6 +183,8 @@ def _validate_preflight(directory: Path) -> dict[str, Any]:
 
 def _validated_target(receipt_path_value: str, baud: int) -> dict[str, Any]:
     receipt_path = _repo_path(receipt_path_value, f"{baud} baud target receipt")
+    if _relative(receipt_path) != DIAGNOSTIC_RECEIPTS[baud]:
+        raise ValueError(f"{baud} baud target receipt path differs from the pinned build receipt")
     receipt = _read_json(receipt_path, f"{baud} baud target receipt")
     if (receipt.get("claim_class") != "TARGET-BUILD" or
             receipt.get("result") != "PASS" or
@@ -191,19 +194,58 @@ def _validated_target(receipt_path_value: str, baud: int) -> dict[str, Any]:
                 "Built and ESP8266 image-validated; not flashed or run on hardware"):
         raise ValueError(f"{baud} baud target receipt is not a passing build-only receipt")
     settings = receipt.get("settings", {})
-    if (settings.get("runtime_serial_baud") != str(baud) or
-            settings.get("runtime_serial_format") != "8N1" or
-            settings.get("cpu_hz") != 80_000_000 or
-            settings.get("board_profile") != "esp12e"):
+    expected_settings = {
+        "runtime_serial_baud": str(baud),
+        "runtime_serial_format": "8N1",
+        "cpu_hz": "80000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "platform": "espressif8266@4.2.1",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "board_profile": "esp12e",
+    }
+    if any(settings.get(key) != expected for key, expected in expected_settings.items()):
         raise ValueError(f"{baud} baud target settings differ from the frozen profile")
-    image_path = _repo_path(receipt.get("artifact_path", ""), "diagnostic image")
-    if (not image_path.is_file() or image_path.stat().st_size != receipt.get("artifact_bytes") or
-            _sha256(image_path) != receipt.get("artifact_sha256")):
+    expected_source = "specimens/uart-sync-diagnostic-0.1.0/src/main.cpp"
+    expected_platformio = "specimens/uart-sync-diagnostic-0.1.0/platformio.ini"
+    if (receipt.get("source_file") != expected_source or
+            receipt.get("platformio_file") != expected_platformio or
+            receipt.get("source_sha256") != _sha256(_repo_path(expected_source, "diagnostic source")) or
+            receipt.get("platformio_sha256") != _sha256(_repo_path(expected_platformio, "diagnostic PlatformIO config")) or
+            receipt.get("environment") != f"uart_sync_diag_0_1_0_{baud}"):
+        raise ValueError(f"{baud} baud receipt does not bind its exact source, config, and environment")
+    expected_image_file = f"sdr8266-uart-sync-diagnostic-0.1.0-{baud}.bin"
+    expected_image_path = f"dist/uart-sync-diagnostic-0.1.0/{expected_image_file}"
+    if (receipt.get("artifact_path") != expected_image_path or
+            receipt.get("artifact_file") != expected_image_file or
+            receipt.get("firmware_file") != expected_image_file):
+        raise ValueError(f"{baud} baud receipt does not bind the expected diagnostic image path/name")
+    image_path = _repo_path(expected_image_path, "diagnostic image")
+    image_bytes = image_path.stat().st_size if image_path.is_file() else None
+    image_sha256 = _sha256(image_path) if image_path.is_file() else None
+    if (not image_path.is_file() or
+            receipt.get("artifact_bytes") != image_bytes or
+            receipt.get("bytes") != image_bytes or
+            receipt.get("artifact_sha256") != image_sha256 or
+            receipt.get("sha256") != image_sha256):
         raise ValueError(f"{baud} baud diagnostic image is missing or changed")
+    expected_target = {
+        "platform": "espressif8266@4.2.1",
+        "framework": "arduino-esp8266 3.30102.0",
+        "board": "esp12e",
+        "cpu_hz": 80_000_000,
+        "runtime_baud": baud,
+        "serial_format": "8N1",
+        "sync_response_lengths": [9, 41, 73],
+        "radio_initialization": "NONE_IN_TARGET_SOURCE",
+        "transmitter_api": "NONE_IN_TARGET_SOURCE",
+    }
+    if receipt.get("target") != expected_target:
+        raise ValueError(f"{baud} baud receipt target metadata differs from the frozen profile")
     return {
         "image_file": _relative(image_path),
-        "image_sha256": receipt["artifact_sha256"],
-        "image_bytes": receipt["artifact_bytes"],
+        "image_sha256": image_sha256,
+        "image_bytes": image_bytes,
         "receipt_file": _relative(receipt_path),
         "receipt_sha256": _sha256(receipt_path),
         "source_file": receipt["source_file"],
