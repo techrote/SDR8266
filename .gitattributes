@@ -2,3 +2,5 @@
 evidence/** -text
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/safe-rx-adaptation.patch whitespace=-blank-at-eol
+specimens/tx/platformio.ini text eol=lf
+specimens/tx/src/main.cpp text eol=lf

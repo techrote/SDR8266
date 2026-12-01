@@ -149,7 +149,7 @@ class Rawburst019BootmodeRunnerTests(unittest.TestCase):
     def test_run_uses_one_persistent_open_and_four_fresh_opens(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             result, restoration, capture_modes, open_calls, restore_mock = self._run_with_mocks(
-                Path(temp))
+                Path(temp).resolve())
 
         self.assertEqual(result["result"], "PASS", result.get("failure"))
         self.assertEqual(result["completed_sequence_count"], 8)
@@ -163,7 +163,7 @@ class Rawburst019BootmodeRunnerTests(unittest.TestCase):
     def test_first_capture_error_stops_schedule_and_still_restores(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             result, restoration, capture_modes, _, restore_mock = self._run_with_mocks(
-                Path(temp), fail_sequence=1)
+                Path(temp).resolve(), fail_sequence=1)
 
         self.assertEqual(result["result"], "FAIL")
         self.assertEqual(result["completed_sequence_count"], 0)
@@ -175,7 +175,7 @@ class Rawburst019BootmodeRunnerTests(unittest.TestCase):
     def test_setup_failure_after_install_still_attempts_restoration(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             result, restoration, capture_modes, _, restore_mock = self._run_with_mocks(
-                Path(temp), precreate_run_dir=True)
+                Path(temp).resolve(), precreate_run_dir=True)
 
         self.assertEqual(result["result"], "FAIL")
         self.assertEqual(result["phase"], "SETUP-FAILED-RECOVERY-REQUIRED")
@@ -191,7 +191,7 @@ class Rawburst019BootmodeRunnerTests(unittest.TestCase):
     def test_terminal_checkpoint_failure_still_attempts_restoration(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             result, restoration, capture_modes, _, restore_mock = self._run_with_mocks(
-                Path(temp), fail_terminal_checkpoint=True)
+                Path(temp).resolve(), fail_terminal_checkpoint=True)
 
         self.assertEqual(len(capture_modes), 8)
         self.assertEqual(result["result"], "FAIL")

@@ -60,6 +60,7 @@ def _source_hash(path: Path) -> str:
 
 
 def _path(root, name):
+    root = Path(root).resolve()
     path = (root / name).resolve()
     if not path.is_relative_to(root) or Path(name).is_absolute():
         raise ValueError(f"file outside evidence root: {name}")

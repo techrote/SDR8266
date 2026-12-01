@@ -48,7 +48,7 @@ def _schedule(first: str) -> tuple[list[dict[str, int | str]], list[str]]:
 
 def _run_mocked(block_order: list[str]) -> dict:
     temp = tempfile.TemporaryDirectory()
-    root = Path(temp.name)
+    root = Path(temp.name).resolve()
     schedule, _ = _schedule(block_order[0])
     outputs = {
         "root": "evidence/test-bootmode-v2",

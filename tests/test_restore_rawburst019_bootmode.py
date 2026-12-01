@@ -17,7 +17,7 @@ import restore_rawburst019_bootmode as restorer  # noqa: E402
 class Rawburst019BootmodeRestoreTests(unittest.TestCase):
     def test_checkpoint_error_does_not_skip_image_restore_or_final_safe_off(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             outputs = {
                 "preregistration": "evidence/test-restore/preregistration.json",
                 "installation_checkpoint": "evidence/test-restore/installation.json",
