@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 13:03 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 13:12 UTC
 
 ## Current continuation — TX022 matched-receiver implementation
 
@@ -10,6 +10,13 @@ RAWBURST 0.1.5 (160 MHz / 460800). All three radio-off checks passed. The
 is historical for identity/state only; no device was operated after it, and a
 new preflight is mandatory before plan freeze. S3 and Pico/ESP8285 devices
 remain outside scope; the Pico cable is free.
+
+Local commits `db7fce1`, `bbfc8d0`, and `061344c` now add the 12:12 status
+receipt, 1 ms audio replay floor, and TX022 matched A/C implementation to
+`campaign/initial-implementation`. TX022's design specifies 24 captures, eight
+operator-started 30 ms windows, A/C separate q dispositions, and exact A/B/C
+image restoration. Its paired board comparison is supplemental. Hosted checks
+have not yet qualified this head.
 
 The completed TX021 Board C q=0.16 batch is documented in the
 [dated result](tx021-source-state-results-20261201.md). All six hosted checks
@@ -43,10 +50,9 @@ checks have not yet qualified TX022.
 
 ## Next executable action
 
-Commit the coherent audio/TX022 host batch; integrate it on
-`campaign/initial-implementation`; push and wait
-for all six hosted workflows. Then reidentify A/B/C by fingerprints, collect a
-fresh status-only off preflight, freeze and independently rebuild TX022 within
+Push the updated campaign branch and wait for all six hosted workflows. Then
+reidentify A/B/C by fingerprints, collect a fresh status-only off preflight,
+freeze and independently rebuild TX022 within
 the 30-minute install window, and run the 24-row schedule once with explicit
 operator opt-in. Stop at the first failed row; restore every attempted target
 to its exact pinned application image and verify all A/B/C radios off. Analyze

@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 13:03 UTC
+## Current continuation status — 2026-12-01 13:12 UTC
 
 The TX021 Board C q=0.16 batch, post-run precision correction, static PHY ABI
 audit, and capture-time waterfall are on `campaign/initial-implementation` at
@@ -12,8 +12,9 @@ original float32 analysis failure preserved. ARM-only remains PHY-prepared
 gate-off, not verified RF-off; sample-clock scale and RF interpretation remain
 uncalibrated. Do not merge.
 
-The 1 ms audio replay floor and TX022 matched A/C implementation are in an
-isolated worktree. The TX022 design specifies 24 captures, eight operator-started 30 ms
+Local commits `db7fce1`, `bbfc8d0`, and `061344c` add the TX022 status receipt,
+1 ms audio replay floor, and matched A/C implementation on this branch. The
+TX022 design specifies 24 captures, eight operator-started 30 ms
 windows, A/C separate q dispositions, and exact A/B/C image restoration. Its
 paired board comparison is supplemental. A persistent atomic execution claim
 now blocks concurrent or repeated use of the same frozen schedule; report
@@ -27,8 +28,8 @@ The latest status-only preflight mapped A/COM21 to RAWBURST 0.1.3, B/COM24 to
 stopped TX 0.1.18, and C/COM12 to RAWBURST 0.1.5; all were radio-off. No board
 has been operated since that 12:12:38 UTC receipt. Full local qualification is
 complete: **928 tests passed**, and compileall, diff checks, CLI help and 22
-focused campaign/TX022 tests pass. Next commit and integrate the host batch,
-push and wait for all six workflows, then take a new fingerprinted
+focused campaign/TX022 tests pass. Next push this head and wait for all six
+workflows, then take a new fingerprinted
 preflight and freeze TX022 within its 30-minute installation window. S3/Pico
 devices remain excluded; the Pico cable is free.
 
