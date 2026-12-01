@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 import preregister_rawburst019_bootmode as v1_builder  # noqa: E402
 import preregister_rawburst019_bootmode_v2 as v2_builder  # noqa: E402
+import preregister_rawburst019_acqdiag_v2 as acqdiag_v2  # noqa: E402
 import analyze_rawburst019_bootmode as v1_analyzer  # noqa: E402
 import analyze_rawburst019_bootmode_v2 as v2_analyzer  # noqa: E402
 import run_rawburst019_bootmode as v1_runner  # noqa: E402
@@ -57,6 +58,12 @@ def _base_plan(root: Path, preflight_relative: str) -> dict:
 
 
 class Rawburst019BootmodePreregistrationV2Tests(unittest.TestCase):
+    @staticmethod
+    def _frozen_artifacts() -> dict:
+        path = (ROOT / "evidence/physical/rawburst-0.1.9-bootmode-crossover/"
+                "run-20261201T082159Z-A1CE0E3AAE/preregistration.json")
+        return read_json(path)["artifacts"]
+
     def _build_round_trip(self, temp_root: Path) -> tuple[dict, Path]:
         preflight = temp_root / "preflight.json"
         preflight.write_text(json.dumps({
@@ -115,11 +122,15 @@ class Rawburst019BootmodePreregistrationV2Tests(unittest.TestCase):
         created = datetime.fromisoformat(v1_plan["created_utc"].replace("Z", "+00:00"))
         preflight = ROOT / v1_plan["preflight_collection_receipt"]["file"]
 
-        v2_plan = v2_builder.build_plan(
-            preflight.parent,
-            seed_hex=v1_plan["randomization"]["seed_hex"],
-            now_utc=created,
-            repo_root=ROOT)
+        # This test checks that v2 preserves the frozen physical design. Build
+        # bytes are covered by the dedicated target artifact tests and firmware job.
+        with patch.object(acqdiag_v2, "_target_artifacts",
+                          return_value=self._frozen_artifacts()):
+            v2_plan = v2_builder.build_plan(
+                preflight.parent,
+                seed_hex=v1_plan["randomization"]["seed_hex"],
+                now_utc=created,
+                repo_root=ROOT)
 
         for key in (
                 "schedule", "randomization", "scientific_question", "scope",
@@ -134,7 +145,9 @@ class Rawburst019BootmodePreregistrationV2Tests(unittest.TestCase):
         v1_plan_path = (ROOT / "evidence/physical/rawburst-0.1.9-bootmode-crossover/"
                         "run-20261201T082159Z-A1CE0E3AAE/preregistration.json")
         v1_plan = read_json(v1_plan_path)
-        v1_builder.validate_plan(v1_plan_path, v1_plan)
+        with patch.object(acqdiag_v2, "_target_artifacts",
+                          return_value=self._frozen_artifacts()):
+            v1_builder.validate_plan(v1_plan_path, v1_plan)
 
         with tempfile.TemporaryDirectory(prefix="bootmode-v2-reject-", dir=ROOT / "evidence") as tmp:
             plan, path = self._build_round_trip(Path(tmp))

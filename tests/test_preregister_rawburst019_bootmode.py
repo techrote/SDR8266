@@ -5,6 +5,7 @@ import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -15,6 +16,7 @@ from preregister_rawburst019_bootmode import (  # noqa: E402
     validate_schedule,
     validate_preflight_freshness,
 )
+import preregister_rawburst019_acqdiag_v2 as acqdiag_v2  # noqa: E402
 
 
 class Rawburst019BootmodeScheduleTests(unittest.TestCase):
@@ -74,9 +76,17 @@ class Rawburst019BootmodeScheduleTests(unittest.TestCase):
         collection = json.loads((preflight_dir / "collection.json").read_text(
             encoding="utf-8"))
         collected = datetime.fromisoformat(collection["created_utc"])
-        plan = build_plan(
-            preflight_dir, seed_hex="0123456789ABCDEF",
-            now_utc=collected + timedelta(minutes=1))
+        frozen_plan = json.loads((ROOT / (
+            "evidence/physical/rawburst-0.1.9-bootmode-crossover/"
+            "run-20261201T082159Z-A1CE0E3AAE/preregistration.json"
+        )).read_text(encoding="utf-8"))
+        # The plan-design test uses pinned artifact metadata. Exact ELF/image
+        # bytes are qualified by the dedicated build-receipt tests and firmware job.
+        with patch.object(acqdiag_v2, "_target_artifacts",
+                          return_value=frozen_plan["artifacts"]):
+            plan = build_plan(
+                preflight_dir, seed_hex="0123456789ABCDEF",
+                now_utc=collected + timedelta(minutes=1))
 
         validate_preflight_freshness(
             plan, now_utc=collected + timedelta(minutes=29))

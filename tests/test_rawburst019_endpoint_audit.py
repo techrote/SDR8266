@@ -76,6 +76,9 @@ class EndpointAuditTests(unittest.TestCase):
                 spec = self._write_ledger(root, self._fixture(root))
                 result = _audit_cohort(root, spec)
                 self.assertEqual(result["source_modes"]["bounded-active"]["capture_rows"], 1)
+                self.assertEqual(result["rows"][0]["payload"]["path"], "data.raw32")
+                self.assertEqual(result["rows"][0]["capture_receipt"]["path"],
+                                 "data.raw32.capture.json")
                 path = root / target
                 path.write_bytes(path.read_bytes() + b" ")
                 with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):

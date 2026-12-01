@@ -59,24 +59,33 @@ def _source_hash(path: Path) -> str:
     return _hash(text.encode("utf-8"))
 
 
+def _relative_name(root, path):
+    """Return a repository-relative name despite Windows short/long path aliases."""
+    root = Path(root).resolve()
+    current = Path(path).resolve()
+    parts = []
+    while True:
+        try:
+            if current.samefile(root):
+                return Path(*reversed(parts)).as_posix()
+        except OSError:
+            pass
+        parent = current.parent
+        if parent == current:
+            break
+        parts.append(current.name)
+        current = parent
+    raise ValueError(f"file outside evidence root: {path}")
+
+
 def _path(root, name):
     root = Path(root).resolve()
     relative = Path(name)
     if relative.is_absolute() or relative.drive or relative.root:
         raise ValueError(f"file outside evidence root: {name}")
     path = (root / relative).resolve()
-    current = path
-    while True:
-        try:
-            if current.samefile(root):
-                return path
-        except OSError:
-            pass
-        parent = current.parent
-        if parent == current:
-            break
-        current = parent
-    raise ValueError(f"file outside evidence root: {name}")
+    _relative_name(root, path)
+    return path
 
 
 def _verified(path, expected):
@@ -167,8 +176,8 @@ def _audit_cohort(root, spec):
                 evidence[key] = {"path": row[key], "sha256": row[key + "_sha256"]}
         report_rows.append({
             "index": number, "receiver_alias": receiver, "source_mode": source,
-            "payload": {"path": payload_path.relative_to(root).as_posix(), "sha256": row["payload_sha256"]},
-            "capture_receipt": {"path": receipt_path.relative_to(root).as_posix(), "sha256": receipt_hash},
+            "payload": {"path": _relative_name(root, payload_path), "sha256": row["payload_sha256"]},
+            "capture_receipt": {"path": _relative_name(root, receipt_path), "sha256": receipt_hash},
             **evidence,
             **code_occupancy(payload, receipt["sample_count"], "raw32" if raw else "cap20"),
         })
@@ -207,9 +216,9 @@ def audit_corpus(repo_root: Path) -> dict:
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "runtime": {"python": platform.python_version(), "os": platform.platform()},
         "generator_sources": [
-            {"path": module_path.relative_to(root).as_posix(),
+            {"path": _relative_name(root, module_path),
              "sha256_lf_normalized": _source_hash(module_path)},
-            {"path": cli_path.relative_to(root).as_posix(),
+            {"path": _relative_name(root, cli_path),
              "sha256_lf_normalized": _source_hash(cli_path)},
         ],
         "signed_field_range": [-512, 511], "observed_inner_interval": [-256, 255],
