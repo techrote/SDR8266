@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:43 UTC
+## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:52 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
 runner, exact-image restoration/recovery path, and independent analyzer are
@@ -24,12 +24,22 @@ source/RX experiment must map clocks in that experiment's instrumented session.
 The target has no Wi-Fi, PHY, RX, or TX APIs, and the run uses no capture or RF
 stimulus.
 
-The exact 54-cell plan
+The first 54-cell plan
 [`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
 was frozen at SHA-256
 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
-`1108897813`, and remains immutable. Its exact-head plan/evidence commit
-`a445bf3` passed all six push/PR workflow runs (12 jobs).
+`1108897813`, and remains immutable. Its first physical attempt stopped before
+the first exchange and restored all boards; the host retry fix described below
+addresses the observed timeout path. The follow-up 54-cell plan
+[`run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json)
+is separately frozen at SHA-256
+`2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`, seed
+`3820491170`, bound to implementation head `54ac900` and still `NOT-RUN`.
+Its preflight passed at 23:49:55 UTC, fingerprint-matched A/COM21,
+B/COM24, and C/COM12 to their exact restored profiles, and verified all
+three radio-off; COM28 was unmatched and unopened. The preflight was 22.7 s
+old at plan freeze and has a 1,800 s run-time age limit. The exact successor
+plan and four preflight receipts are ready for the next evidence commit.
 
 The first physical execution at 23:27–23:29 UTC stopped at Board A / 115200
 before any scheduled exchange. The diagnostic image flashed and read back at
@@ -57,14 +67,17 @@ postflight passed. Receipts: [installation](../evidence/physical/uart-sync-diagn
 [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/postflight/collection.json),
 and [offline analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/analysis.json).
 
-The host-only INFO startup retry is implemented locally: it catches a bounded
-INFO timeout, records each probe outcome, and waits a fixed 100 ms between at
-most three probes. Fake-serial tests cover boot noise plus first-command loss
+The host-only INFO startup retry is implemented: it catches a bounded INFO
+timeout, records each probe outcome, and waits a fixed 100 ms between at most
+three probes. Fake-serial tests cover boot noise plus first-command loss
 followed by recovery, and permanent timeout after the fixed attempt bound; the
 focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests in
-122.430 s**, and compileall and diff checks pass. Next commit and push the
-repair, require exact-head CI, obtain a fresh status-only preflight, and freeze
-a new plan before another physical attempt.
+122.430 s**, and compileall and diff checks pass. Commit `54ac900` passed all
+six exact-head push/PR workflow runs (12 jobs). Commit and push the new
+plan/preflight receipts with this record, require exact-head CI, then execute
+the frozen plan only while its preflight is within 1,800 seconds. If it
+expires, preserve it as `NOT-RUN`, repeat status-only identification, and
+freeze a separate successor plan.
 
 The validator correction handles the literal `"80000000L"` CPU setting and
 checks exact CPU/flash values, source/config/environment, deterministic target

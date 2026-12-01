@@ -185,12 +185,22 @@ host-only retry repair is implemented: `_query_info` now records timeout and
 protocol outcomes, retries at most three times with a fixed 100 ms backoff,
 and fails after the attempt bound. Fake-serial regressions cover boot noise
 and a lost first command followed by success, plus permanent timeout; the
-focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests in
-122.430 s**, and compileall and diff checks pass. This fix does not prove the
-reset hypothesis.
-Do not mutate or rerun this plan. A successor needs exact-head hosted
-qualification, a new status-only preflight and a new immutable plan. No Pico
-or S3 endpoint was used; the Pico cable remains free.
+focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests
+in 122.430 s**, and compileall and diff checks pass. This fix does not prove
+the reset hypothesis.
+Do not mutate or rerun this plan. A separate successor plan is now frozen
+`NOT-RUN` at
+[`uart-sync-diagnostic/run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json),
+SHA-256 `2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`,
+seed `3820491170`, against implementation head `54ac900`. Its 23:49:55 UTC
+status-only preflight matched A/COM21, B/COM24, and C/COM12 to their expected
+profiles and verified each radio-off; COM28 was unmatched and unopened. The
+preflight was 22.7 seconds old at plan freeze and its execution cutoff is
+2026-12-02 00:19:55 UTC (1,800 seconds after preflight). The new
+plan/preflight receipts await their evidence commit and exact-head hosted CI;
+execute only while that preflight remains fresh. If it
+expires, preserve the plan as `NOT-RUN` and freeze a separate successor. No
+Pico or S3 endpoint was used; the Pico cable remains free.
 
 Source SHA-256 is
 `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`. The

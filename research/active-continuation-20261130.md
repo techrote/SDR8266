@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-01 23:43 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 23:52 UTC
 
-## Current implementation batch — UART SYNC diagnostic (first physical attempt stopped; restored)
+## Current implementation batch — UART SYNC diagnostic (first attempt stopped/restored; retry fixed; successor plan frozen)
 
 The radio-free serial diagnostic firmware, balanced schedule, executor,
 restoration path and independent analyzer are implemented. Target builds for
@@ -47,8 +47,28 @@ Do not edit or rerun this frozen plan. A host-only retry now catches bounded
 INFO timeouts, records each probe outcome, and adds a fixed 100 ms retry delay.
 Fake-serial tests cover boot noise/first-command loss followed by recovery and
 permanent timeout after three probes; the focused runner suite passes 6/6.
-After exact-head CI, the next attempt requires a fresh status-only preflight
-and a new immutable plan.
+The retry implementation commit `54ac900` passed its six exact-head push/PR
+workflow runs (12 jobs): [push main](https://github.com/techrote/SDR8266/actions/runs/46772572222),
+[push RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46772572239),
+[push PREPARE-GO](https://github.com/techrote/SDR8266/actions/runs/46772572249),
+[PR main](https://github.com/techrote/SDR8266/actions/runs/46772580925),
+[PR RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46772581001),
+and [PR PREPARE-GO](https://github.com/techrote/SDR8266/actions/runs/46772580981).
+The fresh 23:49:55 UTC status-only preflight again fingerprint-matched A/COM21,
+B/COM24, and C/COM12; COM28 was unmatched and unopened. All expected centered/
+stopped profiles and radio-off checks passed. Its collection is
+[`collection.json`](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/collection.json).
+
+A distinct successor plan is frozen `NOT-RUN` at
+[`run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json),
+SHA-256
+`2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`, seed
+`3820491170`, with the same 54-cell method and unchanged image hashes. It is
+bound to `54ac900` and a preflight 22.7 seconds old at freeze. No second
+diagnostic image has been flashed; no capture, TX command, or RF stimulus has
+occurred. Commit the new plan/preflight, require exact-head hosted CI, then run
+only while the frozen preflight remains within its 30-minute limit. If it
+expires, keep this plan `NOT-RUN` and freeze a separate successor.
 
 The fixed schedule contains 54 board/baud/length/block cells and 324
 `SYNC` exchanges. Three blocks randomize 9/41/73-byte responses within each
@@ -96,10 +116,10 @@ diagnostic-image map gates pass, consider one matched high-baud instrument
 build with its own in-session clock map before row-timing work; the SYNC map
 cannot survive restoration or qualify that later experiment.
 
-Next executable step: complete and qualify the host retry fix, obtain a fresh
-preflight, freeze and run a successor plan, then analyze its result and exact
-restoration. Update issue #1 and Draft/HOLD PR #16 after that evidence-bearing
-batch. No merge.
+Next executable step: commit and push the successor plan/preflight, wait for
+exact-head CI, run the radio-free diagnostic while the preflight remains fresh,
+then analyze its result and exact restoration. Update issue #1 and Draft/HOLD
+PR #16 after that evidence-bearing batch. No merge.
 
 ## Superseded physical batch — row-timed source screen, first attempt — 2026-12-01 21:34 UTC
 

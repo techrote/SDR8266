@@ -46,7 +46,7 @@ records the run and confirmed mechanism. Commit `5fc9cd3` normalizes UTF-8 text
 hashes to LF in the builder, preregistration and runner; 19 focused tests and
 the 1,104-test local suite pass, and all 12 push/PR hosted jobs passed.
 
-## UART SYNC diagnostic — **TARGET-BUILD / first physical attempt STOPPED_FIRST_FAILURE / restored** — 2026-12-01
+## UART SYNC diagnostic — **TARGET-BUILD / first attempt STOPPED_FIRST_FAILURE / restored; successor plan NOT-RUN** — 2026-12-01
 
 Two matched 80 MHz serial-only ESP8266 images build and pass image validation:
 [115200 receipt](../evidence/build/uart-sync-diagnostic-0.1.0-115200.json) and
@@ -57,14 +57,14 @@ exact-image recovery path are implemented. The expected 8N1 response slopes,
 ±20% tolerance, and per-board and combined software-clock budgets are fixed in
 the [active continuation](../research/active-continuation-20261130.md). Its
 diagnostic-image clock maps do not qualify another firmware session after a
-reset. The full local suite passes 1,104 tests; both target builds and focused
-diagnostic, receipt-provenance and runner tests passed. Exact-head commit
+reset. The full post-fix local suite passes 1,106 tests; both target builds and
+focused diagnostic, receipt-provenance and runner tests passed. Exact-head commit
 `5fc9cd3` passed all 12 push/PR hosted jobs. A fresh status-only preflight
 passed at 23:12:10 UTC: fingerprint-matched A/COM21 RAWBURST 0.1.3, B/COM24
 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 were centered/stopped and radio-
-off; COM28 was unmatched and unopened. Plan SHA-256 is
+off; COM28 was unmatched and unopened. The first immutable plan SHA-256 is
 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
-`1108897813`. The frozen plan is immutable; its exact-head evidence commit
+`1108897813`; its exact-head evidence commit
 `a445bf3` passed all six push/PR workflow runs (12 jobs).
 
 The first execution stopped at Board A / 115200 before any scheduled exchange.
@@ -86,13 +86,26 @@ checks and the fresh postflight passed. See the
 [installation](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/installation.json),
 [restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/restoration.json),
 and [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/postflight/collection.json).
-The host retry fix and fake-serial regression are implemented locally; the
-focused runner tests pass 6/6; the post-fix full suite passes **1,106 tests in
-122.430 s**, and compileall and diff checks pass. The next attempt still
-requires exact-head hosted qualification, a fresh status-only preflight, and a
-separate new plan.
-Do not edit or reuse this stopped plan. The Pico is unused and its cable is
-free; no S3 endpoint is in scope.
+The bounded host INFO retry and fake-serial regressions are implemented and
+qualified on `54ac900`: three probes maximum with fixed 100 ms backoff, and
+per-attempt timeout/identity outcomes are retained. Focused runner tests pass
+6/6; the full post-fix suite passes **1,106 tests in 122.430 s**, and compileall
+and diff checks pass. All six exact-head push/PR workflows passed (12 jobs).
+The separate successor plan
+[`run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json)
+is frozen `NOT-RUN` at SHA-256
+`2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`, seed
+`3820491170`, against implementation head `54ac900`. Its fresh 23:49:55 UTC
+status-only preflight fingerprint-matched A/COM21, B/COM24, and C/COM12 to the
+expected original profiles and verified each radio-off; COM28 was unmatched
+and unopened ([preflight collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/collection.json)).
+It was 22.7 seconds old at plan freeze, with a 1,800-second
+maximum age at run. No second diagnostic image has been flashed and no capture,
+TX command, or RF stimulus has occurred. Commit the immutable plan, preflight
+receipts, and continuation updates, require exact-head hosted CI, then run
+within the preflight age limit. If it expires, preserve it `NOT-RUN` and freeze
+a distinct successor against another status-only check. The Pico is unused and
+its cable is free; no S3 endpoint is in scope.
 
 ## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 
