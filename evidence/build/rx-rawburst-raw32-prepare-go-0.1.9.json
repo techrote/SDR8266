@@ -8,11 +8,11 @@
     "-D SDR_RAWBURST_ENABLE_RAW32_PREPARE_GO=1",
     "-D PIO_FRAMEWORK_ARDUINO_LWIP2_LOW_MEMORY"
   ],
-  "built_from_commit": "ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0",
-  "built_from_tree": "6c48d2343f4be457794ced69518c7cdce1e74da8",
+  "built_from_commit": "ef39fece3686b384d70e4b46f69f719255d535b4",
+  "built_from_tree": "f100ca49b13ab7d6f9006713bf8dbcbf4decf9d3",
   "bytes": 287216,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-12-01T01:20:56.492488+00:00",
+  "created_utc": "2026-12-01T01:22:54.231812+00:00",
   "elf_file": "specimens/rawburst019/.pio/build/rawburst019080raw32/firmware.elf",
   "elf_sha256": "3B59FA63FAA8F78D8B69853E7A2B5D9BBFBF311D00E955171140AD197D4C0CAB",
   "environment": "rawburst019080raw32",
@@ -54,7 +54,7 @@
   "sha256_sums_file": "dist/rawburst-0.1.9/SHA256SUMS.txt",
   "source_file": "specimens/rawburst019/src/main.cpp",
   "source_sha256": "21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D",
-  "source_worktree_clean": false,
-  "source_worktree_status": "?? specimens/rawburst019/platformio.ini\n?? specimens/rawburst019/src/main.cpp",
+  "source_worktree_clean": true,
+  "source_worktree_status": "",
   "specimen": "rx-rawburst-raw32-prepare-go-0.1.9"
 }
