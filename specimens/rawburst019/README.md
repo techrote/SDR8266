@@ -294,3 +294,38 @@ command, omitting `--run-order` because acquisition has not started. A
 checkpoint write failure before any flash command means no installation was
 attempted; in that case, use the status-only preflight tool to confirm the
 profiles and radio-off state.
+
+## Board C serial-session crossover — completed 2026-12-01
+
+This section supersedes the earlier v2 “next experiment” status above. The
+completed crossover compared four fresh-open captures against four captures
+through one caller-owned receiver session. The frozen
+[plan](../../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json),
+[run order](../../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/run-order.json),
+[independent verification](../../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/independent-verification.json),
+[analysis](../../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/analysis.json),
+and [restoration](../../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/restoration.json)
+are immutable; do not execute this plan again.
+
+The borrowed-session API now lives in
+[`rawburst019_serial_session.py`](../../python/sdr8266/rawburst019_serial_session.py)
+so the historical fresh-open implementation in `rawburst019.py` remains
+byte-for-byte hash-stable for prior plans. `capture_raw32_019_serial()` uses a
+caller-owned, already-open receiver serial object, issues explicit receiver
+initialization before each capture, and does not flush or close the receiver.
+The caller must identify the USB fingerprint, open at the selected baud and
+drain any prior protocol response. Only the source port is opened and closed
+inside each capture. The crossover's tests cover repeated sequence handling,
+source-off checks, and proof that the borrowed receiver is neither closed nor
+reset.
+
+All four active mean-vector magnitudes exceeded their paired off controls.
+Exact constant records were not reproduced: both source states had 0/4
+constant records in each mode. A persistent-session active capture had eight
+distinct lower-20 words and a 1,300-sample identical run, but the mode effect
+remains **INCONCLUSIVE** under the fixed two-pair-per-mode descriptive design.
+Board C was restored to the exact 0.1.5 application image and A/B/C were
+verified radio-off. This does not calibrate RF output, sample rate, ambient RF
+or generic complex-I/Q semantics. See the
+[research note](../../research/rawburst019-bootmode-crossover-20261201.md) for
+the source-hash-linked verifier/analyzer correction record and next control.

@@ -1,0 +1,28 @@
+{
+  "build_environment": "fixed2412armreadback",
+  "bytes": 290608,
+  "claim_class": "TARGET-BUILD",
+  "created_utc": "2026-12-01T09:12:52+00:00",
+  "execution_scope": "Built and image-validated; not flashed or run on hardware",
+  "firmware_file": "sdr8266-tx-fixed-2412-armreadback-0.1.21.bin",
+  "image_header_and_checksum": "PASS",
+  "result": "PASS",
+  "settings": {
+    "board_profile": "esp12e",
+    "cpu_hz": "80000000L",
+    "flash_hz": "40000000L",
+    "flash_mode": "dout",
+    "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+    "platform": "espressif8266@4.2.1",
+    "report_arm_readback": true,
+    "report_phy_xtal_selector": true
+  },
+  "sha256": "21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B",
+  "source_sha256": {
+    "specimens/tx/platformio.ini": "0AE01E856D71914E6DF5F84B718079CD8972EFB2006F58EEED88DB4125D87061",
+    "specimens/tx/src/main.cpp": "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D"
+  },
+  "specimen": "tx-fixed-2412-armreadback-0.1.21",
+  "standalone_esptool": "4.14.0",
+  "toolchain_xtensa": "toolchain-xtensa@2.100300.220621"
+}

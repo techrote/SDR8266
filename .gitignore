@@ -103,6 +103,10 @@ dist/tx-0.1.18/*
 dist/tx-0.1.19/*
 !dist/tx-0.1.19/SHA256SUMS.txt
 !dist/tx-0.1.19/sdr8266-tx-fixed-2412-0.1.19.bin
+!dist/tx-armreadback-0.1.21/
+dist/tx-armreadback-0.1.21/*
+!dist/tx-armreadback-0.1.21/SHA256SUMS.txt
+!dist/tx-armreadback-0.1.21/sdr8266-tx-fixed-2412-armreadback-0.1.21.bin
 # Checked-in build receipts are evidence, not local compiler output.
 !evidence/build/
 !evidence/build/*.json

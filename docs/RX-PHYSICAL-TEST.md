@@ -1643,3 +1643,37 @@ and [restoration](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20
 are retained. No S3 or Pico/ESP8285 device was accessed. This result does not
 calibrate the 40 MS/s assumption, RF frequency/power, sample semantics or
 capture/source overlap and does not establish ambient-RF absence.
+
+## Board C receiver serial-session crossover — completed 2026-12-01
+
+This follow-up tested whether reopening the receiver connection between
+captures was associated with the earlier intermittent constant lower-20 RAW32
+records. The fixed plan used Board C RAW32 0.1.9 / 80 MHz / 115200 and Board B
+TX 0.1.18 on channel 1. It scheduled two adjacent active/off pairs per mode,
+balanced active-first/off-first order, and allowed four commanded 30 ms source
+events. The full method, source/code results, correction trail and next
+candidate are in the [crossover research note](../research/rawburst019-bootmode-crossover-20261201.md).
+
+All eight finite records passed count, hash/CRC, READY/GO, prefill, guard,
+overrun and receiver off checks. Four bounded active events passed gate,
+admission, normal stop and source-off verification. The boot/session
+manipulation passed: fresh opens returned protocol sequence 1 in four distinct
+sessions; one persistent open produced sequences 1 through 4. This does not
+prove a particular USB DTR reset edge.
+
+The preregistered normalized complex mean-magnitude comparison passed in all
+four pairs. Active/source-off magnitudes were 0.557181/0.006354,
+0.561824/0.006313, 0.705707/0.006253 and 0.574322/0.006703. No exact constant
+records recurred (0/4 in each mode). Persistent pair 1 active still had only 8
+unique lower-20 words with a 1,300-word identical run, so the earlier flatness
+observation was not reproduced exactly. Counts were prespecified as
+descriptive with no significance test; the effect of connection mode remains
+**INCONCLUSIVE**.
+
+The plan-pinned verifier and analyzer were left untouched after they exposed
+path/count/schema and pair-order metadata defects. The supplemental verification
+and analysis receipts record their source hashes and exact original errors.
+No capture, threshold or physical receipt was changed. Independent integrity,
+source-state validation, analysis execution and restoration pass. Board C's
+exact 0.1.5 app image was read back, and A/B/C ended radio-off. This does not
+calibrate RF output, ambient RF, exact RF/capture overlap or sample rate.

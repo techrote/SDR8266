@@ -1,4 +1,4 @@
-# Bounded ESP8266 fixed-waveform specimen 0.1.19
+# Bounded ESP8266 fixed-waveform specimen — latest build 0.1.21
 
 This independent ESP8266 candidate keeps its radio off at reset. Physical
 operation requires an explicit arm command and one explicit start command. It
@@ -127,3 +127,26 @@ Build with the pinned ESP8266 platform and core using `pio run` from this
 directory. The fixed configuration is intended only for brief, supervised
 functional tests in the authorized 2.4 GHz ISM scope. No custom RF mode runs at
 startup.
+
+## TX 0.1.21 ARM-state telemetry
+
+Build this profile with `pio run -e fixed2412armreadback`. It retains the
+selector reporting from 0.1.20 and adds an ARM-state receipt. Immediately after
+the ARM path calls `rom_set_txclk_en(0)`, it records the disable call as issued,
+reads the tone register `0x600005B8`, and reports the full register value plus
+the gate-off bit in the `TX_ARMED` acknowledgement. `INFO` carries the most
+recent ARM-time register snapshot and marks whether a snapshot exists.
+
+The target explicitly reports `tx_clock_readback_available=false`. The existing
+`tx_clock_readback=false` field remains a compatibility placeholder for
+unavailable readback; it is not a measured clock state. Gate-register readback
+is independent and does not establish that the ROM TX clock is disabled or
+measure RF output.
+
+The pinned target build is recorded in
+[`evidence/build/tx-fixed-2412-armreadback-0.1.21.json`](../../evidence/build/tx-fixed-2412-armreadback-0.1.21.json).
+The image is
+[`sdr8266-tx-fixed-2412-armreadback-0.1.21.bin`](../../dist/tx-armreadback-0.1.21/sdr8266-tx-fixed-2412-armreadback-0.1.21.bin),
+SHA-256 `21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B`.
+It is a built, image-validated artifact and has not been flashed or run on a
+board.

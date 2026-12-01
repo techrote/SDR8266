@@ -1164,3 +1164,91 @@ PR #16; keep PR #16 Draft/HOLD. The next physical candidate is a four-pair
 Board C repeat with the same pair gate and counterbalanced source-off/active
 order. Freeze it under a new plan and qualify it before any capture or TX; begin
 with fresh fingerprinted status-only identification of A/B/C.
+
+## Resume update — Board C session crossover — 2026-12-01 08:30 UTC
+
+This current scope contains only the three authorized ESP8266 boards. The
+historical S3 and hybrid inventory above is retained as dated evidence; no S3
+or Pico/ESP8285 endpoint was opened or operated in this batch. The Pico is not
+planned for current work and its cable is free.
+
+**Hardware:** saved USB fingerprints and fresh status checks mapped A/COM21,
+B/COM24 and C/COM12. COM28 is an unmatched CH340 and was not opened. A is
+rawburst 0.1.3 / 80 MHz / 115200 off; B is stopped TX 0.1.18 off; C is restored
+to rawburst 0.1.5 / 160 MHz / 460800 off. Exact C app-image readback and final
+A/B/C safe-off passed. No full-flash restore was performed.
+
+**Completed physical batch:** frozen plan
+`evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json`
+is SHA-256 `EB59787B703F5B1061A19582FA1D0A1AE18A1FB8147504AC4A73F0B99A962EF6`.
+It completed eight captures: two paired bounded-active/source-off comparisons
+for each of fresh-open-per-capture and persistent-open-session. Four bounded
+30 ms source events were used. Acquisition integrity, firmware source-state,
+the boot/session sequence manipulation and restoration all passed. The
+preregistered complex mean-magnitude direction gate passed in all four pairs.
+Exact constant lower-20 records were not reproduced (0/4 per mode); the
+persistent active P1 still had only 8 distinct words and a 1,300-sample
+identical run. With two pairs per mode and descriptive-only counts, the
+connection-mode effect remains **INCONCLUSIVE**. The [detailed report](rawburst019-bootmode-crossover-20261201.md)
+links every receipt and interpretation limit.
+
+**Corrections:** the frozen verifier source remains unchanged at its plan hash.
+Its run first exposed absolute-path/basename, cumulative-vs-block open count,
+and summary-schema comparisons. The supplemental verifier resolved paths to
+the exact payload rows, checked counts by scope and compared the summary
+field-by-field. The frozen analyzer omitted `pair_order` in its capture
+summary; its supplemental wrapper propagated that planned label without
+changing metrics. Both exact original errors and source hashes are in the
+independent verification and analysis receipts. The raw captures, plan and
+primary metric were not edited.
+
+**Offline batch:** the six-ledger endpoint audit replayed 122 RAW32/CAP20
+records; its descriptive limits remain in
+[`rawburst019-endpoint-corpus-20261201.md`](rawburst019-endpoint-corpus-20261201.md).
+The separate DSP specialist added two-sided Welch PSD and an explicit-rate
+capture CLI with six synthetic/reference tests; it does not calibrate sample
+rate. A read-only audit also found the runner's fresh-block counter would be
+wrong if a future randomized plan places the persistent block first. The
+current frozen order is fresh first and its counts pass. Keep the completed
+plan sources unchanged; fix the latent case in a new runner version before any
+future plan.
+
+**Repo and delivery:** branch `campaign/initial-implementation`, base
+`2d01aba`. Run the integrated suite after seven new verifier/analyzer
+regression tests, compileall and diff checks; then review, commit and push the
+coherent code/evidence batch. Wait for hosted qualification and update issue #1
+and Draft/HOLD PR #16. Do not merge. The next physical candidate is a separate
+Board B armed-but-never-started control, requiring explicit gate/clock-off
+checks, no TX START, a fresh fixed plan and final A/B/C off verification.
+
+## Continuation refresh — 2026-12-01 09:30 UTC
+
+The completed Board C crossover remains 8/8 with its preregistered active/off
+mean-magnitude gate **PASS** in all four pairs, exact constant records
+**NOT-REPRODUCED**, connection-mode effect **INCONCLUSIVE**, and exact C 0.1.5
+app-image restoration plus A/B/C radio-off **PASS**. The final
+[machine receipt](../evidence/derived/rawburst019-endpoint-corpus-20261201T0826Z.json)
+link is corrected. The independent Welch host analysis requires an explicit
+rate and makes no sample-clock calibration claim.
+
+The versioned RAWBURST runner/preregistration path fixes block-local counters
+for both randomized block orders, pins its selected local workflow sources,
+rejects v1/v2 plan substitution, and now attempts fingerprint-bound safe-off
+if a supported identified board is active before install. The completed local
+suite passes 863 tests; compileall and selected CLI help checks pass.
+
+TX 0.1.21 is built and image-validated at SHA-256
+`21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B`, but it
+has not been flashed. ARM status records the tone-gate register readback and
+the ROM TX-clock disable call as issued. The clock has no independent readback;
+the ARM condition enters `WIFI_STA`, so it is not an RF-off sham. Current
+Board B remains TX 0.1.18, last verified stopped/radio-off at 08:29 UTC; all
+three ESP8266 boards have had no physical operation since restoration.
+
+Next: finish the staged diff check, commit and push the implementation/evidence
+batch, wait for hosted qualification, then update issue #1 and Draft/HOLD PR
+#16. Before any arm-only physical follow-up, build a new pinned host controller
+and frozen source-off/arm-only/bounded-active plan for TX 0.1.21, then perform a
+fresh A/B/C identity/status check and record verified restoration and all-board
+radio-off. No S3 or Pico/ESP8285 operation is in scope; the Pico cable remains
+free.

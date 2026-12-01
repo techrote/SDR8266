@@ -19,6 +19,9 @@ extern "C" uint8_t chip6_phy_init_ctrl[];
 #ifndef SDR_REPORT_PHY_XTAL_SELECTOR
 #define SDR_REPORT_PHY_XTAL_SELECTOR 0
 #endif
+#ifndef SDR_REPORT_ARM_READBACK
+#define SDR_REPORT_ARM_READBACK 0
+#endif
 
 namespace {
 constexpr uint8_t kChannel = 1;
@@ -111,6 +114,11 @@ bool manualModeOffReadback = true;
 bool wifiOffReadback = false;
 bool wifiForceSleepCallOk = false;
 bool txClockDisableIssued = false;
+#if SDR_REPORT_ARM_READBACK
+bool lastArmToneRegisterReadbackValid = false;
+uint32_t lastArmToneRegisterReadback = 0;
+bool lastArmToneGateOffReadback = false;
+#endif
 bool pulseOn = false;
 uint8_t pulseIndex = 0;
 uint8_t analogScaleReturnCode = 0;
@@ -448,6 +456,12 @@ void printInfo(const char *type) {
                 "\"pbus_teardown_ok\":%s,\"manual_mode_off_readback\":%s,"
                 "\"wifi_off_readback\":%s,\"wifi_force_sleep_call_ok\":%s,"
                 "\"tx_clock_disable_issued\":%s,"
+#if SDR_REPORT_ARM_READBACK
+                "\"tx_clock_readback_available\":false,"
+                "\"last_arm_tone_register_readback_valid\":%s,"
+                "\"last_arm_tone_register_readback\":\"0x%08lX\","
+                "\"last_arm_tone_gate_off_readback\":%s,"
+#endif
                 "\"tx_clock_readback\":false}\n",
                 type, SDR_FIRMWARE_VERSION,
                 static_cast<long>(kMaxPllOffsetUnits), static_cast<long>(txPllOffsetUnits),
@@ -472,7 +486,13 @@ void printInfo(const char *type) {
                 manualModeOffReadback ? "true" : "false",
                 wifiOffReadback ? "true" : "false",
                 wifiForceSleepCallOk ? "true" : "false",
-                txClockDisableIssued ? "true" : "false");
+                txClockDisableIssued ? "true" : "false"
+#if SDR_REPORT_ARM_READBACK
+                , lastArmToneRegisterReadbackValid ? "true" : "false",
+                static_cast<unsigned long>(lastArmToneRegisterReadback),
+                lastArmToneGateOffReadback ? "true" : "false"
+#endif
+                );
 }
 
 void armTx(int32_t pllOffsetUnits = 0) {
@@ -484,6 +504,11 @@ void armTx(int32_t pllOffsetUnits = 0) {
     Serial.println("ERR TX_PLL_OFFSET_RANGE units=-12..12");
     return;
   }
+#if SDR_REPORT_ARM_READBACK
+  lastArmToneRegisterReadbackValid = false;
+  lastArmToneRegisterReadback = 0;
+  lastArmToneGateOffReadback = false;
+#endif
   if (!radioOff()) {
     Serial.println("ERR TX_PREPARE_SHUTDOWN_UNVERIFIED radio=fault");
     return;
@@ -508,12 +533,38 @@ void armTx(int32_t pllOffsetUnits = 0) {
     return;
   }
   setTxClock(0);
+#if SDR_REPORT_ARM_READBACK
+  txClockDisableIssued = true;
+  lastArmToneRegisterReadback = readRegister(kTone1);
+  lastArmToneRegisterReadbackValid = true;
+  lastArmToneGateOffReadback =
+      (lastArmToneRegisterReadback & kGateMask) == 0u;
+  if (!lastArmToneGateOffReadback) {
+    const bool offOk = radioOff();
+    (void)offOk;
+    Serial.println("ERR TX_ARM_GATE_READBACK");
+    return;
+  }
+#endif
   txArmed = true;
   armDeadlineMs = millis() + kArmWindowMs;
+#if SDR_REPORT_ARM_READBACK
+  Serial.printf("TX_ARMED channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
+                "arm_ms=%lu radio=armed tx_clock_disable_issued=%u "
+                "tx_clock_readback_available=false "
+                "arm_tone_register_readback=0x%08lX "
+                "arm_tone_gate_off_readback=%u",
+                kChannel, kCenterMHz, kToneCode, kAsk, kAnalogScaleCode,
+                static_cast<unsigned long>(kArmWindowMs),
+                txClockDisableIssued ? 1u : 0u,
+                static_cast<unsigned long>(lastArmToneRegisterReadback),
+                lastArmToneGateOffReadback ? 1u : 0u);
+#else
   Serial.printf("TX_ARMED channel=%u center_mhz=%u tone_k=%u ask=%u apwr_code=%u "
                 "arm_ms=%lu radio=armed",
                 kChannel, kCenterMHz, kToneCode, kAsk, kAnalogScaleCode,
                 static_cast<unsigned long>(kArmWindowMs));
+#endif
 #if SDR_REPORT_PHY_XTAL_SELECTOR
   Serial.printf(" phy_xtal_selector_sampled=%d requested_offset_helper_called=%s",
                 txPllXtalSelectorKnown ? static_cast<int>(txPllXtalSelector) : -1,

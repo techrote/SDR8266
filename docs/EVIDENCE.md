@@ -49,25 +49,43 @@ generic complex-I/Q semantics. See the
 [dated research record](../research/rawburst019-ready-go-20261201.md), and
 [specimen workflow](../specimens/rawburst019/README.md).
 
-The current follow-up is the matched Board A/C v2 implementation. It uses eight
-centered captures under the same RAW32 0.1.9 / 80 MHz / 115200 receiver profile,
-with two adjacent counterbalanced source-off/active pairs per board. Board B's
-commanded pulse is 30 ms; its separate 100 ms ESP8266 SDK timer callback is a
-software gate-off fallback, not a hardware-timed guarantee or RF-duration
-measurement. The runner and independent verifier require both values in the
-source start acknowledgment. The prior implementation commit
-[`4863a40`](https://github.com/techrote/SDR8266/commit/4863a408cb0ab8cc7e206d43bcd91a8516f30b6f)
-passed all hosted checks; an independent safety audit then found and corrected
-the duration schema locally. The corrected code passes 39 focused v2 tests,
-the 780-test full suite in 64.379 s, compileall, and selected CLI help. These
-are host-side results; correction commit `62ed21c` is committed locally and
-awaits push/hosted qualification.
+The matched Board A/C RAW32 0.1.9 v2 run completed 8/8 captures with four
+bounded 30 ms commanded source events. Acquisition integrity, source start/gate/
+stop, negative protocol probes, exact C restoration, and final A/B/C radio-off
+gates passed. Its fixed per-pair code-RMS screen is **FAIL**: A-P1, C-P1 and
+A-P2 passed; C-P2 was exactly constant, giving zero mean-removed RMS against a
+0.00478317 source-off control. This scientific failure remains unchanged. The
+[run-order receipt](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/run-order.json),
+[analysis](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/analysis.json),
+[independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/independent-verification.json),
+and [restoration](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/restoration.json)
+preserve the raw payloads and exact image readback. Independent replay matched
+all primary metrics with maximum difference `0.0`.
 
-The v2 plan is **NOT-FROZEN / NOT-RUN**. No new device query has occurred since
-the 04:46 restored/off checks. Fresh status-only A/B/C identity/profile/off
-receipts, a new immutable plan and its hosted qualification remain gates before
-installation or TX. S3 and Pico/ESP8285 endpoints remain outside this
-continuation.
+The separate four-window persistence replay found five constant lower-20 words
+in every 512-sample segment of C-P2 active capture, while the paired source-off
+record varied in all four. A new hash-checked post-hoc corpus audit replays 122
+RAW32/CAP20 captures across six ledgers. All decoded signed-10 component codes
+lie within `[-256,255]`; 8/8 accepted RAW32 active captures and 28/28 matched
+CAP20 source-on rows contain at least one component at `-256` or `+255`, versus
+0/8 and 0/28 fully stopped controls. Two valid-but-unaccepted partial records
+also hit the inner boundary. Historical ASK32/ASK63 rows hit it 12/12 each;
+OOK gate-off symbols hit it 23/24, but those are symbols within an active frame,
+not continuous no-tone shams. The origin of the code boundary remains unknown;
+this does not establish clipping, calibrated RF output or I/Q semantics. See
+the [corpus audit](../research/rawburst019-endpoint-corpus-20261201.md) and
+[machine receipt](../evidence/derived/rawburst019-endpoint-corpus-20261201T0826Z.json).
+
+The Board C fresh-open/persistent-open comparison is complete, with the result
+and limits above. Its source-attribution and acquisition-integrity gates remain
+separate from calibrated interpretation. The next physical candidate is a
+separately preregistered Board B armed-but-never-started condition; it is not
+part of the completed crossover. A new TX 0.1.21 target build now records its
+ARM-time tone-register snapshot and clock-disable call, but has not been flashed
+or used on hardware. The clock API has no independent readback. See the
+[active continuation](../research/active-continuation-20261130.md) for current
+qualification and device state. S3 and Pico/ESP8285 endpoints remain outside
+this continuation.
 
 ## Specific tests
 For serial: deterministic bytes and checksum, throughput, drops, reconnect and framing corruption. For I/Q: synthetic known tone and sign/order test, sample cadence and gap evidence, PSD/noise/DC/image estimates, distinguish calibrated from relative values. For DSP: independent analytic/oracle fixtures, frequency/phase conventions, error/quality/latency metrics and negative cases. For audio: WAV rate/format, waveform alignment, fidelity, duration, gaps and conservative playback levels. For links: independent frame identity and conditional-vs-whole-stream error semantics. Owner authorization permits bounded custom experiments only at low power in the 2.4 GHz ISM band; use a tested fail-closed controller. A peer ESP8266 may provide functional detection/relative comparison for those tests. Calibrated EIRP, spectral-mask or regulatory-compliance claims require independent calibrated RF measurement and remain NOT-RUN until supplied.
@@ -1410,3 +1428,38 @@ hardware was used. See the
 [qualification report](AUDIO-REPLAY-QUALIFICATION.md),
 [machine receipt](../evidence/audio/duration-aware-replay-qualification.json)
 and [Workbench layout geometry receipt](../evidence/ui/workbench-layout-20261201T070049Z.json).
+
+## Board C serial-session crossover — 2026-12-01
+
+The fresh-open/persistent-open experiment completed 8/8 captures under the
+[frozen plan](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json).
+Acquisition integrity, source-state validation, session manipulation and exact
+C 0.1.5 app-image restoration passed; A/B/C ended radio-off. Active mean
+magnitude exceeded its paired source-off control in all four pairs. Exact
+constant lower-20 records were 0/4 in each connection mode, so the prior flat
+record was **NOT-REPRODUCED**. One persistent active row still had only 8
+unique words and a 1,300-sample identical run; with two pairs per mode and no
+significance test, the mode effect is **INCONCLUSIVE**. The independent verifier
+and analysis receipts preserve their exact schema/path errors and the
+source-hash-linked supplementary corrections. See the [research note](../research/rawburst019-bootmode-crossover-20261201.md),
+[run order](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/run-order.json),
+[analysis](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/analysis.json),
+[verification](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/independent-verification.json)
+and [restoration](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/restoration.json).
+
+## TX 0.1.21 ARM telemetry target build — 2026-12-01
+
+The new fixed-2412 image records `rom_set_txclk_en(0)` as issued after the
+ARM-path call and captures the tone register `0x600005B8` at that point. The
+target fails closed if the tone-gate bit reads high and returns the register
+snapshot with the gate result. `INFO` preserves the last ARM-time snapshot.
+Both paths explicitly mark TX-clock readback unavailable; the compatibility
+field `tx_clock_readback=false` is not a measured state. See the
+[build receipt](../evidence/build/tx-fixed-2412-armreadback-0.1.21.json) and
+[specimen notes](../specimens/tx/README.md#tx-0121-arm-state-telemetry).
+
+The 290,608-byte target image hash is
+`21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B`. Native
+source/readback tests pass. This is **TARGET-BUILD / NOT-RUN**: it has not been
+flashed, and no arm-only physical measurement was made. An arm-only state enters
+`WIFI_STA`; it is not a verified RF-off sham.

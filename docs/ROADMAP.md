@@ -2,6 +2,53 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## Current continuation status — 2026-12-01 09:30 UTC
+
+The ESP8266-only Board C session crossover completed 8/8 captures under a
+hash-frozen plan. Acquisition integrity, bounded source control, connection
+manipulation and exact C restoration passed; all three boards ended
+radio-off. The registered paired complex-code mean-magnitude gate passed in
+all four active/off pairs. Exact constant records were not reproduced: 0/4 in
+each connection mode. One persistent-session active capture had only 8 unique
+lower-20 words and a 1,300-sample longest identical run; this does not meet the
+predeclared exact-constant definition. With two pairs per mode and no
+significance test, a connection-mode effect remains **INCONCLUSIVE**. See the
+[dated crossover report](../research/rawburst019-bootmode-crossover-20261201.md),
+[run order](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/run-order.json),
+[analysis](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/analysis.json),
+[independent verification](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/independent-verification.json)
+and [restoration](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/restoration.json).
+
+The frozen v1 analyzer, verifier, runner and plan sources remain unchanged.
+Supplementary paths preserve the observed path/count/schema/pair-order defects
+without changing the metrics or thresholds. The schema-2 successor pins its
+builder, installer, runner, verifier, analyzer, restorer and complete local
+workflow import closure; mocked tests cover both randomized block orders and
+the identity-bound pre-install safe-off case. Its open counters explicitly
+cover scheduled capture sessions only. The independent PSD track has a
+two-sided Welch implementation, strict finite-capture loader and explicit-rate
+CLI. The 122-capture [endpoint corpus audit](../research/rawburst019-endpoint-corpus-20261201.md)
+is hash-linked and independently replayable.
+
+TX 0.1.21 now builds with an ARM-time tone-register readback and a fresh
+clock-disable-call-issued flag. It reports clock readback unavailable, has not
+been flashed, and has no physical results. A separate ROM-source audit found
+that `rom_set_txclk_en` has no independent readback; ARM enters `WIFI_STA`, so
+the future arm-only condition is not a verified RF-off sham.
+
+The current device map is A/COM21, B/COM24 and C/COM12 by saved CH340
+fingerprint; fresh status and final restoration checks report the expected
+profiles and all radios off. COM28 remains unmatched and untouched. No S3 or
+Pico/ESP8285 serial endpoint was opened or operated; the Pico cable is free.
+The full local suite passes **863 tests in 66.121 s**; compileall and all
+selected Welch, endpoint and schema-2 CLI help checks pass. The TX 0.1.21 target
+build and image/checksum validation pass. Review/stage the complete diff, commit
+and push; hosted qualification and updates to issue #1 and Draft/HOLD PR #16
+are pending. Before the next physical run, use fresh status-only identity
+checks, a source controller that records ARM/readback and proves no `TX START`,
+a frozen source-off/arm-only/bounded-active design, and final A/B/C radio-off
+checks. Do not characterize ARM as zero RF or the ROM clock as read back.
+
 | Stage | Issue | Mandatory outcome | Dependency / gate |
 |---|---|---|---|
 | M0 | #2 FOUNDATION | Reproducible build, device identification, radio-disabled serial diagnostic, capture/recovery | Board/backup identification; owner has authorized the three ESP8266 devices |

@@ -1128,3 +1128,31 @@ and [RX analysis](RX-PHYSICAL-TEST.md#board-a-fixed-tx-screen-result--2026-11-30
 TX 0.1.20 adds per-ARM crystal-selector sampling and an explicit requested-offset-helper flag to the existing bounded fixed-2412 source. Its prior safety behavior is retained: startup is radio-off, custom TX requires explicit host commands, the `RAWBURST_WINDOW` is 30 ms with a 100 ms hard deadline, and stop/recovery reports gate, PBUS, manual-mode, Wi-Fi, TX-clock and offset-center state. The new build is 290,064 bytes with SHA-256 `BF6C7B461DCF2117DA938D8F838DC59B8324DD0AC2727723D45E624661C68A87`.
 
 This build has not yet been flashed or used for physical RF activity at this update. Its selector telemetry is not a hardware PLL readback or RF measurement; APWR/ASK settings, absolute output, spectrum and compliance remain uncalibrated or NOT-RUN. The next registered use is the short Board A/B offset-placement screen linked in [RX-PHYSICAL-TEST.md](RX-PHYSICAL-TEST.md).
+
+## TX 0.1.21 ARM telemetry target build — 2026-12-01 — NOT-RUN
+
+The fixed-2412 TX 0.1.21 target adds an ARM-path status snapshot. After issuing
+`rom_set_txclk_en(0)`, it reads tone register `0x600005B8`, records the clock
+disable call as issued, and fails closed if the gate bit reads high. The
+`TX_ARMED` acknowledgement includes the ARM-time register value and gate
+readback; `INFO` includes whether that snapshot exists. Both responses say
+`tx_clock_readback_available=false`. The legacy `tx_clock_readback=false`
+field remains an unavailable-readback placeholder, not a measured clock state.
+
+The [build receipt](../evidence/build/tx-fixed-2412-armreadback-0.1.21.json)
+binds the 290,608-byte image
+[`sdr8266-tx-fixed-2412-armreadback-0.1.21.bin`](../dist/tx-armreadback-0.1.21/sdr8266-tx-fixed-2412-armreadback-0.1.21.bin)
+at SHA-256
+`21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B`. Four
+focused source/image tests pass. The image has not been flashed and there are no
+physical observations for this version. Board B's last verified profile
+remains TX 0.1.18, radio off.
+
+The next separate arm-only physical condition should require a current
+identity-matched status check, ARM acknowledgement, live tone-gate readback,
+host evidence that no `TX START` was sent, capture within the five-second arm
+lease, and verified ESTOP/shutdown. It must report “clock-disable call issued;
+readback unavailable.” Since PHY preparation enters `WIFI_STA`, it is not a
+radio-off or zero-RF control; it includes any incidental SDK/PHY behavior. Keep
+source-off, arm-only and bounded-active rows separate and analyze them under a
+new frozen plan.

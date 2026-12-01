@@ -1,58 +1,98 @@
-# Active continuation — SDR8266 — 2026-11-30
+# Active continuation — SDR8266 — updated 2026-12-01 09:30 UTC
 
-This is the current working record. The [dated handover](continuation-handover-20261130.md)
-remains historical evidence; its ESP32-S3 PSRAM queue is superseded and out of
-scope. The active physical scope is Boards A/B/C (three ESP8266 boards). The
-Pico/ESP8285 remains read-only discovery unless its separate authorization is
-extended. No S3 or hybrid device was opened in this batch.
+## Objective and current outcome
 
-## Objective and current batch
+Build useful experimental receiver and acquisition capabilities from the
+ESP8266 native PHY. The Board C serial-session crossover completed on 2026-12-01
+and is independently verified with a documented supplementary path/schema
+correction. The preregistered active/off mean-magnitude gate is **PASS** in all
+four pairs. The exact constant-record pattern was **NOT-REPRODUCED**; the
+connection-mode effect remains **INCONCLUSIVE** because the plan calls for
+descriptive counts only and used two pairs per mode. An independent read-only
+review decoded all eight payloads, checked their hashes and reproduced the
+paired mean directions.
 
-Continue the ESP8266 finite rawburst instrument with supported, bounded source
-experiments; keep sample-domain results separate from calibrated RF claims.
-The completed batch tested matched receiver phase-slope attribution and
-source-off sham controls.
+## Verified ESP8266 state and scope
 
-- Frozen plan: [preregistration](../evidence/physical/esp8266-matched-rx-replication-20261130/preregistration.json), committed at `14cee84` before any source pulse.
-- Implementation: matched runner/analyzer, source-off receiver capture opt-in, input-hash and frozen-schedule checks; preparation commits `5af6439` and `006c12b`.
-- Outcome: 56/56 acquisition-integrity checks PASS; 28/28 bounded TX start/gate/stop checks PASS; 28/28 source-off control markers PASS; matched phase-slope replication **INCONCLUSIVE**.
-- Board C passed the active seven-offset gate (minimum coherence 0.99565, R² 0.98923). Board A failed (one active capture coherence 0, flattened group medians at TX 0/+3/+6, R² 0.92089). The sham phase estimates were mostly low-coherence; paired phase subtraction failed. Exploratory coherence contrasts and the post-hoc Board A −12…−3 branch remain non-gating.
-- Absolute RF/sample-rate calibration: **NOT-RUN**. The supplied 40 MS/s is only a replay assumption.
-- Complete [batch summary](../evidence/physical/esp8266-matched-rx-replication-20261130/batch-summary.json), [run order and CAP20 files](../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/run-order.json), and [analysis](../evidence/physical/esp8266-matched-rx-replication-20261130/run-001/analysis.json).
+| Board | Last verified profile | Port at last verification | Radio state |
+|---|---|---:|---|
+| A | rawburst 0.1.3, 80 MHz / 115200 | COM21 | Off |
+| B | TX 0.1.18, stopped / centered | COM24 | Off |
+| C | rawburst 0.1.5, 160 MHz / 460800 | COM12 | Off after exact app-image restore |
 
-## Current hardware ownership and state
+Final status and exact C image readback are in the [restoration receipt](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/restoration.json),
+created at 08:29 UTC. A fresh USB fingerprint check mapped A/B/C; COM28 was an
+unmatched CH340 and was never opened. COM16/COM27 were observed only as
+Espressif PnP metadata and were never opened. The Pico/ESP8285 was not accessed;
+its cable is free.
 
-| Alias | Last port locator | Firmware/profile | Last verified radio state |
-|---|---|---|---|
-| Board A | COM21 | rawburst 0.1.3, 80 MHz, 115200 baud | OFF, channel 0, RX offset 0; restored and independently checked |
-| Board B | COM24 | fixed TX 0.1.18, 80 MHz | OFF; gate off and shutdown checks passing |
-| Board C | COM12 | rawburst 0.1.5, 160 MHz, 460800 baud | OFF, channel 0, RX offset 0 |
+## Current evidence batch
 
-Ports are transient locators. Re-enumerate and verify firmware identity before
-any next operation. The three ESP32-S3 devices remain excluded. No unique chip
-ID, private backup, or credentials are in the public receipts.
+- Frozen [eight-row plan](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json),
+  SHA-256 `EB59787B703F5B1061A19582FA1D0A1AE18A1FB8147504AC4A73F0B99A962EF6`.
+- [Run order](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/run-order.json)
+  records 8/8 intact captures, four bounded 30 ms source events, all-board
+  source/receiver off before restore, and successful connection manipulation.
+- [Independent verification](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/independent-verification.json)
+  passes acquisition integrity, source state, session sequence and restoration.
+  The original verifier and analyzer sources remain unchanged at their frozen
+  hashes; supplementary wrappers document three verifier comparison defects
+  and the analyzer's omitted `pair_order` metadata.
+- [Analysis](../evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/analysis.json)
+  reports active/off normalized mean magnitudes of 0.5572/0.00635,
+  0.5618/0.00631, 0.7057/0.00625 and 0.5743/0.00670, all four pairs passing.
+  Constant records were 0/4 in both modes. Persistent pair 1 active had 8
+  unique lower-20 words and a longest run of 1300/2048; this is not the frozen
+  exact-constant endpoint and does not establish a mode effect.
+- Board C was restored to exact 0.1.5 app image SHA-256
+  `85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
+  A/B/C all finished radio-off. This is not a full-flash restore.
+- The hash-linked [endpoint corpus audit](../research/rawburst019-endpoint-corpus-20261201.md)
+  and [machine receipt](../evidence/derived/rawburst019-endpoint-corpus-20261201T0826Z.json)
+  preserve the 122-capture retrospective result and its limits.
+- The independent DSP track adds [Welch PSD analysis](../docs/WELCH-PSD.md)
+  and a CLI that requires an explicit input rate and records assumed-rate
+  provenance. It does not calibrate the ESP8266 sample clock.
+- The schema-2 RAWBURST boot-mode path keeps the original v1 sources unchanged.
+  Its new preregistration pins the selected tools and their local import
+  closure; tests cover both randomized block orders, tampered dependency hashes,
+  v1/v2 rejection boundaries and identity-bound safe-off before an aborted
+  install. Connection counts cover scheduled capture-session opens only.
+- TX 0.1.21 target image is built and validates at SHA-256
+  `21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B`.
+  It records ARM-time gate-register readback and the clock-disable call as
+  issued. ROM TX-clock readback is unavailable. The image is not flashed or
+  physically run.
 
-## Artifact and restoration identity
+Detailed methods and exact receipt hashes are in the
+[crossover research note](rawburst019-bootmode-crossover-20261201.md).
 
-- Matched RX image: `dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin`, SHA-256 `85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
-- TX source image: `dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin`, SHA-256 `B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C`.
-- Board A restore image: `dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin`, SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`.
-- Installation/restoration receipts record esptool `--verify`; they do not claim a complete flash dump hash.
-- Final [safe-off receipt](../evidence/physical/esp8266-matched-rx-replication-20261130/final-safe-off.json) passed for all three boards.
+## Repository and qualification
 
-## Next executable action
+Branch: `campaign/initial-implementation`; current base commit `2d01aba` (the
+working tree is not yet committed).
+The working tree contains the session-crossover workflow, endpoint-corpus
+replay, Welch PSD utility, supplemental verifier/analyzer compatibility
+wrappers, versioned successor workflow, TX ARM telemetry build, physical
+receipts and dated documentation. The full local suite passes **863 tests in
+66.121 s**; compileall and selected Welch, endpoint and schema-2 CLI help checks
+pass. `git diff --check` passed on the implementation agents' focused changes;
+the complete staged check reports one trailing blank line at EOF in
+`tools/rawburst019_bootmode_common.py`. That file's exact source hash is pinned
+by the frozen physical plan and matches its receipt, so it remains byte-exact;
+all other staged files pass `git diff --cached --check`. Hosted qualification
+and issue/PR updates are pending. Do not merge PR #16.
 
-The matched run suggests Board A's phase-slope estimator enters a near-DC
-flattening region at the upper end of the requested TX sweep, while Board C
-remains monotonic. The exact cause is not established because requested PLL
-settings have no hardware readback and the RF sample rate is uncalibrated.
+## Next executable work
 
-Build a small Board A RX-PLL bracket runner around a fixed Board B TX setting,
-with paired source-off controls and optional Board C reference. Candidate
-settings: receiver offsets +12, +9 and +6 units with Board B TX offset fixed at
-0; interleave four source-on/off pairs per setting. Freeze the offset order,
-repeat count, phase/coherence gates, abort behavior and restoration before any
-new source pulse. Treat source-off phase estimates below the registered
-coherence floor as invalid for numerical phase subtraction. Use the bracket to
-test the near-DC hypothesis only; do not interpret its slope as calibrated
-frequency. No new physical run has been performed or preregistered yet.
+Keep the frozen plan and all source files it pins immutable. The schema-2
+successor corrects persistent-first bookkeeping and has focused coverage for
+both block orders. Next, finish the host controller and preregistration for a
+separate Board B source-off/armed-but-never-started/bounded-active comparison.
+Use TX 0.1.21 only after a fresh identity/status preflight and explicit install;
+require its ARM acknowledgement, live tone-gate readback and host trace proving
+no `TX START`. Capture within the five-second arm lease and verify ESTOP and
+final A/B/C radio-off. Record the TX-clock disable call as issued with readback
+unavailable; `WIFI_STA` preparation is not an RF-off baseline. Keep source
+association, ambient RF, calibrated interpretation and generic I/Q claims as
+separate gates.

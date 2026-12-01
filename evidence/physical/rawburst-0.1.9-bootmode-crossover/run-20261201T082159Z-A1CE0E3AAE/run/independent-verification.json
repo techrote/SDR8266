@@ -1,0 +1,126 @@
+{
+  "acquisition_integrity_result": "PASS",
+  "capture_count": 8,
+  "connection_manipulation_check": {
+    "fresh-open-per-capture": {
+      "distinct_session_count": 4,
+      "protocol_sequences": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "result": "PASS",
+      "rows": 4
+    },
+    "overall_result": "PASS",
+    "persistent-open-session": {
+      "distinct_session_count": 1,
+      "protocol_sequences": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "result": "PASS",
+      "rows": 4
+    }
+  },
+  "installation_checkpoint_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/installation.json",
+  "installation_checkpoint_sha256": "0921DB5B9BFE670C265668E54970C3C7FA4B9D474216468BDBA634A4EF83C885",
+  "interpretation_boundary": "PASS verifies the frozen plan, all finite RAW32 records, commanded source-state and off controls, connection-session ledger, and exact C app-image restoration. The connection sequence is a host/session manipulation check; it does not prove a physical DTR edge, RF output, exact RF/capture overlap, calibrated sample rate, generic complex-I/Q semantics, or ambient-RF absence.",
+  "no_rf_calibration_claim": true,
+  "payload_and_sidecar_hashes_verified": true,
+  "preregistration_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json",
+  "preregistration_sha256": "EB59787B703F5B1061A19582FA1D0A1AE18A1FB8147504AC4A73F0B99A962EF6",
+  "raw32_replay_count": 8,
+  "restoration_checkpoint_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/restoration.json",
+  "restoration_checkpoint_sha256": "1C85FB4B56C235CC3474FD430F595835BB89DC875A31C867A95CC02988CDA2DA",
+  "restoration_result": "PASS",
+  "result": "PASS",
+  "run_order_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/run-order.json",
+  "run_order_sha256": "14B48772973100ADB50D5E0446E58008D937D97481F42B39B88B1984EABC3ED4",
+  "schema": "sdr8266-rawburst019-bootmode-independent-verification/1",
+  "source_state_validation_result": "PASS",
+  "supplemental_verifier_compatibility": {
+    "capture_count_with_exact_absolute_path_binding": 8,
+    "frozen_verifier_original_failures": [
+      {
+        "correction": "accept the absolute path only after resolving it to the repository-confined payload row",
+        "field": "capture sidecar payload_file",
+        "message": "capture 1 sidecar payload name differs: observed='C:/cyd-diviner/SDR8266/evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/capture-01-C-fresh-active.raw32', expected='capture-01-C-fresh-active.raw32'",
+        "type": "ValueError"
+      },
+      {
+        "correction": "validate the cumulative run counter and persistent block-local open count separately",
+        "field": "receiver_connection_open_count versus open_count_for_block",
+        "message": "connection session open count differs: observed=5, expected=1",
+        "type": "ValueError"
+      },
+      {
+        "correction": "compare each runner summary field to a fresh row-derived verifier summary",
+        "field": "connection_manipulation_check summary schema",
+        "message": "receiver boot/session manipulation check differs: observed={'fresh_open_per_capture': {'distinct_connection_sessions': 4, 'expected_protocol_sequence_each_capture': 1, 'observed_protocol_sequences': [1, 1, 1, 1], 'result': 'PASS', 'scope': 'sequence reset is a firmware-boot manipulation check, not proof of a specific USB reset edge'}, 'overall_result': 'PASS', 'persistent_open_block': {'distinct_connection_sessions': 1, 'observed_protocol_sequences': [1, 2, 3, 4], 'result': 'PASS', 'scope': 'monotone sequence shows one uninterrupted firmware boot across the persistent block'}}, expected={'fresh-open-per-capture': {'rows': 4, 'distinct_session_count': 4, 'protocol_sequences': [1, 1, 1, 1], 'result': 'PASS'}, 'persistent-open-session': {'rows': 4, 'distinct_session_count': 1, 'protocol_sequences': [1, 2, 3, 4], 'result': 'PASS'}, 'overall_result': 'PASS'}",
+        "type": "ValueError"
+      }
+    ],
+    "frozen_verifier_source_sha256_lf_normalized": "BA987DFCD80A7821AB357661286670AADE2DAB49E749C3F1876BCC07B83EFE1F",
+    "manipulation_summary_check": {
+      "normalized_row_derived_summary": {
+        "fresh-open-per-capture": {
+          "distinct_session_count": 4,
+          "protocol_sequences": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "result": "PASS",
+          "rows": 4
+        },
+        "overall_result": "PASS",
+        "persistent-open-session": {
+          "distinct_session_count": 1,
+          "protocol_sequences": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "result": "PASS",
+          "rows": 4
+        }
+      },
+      "result": "PASS",
+      "scope": "Runner and verifier summaries use different field names; outcomes were compared field by field after independent row replay."
+    },
+    "open_count_check": {
+      "receiver_open_count_by_mode": {
+        "fresh-open-per-capture": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "persistent-open-session": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "result": "PASS",
+      "scope": "receiver_connection_open_count is cumulative across the run; the persistent session ledger open_count_for_block is one open within that block. The frozen verifier incorrectly compared those different fields directly.",
+      "total_receiver_opens": 5
+    },
+    "result": "PASS",
+    "run_order_sha256": "14B48772973100ADB50D5E0446E58008D937D97481F42B39B88B1984EABC3ED4",
+    "supplemental_verifier_source": {
+      "path": "tools/verify_rawburst019_bootmode_pathfix.py",
+      "sha256_lf_normalized": "5927193981BF0A30F0F7F7B143314F7A41D92D5BCD686587A2D95FE9AC1C8A04"
+    }
+  },
+  "unique_ready_nonces": 8,
+  "updated_utc": "2026-12-01T08:39:30.386752+00:00",
+  "verification_result": "PASS"
+}

@@ -1,0 +1,617 @@
+{
+  "analysis_result": "PASS",
+  "capture_count": 8,
+  "captures": [
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 5,
+        "start_sample_index": 1010,
+        "value": 3234047
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 5,
+        "start_sample_index": 1010,
+        "value": 88319
+      },
+      "mean_removed_complex_rms_normalized": 0.09190854596472148,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.2498006820678711,
+        "real": 0.498046875
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.5571813622680134,
+      "pair_id": "FRESH-P1",
+      "pair_order": "active-first",
+      "payload_file": "capture-01-C-fresh-active.raw32",
+      "payload_sha256": "EB96989DD27D4F9A01C51682F28B33C86F6A55BEBB987DB5CA104BA9D521F593",
+      "receiver_connection_mode": "fresh-open-per-capture",
+      "receiver_connection_session_id": "05B46C99FAEB36B1",
+      "receiver_protocol_sequence": 1,
+      "sample_count": 2048,
+      "sequence": 1,
+      "source_mode": "bounded-active",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 194,
+      "unique_lower20_sample_code_count": 194,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 1047,
+        "value": 3148799
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 1047,
+        "value": 3071
+      },
+      "mean_removed_complex_rms_normalized": 0.0036270257901898748,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.006352424621582031,
+        "real": -0.00016021728515625
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.006354444755550594,
+      "pair_id": "FRESH-P1",
+      "pair_order": "active-first",
+      "payload_file": "capture-02-C-fresh-source-off.raw32",
+      "payload_sha256": "FF8475BFA4962D3F0A19494612EAE47122C67F057CF504055FF1F4C328BB1796",
+      "receiver_connection_mode": "fresh-open-per-capture",
+      "receiver_connection_session_id": "6E18785FC670D072",
+      "receiver_protocol_sequence": 1,
+      "sample_count": 2048,
+      "sequence": 2,
+      "source_mode": "source-off",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 74,
+      "unique_lower20_sample_code_count": 74,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 6,
+        "start_sample_index": 574,
+        "value": 3147776
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 6,
+        "start_sample_index": 574,
+        "value": 2048
+      },
+      "mean_removed_complex_rms_normalized": 0.003484524327976861,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.0062770843505859375,
+        "real": -0.0006723403930664062
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.006312988955203357,
+      "pair_id": "FRESH-P2",
+      "pair_order": "off-first",
+      "payload_file": "capture-03-C-fresh-source-off.raw32",
+      "payload_sha256": "DE8B06698891C6003D421F2D43C457786CBF4B779FB5183594A85F60D93535F4",
+      "receiver_connection_mode": "fresh-open-per-capture",
+      "receiver_connection_session_id": "D4FDB6BA9223D5E1",
+      "receiver_protocol_sequence": 1,
+      "sample_count": 2048,
+      "sequence": 3,
+      "source_mode": "source-off",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 69,
+      "unique_lower20_sample_code_count": 69,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 240,
+        "value": 3407041
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 240,
+        "value": 261313
+      },
+      "mean_removed_complex_rms_normalized": 0.09458608932857386,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.498046875,
+        "real": 0.2599906921386719
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.5618236820355753,
+      "pair_id": "FRESH-P2",
+      "pair_order": "off-first",
+      "payload_file": "capture-04-C-fresh-active.raw32",
+      "payload_sha256": "AE104F83A21F1DB19B0A0A857E12E58B991B63260FA6612C174FA1444781867A",
+      "receiver_connection_mode": "fresh-open-per-capture",
+      "receiver_connection_session_id": "70D79FFF2EC48C64",
+      "receiver_protocol_sequence": 1,
+      "sample_count": 2048,
+      "sequence": 4,
+      "source_mode": "bounded-active",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 198,
+      "unique_lower20_sample_code_count": 198,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 1300,
+        "start_sample_index": 744,
+        "value": 3407616
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 1300,
+        "start_sample_index": 744,
+        "value": 261888
+      },
+      "mean_removed_complex_rms_normalized": 0.0005348659256698585,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.4980459213256836,
+        "real": -0.4999723434448242
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.7057067974441357,
+      "pair_id": "PERSISTENT-P1",
+      "pair_order": "active-first",
+      "payload_file": "capture-05-C-persistent-active.raw32",
+      "payload_sha256": "C5F44FF37AA0697879A88540655623AC8707A4739F0912F738B0B04F953B15C9",
+      "receiver_connection_mode": "persistent-open-session",
+      "receiver_connection_session_id": "57342BAFDC64FFB0",
+      "receiver_protocol_sequence": 1,
+      "sample_count": 2048,
+      "sequence": 5,
+      "source_mode": "bounded-active",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 8,
+      "unique_lower20_sample_code_count": 8,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 1803,
+        "value": 3149826
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 1803,
+        "value": 4098
+      },
+      "mean_removed_complex_rms_normalized": 0.00358516403125389,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.006252288818359375,
+        "real": -9.1552734375e-05
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.00625295908921154,
+      "pair_id": "PERSISTENT-P1",
+      "pair_order": "active-first",
+      "payload_file": "capture-06-C-persistent-source-off.raw32",
+      "payload_sha256": "1E3F4279B6E4C5C3ABB1A1A3BACA5937E74CF7D36D267C1019C2C98840C25315",
+      "receiver_connection_mode": "persistent-open-session",
+      "receiver_connection_session_id": "57342BAFDC64FFB0",
+      "receiver_protocol_sequence": 2,
+      "sample_count": 2048,
+      "sequence": 6,
+      "source_mode": "source-off",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 69,
+      "unique_lower20_sample_code_count": 69,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 1877,
+        "value": 3149824
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 4,
+        "start_sample_index": 1877,
+        "value": 4096
+      },
+      "mean_removed_complex_rms_normalized": 0.004451221211359754,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": -0.006550788879394531,
+        "real": -0.0014190673828125
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.0067027298304020416,
+      "pair_id": "PERSISTENT-P2",
+      "pair_order": "off-first",
+      "payload_file": "capture-07-C-persistent-source-off.raw32",
+      "payload_sha256": "81667ABAE80D75C66454AD455858335CF2E79D34BCAAF05D41966E6487B9CC0C",
+      "receiver_connection_mode": "persistent-open-session",
+      "receiver_connection_session_id": "57342BAFDC64FFB0",
+      "receiver_protocol_sequence": 3,
+      "sample_count": 2048,
+      "sequence": 7,
+      "source_mode": "source-off",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 92,
+      "unique_lower20_sample_code_count": 92,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    },
+    {
+      "complex_convention": "I=A/512, Q=-B/512",
+      "longest_full_u32_identical_run": {
+        "sample_count": 5,
+        "start_sample_index": 1709,
+        "value": 3984128
+      },
+      "longest_lower20_sample_code_identical_run": {
+        "sample_count": 5,
+        "start_sample_index": 1709,
+        "value": 838400
+      },
+      "mean_removed_complex_rms_normalized": 0.09775882169181008,
+      "normalization": "dimensionless signed 10-bit A/B codes divided by 512",
+      "normalized_complex_arithmetic_mean": {
+        "imag": 0.28256893157958984,
+        "real": -0.5
+      },
+      "normalized_complex_arithmetic_mean_magnitude": 0.5743215136959706,
+      "pair_id": "PERSISTENT-P2",
+      "pair_order": "off-first",
+      "payload_file": "capture-08-C-persistent-active.raw32",
+      "payload_sha256": "AECCD51259132592D06BAA5CD6EFF49AC995EF919CE81085D0A19369F48CAEC0",
+      "receiver_connection_mode": "persistent-open-session",
+      "receiver_connection_session_id": "57342BAFDC64FFB0",
+      "receiver_protocol_sequence": 4,
+      "sample_count": 2048,
+      "sequence": 8,
+      "source_mode": "bounded-active",
+      "strict_raw32_replay_mean_absolute_error": 0.0,
+      "strict_raw32_replay_mean_match": true,
+      "strict_raw32_replay_mean_removed_rms_match": true,
+      "unique_full_u32_word_count": 194,
+      "unique_lower20_sample_code_count": 194,
+      "upper_12_bits": "opaque; excluded from the complex sample vector"
+    }
+  ],
+  "claim_class": "DERIVED-RAW32-BOOTMODE-MEAN-VECTOR-AND-CONSTANT-RECORD",
+  "complex_mean_magnitude_gate": {
+    "numeric_ratio_threshold_applied": false,
+    "pair_results": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS"
+    ],
+    "pair_rule": "in each of the four pairs, active mean magnitude must be strictly greater than its source-off paired mean magnitude",
+    "result": "PASS",
+    "statistical_significance_claimed": false
+  },
+  "connection_mode_manipulation_check": {
+    "fresh_open_per_capture": {
+      "distinct_connection_sessions": 4,
+      "expected_protocol_sequence_each_capture": 1,
+      "observed_protocol_sequences": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "result": "PASS",
+      "scope": "sequence reset is a firmware-boot manipulation check, not proof of a specific USB reset edge"
+    },
+    "overall_result": "PASS",
+    "persistent_open_block": {
+      "distinct_connection_sessions": 1,
+      "observed_protocol_sequences": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "result": "PASS",
+      "scope": "monotone sequence shows one uninterrupted firmware boot across the persistent block"
+    }
+  },
+  "constant_record_by_connection_mode": {
+    "fresh-open-per-capture": {
+      "capture_count": 4,
+      "constant_lower20_records_by_source_mode": {
+        "bounded-active": 0,
+        "source-off": 0
+      },
+      "distinct_lower20_code_counts_by_source_mode": {
+        "bounded-active": [
+          {
+            "count": 194,
+            "pair_id": "FRESH-P1",
+            "sequence": 1
+          },
+          {
+            "count": 198,
+            "pair_id": "FRESH-P2",
+            "sequence": 4
+          }
+        ],
+        "source-off": [
+          {
+            "count": 74,
+            "pair_id": "FRESH-P1",
+            "sequence": 2
+          },
+          {
+            "count": 69,
+            "pair_id": "FRESH-P2",
+            "sequence": 3
+          }
+        ]
+      },
+      "mean_magnitudes_by_source_mode": {
+        "bounded-active": [
+          {
+            "pair_id": "FRESH-P1",
+            "sequence": 1,
+            "value": 0.5571813622680134
+          },
+          {
+            "pair_id": "FRESH-P2",
+            "sequence": 4,
+            "value": 0.5618236820355753
+          }
+        ],
+        "source-off": [
+          {
+            "pair_id": "FRESH-P1",
+            "sequence": 2,
+            "value": 0.006354444755550594
+          },
+          {
+            "pair_id": "FRESH-P2",
+            "sequence": 3,
+            "value": 0.006312988955203357
+          }
+        ]
+      }
+    },
+    "persistent-open-session": {
+      "capture_count": 4,
+      "constant_lower20_records_by_source_mode": {
+        "bounded-active": 0,
+        "source-off": 0
+      },
+      "distinct_lower20_code_counts_by_source_mode": {
+        "bounded-active": [
+          {
+            "count": 8,
+            "pair_id": "PERSISTENT-P1",
+            "sequence": 5
+          },
+          {
+            "count": 194,
+            "pair_id": "PERSISTENT-P2",
+            "sequence": 8
+          }
+        ],
+        "source-off": [
+          {
+            "count": 69,
+            "pair_id": "PERSISTENT-P1",
+            "sequence": 6
+          },
+          {
+            "count": 92,
+            "pair_id": "PERSISTENT-P2",
+            "sequence": 7
+          }
+        ]
+      },
+      "mean_magnitudes_by_source_mode": {
+        "bounded-active": [
+          {
+            "pair_id": "PERSISTENT-P1",
+            "sequence": 5,
+            "value": 0.7057067974441357
+          },
+          {
+            "pair_id": "PERSISTENT-P2",
+            "sequence": 8,
+            "value": 0.5743215136959706
+          }
+        ],
+        "source-off": [
+          {
+            "pair_id": "PERSISTENT-P1",
+            "sequence": 6,
+            "value": 0.00625295908921154
+          },
+          {
+            "pair_id": "PERSISTENT-P2",
+            "sequence": 7,
+            "value": 0.0067027298304020416
+          }
+        ]
+      }
+    }
+  },
+  "constant_record_mode_comparison": {
+    "replicate_unit": "matched capture pair; words within a capture are not independent trials",
+    "result": "DESCRIPTIVE-NO-SIGNIFICANCE",
+    "threshold_or_significance_test_applied": false
+  },
+  "decoder": {
+    "convention": "I=A/512, Q=-B/512",
+    "module": "python/sdr8266/rawburst019_bootmode_analysis.py",
+    "module_source_sha256": "A50449F798E6762BEB031D8A498208E7BDF576B2F364F2ABB22CA40004EE0786",
+    "strict_replay_mean_rms_independent_crosscheck": "PASS for all eight captures",
+    "upper_word_bits": "bits 20..31 are opaque and excluded from the sample vector"
+  },
+  "fresh_minus_persistent_active_constant_record_count": 0,
+  "independent_verification_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/independent-verification.json",
+  "independent_verification_sha256": "3A12B360ED6DEC0EC267064EA347443E1C8D3676252AD02BB25A095DABCEE518",
+  "installation_checkpoint_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/installation.json",
+  "installation_checkpoint_sha256": "0921DB5B9BFE670C265668E54970C3C7FA4B9D474216468BDBA634A4EF83C885",
+  "interpretation_boundary": "A paired increase in arithmetic complex-mean magnitude supports only a difference in finite RAW32 code statistics under the commanded source states. Flatness counts describe sample content and connection-session behavior but do not identify its cause. These metrics do not establish calibrated RF amplitude, exact RF/capture overlap, absolute carrier/sample rate, generic I/Q semantics, sensitivity, spectrum, power, compliance, or ambient-RF absence.",
+  "pair_results": [
+    {
+      "active_sequence": 1,
+      "complex_mean_magnitude_comparison": {
+        "active_mean_magnitude_normalized": 0.5571813622680134,
+        "active_minus_source_off_mean_magnitude_normalized": 0.5508269175124628,
+        "active_minus_source_off_sign": 1,
+        "active_to_source_off_mean_magnitude_ratio": 87.68372119079588,
+        "ratio_undefined_when_source_off_mean_is_zero": false,
+        "source_off_mean_magnitude_normalized": 0.006354444755550594
+      },
+      "legacy_mean_removed_rms_comparison": {
+        "active_rms_normalized": 0.09190854596472148,
+        "active_to_source_off_ratio": 25.339920717770816,
+        "source_off_rms_normalized": 0.0036270257901898748,
+        "threshold_applied": false
+      },
+      "lower20_constant_record_by_source_mode": {
+        "bounded-active": false,
+        "source-off": false
+      },
+      "mean_magnitude_direction_result": "PASS",
+      "pair_id": "FRESH-P1",
+      "pair_order": "active-first",
+      "receiver_alias": "C",
+      "receiver_connection_mode": "fresh-open-per-capture",
+      "source_off_sequence": 2
+    },
+    {
+      "active_sequence": 4,
+      "complex_mean_magnitude_comparison": {
+        "active_mean_magnitude_normalized": 0.5618236820355753,
+        "active_minus_source_off_mean_magnitude_normalized": 0.5555106930803719,
+        "active_minus_source_off_sign": 1,
+        "active_to_source_off_mean_magnitude_ratio": 88.99487802406232,
+        "ratio_undefined_when_source_off_mean_is_zero": false,
+        "source_off_mean_magnitude_normalized": 0.006312988955203357
+      },
+      "legacy_mean_removed_rms_comparison": {
+        "active_rms_normalized": 0.09458608932857386,
+        "active_to_source_off_ratio": 27.14462016211297,
+        "source_off_rms_normalized": 0.003484524327976861,
+        "threshold_applied": false
+      },
+      "lower20_constant_record_by_source_mode": {
+        "bounded-active": false,
+        "source-off": false
+      },
+      "mean_magnitude_direction_result": "PASS",
+      "pair_id": "FRESH-P2",
+      "pair_order": "off-first",
+      "receiver_alias": "C",
+      "receiver_connection_mode": "fresh-open-per-capture",
+      "source_off_sequence": 3
+    },
+    {
+      "active_sequence": 5,
+      "complex_mean_magnitude_comparison": {
+        "active_mean_magnitude_normalized": 0.7057067974441357,
+        "active_minus_source_off_mean_magnitude_normalized": 0.6994538383549241,
+        "active_minus_source_off_sign": 1,
+        "active_to_source_off_mean_magnitude_ratio": 112.85965370566994,
+        "ratio_undefined_when_source_off_mean_is_zero": false,
+        "source_off_mean_magnitude_normalized": 0.00625295908921154
+      },
+      "legacy_mean_removed_rms_comparison": {
+        "active_rms_normalized": 0.0005348659256698585,
+        "active_to_source_off_ratio": 0.1491886901149101,
+        "source_off_rms_normalized": 0.00358516403125389,
+        "threshold_applied": false
+      },
+      "lower20_constant_record_by_source_mode": {
+        "bounded-active": false,
+        "source-off": false
+      },
+      "mean_magnitude_direction_result": "PASS",
+      "pair_id": "PERSISTENT-P1",
+      "pair_order": "active-first",
+      "receiver_alias": "C",
+      "receiver_connection_mode": "persistent-open-session",
+      "source_off_sequence": 6
+    },
+    {
+      "active_sequence": 8,
+      "complex_mean_magnitude_comparison": {
+        "active_mean_magnitude_normalized": 0.5743215136959706,
+        "active_minus_source_off_mean_magnitude_normalized": 0.5676187838655686,
+        "active_minus_source_off_sign": 1,
+        "active_to_source_off_mean_magnitude_ratio": 85.684717753501,
+        "ratio_undefined_when_source_off_mean_is_zero": false,
+        "source_off_mean_magnitude_normalized": 0.0067027298304020416
+      },
+      "legacy_mean_removed_rms_comparison": {
+        "active_rms_normalized": 0.09775882169181008,
+        "active_to_source_off_ratio": 21.962247448480955,
+        "source_off_rms_normalized": 0.004451221211359754,
+        "threshold_applied": false
+      },
+      "lower20_constant_record_by_source_mode": {
+        "bounded-active": false,
+        "source-off": false
+      },
+      "mean_magnitude_direction_result": "PASS",
+      "pair_id": "PERSISTENT-P2",
+      "pair_order": "off-first",
+      "receiver_alias": "C",
+      "receiver_connection_mode": "persistent-open-session",
+      "source_off_sequence": 7
+    }
+  ],
+  "preregistration_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/preregistration.json",
+  "preregistration_sha256": "EB59787B703F5B1061A19582FA1D0A1AE18A1FB8147504AC4A73F0B99A962EF6",
+  "restoration_checkpoint_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/restoration.json",
+  "restoration_checkpoint_sha256": "1C85FB4B56C235CC3474FD430F595835BB89DC875A31C867A95CC02988CDA2DA",
+  "run_order_file": "evidence/physical/rawburst-0.1.9-bootmode-crossover/run-20261201T082159Z-A1CE0E3AAE/run/run-order.json",
+  "run_order_sha256": "14B48772973100ADB50D5E0446E58008D937D97481F42B39B88B1984EABC3ED4",
+  "schema": "sdr8266-rawburst019-bootmode-analysis/1",
+  "scientific_disposition": "PASS",
+  "scientific_question": "On Board C, does receiver serial-open mode (one fresh connection per capture versus one persistent connection for a four-capture block) change the occurrence of constant lower-20 RAW32 records under paired bounded-active and source-off states, and does the normalized complex mean magnitude exceed the paired control within each source-state pair?",
+  "supplemental_analyzer_compatibility": {
+    "capture_count": 8,
+    "correction": "Propagated each frozen schedule pair_order label through the independent decoder return to the analyzer's capture summary. No sample statistic, pair membership, threshold, or disposition was changed.",
+    "decoder_module_source_sha256": "A50449F798E6762BEB031D8A498208E7BDF576B2F364F2ABB22CA40004EE0786",
+    "frozen_analyzer_original_failure": {
+      "field": "pair summary metadata",
+      "message": "'pair_order'",
+      "type": "KeyError"
+    },
+    "frozen_analyzer_source_sha256_lf_normalized": "E9098009177111AE1F6AD43107C03127B168024DF538E45A223316B1FA6FCDDB",
+    "preregistered_pair_orders": [
+      "active-first",
+      "active-first",
+      "off-first",
+      "off-first",
+      "active-first",
+      "active-first",
+      "off-first",
+      "off-first"
+    ],
+    "result": "PASS",
+    "supplemental_wrapper_source": {
+      "path": "tools/analyze_rawburst019_bootmode_pairorder.py",
+      "sha256_lf_normalized": "78F11531C1D90B31742C46B050745B8A32AA999CE836A1F7621CD02A5105FE6E"
+    }
+  },
+  "updated_utc": "2026-12-01T08:41:13.901936+00:00"
+}
