@@ -48,6 +48,15 @@ def _trace_line(offsets: tuple[int, ...], *, radio_off: int = 1,
     )
 
 
+def _normalized_lf_sha256_bytes(data: bytes) -> str:
+    data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest().upper()
+
+
+def _normalized_lf_sha256(path: Path) -> str:
+    return _normalized_lf_sha256_bytes(path.read_bytes())
+
+
 class TxBurstTimingFirmwareTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -181,6 +190,16 @@ class TxBurstTimingTraceParserTests(unittest.TestCase):
 
 
 class TxBurstTimingBuildTests(unittest.TestCase):
+    def test_normalized_source_hash_is_line_ending_invariant(self) -> None:
+        self.assertEqual(
+            _normalized_lf_sha256_bytes(b"one\ntwo\n"),
+            _normalized_lf_sha256_bytes(b"one\r\ntwo\r\n"),
+        )
+        self.assertEqual(
+            _normalized_lf_sha256_bytes(b"one\ntwo\n"),
+            _normalized_lf_sha256_bytes(b"one\rtwo\r"),
+        )
+
     def test_built_image_and_receipt_bind_exact_target_source(self) -> None:
         receipt = json.loads(RECEIPT_PATH.read_text(encoding="utf-8"))
         image = IMAGE_PATH.read_bytes()
@@ -193,13 +212,27 @@ class TxBurstTimingBuildTests(unittest.TestCase):
                          "Built and image-validated; not flashed or run on hardware")
         self.assertEqual(receipt["sha256"], image_hash)
         self.assertEqual(receipt["bytes"], len(image))
+        self.assertEqual(receipt["source_hash_semantics"],
+                         "source_sha256 is SHA-256 after CRLF and CR newlines are normalized to LF")
         self.assertEqual(receipt["source_sha256"]["specimens/tx-burst-timing/src/main.cpp"],
-                         hashlib.sha256(SOURCE_PATH.read_bytes()).hexdigest().upper())
+                         _normalized_lf_sha256(SOURCE_PATH))
         self.assertEqual(receipt["source_sha256"]["specimens/tx-burst-timing/platformio.ini"],
-                         hashlib.sha256(PIO_PATH.read_bytes()).hexdigest().upper())
+                         _normalized_lf_sha256(PIO_PATH))
+        self.assertRegex(
+            receipt["source_sha256_raw_worktree_bytes"]["specimens/tx-burst-timing/src/main.cpp"],
+            r"^[0-9A-F]{64}$",
+        )
+        self.assertRegex(
+            receipt["source_sha256_raw_worktree_bytes"]["specimens/tx-burst-timing/platformio.ini"],
+            r"^[0-9A-F]{64}$",
+        )
         legacy = receipt["pinned_legacy_reference"]
         self.assertEqual(legacy["source_path"], "specimens/tx/src/main.cpp")
-        self.assertEqual(legacy["source_sha256"], "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D")
+        legacy_path = ROOT / legacy["source_path"]
+        self.assertEqual(legacy["source_sha256"], _normalized_lf_sha256(legacy_path))
+        self.assertRegex(legacy["source_sha256_raw_worktree_bytes"], r"^[0-9A-F]{64}$")
+        self.assertEqual(legacy["source_sha256"],
+                         "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D")
         self.assertTrue(legacy["source_file_preserved"])
         self.assertEqual(legacy["baseline_image_sha256"],
                          "21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B")

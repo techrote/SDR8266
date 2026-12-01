@@ -3,7 +3,7 @@
   "build_environment": "fixed2412timing",
   "bytes": 291248,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-12-01T14:36:55.764839+00:00",
+  "created_utc": "2026-12-01T14:45:14.653789+00:00",
   "execution_scope": "Built and image-validated; not flashed or run on hardware",
   "firmware_file": "sdr8266-tx-fixed-2412-timing-0.1.22.bin",
   "image_header_and_checksum": "PASS",
@@ -12,6 +12,7 @@
     "source_file_preserved": true,
     "source_path": "specimens/tx/src/main.cpp",
     "source_sha256": "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D",
+    "source_sha256_raw_worktree_bytes": "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D",
     "source_version": "TX 0.1.21 armreadback baseline"
   },
   "platformio_core": "6.2.0",
@@ -25,10 +26,17 @@
     "platform": "espressif8266@4.2.1"
   },
   "sha256": "5260822A2463CB9D9EA9CE034175C220E3469FEBF111EAB5CAD6CCE645B0B77B",
+  "source_hash_semantics": "source_sha256 is SHA-256 after CRLF and CR newlines are normalized to LF",
   "source_sha256": {
     "specimens/tx-burst-timing/platformio.ini": "BF091B8C224AB85C0A6C7E226194CC12FE3316538D517175B617BD3E1E0D4D3D",
     "specimens/tx-burst-timing/src/main.cpp": "79D9B606927DB1DE865E5632290DEBD8EDD198E48CA05A32F3EC51051C15EB34",
-    "tools/build_tx_burst_timing_receipt.py": "122F9DA295C6A39D15C766332E617EFB29E79EF609683938091D089E5B7ABD9F",
+    "tools/build_tx_burst_timing_receipt.py": "7E370382FC99538F07F284B82B50D4A43125646B83EED729015C6651ABED62D3",
+    "tools/firmware_receipts.py": "073C785CE531F31932B1C0F791C859409099A8DFDEF494FC92C523EAD4FC5BD1"
+  },
+  "source_sha256_raw_worktree_bytes": {
+    "specimens/tx-burst-timing/platformio.ini": "BF091B8C224AB85C0A6C7E226194CC12FE3316538D517175B617BD3E1E0D4D3D",
+    "specimens/tx-burst-timing/src/main.cpp": "79D9B606927DB1DE865E5632290DEBD8EDD198E48CA05A32F3EC51051C15EB34",
+    "tools/build_tx_burst_timing_receipt.py": "7E370382FC99538F07F284B82B50D4A43125646B83EED729015C6651ABED62D3",
     "tools/firmware_receipts.py": "DB85EF8A33CDBCD8A6540B9DB5DA45B51DDE30D9DF33A655F7C90087D2A49565"
   },
   "specimen": "tx-fixed-2412-timing-0.1.22",
