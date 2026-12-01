@@ -1,0 +1,16 @@
+﻿{
+    "schema":  "s3-iqtel2-quad-psram-build/1",
+    "source_patch_sha256_lf":  "8001990E4CA6AD1AD92BB4D54B67032471524E94109B04DE27AA80866B52853A",
+    "upstream_commit":  "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+    "esp_dsp_commit":  "a53a0756833c045311ea1d79a2badf495cdfde4c",
+    "idf_commit":  "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "artifact":  "esp-sdr-iqtel2-quad-psram-0.1.0.bin",
+    "bytes":  671296,
+    "sha256":  "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+    "sdkconfig_sha256":  "14BFC5C79FDB2510540DE89DC395221070504611E6A000EC0EC01DB011C9F9DD",
+    "psram_mode":  "quad",
+    "psram_mhz":  40,
+    "telemetry_bytes":  14536,
+    "static_layout_guards":  "linker-enforced; unmodified",
+    "physical_execution":  "NOT-RUN"
+}

@@ -1,0 +1,146 @@
+{
+  "schema": "s3-psram-probe-physical/1",
+  "created_utc": "2026-11-30T11:47:35.479122+00:00",
+  "port": "COM27",
+  "result": "PASS",
+  "error": null,
+  "image_sha256": "ABEDD3868915FC071B6D61375D2AFB2EAB012F8FD2C505B6BFDD3A391CB9C4FE",
+  "records": [
+    {
+      "type": "info",
+      "profile": "s3-psram-probe-0.1.0",
+      "sdk": "v5.5.5",
+      "mode": "quad",
+      "clock_mhz": 40,
+      "initialized": true,
+      "physical_bytes": 2097152,
+      "heap_total": 2097152,
+      "heap_free": 2095116,
+      "heap_largest": 2064384,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 14536,
+      "pass": 0,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 4016310813,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 14536,
+      "pass": 1,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 3068657629,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 14536,
+      "pass": 2,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 1254894125,
+      "radio_initialized": false
+    },
+    {
+      "type": "released",
+      "bytes": 14536,
+      "elapsed_us": 18280,
+      "heap_free_before": 2095116,
+      "heap_free_after": 2095116
+    },
+    {
+      "type": "block",
+      "bytes": 65536,
+      "pass": 0,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 1888521669,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 65536,
+      "pass": 1,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 2010156485,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 65536,
+      "pass": 2,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 923831749,
+      "radio_initialized": false
+    },
+    {
+      "type": "released",
+      "bytes": 65536,
+      "elapsed_us": 84949,
+      "heap_free_before": 2095116,
+      "heap_free_after": 2095116
+    },
+    {
+      "type": "block",
+      "bytes": 1048576,
+      "pass": 0,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 902583749,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 1048576,
+      "pass": 1,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 2087474629,
+      "radio_initialized": false
+    },
+    {
+      "type": "block",
+      "bytes": 1048576,
+      "pass": 2,
+      "external": true,
+      "zero_errors": 0,
+      "errors": 0,
+      "fnv1a32": 2467059141,
+      "radio_initialized": false
+    },
+    {
+      "type": "released",
+      "bytes": 1048576,
+      "elapsed_us": 1327390,
+      "heap_free_before": 2095116,
+      "heap_free_after": 2095116
+    },
+    {
+      "type": "done",
+      "radio_initialized": false
+    },
+    {
+      "type": "allocation",
+      "bytes": 14536,
+      "injected": true,
+      "allocated": false,
+      "radio_initialized": false
+    }
+  ],
+  "scope": "radio-disabled memory probe; not RF acquisition or telemetry qualification"
+}

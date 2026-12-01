@@ -1,0 +1,16 @@
+{
+  "schema": "s3-quad-psram-layout-attempt/1",
+  "result": "PASS",
+  "symbols": {
+    "_data_end": "0x3fc9ca80",
+    "_bss_end": "0x3fcacf00",
+    "_iram_end": "0x40388600"
+  },
+  "bss_limit": "0x3fcb0000",
+  "bss_margin_bytes": 12544,
+  "static_tx_queue_removed": true,
+  "queue_allocation": "16KiB internal-only heap before radio startup",
+  "telemetry_allocation": "14536 bytes external-only heap",
+  "guards": "unmodified",
+  "physical_execution": "NOT-RUN"
+}

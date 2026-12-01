@@ -1,0 +1,237 @@
+{
+  "schema": "s3-quad-psram-qualification/1",
+  "result": "PASS",
+  "receiver_runs": [
+    {
+      "run": 1,
+      "result": "PASS",
+      "frames": 1099,
+      "samples": 562600,
+      "capture_elapsed_us": 4500811,
+      "payload_goodput_bytes_per_second": 248782.43197988515,
+      "queue_high_water_bytes": 1328,
+      "fifo_accept_calls": 18367,
+      "fifo_zero_writes": 3268427,
+      "queue_remaining_bytes": 0,
+      "enqueue_interval_us": {
+        "min": 3325,
+        "median": 4040.0,
+        "max": 4243
+      },
+      "image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA"
+    },
+    {
+      "run": 2,
+      "result": "PASS",
+      "frames": 1099,
+      "samples": 562602,
+      "capture_elapsed_us": 4500826,
+      "payload_goodput_bytes_per_second": 248793.23988616766,
+      "queue_high_water_bytes": 1264,
+      "fifo_accept_calls": 18371,
+      "fifo_zero_writes": 3272466,
+      "queue_remaining_bytes": 0,
+      "enqueue_interval_us": {
+        "min": 3323,
+        "median": 4040.0,
+        "max": 4243
+      },
+      "image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA"
+    },
+    {
+      "run": 3,
+      "result": "PASS",
+      "frames": 1099,
+      "samples": 562611,
+      "capture_elapsed_us": 4500896,
+      "payload_goodput_bytes_per_second": 248833.6867699945,
+      "queue_high_water_bytes": 1292,
+      "fifo_accept_calls": 18394,
+      "fifo_zero_writes": 3261907,
+      "queue_remaining_bytes": 0,
+      "enqueue_interval_us": {
+        "min": 3381,
+        "median": 4040.0,
+        "max": 4246
+      },
+      "image_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA"
+    }
+  ],
+  "total_frames": 3297,
+  "total_samples": 1687813,
+  "memory_runs": [
+    {
+      "run": 1,
+      "image_sha256": "DECF3B1956A9D405C93533D55B0E5FDB094BEC7B0EAB7B331A773BB7B3BB8C70",
+      "kernels": [
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 27098,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 233944,
+          "median_cycles": 233944,
+          "max_cycles": 233944,
+          "median_us_at_configured_cpu": 974.7666666666667,
+          "median_cycles_per_record": 194.95333333333335
+        },
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "stream_write",
+          "memory": "internal",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 180233,
+          "median_cycles": 180233,
+          "max_cycles": 180819,
+          "median_us_at_configured_cpu": 750.9708333333333,
+          "cached_store_loop_mib_per_second": 83.22560241465214
+        },
+        {
+          "type": "stream_write",
+          "memory": "psram",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 1539469,
+          "median_cycles": 1539469,
+          "max_cycles": 1539469,
+          "median_us_at_configured_cpu": 6414.454166666666,
+          "cached_store_loop_mib_per_second": 9.743619390841907
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "image_sha256": "DECF3B1956A9D405C93533D55B0E5FDB094BEC7B0EAB7B331A773BB7B3BB8C70",
+      "kernels": [
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26505,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "warm",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "record_write",
+          "memory": "psram",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 233942,
+          "median_cycles": 233944,
+          "max_cycles": 233944,
+          "median_us_at_configured_cpu": 974.7666666666667,
+          "median_cycles_per_record": 194.95333333333335
+        },
+        {
+          "type": "record_write",
+          "memory": "internal",
+          "cache": "evicted",
+          "records": 1200,
+          "bytes": 14400,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 26408,
+          "median_cycles": 26408,
+          "max_cycles": 26408,
+          "median_us_at_configured_cpu": 110.03333333333333,
+          "median_cycles_per_record": 22.006666666666668
+        },
+        {
+          "type": "stream_write",
+          "memory": "internal",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 180233,
+          "median_cycles": 180233,
+          "max_cycles": 180343,
+          "median_us_at_configured_cpu": 750.9708333333333,
+          "cached_store_loop_mib_per_second": 83.22560241465214
+        },
+        {
+          "type": "stream_write",
+          "memory": "psram",
+          "bytes": 65536,
+          "repetitions": 31,
+          "errors": 0,
+          "min_cycles": 1539469,
+          "median_cycles": 1539469,
+          "max_cycles": 1539470,
+          "median_us_at_configured_cpu": 6414.454166666666,
+          "cached_store_loop_mib_per_second": 9.743619390841907
+        }
+      ]
+    }
+  ],
+  "scope": "COM27 only; finite receiver transport and CPU memory kernels; no calibrated RF claims"
+}

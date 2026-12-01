@@ -1,0 +1,7 @@
+option(PSRAM_PERF "Build radio-disabled PSRAM/internal-memory comparison" OFF)
+if(PSRAM_PERF)
+    set(probe_source "performance.c")
+else()
+    set(probe_source "probe.c")
+endif()
+idf_component_register(SRCS "${probe_source}" INCLUDE_DIRS "." REQUIRES esp_psram esp_timer esp_system esp_hw_support heap)

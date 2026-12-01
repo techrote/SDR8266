@@ -1,0 +1,20 @@
+{
+  "schema": "s3-psram-probe-build/1",
+  "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "artifact": "s3-psram-quad-probe-0.1.0.bin",
+  "bytes": 168688,
+  "sha256": "ABEDD3868915FC071B6D61375D2AFB2EAB012F8FD2C505B6BFDD3A391CB9C4FE",
+  "sdkconfig_sha256": "03660BBC5488849A239558D7AC199479F323A1EBCDEFDA88446B1782415A1FB0",
+  "target": "esp32s3",
+  "flash_size": "4MB",
+  "app_offset": "0x10000",
+  "psram_mode": "quad",
+  "psram_clock_mhz": 40,
+  "radio_initialization": "absent",
+  "source_files_sha256": {
+    "CMakeLists.txt": "3A6588F9F43C354E45043E50D5E41A89EC4B3D2479072215E16EC0B0812684E3",
+    "main/CMakeLists.txt": "93E9AC87270D2B80E6E4CD5C40B6F04624428E9812EB16481C3FF75A5919A7EA",
+    "main/probe.c": "865B000F94D43D4A74EC18693957BC2614BBB1813CC9A0FA3F508A5CEAB78A48",
+    "sdkconfig.defaults": "17D7AB419A5E355C14A63CC1D9209EBF924C103A5F76A316A7A5E6617A6382EB"
+  }
+}
