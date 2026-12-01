@@ -2,36 +2,70 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 14:05 UTC
+## Current continuation status — 2026-12-01 15:29 UTC
 
-TX021 RAW32 microblock reanalysis is complete and committed locally as
-`6b7d1f9`. It rechecked the frozen 18-capture Board C source-state corpus and
-all plan/run/analysis/payload/sidecar bindings before deriving signed-10 `q`
-for fixed 32/64/128/256-sample windows. Integrity is **PASS**;
-scientific disposition is **DESCRIPTIVE_ONLY**. The complete capture remains
-the replicate, with six captures per condition. No short-window threshold
-classification or fit, source attribution for individual windows, chip
-recovery, or sample-rate conversion was attempted. The
+The TX021 RAW32 microblock reanalysis remains committed at `6b7d1f9`, with its
+documentation at `8963fb3`. Integrity is **PASS** and scientific disposition
+is **DESCRIPTIVE_ONLY**; complete captures, not 32/64/128/256-sample windows,
+remain the independent units. The hash-linked result is in the
 [dated analysis](../research/tx021-raw32-microblock-reanalysis-20261201.md)
-and [derived receipt](../evidence/derived/raw32-microblocks-tx021-20261201.json)
-preserve all window values and hashes; receipt SHA-256 is
-`EBD9A5455F1FCE9B1332A32E629DEBB2DD65F67D545F558D08855395CA19C1E4`.
+and [derived receipt](../evidence/derived/raw32-microblocks-tx021-20261201.json).
+At 64 samples, the source-off / ARM-only / bounded-active capture medians of
+within-capture window medians were 0.007776 / 0.006915 / 0.622925. This
+motivated a finite-bank implementation but does not qualify short-window
+classification or pulse recovery.
 
-Capture-level medians of within-capture window medians were similar across the
-four tested lengths. At 32 samples, source-off / ARM-only / bounded-active were
-0.007695 / 0.006911 / 0.622176; at 64 they were 0.007776 / 0.006915 / 0.622925.
-This retains 64 samples as a compile-only geometry candidate, not as a
-qualified sparse receiver. Existing RAWBURST is a one-shot path that calls
-`radioOff()` before payload transfer. A future bank requires its own bounded
-acquisition and final/error safe-off lifecycle; the 31×64 layout and any
-physical code capture remain unqualified. An independent source/lifecycle
-review is in progress.
+An isolated executable `BANK32-0.1.0` receiver now implements 32 rows × 64
+RAW32 words directly into the 2,048-word saved array. It pre-fills and reads
+back the hardware region, enforces a one-shot 1.5 s nonce lease, checks each
+row's status/count/marker, guard and outside-buffer integrity, enforces a
+1,000 µs CPU-schedule bound, handles `BANK ABORT`, and fully calls `radioOff()`
+before transfer on success or failure. The static runtime map and ESP8266 image
+header pass. It adds 512 B metadata BSS and 1,260 B protocol `.rodata`; runtime
+heap, cadence and physical behavior remain **NOT-RUN**. The exact artifact and
+map are recorded in the [build receipt](../evidence/build/rawburst-bank-runtime-0.1.0-20261201.json)
+and [map receipt](../evidence/build/rawburst-bank-runtime-0.1.0-map-20261201.json).
 
-Independent reproduction produced the committed receipt hash exactly. Seven
-focused tests pass, the full local suite passes **936 tests in 70.9 seconds**,
-and sequential `compileall` and CLI reproduction pass. No hardware was accessed
-for this offline analysis. The microblock commit is not yet pushed or posted to
-issue #1 / Draft/HOLD PR #16.
+The host driver checks handshake/lease, both binary CRCs, all 32 metadata rows,
+row marker changes, end totals, abort/stop recovery and an independent final
+INFO radio-off report. Its 13 fake-serial tests and the 4 runtime-map tests
+pass; physical capture is **NOT-RUN**. The [design/status record](../research/rawburst-snapshot-bank-design-20261201.md)
+selects one source-off smoke after full local checks and hosted qualification.
+The exploratory template threshold `r ≥ 0.65` is explicitly not a physical
+confirmation gate because TX021 has no pulse-labelled positives and the
+synthetic null model still admits counterexamples. The fixed 2.2 ms schedule
+and `micros()` offsets describe device CPU scheduling, not RF edges or a shared
+sample clock.
+
+The training-only complex ASK replay is implemented in commit `b08166a`. It
+fits symbol timing and complex mark/space direction only on its fixed preamble
+and sync, then reports the held-out sequence/payload/CRC. On the retained 9-pair
+corpus, the final source found candidate training frames in all 18 captures but
+recovered **0/9 active and 0/9 control** CRC-valid frames. Candidate ordering
+changed after the first replay and the initial source hash was not recorded, so
+the result is explicitly **EXPLORATORY**, not a held-out confirmation. The
+separate fixed-profile E4 comparator remains 9/9 active and 0/9 controls; no
+generic complex-I/Q recovery claim follows. See the
+[dated decoder note](../research/complex-ask-training-decoder-20261201.md).
+
+The full repository suite passes **992 tests in 80.170 seconds**;
+`compileall`, bank CLI help, and `git diff --check` pass. The checkout contains
+six local commits after remote head `8963fb3`, including the ASK implementation.
+The bank runtime/host build and documentation remain uncommitted. A fresh
+status-only preflight at 15:29:23 UTC matched all three recorded ESP8266
+fingerprints and verified their expected A/B/C profiles radio-off; unmatched
+COM28 was left unopened. The [preflight collection](../evidence/physical/raw32-bank-preflight-20261201T1529Z/collection.json)
+records this identity and safe-off check. Next commit
+the bank batch, push the coherent work, qualify hosted workflows, then freshly
+identify the ESP8266 receivers by fingerprint and restore exact images around
+one source-off bank smoke. The Pico/ESP8285 and ESP32-S3 endpoints remain out
+of this campaign; the Pico cable is free. If the smoke passes, the next physical
+question is whether bank q64 rows track the existing fixed four-pulse toneburst
+pattern on A and C. This needs a dual-serial coordinator and a separately frozen
+24-bank protocol; row-q and pulse/gap scores remain descriptive because the
+full-record `q=0.16` and synthetic `r ≥ 0.65` gates are not qualified for short
+rows. The candidate controls, separate gates and required dual-serial host
+implementation are recorded in the [follow-up design](../research/raw32-bank-pulse-envelope-next-experiment-20261201.md).
 
 ## Completed physical batch — TX022 matched A/C (2026-12-01 13:33 UTC)
 

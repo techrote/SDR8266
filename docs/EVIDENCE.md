@@ -54,6 +54,61 @@ Independent reproduction matched the receipt hash exactly; the focused suite
 passes 7/7 and full local suite passes 936 tests. No hardware or serial port was
 used.
 
+## RAW32 finite snapshot bank — target build — 2026-12-01
+
+The isolated `BANK32-0.1.0` target implements a fixed 32×64-word bank at 80 MHz
+/ 115200 baud. It writes each capture directly into its final slot in the
+existing 2,048-word saved array, using 512 bytes of metadata. `BANK PREPARE`
+performs full hardware-buffer prefill/readback and starts a 1.5 s lease;
+`BANK GO` consumes a nonce once. Row status, 64 changed words, guard, outside
+region, 1,000 µs device-schedule lateness, the 8 s receiver lease, explicit
+abort and full final/error `radioOff()` are enforced. RX is off before binary
+delivery.
+
+Target compilation, image-header validation and static map checks pass. The
+runtime's `.bss` grows by exactly 512 bytes; protocol `.rodata` adds 1,260
+bytes and is reported separately. Runtime heap, row cadence, target execution
+and physical behavior remain **NOT-RUN**. The host tool adds strict binary
+checks and final INFO radio-off verification; 13 fake-serial cases pass. The
+exact [runtime build receipt](../evidence/build/rawburst-bank-runtime-0.1.0-20261201.json),
+[map receipt](../evidence/build/rawburst-bank-runtime-0.1.0-map-20261201.json),
+[specimen](../specimens/rawburst019bankruntime/README.md) and
+[experiment status](../research/rawburst-snapshot-bank-design-20261201.md)
+retain the limits and next gates. First physical operation after hosted
+qualification and fresh device identification is a source-off bank smoke;
+active source comparison is not frozen.
+
+The 32×64 geometry ends at +69.2 ms under the local CPU schedule. The q64
+template score `r ≥ 0.65` remains exploratory: no TX021 capture labels the four
+toneburst pulses and the conditional synthetic null contains counterexamples.
+Neither `micros()` nor host command times establish RF timing or a shared
+sample clock. Do not apply the old 2,048-word `q=0.16` threshold to short rows.
+
+## Training-only complex ASK replay — exploratory — 2026-12-01
+
+The offline decoder fits period, complex mark/space direction, threshold and
+phase drift from a fixed 0x55 preamble and 0xD3 sync; the remaining sequence,
+payload and CRC are held out from those choices. Synthetic tests cover phase,
+DC, CFO/drift, fractional start, symbol-rate error, noise, no-frame and CRC
+corruption. On nine retained active/control pairs, the final source selected a
+training candidate in all 18 captures but produced **0/9 active and 0/9 control
+CRC-valid frames**. Candidate ordering was changed after the first replay and
+the initial source hash was not captured, so this is **EXPLORATORY**, not a
+held-out result. The fixed-profile E4 comparator remains a separate 9/9 active,
+0/9 control result; generic complex-I/Q decoding was not established. See the
+[replay chronology and exact hashes](../research/complex-ask-training-decoder-20261201.md)
+and [implementation](../python/sdr8266/askiq_train.py).
+
+## RAW32 bank target preflight — status-only — 2026-12-01 15:29 UTC
+
+Fresh enumeration fingerprint-mapped A/B/C to their recorded ESP8266 bridge
+identities. Board A reports RAWBURST 0.1.3 / 80 MHz / 115200, B reports TX
+0.1.18 stopped, and C reports RAWBURST 0.1.5 / 160 MHz / 460800. Status and
+safe-off checks passed for all three. The unmatched CH340 candidate COM28 was
+not opened. No capture or RF stimulus occurred; this is not a bank execution
+result. See the [collection receipt](../evidence/physical/raw32-bank-preflight-20261201T1529Z/collection.json)
+and individual Board A/B/C receipts in that directory.
+
 ## TX022 matched A/C screen — completed 2026-12-01
 
 The frozen 24-capture matched A/C experiment passed the fixed q=0.16 screen on
