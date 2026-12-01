@@ -190,7 +190,8 @@ def _build_one(candidate: dict[str, Any], settings: dict[str, Any], *,
                pio: str, baseline_build_stdout_hash: str,
                baseline_map_sha256: str, baseline_elf_sha256: str,
                pio_version: str, commit: str, tree: str,
-               source_status: str, force: bool) -> dict[str, Any]:
+               source_status: str, protected_pinned_sources: dict[str, str],
+               force: bool) -> dict[str, Any]:
     environment = candidate["environment"]
     layout = candidate["layout"]
     elf = SPECIMEN / ".pio" / "build" / environment / "firmware.elf"
@@ -330,6 +331,7 @@ def build_candidate(*, force: bool = False) -> dict[str, Any]:
             commit=commit,
             tree=tree,
             source_status=source_status,
+            protected_pinned_sources=protected_pinned_sources,
             force=force,
         )
         for candidate in CANDIDATES
