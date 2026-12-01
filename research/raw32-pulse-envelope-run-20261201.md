@@ -103,7 +103,7 @@ This one post-hoc source-off bank is a descriptive baseline only; it is neither
 a replicated control nor source-association evidence. Its 32 64-word q values
 are descriptive and are not compared against 0.16.
 
-## Follow-up timing diagnostic — implemented, physical NOT-RUN
+## Follow-up timing diagnostic — plan frozen, physical NOT-RUN — 2026-12-01 23:15 UTC
 
 The dedicated ESP8266 serial-only SYNC diagnostic and host tooling are now
 implemented; the firmware has no Wi-Fi, PHY, capture, or transmitter APIs.
@@ -140,12 +140,26 @@ This is motivated by, but not proven by, the prior COM12 source-off payload
 comparison: median end-to-end delivery was approximately 71.929 kbit/s at
 115200 and 175.797 kbit/s at 460800 (2.444×). That measurement includes the
 finite host/capture path and does not calibrate RF sample rate or clock-map
-uncertainty. Before the cross-platform hash correction, commit `4f13699` passed
-**1,103 local tests in 99.959 s**, with 18/18 focused preregistration,
-analysis and runner tests. Both target images remain bound to their validated
-build receipts. Physical
-execution is **NOT-RUN** until the branch passes exact-head hosted qualification
-and the board identities/profiles/radio-off states are freshly checked.
+uncertainty. Commit `5fc9cd3` canonicalizes UTF-8 text hashes to LF after the
+hosted Windows run for `4f13699` exposed CRLF-sensitive receipt hashing. The
+corrected head passed **1,104 local tests in 113.093 s**, 19/19 focused
+preregistration/analysis/runner tests, and all 12 push/PR hosted jobs. Both
+target images remain bound to their validated build receipts.
+
+The immutable 54-cell plan
+[`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
+has SHA-256 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`
+and seed `1108897813`. It is `NOT-RUN`; no diagnostic image was flashed and no
+capture or RF stimulus occurred. Its fresh 23:12:10 UTC status-only preflight
+fingerprint-matched A/COM21 RAWBURST 0.1.3, B/COM24 stopped TX 0.1.18, and
+C/COM12 RAWBURST 0.1.5; all three were centered/stopped and radio-off, while
+unmatched COM28 was left unopened. See the
+[preflight collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2311Z/collection.json).
+The next step is to commit/push this plan and preflight, require exact-head
+hosted qualification, then execute while the frozen preflight remains within
+its 30-minute limit. If it expires, preserve this plan as `NOT-RUN` and freeze
+a new plan from a new status-only preflight. The Pico remains unused and its
+cable is free; no S3 endpoint is in scope.
 
 Source SHA-256 is
 `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`. The
@@ -176,8 +190,10 @@ binds the failure to source commit `bc54d313ea4fb688ee748e70c6ac8d1a9517e571`
 and the preflight collection hash. A successor validator now checks the exact
 serialized CPU/flash/build settings plus source, configuration and environment
 identity, with regression tests for both valid receipts and mismatched fields.
-This correction still requires local full-suite and exact-head hosted
-qualification, followed by a new status-only preflight before freezing a plan.
+Commit `5fc9cd3` subsequently passed the 1,104-test local suite, focused
+19-test suite, and all 12 hosted push/PR jobs. A new status-only preflight then
+passed and the successor 54-cell plan was frozen; its physical result is
+pending in the section above.
 
 ## Hosted Windows hash failure — 2026-12-01 22:56 UTC
 

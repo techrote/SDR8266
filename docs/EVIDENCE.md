@@ -33,18 +33,18 @@ records runtime agreement with `tx021_reference.analyze_raw32_bytes`. This is
 one post-hoc descriptive bank, not source-association evidence. Its row q values
 remain descriptive and are not thresholded.
 
-The first UART SYNC plan-freeze precheck then failed before plan creation or
-serial-port access because the preregistration validator expected integer
-`cpu_hz=80000000`, while the build receipt stores the PlatformIO literal
-`"80000000L"`. The exact error, attempt head and preflight digest are preserved
-in the [freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json).
-Commit `4f13699` passed the firmware build but its hosted Windows test job
-failed three tests at the source/config hash check because checkout line endings
-changed the raw text hashes. The [failure receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
-records the exact run and confirmed mechanism. The uncommitted repair uses LF-
-normalized UTF-8 hashes in builder, preregistration and runner; 19 focused
-tests and the 1,104-test full local suite pass. Exact-head CI and a new
-status-only preflight are still required before physical execution.
+The first UART SYNC plan-freeze precheck failed before plan creation or serial
+access because the validator expected integer `cpu_hz=80000000`, while the
+build receipt stores the PlatformIO literal `"80000000L"`. The exact error,
+attempt head and preflight digest are preserved in the
+[freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json).
+Commit `4f13699` then passed the firmware build but its hosted Windows test job
+failed three source/config hash checks after checkout line endings changed the
+raw text hashes. The
+[failure receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
+records the run and confirmed mechanism. Commit `5fc9cd3` normalizes UTF-8 text
+hashes to LF in the builder, preregistration and runner; 19 focused tests and
+the 1,104-test local suite pass, and all 12 push/PR hosted jobs passed.
 
 ## UART SYNC diagnostic — **TARGET-BUILD / PHYSICAL NOT-RUN** — 2026-12-01
 
@@ -53,14 +53,24 @@ Two matched 80 MHz serial-only ESP8266 images build and pass image validation:
 [460800 receipt](../evidence/build/uart-sync-diagnostic-0.1.0-460800.json).
 The target has no Wi-Fi, PHY, receiver, or transmitter APIs. The balanced
 54-cell/324-exchange host run, frozen plan builder, source hash checks, and
-exact-image recovery path are implemented. No diagnostic image has been
-flashed. The expected 8N1 response slopes, ±20% tolerance, and per-board and
-combined software-clock budgets are fixed in the
-[active continuation](../research/active-continuation-20261130.md). Its
+exact-image recovery path are implemented. The expected 8N1 response slopes,
+±20% tolerance, and per-board and combined software-clock budgets are fixed in
+the [active continuation](../research/active-continuation-20261130.md). Its
 diagnostic-image clock maps do not qualify another firmware session after a
 reset. The full local suite passes 1,104 tests; both target builds and focused
-diagnostic, receipt-provenance and runner tests pass. Physical execution awaits
-exact-head hosted qualification and fresh board identity/status preflight.
+diagnostic, receipt-provenance and runner tests pass. Exact-head commit
+`5fc9cd3` passed all 12 push/PR hosted jobs. A fresh status-only preflight
+passed at 23:12:10 UTC: fingerprint-matched A/COM21 RAWBURST 0.1.3, B/COM24
+stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 were centered/stopped and radio-
+off; COM28 was unmatched and unopened. The 54-cell plan is frozen
+`NOT-RUN`, SHA-256
+`29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
+`1108897813`. No diagnostic image has been flashed. Commit and push its
+preflight/plan evidence, require exact-head hosted qualification, then execute
+only while the frozen preflight remains within its 30-minute limit. If it
+expires, preserve this plan as `NOT-RUN` and freeze a separate plan from a new
+preflight. Run/restoration receipts and the independent analysis remain
+pending. The Pico is unused and its cable is free; no S3 endpoint is in scope.
 
 ## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 

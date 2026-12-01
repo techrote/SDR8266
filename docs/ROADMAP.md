@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:03 UTC
+## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:15 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
 runner, exact-image restoration/recovery path, and independent analyzer are
@@ -14,75 +14,62 @@ baud SHA-256
 SHA-256 is
 `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`.
 
-The fixed physical schedule is 54 board/baud/length/block cells, six exchanges
-per cell (324 total), with three randomized blocks of 9/41/73-byte responses.
-The preregistered monotonic and ±20% 8N1 slope gate predicts 86.8056 µs/byte at
-115200 and 21.7014 µs/byte at 460800. The 9-byte/460800 software-clock budget
-is ≤1.25 ms per board and ≤2.5 ms for B+A and B+C. This budget characterizes
-only the serial diagnostic image; restoration resets its timebase, so any
-later source/RX experiment must map clocks in that experiment's own instrumented
-firmware session. The SYNC target has no Wi-Fi, PHY, RX, or TX APIs and uses no
-capture or RF stimulus. Physical execution remains **NOT-RUN** pending
-exact-head hosted qualification and fresh identity/status preflight.
+The fixed schedule is 54 board/baud/length/block cells and 324 `SYNC`
+exchanges. Three randomized blocks use 9/41/73-byte replies. The preregistered
+monotonic and ±20% 8N1 slope gate predicts 86.8056 µs/byte at 115200 and
+21.7014 µs/byte at 460800. The 9-byte/460800 software-clock budget is ≤1.25 ms
+per board and ≤2.5 ms for B+A and B+C. These limits characterize only the
+serial diagnostic image; restoration resets its timebase, so any later
+source/RX experiment must map clocks in that experiment's instrumented session.
+The target has no Wi-Fi, PHY, RX, or TX APIs, and the run uses no capture or RF
+stimulus.
 
-Commit `bc54d31` has now passed all 12 hosted checks. A fresh status-only
-preflight passed at 22:37:05 UTC and mapped the saved fingerprints to A/COM21,
-B/COM24 and C/COM12; all expected profiles were centered/stopped as applicable
-and radio-off. COM28 was unmatched and left unopened. Plan freeze then failed
-before writing a plan or opening a device: the validator expected integer
-`cpu_hz=80000000`, while the build receipt correctly records the PlatformIO
-literal as `"80000000L"`. The
-[failed freeze receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json)
-preserves the exact error. Validator correction and focused regressions are
-implemented; the corrected head needs local full-suite and exact-head hosted
-qualification plus a new status-only preflight before freezing or running.
+The exact plan
+[`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
+is frozen `NOT-RUN`, SHA-256
+`29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`, seed
+`1108897813`. It binds the 54 cells, implementation/artifact hashes, and a
+status-only preflight. At 23:15 UTC that A/B/C check was about three minutes
+old and within the 30-minute run limit. The saved fingerprints identified
+A/COM21 as RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 as stopped TX 0.1.18 /
+80 MHz / 115200, and C/COM12 as RAWBURST 0.1.5 / 160 MHz / 460800; all three
+were centered/stopped and radio-off. COM28 was unmatched and left unopened.
+See the
+[preflight collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2311Z/collection.json).
+No diagnostic image has been flashed. Commit and push the plan/preflight,
+require exact-head hosted qualification, then run only while its frozen
+preflight remains within the 30-minute limit. If it expires, retain the plan
+as `NOT-RUN`, obtain a fresh preflight and freeze a separate plan.
 
-The saved source-off 32×64 bank was independently reanalyzed using the fixed
-TX021 full-bank q metric. The new derived receipt reports q=
-`0.01070014355197763` (at or below 0.16), with an explicit PASS against the
-independent `tx021_reference.analyze_raw32_bytes` implementation. This is one
-post-hoc source-off bank and does not assess transfer or source association;
-the 32 row q values remain descriptive. If the transport diagnostic does not
-meet its numerical budget, the next physical question is whether this fixed
-whole-bank q rule transfers to sparse bank acquisition. The candidate design
-is a separate 24-bank A/C screen: four randomized blocks, each receiver
-capturing one source-off, one PHY-prepared ARM-only and one bounded-active bank.
-It uses no SYNC quality gate. Start TX 0.1.24 after `BANKSTART` with the
-existing ≥2 ms delay and ≤15 ms start-ACK limit; require its complete eight-edge
-trace, stop acknowledgement and the receiver's full 32×64 integrity gates.
-Apply `q=0.16` only to each complete 2,048-word capture: all four active banks
-must exceed it and all source-off/ARM-only banks must be at or below it on each
-receiver. ARM-only is not verified RF-off. The ~94 ms bank and 70 ms source
-window do not provide shared-clock or row-edge alignment. Stop at the first
-identity/protocol/integrity/timing/stop/off failure, do not replace captures,
-restore exact A/B/C applications, and verify all-board radio-off. Eight active
-events cap total commanded gate-on time at 320 ms. Do not classify 64-word rows
-at 0.16. If the SYNC 460800 slope and diagnostic-image clock-map gates pass,
-consider a matched high-baud instrument build with a new in-session clock map
-before row-timing work; the SYNC map cannot qualify a later session after
-restoration. The sparse-bank q transfer screen remains the default
-timing-independent successor, and the known 115200 timing path should not be
-repeated unchanged.
+The validator correction handles the literal `"80000000L"` CPU setting and
+checks exact CPU/flash values, source/config/environment, deterministic target
+paths, and duplicate receipt metadata; the live runner revalidates the full
+artifact binding. Commit `4f13699` passed target firmware build but its hosted
+Windows suite found three source/config hash failures after checkout changed
+LF text to CRLF. The
+[machine receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
+preserves that failure. Commit `5fc9cd3` canonicalizes UTF-8 source hashes to
+LF and passed the full local suite (**1,104 tests in 113.093 s**, focused
+diagnostic tests 19/19) plus all 12 push/PR hosted jobs. The six exact-head
+workflow runs are linked from the
+[active continuation](../research/active-continuation-20261130.md).
 
-Verification after the line-ending repair: **1,104 unittest tests passed in
-113.093 s**; focused preregistration, analysis and runner tests passed 19/19.
-Both target images remain bound to their validated receipts. No diagnostic
-firmware has been flashed. See the [active continuation](../research/active-continuation-20261130.md),
-[pulse-envelope run report](../research/raw32-pulse-envelope-run-20261201.md),
-and [derived bank-q receipt](../evidence/derived/raw32-pulse-envelope-bank-q-recheck-20261201.json).
-The preregistration correction checks exact serialized CPU/flash settings,
-source/config/environment, deterministic target paths and duplicate receipt
-metadata; the live runner revalidates the full artifact binding. Commit
-`4f13699` passed its ESP8266 firmware build but the hosted Windows suite found
-three errors: raw source/config SHA checks were sensitive to Windows CRLF
-checkout conversion. The exact failure and confirmed mechanism are in the
-[machine receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json).
-The uncommitted repair canonicalizes text hashes to LF across the builder,
-preregistration and runner; its 19 focused tests and 1,104-test full local suite
-pass. Next: commit/push the repair, wait for exact-head
-CI, reidentify A/B/C with a fresh status-only preflight, then freeze and run the
-no-RF diagnostic. Update issue #1 and Draft/HOLD PR #16 after the evidence-
-bearing physical result. No merge.
+The next physical experiment remains the timing-independent sparse BANK32
+whole-bank q-transfer screen. The retained source-off bank was independently
+cross-checked at `q=0.01070014355197763`, below 0.16, but is one post-hoc
+control only. After the serial diagnostic, the proposed distinct batch is 24
+banks: four randomized blocks × receivers A/C × source-off, PHY-prepared
+ARM-only, and bounded-active. Require all four active whole-bank q values above
+0.16 and all eight controls at or below it per receiver. Keep integrity,
+identity, timing, stop, exact restoration, and all-board radio-off gates;
+stop at the first failure and do not replace captures. ARM-only is not verified
+RF-off. This is whole-bank transfer evidence only, not row-to-RF alignment.
+The prior failed clock-map gate is not reused to block this experiment, and the
+known 115200 timing path is not repeated unchanged.
+
+Update issue #1 and Draft/HOLD PR #16 after the physical result and restoration.
+No merge. The Pico is not in use and its cable is free; no S3 endpoint is in
+scope.
 
 ## Closed row-timed attempt — 2026-12-01 21:34 UTC (historical)
 

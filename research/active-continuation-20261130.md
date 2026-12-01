@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 23:03 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 23:15 UTC
 
 ## Current implementation batch — UART SYNC diagnostic (built; physical NOT-RUN)
 
@@ -6,9 +6,14 @@ The radio-free serial diagnostic firmware, balanced schedule, executor,
 restoration path and independent analyzer are implemented. Target builds for
 115200 and 460800 baud passed. After fixing Windows line-ending-sensitive
 receipt hashes, the full repository suite passes **1,104 tests in 113.093 s**;
-focused preregistration, analysis and runner tests pass 19/19. The repair is
-not yet committed or hosted-qualified. No board has been flashed for this
-diagnostic.
+focused preregistration, analysis and runner tests pass 19/19. Commit `5fc9cd3`
+is pushed and all 12 push/PR hosted jobs pass. The full identity/profile/off
+preflight passed on 2026-12-01 23:12:10 UTC. Its matching-identity map remains
+A/COM21, B/COM24, C/COM12; COM28 was unmatched and unopened. Board A is
+RAWBURST 0.1.3 / 80 MHz / 115200, Board B TX 0.1.18 / 80 MHz / 115200, and
+Board C RAWBURST 0.1.5 / 160 MHz / 460800; each is centered/stopped with radio
+off. The exact 54-cell successor plan is frozen below but remains NOT-RUN. No
+diagnostic image has been flashed.
 
 The fixed schedule contains 54 board/baud/length/block cells and 324
 `SYNC` exchanges. Three blocks randomize 9/41/73-byte responses within each
@@ -46,12 +51,28 @@ changing their raw hashes. The Git blobs and build receipts agree. The
 uncommitted correction normalizes UTF-8 text hashes to LF in the builder,
 preregistration and runner; 19 focused preregistration, analysis and runner
 tests pass, including simulated LF/CRLF inputs. The full local suite passes
-1,104/1,104. No diagnostic image was flashed, no capture started and no RF
-stimulus occurred. Commit/push and require new
-exact-head checks before another fresh preflight, freeze and run. The runner
-restores exact original application images and verifies fresh original-profile
-radio-off state, including a postflight collection. The Pico remains unused
-and its cable is free; no S3 endpoint is in scope.
+1,104/1,104. The fix is committed as `5fc9cd3`; its push and PR runs each passed
+all three workflow sets: [push main](https://github.com/techrote/SDR8266/actions/runs/46766188467),
+[push RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46766188548),
+[push PREPARE-GO](https://github.com/techrote/SDR8266/actions/runs/46766188495),
+[PR main](https://github.com/techrote/SDR8266/actions/runs/46766199559),
+[PR RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46766199544),
+and [PR PREPARE-GO](https://github.com/techrote/SDR8266/actions/runs/46766199573).
+
+The new plan
+[`run-20261201T2312Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json)
+has SHA-256 `29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1`,
+schedule seed `1108897813`, and all 54 planned cells. Read-only live plan
+validation passed; its status-only preflight was 10.7 seconds old at freeze.
+The exact preflight collection is
+[`collection.json`](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2311Z/collection.json).
+The plan remains NOT-RUN. No diagnostic image has been installed, no capture
+started, and no RF stimulus occurred. Commit the preflight and plan, require
+exact-head hosted qualification, then execute if the frozen preflight is still
+within its 30-minute run limit. The runner restores exact original application
+images and verifies fresh original-profile radio-off state, including a
+postflight collection. PR #16 remains OPEN / Draft/HOLD. The Pico remains
+unused and its cable is free; no S3 endpoint is in scope.
 
 The saved source-off BANK32 bank was independently reanalyzed with the fixed
 whole-bank TX021 metric: `q=0.01070014355197763`, below 0.16, with an explicit
@@ -78,10 +99,10 @@ diagnostic-image map gates pass, consider one matched high-baud instrument
 build with its own in-session clock map before row-timing work; the SYNC map
 cannot survive restoration or qualify that later experiment.
 
-Next executable step: finish targeted/full local checks, commit and push the
-receipt-validator correction, require exact-head CI success, reidentify A/B/C,
-freeze a new plan and run the no-RF session. After the measured result, update
-issue #1 and Draft/HOLD PR #16. No merge.
+Next executable step: commit and push the frozen plan/preflight, require
+exact-head CI success, then run the no-RF session while the preflight is still
+fresh. After the measured result and exact restoration, update issue #1 and
+Draft/HOLD PR #16. No merge.
 
 ## Superseded physical batch — row-timed source screen, first attempt — 2026-12-01 21:34 UTC
 
