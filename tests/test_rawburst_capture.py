@@ -182,17 +182,21 @@ class FakeRaw32Serial(FakeSerial):
 class FakeToneburstSerial:
     def __init__(self, offset: int, *, restore_offset: bool = True,
                  gate_line: bytes = b"TG 1 1 0 28000\n",
-                 version: str = "0.1.18", phy_xtal_selector: int | None = 1) -> None:
+                 version: str = "0.1.18", phy_xtal_selector: int | None = 1,
+                 stop_before_gate: bool = False) -> None:
         self.offset = offset
         self.restore_offset = restore_offset
         self.gate_line = gate_line
         self.version = version
         self.phy_xtal_selector = phy_xtal_selector
+        self.stop_before_gate = stop_before_gate
         self.buffer = bytearray()
         self.commands: list[bytes] = []
         self.pending_stop = b""
+        self.reset_input_buffer_calls = 0
 
     def reset_input_buffer(self) -> None:
+        self.reset_input_buffer_calls += 1
         self.buffer.clear()
 
     def write(self, data: bytes) -> int:
@@ -245,7 +249,13 @@ class FakeToneburstSerial:
             self.buffer.extend(started.encode())
             self.pending_stop = stopped.encode()
         elif data == b"TX GATE?\n":
+            if self.stop_before_gate and self.pending_stop:
+                self.buffer.extend(self.pending_stop)
+                self.pending_stop = b""
             self.buffer.extend(self.gate_line)
+        elif data == b"TX ESTOP\n":
+            self.buffer.extend(self.pending_stop)
+            self.pending_stop = b""
         return len(data)
 
     def readline(self) -> bytes:
@@ -670,6 +680,53 @@ class RawBurstCaptureTests(unittest.TestCase):
             self.assertTrue(receipt["receiver_pll_center_restore_issued"])
             self.assertFalse(receipt["receiver_pll_offset_hardware_readback"])
 
+    def test_receiver_prepare_hook_runs_after_init_before_source_start(self) -> None:
+        events: list[str] = []
+        with tempfile.TemporaryDirectory() as temp:
+            fake = FakeSerial(self.payload)
+            receipt = capture_on_serial(
+                fake, Path(temp) / "prepared.cap20", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="prepared fixture",
+                receiver_prepare=lambda: events.append("prepare") or {
+                    "result": "READY", "sequence": 7, "nonce": "1234ABCD"},
+                source_start=lambda: events.append("start") or {"ack": "started"})
+        self.assertEqual(events, ["prepare", "start"])
+        self.assertLess(fake.commands.index(b"INIT 1 0\n"), fake.commands.index(b"CAP20 5\n"))
+        self.assertEqual(receipt["receiver_preparation"]["sequence"], 7)
+        self.assertEqual(receipt["source_control"]["receiver_prepare"]["nonce"], "1234ABCD")
+
+    def test_post_capture_source_check_is_written_with_the_capture_receipt(self) -> None:
+        raw32_payload = struct.pack("<5I", 1, 2, 3, 4, 5)
+        with tempfile.TemporaryDirectory() as temp:
+            receipt = capture_on_serial(
+                FakeRaw32Serial(raw32_payload),
+                Path(temp) / "post-check.raw32", channel=1, sample_count=5,
+                sample_rate_hz=40_000_000, source_label="status-check fixture",
+                capture_encoding="raw32",
+                source_post_capture_check=lambda: {
+                    "result": "PASS", "radio_off_verified": True,
+                    "firmware": {"radio": "off"},
+                })
+            saved = json.loads(Path(receipt["receipt_file"]).read_text(encoding="utf-8"))
+        self.assertEqual(receipt["source_post_capture_status"]["result"], "PASS")
+        self.assertEqual(saved["source_post_capture_status"]["firmware"]["radio"], "off")
+
+    def test_receiver_prepare_record_is_attached_to_recovery(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            fake = FakeSerial(self.payload)
+            with self.assertRaisesRegex(RuntimeError, "gate readback failed") as caught:
+                capture_on_serial(
+                    fake, Path(temp) / "prepared-failure.cap20", channel=1,
+                    sample_count=5, sample_rate_hz=40_000_000,
+                    source_label="prepared failure fixture",
+                    receiver_prepare=lambda: {"result": "READY", "sequence": 9},
+                    source_start=lambda: {"ack": "started"},
+                    source_capture_guard=lambda: (_ for _ in ()).throw(
+                        RuntimeError("gate readback failed")),
+                    source_abort=lambda: {"radio_off_verified": True})
+        self.assertEqual(caught.exception.capture_recovery["receiver_preparation"],
+                         {"result": "READY", "sequence": 9})
+
     def test_source_can_stop_after_data_header_before_payload_drain(self) -> None:
         events: list[str] = []
 
@@ -909,6 +966,49 @@ class RawBurstCaptureTests(unittest.TestCase):
                 peer.start()
                 with self.assertRaisesRegex(RuntimeError, "active-pulse capture margin"):
                     peer.verify_capture_gate()
+
+    def test_capture_window_gate_rejects_unexpected_or_malformed_lines(self) -> None:
+        class NoisyToneburstSerial(FakeToneburstSerial):
+            def write(self, data: bytes) -> int:
+                result = super().write(data)
+                if data == b"TX GATE?\n":
+                    self.buffer[:0] = b"DEBUG unexpected\n"
+                return result
+
+        fake = NoisyToneburstSerial(0)
+        peer = FixedToneburstPeer(fake)
+        peer.preflight()
+        peer.start()
+        with self.assertRaisesRegex(RuntimeError, "unexpected toneburst"):
+            peer.verify_capture_gate()
+        self.assertTrue(peer.abort()["radio_off_verified"])
+
+        malformed = FakeToneburstSerial(0, stop_before_gate=True)
+        peer = FixedToneburstPeer(malformed)
+        peer.preflight()
+        peer.start()
+        malformed.pending_stop = b"TX_STOPPED\n"
+        with self.assertRaisesRegex(RuntimeError, "malformed toneburst stop"):
+            peer.verify_capture_gate()
+
+    def test_capture_gate_preserves_a_natural_stop_that_arrives_before_tg(self) -> None:
+        fake = FakeToneburstSerial(
+            0, gate_line=b"TG 0 0 0 0\n", stop_before_gate=True)
+        peer = FixedToneburstPeer(fake)
+        peer.preflight()
+        peer.start()
+        reset_count = fake.reset_input_buffer_calls
+        with self.assertRaisesRegex(RuntimeError, "source stopped"):
+            peer.verify_capture_gate()
+        result = peer.abort()
+        self.assertTrue(result["radio_off_verified"])
+        self.assertTrue(result["abort_stop_ack"].startswith(
+            "TX_STOPPED reason=rawburst-window-complete"))
+        self.assertNotIn(b"TX ESTOP\n", fake.commands)
+        # The only reset after the gate query comes from final INFO after the
+        # cached stop line has already been consumed and recorded.
+        self.assertEqual(fake.reset_input_buffer_calls, reset_count + 1)
+        self.assertIn(b"INFO\n", fake.commands)
 
     def test_capture_guard_failure_requests_receiver_off_and_source_abort(self) -> None:
         fake = FakeSerial(self.payload)

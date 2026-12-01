@@ -1,0 +1,53 @@
+name: SDR8266 rawburst 0.1.9 PREPARE-GO qualification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install host dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile and test PREPARE-GO host protocol
+        run: |
+          python -m compileall -q python tools tests
+          python -m unittest tests.test_rawburst019 tests.test_rawburst019_analysis tests.test_rawburst019_restoration tests.test_rawburst019_verifier tests.test_rawburst019_workflows tests.test_rawburst_capture tests.test_rawburst_replay -v
+
+  firmware-esp8266:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Install pinned build frontends
+        run: python -m pip install -r requirements-build.txt
+      - name: Build isolated rawburst 0.1.9 PREPARE-GO target
+        working-directory: specimens/rawburst019
+        run: pio run
+      - name: Qualify capture-buffer placement and linked guards
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst019/.pio/build/rawburst019080raw32/firmware.elf --output evidence/build/rawburst-memory-map-0.1.9-raw32.json
+      - name: Validate and preserve target build
+        run: python tools/build_rawburst019_receipt.py --force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdr8266-rawburst019-prepare-go-${{ github.sha }}
+          path: |
+            dist/rawburst-0.1.9/
+            evidence/build/rawburst-memory-map-0.1.9-raw32.json
+            evidence/build/rx-rawburst-raw32-prepare-go-0.1.9.json
+          if-no-files-found: error
+          retention-days: 30

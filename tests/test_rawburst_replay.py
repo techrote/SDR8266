@@ -21,6 +21,7 @@ from sdr8266.rawburst_replay import (  # noqa: E402
     read_cap20,
     RAW32_ENCODING,
     RAW32_NORMALIZATION,
+    _raw32_prefill_crc32,
     read_raw32,
 )
 
@@ -209,6 +210,59 @@ class RawBurstReplayTests(unittest.TestCase):
         self.assertEqual(metadata["decode"]["pre_capture_sentinel_upper_twelve_bits_match_count"], 3)
         self.assertIn("opaque", metadata["decode"]["upper_word_bits_interpretation"])
         self.assertFalse(metadata["sample_rate_is_physical_measurement"])
+
+    def test_raw32_019_ready_go_capture_replays_with_source_off_receipts(self) -> None:
+        prefill_crc = f"{_raw32_prefill_crc32('5AA', 7):08X}"
+        self.raw32_receipt["device"].update({
+            "version": "0.1.9", "raw32_prepare_go": True,
+            "raw32_ready_lease_ms": 1500,
+        })
+        self.raw32_receipt["source_off_control"] = True
+        self.raw32_receipt["source_rf_stimulus_commanded_by_capture_host"] = False
+        self.raw32_receipt["source_state_gate"] = {"result": "PASS"}
+        self.raw32_receipt["source_off_status"] = {
+            "before_receiver_init": {"radio": "off"},
+            "after_receiver_prepare": {"radio": "off"},
+            "after_capture": {"result": "PASS", "radio_off_verified": True,
+                               "firmware": {"radio": "off"}},
+            "radio_off_verified": True,
+        }
+        self.raw32_receipt["raw32_prepare_go"] = {
+            "go_attempted": True, "go_write_complete": True,
+            "ready": {"result": "READY", "sequence": 7,
+                      "nonce": "1234ABCD", "prefill": "5AA",
+                      "prefill_crc32": prefill_crc,
+                      "prefill_crc32_host_expected": prefill_crc},
+            "ready_wire_fields": {
+                "seq": "7", "nonce": "1234ABCD", "count": "3",
+                "prefill": "5AA", "crc32": prefill_crc, "lease_ms": "1500",
+                "prefill_words": "2048", "prefill_mismatches": "0",
+            },
+            "end_wire_fields": {
+                "seq": "7", "nonce": "1234ABCD", "changed": "3",
+                "outside": "0", "guard": "0", "radio_off": "1",
+                "prefill": "5AA", "prefill_words": "2048",
+                "prefill_mismatches": "0", "prefill_crc32": prefill_crc,
+            },
+            "trailer_sequence": 7, "trailer_nonce": "1234ABCD",
+            "source_association_scope": "source-off checked before and after capture",
+        }
+        self.write_raw32_receipt()
+        iq, metadata = read_raw32(self.raw32_path)
+        self.assertEqual(iq.size, 3)
+        self.assertEqual(metadata["capture_sequence"], 7)
+        self.assertEqual(metadata["source_capture_receipt"]["device"]["version"], "0.1.9")
+
+        self.raw32_receipt["raw32_prepare_go"]["end_wire_fields"]["prefill_crc32"] = "00000000"
+        self.write_raw32_receipt()
+        with self.assertRaisesRegex(ValueError, "one-shot READY/GO token and trailer"):
+            read_raw32(self.raw32_path)
+
+        self.raw32_receipt["raw32_prepare_go"]["end_wire_fields"]["prefill_crc32"] = prefill_crc
+        self.raw32_receipt["source_state_gate"]["result"] = "FAIL"
+        self.write_raw32_receipt()
+        with self.assertRaisesRegex(ValueError, "source-off control"):
+            read_raw32(self.raw32_path)
 
     def test_raw32_requires_receipt_and_matching_extension(self) -> None:
         self.raw32_receipt_path.unlink()

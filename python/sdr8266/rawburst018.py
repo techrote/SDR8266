@@ -8,7 +8,6 @@ import struct
 import zlib
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
-from threading import RLock
 from typing import Any, Iterator
 
 from . import rawburst_capture as rawburst
@@ -21,9 +20,6 @@ RAW32_018_TRAILER_FIELDS = frozenset({
     "seq", "changed", "outside", "guard", "radio_off", "prefill",
     "prefill_words", "prefill_mismatches", "prefill_crc32",
 })
-_PROFILE_LOCK = RLock()
-
-
 def _canonical_prefill(value: int) -> str:
     if isinstance(value, bool) or not isinstance(value, int) or value not in RAW32_018_PREFILLS:
         raise ValueError("rawburst 0.1.8 prefill must be exactly 0x5AA or 0xA55")
@@ -60,7 +56,7 @@ def _validate_018_info(info: dict[str, Any], selected_baud: int = 115200,
 @contextmanager
 def _allow_018_profile() -> Iterator[None]:
     """Temporarily adapt the frozen 0.1.7 parser for this serial, single-threaded 0.1.8 runner."""
-    with _PROFILE_LOCK:
+    with rawburst._PROFILE_COMPAT_LOCK:
         original_validator = rawburst._validate_rawburst_info
         original_timed_versions = rawburst.RAWBURST_VERSION_TIMED_HEADER
 
@@ -78,6 +74,7 @@ def _allow_018_profile() -> Iterator[None]:
             rawburst.RAWBURST_VERSION_TIMED_HEADER = original_timed_versions
 
 
+@rawburst._serialize_profile_access
 def identify_rawburst018_port(port: str, *, baud: int = 115200,
                               expected_usb_identity_sha256: str) -> dict[str, Any]:
     """Read-only identity/status probe bound to a preregistered CH340 fingerprint."""
@@ -89,6 +86,7 @@ def identify_rawburst018_port(port: str, *, baud: int = 115200,
     return info
 
 
+@rawburst._serialize_profile_access
 def emergency_rawburst018_off(port: str, *, baud: int = 115200,
                               expected_usb_identity_sha256: str) -> dict[str, Any]:
     """Issue OFF to an identified 0.1.8 receiver and verify its centered/off state."""

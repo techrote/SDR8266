@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import struct
 import zlib
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,17 @@ RAW32_ENCODING = "raw32-le-u32"
 RAW32_NORMALIZATION = (
     "dimensionless signed 10-bit A/B codes from low 20 word bits; upper 12 bits are opaque"
 )
+
+
+def _raw32_prefill_crc32(prefill: str, sequence: int) -> int:
+    """Recompute the fixed 2,048-word 0.1.9 prefill CRC from its token."""
+    if prefill not in {"5AA", "A55"} or sequence <= 0:
+        raise ValueError("invalid 0.1.9 RAW32 prefill CRC token")
+    marker = (int(prefill, 16) << 20) | (0x00050000 ^ ((sequence & 0xFFF) << 4))
+    crc = 0
+    for index in range(2048):
+        crc = zlib.crc32(struct.pack("<I", marker ^ index), crc)
+    return crc & 0xFFFFFFFF
 
 
 def _capture_receipt_path(payload_path: Path) -> Path:
@@ -145,13 +157,94 @@ def read_raw32(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
     device = receipt.get("device")
     if (not isinstance(device, dict) or
             device.get("firmware") != "sdr8266-rawburst" or
-            device.get("version") != "0.1.7" or
+            device.get("version") not in {"0.1.7", "0.1.9"} or
             device.get("chip") != "ESP8266EX" or device.get("cpu_mhz") != 80 or
             device.get("flash_bytes") != 4_194_304 or
             device.get("capture_map_safe") is not True or
             device.get("raw32_capable") is not True or
             device.get("raw32_encoding") != RAW32_ENCODING):
         raise ValueError("RAW32 receipt must identify a firmware profile advertising this encoding")
+    if device.get("version") == "0.1.9":
+        protocol = receipt.get("raw32_prepare_go")
+        ready = protocol.get("ready") if isinstance(protocol, dict) else None
+        ready_wire = protocol.get("ready_wire_fields") if isinstance(protocol, dict) else None
+        end_wire = protocol.get("end_wire_fields") if isinstance(protocol, dict) else None
+        if not isinstance(ready_wire, dict) or not isinstance(end_wire, dict):
+            raise ValueError("RAW32 0.1.9 receipt must preserve the complete READY and END wire fields")
+        sequence = receipt.get("capture_sequence")
+        prefill = ready.get("prefill") if isinstance(ready, dict) else None
+        if not isinstance(sequence, int) or isinstance(sequence, bool):
+            raise ValueError("RAW32 0.1.9 receipt must contain a numeric capture sequence")
+        expected_prefill_crc = f"{_raw32_prefill_crc32(prefill, sequence):08X}"
+        token_gates = {
+            "go_attempted": isinstance(protocol, dict) and protocol.get("go_attempted") is True,
+            "go_write_complete": isinstance(protocol, dict) and protocol.get("go_write_complete") is True,
+            "ready_record": isinstance(ready, dict) and ready.get("result") == "READY",
+            "ready_sequence": isinstance(ready, dict) and ready.get("sequence") == receipt.get("capture_sequence"),
+            "trailer_sequence": isinstance(protocol, dict) and protocol.get("trailer_sequence") == receipt.get("capture_sequence"),
+            "ready_nonce": isinstance(ready, dict) and isinstance(ready.get("nonce"), str),
+            "trailer_nonce": isinstance(protocol, dict) and protocol.get("trailer_nonce") == ready.get("nonce") if isinstance(ready, dict) else False,
+            "prefill": isinstance(ready, dict) and ready.get("prefill") in {"5AA", "A55"},
+            "prefill_crc_echo": (isinstance(ready, dict) and
+                                 ready.get("prefill_crc32") == expected_prefill_crc and
+                                 ready.get("prefill_crc32_host_expected") == expected_prefill_crc),
+            "ready_wire_token": (
+                ready_wire.get("seq") == str(sequence) and
+                ready_wire.get("nonce") == ready.get("nonce") and
+                ready_wire.get("count") == str(receipt.get("sample_count")) and
+                ready_wire.get("prefill") == prefill and
+                ready_wire.get("crc32") == expected_prefill_crc and
+                ready_wire.get("lease_ms") == "1500" and
+                ready_wire.get("prefill_words") == "2048" and
+                ready_wire.get("prefill_mismatches") == "0"),
+            "end_wire_echo": (
+                end_wire.get("seq") == str(sequence) and
+                end_wire.get("nonce") == ready.get("nonce") and
+                end_wire.get("prefill") == prefill and
+                end_wire.get("changed") == str(receipt.get("sample_count")) and
+                end_wire.get("outside") == "0" and end_wire.get("guard") == "0" and
+                end_wire.get("radio_off") == "1" and
+                end_wire.get("prefill_words") == "2048" and
+                end_wire.get("prefill_mismatches") == "0" and
+                end_wire.get("prefill_crc32") == expected_prefill_crc),
+            "source_scope": isinstance(protocol, dict) and protocol.get("source_association_scope") is not None,
+        }
+        failed_token_gates = [name for name, passed in token_gates.items() if not passed]
+        if failed_token_gates:
+            raise ValueError(
+                "RAW32 0.1.9 receipt must bind its one-shot READY/GO token and trailer; "
+                f"failed: {', '.join(failed_token_gates)}"
+            )
+        if device.get("raw32_prepare_go") is not True or device.get("raw32_ready_lease_ms") != 1500:
+            raise ValueError("RAW32 0.1.9 device identity omits its READY/GO lease capability")
+        if receipt.get("source_off_control") is True:
+            source_gate = receipt.get("source_state_gate", {})
+            source_status = receipt.get("source_off_status", {})
+            before = source_status.get("before_receiver_init", {})
+            prepared = source_status.get("after_receiver_prepare", {})
+            after = source_status.get("after_capture", {})
+            if (source_gate.get("result") != "PASS" or
+                    source_status.get("radio_off_verified") is not True or
+                    before.get("radio") != "off" or prepared.get("radio") != "off" or
+                    after.get("result") != "PASS" or
+                    after.get("radio_off_verified") is not True or
+                    after.get("firmware", {}).get("radio") != "off"):
+                raise ValueError("RAW32 0.1.9 source-off control lacks three verified radio-off status checks")
+        elif receipt.get("source_rf_stimulus_commanded_by_capture_host") is True:
+            control = receipt.get("source_control", {})
+            gate = control.get("capture_gate_check", {})
+            admission = control.get("capture_gate_go_admission", {})
+            finish = control.get("finish", {})
+            if (not isinstance(control.get("start"), dict) or
+                    gate.get("tx_active_readback") is not True or
+                    gate.get("tone_gate_register_readback") is not True or
+                    admission.get("result") != "PASS" or
+                    not isinstance(admission.get("estimated_remaining_after_go_line_us"), int) or
+                    admission.get("estimated_remaining_after_go_line_us", 0) < 10_000 or
+                    finish.get("shutdown_checks_passed") is not True):
+                raise ValueError("RAW32 0.1.9 active source receipt lacks gate, GO admission, or stop checks")
+        else:
+            raise ValueError("RAW32 0.1.9 receipt does not declare active or source-off operation")
     if receipt.get("payload_crc32_algorithm") != (
             "CRC-32/ISO-HDLC over all four little-endian bytes per sample word"):
         raise ValueError("RAW32 receipt must identify the full-word CRC-32 algorithm")

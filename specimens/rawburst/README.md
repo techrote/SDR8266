@@ -6,6 +6,11 @@ from the IQ_EST/CIC receiver. It is finite snapshot acquisition, not a
 continuous 40 MS/s host stream, wideband SDR claim, calibrated receiver or
 general-purpose RF interface.
 
+The newer one-shot RAW32 PREPARE/GO receiver experiment is isolated under
+[`specimens/rawburst019`](../rawburst019/README.md). Its READY/GO lease, source
+gates and confirmatory matched source-state screen are documented there; the
+historical RAW32 0.1.8 prefill failure remains preserved below.
+
 ## Build and memory gate
 
 The pinned targets use Arduino ESP8266 core 3.1.2, PlatformIO Espressif 8266

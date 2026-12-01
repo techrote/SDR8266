@@ -10,11 +10,16 @@ import time
 import zlib
 from contextlib import ExitStack
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
+from threading import RLock
 from typing import Any, Protocol
 
 from .rawburst import RAW_BURST_MAX_SAMPLES
-from .rawburst_gates import MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US
+from .rawburst_gates import (
+    MIN_SOURCE_GATE_MARGIN_AFTER_RAW32_GO_US,
+    MIN_SOURCE_GATE_MARGIN_AT_CAP20_WRITE_US,
+)
 from .rxwire import MAX_RX_PLL_OFFSET_UNITS, RX_PLL_OFFSET_UNIT_HZ
 from .serialbench import _connect, validate_candidate, validate_candidate_fingerprint
 from .txcontrol import (
@@ -30,6 +35,16 @@ SUPPORTED_RAWBURST_SERIAL_BAUDS = frozenset({115200, 460800})
 RAW32_ENCODING = "raw32-le-u32"
 CAP20_ENCODING = "cap20-lsb-first-signed-10-bit-A-B"
 RAWBURST_VERSION_TIMED_HEADER = {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"}
+_PROFILE_COMPAT_LOCK = RLock()
+
+
+def _serialize_profile_access(function: Any) -> Any:
+    """Keep temporary version-parser compatibility profiles process-wide exclusive."""
+    @wraps(function)
+    def serialized(*args: Any, **kwargs: Any) -> Any:
+        with _PROFILE_COMPAT_LOCK:
+            return function(*args, **kwargs)
+    return serialized
 
 
 def _validate_serial_baud(baud: int) -> int:
@@ -169,6 +184,7 @@ def _request_rawburst_info(ser: SerialLike, attempts: int = 3,
     raise TimeoutError("raw-burst INFO query timed out after startup retry") from last_timeout
 
 
+@_serialize_profile_access
 def identify_rawburst_port(port: str, baud: int = 115200) -> dict[str, Any]:
     """Read one rawburst INFO reply and require the receiver to be radio-off."""
     _validate_serial_baud(baud)
@@ -179,6 +195,7 @@ def identify_rawburst_port(port: str, baud: int = 115200) -> dict[str, Any]:
     return info
 
 
+@_serialize_profile_access
 def emergency_rawburst_off(port: str, baud: int = 115200) -> dict[str, Any]:
     """Identity-gate the rawburst OFF command, then verify radio-off and center."""
     selected_baud = _validate_serial_baud(baud)
@@ -217,6 +234,7 @@ def emergency_rawburst_off(port: str, baud: int = 115200) -> dict[str, Any]:
             "radio_off_verified": True, "centered": True}
 
 
+@_serialize_profile_access
 def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       sample_count: int, sample_rate_hz: float,
                       source_label: str, baud: int = 115200,
@@ -225,6 +243,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                       source_start: Any = None, source_finish: Any = None,
                       source_abort: Any = None,
                       source_capture_guard: Any = None,
+                      receiver_prepare: Any = None,
+                      source_post_capture_check: Any = None,
                       source_finish_after_data_header: bool = False,
                       source_pll_offset_units: int = 0,
                       receiver_pll_offset_units: int = 0,
@@ -237,6 +257,10 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
     _validate_serial_baud(baud)
     if capture_encoding not in {"cap20", "raw32"}:
         raise ValueError("capture_encoding must be 'cap20' or 'raw32'")
+    if receiver_prepare is not None and not callable(receiver_prepare):
+        raise ValueError("receiver_prepare must be a callable hook when provided")
+    if source_post_capture_check is not None and not callable(source_post_capture_check):
+        raise ValueError("source_post_capture_check must be a callable hook when provided")
     if (not isinstance(max_command_recognition_to_capture_start_cycles, int) or
             isinstance(max_command_recognition_to_capture_start_cycles, bool) or
             not 1 <= max_command_recognition_to_capture_start_cycles <= 0xFFFFFFFF):
@@ -292,6 +316,9 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
     rawburst_version = info.get("version")
 
     source_control: dict[str, Any] | None = None
+    receiver_preparation: dict[str, Any] | None = None
+    source_post_capture_status: dict[str, Any] | None = None
+    source_gate_remaining_lower_bound_us: int | None = None
     source_guard_reply_monotonic_ns: int | None = None
     source_finish_called = False
     source_stop_request_monotonic_ns: int | None = None
@@ -322,8 +349,16 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
                 raise RuntimeError("raw-burst 0.1.6 did not report its sampled selector/requested-offset helper state")
         init_ack = init
 
+        if receiver_prepare is not None:
+            prepared = receiver_prepare()
+            if not isinstance(prepared, dict):
+                raise RuntimeError("receiver prepare hook returned no structured readiness record")
+            receiver_preparation = dict(prepared)
+            source_control = {"receiver_prepare": receiver_preparation}
+
         if source_start is not None:
-            source_control = {"start": source_start()}
+            source_control = source_control or {}
+            source_control["start"] = source_start()
         if source_capture_guard is not None:
             guard = source_capture_guard()
             if not isinstance(guard, dict):
@@ -331,11 +366,42 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             guard = dict(guard)
             source_guard_reply_monotonic_ns = guard.pop(
                 "_host_reply_monotonic_ns", time.perf_counter_ns())
+            raw_remaining = guard.get("remaining_us_lower_bound_at_host_reply")
+            if isinstance(raw_remaining, int) and not isinstance(raw_remaining, bool):
+                source_gate_remaining_lower_bound_us = raw_remaining
             source_control = source_control or {}
             source_control["capture_gate_check"] = guard
 
         cap_request_started = time.perf_counter()
         cap_request_write_monotonic_ns = time.perf_counter_ns()
+        if (receiver_preparation is not None and source_start is not None and
+                source_guard_reply_monotonic_ns is not None):
+            wire_time_us = receiver_preparation.get(
+                "go_command_wire_time_estimate_us")
+            if (source_gate_remaining_lower_bound_us is None or
+                    not isinstance(wire_time_us, int) or isinstance(wire_time_us, bool) or
+                    wire_time_us < 1):
+                raise RuntimeError("PREPARE/GO active-source path lacks bounded gate and GO wire-time evidence")
+            query_reply_to_write_us = math.ceil(
+                (cap_request_write_monotonic_ns - source_guard_reply_monotonic_ns) / 1000.0)
+            estimated_remaining_after_go_line_us = (
+                source_gate_remaining_lower_bound_us - query_reply_to_write_us - wire_time_us)
+            if estimated_remaining_after_go_line_us < MIN_SOURCE_GATE_MARGIN_AFTER_RAW32_GO_US:
+                raise RuntimeError(
+                    "source gate margin was insufficient after host delay and complete RAW32 GO line: "
+                    f"remaining_lower_bound_us={source_gate_remaining_lower_bound_us}, "
+                    f"reply_to_write_us={query_reply_to_write_us}, wire_time_estimate_us={wire_time_us}, "
+                    f"estimated_remaining_after_go_us={estimated_remaining_after_go_line_us}"
+                )
+            source_control = source_control or {}
+            source_control["capture_gate_go_admission"] = {
+                "host_reply_to_go_write_us": query_reply_to_write_us,
+                "go_line_wire_time_estimate_us": wire_time_us,
+                "estimated_remaining_after_go_line_us": estimated_remaining_after_go_line_us,
+                "required_remaining_after_go_line_us": MIN_SOURCE_GATE_MARGIN_AFTER_RAW32_GO_US,
+                "result": "PASS",
+                "clock_scope": "host-estimated query-reply-to-adapter-write interval plus calculated 8N1 command duration; adapter/USB queue latency and RF/sample timing are not independently bounded",
+            }
         command_name = "RAW32" if capture_encoding == "raw32" else "CAP20"
         data_prefix = b"RAW32DATA " if capture_encoding == "raw32" else b"DATA "
         end_prefix = b"RAW32END " if capture_encoding == "raw32" else b"END "
@@ -410,6 +476,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             source_control["finish"] = finish_result
     except (Exception, KeyboardInterrupt) as exc:
         recovery: dict[str, Any] = {}
+        if receiver_preparation is not None:
+            recovery["receiver_preparation"] = receiver_preparation
         try:
             ser.write(b"OFF\n")
             ser.flush()
@@ -473,6 +541,25 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             pass
         raise
 
+    if source_post_capture_check is not None:
+        try:
+            post_capture_result = source_post_capture_check()
+            if not isinstance(post_capture_result, dict):
+                source_post_capture_status = {
+                    "result": "FAIL",
+                    "error": "post-capture source check returned no structured status",
+                }
+            else:
+                source_post_capture_status = dict(post_capture_result)
+                source_post_capture_status.setdefault("result", "PASS")
+        except Exception as exc:
+            # Preserve a valid receiver payload and its integrity result while
+            # making the independent source-state gate failure durable.
+            source_post_capture_status = {
+                "result": "FAIL",
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
     output_path.write_bytes(payload)
     digest = hashlib.sha256(payload).hexdigest().upper()
     receipt = {
@@ -530,7 +617,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "capture_counter_start_to_done_cpu_cycles": capture_cycles,
         "capture_counter_start_to_done_scope": (
             "CCOUNT starts after the armed register read and immediately before the pulse write; it ends when DONE is first observed and includes pulse assert/deassert writes and status polling"
-            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"} else
+            if rawburst_version in {"0.1.1", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.9"} else
             "CCOUNT starts before count/arm/pulse register writes and ends when DONE is first observed; it includes those setup writes and status polling"
         ),
         "command_recognition_to_capture_counter_start_cpu_cycles": command_recognition_to_capture_start_cycles,
@@ -539,6 +626,8 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             if command_recognition_to_capture_start_cycles is not None else None),
         "command_recognition_to_capture_counter_start_cpu_mhz_reported": info.get("cpu_mhz"),
         "command_recognition_to_capture_counter_start_scope": (
+            "CCOUNT baseline is sampled after complete RAW32 GO syntax, sequence/nonce, and lease validation; it ends after the armed-register read before the pulse. It covers receiver preflight and arm setup but excludes the pre-source PREPARE fill/readback; it is not an RF sample clock"
+            if rawburst_version == "0.1.9" else
             "CCOUNT starts when a complete CAP20 line is recognized and ends after the armed register read before the pulse; includes count validation, receiver preflight, interrupt masking, sentinel initialization, and count/arm register setup"
             if rawburst_version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5", "0.1.6", "0.1.7"} else None
         ),
@@ -553,7 +642,9 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "payload_bytes": len(payload),
         "payload_sha256": digest,
         "transport_timing": {
-            "start_event": f"host wrote {command_name} request line",
+            "start_event": ("host adapter attempted the one-shot RAW32 GO token line"
+                            if rawburst_version == "0.1.9" else
+                            f"host wrote {command_name} request line"),
             "payload_complete_ms": (payload_complete - cap_request_started) * 1000.0,
             "end_line_complete_ms": (end_complete - cap_request_started) * 1000.0,
             "request_to_payload_effective_kbps":
@@ -563,6 +654,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "source_label": source_label.strip(),
         "source_rf_stimulus_commanded_by_capture_host": source_start is not None,
         "source_off_control": source_off_control,
+        "source_post_capture_status": source_post_capture_status,
         "source_state_scope": (
             "capture host invoked a controlled source callback; see source_control"
             if source_start is not None else
@@ -581,6 +673,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
             init_helper_called.group(1) == "true" if init_helper_called else None),
         "receiver_pll_center_restore_issued": bool(
             post.get("rx_pll_center_restore_issued", False)),
+        "receiver_preparation": receiver_preparation,
         "radio_state_after_capture": "off",
         "continuity_status": "finite snapshot; inter-capture gaps and sample clock unmeasured",
         "scope": "Target capture and transport checks passed; no absolute RF, calibrated sensitivity, bandwidth, or compliance claim.",
@@ -644,6 +737,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
     return receipt
 
 
+@_serialize_profile_access
 def capture_port(port: str, output_path: Path, *, channel: int,
                  sample_count: int, sample_rate_hz: float,
                  source_label: str, baud: int = 115200,
@@ -763,6 +857,7 @@ class FixedToneburstPeer:
         self.ser = ser
         self.pll_offset_units = pll_offset_units
         self.initial_info: dict[str, Any] | None = None
+        self._pending_stop_lines: list[str] = []
 
     def preflight(self) -> dict[str, Any]:
         info = _read_tx_info(self.ser)
@@ -785,6 +880,7 @@ class FixedToneburstPeer:
     def start(self) -> dict[str, Any]:
         if self.initial_info is None:
             raise RuntimeError("toneburst source was not preflighted")
+        self._pending_stop_lines.clear()
         self.ser.reset_input_buffer()
         arm_command = (
             b"TX ARM LOW_POWER_ISM_2412\n" if self.pll_offset_units == 0 else
@@ -828,11 +924,33 @@ class FixedToneburstPeer:
                 "initial_firmware": _public_tx_info(self.initial_info)}
 
     def verify_capture_gate(self) -> dict[str, Any]:
-        """Read the live gate immediately before the rawburst CAP20 request."""
-        self.ser.reset_input_buffer()
+        """Read the live gate and preserve a stop line that raced with the query."""
         query_started_ns = time.perf_counter_ns()
         self.ser.write(b"TX GATE?\n")
-        line = _read_tx_line(self.ser, 2.0, "TG ")
+        deadline = time.monotonic() + 2.0
+        line = None
+        while time.monotonic() < deadline:
+            raw = self.ser.readline()
+            if not raw:
+                continue
+            text = raw.decode("ascii", errors="strict").strip()
+            if text.startswith("TX_STOPPED"):
+                if not text.startswith("TX_STOPPED "):
+                    raise RuntimeError(f"malformed toneburst stop line during gate query: {text!r}")
+                if self._pending_stop_lines:
+                    raise RuntimeError("received duplicate TX_STOPPED while checking the capture gate")
+                self._pending_stop_lines.append(text)
+            elif text.startswith("TG "):
+                line = text
+                break
+            elif text.startswith("ERR "):
+                raise RuntimeError(f"toneburst capture-gate query failed: {text}")
+            else:
+                raise RuntimeError(f"unexpected toneburst capture-gate response: {text!r}")
+        if line is None:
+            raise TimeoutError("no toneburst TG response before the capture-gate deadline")
+        if self._pending_stop_lines:
+            raise RuntimeError("toneburst source stopped during the capture-gate query")
         query_reply_ns = time.perf_counter_ns()
         fields = line.split()
         if len(fields) not in {5, 6} or fields[0] != "TG":
@@ -864,12 +982,13 @@ class FixedToneburstPeer:
             "remaining_us_at_firmware_readback": remaining_us,
             "query_round_trip_ms": query_round_trip_us / 1000.0,
             "remaining_us_lower_bound_at_host_reply": remaining_at_reply_lower_bound_us,
-            "scope": "firmware readback sampled before CAP20; host monotonic bounds the query interval",
+            "scope": "firmware gate readback sampled before receiver capture command; host monotonic bounds query events only",
             "_host_reply_monotonic_ns": query_reply_ns,
         }
 
     def finish(self) -> dict[str, Any]:
-        stopped = _read_tx_line(self.ser, 2.0, "TX_STOPPED ")
+        stopped = (self._pending_stop_lines.pop(0) if self._pending_stop_lines else
+                   _read_tx_line(self.ser, 2.0, "TX_STOPPED "))
         final_info = _read_tx_info(self.ser)
         fields = dict(token.split("=", 1) for token in stopped.split() if "=" in token)
         offset_restored = (
@@ -890,12 +1009,14 @@ class FixedToneburstPeer:
                 "pll_offset_center_restore_verified": offset_restored}
 
     def abort(self) -> dict[str, Any]:
-        self.ser.reset_input_buffer()
-        self.ser.write(b"TX ESTOP\n")
-        try:
-            stopped = _read_tx_line(self.ser, 2.0, "TX_STOPPED ")
-        except TimeoutError:
-            stopped = "no stop line"
+        if self._pending_stop_lines:
+            stopped = self._pending_stop_lines.pop(0)
+        else:
+            self.ser.write(b"TX ESTOP\n")
+            try:
+                stopped = _read_tx_line(self.ser, 2.0, "TX_STOPPED ")
+            except TimeoutError:
+                stopped = "no stop line"
         final_info = _read_tx_info(self.ser)
         offset_restored = (
             self.pll_offset_units == 0 or (
