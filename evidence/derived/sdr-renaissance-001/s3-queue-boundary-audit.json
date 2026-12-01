@@ -1,0 +1,111 @@
+{
+  "schema": "sdr-renaissance-s3-queue-boundary-audit/1",
+  "claim_class": "DERIVED",
+  "source_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+  "historical_claim": {
+    "value": "8/10 hybrid runs exceeded 16 KiB",
+    "disposition": "REFUTED for the declared ten-run cohort"
+  },
+  "corrected_claim": {
+    "threshold_bytes": 16384,
+    "strictly_above_runs": 7,
+    "total_runs": 10
+  },
+  "decimal_boundary_comparison": {
+    "threshold_bytes": 16000,
+    "strictly_above_runs": 8,
+    "total_runs": 10,
+    "interpretation": "The published count matches this incorrect decimal threshold. This coincidence does not establish how the historical prose error arose."
+  },
+  "method": "Independently CRC- and SHA256-validated raw IQTEL2 header maxima; same ten named runs as the original gzip-verified comparison summary. No changed cohort or alternate device counter is needed.",
+  "comparison_summary": {
+    "path": "evidence/physical/auxiliary/s3-txq-sweep-20261130/comparison-summary-gzip-verified.json",
+    "git_blob_sha": "0c3eb2bcc5ee1293733b7f2f55d346064c8ff07b",
+    "agreement": "All ten per-run maxima match the independent raw header decode. The original machine-readable summary says several runs and does not calculate an 8/10 count."
+  },
+  "distinguishing_run": {
+    "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-07",
+    "raw_header_high_water": 16170,
+    "event_maximum": 16170,
+    "retained_receipt_high_water": 16170,
+    "bytes_below_16_kib": 214,
+    "bytes_above_16000": 170,
+    "telemetry_sha256": "30CB6CAB0299C34049912AA6262C25A6DCA83DC59C2FC24C513AFB0B5AC735D7",
+    "receipt_git_blob_sha": "85cb5b9f035181f0cb1eabca6eed97f0795c3f13",
+    "telemetry_git_blob_sha": "a02e7afc7d55af0291b86bfca8846d4561582b63"
+  },
+  "runs": [
+    {
+      "directory": "s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-run01",
+      "high_water_bytes": 16892,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "631F3FB067D984D0243B0E76DCE975520CA01EE9580AACE01960128D087F1F6A"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate02",
+      "high_water_bytes": 17560,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "25D10FCE5D31742A14FCCF26B6D65E8FFBB7E4E689A8A84447C3927769EE4212"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/pilot-txq32768-hybrid-r6-replicate03",
+      "high_water_bytes": 17924,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "D235FA6EAD968544399452300222D306F037003E279D3D4696CB86AB86F1B751"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-04",
+      "high_water_bytes": 16728,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "A0E2922752BD3D6BF1BFAA5F271D403268DBDF635B7D157EC6095F3EB22AB9AE"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-05",
+      "high_water_bytes": 13816,
+      "above_16_kib": false,
+      "above_16000_bytes": false,
+      "iqtel_sha256": "0A42113B225D695CA9FA480B867BDC3C1105B78998ECF83D4A610679EE92655D"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-06",
+      "high_water_bytes": 15072,
+      "above_16_kib": false,
+      "above_16000_bytes": false,
+      "iqtel_sha256": "0674919DED96B7DB461ACFF9BBD46594459544DE77EB945EF2C20E58ABC1522B"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-07",
+      "high_water_bytes": 16170,
+      "above_16_kib": false,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "30CB6CAB0299C34049912AA6262C25A6DCA83DC59C2FC24C513AFB0B5AC735D7"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-08",
+      "high_water_bytes": 17320,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "C69BD120193236044C8D5D148CD960CB351DA42A30FDA4B1F0039ADA84212D8A"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-09",
+      "high_water_bytes": 20016,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "677D3C8B18BA6C9CE24556D0727BFD93253B700D112083C2A01887AAF0D7EC1A"
+    },
+    {
+      "directory": "s3-txq-sweep-20261130/trial-txq32768-hybrid-r6-10",
+      "high_water_bytes": 17300,
+      "above_16_kib": true,
+      "above_16000_bytes": true,
+      "iqtel_sha256": "32449932972B063DB3DB54E546BAB996EB76CCE7E4A14CD5AD08AECF4B6FBB04"
+    }
+  ],
+  "architectural_implication": "PSRAM-backed additional capacity remains demonstrated because seven runs exceeded the capacity of a 16 KiB queue. Zero drops in 10/10 remains reproduced. A segmented circular queue can use its PSRAM address segment even with occupancy below 16 KiB; occupancy is a capacity requirement, not a complete trace of memory accesses.",
+  "original_evidence_modified": false
+}

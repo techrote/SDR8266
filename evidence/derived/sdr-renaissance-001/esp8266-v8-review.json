@@ -1059,5 +1059,818 @@
     "Signed10 code interpretation is the existing transport convention, not calibrated ADC or RF units.",
     "PLL Hz use estimator-output cadence and do not calibrate RF carrier.",
     "Original physical evidence was read, not modified."
-  ]
+  ],
+  "channel_response": {
+    "focused": {
+      "rows": [
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-01-ch1-forward-active-01.cf32",
+          "sha256": "29ae51e0fb6ba9942ba0336bc9087c0be41166431614f7e839e8f8f40864fc4f",
+          "blob_sha": "12ac88e432733f1cd869d80ac9ad48ec20fec834",
+          "n": 4096,
+          "channel": 1,
+          "role": "active",
+          "order": "forward",
+          "rms": 0.06843280138019729
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-01-ch1-forward-active-02.cf32",
+          "sha256": "3c9848642d28050fe1b13eea337c300703fc02f2ad800c0f0f86d910f0ef548d",
+          "blob_sha": "4e4e4020f4af38419558220567cafcd2f07f4c40",
+          "n": 4096,
+          "channel": 1,
+          "role": "active",
+          "order": "forward",
+          "rms": 0.10031637383802457
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-01-ch1-forward-baseline-01.cf32",
+          "sha256": "65bf65914333c3dd9e2ff29960ca2f01c783d69fdbc6eb8f907e6dbfc308b949",
+          "blob_sha": "54e8d96c9f42cb4dd7f4cbfa89c7d76cf5f8e107",
+          "n": 4096,
+          "channel": 1,
+          "role": "baseline",
+          "order": "forward",
+          "rms": 0.004072540634332259
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-01-ch1-forward-baseline-02.cf32",
+          "sha256": "c098246c7db33db36ecbe4175e98e21bbc372b9c5870787f9c3245bb8f459ec4",
+          "blob_sha": "f1e27dcfd6e3f31aadf462ff9c1f68932653ef16",
+          "n": 4096,
+          "channel": 1,
+          "role": "baseline",
+          "order": "forward",
+          "rms": 0.004116727452652655
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-02-ch5-forward-active-01.cf32",
+          "sha256": "b9d097c1bbc487057b5700df14227efcf7c8241719f33e75e8e0c64ce00b0a7e",
+          "blob_sha": "5372c7454cc2cf21c4630a1e747339e98cf07578",
+          "n": 4096,
+          "channel": 5,
+          "role": "active",
+          "order": "forward",
+          "rms": 0.025246974863107053
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-02-ch5-forward-active-02.cf32",
+          "sha256": "ada4542bd512b343aec061a0175a06614dc8b436dfb3181b75e8a7edd2dd5398",
+          "blob_sha": "bcdfa94395aca68807021ffaab01792238de1131",
+          "n": 4096,
+          "channel": 5,
+          "role": "active",
+          "order": "forward",
+          "rms": 0.012927188383633024
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-02-ch5-forward-baseline-01.cf32",
+          "sha256": "a277e6a0ff21223ad8682d27f041ecaffda7d5df0c67fe3185ba859f21314404",
+          "blob_sha": "724ce068eab6633ac5400260f18098c123a5e2d6",
+          "n": 4096,
+          "channel": 5,
+          "role": "baseline",
+          "order": "forward",
+          "rms": 0.00441982141907454
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-02-ch5-forward-baseline-02.cf32",
+          "sha256": "3078df596c0adc9861c60f4951e76c2fdf376260ddfa5fe26bc607030693d51d",
+          "blob_sha": "9920dd8aad51d8b208039f34eaf353115499620c",
+          "n": 4096,
+          "channel": 5,
+          "role": "baseline",
+          "order": "forward",
+          "rms": 0.003698362524549866
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-03-ch11-forward-active-01.cf32",
+          "sha256": "09ec5c92fe8f6d2ac332ccf922e056919f17d4b7e1ec51ee8cc522f4fc918749",
+          "blob_sha": "012f0576fc558d83f6b1f2dbf4b91e41b2e42b8c",
+          "n": 4096,
+          "channel": 11,
+          "role": "active",
+          "order": "forward",
+          "rms": 0.016016545521740436
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-03-ch11-forward-active-02.cf32",
+          "sha256": "949c866aff736fc8bedc6626677fb85a1668d4add0aa7c81f4341b4c471ff7a4",
+          "blob_sha": "70524baf471910fb68062501c1d0d4dacc13b9bf",
+          "n": 4096,
+          "channel": 11,
+          "role": "active",
+          "order": "forward",
+          "rms": 0.006293474297637298
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-03-ch11-forward-baseline-01.cf32",
+          "sha256": "785d875d359ed19af0f40034b93de7484eb75f9b177213c0f4339b281d755e28",
+          "blob_sha": "36a03f9f873657e74ad2bf4b90f63cea770b6c02",
+          "n": 4096,
+          "channel": 11,
+          "role": "baseline",
+          "order": "forward",
+          "rms": 0.0046029522369284495
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-03-ch11-forward-baseline-02.cf32",
+          "sha256": "9cde09af5aaacd9c5d165917ae0f26ef4867a4dbf933dd82ca5699b59c657c61",
+          "blob_sha": "8cea1fb86711859ba06c9d61f1d36df08bc0ad8c",
+          "n": 4096,
+          "channel": 11,
+          "role": "baseline",
+          "order": "forward",
+          "rms": 0.003991869290008716
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-04-ch11-reverse-active-01.cf32",
+          "sha256": "5eb490e0430232cc25c6cdac157fff5a069863c1137621ddb51c0bf7c98e643d",
+          "blob_sha": "8a26f6a3972c091cf49427df72f52c4cbc505e28",
+          "n": 4096,
+          "channel": 11,
+          "role": "active",
+          "order": "reverse",
+          "rms": 0.016369227181404964
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-04-ch11-reverse-active-02.cf32",
+          "sha256": "54044a185a5bf1cffad4d1695a6a05b7d969fbf5ac04d728467fe54ec297cb5a",
+          "blob_sha": "d6d913fe8a31364ba9cd8d5939ca09123ae49e68",
+          "n": 4096,
+          "channel": 11,
+          "role": "active",
+          "order": "reverse",
+          "rms": 0.01997809511154129
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-04-ch11-reverse-baseline-01.cf32",
+          "sha256": "c1c7dcfbc0d73f7ff9f84f4d0d4a21ffade6b589eba5eab1c9e5d1935b2cc4ad",
+          "blob_sha": "933d6b4b468562121f7b05cb467b48e5868fd4fb",
+          "n": 4096,
+          "channel": 11,
+          "role": "baseline",
+          "order": "reverse",
+          "rms": 0.004398173746954768
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-04-ch11-reverse-baseline-02.cf32",
+          "sha256": "45027dc7c9650ac374718af184015435680645fad77a361f0ee948b851718050",
+          "blob_sha": "c54cdcf0d505502c5538b973adca1f1465134cfd",
+          "n": 4096,
+          "channel": 11,
+          "role": "baseline",
+          "order": "reverse",
+          "rms": 0.004860345717946396
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-05-ch5-reverse-active-01.cf32",
+          "sha256": "8d3b9f9e2fe1f325f8d2afe438d38e59aa712b305a8b04b6ba8b9c4a49b6a397",
+          "blob_sha": "a9774ae0249c8b502667b03590cc54d1ff780987",
+          "n": 4096,
+          "channel": 5,
+          "role": "active",
+          "order": "reverse",
+          "rms": 0.030178766427319616
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-05-ch5-reverse-active-02.cf32",
+          "sha256": "40dfd1234cef034a84ee260d93bffd1e3a380e26c74a12e18019bdf285fcf72e",
+          "blob_sha": "34902a7cef56090dc8def4de392f68116fd6ee82",
+          "n": 4096,
+          "channel": 5,
+          "role": "active",
+          "order": "reverse",
+          "rms": 0.014807782538691243
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-05-ch5-reverse-baseline-01.cf32",
+          "sha256": "46fc7dd3ff405b7f1ee5e5a6e54ad920d018f50fe1d9d571adb9664890f3b928",
+          "blob_sha": "228e5ea676221442ed60cabcf28679190ba69d02",
+          "n": 4096,
+          "channel": 5,
+          "role": "baseline",
+          "order": "reverse",
+          "rms": 0.003718438805930265
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-05-ch5-reverse-baseline-02.cf32",
+          "sha256": "d02559978973921f175a0373c90c4391698cf0fe2e573e16b7eb40a29f03fb6f",
+          "blob_sha": "4e0ee789ef59e7600caa1b787d90ebb6bc1a1693",
+          "n": 4096,
+          "channel": 5,
+          "role": "baseline",
+          "order": "reverse",
+          "rms": 0.004415374644552438
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-06-ch1-reverse-active-01.cf32",
+          "sha256": "ce98f2b053f297c229e056339e2421d5eb38e3a78be06f4257c097007f611a4f",
+          "blob_sha": "f0c1babaf117b9bad58e5659f07fd7a4358a8e27",
+          "n": 4096,
+          "channel": 1,
+          "role": "active",
+          "order": "reverse",
+          "rms": 0.09716781986697436
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-06-ch1-reverse-active-02.cf32",
+          "sha256": "1c1d48eabf56d50f993a6b9759192acb3350e40548918cb28d7e064fc47137d1",
+          "blob_sha": "07ee6aa18da832220554d20590f92446f1277d62",
+          "n": 4096,
+          "channel": 1,
+          "role": "active",
+          "order": "reverse",
+          "rms": 0.07100150634026439
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-06-ch1-reverse-baseline-01.cf32",
+          "sha256": "20a1147875030258ea10268a1bc83f7668c0ac221e3c1731cc46a3a59fa484f4",
+          "blob_sha": "67875e603d432391382550a3d9ea63fbf491b070",
+          "n": 4096,
+          "channel": 1,
+          "role": "baseline",
+          "order": "reverse",
+          "rms": 0.0046199273591597855
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-focus-20261128T1355Z-06-ch1-reverse-baseline-02.cf32",
+          "sha256": "d5f0c4e4cba1332699c97ac3b600fa8efb1e0acb411f1acfd089c054d7f7c12d",
+          "blob_sha": "47a5f2026f2bd7acdb3f99a7aa2545de4009ddf9",
+          "n": 4096,
+          "channel": 1,
+          "role": "baseline",
+          "order": "reverse",
+          "rms": 0.004525868180304618
+        }
+      ],
+      "groups": {
+        "1": {
+          "ratio": 14.812527570269632,
+          "on_rms_range": [
+            0.06843280138019729,
+            0.10031637383802457
+          ],
+          "off_rms_range": [
+            0.004072540634332259,
+            0.0046199273591597855
+          ],
+          "on_order_ratio": 0.9965638409181362,
+          "off_order_ratio": 1.1168025569952564
+        },
+        "5": {
+          "ratio": 2.9248214255543,
+          "on_rms_range": [
+            0.012927188383633024,
+            0.030178766427319616
+          ],
+          "off_rms_range": [
+            0.003698362524549866,
+            0.00441982141907454
+          ],
+          "on_order_ratio": 1.1784554038614725,
+          "off_order_ratio": 1.0019252467013355
+        },
+        "11": {
+          "ratio": 1.2948614487235346,
+          "on_rms_range": [
+            0.006293474297637298,
+            0.01997809511154129
+          ],
+          "off_rms_range": [
+            0.003991869290008716,
+            0.004860345717946396
+          ],
+          "on_order_ratio": 1.6291927388328087,
+          "off_order_ratio": 1.0772206771116644
+        }
+      }
+    },
+    "sweep": {
+      "rows": [
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch01-baseline-01.cf32",
+          "sha256": "9ee58bbf57540fdefa1a7f4d8c031068c69b73b2a21abb11ce75b2b90c7ec25d",
+          "blob_sha": "5757bac7dc772e60a9a493d5748bd87d0f57e7b4",
+          "n": 2560,
+          "channel": 1,
+          "role": "baseline",
+          "rms": 0.004110944928560266
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch01-active-01.cf32",
+          "sha256": "143bbe669048f2173c5598ce6ba403834fc1304082d4b1cb2eb4a98c85de0757",
+          "blob_sha": "a6f29cc1157c4f633bf779fa46e8313d82df2896",
+          "n": 2560,
+          "channel": 1,
+          "role": "active",
+          "rms": 0.11865606748101912
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch13-baseline-01.cf32",
+          "sha256": "10c13ab5b775af261dbe39c36c652b66a3fb4e5e6c15455abf26ac82ea8b1fa3",
+          "blob_sha": "6a887b4a46c6e95a36d1f223e2bbf36a151cc5e8",
+          "n": 2560,
+          "channel": 13,
+          "role": "baseline",
+          "rms": 0.003024704288686888
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch13-active-01.cf32",
+          "sha256": "f9876005a6640c4948a18a05c9c55375e98ec1db857f4e0f176fee563e589db0",
+          "blob_sha": "c0457c6adb2c1ad7dfd84664c8af058e6a11f85a",
+          "n": 2560,
+          "channel": 13,
+          "role": "active",
+          "rms": 0.006095239034392473
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch02-baseline-01.cf32",
+          "sha256": "8b67b0401f8018adbd26c0a4f99dc7e91e86dca0563afd22c591283280f809d1",
+          "blob_sha": "8f2c2d6f7ec59836062b244774e2758599bcdf54",
+          "n": 2560,
+          "channel": 2,
+          "role": "baseline",
+          "rms": 0.004137671841286305
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch02-active-01.cf32",
+          "sha256": "bf16befa98e5fbe62b414d394b93d725442b90cd9866b1b9493c4a215d9efeec",
+          "blob_sha": "8df91476ce9f7276446203e28beaaf1aecb1be44",
+          "n": 2560,
+          "channel": 2,
+          "role": "active",
+          "rms": 0.004080120778149033
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch12-baseline-01.cf32",
+          "sha256": "43defc7ca9cc3325e3e574b3b0b882449a7219106556fc52701f4bc5407530b9",
+          "blob_sha": "79eb059994f353aed47f04001c8209a03a96f522",
+          "n": 2560,
+          "channel": 12,
+          "role": "baseline",
+          "rms": 0.0037389544158652585
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch12-active-01.cf32",
+          "sha256": "3cd576cf8d514bf7f9ef2f354d90d9f9544ed3ded80dda15d8d5ba18959d9ca2",
+          "blob_sha": "8cf8d4003d6098785fda52bc558a8c7e46b3f681",
+          "n": 2560,
+          "channel": 12,
+          "role": "active",
+          "rms": 0.004035968726389155
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch03-baseline-01.cf32",
+          "sha256": "b014036859e9c4e026d5e41391e37580db9c14bfe7a1be7a11ba1a53dcc379a4",
+          "blob_sha": "b178f1dcae6ab5d310d8c9b154c4343ef306d1a1",
+          "n": 2560,
+          "channel": 3,
+          "role": "baseline",
+          "rms": 0.0035535207285338046
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch03-active-01.cf32",
+          "sha256": "2d0befc8aeb0c80bc72cb8e955882d17a6774fc951423abd27e6f589581e6915",
+          "blob_sha": "cadd6508688671380874975f4d72ee7cb6637f64",
+          "n": 2560,
+          "channel": 3,
+          "role": "active",
+          "rms": 0.0034469382642932952
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch11-baseline-01.cf32",
+          "sha256": "c6c886390e97215628138c29a0739b8d048e4a17098ba05ec6ef8c554e82df68",
+          "blob_sha": "4e84f5b9bf2389d6080d7de310a4bcf7bd999a81",
+          "n": 2560,
+          "channel": 11,
+          "role": "baseline",
+          "rms": 0.0034446447525581076
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch11-active-01.cf32",
+          "sha256": "3357b398983aba19d2ee90ecab81cf3ec899861d3a35c97dce407a4aee300d0a",
+          "blob_sha": "f6ea51bc61fd1b0dbfde18e00f09558bf8639cee",
+          "n": 2560,
+          "channel": 11,
+          "role": "active",
+          "rms": 0.006782607634884601
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch04-baseline-01.cf32",
+          "sha256": "9ac645644e915335e7b42043c501f0d0543495f229cd0aa999e537382d4dcd91",
+          "blob_sha": "5406c6c33819386cc47bbbed12df6dfcc0c69364",
+          "n": 2560,
+          "channel": 4,
+          "role": "baseline",
+          "rms": 0.004106456713555733
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch04-active-01.cf32",
+          "sha256": "63a1b337515715c07c24236ebbd0c1b91945e2be043fa8bbe02472539de5e56c",
+          "blob_sha": "667b5be6fcebf18d647a98b8fe7d1a85f35c57d4",
+          "n": 2560,
+          "channel": 4,
+          "role": "active",
+          "rms": 0.003897909950686691
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch10-baseline-01.cf32",
+          "sha256": "71b8c876ae95d38c24078afb4a74d9825b45b44369b7489eb1a4efcd78fce8fc",
+          "blob_sha": "eb0599476b23a7936e5aacad08bdd1a18abda86e",
+          "n": 2560,
+          "channel": 10,
+          "role": "baseline",
+          "rms": 0.003816789291847504
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch10-active-01.cf32",
+          "sha256": "463f8e034143686c2f89908f90180beaf1d9195ae65f72433a272e473c9fc1da",
+          "blob_sha": "c0d3db1b425279581c4699f2c2ea344e868bf4da",
+          "n": 2560,
+          "channel": 10,
+          "role": "active",
+          "rms": 0.005511695016739573
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch05-baseline-01.cf32",
+          "sha256": "7b1919217c82ea384c7fd6a0015ec9985ab23cace1d1db4b3109c70b0e909782",
+          "blob_sha": "1157a2d7456a43317a22102357ec7b81e0e39f24",
+          "n": 2560,
+          "channel": 5,
+          "role": "baseline",
+          "rms": 0.0028795971342885462
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch05-active-01.cf32",
+          "sha256": "bc48c3fdad050aa873e5814b1d6df1cb9f424c3c86a000d80885fc4785ed1647",
+          "blob_sha": "27acb862b129808072dead46b3a0ca34cd9fcde2",
+          "n": 2560,
+          "channel": 5,
+          "role": "active",
+          "rms": 0.024487052075116134
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch09-baseline-01.cf32",
+          "sha256": "d126cb2e087ac2e56a37acb022817099f23f70af5d0440f376ec2ac3be984458",
+          "blob_sha": "e00eb8cddae55fe7c11afaa21fc4d4bb0018a9ba",
+          "n": 2560,
+          "channel": 9,
+          "role": "baseline",
+          "rms": 0.004480134983412475
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch09-active-01.cf32",
+          "sha256": "51a7ae579ab1f2be93ce0f2a9cdc0d15a3c5957e43e95ed95e923ae116c5cb46",
+          "blob_sha": "cf66d3269d5eb01074211df17435446f71d75b50",
+          "n": 2560,
+          "channel": 9,
+          "role": "active",
+          "rms": 0.006113889282830107
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch06-baseline-01.cf32",
+          "sha256": "0ee7f8d2b75cb8ca73c1b32768b00d3570d9726a23c96e8a2e887048863f1066",
+          "blob_sha": "6a0567423140fb03c449710d0b617ffd9d68711b",
+          "n": 2560,
+          "channel": 6,
+          "role": "baseline",
+          "rms": 0.0037619187874628423
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch06-active-01.cf32",
+          "sha256": "fe22ab492ff5614cd06db202550fd8ff560aa7d8568e7cd4ef8ced3ebfb890d7",
+          "blob_sha": "d68d7ef31ad9c6075c6c293ba5635e97c3b7eb13",
+          "n": 2560,
+          "channel": 6,
+          "role": "active",
+          "rms": 0.0050110100174668
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch08-baseline-01.cf32",
+          "sha256": "3cbd0deeb8832a9604ac235497f790468da616541ec110e8b994ff3db576e4db",
+          "blob_sha": "f7f4d36ef1489ddabb3a666214b07037a93df8f0",
+          "n": 2560,
+          "channel": 8,
+          "role": "baseline",
+          "rms": 0.005129393567249039
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch08-active-01.cf32",
+          "sha256": "143624bf184b23af8b56fd5480c24745195fb15029ed1871904af56b2eb69d1b",
+          "blob_sha": "e721344e21464a582d9c2384f0681762c3f6f68f",
+          "n": 2560,
+          "channel": 8,
+          "role": "active",
+          "rms": 0.00627168723584913
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch07-baseline-01.cf32",
+          "sha256": "9c5dd7cb75ca368b2cd33765a28153bbc89ec02f37cd918eab07304db5da29bc",
+          "blob_sha": "a249a143bfb28ce6d4d268d8fedff7ba8cacd2cb",
+          "n": 2560,
+          "channel": 7,
+          "role": "baseline",
+          "rms": 0.005421081739171032
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-A-ch07-active-01.cf32",
+          "sha256": "1a472e4039e4b135c3972c8734e57ef78c599eba6ed4c4cf5cb784147aca3832",
+          "blob_sha": "6bb62f94117731c5e265f745c4eddab511bcbd10",
+          "n": 2560,
+          "channel": 7,
+          "role": "active",
+          "rms": 0.005882969491018429
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch07-baseline-01.cf32",
+          "sha256": "3a4df66d6d14ac91fa7c77ae836a31a34da9588f28dc3feec0b222fb3050fdb1",
+          "blob_sha": "0494b3c1143f5e33f24a209387c5c0b1ce14852a",
+          "n": 2560,
+          "channel": 7,
+          "role": "baseline",
+          "rms": 0.005698158184170259
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch07-active-01.cf32",
+          "sha256": "7e94f10538232cd91ef966d0b665247d0ebde9eb3918094d7f060155f0e610ec",
+          "blob_sha": "e878569cfb16111cae32f9c91ae425a2ecc01b37",
+          "n": 2560,
+          "channel": 7,
+          "role": "active",
+          "rms": 0.005916576244045122
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch08-baseline-01.cf32",
+          "sha256": "91c94a6099a08e6e5b86d5ce15360d7df4df7312c698b632a17c3fd6a189d76e",
+          "blob_sha": "aefb4680c8a8ebfe9813d88259ff5426e540b803",
+          "n": 2560,
+          "channel": 8,
+          "role": "baseline",
+          "rms": 0.005400359721304455
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch08-active-01.cf32",
+          "sha256": "8c4624956d9f43d4ba828afd08a03fd89e21d0ae48de2f92a3d4d235e2eb4873",
+          "blob_sha": "08659c349e57e013860e3846d06331825f8b9bfb",
+          "n": 2560,
+          "channel": 8,
+          "role": "active",
+          "rms": 0.006237577565975536
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch06-baseline-01.cf32",
+          "sha256": "bdbd52a96538042363cdfbef3bfcf251c56e82e38f0fef60bc8e45652761612c",
+          "blob_sha": "ba9b74cb29255809b14af9d0824152a240b4fc48",
+          "n": 2560,
+          "channel": 6,
+          "role": "baseline",
+          "rms": 0.003446236336358237
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch06-active-01.cf32",
+          "sha256": "3aab77d9d4553967a1685d2cc47672e06da7b00aa59cd0dad3fed5465aba78ea",
+          "blob_sha": "9dcba3bc947e6b88dcc6fc7351dd7968b329ae58",
+          "n": 2560,
+          "channel": 6,
+          "role": "active",
+          "rms": 0.010858073342811159
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch09-baseline-01.cf32",
+          "sha256": "96724dd9afd4f39dcd23c7f0664b77e1798e51e0951dd7ee3044ab40109d6c7b",
+          "blob_sha": "1de600f73368fa6f8c86c919fd8ceb72d2a6901d",
+          "n": 2560,
+          "channel": 9,
+          "role": "baseline",
+          "rms": 0.003468532027288636
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch09-active-01.cf32",
+          "sha256": "383bffbcd80785a03022a9ac3108263072e981a19f3b8eefe553a446299c4575",
+          "blob_sha": "4acff26376ac23ca54b11bec678944aefb922ca3",
+          "n": 2560,
+          "channel": 9,
+          "role": "active",
+          "rms": 0.013574094844671132
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch05-baseline-01.cf32",
+          "sha256": "748f5a977b4e66165f0316a6d5fbbd98b577fc7f6f2b8fee0126103340c8c7fa",
+          "blob_sha": "f96ec97b30077c105933e7ef8ce3d1dd2217b0bc",
+          "n": 2560,
+          "channel": 5,
+          "role": "baseline",
+          "rms": 0.0035578825768454204
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch05-active-01.cf32",
+          "sha256": "b5035b466da7c54c9aedacc67a79de466aa583ebb3cd03d010b2f64bdae659a5",
+          "blob_sha": "0bea804042690f045537228214a9c9ef205c5160",
+          "n": 2560,
+          "channel": 5,
+          "role": "active",
+          "rms": 0.014518133414974928
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch10-baseline-01.cf32",
+          "sha256": "c5fd9360c8bfb90098347206b491342eb59b52c4623e782c3781b9c71057784c",
+          "blob_sha": "23f84afe2479b4fafa3288286c3a86740bde1fb9",
+          "n": 2560,
+          "channel": 10,
+          "role": "baseline",
+          "rms": 0.003637211872705865
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch10-active-01.cf32",
+          "sha256": "e1a70beed68af6f1c628237f0686f5904f6fc0a473f413d46187c5150244fc83",
+          "blob_sha": "599a13ea3f55a7383eb272e4d807f389861e7e7d",
+          "n": 2560,
+          "channel": 10,
+          "role": "active",
+          "rms": 0.0072680713331918926
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch04-baseline-01.cf32",
+          "sha256": "5f47cba1911728d9017b564534304bd9a0d78582308f4dd9a117f4238d385b00",
+          "blob_sha": "621704a03c1f911c1664c2e9519c18bdc0d130b4",
+          "n": 2560,
+          "channel": 4,
+          "role": "baseline",
+          "rms": 0.00310550946692174
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch04-active-01.cf32",
+          "sha256": "1e93a7e8b1ec6465ecfdee8edfe305eb39a39cede782c68a2675a39292487c79",
+          "blob_sha": "42ea98729c6725081bf4f39dea77328216a4d00c",
+          "n": 2560,
+          "channel": 4,
+          "role": "active",
+          "rms": 0.0047395238298735464
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch11-baseline-01.cf32",
+          "sha256": "36c597894053d0dd65033672b8703a5ccde0a090635dd8ae0a9972ad7b4b2c15",
+          "blob_sha": "24f6881f2b48720a2747202b7fd5992d13ea4fd8",
+          "n": 2560,
+          "channel": 11,
+          "role": "baseline",
+          "rms": 0.0036764040747666927
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch11-active-01.cf32",
+          "sha256": "41cb7f5cdd862dc5ac55b99ea868f0af3ef5bd8c371fe8498ccba491fd119424",
+          "blob_sha": "5ead3a15acad9529b95ee23d1de93b7a87639fd0",
+          "n": 2560,
+          "channel": 11,
+          "role": "active",
+          "rms": 0.025348364883514454
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch03-baseline-01.cf32",
+          "sha256": "202902e00ecbfaae31758cff6ab5b97599d2282e8d25e0483f6074458caac45c",
+          "blob_sha": "71313ab1fc5516fc9245e93e8bfda1485a48077f",
+          "n": 2560,
+          "channel": 3,
+          "role": "baseline",
+          "rms": 0.003630374355770049
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch03-active-01.cf32",
+          "sha256": "9a2f0b360609c105080ca4cb1d14fd4b43d7aef8b9ff32a858b35dc691ea3ea7",
+          "blob_sha": "a73f9166003c869ce71b699e0135b498020b2d7b",
+          "n": 2560,
+          "channel": 3,
+          "role": "active",
+          "rms": 0.004053207620815836
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch12-baseline-01.cf32",
+          "sha256": "d26cb12c9c8b3e8f3de90d5444ff4f1a64da2bf1ae77e0002174250198b48d38",
+          "blob_sha": "c938ec68961e71daa4c9183901520ec0a2e96220",
+          "n": 2560,
+          "channel": 12,
+          "role": "baseline",
+          "rms": 0.003894414004000722
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch12-active-01.cf32",
+          "sha256": "7288d6e42de4ba3e4fc7d4cdd45918143ad59446def84cfa13eb67821ada1917",
+          "blob_sha": "f882da7fc023ded0707729c481aa2b2656b1bc7d",
+          "n": 2560,
+          "channel": 12,
+          "role": "active",
+          "rms": 0.005270851086547373
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch02-baseline-01.cf32",
+          "sha256": "18ccf1f0976262c6346fb1f3c070fc1ccb0b5db60159fbac13d32ce7c68e2828",
+          "blob_sha": "f1b36e67806c97e039677b6b58178dc22cdf39d5",
+          "n": 2560,
+          "channel": 2,
+          "role": "baseline",
+          "rms": 0.0045852637330618725
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch02-active-01.cf32",
+          "sha256": "9c7a068cc0864eb888d1e37d77731b43816c637c4b807f3d1307f4efe90c30f9",
+          "blob_sha": "bbbe8734478d40316cdc04d97c60f688f03ebead",
+          "n": 2560,
+          "channel": 2,
+          "role": "active",
+          "rms": 0.005526585961370555
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch13-baseline-01.cf32",
+          "sha256": "a44534c4ff5cbcdb8e94cbe3111494815bdac49019d15ff19dbc39f3e7a8beff",
+          "blob_sha": "0b9d26422e2153f0911fe8b6a1b276cbc53c0841",
+          "n": 2560,
+          "channel": 13,
+          "role": "baseline",
+          "rms": 0.002861383733253787
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch13-active-01.cf32",
+          "sha256": "074cfa77ced00cecc04f09fbf22fbb88be007074f83eaa51bc19b3359ec4c6b9",
+          "blob_sha": "8a4bb19f87eb507f03ce05a70f1186553cdf002e",
+          "n": 2560,
+          "channel": 13,
+          "role": "active",
+          "rms": 0.0059761732999194005
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch01-baseline-01.cf32",
+          "sha256": "7360cf3173d34bc76dfb28bc9c8f85eed2eb3c9e4b297b113c4ab0a1fa85d4c0",
+          "blob_sha": "60118ff47c59447475fe60f5b2f1d97e65dd1eb9",
+          "n": 2560,
+          "channel": 1,
+          "role": "baseline",
+          "rms": 0.004214261877811054
+        },
+        {
+          "path": "evidence/physical/tx/board-a-rx014-board-b-toneburst-channel-sweep-20261128T1330Z-B-ch01-active-01.cf32",
+          "sha256": "ff397d32363ef44952d49219caaedc603343134faf8cf808e339af7773a811ef",
+          "blob_sha": "bec3ab7d30bb11ddbb18b456648cf7aa06597576",
+          "n": 2560,
+          "channel": 1,
+          "role": "active",
+          "rms": 0.1161003107121372
+        }
+      ],
+      "groups": {
+        "1": {
+          "ratio": 27.54938209308466,
+          "published": 27.54938209308466
+        },
+        "2": {
+          "ratio": 0.8898333914207539,
+          "published": 0.8898333914207539
+        },
+        "3": {
+          "ratio": 0.9494718523489999,
+          "published": 0.9494718523489999
+        },
+        "4": {
+          "ratio": 0.9492149126567893,
+          "published": 0.9492149126567893
+        },
+        "5": {
+          "ratio": 4.080554403188697,
+          "published": 4.080554403188697
+        },
+        "6": {
+          "ratio": 1.3320356713086794,
+          "published": 1.3320356713086794
+        },
+        "7": {
+          "ratio": 1.032433516388082,
+          "published": 1.032433516388082
+        },
+        "8": {
+          "ratio": 1.1550300142726142,
+          "published": 1.1550300142726142
+        },
+        "9": {
+          "ratio": 1.3646663114987705,
+          "published": 1.3646663114987705
+        },
+        "10": {
+          "ratio": 1.4440658352590523,
+          "published": 1.4440658352590523
+        },
+        "11": {
+          "ratio": 1.844902654046544,
+          "published": 1.844902654046544
+        },
+        "12": {
+          "ratio": 1.036348144353172,
+          "published": 1.036348144353172
+        },
+        "13": {
+          "ratio": 1.975787624023845,
+          "published": 1.975787624023845
+        }
+      }
+    }
+  }
 }

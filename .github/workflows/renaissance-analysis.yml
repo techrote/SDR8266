@@ -32,6 +32,8 @@ jobs:
         run: |
           node --test tests/test_research_corpus_accounting.mjs
           node tests/test_renaissance_dsp.mjs
+          node tests/test_renaissance_dsp_clock_ablation.mjs
+          node tests/test_research_observability_models.mjs
           python -m unittest discover -s tests -p 'test_research_*.py' -v
       - name: Recompute six-branch accounting
         working-directory: synthesis
@@ -40,6 +42,13 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: synthesis
         run: node tools/research_estimator_dsp.mjs --verify evidence/derived/sdr-renaissance-001/dsp-analysis.json --output dist/renaissance/dsp-analysis.json
+      - name: Recompute timing ablation and analytical observability models
+        if: ${{ !cancelled() }}
+        working-directory: synthesis
+        run: |
+          node tools/research_observability_models.mjs dist/renaissance/observability-models.json
+          node tools/research_estimator_clock_ablation.mjs --verify evidence/derived/sdr-renaissance-001/dsp-clock-ablation.json
+          node tools/research_estimator_clock_ablation.mjs --output dist/renaissance/dsp-clock-ablation.json
       - name: Recompute ESP8266 source-bound measurements
         if: ${{ !cancelled() }}
         working-directory: synthesis

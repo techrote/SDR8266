@@ -1,0 +1,114 @@
+{
+  "schema": "sdr8266-observability-models-v1",
+  "claim_class": "MODEL",
+  "hardware_claims": false,
+  "gram_model": {
+    "equation": "Gram columns [1, exp(j*2*pi*r*n/N)], condition=(1+|mean(exp)|)/(1-|mean(exp)|).",
+    "cases": [
+      {
+        "cycles_per_record": 0,
+        "samples": 2048,
+        "normalized_column_correlation": 1,
+        "condition_number": null,
+        "condition_kind": "Gram matrix",
+        "design_matrix_condition_number": null,
+        "nominal_phase_aperture_degrees": 0,
+        "first_to_last_sample_phase_degrees": 0,
+        "rank_deficient": true
+      },
+      {
+        "cycles_per_record": 0.001953125,
+        "samples": 2048,
+        "normalized_column_correlation": 0.999993725087822,
+        "condition_number": 318728.5603946112,
+        "condition_kind": "Gram matrix",
+        "design_matrix_condition_number": 564.5605019788501,
+        "nominal_phase_aperture_degrees": 0.703125,
+        "first_to_last_sample_phase_degrees": 0.7027816772460938,
+        "rank_deficient": false
+      },
+      {
+        "cycles_per_record": 0.015625,
+        "samples": 2048,
+        "normalized_column_correlation": 0.9995984532453862,
+        "condition_number": 4979.740043394469,
+        "condition_kind": "Gram matrix",
+        "design_matrix_condition_number": 70.56727317527913,
+        "nominal_phase_aperture_degrees": 5.625,
+        "first_to_last_sample_phase_degrees": 5.62225341796875,
+        "rank_deficient": false
+      },
+      {
+        "cycles_per_record": 0.25,
+        "samples": 2048,
+        "normalized_column_correlation": 0.9003163382251439,
+        "condition_number": 19.063468419901824,
+        "condition_kind": "Gram matrix",
+        "design_matrix_condition_number": 4.366173200859286,
+        "nominal_phase_aperture_degrees": 90,
+        "first_to_last_sample_phase_degrees": 89.9560546875,
+        "rank_deficient": false
+      },
+      {
+        "cycles_per_record": 0.5,
+        "samples": 2048,
+        "normalized_column_correlation": 0.6366198347854225,
+        "condition_number": 4.503877733169591,
+        "condition_kind": "Gram matrix",
+        "design_matrix_condition_number": 2.1222341372170956,
+        "nominal_phase_aperture_degrees": 180,
+        "first_to_last_sample_phase_degrees": 179.912109375,
+        "rank_deficient": false
+      },
+      {
+        "cycles_per_record": 1,
+        "samples": 2048,
+        "normalized_column_correlation": 1.4190325540711127e-16,
+        "condition_number": 1.0000000000000004,
+        "condition_kind": "Gram matrix",
+        "design_matrix_condition_number": 1.0000000000000002,
+        "nominal_phase_aperture_degrees": 360,
+        "first_to_last_sample_phase_degrees": 359.82421875,
+        "rank_deficient": false
+      }
+    ],
+    "consequence": "At the first nonzero point of a 1025-point +/-1-cycle grid, DC and tone are nearly collinear. A boundary fit is not a resolved physical frequency."
+  },
+  "moment_model": {
+    "one_cycle": {
+      "signed_mean_magnitude": 6.382132397558164e-17,
+      "energy_mean": 1
+    },
+    "two_cycles": {
+      "signed_mean_magnitude": 6.224878579533979e-17,
+      "energy_mean": 1
+    },
+    "no_carrier": {
+      "signed_mean_magnitude": 1,
+      "energy_mean": 1
+    },
+    "consequence": "An energy moment can retain ASK level while a signed complex mean cancels. This counterexample does not identify IQ_EST silicon semantics."
+  },
+  "clock_model": {
+    "input_source_hz": 2412010000,
+    "input_lo_hz": 2412000000,
+    "input_sample_hz": 125000,
+    "ratio_40_over_26": 1.5384615384615385,
+    "baseline_normalized_beat": 0.08000000000000007,
+    "all_clocks_scaled_normalized_beat": 0.07999999999980911,
+    "receiver_only_scaled_normalized_beat": 0.45200000000022555,
+    "integer_sample_alias_normalized_beat": 0.07999999999999996,
+    "consequence": "Normalized sampled beat cannot identify an absolute frequency scale or resolve integer-sample aliases. A reference change needs independent sample/LO/source timing observations; computed ratios are not hardware tuning ranges and do not model analog or integration-window response."
+  },
+  "queue_model": {
+    "extra_bytes": 16384,
+    "descriptive_hybrid_drift_bytes_per_second": 3493.8412744889533,
+    "conditional_extra_seconds": 4.68939448383971,
+    "source": "evidence/derived/sdr-renaissance-001/s3-v8-telemetry.json",
+    "consequence": "Finite-window extrapolation assuming unchanged positive drift; not a prediction of actual future failure time."
+  },
+  "tests": {
+    "tests": 14,
+    "status": "PASS"
+  }
+}

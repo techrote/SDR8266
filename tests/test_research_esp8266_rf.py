@@ -54,7 +54,9 @@ class ResearchEsp8266Tests(unittest.TestCase):
         z = np.asarray([3+4j, 3+4j])
         self.assertEqual(rf.rms(z), 5)
         self.assertEqual(rf.centered_metrics(z)["centered_rms"], 0)
-        self.assertEqual(rf.centered_metrics(z)["lag1_coherence"], 0)
+        self.assertIsNone(rf.centered_metrics(z)["lag1_coherence"])
+        self.assertIsNone(rf.centered_metrics(z)["slope_cycles_per_sample"])
+        self.assertEqual(rf.centered_metrics(z)["phase_status"], "UNDEFINED")
 
     def test_coherent_average_null_without_loss_of_energy(self):
         n = np.arange(16)

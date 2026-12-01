@@ -38,7 +38,8 @@
         "min": 256535.66312766357,
         "median": 256542.56722953788,
         "max": 256580.54624143013
-      }
+      },
+      "queue_slope_censored_by_frame_loss": false
     },
     "internal_16k": {
       "runs": 10,
@@ -56,12 +57,12 @@
         "median": 3368.922867031303,
         "max": 3508.084107529327
       },
-      "extra_16k_runway_at_median_slope_s": 4.863275487941815,
       "removed_bytes_per_device_second_to_last_event": {
         "min": 252697.44598166022,
         "median": 253035.7935921325,
         "max": 253519.39968278087
-      }
+      },
+      "queue_slope_censored_by_frame_loss": true
     },
     "hybrid_32k": {
       "runs": 10,
@@ -84,7 +85,10 @@
         "min": 252361.81580979924,
         "median": 253008.73517945257,
         "max": 253731.4725896623
-      }
+      },
+      "queue_slope_censored_by_frame_loss": false,
+      "spill_above_16k_runs": 7,
+      "above_16000_bytes_runs": 8
     },
     "timing_r6": {
       "runs": 4,
@@ -107,7 +111,8 @@
         "min": 252688.1839858295,
         "median": 253061.5855970982,
         "max": 253408.30860679148
-      }
+      },
+      "queue_slope_censored_by_frame_loss": false
     },
     "timing_r8": {
       "runs": 4,
@@ -130,7 +135,8 @@
         "min": 252293.81438718768,
         "median": 252798.37552053068,
         "max": 253147.39311836386
-      }
+      },
+      "queue_slope_censored_by_frame_loss": false
     }
   },
   "runs": [
@@ -1841,6 +1847,16 @@
     "Some source event extents use retained IQS last-index metadata until full raw replay runs.",
     "No physical source content demodulated.",
     "Slope extrapolation is conditional finite-window model, not observed continuous performance.",
-    "Historical host and source conditions differ between early and later firmware."
-  ]
+    "Historical host and source conditions differ between early and later firmware.",
+    "Internal-16KiB occupancy slopes are censored by frame rejections and have no runway extrapolation; use lossless hybrid traces for the conditional model."
+  ],
+  "historical_count_correction": {
+    "reported_above_16_kib_runs": 8,
+    "reproduced_above_16_kib_runs": 7,
+    "denominator": 10,
+    "threshold_bytes": 16384,
+    "distinguishing_run": "trial-txq32768-hybrid-r6-07",
+    "high_water_bytes": 16170,
+    "audit": "evidence/derived/sdr-renaissance-001/s3-queue-boundary-audit.json"
+  }
 }

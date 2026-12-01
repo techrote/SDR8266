@@ -1,0 +1,13 @@
+{
+  "schema": "sdr-renaissance-dsp-ablation-tests-v1",
+  "result": "PASS",
+  "tests_passed": 4,
+  "tests": [
+    "15 declared synthetic fixtures",
+    "nominal acquisition both policies",
+    "plus/minus2percent prior failure vs searched recovery",
+    "retain one searched-clock model miss"
+  ],
+  "searched_exact_crc": 14,
+  "fixed_exact_crc": 9
+}

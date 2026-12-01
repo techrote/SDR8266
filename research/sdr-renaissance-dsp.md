@@ -71,6 +71,18 @@ The evening failure session is more severe: active best-header correlations over
 
 Across all 21 matched baseline records, the new receiver has **0/21 accepted CRC-valid tails**. This is a finite result, not a certified false-alarm rate. Related timings and captures are not independent Bernoulli samples. A much larger null-only campaign and an unknown-payload physical campaign remain necessary for a general link claim.
 
+### Post-hoc fixed-clock ablation
+
+The late-bit errors motivated exactly one follow-up: keep the symbol period fixed at the reported E4 cadence times 30 ms, while retaining the same header-start search, aperture, threshold and one-tail decision. The original algorithm, version and primary receipt remain unchanged. The [separate ablation](../tools/research_estimator_clock_ablation.mjs) and [receipt](../evidence/derived/sdr-renaissance-001/dsp-clock-ablation.json) record the comparison.
+
+**DERIVED-POSTHOC:** Fixed-period acquisition gives **8/9** exact randomized-matrix tails and **2/3** earlier tails, versus 6/9 and 1/3 with a period fitted from the 16-bit header. The evening session remains **0/9** and controls remain **0/21**. This supports investigating how much timing freedom a short header can justify. It does not establish the fixed period as a general optimum or isolate a physical clock mechanism.
+
+The remaining randomized-matrix miss is block 2/profile 0: tail 01a5f4 rather than 01a5f5, a last-bit error. The earliest successful session also retains a last-bit miss. A longer training field or transition-directed timing loop should be tested before treating these as source faults.
+
+**MODEL:** Fifteen explicitly defined smoothed/noisy synthetic envelopes test a real tradeoff. The declared true period factors are 0.98, 0.99, 1, 1.01 and 1.02 across all three profiles. At the two 2% extremes, the fixed-period policy decodes **0/6**, while header period search decodes **6/6**. At nominal and the two 1% cases, fixed-period decodes **9/9**, while search decodes **8/9**; one searched-clock model miss is retained. Across the 15 fixtures, search is 14/15 and fixed-period 9/15. These are illustrative models, not a distribution fitted to physical clocks. Four additional tests protect the exact fixture denominators and preserve both the advantage and the failure.
+
+A useful next architecture is therefore a modest timing prior with transition-based correction, not a rule that every capture should use either a completely fixed period or an unconstrained best header fit. Freeze that design on synthetic/training data before evaluating another entire physical session.
+
 ## 4. Low-IF model discrepancy
 
 **DERIVED:** Nine CF32 SHA-256 checks pass. A separate dependency-free FFT/DFT implementation reproduces the original full-record symmetric-Hann calculations. Each stream is mean removed; magnitude and complex spectra are separate. Fractions include all bins in their denominator. Frequencies refer only to the reported estimator-output cadence.
@@ -118,10 +130,12 @@ Reproduction (Node.js 20 or newer, no added package dependencies):
 
 ```sh
 node tests/test_renaissance_dsp.mjs
+node tests/test_renaissance_dsp_clock_ablation.mjs
+node tools/research_estimator_clock_ablation.mjs --verify evidence/derived/sdr-renaissance-001/dsp-clock-ablation.json
 node tools/research_estimator_dsp.mjs --verify evidence/derived/sdr-renaissance-001/dsp-analysis.json
 node tools/research_estimator_dsp.mjs --output /tmp/dsp-reanalysis.json
 ```
 
-The script refuses to overwrite output, verifies raw input identities and counts, and on local replay also verifies original receipt/sidecar hashes and cadences. The primary analysis and 14 calculation/parser tests were executed in the cloud JavaScript engine after the local execution environment became unavailable. Hosted Node replay independently verifies that the committed implementation reproduces the retained numerical receipt. Until such CI passes, the Node entrypoint is an unexecuted wrapper around the exercised scientific core; no physical qualification is implied.
+The script refuses to overwrite output, verifies raw input identities and counts, and on local replay also verifies original receipt/sidecar hashes and cadences. The primary analysis, separate clock ablation, 14 calculation/parser tests and four ablation tests were executed in the cloud JavaScript engine after the local execution environment became unavailable. Hosted Node replay independently verifies that the committed implementation reproduces the retained numerical receipt. Until such CI passes, the Node entrypoint is an unexecuted wrapper around the exercised scientific core; no physical qualification is implied.
 
 Deliverables: [analysis receipt](../evidence/derived/sdr-renaissance-001/dsp-analysis.json), [test receipt](../evidence/derived/sdr-renaissance-001/dsp-tests.json), [input manifest](../evidence/derived/sdr-renaissance-001/dsp-inputs.json), [implementation](../tools/research_estimator_dsp.mjs), and [tests](../tests/test_renaissance_dsp.mjs).

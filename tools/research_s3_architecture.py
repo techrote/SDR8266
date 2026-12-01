@@ -9,12 +9,16 @@ import json
 from pathlib import Path
 import statistics
 import struct
+import subprocess
 import sys
 import zlib
 
 SOURCE_COMMIT = "c3bc9bcd3965abac5e473c1eeee44645ece54b03"
 IQS_HEADER = struct.Struct("<4sIQHBBHBB")
 NOMINAL_FRAMED_RATE = 125000 * (2 + 28 / 512)
+PINNED_ROOT = None
+PINNED_TREE = None
+SOURCE_INPUTS = {}
 
 
 def require(ok, message):
@@ -32,15 +36,44 @@ def distribution(values):
     return {"min": min(values), "median": statistics.median(values), "max": max(values)}
 
 
+def pin_source_tree(root):
+    """Require the actual immutable input tree, including imported parser source."""
+    global PINNED_ROOT, PINNED_TREE, SOURCE_INPUTS
+    result = subprocess.run(["git","ls-tree","-r","-z",SOURCE_COMMIT],cwd=root,
+                            check=True,capture_output=True)
+    tree = {}
+    for record in result.stdout.split(b"\0"):
+        if not record:
+            continue
+        metadata,path = record.split(b"\t",1)
+        mode,kind,digest = metadata.decode("ascii").split()
+        if kind == "blob":
+            tree[path.decode("utf-8")] = digest
+    require(tree, "pinned source tree unavailable; fetch repository history")
+    PINNED_ROOT, PINNED_TREE, SOURCE_INPUTS = root.resolve(), tree, {}
+
+
+def read_input(path):
+    raw = path.read_bytes()
+    if PINNED_TREE is not None:
+        relative = path.resolve().relative_to(PINNED_ROOT).as_posix()
+        expected = PINNED_TREE.get(relative)
+        actual = hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+b"\0"+raw).hexdigest()
+        require(expected is not None and actual == expected,
+                f"input differs from pinned {SOURCE_COMMIT}: {relative}")
+        SOURCE_INPUTS[relative] = actual
+    return raw
+
+
 def load_json(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return json.loads(read_input(path).decode("utf-8-sig"))
 
 
 def module_from_path(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
-    spec.loader.exec_module(mod)
+    exec(compile(read_input(path),str(path),'exec'),mod.__dict__)
     return mod
 
 
@@ -144,11 +177,11 @@ def run_specs():
 def checked_bytes(directory, entry, path_key="artifact", bytes_key="artifact_bytes", sha_key="artifact_sha256"):
     path = directory/entry[path_key]
     if path.is_file():
-        raw = path.read_bytes()
+        raw = read_input(path)
     else:
         path = path.with_name(path.name+".gz")
         require(path.is_file(), f"missing artifact: {path}")
-        raw = gzip.decompress(path.read_bytes())
+        raw = gzip.decompress(read_input(path))
     require(len(raw)==entry[bytes_key] and sha256(raw)==entry[sha_key].upper(), f"identity mismatch: {path}")
     if entry.get("compression")=="gzip":
         decoded=gzip.decompress(raw)
@@ -231,9 +264,11 @@ def analyze_memory(root):
         trials=[t for t in d["trials"] if t["path"]==kind]
         require(len(trials)==12 and all(t["data_errors"]==0 and t["guards_ok"] and
                 t["expected_crc32"]==t["actual_crc32"]=="76505282" for t in trials),"invalid copy trials")
-        copy[kind]=dict(trials=len(trials),elapsed_us=distribution(t["elapsed_us"] for t in trials),
+        copy[kind]=dict(trials=len(trials),total_dma_operations=sum(t["dma_operations"] for t in trials),elapsed_us=distribution(t["elapsed_us"] for t in trials),
                        recomputed_bytes_per_second=distribution(t["bytes"]*1e6/t["elapsed_us"] for t in trials))
     copy["median_elapsed_speed_ratio"]=copy["cpu_frame"]["elapsed_us"]["median"]/copy["dma_batch8"]["elapsed_us"]["median"]
+    copy["model_thirteenth_batched_spool_cumulative_dma_operations"]=13*137
+    copy["operation_exposure_limit"]="The 12 passing batched spools total 1644 aggregate DMA operations, below the 1742-1756 callback range at retained isolated per-frame failures. Current source retains one batch handle across all trials; exact historical 0.2 source text is absent, so historical per-handle exposure additionally relies on the recorded design. Different burst/alignment modes prevent predicting an extended-run outcome."
     diagnostics=[]
     for tail in ("frame-repeat-v0.3","frame-permute-v0.4","frame-permute-v0.5","frame-reinstall-v0.6","frame-backlog2-v0.7"):
         path=auxiliary/f"s3-psram-copybench-20261130-{tail}/copy-benchmark.json"
@@ -269,6 +304,7 @@ def analyze_fir(root):
 
 
 def analyze(root):
+    pin_source_tree(root)
     telemetry=module_from_path("renaissance_s3_telemetry",root/"specimens/s3-rabbit-hole/tools/iqs_telemetry.py")
     runs=[analyze_stream(root,s,telemetry) for s in run_specs()]
     groups={}
@@ -284,13 +320,15 @@ def analyze(root):
             removed_bytes_per_device_second_to_last_event=distribution(r["queue"]["removed_bytes_per_device_second_to_last_event"] for r in a),
             host_framed_goodput_bytes_per_second=distribution(r["host_framed_goodput_bytes_per_second"] for r in a))
         slope=groups[name]["occupancy_slope_after_first_second_bytes_per_second"]["median"]
-        if slope>100:
+        groups[name]["queue_slope_censored_by_frame_loss"]=groups[name]["dropped_frames"]>0
+        if slope>100 and groups[name]["dropped_frames"]==0:
             groups[name]["model_extra_16k_runway_if_median_slope_persists_s"]=16384/slope
     return dict(schema="sdr-renaissance-s3-architecture/1",source_commit=SOURCE_COMMIT,
         claim_class="DERIVED",method="IQS/IQTEL CRC/hash replay and event-boundary byte conservation",
         groups=groups,runs=runs,
         spool=[analyze_spool(root,n) for n in ("first-S3-B","comparison-02-spool","comparison-03-spool","comparison-06-spool")],
         memory=analyze_memory(root),fir=analyze_fir(root),
+        source_provenance=dict(pinned_git_tree=SOURCE_COMMIT,verified_inputs=dict(sorted(SOURCE_INPUTS.items()))),
         queue_model=dict(nominal_output_pairs_per_s=125000,full_frame_pairs=512,frame_overhead_bytes=28,
                          nominal_framed_rate_bytes_per_s=NOMINAL_FRAMED_RATE,
                          internal_16k_capacity_ms=16384/NOMINAL_FRAMED_RATE*1000,
@@ -311,7 +349,8 @@ def main():
     content=json.dumps(analyze(args.repo_root),indent=2,sort_keys=True,allow_nan=False)+"\n"
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)
-        args.output.write_text(content,encoding="utf-8")
+        with args.output.open("x",encoding="utf-8") as output:
+            output.write(content)
     else:
         print(content,end="")
 

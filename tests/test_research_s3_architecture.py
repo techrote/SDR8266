@@ -2,7 +2,9 @@
 import importlib.util
 from pathlib import Path
 import struct
+import tempfile
 import unittest
+from unittest import mock
 import zlib
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -95,7 +97,59 @@ class QueueScienceTests(unittest.TestCase):
         self.assertAlmostEqual(16384/M.NOMINAL_FRAMED_RATE*1000,63.791695817490485)
 
 
+
+class PinnedSourceTests(unittest.TestCase):
+    def test_source_identity_checked_and_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve()
+            path=root/"input.bin"
+            path.write_bytes(b"known input")
+            digest=M.hashlib.sha1(b"blob 11\0known input").hexdigest()
+            with mock.patch.object(M,"PINNED_ROOT",root), \
+                 mock.patch.object(M,"PINNED_TREE",{"input.bin":digest}), \
+                 mock.patch.object(M,"SOURCE_INPUTS",{}):
+                self.assertEqual(M.read_input(path),b"known input")
+                self.assertEqual(M.SOURCE_INPUTS,{"input.bin":digest})
+
+    def test_modified_or_untracked_input_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve()
+            path=root/"input.bin"
+            path.write_bytes(b"modified")
+            with mock.patch.object(M,"PINNED_ROOT",root), \
+                 mock.patch.object(M,"PINNED_TREE",{"input.bin":"0"*40}), \
+                 mock.patch.object(M,"SOURCE_INPUTS",{}):
+                with self.assertRaisesRegex(ValueError,"differs from pinned"):
+                    M.read_input(path)
+            with mock.patch.object(M,"PINNED_ROOT",root), \
+                 mock.patch.object(M,"PINNED_TREE",{}), \
+                 mock.patch.object(M,"SOURCE_INPUTS",{}):
+                with self.assertRaisesRegex(ValueError,"differs from pinned"):
+                    M.read_input(path)
+
+
 class RetainedEvidenceTests(unittest.TestCase):
+
+    def test_hybrid_16_kib_boundary_is_binary_not_decimal(self):
+        telemetry=M.module_from_path("test_renaissance_s3_boundary",
+            ROOT/"specimens/s3-rabbit-hole/tools/iqs_telemetry.py")
+        maxima=[]
+        for spec in M.run_specs():
+            if spec["group"]!="hybrid_32k":
+                continue
+            directory=ROOT/"evidence/physical/auxiliary"/spec["directory"]
+            receipt=M.load_json(directory/"com27-iqs-telemetry-experiment.json")
+            raw=M.checked_bytes(directory,receipt["iqs_stream"]["transport_telemetry"])
+            block=telemetry.parse_block(raw,queue_capacity_bytes=32768)
+            maxima.append(block.header["queue_high_water_bytes"])
+            if spec["directory"].endswith("trial-txq32768-hybrid-r6-07"):
+                self.assertEqual(block.header["queue_high_water_bytes"],16170)
+                self.assertEqual(max(e["queue_bytes_after"] for e in block.events),16170)
+        self.assertEqual(len(maxima),10)
+        self.assertEqual(sum(v>16*1024 for v in maxima),7)
+        self.assertEqual(sum(v>16000 for v in maxima),8)
+
+
     def test_early_run_matches_independent_v8_reanalysis(self):
         telemetry=M.module_from_path("test_renaissance_s3_telemetry",
             ROOT/"specimens/s3-rabbit-hole/tools/iqs_telemetry.py")

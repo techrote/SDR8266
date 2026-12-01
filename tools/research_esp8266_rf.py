@@ -73,7 +73,7 @@ def decode_raw32(raw, count):
 
 
 def rms(z):
-    z = np.asarray(z)
+    z = np.asarray(z, dtype=np.complex128)
     if z.ndim != 1 or not len(z) or not np.all(np.isfinite(z)):
         raise ValueError("finite nonempty complex vector required")
     return float(np.sqrt(np.mean(z.real ** 2 + z.imag ** 2)))
@@ -86,8 +86,10 @@ def centered_metrics(z):
     scale = math.sqrt(float(np.vdot(left, left).real * np.vdot(right, right).real))
     return {
         "centered_rms": rms(c),
-        "lag1_coherence": min(1.0, abs(complex(lag)) / scale) if scale else 0.0,
-        "slope_cycles_per_sample": float(np.angle(lag) / (2 * np.pi)) if abs(lag) else 0.0,
+        "lag1_coherence": min(1.0, abs(complex(lag)) / scale) if scale else None,
+        "slope_cycles_per_sample": float(np.angle(lag) / (2 * np.pi)) if abs(lag) else None,
+        "phase_status": "DEFINED_CODE_STATISTIC" if scale and abs(lag) else "UNDEFINED",
+        "phase_scope": "Mean-centered code-domain lag angle; not a tone/CFO estimate.",
     }
 
 
@@ -309,8 +311,60 @@ def analyze_pll(base_source, historical_source):
                    "Order, jitter and drift can confound unequal endpoint slopes; no causal hardware asymmetry claim."]}
 
 
+
+def analyze_channels(source):
+    """Recompute the 52-record sweep and 24-record focused repeat separately."""
+    names = [
+        "board-a-rx014-board-b-toneburst-13-channel-sweep-20261128T1330Z.analysis.json",
+        "board-a-rx014-board-b-toneburst-focus-ch1-vs5-20261128T1355Z.analysis.json",
+        "board-a-rx014-board-b-toneburst-focus-ch1-vs11-20261128T1355Z.analysis.json",
+    ]
+    output = {}
+    for index, name in enumerate(names):
+        summary = source.json("evidence/physical/tx/" + name)
+        campaign = "sweep" if index == 0 else "focused"
+        bucket = output.setdefault(campaign, {"rows": [], "groups": {}})
+        seen = {r["path"] for r in bucket["rows"]}
+        for entry in summary["comparison_receipts"]:
+            comparison = source.json(entry["comparison_file"], entry["comparison_sha256"])
+            channel = int(comparison["receiver_channel"])
+            expected_raw = {c["complex_file"]: c["complex_sha256"]
+                            for c in entry.get("captures", [])}
+            for role in ("active", "baseline"):
+                for ref in comparison[role + "_captures"]:
+                    path = ref.removesuffix(".capture.json") + ".cf32"
+                    if path in seen:
+                        continue
+                    raw = source.read(path, expected_raw.get(path))
+                    z = np.frombuffer(raw, dtype="<c8")
+                    if len(raw) % 8 or len(z) != comparison["receiver_sample_count"]:
+                        raise ValueError("channel CF32 count mismatch")
+                    bucket["rows"].append({"path": path, "sha256": sha256(raw),
+                        "channel": channel, "role": role, "rms": rms(z),
+                        "order": "forward" if "-forward-" in path else
+                                 "reverse" if "-reverse-" in path else None})
+                    seen.add(path)
+        for channel in sorted({r["channel"] for r in bucket["rows"]}):
+            rows = [r for r in bucket["rows"] if r["channel"] == channel]
+            on = [r for r in rows if r["role"] == "active"]
+            off = [r for r in rows if r["role"] == "baseline"]
+            result = {"capture_count": len(rows),
+                "minimum_active_over_maximum_off": min(r["rms"] for r in on) / max(r["rms"] for r in off)}
+            if campaign == "focused":
+                for label, group in (("active", on), ("off", off)):
+                    forward = [r["rms"] for r in group if r["order"] == "forward"]
+                    reverse = [r["rms"] for r in group if r["order"] == "reverse"]
+                    result[label + "_reverse_over_forward_median"] = float(np.median(reverse) / np.median(forward))
+            bucket["groups"][str(channel)] = result
+    if len(output["sweep"]["rows"]) != 52 or len(output["focused"]["rows"]) != 24:
+        raise ValueError("channel campaign record accounting differs")
+    return {"claim_class": "DERIVED-DESCRIPTIVE", "campaigns": output,
+        "selectivity": "INCONCLUSIVE",
+        "limits": "Sequence-code response ratios and order effects; no calibrated filter rejection or RF mechanism."}
+
+
 def coherent_average_response(frequency_hz, window_cadence_hz, windows):
-    if windows < 1 or not isinstance(windows, int):
+    if not isinstance(windows, int) or isinstance(windows, bool) or windows < 1:
         raise ValueError("positive integer window count required")
     if not math.isfinite(window_cadence_hz) or window_cadence_hz <= 0:
         raise ValueError("positive finite cadence required")
@@ -331,7 +385,8 @@ def main():
     latest = Source(args.latest_repository or args.repository, LATEST_REF)
     result = {"schema": "sdr-renaissance-esp8266-v1",
         "result": "COMPUTED", "physical_operations": "NOT-RUN",
-        "pll": analyze_pll(base, old), "raw32_prefill": analyze_prefill(latest)}
+        "pll": analyze_pll(base, old), "raw32_prefill": analyze_prefill(latest),
+        "channel_response": analyze_channels(base)}
     result["sources"] = {"base": base.manifest(), "historical_pll": old.manifest(),
                          "latest_esp8266": latest.manifest()}
     result["model"] = {
