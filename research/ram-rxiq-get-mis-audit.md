@@ -57,3 +57,35 @@ Do not call the callback from application firmware with guessed arguments. The p
 4. Inspect the same pinned `libphy.a` relocation and `register_chipv6_phy` table write. Check the ROM call sequence at `rom_rxiq_cover_mg_mp` and distinguish table slot 18 from the separate ROM symbol.
 
 The machine-readable summary is [`evidence/offline/rx-iq-get-mis-sdk-audit.json`](../evidence/offline/rx-iq-get-mis-sdk-audit.json).
+
+## Natural SDK initialization reachability — 2026-12-01
+
+A second read-only disassembly pass followed the function-table entry upstream
+through the selected SDK archive `NONOSDK22x_190703/libphy.a` (SHA-256
+`6320879d112258c817c0e9825b9c19a15b8f4711448feb89b4d8fd29e48780e5`). The
+conditional route is:
+
+```text
+register_chipv6_phy
+  -> register_phy_ops -> phy_init -> chip_v6_initialize_bb
+  -> phy_bb_rx_cfg -> set_rx_gain_testchip_50
+  -> [gated] set_rx_gain_cal_iq -> ram_rfcal_rxiq
+  -> slot 67 ram_rxiq_cover_mg_mp -> slot 18 ram_rxiq_get_mis
+```
+
+This is a **static call-graph PASS** for reachability during one SDK RX gain/IQ
+calibration path. The source contains dynamic gates; if `set_rx_gain_cal_iq`
+executes, nested loops predict eight slot-18 calls. That count is a static
+prediction, not observed execution. The matching core's RF-init configuration
+defaults `rf_cal_use_flash` to 1, and Espressif describes partial calibration
+as the default for this SDK generation, so actual ordinary-boot execution is
+**INCONCLUSIVE**. No local receiver operation has been shown to reach the
+callback, and its ABI, argument meanings and call window remain unresolved.
+
+Do not invoke the callback directly or infer its output from the four MMIO
+words. The next safe offline action is to recover the calibration branch's
+caller values from the exact archive/core, or to design an ABI-preserving
+observation through the natural calibration path only after the prototype and
+valid call window are proven. No callback instrumentation or physical capture
+was performed. See [Espressif's RF calibration guidance](https://docs.espressif.com/projects/esp-faq/en/latest/development-environment/debugging.html)
+and the preserved [machine receipt](../evidence/offline/rx-iq-get-mis-sdk-audit.json).

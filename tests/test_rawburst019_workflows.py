@@ -39,6 +39,24 @@ class Rawburst019WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runner._verify_schedule(schedule)
 
+    def test_capture_profile_accepts_exact_active_and_source_off_markers(self) -> None:
+        receipt = {
+            "payload_sha256": "A" * 64,
+            "sample_count": 2048,
+            "channel": 1,
+            "device": {"version": "0.1.9"},
+            "receiver_preparation": {"prefill": "5AA"},
+        }
+        for active in (True, False):
+            with self.subTest(active=active):
+                receipt["source_off_control"] = not active
+                self.assertTrue(runner._capture_matches_frozen_profile(
+                    receipt, active=active, expected_payload_sha256="A" * 64))
+
+                receipt["source_off_control"] = active
+                self.assertFalse(runner._capture_matches_frozen_profile(
+                    receipt, active=active, expected_payload_sha256="A" * 64))
+
 
 if __name__ == "__main__":
     unittest.main()

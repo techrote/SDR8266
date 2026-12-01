@@ -794,3 +794,102 @@ It retains the original 16-row schedule, score and stop rules; only the
 preflight and host source hashes differ. The plan remains **NOT-RUN** pending
 commit and hosted qualification. Next: qualify this head, execute Attempt 3
 once, restore A/C unconditionally, then update Issue #1 and Draft/HOLD PR #16.
+
+## Active continuation — Attempt 3 closed; host gate fix and RAW32 spectrum tool — 2026-12-01
+
+Current committed base is `31a5d01d29c3ffceb6fa4a59f7bde2da7954907f` on
+`campaign/initial-implementation`. Local changes include a runner condition
+fix and regression, a strict-replay offline RAW32 spectrum module/CLI/tests,
+updated research/docs, and Attempt 3 machine receipts. Review `git status`
+before adding work; the failed attempt's receipts and prior plans are
+immutable.
+
+**Device ownership/state:** root owns the three authorized ESP8266 boards;
+no subagent accessed serial hardware. Attempt 3 restoration finished at
+02:41 UTC with exact A/0.1.3 and C/0.1.5 app-image readback/profile checks and
+all-board radio-off checks passing. Verified profile record: A/COM21 rawburst
+0.1.3 at 115200; B/COM24 TX 0.1.18; C/COM12 rawburst 0.1.5 at 460800; all
+radio-off. Reidentify by USB fingerprint at next preflight. COM28 remained
+unassigned/unopened. No S3/Pico/ESP8285 operation.
+
+**Attempt 3:** frozen plan SHA
+`950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`; exact
+source head at physical execution was `31a5d01...`. Installation passed.
+The first scheduled C/B1 active capture passed strict replay, READY/GO,
+payload integrity, guard/overrun/unwritten, receiver-off, source gate and
+normal stop. The host then rejected the correct active `source_off_control`
+marker due an equality check inside the OR rejection predicate: 0/16 rows,
+zero completed pairs, scientific result **NOT-ANALYZED**. One valid 30 ms
+source event and one valid GO occurred. Capture SHA
+`EC080CF29C758D39F9000712D8C74B6A127A6EEDA6BCACF25B42FC8B15EAE3A6`; receipt
+SHA `9E60F9DAE55A598D7D84BEA30B72FBED94A801F5D9387800CD52243C1B705EE5`.
+`attempt-03/results.md` contains the detailed result and restoration hashes.
+
+The decoded complex code in that active capture is constant across 2,048
+samples. The descriptive spectrum report records zero mean-removed Hann AC
+bins/RMS and DC `−0.5 + 0.5j` in normalized uncalibrated code units; this does
+not establish RF absence or explain the constant data. The new
+`tools/analyze_raw32_spectrum.py` accepts only strict replay-valid payloads,
+defaults to cycles/sample, and creates an Hz axis only from a marked explicit
+scale. Its report avoids a largest-bin claim for a zero spectrum.
+
+The runner now checks the active/source-off marker against the scheduled
+condition, with tests for both correct markers and mismatches. Attempt 3 is
+immutable and must never be rerun. Rerun the full unittest suite, compileall
+and diff checks on the complete local batch, then commit, push and wait for
+full plus dedicated RAW32 hosted qualification. Use the independent R&D notes
+to select the next bounded batch; obtain a fresh status-only preflight and a
+new preregistration tied to committed hashes before further receiver install
+or source transmission. Update issue #1 and Draft/HOLD PR #16 after the next
+coherent result. Do not merge.
+
+## Active continuation record — 2026-12-01 software batch
+
+**Objective / experiment:** finish the strict-replay RAW32 spectrum tool and
+the eight-capture Board C acquisition diagnostic. It tests whether requested
+RX offset +12 yields coherent dynamic lower-20 code content, while two
+counterbalanced adjacent source-off/active pairs at each of offsets 0/+12
+check reproducibility and commanded-source code-domain response. This is a
+diagnostic screen, not RF detection, significance or calibration. The full
+16-row Attempt 3 plan remains closed and immutable.
+
+**Device ownership and last verified state:** root owns only Boards A/B/C.
+Attempt 3 restoration at 02:41 UTC verified A/COM21 rawburst 0.1.3/80 MHz/
+115200, B/COM24 TX 0.1.18 stopped, and C/COM12 rawburst 0.1.5/160 MHz/
+460800; all radios off. Exact A/C app-image readback and profile checks passed.
+No physical device has been operated since that restoration in this continuation;
+take a new status-only A/B/C preflight before the next install. Do not open
+unassigned COM28 or any S3/Pico/ESP8285 port. Pico use is not planned near term;
+its cable is available for another agent.
+
+**Current artifacts:** branch `campaign/initial-implementation`, base
+`31a5d01d29c3ffceb6fa4a59f7bde2da7954907f`, PR #16 remains Draft/HOLD. Attempt
+3 frozen plan SHA is
+`950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`; its
+single valid payload is SHA
+`EC080CF29C758D39F9000712D8C74B6A127A6EEDA6BCACF25B42FC8B15EAE3A6` and the
+capture sidecar SHA is
+`9E60F9DAE55A598D7D84BEA30B72FBED94A801F5D9387800CD52243C1B705EE5`. Its
+run result is **FAIL**, 0/16 accepted, no matched pairs, **NOT-ANALYZED**.
+Strict replay found one constant complex record; its zero AC spectrum does not
+establish RF absence. The new experiment plan has not been generated or
+frozen. Spectrum and acquisition diagnostic sources/tests are uncommitted.
+
+**Completed software outcome:** fixed the old runner's inverted active/control
+marker check and added a regression. Added strict replay-only RAW32 spectrum
+analysis, seeded/counterbalanced acquisition schedule and fixed threshold
+validation, Board-C-only installation, one-shot run-order output with
+identity-linked captures, analyzer, and restoration recovery that remains
+available after experiment-source changes and tries known firmware/baud pairs.
+Focused suites pass 24 tests; the full repository suite passes 735 tests.
+`compileall` and `git diff --check` pass. Commit, push and hosted qualification
+are still pending.
+
+**Next executable sequence:** finish full software checks; commit the coherent
+implementation/evidence batch; push and wait for full plus dedicated RAW32
+hosted CI; run fresh status-only preflight on A/B/C; generate and commit a new
+plan tied to those receipts. Only then install target 0.1.9 on C, run the
+eight-row schedule once with at most four explicit 30 ms source events, restore
+exact C 0.1.5/160 MHz/460800, and require all three boards radio-off. Preserve
+any failure and do not retry rows. After that coherent result, update issue #1
+and PR #16 with links while keeping the PR Draft/HOLD.

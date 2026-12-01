@@ -41,100 +41,59 @@ finite-capture path in [`rawburst_capture.py`](../../python/sdr8266/rawburst_cap
 The profile compatibility lock serializes temporary legacy parser profiles
 across threads.
 
-## 0.1.9 matched source-state screen
+## 0.1.9 physical batches and current diagnostic candidate
 
-The active screen is preregistered by
-[`preregister_rawburst019_ready_go.py`](../../tools/preregister_rawburst019_ready_go.py),
-executed by [`run_rawburst019_ready_go.py`](../../tools/run_rawburst019_ready_go.py),
-analyzed by [`analyze_rawburst019_ready_go.py`](../../tools/analyze_rawburst019_ready_go.py),
-and independently checked after restoration by
-[`verify_rawburst019_ready_go.py`](../../tools/verify_rawburst019_ready_go.py).
-The plan freezes 16 captures as eight adjacent active/off pairs on Boards A and
-C, using the same 0.1.9 image/profile on each receiver. Board B is the single
-owned fixed source, radio-off by default, with at most eight explicit 30 ms
-channel-1 events. Source start requires the host runner; the firmware default
-is stopped. Active captures require a live gate check, a conservatively
-host-estimated GO margin, and normal stop/shutdown readbacks. These host and
-firmware checks do not establish independent RF power or exact sample overlap.
+The original 16-capture matched-receiver screen used the preregistration,
+runner, analyzer and verifier linked above. It is now closed. Attempt 1 stopped
+before capture because the negative PREPARE probe omitted receiver
+initialization. Attempt 2 stopped after one integrity-checked capture because
+its host receipt omitted READY/GO lease capability fields. Attempt 3 installed
+the exact target on A/C, accepted one valid C bounded-active capture, then
+stopped because the runner compared the correct `source_off_control` marker
+with an inverted failure condition. It accepted 0/16 rows, produced no matched
+pairs, and its scientific result is **NOT-ANALYZED**. Do not rerun or edit any
+of those one-shot plans or receipts.
 
-After the frozen plan is committed and hosted qualification passes, run this
-single transaction from the repository root. It installs A then C, runs the
-schedule once, restores both exact app images even if installation or capture
-fails, and only analyzes/verifies a complete successful run:
+Attempt 3's one payload passes strict replay and integrity checks. Its decoded
+lower-20 signed A/B pairs are constant, so the descriptive mean-removed
+Hann-spectrum has zero AC bins and no selected peak. This does not establish
+RF absence, acquisition failure or a cause for constant codes. The separate
+offline analyzer and its limits are documented in
+[`raw32-spectrum.md`](../../docs/raw32-spectrum.md). Complete run, spectrum,
+install and restoration receipts remain under
+[`attempt-03`](../../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/).
 
-Attempt 1 stopped before capture because the negative PREPARE probe omitted
-receiver initialization. Attempt 2 completed one integrity-checked capture but
-stopped because its host receipt omitted the 0.1.9 READY/GO lease capability
-fields; it was restored and independently status-checked. The active replacement
-is the distinct Attempt 3 plan. Do not rerun or alter either failed run.
+The next candidate is a separately frozen eight-capture Board C diagnostic.
+It uses the exact 0.1.9/80 MHz/115200 profile, alternating adjacent
+bounded-active/source-off pairs at requested receiver offsets 0 and +12. Each
+offset has one active-first and one off-first pair; Board B remains TX 0.1.18,
+offset 0, with at most four explicit 30 ms channel-1 source windows. The +12
+condition is a code-dynamics positive control, not a frequency reference. The
+fixed analyzer keeps strict acquisition replay, three source-off status checks,
+code diversity, DC mean, mean-removed RMS, lag-one coherence and phase slope as
+separate outputs. Its paired 3x RMS threshold is a screening rule, not a
+significance or RF-detection bound.
 
-```powershell
-$Py = '.\.venv\Scripts\python.exe'
-$Batch = 'evidence/physical/rawburst-0.1.9-ready-go-20261201'
-$Attempt = Join-Path $Batch 'attempt-03'
-$Plan = Join-Path $Attempt 'preregistration.json'
-$Install = Join-Path $Attempt 'installation.json'
-$RunDir = Join-Path $Attempt 'run'
-$RunOrder = Join-Path $RunDir 'run-order.json'
-$Restore = Join-Path $Attempt 'restoration.json'
+The diagnostic implementation is in
+[`preregister_rawburst019_acqdiag.py`](../../tools/preregister_rawburst019_acqdiag.py),
+[`install_rawburst019_acqdiag_receiver.py`](../../tools/install_rawburst019_acqdiag_receiver.py),
+[`run_rawburst019_acqdiag.py`](../../tools/run_rawburst019_acqdiag.py),
+[`analyze_rawburst019_acqdiag.py`](../../tools/analyze_rawburst019_acqdiag.py),
+and [`restore_rawburst019_acqdiag_receiver.py`](../../tools/restore_rawburst019_acqdiag_receiver.py).
+It is not ready for physical execution until this implementation is committed
+and hosted qualification passes, followed by a fresh status-only A/B/C
+preflight and a new committed preregistration. The preflight must reidentify
+only Boards A/B/C; no S3 or Pico/ESP8285 port is to be opened. The candidate
+restores Board C to exact rawburst 0.1.5/160 MHz/460800 baud and finishes with
+all three ESP8266 boards verified radio-off.
 
-& $Py tools/install_rawburst019_prepare_go_receivers.py `
-  --preregistration $Plan --output $Install
-$InstallExit = $LASTEXITCODE
-if ($InstallExit -ne 0) {
-  if (Test-Path $Install) {
-    & $Py tools/restore_rawburst019_prepare_go_receivers.py `
-      --preregistration $Plan --installation-checkpoint $Install `
-      --output $Restore
-  }
-  throw 'Install failed. Keep the checkpoint and resolve restoration before any rerun.'
-}
+Preserve any partial run and never retry a failed row. If the main runner
+stops, execute the restore command with its exact plan and install checkpoint;
+restoration has a recovery-mode validation path and probes the known firmware
+profiles so a failed app write cannot strand Board C outside the restore
+procedure. App-image readback is not a full-flash backup or restore.
 
-& $Py tools/run_rawburst019_ready_go.py `
-  --preregistration $Plan --installation-checkpoint $Install `
-  --output-dir $RunDir
-$RunExit = $LASTEXITCODE
-if (Test-Path $RunOrder) {
-  & $Py tools/restore_rawburst019_prepare_go_receivers.py `
-    --preregistration $Plan --installation-checkpoint $Install `
-    --run-order $RunOrder --output $Restore
-} else {
-  & $Py tools/restore_rawburst019_prepare_go_receivers.py `
-    --preregistration $Plan --installation-checkpoint $Install `
-    --output $Restore
-}
-$RestoreExit = $LASTEXITCODE
-if ($RestoreExit -ne 0) { throw 'Restoration failed. Preserve all evidence and recover before continuing.' }
-$RestoreReport = Get-Content $Restore -Raw | ConvertFrom-Json
-if ($RestoreReport.result -ne 'PASS') { throw 'Restoration is not independently marked PASS; stop and inspect the checkpoint.' }
-
-if ($RunExit -eq 0 -and (Test-Path $RunOrder)) {
-  $Analysis = Join-Path $RunDir 'analysis.json'
-  $Verification = Join-Path $RunDir 'independent-verification.json'
-  & $Py tools/analyze_rawburst019_ready_go.py `
-    --preregistration $Plan --run-order $RunOrder --output $Analysis
-  if ($LASTEXITCODE -ne 0) { throw 'Primary analysis failed; retain the restored run and inspect receipts.' }
-  & $Py tools/verify_rawburst019_ready_go.py `
-    --preregistration $Plan --installation-checkpoint $Install `
-    --run-order $RunOrder --analysis $Analysis --restoration $Restore `
-    --output $Verification
-  if ($LASTEXITCODE -ne 0) { throw 'Independent verification failed; retain all receipts and inspect the mismatch.' }
-}
-```
-
-The frozen plan is one-shot: stop on any failed capture or safety gate, preserve
-the partial run, and do not retry or replace rows. If restoration does not
-report PASS, leave the boards untouched and resolve the recorded recovery
-state first. Restoration verifies app-image writes/readbacks and firmware
-status; it is not a full-flash restore.
-
-The primary endpoint is the preregistered mean-removed signed lower-20
-code-norm RMS ratio within each adjacent pair. Its result is dimensionless and
-does not assign physical meaning to the codes. The separate outcome labels are
-acquisition integrity, commanded source-state gate, and scientific metric
-screen. The independent verifier recomputes the metric directly from raw
-payload bytes and checks the status, source, and restoration chain.
-
-See the frozen preregistration and machine receipts under
-[`evidence/physical/rawburst-0.1.9-ready-go-20261201`](../../evidence/physical/rawburst-0.1.9-ready-go-20261201/)
-and the dated result in [`docs/RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md).
+The historical 16-row attempt plans and receipts, their implementation notes,
+and the Attempt 3 disposition are linked from
+[`docs/RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md) and
+[`research/rawburst019-ready-go-20261201.md`](../../research/rawburst019-ready-go-20261201.md).

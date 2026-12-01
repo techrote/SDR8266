@@ -143,3 +143,71 @@ Its 16 rows, pair order, metric, thresholds, controls and stop criteria are
 unchanged; its preflight and host implementation hashes are new. It remains
 **NOT-RUN** until the correction and plan commit pass hosted qualification.
 Attempt 2 remains immutable and is not retried.
+
+Attempt 3 then installed and fully read back the 0.1.9 image on A/C, but the
+first C/B1 bounded-active row was rejected by an inverted host condition gate.
+The capture itself passed strict offline replay and all integrity, READY/GO,
+source-gate and shutdown checks; the transaction stopped at 0/16 accepted
+rows, with no completed pair and the scientific metric **NOT-ANALYZED**. The
+runner rejected the correct `source_off_control=false` receipt on active rows
+because an equality test was mistakenly placed in its OR-of-failures
+condition. See the immutable [Attempt 3 result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md),
+[run order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/run-order.json),
+and [restoration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/restoration.json).
+
+The preserved active capture decodes to a constant complex lower-20 code over
+2,048 samples. The new descriptive [RAW32 spectrum report](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json)
+shows zero mean-removed windowed AC bins/RMS and separate DC `−0.5 + 0.5j`
+in uncalibrated code units. This describes the saved record only: it does not
+show that RF was absent or explain why the codes are constant. The report and
+the reusable strict-replay analyzer are documented in
+[`docs/raw32-spectrum.md`](../docs/raw32-spectrum.md).
+
+The runner now compares `source_off_control` with the expected inverse of the
+scheduled active flag, and a regression exercises active/control expected and
+mismatched markers. Attempt 3 remains immutable. The three boards completed
+exact A/C app-image restoration/profile checks and all-board radio-off checks;
+current verified profiles are A/COM21 rawburst 0.1.3, B/COM24 TX 0.1.18, and
+C/COM12 rawburst 0.1.5. COM28 remained unopened; no S3/Pico/ESP8285 endpoint
+was operated. Before another capture schedule, commit and qualify the corrected
+implementation, obtain a fresh status-only preflight, and freeze a separate
+plan. The previous 16-row schedule has not yet been repeated under the fix.
+
+## Acquisition diagnostic continuation — implementation candidate, 2026-12-01
+
+The previous 16-row schedule was not repeated. Independent review of retained
+records found that Attempt 2's centered 0.1.9 active record had 164 distinct
+signed A/B pairs, normalized mean-removed RMS 0.07430 and lag-one coherence
+0.99480, while Attempt 3's corresponding single record was constant with zero
+AC RMS. Earlier centered 0.1.8 records were nonconstant. The profiles differ,
+so this comparison motivates an acquisition/reproducibility diagnostic but
+does not identify a cause.
+
+The next candidate holds receiver specimen C, 0.1.9 image, 80 MHz, 115200 baud,
+2,048-word count and `0x5AA` prefill fixed. It requests RX offsets 0 and +12,
+with two adjacent active/off pairs per offset and counterbalanced first
+condition. Board B remains TX 0.1.18 at requested offset 0, with at most four
+30 ms bounded channel-1 windows. Each source-off capture requires firmware
+radio-off checks before receiver initialization, after PREPARE and after
+capture. The +12 condition is an uncalibrated dynamic-content control.
+
+The implementation includes a fixed-seed plan builder, schedule and parameter
+validation against analyzer constants, Board-C-only target install, an
+identity-bound one-shot runner, strict `read_raw32()` replay and content
+analysis, and a restoration validator that depends on the exact frozen plan,
+identity baseline and recovery image rather than experiment-source hashes.
+Restoration scans the known version/baud pairs so it can still issue OFF if a
+write leaves C on the target image. The analyzer checks capture identities and
+the expected schedule in addition to payload and sidecar hashes. A centered
+only code-domain PASS now receives a consistent disposition label.
+
+The focused analyzer/workflow/spectrum tests pass **24/24** and the full local
+suite passes **735 tests**; `compileall` and `git diff --check` also pass at
+this working tree. Hosted checks are still pending; no new plan has been
+frozen and no additional hardware was
+operated. After qualification, the next physical sequence is: fresh
+status-only preflight on A/B/C, commit the resulting plan, install C only, run
+once without replacing failed rows, restore exact C 0.1.5/160 MHz/460800, and
+require all A/B/C radios off. Pico/S3 endpoints are excluded and remain
+unopened. Detailed execution instructions are in
+[`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md).

@@ -1374,3 +1374,64 @@ is **NOT-RUN**, SHA-256 `073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CB
 its 32-row schedule and implementation/artifact/map/preflight hashes validate
 without hardware. Commit and qualify the plan, then reidentify A/B/C immediately
 before any installation.
+
+## RAW32 0.1.9 Attempt 3 — active capture retained; runner stopped — 2026-12-01
+
+Attempt 3's exact target image installed and read back on A/C. Its first
+scheduled C/B1 bounded-active capture passed strict RAW32 replay, exact 2,048
+sample count, CRC/SHA, prefill and READY/GO token/lease checks, zero guard and
+outside writes, firmware overrun/unwritten gates, receiver radio-off, Board B
+gate/admission checks, and normal source stop/shutdown. Board B was explicitly
+started for one 30 ms channel-1 / nominal 2412 MHz event.
+
+The runner stopped after that capture because its OR-of-failures predicate
+treated the expected active-record marker `source_off_control=false` as an
+error. The run-order is **FAIL**, 0/16 rows accepted, no completed pair, and
+the fixed paired analysis is **NOT-ANALYZED**. The runner now validates the
+marker against each scheduled condition, with active and source-off regression
+coverage. See the immutable [Attempt 3 result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md)
+and [run order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/run-order.json).
+
+The preserved payload strictly replays to one constant decoded lower-20
+complex code over the finite record. Its [descriptive spectrum](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json)
+has zero mean-removed windowed AC bins/RMS and a separate DC mean of
+`−0.5 + 0.5j` normalized, uncalibrated code units. It is one active-condition
+observation and cannot explain why the codes are constant, establish RF
+absence, or show a source effect. The strict-replay analyzer's transform,
+output fields and limits are documented in [RAW32 spectrum explorer](raw32-spectrum.md).
+
+The [restoration receipt](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/restoration.json)
+is **RESTORED-UNVERIFIED** for incomplete acquisition. Exact A/0.1.3 and
+C/0.1.5 app-image readbacks/profile checks and the final A/B/C radio-off checks
+passed. COM28 stayed unopened and no S3/Pico/ESP8285 endpoint was operated.
+Any follow-up schedule uses its own preregistration bound to the corrected
+runner and fresh status-only preflight; Attempt 3's files remain immutable.
+
+## Board C acquisition-content diagnostic candidate — NOT-FROZEN — 2026-12-01
+
+The next candidate is an eight-record within-Board-C diagnostic, chosen after
+review of retained data. Attempt 2's 0.1.9 centered active capture contained
+164 distinct signed A/B pairs, normalized mean-removed RMS 0.07430 and
+lag-one coherence 0.99480; Attempt 3's centered active capture was constant
+with zero AC RMS. Earlier 0.1.8 centered active captures were nonconstant.
+Different firmware/clock conditions keep this a reproducibility question, not
+a cause attribution. A separate +12 requested RX offset is used as an
+off-center dynamic-content control while Board B stays at requested TX offset
+0. The requested PLL units and sample-rate scale remain uncalibrated.
+
+The fixed seeded order contains two adjacent active/off pairs at each offset,
+one active-first and one off-first per offset. Board B may produce at most four
+explicit 30 ms channel-1 windows. The predeclared analysis reports signed A/B
+pair diversity, normalized complex mean, mean-removed RMS, lag-one coherence
+and phase slope. It requires both +12 active records to exceed the RMS floor,
+coherence floor and same nonzero phase-slope sign for a positive-control PASS.
+At either offset, the paired active/off RMS screen requires two valid controls
+and both ratios >=3; control-floor cases are INCONCLUSIVE. These small-sample
+rules are diagnostic screens, not significance thresholds, RF detection or
+calibrated amplitude claims.
+
+The code is implemented in the [preregistration, install, runner, analyzer and
+recovery tools](../specimens/rawburst019/README.md). It is not physically
+eligible until the implementation commit and hosted qualification pass, then
+a fresh status-only A/B/C preflight is recorded and a separate plan is
+committed. No new device operation occurred while preparing this candidate.

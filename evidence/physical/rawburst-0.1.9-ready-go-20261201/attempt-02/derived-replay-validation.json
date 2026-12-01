@@ -1,0 +1,33 @@
+{
+  "claim_class": "DERIVED-OFFLINE-REPLAY",
+  "created_utc": "2026-12-01T02:49:25Z",
+  "interpretation": "This validates one saved payload through offline replay with a derived metadata overlay. It does not change the immutable run-order, make the frozen 16-capture schedule complete, or establish a paired source-state result.",
+  "overlay": {
+    "basis": [
+      "A/C target image was installed and read back with the exact 0.1.9 image hash.",
+      "Capture READY wire fields report lease_ms=1500.",
+      "Run final status for Board C reports raw32_prepare_go=true and raw32_ready_lease_ms=1500."
+    ],
+    "device.raw32_prepare_go": true,
+    "device.raw32_ready_lease_ms": 1500,
+    "original_receipt_modified": false,
+    "purpose": "Apply only the two contemporaneously confirmed device-identity fields omitted by the shared serializer so the saved payload can be exercised through strict read_raw32 validation."
+  },
+  "result": "PASS",
+  "schema": "sdr8266-rawburst019-attempt02-derived-replay-validation/1",
+  "source_capture_receipt": {
+    "file": "evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/run/capture-01-C-b1-bounded-active.raw32.capture.json",
+    "sha256": "DED9FC4353141565E7F500DDED09E0E2D5CCEF735FA3D4A2FDCF849218453C0B"
+  },
+  "source_payload": {
+    "bytes": 8192,
+    "file": "evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/run/capture-01-C-b1-bounded-active.raw32",
+    "sha256": "610BE1F8721F6C55FEF950B283BFE2CA893B23F168472D987784A9DF0889C78F"
+  },
+  "strict_replay": {
+    "all_remaining_receipt_hash_crc_token_source_and_off_gates": "PASS",
+    "capture_sequence": 1,
+    "sample_count": 2048,
+    "sample_rate_is_physical_measurement": false
+  }
+}

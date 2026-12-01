@@ -26,6 +26,30 @@ and passed independent verification. The detailed
 preregistration, six raw captures, analysis, independent integrity check,
 failed restoration and verified recovery. All boards ended radio off.
 
+## RAW32 0.1.9 Attempt 3 and acquisition diagnostic candidate — 2026-12-01
+
+Attempt 3 is **FAIL / NOT-ANALYZED** as a schedule: one C/B1 bounded-active
+record passed strict RAW32 replay and all capture/source-stop gates, then a
+host predicate rejected the correct active source-off marker and accepted
+0/16 rows. Exact A/C image restoration/profile checks and final A/B/C radio-off
+checks passed. The retained record decodes to a constant lower-20 complex code;
+its zero mean-removed Hann AC spectrum does not establish RF absence or explain
+the code. The [immutable result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md)
+and [spectrum report](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json)
+separate integrity, source state and description.
+
+The replacement candidate is an eight-capture, single-Board-C diagnostic at
+requested RX offsets 0/+12 with adjacent, counterbalanced bounded-active and
+source-off pairs. A code-dynamics positive control, fixed seed, analyzer
+thresholds, identity-bound install and restoration recovery are implemented;
+the plan is **NOT-FROZEN** pending full local and hosted qualification and a
+fresh status-only A/B/C preflight. The focused analyzer/workflow/spectrum suite
+passes 24 tests; this is **NATIVE-EXECUTED** validation, not target or physical
+qualification. The full repository suite passes **735 tests**, with
+`compileall` and `git diff --check` passing. These remain host-only checks. See
+the [diagnostic design and tools](../specimens/rawburst019/README.md)
+and [dated research record](../research/rawburst019-ready-go-20261201.md).
+
 ## Specific tests
 For serial: deterministic bytes and checksum, throughput, drops, reconnect and framing corruption. For I/Q: synthetic known tone and sign/order test, sample cadence and gap evidence, PSD/noise/DC/image estimates, distinguish calibrated from relative values. For DSP: independent analytic/oracle fixtures, frequency/phase conventions, error/quality/latency metrics and negative cases. For audio: WAV rate/format, waveform alignment, fidelity, duration, gaps and conservative playback levels. For links: independent frame identity and conditional-vs-whole-stream error semantics. Owner authorization permits bounded custom experiments only at low power in the 2.4 GHz ISM band; use a tested fail-closed controller. A peer ESP8266 may provide functional detection/relative comparison for those tests. Calibrated EIRP, spectral-mask or regulatory-compliance claims require independent calibrated RF measurement and remain NOT-RUN until supplied.
 
@@ -1243,3 +1267,30 @@ is **NOT-RUN**, SHA-256
 02:26 UTC status-only A/B/C preflight passed with unchanged identities and all
 boards radio-off. COM28 is unassigned and unopened. Do not reuse either earlier
 run; qualify this separate plan before installation.
+
+Attempt 3's A/C target-image install and full image-length readbacks passed.
+One scheduled C/B1 bounded-active record was captured before a host condition
+gate stopped the schedule. The 2,048-sample record passed strict replay,
+CRC/hash/count, prefill/token, guard/outside, unwritten/overrun, receiver-off,
+source-gate, and source-stop checks. The runner incorrectly treated the
+expected `source_off_control=false` active marker as a failure; it accepted
+0/16 rows and completed no pair, so the registered analysis is
+**NOT-ANALYZED**. The immutable [result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md),
+[run order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/run-order.json),
+and [restoration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/restoration.json)
+record the failure and recovery.
+
+The [strict replay spectrum report](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/capture-01-C-b1-bounded-active.spectrum.json)
+describes a constant decoded lower-20 complex record: default mean removal
+leaves zero windowed AC content, while its DC mean is `−0.5 + 0.5j` in
+uncalibrated normalized code. This single row does not establish RF absence or
+source association. The reusable implementation and interpretation limits
+are in [`docs/raw32-spectrum.md`](raw32-spectrum.md).
+
+The runner now checks the source-off boolean against the scheduled condition,
+with an active/control regression. Exact A/C original-image write/readback and
+profile restoration passed; final A/B/C checks report radios off. Current
+profiles are A/COM21 rawburst 0.1.3, B/COM24 TX 0.1.18 and C/COM12 rawburst
+0.1.5. COM28 remained unopened; this continuation did not operate S3/Pico/
+ESP8285 endpoints. Any further capture needs a new preregistration after the
+corrected source is committed and qualified.

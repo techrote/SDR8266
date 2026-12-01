@@ -4,17 +4,61 @@ The original two-board plan is an investigation, not an assertion that all repor
 
 | Stage | Issue | Mandatory outcome | Dependency / gate |
 |---|---|---|---|
-| M0 | #2 FOUNDATION | Reproducible build, device identification, radio-disabled serial diagnostic, capture/recovery | Board/backup identification; owner has authorized these two devices |
+| M0 | #2 FOUNDATION | Reproducible build, device identification, radio-disabled serial diagnostic, capture/recovery | Board/backup identification; owner has authorized the three ESP8266 devices |
 | M1 | #3 RX | Complex I/Q capture/replay and bounded sample transport | M0; raw-burst image/map and bounded snapshots pass integrity gates; five TX 0.1.18 fixed-RX-LO scans have independent response-gate outcomes FAIL/PASS/FAIL/FAIL/FAIL (19:15–19:25), and the separate 20:07 cross-common-mode screen is scientifically INCONCLUSIVE; the TX 0.1.19 OOK scan passed bounded capture/recovery but remains INCONCLUSIVE for source correlation; the 48-capture ASK-level/OOK gate-off run also passed capture/recovery but did not meet its raw-code-energy association threshold (9/12 directional blocks; 0.143× control); calibration and continuous capture remain open |
 | M1 parallel | #4 DSP | Synthetic AM/FM/SSB/CW generators and demodulators with independent reference tests | None; offline |
 | M2 | #7 WORKBENCH | Windows replay/spectrum/waterfall, tuning, audio demodulation/exports, plus bounded receiver-only finite capture | #4 for DSP; #3 for capture; continuous streaming is a later measured gate |
 | M2 parallel | #5 TX | Offline feasibility, fail-closed controller, relative peer contrast and bounded 2.4 GHz ISM source tests; TX 0.1.18 one-shot gate and TX 0.1.19 fixed ASK/OOK windows physically exercised | Keep modeled, standard Wi-Fi, and custom-PHY emissions distinct; no calibrated RF or compliance claim from firmware readback or peer capture |
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
-| M4 | #8 COMPARE | Replayed evidence, comparison with WiDAC/S3, curated specimens | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons remain open |
+| M4 | #8 COMPARE | Compare retained WiDAC/S3 evidence and curate specimens; new cross-family physical operation is outside this continuation | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons belong to a separate campaign |
 
-## Current continuation — RAW32 0.1.9 READY/GO, 2026-12-01
+## Current continuation — RAW32 0.1.9 Attempt 3 closed; runner correction in progress — 2026-12-01
 
-The scientific screen remains a preregistered same-hardware replication of
+Attempt 3 installed the exact 0.1.9 target on A/C and captured one valid
+C/B1 bounded-active record. The runner rejected its correct
+`source_off_control=false` marker, accepted 0/16 rows and stopped; there is no
+completed pair and the registered metric remains **NOT-ANALYZED**. The capture
+passes strict replay and hardware integrity/source-stop gates. Its descriptive
+mean-removed spectrum contains zero AC bins, with a separate DC mean; this
+finite code record does not establish RF absence or a source effect. See the
+[Attempt 3 result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md).
+
+The source comparison is a candidate follow-up, not a frozen physical run. The
+host predicate and active/control regression are corrected locally. The
+strict-replay RAW32 spectrum explorer reports constant-record DC and zero AC
+without a false largest-bin claim. A separate eight-capture Board C diagnostic
+now has a fixed seeded schedule, source-state controls, an offset positive
+control, a matching analyzer, identity-bound installation and restoration
+tools, and recovery validation independent of the experiment source hashes.
+Focused host tests pass 24/24 and the full repository suite passes 735 tests;
+hosted qualification remains pending. No new preflight or preregistration
+exists yet. A/C original apps and
+profiles are restored; the last verified status had all three ESP8266s
+radio-off. Next: complete checks, commit and hosted-qualify, take a fresh
+status-only A/B/C preflight, then freeze a separate plan before touching
+hardware. Attempt 3 receipts remain immutable.
+
+### Eight-capture Board C diagnostic — candidate, not frozen
+
+The independent acquisition review compared retained captures rather than
+repeating the previous 16-row source screen. Attempt 2's centered active
+record had 164 distinct signed A/B pairs, normalized mean-removed RMS 0.07430
+and lag-one coherence 0.99480; Attempt 3's centered active record had one
+distinct pair and zero AC RMS. Earlier 0.1.8 centered active records were
+nonconstant. These different firmware/build conditions do not establish the
+cause, so the next screen checks whether a requested +12 receiver offset
+produces repeatable dynamic content while centering, source state and pair
+order remain controlled.
+
+The candidate runs four adjacent active/off pairs on Board C at offsets 0 and
++12, with one active-first and one off-first pair per offset and no more than
+four 30 ms Board B events. Acquisition integrity, firmware source-state,
+content statistics and uncalibrated offset interpretation remain separate.
+The analyzer labels its 3x RMS rule as a descriptive screen, not significance
+or RF detection. It must be committed and hosted-qualified before a fresh
+preflight and new frozen plan can authorize execution.
+
+The earlier candidate scientific screen was a preregistered same-hardware replication of
 the exploratory lower20 code response using one identical 0.1.9 receiver image
 on Boards A and C and the fixed Board B source. Its unchanged 16-capture
 schedule contains eight adjacent source-off / bounded-active pairs, four per
@@ -833,3 +877,34 @@ It uses the same 16-row balanced schedule, fixed metric, thresholds and stop
 rules with the corrected source and fresh 02:26 A/B/C status preflight. Its
 hosted qualification must pass before installation. Attempt 2 receipts remain
 immutable. COM28 was not opened; no Pico/ESP8285 or S3 device was accessed.
+
+## RAW32 0.1.9 Attempt 3 — runner condition defect; saved capture retained — 2026-12-01
+
+Attempt 3 installed and verified the 0.1.9 image on A/C and made exactly one
+scheduled C/B1 bounded-active capture. The strict-valid 2,048-word capture
+passed CRC/hash/count, prefill/token, guard/outside, unwritten/overrun,
+receiver-off, source gate and normal source-stop checks. The runner then
+rejected the correct `source_off_control=false` active marker because it used
+that expected value as an OR-of-failures condition. It stopped at 0/16 accepted
+rows; no matched pair completed, and the fixed screen is **NOT-ANALYZED**.
+See the [Attempt 3 result](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/results.md),
+[run receipt](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/run/run-order.json),
+and [restoration receipt](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/restoration.json).
+
+Strict replay and the new [offline RAW32 spectrum tool](raw32-spectrum.md)
+show that the saved active record's decoded lower-20 code is constant across
+2,048 samples: default mean removal gives zero displayed AC bins/RMS and a
+separate `−0.5 + 0.5j` DC mean in normalized, uncalibrated code units. That
+single record does not establish RF absence, a cause for the constant codes,
+or a source effect. The tool requires strict replay validation and uses
+cycles/sample by default; it emits no detection threshold or source-attribution
+claim.
+
+The host gate now checks that the source-off marker equals the inverse of the
+scheduled active flag, with both expected and mismatched cases covered by a
+regression. A/C exact prior app images and profiles were restored, and final
+A/B/C radio-off checks passed. Current verified profiles are A/COM21 rawburst
+0.1.3, B/COM24 TX 0.1.18 and C/COM12 rawburst 0.1.5. COM28 remained unopened;
+Pico/ESP8285 and S3 devices were not operated. Next physical work requires a
+commit/hosted qualification, fresh status-only preflight and a separate frozen
+plan; Attempt 3 will not be resumed or altered.

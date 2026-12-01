@@ -86,6 +86,20 @@ def _verify_schedule(value: Any) -> list[dict[str, Any]]:
     return rows
 
 
+def _capture_matches_frozen_profile(
+    receipt: dict[str, Any], *, active: bool, expected_payload_sha256: str,
+) -> bool:
+    """Check that strict replay metadata matches its scheduled source condition."""
+    return (
+        receipt.get("payload_sha256") == expected_payload_sha256 and
+        receipt.get("sample_count") == SAMPLE_COUNT and
+        receipt.get("channel") == 1 and
+        receipt.get("device", {}).get("version") == "0.1.9" and
+        receipt.get("receiver_preparation", {}).get("prefill") == f"{PREFILL:X}" and
+        receipt.get("source_off_control") is (not active)
+    )
+
+
 def _verify_plan(preregistration: Path, plan: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], list[dict[str, Any]]]:
     if plan.get("schema") != PREREG_SCHEMA or plan.get("result") != "NOT-RUN":
         raise ValueError("runner requires the frozen NOT-RUN 0.1.9 preregistration")
@@ -282,12 +296,9 @@ def run(preregistration: Path, installation_checkpoint: Path,
                 _iq, metadata = read_raw32(output)
                 checked_receipt = metadata["source_capture_receipt"]
                 if (receipt.get("result") != "PASS" or
-                        checked_receipt.get("payload_sha256") != _hash(output) or
-                        checked_receipt.get("sample_count") != SAMPLE_COUNT or
-                        checked_receipt.get("channel") != 1 or
-                        checked_receipt.get("device", {}).get("version") != "0.1.9" or
-                        checked_receipt.get("receiver_preparation", {}).get("prefill") != "5AA" or
-                        checked_receipt.get("source_off_control") is (not active)):
+                        not _capture_matches_frozen_profile(
+                            checked_receipt, active=active,
+                            expected_payload_sha256=_hash(output))):
                     raise RuntimeError("capture receipt differs from the frozen 0.1.9 condition/profile")
                 if active:
                     control = checked_receipt.get("source_control", {})
