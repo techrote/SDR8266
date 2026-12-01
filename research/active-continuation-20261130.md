@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 13:33 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 13:53 UTC
 
 ## Current continuation — TX022 matched A/C completed
 
@@ -39,7 +39,10 @@ C RAWBURST 0.1.5 at 160 MHz / 460800; all radio-off. COM21/24/12 are current
 locators resolved from stored fingerprints. COM28 was unmatched and left
 unopened. No S3 or Pico/ESP8285 device was accessed; its USB cable is free.
 PR #16 remains Draft/HOLD, unmerged. Updating issue #1 and PR #16 with the
-completed batch is pending this closeout commit and hosted qualification.
+completed batch was posted after all six workflows passed:
+[issue #1 comment](https://github.com/techrote/SDR8266/issues/1#issuecomment-7313262449)
+and [PR #16 comment](https://github.com/techrote/SDR8266/pull/16#issuecomment-7313265205).
+PR #16 remains OPEN / Draft/HOLD; no merge occurred.
 
 Closeout verification passes: **929 unittest tests in 69.0 seconds**,
 `compileall`, and `git diff --check`. The compatibility bridge has its focused
@@ -47,13 +50,15 @@ unit test and a live-corpus integration PASS over all 24 captures.
 
 ## Next executable action
 
-Finish and qualify the TX022 result/compatibility closeout, then update issue
-#1 and Draft/HOLD PR #16. The next R&D batch is offline fixed-window
-32/64/128/256-word reanalysis of retained TX021 RAW32 captures; use that to
-select a sparse snapshot size before building a compile-only 31×64-word
-RAWBURST bank for the 3.1-second TX 0.1.21 long-code pilot. Keep q=0.16
-confined to its original 2,048-word record and qualify SRAM/map/guard placement
-before adding runtime capture or any physical pattern experiment.
+The next R&D batch is underway in isolated worktree
+`C:/cyd-diviner/SDR8266-raw32-microblocks`, branch
+`codex/raw32-microblocks-20261201` at `89517df`. It analyzes the completed
+TX021 18-row RAW32 corpus in fixed 32/64/128/256-word chunks to select a sparse
+snapshot size. Do not classify shorter windows using q=0.16, fit a threshold,
+or claim code recovery from these fragments. If the distribution supports it,
+build a compile-only 31×64-word RAWBURST bank for the 3.1-second TX 0.1.21
+long-code pilot and qualify SRAM/map/guard placement before any runtime or
+physical pattern experiment.
 
 Earlier timestamped sections below are retained evidence/history, not active
 work queues.
