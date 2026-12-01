@@ -1163,3 +1163,35 @@ B/COM24 and C/COM12, with all radios off and receiver/source settings
 centered/stopped. Its [collection receipt](../evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preflight-20261130T2336Z/collection.json)
 has SHA-256 `7A41FC29B22F52200DEFBFC63AAB47F2C0F99B94D3AB6C49981AFFEEE6184EC0`.
 COM28 remained unopened; no Pico or S3 operation occurred.
+
+## RAW32 0.1.9 READY/GO matched source-state screen — preregistered, **NOT-RUN** — 2026-12-01
+
+Commit [`ef39fec`](https://github.com/techrote/SDR8266/commit/ef39fece3686b384d70e4b46f69f719255d535b4)
+adds an isolated one-shot PREPARE/READY/GO receiver, strict host protocol and
+replay checks, crash-safe receiver installation/restoration, paired analysis,
+and an independent raw-byte verifier. The clean-source 80 MHz / 115200 baud
+image is 287,216 bytes (SHA-256
+`286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C`); the
+linked RAM layout gate passes. The exact binary and build/map receipts are in
+[`evidence/build`](../evidence/build) and
+[`dist/rawburst-0.1.9`](../dist/rawburst-0.1.9/).
+
+The 00:47 UTC [status-only preflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preflight-20261201T0047Z/collection.json)
+positively identified A/COM21 rawburst 0.1.3, B/COM24 TX 0.1.18 and C/COM12
+rawburst 0.1.5. All three passed centered/stopped radio-off checks. COM28 was
+left unopened; no S3 or Pico operation occurred. The 01:23 UTC frozen
+[preregistration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preregistration.json)
+has SHA-256 `CA3FAFA63485FE6993321536571B76CCD737291DDC11C43B1D551A076F56262D`.
+It registers 16 captures as eight adjacent source-off / bounded-active pairs
+across A and C, with at most eight explicit 30 ms Board B source events. Its
+preflight is under two hours old; installation and source-on acquisition have
+not begun.
+
+The registered endpoint is a dimensionless mean-removed signed-lower20
+code-norm RMS ratio, with separate acquisition, source-command and scientific
+gates. The 0.1.8 upper-word gate remains **FAIL** and its lower20 observation
+remains post-hoc exploratory. The current experiment can only test a
+same-hardware commanded-source-state association; it cannot establish RF
+calibration, exact sample overlap, sample rate, or generic I/Q meaning.
+See [`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md)
+for the executable continuation and recovery commands.

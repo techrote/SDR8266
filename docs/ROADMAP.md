@@ -12,6 +12,25 @@ The original two-board plan is an investigation, not an assertion that all repor
 | M3 | #6 LINK | Synthetic/replay modem and controlled A/B comparison | #2–#4; #5 now has a bounded physical test but no calibrated RF qualification |
 | M4 | #8 COMPARE | Replayed evidence, comparison with WiDAC/S3, curated specimens | Relevant ESP-SDR and DSP evidence is recorded; cross-family matched RF stimulus and direct memory comparisons remain open |
 
+## Current continuation — RAW32 0.1.9 READY/GO, 2026-12-01
+
+The immediate experiment is a preregistered same-hardware replication of the
+post-hoc lower20 code response using one identical 0.1.9 receiver image on
+Boards A and C and the fixed Board B source. The 16-capture schedule contains
+eight adjacent source-off / bounded-active pairs, four per receiver, with
+active/off pair order counterbalanced. The frozen plan is
+[`preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preregistration.json)
+and the isolated implementation, safety probes, fixed analysis and independent
+restore verifier are documented in
+[`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md).
+
+The clean 80 MHz / 115200 target and linked layout qualify; local verification
+passes 712 tests, Python compileall and diff checks. The 00:47 UTC preflight
+found A/COM21, B/COM24 and C/COM12, each centered/stopped and radio off. The
+plan remains **NOT-RUN** pending hosted qualification. No receiver image has
+been installed and no source-on capture has occurred. S3s remain out of scope;
+the Pico/ESP8285 remains unused.
+
 ## Resumed ESP8266 continuation — 2026-11-30
 
 The active hardware scope for this continuation is **Boards A, B and C, all
