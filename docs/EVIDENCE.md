@@ -1445,16 +1445,18 @@ record varies across all four. Computation is **PASS**; the frozen scientific
 
 ## Duration-aware Windows audio replay — 2026-12-01
 
-The offline Workbench now resamples finite demodulated captures to mono PCM16
+The offline Workbench resamples finite demodulated captures to mono PCM16
 at 48 kHz while preserving their represented duration. The minimum playback
-duration is configurable from 0 to 60,000 ms (default 250 ms), and both playback
-and WAV export enforce the selected value. Windowed-sinc resampling rejects
+duration is configurable from 1 to 60,000 ms (default 250 ms), with a fixed 1 ms
+floor, and both playback and WAV export enforce the selected value. Windowed-sinc resampling rejects
 kernels over 16,385 taps before allocation. Synthetic analytic qualification
 passes; the 40 MS/s fixture preserves a 25 ms duration and rejects a 30 kHz
 tone that would alias to 18 kHz at a ratio of `2.15e-6`. No RF, serial or audio
 hardware was used. See the
 [qualification report](AUDIO-REPLAY-QUALIFICATION.md),
-[machine receipt](../evidence/audio/duration-aware-replay-qualification.json)
+[original receipt](../evidence/audio/duration-aware-replay-qualification.json),
+[1 ms boundary receipt](../evidence/audio/duration-aware-replay-1ms-floor-qualification.json),
+and [updated Workbench geometry receipt](../evidence/ui/workbench-audio-1ms-floor-layout.json)
 and [Workbench layout geometry receipt](../evidence/ui/workbench-layout-20261201T070049Z.json).
 
 ## Workbench capture-time waterfall — 2026-12-01

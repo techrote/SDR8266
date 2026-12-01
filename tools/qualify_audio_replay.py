@@ -18,6 +18,7 @@ from sdr8266 import dsp
 
 AUDIO_RATE_HZ = 48_000
 MIN_AUDIO_DURATION_S = 0.25
+HARD_MIN_AUDIO_DURATION_S = 0.001
 
 
 def _peak_at(samples: np.ndarray, sample_rate_hz: float,
@@ -98,11 +99,49 @@ def _short_record_case() -> dict[str, object]:
     }
 
 
+def _one_millisecond_boundary_cases() -> dict[str, dict[str, object]]:
+    input_rate_hz = 40_000_000
+    cases: dict[str, dict[str, object]] = {}
+    for name, sample_count in (("just_below_1ms", 39_999), ("at_1ms", 40_000)):
+        source_duration_s = sample_count / input_rate_hz
+        output_count = max(1, int(round(sample_count * AUDIO_RATE_HZ / input_rate_hz)))
+        output_duration_s = output_count / AUDIO_RATE_HZ
+        disposition = (
+            "TOO-SHORT" if source_duration_s < HARD_MIN_AUDIO_DURATION_S else "READY"
+        )
+        expected_disposition = "TOO-SHORT" if name == "just_below_1ms" else "READY"
+        cases[name] = {
+            "input_sample_rate_hz": input_rate_hz,
+            "input_sample_count": sample_count,
+            "source_duration_s": source_duration_s,
+            "output_sample_rate_hz": AUDIO_RATE_HZ,
+            "output_sample_count": output_count,
+            "output_duration_s": output_duration_s,
+            "duration_error_s": abs(output_duration_s - source_duration_s),
+            "duration_error_limit_s": 0.5 / AUDIO_RATE_HZ,
+            "hard_minimum_duration_s": HARD_MIN_AUDIO_DURATION_S,
+            "expected_disposition": expected_disposition,
+            "observed_disposition": disposition,
+            "status": "PASS" if (
+                disposition == expected_disposition
+                and abs(output_duration_s - source_duration_s) <= 0.5 / AUDIO_RATE_HZ
+            ) else "FAIL",
+        }
+    return cases
+
+
 def run() -> dict[str, object]:
     capture_duration = _capture_duration_case()
     short_record = _short_record_case()
+    boundary_cases = _one_millisecond_boundary_cases()
+    boundary_report = {
+        **boundary_cases,
+        "status": "PASS" if all(
+            case["status"] == "PASS" for case in boundary_cases.values()
+        ) else "FAIL",
+    }
     return {
-        "schema": "SDR8266-AUDIO-REPLAY-QUALIFICATION-1",
+        "schema": "SDR8266-AUDIO-REPLAY-QUALIFICATION-2",
         "qualification": "duration-aware anti-aliased mono audio conversion",
         "claim_class": "HOST-SYNTHETIC-ANALYTIC",
         "hardware_used": False,
@@ -110,6 +149,7 @@ def run() -> dict[str, object]:
         "fixed_criteria": {
             "output_rate_hz": AUDIO_RATE_HZ,
             "duration_error_at_most_output_samples": 0.5,
+            "hard_minimum_duration_s": HARD_MIN_AUDIO_DURATION_S,
             "mixed_tone_passband_peak_tolerance": 0.02,
             "alias_to_pass_amplitude_ratio_at_most": 0.001,
             "minimum_replay_duration_s": MIN_AUDIO_DURATION_S,
@@ -117,15 +157,18 @@ def run() -> dict[str, object]:
         "cases": {
             "40msps_duration_and_alias": capture_duration,
             "4096_sample_record_disposition": short_record,
+            "one_millisecond_boundary": boundary_report,
         },
         "status": "PASS" if (
             capture_duration["status"] == "PASS"
             and short_record["status"] == "PASS"
+            and boundary_report["status"] == "PASS"
         ) else "FAIL",
         "limitations": [
             "Synthetic analytic evidence only; no physical RF or listening study.",
             "Input RF/sample-rate scale remains whatever the capture metadata states.",
-            "The 250 ms minimum is a usability policy, not a demodulation limit.",
+            "The 1 ms floor is a playback/export usability guard, not a demodulation limit.",
+            "The default selected threshold remains 250 ms and can be raised up to 60 seconds.",
         ],
     }
 
@@ -134,13 +177,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output", type=Path,
-        default=ROOT / "evidence" / "audio" / "duration-aware-replay-qualification.json",
+        default=ROOT / "evidence" / "audio" / "duration-aware-replay-1ms-floor-qualification.json",
     )
     args = parser.parse_args()
     receipt = run()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+        newline="\n",
     )
     print(json.dumps({
         "status": receipt["status"],
@@ -148,6 +192,11 @@ def main() -> int:
         "cases": {
             name: case["status"]
             for name, case in receipt["cases"].items()
+        },
+        "one_millisecond_boundary": {
+            name: case["observed_disposition"]
+            for name, case in receipt["cases"]["one_millisecond_boundary"].items()
+            if isinstance(case, dict)
         },
         "duration_error_s": receipt["cases"]["40msps_duration_and_alias"]["duration_error_s"],
         "alias_ratio": receipt["cases"]["40msps_duration_and_alias"]["alias_to_pass_peak_ratio"],

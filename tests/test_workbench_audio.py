@@ -153,22 +153,30 @@ class WorkbenchAudioTests(unittest.TestCase):
         show_error.assert_called_once()
         self.assertIn("TOO-SHORT", show_error.call_args.args[1])
 
-    def test_selected_zero_minimum_allows_short_capture_export_flow(self):
+    def test_one_millisecond_setting_allows_only_captures_at_or_above_floor(self):
+        too_short = self.make_app(39_999, 40_000_000)
+        too_short.min_replay_ms_var.set("1")
+        too_short._process_audio()
+        self.assertEqual(too_short.audio_status, "TOO-SHORT")
+        self.assertAlmostEqual(too_short.audio_source_duration_s, 0.999975e-3)
+
+        at_floor = self.make_app(40_000, 40_000_000)
+        at_floor.min_replay_ms_var.set("1")
+        at_floor._process_audio()
+        self.assertEqual(at_floor.audio_status, "READY")
+        self.assertEqual(at_floor.audio.size, 48)
+
+    def test_minimum_cannot_be_set_below_one_millisecond(self):
         app = self.make_app(4096, 40_000_000)
         app.min_replay_ms_var.set("0")
 
-        with patch("workbench.filedialog.asksaveasfilename", return_value=""), \
-             patch("workbench.messagebox.showerror") as show_error:
-            app.save_audio()
-
-        self.assertEqual(app.audio_status, "READY")
-        self.assertEqual(app.audio_minimum_duration_s, 0.0)
-        show_error.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "between 1 and 60,000 ms"):
+            app._process_audio()
         app.write_wav.assert_not_called()
 
     def test_invalid_minimum_replay_duration_is_rejected_before_dsp(self):
         app = self.make_app(4096, 40_000_000)
-        for value in ("-1", "60001", "nan", "not-a-number"):
+        for value in ("0", "-1", "60001", "nan", "not-a-number"):
             with self.subTest(value=value):
                 app.min_replay_ms_var.set(value)
                 with self.assertRaisesRegex(ValueError, "minimum replay duration"):

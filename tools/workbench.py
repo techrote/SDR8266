@@ -81,6 +81,7 @@ class SDRWorkbench:
     MODES = ("AM", "NFM", "USB", "LSB", "CW")
     AUDIO_OUTPUT_RATE_HZ = 48_000
     MIN_AUDIO_DURATION_S = 0.25
+    MIN_AUDIO_MINIMUM_MS = 1
     MAX_AUDIO_MINIMUM_MS = 60_000
 
     def __init__(self, repo_root: Path, geometry: str = "1180x760") -> None:
@@ -211,7 +212,8 @@ class SDRWorkbench:
         ttk.Button(controls, text="Stop", command=self.stop_audio).grid(row=1, column=4, padx=2, pady=(3, 0), sticky="w")
         ttk.Label(controls, text="Min replay (ms)").grid(row=1, column=5, padx=(9, 3), pady=(3, 0), sticky="e")
         ttk.Spinbox(
-            controls, from_=0, to=self.MAX_AUDIO_MINIMUM_MS, increment=50,
+            controls, from_=self.MIN_AUDIO_MINIMUM_MS,
+            to=self.MAX_AUDIO_MINIMUM_MS, increment=50,
             textvariable=self.min_replay_ms_var, width=7,
         ).grid(row=1, column=6, padx=2, pady=(3, 0), sticky="w")
 
@@ -742,10 +744,11 @@ class SDRWorkbench:
             duration_ms = float(self.min_replay_ms_var.get())
         except (TypeError, ValueError) as exc:
             raise ValueError("minimum replay duration must be a number of milliseconds") from exc
-        if (not math.isfinite(duration_ms) or duration_ms < 0
+        if (not math.isfinite(duration_ms) or duration_ms < self.MIN_AUDIO_MINIMUM_MS
                 or duration_ms > self.MAX_AUDIO_MINIMUM_MS):
             raise ValueError(
-                "minimum replay duration must be between 0 and "
+                "minimum replay duration must be between "
+                f"{self.MIN_AUDIO_MINIMUM_MS} and "
                 f"{self.MAX_AUDIO_MINIMUM_MS:,} ms"
             )
         return duration_ms / 1000.0
