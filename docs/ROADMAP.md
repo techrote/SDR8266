@@ -2,7 +2,43 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 13:12 UTC
+## Current continuation status — 2026-12-01 13:33 UTC
+
+TX022 completed on source head `2486456` after all six hosted workflows passed.
+The fresh fingerprinted A/B/C preflight passed with all radios off; the plan was
+frozen 27.7 seconds later. The single 24-row run completed with zero retries,
+all acquisition/source-state gates PASS, and exact A/B/C application-image
+readbacks plus final all-board radio-off PASS.
+
+The unchanged q=0.16 rule passed separately on A and C: all four active rows
+per receiver were above threshold; all four source-off and four ARM-only rows
+were at or below it. Pair classifications agreed in 12/12 comparisons. ARM-only
+is not a verified RF-off sham. This supports a repeatable relative code-domain
+response under these exact settings; no sample-clock, carrier, power, spectrum,
+ambient-RF or compliance calibration follows. Full methods and raw paths are in
+the [dated result](../research/tx022-matched-receivers-results-20261201.md).
+
+The first standalone verifier invocation found a wiring error: it requested
+TX021 row-validation helpers from the CLI analyzer module rather than the
+pinned `python/sdr8266/tx021analysis.py` module. The frozen verifier and plan
+remain unchanged. A separate postrun compatibility driver applies the correct
+in-memory aliases; independent standard-library RAW32 metrics verify all 24
+rows, while source-state/campaign/restoration checks reuse pinned TX021 code.
+The [compatibility receipt](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/verification-context.json)
+records the original failure and all relevant hashes.
+
+The postrun compatibility closeout passes **929 unittest tests in 69.0
+seconds**, `compileall`, and `git diff --check`. The new bridge has a focused
+unit test and a live-corpus integration PASS over all 24 captures.
+
+Next, implement fixed 32/64/128/256-word reanalysis for archived TX021 captures
+to choose sparse-bank snapshot size. If viable, build a compile-only
+31×64-word RAWBURST bank for the 3.1 s TX 0.1.21 long-code pilot and verify its
+SRAM/map/guard placement before any runtime or physical change. Do not apply
+`q=0.16` to shorter windows. Boards A/B/C end restored and radio-off; COM28 was
+left unopened, and no S3 or Pico/ESP8285 was operated. PR #16 remains Draft/HOLD.
+
+## Superseded continuation status — 2026-12-01 13:12 UTC
 
 The TX021 Board C q=0.16 batch, post-run precision correction, static PHY ABI
 audit, and capture-time waterfall are on `campaign/initial-implementation` at

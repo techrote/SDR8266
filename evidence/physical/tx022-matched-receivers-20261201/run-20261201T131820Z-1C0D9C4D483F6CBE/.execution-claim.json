@@ -1,0 +1,8 @@
+{
+  "claimed_utc": "2026-12-01T13:19:03.808964+00:00",
+  "mission": "SDR8266-RX-002",
+  "preregistration_file": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/preregistration.json",
+  "preregistration_sha256": "F39319F88AA351F6CED395411E9E63D987A46CF7601AE15B5F76C4F29FC380B0",
+  "replay_policy": "persistent claim; inspect evidence and freeze a new plan to retry",
+  "schema": "sdr8266-physical-campaign-exclusive-claim/1"
+}

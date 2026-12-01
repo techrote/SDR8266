@@ -1,0 +1,42 @@
+{
+  "analysis_sha256": "0C711073247DCCBBDA9E3DA6C1A39623F4027407BA44E73E293C10FA2B247043",
+  "compatibility_bridge": {
+    "frozen_verifier_source": "tools/verify_tx022_matched_receivers.py",
+    "helpers": {
+      "_failed_capture_attempt": "python/sdr8266/tx021analysis.py",
+      "_validate_campaign_binding": "python/sdr8266/tx021analysis.py"
+    },
+    "mode": "in-memory module aliases; no frozen source or plan was modified"
+  },
+  "created_utc": "2026-12-01T13:31:18.463025+00:00",
+  "frozen_preregistration_sha256": "F39319F88AA351F6CED395411E9E63D987A46CF7601AE15B5F76C4F29FC380B0",
+  "frozen_verifier_plan_source_sha256": "A5A3BED54FFC188E56449FE0D1E76F0A69C9B2EFF119CCE993DC06C15213734A",
+  "frozen_verifier_sha256": "6B2E75307BF250CA5782B9C823041D4CF7DC943AD8321B3D581010FE5B52028A",
+  "hardware_io": false,
+  "original_frozen_verifier_attempt": {
+    "callsite": "tools/verify_tx022_matched_receivers.py:158",
+    "cause": "The frozen verifier looked up TX021 row helpers on the CLI analyzer module; their pinned definitions are in python/sdr8266/tx021analysis.py.",
+    "command": "py tools/verify_tx022_matched_receivers.py --run-order evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/run-order.json --analysis evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/analysis.json --output evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/independent-verification.json",
+    "exception": "AttributeError: module 'analyze_tx021_source_attribution' has no attribute '_validate_campaign_binding'",
+    "result": "FAIL",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\cyd-diviner\\SDR8266\\tools\\verify_tx022_matched_receivers.py\", line 480, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\cyd-diviner\\SDR8266\\tools\\verify_tx022_matched_receivers.py\", line 463, in main\n    result = verify(args.run_order, args.analysis, output_path=args.output)\n  File \"C:\\cyd-diviner\\SDR8266\\tools\\verify_tx022_matched_receivers.py\", line 286, in verify\n    verified, row_failures, source_results = _independent_rows(\n                                             ~~~~~~~~~~~~~~~~~^\n        plan, run, analysis, (ROOT / plan[\"outputs\"][\"root\"]).resolve(), plan_sha)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\cyd-diviner\\SDR8266\\tools\\verify_tx022_matched_receivers.py\", line 158, in _independent_rows\n    analyzer.tx021_analyzer._validate_campaign_binding(\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'analyze_tx021_source_attribution' has no attribute '_validate_campaign_binding'\n"
+  },
+  "postrun_driver_sha256": "9E821E8854CA87C950D9C9C4ECB117C4D602A3D90C9E67C182E923BF1E664E5C",
+  "result": "PASS",
+  "run_order_sha256": "B1B5627A5AC7FDFD451D9732012D10469D350C43D774E58F4C25C784F25E2894",
+  "schema": "sdr8266-tx022-verification-context/1",
+  "source_hash_semantics": {
+    "context_fields_ending_sha256": "raw worktree bytes unless the field explicitly says plan_source",
+    "plan_implementation_file_sha256": "LF-normalized source text, as used by validate_plan",
+    "worktree_line_endings": "The frozen verifier worktree currently uses lone-CR line endings; the normalized source hash matches the plan closure."
+  },
+  "tx021_helper_plan_source_sha256": "2F39A8F6AEB6C6E4436ED521B53237A5702D3B5BA6F1EAB704AD186C6371CA81",
+  "tx021_helper_source_sha256": "2F39A8F6AEB6C6E4436ED521B53237A5702D3B5BA6F1EAB704AD186C6371CA81",
+  "validator_scope": {
+    "campaign_binding_and_restoration": "reuses the TX021 campaign-binding, failure-receipt, identity, and restoration validators",
+    "raw32_metric_reference": "independent standard-library signed-10 extraction, integer squares, and math.fsum",
+    "source_state_validation": "reuses TX021 _validate_source_condition and _control_evidence_missing; not an independent source-gate implementation"
+  },
+  "verification_file": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/independent-verification.json",
+  "verification_sha256": "DAD3881E5EB830400EAB02BDCD120509EDDCFE558759511DA15C15F507E90CF4"
+}

@@ -1,7 +1,9 @@
 # Bounded native test-tone physical experiment
 
 **Mission:** `SDR8266-TX-001` (#5)
-**Current disposition (2026-11-29 16:14 UTC):** Board B TX 0.1.16 retains the bounded fixed ASK-frame result through the separate E4 path. In the new direct low-IF comparison, Board A RX 0.1.16 measured 7.70× minimum active/max-source-off complex-I/Q RMS at D=15 across the short-window screen; no frame decoded and the tone was not independently classified. The peer response is not a calibrated transmitter or receiver measurement. RF power, carrier accuracy, spectrum, EIRP and compliance remain NOT-RUN.
+**Current disposition (2026-12-01 13:33 UTC):** Board B's bounded TX 0.1.21 source completed eight explicitly started 30 ms windows for the matched A/C screen. All source-state/stop gates passed; Board B was restored to its exact TX 0.1.18 application image, and all A/B/C radios ended off. Both receivers passed the fixed q screen, which establishes only relative code-domain response under the frozen settings. No absolute RF output, carrier accuracy, spectrum, EIRP or compliance result follows. See the [TX022 result](../research/tx022-matched-receivers-results-20261201.md).
+
+**Historical TX 0.1.16 disposition (2026-11-29 16:14 UTC):** Board B TX 0.1.16 retains the bounded fixed ASK-frame result through the separate E4 path. In the direct low-IF comparison, Board A RX 0.1.16 measured 7.70× minimum active/max-source-off complex-I/Q RMS at D=15 across the short-window screen; no frame decoded and the tone was not independently classified. The peer response is not a calibrated transmitter or receiver measurement. RF power, carrier accuracy, spectrum, EIRP and compliance remain NOT-RUN.
 **Runs:** 2026-11-28 06:24–2026-11-29 16:14 UTC
 **Source specimens:** `sdr8266-tx-toneburst` 0.1.0–0.1.1 and `sdr8266-tx-fixed-2412` 0.1.2–0.1.16, Board B
 **Receiver specimens:** `sdr8266-rx-iqest` 0.1.1–0.1.16, Boards A and B

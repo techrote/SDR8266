@@ -1,66 +1,62 @@
-# Active continuation — SDR8266 — updated 2026-12-01 13:12 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 13:33 UTC
 
-## Current continuation — TX022 matched-receiver implementation
+## Current continuation — TX022 matched A/C completed
 
-Physical scope is Boards A/B/C only; all are ESP8266. The latest
-status-only identity preflight at 12:12:38 UTC mapped A/COM21 to RAWBURST
-0.1.3 (80 MHz / 115200), B/COM24 to TX 0.1.18 (stopped), and C/COM12 to
-RAWBURST 0.1.5 (160 MHz / 460800). All three radio-off checks passed. The
-[receipt](../evidence/physical/tx022-matched-receivers-20261201/preflight-20261201T1213Z/collection.json)
-is historical for identity/state only; no device was operated after it, and a
-new preflight is mandatory before plan freeze. S3 and Pico/ESP8285 devices
-remain outside scope; the Pico cable is free.
+Physical scope remains Boards A/B/C only; all are ESP8266. The TX022 source
+revision was `248645645a1e62e79554c26d3d83e7a4392c15c4`; all six hosted push/PR
+workflows passed before the run. Fresh fingerprint mapping and status-only
+preflight passed at 13:17:52 UTC. The 24-capture plan froze 27.7 seconds later
+with seed `1C0D9C4D483F6CBE` and SHA-256
+`F39319F88AA351F6CED395411E9E63D987A46CF7601AE15B5F76C4F29FC380B0`.
 
-Local commits `db7fce1`, `bbfc8d0`, and `061344c` now add the 12:12 status
-receipt, 1 ms audio replay floor, and TX022 matched A/C implementation to
-`campaign/initial-implementation`. TX022's design specifies 24 captures, eight
-operator-started 30 ms windows, A/C separate q dispositions, and exact A/B/C
-image restoration. Its paired board comparison is supplemental. Hosted checks
-have not yet qualified this head.
+The physical run completed 24/24 rows with no retry or failed sequence.
+Installation, acquisition integrity, source-state validation, exact A/B/C
+application-image readback and final all-board radio-off gates passed. Board B
+provided eight operator-started 30 ms windows at channel 1; total commanded TX
+was capped at 240 ms. Board A and C independently passed the fixed q=0.16
+screen: every active row exceeded threshold and every source-off/ARM-only
+control was at or below it. The 12 paired A/C condition classifications agreed
+with no mismatch. ARM-only remains PHY-prepared gate-off, not verified RF-off;
+sample clock, carrier, absolute RF output and spectrum are uncalibrated.
+Methods and raw evidence are in the
+[dated TX022 result](tx022-matched-receivers-results-20261201.md).
 
-The completed TX021 Board C q=0.16 batch is documented in the
-[dated result](tx021-source-state-results-20261201.md). All six hosted checks
-passed before its physical run, raw evidence and exact restore receipts are
-preserved, issue #1 and Draft/HOLD PR #16 were updated, and no merge occurred.
-The original float32 analysis failure remains preserved alongside the
-post-run float64 correction. ARM-only remains PHY-prepared gate-off, not a
-verified RF-off sham; sample clock, RF magnitude/frequency, and generic I/Q
-meaning remain uncalibrated.
+The frozen standalone verifier first failed with
+`AttributeError: module 'analyze_tx021_source_attribution' has no attribute '_validate_campaign_binding'`.
+The TX021 row helpers are in pinned `python/sdr8266/tx021analysis.py`, not that
+CLI module. The frozen plan and verifier source text were left unchanged; the
+plan's implementation hashes normalize line endings, which the supplemental
+context receipt records alongside raw worktree-byte hashes. The
+[postrun compatibility driver](../tools/verify_tx022_matched_receivers_postrun.py)
+binds the two helpers in memory and verifies all 24 rows with an independent
+standard-library RAW32 hash/CRC/q reference; source-state, binding, identity
+and restoration validators are shared with pinned TX021 code. The
+[context receipt](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/verification-context.json)
+records both the original error and recovery hashes.
 
-TX022 asks whether the unchanged q=0.16 detector transfers to A and reproduces
-on C under the same TX 0.1.21 source and identical RAWBURST 0.1.9 settings. The
-24-capture design, four-round schedule, fixed detector and prior-art boundary
-are in the [design](tx022-matched-receivers-design-20261201.md) and
-[metastudy](tx022-prior-art-metastudy-20261201.md). The tools bind six
-target/restore images, all source hashes, identities and 240 ms maximum
-commanded TX; paired A/C comparison is supplemental. Plan state is
-**NOT-FROZEN / NOT-RUN**.
+Final board state: A RAWBURST 0.1.3 at 80 MHz / 115200, B TX 0.1.18 stopped,
+C RAWBURST 0.1.5 at 160 MHz / 460800; all radio-off. COM21/24/12 are current
+locators resolved from stored fingerprints. COM28 was unmatched and left
+unopened. No S3 or Pico/ESP8285 device was accessed; its USB cable is free.
+PR #16 remains Draft/HOLD, unmerged. Updating issue #1 and PR #16 with the
+completed batch is pending this closeout commit and hosted qualification.
 
-Two code reviews found and closed a same-plan concurrent-run race with a
-persistent exclusive claim written before device operations. Added tests cover
-a blocked first runner and a 12-caller atomic-claim race. The verifier checks
-both receiver and campaign gate labels; its independent scope is RAW32
-hash/CRC/q, while source-state and restoration semantics reuse pinned TX021
-validators. Combined q disposition follows the independent A/C outcomes and
-does not use the supplemental comparison as a gate. The audio replay minimum
-is now configurable down to 1 ms, with sub-millisecond captures still rejected.
-Twenty-two focused campaign/TX022 tests pass. The full local suite passes
-**928 tests in 68.2 seconds**; compileall and `git diff --check` pass. Hosted
-checks have not yet qualified TX022.
+Closeout verification passes: **929 unittest tests in 69.0 seconds**,
+`compileall`, and `git diff --check`. The compatibility bridge has its focused
+unit test and a live-corpus integration PASS over all 24 captures.
 
 ## Next executable action
 
-Push the updated campaign branch and wait for all six hosted workflows. Then
-reidentify A/B/C by fingerprints, collect a fresh status-only off preflight,
-freeze and independently rebuild TX022 within
-the 30-minute install window, and run the 24-row schedule once with explicit
-operator opt-in. Stop at the first failed row; restore every attempted target
-to its exact pinned application image and verify all A/B/C radios off. Analyze
-and independently verify each receiver separately, preserve any failures,
-then update issue #1 and Draft/HOLD PR #16. Do not merge.
+Finish and qualify the TX022 result/compatibility closeout, then update issue
+#1 and Draft/HOLD PR #16. The next R&D batch is offline fixed-window
+32/64/128/256-word reanalysis of retained TX021 RAW32 captures; use that to
+select a sparse snapshot size before building a compile-only 31×64-word
+RAWBURST bank for the 3.1-second TX 0.1.21 long-code pilot. Keep q=0.16
+confined to its original 2,048-word record and qualify SRAM/map/guard placement
+before adding runtime capture or any physical pattern experiment.
 
-The earlier 11:20 pre-run continuation and 09:30 historical summary below are
-retained for audit history, not as active work queues.
+Earlier timestamped sections below are retained evidence/history, not active
+work queues.
 
 ## Objective and current outcome
 

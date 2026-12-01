@@ -30,7 +30,42 @@ and [restoration](../evidence/physical/tx021-source-state-20261201/run-20261201T
 ARM-only is PHY-prepared gate-off, not verified RF-off. No RF calibration,
 absolute output or generic complex-I/Q claim follows.
 
-## TX022 matched A/C screen — implementation review, physical run NOT-RUN
+## TX022 matched A/C screen — completed 2026-12-01
+
+The frozen 24-capture matched A/C experiment passed the fixed q=0.16 screen on
+each receiver: four bounded-active rows above threshold and all eight controls
+at or below threshold per board. Acquisition integrity, source-state checks,
+installation, exact A/B/C application-image readback, and final radio-off
+checks passed. The 12 paired A/C condition classifications agreed with no
+mismatches. Eight 30 ms channel-1 source windows were operator-started (240 ms
+maximum commanded active time). ARM-only is PHY-prepared gate-off, not verified
+RF-off; sample clock and absolute RF interpretation remain uncalibrated.
+
+The frozen standalone independent verifier first failed because it looked up
+TX021 row helpers on the wrong module. The plan and pinned verifier source text
+stayed unchanged; plan source hashes normalize line endings. A postrun
+compatibility driver binds the helpers from `python/sdr8266/tx021analysis.py`
+in memory and then runs the unchanged
+verifier. The [context receipt](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/verification-context.json)
+preserves the original `AttributeError` and hashes. The supplemental
+standard-library RAW32 hash/CRC/q check passes all 24 captures; source-state,
+identity, campaign-binding and restoration checks reuse pinned TX021
+validators. See the [dated result](../research/tx022-matched-receivers-results-20261201.md),
+[plan](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/preregistration.json),
+[run order](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/run-order.json),
+[restoration](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/restoration.json),
+[analysis](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/analysis.json),
+and [independent verification](../evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/independent-verification.json).
+
+The postrun bridge adds one focused unit test. The full local suite passes
+**929 tests in 69.0 seconds**; `compileall` and `git diff --check` pass.
+
+The next acquisition direction is offline fixed-window reanalysis of existing
+TX021 captures, followed by a compile-only sparse RAWBURST bank for the 3.1 s
+31-chip TX long-code pilot. The original q threshold is not qualified for
+shorter windows.
+
+## TX022 matched A/C screen — implementation review and earlier preflight (superseded)
 
 TX022 carries the fixed q=0.16 screen from the completed Board C result to a
 prospective Board A receiver and same-session Board C replication. Its
