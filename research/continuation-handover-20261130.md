@@ -727,3 +727,31 @@ was accessed. Next: commit/push and hosted-qualify the probe correction; freeze
 a separate plan against this fresh preflight and its new implementation
 hashes; commit/qualify it; then run a distinct install/run/restore attempt.
 Never reuse or modify Attempt 1 receipts.
+
+## Active continuation — Attempt 2 plan frozen — 2026-12-01 02:03 UTC
+
+The corrected probe regression is committed and pushed through `959a9b9`.
+An independent read-only audit found no blocker: each negative PREPARE follows
+`INIT 1 0` and centered channel-1 RX-idle status, each invalid GO is followed
+by verified radio-off, the second PREPARE is reinitialized, and no valid GO or
+source-port access exists in the probe. Local full suite passes 713 tests;
+compileall and diff checks pass. Hosted qualification for the current head is
+still queued.
+
+Attempt 2 is frozen separately at
+[`attempt-02/preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/preregistration.json),
+SHA-256 `CF2A394076BD1A0DAC8040F2075BBC025C035102B8E8BD3F7CE23349C08A9CBA`.
+It binds the new host implementation to the 01:55 UTC restored-device
+preflight (SHA-256
+`85BC74742C2F839BD2CA66EB4A46B5C4629D2F61B119DA273E85655CD34BB69E`). Offline
+installer and runner validation pass for the 16-row schedule, identities and
+source hashes. The fixed analysis, thresholds and stop criteria exactly match
+the original plan. The original Attempt 1 plan and failed run remain immutable.
+
+Next: commit the new plan and procedure update, let the current relevant hosted
+qualification complete, then qualify the plan commit before using the installer
+on A/C. Run Attempt 2 once; always restore exact A/C app images and verify
+all-board safe-off. Board states after Attempt 1 are A/COM21 rawburst 0.1.3,
+B/COM24 TX 0.1.18, C/COM12 rawburst 0.1.5, centered/stopped and radio-off.
+COM28 was left unopened. Pico/ESP8285 and S3 devices remain untouched/out of
+scope.

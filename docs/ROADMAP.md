@@ -34,12 +34,20 @@ Source inspection identified the setup error: the wrong-nonce/expiry probe
 sent PREPARE while the receiver was off, but firmware requires a preceding
 `INIT`. The corrected probe initializes and verifies channel-1 RX-idle before
 each PREPARE and reinitializes after the first fail-closed rejection. Local
-qualification passes 713 tests, compileall and diff checks. The fix is awaiting
-commit and hosted qualification; it has not yet been exercised on hardware.
-A fresh 01:55 UTC status-only preflight reidentified A/COM21, B/COM24 and
-C/COM12 and passed all centered/stopped radio-off checks. COM28 remained
-unassigned and unopened. S3s are out of scope; the Pico/ESP8285 remains unused.
-No RF calibration or generic I/Q claim follows from this preflight failure or
+qualification passes 713 tests, compileall and diff checks. The fix and its
+regression test are committed in `04a2791` and `959a9b9`. A new separate plan
+is frozen **NOT-RUN** at
+[`attempt-02/preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/preregistration.json),
+SHA-256 `CF2A394076BD1A0DAC8040F2075BBC025C035102B8E8BD3F7CE23349C08A9CBA`.
+It binds to the fresh 01:55 UTC preflight; metric, thresholds and stop criteria
+are byte-for-byte unchanged. Offline identity, hash and schedule validation
+passes. Hosted qualification is queued for the current head. The corrected
+probe has not yet been physically exercised.
+
+The 01:55 UTC status-only preflight reidentified A/COM21, B/COM24 and C/COM12
+and passed all centered/stopped radio-off checks. COM28 remained unassigned
+and unopened. S3s are out of scope; the Pico/ESP8285 remains unused. No RF
+calibration or generic I/Q claim follows from Attempt 1's protocol failure or
 from the unchanged scientific plan.
 
 ## Resumed ESP8266 continuation — 2026-11-30

@@ -65,11 +65,12 @@ fails, and only analyzes/verifies a complete successful run:
 ```powershell
 $Py = '.\.venv\Scripts\python.exe'
 $Batch = 'evidence/physical/rawburst-0.1.9-ready-go-20261201'
-$Plan = Join-Path $Batch 'preregistration.json'
-$Install = Join-Path $Batch 'installation.json'
-$RunDir = Join-Path $Batch 'run'
+$Attempt = Join-Path $Batch 'attempt-02'
+$Plan = Join-Path $Attempt 'preregistration.json'
+$Install = Join-Path $Attempt 'installation.json'
+$RunDir = Join-Path $Attempt 'run'
 $RunOrder = Join-Path $RunDir 'run-order.json'
-$Restore = Join-Path $Batch 'restoration.json'
+$Restore = Join-Path $Attempt 'restoration.json'
 
 & $Py tools/install_rawburst019_prepare_go_receivers.py `
   --preregistration $Plan --output $Install

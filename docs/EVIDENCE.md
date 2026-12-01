@@ -1201,7 +1201,13 @@ added regression test. A fresh 01:55 UTC status-only check passed the restored
 A/B/C profiles and safe-off state; COM28 was enumerated but not opened. The
 updated [batch report](../research/rawburst019-ready-go-20261201.md) records
 source diagnosis, hashes and next steps. The correction passes 713 local
-unittest tests, compileall and diff checks and is awaiting hosted qualification.
+unittest tests, compileall and diff checks. Commits `04a2791` and `959a9b9`
+contain the code, evidence and stricter transition-order test. The separate
+Attempt 2 [plan](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/preregistration.json)
+is **NOT-RUN**, SHA-256 `CF2A394076BD1A0DAC8040F2075BBC025C035102B8E8BD3F7CE23349C08A9CBA`;
+its 16 rows and unchanged metric/stop rules pass offline install/runner
+validation. Hosted checks for the current head are queued. Attempt 2 has not
+been installed or run.
 
 The registered endpoint is a dimensionless mean-removed signed-lower20
 code-norm RMS ratio, with separate acquisition, source-command and scientific

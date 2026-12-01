@@ -62,12 +62,23 @@ off before the expired-token probe. The regression test asserts both INIT to
 PREPARE transitions, zero valid GO requests, and final radio-off state.
 
 The targeted protocol module passes 17 tests, the complete local suite passes
-713 tests, Python compileall passes, and `git diff --check` passes. The frozen
-scientific schedule and metric are unchanged. The corrected code has not yet
-been physically exercised. Next: commit and pass hosted qualification, freeze
-a separate plan from the fresh preflight using a distinct filename, validate
-it offline, qualify that plan commit, then install/run/restore as a new attempt.
-Never reuse or alter Attempt 1's plan or evidence.
+713 tests, Python compileall passes, and `git diff --check` passes. The
+corrected implementation and Attempt 1 evidence are committed as `04a2791`,
+with the stricter transition-order regression in `959a9b9`. Hosted jobs for
+the current head are queued; no physical use of the correction has occurred.
+
+A distinct Attempt 2 plan is now frozen at
+[`attempt-02/preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/preregistration.json),
+SHA-256 `CF2A394076BD1A0DAC8040F2075BBC025C035102B8E8BD3F7CE23349C08A9CBA`.
+It binds the new probe implementation to the 01:55 UTC post-restoration
+preflight, SHA-256
+`85BC74742C2F839BD2CA66EB4A46B5C4629D2F61B119DA273E85655CD34BB69E`. Offline
+install and runner validation pass for all 16 schedule rows and three device
+identities. The fixed analysis rules and stop criteria compare byte-for-byte
+equal to Attempt 1; only preflight and implementation hashes differ. The plan
+is **NOT-RUN**. Commit and hosted-qualify this replacement plan before the
+separate Attempt 2 install/run/restore transaction. Never reuse or alter
+Attempt 1's plan or evidence.
 
 Neither a successful READY/GO protocol nor a code-domain association calibrates
 RF output, ADC voltage, sample rate, absolute carrier frequency, exact RF/sample

@@ -1315,12 +1315,18 @@ The host safety probe now explicitly initializes and verifies centered
 channel-1 RX-idle before both negative PREPAREs, with a second INIT after the
 wrong-token path turns the radio off. Its test verifies the INIT/PREPARE order,
 two invalid GO attempts, zero valid GO and final off state. Local verification
-passes 713 tests, compileall and `git diff --check`; hosted qualification of
-this correction and a separately frozen replacement plan are pending. A fresh
-01:55 UTC status-only check reidentified all three ESP8266 devices at their
-original profiles, radio-off. COM28 was left unopened. The experiment remains
-**NOT-RUN scientifically**: there is no capture or source-state result, and no
-claim about RF calibration, sample rate, exact overlap or generic I/Q follows.
+passes 713 tests, compileall and `git diff --check`. Commits `04a2791` and
+`959a9b9` contain the corrected probe and evidence. Hosted checks for the
+current head are queued. A separate Attempt 2
+[preregistration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/preregistration.json),
+SHA-256 `CF2A394076BD1A0DAC8040F2075BBC025C035102B8E8BD3F7CE23349C08A9CBA`,
+passes offline installation and schedule validation. Its metric, thresholds
+and stop rules match Attempt 1 exactly. It remains **NOT-RUN** pending hosted
+qualification. A fresh 01:55 UTC status-only check reidentified all three
+ESP8266 devices at their original profiles, radio-off. COM28 was left
+unopened. The experiment remains **NOT-RUN scientifically**: there is no
+capture or source-state result, and no claim about RF calibration, sample rate,
+exact overlap or generic I/Q follows.
 
 See the [batch record](../research/rawburst019-ready-go-20261201.md),
 [installation](../evidence/physical/rawburst-0.1.9-ready-go-20261201/installation.json),
