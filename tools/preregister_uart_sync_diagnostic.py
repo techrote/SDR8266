@@ -71,6 +71,13 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
+def _sha256_text(path: Path) -> str:
+    """Hash UTF-8 text with platform line endings normalized to LF."""
+    with path.open("r", encoding="utf-8", newline=None) as handle:
+        content = handle.read()
+    return hashlib.sha256(content.encode("utf-8")).hexdigest().upper()
+
+
 def _repo_path(value: str | Path, label: str) -> Path:
     candidate = Path(value)
     candidate = (ROOT / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
@@ -210,8 +217,8 @@ def _validated_target(receipt_path_value: str, baud: int) -> dict[str, Any]:
     expected_platformio = "specimens/uart-sync-diagnostic-0.1.0/platformio.ini"
     if (receipt.get("source_file") != expected_source or
             receipt.get("platformio_file") != expected_platformio or
-            receipt.get("source_sha256") != _sha256(_repo_path(expected_source, "diagnostic source")) or
-            receipt.get("platformio_sha256") != _sha256(_repo_path(expected_platformio, "diagnostic PlatformIO config")) or
+            receipt.get("source_sha256") != _sha256_text(_repo_path(expected_source, "diagnostic source")) or
+            receipt.get("platformio_sha256") != _sha256_text(_repo_path(expected_platformio, "diagnostic PlatformIO config")) or
             receipt.get("environment") != f"uart_sync_diag_0_1_0_{baud}"):
         raise ValueError(f"{baud} baud receipt does not bind its exact source, config, and environment")
     expected_image_file = f"sdr8266-uart-sync-diagnostic-0.1.0-{baud}.bin"
@@ -293,7 +300,7 @@ def create_plan(preflight_dir: Path, output: Path, seed: int | None = None) -> d
         path = _repo_path(relative, "implementation source")
         if not path.is_file():
             raise FileNotFoundError(f"required implementation source does not exist: {relative}")
-        source_hashes[relative] = _sha256(path)
+        source_hashes[relative] = _sha256_text(path)
     plan = {
         "schema": method.PLAN_SCHEMA,
         "result": "NOT-RUN",

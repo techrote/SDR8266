@@ -140,9 +140,10 @@ This is motivated by, but not proven by, the prior COM12 source-off payload
 comparison: median end-to-end delivery was approximately 71.929 kbit/s at
 115200 and 175.797 kbit/s at 460800 (2.444×). That measurement includes the
 finite host/capture path and does not calibrate RF sample rate or clock-map
-uncertainty. The software suite passes **1,103 tests in 99.959 s**, with 18/18
-focused preregistration, analysis and runner tests. Both target images remain
-bound to their validated build receipts. Physical
+uncertainty. Before the cross-platform hash correction, commit `4f13699` passed
+**1,103 local tests in 99.959 s**, with 18/18 focused preregistration,
+analysis and runner tests. Both target images remain bound to their validated
+build receipts. Physical
 execution is **NOT-RUN** until the branch passes exact-head hosted qualification
 and the board identities/profiles/radio-off states are freshly checked.
 
@@ -177,3 +178,17 @@ serialized CPU/flash/build settings plus source, configuration and environment
 identity, with regression tests for both valid receipts and mismatched fields.
 This correction still requires local full-suite and exact-head hosted
 qualification, followed by a new status-only preflight before freezing a plan.
+
+## Hosted Windows hash failure — 2026-12-01 22:56 UTC
+
+Commit `4f13699` passed its ESP8266 firmware build but the hosted Windows host
+job failed three tests in 1,103. The target build receipts and Git blobs agree;
+the source/config SHA check failed after Windows converted unannotated LF text
+files to CRLF. An independent read-only audit confirmed the local Git
+`core.autocrlf` setting and reproduced both raw-hash changes. The
+[machine receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
+preserves the runs and exact error. The current source fix hashes UTF-8 text
+after universal-newline normalization in the builder and executor, with an
+LF/CRLF regression test. Nineteen focused tests and the 1,104-test full local
+suite pass (113.093 s). No device was accessed or flashed and no RF activity
+occurred for this CI repair.

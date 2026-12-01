@@ -1,12 +1,14 @@
-# Active continuation — SDR8266 — updated 2026-12-01 22:50 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 23:03 UTC
 
 ## Current implementation batch — UART SYNC diagnostic (built; physical NOT-RUN)
 
 The radio-free serial diagnostic firmware, balanced schedule, executor,
 restoration path and independent analyzer are implemented. Target builds for
-115200 and 460800 baud passed; the full repository suite passed **1,103 tests**
-in 99.959 s. The focused preregistration, analysis and runner tests pass 18/18.
-No board has been flashed for this diagnostic.
+115200 and 460800 baud passed. After fixing Windows line-ending-sensitive
+receipt hashes, the full repository suite passes **1,104 tests in 113.093 s**;
+focused preregistration, analysis and runner tests pass 19/19. The repair is
+not yet committed or hosted-qualified. No board has been flashed for this
+diagnostic.
 
 The fixed schedule contains 54 board/baud/length/block cells and 324
 `SYNC` exchanges. Three blocks randomize 9/41/73-byte responses within each
@@ -32,16 +34,24 @@ because the preregistration consumer expected
 integer `cpu_hz=80000000`, while the passing build receipt records
 `"cpu_hz":"80000000L"`. Exact error and mechanism are in the
 [freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json).
-The validator now checks exact CPU/flash settings, source/config/environment
+The preregistration checks exact CPU/flash settings, source/config/environment
 bindings, deterministic image paths and duplicate receipt metadata; the live
 runner reapplies the complete receipt check against the frozen artifact record.
-Eighteen focused preregistration, analysis and runner tests pass. No diagnostic
-image was flashed, no capture started and no RF stimulus occurred. This
-correction still needs its own commit and exact-head hosted qualification,
-followed by another fresh preflight, freeze and run. The runner restores exact
-original application images and verifies fresh original-profile radio-off
-state, including a postflight collection. The Pico remains unused and its
-cable is free; no S3 endpoint is in scope.
+Commit `4f13699` pushed successfully, but its hosted Windows host job failed
+three test errors in 1,103 tests; the ESP8266 firmware build passed. The exact
+[failure receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
+links both push and PR runs. The independent audit confirmed that Windows
+`core.autocrlf` converted the unannotated C++/PlatformIO files from LF to CRLF,
+changing their raw hashes. The Git blobs and build receipts agree. The
+uncommitted correction normalizes UTF-8 text hashes to LF in the builder,
+preregistration and runner; 19 focused preregistration, analysis and runner
+tests pass, including simulated LF/CRLF inputs. The full local suite passes
+1,104/1,104. No diagnostic image was flashed, no capture started and no RF
+stimulus occurred. Commit/push and require new
+exact-head checks before another fresh preflight, freeze and run. The runner
+restores exact original application images and verifies fresh original-profile
+radio-off state, including a postflight collection. The Pico remains unused
+and its cable is free; no S3 endpoint is in scope.
 
 The saved source-off BANK32 bank was independently reanalyzed with the fixed
 whole-bank TX021 metric: `q=0.01070014355197763`, below 0.16, with an explicit

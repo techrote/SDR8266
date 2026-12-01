@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from preregister_uart_sync_diagnostic import (  # noqa: E402
     IMPLEMENTATION_FILES, RESTORE_ARTIFACTS, _relative, _repo_path, _read_json,
-    _validated_target,
+    _sha256_text, _validated_target,
 )
 from sdr8266 import uart_sync_diagnostic as method  # noqa: E402
 from sdr8266.rawburst_capture import emergency_rawburst_off, identify_rawburst_port  # noqa: E402
@@ -337,7 +337,7 @@ def _check_plan(plan_path: Path, *, live: bool) -> tuple[dict[str, Any], str]:
             raise ValueError("plan implementation hash list differs from the frozen executor source set")
         for relative, expected in implementation.items():
             source = _repo_path(relative, "implementation source")
-            if not source.is_file() or _sha256(source) != expected:
+            if not source.is_file() or _sha256_text(source) != expected:
                 raise ValueError(f"frozen implementation source changed: {relative}")
 
     if live:

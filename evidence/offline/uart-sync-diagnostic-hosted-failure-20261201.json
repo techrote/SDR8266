@@ -1,0 +1,46 @@
+{
+  "schema": "sdr8266-uart-sync-hosted-validation-failure/1",
+  "claim_class": "NATIVE-EXECUTED",
+  "result": "FAIL",
+  "observed_utc": "2026-12-01T22:56:09Z",
+  "commit": "4f13699a95bcf5173b5a70ce9fb33f08efef1d77",
+  "workflow": {
+    "event": "push",
+    "run_id": 46764092404,
+    "job_id": 143060036228,
+    "job_name": "host-windows",
+    "url": "https://github.com/techrote/SDR8266/actions/runs/46764092404/job/143060036228",
+    "python": "3.12.10",
+    "tests_run": 1103,
+    "duration_seconds": 93.675,
+    "errors": 3
+  },
+  "reproduced_on_pr": {
+    "event": "pull_request",
+    "run_id": 46764106104,
+    "job_id": 143060084644,
+    "job_name": "host-windows",
+    "result": "FAIL",
+    "same_failed_cases": true
+  },
+  "exact_error": "ValueError: 115200 baud receipt does not bind its exact source, config, and environment",
+  "failed_cases": [
+    "tests.test_preregister_uart_sync_diagnostic.UartSyncDiagnosticPreregistrationTests.test_both_target_receipts_bind_exact_compile_profiles (baud=115200)",
+    "tests.test_preregister_uart_sync_diagnostic.UartSyncDiagnosticPreregistrationTests.test_both_target_receipts_bind_exact_compile_profiles (baud=460800)",
+    "tests.test_uart_sync_diagnostic_runner.UartSyncDiagnosticRunnerTests.test_live_target_recheck_rejects_frozen_artifact_tampering"
+  ],
+  "source_location": "tools/preregister_uart_sync_diagnostic.py:216",
+  "mechanism": {
+    "observed": "Both target receipts pass locally. Their source/config paths and environment values match. The Git blobs hash to the committed source/config receipt hashes, while simulating the Windows CRLF working-tree conversion changes both raw hashes.",
+    "root_cause": "The hosted Windows checkout converts the unannotated tracked C++ and PlatformIO text files from LF to CRLF. Raw-byte SHA-256 values therefore differ from the build receipts. An independent read-only audit confirmed the repository Git blobs, receipt values, local core.autocrlf setting, and CRLF simulation.",
+    "repair": "Normalize UTF-8 source/config and implementation-closure text to LF before hashing in both the builder and executor. Add an LF/CRLF fixture test for both implementations."
+  },
+  "firmware_build_job": "PASS",
+  "physical_activity": {
+    "ports_opened": false,
+    "firmware_flashed": false,
+    "capture_started": false,
+    "rf_stimulus_used": false
+  },
+  "next_action": "Run local full and focused tests, commit the line-ending-stable source hash fix, and require exact-head hosted qualification before a new status-only board preflight."
+}

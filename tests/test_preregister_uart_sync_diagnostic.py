@@ -10,6 +10,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import build_uart_sync_diagnostic as builder  # noqa: E402
 import preregister_uart_sync_diagnostic as prereg  # noqa: E402
 
 
@@ -20,10 +21,21 @@ class UartSyncDiagnosticPreregistrationTests(unittest.TestCase):
                 target = prereg._validated_target(receipt_path, baud)
                 self.assertEqual(target["baud"], baud)
                 self.assertEqual(target["serial_format"], "8N1")
-                self.assertEqual(target["source_sha256"], prereg._sha256(
+                self.assertEqual(target["source_sha256"], prereg._sha256_text(
                     prereg.ROOT / "specimens/uart-sync-diagnostic-0.1.0/src/main.cpp"))
-                self.assertEqual(target["platformio_sha256"], prereg._sha256(
+                self.assertEqual(target["platformio_sha256"], prereg._sha256_text(
                     prereg.ROOT / "specimens/uart-sync-diagnostic-0.1.0/platformio.ini"))
+
+    def test_source_hash_ignores_checkout_line_endings(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / "tests") as directory:
+            root = Path(directory)
+            lf_path = root / "lf.cpp"
+            crlf_path = root / "crlf.cpp"
+            lf_path.write_bytes(b"one\ntwo\n")
+            crlf_path.write_bytes(b"one\r\ntwo\r\n")
+            self.assertEqual(prereg._sha256_text(lf_path), prereg._sha256_text(crlf_path))
+            self.assertEqual(builder.sha256_text(lf_path), builder.sha256_text(crlf_path))
+            self.assertEqual(prereg._sha256_text(lf_path), builder.sha256_text(lf_path))
 
     def test_target_receipt_rejects_wrong_cpu_setting_type_or_value(self) -> None:
         source = prereg._read_json(

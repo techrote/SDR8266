@@ -29,6 +29,13 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
+def sha256_text(path: Path) -> str:
+    """Hash UTF-8 text with platform line endings normalized to LF."""
+    with path.open("r", encoding="utf-8", newline=None) as handle:
+        content = handle.read()
+    return hashlib.sha256(content.encode("utf-8")).hexdigest().upper()
+
+
 def build(artifact_dir: Path, receipt_dir: Path) -> list[dict[str, object]]:
     artifact_dir.mkdir(parents=True, exist_ok=True)
     receipt_dir.mkdir(parents=True, exist_ok=True)
@@ -54,9 +61,9 @@ def build(artifact_dir: Path, receipt_dir: Path) -> list[dict[str, object]]:
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "execution_scope": "Built and ESP8266 image-validated; not flashed or run on hardware",
             "source_file": SOURCE.relative_to(ROOT).as_posix(),
-            "source_sha256": sha256(SOURCE),
+            "source_sha256": sha256_text(SOURCE),
             "platformio_file": CONFIG.relative_to(ROOT).as_posix(),
-            "platformio_sha256": sha256(CONFIG),
+            "platformio_sha256": sha256_text(CONFIG),
             "environment": environment,
             "artifact_file": artifact.name,
             "artifact_path": artifact.relative_to(ROOT).as_posix(),

@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active implementation — UART SYNC transport diagnostic — 2026-12-01 22:50 UTC
+## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:03 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
 runner, exact-image restoration/recovery path, and independent analyzer are
@@ -64,20 +64,25 @@ restoration. The sparse-bank q transfer screen remains the default
 timing-independent successor, and the known 115200 timing path should not be
 repeated unchanged.
 
-Verification: **1,103 unittest tests passed in 99.959 s**; focused
-preregistration, analysis and runner tests passed 18/18. Both target images
-remain bound to their validated receipts. No diagnostic firmware has been
-flashed. See the [active continuation](../research/active-continuation-20261130.md),
+Verification after the line-ending repair: **1,104 unittest tests passed in
+113.093 s**; focused preregistration, analysis and runner tests passed 19/19.
+Both target images remain bound to their validated receipts. No diagnostic
+firmware has been flashed. See the [active continuation](../research/active-continuation-20261130.md),
 [pulse-envelope run report](../research/raw32-pulse-envelope-run-20261201.md),
 and [derived bank-q receipt](../evidence/derived/raw32-pulse-envelope-bank-q-recheck-20261201.json).
-The preregistration correction now checks exact serialized CPU/flash settings,
+The preregistration correction checks exact serialized CPU/flash settings,
 source/config/environment, deterministic target paths and duplicate receipt
-metadata; the live runner revalidates the full artifact binding. The exact
-freeze failure and focused tests are linked in the active continuation and
-pulse-envelope report. Next: compile/help/diff checks, commit and push this
-correction, wait for exact-head CI, run a fresh A/B/C status-only preflight,
-then freeze and run the no-RF diagnostic. Update issue #1 and Draft/HOLD PR #16
-after the evidence-bearing physical result. No merge.
+metadata; the live runner revalidates the full artifact binding. Commit
+`4f13699` passed its ESP8266 firmware build but the hosted Windows suite found
+three errors: raw source/config SHA checks were sensitive to Windows CRLF
+checkout conversion. The exact failure and confirmed mechanism are in the
+[machine receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json).
+The uncommitted repair canonicalizes text hashes to LF across the builder,
+preregistration and runner; its 19 focused tests and 1,104-test full local suite
+pass. Next: commit/push the repair, wait for exact-head
+CI, reidentify A/B/C with a fresh status-only preflight, then freeze and run the
+no-RF diagnostic. Update issue #1 and Draft/HOLD PR #16 after the evidence-
+bearing physical result. No merge.
 
 ## Closed row-timed attempt — 2026-12-01 21:34 UTC (historical)
 

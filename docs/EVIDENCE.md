@@ -38,11 +38,13 @@ serial-port access because the preregistration validator expected integer
 `cpu_hz=80000000`, while the build receipt stores the PlatformIO literal
 `"80000000L"`. The exact error, attempt head and preflight digest are preserved
 in the [freeze-attempt receipt](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2236Z/plan-freeze-attempt.json).
-The validator fix checks exact CPU/flash settings, source/config/environment,
-deterministic image paths and duplicate build metadata; the live runner repeats
-the full artifact check against its frozen record. The regression suite and
-full local suite pass 18/18 focused and 1,103 total tests; exact-head CI and a
-new status-only preflight are still required before physical execution.
+Commit `4f13699` passed the firmware build but its hosted Windows test job
+failed three tests at the source/config hash check because checkout line endings
+changed the raw text hashes. The [failure receipt](../evidence/offline/uart-sync-diagnostic-hosted-failure-20261201.json)
+records the exact run and confirmed mechanism. The uncommitted repair uses LF-
+normalized UTF-8 hashes in builder, preregistration and runner; 19 focused
+tests and the 1,104-test full local suite pass. Exact-head CI and a new
+status-only preflight are still required before physical execution.
 
 ## UART SYNC diagnostic — **TARGET-BUILD / PHYSICAL NOT-RUN** — 2026-12-01
 
@@ -56,7 +58,7 @@ flashed. The expected 8N1 response slopes, ±20% tolerance, and per-board and
 combined software-clock budgets are fixed in the
 [active continuation](../research/active-continuation-20261130.md). Its
 diagnostic-image clock maps do not qualify another firmware session after a
-reset. The full local suite passes 1,103 tests; both target builds and focused
+reset. The full local suite passes 1,104 tests; both target builds and focused
 diagnostic, receipt-provenance and runner tests pass. Physical execution awaits
 exact-head hosted qualification and fresh board identity/status preflight.
 
