@@ -22,7 +22,7 @@ jobs:
       - name: Compile and test PREPARE-GO host protocol
         run: |
           python -m compileall -q python tools tests
-          python -m unittest tests.test_rawburst019 tests.test_rawburst019_analysis tests.test_rawburst019_restoration tests.test_rawburst019_verifier tests.test_rawburst019_workflows tests.test_rawburst_capture tests.test_rawburst_replay -v
+          python -m unittest tests.test_rawburst019 tests.test_rawburst019_analysis tests.test_rawburst019_build_receipt tests.test_rawburst019_restoration tests.test_rawburst019_verifier tests.test_rawburst019_workflows tests.test_rawburst_capture tests.test_rawburst_replay -v
 
   firmware-esp8266:
     runs-on: ubuntu-24.04

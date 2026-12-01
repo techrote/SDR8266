@@ -43,9 +43,24 @@ def _run(command: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def _tool(name: str) -> str:
-    candidates = [shutil.which(name),
-                  str(Path(sys.prefix) / "Scripts" / f"{name}.exe"),
-                  str(Path.home() / ".platformio" / "penv" / "Scripts" / f"{name}.exe")]
+    # esptool 4.x registers its console script as ``esptool.py`` on POSIX,
+    # while PlatformIO/Windows environments commonly expose ``esptool.exe``.
+    # Accept both names so the pinned build frontend resolves consistently.
+    executable_names = [name]
+    if name == "esptool":
+        executable_names.append("esptool.py")
+    candidates = [shutil.which(executable) for executable in executable_names]
+    script_dirs = (Path(sys.prefix) / "Scripts",
+                   Path.home() / ".platformio" / "penv" / "Scripts",
+                   Path(sys.prefix) / "bin",
+                   Path.home() / ".platformio" / "penv" / "bin")
+    for script_dir in script_dirs:
+        for executable in executable_names:
+            candidates.append(str(script_dir / executable))
+            if executable.endswith(".py"):
+                candidates.append(str(script_dir / f"{executable}.exe"))
+            else:
+                candidates.append(str(script_dir / f"{executable}.exe"))
     found = next((candidate for candidate in candidates
                   if candidate and Path(candidate).is_file()), None)
     if not found:
