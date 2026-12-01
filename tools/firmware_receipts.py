@@ -28,6 +28,7 @@ TARGETS = (
     ("ap-fixture", "apfixture", "ap-fixture"),
     ("tx", "fixed2412", "tx-fixed-2412"),
     ("tx", "fixed2412selector", "tx-fixed-2412-selector"),
+    ("tx-burst-timing", "fixed2412timing", "tx-fixed-2412-timing"),
 )
 
 
