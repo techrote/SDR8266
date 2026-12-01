@@ -755,3 +755,42 @@ all-board safe-off. Board states after Attempt 1 are A/COM21 rawburst 0.1.3,
 B/COM24 TX 0.1.18, C/COM12 rawburst 0.1.5, centered/stopped and radio-off.
 COM28 was left unopened. Pico/ESP8285 and S3 devices remain untouched/out of
 scope.
+
+## Active continuation — Attempt 2 failure, Attempt 3 frozen — 2026-12-01 02:27 UTC
+
+Exact head `f8a65f24d17faa36b5485c9511e797a488adc4e4` passed the full PR
+qualification and dedicated 0.1.9 qualification before physical work. Fresh
+status-only checks reidentified A/COM21 at rawburst 0.1.3, B/COM24 at TX
+0.1.18 and C/COM12 at rawburst 0.1.5, all centered/stopped and radio-off.
+COM28 remained unassigned and unopened; S3/Pico ports were not opened.
+
+Attempt 2 installed 0.1.9 on A/C with exact 287,216-byte image readback. The
+first scheduled C/B1 active capture passed capture-level count/CRC/hash,
+guard/outside, unwritten/overrun and receiver-off checks. One explicit 30 ms
+Board B event passed live gate admission and normal stop/shutdown. The run
+stopped 1/16 at `RAW32 0.1.9 device identity omits its READY/GO lease
+capability`; root cause is that `rawburst_capture.py` omitted the advertised
+`raw32_prepare_go` and `raw32_ready_lease_ms` fields from `device`. The
+[immutable run-order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/run/run-order.json)
+is **FAIL**; no pair completed and no registered scientific metric was
+analyzed. The source stop receipt passed; no independent RF output was measured.
+
+Exact prior A/C app images passed write verification and full readback. The
+restoration receipt is **RESTORED-UNVERIFIED** because acquisition was
+incomplete; restored profile/safe-off checks passed, followed by independent
+status-only A/B/C postflight PASS with all radios off. See the [Attempt 2
+postflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/postflight/)
+and [batch report](rawburst019-ready-go-20261201.md).
+
+The shared receipt serializer now preserves both 0.1.9 capabilities, and the
+synthetic full READY/GO capture test validates `read_raw32()`. Local 713-test
+suite, compileall and diff check pass. Attempt 3 is frozen separately at
+[`attempt-03/preregistration.json`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/preregistration.json),
+SHA-256 `950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`.
+Its new status-only collection is
+[`preflight-20261201T0226Z`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/preflight-20261201T0226Z/collection.json),
+SHA-256 `1B680ED2B0642B7D4F95EF1A347B95373F42962DDD13087D7C5AC8FD99D109C7`.
+It retains the original 16-row schedule, score and stop rules; only the
+preflight and host source hashes differ. The plan remains **NOT-RUN** pending
+commit and hosted qualification. Next: qualify this head, execute Attempt 3
+once, restore A/C unconditionally, then update Issue #1 and Draft/HOLD PR #16.

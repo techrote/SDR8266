@@ -806,3 +806,30 @@ three ESP8266 boards centered/stopped and radio-off; its receipt and exact
 hash are linked in the [batch report](../research/rawburst018-prefill-screen-20261130.md).
 The current local suite passes **669 tests**, plus compileall, analyzer CLI
 help and `git diff --check`.
+
+## RAW32 0.1.9 Attempt 2 closed; Attempt 3 frozen — 2026-12-01 02:27 UTC
+
+Attempt 2 installed the exact receiver image on A/C and completed one
+scheduled C/B1 active capture before its runner failed receipt validation.
+That single capture passed CRC, exact count, guard/outside, firmware
+overrun/unwritten and receiver radio-off checks; Board B's one explicit 30 ms
+event passed gate admission and normal stop/shutdown checks. The shared capture
+serializer omitted the 0.1.9 device identity's advertised READY/GO flag and
+lease duration, so strict replay rejected the otherwise complete receipt.
+The frozen schedule stopped at 1/16; its paired source-state metric is
+**NOT-ANALYZED** and the run is not evidence of a reproducible response.
+
+A/C original app images passed write verification/full readback. The recovery
+receipt remains **RESTORED-UNVERIFIED** because acquisition stopped early;
+restored profiles and all-board safe-off passed, and separate status-only
+postflight receipts independently confirmed A/0.1.3, B/TX 0.1.18 and C/0.1.5,
+all radio-off. The serializer now copies the two fields from the pre-capture
+INFO snapshot. The synthetic end-to-end test passes the strict RAW32 replay
+validator; all 713 local tests and compile/diff checks pass.
+
+The distinct [Attempt 3 plan](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/preregistration.json)
+is **NOT-RUN**, hash `950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`.
+It uses the same 16-row balanced schedule, fixed metric, thresholds and stop
+rules with the corrected source and fresh 02:26 A/B/C status preflight. Its
+hosted qualification must pass before installation. Attempt 2 receipts remain
+immutable. COM28 was not opened; no Pico/ESP8285 or S3 device was accessed.

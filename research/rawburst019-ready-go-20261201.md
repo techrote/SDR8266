@@ -83,3 +83,63 @@ Attempt 1's plan or evidence.
 Neither a successful READY/GO protocol nor a code-domain association calibrates
 RF output, ADC voltage, sample rate, absolute carrier frequency, exact RF/sample
 overlap, or generic I/Q semantics.
+
+## Attempt 2 — capture passed; host receipt gate failed — 2026-12-01
+
+The separate Attempt 2 plan was qualified on exact source head
+`f8a65f24d17faa36b5485c9511e797a488adc4e4`. The 0.1.9 A/C receiver installs
+passed write verification and full 287,216-byte image readback; the installation
+receipt SHA-256 is
+`1468BAD9EAE2467FC55F6347F24BD60FE565F6E758FE08A85BEDCB54AFB2D75E`. Its
+first scheduled row, C/B1 bounded-active, completed a 2,048-word RAW32 capture.
+The capture sidecar reports exact count, CRC, hash, zero guard/outside changes,
+target overrun/unwritten checks, and receiver radio-off **PASS**. Board B
+started one explicit 30 ms pulse; the gate readback and host-estimated GO
+admission passed, and `TX_STOPPED` reported source radio-off and shutdown
+checks. One valid GO was issued for this scheduled capture; the earlier
+wrong-nonce and expired-token safety probes used invalid GO tokens only.
+
+The runner stopped immediately after capture 1/16 with the exact error
+`RAW32 0.1.9 device identity omits its READY/GO lease capability`. Its
+[run-order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/run/run-order.json)
+is **FAIL**, SHA-256
+`0689E67CDA2364FA7FB69E4FF713CC9F0D495D05794459CBF5D2700D9D2514E7`, and
+preserves the payload SHA-256
+`610BE1F8721F6C55FEF950B283BFE2CA893B23F168472D987784A9DF0889C78F` and
+capture-receipt SHA-256
+`DED9FC4353141565E7F500DDED09E0E2D5CCEF735FA3D4A2FDCF849218453C0B`. Source
+inspection found the serializer copied `raw32_capable` and `raw32_encoding`
+into the per-capture device identity but dropped the simultaneously advertised
+`raw32_prepare_go` and `raw32_ready_lease_ms` fields. Strict offline replay
+correctly rejected that incomplete identity. No pair completed, the fixed
+paired metric was **NOT-ANALYZED**, and this run makes no source-association
+claim. One individual capture's integrity passing does not qualify the frozen
+16-row screen.
+
+The [restoration receipt](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/restoration.json)
+is **RESTORED-UNVERIFIED** because the run was incomplete. Both exact original
+app images nevertheless passed write verification and full readback; restored
+profiles and the restoration script's A/B/C safe-off check passed. A separate
+[status-only postflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/postflight/)
+then independently reidentified A/0.1.3, B/TX 0.1.18 and C/0.1.5, all radio-off.
+COM28 remained unopened; Pico/ESP8285 and S3 endpoints were not accessed.
+
+The receipt builder now preserves the two 0.1.9 lease capability fields from
+the pre-capture INFO response. The end-to-end synthetic READY/GO test now runs
+the produced capture through strict `read_raw32()` replay. All 713 local tests,
+`compileall`, and `git diff --check` pass.
+
+## Attempt 3 — distinct plan frozen after host fix — 2026-12-01
+
+A new status-only collection at
+[`attempt-03/preflight-20261201T0226Z`](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/preflight-20261201T0226Z/collection.json)
+passed at 02:26 UTC. A/COM21, B/COM24 and C/COM12 retain the established
+USB fingerprints and expected centered/off profiles. COM28 is recorded as
+unassigned and unopened. The separate
+[Attempt 3 preregistration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/preregistration.json)
+has SHA-256
+`950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`.
+Its 16 rows, pair order, metric, thresholds, controls and stop criteria are
+unchanged; its preflight and host implementation hashes are new. It remains
+**NOT-RUN** until the correction and plan commit pass hosted qualification.
+Attempt 2 remains immutable and is not retried.

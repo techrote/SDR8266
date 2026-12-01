@@ -62,10 +62,16 @@ single transaction from the repository root. It installs A then C, runs the
 schedule once, restores both exact app images even if installation or capture
 fails, and only analyzes/verifies a complete successful run:
 
+Attempt 1 stopped before capture because the negative PREPARE probe omitted
+receiver initialization. Attempt 2 completed one integrity-checked capture but
+stopped because its host receipt omitted the 0.1.9 READY/GO lease capability
+fields; it was restored and independently status-checked. The active replacement
+is the distinct Attempt 3 plan. Do not rerun or alter either failed run.
+
 ```powershell
 $Py = '.\.venv\Scripts\python.exe'
 $Batch = 'evidence/physical/rawburst-0.1.9-ready-go-20261201'
-$Attempt = Join-Path $Batch 'attempt-02'
+$Attempt = Join-Path $Batch 'attempt-03'
 $Plan = Join-Path $Attempt 'preregistration.json'
 $Install = Join-Path $Attempt 'installation.json'
 $RunDir = Join-Path $Attempt 'run'

@@ -1333,6 +1333,37 @@ See the [batch record](../research/rawburst019-ready-go-20261201.md),
 [failed run](../evidence/physical/rawburst-0.1.9-ready-go-20261201/run/run-order.json),
 [restoration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/restoration.json),
 and [post-restoration preflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/preflight-init-fix-20261201T0154Z/collection.json).
+
+## RAW32 0.1.9 source-state screen — Attempt 2 host receipt failure — 2026-12-01
+
+The qualified Attempt 2 install wrote the exact 287,216-byte image to A/C and
+passed full image readback. The runner performed one scheduled C/B1
+bounded-active capture (2,048 words); that capture's local integrity gates
+passed, and its paired source-off capture had not yet begun. Board B emitted
+one explicit 30 ms event. Its gate query, host-estimated admission margin,
+stop acknowledgement and shutdown status passed. The capture's radio-off,
+CRC, exact-count, guard/outside and unwritten/overrun checks passed.
+
+The runner then stopped with
+`RAW32 0.1.9 device identity omits its READY/GO lease capability`. The shared
+serializer omitted two capabilities that the receiver's INFO had advertised:
+`raw32_prepare_go=true` and `raw32_ready_lease_ms=1500`. The immutable
+[run-order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/run/run-order.json)
+is **FAIL** (0/16 accepted schedule rows); the registered pair metric is
+**NOT-ANALYZED**. The individual capture's acquisition gates passed, but this
+does not qualify the matched-pair screen or support a source-associated
+conclusion. No calibrated RF or sample-rate claim follows.
+
+The [restoration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/restoration.json)
+records exact A/C original-image write and full readback PASS, restored-profile
+PASS and all-board safe-off PASS, while conservatively labeling the incomplete
+transaction **RESTORED-UNVERIFIED**. Separate [status-only postflight
+receipts](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/postflight/)
+reidentified A/0.1.3, B/TX 0.1.18 and C/0.1.5, all radio-off. The missing
+receipt fields are now copied from the pre-capture INFO snapshot, and a
+synthetic end-to-end test verifies strict 0.1.9 replay. Attempt 3 is separately
+preregistered; it retains the same schedule, metric, thresholds and stop rules
+under new source and preflight hashes. See the [batch report](../research/rawburst019-ready-go-20261201.md).
 ### Corrected parser and replacement plan — 2026-11-30 22:50 UTC
 
 Commit `0b6629a` keeps the 0.1.7 `<80,000`-cycle bound while accepting the

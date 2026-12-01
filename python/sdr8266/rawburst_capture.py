@@ -90,6 +90,29 @@ def _rawburst_serial_profile(info: dict[str, Any]) -> tuple[int, str, str]:
     return expected_baud, "8N1", validation
 
 
+def _capture_device_identity(info: dict[str, Any]) -> dict[str, Any]:
+    """Preserve the firmware capabilities required to validate each RAW32 receipt."""
+    device = {
+        "firmware": info["firmware"],
+        "version": info.get("version"),
+        "chip": info["chip"],
+        "cpu_mhz": info["cpu_mhz"],
+        "flash_bytes": info.get("flash_bytes"),
+        "capture_map_safe": info["map_safe"],
+        "raw32_capable": info.get("raw32_capable") is True,
+        "raw32_encoding": info.get("raw32_encoding"),
+        "rx_pll_offset_readback_available": False,
+        "phy_xtal_selector_initial_info": info.get("phy_xtal_selector"),
+        "phy_xtal_selector_initial_info_known": info.get("phy_xtal_selector_known"),
+    }
+    if info.get("version") == "0.1.9":
+        # Replay validation needs the one-shot capture protocol capabilities
+        # advertised by the same pre-capture INFO snapshot.
+        device["raw32_prepare_go"] = info.get("raw32_prepare_go") is True
+        device["raw32_ready_lease_ms"] = info.get("raw32_ready_lease_ms")
+    return device
+
+
 class SerialLike(Protocol):
     def write(self, data: bytes) -> int: ...
     def flush(self) -> None: ...
@@ -567,19 +590,7 @@ def capture_on_serial(ser: SerialLike, output_path: Path, *, channel: int,
         "claim_class": "PHYSICAL-FINITE-RAWBURST",
         "result": "PASS",
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "device": {
-            "firmware": info["firmware"],
-            "version": info.get("version"),
-            "chip": info["chip"],
-            "cpu_mhz": info["cpu_mhz"],
-            "flash_bytes": info.get("flash_bytes"),
-            "capture_map_safe": info["map_safe"],
-            "raw32_capable": info.get("raw32_capable") is True,
-            "raw32_encoding": info.get("raw32_encoding"),
-            "rx_pll_offset_readback_available": False,
-            "phy_xtal_selector_initial_info": info.get("phy_xtal_selector"),
-            "phy_xtal_selector_initial_info_known": info.get("phy_xtal_selector_known"),
-        },
+        "device": _capture_device_identity(info),
         "capture_port": capture_port,
         "capture_port_usb_identity_sha256": capture_port_usb_identity_sha256,
         "source_port_usb_identity_sha256": source_port_usb_identity_sha256,

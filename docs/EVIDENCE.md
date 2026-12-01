@@ -1218,3 +1218,28 @@ sample overlap, sample rate, or generic I/Q meaning. Attempt 1 was a host/firmwa
 protocol setup failure and contributes no scientific observation.
 See [`specimens/rawburst019/README.md`](../specimens/rawburst019/README.md)
 for the executable continuation and recovery commands.
+
+## RAW32 0.1.9 Attempt 2 and replacement Attempt 3 — 2026-12-01
+
+Attempt 2's exact target images passed A/C write verification and full readback.
+One C/B1 active capture passed the capture-level CRC/count/hash/guard/overrun/
+unwritten/radio-off gates, and the bounded source reported normal stop and
+shutdown. The frozen run stopped at sequence 1 because the host's per-capture
+device identity omitted `raw32_prepare_go` and `raw32_ready_lease_ms`; the
+registered paired analysis is **NOT-ANALYZED**. The
+[run-order](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/run/run-order.json)
+and raw capture/sidecar remain unchanged. The original A/C apps passed exact
+write/readback restoration; the restoration is tagged
+**RESTORED-UNVERIFIED** for incomplete acquisition, while its profile/off
+checks and the independent [A/B/C postflight](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-02/postflight/)
+all passed.
+
+The host serializer now records the advertised lease capability fields, and
+the end-to-end synthetic capture test validates strict replay. All 713 local
+tests, Python compileall and `git diff --check` pass. The distinct Attempt 3
+[preregistration](../evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/preregistration.json)
+is **NOT-RUN**, SHA-256
+`950FCFA7D104C655CF9F6952E9AC9E958A1A983178C7C3BB06628F4F22378092`; its
+02:26 UTC status-only A/B/C preflight passed with unchanged identities and all
+boards radio-off. COM28 is unassigned and unopened. Do not reuse either earlier
+run; qualify this separate plan before installation.

@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from sdr8266 import rawburst018, rawburst_capture, rawburst019
 from sdr8266.rawburst018 import _expected_prefill_crc32
+from sdr8266.rawburst_replay import read_raw32
 
 
 def _function_body(source: str, signature: str) -> str:
@@ -497,9 +498,14 @@ class Rawburst019Tests(unittest.TestCase):
                 nonce="1234ABCD")
             saved = json.loads(Path(receipt["receipt_file"]).read_text(encoding="utf-8"))
             captured = output.read_bytes()
+            decoded, replay_metadata = read_raw32(output)
 
         self.assertEqual(captured, self.payload)
         self.assertEqual(receipt["device"]["version"], "0.1.9")
+        self.assertIs(receipt["device"]["raw32_prepare_go"], True)
+        self.assertEqual(receipt["device"]["raw32_ready_lease_ms"], 1500)
+        self.assertEqual(decoded.size, 5)
+        self.assertFalse(replay_metadata["sample_rate_is_physical_measurement"])
         self.assertEqual(receipt["receiver_preparation"]["nonce"], "1234ABCD")
         self.assertEqual(receipt["raw32_prepare_go"]["trailer_sequence"], 7)
         self.assertEqual(saved["raw32_prepare_go"]["trailer_nonce"], "1234ABCD")
