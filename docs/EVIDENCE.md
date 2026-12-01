@@ -30,6 +30,30 @@ and [restoration](../evidence/physical/tx021-source-state-20261201/run-20261201T
 ARM-only is PHY-prepared gate-off, not verified RF-off. No RF calibration,
 absolute output or generic complex-I/Q claim follows.
 
+## TX021 RAW32 microblock reanalysis — 2026-12-01
+
+The offline integrity-bound reanalysis verified the frozen TX021 plan,
+completed run-order, final original analysis, and all 18 RAW32 payload/sidecar
+hashes and row bindings before computing signed-10 `q` in contiguous,
+non-overlapping windows of 32, 64, 128, and 256 samples. The six complete
+scheduled captures per condition remain the replication units. Integrity is
+**PASS**; scientific disposition is **DESCRIPTIVE_ONLY**. No `q=0.16`
+short-window classifications, threshold fit, individual-window source claim,
+chip recovery, or sample-rate conversion was made. The ARM-only condition is
+still PHY-prepared gate-off, not an RF-off sham.
+
+The capture-level medians of within-capture window medians remain similar for
+the tested sizes. At 32 samples, source-off / ARM-only / bounded-active are
+0.007695 / 0.006911 / 0.622176; at 64 they are 0.007776 / 0.006915 / 0.622925.
+The result retains 64 samples only as a candidate for compile-only geometry
+and memory study. It does not qualify a sparse bank or physical code recovery.
+See the [dated result](../research/tx021-raw32-microblock-reanalysis-20261201.md)
+and [hash-linked derived receipt](../evidence/derived/raw32-microblocks-tx021-20261201.json),
+SHA-256 `EBD9A5455F1FCE9B1332A32E629DEBB2DD65F67D545F558D08855395CA19C1E4`.
+Independent reproduction matched the receipt hash exactly; the focused suite
+passes 7/7 and full local suite passes 936 tests. No hardware or serial port was
+used.
+
 ## TX022 matched A/C screen — completed 2026-12-01
 
 The frozen 24-capture matched A/C experiment passed the fixed q=0.16 screen on
@@ -60,10 +84,12 @@ and [independent verification](../evidence/physical/tx022-matched-receivers-2026
 The postrun bridge adds one focused unit test. The full local suite passes
 **929 tests in 69.0 seconds**; `compileall` and `git diff --check` pass.
 
-The next acquisition direction is offline fixed-window reanalysis of existing
-TX021 captures, followed by a compile-only sparse RAWBURST bank for the 3.1 s
-31-chip TX long-code pilot. The original q threshold is not qualified for
-shorter windows.
+The offline fixed-window reanalysis is complete. The next direction is a
+source/lifecycle review and, if its memory and timing design remains viable, a
+compile-only sparse RAWBURST geometry candidate. Existing capture is one-shot
+and turns the receiver off before payload transfer; no runtime bank or
+physical code capture is qualified yet. The original `q=0.16` threshold is not
+qualified for shorter windows.
 
 ## TX022 matched A/C screen — implementation review and earlier preflight (superseded)
 

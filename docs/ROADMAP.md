@@ -2,7 +2,38 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 13:33 UTC
+## Current continuation status — 2026-12-01 14:05 UTC
+
+TX021 RAW32 microblock reanalysis is complete and committed locally as
+`6b7d1f9`. It rechecked the frozen 18-capture Board C source-state corpus and
+all plan/run/analysis/payload/sidecar bindings before deriving signed-10 `q`
+for fixed 32/64/128/256-sample windows. Integrity is **PASS**;
+scientific disposition is **DESCRIPTIVE_ONLY**. The complete capture remains
+the replicate, with six captures per condition. No short-window threshold
+classification or fit, source attribution for individual windows, chip
+recovery, or sample-rate conversion was attempted. The
+[dated analysis](../research/tx021-raw32-microblock-reanalysis-20261201.md)
+and [derived receipt](../evidence/derived/raw32-microblocks-tx021-20261201.json)
+preserve all window values and hashes; receipt SHA-256 is
+`EBD9A5455F1FCE9B1332A32E629DEBB2DD65F67D545F558D08855395CA19C1E4`.
+
+Capture-level medians of within-capture window medians were similar across the
+four tested lengths. At 32 samples, source-off / ARM-only / bounded-active were
+0.007695 / 0.006911 / 0.622176; at 64 they were 0.007776 / 0.006915 / 0.622925.
+This retains 64 samples as a compile-only geometry candidate, not as a
+qualified sparse receiver. Existing RAWBURST is a one-shot path that calls
+`radioOff()` before payload transfer. A future bank requires its own bounded
+acquisition and final/error safe-off lifecycle; the 31×64 layout and any
+physical code capture remain unqualified. An independent source/lifecycle
+review is in progress.
+
+Independent reproduction produced the committed receipt hash exactly. Seven
+focused tests pass, the full local suite passes **936 tests in 70.9 seconds**,
+and sequential `compileall` and CLI reproduction pass. No hardware was accessed
+for this offline analysis. The microblock commit is not yet pushed or posted to
+issue #1 / Draft/HOLD PR #16.
+
+## Completed physical batch — TX022 matched A/C (2026-12-01 13:33 UTC)
 
 TX022 completed on source head `2486456` after all six hosted workflows passed.
 The fresh fingerprinted A/B/C preflight passed with all radios off; the plan was
@@ -31,12 +62,10 @@ The postrun compatibility closeout passes **929 unittest tests in 69.0
 seconds**, `compileall`, and `git diff --check`. The new bridge has a focused
 unit test and a live-corpus integration PASS over all 24 captures.
 
-Next, implement fixed 32/64/128/256-word reanalysis for archived TX021 captures
-to choose sparse-bank snapshot size. If viable, build a compile-only
-31×64-word RAWBURST bank for the 3.1 s TX 0.1.21 long-code pilot and verify its
-SRAM/map/guard placement before any runtime or physical change. Do not apply
-`q=0.16` to shorter windows. Boards A/B/C end restored and radio-off; COM28 was
-left unopened, and no S3 or Pico/ESP8285 was operated. PR #16 remains Draft/HOLD.
+The next action then was offline fixed-window reanalysis. That work is complete
+and its current continuation is recorded above. Boards A/B/C ended TX022
+restored and radio-off; COM28 was left unopened, no S3 or Pico/ESP8285 was
+operated, and PR #16 remains Draft/HOLD.
 
 ## Superseded continuation status — 2026-12-01 13:12 UTC
 

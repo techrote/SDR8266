@@ -1,6 +1,48 @@
-# Active continuation — SDR8266 — updated 2026-12-01 13:53 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 14:05 UTC
 
-## Current continuation — TX022 matched A/C completed
+## Current continuation — TX021 RAW32 microblock reanalysis complete
+
+The offline reanalysis of the completed 18-row TX021 Board C source-state
+corpus is committed locally as `6b7d1f9` on `campaign/initial-implementation`.
+Its integrity gate is **PASS** and its scientific disposition is
+**DESCRIPTIVE_ONLY**. It verifies the frozen plan, run-order, original final
+analysis, and all 18 payload/sidecar hash and row-binding links, then computes
+signed-10 `q` in fixed non-overlapping windows of 32, 64, 128, and 256 samples.
+The six complete captures per condition remain the replication units; no
+short-window threshold classification, threshold fit, source claim, chip
+recovery, or sample-rate conversion is made. The
+[result note](tx021-raw32-microblock-reanalysis-20261201.md) and
+[derived receipt](../evidence/derived/raw32-microblocks-tx021-20261201.json)
+record capture-level summaries and all per-window `q` values. Receipt SHA-256:
+`EBD9A5455F1FCE9B1332A32E629DEBB2DD65F67D545F558D08855395CA19C1E4`.
+
+Across the six captures per condition, the capture medians of within-capture
+window medians remain similar for all four lengths. At 32 samples these are
+0.007695 / 0.006911 / 0.622176 for source-off / ARM-only / bounded-active; at
+64 they are 0.007776 / 0.006915 / 0.622925. ARM-only remains PHY-prepared
+gate-off, not a verified RF-off sham. The result retains 64 samples only as a
+candidate for compile-only geometry and SRAM/map review. It did not test a
+sparse subset and does not qualify a 31×64 bank.
+
+Independent reproduction matched the receipt hash exactly. The focused tests
+pass 7/7; the full suite passes **936 tests in 70.9 seconds**; sequential
+`compileall` and CLI reproduction pass. The reanalysis accessed no board or
+serial port. Current physical state remains the TX022 closeout state: Boards
+A/B/C restored to their recorded application images and all radio-off; a fresh
+identity/status check is required before any new device session.
+
+The next executable action is to complete the independent source/lifecycle
+review of sparse timing and TX interlocks, then build only a compile-time
+31×64 layout candidate if its memory and guard geometry are viable. Existing
+RAWBURST capture is a single one-shot and calls `radioOff()` before payload
+transfer; a bank would need a distinct bounded acquisition lifecycle with
+final/error safe-off. No bank runtime, physical code capture, or custom TX is
+authorized by this offline result. Preserve the short enforced TX duration,
+explicit start, stop, and recovery gates. Issue #1 and Draft/HOLD PR #16 were
+last updated for TX022; the microblock batch has not yet been pushed or posted.
+PR #16 remains OPEN / Draft/HOLD, unmerged.
+
+## Completed physical batch — TX022 matched A/C
 
 Physical scope remains Boards A/B/C only; all are ESP8266. The TX022 source
 revision was `248645645a1e62e79554c26d3d83e7a4392c15c4`; all six hosted push/PR
@@ -48,9 +90,9 @@ Closeout verification passes: **929 unittest tests in 69.0 seconds**,
 `compileall`, and `git diff --check`. The compatibility bridge has its focused
 unit test and a live-corpus integration PASS over all 24 captures.
 
-## Next executable action
+## TX022 next action at 13:53 UTC — superseded by microblock completion
 
-The next R&D batch is underway in isolated worktree
+The next R&D batch at that time was underway in isolated worktree
 `C:/cyd-diviner/SDR8266-raw32-microblocks`, branch
 `codex/raw32-microblocks-20261201` at `89517df`. It analyzes the completed
 TX021 18-row RAW32 corpus in fixed 32/64/128/256-word chunks to select a sparse
