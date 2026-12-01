@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Reanalyze TX021 after the one documented post-run q precision repair.
+
+This tool is intentionally pinned to the 2026-12-01 Board C run. It leaves the
+frozen plan and original analyzer failure untouched, verifies that the current
+plan differs from a rebuild only by the explicitly corrected q implementation
+hash, then delegates all row, identity, control, payload and restoration checks
+to the existing analyzer using its corrected float64 path. It performs no
+hardware I/O.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "python"))
+
+# Load the package before importing another tools module, since tools/
+# contains a legacy `sdr8266.py` command shim with the same top-level name.
+import sdr8266  # noqa: E402,F401
+
+import analyze_tx021_source_attribution as analyzer  # noqa: E402
+from preregister_tx021_source_attribution import (  # noqa: E402
+    _read_json,
+    _sha256,
+    _source_sha256,
+    build_plan,
+)
+
+PLAN_SHA256 = "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604"
+ORIGINAL_Q_SOURCE_SHA256 = "D6E6951671EE8DC8CFFE47C8987137C3921A0D4272C2E7E409E2D86BEB9D75D1"
+CORRECTED_Q_SOURCE_SHA256 = "2F39A8F6AEB6C6E4436ED521B53237A5702D3B5BA6F1EAB704AD186C6371CA81"
+Q_SOURCE_PATH = "python/sdr8266/tx021analysis.py"
+INITIAL_ANALYSIS_SHA256 = "5371BC254C7982BB68C26ADA9CD399A14D65BBF3096F255DB93DADBFDC4E8D87"
+INITIAL_ANALYSIS_NAME = "analysis-initial-float32-precision-failure.json"
+
+
+def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> None:
+    """Validate the exact frozen plan with only its known post-run source fix."""
+    path = Path(plan_path).resolve()
+    try:
+        path.relative_to(ROOT.resolve())
+    except ValueError as exc:
+        raise ValueError("preregistration must remain inside this repository") from exc
+    if _read_json(path) != plan or _sha256(path) != PLAN_SHA256:
+        raise ValueError("input differs from the exact frozen TX021 plan")
+    if plan.get("schema") != "sdr8266-tx021-source-state-preregistration/1" or \
+            plan.get("result") != "NOT-RUN":
+        raise ValueError("expected the exact frozen NOT-RUN TX021 plan")
+    expected_plan_path = (ROOT / plan["outputs"]["preregistration"]).resolve()
+    if path != expected_plan_path:
+        raise ValueError("preregistration path differs from its frozen output path")
+
+    pinned_sources = plan.get("implementation_file_sha256")
+    if not isinstance(pinned_sources, dict) or \
+            pinned_sources.get(Q_SOURCE_PATH) != ORIGINAL_Q_SOURCE_SHA256:
+        raise ValueError("frozen plan does not contain the expected pre-run q source hash")
+    current_q_source = _source_sha256(ROOT / Q_SOURCE_PATH)
+    if current_q_source != CORRECTED_Q_SOURCE_SHA256:
+        raise ValueError("current q source is not the reviewed float64 precision repair")
+
+    created = datetime.fromisoformat(str(plan["created_utc"]).replace("Z", "+00:00"))
+    preflight_file = (ROOT / plan["preflight_collection"]["file"]).resolve()
+    rebuilt = build_plan(
+        preflight_file.parent,
+        seed_hex=plan["randomization"]["seed_hex"],
+        now_utc=created,
+        repo_root=ROOT,
+    )
+    rebuilt_sources = rebuilt.get("implementation_file_sha256")
+    if not isinstance(rebuilt_sources, dict) or set(rebuilt_sources) != set(pinned_sources):
+        raise ValueError("rebuilt implementation source inventory differs from the plan")
+    if rebuilt_sources.get(Q_SOURCE_PATH) != CORRECTED_Q_SOURCE_SHA256:
+        raise ValueError("rebuilt plan does not bind the reviewed corrected q source")
+
+    rebuilt_original_view = copy.deepcopy(rebuilt)
+    rebuilt_original_view["implementation_file_sha256"][Q_SOURCE_PATH] = ORIGINAL_Q_SOURCE_SHA256
+    if rebuilt_original_view != plan:
+        raise ValueError(
+            "post-run plan rebuild differs beyond the one allowed q precision source hash")
+
+    initial_path = path.parent / INITIAL_ANALYSIS_NAME
+    if not initial_path.is_file() or _sha256(initial_path) != INITIAL_ANALYSIS_SHA256:
+        raise ValueError("original float32 precision-failure analysis is missing or changed")
+    initial = _read_json(initial_path)
+    if (initial.get("acquisition_integrity") != "FAIL" or
+            initial.get("sample_domain_disposition") != "INCONCLUSIVE" or
+            len(initial.get("integrity_invalid_rows", [])) != 18 or
+            any("NumPy q differs from independent standard-library RAW32 reference" not in
+                row.get("error", "") for row in initial["integrity_invalid_rows"])):
+        raise ValueError("preserved initial analysis is not the expected numeric precision failure")
+
+
+def run_reanalysis(run_order_path: Path, output_path: Path | None = None) -> dict[str, Any]:
+    run_path = Path(run_order_path).resolve()
+    run = _read_json(run_path)
+    if run.get("schema") != "sdr8266-tx021-source-state-run-order/1":
+        raise ValueError("unsupported TX021 run-order schema")
+    plan_path = (ROOT / run["preregistration_file"]).resolve()
+    plan = _read_json(plan_path)
+    validate_postrun_precision_plan(plan_path, plan)
+    expected_run_path = (ROOT / plan["outputs"]["run_order"]).resolve()
+    if run_path != expected_run_path or \
+            run.get("preregistration_sha256") != PLAN_SHA256:
+        raise ValueError("run-order path or plan binding differs from the frozen batch")
+
+    # The ordinary analyzer remains strict. This process-local substitution
+    # authorizes only the exact, independently rebuilt post-run correction above.
+    analyzer.validate_plan = validate_postrun_precision_plan
+    if output_path is None:
+        output_path = ROOT / plan["outputs"]["analysis"]
+    output_path = Path(output_path).resolve()
+    report = analyzer.analyze(run_path, output_path=output_path)
+    report["post_run_precision_reanalysis"] = {
+        "status": "POST-RUN ARITHMETIC CORRECTION",
+        "frozen_plan_sha256": PLAN_SHA256,
+        "original_analysis": INITIAL_ANALYSIS_NAME,
+        "original_analysis_sha256": INITIAL_ANALYSIS_SHA256,
+        "original_q_source_sha256": ORIGINAL_Q_SOURCE_SHA256,
+        "corrected_q_source_sha256": CORRECTED_Q_SOURCE_SHA256,
+        "source_closure_exception": (
+            "The rebuild is byte-for-byte identical to the frozen plan except for "
+            "python/sdr8266/tx021analysis.py, whose float64-before-square precision "
+            "repair leaves the q definition, threshold, schedule and controls unchanged."
+        ),
+        "correction": (
+            "Promote decoded I/Q components to float64 before squaring; the previous "
+            "float32 magnitude square rounded before its float64 mean reduction."
+        ),
+        "hardware_io": False,
+    }
+    temporary = output_path.with_name(output_path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    temporary.replace(output_path)
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-order", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    try:
+        result = run_reanalysis(args.run_order, args.output)
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps({
+        "result": result["result"],
+        "sample_domain_disposition": result["sample_domain_disposition"],
+        "run_execution_result": result["run_execution_result"],
+        "restoration_result": result["restoration_result"],
+        "acquisition_integrity": result["acquisition_integrity"],
+        "source_state_validation": result["source_state_validation"],
+        "primary_detector": result["primary_detector"],
+        "post_run_precision_reanalysis": result["post_run_precision_reanalysis"],
+    }, indent=2, sort_keys=True))
+    return 0 if result["result"] == "PASS" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -44,7 +44,8 @@ def _schedule_row_sha(row: dict) -> str:
 
 def _capture(directory: Path, sequence: int, condition: str, code: int,
              *, source_state_ok: bool = True,
-             alternating_sign: bool = False) -> dict:
+             alternating_sign: bool = False,
+             varying_ab_codes: bool = False) -> dict:
     payload_path = directory / f"row-{sequence:02d}.raw32"
     payload_relative = f"captures/row-{sequence:02d}.raw32"
     run_payload = f"evidence/physical/mock/captures/row-{sequence:02d}.raw32"
@@ -54,8 +55,15 @@ def _capture(directory: Path, sequence: int, condition: str, code: int,
     prefill_crc = f"{_raw32_prefill_crc32(prefill, firmware_sequence):08X}"
     samples = []
     for index in range(2048):
-        a = -code if alternating_sign and index % 2 else code
-        word = ((int(prefill, 16) << 20) | (a & 0x3FF))
+        if varying_ab_codes:
+            a_span = (index * 37) % 31 - 15
+            b_span = (index * 19 + 7) % 31 - 15
+            a = code * a_span // 15
+            b = code * b_span // 15
+        else:
+            a = -code if alternating_sign and index % 2 else code
+            b = 0
+        word = ((int(prefill, 16) << 20) | (a & 0x3FF) | ((b & 0x3FF) << 10))
         samples.append(word)
     blob = struct.pack("<2048I", *samples)
     payload_path.write_bytes(blob)
@@ -282,6 +290,49 @@ class TX021AnalysisTests(unittest.TestCase):
         self.assertAlmostEqual(result["q_rms"], expected, places=15)
         self.assertEqual(result["payload_sha256"], hashlib.sha256(blob).hexdigest().upper())
         self.assertEqual(result["payload_crc32"], f"{zlib.crc32(blob) & 0xFFFFFFFF:08X}")
+
+    def test_18_varied_integer_rows_match_stdlib_q_and_keep_fixed_classes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            rows = []
+            code_by_condition = {
+                "source-off": 20,
+                "arm-only": 30,
+                "bounded-active": 200,
+            }
+            conditions = ("source-off", "arm-only", "bounded-active")
+            for sequence in range(1, 19):
+                condition = conditions[(sequence - 1) % 3]
+                rows.append(_capture(
+                    Path(temp), sequence, condition, code_by_condition[condition],
+                    varying_ab_codes=True))
+            report = self._analyze(rows)
+
+        self.assertEqual(report["acquisition_integrity"], "PASS")
+        self.assertEqual(report["integrity_valid_row_count"], 18)
+        self.assertEqual(report["source_state_validation"], "PASS")
+        self.assertEqual(report["analysis_eligible_row_count"], 18)
+        self.assertEqual(report["complete_block_count"], 6)
+        self.assertEqual(report["primary_detector"]["threshold"], 0.16)
+        self.assertEqual(report["primary_detector"]["result"], "PASS")
+        self.assertEqual(report["primary_detector"]["classification_counts"], {
+            "source-off": 6, "arm-only": 6, "bounded-active": 6,
+        })
+        self.assertEqual(report["result"], "PASS")
+        for metric in report["metrics"]:
+            self.assertTrue(math.isclose(
+                metric["q_rms"], metric["q_rms_stdlib_reference"],
+                rel_tol=1e-12, abs_tol=1e-15),
+                f"sequence {metric['sequence']} differs from independent q reference")
+            self.assertEqual(metric["reference_threshold_classification"], "PASS")
+            self.assertEqual(metric["threshold_classification"], "PASS")
+        encoded_report = json.dumps(report, allow_nan=False)
+        self.assertTrue(encoded_report)
+        for metric_rows in (report["metrics"], report["analysis_eligible_metrics"]):
+            for metric in metric_rows:
+                self.assertTrue(metric["payload"].startswith("captures/"))
+                self.assertNotIn("payload_path", metric)
+                self.assertNotIn("capture_sidecar_path", metric)
+                self.assertNotIn("failure_receipt_path", metric)
 
     def test_integrity_valid_payload_with_source_state_failure_keeps_gates_separate(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

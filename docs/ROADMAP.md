@@ -2,6 +2,34 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## Current continuation status — 2026-12-01 11:58 UTC
+
+The C-only TX 0.1.21 source-state batch completed at 11:37–11:42 UTC. The
+frozen run has 18/18 captures and no retry. Target install, source-state gates,
+run execution, exact B/C application-image readback, and final A/B/C radio-off
+status pass. All six hosted workflows for source head `d2be787` completed
+success before target installation. COM28 was unmatched and left unopened.
+
+The first post-run analyzer output is preserved: its acquisition-integrity gate
+rejected every row because the NumPy path squared complex64 magnitudes before
+its float64 reduction; sample-domain disposition was INCONCLUSIVE. A versioned
+post-run correction promotes I/Q to float64 before squaring, verifies the exact
+frozen plan with only this source hash correction, and passes all unchanged
+gates. The fixed q=0.16 rule classifies 6/6 source-off and 6/6 ARM-only gate-off
+rows below threshold and 6/6 bounded-active rows above. ARM-only is not a
+verified RF-off sham. The [dated report](../research/tx021-source-state-results-20261201.md)
+links the plan, both analyses, all raw captures, installation, run-order and
+restoration receipts. Calibration, sample-clock scale, exact RF/capture
+overlap, ambient RF and generic complex-I/Q semantics remain open.
+
+Fresh final profiles are A RAWBURST 0.1.3 / 80 MHz / 115200, B TX 0.1.18,
+and C RAWBURST 0.1.5 / 160 MHz / 460800; all radio-off. No S3 or Pico/ESP8285
+hardware was used. The next candidate is a balanced sequential A/C replication
+with Board B as the same source and identical RAWBURST 0.1.9 settings. That
+plan is not frozen. First integrate the two isolated host-only batches, finish
+local/hosted qualification, and review prior art; then build a fresh
+identity-bound preflight and plan. PR #16 remains Draft/HOLD.
+
 ## Current continuation status — 2026-12-01 09:30 UTC
 
 The ESP8266-only Board C session crossover completed 8/8 captures under a

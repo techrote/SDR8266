@@ -13,6 +13,23 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
+## TX 0.1.21 source-state screen — 2026-12-01
+
+The frozen 18-row Board C RAW32 screen completed with runner execution,
+source-state controls, corrected acquisition integrity, fixed q detector and
+exact app-image restoration all **PASS**. The primary `q=0.16` rule separates
+all six source-off and six ARM-only gate-off rows from all six bounded-active
+rows. The first analyzer output remains preserved as a precision-related
+acquisition-integrity **FAIL** / sample-domain **INCONCLUSIVE**; the explicitly
+versioned post-run float64 correction leaves the metric, threshold and raw
+evidence unchanged. See the [dated result](../research/tx021-source-state-results-20261201.md),
+[corrected analysis](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json),
+[initial analysis](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis-initial-float32-precision-failure.json),
+[run order](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/run-order.json),
+and [restoration](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/restoration.json).
+ARM-only is PHY-prepared gate-off, not verified RF-off. No RF calibration,
+absolute output or generic complex-I/Q claim follows.
+
 ## Current ESP8266 RAW32 batch — 2026-11-30
 
 The six-capture A/C matched-receiver RAW32 experiment passed capture integrity,

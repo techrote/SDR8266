@@ -1,51 +1,50 @@
-# Active continuation — SDR8266 — updated 2026-12-01 11:20 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 11:58 UTC
 
-## Current continuation — 2026-12-01 11:20 UTC
+## Current continuation — 2026-12-01 11:58 UTC
 
-The active hardware scope is the three ESP8266 boards A/B/C. The two S3
-boards and Pico/ESP8285 remain historical inventory and are outside this
-campaign; the Pico and its cable are not in use.
+The active physical scope remains Boards A/B/C, all ESP8266. The two S3 boards
+and the Pico/ESP8285 hybrid are outside this continuation. No S3, Pico or
+unmatched device was opened or operated; the Pico cable remains free.
 
-Fresh status-only preflight at 11:20:07 UTC remapped the archived USB
-fingerprints to A=COM21, B=COM24, C=COM12. Profiles are A RAWBURST 0.1.3 at
-80 MHz/115200, B TX 0.1.18 stopped, C RAWBURST 0.1.5 at 160 MHz/460800; all
-three are radio-off and centered. COM28 was unmatched and unopened. No target
-image has been installed and no campaign capture or custom TX has occurred.
+The C-only TX 0.1.21 source-state batch is complete. The run started at
+11:37:27 UTC after all six `d2be787` hosted check runs had completed green by
+11:36:52 UTC. It recorded 18/18 captures, six bounded 30 ms channel-1 windows,
+no retries, source-state PASS and runner execution PASS. Exact B/C app-image
+restoration and fresh A/B/C radio-off checks passed by 11:42:22 UTC. Final
+profiles were A RAWBURST 0.1.3 / 80 MHz / 115200, B TX 0.1.18, and C RAWBURST
+0.1.5 / 160 MHz / 460800; all radios were off. COM28 remained unmatched and
+unopened. Details are in the [dated result](tx021-source-state-results-20261201.md).
 
-The selected batch is one C-only 18-row source-state screen: Board B TX 0.1.21
-and Board C RAWBURST 0.1.9; six blocks use all six permutations of source-off,
-ARM-only gate-off, and bounded-active. There are six scheduled 30 ms channel-1
-windows. The sole primary detector is the fixed q=0.16 rule. PR #21's 0.1.8
-screen and four existing 0.1.9 C pairs are prior art, not new validation or an
-independent temporal replicate. ARM-only is PHY-prepared gate-off, not verified
-RF-off. Calibration remains out of scope.
+The [frozen plan](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json)
+has SHA-256 `C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604`
+and was verified before execution. The first analysis is preserved as an
+acquisition-integrity FAIL / sample-domain INCONCLUSIVE caused by float32
+magnitude-square rounding; its maximum q difference from the integer oracle
+was `1.3039536e-8`. The post-run float64 precision repair changes no q
+definition, threshold or capture. The [corrected analysis](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json)
+reports PASS for integrity, source-state, fixed q=0.16 detector, execution and
+restoration: 6/6 per condition. ARM-only remains PHY-prepared gate-off, not
+verified RF-off. No calibrated RF or generic complex-I/Q interpretation is
+established.
 
-The final [NOT-RUN preregistration](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json)
-has SHA-256 `C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604`.
-It pins target/restore images, host code, the design note and the 11:20 all-off
-preflight. The two earlier 11:20 and 11:28 plans are unrun historical
-snapshots; their source closure predates the final aggregate-result and design
-note pinning, so use only the 11:29 plan.
+Local implementation work is pending integration and final hosted
+qualification. The current main worktree includes the physical receipts, the
+precision correction, a strict post-run reanalysis tool and focused tests.
+Two isolated host-only batches are ready for review: commit `0ca28f2` adds an
+archive-hash-pinned `ram_rxiq_get_mis` static ABI auditor; commit `746af9f` adds
+capture-relative waterfall time axes. Their results and limitations are in
+their branch commits; neither used hardware.
 
-The implementation passes 34 focused tests and 898 repository tests;
-compileall, plan build and plan verification pass. The aggregate result now
-requires terminal runner PASS and hash-validated restoration PASS, while
-`sample_domain_disposition` remains separate. Commit `1d10d98` is pushed;
-the aggregate correction and final plan need a follow-up commit and hosted CI.
-No campaign image or capture has been run. Before physical execution, repeat
-identity/status preflight if the current preflight exceeds its 30-minute age
-limit. The runner requires explicit `--allow-bounded-active`; it stops on the
-first failed row, restores attempted B/C targets by exact application image
-readback, then requires fresh identity-bound A/B/C radio-off status.
+Next physical candidate: extend the TX021 runner and plan to a balanced,
+sequential Board A/C comparison using the same Board B source and equivalent
+RAWBURST 0.1.9 receiver settings. Keep q=0.16 and the three source states
+fixed, judge each receiver separately, then compare. This candidate is not
+frozen: first integrate the host implementations, run the complete suite and
+hosted checks, review retained prior art, and prepare a new source-closed plan.
+Issue #1 and Draft/HOLD PR #16 need the completed batch result; do not merge.
 
-Next after this batch: execute the frozen screen, analyze separate acquisition
-integrity/source-state/q gates, record restoration, and update issue #1 and
-Draft/HOLD PR #16 without merging. A useful follow-on is a host-only,
-archive-hash-pinned `ram_rxiq_get_mis` ABI disassembly auditor; do not call the
-undocumented callback with guessed arguments.
-
-The earlier 09:30 summary below is retained as historical context. Its proposed
-next action has been superseded by the C-only q-threshold batch above.
+The earlier 11:20 pre-run continuation and 09:30 historical summary below are
+retained for audit history, not as active work queues.
 
 ## Objective and current outcome
 

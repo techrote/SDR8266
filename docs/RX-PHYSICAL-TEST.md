@@ -1677,3 +1677,34 @@ No capture, threshold or physical receipt was changed. Independent integrity,
 source-state validation, analysis execution and restoration pass. Board C's
 exact 0.1.5 app image was read back, and A/B/C ended radio-off. This does not
 calibrate RF output, ambient RF, exact RF/capture overlap or sample rate.
+
+## TX 0.1.21 source-state RAW32 screen — completed 2026-12-01 11:37–11:42 UTC
+
+Board B TX 0.1.21 and Board C RAWBURST 0.1.9 completed the frozen 18-row
+source-off / ARM-only gate-off / bounded-active screen. All 18 captures passed
+acquisition integrity after a post-run arithmetic correction, all 18 source
+control gates passed, the runner completed without retry, and restoration
+readback plus final A/B/C radio-off checks passed. The fixed `q=0.16` detector
+passes after the explicit correction: six rows per condition satisfy the
+predeclared rule. Source-off q is 0.006902–0.008635, ARM-only gate-off q is
+0.006461–0.008593, and bounded-active q is 0.553295–0.669033.
+
+The first analysis is preserved unchanged and remains **INCONCLUSIVE** at the
+sample-domain gate because complex64 magnitude squaring differed from the
+independent standard-library RAW32 calculation by at most `1.3039536e-8`,
+causing the analyzer's q consistency check to reject all rows. The correction
+promotes I/Q to float64 before squaring; it does not change q, the threshold,
+schedule, source controls or captures. The versioned reanalysis verifies the
+exact frozen plan with only this one post-run source hash correction. See the
+[dated report](../research/tx021-source-state-results-20261201.md),
+[frozen plan](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json),
+[corrected analysis](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json),
+[preserved initial analysis](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis-initial-float32-precision-failure.json),
+[run order](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/run-order.json),
+and [restoration](../evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/restoration.json).
+
+ARM-only remains a PHY-prepared gate-off control, not a verified RF-off sham.
+This one-session code-domain result is not a calibrated RF, carrier, spectrum,
+sample-rate, ambient-RF or generic complex-I/Q result. Board B returned to TX
+0.1.18, Board C to RAWBURST 0.1.5, Board A was not rewritten, and all three
+boards ended radio-off.

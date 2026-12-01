@@ -29,6 +29,9 @@ from .tx021_reference import analyze_raw32_bytes
 CONDITIONS = ("source-off", "arm-only", "bounded-active")
 SAMPLE_COUNT = 2048
 Q_THRESHOLD = 0.16
+_INTERNAL_PATH_FIELDS = frozenset({
+    "payload_path", "capture_sidecar_path", "failure_receipt_path",
+})
 SCHEDULE_FIELDS = (
     "sequence", "block", "permutation", "position_in_block",
     "condition_position_in_receiver_block", "receiver_order_position",
@@ -55,6 +58,12 @@ def _schedule_row_sha256(row: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(
         schedule_row, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode("utf-8")).hexdigest().upper()
+
+
+def _report_row(row: dict[str, Any]) -> dict[str, Any]:
+    """Drop local-only Path objects while retaining relative evidence paths."""
+    return {key: value for key, value in row.items()
+            if key not in _INTERNAL_PATH_FIELDS}
 
 
 def read_tx021_raw32(payload_path: str | Path, *, expected_condition: str,
@@ -184,7 +193,11 @@ def read_tx021_raw32(payload_path: str | Path, *, expected_condition: str,
              "independent standard-library SHA/CRC/length checks do not match acquisition integrity")
 
     iq, decode = decode_raw32(payload, SAMPLE_COUNT)
-    magnitude = np.abs(iq)
+    # decode_raw32 returns complex64.  Promote each component before squaring:
+    # promoting only np.mean's accumulator leaves float32-rounded magnitudes.
+    i64 = iq.real.astype(np.float64)
+    q64 = iq.imag.astype(np.float64)
+    q_rms = float(np.sqrt(np.mean(i64 * i64 + q64 * q64, dtype=np.float64)))
     mean_complex = np.mean(iq, dtype=np.complex128)
     metrics = {
         "condition": expected_condition,
@@ -192,11 +205,10 @@ def read_tx021_raw32(payload_path: str | Path, *, expected_condition: str,
         "mean_complex_magnitude": float(abs(mean_complex)),
         "mean_i": float(np.mean(iq.real, dtype=np.float64)),
         "mean_q": float(np.mean(iq.imag, dtype=np.float64)),
-        "rms_magnitude": float(np.sqrt(np.mean(magnitude ** 2, dtype=np.float64))),
-        "q_rms": float(np.sqrt(np.mean(magnitude ** 2, dtype=np.float64))),
+        "rms_magnitude": q_rms,
+        "q_rms": q_rms,
         "q_rms_stdlib_reference": reference["q_rms"],
-        "q_reference_difference": float(
-            np.sqrt(np.mean(magnitude ** 2, dtype=np.float64)) - reference["q_rms"]),
+        "q_reference_difference": q_rms - reference["q_rms"],
         "payload_sha256": digest,
         "payload_crc32": crc,
         "reference_payload_sha256": reference["payload_sha256"],
@@ -603,7 +615,8 @@ def analyze_rows(rows: list[dict[str, Any]], *, expected_source_identity: str | 
                 expected_source_identity=expected_source_identity,
                 expected_receiver_identity=expected_receiver_identity,
                 expected_nonce=row.get("nonce"), expected_prefill=row.get("prefill"))
-            validated_row = {**row, **analysis["metrics"], "integrity_result": "PASS"}
+            validated_row = {
+                **_report_row(row), **analysis["metrics"], "integrity_result": "PASS"}
             integrity_valid.append(validated_row)
             if row.get("source_state_result") == "PASS":
                 validated_row["threshold_classification"] = "PENDING"

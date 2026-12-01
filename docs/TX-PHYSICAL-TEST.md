@@ -1156,3 +1156,20 @@ readback unavailable.” Since PHY preparation enters `WIFI_STA`, it is not a
 radio-off or zero-RF control; it includes any incidental SDK/PHY behavior. Keep
 source-off, arm-only and bounded-active rows separate and analyze them under a
 new frozen plan.
+
+## TX 0.1.21 bounded source-state screen — completed 2026-12-01 11:37–11:42 UTC
+
+Board B ran the pinned TX 0.1.21 image as the source for six explicitly
+operator-authorized bounded-active windows, each requested for 30 ms on channel
+1 / nominal 2412 MHz. Six additional ARM-only rows required a matching fresh
+INFO cross-check, live tone-gate-off readback and no `TX START`; six source-off
+rows issued no ARM or START. All 18 per-row source-state and stop/off receipts
+passed. The receiver's fixed q screen separated the scheduled conditions after
+the documented post-run float64 precision repair.
+
+Board B reported its gate state and stop/recovery firmware checks; these are
+not an independent measurement of RF power, carrier accuracy, spectral shape,
+duration or zero emission during ARM-only. The transmitter was restored by
+exact application-image readback to TX 0.1.18; all three ESP8266 radios ended
+off. The complete source and receiver result is in the [RX physical report](RX-PHYSICAL-TEST.md#tx-0121-source-state-raw32-screen--completed-2026-12-01-1137-1142-utc)
+and [dated batch report](../research/tx021-source-state-results-20261201.md).
