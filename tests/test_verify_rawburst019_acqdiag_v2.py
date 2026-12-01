@@ -78,7 +78,6 @@ class AcqdiagV2Fixture:
 
         profiles = {
             alias: {
-                "board_alias": alias,
                 "firmware": "sdr8266-rawburst",
                 "version": "0.1.9",
                 "cpu_mhz": 80,
@@ -187,14 +186,16 @@ class AcqdiagV2Fixture:
         }
 
     def _status(self, alias: str, *, target: bool = False) -> dict[str, Any]:
-        return {
+        status = {
             "result": "PASS", "device_alias": f"Board {alias}",
             "port": self.ports[alias],
             "usb_identity_sha256": self.identities[alias],
             "radio_off_verified": True,
-            "host_baud": 460800 if alias == "C" and not target else 115200,
             "firmware": self._firmware(alias, target=target),
         }
+        if alias != "B":
+            status["host_baud"] = 460800 if alias == "C" and not target else 115200
+        return status
 
     def _status_map(self, *, target_receivers: bool) -> dict[str, Any]:
         return {alias: self._status(alias, target=(target_receivers and alias in ("A", "C")))
@@ -259,13 +260,14 @@ class AcqdiagV2Fixture:
 
     def _capture_result(self, schedule: dict[str, Any], payload_name: str,
                         receipt_name: str, payload: bytes) -> dict[str, Any]:
-        sequence = schedule["sequence"]
+        run_sequence = schedule["sequence"]
+        protocol_sequence = 1
         source_off = schedule["source_mode"] == "source-off"
         payload_sha = hashlib.sha256(payload).hexdigest().upper()
         crc = f"{zlib.crc32(payload) & 0xFFFFFFFF:08X}"
-        nonce = f"{sequence:08X}"
+        nonce = f"{run_sequence:08X}"
         prefill = "5AA"
-        marker = (int(prefill, 16) << 20) | (0x00050000 ^ ((sequence & 0xFFF) << 4))
+        marker = (int(prefill, 16) << 20) | (0x00050000 ^ ((protocol_sequence & 0xFFF) << 4))
         prefill_crc = 0
         for index in range(2048):
             prefill_crc = zlib.crc32(struct.pack("<I", marker ^ index), prefill_crc)
@@ -273,7 +275,7 @@ class AcqdiagV2Fixture:
         receiver = schedule["receiver_alias"]
         sidecar: dict[str, Any] = {
             "result": "PASS", "claim_class": "PHYSICAL-FINITE-RAWBURST",
-            "capture_sequence": sequence, "channel": 1,
+            "capture_sequence": protocol_sequence, "channel": 1,
             "sample_count": 2048, "received_sample_count": 2048,
             "payload_bytes": len(payload), "payload_file": payload_name,
             "receipt_file": receipt_name, "payload_sha256": payload_sha,
@@ -305,7 +307,7 @@ class AcqdiagV2Fixture:
                 "radio_off": True,
             },
             "receiver_preparation": {
-                "result": "READY", "sequence": sequence, "nonce": nonce,
+                "result": "READY", "sequence": protocol_sequence, "nonce": nonce,
                 "sample_count": 2048, "prefill": prefill,
                 "prefill_crc32": prefill_crc_hex,
                 "prefill_crc32_host_expected": prefill_crc_hex,
@@ -316,7 +318,7 @@ class AcqdiagV2Fixture:
             "raw32_prepare_go": {
                 "go_attempted": True, "go_write_complete": True,
                 "ready": {
-                    "result": "READY", "sequence": sequence,
+                    "result": "READY", "sequence": protocol_sequence,
                     "sample_count": 2048, "prefill": prefill,
                     "prefill_crc32": prefill_crc_hex,
                     "prefill_crc32_host_expected": prefill_crc_hex,
@@ -325,18 +327,18 @@ class AcqdiagV2Fixture:
                     "lease_ms": 1500,
                 },
                 "ready_wire_fields": {
-                    "seq": str(sequence), "nonce": nonce, "count": "2048",
+                    "seq": str(protocol_sequence), "nonce": nonce, "count": "2048",
                     "prefill": prefill, "lease_ms": "1500",
                     "prefill_words": "2048", "prefill_mismatches": "0",
                     "crc32": prefill_crc_hex,
                 },
                 "end_wire_fields": {
-                    "seq": str(sequence), "changed": "2048", "prefill": prefill,
+                    "seq": str(protocol_sequence), "changed": "2048", "prefill": prefill,
                     "prefill_words": "2048", "prefill_mismatches": "0",
                     "prefill_crc32": prefill_crc_hex,
                     "guard": "0", "outside": "0", "radio_off": "1", "nonce": nonce,
                 },
-                "trailer_sequence": sequence, "trailer_nonce": nonce,
+                "trailer_sequence": protocol_sequence, "trailer_nonce": nonce,
                 "source_association_scope": "commanded source gate; no shared RF/sample clock",
             },
         }
@@ -564,8 +566,59 @@ class VerifyRawburst019AcqdiagV2Tests(unittest.TestCase):
                          ["A-P1", "C-P1", "C-P2", "A-P2"])
         self.assertEqual(report["receiver_results"]["A"]["result"], "PASS")
         self.assertEqual(report["receiver_results"]["C"]["result"], "PASS")
+        self.assertEqual(report["planned_verifier_source_sha256"], None)
+        self.assertEqual(len(report["verification_notes"]), 2)
+        self.assertEqual(report["verifier_source_file"],
+                         "tools/verify_rawburst019_acqdiag_v2.py")
+        self.assertEqual(len(report["verifier_source_sha256"]), 64)
+        self.assertEqual(report["capture_results"][1]["sequence"], 2)
+        self.assertEqual(report["capture_results"][1]["protocol_sequence"], 1)
         self.assertEqual(report["capture_results"][0]["metrics"][
             "mean_removed_rms_normalized_code_units"], 40 / 512)
+
+    def test_rejects_mismatched_boot_local_protocol_sequence(self) -> None:
+        row = self.fixture.order["captures"][1]
+        sidecar_path = self.fixture.run_dir / row["capture_receipt_file"]
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        sidecar["raw32_prepare_go"]["ready_wire_fields"]["seq"] = "2"
+        _write_json(sidecar_path, sidecar)
+        row["capture_receipt_sha256"] = _sha(sidecar_path)
+        row["capture_result"] = sidecar
+        self.fixture.refresh_chain()
+        with self.assertRaisesRegex(ValueError, "READY wire seq"):
+            self._verify()
+
+    def test_rejects_inconsistent_duplicate_ready_receipt(self) -> None:
+        row = self.fixture.order["captures"][1]
+        sidecar_path = self.fixture.run_dir / row["capture_receipt_file"]
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        sidecar["receiver_preparation"]["sequence"] = 2
+        _write_json(sidecar_path, sidecar)
+        row["capture_receipt_sha256"] = _sha(sidecar_path)
+        row["capture_result"] = sidecar
+        self.fixture.refresh_chain()
+        with self.assertRaisesRegex(ValueError, "READY receipt duplication"):
+            self._verify()
+
+    def test_rejects_reused_raw32_capture_nonce(self) -> None:
+        first = self.fixture.order["captures"][0]
+        second = self.fixture.order["captures"][1]
+        first_sidecar = json.loads(
+            (self.fixture.run_dir / first["capture_receipt_file"]).read_text(encoding="utf-8"))
+        second_path = self.fixture.run_dir / second["capture_receipt_file"]
+        second_sidecar = json.loads(second_path.read_text(encoding="utf-8"))
+        nonce = first_sidecar["raw32_prepare_go"]["ready"]["nonce"]
+        second_sidecar["raw32_prepare_go"]["ready"]["nonce"] = nonce
+        second_sidecar["raw32_prepare_go"]["ready_wire_fields"]["nonce"] = nonce
+        second_sidecar["raw32_prepare_go"]["end_wire_fields"]["nonce"] = nonce
+        second_sidecar["raw32_prepare_go"]["trailer_nonce"] = nonce
+        second_sidecar["receiver_preparation"]["nonce"] = nonce
+        _write_json(second_path, second_sidecar)
+        second["capture_receipt_sha256"] = _sha(second_path)
+        second["capture_result"] = second_sidecar
+        self.fixture.refresh_chain()
+        with self.assertRaisesRegex(ValueError, "reuses a RAW32 one-shot nonce"):
+            self._verify()
 
     def test_rejects_build_receipt_bound_to_a_different_image_path(self) -> None:
         receipt_path = self.fixture.base / "rawburst019_target-build.json"
@@ -575,6 +628,12 @@ class VerifyRawburst019AcqdiagV2Tests(unittest.TestCase):
         self.fixture.plan["artifacts"]["rawburst019_target"]["receipt_sha256"] = _sha(receipt_path)
         _write_json(self.fixture.plan_path, self.fixture.plan)
         with self.assertRaisesRegex(ValueError, "build receipt image path differs"):
+            self._verify()
+
+    def test_rejects_receiver_profile_with_mismatched_explicit_alias(self) -> None:
+        self.fixture.plan["receiver_profiles_during_run"]["A"]["board_alias"] = "C"
+        _write_json(self.fixture.plan_path, self.fixture.plan)
+        with self.assertRaisesRegex(ValueError, "receiver profile board_alias differs"):
             self._verify()
 
     def test_signed_ten_bit_decode_ignores_opaque_upper_twelve_bits(self) -> None:

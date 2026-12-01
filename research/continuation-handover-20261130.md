@@ -1099,3 +1099,68 @@ four fixed 512-sample segments per capture and keeping each receiver and pair
 separate. Existing multi-lag and segmented-spectrum references can answer
 whether a whole-record code RMS contrast is sustained or transient; do not
 claim RF causality, calibrated rate/amplitude or generic I/Q semantics.
+
+## Active continuation — v2 physical closeout and offline follow-ons — 2026-12-01 06:53 UTC
+
+This record supersedes the 06:24 v2 pre-run status above. The frozen matched
+A/C RAW32 0.1.9 run is **COMPLETE**, not awaiting more physical work. No Pico
+use is planned in this batch; its USB cable is free. No S3 or Pico/ESP8285
+endpoint was accessed.
+
+**Repo and branch:** `campaign/initial-implementation`, pushed base `b28a242`
+(`Freeze matched RAW32 A/C v2 plan`). PR #16 remains open Draft/HOLD. Local
+uncommitted work currently contains the post-run independent-verifier
+correction and tests, physical installation/run/analysis/restoration receipts,
+the duration-aware audio work, and the current persistence-analysis output as
+it becomes available. Preserve those scopes in separate coherent commits.
+
+**Experiment and scientific outcome:** the fixed schedule A-P1, C-P1, C-P2,
+A-P2 completed 8/8, four bounded 30 ms commanded pulses total. Acquisition
+integrity, source-state, gate/admission/stop and protocol rejection gates
+passed. The registered per-pair code-domain outcome is **FAIL**: A-P1 3.67523,
+C-P1 21.15882 and A-P2 104.89826 pass; C-P2 is 0.0 because the active record
+has zero mean-removed RMS. Its source-off control is 0.00478317. The primary
+analysis disposition stays **FAIL**; do not pool captures, change the gate, or
+reinterpret zero code RMS as RF absence.
+
+**Independent replay correction:** frozen plan SHA-256
+`DC6E05794B18708EDEA7EBD7271C190C46FAA756A0417BE7F5B89DE1E0F7B12C` pins the
+pre-run verifier hash `7B41BF1CF31299913172279EF5AB24B1478E8EC07F92BA7B3A79ECF90FEC87DD`.
+After the run, its independent verifier incorrectly equated run-order labels
+1–8 with boot-local RAW32 token sequence. The plan and payloads remain
+unchanged. The corrected verifier hash is
+`4EBA91343560CE0E4FB057DDBB814ED2FF5857405774002601123ECD33747308`; its
+replay receipt is **PASS**, SHA-256
+`96EEED9B4F428137F2D64A2CFC9D9FC5D32728942821681694C8D5ADA4BE9168`, with
+maximum primary-vs-independent metric difference `0.0` and scientific
+disposition **FAIL**. The separate [batch report](rawburst019-acqdiag-v2-20261201.md)
+records the exact four verifier mismatch errors, causes and corrections.
+
+**Verified hardware state after restoration:** A/COM21 rawburst 0.1.3 /
+80 MHz / 115200; B/COM24 TX 0.1.18 stopped; C/COM12 rawburst 0.1.5 /
+160 MHz / 460800. The restoration receipt records exact A/C application-image
+readback and all A/B/C radios off. This was app-image restoration, not a
+full-flash restore. There has been no hardware operation after that verified
+closeout.
+
+**Independent host implementation, uncommitted:** duration-aware audio replay
+now has a configurable 0–60,000 ms minimum duration control (default 250 ms),
+and DSP resampling rejects kernels above 16,385 taps before allocation. The
+focused DSP/Workbench suite passes 32 tests. Workbench layout geometry passes
+at 1180×760 and 900×580 without opening serial or audio. The strict offline
+persistence analyzer also passes 8/8 replayed captures: its separate receipt
+(`28F65B5B8A26706D78F8BAC1B5FBBF520443B898C387D871B3237C52D167E8C8`) shows
+C-P2 active capture 5 constant in all four 512-sample windows, while its paired
+source-off record varies in all four. It uses no threshold and leaves the
+registered scientific **FAIL** unchanged.
+
+**Next executable action:** run the full repository test suite, compileall,
+audio synthetic qualification and diff checks; the audio qualification docs
+now describe the configurable threshold, kernel bound and measured window
+geometry. Then commit the
+physical closeout/verifier plus persistence analyzer, and commit host audio as
+a separate batch. Push and wait for hosted checks before updating issue #1 and
+PR #16; keep PR #16 Draft/HOLD. The next physical candidate is a four-pair
+Board C repeat with the same pair gate and counterbalanced source-off/active
+order. Freeze it under a new plan and qualify it before any capture or TX; begin
+with fresh fingerprinted status-only identification of A/B/C.

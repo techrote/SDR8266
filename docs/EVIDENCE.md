@@ -1372,3 +1372,41 @@ with at most four commanded 30 ms source events. Interpretation remains
 limited to commanded-source-state code-domain comparison. The implementation
 and regression tests for plan validation require a coherent commit and hosted
 checks before flashing or transmission.
+
+## Matched Board A/C v2 — completed 2026-12-01
+
+The fixed [v2 batch report](../research/rawburst019-acqdiag-v2-20261201.md)
+links the immutable plan, preflight, full installation/run/restoration receipts
+and independent verifier replay. All eight acquisitions and shutdown/recovery
+gates passed; all three boards ended radio-off. The preregistered code-domain
+screen is **FAIL**: A-P1 3.67523, C-P1 21.15882, C-P2 0.0, and A-P2 104.89826
+active/off RMS ratios. Board C fails its two-pair result because C-P2's active
+mean-removed RMS is zero against a nonzero source-off control. The separate
+standard-library verifier is **PASS**, maximum primary-vs-independent RMS
+difference `0.0`; it preserves the scientific **FAIL**. The post-run verifier
+schema correction and its exact failed assumptions are documented, and the
+frozen plan and raw evidence remain unchanged. This remains code-domain,
+commanded-source-state evidence, not calibrated RF output or generic I/Q
+interpretation.
+
+The separate [four-window persistence receipt](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/persistence-analysis.json)
+strictly replays and summarizes all eight records with four fixed 512-sample
+segments per capture. It reports C-P2 active capture 5 constant across all four
+segments (A/B distinct counts 1, transitions 0) while its paired source-off
+record varies across all four. Computation is **PASS**; the frozen scientific
+**FAIL** remains unchanged. Receipt SHA-256:
+`28F65B5B8A26706D78F8BAC1B5FBBF520443B898C387D871B3237C52D167E8C8`.
+
+## Duration-aware Windows audio replay — 2026-12-01
+
+The offline Workbench now resamples finite demodulated captures to mono PCM16
+at 48 kHz while preserving their represented duration. The minimum playback
+duration is configurable from 0 to 60,000 ms (default 250 ms), and both playback
+and WAV export enforce the selected value. Windowed-sinc resampling rejects
+kernels over 16,385 taps before allocation. Synthetic analytic qualification
+passes; the 40 MS/s fixture preserves a 25 ms duration and rejects a 30 kHz
+tone that would alias to 18 kHz at a ratio of `2.15e-6`. No RF, serial or audio
+hardware was used. See the
+[qualification report](AUDIO-REPLAY-QUALIFICATION.md),
+[machine receipt](../evidence/audio/duration-aware-replay-qualification.json)
+and [Workbench layout geometry receipt](../evidence/ui/workbench-layout-20261201T070049Z.json).

@@ -271,7 +271,6 @@ def _verify_plan(plan: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], 
     for alias in RECEIVERS:
         profile = profiles[alias]
         expected = {
-            "board_alias": alias,
             "firmware": "sdr8266-rawburst",
             "version": "0.1.9",
             "cpu_mhz": 80,
@@ -285,6 +284,9 @@ def _verify_plan(plan: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], 
         }
         if not isinstance(profile, dict):
             raise ValueError(f"Board {alias} receiver profile must be an object")
+        if "board_alias" in profile:
+            _equal(profile.get("board_alias"), alias,
+                   f"Board {alias} receiver profile board_alias")
         for key, expected_value in expected.items():
             _equal(profile.get(key), expected_value, f"Board {alias} receiver profile {key}")
     source = plan.get("source_profile")
@@ -355,8 +357,14 @@ def _profile(status: dict[str, Any], *, alias: str, port: str, identity: str,
            identity, f"{label} Board {alias} identity")
     _equal(status.get("radio_off_verified"), True, f"{label} Board {alias} radio-off")
     expected_host_baud = 460800 if alias == "C" and not target else 115200
-    _equal(status.get("host_baud"), expected_host_baud,
-           f"{label} Board {alias} host baud")
+    if alias == "B" and status.get("host_baud") is None:
+        # The fixed-TX status receipt schema omits the serial setting. Its
+        # preflight and frozen source profile bind 115200; the status helper
+        # uses its pinned DEFAULT_BAUD. Keep this limitation explicit below.
+        pass
+    else:
+        _equal(status.get("host_baud"), expected_host_baud,
+               f"{label} Board {alias} host baud")
     firmware = status.get("firmware")
     if not isinstance(firmware, dict):
         raise ValueError(f"{label} Board {alias} firmware status is missing")
@@ -536,9 +544,14 @@ def _verify_capture_sidecar(row: dict[str, Any], sidecar: dict[str, Any], *,
     alias = schedule["receiver_alias"]
     mode = schedule["source_mode"]
     source_off = mode == "source-off"
+    # The schedule sequence labels the eight host-side run rows. RAW32's token
+    # sequence is firmware-boot-local and is read from the captured sidecar.
+    protocol_sequence = sidecar.get("capture_sequence")
+    if (not isinstance(protocol_sequence, int) or isinstance(protocol_sequence, bool) or
+            protocol_sequence <= 0):
+        raise ValueError(f"capture {sequence} protocol sequence must be a positive integer")
     for value, expected, label in (
             (sidecar.get("result"), "PASS", "sidecar result"),
-            (sidecar.get("capture_sequence"), sequence, "sidecar sequence"),
             (sidecar.get("channel"), 1, "sidecar channel"),
             (sidecar.get("sample_count"), SAMPLE_COUNT, "sidecar sample count"),
             (sidecar.get("received_sample_count"), SAMPLE_COUNT, "sidecar received sample count"),
@@ -589,17 +602,20 @@ def _verify_capture_sidecar(row: dict[str, Any], sidecar: dict[str, Any], *,
     end = prep.get("end_wire_fields", {})
     _equal(prep.get("go_attempted"), True, f"capture {sequence} GO attempted")
     _equal(prep.get("go_write_complete"), True, f"capture {sequence} GO write")
-    for obj, expected in ((ready, {"result": "READY", "sequence": sequence,
+    _equal(ready, sidecar.get("receiver_preparation"),
+           f"capture {sequence} READY receipt duplication")
+    for obj, expected in ((ready, {"result": "READY", "sequence": protocol_sequence,
                                   "sample_count": SAMPLE_COUNT, "prefill": "5AA",
                                   "prefill_readback_words": SAMPLE_COUNT,
                                   "prefill_readback_mismatches": 0}),
-                          (end, {"seq": str(sequence), "changed": str(SAMPLE_COUNT),
+                          (end, {"seq": str(protocol_sequence), "changed": str(SAMPLE_COUNT),
                                  "prefill": "5AA", "prefill_words": str(SAMPLE_COUNT),
                                  "prefill_mismatches": "0", "guard": "0",
                                  "outside": "0", "radio_off": "1"})):
         for key, value in expected.items():
             _equal(obj.get(key), value, f"capture {sequence} READY/end {key}")
-    _equal(prep.get("trailer_sequence"), sequence, f"capture {sequence} trailer sequence")
+    _equal(prep.get("trailer_sequence"), protocol_sequence,
+           f"capture {sequence} trailer sequence")
     ready_nonce = ready.get("nonce")
     if not isinstance(ready_nonce, str) or not re.fullmatch(r"[0-9A-F]{8}", ready_nonce):
         raise ValueError(f"capture {sequence} READY nonce is malformed")
@@ -609,15 +625,15 @@ def _verify_capture_sidecar(row: dict[str, Any], sidecar: dict[str, Any], *,
 
     ready_wire = prep.get("ready_wire_fields", {})
     end_wire = prep.get("end_wire_fields", {})
-    expected_prefill_crc = _prefill_crc32("5AA", sequence)
+    expected_prefill_crc = _prefill_crc32("5AA", protocol_sequence)
     for key, value in {
-        "seq": str(sequence), "count": str(SAMPLE_COUNT), "nonce": ready_nonce,
+        "seq": str(protocol_sequence), "count": str(SAMPLE_COUNT), "nonce": ready_nonce,
         "prefill": "5AA", "lease_ms": "1500", "prefill_words": str(SAMPLE_COUNT),
         "prefill_mismatches": "0", "crc32": expected_prefill_crc,
     }.items():
         _equal(ready_wire.get(key), value, f"capture {sequence} READY wire {key}")
     for key, value in {
-        "seq": str(sequence), "changed": str(SAMPLE_COUNT), "nonce": ready_nonce,
+        "seq": str(protocol_sequence), "changed": str(SAMPLE_COUNT), "nonce": ready_nonce,
         "prefill": "5AA", "prefill_words": str(SAMPLE_COUNT),
         "prefill_mismatches": "0", "prefill_crc32": expected_prefill_crc,
         "guard": "0", "outside": "0", "radio_off": "1",
@@ -648,8 +664,13 @@ def _verify_capture_sidecar(row: dict[str, Any], sidecar: dict[str, Any], *,
                f"capture {sequence} source-off after status")
         _equal(after.get("firmware", {}).get("radio"), "off",
                f"capture {sequence} source-off after firmware")
-        if sidecar.get("source_control") not in (None, {}):
-            raise ValueError(f"capture {sequence} source-off row contains active-source control")
+        source_control = sidecar.get("source_control")
+        if source_control is not None:
+            if not isinstance(source_control, dict):
+                raise ValueError(f"capture {sequence} source-off control receipt is malformed")
+            active_keys = {"start", "capture_gate_check", "capture_gate_go_admission", "finish"}
+            if active_keys.intersection(source_control):
+                raise ValueError(f"capture {sequence} source-off row contains active-source control")
     else:
         _equal(sidecar.get("source_rf_stimulus_commanded_by_capture_host"), True,
                f"capture {sequence} active stimulus marker")
@@ -926,6 +947,7 @@ def verify(run_order_path: Path, analysis_path: Path, preregistration_path: Path
 
     run_dir = run_order_path.parent
     independent_rows: list[dict[str, Any]] = []
+    capture_nonces: set[str] = set()
     for index, (row, schedule_row) in enumerate(zip(captures, expected), start=1):
         if not isinstance(row, dict):
             raise ValueError(f"run-order capture {index} must be an object")
@@ -968,9 +990,15 @@ def verify(run_order_path: Path, analysis_path: Path, preregistration_path: Path
             row, sidecar, schedule=schedule_row, ports=ports, identities=identities,
             payload=payload, payload_sha=payload_hash,
             sidecar_path_name=sidecar_path.name, payload_path_name=payload_path.name)
+        nonce = sidecar["raw32_prepare_go"]["ready"]["nonce"]
+        if nonce in capture_nonces:
+            raise ValueError(f"capture {index} reuses a RAW32 one-shot nonce")
+        capture_nonces.add(nonce)
         metrics = independent_metrics(payload)
         independent_rows.append({
             "sequence": schedule_row["sequence"],
+            "protocol_sequence": sidecar["capture_sequence"],
+            "protocol_nonce": nonce,
             "pair_id": schedule_row["pair_id"],
             "receiver_alias": alias,
             "source_mode": schedule_row["source_mode"],
@@ -996,6 +1024,14 @@ def verify(run_order_path: Path, analysis_path: Path, preregistration_path: Path
     return {
         "schema": VERIFY_SCHEMA,
         "result": "PASS",
+        "verifier_source_file": Path(__file__).resolve().relative_to(ROOT).as_posix(),
+        "verifier_source_sha256": _sha256(Path(__file__).resolve()),
+        "planned_verifier_source_sha256": plan.get("implementation_file_sha256", {}).get(
+            "tools/verify_rawburst019_acqdiag_v2.py"),
+        "verification_notes": [
+            "The run-order sequence labels host captures 1..8; each RAW32 protocol sequence is boot-local and is cross-checked against its READY, END, trailer, and independently recomputed prefill CRC fields.",
+            "Board B TX status/ESTOP receipts do not encode host baud; the preflight and frozen source profile state 115200, and the shared TX control helper uses DEFAULT_BAUD=115200."
+        ],
         "preregistration_sha256": plan_hash,
         "installation_sha256": installation_hash,
         "run_order_sha256": run_hash,

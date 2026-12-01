@@ -1598,3 +1598,48 @@ only the exact relative path or basename, and preregistration freezes one
 timestamp for both freshness and plan metadata. Regression tests cover both
 cases. These plan/source corrections must be committed, pushed and hosted
 qualified before any install or source operation.
+
+## Matched Board A/C RAW32 v2 — completed 2026-12-01 06:39 UTC
+
+This section supersedes the 06:24 v2 pre-run status above. The frozen plan
+(`DC6E0579…F7B12C`) completed eight captures in the fixed A-P1, C-P1, C-P2,
+A-P2 order. A/C ran RAW32 0.1.9 / 80 MHz / 115200; Board B remained TX 0.1.18.
+At most four bounded 30 ms channel-1 source pulses were acknowledged. Every
+payload and sidecar passed count, payload SHA/CRC, full prefill/readback and
+token checks, guard/outside/unwritten/overrun checks and receiver radio-off
+readback. The wrong-nonce, expired-lease and duplicate-token probes failed
+closed with radio off. Source gate, GO-admission and normal stop receipts
+passed for all four active rows. These checks establish acquisition and
+firmware control integrity, not independent RF output or duration.
+
+The preregistered per-pair code-domain gate is **FAIL**. Active/off mean-removed
+RMS ratios were A-P1 3.67523 (**PASS**), C-P1 21.15882 (**PASS**), C-P2 0.0
+(**FAIL**) and A-P2 104.89826 (**PASS**). Board A passes both pairs; Board C
+fails because C-P2's active record is constant after mean removal (RMS 0) while
+the paired source-off record has RMS 0.00478317. Analysis execution and all
+acquisition/source-state gates are **PASS**; no threshold or result was changed
+after observing the data. The separate [four-window persistence receipt](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/persistence-analysis.json)
+confirms that active capture 5 is constant across all four 512-sample windows,
+while its paired source-off capture varies in every window. It is descriptive
+only and leaves the registered **FAIL** unchanged.
+
+The corrected independent standard-library replay is **PASS**, binds all
+payloads and sidecars and reproduces every primary capture metric exactly
+(maximum difference 0.0). Its first runs uncovered verifier schema assumptions:
+optional A/C profile `board_alias`, omitted Board B host baud, run-order versus
+boot-local RAW32 sequence, and allowed source-off query metadata. The exact
+errors and corrected verifier hash are recorded in the
+[batch report](../research/rawburst019-acqdiag-v2-20261201.md). The plan and
+raw captures were not changed.
+
+Exact A 0.1.3 and C 0.1.5 application images were read back after the run; all
+three ESP8266 boards then verified radio-off. Final profiles are A/0.1.3 /
+80 MHz / 115200, B/TX 0.1.18 stopped, and C/0.1.5 / 160 MHz / 460800. This is
+an application-image restoration, not a full-flash restore. The complete
+[run order](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/run-order.json),
+[analysis](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/analysis.json),
+[independent verification](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/independent-verification.json)
+and [restoration](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/restoration.json)
+are retained. No S3 or Pico/ESP8285 device was accessed. This result does not
+calibrate the 40 MS/s assumption, RF frequency/power, sample semantics or
+capture/source overlap and does not establish ambient-RF absence.

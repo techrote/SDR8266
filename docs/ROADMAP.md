@@ -1033,3 +1033,34 @@ receivers pass. The current Board C centered active RMS values differ by about
 batch, not yet preregistered or executed; it requires fresh status-only
 identity checks and new evidence paths before using the existing ESP8266
 authorization. Keep all S3 and Pico interfaces closed.
+
+## Matched A/C v2 closeout — 2026-12-01 06:53 UTC
+
+The frozen eight-capture run completed 8/8 with all acquisition, source-stop,
+protocol-rejection and restoration gates passing. The registered code-domain
+screen is **FAIL**, preserved unchanged: A-P1, C-P1 and A-P2 pass; C-P2 has
+zero active mean-removed RMS against a `0.00478317` source-off control. The
+independent verifier originally conflated run-order labels 1–8 with the
+boot-local RAW32 token sequence. A verifier-only correction binds READY/END,
+trailer and prefill CRC to the sequence in each captured sidecar; all eight
+records have protocol sequence 1 and distinct nonces. The corrected replay is
+**PASS** with maximum metric difference `0.0`; it confirms the scientific
+**FAIL**. The exact errors, hashes and restored firmware are in the
+[dated batch report](../research/rawburst019-acqdiag-v2-20261201.md).
+
+Restoration passed exact A 0.1.3 and C 0.1.5 app-image readback; A/B/C all
+ended radio-off. A/C were 0.1.9 / 80 MHz / 115200 during the run; B remained
+TX 0.1.18. The Pico cable is available; no Pico or S3 operation belongs to this
+continuation. A separate strict offline four-segment analysis found the C-P2
+active record constant in lower-20 code throughout all 2,048 samples, while its
+paired source-off record varied in every 512-sample window. This descriptive
+analysis adds no threshold; the registered scientific **FAIL** remains
+unchanged. The [persistence receipt](../evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/persistence-analysis.json)
+is **PASS** for strict replay and computation. The separate duration-aware
+audio replay now includes a configurable minimum and bounded resampler kernel.
+Both are host-only and use no new RF activity. PR #16 remains Draft/HOLD.
+
+The next physical candidate is a focused Board C repeat of the unchanged
+source-off/active pair gate under the matched v2 receiver/source settings, with
+four adjacent pairs and counterbalanced order. It needs a new plan and hosted
+qualification; no follow-up transmission has started.
