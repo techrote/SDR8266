@@ -34,14 +34,22 @@
         "rx_offset": 0,
         "tx_offset": 0,
         "prefill": "0x5AA",
-        "coordinates": "Lower 20 bits split into signed-10 A/B, each divided by 512.",
+        "coordinates": "A and B are raw signed-10 integers in [-512, 511], extracted from bits 0..9 and 10..19.",
         "metric": "sqrt(mean((A/512)^2+(B/512)^2))",
         "threshold": 0.16,
         "positive": "> 0.16",
         "negative": "<= 0.16",
-        "normalization": "None; no centering or per-session fit.",
-        "gain": "Same fixed gain as retained 0.1.8 campaign.",
-        "source": "Freeze exact image, settings and geometry; qualify sham first."
+        "normalization": "Divide each raw coordinate by 512 exactly once; no centering, fitted normalization or per-session rescaling.",
+        "gain": "Initialization acknowledgement RF0/VGA0; uncalibrated firmware setting.",
+        "source": "Freeze exact image, settings and geometry; qualify sham first.",
+        "receiver_image_sha256": "D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0",
+        "source_settings": {
+          "tone_code": 0,
+          "ask_code": 63,
+          "apwr_code": 32,
+          "window_ms": 30,
+          "scope": "Firmware codes only, not calibrated RF levels."
+        }
       },
       "planned": {
         "sessions": 2,
@@ -261,8 +269,10 @@
         "output_pairs_configured_hz": 125000,
         "component_bits": 8,
         "queue_bytes": 16384,
-        "tuning_shift_mode": "Identical frozen profile.",
-        "startup": "Same reset/admission, radio-off idle, empty queue, cleared counters, host input drained, identical predeclared settling interval."
+        "startup": "Same reset/admission, radio-off idle, empty queue, cleared counters, host input drained, identical predeclared settling interval.",
+        "tuning_hz_configured": 2412000000,
+        "shift": 7,
+        "mode": 0
       },
       "metrics": [
         "IQS CRC, frame/sample indices, flags and counts",
@@ -298,7 +308,6 @@
       "id": "R3-e4-state-timing",
       "rank": 3,
       "question": "Stable headers with timing-limited tails versus state-dependent disappearance.",
-      "source_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
       "frozen_decoders": [
         "Original known-profile reference",
         "research_estimator_dsp.mjs header-only period search",
@@ -682,7 +691,16 @@
             "active"
           ]
         }
-      ]
+      ],
+      "historical_corpus_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+      "decoder_revision": "3891fb1ed911bbcdeb769b997cf69d3b2ae8b4e4",
+      "decoder_blobs": {
+        "header_period_search": "7a147f84698f86333ef3a6f5166bc769389792d1",
+        "fixed_period_ablation": "e904df5592d4e2b00eb7e6f8cc13b40d334b98cf",
+        "original_reference": "a9df0ea58bdcc09ea135b35e0663f56006211d8b"
+      },
+      "state_preparation": "Fresh/warm intervention applies independently to EACH active/off record, not once per pair. Before execution freeze which boards reset, initialization/readback sequence, settling duration and warm-conditioning history; explicitly condition the first warm record exactly as later warm records. Retain conditioning events separately from scored records.",
+      "decoder_configuration": "Retain full settings for all decoders. Header search: 16 bits 55D3, 61 factors 0.97..1.03, nominal 30 ms, central 60% aperture, correlation >=0.65, <=1 header error, one tail/CRC; fixed ablation changes only clockSteps=1. Original reference retains its own search and known-profile semantics."
     }
   ],
   "engineering_extension": {
@@ -721,6 +739,126 @@
       "Hardware completion with lost application notification",
       "Start/descriptor/hardware error"
     ],
-    "limits": "Raw-event expectations follow pinned descriptor contract. Burst/byte/time differences prevent a universal failure-count prediction. No live-RX qualification."
+    "limits": "Raw-event expectations follow pinned descriptor contract. Burst/byte/time differences prevent a universal failure-count prediction. No live-RX qualification.",
+    "specimen": "S3-B",
+    "cpu_mhz": 240,
+    "psram_mode": "quad",
+    "psram_clock_mhz": 40,
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "trial_order": [
+      {
+        "trial_index_zero_based": 0,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 1,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 2,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 3,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 4,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 5,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 6,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 7,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 8,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 9,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 10,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 11,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 12,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 13,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 14,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 15,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      }
+    ],
+    "success_interpretation": "Sixteen passes weaken a simple request-count-only failure shared by batch and per-frame paths. Per-frame alignment, descriptor, timing or driver-state explanations remain viable. Different bytes and elapsed time prevent a universal lifetime conclusion."
   }
 }
