@@ -1710,3 +1710,19 @@ This one-session code-domain result is not a calibrated RF, carrier, spectrum,
 sample-rate, ambient-RF or generic complex-I/Q result. Board B returned to TX
 0.1.18, Board C to RAWBURST 0.1.5, Board A was not rewritten, and all three
 boards ended radio-off.
+
+## BANK32-0.1.1 row-timed pulse-envelope receiver — target build / NOT-RUN
+
+BANK32-0.1.1 records a receiver-local `micros()` start and capture-end time for
+each of 32 rows in a finite 2,048-word RAW32 bank. Each row contains 64 packed
+words; the planned experiment schedules rows from 1 ms after BANKSTART at
+3 ms intervals. The added 640-byte metadata layout is validated by host
+decoding, CRC/hash checks and the static SRAM-map gate. The target has not been
+flashed or physically run.
+
+The selected four-pulse screen uses complete firmware capture transactions for
+software-clock association. It does not claim that these intervals equal the
+PHY sample aperture. Binary pre/post SYNC maps each board's CPU `micros()` to
+host monotonic time, with empirical envelope limits and the affine-map caveat
+specified in the [frozen-method design note](../research/raw32-rowtimed-pulse-envelope-20261201.md).
+No sample rate, RF edge or absolute RF quantity is calibrated by these times.

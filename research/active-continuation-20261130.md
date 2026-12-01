@@ -1,4 +1,44 @@
-# Active continuation — SDR8266 — updated 2026-12-01 17:01 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 20:02 UTC
+
+## Current active batch — row-timed bounded-source screen
+
+The selected experiment is the 24-bank matched A/C comparison documented in
+the [row-timing method note](raw32-rowtimed-pulse-envelope-20261201.md). The
+question is whether complete 64-word receiver transaction rows track the
+firmware-observed four-pulse gate-on/gap pattern, with matched source-off and
+ARM-only controls. The analysis labels rows as inside an observed empirical
+clock envelope; it does not claim an RF edge or sample aperture.
+
+**Current state: implementation complete; physical run NOT-RUN.** Receiver
+BANK32-0.1.1 and source TX 0.1.24 builds pass locally. The last verified
+status-only preflight at 2026-12-01 17:53 UTC matched A/COM21 RAWBURST 0.1.3 / 80
+MHz / 115200, B/COM24 TX 0.1.18 / 80 MHz / 115200 stopped/off, and C/COM12
+RAWBURST 0.1.5 / 160 MHz / 460800; all three radios were off then. Its
+30-minute freshness limit has elapsed. COM ports are locators only: refresh
+identity and status for A/B/C before freezing the plan. No Pico or S3 endpoint
+has been used; the Pico cable remains free.
+
+Target artifacts: [BANK32-0.1.1 build receipt](../evidence/build/rawburst-bank-runtime-0.1.1-20261201.json)
+and [map receipt](../evidence/build/rawburst-bank-runtime-0.1.1-map-20261201.json);
+[TX 0.1.24 build receipt](../evidence/build/tx-fixed-2412-timing-0.1.24.json).
+Images: receiver SHA-256
+`F5D973742DFC2D864A743F60BA489C0650D0271A16E713D9693DCB39E8F63E13` and
+source SHA-256
+`5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F`. Neither
+has been flashed. The updated full repository suite passes **1,062 tests in
+84.338 s**; focused pulse-envelope tests pass 22/22 and source provenance tests
+pass 2/2. Python compileall, CLI help and `git diff --check` pass.
+
+Commit `6d948db` adds this implementation/evidence batch on
+`campaign/initial-implementation`, following `58e2e09`. Exact firmware source
+hashes, clocks, experiment gates, and stop/restore procedure are pinned in the
+method note. Remaining sequence: push this commit; wait for hosted
+qualification on that head; run a fresh all-board preflight; freeze the
+immutable NOT-RUN plan; execute the one-shot experiment; independently replay
+raw evidence; then record the physical disposition, restoration and final
+all-board radio-off states.
+
+## Previous implementation snapshot — corrected BANK32 smoke PASS (superseded)
 
 ## Current continuation — corrected BANK32 smoke PASS
 

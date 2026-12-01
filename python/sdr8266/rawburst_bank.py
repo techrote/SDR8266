@@ -10,7 +10,7 @@ import struct
 import time
 import zlib
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from . import rawburst_capture as rawburst
 from .rawburst018 import _expected_prefill_crc32
@@ -20,7 +20,9 @@ BANK_ROWS = 32
 BANK_SAMPLES = 64
 BANK_FIRST_US = 1_000
 BANK_PERIOD_US = 2_200
+BANK_SYNC_PERIOD_US = 3_000
 BANK_METADATA_BYTES = BANK_ROWS * 16
+BANK_SYNC_METADATA_BYTES = BANK_ROWS * 20
 BANK_PAYLOAD_BYTES = BANK_ROWS * BANK_SAMPLES * 4
 BANK_PREFILL = "5AA"
 BANK_PREFILL_WORDS = 2_048
@@ -29,6 +31,7 @@ MAX_HOST_READY_TO_GO_MS = 500
 MAX_ROW_LATENESS_US = 1_000
 ROW_STATUS_OK = ((BANK_SAMPLES + 1) << 16) | BANK_SAMPLES
 ROW_METADATA = struct.Struct("<IIII")
+ROW_SYNC_METADATA = struct.Struct("<IIIII")
 U32_MAX = 0xFFFFFFFF
 
 _READY_FIELDS = frozenset({
@@ -47,6 +50,7 @@ _END_FIELDS = frozenset({
     "prefill_mismatches", "prefill_crc32", "acquisition_us",
     "max_lateness_us", "missed_deadlines", "lease_ok",
 })
+_SYNC_END_FIELDS = _END_FIELDS | {"epoch_us"}
 _HEX8 = re.compile(r"[0-9A-F]{8}\Z")
 _NONCE = re.compile(r"[0-9A-F]{8}\Z")
 
@@ -131,10 +135,17 @@ def _read_bank_section(ser: Any, count: int, deadline: float,
     return bytes(data)
 
 
-def _validate_info(info: dict[str, Any], *, baud: int) -> None:
+def _validate_info(info: dict[str, Any], *, baud: int) -> dict[str, Any]:
     rawburst._validate_serial_baud(baud)
+    version = info.get("version")
+    profiles = {
+        "BANK32-0.1.0": (BANK_PERIOD_US, False, BANK_METADATA_BYTES),
+        "BANK32-0.1.1": (BANK_SYNC_PERIOD_US, True, BANK_SYNC_METADATA_BYTES),
+    }
+    if version not in profiles:
+        raise RuntimeError("INFO does not identify a supported RAW32 bank runtime")
+    period_us, time_sync, metadata_bytes = profiles[version]
     if (info.get("firmware") != "sdr8266-rawburst" or
-            info.get("version") != "BANK32-0.1.0" or
             info.get("chip") != "ESP8266EX" or
             info.get("flash_bytes") != 4_194_304 or
             info.get("cpu_mhz") != 80 or
@@ -155,10 +166,15 @@ def _validate_info(info: dict[str, Any], *, baud: int) -> None:
         "raw32_bank_rows": BANK_ROWS,
         "raw32_bank_samples_per_row": BANK_SAMPLES,
         "raw32_bank_first_us": BANK_FIRST_US,
-        "raw32_bank_period_us": BANK_PERIOD_US,
+        "raw32_bank_period_us": period_us,
+        "raw32_bank_metadata_bytes": metadata_bytes,
     }
     if any(info.get(key) != expected for key, expected in expected_bank_fields.items()):
         raise RuntimeError("INFO does not advertise the exact 32x64 bank profile")
+    if time_sync and info.get("raw32_bank_time_sync") is not True:
+        raise RuntimeError("BANK32-0.1.1 does not advertise binary CPU clock sync")
+    return {"version": version, "period_us": period_us, "time_sync": time_sync,
+            "metadata_bytes": metadata_bytes}
 def _parse_ready(line: bytes, nonce: str) -> dict[str, Any]:
     fields = _strict_fields(line, b"BANKREADY ", _READY_FIELDS)
     if not _NONCE.fullmatch(fields["nonce"]) or fields["nonce"] != nonce:
@@ -189,8 +205,8 @@ def _parse_ready(line: bytes, nonce: str) -> dict[str, Any]:
     return ready
 
 
-def _parse_start(line: bytes, nonce: str,
-                 ready: dict[str, Any]) -> dict[str, Any]:
+def _parse_start(line: bytes, nonce: str, ready: dict[str, Any], *,
+                 period_us: int) -> dict[str, Any]:
     fields = _strict_fields(line, b"BANKSTART ", _START_FIELDS)
     if not _NONCE.fullmatch(fields["nonce"]) or fields["nonce"] != nonce:
         raise ValueError("BANKSTART nonce differs from the request")
@@ -199,18 +215,19 @@ def _parse_start(line: bytes, nonce: str,
     if (start["first_seq"] != ready["first_seq"] or
             start["rows"] != BANK_ROWS or start["samples"] != BANK_SAMPLES or
             start["first_us"] != BANK_FIRST_US or
-            start["period_us"] != BANK_PERIOD_US):
+            start["period_us"] != period_us):
         raise RuntimeError("BANKSTART differs from the validated BANKREADY schedule")
     start["nonce"] = fields["nonce"]
     return start
 
 
-def _parse_data(line: bytes, ready: dict[str, Any]) -> dict[str, Any]:
+def _parse_data(line: bytes, ready: dict[str, Any], *,
+                metadata_bytes: int = BANK_METADATA_BYTES) -> dict[str, Any]:
     fields = _strict_fields(line, b"BANKDATA ", _DATA_FIELDS)
     result = {
         "rows": _uint(fields, "rows", maximum=BANK_ROWS),
         "samples": _uint(fields, "samples", maximum=BANK_SAMPLES),
-        "metadata_bytes": _uint(fields, "metadata_bytes", maximum=BANK_METADATA_BYTES),
+        "metadata_bytes": _uint(fields, "metadata_bytes", maximum=BANK_SYNC_METADATA_BYTES),
         "payload_bytes": _uint(fields, "payload_bytes", maximum=BANK_PAYLOAD_BYTES),
         "metadata_crc32": _crc32_field(fields, "metadata_crc32"),
         "payload_crc32": _crc32_field(fields, "payload_crc32"),
@@ -218,7 +235,7 @@ def _parse_data(line: bytes, ready: dict[str, Any]) -> dict[str, Any]:
         "prefill": fields["prefill"],
     }
     if (result["rows"] != BANK_ROWS or result["samples"] != BANK_SAMPLES or
-            result["metadata_bytes"] != BANK_METADATA_BYTES or
+            result["metadata_bytes"] != metadata_bytes or
             result["payload_bytes"] != BANK_PAYLOAD_BYTES or
             result["first_seq"] != ready["first_seq"] or
             result["prefill"] != BANK_PREFILL):
@@ -236,19 +253,30 @@ def _row_marker(sequence: int, index: int) -> int:
             (0x00050000 ^ ((sequence & 0xFFF) << 4))) ^ index
 
 
-def _parse_metadata(metadata: bytes) -> tuple[list[dict[str, int]], int]:
-    if len(metadata) != BANK_METADATA_BYTES:
+def _parse_metadata(metadata: bytes, *,
+                    period_us: int = BANK_PERIOD_US,
+                    time_sync: bool = False) -> tuple[list[dict[str, int]], int]:
+    metadata_layout = ROW_SYNC_METADATA if time_sync else ROW_METADATA
+    expected_bytes = BANK_SYNC_METADATA_BYTES if time_sync else BANK_METADATA_BYTES
+    if len(metadata) != expected_bytes:
         raise ValueError("RAW32 bank metadata length differs from the fixed profile")
     rows: list[dict[str, int]] = []
     max_lateness = 0
     previous_start: int | None = None
     for row in range(BANK_ROWS):
-        start_us, elapsed_cycles, status_word, changed = ROW_METADATA.unpack_from(
-            metadata, row * ROW_METADATA.size)
-        expected_us = BANK_FIRST_US + row * BANK_PERIOD_US
+        values = metadata_layout.unpack_from(metadata, row * metadata_layout.size)
+        if time_sync:
+            start_us, capture_end_us, elapsed_cycles, status_word, changed = values
+        else:
+            start_us, elapsed_cycles, status_word, changed = values
+            capture_end_us = None
+        expected_us = BANK_FIRST_US + row * period_us
         lateness = start_us - expected_us
         if start_us > U32_MAX or elapsed_cycles == 0:
             raise ValueError(f"bank row {row} has an invalid timestamp or duration")
+        if capture_end_us is not None and not (
+                start_us <= capture_end_us <= U32_MAX and capture_end_us - start_us < 100_000):
+            raise ValueError(f"bank row {row} capture-end timestamp is invalid")
         if lateness < 0:
             raise RuntimeError(f"bank row {row} started before its scheduled CPU offset")
         if previous_start is not None and start_us <= previous_start:
@@ -259,7 +287,7 @@ def _parse_metadata(metadata: bytes) -> tuple[list[dict[str, int]], int]:
             raise RuntimeError(f"bank row {row} changed count is not exactly 64")
         if lateness > MAX_ROW_LATENESS_US:
             raise RuntimeError(f"bank row {row} is more than 1000 us late against its CPU schedule")
-        rows.append({
+        parsed_row = {
             "row": row,
             "start_us": start_us,
             "expected_start_us": expected_us,
@@ -267,7 +295,10 @@ def _parse_metadata(metadata: bytes) -> tuple[list[dict[str, int]], int]:
             "elapsed_cycles": elapsed_cycles,
             "status_word": status_word,
             "changed": changed,
-        })
+        }
+        if capture_end_us is not None:
+            parsed_row["capture_end_us"] = capture_end_us
+        rows.append(parsed_row)
         max_lateness = max(max_lateness, lateness)
         previous_start = start_us
 
@@ -289,11 +320,14 @@ def _validate_payload_markers(payload: bytes, first_seq: int) -> list[int]:
 
 
 def _parse_end(line: bytes, rows: list[dict[str, int]], max_lateness: int,
-               ready: dict[str, Any]) -> dict[str, int]:
-    fields = _strict_fields(line, b"BANKEND ", _END_FIELDS)
+               ready: dict[str, Any], *, time_sync: bool = False) -> dict[str, int]:
+    expected_fields = _SYNC_END_FIELDS if time_sync else _END_FIELDS
+    fields = _strict_fields(line, b"BANKEND ", expected_fields)
     end = {name: _uint(fields, name) for name in _END_FIELDS
            if name != "prefill_crc32"}
     end["prefill_crc32"] = _crc32_field(fields, "prefill_crc32")
+    if time_sync:
+        end["epoch_us"] = _crc32_field(fields, "epoch_us")
     if (end["rows"] != BANK_ROWS or end["changed"] != BANK_ROWS * BANK_SAMPLES or
             end["outside"] != 0 or end["guard"] != 0 or end["radio_off"] != 1 or
             end["prefill_words"] != BANK_PREFILL_WORDS or
@@ -418,7 +452,12 @@ def _write_receipt(path: Path, receipt: dict[str, Any]) -> None:
 
 def capture_raw32_bank_on_serial(
         ser: Any, output_path: str | Path, *, baud: int = 115200,
-        timeout_s: float = 10.0, nonce: str | None = None) -> dict[str, Any]:
+        timeout_s: float = 10.0, nonce: str | None = None,
+        before_go: Callable[[dict[str, Any], int], None] | None = None,
+        before_go_write: Callable[[dict[str, Any], int], None] | None = None,
+        after_start: Callable[[dict[str, Any], int], None] | None = None,
+        on_failure: Callable[[BaseException], None] | None = None,
+        ) -> dict[str, Any]:
     """Acquire one fixed 32x64 bank over an already-open serial connection.
 
     Output files are created exclusively: ``<output>.metadata.bin``, the RAW32
@@ -457,6 +496,7 @@ def capture_raw32_bank_on_serial(
         "radio_mode": "finite-bank-rx-open during acquisition; full radioOff required at completion",
         "host_timing_scope": "host serial command and delivery timing only; not a shared RF or sample clock",
         "device_timing_scope": "reported micros/CCOUNT values describe ESP8266 CPU scheduling and capture duration only",
+        "go_attempted": False,
         "files": {
             "payload": output_path.as_posix(),
             "metadata": metadata_path.as_posix(),
@@ -468,11 +508,30 @@ def capture_raw32_bank_on_serial(
     receiver_validated = False
     saved_metadata = False
     saved_payload = False
+    before_go_hook_start_ns: int | None = None
+    before_go_hook_complete_ns: int | None = None
+    before_go_write_hook_start_ns: int | None = None
+    before_go_write_hook_complete_ns: int | None = None
+    after_start_hook_start_ns: int | None = None
+    after_start_hook_complete_ns: int | None = None
+    ready_received_ns: int | None = None
+    go_write_start_ns: int | None = None
+    go_write_complete_ns: int | None = None
+    start_received_ns: int | None = None
+    data_header_received_ns: int | None = None
+    payload_complete_ns: int | None = None
+    end_received_ns: int | None = None
     try:
         info = _read_info(ser)
-        _validate_info(info, baud=baud)
+        bank_profile = _validate_info(info, baud=baud)
         receiver_validated = True
         receipt["initial_info"] = info
+        receipt["bank_profile"].update({
+            "version": bank_profile["version"],
+            "period_us": bank_profile["period_us"],
+            "metadata_bytes": bank_profile["metadata_bytes"],
+            "time_sync": bank_profile["time_sync"],
+        })
         _verify_off(info)
 
         init_command = b"INIT 1 0\n"
@@ -497,12 +556,25 @@ def capture_raw32_bank_on_serial(
         receipt["ready_wire_line"] = ready_line.decode("ascii")
         receipt["ready"] = ready
 
+        if before_go is not None:
+            before_go_hook_start_ns = time.perf_counter_ns()
+            before_go(ready, before_go_hook_start_ns)
+            before_go_hook_complete_ns = time.perf_counter_ns()
+            receipt["external_before_go_hook_ms"] = (
+                before_go_hook_complete_ns - before_go_hook_start_ns) / 1_000_000.0
         ready_age_ns = time.perf_counter_ns() - ready_received_ns
         go_command = f"BANK GO {nonce}\n".encode("ascii")
         wire_estimate_us = (len(go_command) * 10_000_000 + baud - 1) // baud
         if ready_age_ns < 0 or ready_age_ns > MAX_HOST_READY_TO_GO_MS * 1_000_000:
             raise RuntimeError("host BANK READY-to-GO bound expired; no GO was sent")
+        if before_go_write is not None:
+            before_go_write_hook_start_ns = time.perf_counter_ns()
+            before_go_write(ready, before_go_write_hook_start_ns)
+            before_go_write_hook_complete_ns = time.perf_counter_ns()
+            receipt["external_before_go_write_hook_ms"] = (
+                before_go_write_hook_complete_ns - before_go_write_hook_start_ns) / 1_000_000.0
         go_attempted = True
+        receipt["go_attempted"] = True
         go_write_start_ns = time.perf_counter_ns()
         _write_full_line(ser, go_command)
         go_write_complete_ns = time.perf_counter_ns()
@@ -511,13 +583,21 @@ def capture_raw32_bank_on_serial(
         receipt["ready_to_go_host_ms"] = ready_age_ns / 1_000_000.0
         start_line = _read_result_line(ser, timeout_s, b"BANKSTART ")
         start_received_ns = time.perf_counter_ns()
-        start = _parse_start(start_line, nonce, ready)
+        start = _parse_start(start_line, nonce, ready,
+                             period_us=bank_profile["period_us"])
         receipt["start_wire_line"] = start_line.decode("ascii")
         receipt["start"] = start
+        if after_start is not None:
+            after_start_hook_start_ns = time.perf_counter_ns()
+            after_start(start, start_received_ns)
+            after_start_hook_complete_ns = time.perf_counter_ns()
+            receipt["external_after_start_hook_ms"] = (
+                after_start_hook_complete_ns - after_start_hook_start_ns) / 1_000_000.0
 
         data_line = _read_result_line(ser, timeout_s, b"BANKDATA ")
         data_header_received_ns = time.perf_counter_ns()
-        data = _parse_data(data_line, ready)
+        data = _parse_data(data_line, ready,
+                           metadata_bytes=bank_profile["metadata_bytes"])
         receipt["data_wire_line"] = data_line.decode("ascii")
         receipt["data"] = {**data,
                             "metadata_crc32": f"{data['metadata_crc32']:08X}",
@@ -525,7 +605,7 @@ def capture_raw32_bank_on_serial(
         binary_deadline = time.monotonic() + timeout_s
         try:
             metadata = _read_bank_section(
-                ser, BANK_METADATA_BYTES, binary_deadline, "metadata")
+                ser, bank_profile["metadata_bytes"], binary_deadline, "metadata")
         except _TruncatedBankSection:
             raise
         _write_exclusive(metadata_path, metadata)
@@ -545,7 +625,9 @@ def capture_raw32_bank_on_serial(
                 payload_crc != data["payload_crc32"]):
             raise RuntimeError("BANKDATA metadata or payload CRC-32 mismatch")
 
-        rows, max_lateness = _parse_metadata(metadata)
+        rows, max_lateness = _parse_metadata(
+            metadata, period_us=bank_profile["period_us"],
+            time_sync=bank_profile["time_sync"])
         receipt["rows"] = rows
         receipt["metadata_start_lateness_us_max"] = max_lateness
         marker_mismatches = _validate_payload_markers(payload, ready["first_seq"])
@@ -555,7 +637,8 @@ def capture_raw32_bank_on_serial(
         end_received_ns = time.perf_counter_ns()
         bank_end_seen = True
         receipt["end_wire_line"] = end_line.decode("ascii")
-        end = _parse_end(end_line, rows, max_lateness, ready)
+        end = _parse_end(end_line, rows, max_lateness, ready,
+                         time_sync=bank_profile["time_sync"])
         receipt["end"] = end
         receipt["schedule_timing"] = {
             "firmware_wait_release_max_lateness_us": end["max_lateness_us"],
@@ -566,9 +649,16 @@ def capture_raw32_bank_on_serial(
                 "the capture pulse. Both are bounded by 1000 us; no RF/sample clock."),
         }
         receipt["host_timing"] = {
+            "bankready_line_received_monotonic_ns": ready_received_ns,
+            "before_go_hook_start_monotonic_ns": before_go_hook_start_ns,
+            "before_go_hook_complete_monotonic_ns": before_go_hook_complete_ns,
+            "before_go_write_hook_start_monotonic_ns": before_go_write_hook_start_ns,
+            "before_go_write_hook_complete_monotonic_ns": before_go_write_hook_complete_ns,
             "go_write_start_monotonic_ns": go_write_start_ns,
             "go_write_complete_monotonic_ns": go_write_complete_ns,
             "bankstart_line_received_monotonic_ns": start_received_ns,
+            "after_start_hook_start_monotonic_ns": after_start_hook_start_ns,
+            "after_start_hook_complete_monotonic_ns": after_start_hook_complete_ns,
             "bankdata_header_received_monotonic_ns": data_header_received_ns,
             "binary_complete_monotonic_ns": payload_complete_ns,
             "bankend_line_received_monotonic_ns": end_received_ns,
@@ -593,6 +683,15 @@ def capture_raw32_bank_on_serial(
         _write_receipt(receipt_path, receipt)
         return receipt
     except (Exception, KeyboardInterrupt) as exc:
+        if on_failure is not None:
+            receipt["external_failure_hook_attempted"] = True
+            try:
+                on_failure(exc)
+                receipt["external_failure_hook_result"] = "RETURNED"
+            except Exception as hook_exc:
+                receipt["external_failure_hook_result"] = "FAILED"
+                receipt["external_failure_hook_error"] = (
+                    f"{type(hook_exc).__name__}: {hook_exc}")
         if isinstance(exc, _TruncatedBankSection) and exc.partial:
             partial_path = (metadata_path.with_suffix(metadata_path.suffix + ".partial")
                             if exc.section == "metadata" else
@@ -618,6 +717,22 @@ def capture_raw32_bank_on_serial(
         }
         if bank_end_seen:
             receipt["bank_end_seen"] = True
+        receipt["host_timing"] = {
+            "bankready_line_received_monotonic_ns": ready_received_ns,
+            "before_go_hook_start_monotonic_ns": before_go_hook_start_ns,
+            "before_go_hook_complete_monotonic_ns": before_go_hook_complete_ns,
+            "before_go_write_hook_start_monotonic_ns": before_go_write_hook_start_ns,
+            "before_go_write_hook_complete_monotonic_ns": before_go_write_hook_complete_ns,
+            "go_write_start_monotonic_ns": go_write_start_ns,
+            "go_write_complete_monotonic_ns": go_write_complete_ns,
+            "bankstart_line_received_monotonic_ns": start_received_ns,
+            "after_start_hook_start_monotonic_ns": after_start_hook_start_ns,
+            "after_start_hook_complete_monotonic_ns": after_start_hook_complete_ns,
+            "bankdata_header_received_monotonic_ns": data_header_received_ns,
+            "binary_complete_monotonic_ns": payload_complete_ns,
+            "bankend_line_received_monotonic_ns": end_received_ns,
+            "scope": "host serial ordering only; no shared RF/sample clock",
+        }
         try:
             _write_receipt(receipt_path, receipt)
         except FileExistsError:

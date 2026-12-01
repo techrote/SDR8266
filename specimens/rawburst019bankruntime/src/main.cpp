@@ -36,6 +36,12 @@
 #ifndef SDR_RAWBURST_ENABLE_RAW32_BANK
 #define SDR_RAWBURST_ENABLE_RAW32_BANK 0
 #endif
+#ifndef SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+#define SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC 0
+#endif
+#ifndef SDR_RAWBURST_BANK_PERIOD_US
+#define SDR_RAWBURST_BANK_PERIOD_US 2200u
+#endif
 
 #if SDR_RAWBURST_BANK32_LAYOUT_CANDIDATE && !SDR_RAWBURST_BANK_LAYOUT_CANDIDATE
 #error "32-row bank layout requires the candidate build mode"
@@ -59,7 +65,15 @@
 
 #if SDR_RAWBURST_ENABLE_RAW32_BANK
 #undef SDR_RAWBURST_REPORTED_VERSION
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+#define SDR_RAWBURST_REPORTED_VERSION "BANK32-0.1.1"
+#else
 #define SDR_RAWBURST_REPORTED_VERSION "BANK32-0.1.0"
+#endif
+#endif
+
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC && !SDR_RAWBURST_ENABLE_RAW32_BANK
+#error "RAW32 CPU clock sync requires the bank runtime"
 #endif
 
 extern "C" {
@@ -94,7 +108,7 @@ constexpr uint32_t kMinHeapBytes = 2500u;
 constexpr uint32_t kBankRows = 32u;
 constexpr uint32_t kBankSamplesPerRow = 64u;
 constexpr uint32_t kBankFirstUs = 1000u;
-constexpr uint32_t kBankPeriodUs = 2200u;
+constexpr uint32_t kBankPeriodUs = SDR_RAWBURST_BANK_PERIOD_US;
 constexpr uint32_t kBankMaximumLatenessUs = 1000u;
 constexpr uint16_t kBankPreparedPrefill = 0x0b32u;
 constexpr int32_t kMaxRxPllOffsetUnits = 12;
@@ -115,13 +129,21 @@ constexpr uint32_t kBankCandidateUsedWords =
 
 struct BankCandidateMetadata {
   uint32_t start_us;
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+  uint32_t capture_end_us;
+#endif
   uint32_t elapsed_cycles;
   uint32_t status_word;
   uint32_t changed;
 };
 
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+static_assert(sizeof(BankCandidateMetadata) == 20u,
+              "time-synchronized bank metadata must be 20 bytes per record");
+#else
 static_assert(sizeof(BankCandidateMetadata) == 16u,
-              "bank candidate metadata must remain 16 bytes per record");
+              "legacy bank candidate metadata must remain 16 bytes per record");
+#endif
 #if SDR_RAWBURST_BANK32_LAYOUT_CANDIDATE
 static_assert(kBankCandidatePayloadWords == 2048u,
               "32x64 direct-destination payload geometry changed");
@@ -708,7 +730,10 @@ void reportIdentity() {
 #if SDR_RAWBURST_ENABLE_RAW32_BANK
       "\"raw32_bank_capable\":true,\"raw32_bank_rows\":32,"
       "\"raw32_bank_samples_per_row\":64,\"raw32_bank_first_us\":1000,"
-      "\"raw32_bank_period_us\":2200,\"raw32_bank_metadata_bytes\":512,"
+      "\"raw32_bank_period_us\":%lu,\"raw32_bank_metadata_bytes\":%lu,"
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+      "\"raw32_bank_time_sync\":true,"
+#endif
 #endif
 #endif
       "\"data_start\":\"0x%08lx\",\"capture_storage\":\"0x%08lx\","
@@ -726,6 +751,10 @@ void reportIdentity() {
       static_cast<unsigned long>(kMaxSamples),
 #if SDR_RAWBURST_ENABLE_RAW32_PREPARE_GO
       static_cast<unsigned long>(kRaw32ReadyLeaseMs),
+#endif
+#if SDR_RAWBURST_ENABLE_RAW32_BANK
+      static_cast<unsigned long>(kBankPeriodUs),
+      static_cast<unsigned long>(sizeof(sdr8266_zz_bank_candidate_metadata)),
 #endif
       static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&_data_start)),
       static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&sdr8266_raw_capture_storage)),
@@ -1104,6 +1133,9 @@ bool raw32BankCaptureRow(uint32_t row, uint32_t sequence,
     completed = readReg(kControl);
   }
   const uint32_t elapsedCycles = cycleCounter() - started;
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+  const uint32_t captureEndUs = micros() - epochUs;
+#endif
   const uint32_t statusWord = readReg(kStatus);
   writeReg(kControl, readReg(kControl) & ~kArm);
   const uint32_t stopped = readReg(kControl);
@@ -1131,6 +1163,9 @@ bool raw32BankCaptureRow(uint32_t row, uint32_t sequence,
   else error = CaptureError::None;
 
   sdr8266_zz_bank_candidate_metadata[row].start_us = startUs;
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+  sdr8266_zz_bank_candidate_metadata[row].capture_end_us = captureEndUs;
+#endif
   sdr8266_zz_bank_candidate_metadata[row].elapsed_cycles = elapsedCycles;
   sdr8266_zz_bank_candidate_metadata[row].status_word = statusWord;
   sdr8266_zz_bank_candidate_metadata[row].changed = changed;
@@ -1166,7 +1201,7 @@ uint32_t raw32BankPayloadCrc() {
 }
 
 bool sendRaw32Bank(uint32_t firstSequence, uint32_t prefillCrc,
-                   uint32_t acquisitionUs, uint32_t changed,
+                   uint32_t acquisitionUs, uint32_t epochUs, uint32_t changed,
                    uint32_t outside, uint32_t guardDamage,
                    uint32_t maxLatenessUs, bool leaseOk) {
   const uint32_t metadataCrc = raw32BankMetadataCrc();
@@ -1206,7 +1241,12 @@ bool sendRaw32Bank(uint32_t firstSequence, uint32_t prefillCrc,
   Serial.printf("BANKEND rows=%lu changed=%lu outside=%lu guard=%lu "
                 "radio_off=1 prefill_words=%lu prefill_mismatches=0 "
                 "prefill_crc32=%08lX acquisition_us=%lu "
-                "max_lateness_us=%lu missed_deadlines=0 lease_ok=%u\n",
+                "max_lateness_us=%lu missed_deadlines=0 lease_ok=%u"
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+                " epoch_us=%08lX\n",
+#else
+                "\n",
+#endif
                 static_cast<unsigned long>(kBankRows),
                 static_cast<unsigned long>(changed),
                 static_cast<unsigned long>(outside),
@@ -1215,7 +1255,11 @@ bool sendRaw32Bank(uint32_t firstSequence, uint32_t prefillCrc,
                 static_cast<unsigned long>(prefillCrc),
                 static_cast<unsigned long>(acquisitionUs),
                 static_cast<unsigned long>(maxLatenessUs),
-                leaseOk ? 1u : 0u);
+                leaseOk ? 1u : 0u
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+                , static_cast<unsigned long>(epochUs)
+#endif
+                );
   return true;
 }
 
@@ -1343,7 +1387,7 @@ void executeRaw32Bank(uint32_t nonce) {
     Serial.print("ERR BANK final-radio-off radio_off=0\n");
     return;
   }
-  if (!sendRaw32Bank(firstSequence, prefillCrc, acquisitionUs,
+  if (!sendRaw32Bank(firstSequence, prefillCrc, acquisitionUs, epochUs,
                      changed, outside, guardDamage, maxLatenessUs, leaseOk)) {
     radioOff();
   }
@@ -1432,8 +1476,24 @@ bool parsePllOffset(const char *s, int32_t &value) {
 }
 
 void handleCommand(char *line) {
+  const uint32_t commandReceivedUs = micros();
   char *space = strchr(line, ' ');
   if (space) *space++ = '\0';
+#if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
+  if (strcmp(line, "SYNC") == 0 && !space) {
+    if (operationBusy || rxReady) {
+      Serial.print("ERR SYNC requires receiver radio off\n");
+      return;
+    }
+    uint8_t response[9] = {'R'};
+    memcpy(response + 1, &commandReceivedUs, sizeof(commandReceivedUs));
+    const uint32_t responseStartedUs = micros();
+    memcpy(response + 5, &responseStartedUs, sizeof(responseStartedUs));
+    Serial.write(response, sizeof(response));
+    Serial.flush();
+    return;
+  }
+#endif
   if (strcmp(line, "INFO?") == 0 && !space) {
     reportIdentity();
     return;

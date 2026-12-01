@@ -53,6 +53,7 @@ def validate_runtime_layout(
     symbol_sizes: dict[str, int],
     sections: dict[str, dict[str, int]],
     baseline_sections: dict[str, dict[str, int]],
+    *, metadata_bytes: int = METADATA_BYTES,
 ) -> dict[str, Any]:
     missing = [name for name in REQUIRED_SYMBOLS if name not in symbols]
     if missing:
@@ -77,13 +78,13 @@ def validate_runtime_layout(
         "capture_and_guard_exact": capture_size == STORAGE_BYTES and
             bss_start >= BASE + STORAGE_BYTES,
         "saved_words_exact": symbol_sizes.get(SAVED_SYMBOL) == CAPTURE_BYTES,
-        "metadata_exact": symbol_sizes.get(METADATA_SYMBOL) == METADATA_BYTES,
+        "metadata_exact": symbol_sizes.get(METADATA_SYMBOL) == metadata_bytes,
         "saved_inside_bss": saved_start >= bss_start and saved_end <= bss_end,
         "metadata_inside_bss": metadata_start >= bss_start and metadata_end <= bss_end,
         "saved_metadata_disjoint": max(saved_start, metadata_start) >= min(saved_end, metadata_end),
         "heap_at_bss_end": heap_start == bss_end,
         "bss_section_matches_symbols": bss_bytes == sections[".bss"]["bytes"],
-        "bss_growth_is_metadata_only": bss_growth == METADATA_BYTES,
+        "bss_growth_is_metadata_only": bss_growth == metadata_bytes,
         "initialized_data_unchanged": sections[".data"]["bytes"] == baseline_sections[".data"]["bytes"],
     }
     issues = [name for name, passed in checks.items() if not passed]
@@ -107,13 +108,15 @@ def validate_runtime_layout(
         "sections": sections,
         "baseline_sections": baseline_sections,
         "bss_growth_bytes": bss_growth,
+        "metadata_bytes": metadata_bytes,
         "read_only_data_growth_bytes": (
             sections[".rodata"]["bytes"] - baseline_sections[".rodata"]["bytes"]
         ),
     }
 
 
-def inspect_runtime(elf: Path, baseline_elf: Path, *, nm: str, size_tool: str) -> dict[str, Any]:
+def inspect_runtime(elf: Path, baseline_elf: Path, *, nm: str, size_tool: str,
+                    metadata_bytes: int = METADATA_BYTES) -> dict[str, Any]:
     elf = elf.resolve()
     baseline_elf = baseline_elf.resolve()
     symbols_text = subprocess.check_output([nm, "-S", "-n", str(elf)], text=True)
@@ -121,7 +124,9 @@ def inspect_runtime(elf: Path, baseline_elf: Path, *, nm: str, size_tool: str) -
     symbol_sizes = _symbol_sizes(symbols_text)
     sections = _size_sections(elf, size_tool)
     baseline_sections = _size_sections(baseline_elf, size_tool)
-    static = validate_runtime_layout(symbols, symbol_sizes, sections, baseline_sections)
+    static = validate_runtime_layout(
+        symbols, symbol_sizes, sections, baseline_sections,
+        metadata_bytes=metadata_bytes)
     base_map = inspect_elf(elf, nm)
     issues = list(static["issues"])
     if base_map.get("result") != "PASS":
@@ -145,7 +150,7 @@ def inspect_runtime(elf: Path, baseline_elf: Path, *, nm: str, size_tool: str) -
         "scope": (
             "Static ELF geometry and section-size comparison against the same-source, "
             "bank-runtime-disabled target. The .rodata increase is recorded separately "
-            "from the 512-byte bank metadata BSS growth."
+            f"from the {metadata_bytes}-byte bank metadata BSS growth."
         ),
     }
 
@@ -173,6 +178,8 @@ def main() -> int:
     parser.add_argument("--baseline-elf", type=Path, required=True)
     parser.add_argument("--nm")
     parser.add_argument("--size")
+    parser.add_argument("--metadata-bytes", type=int, choices=(512, 640), default=512,
+                        help="exact metadata buffer size for the selected firmware profile")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
@@ -180,6 +187,7 @@ def main() -> int:
             args.elf, args.baseline_elf,
             nm=args.nm or _toolchain_binary("xtensa-lx106-elf-nm"),
             size_tool=args.size or _toolchain_binary("xtensa-lx106-elf-size"),
+            metadata_bytes=args.metadata_bytes,
         )
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)

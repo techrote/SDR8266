@@ -1,7 +1,8 @@
-"""Independent parsing of the TX 0.1.22 bounded toneburst edge trace."""
+"""Independent parsing of bounded TX toneburst CPU-time edge traces."""
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 
@@ -9,6 +10,7 @@ TRACE_PREFIX = "TX_BURST_TIMING "
 EXPECTED_GATE_STATES = (True, False, True, False, True, False, True, False)
 EXPECTED_EDGE_OFFSETS_US = (0, 10_000, 20_000, 30_000,
                             40_000, 50_000, 60_000, 70_000)
+_HEX8 = re.compile(r"[0-9A-F]{8}\Z")
 
 
 def parse_toneburst_timing_line(line: str) -> dict[str, Any]:
@@ -33,8 +35,13 @@ def parse_toneburst_timing_line(line: str) -> dict[str, Any]:
         "clock", "radio_off", "trace_complete", "edge_count", "expected_count",
         "overflow", "max_lateness_us", "edges_us",
     }
-    if set(fields) != required:
+    if set(fields) not in (required, required | {"epoch_us"}):
         raise ValueError("TX_BURST_TIMING fields do not match the pinned schema")
+    epoch_us: int | None = None
+    if "epoch_us" in fields:
+        if not _HEX8.fullmatch(fields["epoch_us"]):
+            raise ValueError("TX_BURST_TIMING epoch_us must be eight uppercase hexadecimal digits")
+        epoch_us = int(fields["epoch_us"], 16)
     if fields["clock"] != "micros_gate_readback":
         raise ValueError("unsupported TX_BURST_TIMING clock label")
 
@@ -61,34 +68,58 @@ def parse_toneburst_timing_line(line: str) -> dict[str, Any]:
     radio_off = bit("radio_off")
     edges: list[dict[str, int | bool]] = []
     encoded_edges = fields["edges_us"]
+    bracket_schema: bool | None = None
     if encoded_edges == "none":
         if edge_count != 0:
             raise ValueError("TX_BURST_TIMING edge count does not match empty trace")
     else:
         for item in encoded_edges.split(","):
             pieces = item.split(":")
-            if len(pieces) != 2 or pieces[0] not in ("0", "1"):
-                raise ValueError("TX_BURST_TIMING edge must use gate:offset syntax")
+            if len(pieces) not in (2, 3) or pieces[0] not in ("0", "1"):
+                raise ValueError(
+                    "TX_BURST_TIMING edge must use gate:readback or gate:request:readback syntax")
+            has_bracket = len(pieces) == 3
+            if bracket_schema is None:
+                bracket_schema = has_bracket
+            elif bracket_schema != has_bracket:
+                raise ValueError("TX_BURST_TIMING edge list mixes bracket schemas")
             try:
-                offset = int(pieces[1], 10)
+                request_offset = int(pieces[1], 10) if has_bracket else int(pieces[1], 10)
+                readback_offset = int(pieces[2], 10) if has_bracket else request_offset
             except ValueError as exc:
                 raise ValueError("TX_BURST_TIMING edge offset must be decimal") from exc
-            if offset < 0:
+            if request_offset < 0 or readback_offset < 0:
                 raise ValueError("TX_BURST_TIMING edge offset cannot be negative")
-            edges.append({"gate_on": pieces[0] == "1", "actual_offset_us": offset})
+            if readback_offset < request_offset:
+                raise ValueError("TX_BURST_TIMING readback precedes the register write bracket")
+            edges.append({
+                "gate_on": pieces[0] == "1",
+                "request_offset_us": request_offset,
+                "readback_offset_us": readback_offset,
+                "actual_offset_us": readback_offset,
+            })
     if len(edges) != edge_count:
         raise ValueError("TX_BURST_TIMING edge count does not match edge list")
 
     schedule_errors: list[int] = []
-    previous_offset = -1
+    previous_request_offset = -1
+    previous_readback_offset = -1
     for index, edge in enumerate(edges):
-        offset = int(edge["actual_offset_us"])
-        if offset < previous_offset:
+        request_offset = int(edge["request_offset_us"])
+        readback_offset = int(edge["readback_offset_us"])
+        if (request_offset < previous_request_offset or
+                readback_offset < previous_readback_offset):
             raise ValueError("TX_BURST_TIMING edge offsets are not monotonic")
-        previous_offset = offset
+        if request_offset < previous_readback_offset:
+            raise ValueError("TX_BURST_TIMING gate write brackets overlap")
+        previous_request_offset = request_offset
+        previous_readback_offset = readback_offset
         if bool(edge["gate_on"]) != EXPECTED_GATE_STATES[index]:
             raise ValueError("TX_BURST_TIMING edge gate sequence differs from fixed profile")
-        schedule_errors.append(offset - EXPECTED_EDGE_OFFSETS_US[index])
+        schedule_error = readback_offset - EXPECTED_EDGE_OFFSETS_US[index]
+        if schedule_error < 0:
+            raise ValueError("TX_BURST_TIMING edge occurred before its fixed schedule target")
+        schedule_errors.append(schedule_error)
 
     computed_lateness = max((max(0, error) for error in schedule_errors), default=0)
     if reported_lateness != computed_lateness:
@@ -103,12 +134,14 @@ def parse_toneburst_timing_line(line: str) -> dict[str, Any]:
         "trace_completion": "COMPLETE" if computed_complete else "INCOMPLETE",
         "radio_off_result": "PASS" if radio_off else "FAIL",
         "clock": fields["clock"],
+        "epoch_us": epoch_us,
         "edge_count": edge_count,
         "expected_edge_count": expected_count,
         "overflow": overflow,
         "max_lateness_us": computed_lateness,
         "lateness_gate": "NOT-APPLIED",
         "edges": edges,
+        "edge_brackets_available": bracket_schema is True,
         "schedule_errors_us": schedule_errors,
         "rf_edge_measured": False,
         "rf_power_or_frequency_calibrated": False,

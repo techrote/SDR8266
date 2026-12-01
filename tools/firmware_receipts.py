@@ -29,6 +29,8 @@ TARGETS = (
     ("tx", "fixed2412", "tx-fixed-2412"),
     ("tx", "fixed2412selector", "tx-fixed-2412-selector"),
     ("tx-burst-timing", "fixed2412timing", "tx-fixed-2412-timing"),
+    ("tx-burst-timing-0.1.23", "fixed2412timing0123", "tx-fixed-2412-timing"),
+    ("tx-burst-timing-0.1.24", "fixed2412timing0124", "tx-fixed-2412-timing"),
 )
 
 

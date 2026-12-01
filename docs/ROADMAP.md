@@ -1440,3 +1440,29 @@ The next physical candidate is a focused Board C repeat of the unchanged
 source-off/active pair gate under the matched v2 receiver/source settings, with
 four adjacent pairs and counterbalanced order. It needs a new plan and hosted
 qualification; no follow-up transmission has started.
+
+## Row-timed matched A/C source screen — implementation / NOT-RUN — 2026-12-01
+
+The previous 2,048-word screens showed full-record source-state response but
+did not resolve whether individual finite receiver rows followed a bounded
+four-pulse gate pattern. BANK32-0.1.1 now timestamps both endpoints of each of
+32 × 64-word row transactions; TX 0.1.24 brackets every gate-register write
+with a request and readback timestamp and exposes a binary CPU-clock SYNC
+exchange. Separate receiver/source CPU-clock maps, source-off and ARM-only
+controls, and a balanced 24-bank A/C schedule form a preregistered candidate.
+
+Audit improved the control match: each control's pseudo-schedule will use the
+actual TX START command-write offset from BANKSTART in its matching active
+receiver/block, rather than assuming Windows realizes the requested 2 ms
+delay. The 2 ms value is a minimum. The replay tests inject 2 ms of host delay;
+clock classification labels disclose that their uncertainty envelopes are
+empirical and conditional on an affine fit.
+
+Both targets build successfully and the source/config receipts now bind the
+exact raw worktree hashes pinned by the plan and runner. The TX SYNC response
+layout and a terminal failure path for post-bank checkpoint errors are pinned
+and regression-tested. The dated 17:53 status-only A/B/C preflight is stale;
+the candidate remains **NOT-RUN** until commit/hosted qualification, fresh
+identity/off checks, plan freeze, one-shot execution, exact application-image
+restoration and final A/B/C radio-off verification. See the
+[method and current batch record](../research/raw32-rowtimed-pulse-envelope-20261201.md).

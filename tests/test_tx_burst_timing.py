@@ -17,6 +17,13 @@ IMAGE_PATH = ROOT / (
 RECEIPT_PATH = ROOT / "evidence/build/tx-fixed-2412-timing-0.1.22.json"
 GLOBAL_CHECKSUMS = ROOT / "dist/SHA256SUMS.txt"
 LOCAL_CHECKSUMS = ROOT / "dist/tx-burst-timing-0.1.22/SHA256SUMS.txt"
+SOURCE_0124_PATH = ROOT / "specimens/tx-burst-timing-0.1.24/src/main.cpp"
+PIO_0124_PATH = ROOT / "specimens/tx-burst-timing-0.1.24/platformio.ini"
+IMAGE_0124_PATH = ROOT / (
+    "dist/tx-burst-timing-0.1.24/"
+    "sdr8266-tx-fixed-2412-timing-0.1.24.bin"
+)
+RECEIPT_0124_PATH = ROOT / "evidence/build/tx-fixed-2412-timing-0.1.24.json"
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.tx_burst_timing import (  # noqa: E402
@@ -29,8 +36,11 @@ from sdr8266.tx_burst_timing import (  # noqa: E402
 def _trace_line(offsets: tuple[int, ...], *, radio_off: int = 1,
                 overflow: int = 0, complete: int | None = None,
                 max_lateness_us: int | None = None,
-                gates: tuple[bool, ...] = EXPECTED_GATE_STATES) -> str:
-    edges = [f"{1 if gates[i] else 0}:{offsets[i]}"
+                gates: tuple[bool, ...] = EXPECTED_GATE_STATES,
+                epoch_us: str | None = "12345678",
+                brackets: bool = True) -> str:
+    edges = [f"{1 if gates[i] else 0}:{offsets[i]}:{offsets[i]}"
+             if brackets else f"{1 if gates[i] else 0}:{offsets[i]}"
              for i in range(len(offsets))]
     errors = [offset - EXPECTED_EDGE_OFFSETS_US[i]
               for i, offset in enumerate(offsets)]
@@ -40,8 +50,9 @@ def _trace_line(offsets: tuple[int, ...], *, radio_off: int = 1,
     if max_lateness_us is None:
         max_lateness_us = actual_lateness
     encoded = ",".join(edges) if edges else "none"
+    epoch_field = f"epoch_us={epoch_us} " if epoch_us is not None else ""
     return (
-        "TX_BURST_TIMING clock=micros_gate_readback "
+        f"TX_BURST_TIMING clock=micros_gate_readback {epoch_field}"
         f"radio_off={radio_off} trace_complete={complete} edge_count={len(edges)} "
         f"expected_count={len(EXPECTED_GATE_STATES)} overflow={overflow} "
         f"max_lateness_us={max_lateness_us} edges_us={encoded}"
@@ -120,12 +131,38 @@ class TxBurstTimingTraceParserTests(unittest.TestCase):
         self.assertEqual(parsed["radio_off_result"], "PASS")
         self.assertEqual(parsed["max_lateness_us"], 0)
         self.assertEqual(parsed["schedule_errors_us"], [0] * 8)
+        self.assertEqual(parsed["epoch_us"], 0x12345678)
+        self.assertTrue(parsed["edge_brackets_available"])
         self.assertFalse(parsed["rf_edge_measured"])
 
-    def test_late_edges_are_recomputed_and_early_edges_do_not_create_lateness(self) -> None:
-        offsets = (0, 10000, 20500, 30000, 40100, 49900, 60100, 70000)
+    def test_legacy_trace_without_absolute_epoch_remains_parseable(self) -> None:
+        parsed = parse_toneburst_timing_line(
+            _trace_line(EXPECTED_EDGE_OFFSETS_US, epoch_us=None, brackets=False))
+        self.assertIsNone(parsed["epoch_us"])
+        self.assertFalse(parsed["edge_brackets_available"])
+
+    def test_gate_register_request_and_readback_brackets_are_preserved(self) -> None:
+        line = (
+            "TX_BURST_TIMING clock=micros_gate_readback epoch_us=12345678 "
+            "radio_off=1 trace_complete=0 edge_count=2 expected_count=8 overflow=0 "
+            "max_lateness_us=3 edges_us=1:0:3,0:10001:10003")
+        parsed = parse_toneburst_timing_line(line)
+        self.assertTrue(parsed["edge_brackets_available"])
+        self.assertEqual(parsed["edges"][0]["request_offset_us"], 0)
+        self.assertEqual(parsed["edges"][0]["readback_offset_us"], 3)
+        self.assertEqual(parsed["max_lateness_us"], 3)
+
+    def test_epoch_must_be_exact_uppercase_hex(self) -> None:
+        for epoch in ("1234567", "1234567g", "1234567a"):
+            with self.subTest(epoch=epoch):
+                with self.assertRaisesRegex(ValueError, "epoch_us"):
+                    parse_toneburst_timing_line(
+                        _trace_line(EXPECTED_EDGE_OFFSETS_US, epoch_us=epoch))
+
+    def test_late_edges_are_recomputed_from_fixed_targets(self) -> None:
+        offsets = (0, 10000, 20500, 30000, 40100, 50000, 60100, 70000)
         parsed = parse_toneburst_timing_line(_trace_line(offsets))
-        self.assertEqual(parsed["schedule_errors_us"], [0, 0, 500, 0, 100, -100, 100, 0])
+        self.assertEqual(parsed["schedule_errors_us"], [0, 0, 500, 0, 100, 0, 100, 0])
         self.assertEqual(parsed["max_lateness_us"], 500)
 
     def test_estop_or_timeout_keeps_an_incomplete_trace_and_radio_off_result(self) -> None:
@@ -170,15 +207,34 @@ class TxBurstTimingTraceParserTests(unittest.TestCase):
             parse_toneburst_timing_line(nominal.replace(
                 "trace_complete=1", "trace_complete=0"))
 
+    def test_parser_rejects_edge_readback_earlier_than_fixed_target(self) -> None:
+        early = list(EXPECTED_EDGE_OFFSETS_US)
+        early[1] -= 1
+        with self.assertRaisesRegex(ValueError, "before its fixed schedule target"):
+            parse_toneburst_timing_line(_trace_line(tuple(early)))
+
     def test_parser_rejects_non_monotonic_or_malformed_offsets(self) -> None:
         with self.assertRaisesRegex(ValueError, "not monotonic"):
-            parse_toneburst_timing_line(_trace_line((0, 9000, 8000), complete=0))
+            parse_toneburst_timing_line(_trace_line((0, 11000, 10000), complete=0))
         with self.assertRaisesRegex(ValueError, "decimal"):
             parse_toneburst_timing_line(
                 "TX_BURST_TIMING clock=micros_gate_readback radio_off=1 "
                 "trace_complete=0 edge_count=1 expected_count=8 overflow=0 "
                 "max_lateness_us=0 edges_us=1:nope"
             )
+        with self.assertRaisesRegex(ValueError, "readback precedes"):
+            parse_toneburst_timing_line(
+                "TX_BURST_TIMING clock=micros_gate_readback radio_off=1 "
+                "trace_complete=0 edge_count=1 expected_count=8 overflow=0 "
+                "max_lateness_us=0 edges_us=1:10:9"
+            )
+
+    def test_parser_rejects_overlapping_register_write_brackets(self) -> None:
+        with self.assertRaisesRegex(ValueError, "write brackets overlap"):
+            parse_toneburst_timing_line(
+                "TX_BURST_TIMING clock=micros_gate_readback epoch_us=12345678 "
+                "radio_off=1 trace_complete=0 edge_count=2 expected_count=8 overflow=0 "
+                "max_lateness_us=2 edges_us=1:0:2,0:1:2")
 
     def test_parser_rejects_unsupported_or_duplicate_fields(self) -> None:
         nominal = _trace_line(EXPECTED_EDGE_OFFSETS_US)
@@ -252,6 +308,56 @@ class TxBurstTimingBuildTests(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, image)
+
+
+class TxGateReadbackAck0124Tests(unittest.TestCase):
+    def test_target_reports_absolute_cpu_epoch_and_off_state_binary_sync(self) -> None:
+        source = SOURCE_0124_PATH.read_text(encoding="utf-8")
+        self.assertIn("epoch_us=%08lX", source)
+        self.assertIn('command == "TX SYNC"', source)
+        self.assertIn("requestOffsetUs", source)
+        self.assertIn("readbackOffsetUs", source)
+        self.assertIn("setToneburstGate", source)
+        self.assertIn('uint8_t response[9] = {\'T\'};', source)
+        self.assertIn("memcpy(response + 1, &commandReceivedUs", source)
+        self.assertIn("memcpy(response + 5, &responseStartedUs", source)
+        self.assertIn("toneburstEpochUs = firstGateRequestUs", source)
+
+    def test_versioned_target_emits_gate_on_readback_before_receiver_go_can_follow(self) -> None:
+        source = SOURCE_0124_PATH.read_text(encoding="utf-8")
+        profile = PIO_0124_PATH.read_text(encoding="utf-8")
+        self.assertIn('SDR_FIRMWARE_VERSION=\\"0.1.24\\"', profile)
+        active = source[source.index("void startTx("):source.index("void printToneburstGate(")]
+        pre_gate = active.index('Serial.println("TX_BURST_ACK profile=4x10ms gate=off")')
+        flush = active.index("Serial.flush();", pre_gate)
+        gate = active.index(
+            "setToneburstGate(true, firstGateRequestUs, firstGateReadbackUs)", flush)
+        edge = active.index("recordToneburstEdge(true, firstGateRequestUs,", gate)
+        readback_ack = active.index(
+            'Serial.println("TX_BURST_STARTED profile=4x10ms gate_on_readback=1")', edge)
+        self.assertLess(pre_gate, flush)
+        self.assertLess(flush, gate)
+        self.assertLess(gate, edge)
+        self.assertLess(edge, readback_ack)
+        self.assertIn("software readback, not an RF edge", active)
+
+    def test_receipt_and_image_bind_both_bounded_start_acknowledgements(self) -> None:
+        receipt = json.loads(RECEIPT_0124_PATH.read_text(encoding="utf-8"))
+        image = IMAGE_0124_PATH.read_bytes()
+        self.assertEqual(receipt["specimen"], "tx-fixed-2412-timing-0.1.24")
+        self.assertEqual(receipt["build_environment"], "fixed2412timing0124")
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertEqual(receipt["sha256"], hashlib.sha256(image).hexdigest().upper())
+        self.assertTrue(receipt["command_ack"]["emitted_before_first_gate_enable"])
+        self.assertEqual(receipt["post_gate_readback_ack"]["wire_line_body"],
+                         "TX_BURST_STARTED profile=4x10ms gate_on_readback=1")
+        self.assertTrue(receipt["post_gate_readback_ack"][
+            "emitted_after_gate_register_on_readback"])
+        self.assertEqual(receipt["absolute_toneburst_epoch"]["meaning"],
+                         "ESP8266 micros() value immediately before the first gate-register-on write")
+        self.assertEqual(receipt["telemetry_scope"]["schedule"],
+                         "absolute micros() targets from the first gate-on register-write request")
+        self.assertIn(b"TX_BURST_STARTED profile=4x10ms gate_on_readback=1", image)
 
 
 if __name__ == "__main__":

@@ -1748,3 +1748,22 @@ The 290,608-byte target image hash is
 source/readback tests pass. This is **TARGET-BUILD / NOT-RUN**: it has not been
 flashed, and no arm-only physical measurement was made. An arm-only state enters
 `WIFI_STA`; it is not a verified RF-off sham.
+
+## Row-timed four-pulse source-association batch — implementation / NOT-RUN
+
+The current implementation binds target images to exact source/config hashes,
+records receiver transaction start/end timestamps, fits separate CPU clocks
+through bracketing binary SYNC exchanges, and aligns source-off/ARM-only
+pseudo-schedules to the realized active TX START write delay in the matched
+receiver/block. The timing classifier reports empirical-envelope membership
+conditional on affine clock maps; no RF edge, sample aperture, carrier, power,
+or sample rate is calibrated.
+
+- [Method, frozen analysis gates and current status](../research/raw32-rowtimed-pulse-envelope-20261201.md)
+- [BANK32-0.1.1 target build](../evidence/build/rawburst-bank-runtime-0.1.1-20261201.json) · [SRAM-map qualification](../evidence/build/rawburst-bank-runtime-0.1.1-map-20261201.json)
+- [TX 0.1.24 target build](../evidence/build/tx-fixed-2412-timing-0.1.24.json)
+- [Independent host timing-map implementation](../python/sdr8266/duplex_clock_alignment.py) · [row-timed replay analysis](../python/sdr8266/raw32_pulse_envelope_analysis.py)
+
+The 17:53 UTC A/B/C status-only preflight has expired and is not eligible for
+plan freeze. No board has received either target image and no active source row
+has been sent.

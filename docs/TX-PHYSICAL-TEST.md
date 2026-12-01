@@ -1175,3 +1175,20 @@ duration or zero emission during ARM-only. The transmitter was restored by
 exact application-image readback to TX 0.1.18; all three ESP8266 radios ended
 off. The complete source and receiver result is in the [RX physical report](RX-PHYSICAL-TEST.md#tx-0121-source-state-raw32-screen--completed-2026-12-01-1137-1142-utc)
 and [dated batch report](../research/tx021-source-state-results-20261201.md).
+
+## TX 0.1.24 row-timed pulse-envelope source — target build / NOT-RUN
+
+TX 0.1.24 adds a binary 9-byte `T` SYNC response containing the source
+`micros()` time at command entry and just before reply transmission. Its
+finite 4 × 10 ms gate-on pattern brackets every gate-register transition with
+a write-request time and register-readback time. The first write request is
+the source trace epoch. Firmware and receipt validation enforce the fixed
+profile, pattern-complete stop, hard timeout and radio-off readbacks.
+
+The 291,664-byte image hash is
+`5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F`. It is
+a **TARGET-BUILD / NOT-RUN**; it has not been flashed. No transmission or RF
+measurement is associated with this image. The source clocks and register
+states support only the experimental timing design in the
+[row-timed method note](../research/raw32-rowtimed-pulse-envelope-20261201.md),
+not an RF-edge, power, carrier, spectrum or sample-clock claim.

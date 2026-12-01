@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from tools.build_rawburst_bank_runtime import validate_target_settings
 from tools.qualify_rawburst_bank_runtime import validate_runtime_layout
 
 
@@ -70,6 +71,33 @@ class RawburstBankRuntimeMapTests(unittest.TestCase):
         )
         self.assertEqual(result["result"], "FAIL")
         self.assertIn("capture_and_guard_exact", result["issues"])
+
+    def test_time_sync_map_accepts_exact_640_byte_transaction_metadata(self) -> None:
+        symbols = dict(self.symbols)
+        symbols["sdr8266_raw_saved_words"] += 128
+        symbols["_bss_end"] += 128
+        symbols["_heap_start"] += 128
+        sizes = dict(self.symbol_sizes)
+        sizes["sdr8266_zz_bank_candidate_metadata"] = 640
+        sections = {name: dict(value) for name, value in self.sections.items()}
+        sections[".bss"]["bytes"] += 128
+        result = validate_runtime_layout(
+            symbols, sizes, sections, self.baseline_sections, metadata_bytes=640,
+        )
+        self.assertEqual(result["result"], "PASS")
+        self.assertEqual(result["bss_growth_bytes"], 640)
+        self.assertEqual(result["metadata_bytes"], 640)
+
+    def test_time_sync_target_has_distinct_version_and_three_ms_row_period(self) -> None:
+        settings = validate_target_settings(time_sync=True)
+        self.assertEqual(settings["environment"],
+                         "rawburst019bankruntime080raw32_bank32_sync")
+        self.assertEqual(settings["reported_version"], "BANK32-0.1.1")
+        self.assertEqual(settings["row_period_us"], 3000)
+        self.assertEqual(settings["metadata_bytes"], 640)
+        self.assertTrue(settings["raw32_bank_time_sync"])
+        self.assertIn("-D SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC=1",
+                      settings["build_flags"])
 
 
 if __name__ == "__main__":

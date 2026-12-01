@@ -111,6 +111,18 @@ dist/tx-armreadback-0.1.21/*
 dist/rawburst-bank32-0.1.0/*
 !dist/rawburst-bank32-0.1.0/SHA256SUMS.txt
 !dist/rawburst-bank32-0.1.0/sdr8266-rawburst-bank32-0.1.0.bin
+!dist/rawburst-bank32-0.1.1/
+dist/rawburst-bank32-0.1.1/*
+!dist/rawburst-bank32-0.1.1/SHA256SUMS.txt
+!dist/rawburst-bank32-0.1.1/sdr8266-rawburst-bank32-0.1.1.bin
+!dist/tx-burst-timing-0.1.23/
+dist/tx-burst-timing-0.1.23/*
+!dist/tx-burst-timing-0.1.23/SHA256SUMS.txt
+!dist/tx-burst-timing-0.1.23/sdr8266-tx-fixed-2412-timing-0.1.23.bin
+!dist/tx-burst-timing-0.1.24/
+dist/tx-burst-timing-0.1.24/*
+!dist/tx-burst-timing-0.1.24/SHA256SUMS.txt
+!dist/tx-burst-timing-0.1.24/sdr8266-tx-fixed-2412-timing-0.1.24.bin
 # Checked-in build receipts are evidence, not local compiler output.
 !evidence/build/
 !evidence/build/*.json
