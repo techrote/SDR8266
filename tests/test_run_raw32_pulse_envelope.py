@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,24 @@ import run_raw32_pulse_envelope as runner  # noqa: E402
 
 
 class PulseEnvelopeRestorationTests(unittest.TestCase):
+    def test_runner_rejects_unfrozen_coverage_failure_policy(self) -> None:
+        seed = runner.DEFAULT_SCHEDULE_SEED
+        plan = {
+            "schema": runner.PLAN_SCHEMA,
+            "result": "NOT-RUN",
+            "schedule_seed": seed,
+            "schedule": runner.make_schedule(seed),
+            "analysis_plan": runner.EXPECTED_ANALYSIS_DESIGN,
+            "coverage_failure_policy": "stop immediately on inadequate coverage",
+            "post_run_interpretation_gates": [],
+        }
+        output_root = ROOT / "evidence" / "physical"
+        with tempfile.TemporaryDirectory(dir=output_root) as temporary:
+            plan_path = Path(temporary) / "policy-plan.json"
+            plan_path.write_text(json.dumps(plan), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "preregistered coverage policy differs"):
+                runner.verify_plan(plan_path)
+
     def test_runner_rejects_v1_plan_and_pins_bank32_011_target(self) -> None:
         self.assertEqual(runner.TARGET_PROFILE["A"],
                          ("sdr8266-rawburst", "BANK32-0.1.1", 80))

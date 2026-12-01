@@ -30,6 +30,7 @@ from sdr8266.rawburst_capture import emergency_rawburst_off, identify_rawburst_p
 from sdr8266.serialbench import validate_candidate_fingerprint  # noqa: E402
 from sdr8266.txcontrol import operate_tx_fixture  # noqa: E402
 from sdr8266.raw32_pulse_envelope_analysis import (  # noqa: E402
+    EXPECTED_COVERAGE_FAILURE_POLICY,
     EXPECTED_ANALYSIS_DESIGN,
     EXPECTED_START_ORDER,
     PLAN_SCHEMA,
@@ -138,6 +139,9 @@ def verify_plan(plan_path: Path) -> tuple[dict[str, Any], str]:
         raise ValueError("schedule condition counts differ from the frozen four-replicate design")
     if plan.get("analysis_plan") != EXPECTED_ANALYSIS_DESIGN:
         raise ValueError("preregistered analysis differs from the fixed row-timed design")
+    if (plan.get("coverage_failure_policy") != EXPECTED_COVERAGE_FAILURE_POLICY or
+            plan.get("post_run_interpretation_gates") != [EXPECTED_COVERAGE_FAILURE_POLICY]):
+        raise ValueError("preregistered coverage policy differs from the post-run interpretation gate")
 
     boards = plan.get("boards", {})
     if set(boards) != set("ABC"):

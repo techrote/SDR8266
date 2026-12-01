@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 20:02 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 20:24 UTC
 
 ## Current active batch — row-timed bounded-source screen
 
@@ -10,13 +10,27 @@ ARM-only controls. The analysis labels rows as inside an observed empirical
 clock envelope; it does not claim an RF edge or sample aperture.
 
 **Current state: implementation complete; physical run NOT-RUN.** Receiver
-BANK32-0.1.1 and source TX 0.1.24 builds pass locally. The last verified
+BANK32-0.1.1 and source TX 0.1.24 target builds pass. The last verified
 status-only preflight at 2026-12-01 17:53 UTC matched A/COM21 RAWBURST 0.1.3 / 80
 MHz / 115200, B/COM24 TX 0.1.18 / 80 MHz / 115200 stopped/off, and C/COM12
 RAWBURST 0.1.5 / 160 MHz / 460800; all three radios were off then. Its
 30-minute freshness limit has elapsed. COM ports are locators only: refresh
 identity and status for A/B/C before freezing the plan. No Pico or S3 endpoint
 has been used; the Pico cable remains free.
+
+The first hosted run on `204af71` found a receipt-workflow omission: CI built TX
+timing 0.1.22 but its receipt collector also required 0.1.23 and 0.1.24. The
+workflow now builds both missing targets and a test checks receipt-target
+coverage. The preregistration also now distinguishes runtime stop gates from
+the offline row-coverage interpretation: a valid balanced schedule continues
+through all fixed banks; inadequate final coverage is reported as
+`INCONCLUSIVE-TIMING-COVERAGE`, with no replacement rows. Plan and analysis
+schemas are version 3. Independent synthetic clock-skew tests exercise +300
+ppm and -450 ppm device/host slopes across uint32 wrap. The updated full
+repository suite passes **1,066 tests**; compileall, diff checks, all 15 target
+builds, and complete firmware receipt collection also pass locally. These
+corrections are in the worktree on top of `204af71`; commit/push and hosted
+qualification of the corrected workflow remain pending.
 
 Target artifacts: [BANK32-0.1.1 build receipt](../evidence/build/rawburst-bank-runtime-0.1.1-20261201.json)
 and [map receipt](../evidence/build/rawburst-bank-runtime-0.1.1-map-20261201.json);
@@ -25,18 +39,20 @@ Images: receiver SHA-256
 `F5D973742DFC2D864A743F60BA489C0650D0271A16E713D9693DCB39E8F63E13` and
 source SHA-256
 `5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F`. Neither
-has been flashed. The updated full repository suite passes **1,062 tests in
-84.338 s**; focused pulse-envelope tests pass 22/22 and source provenance tests
-pass 2/2. Python compileall, CLI help and `git diff --check` pass.
+has been flashed. The previous full repository suite passed **1,062 tests in
+84.338 s**; the updated suite now passes 1,065 tests. Python compileall, CLI
+help and `git diff --check` pass.
 
-Commit `6d948db` adds this implementation/evidence batch on
+Commit `204af71` adds this implementation/evidence batch on
 `campaign/initial-implementation`, following `58e2e09`. Exact firmware source
 hashes, clocks, experiment gates, and stop/restore procedure are pinned in the
-method note. Remaining sequence: push this commit; wait for hosted
-qualification on that head; run a fresh all-board preflight; freeze the
-immutable NOT-RUN plan; execute the one-shot experiment; independently replay
-raw evidence; then record the physical disposition, restoration and final
-all-board radio-off states.
+method note. The original 1,062-test qualification was local only; hosted
+qualification on `204af71` had two firmware receipt failures and the remaining
+checks passed. Next: commit and push the correction, and wait for every hosted
+check on that exact head. Only then run a fresh all-board status-only preflight,
+freeze the schema-v3 NOT-RUN plan,
+execute the one-shot experiment, independently replay raw evidence, and record
+physical disposition, restoration and final all-board radio-off states.
 
 ## Previous implementation snapshot — corrected BANK32 smoke PASS (superseded)
 

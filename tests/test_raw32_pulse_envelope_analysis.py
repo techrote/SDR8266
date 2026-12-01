@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,7 @@ from sdr8266.raw32_pulse_envelope import (  # noqa: E402
 from sdr8266.raw32_pulse_envelope_analysis import (  # noqa: E402
     ANALYSIS_SCHEMA,
     EXPECTED_ANALYSIS_DESIGN,
+    EXPECTED_COVERAGE_FAILURE_POLICY,
     EXPECTED_GATE_OFFSETS_US,
     EXPECTED_GATE_STATES,
     EXPECTED_PRE_GATE_ACK,
@@ -33,6 +35,7 @@ from sdr8266.raw32_pulse_envelope_analysis import (  # noqa: E402
     analyze,
     q64_rows,
 )
+import sdr8266.raw32_pulse_envelope_analysis as pulse_analysis  # noqa: E402
 
 
 RX_VERSION = "BANK32-0.1.1"
@@ -156,6 +159,8 @@ def _make_plan() -> dict[str, object]:
         },
         "source_profile_during_run": _source_profile(),
         "analysis_plan": EXPECTED_ANALYSIS_DESIGN,
+        "coverage_failure_policy": EXPECTED_COVERAGE_FAILURE_POLICY,
+        "post_run_interpretation_gates": [EXPECTED_COVERAGE_FAILURE_POLICY],
         "interpretation_gates": {
             "source_association": EXPECTED_SOURCE_ASSOCIATION_SCOPE,
         },
@@ -506,7 +511,31 @@ class Raw32PulseEnvelopeMetricTests(unittest.TestCase):
 
 
 class Raw32PulseEnvelopeReplayTests(unittest.TestCase):
-    def test_complete_v2_fixture_classifies_rows_and_reports_block_screens(self) -> None:
+    def test_valid_complete_run_with_inadequate_coverage_is_postrun_inconclusive(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plan, run, _ = _make_run(root)
+            classify = pulse_analysis._classify_bank_rows
+
+            def miss_coverage(bank, *args, **kwargs):
+                classified = classify(bank, *args, **kwargs)
+                if bank["bank_index"] == 1:
+                    bank["timing_coverage"]["pass"] = False
+                return classified
+
+            with patch.object(pulse_analysis, "_classify_bank_rows",
+                              side_effect=miss_coverage):
+                result = analyze(plan, run)
+
+        self.assertEqual(result["result"], "PASS")
+        self.assertEqual(result["bank_count"], 24)
+        self.assertEqual(result["timing_coverage_result"], "INCONCLUSIVE-TIMING-COVERAGE")
+        self.assertEqual(result["scientific_disposition"], "INCONCLUSIVE-TIMING-COVERAGE")
+        self.assertTrue(all(
+            screen["screen_gate"] == "INCONCLUSIVE"
+            for screen in result["source_association_screen"].values()))
+
+    def test_complete_v3_fixture_classifies_rows_and_reports_block_screens(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             plan, run, rows = _make_run(root)
@@ -625,6 +654,18 @@ class Raw32PulseEnvelopeReplayTests(unittest.TestCase):
             run_value["preregistration_sha256"] = _sha(plan.read_bytes())
             run.write_text(json.dumps(run_value, sort_keys=True), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "frozen analysis plan differs"):
+                analyze(plan, run)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plan, run, _ = _make_run(root)
+            plan_value = json.loads(plan.read_text(encoding="utf-8"))
+            plan_value["coverage_failure_policy"] = "stop immediately on inadequate row coverage"
+            plan.write_text(json.dumps(plan_value, sort_keys=True), encoding="utf-8")
+            run_value = json.loads(run.read_text(encoding="utf-8"))
+            run_value["preregistration_sha256"] = _sha(plan.read_bytes())
+            run.write_text(json.dumps(run_value, sort_keys=True), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "frozen coverage policy differs"):
                 analyze(plan, run)
 
 

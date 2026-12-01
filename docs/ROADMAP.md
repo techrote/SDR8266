@@ -2,7 +2,34 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation status — 2026-12-01 17:01 UTC
+## Active row-timed screen — qualification correction — 2026-12-01 20:24 UTC
+
+The 24-bank A/C row-timed bounded-source implementation is **NOT-RUN**. No
+target image from this batch has been flashed or transmitted. The status-only
+preflight from 17:53 UTC is stale; device identities and radio/source-off state
+must be refreshed before a plan is frozen. Pico and S3 endpoints remain unused;
+the Pico cable is free.
+
+Hosted firmware receipts on `204af71` failed because CI built TX timing 0.1.22
+but not the 0.1.23/0.1.24 images required by the receipt collector. The workflow
+now has explicit builds for both images and a host test that keeps all timing
+receipt targets represented in CI. A preregistration/runtime mismatch is also
+corrected: row-coverage minima are a fixed post-run gate, so valid balanced
+banks continue without replacement; inadequate coverage produces
+`INCONCLUSIVE-TIMING-COVERAGE`. The preregistration and analysis schemas are
+version 3. Independent synthetic clock-skew tests cover +300 ppm and -450 ppm
+maps, including uint32 wrap.
+
+Focused validation passes **30 tests** including the inadequate-coverage
+disposition case; the full repository suite passes **1,066 tests**. All 15
+receipt targets build locally, complete firmware receipt collection passes,
+compileall passes, and `git diff --check` is clean. Commit/push and hosted
+qualification of the correction remain pending. No physical action is
+authorized by the stale preflight; proceed only after hosted qualification,
+then refresh identity and safe-off before freezing the one-shot run plan.
+PR #16 remains Draft/HOLD; no merge.
+
+## Superseded continuation snapshot — 2026-12-01 17:01 UTC
 
 The corrected Board C source-off bank smoke and exact app-image restoration
 passed; the all-board radio-off receipt is **PASS**. Commit `56df5b1` passed

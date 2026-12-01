@@ -25,17 +25,20 @@ def _linear_exchanges(device_receives: list[int], *,
                       host_midpoint_offsets_ns: list[int] | None = None,
                       host_rtt_ns: int = 20_000,
                       device_service_us: int = 10,
-                      intercept_ns: int = 1_000_000) -> list[SyncExchange]:
+                      intercept_ns: int = 1_000_000,
+                      device_rate_ppm: float = 0.0) -> list[SyncExchange]:
     offsets = host_midpoint_offsets_ns or [0] * len(device_receives)
+    host_ns_per_device_us = 1_000.0 / (1.0 + device_rate_ppm / 1_000_000.0)
     result = []
     for receive_us, offset in zip(device_receives, offsets):
         midpoint_us = receive_us + device_service_us / 2
-        host_midpoint_ns = intercept_ns + midpoint_us * 1_000 + offset
+        host_midpoint_ns = int(round(
+            intercept_ns + midpoint_us * host_ns_per_device_us + offset))
         result.append(SyncExchange(
-            host_send_perf_counter_ns=int(host_midpoint_ns - host_rtt_ns / 2),
+            host_send_perf_counter_ns=int(round(host_midpoint_ns - host_rtt_ns / 2)),
             device_receive_micros=receive_us % MICROS_MODULUS,
             device_send_micros=(receive_us + device_service_us) % MICROS_MODULUS,
-            host_receive_perf_counter_ns=int(host_midpoint_ns + host_rtt_ns / 2),
+            host_receive_perf_counter_ns=int(round(host_midpoint_ns + host_rtt_ns / 2)),
         ))
     return result
 
@@ -69,6 +72,65 @@ class DeviceClockMapTests(unittest.TestCase):
         event = mapper.map_interval(0xFFFFFFF0, 50)
         self.assertEqual(event.start.unwrapped_device_micros, MICROS_MODULUS - 16)
         self.assertEqual(event.end.unwrapped_device_micros, MICROS_MODULUS + 50)
+
+    def test_independent_clock_skews_recover_across_wrap_and_classify_conservatively(self) -> None:
+        base_us = MICROS_MODULUS - 50_000
+        receives = [base_us, base_us + 1_000,
+                    base_us + 100_000, base_us + 101_000]
+        host_anchor_ns = 10_000_000_000
+        clock_maps = {}
+
+        for name, rate_ppm in (("source_fast", 300.0), ("receiver_slow", -450.0)):
+            host_ns_per_device_us = 1_000.0 / (1.0 + rate_ppm / 1_000_000.0)
+            intercept_ns = int(round(
+                host_anchor_ns - base_us * host_ns_per_device_us))
+            exchanges = _linear_exchanges(
+                receives, host_rtt_ns=20_000, device_service_us=10,
+                intercept_ns=intercept_ns, device_rate_ppm=rate_ppm)
+            self.assertGreater(exchanges[1].device_receive_micros,
+                              exchanges[2].device_receive_micros)
+
+            mapper = DeviceClockMap.fit(exchanges)
+            inferred_rate_ppm = (
+                1_000.0 / mapper.slope_ns_per_microsecond - 1.0) * 1_000_000.0
+            self.assertAlmostEqual(inferred_rate_ppm, rate_ppm, delta=1.0)
+            self.assertGreater(mapper.uncertainty_ns, 0)
+            self.assertEqual(mapper.map_timestamp(50).unwrapped_device_micros,
+                             MICROS_MODULUS + 50)
+            clock_maps[name] = mapper
+
+        source_clock = clock_maps["source_fast"]
+        receiver_clock = clock_maps["receiver_slow"]
+
+        def raw_at_host_time(mapper: DeviceClockMap, host_ns: int) -> int:
+            unwrapped_us = round(
+                (host_ns - mapper.intercept_ns) /
+                mapper.slope_ns_per_microsecond)
+            return unwrapped_us % MICROS_MODULUS
+
+        event = source_clock.map_interval(
+            raw_at_host_time(source_clock, host_anchor_ns + 20_000_000),
+            raw_at_host_time(source_clock, host_anchor_ns + 80_000_000),
+        )
+        observation_on = receiver_clock.map_interval(
+            raw_at_host_time(receiver_clock, host_anchor_ns + 40_000_000),
+            raw_at_host_time(receiver_clock, host_anchor_ns + 60_000_000),
+        )
+        observation_off = receiver_clock.map_interval(
+            raw_at_host_time(receiver_clock, host_anchor_ns + 5_000_000),
+            raw_at_host_time(receiver_clock, host_anchor_ns + 10_000_000),
+        )
+        observation_at_edge = receiver_clock.map_interval(
+            raw_at_host_time(receiver_clock, host_anchor_ns + 19_995_000),
+            raw_at_host_time(receiver_clock, host_anchor_ns + 20_005_000),
+        )
+
+        self.assertEqual(classify_mapped_interval(observation_on, [event]),
+                         "definitely-on")
+        self.assertEqual(classify_mapped_interval(observation_off, [event]),
+                         "definitely-off")
+        self.assertEqual(classify_mapped_interval(observation_at_edge, [event]),
+                         "ambiguous")
 
     def test_asymmetric_transit_and_fit_residual_both_expand_uncertainty(self) -> None:
         exchanges = _linear_exchanges(

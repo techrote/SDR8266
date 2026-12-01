@@ -25,11 +25,11 @@ from .duplex_clock_alignment import (
 )
 
 
-PLAN_SCHEMA = "sdr8266-raw32-pulse-envelope-preregistration/2"
+PLAN_SCHEMA = "sdr8266-raw32-pulse-envelope-preregistration/3"
 RUN_SCHEMA = "sdr8266-raw32-pulse-envelope-run/2"
 BANK_SCHEMA = "sdr8266-raw32-bank-capture/1"
 DUPLEX_SCHEMA = "sdr8266-raw32-pulse-envelope-bank/2"
-ANALYSIS_SCHEMA = "sdr8266-raw32-pulse-envelope-analysis/2"
+ANALYSIS_SCHEMA = "sdr8266-raw32-pulse-envelope-analysis/3"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 ROWS = 32
 WORDS_PER_ROW = 64
@@ -47,6 +47,10 @@ EXPECTED_PRE_GATE_ACK = "TX_BURST_ACK profile=4x10ms gate=off"
 EXPECTED_GATE_ON_ACK = "TX_BURST_STARTED profile=4x10ms gate_on_readback=1"
 EXPECTED_START_COMMAND = "TX START; emitted only when condition=bounded-active"
 EXPECTED_START_ORDER = "ARM after BANKREADY; TX START is not before receiver BANKSTART plus 2 ms"
+EXPECTED_COVERAGE_FAILURE_POLICY = (
+    "row-coverage minima are a fixed post-run interpretation gate; continue the preassigned "
+    "balanced schedule after a valid bank even if later analysis finds insufficient coverage; "
+    "report INCONCLUSIVE-TIMING-COVERAGE without replacement rows")
 EXPECTED_GATE_OFFSETS_US = (0, 10_000, 20_000, 30_000,
                             40_000, 50_000, 60_000, 70_000)
 EXPECTED_GATE_STATES = (True, False, True, False, True, False, True, False)
@@ -58,7 +62,7 @@ EXPECTED_ANALYSIS_DESIGN = {
     "relative_phase": "not aligned; CPU-clock ordering does not provide an RF/sample clock or sample phase",
     "host_timing_gate": "bounded TX gate-register readback ACK must arrive within 0..15 ms of the host receiving BANKSTART; host ordering only, not an RF edge",
     "replicate_unit": "one complete bank; its 32 rows are nested observations, not independent replicates",
-    "timing_coverage_gate": "each of 24 banks must contain at least four rows inside the observed on envelope and four inside the observed gap envelope; every on bank's four pulses and three in-train gaps must have at least one row within the matching observed envelope; otherwise timing disposition is INCONCLUSIVE",
+    "timing_coverage_gate": "post-run interpretation gate: each of 24 banks must contain at least four rows inside the observed on envelope and four inside the observed gap envelope; every on bank's four pulses and three in-train gaps must have at least one row within the matching observed envelope; otherwise timing disposition is INCONCLUSIVE-TIMING-COVERAGE",
     "source_association_gate": "for each receiver, active on-minus-gap q64 must be positive and exceed both matched control contrasts in at least three of four blocks; descriptive screen only, not a significance test",
     "clock_quality_gate": "each device empirical timing envelope <=1.25 ms and active receiver-plus-source envelope <=2.5 ms; require at least two pre-bank and two post-bank SYNC exchanges per device",
     "thresholds": "do not reuse full-record q=0.16 or the exploratory r threshold",
@@ -112,6 +116,10 @@ def _verify_frozen_analysis_design(
              all(analysis_plan.get(key) == value
                  for key, value in EXPECTED_ANALYSIS_DESIGN.items()),
              "frozen analysis plan differs from the row-timed gate-association design")
+    _require(plan.get("coverage_failure_policy") == EXPECTED_COVERAGE_FAILURE_POLICY and
+             plan.get("post_run_interpretation_gates") ==
+             [EXPECTED_COVERAGE_FAILURE_POLICY],
+             "frozen coverage policy differs from the post-run interpretation gate")
     gates = plan.get("interpretation_gates", {})
     _require(isinstance(gates, dict) and
              gates.get("source_association") == EXPECTED_SOURCE_ASSOCIATION_SCOPE,
@@ -1142,11 +1150,12 @@ def analyze(plan_path: str | Path, run_path: str | Path) -> dict[str, Any]:
             "row_labels": "inside-observed-on/gap-envelope only when the complete mapped capture transaction clears empirical clock-map and register-edge envelopes under an affine-map assumption; these are not formal timing guarantees; ambiguous and outside-pattern rows remain reported",
             "contrasts": "per-bank median q64 of rows inside the observed on envelope minus rows inside the observed gap envelope; controls use the matched active gate template shifted from active TX START write to each control's BANKSTART receipt plus the matched block's realized active TX START command-write offset",
             "replicate_unit": "one complete bank; 32 rows are nested observations, not independent replicates",
-            "timing_coverage_gate": "each bank needs at least four rows inside each observed envelope; each active pulse and each in-train gap needs at least one row within its matching observed envelope",
+            "timing_coverage_gate": "post-run interpretation gate: each bank needs at least four rows inside each observed envelope; each active pulse and each in-train gap needs at least one row within its matching observed envelope",
             "source_association_gate": "each receiver needs at least three of four blocks with positive active on-gap q64 and a value greater than both matched control contrasts; descriptive screen, not a significance test",
             "limitations": "code-domain capture-transaction association only; no calibrated RF amplitude, sample aperture, RF edge, carrier, sample rate, generic demodulation, or compliance claim",
         },
-        "timing_coverage_result": "PASS" if timing_coverage_passed else "INCONCLUSIVE",
+        "timing_coverage_result": (
+            "PASS" if timing_coverage_passed else "INCONCLUSIVE-TIMING-COVERAGE"),
         "source_association_screen": receiver_association,
         "bank_count": len(bank_rows),
         "banks": bank_rows,

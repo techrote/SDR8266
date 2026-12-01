@@ -119,6 +119,10 @@ jobs:
         run: pio run -e fixed2412selector
       - name: Build isolated TX burst timing telemetry target
         run: pio run -d specimens/tx-burst-timing -e fixed2412timing
+      - name: Build isolated TX 0.1.23 timing telemetry target
+        run: python -m platformio run -d specimens/tx-burst-timing-0.1.23 -e fixed2412timing0123
+      - name: Build bounded TX 0.1.24 timing target with bracketed readback edges
+        run: python -m platformio run -d specimens/tx-burst-timing-0.1.24 -e fixed2412timing0124
       - name: Build and statically qualify bounded RAW32 snapshot bank
         run: python tools/build_rawburst_bank_runtime.py
       - name: Validate images and create receipts

@@ -1,11 +1,24 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from tools.firmware_receipts import TARGETS, _version_and_settings
 
 
 class FirmwareReceiptConfigTests(unittest.TestCase):
+    def test_ci_builds_each_tx_timing_receipt_target(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "qualification.yml").read_text(
+            encoding="utf-8")
+        for specimen, environment, _ in TARGETS:
+            if specimen.startswith("tx-burst-timing"):
+                command = (f"pio run -d specimens/{specimen} -e {environment}"
+                           if specimen == "tx-burst-timing" else
+                           f"python -m platformio run -d specimens/{specimen} -e {environment}")
+                with self.subTest(target=specimen, environment=environment):
+                    self.assertIn(command, workflow)
+
     def test_rx80_and_rx160_are_distinct_pinned_specimens(self) -> None:
         self.assertIn(("rx", "rx", "rx-iqest"), TARGETS)
         self.assertIn(("rx", "rx160", "rx-iqest"), TARGETS)

@@ -66,18 +66,22 @@ Each of the 24 banks must have at least four rows inside the observed on
 envelope and four inside the observed gap envelope. Each of the four pulses
 and three in-train gaps must have at least one row inside its corresponding
 envelope. A failure yields **INCONCLUSIVE-TIMING-COVERAGE**, not a weaker
-analysis. For each receiver, the descriptive source-association screen passes
+analysis. Coverage is interpreted after the complete, valid, fixed schedule;
+it does not interrupt later scheduled banks and does not permit replacements.
+For each receiver, the descriptive source-association screen passes
 only if active on-minus-gap median q64 is positive and exceeds both matched
 control contrasts in at least three of four blocks. This is a descriptive
 screen, not a significance test.
 
 Acquisition integrity, transmitter firmware state/stop, timing coverage,
-source association, and calibrated interpretation are separate gates. Stop at
-the first identity/profile mismatch, failed row or artifact integrity check,
-late/overlapping edge bracket, missing/wrong acknowledgement, incomplete
-trace, exceeded clock envelope, insufficient coverage, or failed safe-off.
-Never retry or replace a bank. Restore all three boards to the frozen exact
-application images and verify all radios off.
+source association, and calibrated interpretation are separate gates. Runtime
+stop criteria are identity/profile mismatch, failed row or artifact integrity,
+late/overlapping edge bracket, missing/wrong acknowledgement, incomplete trace,
+exceeded clock envelope, or failed safe-off. Row-coverage minima are a fixed
+post-run interpretation gate: after each valid bank, continue the preassigned
+balanced schedule even if later analysis finds insufficient coverage. Report
+`INCONCLUSIVE-TIMING-COVERAGE`; never retry or replace a bank. Restore all three
+boards to the frozen exact application images and verify all radios off.
 
 ## Implementation and local verification
 
