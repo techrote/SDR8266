@@ -2,13 +2,16 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active row-timed screen — qualification correction — 2026-12-01 20:34 UTC
+## Active row-timed screen — preregistration contract fix — 2026-12-01 20:49 UTC
 
 The 24-bank A/C row-timed bounded-source implementation is **NOT-RUN**. No
-target image from this batch has been flashed or transmitted. The status-only
-preflight from 17:53 UTC is stale; device identities and radio/source-off state
-must be refreshed before a plan is frozen. Pico and S3 endpoints remain unused;
-the Pico cable is free.
+target image from this batch has been flashed or transmitted. The [20:40 UTC
+status-only preflight](../evidence/physical/raw32-pulse-envelope-preflight-20261201T204055Z/collection.json)
+matched saved A/B/C identities and expected firmware;
+all radios were off, with no capture or RF stimulus. COM28 was enumerated but
+unmatched and unopened. Refresh identity and status after hosted qualification
+if this preflight has expired. Pico and S3 endpoints remain unused; the Pico
+cable is free.
 
 Hosted firmware receipts on `204af71` failed because CI built TX timing 0.1.22
 but not the 0.1.23/0.1.24 images required by the receipt collector. The workflow
@@ -23,14 +26,17 @@ fourth pulse can lack a fully classifiable row when the clock and edge
 envelopes reach their registered maxima; this is a modeled timing outcome, not
 a physical observation, and is now covered by a deterministic test.
 
-Commit `5bf75f8` passes all 12 hosted checks. Focused validation now passes
-**31 tests**, including the legal-bound row-coverage counterexample. The full
-suite now passes **1,067 tests**. All 15 receipt targets build locally,
-receipt collection, compileall and `git diff --check` pass. The current commit
-records the model/test update; hosted qualification of that head is pending.
-No physical action is authorized by the stale preflight; refresh identity and
-safe-off only after every check on the final head passes. PR #16 remains
-Draft/HOLD; no merge.
+Commit `5bf75f8` and later head `9272e71` pass all 12 hosted checks. A local
+freeze attempt found that the preregistration expected
+`preflight_safe_off.all_off`, a field the actual preflight producer does not
+write. The consumer now checks the emitted aggregate
+`all_devices_radio_off_verified` flag plus each A/B/C final safe-off result,
+radio state, port and USB identity. Four regression cases cover acceptance,
+identity mismatch, port mismatch and stale collections. The 20:40 UTC receipt
+now passes the fixed contract. The full suite passes **1,071 tests**;
+compileall, CLI help and `git diff --check` pass. Hosted checks for the schema
+correction are pending. Then refresh preflight if needed, freeze the plan and
+execute only the fixed one-shot screen. PR #16 remains Draft/HOLD; no merge.
 
 ## Superseded continuation snapshot — 2026-12-01 17:01 UTC
 

@@ -61,6 +61,7 @@ IMPLEMENTATION_FILES = (
     "tests/test_duplex_clock_alignment.py",
     "tests/test_raw32_pulse_envelope.py",
     "tests/test_raw32_pulse_envelope_analysis.py",
+    "tests/test_preregister_raw32_pulse_envelope.py",
     "tests/test_run_raw32_pulse_envelope.py",
     "tests/test_tx_burst_timing.py",
 )
@@ -104,10 +105,12 @@ def _freshness(created_utc: str) -> float:
 def _preflight(collection_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     collection_path = _repo_path(collection_path, "preflight collection")
     collection = _read_json(collection_path)
+    safe_off = collection.get("preflight_safe_off", {})
     if (collection.get("schema") != "sdr8266-raw32-preflight-collection/1" or
             collection.get("result") != "PASS" or
             collection.get("preflight_profiles_passed") is not True or
-            collection.get("preflight_safe_off", {}).get("all_off") is not True):
+            collection.get("all_devices_radio_off_verified") is not True or
+            not isinstance(safe_off, dict) or set(safe_off) != set("ABC")):
         raise ValueError("fresh status-only A/B/C preflight and all-board safe-off are required")
     age_s = _freshness(str(collection.get("created_utc", "")))
     ports = collection.get("selected_ports", {})
@@ -116,6 +119,14 @@ def _preflight(collection_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
             len({str(ports[alias]).casefold() for alias in "ABC"}) != 3 or
             len({str(identities[alias]).upper() for alias in "ABC"}) != 3):
         raise ValueError("preflight must positively bind distinct A/B/C CH340 identities and ports")
+    for alias in "ABC":
+        receipt = safe_off[alias]
+        if (not isinstance(receipt, dict) or receipt.get("result") != "PASS" or
+                receipt.get("radio_off_verified") is not True or
+                receipt.get("port") != ports[alias] or
+                receipt.get("usb_identity_sha256", "").upper() !=
+                identities[alias].upper()):
+            raise ValueError(f"Board {alias} final safe-off receipt differs from its frozen identity")
     aliases: dict[str, Any] = {}
     expected = {
         "A": ("sdr8266-rawburst", "0.1.3", 80, 115200),

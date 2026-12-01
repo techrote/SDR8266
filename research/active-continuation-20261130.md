@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-01 20:34 UTC
+# Active continuation — SDR8266 — updated 2026-12-01 20:49 UTC
 
 ## Current active batch — row-timed bounded-source screen
 
@@ -10,13 +10,15 @@ ARM-only controls. The analysis labels rows as inside an observed empirical
 clock envelope; it does not claim an RF edge or sample aperture.
 
 **Current state: implementation complete; physical run NOT-RUN.** Receiver
-BANK32-0.1.1 and source TX 0.1.24 target builds pass. The last verified
-status-only preflight at 2026-12-01 17:53 UTC matched A/COM21 RAWBURST 0.1.3 / 80
-MHz / 115200, B/COM24 TX 0.1.18 / 80 MHz / 115200 stopped/off, and C/COM12
-RAWBURST 0.1.5 / 160 MHz / 460800; all three radios were off then. Its
-30-minute freshness limit has elapsed. COM ports are locators only: refresh
-identity and status for A/B/C before freezing the plan. No Pico or S3 endpoint
-has been used; the Pico cable remains free.
+BANK32-0.1.1 and source TX 0.1.24 target builds pass. The [status-only preflight
+collection](../evidence/physical/raw32-pulse-envelope-preflight-20261201T204055Z/collection.json)
+at 2026-12-01 20:40 UTC freshly matched A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200,
+B/COM24 TX 0.1.18 / 80 MHz / 115200 stopped/off, and C/COM12 RAWBURST 0.1.5 /
+160 MHz / 460800; all three radios were off. It recorded no capture or RF
+stimulus. COM28 was enumerated but unmatched and unopened. COM ports remain
+locators; repeat the fingerprint/status check after hosted qualification if
+this preflight has expired. No Pico or S3 endpoint has been used; the Pico
+cable remains free.
 
 The first hosted run on `204af71` found a receipt-workflow omission: CI built TX
 timing 0.1.22 but its receipt collector also required 0.1.23 and 0.1.24. The
@@ -30,13 +32,21 @@ ppm and -450 ppm device/host slopes across uint32 wrap. A separate legal-bound
 counterexample shows the fourth pulse can have no definitely-on row at the
 maximum map/edge bounds; a deterministic test preserves that case and the
 post-run inconclusive outcome. This is modeled timing, not a physical result.
-The full repository suite passes **1,067 tests** on the current worktree, and
+The full repository suite passes **1,071 tests** on the current worktree, and
 the focused row-timing/clock/receipt suite passes **31 tests**. All 15 target
 builds and complete firmware receipt collection pass locally. Hosted
-qualification on `5bf75f8` passes all 12 checks. The current commit records the
-legal-bound case and its deterministic regression test; all local checks pass.
-Hosted qualification on this final implementation/test head is pending before
-physical preflight.
+qualification on `5bf75f8` and the subsequent `9272e71` head passes all 12
+checks. A preregistration freeze attempt then exposed a producer/consumer schema
+mismatch: `prepare_raw32_preflight.py` writes top-level
+`all_devices_radio_off_verified` and per-board `preflight_safe_off` entries,
+while the preregistration required a nonexistent `preflight_safe_off.all_off`.
+The consumer now requires the aggregate flag and verifies each A/B/C safe-off
+result, radio-off flag, port and USB identity against its selected device.
+Four focused regression cases accept the producer-shaped collection and reject
+a mismatched identity, mismatched port and stale collection. The actual 20:40
+collection now passes this contract. The full current suite passes 1,071 tests;
+hosted qualification of this correction is pending before plan freeze and any
+physical run.
 
 Target artifacts: [BANK32-0.1.1 build receipt](../evidence/build/rawburst-bank-runtime-0.1.1-20261201.json)
 and [map receipt](../evidence/build/rawburst-bank-runtime-0.1.1-map-20261201.json);
@@ -56,10 +66,18 @@ method note. The original 1,062-test qualification was local only; hosted
 qualification on `204af71` had two firmware receipt failures and the remaining
 checks passed. Commit `5bf75f8` fixes the workflow and coverage policy and passes
 all hosted jobs. Push the current legal-counterexample commit and wait for
-every hosted check on that exact head. Only then run a fresh all-board
-status-only preflight and freeze the schema-v3 NOT-RUN plan,
+every hosted check on the current correction commit. Only then run a fresh
+all-board status-only preflight if required and freeze the schema-v3 NOT-RUN plan,
 execute the one-shot experiment, independently replay raw evidence, and record
 physical disposition, restoration and final all-board radio-off states.
+
+The independent method review rates this as a descriptive row-timing screen:
+a positive result associates q64 transactions with firmware-observed gate
+intervals under these settings, not radiated RF overlap or calibrated sampling.
+If registered timing coverage is inconclusive, preserve that outcome and
+separately preregister a two-pulse 20 ms on / 20 ms gap / 20 ms on profile to
+give each interval more room for complete rows without changing the frozen
+screen's thresholds.
 
 ## Previous implementation snapshot — corrected BANK32 smoke PASS (superseded)
 
