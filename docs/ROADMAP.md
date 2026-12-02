@@ -2279,3 +2279,9 @@ are linked in the
 Continue with the frozen 36-bank gain/source comparison only after the measured
 fixed-layout gate is supplied; the latest all-board identity/status/off check
 is recorded separately at 16:26:56 UTC.
+
+Commit `7f5c686` passed all six exact-head hosted push jobs across the broad,
+RAWBURST 0.1.8, and RAWBURST 0.1.9 workflows; the long-code-bank workflow was
+path-filtered for these changes. The six host/firmware contexts appear as pass
+on PR #16. See the [mission update](https://github.com/techrote/SDR8266/issues/1#issuecomment-7352534729)
+and [PR discussion](https://github.com/techrote/SDR8266/pull/16#issuecomment-7352535228).

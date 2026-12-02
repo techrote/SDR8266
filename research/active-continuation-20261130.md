@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 16:44 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 16:50 UTC
 
 ## Latest reconnect and implementation checkpoint — 2026-12-02 16:26 UTC
 
@@ -25,8 +25,17 @@ Independent standard-library replay matches every report hash, CRC, word
 histogram, bit-plane count, run summary and pairwise contrast. Seven focused
 inspector tests and all 1,455 repository tests pass; `compileall` passes. The
 CLI collision guard rejects report paths equal to a capture payload or
-sidecar. This implementation/evidence batch is committed locally; exact-head
-hosted qualification is pending. PR #16 remains open Draft/HOLD and unmerged.
+sidecar. Exact-head hosted push CI passed all six jobs across the broad,
+RAWBURST 0.1.8 and RAWBURST 0.1.9 workflows on commit
+[`7f5c686`](https://github.com/techrote/SDR8266/commit/7f5c6866a2de52a81278dc4d15ab96dda044a676):
+[broad](https://github.com/techrote/SDR8266/actions/runs/46928393015),
+[0.1.8](https://github.com/techrote/SDR8266/actions/runs/46928393013), and
+[0.1.9](https://github.com/techrote/SDR8266/actions/runs/46928392938). The PR
+check page shows all six host/firmware contexts passing. The long-code-bank
+workflow was path-filtered and not triggered by these changes. The mission
+[issue update](https://github.com/techrote/SDR8266/issues/1#issuecomment-7352534729)
+and [PR #16 comment](https://github.com/techrote/SDR8266/pull/16#issuecomment-7352535228)
+are posted. PR #16 remains open Draft/HOLD and unmerged.
 
 The 36-bank gain/source experiment remains **NOT-RUN** because the measured
 fixed-layout record is still missing. Do not infer antenna geometry from prior

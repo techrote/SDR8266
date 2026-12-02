@@ -46,6 +46,17 @@ Python `compileall` passes. The Windows CLI help check and explicit attempts to
 write a report over either the payload or receipt were also checked; both
 collisions were refused and both source files remained byte-identical.
 
+Exact-head hosted push CI passed all six jobs on
+[`7f5c686`](https://github.com/techrote/SDR8266/commit/7f5c6866a2de52a81278dc4d15ab96dda044a676):
+[broad qualification](https://github.com/techrote/SDR8266/actions/runs/46928393015),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46928393013),
+and [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46928392938).
+The PR check page shows all six host/firmware contexts passing. The
+long-code-bank workflow was path-filtered and did not run for this change. The
+[issue #1 update](https://github.com/techrote/SDR8266/issues/1#issuecomment-7352534729)
+and [PR #16 update](https://github.com/techrote/SDR8266/pull/16#issuecomment-7352535228)
+record the same batch outcome. PR #16 remains open Draft/HOLD and unmerged.
+
 ## BANK32 gain selector smoke — PASS / restored; 36-bank capture NOT-RUN — 2026-12-02
 
 After exact-head hosted qualification passed on `e6f3542`, a fresh
