@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decode } from './core.mjs';
-import { preambleReceiver, sha256 as dspSha256 } from '../../tools/research_estimator_dsp.mjs';
+import { preambleReceiver } from '../../tools/research_estimator_dsp.mjs';
 import { AFFINE_METHOD, preambleAffineReceiver } from './e4_affine.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -13,6 +13,10 @@ const GROUPS = ['evening_failure_0', 'evening_failure_1', 'evening_failure_2'];
 
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
+}
+
+function canonicalTextSha256(bytes) {
+  return sha256(Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8'));
 }
 
 function safeRead(root, relativePath, expectedHash) {
@@ -197,7 +201,7 @@ function analyze(synthesisRoot, esp8266Root) {
   const methodPath = path.join(here, 'E4-AFFINE-METHOD.md');
   const sourceIdentity = (file) => ({
     path: path.relative(labRoot, file).replaceAll(path.sep, '/'),
-    sha256: sha256(fs.readFileSync(file)),
+    sha256: canonicalTextSha256(fs.readFileSync(file)),
   });
   return {
     schema: 'sdr8266-e4-affine-clock-replay-v1',
@@ -207,10 +211,10 @@ function analyze(synthesisRoot, esp8266Root) {
     radio_emission: false,
     inputs: {
       synthesis_revision: EXPECTED_REVISION,
-      archive_manifest: { path: 'research/receiver-inference-002/archive.json', sha256: sha256(archiveBytes) },
+      archive_manifest: { path: 'research/receiver-inference-002/archive.json', sha256: canonicalTextSha256(archiveBytes) },
       decoder_input_manifest: {
         path: 'evidence/derived/sdr-renaissance-001/dsp-inputs.json',
-        sha256: sha256(inputManifestBytes),
+        sha256: canonicalTextSha256(inputManifestBytes),
       },
       groups: GROUPS,
       records: records.length,
