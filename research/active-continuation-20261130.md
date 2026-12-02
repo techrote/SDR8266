@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 after q-transfer run
+# Active continuation — SDR8266 — updated 2026-12-02 06:00 UTC
 
-## CURRENT BATCH — BANK32 q-transfer source-reader correction
+## CURRENT BATCH — BANK32 q-transfer reader correction / plan freeze
 
 The Board B ARM-only transport diagnostic is complete and **PASS / restored**.
 The exact plan, source-off postflight, 281-byte CRLF acknowledgment, one ARM,
@@ -22,10 +22,10 @@ reader uses `readline()` with a 250 ms serial timeout. The earlier
 Fresh status-only identity/off checks at 05:25:45 UTC reconfirmed A/COM21
 RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 stopped TX 0.1.18, and C/COM12
 RAWBURST 0.1.5 / 160 MHz / 460800. All are centered/radio-off. COM28 was
-unmatched/unopened, and COM16/COM27 were not opened. The
+unmatched/unopened, and COM16/COM27 were not opened. That 05:25
 [collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T0525Z/collection.json)
-is a current-state receipt only; the source-reader plan still needs a fresh
-preflight after its exact-head hosted CI.
+is retained as historical status evidence; the new plan uses a separate
+post-CI preflight below.
 
 The host correction is implemented in
 [`raw32_pulse_envelope.py`](../python/sdr8266/raw32_pulse_envelope.py): a
@@ -44,17 +44,24 @@ line framing, time bounds, timestamps, and source-control artifact binding.
 The delayed 281-byte response, malformed center, missing field, LF-only line,
 partial timeout, late response, read-count bound, ESTOP/no-START failure path,
 and analyzer tampering cases pass. The full suite passes **1,236 tests in
-114.274 s**; `compileall` and `git diff --check` pass. These are host tests;
-the q-transfer correction has not yet been exercised on hardware, and no
-firmware image changed or was flashed for this host-only patch.
+114.274 s**; `compileall` and `git diff --check` pass. Commit `8abd841` passed
+all 12 exact-head hosted push/PR jobs. No firmware image changed or was
+flashed for this host-only patch.
 
-Next commit/push this implementation and verifier, wait for exact-head hosted
-CI, then take a new status-only A/B/C identity/off preflight and freeze a new
-24-bank q-transfer plan. The 05:25 preflight predates that CI and is current
-state evidence only. The failed 01:38 plan and sequence 18 remain unchanged;
-do not resume, replace, or pool cells. Keep A/C gates separate at fixed
-`q=0.16`, cap commanded TX at 320 ms, and stop after the first failed gate. No
-Pico operation is part of this batch; its cable is free.
+After those CI results, a fresh status-only preflight at 06:00:02 UTC
+identified A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 stopped TX
+0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800. All were centered and
+radio-off. COM28 was enumerated but unopened. The
+[preflight](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0600Z-reader-8abd841/collection.json)
+passed. A new immutable plan is frozen at
+[`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
+SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
+seed `60373811`, threshold `q=0.16`. It remains **NOT-RUN** pending exact-head
+CI for the plan/evidence commit and a run-time under-30-minute preflight-age
+check. Do not resume or modify the failed 01:38 plan or its sequence 18.
+Keep A/C gates separate, cap commanded TX at 320 ms aggregate, stop at the
+first failed gate, and perform exact restoration plus all-board radio-off
+postflight. The Pico remains unused and its cable is free.
 
 ## Superseded pre-run record — Board B one-event ARM serial diagnostic
 

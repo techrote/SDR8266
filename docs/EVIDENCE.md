@@ -62,10 +62,30 @@ compileall and `git diff --check` pass. This host-only implementation did not
 change or flash a target firmware image and has not yet been physically
 exercised in a new q-transfer run.
 
-After exact-head hosted CI, capture fresh A/B/C identity/off receipts and
-freeze a new 24-bank plan. The consumed 01:38 plan cannot be resumed and
-sequence 18 cannot be replaced. Keep the fixed q threshold and per-receiver
-gates, the 320 ms commanded gate-on cap, and the first-failure stop rule.
+Commit `8abd841` passes all 12 exact-head hosted push/PR jobs: push
+[repository](https://github.com/techrote/SDR8266/actions/runs/46820398273),
+[RAW32 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46820398247),
+[RAW32 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46820398169), and
+PR [repository](https://github.com/techrote/SDR8266/actions/runs/46820405753),
+[RAW32 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46820405832),
+[RAW32 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46820405744).
+A fresh
+status-only preflight at 06:00:02 UTC positively identified Board A / COM21 as
+RAWBURST 0.1.3 / 80 MHz / 115200, Board B / COM24 as stopped TX 0.1.18, and
+Board C / COM12 as RAWBURST 0.1.5 / 160 MHz / 460800. All are centered and
+radio-off; COM28 was enumerated but left unopened. The
+[preflight collection](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0600Z-reader-8abd841/collection.json)
+passed with distinct device identities.
+
+The new immutable 24-bank plan is
+[`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
+SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
+seed `60373811`, fixed threshold `q=0.16`. It binds the corrected reader and
+its regressions plus the fresh A/B/C status receipts. It is **NOT-RUN** pending
+exact-head CI for the evidence commit and run-time confirmation that its
+preflight remains under the 30-minute limit. The consumed 01:38 plan cannot be
+resumed and sequence 18 cannot be replaced. Preserve separate A/C gates, the
+320 ms aggregate commanded gate-on cap, and the first-failure stop rule.
 
 ## BANK32 source-off row spectrum and q-transfer preflight — **PLAN FROZEN / NOT-RUN** — 2026-12-02
 

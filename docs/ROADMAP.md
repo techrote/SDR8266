@@ -41,13 +41,23 @@ pass. Full suite: **1,236 tests in 114.274 s**; compileall and
 `git diff --check` pass. This is a
 host-only implementation with no new image or target execution.
 
-**Next:** commit/push and pass exact-head hosted CI, then get a new status-only
-A/B/C identity/off preflight and freeze a new 24-bank q-transfer plan. The
-05:25 collection is not a plan preflight because it predates this source head's
-hosted qualification. Do not resume the failed 01:38 plan or replace sequence
-18. Keep the fixed `q=0.16` threshold, separate A/C gates, 320 ms aggregate
-commanded-transmit cap, and first-failure stop rule. The Pico is optional and
-remains unused.
+Commit `8abd841` passes all 12 exact-head hosted push/PR jobs. A fresh
+status-only preflight at 06:00:02 UTC positively identified A/COM21 as
+RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 as stopped TX 0.1.18, and C/COM12
+as RAWBURST 0.1.5 / 160 MHz / 460800. All were centered and radio-off;
+unassigned COM28 was enumerated but unopened. The
+[preflight collection](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0600Z-reader-8abd841/collection.json)
+passed.
+
+A new immutable 24-bank plan is frozen at
+[`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
+SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
+seed `60373811`, threshold `q=0.16`. It binds the corrected reader and fresh
+preflight receipts; it remains **NOT-RUN** pending exact-head CI for this plan
+commit and a final under-30-minute preflight-age check. Do not resume the
+failed 01:38 plan or replace sequence 18. Preserve separate A/C gates, the
+320 ms aggregate commanded-transmit cap, and first-failure stop. The Pico is
+unused and its cable remains free.
 
 ## Superseded pre-run continuation — Board B ARM serial diagnostic — 2026-12-02
 

@@ -149,7 +149,7 @@ stop/restore path. It is not a reliability estimate. ARM reports the tone gate
 off, but there is no calibrated RF-zero measurement, spectrum, carrier, or
 sample-clock calibration.
 
-## q-transfer reader correction — **SOFTWARE PASS / PHYSICAL SUCCESSOR NOT-RUN**
+## q-transfer reader correction — **SOFTWARE PASS / SUCCESSOR PLAN FROZEN, NOT-RUN**
 
 The TX ARM source path in
 [`raw32_pulse_envelope.py`](../python/sdr8266/raw32_pulse_envelope.py) now
@@ -173,13 +173,21 @@ delayed 281-byte ACK, `center_mhz=24`, missing fields, LF-only framing, partial
 and late timeouts, read-count and per-read-overrun bounds, the ESTOP/no-START
 failure path, and tampered analyzer receipts. The full suite passes **1,236
 tests in 114.274 s**. Compileall and `git diff --check` pass. No target image
-was changed or flashed,
-and no new q-transfer plan has been run.
+was changed or flashed, and no new q-transfer run has been executed.
 
-Next: commit/push the qualified implementation and wait for exact-head hosted
-CI. Then obtain a new status-only A/B/C identity/off preflight, freeze a new
-24-bank q-transfer plan, and run it once. Keep the failed 01:38 plan and
-sequence 18 unchanged; do not resume or replace them. Preserve the fixed
-`q=0.16` threshold, separate A/C gates, 320 ms aggregate commanded-TX cap, and
-first-failure stop. The partial-line explanation remains **INCONCLUSIVE** until
-that complete successor run tests the corrected path.
+Commit `8abd841` passed all 12 exact-head hosted push/PR jobs. Its fresh
+06:00:02 UTC status-only preflight identified A/COM21 RAWBURST 0.1.3 / 80 MHz
+/ 115200, B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz /
+460800; all were centered and radio-off. The immutable successor plan is
+[`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
+SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
+seed `60373811`, threshold `q=0.16`. It remains **NOT-RUN** until the plan
+evidence commit passes exact-head CI and the same identity-bound preflight is
+still under the 30-minute run limit.
+
+Next run that frozen plan once. Keep the failed 01:38 plan and sequence 18
+unchanged; do not resume or replace them. Preserve the fixed `q=0.16`
+threshold, separate A/C gates, 320 ms aggregate commanded-TX cap, and
+first-failure stop. Restore all three original images with readback and verify
+fresh all-board radio-off afterward. The partial-line explanation remains
+**INCONCLUSIVE** until that complete successor run tests the corrected path.
