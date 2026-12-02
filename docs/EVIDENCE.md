@@ -57,6 +57,50 @@ long-code-bank workflow was path-filtered and did not run for this change. The
 and [PR #16 update](https://github.com/techrote/SDR8266/pull/16#issuecomment-7352535228)
 record the same batch outcome. PR #16 remains open Draft/HOLD and unmerged.
 
+## Windows Workbench RAW32 exact-word viewer — implemented / NATIVE-EXECUTED — 2026-12-02
+
+Commit [`1f7e3ad`](https://github.com/techrote/SDR8266/commit/1f7e3add5c806fb66efc1cb65bcba6fa17bcc536)
+adds a **Words…** action for validated `.raw32` input. Its modeless, hideable
+window pages 20 exact little-endian 32-bit transport words at a time, with
+zero-based file indices, hex values and opaque bit context. It does not infer
+ADC, I/Q lane or sample meaning. The view retains payload and capture-receipt
+SHA-256 values, revalidates before display, rejects changed inputs, resets when
+a different valid RAW32 file is opened, and clears for successful CAP20/CF32 or
+synthetic input. It neither opens serial ports nor controls a radio.
+
+The [reader](../python/sdr8266/raw32_word_view.py),
+[Workbench](../tools/workbench.py), and
+[tests](../tests/test_workbench_raw32_words.py) cover exact word order,
+payload/receipt changes, source switching, page navigation, hide/reopen,
+no-modal behavior, on-screen geometry, and unchanged main-plot bounds at both
+standard and minimum window sizes. The full local suite passed **1,460 tests**
+on the UI commit, and the combined suite passes **1,464 tests** after the
+crossover metadata update. The standalone CAP20 layout qualifier also passed
+at 1180×760 and 900×580. Exact-head hosted qualification passed all six
+applicable jobs: [broad Windows/firmware](https://github.com/techrote/SDR8266/actions/runs/46932487431),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46932487363),
+and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46932487472).
+Screenshot-level inspection was not captured because both Windows
+computer-use kernels failed initialization; Tk geometry and widget behavior
+were exercised programmatically.
+
+## A/C crossover measured-layout contract — implemented / NOT-RUN — 2026-12-02
+
+The existing receiver-by-position experiment now requires a versioned
+`sdr8266-raw32-longcode-position-geometry/1` object. The frozen plan schema is
+`/3`; position record and placement confirmation schemas are `/2`. The exact
+normalized geometry and digest pass through the preregistration, runner,
+per-block position receipts, analysis path and independent verifier. Required
+inputs include shared source/receiver reference points, bearing zero and
+convention, a height datum, receiver orientation convention, measured distance
+and method, cable route, nearby-conductor status plus description, and position
+fixation. `NONE_OBSERVED` requires an explicit description. This is placement
+metadata, not RF calibration. **No plan is frozen and no physical capture was
+made.** The old `/2` plan is rejected by design; no historical receipt was
+modified. Thirty-eight focused tests and the **1,464-test** full suite pass
+locally; exact-head hosted qualification is pending for the schema-update
+commit.
+
 ## BANK32 gain selector smoke — PASS / restored; 36-bank capture NOT-RUN — 2026-12-02
 
 After exact-head hosted qualification passed on `e6f3542`, a fresh

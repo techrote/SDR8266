@@ -17,6 +17,7 @@ import verify_raw32_longcode_crossover as verifier  # noqa: E402
 import preregister_raw32_longcode_crossover as crossover_plan  # noqa: E402
 import run_raw32_longcode_crossover as crossover_runner  # noqa: E402
 from sdr8266.raw32_longcode_crossover import (  # noqa: E402
+    GEOMETRY_SCHEMA,
     assignment_for_block,
     confirmation_token,
     expected_schedule,
@@ -40,6 +41,82 @@ def _passing_cells():
 
 
 class CrossoverAnalysisTests(unittest.TestCase):
+    def test_independent_geometry_replay_requires_all_context_fields(self):
+        geometry = validate_position_geometry({
+            "schema": "sdr8266-raw32-longcode-position-geometry/1",
+            "coordinate_datum": {
+                "source_point": "Board B antenna center",
+                "receiver_point": "receiver antenna center",
+                "bearing_zero_mark": "marked bench baseline",
+            },
+            "bearing_convention": "clockwise degrees from the marked baseline",
+            "height_datum": "vertical from tabletop",
+            "orientation_convention": "zero points toward the bench front",
+            "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 10,
+                   "height_cm": 90, "orientation_deg": 0,
+                   "distance_method": "tape between antenna centers",
+                   "cable_route": "north bench edge",
+                   "nearby_conductors": {"status": "NONE_OBSERVED",
+                                         "description": "none observed within 30 cm"},
+                   "placement_fixation": "marked with removable tape"},
+            "P2": {"distance_cm_from_B": 80, "bearing_deg_from_B": 190,
+                   "height_cm": 90, "orientation_deg": 0,
+                   "distance_method": "tape between antenna centers",
+                   "cable_route": "south bench edge",
+                   "nearby_conductors": {"status": "OBSERVED",
+                                         "description": "bench frame within 30 cm"},
+                   "placement_fixation": "marked with removable tape"},
+        })
+        self.assertEqual(verifier._canonical_geometry(geometry), geometry)
+
+        missing_context = dict(geometry)
+        missing_context.pop("height_datum")
+        with self.assertRaisesRegex(verifier.VerificationError, "versioned shared P1/P2"):
+            verifier._canonical_geometry(missing_context)
+
+        missing_fixation = dict(geometry)
+        missing_fixation["P1"] = dict(geometry["P1"])
+        missing_fixation["P1"].pop("placement_fixation")
+        with self.assertRaisesRegex(verifier.VerificationError, "versioned contract"):
+            verifier._canonical_geometry(missing_fixation)
+
+        false_none = dict(geometry)
+        false_none["P1"] = dict(geometry["P1"])
+        false_none["P1"]["nearby_conductors"] = {
+            "status": "NONE_OBSERVED", "description": "uncertain",
+        }
+        with self.assertRaisesRegex(verifier.VerificationError, "none observed"):
+            verifier._canonical_geometry(false_none)
+
+        geometry_hash = verifier._sha(json.dumps(
+            geometry, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
+        contract_plan = {
+            "position_geometry": geometry,
+            "position_geometry_sha256": geometry_hash,
+            "source_location": {
+                "board_alias": "B",
+                "movement": "fixed for every block and capture",
+                "reference_origin": geometry["coordinate_datum"]["source_point"],
+            },
+            "position_confirmation": {
+                "per_block_operator_confirmation_required": True,
+                "confirmation_schema": "sdr8266-raw32-position-record/2",
+                "exact_token_template": "CONFIRM-BLOCK-{block:02d}-A@{P1|P2}-C@{P1|P2}-RADIOS-OFF",
+                "identity_bound_all_board_off_receipts_before_and_after": True,
+                "position_receipt_persisted_before_first_block_capture": True,
+            },
+        }
+        self.assertEqual(verifier._validate_geometry_contract(contract_plan), geometry)
+        bad_plan = {**contract_plan, "source_location": {
+            **contract_plan["source_location"], "reference_origin": "unrecorded source"}}
+        with self.assertRaisesRegex(verifier.VerificationError, "exact frozen coordinate datum"):
+            verifier._validate_geometry_contract(bad_plan)
+        bad_plan = {**contract_plan, "position_confirmation": {
+            **contract_plan["position_confirmation"],
+            "confirmation_schema": "sdr8266-raw32-position-record/1"}}
+        with self.assertRaisesRegex(verifier.VerificationError, "confirmation schema"):
+            verifier._validate_geometry_contract(bad_plan)
+
     def test_independent_verifier_reconstructs_seeded_stratified_schedule(self):
         for seed in (0, 1, 9, 11, 0x8266C0DE, 2**64 - 1):
             with self.subTest(seed=seed):
@@ -170,10 +247,29 @@ class CrossoverAnalysisTests(unittest.TestCase):
             plan_path.write_text("{}\n", encoding="utf-8")
             schedule = verifier._schedule(11)
             geometry = validate_position_geometry({
+                "schema": GEOMETRY_SCHEMA,
+                "coordinate_datum": {
+                    "source_point": "Board B antenna element center at fixed bench mark",
+                    "receiver_point": "receiver antenna element center at P1/P2 mark",
+                    "bearing_zero_mark": "bench line from source mark toward north wall",
+                },
+                "bearing_convention": "degrees clockwise from zero mark viewed from above",
+                "height_datum": "vertical from tabletop to antenna element center",
+                "orientation_convention": "0 degrees points receiver antenna axis to bench front",
                 "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 10,
-                       "height_cm": 90, "orientation_deg": 0, "cable_route": "north"},
+                       "height_cm": 90, "orientation_deg": 0,
+                       "distance_method": "steel tape between defined antenna centers",
+                       "cable_route": "north",
+                       "nearby_conductors": {"status": "NONE_OBSERVED",
+                                             "description": "none observed in 30 cm zone"},
+                       "placement_fixation": "removable tape mark on bench"},
                 "P2": {"distance_cm_from_B": 80, "bearing_deg_from_B": 190,
-                       "height_cm": 90, "orientation_deg": 0, "cable_route": "south"},
+                       "height_cm": 90, "orientation_deg": 0,
+                       "distance_method": "steel tape between defined antenna centers",
+                       "cable_route": "south",
+                       "nearby_conductors": {"status": "OBSERVED",
+                                             "description": "bench frame within 30 cm zone"},
+                       "placement_fixation": "removable tape mark on bench"},
             })
             identities = {alias: (alias * 64)[:64] for alias in "ABC"}
             position_path = folder / "block-01-position.json"

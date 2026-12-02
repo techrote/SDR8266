@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.raw32_longcode_crossover import (  # noqa: E402
+    GEOMETRY_SCHEMA,
     ACTIVE_DURATION_MS,
     ACTIVE_EVENT_COUNT,
     COMMAND_DURATION_CAP_MS,
@@ -24,10 +25,29 @@ import run_raw32_longcode_crossover as runner  # noqa: E402
 
 def _geometry():
     return validate_position_geometry({
+        "schema": GEOMETRY_SCHEMA,
+        "coordinate_datum": {
+            "source_point": "Board B antenna element center at fixed bench mark",
+            "receiver_point": "receiver antenna element center at P1/P2 mark",
+            "bearing_zero_mark": "bench line from source mark toward north wall",
+        },
+        "bearing_convention": "degrees clockwise from zero mark viewed from above",
+        "height_datum": "vertical from tabletop to antenna element center",
+        "orientation_convention": "0 degrees points receiver antenna axis to bench front",
         "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 0,
-               "height_cm": 90, "orientation_deg": 0, "cable_route": "left bench path"},
+               "height_cm": 90, "orientation_deg": 0,
+               "distance_method": "steel tape between defined antenna centers",
+               "cable_route": "left bench path",
+               "nearby_conductors": {"status": "NONE_OBSERVED",
+                                     "description": "none observed in 30 cm zone"},
+               "placement_fixation": "removable tape mark on bench"},
         "P2": {"distance_cm_from_B": 70, "bearing_deg_from_B": 180,
-               "height_cm": 90, "orientation_deg": 0, "cable_route": "right bench path"},
+               "height_cm": 90, "orientation_deg": 0,
+               "distance_method": "steel tape between defined antenna centers",
+               "cable_route": "right bench path",
+               "nearby_conductors": {"status": "OBSERVED",
+                                     "description": "bench frame within 30 cm zone"},
+               "placement_fixation": "removable tape mark on bench"},
     })
 
 
@@ -151,6 +171,12 @@ class CrossoverRunnerTests(unittest.TestCase):
         self.assertEqual(result["active_event_count_reserved"], 16)
         self.assertEqual(result["commanded_duration_ms_reserved"], 49_600)
         self.assertEqual(len(result["position_confirmations"]), 8)
+        first_position = json.loads(
+            (output_dir / "block-01-position.json").read_text(encoding="utf-8"))
+        self.assertEqual(first_position["schema"], runner.POSITION_CONFIRM_SCHEMA)
+        self.assertEqual(first_position["position_geometry"], plan["position_geometry"])
+        self.assertEqual(first_position["position_geometry_sha256"],
+                         plan["position_geometry_sha256"])
         for condition in ("source-off", "arm-only", "bounded-active"):
             self.assertEqual(sum(item[2] == condition for item in observed), 16)
         off_rows = [item for item in observed if item[2] == "source-off"]

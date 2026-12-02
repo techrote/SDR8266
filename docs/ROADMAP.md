@@ -2,15 +2,64 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## ACTIVE candidate — BANK32 relative gain-step — selector smoke PASS / 36-bank capture NOT-RUN — 2026-12-02
+## Current continuation — Workbench RAW32 viewer / A-C position crossover priority — 2026-12-02
 
-The next ESP8266 discriminator is a 36-bank randomized Board A receiver
-comparison across readback-verified PBUS profiles 0, 1 and 2, with Board B
-held as the bounded long-code source and Board C status-only. It tests whether
-RAW32 lane codes extend beyond the signed-9 interval under fixed placement and
-source conditions. The exact method, separate fixed source-association gate,
-global control rule, source cap, restoration and calibration limits are in
-the [method note](../research/raw32-gain-step-method-20261202.md).
+The Workbench now exposes exact validated RAW32 transport words in a separate,
+modeless, paged window. It rechecks payload and receipt SHA-256 values before
+display, labels words as little-endian and opaque, and preserves the main plot
+canvas. Synthetic, CF32 and CAP20 state do not enable the viewer. The
+implementation is commit
+[`1f7e3ad`](https://github.com/techrote/SDR8266/commit/1f7e3add5c806fb66efc1cb65bcba6fa17bcc536);
+all six applicable exact-head hosted jobs pass. The combined local suite now
+passes **1,464 tests**, including the crossover geometry metadata update.
+Real-Tk tests cover both standard and minimum sizes,
+page navigation, hide/reopen, on-screen geometry, no modal grab, and unchanged
+plot limits. The separate CAP20 layout qualifier passes. Screenshot-level
+inspection could not run because the Windows computer-use kernels failed to
+initialize; the limitation is recorded in the active continuation. No physical
+receiver, serial port, source, or RF activity is part of this viewer.
+
+The current physical priority is the already implemented **48-bank A/C
+receiver-by-position crossover**. The prior 24-bank long-code pilot passed
+acquisition integrity, source-event eligibility and restoration but failed its
+fixed source-association gate: A was 4/4 active and C 0/4. Board identity and
+position were not crossed. The subsequent 14-capture COM12/COM24 phase-slope
+screen used different firmware/clock settings and does not resolve that
+confound. The crossover reports four A/C-by-P1/P2 cells separately, retains
+the fixed scorer and controls, and provides first-failure stop, exact restore
+and independent replay. It remains **NOT-RUN** until operator-measured P1/P2
+geometry around fixed Board B is recorded. Its versioned geometry input binds
+reference points and angle/height conventions, distance method, cable routes,
+nearby-conductor status and placement fixation; the plan, runner, block receipts
+and independent verifier validate the same record. Refresh the identity/off
+preflight within 30 minutes of freezing the plan.
+
+The crossover now uses plan schema `/3`, geometry schema `/1`, position-record
+schema `/2`, and placement-confirmation schema `/2`. Its immutable geometry
+record binds Board B source and receiver reference points, bearing zero mark,
+shared bearing/height/orientation conventions, each distance and measurement
+method, cable routing, nearby-conductor status/description, and placement
+fixation. The preregistration, runner, block confirmation receipts and
+independent verifier validate the same normalized record and digest. This
+schema update has local qualification; exact-head hosted qualification is
+pending commit/push. No crossover plan is frozen; old `/2` records are rejected
+by design, with no physical receipts rewritten.
+
+The separate 36-bank PBUS gain-step comparison remains a candidate for the
+different question of lane-code support versus receiver profile. Its
+selector-only smoke passed and exact restoration passed, but the sample
+comparison remains **NOT-RUN**. It does not answer the A/C source-attribution
+confound and is secondary to the position crossover.
+
+## Secondary candidate — BANK32 relative gain-step — selector smoke PASS / 36-bank capture NOT-RUN — 2026-12-02
+
+This separate 36-bank randomized Board A receiver comparison crosses
+readback-verified PBUS profiles 0, 1 and 2, with Board B held as the bounded
+long-code source and Board C status-only. It tests whether RAW32 lane codes
+extend beyond the signed-9 interval under fixed placement and source
+conditions. The exact method, separate fixed source-association gate, global
+control rule, source cap, restoration and calibration limits are in the
+[method note](../research/raw32-gain-step-method-20261202.md).
 
 The target image and static map pass, and the geometry-free source-off selector
 smoke has passed: only Board A was flashed, profiles 0/1/2 passed reported

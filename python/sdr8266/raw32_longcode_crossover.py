@@ -16,8 +16,9 @@ from typing import Any
 
 from .raw32_longcode_bank import CORRELATION_THRESHOLD
 
-CROSSOVER_SCHEMA = "sdr8266-raw32-longcode-crossover/2"
-POSITION_SCHEMA = "sdr8266-raw32-position-record/1"
+CROSSOVER_SCHEMA = "sdr8266-raw32-longcode-crossover/3"
+GEOMETRY_SCHEMA = "sdr8266-raw32-longcode-position-geometry/1"
+POSITION_SCHEMA = "sdr8266-raw32-position-record/2"
 RECEIVERS = ("A", "C")
 POSITIONS = ("P1", "P2")
 CONDITIONS = ("source-off", "arm-only", "bounded-active")
@@ -155,24 +156,55 @@ def _expected_schedule_unchecked(seed: int) -> list[dict[str, Any]]:
     return result
 
 
-def validate_position_geometry(value: Any) -> dict[str, dict[str, Any]]:
-    """Validate operator-recorded P1/P2 locations relative to fixed Board B.
+def validate_position_geometry(value: Any) -> dict[str, Any]:
+    """Validate the operator-measured layout and context for P1/P2.
 
-    Bearings and receiver orientation are degrees clockwise from a marked
-    reference. Cable routing is a descriptive, human-readable record. This is
-    placement metadata, not an RF propagation or power calibration.
+    Coordinate points, bearing reference, height datum and orientation
+    convention are explicit operator records. This is placement metadata, not
+    an RF propagation or power calibration.
     """
-    if not isinstance(value, Mapping) or set(value) != set(POSITIONS):
-        raise ValueError("position geometry must define exactly P1 and P2")
-    normalized: dict[str, dict[str, Any]] = {}
+    required_root = {
+        "schema", "coordinate_datum", "bearing_convention", "height_datum",
+        "orientation_convention", *POSITIONS,
+    }
+    if not isinstance(value, Mapping) or set(value) != required_root:
+        raise ValueError("position geometry must define the versioned shared datum and exactly P1/P2")
+    if value.get("schema") != GEOMETRY_SCHEMA:
+        raise ValueError(f"position geometry schema must be {GEOMETRY_SCHEMA}")
+
+    coordinate_datum = value["coordinate_datum"]
+    coordinate_fields = {"source_point", "receiver_point", "bearing_zero_mark"}
+    if not isinstance(coordinate_datum, Mapping) or set(coordinate_datum) != coordinate_fields:
+        raise ValueError(
+            "coordinate_datum must define source_point, receiver_point, and bearing_zero_mark")
+    normalized_datum: dict[str, str] = {}
+    for field in sorted(coordinate_fields):
+        reference = coordinate_datum[field]
+        if not isinstance(reference, str) or not reference.strip():
+            raise ValueError(f"coordinate_datum.{field} must be a non-empty measurement reference")
+        normalized_datum[field] = reference.strip()
+
+    normalized: dict[str, Any] = {
+        "schema": GEOMETRY_SCHEMA,
+        "coordinate_datum": normalized_datum,
+    }
+    for field in ("bearing_convention", "height_datum", "orientation_convention"):
+        convention = value[field]
+        if not isinstance(convention, str) or not convention.strip():
+            raise ValueError(f"{field} must be a non-empty shared measurement convention")
+        normalized[field] = convention.strip()
+
     for position in POSITIONS:
         item = value[position]
         if not isinstance(item, Mapping):
             raise ValueError(f"{position} geometry must be an object")
         required = {"distance_cm_from_B", "bearing_deg_from_B", "height_cm",
-                    "orientation_deg", "cable_route"}
+                    "orientation_deg", "distance_method", "cable_route",
+                    "nearby_conductors", "placement_fixation"}
         if set(item) != required:
-            raise ValueError(f"{position} must record distance, bearing, height, orientation, cable_route")
+            raise ValueError(
+                f"{position} must record distance, angles, distance_method, cable_route, "
+                "nearby_conductors, and placement_fixation")
         numbers: dict[str, float] = {}
         for field in ("distance_cm_from_B", "bearing_deg_from_B", "height_cm", "orientation_deg"):
             raw = item[field]
@@ -185,10 +217,36 @@ def validate_position_geometry(value: Any) -> dict[str, dict[str, Any]]:
             raise ValueError(f"{position} bearing must be in [0, 360)")
         if not 0 <= numbers["orientation_deg"] < 360:
             raise ValueError(f"{position} orientation must be in [0, 360)")
-        route = item["cable_route"]
-        if not isinstance(route, str) or not route.strip():
-            raise ValueError(f"{position}.cable_route must be a non-empty description")
-        normalized[position] = {**numbers, "cable_route": route.strip()}
+
+        normalized_item: dict[str, Any] = dict(numbers)
+        for field in ("distance_method", "cable_route", "placement_fixation"):
+            description = item[field]
+            if not isinstance(description, str) or not description.strip():
+                raise ValueError(f"{position}.{field} must be a non-empty description")
+            normalized_item[field] = description.strip()
+
+        conductors = item["nearby_conductors"]
+        conductor_fields = {"status", "description"}
+        if not isinstance(conductors, Mapping) or set(conductors) != conductor_fields:
+            raise ValueError(
+                f"{position}.nearby_conductors must define status and description")
+        status = conductors["status"]
+        if status not in ("OBSERVED", "NONE_OBSERVED"):
+            raise ValueError(
+                f"{position}.nearby_conductors.status must be OBSERVED or NONE_OBSERVED")
+        description = conductors["description"]
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"{position}.nearby_conductors.description must be non-empty")
+        description = description.strip()
+        if status == "NONE_OBSERVED" and "none observed" not in description.casefold():
+            raise ValueError(
+                f"{position}.nearby_conductors must explicitly say none observed")
+        normalized_item["nearby_conductors"] = {
+            "status": status,
+            "description": description,
+        }
+        normalized[position] = normalized_item
+
     if tuple(normalized["P1"][key] for key in
              ("distance_cm_from_B", "bearing_deg_from_B", "height_cm")) == tuple(
                  normalized["P2"][key] for key in

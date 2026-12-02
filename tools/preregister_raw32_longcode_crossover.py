@@ -30,6 +30,7 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     CAPTURE_COUNT,
     COMMAND_DURATION_CAP_MS,
     CONDITIONS,
+    POSITION_SCHEMA,
     RECEIVERS,
     assignment_for_block,
     crossover_contract,
@@ -40,7 +41,7 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
 import preregister_raw32_longcode_pilot as pilot_plan  # noqa: E402
 from preregister_raw32_q_transfer import _validate_preflight  # noqa: E402
 
-PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/2"
+PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/3"
 MISSION = "SDR8266-RX-LONGCODE-CROSSOVER-001"
 MAX_PREFLIGHT_AGE_S = 30 * 60
 POSITION_CONFIRMATION_PATTERN = "block-{block:02d}-position.json"
@@ -195,7 +196,7 @@ def _expected_outputs(plan_path: Path) -> dict[str, Any]:
     }
 
 
-def _position_geometry_hash(geometry: dict[str, dict[str, Any]]) -> str:
+def _position_geometry_hash(geometry: dict[str, Any]) -> str:
     return _sha256(json.dumps(geometry, sort_keys=True, separators=(",", ":"),
                              ensure_ascii=False).encode("utf-8"))
 
@@ -271,6 +272,20 @@ def validate_plan_data(plan: dict[str, Any], plan_path: Path, *, live: bool = Fa
     if (geometry != plan.get("position_geometry") or
             plan.get("position_geometry_sha256") != _position_geometry_hash(geometry)):
         raise ValueError("frozen P1/P2 geometry or its digest is invalid")
+    if plan.get("source_location") != {
+            "board_alias": "B",
+            "movement": "fixed for every block and capture",
+            "reference_origin": geometry["coordinate_datum"]["source_point"],
+        }:
+        raise ValueError("source location does not match the exact frozen coordinate datum")
+    if plan.get("position_confirmation") != {
+            "per_block_operator_confirmation_required": True,
+            "confirmation_schema": POSITION_SCHEMA,
+            "exact_token_template": "CONFIRM-BLOCK-{block:02d}-A@{P1|P2}-C@{P1|P2}-RADIOS-OFF",
+            "identity_bound_all_board_off_receipts_before_and_after": True,
+            "position_receipt_persisted_before_first_block_capture": True,
+    }:
+        raise ValueError("position confirmation schema differs from the versioned plan contract")
     contract = crossover_contract()
     if plan.get("experiment_contract") != contract:
         raise ValueError("crossover analysis/resource contract changed")
@@ -431,13 +446,13 @@ def freeze(output_path: Path, preflight_collection_path: Path,
         "source_location": {
             "board_alias": "B",
             "movement": "fixed for every block and capture",
-            "reference_origin": "Board B radio/antenna center at the marked fixed bench point",
+            "reference_origin": geometry["coordinate_datum"]["source_point"],
         },
         "position_geometry": geometry,
         "position_geometry_sha256": _position_geometry_hash(geometry),
         "position_confirmation": {
             "per_block_operator_confirmation_required": True,
-            "confirmation_schema": "sdr8266-raw32-position-record/1",
+            "confirmation_schema": POSITION_SCHEMA,
             "exact_token_template": "CONFIRM-BLOCK-{block:02d}-A@{P1|P2}-C@{P1|P2}-RADIOS-OFF",
             "identity_bound_all_board_off_receipts_before_and_after": True,
             "position_receipt_persisted_before_first_block_capture": True,
@@ -569,7 +584,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preflight-collection", type=Path, required=True)
     parser.add_argument("--positions-json", type=Path, required=True,
-                        help="operator-recorded P1/P2 geometry relative to fixed Board B")
+                        help=("versioned P1/P2 layout with exact source/receiver points, "
+                              "measurement methods and placement context"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=lambda value: int(value, 0),
                         help="unsigned 64-bit schedule seed (decimal or 0x-prefixed)")

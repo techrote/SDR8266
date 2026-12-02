@@ -16,6 +16,7 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     CAPTURE_COUNT,
     COMMAND_DURATION_CAP_MS,
     CONDITIONS,
+    GEOMETRY_SCHEMA,
     POSITION_SCHEMA,
     PositionConfirmationSequence,
     RECEIVERS,
@@ -30,21 +31,42 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
 from preview_raw32_longcode_crossover import preview  # noqa: E402
 
 
-def _positions() -> dict[str, dict[str, object]]:
+def _positions() -> dict[str, object]:
     return {
+        "schema": GEOMETRY_SCHEMA,
+        "coordinate_datum": {
+            "source_point": "center of Board B antenna element at fixed bench mark",
+            "receiver_point": "center of receiver antenna element at P1/P2 mark",
+            "bearing_zero_mark": "bench tape line from source mark toward north wall",
+        },
+        "bearing_convention": "degrees clockwise from bearing_zero_mark viewed from above",
+        "height_datum": "vertical distance from tabletop to antenna element center",
+        "orientation_convention": "0 degrees is the receiver antenna axis toward the bench front",
         "P1": {
             "distance_cm_from_B": 40,
             "bearing_deg_from_B": 15,
             "height_cm": 90,
             "orientation_deg": 0,
+            "distance_method": "steel tape between the defined antenna centers",
             "cable_route": "along north edge, 20 cm slack",
+            "nearby_conductors": {
+                "status": "NONE_OBSERVED",
+                "description": "none observed within the recorded 30 cm inspection zone",
+            },
+            "placement_fixation": "position marked on bench with removable tape",
         },
         "P2": {
             "distance_cm_from_B": 80,
             "bearing_deg_from_B": 195,
             "height_cm": 90,
             "orientation_deg": 0,
+            "distance_method": "steel tape between the defined antenna centers",
             "cable_route": "along south edge, 20 cm slack",
+            "nearby_conductors": {
+                "status": "OBSERVED",
+                "description": "USB cable and bench frame within the inspection zone",
+            },
+            "placement_fixation": "position marked on bench with removable tape",
         },
     }
 
@@ -89,6 +111,10 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
     def test_position_geometry_requires_distinct_marked_locations(self):
         normalized = validate_position_geometry(_positions())
         self.assertEqual(normalized["P1"]["distance_cm_from_B"], 40.0)
+        self.assertEqual(normalized["coordinate_datum"]["source_point"],
+                         _positions()["coordinate_datum"]["source_point"])
+        self.assertEqual(normalized["P1"]["nearby_conductors"]["status"],
+                         "NONE_OBSERVED")
         same = _positions()
         same["P2"] = dict(same["P1"])
         with self.assertRaisesRegex(ValueError, "distinct"):
@@ -106,6 +132,18 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
         bad = _positions()
         bad["P2"]["cable_route"] = " "
         with self.assertRaisesRegex(ValueError, "non-empty"):
+            validate_position_geometry(bad)
+
+    def test_position_geometry_requires_shared_conventions_and_explicit_conductor_status(self):
+        bad = _positions()
+        del bad["height_datum"]
+        with self.assertRaisesRegex(ValueError, "versioned shared datum"):
+            validate_position_geometry(bad)
+        bad = _positions()
+        bad["P1"]["nearby_conductors"] = {
+            "status": "NONE_OBSERVED", "description": "unknown",
+        }
+        with self.assertRaisesRegex(ValueError, "explicitly say none observed"):
             validate_position_geometry(bad)
 
     def test_confirmation_checks_radio_off_before_and_after_placement(self):

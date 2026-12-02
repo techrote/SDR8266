@@ -24,11 +24,12 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "sdr8266-raw32-longcode-crossover-score-replay/1"
-PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/2"
+PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/3"
 RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/1"
 ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-crossover-analysis/1"
 OFF_PROBE_SCHEMA = "sdr8266-raw32-longcode-crossover-radio-off-probe/1"
-POSITION_SCHEMA = "sdr8266-raw32-longcode-crossover-position-confirmation/1"
+POSITION_SCHEMA = "sdr8266-raw32-longcode-crossover-position-confirmation/2"
+POSITION_RECORD_SCHEMA = "sdr8266-raw32-position-record/2"
 BANK_SCHEMA = "sdr8266-raw32-bank-capture/1"
 CODE_BITS = "1000110111010100001001011001111"
 THRESHOLD = 0.80
@@ -232,37 +233,104 @@ def _validate_assignment_randomization(plan: dict[str, Any]) -> None:
           "plan does not declare the frozen stratified assignment randomization")
 
 
-def _canonical_geometry(value: Any) -> dict[str, dict[str, Any]]:
-    _need(isinstance(value, dict) and set(value) == set(POSITIONS),
-          "plan must define exactly P1/P2 geometry")
-    result: dict[str, dict[str, Any]] = {}
-    fields = {"distance_cm_from_B", "bearing_deg_from_B", "height_cm",
-              "orientation_deg", "cable_route"}
+def _canonical_geometry(value: Any) -> dict[str, Any]:
+    geometry_schema = "sdr8266-raw32-longcode-position-geometry/1"
+    root_fields = {"schema", "coordinate_datum", "bearing_convention", "height_datum",
+                   "orientation_convention", *POSITIONS}
+    _need(isinstance(value, dict) and set(value) == root_fields and
+          value.get("schema") == geometry_schema,
+          "plan geometry differs from the versioned shared P1/P2 contract")
+
+    coordinate_fields = {"source_point", "receiver_point", "bearing_zero_mark"}
+    datum = value["coordinate_datum"]
+    _need(isinstance(datum, dict) and set(datum) == coordinate_fields,
+          "coordinate datum must identify source/receiver points and bearing zero mark")
+    normalized: dict[str, Any] = {
+        "schema": geometry_schema,
+        "coordinate_datum": {},
+    }
+    for field in coordinate_fields:
+        text = datum[field]
+        _need(isinstance(text, str) and bool(text.strip()),
+              f"coordinate_datum.{field} must be a measurement reference")
+        normalized["coordinate_datum"][field] = text.strip()
+
+    for field in ("bearing_convention", "height_datum", "orientation_convention"):
+        text = value[field]
+        _need(isinstance(text, str) and bool(text.strip()),
+              f"{field} must be an explicit shared measurement reference")
+        normalized[field] = text.strip()
+
+    position_fields = {"distance_cm_from_B", "bearing_deg_from_B", "height_cm",
+                       "orientation_deg", "distance_method", "cable_route",
+                       "nearby_conductors", "placement_fixation"}
     for position in POSITIONS:
         item = value[position]
-        _need(isinstance(item, dict) and set(item) == fields,
+        _need(isinstance(item, dict) and set(item) == position_fields,
               f"{position} geometry fields differ from the versioned contract")
-        normalized = {}
+        normalized_item: dict[str, Any] = {}
         for field in ("distance_cm_from_B", "bearing_deg_from_B", "height_cm", "orientation_deg"):
             number = item[field]
             _need(isinstance(number, (int, float)) and not isinstance(number, bool) and
                   math.isfinite(float(number)), f"{position}.{field} must be finite")
-            normalized[field] = float(number)
-        _need(normalized["distance_cm_from_B"] > 0 and normalized["height_cm"] >= 0 and
-              0 <= normalized["bearing_deg_from_B"] < 360 and
-              0 <= normalized["orientation_deg"] < 360,
+            normalized_item[field] = float(number)
+        _need(normalized_item["distance_cm_from_B"] > 0 and
+              normalized_item["height_cm"] >= 0 and
+              0 <= normalized_item["bearing_deg_from_B"] < 360 and
+              0 <= normalized_item["orientation_deg"] < 360,
               f"{position} geometry is outside valid bounds")
-        route = item["cable_route"]
-        _need(isinstance(route, str) and bool(route.strip()),
-              f"{position} needs a cable-route record")
-        normalized["cable_route"] = route.strip()
-        result[position] = normalized
-    p1 = tuple(result["P1"][key] for key in
+
+        for field in ("distance_method", "cable_route", "placement_fixation"):
+            text = item[field]
+            _need(isinstance(text, str) and bool(text.strip()),
+                  f"{position}.{field} must be an explicit record")
+            normalized_item[field] = text.strip()
+
+        conductors = item["nearby_conductors"]
+        _need(isinstance(conductors, dict) and set(conductors) == {"status", "description"},
+              f"{position}.nearby_conductors must record status and description")
+        status = conductors["status"]
+        _need(status in ("OBSERVED", "NONE_OBSERVED"),
+              f"{position}.nearby_conductors.status is invalid")
+        description = conductors["description"]
+        _need(isinstance(description, str) and bool(description.strip()),
+              f"{position}.nearby_conductors.description is required")
+        description = description.strip()
+        _need(status != "NONE_OBSERVED" or "none observed" in description.casefold(),
+              f"{position}.nearby_conductors must explicitly say none observed")
+        normalized_item["nearby_conductors"] = {
+            "status": status, "description": description,
+        }
+        normalized[position] = normalized_item
+
+    p1 = tuple(normalized["P1"][key] for key in
                ("distance_cm_from_B", "bearing_deg_from_B", "height_cm"))
-    p2 = tuple(result["P2"][key] for key in
+    p2 = tuple(normalized["P2"][key] for key in
                ("distance_cm_from_B", "bearing_deg_from_B", "height_cm"))
     _need(p1 != p2, "P1/P2 must be distinct locations")
-    return result
+    return normalized
+
+
+def _validate_geometry_contract(plan: dict[str, Any]) -> dict[str, Any]:
+    geometry = _canonical_geometry(plan.get("position_geometry"))
+    geom_hash = _sha(json.dumps(geometry, sort_keys=True, separators=(",", ":"),
+                        ensure_ascii=False).encode("utf-8"))
+    _need(plan.get("position_geometry") == geometry and
+          plan.get("position_geometry_sha256") == geom_hash,
+          "frozen position geometry or hash differs")
+    _need(plan.get("source_location") == {
+        "board_alias": "B",
+        "movement": "fixed for every block and capture",
+        "reference_origin": geometry["coordinate_datum"]["source_point"],
+    }, "source location does not match the exact frozen coordinate datum")
+    _need(plan.get("position_confirmation") == {
+        "per_block_operator_confirmation_required": True,
+        "confirmation_schema": POSITION_RECORD_SCHEMA,
+        "exact_token_template": "CONFIRM-BLOCK-{block:02d}-A@{P1|P2}-C@{P1|P2}-RADIOS-OFF",
+        "identity_bound_all_board_off_receipts_before_and_after": True,
+        "position_receipt_persisted_before_first_block_capture": True,
+    }, "position confirmation schema differs from the versioned plan contract")
+    return geometry
 
 
 def _validate_plan(plan: dict[str, Any], plan_path: Path) -> list[dict[str, Any]]:
@@ -277,12 +345,7 @@ def _validate_plan(plan: dict[str, Any], plan_path: Path) -> list[dict[str, Any]
           sum(row["condition"] == "bounded-active" for row in schedule) == ACTIVE_EVENTS,
           "plan schedule differs from independent 48-bank reconstruction")
     _validate_assignment_randomization(plan)
-    geometry = _canonical_geometry(plan.get("position_geometry"))
-    geom_hash = _sha(json.dumps(geometry, sort_keys=True, separators=(",", ":"),
-                                ensure_ascii=False).encode("utf-8"))
-    _need(plan.get("position_geometry") == geometry and
-          plan.get("position_geometry_sha256") == geom_hash,
-          "frozen position geometry or hash differs")
+    _validate_geometry_contract(plan)
     analysis = plan.get("analysis", {})
     _need(analysis.get("threshold") == THRESHOLD and
           analysis.get("alignment_search") is False and

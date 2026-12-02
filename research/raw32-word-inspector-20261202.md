@@ -113,3 +113,20 @@ status/off checks after the layout is recorded and within the plan's freshness
 window; do not infer geometry from prior runs. When that physical batch is
 completed, run this inspector on its RAW32 captures as a separate descriptive
 view while preserving endpoint and source-association gates independently.
+
+## Continuation selection update — 2026-12-02 17:21 UTC
+
+A focused read-only audit of the retained pilots and crossover implementation
+found that the 48-bank A/C receiver-by-position crossover is the most direct
+next experiment for source attribution. The 24-bank pilot remains **FAIL**
+under its fixed gate (A 4/4 active, C 0/4), and it did not cross receiver
+identity through physical positions. The separate COM12/COM24 phase-slope
+screen used a different firmware/clock pairing. Neither result resolves the
+receiver-versus-placement confound. The existing crossover keeps the fixed
+scorer and separates four A/C-by-P1/P2 cells; it needs operator-measured P1/P2
+layout around fixed Board B and a fresh status/off preflight within 30 minutes
+of plan freeze. Its geometry input was extended to a versioned, hash-bound
+record that includes exact reference points, shared bearing/height/orientation
+conventions, distance method, cable routing, nearby-conductor status and
+description, and placement fixation. The 36-bank gain-step comparison remains
+a distinct secondary code-support question and does not replace this crossover.

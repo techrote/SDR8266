@@ -1,4 +1,58 @@
-# Active continuation — SDR8266 — updated 2026-12-02 16:50 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 17:23 UTC
+
+## Current implementation and physical priority — 2026-12-02 17:23 UTC
+
+The Windows Workbench now has a separate **Words…** viewer for validated
+`.raw32` captures. It rereads the payload and receipt, binds the view to both
+SHA-256 values, and shows little-endian 32-bit words with zero-based file
+indices, hex values, and explicitly opaque bit context. It is modeless,
+hideable, paged, and disabled for CAP20/CF32/synthetic data. The change is
+[`1f7e3ad`](https://github.com/techrote/SDR8266/commit/1f7e3add5c806fb66efc1cb65bcba6fa17bcc536).
+Its six exact-head hosted jobs pass: [broad qualification](https://github.com/techrote/SDR8266/actions/runs/46932487431),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46932487363),
+and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46932487472).
+The combined local suite now passes **1,464 tests**, including the 38-test
+crossover geometry/plan/runner/analyzer set. `py_compile` and `git diff
+--check` pass. The Workbench’s real-Tk
+test covers both standard and minimum windows, paging, hide/reopen, on-screen
+geometry, no modal grab, and unchanged plot bounds. The standalone CAP20 layout
+qualifier also passes. Screenshot-level inspection was not available because
+the Windows computer-use kernels failed to initialize; geometry and widget
+behavior were still executed locally. No serial ports, audio, boards, or radios
+were used for this software batch.
+
+The **next physical priority is the existing 48-bank A/C receiver-by-position
+crossover**, which addresses the unresolved receiver-versus-placement cause of
+the earlier source-association **FAIL**. That pilot passed integrity and
+restoration, while A passed 4/4 active cells and C 0/4; receiver identity was
+not crossed through two positions. The later 14-capture COM12/COM24
+phase-slope screen used different firmware and clock settings and does not
+resolve that confound. The crossover keeps the fixed scorer and tests A/C at
+both measured P1/P2 positions around fixed Board B, with separately reported
+cells, balanced source-off and ARM-only controls, first-failure stop, exact
+restore, and independent replay. Its 16 bounded source starts reserve at most
+49.6 seconds of commanded duration. It remains **NOT-RUN** until the actual
+layout is measured and recorded.
+
+The crossover geometry contract is now versioned: plan `/3`, geometry `/1`,
+and position-record/placement-confirmation `/2`. It binds source/receiver
+reference points; bearing, shared height and orientation conventions; measured
+distance and method; cable route; nearby-conductor status/description; and
+placement fixation. The runner carries the full geometry and digest into each
+block receipt, while the analyzer and independent verifier check that record
+against the plan. The old `/2` plan is rejected by design; no such plan was
+frozen, and historical capture evidence is unchanged.
+
+The 36-bank PBUS gain-step comparison remains a distinct, lower-priority
+question about lane-code support versus receiver profile; its selector smoke
+passed, but the sample comparison remains **NOT-RUN**. It cannot replace the
+position crossover for source attribution. Board A/B/C last passed a fresh
+identity/status/off preflight at 16:26:56 UTC after the user reconnected them;
+no capture, flash, TX, or RF stimulus followed. Reidentify all boards and
+collect a fresh all-off receipt within 30 minutes of plan freeze, after the
+measured geometry is supplied. Do not infer placement from earlier runs.
+COM16/COM27 and all S3 endpoints remain outside scope. The Pico/ESP8285 was
+not used; its cable remains free.
 
 ## Latest reconnect and implementation checkpoint — 2026-12-02 16:26 UTC
 
@@ -44,7 +98,7 @@ within 30 minutes of freezing the plan, then run the existing frozen analysis
 and independent verification. Continue offline implementation and saved-data
 work while the layout input is pending.
 
-## ACTIVE — isolated BANK32 gain-step experiment — selector smoke PASS / 36-bank capture NOT-RUN
+## Separate candidate — isolated BANK32 gain-step experiment — selector smoke PASS / 36-bank capture NOT-RUN
 
 The current question is whether readback-verified receiver PBUS profiles 0, 1,
 and 2 change observed RAW32 lane-code support beyond the signed-9 interval

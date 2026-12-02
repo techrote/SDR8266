@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     COMMAND_DURATION_CAP_MS,
+    GEOMETRY_SCHEMA,
     crossover_contract,
     expected_schedule,
     validate_position_geometry,
@@ -24,10 +25,29 @@ import preregister_raw32_longcode_crossover as plan_tool  # noqa: E402
 
 def _geometry():
     return validate_position_geometry({
+        "schema": GEOMETRY_SCHEMA,
+        "coordinate_datum": {
+            "source_point": "Board B antenna element center at fixed bench mark",
+            "receiver_point": "receiver antenna element center at P1/P2 mark",
+            "bearing_zero_mark": "bench line from source mark toward north wall",
+        },
+        "bearing_convention": "degrees clockwise from zero mark viewed from above",
+        "height_datum": "vertical from tabletop to antenna element center",
+        "orientation_convention": "0 degrees points receiver antenna axis to bench front",
         "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 10,
-               "height_cm": 90, "orientation_deg": 0, "cable_route": "north bench edge"},
+               "height_cm": 90, "orientation_deg": 0,
+               "distance_method": "steel tape between defined antenna centers",
+               "cable_route": "north bench edge",
+               "nearby_conductors": {"status": "NONE_OBSERVED",
+                                     "description": "none observed in 30 cm zone"},
+               "placement_fixation": "removable tape mark on bench"},
         "P2": {"distance_cm_from_B": 80, "bearing_deg_from_B": 190,
-               "height_cm": 90, "orientation_deg": 0, "cable_route": "south bench edge"},
+               "height_cm": 90, "orientation_deg": 0,
+               "distance_method": "steel tape between defined antenna centers",
+               "cable_route": "south bench edge",
+               "nearby_conductors": {"status": "OBSERVED",
+                                     "description": "bench frame within 30 cm zone"},
+               "placement_fixation": "removable tape mark on bench"},
     })
 
 
@@ -66,6 +86,18 @@ class CrossoverPlanValidationTests(unittest.TestCase):
             "schedule": expected_schedule(seed),
             "position_geometry": geometry,
             "position_geometry_sha256": plan_tool._position_geometry_hash(geometry),
+            "source_location": {
+                "board_alias": "B",
+                "movement": "fixed for every block and capture",
+                "reference_origin": geometry["coordinate_datum"]["source_point"],
+            },
+            "position_confirmation": {
+                "per_block_operator_confirmation_required": True,
+                "confirmation_schema": "sdr8266-raw32-position-record/2",
+                "exact_token_template": "CONFIRM-BLOCK-{block:02d}-A@{P1|P2}-C@{P1|P2}-RADIOS-OFF",
+                "identity_bound_all_board_off_receipts_before_and_after": True,
+                "position_receipt_persisted_before_first_block_capture": True,
+            },
             "experiment_contract": contract,
             "replication": {
                 "assignment_randomization": contract["assignment_randomization"],
@@ -147,6 +179,23 @@ class CrossoverPlanValidationTests(unittest.TestCase):
             plan["resource_limits"]["maximum_commanded_duration_ms"] += 3100
             path.write_bytes(plan_tool._json_bytes(plan))
             with self.assertRaisesRegex(ValueError, "resource limits"):
+                self._validate(plan, path, preflight, bindings)
+
+    def test_position_confirmation_schema_is_version_bound(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            plan, path, preflight, bindings = self._fixture(Path(temporary))
+            plan["position_confirmation"]["confirmation_schema"] = (
+                "sdr8266-raw32-position-record/1")
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "position confirmation schema"):
+                self._validate(plan, path, preflight, bindings)
+
+    def test_source_location_must_match_frozen_source_coordinate_datum(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            plan, path, preflight, bindings = self._fixture(Path(temporary))
+            plan["source_location"]["reference_origin"] = "unrecorded source point"
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "exact frozen coordinate datum"):
                 self._validate(plan, path, preflight, bindings)
 
     def test_implementation_closure_hash_tampering_is_rejected(self):

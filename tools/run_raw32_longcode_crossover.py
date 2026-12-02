@@ -42,7 +42,7 @@ RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/1"
 INSTALL_SCHEMA = "sdr8266-raw32-longcode-crossover-installation/1"
 RESTORE_SCHEMA = "sdr8266-raw32-longcode-crossover-restoration/1"
 OFF_PROBE_SCHEMA = "sdr8266-raw32-longcode-crossover-radio-off-probe/1"
-POSITION_CONFIRM_SCHEMA = "sdr8266-raw32-longcode-crossover-position-confirmation/1"
+POSITION_CONFIRM_SCHEMA = "sdr8266-raw32-longcode-crossover-position-confirmation/2"
 OPERATOR_CONFIRMATION = "RUN-BOUNDED-2412-LONGCODE-CROSSOVER"
 
 
