@@ -93,6 +93,26 @@
     "startup_radio_state": "OFF; source inspection only",
     "transmit_path": "NOT-PRESENT"
   },
+  "source_commit_provenance": {
+    "historical_worktree_cleanliness": "NOT-RECORDED",
+    "recorded_head_commit": "35730c9127ad135c062d50768a53e6ca7704b901",
+    "recorded_head_contains_runtime_source": false,
+    "recorded_head_tree": "c1ea65f3aa61db8d55274b2b8c95075931c397b2",
+    "recorded_source_and_build_input_git_blob_sha1": {
+      "requirements-build.txt": "21ca328a1601657fa471bdbac82a034410d86b7d",
+      "specimens/rawburst019/platformio.ini": "225fbf0d2debca6b2c9dd4a738842ddcf1d304e5",
+      "specimens/rawburst019/src/main.cpp": "2af73a2cd226e6f71aee88817501ba2288e801f6",
+      "specimens/rawburst019longcodebankruntime/platformio.ini": "e62ef2c25c450406975465ef6d7aed0e6fb68321",
+      "specimens/rawburst019longcodebankruntime/src/main.cpp": "cad8f4511ac0ce674032924bc56c19aea3aebacb",
+      "tools/build_rawburst_bank_runtime.py": "83f24b0f0a4e7c7503d3e0ef3e34bf7523c9c071",
+      "tools/build_rawburst_longcode_bank.py": "6c9157d86c4ecc055ded31e1ca3c53a11fe7a1f1",
+      "tools/qualify_rawburst_bank_runtime.py": "88487d565b11aa846dc70053cc0797a8a4c1e270",
+      "tools/qualify_rawburst_map.py": "e8c122c32e93b81bac37dd032ecd65a033e6823c"
+    },
+    "relationship": "The build tool recorded HEAD as built_from_commit, but the runtime source was not present in that commit. Commit 5167fb5, created after the receipt timestamp, is the first commit containing the exact source/build-input blobs listed below. This verifies content identity against the later committed tree; it does not reconstruct the full historical working tree or prove it was clean.",
+    "source_recording_commit": "5167fb5cc0fd5071b2f31857cd2d3b5732f16dd9",
+    "source_recording_commit_tree": "e5aed278443f14b4c722e65125eb341ad106fc59"
+  },
   "source_file": "specimens/rawburst019longcodebankruntime/src/main.cpp",
   "source_sha256": "2D165602BCC39850DBE878B72CF2C1394EC543FECA0C828BA21F455C7C72464F",
   "source_sha256_normalized_lf": "2D165602BCC39850DBE878B72CF2C1394EC543FECA0C828BA21F455C7C72464F",
