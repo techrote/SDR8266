@@ -4,6 +4,11 @@ on:
   push:
     paths:
       - '.github/workflows/longcode-bank-qualification.yml'
+      - '.gitattributes'
+      - '.gitignore'
+      - 'dist/rawburst-bank32-0.1.2/**'
+      - 'evidence/build/rawburst-bank-runtime-0.1.2-20261202.json'
+      - 'evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json'
       - 'python/sdr8266/rawburst_longcode_bank.py'
       - 'python/sdr8266/raw32_longcode_bank.py'
       - 'tools/build_rawburst_longcode_bank.py'
@@ -24,6 +29,11 @@ on:
   pull_request:
     paths:
       - '.github/workflows/longcode-bank-qualification.yml'
+      - '.gitattributes'
+      - '.gitignore'
+      - 'dist/rawburst-bank32-0.1.2/**'
+      - 'evidence/build/rawburst-bank-runtime-0.1.2-20261202.json'
+      - 'evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json'
       - 'python/sdr8266/rawburst_longcode_bank.py'
       - 'python/sdr8266/raw32_longcode_bank.py'
       - 'tools/build_rawburst_longcode_bank.py'
