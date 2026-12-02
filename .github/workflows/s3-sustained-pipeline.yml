@@ -28,11 +28,37 @@ jobs:
         run: |
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-sustained-pipeline/pipeline.c specimens/s3-sustained-pipeline/native_test.c -lm -o /tmp/s3-test
           /tmp/s3-test
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-sustained-pipeline/pipeline.c specimens/s3-sustained-pipeline/spectral.c specimens/s3-sustained-pipeline/spectral_test.c -lm -o /tmp/s3-spectrum-test
+          /tmp/s3-spectrum-test
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-sustained-pipeline/pipeline.c specimens/s3-sustained-pipeline/spectral.c specimens/s3-sustained-pipeline/resident.c specimens/s3-sustained-pipeline/resident_test.c -lm -o /tmp/s3-resident-test
+          /tmp/s3-resident-test
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Native C numerical qualification (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          cl /nologo /std:c11 /O2 /MT /Fe:s3-test.exe specimens\s3-sustained-pipeline\pipeline.c specimens\s3-sustained-pipeline\native_test.c
+          if errorlevel 1 exit /b 1
+          s3-test.exe
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /MT /Fe:s3-spectrum-test.exe specimens\s3-sustained-pipeline\pipeline.c specimens\s3-sustained-pipeline\spectral.c specimens\s3-sustained-pipeline\spectral_test.c
+          if errorlevel 1 exit /b 1
+          s3-spectrum-test.exe
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /MT /Fe:s3-resident-test.exe specimens\s3-sustained-pipeline\pipeline.c specimens\s3-sustained-pipeline\spectral.c specimens\s3-sustained-pipeline\resident.c specimens\s3-sustained-pipeline\resident_test.c
+          if errorlevel 1 exit /b 1
+          s3-resident-test.exe
+          if errorlevel 1 exit /b 1
       - run: python tools/s3_sustained_model.py --output model.json
       - uses: actions/upload-artifact@v4
         with:
           name: model-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
-          path: model.json
+          path: |
+            model.json
+            s3-test.exe
+            s3-spectrum-test.exe
+            s3-resident-test.exe
           if-no-files-found: error
   target:
     runs-on: ubuntu-24.04
@@ -58,9 +84,10 @@ jobs:
           IDF_COMPONENT_MANAGER: '0'
           PROFILE: ${{ matrix.profile }}
         run: |
+          set -o pipefail
           . /tmp/idf/export.sh
           idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/s3-build/sdkconfig -D LAB_PROFILE="$PROFILE" -D ESP_DSP_DIR=/tmp/esp-dsp build
-          idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build size
+          idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build size | tee /tmp/s3-build/size.txt
           python specimens/s3-sustained-pipeline/receipt.py "$PROFILE" /tmp/s3-build /tmp/idf /tmp/esp-dsp /tmp/receipt
       - uses: actions/upload-artifact@v4
         with:
@@ -68,3 +95,51 @@ jobs:
           path: /tmp/receipt
           if-no-files-found: error
           retention-days: 30
+  package:
+    needs: [native, target]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: incoming
+      - name: Build exact-head evaluator package
+        run: python tools/s3_sustained_package.py incoming S3-Sustained-DSP-Evaluator-001.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: S3-Sustained-DSP-Evaluator-001-${{ github.event.pull_request.head.sha }}
+          path: S3-Sustained-DSP-Evaluator-001.zip
+          if-no-files-found: error
+          retention-days: 30
+  extracted-windows:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: S3-Sustained-DSP-Evaluator-001-${{ github.event.pull_request.head.sha }}
+          path: delivered
+      - name: Verify clean extracted package and execute native and offline tests
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath delivered/S3-Sustained-DSP-Evaluator-001.zip -DestinationPath "clean extracted"
+          Set-Location "clean extracted"
+          python verify_package.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($name in @("s3-test.exe","s3-spectrum-test.exe","s3-resident-test.exe")) {
+            & ".\native\$name"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python -m unittest tests.test_s3_sustained_pipeline -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/s3_sustained_evaluator.py --compute --mode hybrid --signal event --fft 512 --output "clean evaluation"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path "clean evaluation/report.html")) { throw "Missing report" }

@@ -34,21 +34,24 @@ bool lab_release(lab_queue *q) {
     q->used--; q->released++; return true;
 }
 bool lab_valid_fft(unsigned n) { return n==128 || n==256 || n==512; }
-float lab_window(const lab_iq *x, unsigned n, float *work) {
-    if (!lab_valid_fft(n) || !x || !work) return 0;
+float lab_window_select(const lab_iq *x, unsigned n, float *work, lab_window_kind kind) {
+    if (!lab_valid_fft(n) || !x || !work || (kind!=LAB_HANN && kind!=LAB_RECT)) return 0;
     float sum=0;
     for (unsigned i=0;i<n;i++) {
-        float w=0.5f-0.5f*cosf((float)(2*PI*i/n));
+        float w=kind==LAB_RECT?1.0f:0.5f-0.5f*cosf((float)(2*PI*i/n));
         sum+=w; work[2*i]=w*x[i].i/128.0f; work[2*i+1]=w*x[i].q/128.0f;
     }
     return sum*sum;
 }
+float lab_window(const lab_iq *x, unsigned n, float *work) {
+    return lab_window_select(x,n,work,LAB_HANN);
+}
 void lab_power(const float *work,unsigned n,float norm,float *power) {
     for (unsigned i=0;i<n;i++) power[i]=(work[2*i]*work[2*i]+work[2*i+1]*work[2*i+1])/norm;
 }
-bool lab_fft(const lab_iq *x,unsigned n,float *a,float *power) {
+bool lab_fft_select(const lab_iq *x,unsigned n,float *a,float *power,lab_window_kind kind) {
     if (!power) return false;
-    float norm=lab_window(x,n,a); if (!norm) return false;
+    float norm=lab_window_select(x,n,a,kind); if (!norm) return false;
     for (unsigned i=1,j=0;i<n;i++) {
         unsigned bit=n>>1; while (j&bit) { j^=bit; bit>>=1; }
         j^=bit;
@@ -64,6 +67,9 @@ bool lab_fft(const lab_iq *x,unsigned n,float *a,float *power) {
         }
     }
     lab_power(a,n,norm,power); return true;
+}
+bool lab_fft(const lab_iq *x,unsigned n,float *a,float *power) {
+    return lab_fft_select(x,n,a,power,LAB_HANN);
 }
 bool lab_decim_init(lab_decimator *d,unsigned factor) {
     if (!d) return false;
