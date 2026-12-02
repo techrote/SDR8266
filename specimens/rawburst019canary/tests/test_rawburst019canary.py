@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import struct
 import sys
+import time
 import unittest
+from unittest.mock import patch
 import zlib
 from pathlib import Path
 
@@ -29,18 +31,44 @@ def _function(source: str, signature: str) -> str:
 
 
 class FakeSerial:
-    def __init__(self, lines: list[bytes], payload: bytes):
+    def __init__(self, lines: list[bytes], payload: bytes,
+                 responses: dict[bytes, list[bytes]] | None = None):
         self.lines = list(lines)
         self.payload = bytearray(payload)
+        self.responses = responses or {}
         self.writes: list[bytes] = []
+        self.events: list[tuple[str, bytes]] = []
+        self.discard_commands_until_ready = False
+        self.discarded_writes: list[bytes] = []
+        self.ready_seen = False
+        self.ready_after_s: float | None = None
+        self.ready_line = (
+            b"\x00\x83\xffboot-garbage"
+            b"READY sdr8266-rawburst 0.1.9-canary.1 radio_off=1 map_safe=1 "
+            b"cpu=80 flash=4194304\n"
+        )
+        self.started = time.monotonic()
         self.timeout = 0.01
 
     def write(self, data: bytes) -> int:
         self.writes.append(data)
+        self.events.append(("write", data))
+        if self.discard_commands_until_ready and not self.ready_seen:
+            self.discarded_writes.append(data)
+            return len(data)
+        self.lines.extend(self.responses.get(data, []))
         return len(data)
 
     def readline(self) -> bytes:
-        return self.lines.pop(0) if self.lines else b""
+        if (self.ready_after_s is not None and not self.ready_seen and
+                time.monotonic() - self.started >= self.ready_after_s):
+            self.lines.append(self.ready_line)
+            self.ready_after_s = None
+        line = self.lines.pop(0) if self.lines else b""
+        if line:
+            self.events.append(("readline", line))
+            self.ready_seen = self.ready_seen or b"READY " in line
+        return line
 
     def read(self, size: int = 1) -> bytes:
         result = bytes(self.payload[:size])
@@ -65,13 +93,15 @@ def _valid_session(*, radio_off: int = 1, corrupt_crc: bool = False) -> FakeSeri
         "map_safe": True,
     }
     return FakeSerial(
-        [
-            b"READY sdr8266-rawburst 0.1.9-canary.1 radio_off=1 map_safe=1\n",
-            b"INFO " + json.dumps(identity).encode("ascii") + b"\n",
-            f"RAW32DATA 5 {header_crc:08x} 0 0\n".encode("ascii"),
-            f"CANARYEND count=5 crc32={crc:08x} radio_off={radio_off}\n".encode("ascii"),
-        ],
+        [b"READY sdr8266-rawburst 0.1.9-canary.1 radio_off=1 map_safe=1 cpu=80 flash=4194304\n"],
         payload,
+        {
+            b"INFO?\n": [b"INFO " + json.dumps(identity).encode("ascii") + b"\n"],
+            b"CANARY\n": [
+                f"RAW32DATA 5 {header_crc:08x} 0 0\n".encode("ascii"),
+                f"CANARYEND count=5 crc32={crc:08x} radio_off={radio_off}\n".encode("ascii"),
+            ],
+        },
     )
 
 
@@ -88,12 +118,58 @@ class CanaryPatternTests(unittest.TestCase):
 
     def test_tool_sends_only_identity_query_then_explicit_canary(self) -> None:
         session = _valid_session()
+        session.lines[0] = session.ready_line
         result = canary.run_canary(session)
         self.assertEqual(session.writes, [b"INFO?\n", b"CANARY\n"])
+        self.assertTrue(result["startup_ready_observed"])
+        first_read = next(index for index, event in enumerate(session.events)
+                          if event[0] == "readline")
+        info_write = session.events.index(("write", b"INFO?\n"))
+        self.assertLess(first_read, info_write)
         self.assertEqual(result["result"], "PASS")
         self.assertTrue(result["transport_qualified"])
         self.assertEqual(result["physical_sample_field_semantics"], "not qualified")
         self.assertEqual(result["crc32"], f"{zlib.crc32(struct.pack('<5I', *canary.EXPECTED_WORDS)) & 0xFFFFFFFF:08X}")
+
+    def test_running_target_without_retained_ready_banner_still_uses_single_info_query(self) -> None:
+        session = _valid_session()
+        session.lines.clear()
+        with patch.object(canary, "STARTUP_READY_WINDOW_S", 0.01):
+            result = canary.run_canary(session)
+        self.assertFalse(result["startup_ready_observed"])
+        self.assertEqual(
+            result["startup_sync"],
+            "bounded settle window; already-running target assumed",
+        )
+        self.assertEqual(session.writes, [b"INFO?\n", b"CANARY\n"])
+
+    def test_delayed_ready_after_one_second_precedes_the_only_info_query(self) -> None:
+        session = _valid_session()
+        session.lines.clear()
+        session.ready_after_s = 1.2
+        session.discard_commands_until_ready = True
+
+        result = canary.run_canary(session, timeout_s=4.0)
+
+        self.assertTrue(result["startup_ready_observed"])
+        self.assertEqual(session.discarded_writes, [])
+        self.assertEqual(session.writes, [b"INFO?\n", b"CANARY\n"])
+        ready_read = next(index for index, event in enumerate(session.events)
+                          if event[0] == "readline" and b"READY " in event[1])
+        info_write = session.events.index(("write", b"INFO?\n"))
+        canary_write = session.events.index(("write", b"CANARY\n"))
+        self.assertLess(ready_read, info_write)
+        self.assertLess(info_write, canary_write)
+
+    def test_unsafe_startup_ready_banner_stops_before_any_host_command(self) -> None:
+        session = _valid_session()
+        session.lines[0] = (
+            b"READY sdr8266-rawburst 0.1.9-canary.1 radio_off=0 map_safe=1 "
+            b"cpu=80 flash=4194304\n"
+        )
+        with self.assertRaisesRegex(canary.CanaryError, "startup banner"):
+            canary.run_canary(session)
+        self.assertEqual(session.writes, [])
 
     def test_tool_rejects_crc_mismatch(self) -> None:
         with self.assertRaisesRegex(canary.CanaryError, "CRC mismatch"):

@@ -29,6 +29,60 @@ COMMIT = "1234567890abcdef1234567890abcdef12345678"
 EXPECTED_PAYLOAD = b"".join(word.to_bytes(4, "little") for word in runner.EXPECTED_WORDS)
 
 
+class CanarySerialOpenTests(unittest.TestCase):
+    def test_deasserts_control_lines_before_opening_target_port(self) -> None:
+        events = []
+
+        class SerialProbe:
+            def __init__(self, **kwargs):
+                events.append(("init", kwargs))
+                self._dtr = True
+                self._rts = True
+                self._port = None
+
+            @property
+            def dtr(self):
+                return self._dtr
+
+            @dtr.setter
+            def dtr(self, value):
+                self._dtr = value
+                events.append(("dtr", value))
+
+            @property
+            def rts(self):
+                return self._rts
+
+            @rts.setter
+            def rts(self, value):
+                self._rts = value
+                events.append(("rts", value))
+
+            @property
+            def port(self):
+                return self._port
+
+            @port.setter
+            def port(self, value):
+                self._port = value
+                events.append(("port", value))
+
+            def open(self):
+                self.is_open = True
+                events.append(("open", self._dtr, self._rts, self._port))
+
+        module = type("SerialModule", (), {"Serial": SerialProbe})
+        opened = runner._open_canary_serial(module, "COM31")
+
+        self.assertIsInstance(opened, SerialProbe)
+        self.assertEqual(events[0][0], "init")
+        self.assertIsNone(events[0][1]["port"])
+        self.assertEqual(events[1:], [
+            ("dtr", False), ("rts", False), ("port", "COM31"),
+            ("open", False, False, "COM31"),
+        ])
+
+
 def _firmware(alias: str, *, radio: str = "off") -> dict:
     if alias == "A":
         return {"firmware": "sdr8266-rawburst", "version": "0.1.3", "cpu_mhz": 80,

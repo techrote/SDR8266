@@ -60,9 +60,15 @@ explicit confirmation token:
 
 The runner rechecks all A/B/C identities and radio-off profiles, installs the
 receipt-bound image on Board A with full image write/readback verification,
-sends exactly `INFO?` and the explicit `CANARY` command to A, validates and
-retains the exact host TX bytes, target RX bytes, payload, JSONL transcript,
-count, CRC, and hashes, then restores A to the pinned RAWBURST 0.1.3 image.
+drains startup output and waits up to three seconds for the boot-triggered
+`READY` banner. If no banner appears, it waits through that bounded window
+before relying on the single `INFO?` identity/status query. Only after the
+centered, radio-off RAW32 profile is confirmed does it send one explicit
+`CANARY` command. A timeout follows the normal restoration path; target commands
+are not retried. The runner retains the exact host TX bytes, target RX bytes,
+payload, JSONL transcript, count, CRC, and hashes, then restores A to the pinned
+RAWBURST 0.1.3 image. Startup bytes are preserved so a lost first command stays
+diagnosable.
 It verifies the restored image readback and profile, and performs final
 radio-off checks on A/B/C. There is no capture, TX-start, TX-arm, or RF-stimulus
 command in this path. The run directory contains `run-state.json` throughout

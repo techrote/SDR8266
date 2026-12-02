@@ -772,6 +772,22 @@ def _verify_canary_files(run_dir: Path, canary: dict[str, Any]) -> dict[str, Any
     }
 
 
+def _open_canary_serial(serial_module: Any, port: str) -> Any:
+    """Open A's UART with reset/boot-strap lines inactive from the first edge."""
+    serial_port = serial_module.Serial(
+        port=None, baudrate=CANARY_BAUD, timeout=0.25, write_timeout=2.0,
+        rtscts=False, dsrdtr=False,
+    )
+    # pyserial otherwise defaults both control lines to asserted. On this
+    # ESP8266 USB-UART wiring that can reset the target as the port opens.
+    # Configure them while closed so SetCommState sees the inactive levels.
+    serial_port.dtr = False
+    serial_port.rts = False
+    serial_port.port = port
+    serial_port.open()
+    return serial_port
+
+
 def _run_live_canary(port: str, identity: str, output_dir: Path,
                      timeout_s: float = 8.0) -> dict[str, Any]:
     try:
@@ -779,8 +795,7 @@ def _run_live_canary(port: str, identity: str, output_dir: Path,
     except ImportError as exc:
         raise RuntimeError("pyserial is required to run the explicit target canary") from exc
     validate_candidate_fingerprint(port, identity)
-    with serial.Serial(port, CANARY_BAUD, timeout=0.25, write_timeout=2.0,
-                       rtscts=False, dsrdtr=False) as serial_port:
+    with _open_canary_serial(serial, port) as serial_port:
         recorder = TranscriptSerial(serial_port, output_dir)
         try:
             result = run_canary(recorder, timeout_s=timeout_s)

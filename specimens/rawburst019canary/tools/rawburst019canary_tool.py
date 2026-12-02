@@ -23,6 +23,11 @@ _RAW32_HEADER = re.compile(
 _CANARY_END = re.compile(
     rb"CANARYEND count=([0-9]+) crc32=([0-9A-Fa-f]{8}) radio_off=([01])\r?\n"
 )
+_STARTUP_READY = re.compile(
+    rb"READY sdr8266-rawburst 0\.1\.9-canary\.1 radio_off=1 map_safe=1 "
+    rb"cpu=80 flash=4194304\r?\n"
+)
+STARTUP_READY_WINDOW_S = 3.0
 
 
 class SerialLike(Protocol):
@@ -58,10 +63,40 @@ def _read_exact(session: SerialLike, size: int, deadline: float) -> bytes:
     return bytes(result)
 
 
-def _target_identity(session: SerialLike, timeout_s: float) -> dict[str, Any]:
+def _wait_for_startup_ready(session: SerialLike, timeout_s: float) -> bool:
+    """Drain an open-triggered ESP8266 boot before the first command is sent.
+
+    Some USB-UART bridges pulse reset when pyserial opens the port. If this
+    happens, the first command can otherwise land while setup() is still
+    running and disappear before loop() starts. A running target that did not
+    reboot has no retained READY line, so the bounded window falls back to the
+    ordinary INFO? identity gate.
+    """
+    deadline = time.monotonic() + min(STARTUP_READY_WINDOW_S, timeout_s)
+    while time.monotonic() < deadline:
+        line = session.readline()
+        ready_start = line.find(b"READY ")
+        if ready_start >= 0:
+            ready_line = line[ready_start:]
+            line_end = ready_line.find(b"\n")
+            if line_end >= 0:
+                ready_line = ready_line[:line_end + 1]
+            if not _STARTUP_READY.fullmatch(ready_line):
+                raise CanaryError(
+                    f"target startup banner is not the centered/off canary profile: "
+                    f"{ready_line!r}"
+                )
+            return True
+        if not line:
+            time.sleep(min(0.01, max(0.0, deadline - time.monotonic())))
+    return False
+
+
+def _target_identity(session: SerialLike, timeout_s: float) -> tuple[dict[str, Any], bool]:
     reset = getattr(session, "reset_input_buffer", None)
     if callable(reset):
         reset()
+    startup_ready_observed = _wait_for_startup_ready(session, timeout_s)
     session.write(b"INFO?\n")
     flush = getattr(session, "flush", None)
     if callable(flush):
@@ -94,7 +129,7 @@ def _target_identity(session: SerialLike, timeout_s: float) -> dict[str, Any]:
             raise CanaryError("target does not advertise RAW32 little-endian word transport")
         if identity.get("map_safe") is not True:
             raise CanaryError("target reports an unsafe capture memory map")
-        return identity
+        return identity, startup_ready_observed
     raise CanaryError("timed out waiting for target INFO response")
 
 
@@ -102,7 +137,7 @@ def run_canary(session: SerialLike, timeout_s: float = 8.0) -> dict[str, Any]:
     """Query identity, send one explicit CANARY, and validate its framed stream."""
     if timeout_s <= 0:
         raise ValueError("timeout_s must be positive")
-    identity = _target_identity(session, timeout_s)
+    identity, startup_ready_observed = _target_identity(session, timeout_s)
 
     # Firmware handles CANARY by reasserting and verifying radio-off before
     # writing the pattern or emitting RAW32DATA. No capture/TX command is sent.
@@ -152,6 +187,9 @@ def run_canary(session: SerialLike, timeout_s: float = 8.0) -> dict[str, Any]:
         "transport_qualified": True,
         "physical_sample_field_semantics": "not qualified",
         "firmware_version": identity.get("version"),
+        "startup_ready_observed": startup_ready_observed,
+        "startup_sync": ("READY observed" if startup_ready_observed else
+                         "bounded settle window; already-running target assumed"),
         "count": count,
         "crc32": f"{observed_crc:08X}",
         "words": [f"0x{word:08X}" for word in EXPECTED_WORDS],
