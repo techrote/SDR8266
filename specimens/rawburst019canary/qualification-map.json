@@ -1,0 +1,34 @@
+{
+  "capture_base": "0x3FFE8000",
+  "capture_bytes": 8192,
+  "capture_samples": 2048,
+  "checks": {
+    "bss_starts_after_capture_and_guard": true,
+    "capture_is_at_data_start": true,
+    "capture_object_size_exact": true,
+    "heap_follows_bss": true,
+    "saved_copy_aligned": true,
+    "saved_copy_size_exact": true,
+    "saved_copy_within_bss": true
+  },
+  "claim_class": "TARGET-LAYOUT",
+  "created_utc": "2026-12-02T18:57:20.462677+00:00",
+  "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019canary/.pio/build/rawburst019canary080raw32/firmware.elf",
+  "elf_sha256": "D428E71CF85422ED68A0468EE3C339CBD007CBA9AA414BE1CA17004D2E471B35",
+  "guard_bytes": 64,
+  "guard_words": 16,
+  "issues": [],
+  "mission": "SDR8266-RX-001",
+  "result": "PASS",
+  "scope": "Linked ELF placement only; does not prove runtime DMA behavior or physical capture safety.",
+  "storage_end": "0x3FFEA040",
+  "symbols": {
+    "_bss_end": "0x3FFF3798",
+    "_bss_start": "0x3FFEB290",
+    "_data_start": "0x3FFE8000",
+    "_heap_start": "0x3FFF3798",
+    "saved_end_exclusive": "0x3FFF2E50",
+    "sdr8266_raw_capture_storage": "0x3FFE8000",
+    "sdr8266_raw_saved_words": "0x3FFF0E50"
+  }
+}

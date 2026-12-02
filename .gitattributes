@@ -15,6 +15,8 @@ specimens/rawburst019/src/main.cpp text eol=lf
 specimens/rawburst019canary/README.md text eol=lf
 specimens/rawburst019canary/platformio.ini text eol=lf
 specimens/rawburst019canary/src/main.cpp text eol=lf
+specimens/rawburst019canary/qualification-*.json -text
+dist/rawburst019canary/*.sha256 -text
 specimens/rawburst019longcodebankruntime/platformio.ini text eol=lf
 specimens/rawburst019longcodebankruntime/src/main.cpp text eol=lf
 research/esp8266-crossover-rig-20261202.md text eol=lf
