@@ -42,6 +42,24 @@ and [restoration](../evidence/physical/raw32-gain-step-selector-smoke-20261202/s
 receipts are preserved alongside it. The 36-bank receiver/source comparison
 remains **NOT-RUN** until measured fixed-layout geometry is supplied.
 
+A later reconnect check on 2026-12-02 at 15:45:05 UTC again matched A/COM21,
+B/COM24, and C/COM12 to the expected ESP8266 firmware profiles and verified
+all three radios off. It made no capture, flash, or RF stimulus; COM28 was
+unmatched and unopened. See the [status-only receipt](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T154455Z/collection.json).
+
+The independent [offline verification result](../evidence/offline/raw32-gain-step-selector-smoke-verification-20261202.json)
+is PASS. The verifier pins the receipt's 14 prerequisite source hashes to its
+recorded Git head, checks all eight manifest file hashes, independently
+enforces the 30-minute preflight age, checks candidate identity/radio-off
+before INIT, exact profile readbacks, no-capture/no-TX scope, exact restore,
+and final all-off. Fifteen focused mutation/receipt tests and all 1,448
+repository unittest tests pass; Python `compileall` and `git diff --check`
+pass. Exact-head hosted CI for this verifier update remains pending. The
+source smoke receipt's initial/final per-action OFF wrappers omit their own
+port and USB-fingerprint fields; the verifier reports that limitation and
+cross-checks their A/B/C aliases through the detailed preflight and pinned
+runner source.
+
 Post-smoke local verification passes all **1,433 unittest tests**, Python
 `compileall`, `git diff --check`, the focused 13-test selector suite, and an
 8-file receipt/build hash cross-check. Exact-head hosted qualification had

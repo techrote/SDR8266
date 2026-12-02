@@ -1,0 +1,18 @@
+{
+  "capture_started": false,
+  "final_all_off": true,
+  "interpretation": "profile selection and firmware-reported PBUS/layout readbacks only",
+  "manifest": "evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/batch-manifest.json",
+  "profile_readbacks": [
+    6,
+    14,
+    22
+  ],
+  "receipt": "evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/selector-smoke.json",
+  "repository_head_at_start": "e6f35425bf49c53f31b9a214774b796a6720bb89",
+  "restored_image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+  "result": "PASS",
+  "safe_off_identity_limit": "Initial/final per-action safe-off wrappers are alias-keyed but omit their own port and USB fingerprint fields; the verifier binds the alias map through the fresh detailed preflight and exact pinned runner source, not through a per-call identity field.",
+  "schema": "sdr8266-raw32-gain-step-selector-smoke-independent-verification/1",
+  "tx_started": false
+}

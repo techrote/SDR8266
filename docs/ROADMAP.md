@@ -32,7 +32,27 @@ is retained as the earlier reconnect check. A newer 14:31:54 UTC
 matches all three expected firmware profiles and verifies every radio off,
 with no failures or interruptions. This newer receipt is not a frozen-plan
 preflight: after geometry is measured, refresh it if it will be older than
-30 minutes at eventual plan freeze. No S3 or Pico endpoint is in this batch.
+30 minutes at eventual plan freeze. A fresh reconnect/status-only check at
+15:45:05 UTC again positively matched A/COM21 to RAWBURST 0.1.3, B/COM24 to
+TX 0.1.18, and C/COM12 to RAWBURST 0.1.5 and verified all three radios off
+([receipt](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T154455Z/collection.json)).
+It used no capture or RF stimulus and made no firmware changes. COM28 remained
+unmatched/unopened. No S3 or Pico endpoint was used. This is a current status
+snapshot, not a plan preflight; after geometry is measured, refresh it within
+30 minutes of plan freeze.
+
+The committed selector-smoke receipts now have an independent offline checker
+at [`verify_raw32_gain_step_selector_smoke.py`](../tools/verify_raw32_gain_step_selector_smoke.py).
+It binds the eight-file manifest, source closure at the recorded Git head,
+fresh identity-bound preflight, pre-INIT candidate OFF status, all three PBUS
+readbacks, no-capture/no-TX scope, exact A restoration, and final all-off. The
+[machine verification result](../evidence/offline/raw32-gain-step-selector-smoke-verification-20261202.json)
+is PASS. Fifteen focused tests and the full 1,448-test unittest suite pass;
+`compileall` and `git diff --check` pass. Exact-head hosted CI for this update
+remains pending. The receipt format omits per-call port/fingerprint fields in
+the initial/final OFF wrappers; the checker calls out this limit while
+cross-checking their aliases through the detailed preflight and pinned runner
+source.
 
 An early implementation on pushed commit 15d5773 changed the frozen
 long-code runtime source closure and failed existing source-hash and

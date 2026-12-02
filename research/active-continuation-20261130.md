@@ -82,12 +82,32 @@ Commit [69302a8](https://github.com/techrote/SDR8266/commit/69302a80e0fa932f5881
 
 Commit `f3482aa` adds a fixture-backed register/stack argument-flow audit against the pinned ESP8266 `libphy.a`. The static call path resolves to 20 conditional `ram_rfcal_rxiq` calls and up to 40 slot-18 callback calls if its runtime entry gate passes; the previous eight-call estimate is superseded. Runtime values, dynamic gates, and ordinary startup reachability remain INCONCLUSIVE. The callback must not be invoked from application firmware, and this does not establish that it supplies RAWBURST samples. See [the updated audit note](ram-rxiq-get-mis-audit.md) and [machine receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json). The local full suite passes 1,408 tests, including 50 gain-step and 9 ABI-audit tests. The exact-head hosted workflow set for this continuation record is a required preflight gate.
 
-**Current hardware state:** the smoke's 15:18:30 UTC preflight
-and post-restoration receipts positively identify A/COM21 on RAWBURST 0.1.3,
-B/COM24 on TX 0.1.18, and C/COM12 on RAWBURST 0.1.5, with all three radios
-off. A's exact restore image was read back after the smoke. COM28 was
-unmatched/unopened. S3 endpoints were not opened. The Pico/ESP8285 was not
-used; its USB cable is free.
+**Latest identity and safe-off check — 2026-12-02 15:45 UTC:** the fresh
+status-only [preflight](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T154455Z/collection.json)
+reidentified Board A/COM21 as RAWBURST 0.1.3 at 80 MHz, Board B/COM24 as
+fixed-profile TX 0.1.18, and Board C/COM12 as RAWBURST 0.1.5 at 160 MHz.
+All three expected firmware profiles passed and all radios were verified off.
+The check used no capture or RF stimulus. COM28 remains unmatched and was not
+opened. COM16/COM27 and all S3 endpoints remain outside this continuation; the
+Pico/ESP8285 was not used and its USB cable is available.
+
+The earlier selector-smoke preflight and restoration receipts still establish
+that A's exact RAWBURST 0.1.3 application image was read back after the gain
+selector run. The new status-only preflight made no firmware changes.
+
+**Independent smoke-evidence verifier — local PASS:**
+[`tools/verify_raw32_gain_step_selector_smoke.py`](../tools/verify_raw32_gain_step_selector_smoke.py)
+checks the committed smoke manifest hashes, all 14 prerequisite source hashes
+at recorded HEAD `e6f35425`, the 30-minute preflight timing gate, Board A's
+radio-off candidate status before INIT, profiles 0/1/2, no capture/TX, exact
+restoration, and final all-off evidence. Its
+[machine result](../evidence/offline/raw32-gain-step-selector-smoke-verification-20261202.json)
+is PASS. Fifteen focused verifier tests and the 1,448-test repository suite
+pass; `compileall` and `git diff --check` pass. Exact-head hosted CI is still
+pending for this implementation update. The original smoke's initial/final
+per-action safe-off wrappers contain A/B/C labels but omit their own USB
+fingerprints; the verifier reports this limit and cross-binds those aliases
+through the detailed preflight and pinned runner source.
 
 **Separate offline PHY finding:** a pinned archive trace found only bit-18 and
 bit-27 direct first-word mutations of `chip6_sleep_params`; both preserve the
