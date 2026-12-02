@@ -10,7 +10,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import tkinter as tk
@@ -20,6 +20,9 @@ import matplotlib
 matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
+
+if TYPE_CHECKING:
+    from sdr8266.raw32_word_view import Raw32WordView
 
 
 def zoom_frequency_limits(current: tuple[float, float], anchor: float,
@@ -83,11 +86,16 @@ class SDRWorkbench:
     MIN_AUDIO_DURATION_S = 0.25
     MIN_AUDIO_MINIMUM_MS = 1
     MAX_AUDIO_MINIMUM_MS = 60_000
+    RAW32_WORDS_PER_PAGE = 20
 
     def __init__(self, repo_root: Path, geometry: str = "1180x760") -> None:
         from sdr8266 import dsp, fixtures
         from sdr8266.formats import read_cf32, write_cf32, write_wav
         from sdr8266.rawburst_replay import read_cap20, read_raw32
+        from sdr8266.raw32_word_view import (
+            Raw32WordView, raw32_word_page, raw32_word_page_count,
+            read_raw32_word_view,
+        )
         from sdr8266.spectrogram import finite_spectrogram
         from sdr8266.serialbench import candidates, identify_exchange
         from sdr8266.workbench_capture import capture_with_operator_source
@@ -97,6 +105,9 @@ class SDRWorkbench:
         self.read_cf32 = read_cf32
         self.read_cap20 = read_cap20
         self.read_raw32 = read_raw32
+        self.read_raw32_word_view = read_raw32_word_view
+        self.raw32_word_page = raw32_word_page
+        self.raw32_word_page_count = raw32_word_page_count
         self.finite_spectrogram = finite_spectrogram
         self.write_cf32 = write_cf32
         self.write_wav = write_wav
@@ -129,6 +140,16 @@ class SDRWorkbench:
         self.logs: list[str] = []
         self._diagnostics: tk.Toplevel | None = None
         self._diag_text: tk.Text | None = None
+        self.current_raw32_path: Path | None = None
+        self._raw32_source_identity: tuple[str, str] | None = None
+        self._raw32_words: tuple[int, ...] = ()
+        self._raw32_page_index = 0
+        self._raw32_word_window: tk.Toplevel | None = None
+        self._raw32_word_tree: ttk.Treeview | None = None
+        self._raw32_word_page_label: ttk.Label | None = None
+        self._raw32_word_identity_label: ttk.Label | None = None
+        self._raw32_previous_button: ttk.Button | None = None
+        self._raw32_next_button: ttk.Button | None = None
         self._capture_dialog: tk.Toplevel | None = None
         self._capture_button: ttk.Button | None = None
         self.capture_busy = False
@@ -140,6 +161,7 @@ class SDRWorkbench:
         self._capture_status_var: tk.StringVar | None = None
         self._capture_port_combos: list[ttk.Combobox] = []
         self._verify_id_button: ttk.Button | None = None
+        self._raw32_words_button: ttk.Button | None = None
         self._identity_generation = 0
         self._wav_tmp = Path(tempfile.gettempdir()) / "sdr8266-workbench-monitor.wav"
         self.mode_var = tk.StringVar(value="NFM")
@@ -176,7 +198,10 @@ class SDRWorkbench:
         ttk.Button(title, text="Save IQ…", command=self.save_iq).grid(row=0, column=5, padx=2)
         ttk.Button(title, text="Save WAV…", command=self.save_audio).grid(row=0, column=6, padx=2)
         ttk.Button(title, text="Receipt…", command=self.save_receipt).grid(row=0, column=7, padx=2)
-        ttk.Button(title, text="Diagnostics", command=self.toggle_diagnostics).grid(row=0, column=8, padx=(6, 0))
+        self._raw32_words_button = ttk.Button(
+            title, text="Words…", command=self.open_raw32_word_view, state="disabled")
+        self._raw32_words_button.grid(row=0, column=8, padx=(6, 0))
+        ttk.Button(title, text="Diagnostics", command=self.toggle_diagnostics).grid(row=0, column=9, padx=(4, 0))
 
         device = ttk.LabelFrame(root, text="Device · USB-to-UART", padding=(7, 4))
         device.grid(row=1, column=0, sticky="ew", padx=8, pady=(3, 2))
@@ -490,6 +515,7 @@ class SDRWorkbench:
                 iq, metadata = self.read_cf32(iq_path)
                 self._sample_generation += 1
                 self._frequency_view_limits = None
+                self._clear_raw32_word_source()
                 self.iq = iq
                 self.metadata = metadata
                 self.metadata["capture_receipt_file"] = receipt["receipt_file"]
@@ -627,6 +653,17 @@ class SDRWorkbench:
                 iq, metadata = self.read_raw32(path)
             else:
                 iq, metadata = self.read_cf32(path)
+            word_view = None
+            if is_raw32 and Path(path).is_file():
+                # Revalidate the file and receipt while retaining the exact
+                # little-endian words. The second read also catches a change
+                # between the replay decode above and detail-view setup.
+                word_view = self.read_raw32_word_view(path)
+                if (word_view.payload_sha256 != metadata.get("source_payload_sha256") or
+                        word_view.metadata.get("source_capture_receipt") !=
+                        metadata.get("source_capture_receipt")):
+                    raise ValueError(
+                        "RAW32 payload or receipt changed between replay and word view")
             self._sample_generation += 1
             self._frequency_view_limits = None
             self.iq = iq
@@ -641,6 +678,10 @@ class SDRWorkbench:
                 metadata.pop("source_capture_receipt", None)
                 if is_cap20 or is_raw32 else None
             )
+            if word_view is not None:
+                self._set_raw32_word_source(Path(path), word_view)
+            else:
+                self._clear_raw32_word_source()
             self._log(
                 f"Loaded {self.source_name}: {iq.size:,} complex samples at "
                 f"{self._sample_rate_display()} ({self._sample_rate_basis_label()}); "
@@ -651,6 +692,183 @@ class SDRWorkbench:
             self._log(f"Open failed: {exc}")
             messagebox.showerror("Cannot open capture", str(exc))
 
+    def _set_raw32_word_source(self, path: Path, view: Raw32WordView) -> None:
+        """Enable the detail view for one validated payload and receipt pair."""
+        self.current_raw32_path = path.resolve()
+        self._raw32_source_identity = (view.payload_sha256, view.receipt_sha256)
+        self._raw32_words = view.words
+        self._raw32_page_index = 0
+        button = getattr(self, "_raw32_words_button", None)
+        if button is not None:
+            button.configure(state="normal")
+        if self._raw32_word_window_is_open():
+            self._raw32_word_window.title(f"RAW32 words · {self.current_raw32_path.name}")
+            if self._raw32_word_identity_label is not None:
+                self._raw32_word_identity_label.configure(
+                    text=self._raw32_identity_text())
+            self._render_raw32_word_page()
+
+    def _clear_raw32_word_source(self) -> None:
+        """Clear stale RAW32 details when another input becomes current."""
+        self.current_raw32_path = None
+        self._raw32_source_identity = None
+        self._raw32_words = ()
+        self._raw32_page_index = 0
+        button = getattr(self, "_raw32_words_button", None)
+        if button is not None:
+            button.configure(state="disabled")
+        window = getattr(self, "_raw32_word_window", None)
+        if window is not None:
+            try:
+                if window.winfo_exists():
+                    window.destroy()
+            except tk.TclError:
+                pass
+        self._raw32_word_window = None
+        self._raw32_word_tree = None
+        self._raw32_word_page_label = None
+        self._raw32_word_identity_label = None
+        self._raw32_previous_button = None
+        self._raw32_next_button = None
+
+    def _raw32_word_window_is_open(self) -> bool:
+        window = getattr(self, "_raw32_word_window", None)
+        if window is None:
+            return False
+        try:
+            return bool(window.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def open_raw32_word_view(self) -> None:
+        """Open or raise a modeless exact-word view after revalidating its source."""
+        path = getattr(self, "current_raw32_path", None)
+        identity = getattr(self, "_raw32_source_identity", None)
+        if path is None or identity is None or not getattr(self, "_raw32_words", ()):
+            return
+        try:
+            view = self.read_raw32_word_view(path)
+            current_identity = (view.payload_sha256, view.receipt_sha256)
+            if current_identity != identity:
+                raise ValueError(
+                    "RAW32 payload or capture receipt changed since replay; "
+                    "reopen the file before inspecting its words")
+        except Exception as exc:
+            self._clear_raw32_word_source()
+            self._log(f"RAW32 word view unavailable: {exc}")
+            messagebox.showerror("RAW32 word view unavailable", str(exc), parent=self.root)
+            return
+
+        self._raw32_words = view.words
+        if self._raw32_word_window_is_open():
+            self._render_raw32_word_page()
+            self._raw32_word_window.deiconify()
+            self._raw32_word_window.lift()
+            return
+
+        window = tk.Toplevel(self.root)
+        self._raw32_word_window = window
+        window.title(f"RAW32 words · {path.name}")
+        window.geometry("780x620")
+        window.minsize(690, 520)
+        window.columnconfigure(0, weight=1)
+        window.rowconfigure(1, weight=1)
+        window.protocol("WM_DELETE_WINDOW", self.hide_raw32_word_view)
+
+        header = ttk.Frame(window, padding=(10, 6, 10, 4))
+        header.grid(row=0, column=0, sticky="ew")
+        ttk.Label(
+            header,
+            text=("File order · zero-based index · 32-bit little-endian words · "
+                  "bits are opaque context"),
+        ).pack(anchor="w")
+        self._raw32_word_identity_label = ttk.Label(
+            header, text=self._raw32_identity_text(), font=("Consolas", 8),
+            wraplength=640,
+        )
+        self._raw32_word_identity_label.pack(anchor="w", pady=(3, 0))
+        table_frame = ttk.Frame(window, padding=(8, 2, 8, 4))
+        table_frame.grid(row=1, column=0, sticky="nsew")
+        table_frame.columnconfigure(0, weight=1)
+        table_frame.rowconfigure(0, weight=1)
+        tree = ttk.Treeview(
+            table_frame, columns=("index", "hex", "bits"),
+            show="headings", height=self.RAW32_WORDS_PER_PAGE,
+        )
+        tree.heading("index", text="Word index")
+        tree.heading("hex", text="Word hex")
+        tree.heading("bits", text="Opaque bits [31:0]")
+        tree.column("index", width=110, minwidth=90, stretch=False, anchor="e")
+        tree.column("hex", width=125, minwidth=115, stretch=False, anchor="center")
+        tree.column("bits", width=440, minwidth=360, stretch=True, anchor="w")
+        tree.grid(row=0, column=0, sticky="nsew")
+        scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        tree.configure(yscrollcommand=scrollbar.set)
+        self._raw32_word_tree = tree
+
+        actions = ttk.Frame(window, padding=(8, 2, 8, 8))
+        actions.grid(row=2, column=0, sticky="ew")
+        actions.columnconfigure(1, weight=1)
+        self._raw32_previous_button = ttk.Button(
+            actions, text="‹ Previous", command=lambda: self._change_raw32_word_page(-1))
+        self._raw32_previous_button.grid(row=0, column=0, padx=(0, 6))
+        self._raw32_word_page_label = ttk.Label(actions, anchor="center")
+        self._raw32_word_page_label.grid(row=0, column=1, sticky="ew")
+        self._raw32_next_button = ttk.Button(
+            actions, text="Next ›", command=lambda: self._change_raw32_word_page(1))
+        self._raw32_next_button.grid(row=0, column=2, padx=(6, 0))
+        ttk.Button(actions, text="Hide", command=self.hide_raw32_word_view).grid(
+            row=0, column=3, padx=(12, 0))
+        self._render_raw32_word_page()
+
+    def hide_raw32_word_view(self) -> None:
+        """Hide the separate modeless word window while retaining its page."""
+        if self._raw32_word_window_is_open():
+            self._raw32_word_window.withdraw()
+
+    def _raw32_identity_text(self) -> str:
+        identity = getattr(self, "_raw32_source_identity", None)
+        if identity is None:
+            return ""
+        payload_sha256, receipt_sha256 = identity
+        return (f"Payload SHA-256 {payload_sha256}  ·  "
+                f"Receipt SHA-256 {receipt_sha256}")
+
+    def _change_raw32_word_page(self, delta: int) -> None:
+        if not self._raw32_words:
+            return
+        page_count = self.raw32_word_page_count(
+            len(self._raw32_words), self.RAW32_WORDS_PER_PAGE)
+        self._raw32_page_index = min(
+            page_count - 1, max(0, self._raw32_page_index + delta))
+        self._render_raw32_word_page()
+
+    def _render_raw32_word_page(self) -> None:
+        tree = getattr(self, "_raw32_word_tree", None)
+        if tree is None or not self._raw32_words:
+            return
+        rows = self.raw32_word_page(
+            self._raw32_words, self._raw32_page_index, self.RAW32_WORDS_PER_PAGE)
+        for item in tree.get_children():
+            tree.delete(item)
+        for row in rows:
+            tree.insert("", "end", values=(row.index, row.word_hex, row.opaque_bits))
+        page_count = self.raw32_word_page_count(
+            len(self._raw32_words), self.RAW32_WORDS_PER_PAGE)
+        first_index = rows[0].index
+        last_index = rows[-1].index
+        if self._raw32_word_page_label is not None:
+            self._raw32_word_page_label.configure(
+                text=(f"Page {self._raw32_page_index + 1} / {page_count} · "
+                      f"word indices {first_index}–{last_index} of {len(self._raw32_words)}"))
+        if self._raw32_previous_button is not None:
+            self._raw32_previous_button.configure(
+                state="normal" if self._raw32_page_index > 0 else "disabled")
+        if self._raw32_next_button is not None:
+            self._raw32_next_button.configure(
+                state="normal" if self._raw32_page_index + 1 < page_count else "disabled")
+
     def make_synthetic(self) -> None:
         self.rate = 24000.0
         iq, metadata = self.fixtures.make_fixture("nfm", self.rate, 2.0, 1000.0, 8266)
@@ -660,6 +878,7 @@ class SDRWorkbench:
         self.source_name = "Original synthetic NFM · 1 kHz + 1.5 kHz audio"
         self.data_origin = "SYNTHETIC"
         self.capture_receipt = None
+        self._clear_raw32_word_source()
         self.mode_var.set("NFM")
         self.deviation_var.set("1500")
         self.cutoff_var.set("3000")
