@@ -4,6 +4,35 @@ The original two-board plan is an investigation, not an assertion that all repor
 
 ## Current continuation — RAW32 word analysis / A-C position crossover priority — 2026-12-02
 
+### Fresh ceiling-line identity and setup — 2026-12-02 20:39 UTC
+
+After the operator reconnected the mounted devices from left to right, fresh
+firmware status maps **L=A**, **M=B**, and **R=C**. A is RAWBURST 0.1.3 at
+80 MHz, B is TX 0.1.18 stopped, and C is RAWBURST 0.1.5 at 160 MHz; the
+identity-bound status/off preflight passed for all three. See the
+[position map](../evidence/physical/esp8266-ceiling-line-20261202/position-map-20261202T2039Z.json)
+and [preflight](../evidence/physical/esp8266-ceiling-line-20261202/replug-preflight-20261202T203938Z/collection.json).
+COM28 remained unmatched and unopened; COM16/COM27 were not used. COM12's
+current USB path hash matches an old C receipt while live firmware identifies
+B. The Windows CH340 hardware IDs include `LOCATION` but no `SERIAL`, so these
+hashes identify host USB paths rather than boards. COM names and USB path hashes
+remain locators, not board identifiers.
+
+The ceiling line gives Board B the middle station, so L/R are usable receiver
+stations for the existing 48-bank A/C crossover. User-reported spacing is
+31 cm between PCB centers, with faces down and a steel rail 20 cm below. The
+crossover remains **NOT-RUN** until antenna-reference distances, yaw,
+nearby-conductor clearance and cable routes/fixation are recorded. The close
+parallel power lead is a reported station factor with route and load details
+still unknown. See the [updated rig note](../research/esp8266-crossover-rig-20261202.md).
+
+The separate RAWBURST 0.1.9 snapshot-window diagnostic builds and passes its
+linked SRAM-map gate locally; strict host parser tests pass 14/14. It adds no
+sample-sized array and does not define RAW32 sample meaning. A one-shot runner
+and recovery tests are in progress; no target flash or capture has occurred.
+The prototype and a future single 1,024-word physical check remain distinct
+from the higher-value source-attribution crossover.
+
 The Workbench now exposes exact validated RAW32 transport words in a separate,
 modeless, paged window. It rechecks payload and receipt SHA-256 values before
 display, labels words as little-endian and opaque, and preserves the main plot

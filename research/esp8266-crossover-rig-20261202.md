@@ -1,10 +1,82 @@
-# ESP8266 comparative receiver fixture — proposed design
+# ESP8266 comparative receiver fixture — provisional ceiling layout
 
-**Status: DESIGN ONLY.** The rig has not been built and its geometry has not
-been measured. It is intended to replace the current loose, wire-hung layout
-with a repeatable fixture for the 48-bank A/C receiver-station crossover. Its
-schedule and fixed score gate are implemented; the physical plan remains
-NOT-RUN until actual geometry is recorded and frozen in a new plan.
+**Status: PROVISIONAL OPERATOR SETUP.** On 2026-12-02 the operator taped the
+three boards to an artexed gypsum-board ceiling, in a line, all board faces
+down. Reported board-center spacing is 31 cm. A steel-tube curtain rail runs
+20 cm below the row. Antenna-reference distances, yaw along the row, cable
+routes, rail clearance from each antenna, and the board-to-position identity
+map are not yet recorded. The 48-bank A/C receiver-station crossover remains
+NOT-RUN until those values are measured and frozen in a new plan. The older
+600 × 600 mm base with ±30° positions below is an unbuilt alternate, not the
+current setup.
+
+The operator wants positional labels that do not require retaping. Use **L/M/R**
+for left/middle/right physical locations and keep those separate from durable
+device aliases **A/B/C**. The intended crossover requires Board B as the fixed
+source; if identity checks show B at M, L/R can be P1/P2 and A/C can cross
+between them. Do not assign source/receiver roles from position alone.
+
+See the [ceiling-line sketch](figures/esp8266-ceiling-line-layout.svg), which
+shows reported spacing and rail separation while marking antenna geometry and
+device aliases as unresolved.
+
+## Ordered reconnect map — 2026-12-02 20:39 UTC
+
+The user unplugged and reconnected the three mounted ESP8266 boards one at a
+time from left to right. Each new port was queried with only firmware identity
+commands; the shared serial opener configured DTR/RTS inactive before opening.
+Live firmware profiles and the known A/B/C profile assignments establish:
+
+| Position | Board | Current port | Fresh profile | Radio state |
+|---|---|---|---|---|
+| L | A | COM21 | RAWBURST 0.1.3, ESP8266EX, 80 MHz, 115200 | centered/off |
+| M | B | COM12 | TX 0.1.18, ESP8266EX, 80 MHz, 115200 | stopped/off |
+| R | C | COM24 | RAWBURST 0.1.5, ESP8266EX, 160 MHz, 460800 | centered/off |
+
+The fresh status/off collection is
+[`replug-preflight-20261202T203938Z`](../evidence/physical/esp8266-ceiling-line-20261202/replug-preflight-20261202T203938Z/collection.json),
+SHA-256 `7BC957EAC081C764CE122C569FB4991D45B9CE3CFC18D2993A4EF0EDB530FAA6`;
+all three profile and safe-off gates passed, with no capture, flash or TX
+start. The user-directed USB replug caused the resets. COM28 remained present
+as an unmatched CH340 and was not opened. COM16/COM27 remained excluded.
+
+Do not use the saved CH340 `hardware_id` fingerprint alone as board ownership.
+The observed Windows hardware IDs contain a `LOCATION` field and no `SERIAL`
+field, so their hashes identify host USB paths, not unique bridges or
+ESP8266s. COM12 currently reports Board B firmware while its path hash matches
+the older Board C receipt. The L/M/R assignment above combines the operator's
+ordered physical plug sequence with each board's distinct, live-verified
+firmware profile. The current COM ports and USB paths are locators and may
+change again.
+
+## Current ceiling-line layout — operator report
+
+The reported 31 cm is center-to-center between adjacent board bodies, not yet
+the geometry input required by the plan. Measure from Board B's ESP-module
+antenna reference to each outer receiver's corresponding reference. If B is at
+M, the line gives opposite station bearings; record the actual bearings and
+distances rather than copying the old ±30° drawing. The geometry validator
+accepts measured line stations and does not require the earlier triangular
+layout.
+
+All board faces currently point down, which fixes their face direction, but
+the antenna-axis yaw along the line still needs a common mark. Align the board
+long edges and ESP-module antenna ends to the same global direction. Keep the
+boards secured against rotation or sag; use the existing tape edges/marks for
+repeatable swaps. Do not cover the module antenna area with tape.
+
+Record the ceiling as operator-reported artexed gypsum board. Record the steel
+curtain rail as a nearby conductor 20 cm below the board row and measure its
+closest distance to each antenna reference. Its RF effect is unknown; keep the
+rail and cable paths fixed for every block and include them in the station
+description. The earlier roughly-two-amp parallel power cable remains a
+possible station factor; its type, exact load, final route and antenna clearance
+are unmeasured.
+
+The earlier read-only USB enumeration after the cable change saw two expected
+CH340 paths and no expected Board B path. At that time the L/M/R-to-A/B/C map
+was unknown. The later ordered reconnect and profile-verified map is recorded
+above. COM28 remains an unmatched CH340; do not use it to infer any board.
 
 ## Reported nearby power lead
 
@@ -18,7 +90,7 @@ the lead away from the source-to-receiver paths, avoid pulling on connectors,
 and record its final path and closest measured distance. If it cannot be moved,
 record its path, material, distance and known load in the frozen geometry.
 
-## Operator photo and spacing observation
+## Earlier loose-wire photo — superseded by the ceiling report
 
 On 2026-12-02, the operator supplied a photo and reported approximately 35 cm
 between boards; the red arrows indicate their facing directions. This is not
@@ -38,7 +110,7 @@ orientation at both receiver stations. Do not point each board differently
 just to face its nearest neighbor. If the metal rail cannot be moved away,
 record its distance and keep the station environment unchanged through the run.
 
-## Layout
+## Earlier alternate layout — nonconductive base, not current
 
 Use Board B as the fixed source at S. Mark a 0-degree centerline from S toward
 the midpoint of the two receiver positions. Place the antenna reference points
@@ -59,14 +131,14 @@ bearing remains part of each station's geometry. The yaw marks define
 repeatable orientation; they are not antenna-gain or polarization
 measurements.
 
-The [top-view drawing](figures/esp8266-crossover-rig.svg) shows the same
+The [top-view drawing](figures/esp8266-crossover-rig.svg) shows this alternate
 dimensioned arrangement. A possible P0 reference station is only conceptual:
 it has no frozen radius, geometry or role and is not part of the current rig or
 48-bank plan. A powered board there changes the setup and requires positive
 identity, authorization, a successor protocol, and recorded geometry and
 all-board safe-off checks.
 
-## Build with ordinary materials
+## Optional floor/base alternative — not current
 
 - One rigid, nonconductive base about 600 × 600 mm: foamboard, corrugated
   polypropylene, acrylic, or dry wood. Avoid a metal base or metal fasteners
@@ -148,7 +220,7 @@ and analysis rules unless a separately reviewed protocol version changes them.
 This is a mechanical fixture for Boards A, B and C, which are the only boards
 currently identified and authorized for physical operation. Additional boards
 remain outside the current rig and physical scope until positively identified,
-authorized and included in a successor plan. The 300 mm spacing is a
+authorized and included in a successor plan. Any nominal spacing is a
 repeatability choice, not an RF calibration distance. Results remain
 comparative receiver/source
 observations under this room layout, not calibrated field strength, EIRP,

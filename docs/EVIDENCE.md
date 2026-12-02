@@ -10,6 +10,22 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
+## ESP8266 ceiling-line position map — identity/off PASS; crossover geometry incomplete — 2026-12-02
+
+The operator reconnected the mounted boards from left to right. Live firmware
+profiles identify **L=A** (RAWBURST 0.1.3), **M=B** (TX 0.1.18), and **R=C**
+(RAWBURST 0.1.5). All three passed fresh status/off checks at
+[`replug-preflight-20261202T203938Z`](../evidence/physical/esp8266-ceiling-line-20261202/replug-preflight-20261202T203938Z/collection.json),
+SHA-256 `7BC957EAC081C764CE122C569FB4991D45B9CE3CFC18D2993A4EF0EDB530FAA6`.
+No capture, flash write, source start, or RF stimulus occurred. The position
+and setup limits are recorded in the
+[position map](../evidence/physical/esp8266-ceiling-line-20261202/position-map-20261202T2039Z.json)
+and [rig note](../research/esp8266-crossover-rig-20261202.md). The 48-bank
+receiver-by-position crossover remains **NOT-RUN** until antenna-reference
+geometry and the station environment are recorded. The current Windows CH340
+hardware IDs include USB `LOCATION` but no `SERIAL`; their hashes identify host
+paths, not boards. COM28 is still unmatched and was not opened.
+
 ## RAWBURST 0.1.9 target serializer canary — build PASS / first physical attempt FAIL, restored; corrected retry NOT-RUN — 2026-12-02
 
 The isolated

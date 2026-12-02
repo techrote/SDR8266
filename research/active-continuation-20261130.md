@@ -1,6 +1,73 @@
-# Active continuation — SDR8266 — updated 2026-12-02 19:46 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 20:40 UTC
 
-## Current checkpoint — 2026-12-02 19:46 UTC
+## Current checkpoint — 2026-12-02 20:40 UTC
+
+### Objective and next experiments
+
+Continue experimental ESP8266 receiver/acquisition work. The highest-value
+physical experiment remains the existing 48-bank A/C receiver-by-position
+crossover, which separates the earlier A-versus-C source-association split
+from receiver identity versus receiver station. The user has now mapped the
+ceiling positions by reconnecting the mounted boards in order: **L=A, M=B,
+R=C**. Board B is at the middle source station; L/R are the two receiver
+stations. The crossover is still **NOT-RUN** because the 31 cm measurement is
+PCB-center to PCB-center and antenna-reference distance, yaw, rail clearance,
+cable paths and fixation remain unrecorded. Do not infer antenna geometry from
+the PCB centers.
+
+In parallel, an isolated RAWBURST 0.1.9 post-radio-off snapshot diagnostic has
+passed local parser tests (14), target build and linked SRAM-map qualification.
+Image SHA-256 is
+`C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`;
+image size is 288,288 bytes and RAM use is 47,336 bytes. A specialist is
+implementing a fail-closed one-shot runner and recovery tests. The target has
+not been flashed or run. After exact-head qualification, the planned first
+physical check is one no-external-source 1,024-word capture on A to exercise a
+nonempty tail check; it will report acquisition integrity separately from
+snapshot agreement at the observed read points. It will not assign sample
+semantics or exclude transient changes that revert.
+
+### Devices and last verified state
+
+The user reconnected the boards one at a time from left to right. Fresh
+firmware-profile queries and the 20:39:39 UTC status/off collection identify:
+
+| Position | Alias | Port | Profile | Last status |
+|---|---|---|---|---|
+| L | A | COM21 | RAWBURST 0.1.3, 80 MHz, host 115200 | centered/radio-off |
+| M | B | COM12 | TX 0.1.18, host 115200 | stopped/radio-off |
+| R | C | COM24 | RAWBURST 0.1.5, 160 MHz, host 460800 | centered/radio-off |
+
+The [fresh preflight](../evidence/physical/esp8266-ceiling-line-20261202/replug-preflight-20261202T203938Z/collection.json)
+passed all three profile and safe-off checks. It performed no capture, flash
+write or source start. COM28 remained unmatched and unopened; COM16/COM27 were
+not opened. A useful identity caveat was observed: the Windows CH340 hardware
+IDs include a `LOCATION` field but no `SERIAL` field, so their hashes identify
+USB paths, not ESP8266 boards. COM12 reports Board B firmware while its path
+hash matches an older C receipt. Use ordered physical connection plus live
+firmware profile to assign L/M/R; do not infer board ownership from COM or USB
+path hash alone.
+
+### Current setup and next action
+
+Operator report: three boards taped to an artexed gypsum ceiling, 31 cm
+PCB-center spacing, all faces down; a steel-tube rail is 20 cm below the row.
+The close parallel power lead carrying roughly a couple of amps remains
+uncharacterized. The [position map](../evidence/physical/esp8266-ceiling-line-20261202/position-map-20261202T2039Z.json)
+and [rig note](esp8266-crossover-rig-20261202.md) preserve the limits. Before
+freezing the crossover, obtain antenna-point distances (or explicitly retain
+PCB-center distances with antenna offsets unknown), common yaw/antenna-axis
+orientation, actual rail clearance, cable/power-lead routes, and repeatable
+fixation. Keep P1/P2 as station bundles; no RF calibration is implied.
+
+The previous no-RF serializer canary failed before CANARY/capture, was restored
+exactly, and all three radios were off afterward. Its corrected serial-open
+path and the TX021 exact-plan hash exception are pushed at `9a3770a`; all
+triggered exact-head push/PR workflows now pass. No S3 or Pico work is part of
+this continuation. Preserve untracked `evidence/physical/tmpe80tztu4/`; do not
+stage it. Current uncommitted snapshot files remain under review.
+
+## Superseded checkpoint — 2026-12-02 19:46 UTC
 
 ### Objective and next experiment
 
