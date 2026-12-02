@@ -13,6 +13,28 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
+## Board B ARM serial diagnostic — first attempt **FAIL before ARM / restored** — 2026-12-02
+
+The first one-event diagnostic did not capture a complete TX 0.1.24 safe-off
+INFO response: 21 startup bytes, 354 bytes ending in a complete `TX_BOOT` line,
+and a 44-byte partial startup HELLO were recorded with one-byte reads before
+the 2 s deadline. Only `INFO + LF` was written; ARM intent/count and START
+count were zero. The complete-run analyzer correctly failed the procedure; its
+missing no-START gate is not evidence of a START write. The original run and
+analysis remain unchanged; the
+[supplemental context receipt](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/attempt-context.json)
+hash-binds the exact run, analysis and restoration. Exact TX 0.1.18 readback
+and fresh A/B/C radio-off postflight passed. See the
+[dated report](../research/raw32-tx-arm-probe-20261202.md).
+
+The opt-in chunked serial reader, raw capture metadata, suffix-preserving
+pushback and ARM queue-guard receipt binding are under implementation. Focused
+software tests currently pass; full local suite and hosted exact-head
+qualification remain pending. A new physical run requires a post-CI identity /
+radio-off preflight and a separate immutable plan. The successor permits one
+ARM, forbids START, and tests host-visible protocol behavior only; it does not
+measure RF output or establish zero RF during ARM.
+
 ## BANK32 source-off row spectrum and q-transfer preflight — **PLAN FROZEN / NOT-RUN** — 2026-12-02
 
 Commit `1ef9db5` adds a descriptive analyzer that integrity-validates a BANK32

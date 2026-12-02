@@ -1,0 +1,109 @@
+{
+  "capture_started": false,
+  "claim_class": "PHYSICAL-STATUS-ONLY",
+  "created_utc": "2026-12-02T04:07:46.703991+00:00",
+  "device_alias": "Board C",
+  "firmware": {
+    "bss_end": "0x3fff3348",
+    "capture_storage": "0x3ffe8000",
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 160,
+    "data_start": "0x3ffe8000",
+    "encoding": "CAP20-LSB20-S10",
+    "firmware": "sdr8266-rawburst",
+    "flash_bytes": 4194304,
+    "heap_free": 34632,
+    "map_safe": true,
+    "max_samples": 2048,
+    "radio": "off",
+    "rx_pll_center_restore_issued": false,
+    "rx_pll_offset_readback_available": false,
+    "rx_pll_offset_unit_hz_nominal": 976.5625,
+    "rx_pll_offset_units": 0,
+    "saved_words": "0x3fff0a04",
+    "serial_baud": 460800,
+    "serial_format": "8N1",
+    "version": "0.1.5"
+  },
+  "host_serial": {
+    "baud": 460800,
+    "format": "8N1"
+  },
+  "mission": "SDR8266-RX-001",
+  "port": "COM12",
+  "preflight_safe_off": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "PASS",
+        "status": {
+          "centered": true,
+          "firmware": {
+            "bss_end": "0x3fff3348",
+            "capture_storage": "0x3ffe8000",
+            "channel": 0,
+            "chip": "ESP8266EX",
+            "cpu_mhz": 160,
+            "data_start": "0x3ffe8000",
+            "encoding": "CAP20-LSB20-S10",
+            "firmware": "sdr8266-rawburst",
+            "flash_bytes": 4194304,
+            "heap_free": 34632,
+            "map_safe": true,
+            "max_samples": 2048,
+            "radio": "off",
+            "rx_pll_center_restore_issued": false,
+            "rx_pll_offset_readback_available": false,
+            "rx_pll_offset_unit_hz_nominal": 976.5625,
+            "rx_pll_offset_units": 0,
+            "saved_words": "0x3fff0a04",
+            "serial_baud": 460800,
+            "serial_format": "8N1",
+            "version": "0.1.5"
+          },
+          "off_ack": "OFF ok",
+          "radio_off_verified": true
+        }
+      }
+    ],
+    "device_alias": "Board C",
+    "port": "COM12",
+    "radio_off_verified": true,
+    "result": "PASS",
+    "status": {
+      "centered": true,
+      "firmware": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true
+    },
+    "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  },
+  "radio_off_verified_at_collection_end": true,
+  "result": "PASS",
+  "rf_stimulus_used": false,
+  "scope": "Status-only INFO identity, linked memory-map gate and radio-off state.",
+  "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+}

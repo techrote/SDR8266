@@ -8,7 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.serial_byte_capture import capture_serial_line  # noqa: E402
+from sdr8266.serial_byte_capture import (  # noqa: E402
+    BufferedSerialReader,
+    capture_serial_line,
+)
 
 
 class FakeClock:
@@ -62,6 +65,29 @@ class BurstSerial(ScriptedSerial):
         payload, delay_ns = self.steps.pop(0)
         self.clock.advance(delay_ns or 0)
         return payload
+
+
+class AvailableSerial:
+    def __init__(self, payload: bytes, timeout: float | None = 0.25) -> None:
+        self.payload = bytearray(payload)
+        self.timeout = timeout
+        self.read_sizes: list[int] = []
+
+    @property
+    def in_waiting(self) -> int:
+        return len(self.payload)
+
+    def read(self, size: int) -> bytes:
+        self.read_sizes.append(size)
+        result = bytes(self.payload[:size])
+        del self.payload[:size]
+        return result
+
+
+class ErrorAvailableSerial(AvailableSerial):
+    def read(self, size: int) -> bytes:
+        self.read_sizes.append(size)
+        raise OSError("synthetic available-read error")
 
 
 def _steps(data: bytes, delay_ns: int = 10_000) -> list[tuple[bytes, int | None]]:
@@ -186,6 +212,81 @@ class SerialByteCaptureTests(unittest.TestCase):
         self.assertEqual(result.trailing_bytes, b"NEXT")
         self.assertEqual(result.terminator, "CRLF")
         self.assertEqual(result.completion_reason, "terminator")
+
+    def test_available_bytes_are_read_as_one_bounded_chunk(self) -> None:
+        clock = FakeClock()
+        ser = AvailableSerial(b"ACK\r\nNEXT\n")
+
+        result = capture_serial_line(
+            ser, timeout_s=1.0, max_bytes=64, read_available=True,
+            monotonic_ns=clock)
+
+        self.assertEqual(result.data, b"ACK\r\n")
+        self.assertEqual(result.trailing_bytes, b"NEXT\n")
+        self.assertEqual(ser.read_sizes, [10])
+        self.assertEqual(result.chunks[0].requested_bytes, 10)
+        self.assertEqual(result.chunks[0].data, b"ACK\r\nNEXT\n")
+        self.assertEqual(result.chunks[0].read_source, "serial")
+        self.assertEqual(ser.timeout, 0.25)
+
+    def test_available_mode_falls_back_to_timed_single_byte_read(self) -> None:
+        clock = FakeClock()
+        ser = AvailableSerial(b"")
+        result = capture_serial_line(
+            ser, timeout_s=0.1, read_available=True, monotonic_ns=clock)
+        self.assertEqual(ser.read_sizes, [1])
+        self.assertTrue(result.empty_read_observed)
+        self.assertEqual(ser.timeout, 0.25)
+
+    def test_available_mode_partial_timeout_restores_port_timeout(self) -> None:
+        clock = FakeClock()
+        ser = AvailableSerial(b"partial")
+        result = capture_serial_line(
+            ser, timeout_s=0.1, max_bytes=32, read_available=True,
+            monotonic_ns=clock)
+        self.assertEqual(result.data, b"partial")
+        self.assertEqual(result.completion_reason, "empty-read")
+        self.assertEqual(ser.timeout, 0.25)
+
+    def test_available_mode_read_exception_restores_port_timeout(self) -> None:
+        ser = ErrorAvailableSerial(b"")
+        with self.assertRaisesRegex(OSError, "synthetic available-read error"):
+            capture_serial_line(ser, timeout_s=0.1, read_available=True)
+        self.assertEqual(ser.timeout, 0.25)
+
+    def test_available_read_request_is_capped_by_capture_limit(self) -> None:
+        ser = AvailableSerial(b"abcdef\n")
+        result = capture_serial_line(
+            ser, timeout_s=0.1, max_bytes=4, read_available=True)
+        self.assertEqual(ser.read_sizes, [4])
+        self.assertEqual(result.data, b"abcd")
+        self.assertEqual(result.completion_reason, "max-bytes")
+        self.assertEqual(ser.payload, bytearray(b"ef\n"))
+
+    def test_buffered_reader_preserves_suffix_for_the_next_line(self) -> None:
+        clock = FakeClock()
+        underlying = AvailableSerial(b"ACK\r\nNEXT\n")
+        reader = BufferedSerialReader(underlying)
+
+        first = capture_serial_line(
+            reader, timeout_s=1.0, max_bytes=64, read_available=True,
+            monotonic_ns=clock)
+        reader.unread(first.trailing_bytes)
+        second = capture_serial_line(
+            reader, timeout_s=1.0, max_bytes=64, read_available=True,
+            monotonic_ns=clock)
+
+        self.assertEqual(first.data, b"ACK\r\n")
+        self.assertEqual(first.trailing_bytes, b"NEXT\n")
+        self.assertEqual(second.data, b"NEXT\n")
+        self.assertEqual(second.terminator, "LF")
+        self.assertEqual(second.chunks[0].read_source, "replay-buffer")
+        self.assertEqual(underlying.payload, bytearray())
+
+    def test_buffered_reader_enforces_pushback_limit(self) -> None:
+        reader = BufferedSerialReader(AvailableSerial(b""), max_buffered_bytes=2)
+        with self.assertRaisesRegex(ValueError, "pushback exceeds"):
+            reader.unread(b"123")
 
     def test_invalid_bounds_are_rejected(self) -> None:
         clock = FakeClock()

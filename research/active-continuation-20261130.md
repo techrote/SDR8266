@@ -1,5 +1,54 @@
 # Active continuation — SDR8266 — updated 2026-12-02 after q-transfer run
 
+## CURRENT BATCH — Board B one-event ARM serial diagnostic — implementation in progress
+
+This section is authoritative for the next action and supersedes the older
+“next” queues below; dated experiment records remain unchanged. The sparse
+BANK32 q-transfer run stopped at its first failure and was restored. Do not
+retry it or replace a cell. The new bounded question is whether the malformed
+`TX_ARMED ... center_mhz=24` seen there is caused by host byte-at-a-time
+capture/line framing or is still present in a fresh Board B acknowledgment.
+This is a one-event protocol diagnostic, not a source-reliability test.
+
+The first separate diagnostic attempt used Board B / TX 0.1.24, but stopped
+before ARM because it did not capture a complete safe-off `INFO`. The raw run
+recorded a 21-byte unterminated boot capture, then 354 bytes in the first
+response line and a 44-byte partial startup HELLO before the 2 s total
+deadline. The 354-byte line contained startup output and `TX_BOOT`; the runner
+requires a complete `type=info` response and correctly did not treat HELLO as
+status. Its only normal command write was `INFO\n`; ARM intent/count and START
+count were zero. Preserve the original FAIL analysis and receipts. The exact
+TX 0.1.18 image was restored and read back, and the A/B/C postflight passed.
+See the [attempt run](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/run.json),
+[original analysis](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/analysis.json),
+and [restoration](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/restoration.json).
+
+Uncommitted implementation adds bounded `in_waiting` chunk reads with exact
+raw-byte capture, source-tagged replay pushback, preserved line suffixes, and
+serial-queue checks. Analyzer fixes now isolate the first nonempty read after
+the historical partial ARM prefix and prevent later empty reads from being
+interpreted as prefix-to-remainder delay; ARM guard receipts are cross-bound
+and their pass bit and time order are verified. Focused tests currently pass
+17/17 (`test_serial_byte_capture.py`) and 39/39
+(`test_raw32_tx_arm_probe.py`). Full-suite, compile and exact-head hosted CI
+qualification remain required.
+
+The 04:07:51 UTC read-only preflight positively matched Board A/COM21 RAWBURST
+0.1.3 at 80 MHz/115200, Board B/COM24 TX 0.1.18 stopped/centered, and Board
+C/COM12 RAWBURST 0.1.5 at 160 MHz/460800. All three were radio-off; COM28 was
+unmatched and unopened, and COM16/COM27 were left outside scope. The exact
+receipt is [preflight collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T040742Z/collection.json).
+This preflight predates the final code push; obtain a new identity/off
+preflight after hosted CI, then freeze a new immutable plan and run directory.
+
+After qualification: capture startup and command responses in bounded chunks;
+require a complete safe-off INFO before the sole ARM; send no START; promptly
+ESTOP and verify fresh INFO; restore and read back TX 0.1.18; then verify A/B/C
+radio-off. A passing ARM acknowledgment will establish host-visible command
+behavior only. ARM is not a verified zero-RF state, and no RF output or sample
+clock calibration is part of this diagnostic. The Pico cable is free; hybrid
+work is optional, read-only discovery only, and not a delivery gate.
+
 ## Current state — sparse BANK32 q transfer — **INCOMPLETE / restored**
 
 The question is whether the existing TX021 `q=0.16` classifier transfers from

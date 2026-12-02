@@ -25,12 +25,14 @@ from sdr8266.raw32_tx_arm_probe import (  # noqa: E402
     tx_info_safe_off,
 )
 from sdr8266.serial_byte_capture import (  # noqa: E402
+    BufferedSerialReader,
     SerialLineCapture,
     SerialReadChunk,
     capture_serial_line,
 )
 from sdr8266.raw32_tx_arm_probe import procedure_manifest  # noqa: E402
 from analyze_raw32_tx_arm_probe import (  # noqa: E402
+    _arm_pre_write_guard_matches,
     _arm_response_timing,
     _capture_from_receipt,
     _capture_order_ok,
@@ -58,13 +60,24 @@ class BytesSerial:
         return result
 
 
+class AvailableBytesSerial(BytesSerial):
+    @property
+    def in_waiting(self) -> int:
+        return len(self.payload)
+
+
 class ProbeSerial:
-    def __init__(self, *, fail_arm_read: bool = False) -> None:
+    def __init__(self, *, fail_arm_read: bool = False,
+                 startup_bytes: bytes = b"") -> None:
         self.timeout: float | None = 0.25
-        self.incoming = bytearray()
+        self.incoming = bytearray(startup_bytes)
         self.writes: list[bytes] = []
         self.fail_arm_read = fail_arm_read
         self.fail_next_read = False
+
+    @property
+    def in_waiting(self) -> int:
+        return len(self.incoming)
 
     def __enter__(self):
         return self
@@ -115,6 +128,41 @@ class ProbeSerial:
             raise OSError("synthetic byte-read failure after ARM")
         result = bytes(self.incoming[:size])
         del self.incoming[:size]
+        return result
+
+
+class TrailingInfoProbeSerial(ProbeSerial):
+    def write(self, command: bytes) -> int:
+        written = super().write(command)
+        if command == b"INFO\n":
+            self.incoming.extend(b"UNEXPECTED\n")
+        return written
+
+
+class DriverQueuedTrailingInfoProbeSerial(ProbeSerial):
+    def __init__(self) -> None:
+        super().__init__()
+        self._visible_info_bytes: int | None = None
+        self._extra_visible = False
+
+    @property
+    def in_waiting(self) -> int:
+        if self._visible_info_bytes is not None and not self._extra_visible:
+            return min(len(self.incoming), self._visible_info_bytes)
+        return len(self.incoming)
+
+    def write(self, command: bytes) -> int:
+        written = super().write(command)
+        if command == b"INFO\n":
+            self._visible_info_bytes = len(ProbeSerial.info_line())
+            self.incoming.extend(b"UNEXPECTED\n")
+        return written
+
+    def read(self, size: int) -> bytes:
+        result = super().read(size)
+        if (self._visible_info_bytes is not None and
+                len(self.incoming) == len(b"UNEXPECTED\n")):
+            self._extra_visible = True
         return result
 
 
@@ -228,6 +276,32 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
         _replay, valid = _capture_from_receipt(receipt)
         self.assertFalse(valid)
 
+    def test_analyzer_accepts_batched_serial_and_replay_buffer_chunks(self) -> None:
+        reader = BufferedSerialReader(AvailableBytesSerial(b"ACK\nNEXT\n"))
+        first = capture_serial_line(reader, timeout_s=0.05, read_available=True)
+        reader.unread(first.trailing_bytes)
+        second = capture_serial_line(reader, timeout_s=0.05, read_available=True)
+        for capture in (first, second):
+            with self.subTest(read_source=capture.chunks[0].read_source):
+                replay, valid = _capture_from_receipt(capture.to_dict())
+                self.assertTrue(valid)
+                self.assertEqual(replay.data, capture.data)
+        self.assertGreater(first.chunks[0].requested_bytes, 1)
+        self.assertEqual(second.chunks[0].read_source, "replay-buffer")
+
+    def test_analyzer_rejects_unbounded_chunk_request_and_missing_source(self) -> None:
+        capture = capture_serial_line(
+            AvailableBytesSerial(b"ACK\n"), timeout_s=0.05,
+            max_bytes=16, read_available=True)
+        oversized = capture.to_dict()
+        oversized["chunks"][0]["requested_bytes"] = 17
+        _replay, valid_oversized = _capture_from_receipt(oversized)
+        self.assertFalse(valid_oversized)
+        missing_source = capture.to_dict()
+        del missing_source["chunks"][0]["read_source"]
+        _replay, valid_missing_source = _capture_from_receipt(missing_source)
+        self.assertFalse(valid_missing_source)
+
     def test_analyzer_ties_capture_to_command_order_and_deadline(self) -> None:
         timeout_s = 0.05
         capture = capture_serial_line(BytesSerial(b"OK\n"), timeout_s=timeout_s)
@@ -247,24 +321,24 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
         capture = capture_serial_line(BytesSerial(b""), timeout_s=0.01)
         timing = _arm_response_timing(
             capture, capture.started_monotonic_ns - 300_000_000)
-        self.assertIsNone(timing["first_byte_observed_after_arm_write_ns"])
+        self.assertIsNone(timing["first_nonempty_chunk_read_completion_after_arm_write_ns"])
         self.assertIsNone(timing["complete_line_after_arm_write_ns"])
-        self.assertFalse(timing["first_byte_observed_elapsed_exceeds_prior_per_read_timeout"])
+        self.assertFalse(timing["first_chunk_completion_elapsed_exceeds_prior_read_timeout"])
 
-    def test_complete_line_latency_uses_first_nonempty_read(self) -> None:
+    def test_complete_line_latency_uses_first_chunk_read_completion(self) -> None:
         capture = capture_serial_line(BytesSerial(b"ACK\n"), timeout_s=0.05)
         timing = _arm_response_timing(
             capture, capture.started_monotonic_ns - 300_000_000)
-        self.assertEqual(timing["first_byte_observed_after_arm_write_ns"],
+        self.assertEqual(timing["first_nonempty_chunk_read_completion_after_arm_write_ns"],
                          capture.chunks[0].complete_monotonic_ns -
                          (capture.started_monotonic_ns - 300_000_000))
         self.assertEqual(timing["complete_line_after_arm_write_ns"],
                          capture.completed_monotonic_ns -
                          (capture.started_monotonic_ns - 300_000_000))
         self.assertGreater(timing["complete_line_after_arm_write_ns"], 250_000_000)
-        self.assertTrue(timing["first_byte_observed_elapsed_exceeds_prior_per_read_timeout"])
+        self.assertTrue(timing["first_chunk_completion_elapsed_exceeds_prior_read_timeout"])
 
-    def test_post_prefix_interbyte_wait_is_the_timeout_mechanism_metric(self) -> None:
+    def test_first_nonempty_read_after_prefix_is_the_timeout_metric(self) -> None:
         prefix = b"TX_ARMED channel=1 center_mhz=24"
         payload = prefix + b"12\n"
         started = 1_000_000_000
@@ -283,9 +357,74 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
             completed_monotonic_ns=chunks[-1].complete_monotonic_ns,
             deadline_monotonic_ns=started + 1_000_000_000, max_bytes=512)
         timing = _arm_response_timing(capture, started - 10_000_000)
-        self.assertEqual(timing["max_read_wait_after_historical_partial_prefix_ns"],
+        self.assertEqual(timing["first_post_prefix_nonempty_serial_read_wait_ns"],
                          300_000_000)
         self.assertTrue(timing["read_wait_after_historical_partial_prefix_exceeds_prior_timeout"])
+
+    def test_historical_prefix_and_remainder_in_one_chunk_has_no_interbyte_wait(self) -> None:
+        payload = b"TX_ARMED channel=1 center_mhz=24" + b"12\n"
+        capture = capture_serial_line(
+            AvailableBytesSerial(payload), timeout_s=0.05,
+            read_available=True)
+        timing = _arm_response_timing(
+            capture, capture.started_monotonic_ns - 10_000_000)
+        self.assertTrue(timing["historical_prefix_observed"])
+        self.assertTrue(timing["historical_prefix_and_remainder_shared_serial_chunk"])
+        self.assertIsNone(timing["first_post_prefix_nonempty_serial_read_wait_ns"])
+        self.assertEqual(
+            timing["historical_prefix_timing_status"],
+            "PREFIX_AND_REMAINDER_SHARED_SERIAL_CHUNK; later reads do not measure inter-byte wait")
+
+    def test_later_empty_timeout_cannot_masquerade_as_shared_chunk_interbyte_wait(self) -> None:
+        prefix = b"TX_ARMED channel=1 center_mhz=24"
+        first = SerialReadChunk(
+            data=prefix + b"12", requested_bytes=len(prefix) + 2,
+            timeout_s_applied=0.25, start_monotonic_ns=1_000_000_000,
+            complete_monotonic_ns=1_001_000_000)
+        empty = SerialReadChunk(
+            data=b"", requested_bytes=1, timeout_s_applied=0.25,
+            start_monotonic_ns=1_002_000_000,
+            complete_monotonic_ns=1_302_000_000)
+        capture = SerialLineCapture(
+            data=prefix + b"12", trailing_bytes=b"", chunks=(first, empty),
+            terminator=None, completion_reason="empty-read", empty_read_observed=True,
+            empty_read_monotonic_ns=empty.complete_monotonic_ns,
+            started_monotonic_ns=first.start_monotonic_ns,
+            completed_monotonic_ns=empty.complete_monotonic_ns,
+            deadline_monotonic_ns=1_500_000_000, max_bytes=512)
+        timing = _arm_response_timing(capture, first.start_monotonic_ns - 10_000_000)
+        self.assertTrue(timing["historical_prefix_and_remainder_shared_serial_chunk"])
+        self.assertTrue(timing["first_post_prefix_serial_read_was_empty"])
+        self.assertEqual(timing["first_post_prefix_serial_read_wait_ns"], 300_000_000)
+        self.assertIsNone(timing["first_post_prefix_nonempty_serial_read_wait_ns"])
+        self.assertFalse(
+            timing["read_wait_after_historical_partial_prefix_exceeds_prior_timeout"])
+
+    def test_empty_serial_read_after_historical_prefix_is_reported(self) -> None:
+        prefix = b"TX_ARMED channel=1 center_mhz=24"
+        first = SerialReadChunk(
+            data=prefix, requested_bytes=len(prefix), timeout_s_applied=0.25,
+            start_monotonic_ns=1_000_000_000,
+            complete_monotonic_ns=1_001_000_000)
+        empty = SerialReadChunk(
+            data=b"", requested_bytes=1, timeout_s_applied=0.25,
+            start_monotonic_ns=1_002_000_000,
+            complete_monotonic_ns=1_302_000_000)
+        capture = SerialLineCapture(
+            data=prefix, trailing_bytes=b"", chunks=(first, empty), terminator=None,
+            completion_reason="empty-read", empty_read_observed=True,
+            empty_read_monotonic_ns=empty.complete_monotonic_ns,
+            started_monotonic_ns=first.start_monotonic_ns,
+            completed_monotonic_ns=empty.complete_monotonic_ns,
+            deadline_monotonic_ns=1_500_000_000, max_bytes=512)
+        timing = _arm_response_timing(capture, first.start_monotonic_ns - 10_000_000)
+        self.assertTrue(timing["post_prefix_serial_read_observed"])
+        self.assertTrue(timing["post_prefix_empty_serial_read_observed"])
+        self.assertEqual(timing["first_post_prefix_serial_read_wait_ns"],
+                         300_000_000)
+        self.assertEqual(
+            timing["historical_prefix_timing_status"],
+            "EMPTY_POST_PREFIX_SERIAL_READ_OBSERVED")
 
     def test_helper_estop_receipt_replays_and_enforces_write_cap(self) -> None:
         stop_line = (
@@ -433,8 +572,31 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
             "write_result": "PASS",
             "write_start_monotonic_ns": 10,
             "write_complete_monotonic_ns": 20,
+            "pre_write_guard_passed": True,
+            "pre_write_guard": {
+                "pushback_bytes": 0,
+                "serial_driver_bytes_waiting": 0,
+                "total_observed_bytes_waiting": 0,
+                "observed_monotonic_ns": 9,
+                "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+            },
         }
         self.assertTrue(_command_write_ok(entry, expected))
+        protocol = {"pre_arm_buffer_state_immediately_before_write":
+                    dict(entry["pre_write_guard"])}
+        self.assertTrue(_arm_pre_write_guard_matches(protocol, entry))
+        mismatched_protocol = {"pre_arm_buffer_state_immediately_before_write": {
+            **entry["pre_write_guard"], "observed_monotonic_ns": 8}}
+        self.assertFalse(_arm_pre_write_guard_matches(mismatched_protocol, entry))
+        entry["pre_write_guard_passed"] = False
+        self.assertFalse(_command_write_ok(entry, expected))
+        entry["pre_write_guard_passed"] = True
+        entry["pre_write_guard"]["observed_monotonic_ns"] = 21
+        self.assertFalse(_command_write_ok(entry, expected))
+        self.assertFalse(_arm_pre_write_guard_matches(
+            {"pre_arm_buffer_state_immediately_before_write":
+             dict(entry["pre_write_guard"])}, entry))
+        entry["pre_write_guard"]["observed_monotonic_ns"] = 9
         entry["bytes_written"] = len(expected) - 1
         self.assertFalse(_command_write_ok(entry, expected))
 
@@ -453,6 +615,55 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
         self.assertEqual(result["stop_result"], "PASS")
         self.assertTrue(result["post_stop_safe_off"])
 
+    def test_chunked_boot_noise_and_hello_are_preserved_before_info(self) -> None:
+        hello = b'{"type":"hello","firmware":"sdr8266-tx-fixed-2412"}\n'
+        serial_port = ProbeSerial(startup_bytes=b"BOOT radio=off\n" + hello)
+        with (patch.object(serialbench, "validate_candidate_fingerprint"),
+              patch.object(rawburst_capture, "_connect", return_value=serial_port),
+              patch("run_raw32_tx_arm_probe.time.sleep")):
+            result = _capture_protocol("COM24", "fingerprint")
+        self.assertEqual(result["pre_arm_info"]["result"], "PASS")
+        self.assertEqual(len(result["pre_arm_info"]["lines"]), 2)
+        self.assertEqual(
+            result["pre_arm_info"]["lines"][0]["chunks"][0]["read_source"],
+            "replay-buffer")
+        self.assertEqual(result["pre_arm_info"]["info"]["type"], "info")
+        self.assertEqual(
+            result["pre_arm_buffer_state_after_info"]["total_observed_bytes_waiting"], 0)
+        self.assertEqual(serial_port.writes.count(ARM_COMMAND), 1)
+        self.assertNotIn(FORBIDDEN_START_COMMAND, serial_port.writes)
+
+    def test_incomplete_safe_off_info_never_sends_arm(self) -> None:
+        serial_port = ProbeSerial()
+        with (patch.object(serialbench, "validate_candidate_fingerprint"),
+              patch.object(rawburst_capture, "_connect", return_value=serial_port),
+              patch("run_raw32_tx_arm_probe.time.sleep"),
+              patch("run_raw32_tx_arm_probe.method.tx_info_safe_off", return_value=False)):
+            with self.assertRaisesRegex(RuntimeError, "complete safe-off INFO"):
+                _capture_protocol("COM24", "fingerprint")
+        self.assertNotIn(ARM_COMMAND, serial_port.writes)
+        self.assertNotIn(FORBIDDEN_START_COMMAND, serial_port.writes)
+
+    def test_buffered_unexpected_bytes_after_info_never_send_arm(self) -> None:
+        serial_port = TrailingInfoProbeSerial()
+        with (patch.object(serialbench, "validate_candidate_fingerprint"),
+              patch.object(rawburst_capture, "_connect", return_value=serial_port),
+              patch("run_raw32_tx_arm_probe.time.sleep")):
+            with self.assertRaisesRegex(RuntimeError, "buffered after safe-off INFO"):
+                _capture_protocol("COM24", "fingerprint")
+        self.assertNotIn(ARM_COMMAND, serial_port.writes)
+        self.assertNotIn(FORBIDDEN_START_COMMAND, serial_port.writes)
+
+    def test_driver_queue_after_info_terminator_never_sends_arm(self) -> None:
+        serial_port = DriverQueuedTrailingInfoProbeSerial()
+        with (patch.object(serialbench, "validate_candidate_fingerprint"),
+              patch.object(rawburst_capture, "_connect", return_value=serial_port),
+              patch("run_raw32_tx_arm_probe.time.sleep")):
+            with self.assertRaisesRegex(RuntimeError, "bytes remained buffered"):
+                _capture_protocol("COM24", "fingerprint")
+        self.assertNotIn(ARM_COMMAND, serial_port.writes)
+        self.assertNotIn(FORBIDDEN_START_COMMAND, serial_port.writes)
+
     def test_probe_estops_after_arm_read_exception_without_retrying_arm(self) -> None:
         serial_port = ProbeSerial(fail_arm_read=True)
         with (patch.object(serialbench, "validate_candidate_fingerprint"),
@@ -469,7 +680,7 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
         serial_port = ProbeSerial()
 
         def fail_before_arm(protocol):
-            if protocol.get("arm_command_count") == 1:
+            if protocol.get("arm_command_intent_count") == 1:
                 raise OSError("synthetic checkpoint failure")
 
         with (patch.object(serialbench, "validate_candidate_fingerprint"),
@@ -479,6 +690,36 @@ class Raw32TxArmProbeProtocolTests(unittest.TestCase):
                 _capture_protocol("COM24", "fingerprint", checkpoint=fail_before_arm)
         self.assertNotIn(ARM_COMMAND, serial_port.writes)
         self.assertNotIn(FORBIDDEN_START_COMMAND, serial_port.writes)
+
+    def test_driver_queue_after_arm_intent_checkpoint_blocks_uart_write(self) -> None:
+        serial_port = ProbeSerial()
+        injected = False
+
+        def enqueue_after_arm_intent(protocol):
+            nonlocal injected
+            writes = protocol.get("command_writes", [])
+            if (not injected and writes and
+                    writes[-1].get("command_ascii") == ARM_COMMAND.decode("ascii") and
+                    writes[-1].get("write_result") == "IN-PROGRESS"):
+                serial_port.incoming.extend(b"LATE\n")
+                injected = True
+
+        with (patch.object(serialbench, "validate_candidate_fingerprint"),
+              patch.object(rawburst_capture, "_connect", return_value=serial_port),
+              patch("run_raw32_tx_arm_probe.time.sleep")):
+            result = _capture_protocol(
+                "COM24", "fingerprint", checkpoint=enqueue_after_arm_intent)
+        self.assertTrue(injected)
+        self.assertNotIn(ARM_COMMAND, serial_port.writes)
+        self.assertNotIn(FORBIDDEN_START_COMMAND, serial_port.writes)
+        self.assertEqual(result["arm_command_intent_count"], 1)
+        self.assertEqual(result["arm_command_count"], 0)
+        self.assertFalse(result["arm_attempted"])
+        self.assertTrue(result["arm_blocked_before_write"])
+        self.assertGreater(
+            result["pre_arm_buffer_state_immediately_before_write"][
+                "serial_driver_bytes_waiting"], 0)
+        self.assertEqual(result["normal_estop_command_count"], 1)
 
     def test_complete_wrong_prefix_is_not_an_arm_ack(self) -> None:
         result = classify_arm_capture(_capture(b"TX_STOPPED radio=off\n"))

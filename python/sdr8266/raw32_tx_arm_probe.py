@@ -104,13 +104,39 @@ def procedure_manifest() -> dict[str, Any]:
         "serial_connect_timeout_s": SERIAL_CONNECT_TIMEOUT_S,
         "prior_host_read_timeout_s": PRIOR_HOST_READ_TIMEOUT_S,
         "prior_host_timeout_scope": (
-            "per readline call; the previous prefix reader had a longer outer deadline "
+            "per read call; the previous prefix reader had a longer outer deadline "
             "but returned as soon as a partial line matched its prefix"),
+        "serial_read_mode": (
+            "read currently available bytes as bounded chunks using in_waiting; "
+            "fall back to read(1) when no bytes are queued; preserve line suffixes"),
+        "serial_timing_basis": (
+            "host read-call start/completion brackets; a chunk can contain multiple "
+            "bytes and does not provide individual byte arrival timestamps; completion "
+            "of the first nonempty chunk is only an upper bound on host observation"),
+        "historical_prefix_timing_interpretation": (
+            "Report the first serial read after the historical prefix and the first "
+            "nonempty serial read separately. Only the duration of that first nonempty "
+            "read can exceed the prior per-read timeout. If prefix and remainder share "
+            "a chunk, later reads are not evidence of their inter-byte delay"),
         "historical_partial_arm_prefix_hex": HISTORICAL_PARTIAL_ARM_PREFIX.hex().upper(),
         "pre_arm_info_command_ascii": "INFO\n",
         "pre_arm_info_command_max_count": 1,
+        "pre_arm_info_trailing_bytes": (
+            "must be drained; both pushback bytes and current serial-driver queued bytes "
+            "must be zero after INFO and at the instantaneous pre-write check"),
         "arm_command_ascii": ARM_COMMAND.decode("ascii"),
+        "arm_command_intent_max_count": 1,
         "arm_command_max_count": 1,
+        "pre_arm_queue_check_scope": (
+            "instantaneous check after the durable command-write intent checkpoint and "
+            "immediately before the UART write; "
+            "does not cover bytes arriving after the check"),
+        "arm_command_count_semantics": (
+            "UART write attempts only; durable intent is recorded separately, and full "
+            "transmission requires the bytes_written field to equal bytes_requested"),
+        "arm_write_interruption_semantics": (
+            "if the process or USB link fails around ser.write before the completed write "
+            "receipt is persisted, delivery is ambiguous; restore and reverify before any retry"),
         "arm_response_timeout_s": ARM_RESPONSE_TIMEOUT_S,
         "arm_capture_port_timeout_s": ARM_CAPTURE_PORT_TIMEOUT_S,
         "arm_response_max_bytes": ARM_RESPONSE_MAX_BYTES,
@@ -128,6 +154,9 @@ def procedure_manifest() -> dict[str, Any]:
         "stop_response_max_bytes": STOP_RESPONSE_MAX_BYTES,
         "post_stop_info_command_ascii": "INFO\n",
         "post_stop_info_command_max_count": 1,
+        "post_stop_info_trailing_bytes": (
+            "must be drained; both pushback bytes and current serial-driver queued bytes "
+            "must be zero at the instantaneous safe-off check"),
         "info_response_timeout_s": INFO_RESPONSE_TIMEOUT_S,
         "info_capture_port_timeout_s": INFO_CAPTURE_PORT_TIMEOUT_S,
         "info_response_max_bytes": INFO_RESPONSE_MAX_BYTES,
@@ -185,6 +214,18 @@ def parse_fields(line: str, prefix: str) -> dict[str, str]:
 
 def classify_arm_capture(capture: SerialLineCapture) -> dict[str, Any]:
     """Classify one exact capture without trimming away line-ending evidence."""
+    if capture.trailing_bytes:
+        return {
+            "classification": "COMPLETE_UNEXPECTED_OR_MALFORMED",
+            "complete_line": capture.complete_line,
+            "terminator": capture.terminator,
+            "completion_reason": capture.completion_reason,
+            "raw_bytes_hex": capture.data.hex().upper(),
+            "raw_bytes_length": len(capture.data),
+            "trailing_bytes_hex": capture.trailing_bytes.hex().upper(),
+            "fields": None,
+            "parse_error": "unexpected bytes followed the first ARM response line",
+        }
     body = _line_bytes(capture)
     if body is None:
         if capture.completion_reason == "max-bytes":
@@ -243,6 +284,8 @@ def classify_arm_capture(capture: SerialLineCapture) -> dict[str, Any]:
 
 
 def stop_capture_passes(capture: SerialLineCapture) -> tuple[bool, dict[str, str] | None, str | None]:
+    if capture.trailing_bytes:
+        return False, None, "unexpected bytes followed the first stop response line"
     body = _line_bytes(capture)
     if body is None:
         return False, None, "stop response has no complete line terminator"

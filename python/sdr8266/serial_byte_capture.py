@@ -15,17 +15,19 @@ from typing import Any, Callable, Literal
 
 Terminator = Literal["CR", "LF", "CRLF"]
 CompletionReason = Literal["terminator", "empty-read", "deadline", "max-bytes"]
+SERIAL_LINE_CAPTURE_SCHEMA = "sdr8266-serial-line-capture/2"
 
 
 @dataclass(frozen=True)
 class SerialReadChunk:
-    """One bounded ``read(1)`` result and its host-side timing bracket."""
+    """One bounded serial read result and its host-side timing bracket."""
 
     data: bytes
     requested_bytes: int
     timeout_s_applied: float
     start_monotonic_ns: int
     complete_monotonic_ns: int
+    read_source: str = "serial"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -34,6 +36,7 @@ class SerialReadChunk:
             "timeout_s_applied": self.timeout_s_applied,
             "start_monotonic_ns": self.start_monotonic_ns,
             "complete_monotonic_ns": self.complete_monotonic_ns,
+            "read_source": self.read_source,
         }
 
 
@@ -60,6 +63,7 @@ class SerialLineCapture:
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-friendly receipt without decoding or losing raw bytes."""
         return {
+            "schema": SERIAL_LINE_CAPTURE_SCHEMA,
             "raw_bytes_hex": self.data.hex().upper(),
             "raw_bytes_length": len(self.data),
             "trailing_bytes_hex": self.trailing_bytes.hex().upper(),
@@ -75,20 +79,89 @@ class SerialLineCapture:
         }
 
 
+class BufferedSerialReader:
+    """A bounded pushback reader for preserving serial bytes past line ends.
+
+    Available hardware bytes are read from the wrapped pySerial port. Bytes
+    returned beyond a line terminator can be pushed back and consumed by the
+    next line capture; those reads are marked ``replay-buffer`` because their
+    timestamps describe host-side replay, not original byte arrival.
+    """
+
+    def __init__(self, serial_port: Any, *, max_buffered_bytes: int = 4096) -> None:
+        if not hasattr(serial_port, "read") or not hasattr(serial_port, "timeout"):
+            raise TypeError("serial_port must expose writable timeout and read(size)")
+        if (not isinstance(max_buffered_bytes, int) or
+                isinstance(max_buffered_bytes, bool) or max_buffered_bytes <= 0):
+            raise ValueError("max_buffered_bytes must be a positive integer")
+        self._serial_port = serial_port
+        self._max_buffered_bytes = max_buffered_bytes
+        self._pending = bytearray()
+        self.last_read_source = "serial"
+
+    @property
+    def timeout(self) -> float | None:
+        return self._serial_port.timeout
+
+    @timeout.setter
+    def timeout(self, value: float | None) -> None:
+        self._serial_port.timeout = value
+
+    @property
+    def in_waiting(self) -> int:
+        return len(self._pending) + self.port_bytes_waiting
+
+    @property
+    def port_bytes_waiting(self) -> int:
+        underlying = getattr(self._serial_port, "in_waiting", 0)
+        if (not isinstance(underlying, int) or isinstance(underlying, bool) or
+                underlying < 0):
+            raise TypeError("serial_port.in_waiting must be a nonnegative integer")
+        return underlying
+
+    @property
+    def buffered_bytes(self) -> int:
+        return len(self._pending)
+
+    def read(self, size: int) -> bytes:
+        if self._pending:
+            if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+                raise ValueError("read size must be a positive integer")
+            count = min(size, len(self._pending))
+            data = bytes(self._pending[:count])
+            del self._pending[:count]
+            self.last_read_source = "replay-buffer"
+            return data
+        self.last_read_source = "serial"
+        return self._serial_port.read(size)
+
+    def unread(self, data: bytes | bytearray | memoryview) -> None:
+        if not isinstance(data, (bytes, bytearray, memoryview)):
+            raise TypeError("unread data must be bytes-like")
+        value = bytes(data)
+        if len(value) + len(self._pending) > self._max_buffered_bytes:
+            raise ValueError("pushback exceeds the configured serial buffer bound")
+        self._pending[:0] = value
+
+
 def capture_serial_line(
     serial_port: Any,
     *,
     timeout_s: float,
     max_bytes: int = 256,
+    read_available: bool = False,
     monotonic_ns: Callable[[], int] = time.monotonic_ns,
 ) -> SerialLineCapture:
     """Read one bounded response, retaining exact bytes and timeout evidence.
 
     The serial object must expose a writable pySerial-style ``timeout`` and a
-    ``read(size)`` method. Reads are one byte at a time so the function cannot
-    consume an unrecorded suffix from the next response. If a nonconforming
-    adapter returns multiple bytes anyway, bytes after the line are returned as
-    ``trailing_bytes`` rather than discarded.
+    ``read(size)`` method. By default reads request one byte, preserving the
+    original byte-step behavior. When ``read_available`` is true and the port
+    exposes ``in_waiting``, currently buffered bytes are requested as one
+    bounded chunk; this avoids a host call per byte while retaining exact bytes
+    and host read brackets. Any suffix after the first terminator is returned
+    as ``trailing_bytes``. A caller that needs the suffix for its next line
+    must buffer it explicitly.
 
     ``timeout_s`` is the total host deadline. Each blocking read temporarily
     uses the smaller of that remaining budget and the port's original timeout.
@@ -104,6 +177,8 @@ def capture_serial_line(
         raise TypeError("monotonic_ns must be callable")
     if not hasattr(serial_port, "timeout") or not hasattr(serial_port, "read"):
         raise TypeError("serial_port must expose writable timeout and read(size)")
+    if not isinstance(read_available, bool):
+        raise TypeError("read_available must be a boolean")
 
     original_timeout = serial_port.timeout
     if original_timeout is not None:
@@ -140,18 +215,27 @@ def capture_serial_line(
             applied_timeout = (remaining_s if original_timeout is None else
                                min(float(original_timeout), remaining_s))
             serial_port.timeout = applied_timeout
+            requested_bytes = 1
+            if read_available and hasattr(serial_port, "in_waiting"):
+                available = serial_port.in_waiting
+                if (not isinstance(available, int) or isinstance(available, bool) or
+                        available < 0):
+                    raise TypeError("serial_port.in_waiting must be a nonnegative integer")
+                if available:
+                    requested_bytes = min(available, max_bytes - len(data))
             read_start_ns = monotonic_ns()
-            raw = serial_port.read(1)
+            raw = serial_port.read(requested_bytes)
             read_complete_ns = monotonic_ns()
             if not isinstance(raw, (bytes, bytearray, memoryview)):
-                raise TypeError("serial_port.read(1) must return bytes")
+                raise TypeError("serial_port.read(size) must return bytes")
             raw = bytes(raw)
             chunks.append(SerialReadChunk(
                 data=raw,
-                requested_bytes=1,
+                requested_bytes=requested_bytes,
                 timeout_s_applied=applied_timeout,
                 start_monotonic_ns=read_start_ns,
                 complete_monotonic_ns=read_complete_ns,
+                read_source=getattr(serial_port, "last_read_source", "serial"),
             ))
             completed_ns = read_complete_ns
 

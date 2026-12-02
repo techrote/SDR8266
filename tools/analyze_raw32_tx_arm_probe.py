@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently replay and disposition one TX ARM byte-probe receipt."""
+"""Independently replay and disposition one TX ARM serial-capture receipt."""
 
 from __future__ import annotations
 
@@ -16,7 +16,11 @@ sys.path.insert(0, str(ROOT / "python"))
 sys.path.insert(1, str(ROOT / "tools"))
 
 from sdr8266 import raw32_tx_arm_probe as method  # noqa: E402
-from sdr8266.serial_byte_capture import SerialLineCapture, SerialReadChunk  # noqa: E402
+from sdr8266.serial_byte_capture import (  # noqa: E402
+    SERIAL_LINE_CAPTURE_SCHEMA,
+    SerialLineCapture,
+    SerialReadChunk,
+)
 from preregister_raw32_tx_arm_probe import RESTORE_PROFILES  # noqa: E402
 from run_raw32_tx_arm_probe import verify_plan  # noqa: E402
 
@@ -46,9 +50,14 @@ def _capture_from_receipt(value: Any, *, timeout_cap_s: float | None = None
                           ) -> tuple[SerialLineCapture, bool]:
     if not isinstance(value, dict):
         raise ValueError("serial capture receipt is not an object")
+    if value.get("schema") != SERIAL_LINE_CAPTURE_SCHEMA:
+        raise ValueError("serial capture receipt has an unsupported schema")
     try:
         data = bytes.fromhex(value.get("raw_bytes_hex", ""))
         trailing = bytes.fromhex(value.get("trailing_bytes_hex", ""))
+        maximum = value.get("max_bytes")
+        maximum_valid = (isinstance(maximum, int) and not isinstance(maximum, bool) and
+                         maximum > 0)
         chunk_values = value.get("chunks", [])
         if not isinstance(chunk_values, list):
             raise TypeError("chunks must be a list")
@@ -57,6 +66,7 @@ def _capture_from_receipt(value: Any, *, timeout_cap_s: float | None = None
         chunk_valid = True
         prior_complete_ns: int | None = None
         empty_chunk_times: list[int] = []
+        observed_chunk_bytes = 0
         for item in chunk_values:
             if not isinstance(item, dict):
                 chunk_valid = False
@@ -66,11 +76,14 @@ def _capture_from_receipt(value: Any, *, timeout_cap_s: float | None = None
             timeout_applied = item.get("timeout_s_applied")
             chunk_start = item.get("start_monotonic_ns")
             chunk_complete = item.get("complete_monotonic_ns")
-            if (not isinstance(requested, int) or isinstance(requested, bool) or requested != 1 or
+            read_source = item.get("read_source")
+            if (not isinstance(requested, int) or isinstance(requested, bool) or requested < 1 or
+                    not maximum_valid or requested > maximum - observed_chunk_bytes or
                     not isinstance(timeout_applied, (int, float)) or
                     isinstance(timeout_applied, bool) or
                     not math.isfinite(float(timeout_applied)) or timeout_applied < 0 or
                     (timeout_cap_s is not None and timeout_applied > timeout_cap_s + 1e-9) or
+                    read_source not in {"serial", "replay-buffer"} or
                     not isinstance(chunk_start, int) or isinstance(chunk_start, bool) or
                     not isinstance(chunk_complete, int) or isinstance(chunk_complete, bool) or
                     chunk_start > chunk_complete or len(chunk_bytes) > requested or
@@ -88,21 +101,21 @@ def _capture_from_receipt(value: Any, *, timeout_cap_s: float | None = None
                 if isinstance(timeout_applied, (int, float)) else 0.0,
                 start_monotonic_ns=chunk_start if isinstance(chunk_start, int) else 0,
                 complete_monotonic_ns=chunk_complete if isinstance(chunk_complete, int) else 0,
+                read_source=read_source if isinstance(read_source, str) else "invalid",
             ))
             chunk_data_parts.append(chunk_bytes)
+            observed_chunk_bytes += len(chunk_bytes)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"serial capture contains invalid hex data: {exc}") from exc
     started = value.get("started_monotonic_ns")
     completed = value.get("completed_monotonic_ns")
     deadline = value.get("deadline_monotonic_ns")
-    maximum = value.get("max_bytes")
     reason = value.get("completion_reason")
     terminator = value.get("terminator")
     empty_observed = value.get("empty_read_observed")
     empty_at = value.get("empty_read_monotonic_ns")
     time_fields_valid = all(isinstance(item, int) and not isinstance(item, bool)
                             for item in (started, completed, deadline))
-    maximum_valid = (isinstance(maximum, int) and not isinstance(maximum, bool) and maximum > 0)
     timing_valid = bool(
         time_fields_valid and started <= completed and started <= deadline and
         (not chunks or (started <= chunks[0].start_monotonic_ns and
@@ -165,13 +178,36 @@ def _command_write_ok(entry: Any, expected: bytes) -> bool:
     start = entry.get("write_start_monotonic_ns")
     complete = entry.get("write_complete_monotonic_ns")
     written = entry.get("bytes_written")
-    return (
+    common_valid = (
         entry.get("command_ascii") == expected.decode("ascii") and
         entry.get("command_hex") == expected.hex().upper() and
         entry.get("bytes_requested") == len(expected) and
         written == len(expected) and entry.get("write_result") == "PASS" and
         isinstance(start, int) and not isinstance(start, bool) and
         isinstance(complete, int) and not isinstance(complete, bool) and start <= complete)
+    if not common_valid:
+        return False
+    if expected == method.ARM_COMMAND:
+        guard = entry.get("pre_write_guard")
+        return (
+            entry.get("pre_write_guard_passed") is True and
+            _buffer_check_passes(guard) and
+            guard.get("observed_monotonic_ns") <= start)
+    return True
+
+
+def _arm_pre_write_guard_matches(protocol: Any, arm_entry: Any) -> bool:
+    if not isinstance(protocol, dict) or not isinstance(arm_entry, dict):
+        return False
+    embedded = arm_entry.get("pre_write_guard")
+    recorded = protocol.get("pre_arm_buffer_state_immediately_before_write")
+    start = arm_entry.get("write_start_monotonic_ns")
+    return (
+        arm_entry.get("pre_write_guard_passed") is True and
+        isinstance(embedded, dict) and embedded == recorded and
+        _buffer_check_passes(embedded) and
+        isinstance(start, int) and not isinstance(start, bool) and
+        embedded.get("observed_monotonic_ns") <= start)
 
 
 def _tx_off_helper_report_passes(value: Any) -> bool:
@@ -307,50 +343,108 @@ def _command_writes_ordered(writes: Any) -> bool:
 def _arm_response_timing(capture: SerialLineCapture,
                          arm_write_complete_ns: Any) -> dict[str, Any]:
     first_data_chunk = next((chunk for chunk in capture.chunks if chunk.data), None)
-    first_byte_ns = (first_data_chunk.complete_monotonic_ns
-                     if first_data_chunk is not None else None)
+    first_chunk_complete_ns = (first_data_chunk.complete_monotonic_ns
+                               if first_data_chunk is not None else None)
     capture_end_latency = (
         capture.completed_monotonic_ns - arm_write_complete_ns
         if isinstance(arm_write_complete_ns, int) and not isinstance(arm_write_complete_ns, bool)
         else None)
-    first_byte_latency = (
-        first_byte_ns - arm_write_complete_ns
-        if isinstance(first_byte_ns, int) and isinstance(arm_write_complete_ns, int) and
+    first_chunk_latency = (
+        first_chunk_complete_ns - arm_write_complete_ns
+        if isinstance(first_chunk_complete_ns, int) and isinstance(arm_write_complete_ns, int) and
         not isinstance(arm_write_complete_ns, bool) else None)
     line_completion_latency = capture_end_latency if capture.complete_line else None
     previous_timeout_ns = int(method.PRIOR_HOST_READ_TIMEOUT_S * 1_000_000_000)
     prefix_waits: list[int] = []
-    historical_prefix_waits: list[int] = []
+    post_prefix_serial_waits: list[int] = []
+    post_prefix_nonempty_serial_waits: list[int] = []
     bytes_seen = bytearray()
+    historical_prefix_observed = False
+    historical_prefix_and_remainder_shared_chunk = False
+    post_prefix_serial_read_observed = False
+    post_prefix_nonempty_serial_read_observed = False
+    post_prefix_empty_serial_read_observed = False
+    first_post_prefix_serial_read_was_empty: bool | None = None
     for chunk in capture.chunks:
         wait_ns = max(0, chunk.complete_monotonic_ns - chunk.start_monotonic_ns)
-        if bytes_seen.startswith(b"TX_ARMED ") and len(bytes_seen) >= len(b"TX_ARMED "):
+        if chunk.read_source == "serial":
+            prefix_start = bytes_seen.find(method.HISTORICAL_PARTIAL_ARM_PREFIX)
+            if prefix_start >= 0:
+                historical_prefix_observed = True
+                post_prefix_serial_read_observed = True
+                post_prefix_serial_waits.append(wait_ns)
+                if first_post_prefix_serial_read_was_empty is None:
+                    first_post_prefix_serial_read_was_empty = not bool(chunk.data)
+                if chunk.data:
+                    post_prefix_nonempty_serial_read_observed = True
+                    post_prefix_nonempty_serial_waits.append(wait_ns)
+                else:
+                    post_prefix_empty_serial_read_observed = True
+            else:
+                combined = bytes_seen + chunk.data
+                prefix_start = combined.find(method.HISTORICAL_PARTIAL_ARM_PREFIX)
+                if prefix_start >= 0:
+                    historical_prefix_observed = True
+                    prefix_end = prefix_start + len(method.HISTORICAL_PARTIAL_ARM_PREFIX)
+                    historical_prefix_and_remainder_shared_chunk = (
+                        prefix_end <= len(combined) and len(combined) > prefix_end)
+        if (chunk.read_source == "serial" and bytes_seen.startswith(b"TX_ARMED ") and
+                len(bytes_seen) >= len(b"TX_ARMED ")):
             prefix_waits.append(wait_ns)
-        if (bytes_seen.startswith(method.HISTORICAL_PARTIAL_ARM_PREFIX) and
-                len(bytes_seen) >= len(method.HISTORICAL_PARTIAL_ARM_PREFIX)):
-            historical_prefix_waits.append(wait_ns)
         bytes_seen.extend(chunk.data)
     max_prefix_wait_ns = max(prefix_waits) if prefix_waits else None
-    max_historical_prefix_wait_ns = (
-        max(historical_prefix_waits) if historical_prefix_waits else None)
+    first_post_prefix_serial_wait_ns = (
+        post_prefix_serial_waits[0] if post_prefix_serial_waits else None)
+    first_post_prefix_nonempty_serial_wait_ns = (
+        post_prefix_nonempty_serial_waits[0]
+        if post_prefix_nonempty_serial_waits else None)
+    if not historical_prefix_observed:
+        prefix_timing_status = "HISTORICAL_PREFIX_NOT_OBSERVED"
+    elif historical_prefix_and_remainder_shared_chunk:
+        prefix_timing_status = (
+            "PREFIX_AND_REMAINDER_SHARED_SERIAL_CHUNK; later reads do not measure inter-byte wait")
+    elif post_prefix_empty_serial_read_observed and not post_prefix_nonempty_serial_read_observed:
+        prefix_timing_status = "EMPTY_POST_PREFIX_SERIAL_READ_OBSERVED"
+    elif post_prefix_serial_read_observed:
+        prefix_timing_status = "POST_PREFIX_SERIAL_READ_OBSERVED"
+    else:
+        prefix_timing_status = "NO_POST_PREFIX_SERIAL_READ_OBSERVED"
     return {
-        "first_byte_observed_after_arm_write_ns": first_byte_latency,
+        "first_nonempty_chunk_read_completion_after_arm_write_ns": first_chunk_latency,
+        "first_nonempty_chunk_read_source": (
+            first_data_chunk.read_source if first_data_chunk is not None else None),
         "complete_line_after_arm_write_ns": line_completion_latency,
         "capture_end_after_arm_write_ns": capture_end_latency,
         "capture_total_deadline_ns": int(method.ARM_RESPONSE_TIMEOUT_S * 1_000_000_000),
         "prior_host_per_read_timeout_ns": previous_timeout_ns,
-        "first_byte_observed_elapsed_exceeds_prior_per_read_timeout": (
-            first_byte_latency is not None and first_byte_latency > previous_timeout_ns),
+        "first_chunk_completion_elapsed_exceeds_prior_read_timeout": (
+            first_chunk_latency is not None and first_chunk_latency > previous_timeout_ns),
         "max_read_wait_after_arm_prefix_ns": max_prefix_wait_ns,
-        "max_read_wait_after_historical_partial_prefix_ns": max_historical_prefix_wait_ns,
+        "first_post_prefix_serial_read_wait_ns": first_post_prefix_serial_wait_ns,
+        "first_post_prefix_serial_read_was_empty":
+            first_post_prefix_serial_read_was_empty,
+        "first_post_prefix_nonempty_serial_read_wait_ns":
+            first_post_prefix_nonempty_serial_wait_ns,
+        "historical_prefix_observed": historical_prefix_observed,
+        "historical_prefix_and_remainder_shared_serial_chunk":
+            historical_prefix_and_remainder_shared_chunk,
+        "post_prefix_serial_read_observed": post_prefix_serial_read_observed,
+        "post_prefix_nonempty_serial_read_observed":
+            post_prefix_nonempty_serial_read_observed,
+        "post_prefix_empty_serial_read_observed": post_prefix_empty_serial_read_observed,
+        "historical_prefix_timing_status": prefix_timing_status,
         "read_wait_after_historical_partial_prefix_exceeds_prior_timeout": (
-            max_historical_prefix_wait_ns is not None and
-            max_historical_prefix_wait_ns > previous_timeout_ns),
+            not historical_prefix_and_remainder_shared_chunk and
+            first_post_prefix_nonempty_serial_wait_ns is not None and
+            first_post_prefix_nonempty_serial_wait_ns > previous_timeout_ns),
         "timeout_comparison_interpretation": (
-            "Only a read wait after a prefix-valid partial line exceeds the old per-read "
-            "timeout supports this mechanism; total elapsed time alone does not."),
+            "Host read-call brackets are retained; a batched chunk can contain multiple "
+            "bytes, so this does not measure individual byte arrival. The first nonempty "
+            "serial read after the prefix reports only that read's wait. If prefix and "
+            "remainder shared a chunk, later reads are not interpreted as their inter-byte delay."),
         "capture_completion_reason": capture.completion_reason,
         "complete_line": capture.complete_line,
+        "timing_basis": method.procedure_manifest()["serial_timing_basis"],
         "claim": "host serial response timing only; not an RF event or shared sample clock",
     }
 
@@ -375,6 +469,22 @@ def _replay_info_response(response: Any, version: str) -> tuple[dict[str, Any] |
         if info.get("type") == "info":
             return info, all_valid and method.tx_info_safe_off(info, version=version)
     return None, False
+
+
+def _buffer_check_passes(value: Any) -> bool:
+    if not isinstance(value, dict):
+        return False
+    pushback = value.get("pushback_bytes")
+    driver = value.get("serial_driver_bytes_waiting")
+    total = value.get("total_observed_bytes_waiting")
+    observed = value.get("observed_monotonic_ns")
+    return (
+        all(isinstance(count, int) and not isinstance(count, bool) and count >= 0
+            for count in (pushback, driver, total)) and
+        total == pushback + driver and pushback == driver == total == 0 and
+        isinstance(observed, int) and not isinstance(observed, bool) and
+        value.get("scope") == (
+            "instantaneous host queue check; bytes arriving afterward are not covered"))
 
 
 def _restoration_choice(plan: dict[str, Any], run: dict[str, Any]
@@ -474,6 +584,9 @@ def analyze(plan_path: Path, run_path: Path) -> dict[str, Any]:
     arm_entries = [item for item in writes if isinstance(item, dict) and (
         item.get("command_ascii") == method.ARM_COMMAND.decode("ascii") or
         item.get("command_hex") == method.ARM_COMMAND.hex().upper())]
+    arm_pre_write_guard_matches = (
+        len(arm_entries) == 1 and
+        _arm_pre_write_guard_matches(protocol, arm_entries[0]))
     arm_command_exactly_once = (
         run.get("arm_command_count") == 1 and protocol.get("arm_command_count") == 1 and
         len(arm_entries) == 1 and _command_write_ok(arm_entries[0], method.ARM_COMMAND) and
@@ -491,6 +604,11 @@ def analyze(plan_path: Path, run_path: Path) -> dict[str, Any]:
         protocol.get("pre_arm_info"), method.TARGET_VERSION)
     post_info, post_info_safe = _replay_info_response(
         protocol.get("post_stop_info"), method.TARGET_VERSION)
+    pre_info_buffer_clear = _buffer_check_passes(
+        protocol.get("pre_arm_buffer_state_after_info")) and _buffer_check_passes(
+            protocol.get("pre_arm_buffer_state_immediately_before_write"))
+    post_info_buffer_clear = _buffer_check_passes(
+        protocol.get("post_stop_buffer_state_after_info"))
     timeout_policy = protocol.get("serial_timeout_policy", {})
     timeout_policy_valid = (
         timeout_policy.get("connect_timeout_s") == method.SERIAL_CONNECT_TIMEOUT_S and
@@ -647,7 +765,8 @@ def analyze(plan_path: Path, run_path: Path) -> dict[str, Any]:
         postflight.get("profiles_passed") is True and postflight_collection_ok)
     stop_off = (
         stop_integrity and stop_replay_pass and
-        protocol.get("stop_result") == "PASS" and post_info_safe)
+        protocol.get("stop_result") == "PASS" and post_info_safe and
+        post_info_buffer_clear)
     recovery_stop = run.get("recovery_stop", {})
     recovery_stop_pass = _tx_off_helper_report_passes(recovery_stop)
     safe_off = stop_off or recovery_stop_pass
@@ -665,8 +784,11 @@ def analyze(plan_path: Path, run_path: Path) -> dict[str, Any]:
     gates = {
         "target_installation_and_readback": "PASS" if target_installation else "FAIL",
         "one_exact_arm_command": "PASS" if arm_command_exactly_once else "FAIL",
+        "pre_arm_queue_guard_bound_to_arm_write": "PASS"
+            if arm_pre_write_guard_matches else "FAIL",
         "command_sequence_and_full_writes": "PASS" if sequence_matches and
-            normal_estop_exactly_once and pre_info_safe and post_info_safe else "FAIL",
+            normal_estop_exactly_once and pre_info_safe and post_info_safe and
+            pre_info_buffer_clear and post_info_buffer_clear else "FAIL",
         "raw_arm_response_integrity": "PASS" if arm_integrity and arm_classification_matches else "FAIL",
         "serial_capture_metadata_integrity": "PASS" if all_capture_metadata_valid else "FAIL",
         "command_and_response_time_order": "PASS" if time_order else "FAIL",
@@ -694,6 +816,17 @@ def analyze(plan_path: Path, run_path: Path) -> dict[str, Any]:
             "normal_estop_write_count_from_receipt": sum(
                 1 for raw in command_bytes if raw == method.ESTOP_COMMAND),
             "post_stop_info_safe_off": post_info_safe,
+        },
+        "pre_arm_buffer_checks": {
+            "after_info": protocol.get("pre_arm_buffer_state_after_info"),
+            "immediately_before_write": protocol.get(
+                "pre_arm_buffer_state_immediately_before_write"),
+            "arm_entry_guard_matches_protocol_guard": arm_pre_write_guard_matches,
+            "pass": pre_info_buffer_clear and arm_pre_write_guard_matches,
+        },
+        "post_stop_buffer_check": {
+            "after_info": protocol.get("post_stop_buffer_state_after_info"),
+            "pass": post_info_buffer_clear,
         },
         "counts": {
             "arm_commands": protocol.get("arm_command_count"),

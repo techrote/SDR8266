@@ -2,6 +2,52 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## Active continuation — Board B ARM serial diagnostic — implementation in progress — 2026-12-02
+
+The sparse BANK32 q-transfer experiment stopped at the first failed cell and
+was restored; its frozen plan is closed. The next bounded question is whether
+the earlier malformed ARM acknowledgment reflects the host's byte-at-a-time
+serial reader or remains reproducible with exact chunked UART capture.
+
+The first one-event diagnostic attempt stopped before ARM because it did not
+receive a complete TX 0.1.24 safe-off `INFO`. It captured 21 unterminated boot
+bytes, then a 354-byte startup/`TX_BOOT` line and a 44-byte partial HELLO over
+one-byte reads before the 2 s response deadline. The parser correctly requires
+a complete `type=info` response. The command ledger contains only `INFO\n`;
+ARM intent/count and START count are zero. The exact TX 0.1.18 image was
+restored and read back, and all three board postflight checks passed. The
+[run receipt](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/run.json),
+[original analysis](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/analysis.json),
+and [restoration receipt](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/restoration.json)
+remain unmodified. A `no_tx_start` analyzer failure is a failed completed-run
+gate, not evidence that a START command was issued; the raw command ledger is
+the basis for the observed command count.
+
+The current working implementation in
+[`serial_byte_capture.py`](../python/sdr8266/serial_byte_capture.py),
+[`run_raw32_tx_arm_probe.py`](../tools/run_raw32_tx_arm_probe.py), and
+[`analyze_raw32_tx_arm_probe.py`](../tools/analyze_raw32_tx_arm_probe.py)
+adds bounded available-byte reads, raw chunk receipts, suffix-preserving
+pushback, an immediate pre-write serial-queue guard, and a receipt verifier
+that binds the guard to the ARM write. Timing output separates later host
+read calls from any bytes that shared a chunk with the historical prefix.
+Focused tests pass 17/17 serial-capture and 39/39 ARM-probe cases. Full local
+suite, compile checks, hosted exact-head CI and a fresh post-CI identity/off
+preflight remain pending before a new immutable plan can run.
+
+The 04:07:51 UTC preflight matched A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200,
+B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800; all
+were centered and radio-off. COM28 was unmatched/unopened; COM16/COM27 remain
+excluded. The [preflight collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T040742Z/collection.json)
+is the source for these dated identities, not a substitute for the required
+post-CI recheck.
+
+The successor run remains one ARM maximum, no START, followed promptly by
+ESTOP/fresh safe-off INFO, exact TX 0.1.18 restoration, image readback and
+fresh A/B/C radio-off checks. Its result can qualify host-visible protocol
+behavior only; ARM does not prove RF silence, and this batch does not calibrate
+RF output or sample rate. The Pico is not needed and its cable is available.
+
 ## Completed physical batch — sparse BANK32 q-transfer screen — **INCOMPLETE / restored** — 2026-12-02
 
 The next experiment asks whether the fixed TX021 `q=0.16` full-record

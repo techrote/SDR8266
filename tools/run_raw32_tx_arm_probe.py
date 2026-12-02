@@ -24,7 +24,10 @@ from sdr8266 import raw32_pulse_envelope as txprobe  # noqa: E402
 from sdr8266 import serialbench  # noqa: E402
 from sdr8266 import txcontrol  # noqa: E402
 from sdr8266.build_provenance import sha256_text_lf  # noqa: E402
-from sdr8266.serial_byte_capture import capture_serial_line  # noqa: E402
+from sdr8266.serial_byte_capture import (  # noqa: E402
+    BufferedSerialReader,
+    capture_serial_line,
+)
 from preregister_raw32_tx_arm_probe import (  # noqa: E402
     RESTORE_PROFILES,
     validate_preflight,
@@ -212,19 +215,44 @@ def _checkpoint(result: dict[str, Any], callback: Any) -> None:
 
 
 def _write_command(ser: Any, command: bytes, result: dict[str, Any], *,
-                   checkpoint: Any = None) -> dict[str, Any]:
-    start_ns = time.monotonic_ns()
+                   checkpoint: Any = None,
+                   pre_write_guard: Any = None) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "command_ascii": command.decode("ascii"),
         "command_hex": command.hex().upper(),
         "bytes_requested": len(command),
         "bytes_written": None,
-        "write_start_monotonic_ns": start_ns,
+        "write_start_monotonic_ns": None,
         "write_complete_monotonic_ns": None,
         "write_result": "IN-PROGRESS",
     }
     result["command_writes"].append(entry)
     _checkpoint(result, checkpoint)
+    if command == method.ARM_COMMAND:
+        if not callable(pre_write_guard):
+            raise RuntimeError("ARM write requires an instantaneous serial-queue guard")
+        guard_state = pre_write_guard()
+        entry["pre_write_guard"] = guard_state
+        result["pre_arm_buffer_state_immediately_before_write"] = guard_state
+        guard_passed = (
+            isinstance(guard_state, dict) and
+            guard_state.get("total_observed_bytes_waiting") == 0)
+        entry["pre_write_guard_passed"] = guard_passed
+        if not guard_passed:
+            result["arm_command_count"] = 0
+            result["arm_attempted"] = False
+            result["arm_blocked_before_write"] = True
+            entry.update({
+                "bytes_written": 0,
+                "write_complete_monotonic_ns": time.monotonic_ns(),
+                "write_result": "BLOCKED_PRE_WRITE_GUARD",
+            })
+            _checkpoint(result, checkpoint)
+            return entry
+        result["arm_command_count"] = 1
+        result["arm_attempted"] = True
+    start_ns = time.monotonic_ns()
+    entry["write_start_monotonic_ns"] = start_ns
     try:
         written = ser.write(command)
         ser.flush()
@@ -278,16 +306,54 @@ def _capture_line_bounded(ser: Any, *, timeout_s: float, max_bytes: int,
     previous_timeout = ser.timeout
     ser.timeout = port_timeout_s
     try:
-        capture = capture_serial_line(ser, timeout_s=timeout_s, max_bytes=max_bytes)
+        capture = capture_serial_line(
+            ser, timeout_s=timeout_s, max_bytes=max_bytes, read_available=True)
+        if capture.trailing_bytes:
+            unread = getattr(ser, "unread", None)
+            if not callable(unread):
+                raise RuntimeError("serial response over-read cannot be preserved for the next line")
+            unread(capture.trailing_bytes)
     finally:
         ser.timeout = previous_timeout
     return capture, previous_timeout
+
+
+def _serial_buffer_state(reader: BufferedSerialReader) -> dict[str, Any]:
+    pushback = reader.buffered_bytes
+    driver_waiting = reader.port_bytes_waiting
+    return {
+        "pushback_bytes": pushback,
+        "serial_driver_bytes_waiting": driver_waiting,
+        "total_observed_bytes_waiting": pushback + driver_waiting,
+        "observed_monotonic_ns": time.monotonic_ns(),
+        "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+    }
+
+
+def _no_tx_start_was_sent(protocol: dict[str, Any]) -> bool:
+    writes = protocol.get("command_writes", [])
+    if not isinstance(writes, list) or protocol.get("start_command_count") != 0:
+        return False
+    for item in writes:
+        if not isinstance(item, dict):
+            return False
+        command_ascii = item.get("command_ascii")
+        try:
+            command_bytes = bytes.fromhex(item.get("command_hex", ""))
+        except (TypeError, ValueError):
+            return False
+        if (isinstance(command_ascii, str) and command_ascii.startswith("TX START") or
+                command_bytes.startswith(b"TX START")):
+            return False
+    return True
 
 
 def _capture_protocol(port: str, identity: str, *, checkpoint: Any = None
                       ) -> dict[str, Any]:
     result: dict[str, Any] = {
         "arm_command_count": 0,
+        "arm_command_intent_count": 0,
+        "arm_attempted": False,
         "start_command_count": 0,
         "normal_estop_command_count": 0,
         "command_writes": [],
@@ -311,32 +377,43 @@ def _capture_protocol(port: str, identity: str, *, checkpoint: Any = None
     serialbench.validate_candidate_fingerprint(port, identity)
     with rawburst._connect(
             port, 115200, timeout=method.SERIAL_CONNECT_TIMEOUT_S) as ser:
+        reader = BufferedSerialReader(ser)
         time.sleep(0.2)
-        boot_capture = capture_serial_line(ser, timeout_s=0.1, max_bytes=512)
+        boot_capture = capture_serial_line(
+            reader, timeout_s=0.1, max_bytes=512, read_available=True)
+        if boot_capture.trailing_bytes:
+            reader.unread(boot_capture.trailing_bytes)
         result["boot_capture"] = boot_capture.to_dict()
         _checkpoint(result, checkpoint)
         pre_info_cmd = _write_command(ser, b"INFO\n", result, checkpoint=checkpoint)
         if pre_info_cmd.get("write_result") != "PASS":
             raise RuntimeError("pre-ARM INFO command was not fully written")
         pre_info = _read_response_line(
-            ser, timeout_s=method.INFO_RESPONSE_TIMEOUT_S,
+            reader, timeout_s=method.INFO_RESPONSE_TIMEOUT_S,
             max_bytes=method.INFO_RESPONSE_MAX_BYTES, max_lines=6)
         result["pre_arm_info"] = pre_info
+        result["pre_arm_buffer_state_after_info"] = _serial_buffer_state(reader)
         _checkpoint(result, checkpoint)
         if (pre_info.get("result") != "PASS" or
                 not method.tx_info_safe_off(pre_info.get("info"), version=method.TARGET_VERSION)):
             raise RuntimeError("target TX 0.1.24 did not report complete safe-off INFO before ARM")
+        if result["pre_arm_buffer_state_after_info"]["total_observed_bytes_waiting"]:
+            raise RuntimeError("unexpected serial bytes remained buffered after safe-off INFO before ARM")
 
-        # Count the one ARM attempt before touching the UART so an exception or
-        # process interruption cannot leave an ambiguous zero-attempt receipt.
-        result["arm_command_count"] = 1
-        result["arm_attempted"] = True
+        # Persist an ARM intent before the final queue check. The actual
+        # command count advances only after the durable write-intent checkpoint
+        # and the instantaneous driver/pushback queue guard both pass.
+        result["arm_command_intent_count"] = 1
         _checkpoint(result, checkpoint)
         try:
-            arm_cmd = _write_command(ser, method.ARM_COMMAND, result, checkpoint=checkpoint)
+            arm_cmd = _write_command(
+                ser, method.ARM_COMMAND, result, checkpoint=checkpoint,
+                pre_write_guard=lambda: _serial_buffer_state(reader))
+            if arm_cmd.get("write_result") == "BLOCKED_PRE_WRITE_GUARD":
+                raise RuntimeError("serial bytes queued immediately before ARM; command suppressed")
             result["arm_write_passed"] = arm_cmd["write_result"] == "PASS"
             arm_capture, prior_timeout = _capture_line_bounded(
-                ser, timeout_s=method.ARM_RESPONSE_TIMEOUT_S,
+                reader, timeout_s=method.ARM_RESPONSE_TIMEOUT_S,
                 max_bytes=method.ARM_RESPONSE_MAX_BYTES,
                 port_timeout_s=method.ARM_CAPTURE_PORT_TIMEOUT_S)
             result["serial_timeout_policy"]["port_timeout_before_arm_capture_s"] = prior_timeout
@@ -354,7 +431,7 @@ def _capture_protocol(port: str, identity: str, *, checkpoint: Any = None
                 stop_cmd = _write_command(
                     ser, method.ESTOP_COMMAND, result, checkpoint=checkpoint)
                 stop_capture, prior_timeout = _capture_line_bounded(
-                    ser, timeout_s=method.STOP_RESPONSE_TIMEOUT_S,
+                    reader, timeout_s=method.STOP_RESPONSE_TIMEOUT_S,
                     max_bytes=method.STOP_RESPONSE_MAX_BYTES,
                     port_timeout_s=method.STOP_CAPTURE_PORT_TIMEOUT_S)
                 result["serial_timeout_policy"]["port_timeout_before_stop_capture_s"] = prior_timeout
@@ -377,12 +454,15 @@ def _capture_protocol(port: str, identity: str, *, checkpoint: Any = None
                 post_info_cmd = _write_command(
                     ser, b"INFO\n", result, checkpoint=checkpoint)
                 post_info = _read_response_line(
-                    ser, timeout_s=method.INFO_RESPONSE_TIMEOUT_S,
+                    reader, timeout_s=method.INFO_RESPONSE_TIMEOUT_S,
                     max_bytes=method.INFO_RESPONSE_MAX_BYTES, max_lines=6)
                 result["post_stop_info"] = post_info
+                result["post_stop_buffer_state_after_info"] = _serial_buffer_state(reader)
                 result["post_stop_safe_off"] = (
                     post_info_cmd.get("write_result") == "PASS" and
                     post_info.get("result") == "PASS" and
+                    result["post_stop_buffer_state_after_info"][
+                        "total_observed_bytes_waiting"] == 0 and
                     method.tx_info_safe_off(post_info.get("info"), version=method.TARGET_VERSION))
             except BaseException as exc:
                 result["post_stop_safe_off"] = False
@@ -395,9 +475,7 @@ def _capture_protocol(port: str, identity: str, *, checkpoint: Any = None
         result["arm_classification"].get("classification") ==
         "COMPLETE_EXPECTED_ACK" else "FAIL")
     result["no_tx_start_gate"] = (
-        result["start_command_count"] == 0 and
-        all(item.get("command_ascii") != method.FORBIDDEN_START_COMMAND.decode("ascii")
-            for item in result["command_writes"]))
+        _no_tx_start_was_sent(result))
     result["arm_write_gate"] = (
         "PASS" if result.get("arm_write_passed") is True else "FAIL")
     _checkpoint(result, checkpoint)
@@ -566,6 +644,9 @@ def run(plan_path: Path, *, operator_confirmation: str | None,
         "commanded_rf_burst": False,
         "interpretation_scope": (
             "one host-side serial ARM acknowledgment; no TX START, no RF-edge or RF-output measurement"),
+        "interrupted_arm_write_policy": (
+            "an IN-PROGRESS ARM intent or write receipt around ser.write is ambiguous; "
+            "restore and reverify before another attempt"),
     }
     installation: dict[str, Any] = {
         "schema": "sdr8266-raw32-tx-arm-probe-installation/1",
@@ -648,6 +729,12 @@ def run(plan_path: Path, *, operator_confirmation: str | None,
                     "error": {"type": type(exc).__name__, "message": str(exc)},
                 }
                 _write_json(restoration_path, restoration)
+        final_protocol = run_receipt.get("protocol")
+        if isinstance(final_protocol, dict):
+            final_protocol["no_tx_start_gate"] = _no_tx_start_was_sent(final_protocol)
+            run_receipt["no_tx_start_gate"] = final_protocol["no_tx_start_gate"]
+        else:
+            run_receipt["no_tx_start_gate"] = False
         run_receipt["restoration_result"] = restoration.get("result")
         run_receipt["restoration"] = restoration
         run_receipt["failure"] = failure
