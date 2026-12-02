@@ -13,4 +13,8 @@ if(LAB_PROFILE MATCHES "^spectrum")
   set(EXTRA_COMPONENT_DIRS "${ESP_DSP_DIR}")
 endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+# ESP-IDF expands component requirements in a separate CMake process.
+# Export the validated profile via a tracked IDF build property, not a cache variable.
+idf_build_set_property(S3LAB_PROFILE "${LAB_PROFILE}")
+idf_build_set_property(S3LAB_MODE "${profile_index}")
 project(s3_pipeline_lab)
