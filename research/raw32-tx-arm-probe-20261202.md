@@ -92,15 +92,94 @@ hashes. The plan permits one ARM, forbids START and prohibits row replacement
 or retry; it requires prompt ESTOP, fresh safe-off INFO, exact TX 0.1.18 image
 readback and fresh all-board radio-off postflight. The plan/evidence commit
 must pass exact-head CI, and the preflight must remain under 30 minutes old
-when execution begins. No ARM has yet been issued for this plan.
+when execution begins. At freeze time, no ARM had been issued. The plan file
+retains its original immutable NOT-RUN state; its separate execution receipts
+and outcome follow below.
 
-## Next executable action
+## Successor run — one expected ACK, **PASS / restored**
 
-After the plan/evidence commit passes hosted CI, confirm the frozen preflight
-is still fresh; otherwise obtain a new preflight and freeze a new plan/output
-path. Never reuse the first run directory. Execute once: verify TX 0.1.24
-status, capture complete safe-off INFO, issue at most
-one ARM, send no START, ESTOP, require fresh safe-off INFO, restore exact TX
-0.1.18 with image readback, and verify all three boards radio-off. Stop on the
-first failed gate. Analyze the exact raw UART bytes and receipts; retain all
-negative results and keep protocol success separate from RF interpretation.
+The frozen plan above was executed once on the exact CI-qualified source head
+`0f0a49b`. The [run receipt](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/run.json)
+records the exact command sequence `INFO`, one `TX ARM`, `TX ESTOP`, `INFO`;
+ARM count is 1, START count is 0, and no active RF burst was commanded. The
+complete expected TX 0.1.24 `TX_ARMED` response is 281 bytes with CRLF and
+`center_mhz=2412`. Its six captured read lengths are 1, 63, 64, 32, 64, and
+57 bytes. The historical prefix starts with the one-byte `T` read, then
+completes in the next chunk with `12` and the rest of the ACK in that same
+chunk.
+
+The host timing distinguishes two intervals. The first blocking read waited
+246.195 ms, below the prior 250 ms per-read timeout; it began 9.7343 ms after
+the ARM write completed. The primary analyzer's 255.9293 ms
+write-to-first-chunk-completion flag includes that pre-read gap, so it is not a
+per-read timeout overrun. The full line was captured 279.7809 ms after write
+completion. These host brackets support the hypothesis that a prior 250 ms
+`readline()` could return a partial ARM response, but the failed q-transfer
+run retained no raw UART bytes and does not establish that cause. Since the
+prefix and remainder share a chunk, this record has no post-prefix inter-byte
+measurement.
+
+The frozen analysis, installation, restoration, and all-board postflight are
+in the same run directory. All primary gates passed. Board B was restored to
+the exact TX 0.1.18 application image (289,728 bytes, SHA-256
+`B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C`) with
+readback PASS. Fresh postflight matched A/B/C fingerprints and reported all
+three radios off. COM28 remained unmatched/unopened; no S3 or Pico endpoint
+was opened.
+
+A later read-only identity/safe-off preflight at 05:25:45 UTC confirmed the
+reconnected devices again map to A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200,
+B/COM24 TX 0.1.18 stopped/centered, and C/COM12 RAWBURST 0.1.5 / 160 MHz /
+460800; all reported radio-off. COM28 was unmatched/unopened, and COM16/COM27
+were not opened. See the [current status-only collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T0525Z/collection.json).
+This check records the current state, but it is not the new reader plan's
+post-CI preflight.
+
+Independent verifier receipts are append-only. The initial
+`independent-verification.json` missed the cross-chunk prefix completion.
+`independent-verification-v2.json` fixed that boundary field; the final
+[`independent-verification-v3.json`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/independent-verification-v3.json)
+also binds its verifier hash, cross-checks primary timing against raw chunks,
+and validates every radio-off readback flag and the immediate queue guard.
+These are supplemental host analyses; the frozen physical plan and original
+run/analysis/restoration receipts remain unchanged.
+
+This PASS establishes one complete host-visible acknowledgment and a tested
+stop/restore path. It is not a reliability estimate. ARM reports the tone gate
+off, but there is no calibrated RF-zero measurement, spectrum, carrier, or
+sample-clock calibration.
+
+## q-transfer reader correction — **SOFTWARE PASS / PHYSICAL SUCCESSOR NOT-RUN**
+
+The TX ARM source path in
+[`raw32_pulse_envelope.py`](../python/sdr8266/raw32_pulse_envelope.py) now
+uses a 3 s absolute deadline, exact one-byte reads, a 512-byte line limit, a
+4,096-read limit, and at most eight response lines. Each read call must return
+within its requested timeout plus a fixed 25 ms Windows scheduling allowance;
+the shared deadline remains hard. It stores exact response
+bytes, terminator, per-read host brackets, timeout settings, and skipped
+startup lines. Only the complete CRLF acknowledgment with all 13 exact TX
+0.1.24 fields verifies ARM, so the caller cannot reach START after a partial,
+late, malformed, or wrong-center response. The existing failure recovery
+sends ESTOP before receiver recovery. The raw source-control receipt schema is
+`/2`.
+
+The independent
+[`analyze_raw32_q_transfer.py`](../tools/analyze_raw32_q_transfer.py) parser
+rebuilds each line from read bytes and checks the absolute deadline, byte/read
+bounds, CRLF framing, strict ASCII, exact fields, response timestamps, and
+artifact binding. It rejects text-only fallback. Host regressions cover the
+delayed 281-byte ACK, `center_mhz=24`, missing fields, LF-only framing, partial
+and late timeouts, read-count and per-read-overrun bounds, the ESTOP/no-START
+failure path, and tampered analyzer receipts. The full suite passes **1,236
+tests in 114.274 s**. Compileall and `git diff --check` pass. No target image
+was changed or flashed,
+and no new q-transfer plan has been run.
+
+Next: commit/push the qualified implementation and wait for exact-head hosted
+CI. Then obtain a new status-only A/B/C identity/off preflight, freeze a new
+24-bank q-transfer plan, and run it once. Keep the failed 01:38 plan and
+sequence 18 unchanged; do not resume or replace them. Preserve the fixed
+`q=0.16` threshold, separate A/C gates, 320 ms aggregate commanded-TX cap, and
+first-failure stop. The partial-line explanation remains **INCONCLUSIVE** until
+that complete successor run tests the corrected path.

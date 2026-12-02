@@ -27,6 +27,13 @@ TX_BAUD = 115200
 TX_ARM = b"TX ARM LOW_POWER_ISM_2412\n"
 TX_START = b"TX START\n"
 TX_ESTOP = b"TX ESTOP\n"
+TX_ARM_RESPONSE_TIMEOUT_S = 3.0
+TX_ARM_RESPONSE_MAX_BYTES = 512
+TX_ARM_RESPONSE_MAX_LINES = 8
+TX_ARM_RESPONSE_MAX_READS_PER_LINE = 4096
+TX_ARM_RESPONSE_READ_POLL_S = 0.05
+TX_ARM_RESPONSE_DEADLINE_MARGIN_S = 0.001
+TX_ARM_RESPONSE_READ_OVERRUN_TOLERANCE_S = 0.025
 CONDITIONS = ("source-off", "arm-only", "bounded-active")
 MAX_TRACE_LATENESS_US = 2_000
 BANKSTART_TX_DELAY_MS = 2.0
@@ -130,6 +137,229 @@ def _read_prefix(ser: Any, prefix: str, timeout_s: float) -> tuple[str, int]:
         f"timed out waiting for {prefix.strip()}; skipped={skipped[-4:]}")
 
 
+def _capture_line_bounded(ser: Any, *, deadline_monotonic_ns: int,
+                          max_bytes: int = TX_ARM_RESPONSE_MAX_BYTES) -> dict[str, Any]:
+    """Capture one exact LF-terminated serial line without exceeding its deadline.
+
+    Reads are deliberately bounded to one byte so that a line terminator cannot
+    be over-read into the following command response. Each host read is timed;
+    the outer absolute deadline is shared across all bytes, so a slow or
+    fragmented line cannot extend the response window indefinitely.
+    """
+    if (not isinstance(deadline_monotonic_ns, int) or
+            isinstance(deadline_monotonic_ns, bool) or deadline_monotonic_ns <= 0):
+        raise ValueError("serial line deadline must be a positive monotonic timestamp")
+    if (not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or
+            max_bytes < 1 or max_bytes > 4096):
+        raise ValueError("serial line byte bound must be in 1..4096")
+    if not hasattr(ser, "timeout") or not callable(getattr(ser, "read", None)):
+        raise TypeError("bounded line capture requires a serial port with timeout and read()")
+
+    old_timeout = ser.timeout
+    raw = bytearray()
+    reads: list[dict[str, Any]] = []
+    started_ns = time.perf_counter_ns()
+    completion_reason = "deadline"
+    empty_read_observed = False
+    try:
+        while len(raw) < max_bytes:
+            if len(reads) >= TX_ARM_RESPONSE_MAX_READS_PER_LINE:
+                completion_reason = "max_reads"
+                break
+            now_ns = time.perf_counter_ns()
+            remaining_ns = deadline_monotonic_ns - now_ns
+            if remaining_ns <= 0:
+                completion_reason = "deadline"
+                break
+            remaining_s = remaining_ns / 1_000_000_000.0
+            timeout_applied_s = min(
+                TX_ARM_RESPONSE_READ_POLL_S,
+                remaining_s - TX_ARM_RESPONSE_DEADLINE_MARGIN_S)
+            if timeout_applied_s <= 0:
+                completion_reason = "deadline"
+                break
+            ser.timeout = timeout_applied_s
+            read_start_ns = time.perf_counter_ns()
+            chunk = ser.read(1)
+            read_complete_ns = time.perf_counter_ns()
+            if not isinstance(chunk, (bytes, bytearray)):
+                raise TypeError("serial read() must return bytes")
+            chunk = bytes(chunk)
+            reads.append({
+                "requested_bytes": 1,
+                "data_hex": chunk.hex().upper(),
+                "start_monotonic_ns": read_start_ns,
+                "complete_monotonic_ns": read_complete_ns,
+                "timeout_s_applied": timeout_applied_s,
+            })
+            if read_complete_ns > deadline_monotonic_ns:
+                raw.extend(chunk)
+                completion_reason = "deadline"
+                break
+            if (read_complete_ns - read_start_ns >
+                    int((timeout_applied_s +
+                         TX_ARM_RESPONSE_READ_OVERRUN_TOLERANCE_S) * 1_000_000_000)):
+                raw.extend(chunk)
+                completion_reason = "read_timeout_overrun"
+                break
+            if len(chunk) > 1:
+                completion_reason = "oversized_read"
+                raw.extend(chunk)
+                break
+            if chunk:
+                raw.extend(chunk)
+                if chunk == b"\n":
+                    completion_reason = "terminator"
+                    break
+            else:
+                empty_read_observed = True
+                if read_complete_ns >= deadline_monotonic_ns:
+                    completion_reason = "deadline"
+                    break
+        else:
+            completion_reason = "max_bytes"
+    finally:
+        ser.timeout = old_timeout
+
+    completed_ns = time.perf_counter_ns()
+    terminator = (
+        "CRLF" if raw.endswith(b"\r\n") else
+        "LF" if raw.endswith(b"\n") else None)
+    return {
+        "schema": "sdr8266-tx-arm-line-capture/1",
+        "started_monotonic_ns": started_ns,
+        "completed_monotonic_ns": completed_ns,
+        "deadline_monotonic_ns": deadline_monotonic_ns,
+        "max_bytes": max_bytes,
+        "read_timeout_overrun_tolerance_s":
+            TX_ARM_RESPONSE_READ_OVERRUN_TOLERANCE_S,
+        "completion_reason": completion_reason,
+        "complete_line": completion_reason == "terminator",
+        "terminator": terminator,
+        "timing_scope": (
+            "host serial read-call brackets; not individual byte arrival or RF timing"),
+        "raw_bytes_hex": raw.hex().upper(),
+        "raw_bytes_length": len(raw),
+        "empty_read_observed": empty_read_observed,
+        "reads": reads,
+    }
+
+
+def _read_arm_ack(ser: Any, control: dict[str, Any]) -> tuple[str, int]:
+    """Capture and validate the complete fixed-profile TX 0.1.24 ARM reply."""
+    started_ns = time.perf_counter_ns()
+    deadline_ns = started_ns + int(TX_ARM_RESPONSE_TIMEOUT_S * 1_000_000_000)
+    receipt: dict[str, Any] = {
+        "schema": "sdr8266-tx-arm-response-receipt/1",
+        "expected_prefix": "TX_ARMED ",
+        "started_monotonic_ns": started_ns,
+        "deadline_monotonic_ns": deadline_ns,
+        "max_bytes_per_line": TX_ARM_RESPONSE_MAX_BYTES,
+        "max_lines": TX_ARM_RESPONSE_MAX_LINES,
+        "timing_scope": (
+            "host serial read-call brackets; not individual byte arrival or RF timing"),
+        "lines": [],
+        "result": "IN-PROGRESS",
+    }
+    control["arm_response_capture"] = receipt
+    skipped: list[str] = []
+    try:
+        for _ in range(TX_ARM_RESPONSE_MAX_LINES):
+            if time.perf_counter_ns() >= deadline_ns:
+                break
+            capture = _capture_line_bounded(
+                ser, deadline_monotonic_ns=deadline_ns,
+                max_bytes=TX_ARM_RESPONSE_MAX_BYTES)
+            receipt["lines"].append(capture)
+            raw = bytes.fromhex(capture["raw_bytes_hex"])
+            if not capture["complete_line"]:
+                if raw.startswith(b"TX_ARMED "):
+                    raise TimeoutError("incomplete TX_ARMED response before absolute deadline")
+                if capture["completion_reason"] == "oversized_read":
+                    raise ValueError("serial read returned more bytes than requested")
+                if capture["completion_reason"] == "max_bytes":
+                    raise ValueError("serial response line exceeded the fixed byte bound")
+                if capture["completion_reason"] == "max_reads":
+                    raise TimeoutError("serial response line exceeded the fixed read-count bound")
+                if capture["completion_reason"] == "read_timeout_overrun":
+                    raise TimeoutError("serial read exceeded its timeout plus scheduling tolerance")
+                raise TimeoutError(
+                    "timed out waiting for complete TX_ARMED response; "
+                    f"partial_bytes={len(raw)}")
+
+            is_arm_ack = raw.startswith(b"TX_ARMED ")
+            if is_arm_ack and capture["terminator"] != "CRLF":
+                raise ValueError("TX_ARMED response must end with exact CRLF")
+            if capture["terminator"] != "CRLF":
+                skipped.append(raw.decode("ascii", errors="replace")[:180])
+                if len(skipped) > 4:
+                    skipped.pop(0)
+                continue
+            try:
+                line = raw[:-2].decode("ascii", errors="strict")
+            except UnicodeDecodeError as exc:
+                if is_arm_ack:
+                    raise ValueError("TX_ARMED response is not strict ASCII") from exc
+                skipped.append("<non-ASCII line>")
+                if len(skipped) > 4:
+                    skipped.pop(0)
+                continue
+            if line.startswith("ERR "):
+                raise RuntimeError(line)
+            if not line.startswith("TX_ARMED "):
+                skipped.append(line[:180])
+                if len(skipped) > 4:
+                    skipped.pop(0)
+                continue
+
+            fields = _fields(line, "TX_ARMED ")
+            expected = {
+                "channel": "1",
+                "center_mhz": "2412",
+                "tone_k": "0",
+                "ask": "63",
+                "apwr_code": "32",
+                "arm_ms": "5000",
+                "radio": "armed",
+                "tx_clock_disable_issued": "1",
+                "tx_clock_readback_available": "false",
+                "arm_tone_register_readback": "0x00030400",
+                "arm_tone_gate_off_readback": "1",
+                "phy_xtal_selector_sampled": "1",
+                "requested_offset_helper_called": "false",
+            }
+            if set(fields) != set(expected):
+                missing = sorted(set(expected) - set(fields))
+                unexpected = sorted(set(fields) - set(expected))
+                raise ValueError(
+                    "TX_ARMED response fields differ from the fixed TX 0.1.24 profile: "
+                    f"missing={missing}, unexpected={unexpected}")
+            mismatched = {key: (fields.get(key), value)
+                          for key, value in expected.items()
+                          if fields.get(key) != value}
+            if mismatched:
+                raise RuntimeError(
+                    "TX ARM readback differs from the fixed profile: "
+                    f"{line}; mismatched={mismatched}")
+            receipt.update({
+                "result": "PASS",
+                "response_line_index": len(receipt["lines"]) - 1,
+                "response_fields": fields,
+                "skipped_lines": skipped,
+                "response_complete_monotonic_ns": capture["completed_monotonic_ns"],
+            })
+            return line, capture["completed_monotonic_ns"]
+        raise TimeoutError(
+            "timed out waiting for TX_ARMED response; "
+            f"skipped={skipped[-4:]}")
+    except BaseException as exc:
+        receipt["result"] = "FAIL"
+        receipt["error"] = {"type": type(exc).__name__, "message": str(exc)}
+        raise
+    finally:
+        receipt["completed_monotonic_ns"] = time.perf_counter_ns()
+
+
 def _read_exact(ser: Any, count: int, timeout_s: float) -> bytes:
     deadline = time.monotonic() + timeout_s
     data = bytearray()
@@ -230,16 +460,7 @@ def _arm(ser: Any, control: dict[str, Any]) -> None:
     control["arm_command_write_start_monotonic_ns"] = time.perf_counter_ns()
     _write_full_line(ser, TX_ARM)
     control["arm_command_write_complete_monotonic_ns"] = time.perf_counter_ns()
-    line, received_ns = _read_prefix(ser, "TX_ARMED ", 3.0)
-    fields = _fields(line, "TX_ARMED ")
-    expected = {
-        "channel": "1", "center_mhz": "2412", "tone_k": "0",
-        "ask": "63", "apwr_code": "32", "arm_ms": "5000",
-        "radio": "armed", "tx_clock_disable_issued": "1",
-        "arm_tone_gate_off_readback": "1",
-    }
-    if any(fields.get(key) != value for key, value in expected.items()):
-        raise RuntimeError(f"TX arm readback differs from the fixed profile: {line}")
+    line, received_ns = _read_arm_ack(ser, control)
     control["arm_response"] = line
     control["arm_response_received_monotonic_ns"] = received_ns
     control["arm_verified"] = True

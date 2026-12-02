@@ -1,0 +1,156 @@
+{
+  "arm_response": {
+    "classification": "COMPLETE_EXPECTED_ACK",
+    "complete_line": true,
+    "completion_reason": "terminator",
+    "expected_fields_match": true,
+    "fields": {
+      "apwr_code": "32",
+      "arm_ms": "5000",
+      "arm_tone_gate_off_readback": "1",
+      "arm_tone_register_readback": "0x00030400",
+      "ask": "63",
+      "center_mhz": "2412",
+      "channel": "1",
+      "phy_xtal_selector_sampled": "1",
+      "radio": "armed",
+      "requested_offset_helper_called": "false",
+      "tone_k": "0",
+      "tx_clock_disable_issued": "1",
+      "tx_clock_readback_available": "false"
+    },
+    "line_ascii": "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed tx_clock_disable_issued=1 tx_clock_readback_available=false arm_tone_register_readback=0x00030400 arm_tone_gate_off_readback=1 phy_xtal_selector_sampled=1 requested_offset_helper_called=false",
+    "raw_bytes_hex": "54585F41524D4544206368616E6E656C3D312063656E7465725F6D687A3D3234313220746F6E655F6B3D302061736B3D363320617077725F636F64653D33322061726D5F6D733D3530303020726164696F3D61726D65642074785F636C6F636B5F64697361626C655F6973737565643D312074785F636C6F636B5F726561646261636B5F617661696C61626C653D66616C73652061726D5F746F6E655F72656769737465725F726561646261636B3D307830303033303430302061726D5F746F6E655F676174655F6F66665F726561646261636B3D31207068795F7874616C5F73656C6563746F725F73616D706C65643D31207265717565737465645F6F66667365745F68656C7065725F63616C6C65643D66616C73650D0A",
+    "raw_bytes_length": 281,
+    "terminator": "CRLF"
+  },
+  "arm_response_record_matches_replay": true,
+  "arm_response_timing": {
+    "capture_completion_reason": "terminator",
+    "capture_end_after_arm_write_ns": 279780900,
+    "capture_total_deadline_ns": 1000000000,
+    "claim": "host serial response timing only; not an RF event or shared sample clock",
+    "complete_line": true,
+    "complete_line_after_arm_write_ns": 279780900,
+    "first_chunk_completion_elapsed_exceeds_prior_read_timeout": true,
+    "first_nonempty_chunk_read_completion_after_arm_write_ns": 255929300,
+    "first_nonempty_chunk_read_source": "serial",
+    "first_post_prefix_nonempty_serial_read_wait_ns": 22000,
+    "first_post_prefix_serial_read_wait_ns": 22000,
+    "first_post_prefix_serial_read_was_empty": false,
+    "historical_prefix_and_remainder_shared_serial_chunk": true,
+    "historical_prefix_observed": true,
+    "historical_prefix_timing_status": "PREFIX_AND_REMAINDER_SHARED_SERIAL_CHUNK; later reads do not measure inter-byte wait",
+    "max_read_wait_after_arm_prefix_ns": 59600,
+    "post_prefix_empty_serial_read_observed": false,
+    "post_prefix_nonempty_serial_read_observed": true,
+    "post_prefix_serial_read_observed": true,
+    "prior_host_per_read_timeout_ns": 250000000,
+    "read_wait_after_historical_partial_prefix_exceeds_prior_timeout": false,
+    "timeout_comparison_interpretation": "Host read-call brackets are retained; a batched chunk can contain multiple bytes, so this does not measure individual byte arrival. The first nonempty serial read after the prefix reports only that read's wait. If prefix and remainder shared a chunk, later reads are not interpreted as their inter-byte delay.",
+    "timing_basis": "host read-call start/completion brackets; a chunk can contain multiple bytes and does not provide individual byte arrival timestamps; completion of the first nonempty chunk is only an upper bound on host observation"
+  },
+  "binding": {
+    "installation_sha256": "4AA7D098D14A04B86E2FA6F3591C44AD9A4DF91216B720FF5AD80D20133D1AB2",
+    "preregistration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json",
+    "preregistration_sha256": "C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A",
+    "restoration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/restoration.json",
+    "restoration_sha256": "3512D8085C0A4384B5AD6BBBFDAC0B83342FFB0A3B74E211CCB27DA687558129",
+    "run_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/run.json",
+    "run_sha256": "3645DC645568A3D43F21D784275E7D6611612814710D69632DBA492281EBD5AC"
+  },
+  "counts": {
+    "arm_commands": 1,
+    "normal_estop_commands": 1,
+    "recovery_estop_writes": null,
+    "restore_guard_estop_writes": 1,
+    "start_commands": 0,
+    "successful_active_rf_events": 0
+  },
+  "diagnostic_outcome": "COMPLETE_EXPECTED_ACK",
+  "gates": {
+    "bounded_timeout_policy": "PASS",
+    "command_and_response_time_order": "PASS",
+    "command_sequence_and_full_writes": "PASS",
+    "exact_restore_and_all_board_radio_off": "PASS",
+    "no_tx_start": "PASS",
+    "one_exact_arm_command": "PASS",
+    "pre_arm_queue_guard_bound_to_arm_write": "PASS",
+    "raw_arm_response_integrity": "PASS",
+    "serial_capture_metadata_integrity": "PASS",
+    "stop_and_live_safe_off": "PASS",
+    "target_installation_and_readback": "PASS"
+  },
+  "limits": {
+    "arm_response_max_bytes": 512,
+    "arm_response_timeout_s": 1.0,
+    "capture_deadline_overrun_tolerance_ns": 10000000,
+    "forbidden_tx_start": "TX START",
+    "prior_host_read_timeout_s": 0.25,
+    "prior_host_read_timeout_scope": "per read call; the previous prefix reader had a longer outer deadline but returned as soon as a partial line matched its prefix",
+    "rf_output_measurement": "NOT-MEASURED",
+    "sample_clock_calibration": "NOT-MEASURED"
+  },
+  "post_stop_buffer_check": {
+    "after_info": {
+      "observed_monotonic_ns": 722539877722300,
+      "pushback_bytes": 0,
+      "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+      "serial_driver_bytes_waiting": 0,
+      "total_observed_bytes_waiting": 0
+    },
+    "pass": true
+  },
+  "pre_arm_buffer_checks": {
+    "after_info": {
+      "observed_monotonic_ns": 722539298736400,
+      "pushback_bytes": 0,
+      "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+      "serial_driver_bytes_waiting": 0,
+      "total_observed_bytes_waiting": 0
+    },
+    "arm_entry_guard_matches_protocol_guard": true,
+    "immediately_before_write": {
+      "observed_monotonic_ns": 722539301835300,
+      "pushback_bytes": 0,
+      "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+      "serial_driver_bytes_waiting": 0,
+      "total_observed_bytes_waiting": 0
+    },
+    "pass": true
+  },
+  "result": "PASS",
+  "schema": "sdr8266-raw32-tx-arm-probe-analysis/1",
+  "scientific_disposition": "ONE_EVENT_DIAGNOSTIC; NO RELIABILITY ESTIMATE",
+  "stop_response": {
+    "error": null,
+    "fields": {
+      "frame_bits_started": "0",
+      "frame_max_symbol_lateness_us": "0",
+      "frame_profile_id": "0",
+      "frame_symbol_updates": "0",
+      "gate_off_readback": "1",
+      "long_code_pilot_bits": "none",
+      "long_code_pilot_symbols": "0",
+      "manual_mode_off_readback": "1",
+      "pbus_teardown_ok": "1",
+      "pilot_pattern_bits": "none",
+      "pll_offset_center_restore_issued": "0",
+      "previous_active": "0",
+      "previous_gate_active": "0",
+      "previous_pll_offset_units": "0",
+      "radio": "off",
+      "reason": "emergency-stop",
+      "shutdown_checks_passed": "1",
+      "tx_clock_disable_issued": "1",
+      "tx_clock_readback": "false",
+      "tx_mode": "none",
+      "wifi_off_readback": "1"
+    },
+    "normal_estop_attempts": 1,
+    "normal_estop_write_count_from_receipt": 1,
+    "post_stop_info_safe_off": true,
+    "recovery_stop_used": false,
+    "result": "PASS"
+  }
+}

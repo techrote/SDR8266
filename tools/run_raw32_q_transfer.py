@@ -416,7 +416,7 @@ def _capture_one(ports: dict[str, str], plan: dict[str, Any], spec: dict[str, An
     validate_candidate_fingerprint(source_port, source_identity)
 
     control: dict[str, Any] = {
-        "schema": "sdr8266-raw32-q-transfer-source-control/1",
+        "schema": "sdr8266-raw32-q-transfer-source-control/2",
         **{field: spec[field] for field in method.SCHEDULE_FIELDS},
         "condition": condition,
         "receiver_alias": receiver_alias,
@@ -731,7 +731,7 @@ def run(plan_path: Path, output_dir: Path, *, operator_confirmation: str | None 
                 except Exception as exc:
                     if not source_path.exists():
                         _write_json(source_path, {
-                            "schema": "sdr8266-raw32-q-transfer-source-control/1",
+                            "schema": "sdr8266-raw32-q-transfer-source-control/2",
                             **{field: spec[field] for field in method.SCHEDULE_FIELDS},
                             "condition": spec["condition"],
                             "receiver_alias": spec["receiver_alias"],

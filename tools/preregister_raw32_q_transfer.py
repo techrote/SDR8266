@@ -87,6 +87,8 @@ IMPLEMENTATION_FILES = (
     "tests/test_tx021analysis.py",
     "tests/test_tx_burst_timing.py",
     "tests/test_duplex_clock_alignment.py",
+    "tests/test_raw32_pulse_envelope.py",
+    "tests/test_raw32_pulse_envelope_arm_protocol.py",
     "tests/test_raw32_pulse_envelope_analysis.py",
     "tests/test_preregister_raw32_pulse_envelope.py",
     "tests/test_run_raw32_pulse_envelope.py",

@@ -116,6 +116,59 @@ def _write_bank(root: Path, sequence: int, active: bool) -> tuple[dict, float]:
     return artifacts, q_value
 
 
+def _arm_capture_receipt(line: str, write_complete_ns: int,
+                         response_fields: dict | None = None) -> dict:
+    response_fields = response_fields or analyzer.TX_ARM_EXPECTED_FIELDS.copy()
+    raw = (line + "\r\n").encode("ascii")
+    receipt_started_ns = write_complete_ns + 1_000_000
+    deadline_ns = receipt_started_ns + analyzer.TX_ARM_RESPONSE_TIMEOUT_NS
+    line_started_ns = receipt_started_ns + 1_000
+    reads = []
+    cursor_ns = line_started_ns
+    reads.append({
+        "requested_bytes": 1, "data_hex": "",
+        "start_monotonic_ns": cursor_ns,
+        "complete_monotonic_ns": cursor_ns + 1_000,
+        "timeout_s_applied": 0.05,
+    })
+    cursor_ns += 2_000
+    for byte in raw:
+        reads.append({
+            "requested_bytes": 1, "data_hex": bytes((byte,)).hex().upper(),
+            "start_monotonic_ns": cursor_ns,
+            "complete_monotonic_ns": cursor_ns + 1_000,
+            "timeout_s_applied": 0.05,
+        })
+        cursor_ns += 2_000
+    line_completed_ns = cursor_ns
+    capture = {
+        "schema": analyzer.TX_ARM_LINE_CAPTURE_SCHEMA,
+        "started_monotonic_ns": line_started_ns,
+        "completed_monotonic_ns": line_completed_ns,
+        "deadline_monotonic_ns": deadline_ns,
+        "max_bytes": analyzer.TX_ARM_LINE_MAX_BYTES,
+        "read_timeout_overrun_tolerance_s":
+            analyzer.TX_ARM_READ_OVERRUN_TOLERANCE_S,
+        "completion_reason": "terminator", "complete_line": True,
+        "terminator": "CRLF", "raw_bytes_hex": raw.hex().upper(),
+        "raw_bytes_length": len(raw), "empty_read_observed": True,
+        "reads": reads,
+    }
+    return {
+        "schema": analyzer.TX_ARM_RESPONSE_SCHEMA,
+        "expected_prefix": "TX_ARMED ",
+        "started_monotonic_ns": receipt_started_ns,
+        "deadline_monotonic_ns": deadline_ns,
+        "completed_monotonic_ns": line_completed_ns + 1_000,
+        "max_bytes_per_line": analyzer.TX_ARM_LINE_MAX_BYTES,
+        "max_lines": analyzer.TX_ARM_MAX_LINES,
+        "response_line_index": 0, "lines": [capture],
+        "response_fields": response_fields,
+        "response_complete_monotonic_ns": line_completed_ns,
+        "result": "PASS",
+    }
+
+
 def _source_control(sequence: int) -> dict:
     spec = method.make_schedule(20261202)[sequence - 1]
     condition = spec["condition"]
@@ -132,7 +185,7 @@ def _source_control(sequence: int) -> dict:
         "tx_clock_disable_issued": True, "tx_clock_readback": False,
     }
     control = {
-        "schema": "sdr8266-raw32-q-transfer-source-control/1",
+        "schema": "sdr8266-raw32-q-transfer-source-control/2",
         **{field: spec[field] for field in method.SCHEDULE_FIELDS},
         "condition": condition, "receiver_alias": spec["receiver_alias"],
         "source_alias": "B", "initial_radio_off_verified": True,
@@ -141,17 +194,28 @@ def _source_control(sequence: int) -> dict:
         "initial_info": dict(safe_info), "final_info": dict(safe_info),
         "arm_command_sent": arm, "arm_verified": arm,
         "arm_command": "TX ARM LOW_POWER_ISM_2412" if arm else None,
-        "arm_response": (
-            "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
-            "arm_ms=5000 radio=armed tx_clock_disable_issued=1 "
-            "arm_tone_gate_off_readback=1" if arm else None),
+        "arm_response": None,
         "start_command_sent": start, "stop_command_sent": arm,
         "radio_off_verified": True, "source_event_passed": True,
         "cross_device_sync_sent": False, "result": "PASS",
     }
     if condition == "source-off":
         control["source_off_no_tx_command_gate"] = "PASS"
-    elif condition == "arm-only":
+    else:
+        arm_line = "TX_ARMED " + " ".join(
+            f"{key}={value}" for key, value in analyzer.TX_ARM_EXPECTED_FIELDS.items())
+        write_start_ns = bankstart_ns - 20_000_000
+        write_complete_ns = write_start_ns + 1_000_000
+        capture_receipt = _arm_capture_receipt(arm_line, write_complete_ns)
+        control.update({
+            "arm_response": arm_line,
+            "arm_command_write_start_monotonic_ns": write_start_ns,
+            "arm_command_write_complete_monotonic_ns": write_complete_ns,
+            "arm_response_received_monotonic_ns":
+                capture_receipt["response_complete_monotonic_ns"],
+            "arm_response_capture": capture_receipt,
+        })
+    if condition == "arm-only":
         control["arm_only_no_start_gate"] = "PASS"
         control["shutdown_checks_passed"] = True
         control["stop_fields"] = {
@@ -530,6 +594,205 @@ class Raw32QTransferIndependentAnalyzerTests(unittest.TestCase):
             _rewrite_source_control(
                 root, run_path, run, sequence,
                 lambda control: control["initial_info"].update({"version": "0.1.18"}))
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_text_without_raw_capture_receipt_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+            _rewrite_source_control(
+                root, run_path, run, sequence,
+                lambda control: control.pop("arm_response_capture"))
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_capture_chunks_must_reconstruct_exact_raw_bytes(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def corrupt_chunk(control: dict) -> None:
+                capture = control["arm_response_capture"]["lines"][0]
+                capture["reads"][1]["data_hex"] = "58"
+
+            _rewrite_source_control(root, run_path, run, sequence, corrupt_chunk)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_capture_requires_exact_crlf_terminator(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def replace_crlf_with_lf(control: dict) -> None:
+                capture = control["arm_response_capture"]["lines"][0]
+                raw = bytes.fromhex(capture["raw_bytes_hex"])
+                capture["reads"].pop(-2)
+                raw = raw[:-2] + b"\n"
+                capture["raw_bytes_hex"] = raw.hex().upper()
+                capture["raw_bytes_length"] = len(raw)
+                capture["terminator"] = "LF"
+
+            _rewrite_source_control(root, run_path, run, sequence, replace_crlf_with_lf)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_partial_capture_is_rejected_even_with_text_fallback(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def truncate_capture(control: dict) -> None:
+                capture = control["arm_response_capture"]["lines"][0]
+                raw = bytes.fromhex(capture["raw_bytes_hex"])[:24]
+                capture["reads"] = capture["reads"][:25]
+                capture["raw_bytes_hex"] = raw.hex().upper()
+                capture["raw_bytes_length"] = len(raw)
+                capture["completion_reason"] = "deadline"
+                capture["complete_line"] = False
+                capture["terminator"] = None
+
+            _rewrite_source_control(root, run_path, run, sequence, truncate_capture)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_read_timeout_must_fit_remaining_absolute_deadline(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def overrun_last_read_timeout(control: dict) -> None:
+                receipt = control["arm_response_capture"]
+                capture = receipt["lines"][0]
+                final_read = capture["reads"][-1]
+                final_read["start_monotonic_ns"] = receipt["deadline_monotonic_ns"] - 10_000_000
+                final_read["complete_monotonic_ns"] = receipt["deadline_monotonic_ns"] - 9_000_000
+                final_read["timeout_s_applied"] = 0.05
+                capture["completed_monotonic_ns"] = receipt["deadline_monotonic_ns"] - 8_000_000
+                receipt["response_complete_monotonic_ns"] = capture["completed_monotonic_ns"]
+                receipt["completed_monotonic_ns"] = capture["completed_monotonic_ns"] + 1_000
+                control["arm_response_received_monotonic_ns"] = \
+                    capture["completed_monotonic_ns"]
+
+            _rewrite_source_control(root, run_path, run, sequence,
+                                    overrun_last_read_timeout)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_read_duration_must_fit_its_timeout_and_scheduling_tolerance(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def stretch_first_read(control: dict) -> None:
+                receipt = control["arm_response_capture"]
+                capture = receipt["lines"][0]
+                reads = capture["reads"]
+                first = reads[0]
+                allowed_ns = int((first["timeout_s_applied"] +
+                                  analyzer.TX_ARM_READ_OVERRUN_TOLERANCE_S) *
+                                 1_000_000_000)
+                old_complete_ns = first["complete_monotonic_ns"]
+                first["complete_monotonic_ns"] = first["start_monotonic_ns"] + allowed_ns + 1
+                delta_ns = first["complete_monotonic_ns"] - old_complete_ns
+                for read in reads[1:]:
+                    read["start_monotonic_ns"] += delta_ns
+                    read["complete_monotonic_ns"] += delta_ns
+                capture["completed_monotonic_ns"] += delta_ns
+                receipt["response_complete_monotonic_ns"] += delta_ns
+                receipt["completed_monotonic_ns"] += delta_ns
+                control["arm_response_received_monotonic_ns"] += delta_ns
+
+            _rewrite_source_control(root, run_path, run, sequence, stretch_first_read)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_line_completion_after_deadline_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def finish_after_deadline(control: dict) -> None:
+                receipt = control["arm_response_capture"]
+                capture = receipt["lines"][0]
+                capture["completed_monotonic_ns"] = receipt["deadline_monotonic_ns"] + 1
+                receipt["response_complete_monotonic_ns"] = \
+                    capture["completed_monotonic_ns"]
+                receipt["completed_monotonic_ns"] = capture["completed_monotonic_ns"] + 1
+                control["arm_response_received_monotonic_ns"] = \
+                    capture["completed_monotonic_ns"]
+
+            _rewrite_source_control(root, run_path, run, sequence, finish_after_deadline)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_arm_ack_rejects_consistently_misprofiled_thirteen_field_line(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "arm-only")
+
+            def change_wire_and_summary(control: dict) -> None:
+                fields = analyzer.TX_ARM_EXPECTED_FIELDS.copy()
+                fields["center_mhz"] = "2413"
+                line = "TX_ARMED " + " ".join(
+                    f"{key}={value}" for key, value in fields.items())
+                write_complete = control["arm_command_write_complete_monotonic_ns"]
+                control["arm_response"] = line
+                control["arm_response_capture"] = _arm_capture_receipt(
+                    line, write_complete, fields)
+                control["arm_response_received_monotonic_ns"] = \
+                    control["arm_response_capture"]["response_complete_monotonic_ns"]
+
+            _rewrite_source_control(root, run_path, run, sequence,
+                                    change_wire_and_summary)
+            result = analyzer.analyze(plan_path, run_path)
+
+        self.assertEqual(result["gates"]["source_control"], "FAIL")
+        self.assertEqual(result["gates"]["whole_bank_q_transfer"], "INCOMPLETE")
+
+    def test_source_off_rejects_any_arm_response_timing_receipt(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, run_path, _, run = _complete_fixture(root)
+            sequence = next(row["sequence"] for row in run["banks"]
+                            if row["condition"] == "source-off")
+            _rewrite_source_control(
+                root, run_path, run, sequence,
+                lambda control: control.update({
+                    "arm_response_received_monotonic_ns": 1_234_567}))
             result = analyzer.analyze(plan_path, run_path)
 
         self.assertEqual(result["gates"]["source_control"], "FAIL")

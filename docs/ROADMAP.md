@@ -2,7 +2,54 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active continuation — Board B ARM serial diagnostic — implementation in progress — 2026-12-02
+## Board B ARM serial diagnostic — **PASS / restored** — 2026-12-02
+
+The frozen, exact-head-CI-qualified
+[`run-20261202T045030Z`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/)
+completed with one ARM, zero START, a complete 281-byte CRLF
+`TX_ARMED ... center_mhz=2412` acknowledgment, ESTOP, exact TX 0.1.18
+application-image readback, and fresh identity-matched A/B/C radio-off
+postflight. The analyzer and the final
+[independent v3 replay](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/independent-verification-v3.json)
+pass. The first read waited 246.195 ms, below the old 250 ms per-read timeout;
+its start was 9.7343 ms after the ARM write completed. The full ACK arrived
+279.7809 ms after the write. This makes the q-transfer `readline()` partial
+timeout a plausible explanation for `center_mhz=24`; missing raw UART bytes
+in that failed run leave causation **INCONCLUSIVE**.
+
+A later status-only check at 05:25:45 UTC reidentified A/COM21 RAWBURST 0.1.3,
+B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5; all were centered and
+radio-off. COM28 was unmatched/unopened; COM16/COM27 were not opened. See the
+[current collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T0525Z/collection.json).
+This status receipt predates the reader correction's hosted CI and is not a
+plan preflight.
+
+ARM gate-off register readback is not a measurement of RF-zero. No RF output,
+spectrum, sample-clock calibration, or reliability result was obtained. The
+initial pre-ARM startup/INFO failure remains preserved independently.
+
+The host-side source-reader correction is implemented and fully tested. ARM
+responses use a 3 s deadline, one-byte bounded reads, 512-byte and 4,096-read
+per-line limits, plus a fixed 25 ms Windows scheduling allowance for each
+read-call timeout; the absolute deadline remains hard. Exact raw/CRLF capture
+and all 13 fixed profile fields are required before START. On partial or
+mismatched ACK the runner ESTOPs and sends no START. The
+independent q-transfer analyzer reconstructs and validates the raw receipt;
+source-control receipts use schema `/2`. The delayed-ACK, malformed/missing
+field, timeout, terminator, per-read overrun, ESTOP/no-START, and tamper cases
+pass. Full suite: **1,236 tests in 114.274 s**; compileall and
+`git diff --check` pass. This is a
+host-only implementation with no new image or target execution.
+
+**Next:** commit/push and pass exact-head hosted CI, then get a new status-only
+A/B/C identity/off preflight and freeze a new 24-bank q-transfer plan. The
+05:25 collection is not a plan preflight because it predates this source head's
+hosted qualification. Do not resume the failed 01:38 plan or replace sequence
+18. Keep the fixed `q=0.16` threshold, separate A/C gates, 320 ms aggregate
+commanded-transmit cap, and first-failure stop rule. The Pico is optional and
+remains unused.
+
+## Superseded pre-run continuation — Board B ARM serial diagnostic — 2026-12-02
 
 The sparse BANK32 q-transfer experiment stopped at the first failed cell and
 was restored; its frozen plan is closed. The next bounded question is whether

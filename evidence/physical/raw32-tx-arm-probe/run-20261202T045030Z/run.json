@@ -1,0 +1,1029 @@
+{
+  "arm_command_count": 1,
+  "commanded_rf_burst": false,
+  "completed_utc": "2026-12-02T05:01:30.080871+00:00",
+  "created_utc": "2026-12-02T04:59:31.711650+00:00",
+  "diagnostic_outcome": "COMPLETE_EXPECTED_ACK",
+  "failure": null,
+  "initial_live_profiles": {
+    "A": {
+      "firmware": {
+        "bss_end": "0x3fff3328",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34664,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff09e4",
+        "version": "0.1.3"
+      },
+      "port": "COM21",
+      "result": "PASS",
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "device_alias": "Board B",
+      "firmware": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47728,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "hello",
+        "version": "0.1.18",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "port": "COM24",
+      "radio_off_verified": true,
+      "response": null,
+      "result": "PASS",
+      "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+      "shutdown_checks_passed": true,
+      "tx_clock_readback_available": false,
+      "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    "C": {
+      "firmware": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "port": "COM12",
+      "result": "PASS",
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "installation_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/installation.json",
+  "interpretation_scope": "one host-side serial ARM acknowledgment; no TX START, no RF-edge or RF-output measurement",
+  "interrupted_arm_write_policy": "an IN-PROGRESS ARM intent or write receipt around ser.write is ambiguous; restore and reverify before another attempt",
+  "no_tx_start_gate": true,
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "preregistration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json",
+  "preregistration_sha256": "C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A",
+  "protocol": {
+    "arm_ack_gate": "PASS",
+    "arm_attempted": true,
+    "arm_capture": {
+      "chunks": [
+        {
+          "complete_monotonic_ns": 722539557871600,
+          "data_hex": "54",
+          "read_source": "serial",
+          "requested_bytes": 1,
+          "start_monotonic_ns": 722539311676600,
+          "timeout_s_applied": 0.9999982
+        },
+        {
+          "complete_monotonic_ns": 722539561746600,
+          "data_hex": "585F41524D4544206368616E6E656C3D312063656E7465725F6D687A3D3234313220746F6E655F6B3D302061736B3D363320617077725F636F64653D333220",
+          "read_source": "serial",
+          "requested_bytes": 63,
+          "start_monotonic_ns": 722539561682100,
+          "timeout_s_applied": 0.7487667
+        },
+        {
+          "complete_monotonic_ns": 722539566702800,
+          "data_hex": "61726D5F6D733D3530303020726164696F3D61726D65642074785F636C6F636B5F64697361626C655F6973737565643D312074785F636C6F636B5F7265616462",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539566680800,
+          "timeout_s_applied": 0.744902
+        },
+        {
+          "complete_monotonic_ns": 722539571693800,
+          "data_hex": "61636B5F617661696C61626C653D66616C73652061726D5F746F6E655F726567",
+          "read_source": "serial",
+          "requested_bytes": 32,
+          "start_monotonic_ns": 722539571675400,
+          "timeout_s_applied": 0.7399448
+        },
+        {
+          "complete_monotonic_ns": 722539576691700,
+          "data_hex": "69737465725F726561646261636B3D307830303033303430302061726D5F746F6E655F676174655F6F66665F726561646261636B3D31207068795F7874616C5F",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539576672500,
+          "timeout_s_applied": 0.7349597
+        },
+        {
+          "complete_monotonic_ns": 722539581723200,
+          "data_hex": "73656C6563746F725F73616D706C65643D31207265717565737465645F6F66667365745F68656C7065725F63616C6C65643D66616C73650D0A",
+          "read_source": "serial",
+          "requested_bytes": 57,
+          "start_monotonic_ns": 722539581663600,
+          "timeout_s_applied": 0.729957
+        }
+      ],
+      "completed_monotonic_ns": 722539581723200,
+      "completion_reason": "terminator",
+      "deadline_monotonic_ns": 722540306663500,
+      "empty_read_monotonic_ns": null,
+      "empty_read_observed": false,
+      "max_bytes": 512,
+      "raw_bytes_hex": "54585F41524D4544206368616E6E656C3D312063656E7465725F6D687A3D3234313220746F6E655F6B3D302061736B3D363320617077725F636F64653D33322061726D5F6D733D3530303020726164696F3D61726D65642074785F636C6F636B5F64697361626C655F6973737565643D312074785F636C6F636B5F726561646261636B5F617661696C61626C653D66616C73652061726D5F746F6E655F72656769737465725F726561646261636B3D307830303033303430302061726D5F746F6E655F676174655F6F66665F726561646261636B3D31207068795F7874616C5F73656C6563746F725F73616D706C65643D31207265717565737465645F6F66667365745F68656C7065725F63616C6C65643D66616C73650D0A",
+      "raw_bytes_length": 281,
+      "schema": "sdr8266-serial-line-capture/2",
+      "started_monotonic_ns": 722539306663500,
+      "terminator": "CRLF",
+      "trailing_bytes_hex": ""
+    },
+    "arm_classification": {
+      "classification": "COMPLETE_EXPECTED_ACK",
+      "complete_line": true,
+      "completion_reason": "terminator",
+      "expected_fields_match": true,
+      "fields": {
+        "apwr_code": "32",
+        "arm_ms": "5000",
+        "arm_tone_gate_off_readback": "1",
+        "arm_tone_register_readback": "0x00030400",
+        "ask": "63",
+        "center_mhz": "2412",
+        "channel": "1",
+        "phy_xtal_selector_sampled": "1",
+        "radio": "armed",
+        "requested_offset_helper_called": "false",
+        "tone_k": "0",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback_available": "false"
+      },
+      "line_ascii": "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed tx_clock_disable_issued=1 tx_clock_readback_available=false arm_tone_register_readback=0x00030400 arm_tone_gate_off_readback=1 phy_xtal_selector_sampled=1 requested_offset_helper_called=false",
+      "raw_bytes_hex": "54585F41524D4544206368616E6E656C3D312063656E7465725F6D687A3D3234313220746F6E655F6B3D302061736B3D363320617077725F636F64653D33322061726D5F6D733D3530303020726164696F3D61726D65642074785F636C6F636B5F64697361626C655F6973737565643D312074785F636C6F636B5F726561646261636B5F617661696C61626C653D66616C73652061726D5F746F6E655F72656769737465725F726561646261636B3D307830303033303430302061726D5F746F6E655F676174655F6F66665F726561646261636B3D31207068795F7874616C5F73656C6563746F725F73616D706C65643D31207265717565737465645F6F66667365745F68656C7065725F63616C6C65643D66616C73650D0A",
+      "raw_bytes_length": 281,
+      "terminator": "CRLF"
+    },
+    "arm_command_count": 1,
+    "arm_command_intent_count": 1,
+    "arm_write_gate": "PASS",
+    "arm_write_passed": true,
+    "boot_capture": {
+      "chunks": [
+        {
+          "complete_monotonic_ns": 722539161809000,
+          "data_hex": "7324006C9CDF7C008464E07C0304040C840C64EC04637C878303E41B9B729B63C4046384F26E679F64676EDCE3E404631C708C8F6C3B64726438FB67E01003040CC3046C048C9C0C040C63046FE37C03E40C8E1CD80463C4F36F27E700648C8F6C600290131B276F046C20030703677B879BDB270C046224DC076C38FB67E018030C0472C4DC9CDC1C80840304630467E37C0204C70463C4F36F27E700040C64600390131B276F046C2003070367738F93DB270C042384DB2003077B939B67040C2384DB20039C030C040C8FC71C9B046C2003FC83679C072484E303EC138367E4DB7383F2277CEC0C640C8C046C20031C62931B03049F7C027B92036CDC6EE004836FE200046C20038CE37B9364C46C1B8C04040CFE54585F424F4F5420726164696F3D6F6666206D6F64653D6F6E652D73686F742073687574646F776E5F636865636B735F7061737365643D3120676174655F6F66665F726561646261636B3D3120776966695F6F66665F726561646261636B3D310A7B2274797065223A2268656C6C6F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C726177",
+          "read_source": "serial",
+          "requested_bytes": 512,
+          "start_monotonic_ns": 722539161708900,
+          "timeout_s_applied": 0.0999939
+        }
+      ],
+      "completed_monotonic_ns": 722539161809000,
+      "completion_reason": "terminator",
+      "deadline_monotonic_ns": 722539257775900,
+      "empty_read_monotonic_ns": null,
+      "empty_read_observed": false,
+      "max_bytes": 512,
+      "raw_bytes_hex": "7324006C9CDF7C008464E07C0304040C840C64EC04637C878303E41B9B729B63C4046384F26E679F64676EDCE3E404631C708C8F6C3B64726438FB67E01003040CC3046C048C9C0C040C63046FE37C03E40C8E1CD80463C4F36F27E700648C8F6C600290131B276F046C20030703677B879BDB270C046224DC076C38FB67E018030C0472C4DC9CDC1C80840304630467E37C0204C70463C4F36F27E700040C64600390131B276F046C2003070367738F93DB270C042384DB2003077B939B67040C2384DB20039C030C040C8FC71C9B046C2003FC83679C072484E303EC138367E4DB7383F2277CEC0C640C8C046C20031C62931B03049F7C027B92036CDC6EE004836FE200046C20038CE37B9364C46C1B8C04040CFE54585F424F4F5420726164696F3D6F6666206D6F64653D6F6E652D73686F742073687574646F776E5F636865636B735F7061737365643D3120676174655F6F66665F726561646261636B3D3120776966695F6F66665F726561646261636B3D310A",
+      "raw_bytes_length": 375,
+      "schema": "sdr8266-serial-line-capture/2",
+      "started_monotonic_ns": 722539157775900,
+      "terminator": "LF",
+      "trailing_bytes_hex": "7B2274797065223A2268656C6C6F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C726177"
+    },
+    "command_writes": [
+      {
+        "bytes_requested": 5,
+        "bytes_written": 5,
+        "command_ascii": "INFO\n",
+        "command_hex": "494E464F0A",
+        "write_complete_monotonic_ns": 722539169081800,
+        "write_result": "PASS",
+        "write_start_monotonic_ns": 722539168986200
+      },
+      {
+        "bytes_requested": 26,
+        "bytes_written": 26,
+        "command_ascii": "TX ARM LOW_POWER_ISM_2412\n",
+        "command_hex": "54582041524D204C4F575F504F5745525F49534D5F323431320A",
+        "pre_write_guard": {
+          "observed_monotonic_ns": 722539301835300,
+          "pushback_bytes": 0,
+          "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+          "serial_driver_bytes_waiting": 0,
+          "total_observed_bytes_waiting": 0
+        },
+        "pre_write_guard_passed": true,
+        "write_complete_monotonic_ns": 722539301942300,
+        "write_result": "PASS",
+        "write_start_monotonic_ns": 722539301838600
+      },
+      {
+        "bytes_requested": 9,
+        "bytes_written": 9,
+        "command_ascii": "TX ESTOP\n",
+        "command_hex": "5458204553544F500A",
+        "write_complete_monotonic_ns": 722539593128100,
+        "write_result": "PASS",
+        "write_start_monotonic_ns": 722539593034400
+      },
+      {
+        "bytes_requested": 5,
+        "bytes_written": 5,
+        "command_ascii": "INFO\n",
+        "command_hex": "494E464F0A",
+        "write_complete_monotonic_ns": 722539768167200,
+        "write_result": "PASS",
+        "write_start_monotonic_ns": 722539768083100
+      }
+    ],
+    "no_tx_start_gate": true,
+    "normal_estop_command_count": 1,
+    "post_stop_buffer_state_after_info": {
+      "observed_monotonic_ns": 722539877722300,
+      "pushback_bytes": 0,
+      "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+      "serial_driver_bytes_waiting": 0,
+      "total_observed_bytes_waiting": 0
+    },
+    "post_stop_info": {
+      "info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 45968,
+        "last_arm_tone_gate_off_readback": true,
+        "last_arm_tone_register_readback": "0x00030400",
+        "last_arm_tone_register_readback_valid": true,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "phy_xtal_selector": 1,
+        "phy_xtal_selector_known": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_force_sleep_call_ok": true,
+        "wifi_off_readback": true
+      },
+      "lines": [
+        {
+          "chunks": [
+            {
+              "complete_monotonic_ns": 722539777697600,
+              "data_hex": "7B2274797065223A22696E666F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E31",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539777669000,
+              "timeout_s_applied": 1.999996499
+            },
+            {
+              "complete_monotonic_ns": 722539782684800,
+              "data_hex": "2E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539782670500,
+              "timeout_s_applied": 1.994945399
+            },
+            {
+              "complete_monotonic_ns": 722539787686400,
+              "data_hex": "757273742C72617762757273742D77696E646F772C66697865642D6F6F6B2D66",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539787668800,
+              "timeout_s_applied": 1.989962999
+            },
+            {
+              "complete_monotonic_ns": 722539792682300,
+              "data_hex": "72616D652C66697865642D61736B2D6672616D652C66697865642D61736B2D6672616D652D70726F66696C65732D302D312D322C66697865642D656E76656C6F",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539792666200,
+              "timeout_s_applied": 1.984963299
+            },
+            {
+              "complete_monotonic_ns": 722539797693800,
+              "data_hex": "70652D70696C6F742C66697865642D656E76656C6F70652D70696C6F742D31303130313031302C66697865642D656E76656C6F70652D70696C6F742D31313030",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539797674300,
+              "timeout_s_applied": 1.979963699
+            },
+            {
+              "complete_monotonic_ns": 722539802691200,
+              "data_hex": "313130302C66697865642D6C6F6E672D636F64652D70696C6F74222C2274785F706C6C5F6F66667365745F737570706F72746564223A747275652C2274785F70",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539802673600,
+              "timeout_s_applied": 1.974949699
+            },
+            {
+              "complete_monotonic_ns": 722539807688600,
+              "data_hex": "6C6C5F6F66667365745F6D61785F756E697473223A31322C2274785F706C6C5F6F66667365745F756E697473223A302C2274785F706C6C5F6F66667365745F75",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539807671900,
+              "timeout_s_applied": 1.969953299
+            },
+            {
+              "complete_monotonic_ns": 722539812685200,
+              "data_hex": "6E69745F687A223A3937362E353632352C2274785F706C6C5F6F66667365745F",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539812668600,
+              "timeout_s_applied": 1.964956499
+            },
+            {
+              "complete_monotonic_ns": 722539817679300,
+              "data_hex": "63656E7465725F726573746F72655F697373756564223A66616C73652C227068795F7874616C5F73656C6563746F72223A312C227068795F7874616C5F73656C",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539817665300,
+              "timeout_s_applied": 1.959963999
+            },
+            {
+              "complete_monotonic_ns": 722539822682500,
+              "data_hex": "6563746F725F6B6E6F776E223A747275652C226370755F6D687A223A38302C22666C6173685F6279746573223A343139343330342C22686561705F6672656522",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539822667600,
+              "timeout_s_applied": 1.954966499
+            },
+            {
+              "complete_monotonic_ns": 722539827681200,
+              "data_hex": "3A34353936382C22726164696F223A226F6666222C226368616E6E656C223A302C2263656E7465725F6D687A223A302C2274785F77696E646F775F6D73223A30",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539827665000,
+              "timeout_s_applied": 1.949961099
+            },
+            {
+              "complete_monotonic_ns": 722539832698100,
+              "data_hex": "2C2261736B223A36332C22617077725F636F6465223A33322C2273687574646F776E5F636865636B735F706173736564223A747275652C22746F6E655F676174",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539832677600,
+              "timeout_s_applied": 1.944962599
+            },
+            {
+              "complete_monotonic_ns": 722539837700900,
+              "data_hex": "655F6F66665F726561646261636B223A747275652C22706275735F7465617264",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539837679500,
+              "timeout_s_applied": 1.939944099
+            },
+            {
+              "complete_monotonic_ns": 722539842681300,
+              "data_hex": "6F776E5F6F6B223A747275652C226D616E75616C5F6D6F64655F6F66665F726561646261636B223A747275652C22776966695F6F66665F726561646261636B22",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539842664600,
+              "timeout_s_applied": 1.934941599
+            },
+            {
+              "complete_monotonic_ns": 722539847688400,
+              "data_hex": "3A747275652C22776966695F666F7263655F736C6565705F63616C6C5F6F6B223A747275652C2274785F636C6F636B5F64697361626C655F697373756564223A",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539847672100,
+              "timeout_s_applied": 1.929964199
+            },
+            {
+              "complete_monotonic_ns": 722539852682600,
+              "data_hex": "747275652C2274785F636C6F636B5F726561646261636B5F617661696C61626C65223A66616C73652C226C6173745F61726D5F746F6E655F7265676973746572",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539852667100,
+              "timeout_s_applied": 1.924955099
+            },
+            {
+              "complete_monotonic_ns": 722539857680400,
+              "data_hex": "5F726561646261636B5F76616C6964223A747275652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B223A2230783030303330",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539857664500,
+              "timeout_s_applied": 1.919961599
+            },
+            {
+              "complete_monotonic_ns": 722539862693300,
+              "data_hex": "343030222C226C6173745F61726D5F746F6E655F676174655F6F66665F726561",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539862678400,
+              "timeout_s_applied": 1.914964899
+            },
+            {
+              "complete_monotonic_ns": 722539867731400,
+              "data_hex": "646261636B223A747275652C2274785F636C6F636B5F726561646261636B223A66616C73657D0A",
+              "read_source": "serial",
+              "requested_bytes": 39,
+              "start_monotonic_ns": 722539867665500,
+              "timeout_s_applied": 1.909957499
+            }
+          ],
+          "completed_monotonic_ns": 722539867731400,
+          "completion_reason": "terminator",
+          "deadline_monotonic_ns": 722541772658699,
+          "empty_read_monotonic_ns": null,
+          "empty_read_observed": false,
+          "max_bytes": 2048,
+          "raw_bytes_hex": "7B2274797065223A22696E666F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C72617762757273742D77696E646F772C66697865642D6F6F6B2D6672616D652C66697865642D61736B2D6672616D652C66697865642D61736B2D6672616D652D70726F66696C65732D302D312D322C66697865642D656E76656C6F70652D70696C6F742C66697865642D656E76656C6F70652D70696C6F742D31303130313031302C66697865642D656E76656C6F70652D70696C6F742D31313030313130302C66697865642D6C6F6E672D636F64652D70696C6F74222C2274785F706C6C5F6F66667365745F737570706F72746564223A747275652C2274785F706C6C5F6F66667365745F6D61785F756E697473223A31322C2274785F706C6C5F6F66667365745F756E697473223A302C2274785F706C6C5F6F66667365745F756E69745F687A223A3937362E353632352C2274785F706C6C5F6F66667365745F63656E7465725F726573746F72655F697373756564223A66616C73652C227068795F7874616C5F73656C6563746F72223A312C227068795F7874616C5F73656C6563746F725F6B6E6F776E223A747275652C226370755F6D687A223A38302C22666C6173685F6279746573223A343139343330342C22686561705F66726565223A34353936382C22726164696F223A226F6666222C226368616E6E656C223A302C2263656E7465725F6D687A223A302C2274785F77696E646F775F6D73223A302C2261736B223A36332C22617077725F636F6465223A33322C2273687574646F776E5F636865636B735F706173736564223A747275652C22746F6E655F676174655F6F66665F726561646261636B223A747275652C22706275735F74656172646F776E5F6F6B223A747275652C226D616E75616C5F6D6F64655F6F66665F726561646261636B223A747275652C22776966695F6F66665F726561646261636B223A747275652C22776966695F666F7263655F736C6565705F63616C6C5F6F6B223A747275652C2274785F636C6F636B5F64697361626C655F697373756564223A747275652C2274785F636C6F636B5F726561646261636B5F617661696C61626C65223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B5F76616C6964223A747275652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B223A2230783030303330343030222C226C6173745F61726D5F746F6E655F676174655F6F66665F726561646261636B223A747275652C2274785F636C6F636B5F726561646261636B223A66616C73657D0A",
+          "raw_bytes_length": 1063,
+          "schema": "sdr8266-serial-line-capture/2",
+          "started_monotonic_ns": 722539772660400,
+          "terminator": "LF",
+          "trailing_bytes_hex": ""
+        }
+      ],
+      "result": "PASS"
+    },
+    "post_stop_safe_off": true,
+    "pre_arm_buffer_state_after_info": {
+      "observed_monotonic_ns": 722539298736400,
+      "pushback_bytes": 0,
+      "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+      "serial_driver_bytes_waiting": 0,
+      "total_observed_bytes_waiting": 0
+    },
+    "pre_arm_buffer_state_immediately_before_write": {
+      "observed_monotonic_ns": 722539301835300,
+      "pushback_bytes": 0,
+      "scope": "instantaneous host queue check; bytes arriving afterward are not covered",
+      "serial_driver_bytes_waiting": 0,
+      "total_observed_bytes_waiting": 0
+    },
+    "pre_arm_info": {
+      "info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 46936,
+        "last_arm_tone_gate_off_readback": false,
+        "last_arm_tone_register_readback": "0x00000000",
+        "last_arm_tone_register_readback_valid": false,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "phy_xtal_selector": -1,
+        "phy_xtal_selector_known": false,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "lines": [
+        {
+          "chunks": [
+            {
+              "complete_monotonic_ns": 722539178717500,
+              "data_hex": "7B2274797065223A2268656C6C6F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C726177",
+              "read_source": "replay-buffer",
+              "requested_bytes": 895,
+              "start_monotonic_ns": 722539178708600,
+              "timeout_s_applied": 1.999995899
+            },
+            {
+              "complete_monotonic_ns": 722539183821500,
+              "data_hex": "62757273742D77696E646F772C66697865642D6F6F6B2D6672616D652C66697865642D61736B2D6672616D652C66697865642D61736B2D6672616D652D70726F66696C65732D302D312D322C66697865642D656E76656C6F70652D70696C6F742C66697865642D656E76656C6F70652D70696C6F742D31303130313031302C66697865642D656E76656C6F70652D70696C6F742D31313030313130302C66697865642D6C6F6E672D636F64652D70696C6F74222C2274785F706C6C5F6F66667365745F737570706F72746564223A747275652C2274785F706C6C5F6F66667365745F6D61785F756E697473223A31322C2274785F706C6C5F6F66667365745F756E697473223A302C2274785F706C6C5F6F66667365745F756E69745F687A223A3937362E353632352C2274785F706C6C5F6F66667365745F63656E7465725F726573746F72655F697373756564223A66616C73652C227068795F7874616C5F73656C6563746F72223A2D312C227068795F7874616C5F73656C6563746F725F6B6E6F776E223A66616C73652C226370755F6D687A223A38302C22666C6173685F6279746573223A343139343330342C22686561705F66726565223A34363933362C22726164696F223A226F6666222C226368616E6E656C223A302C2263656E7465725F6D687A223A302C2274785F77696E646F775F6D73223A302C2261736B223A36332C22617077725F636F6465223A33322C2273687574646F776E5F636865636B735F706173736564223A747275652C22746F6E655F676174655F6F66665F726561646261636B223A747275652C22706275735F74656172646F776E5F6F6B223A747275652C226D616E75616C5F6D6F64655F6F66665F726561646261636B223A747275652C22776966695F6F66665F726561646261636B223A747275652C22776966695F666F7263655F736C6565705F63616C6C5F6F6B223A66616C73652C2274785F636C6F636B5F64697361626C655F697373756564223A747275652C2274785F636C6F636B5F726561646261636B5F617661696C61626C65223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B5F76616C6964223A66616C73652C226C6173",
+              "read_source": "serial",
+              "requested_bytes": 822,
+              "start_monotonic_ns": 722539183751200,
+              "timeout_s_applied": 1.994918899
+            },
+            {
+              "complete_monotonic_ns": 722539188717500,
+              "data_hex": "745F61726D5F746F6E655F72656769737465725F726561646261636B223A2230",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539188673700,
+              "timeout_s_applied": 1.989740999
+            },
+            {
+              "complete_monotonic_ns": 722539193763800,
+              "data_hex": "783030303030303030222C226C6173745F61726D5F746F6E655F676174655F6F66665F726561646261636B223A66616C73652C2274785F636C6F636B5F726561",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539193693200,
+              "timeout_s_applied": 1.984943199
+            },
+            {
+              "complete_monotonic_ns": 722539198705900,
+              "data_hex": "646261636B223A66616C73657D0A7B2274797065223A22696E666F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539198684000,
+              "timeout_s_applied": 1.979883099
+            }
+          ],
+          "completed_monotonic_ns": 722539198705900,
+          "completion_reason": "terminator",
+          "deadline_monotonic_ns": 722541173670899,
+          "empty_read_monotonic_ns": null,
+          "empty_read_observed": false,
+          "max_bytes": 2048,
+          "raw_bytes_hex": "7B2274797065223A2268656C6C6F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C72617762757273742D77696E646F772C66697865642D6F6F6B2D6672616D652C66697865642D61736B2D6672616D652C66697865642D61736B2D6672616D652D70726F66696C65732D302D312D322C66697865642D656E76656C6F70652D70696C6F742C66697865642D656E76656C6F70652D70696C6F742D31303130313031302C66697865642D656E76656C6F70652D70696C6F742D31313030313130302C66697865642D6C6F6E672D636F64652D70696C6F74222C2274785F706C6C5F6F66667365745F737570706F72746564223A747275652C2274785F706C6C5F6F66667365745F6D61785F756E697473223A31322C2274785F706C6C5F6F66667365745F756E697473223A302C2274785F706C6C5F6F66667365745F756E69745F687A223A3937362E353632352C2274785F706C6C5F6F66667365745F63656E7465725F726573746F72655F697373756564223A66616C73652C227068795F7874616C5F73656C6563746F72223A2D312C227068795F7874616C5F73656C6563746F725F6B6E6F776E223A66616C73652C226370755F6D687A223A38302C22666C6173685F6279746573223A343139343330342C22686561705F66726565223A34363933362C22726164696F223A226F6666222C226368616E6E656C223A302C2263656E7465725F6D687A223A302C2274785F77696E646F775F6D73223A302C2261736B223A36332C22617077725F636F6465223A33322C2273687574646F776E5F636865636B735F706173736564223A747275652C22746F6E655F676174655F6F66665F726561646261636B223A747275652C22706275735F74656172646F776E5F6F6B223A747275652C226D616E75616C5F6D6F64655F6F66665F726561646261636B223A747275652C22776966695F6F66665F726561646261636B223A747275652C22776966695F666F7263655F736C6565705F63616C6C5F6F6B223A66616C73652C2274785F636C6F636B5F64697361626C655F697373756564223A747275652C2274785F636C6F636B5F726561646261636B5F617661696C61626C65223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B5F76616C6964223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B223A2230783030303030303030222C226C6173745F61726D5F746F6E655F676174655F6F66665F726561646261636B223A66616C73652C2274785F636C6F636B5F726561646261636B223A66616C73657D0A",
+          "raw_bytes_length": 1069,
+          "schema": "sdr8266-serial-line-capture/2",
+          "started_monotonic_ns": 722539173672600,
+          "terminator": "LF",
+          "trailing_bytes_hex": "7B2274797065223A22696E666F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C"
+        },
+        {
+          "chunks": [
+            {
+              "complete_monotonic_ns": 722539218685100,
+              "data_hex": "7B2274797065223A22696E666F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C",
+              "read_source": "replay-buffer",
+              "requested_bytes": 274,
+              "start_monotonic_ns": 722539218678500,
+              "timeout_s_applied": 1.9611116
+            },
+            {
+              "complete_monotonic_ns": 722539223753800,
+              "data_hex": "2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C72617762757273742D77696E646F772C66697865642D6F6F6B2D6672616D652C66697865642D61736B2D6672616D652C66697865642D61736B2D6672616D652D70726F66696C65732D302D312D322C66697865642D656E76656C6F70652D70696C6F742C66697865642D656E76656C6F70652D70696C6F742D31303130313031302C66697865642D656E76656C6F70652D70696C6F742D31313030313130302C66697865642D6C6F6E672D636F64652D70696C6F74222C2274785F706C6C5F6F66667365745F737570706F7274",
+              "read_source": "serial",
+              "requested_bytes": 288,
+              "start_monotonic_ns": 722539223694900,
+              "timeout_s_applied": 1.9560772
+            },
+            {
+              "complete_monotonic_ns": 722539228701600,
+              "data_hex": "6564223A747275652C2274785F706C6C5F6F66667365745F6D61785F756E697473223A31322C2274785F706C6C5F6F66667365745F756E697473223A302C2274",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539228678900,
+              "timeout_s_applied": 1.9509636
+            },
+            {
+              "complete_monotonic_ns": 722539233695000,
+              "data_hex": "785F706C6C5F6F66667365745F756E69745F687A223A3937362E353632352C2274785F706C6C5F6F66667365745F63656E7465725F726573746F72655F697373",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539233675500,
+              "timeout_s_applied": 1.9460578
+            },
+            {
+              "complete_monotonic_ns": 722539238701000,
+              "data_hex": "756564223A66616C73652C227068795F7874616C5F73656C6563746F72223A2D",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539238681800,
+              "timeout_s_applied": 1.9410658
+            },
+            {
+              "complete_monotonic_ns": 722539243696200,
+              "data_hex": "312C227068795F7874616C5F73656C6563746F725F6B6E6F776E223A66616C73652C226370755F6D687A223A38302C22666C6173685F6279746573223A343139",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539243675500,
+              "timeout_s_applied": 1.9360645
+            },
+            {
+              "complete_monotonic_ns": 722539248690000,
+              "data_hex": "343330342C22686561705F66726565223A34363933362C22726164696F223A226F6666222C226368616E6E656C223A302C2263656E7465725F6D687A223A302C",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539248672300,
+              "timeout_s_applied": 1.9310639
+            },
+            {
+              "complete_monotonic_ns": 722539253693900,
+              "data_hex": "2274785F77696E646F775F6D73223A302C2261736B223A36332C22617077725F636F6465223A33322C2273687574646F776E5F636865636B735F706173736564",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539253674800,
+              "timeout_s_applied": 1.9260716
+            },
+            {
+              "complete_monotonic_ns": 722539258700100,
+              "data_hex": "223A747275652C22746F6E655F676174655F6F66665F726561646261636B223A747275652C22706275735F74656172646F776E5F6F6B223A747275652C226D61",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539258673700,
+              "timeout_s_applied": 1.9210692
+            },
+            {
+              "complete_monotonic_ns": 722539263697600,
+              "data_hex": "6E75616C5F6D6F64655F6F66665F726561646261636B223A747275652C227769",
+              "read_source": "serial",
+              "requested_bytes": 32,
+              "start_monotonic_ns": 722539263679200,
+              "timeout_s_applied": 1.9160604
+            },
+            {
+              "complete_monotonic_ns": 722539268708400,
+              "data_hex": "66695F6F66665F726561646261636B223A747275652C22776966695F666F7263655F736C6565705F63616C6C5F6F6B223A66616C73652C2274785F636C6F636B",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539268685600,
+              "timeout_s_applied": 1.9110707
+            },
+            {
+              "complete_monotonic_ns": 722539273701100,
+              "data_hex": "5F64697361626C655F697373756564223A747275652C2274785F636C6F636B5F726561646261636B5F617661696C61626C65223A66616C73652C226C6173745F",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539273681600,
+              "timeout_s_applied": 1.9060506
+            },
+            {
+              "complete_monotonic_ns": 722539278702900,
+              "data_hex": "61726D5F746F6E655F72656769737465725F726561646261636B5F76616C6964223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539278684900,
+              "timeout_s_applied": 1.9010588
+            },
+            {
+              "complete_monotonic_ns": 722539283698400,
+              "data_hex": "726561646261636B223A2230783030303030303030222C226C6173745F61726D5F746F6E655F676174655F6F66665F726561646261636B223A66616C73652C22",
+              "read_source": "serial",
+              "requested_bytes": 64,
+              "start_monotonic_ns": 722539283679000,
+              "timeout_s_applied": 1.8960606
+            },
+            {
+              "complete_monotonic_ns": 722539288726200,
+              "data_hex": "74785F636C6F636B5F726561646261636B223A66616C73657D0A",
+              "read_source": "serial",
+              "requested_bytes": 26,
+              "start_monotonic_ns": 722539288675300,
+              "timeout_s_applied": 1.8910623
+            }
+          ],
+          "completed_monotonic_ns": 722539288726200,
+          "completion_reason": "terminator",
+          "deadline_monotonic_ns": 722541174779200,
+          "empty_read_monotonic_ns": null,
+          "empty_read_observed": false,
+          "max_bytes": 2048,
+          "raw_bytes_hex": "7B2274797065223A22696E666F222C226669726D77617265223A22736472383236362D74782D66697865642D32343132222C2276657273696F6E223A22302E312E3234222C2270726F746F636F6C223A312C2263686970223A22455350383236364558222C226361706162696C6974696573223A2266697865642D746F6E6562757273742C72617762757273742D77696E646F772C66697865642D6F6F6B2D6672616D652C66697865642D61736B2D6672616D652C66697865642D61736B2D6672616D652D70726F66696C65732D302D312D322C66697865642D656E76656C6F70652D70696C6F742C66697865642D656E76656C6F70652D70696C6F742D31303130313031302C66697865642D656E76656C6F70652D70696C6F742D31313030313130302C66697865642D6C6F6E672D636F64652D70696C6F74222C2274785F706C6C5F6F66667365745F737570706F72746564223A747275652C2274785F706C6C5F6F66667365745F6D61785F756E697473223A31322C2274785F706C6C5F6F66667365745F756E697473223A302C2274785F706C6C5F6F66667365745F756E69745F687A223A3937362E353632352C2274785F706C6C5F6F66667365745F63656E7465725F726573746F72655F697373756564223A66616C73652C227068795F7874616C5F73656C6563746F72223A2D312C227068795F7874616C5F73656C6563746F725F6B6E6F776E223A66616C73652C226370755F6D687A223A38302C22666C6173685F6279746573223A343139343330342C22686561705F66726565223A34363933362C22726164696F223A226F6666222C226368616E6E656C223A302C2263656E7465725F6D687A223A302C2274785F77696E646F775F6D73223A302C2261736B223A36332C22617077725F636F6465223A33322C2273687574646F776E5F636865636B735F706173736564223A747275652C22746F6E655F676174655F6F66665F726561646261636B223A747275652C22706275735F74656172646F776E5F6F6B223A747275652C226D616E75616C5F6D6F64655F6F66665F726561646261636B223A747275652C22776966695F6F66665F726561646261636B223A747275652C22776966695F666F7263655F736C6565705F63616C6C5F6F6B223A66616C73652C2274785F636C6F636B5F64697361626C655F697373756564223A747275652C2274785F636C6F636B5F726561646261636B5F617661696C61626C65223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B5F76616C6964223A66616C73652C226C6173745F61726D5F746F6E655F72656769737465725F726561646261636B223A2230783030303030303030222C226C6173745F61726D5F746F6E655F676174655F6F66665F726561646261636B223A66616C73652C2274785F636C6F636B5F726561646261636B223A66616C73657D0A",
+          "raw_bytes_length": 1068,
+          "schema": "sdr8266-serial-line-capture/2",
+          "started_monotonic_ns": 722539213665900,
+          "terminator": "LF",
+          "trailing_bytes_hex": ""
+        }
+      ],
+      "result": "PASS"
+    },
+    "serial_timeout_policy": {
+      "arm_per_read_timeout_s": 1.0,
+      "arm_total_timeout_s": 1.0,
+      "connect_timeout_s": 0.25,
+      "info_total_and_per_read_timeout_s": 2.0,
+      "port_timeout_before_arm_capture_s": 0.25,
+      "port_timeout_before_stop_capture_s": 0.25,
+      "port_timeout_restored_after_arm_capture_s": 0.25,
+      "port_timeout_restored_after_stop_capture_s": 0.25,
+      "stop_per_read_timeout_s": 2.0,
+      "stop_total_timeout_s": 2.0
+    },
+    "start_command_count": 0,
+    "stop_capture": {
+      "chunks": [
+        {
+          "complete_monotonic_ns": 722539712346300,
+          "data_hex": "54",
+          "read_source": "serial",
+          "requested_bytes": 1,
+          "start_monotonic_ns": 722539602667600,
+          "timeout_s_applied": 1.9999977
+        },
+        {
+          "complete_monotonic_ns": 722539715699400,
+          "data_hex": "585F53544F5050454420726561736F6E3D656D657267656E63792D73746F7020726164696F3D6F66662073687574646F776E5F636865636B735F7061737365",
+          "read_source": "serial",
+          "requested_bytes": 63,
+          "start_monotonic_ns": 722539715674000,
+          "timeout_s_applied": 1.8852954
+        },
+        {
+          "complete_monotonic_ns": 722539720718300,
+          "data_hex": "643D3120676174655F6F66665F726561646261636B3D3120706275735F74656172646F776E5F6F6B3D31206D616E75616C5F6D6F64655F6F66665F7265616462",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539720698000,
+          "timeout_s_applied": 1.8819457
+        },
+        {
+          "complete_monotonic_ns": 722539725696300,
+          "data_hex": "61636B3D3120776966695F6F66665F726561646261636B3D312074785F636C6F",
+          "read_source": "serial",
+          "requested_bytes": 32,
+          "start_monotonic_ns": 722539725671100,
+          "timeout_s_applied": 1.8769277
+        },
+        {
+          "complete_monotonic_ns": 722539730682700,
+          "data_hex": "636B5F64697361626C655F6973737565643D312074785F636C6F636B5F726561646261636B3D66616C73652070726576696F75735F6163746976653D30207072",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539730667900,
+          "timeout_s_applied": 1.871954
+        },
+        {
+          "complete_monotonic_ns": 722539735695400,
+          "data_hex": "6576696F75735F676174655F6163746976653D302074785F6D6F64653D6E6F6E65206672616D655F70726F66696C655F69643D30206672616D655F626974735F",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539735677000,
+          "timeout_s_applied": 1.8669657
+        },
+        {
+          "complete_monotonic_ns": 722539740680700,
+          "data_hex": "737461727465643D30206672616D655F73796D626F6C5F757064617465733D30206672616D655F6D61785F73796D626F6C5F6C6174656E6573735F75733D3020",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539740664800,
+          "timeout_s_applied": 1.8619503
+        },
+        {
+          "complete_monotonic_ns": 722539745711200,
+          "data_hex": "70696C6F745F7061747465726E5F626974733D6E6F6E65206C6F6E675F636F64655F70696C6F745F626974733D6E6F6E65206C6F6E675F636F64655F70696C6F",
+          "read_source": "serial",
+          "requested_bytes": 64,
+          "start_monotonic_ns": 722539745694400,
+          "timeout_s_applied": 1.8569658
+        },
+        {
+          "complete_monotonic_ns": 722539750697300,
+          "data_hex": "745F73796D626F6C733D302070726576696F75735F706C6C5F6F66667365745F",
+          "read_source": "serial",
+          "requested_bytes": 32,
+          "start_monotonic_ns": 722539750679300,
+          "timeout_s_applied": 1.8519353
+        },
+        {
+          "complete_monotonic_ns": 722539755759600,
+          "data_hex": "756E6974733D3020706C6C5F6F66667365745F63656E7465725F726573746F72655F6973737565643D300A",
+          "read_source": "serial",
+          "requested_bytes": 43,
+          "start_monotonic_ns": 722539755680800,
+          "timeout_s_applied": 1.8469521
+        }
+      ],
+      "completed_monotonic_ns": 722539755759600,
+      "completion_reason": "terminator",
+      "deadline_monotonic_ns": 722541597660000,
+      "empty_read_monotonic_ns": null,
+      "empty_read_observed": false,
+      "max_bytes": 1024,
+      "raw_bytes_hex": "54585F53544F5050454420726561736F6E3D656D657267656E63792D73746F7020726164696F3D6F66662073687574646F776E5F636865636B735F7061737365643D3120676174655F6F66665F726561646261636B3D3120706275735F74656172646F776E5F6F6B3D31206D616E75616C5F6D6F64655F6F66665F726561646261636B3D3120776966695F6F66665F726561646261636B3D312074785F636C6F636B5F64697361626C655F6973737565643D312074785F636C6F636B5F726561646261636B3D66616C73652070726576696F75735F6163746976653D302070726576696F75735F676174655F6163746976653D302074785F6D6F64653D6E6F6E65206672616D655F70726F66696C655F69643D30206672616D655F626974735F737461727465643D30206672616D655F73796D626F6C5F757064617465733D30206672616D655F6D61785F73796D626F6C5F6C6174656E6573735F75733D302070696C6F745F7061747465726E5F626974733D6E6F6E65206C6F6E675F636F64655F70696C6F745F626974733D6E6F6E65206C6F6E675F636F64655F70696C6F745F73796D626F6C733D302070726576696F75735F706C6C5F6F66667365745F756E6974733D3020706C6C5F6F66667365745F63656E7465725F726573746F72655F6973737565643D300A",
+      "raw_bytes_length": 491,
+      "schema": "sdr8266-serial-line-capture/2",
+      "started_monotonic_ns": 722539597660000,
+      "terminator": "LF",
+      "trailing_bytes_hex": ""
+    },
+    "stop_error": null,
+    "stop_fields": {
+      "frame_bits_started": "0",
+      "frame_max_symbol_lateness_us": "0",
+      "frame_profile_id": "0",
+      "frame_symbol_updates": "0",
+      "gate_off_readback": "1",
+      "long_code_pilot_bits": "none",
+      "long_code_pilot_symbols": "0",
+      "manual_mode_off_readback": "1",
+      "pbus_teardown_ok": "1",
+      "pilot_pattern_bits": "none",
+      "pll_offset_center_restore_issued": "0",
+      "previous_active": "0",
+      "previous_gate_active": "0",
+      "previous_pll_offset_units": "0",
+      "radio": "off",
+      "reason": "emergency-stop",
+      "shutdown_checks_passed": "1",
+      "tx_clock_disable_issued": "1",
+      "tx_clock_readback": "false",
+      "tx_mode": "none",
+      "wifi_off_readback": "1"
+    },
+    "stop_result": "PASS"
+  },
+  "restoration": {
+    "completed_utc": "2026-12-02T05:01:30.079857+00:00",
+    "created_utc": "2026-12-02T05:00:29.400835+00:00",
+    "postflight": {
+      "all_devices_radio_off_verified": true,
+      "collection_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/postflight/collection.json",
+      "collection_sha256": "EBC15190F9541CEBFF3A939E79C322472AAD0F6BCA6087772DFC357734FBAA9E",
+      "identity_match": true,
+      "profiles_passed": true,
+      "result": "PASS",
+      "selected_ports": {
+        "A": "COM21",
+        "B": "COM24",
+        "C": "COM12"
+      }
+    },
+    "restored_B": {
+      "image": {
+        "image_bytes": 289728,
+        "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+        "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM24",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x46BC0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-bank-smoke-readback-u0pdogg4\\app-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "A5CAA7B48975D72A6847BE0F74E52169BEA74914D2D1CAD1F8218085AA6B9E2C"
+          },
+          "readback_bytes": 289728,
+          "readback_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C"
+        },
+        "readback_sha256_check": "PASS",
+        "write_command": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM24",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\tx-0.1.18\\sdr8266-tx-fixed-2412-0.1.18.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "A812EB54B090B8B7EDE0D3F8078A134E8FF330212BAD950BB6CF482334393DD9"
+        },
+        "write_verify": "PASS"
+      },
+      "result": "PASS"
+    },
+    "result": "PASS",
+    "schema": "sdr8266-raw32-tx-arm-probe-restoration/1",
+    "target_safe_off_before_restore": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "guard_kind": "tx024-estop",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_command_attempt_count": 1,
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    }
+  },
+  "restoration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/restoration.json",
+  "restoration_result": "PASS",
+  "result": "PASS",
+  "schema": "sdr8266-raw32-tx-arm-probe-run/1",
+  "start_command_count": 0,
+  "start_command_sent": false,
+  "stop_and_live_info_off": true,
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

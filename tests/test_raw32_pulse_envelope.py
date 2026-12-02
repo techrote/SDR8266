@@ -17,7 +17,9 @@ from sdr8266 import raw32_pulse_envelope as envelope
 class FakeTxLinePort:
     def __init__(self, response: bytes) -> None:
         self.responses = response.splitlines(keepends=True)
+        self.pending = bytearray()
         self.commands: list[bytes] = []
+        self.timeout = 0.25
 
     def write(self, data: bytes) -> int:
         self.commands.append(data)
@@ -29,12 +31,21 @@ class FakeTxLinePort:
     def readline(self) -> bytes:
         return self.responses.pop(0) if self.responses else b""
 
+    def read(self, size: int) -> bytes:
+        if not self.pending and self.responses:
+            self.pending.extend(self.responses.pop(0))
+        result = bytes(self.pending[:size])
+        del self.pending[:size]
+        return result
+
 
 class FakeTxSerial:
     def __init__(self, *, start_delay_s: float = 0.0) -> None:
         self.lines: list[bytes] = []
+        self.text = bytearray()
         self.binary = bytearray()
         self.commands: list[bytes] = []
+        self.timeout: float | None = 0.25
         self.start_delay_s = start_delay_s
         self.clock_offset_us = 123_000
         self.epoch_us: int | None = None
@@ -51,6 +62,7 @@ class FakeTxSerial:
 
     def reset_input_buffer(self) -> None:
         self.lines.clear()
+        self.text.clear()
         self.binary.clear()
 
     def write(self, payload: bytes) -> int:
@@ -66,7 +78,10 @@ class FakeTxSerial:
             self.lines.append(
                 b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
                 b"arm_ms=5000 radio=armed tx_clock_disable_issued=1 "
-                b"arm_tone_gate_off_readback=1\r\n")
+                b"tx_clock_readback_available=false "
+                b"arm_tone_register_readback=0x00030400 "
+                b"arm_tone_gate_off_readback=1 phy_xtal_selector_sampled=1 "
+                b"requested_offset_helper_called=false\r\n")
         elif payload == envelope.TX_START:
             self.epoch_us = (time.perf_counter_ns() // 1_000 +
                              self.clock_offset_us + 3_000) & 0xFFFFFFFF
@@ -106,6 +121,12 @@ class FakeTxSerial:
         return self.lines.pop(0) if self.lines else b""
 
     def read(self, size: int) -> bytes:
+        if not self.text and self.lines:
+            self.text.extend(self.lines.pop(0))
+        if self.text:
+            result = bytes(self.text[:size])
+            del self.text[:size]
+            return result
         result = bytes(self.binary[:size])
         del self.binary[:size]
         return result
@@ -201,8 +222,9 @@ class Raw32PulseEnvelopeTests(unittest.TestCase):
         ack = (
             b"TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 "
             b"arm_ms=5000 radio=armed tx_clock_disable_issued=1 "
-            b"tx_clock_readback_available=false arm_tone_register_readback=0x1234 "
-            b"arm_tone_gate_off_readback=1\r\n"
+            b"tx_clock_readback_available=false arm_tone_register_readback=0x00030400 "
+            b"arm_tone_gate_off_readback=1 phy_xtal_selector_sampled=1 "
+            b"requested_offset_helper_called=false\r\n"
         )
         port = FakeTxLinePort(ack)
         control: dict[str, object] = {}

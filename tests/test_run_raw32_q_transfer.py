@@ -156,6 +156,99 @@ class Raw32QTransferRunnerTests(unittest.TestCase):
         self.assertFalse(control["cross_device_sync_sent"])
         self.assertTrue(value["outcome"]["source_control_passed"])
 
+    def test_bad_arm_ack_estops_source_and_never_sends_start(self) -> None:
+        class BadAckSource:
+            def __init__(self) -> None:
+                self.timeout = 0.25
+                self.arm_response = bytearray(
+                    b"TX_ARMED channel=1 center_mhz=24 tone_k=0 ask=63 "
+                    b"apwr_code=32 arm_ms=5000 radio=armed "
+                    b"tx_clock_disable_issued=1 tx_clock_readback_available=false "
+                    b"arm_tone_register_readback=0x00030400 "
+                    b"arm_tone_gate_off_readback=1 phy_xtal_selector_sampled=1 "
+                    b"requested_offset_helper_called=false\r\n")
+                self.commands: list[bytes] = []
+                self.lines: list[bytes] = []
+
+            def write(self, payload: bytes) -> int:
+                self.commands.append(payload)
+                if payload == runner.tx.TX_ESTOP:
+                    self.lines.append(
+                        b"TX_STOPPED reason=emergency-stop radio=off "
+                        b"shutdown_checks_passed=1 gate_off_readback=1 "
+                        b"pbus_teardown_ok=1 manual_mode_off_readback=1 "
+                        b"wifi_off_readback=1 tx_clock_disable_issued=1 "
+                        b"tx_clock_readback=false previous_active=0 "
+                        b"previous_gate_active=0 tx_mode=none\r\n")
+                return len(payload)
+
+            def flush(self) -> None:
+                pass
+
+            def read(self, size: int) -> bytes:
+                if size != 1:
+                    raise AssertionError("ARM response reader must remain one-byte bounded")
+                if not self.arm_response:
+                    return b""
+                result = bytes(self.arm_response[:1])
+                del self.arm_response[:1]
+                return result
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+        plan = _plan()
+        spec = {"sequence": 1, "block": 1, "position_in_block": 1,
+                "receiver_alias": "A", "condition": "bounded-active"}
+        source = BadAckSource()
+        source_info = {
+            "type": "info", "firmware": "sdr8266-tx-fixed-2412",
+            "version": "0.1.24", "chip": "ESP8266EX", "protocol": 1,
+            "radio": "off", "channel": 0, "center_mhz": 0,
+            "tx_pll_offset_units": 0, "shutdown_checks_passed": True,
+            "tone_gate_off_readback": True, "pbus_teardown_ok": True,
+            "manual_mode_off_readback": True, "wifi_off_readback": True,
+            "tx_clock_disable_issued": True, "tx_clock_readback": False,
+        }
+
+        @contextmanager
+        def fake_connect(port, _baud, **_kwargs):
+            yield source if port == PORTS["B"] else object()
+
+        def capture_fake(_receiver_ser, _output, **callbacks):
+            try:
+                callbacks["before_go"]({"nonce": "A1B2C3D4"},
+                                        runner.time.perf_counter_ns())
+            except Exception as exc:
+                callbacks["on_failure"](exc)
+                raise
+            self.fail("a rejected ARM acknowledgment must stop before BANK GO")
+
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(runner, "validate_candidate_fingerprint"), \
+                patch.object(runner.rawburst_capture, "_connect", side_effect=fake_connect), \
+                patch.object(runner.tx, "_read_info", return_value=source_info), \
+                patch.object(runner.tx, "_validate_source_identity"), \
+                patch.object(runner.tx, "_validate_source_profile"), \
+                patch.object(runner.tx, "_safe_off", return_value=True), \
+                patch.object(runner.tx, "_public_info", side_effect=lambda info: info), \
+                patch.object(runner.rawburst_bank, "capture_raw32_bank_on_serial",
+                             side_effect=capture_fake):
+            outcome = runner._capture_one(
+                PORTS, plan, spec, Path(temporary) / "bank.raw32",
+                operator_enabled_tx=True)
+
+        control = outcome["source_control"]
+        self.assertFalse(outcome["capture_passed"])
+        self.assertFalse(outcome["source_control_passed"])
+        self.assertEqual(outcome["failure"]["type"], "RuntimeError")
+        self.assertEqual(source.commands, [runner.tx.TX_ARM, runner.tx.TX_ESTOP])
+        self.assertFalse(control["start_command_sent"])
+        self.assertFalse(control.get("arm_verified", False))
+        self.assertEqual(control["arm_response_capture"]["result"], "FAIL")
+        self.assertTrue(control["radio_off_verified"])
+        self.assertEqual(control["stop_fields"]["reason"], "emergency-stop")
+
     def test_runner_stops_after_first_bank_failure_and_restores(self) -> None:
         with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
             output_dir = Path(temporary)
@@ -170,7 +263,7 @@ class Raw32QTransferRunnerTests(unittest.TestCase):
 
             def fail_bank(*_args, **_kwargs):
                 return {"capture_passed": False, "source_control_passed": False,
-                        "source_control": {"schema": "sdr8266-raw32-q-transfer-source-control/1",
+                        "source_control": {"schema": "sdr8266-raw32-q-transfer-source-control/2",
                                            "condition": plan["schedule"][0]["condition"],
                                            "result": "FAIL", "radio_off_verified": True},
                         "bank_q": None, "failure": {"type": "RuntimeError", "message": "first cell"}}
@@ -218,7 +311,7 @@ class Raw32QTransferRunnerTests(unittest.TestCase):
                 payload_path.with_suffix(".bank.json").write_text("{}", encoding="utf-8")
                 active = spec["condition"] == "bounded-active"
                 control = {
-                    "schema": "sdr8266-raw32-q-transfer-source-control/1",
+                    "schema": "sdr8266-raw32-q-transfer-source-control/2",
                     "condition": spec["condition"], "receiver_alias": spec["receiver_alias"],
                     "source_alias": "B", "result": "PASS", "radio_off_verified": True,
                     "source_event_passed": True, "start_command_sent": active,

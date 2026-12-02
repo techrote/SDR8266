@@ -27,18 +27,45 @@ hash-binds the exact run, analysis and restoration. Exact TX 0.1.18 readback
 and fresh A/B/C radio-off postflight passed. See the
 [dated report](../research/raw32-tx-arm-probe-20261202.md).
 
-The opt-in chunked serial reader, raw capture metadata, suffix-preserving
-pushback and ARM queue-guard receipt binding are implemented in commit
-`3952222`; focused tests pass 17/17 and 39/39, the full suite passes 1,212
-tests, and all 12 exact-head push/PR CI jobs passed. The post-CI identity /
-radio-off preflight passed at 04:50:30 UTC. The separate immutable successor
-plan is
+The immutable successor plan
 [`run-20261202T045030Z`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json),
 SHA-256 `C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A`,
-and remains **NOT-RUN** pending exact-head hosted CI for its evidence commit
-and confirmation that the frozen preflight is still within 30 minutes. The
-successor permits one ARM and forbids START; it tests host-visible protocol
-behavior only and does not measure RF output or establish zero RF during ARM.
+ran on the exact CI-qualified head `0f0a49b`. The [run](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/run.json),
+[analysis](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/analysis.json),
+installation, exact TX 0.1.18 restoration, and fresh A/B/C radio-off postflight
+all pass. The bounded sequence contains one ARM, zero START, then ESTOP and
+fresh INFO; the complete ARM acknowledgment is 281-byte CRLF with
+`center_mhz=2412`. The first read waited 246.195 ms (below the former 250 ms
+per-read timeout); full line completion took 279.781 ms from write completion.
+The first-chunk elapsed flag includes a 9.734 ms delay before the read began.
+This makes the old q-transfer partial-line timeout a plausible mechanism, not
+a proven cause because that run has no retained raw UART bytes. The
+[independent v3 verification](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/independent-verification-v3.json)
+replays the raw timing and safe-off fields. ARM gate-off readback is not a
+measured RF-zero result; no RF output, spectrum, or sample-clock calibration
+was made. See the [dated report](../research/raw32-tx-arm-probe-20261202.md).
+
+## BANK32 q-transfer ARM reader hardening — **SOFTWARE PASS / NEW PLAN NOT-RUN** — 2026-12-02
+
+The q-transfer ARM reader now uses a 3 s absolute deadline, one-byte reads,
+512-byte and 4,096-read per-line bounds, and an 8-line startup bound. Each
+read call must fit its requested timeout plus a fixed 25 ms Windows scheduling
+tolerance, while the absolute deadline remains hard. It
+retains exact raw bytes, CRLF framing, and host read brackets, then requires the
+complete 13-field TX 0.1.24 acknowledgment before START. Partial, timeout,
+late, wrong-terminator, or misprofiled responses fail closed into the existing
+ESTOP/recovery path. The independent analyzer replays the `/2` source-control
+receipt bytes and timing rather than accepting a decoded-text fallback. The
+new ARM protocol cases, failure-path safe-stop case, analyzer tamper cases, and
+preregistration tests pass. Full suite: **1,236 tests in 114.274 s**;
+compileall and `git diff --check` pass. This host-only implementation did not
+change or flash a target firmware image and has not yet been physically
+exercised in a new q-transfer run.
+
+After exact-head hosted CI, capture fresh A/B/C identity/off receipts and
+freeze a new 24-bank plan. The consumed 01:38 plan cannot be resumed and
+sequence 18 cannot be replaced. Keep the fixed q threshold and per-receiver
+gates, the 320 ms commanded gate-on cap, and the first-failure stop rule.
 
 ## BANK32 source-off row spectrum and q-transfer preflight — **PLAN FROZEN / NOT-RUN** — 2026-12-02
 

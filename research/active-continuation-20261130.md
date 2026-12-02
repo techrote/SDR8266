@@ -1,6 +1,62 @@
 # Active continuation — SDR8266 — updated 2026-12-02 after q-transfer run
 
-## CURRENT BATCH — Board B one-event ARM serial diagnostic — implementation in progress
+## CURRENT BATCH — BANK32 q-transfer source-reader correction
+
+The Board B ARM-only transport diagnostic is complete and **PASS / restored**.
+The exact plan, source-off postflight, 281-byte CRLF acknowledgment, one ARM,
+zero START, ESTOP, TX 0.1.18 image readback, and fresh A/B/C radio-off state are
+recorded in
+[`run-20261202T045030Z`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/).
+The [v3 independent receipt](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/independent-verification-v3.json)
+replays raw chunks, checks the analyzer's timing fields, and verifies each
+safe-off readback flag. One full host-visible ACK is not a reliability result;
+ARM gate-off readback is not a calibrated RF-zero measurement.
+
+The timing is consistent with a plausible cause for the prior q-transfer
+truncation: the first ARM read call waited 246.195 ms, began 9.7343 ms after
+write completion, and the complete line took 279.7809 ms. The old q-transfer
+reader uses `readline()` with a 250 ms serial timeout. The earlier
+`center_mhz=24` response has no saved raw bytes, so this explanation remains
+**INCONCLUSIVE**.
+
+Fresh status-only identity/off checks at 05:25:45 UTC reconfirmed A/COM21
+RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 stopped TX 0.1.18, and C/COM12
+RAWBURST 0.1.5 / 160 MHz / 460800. All are centered/radio-off. COM28 was
+unmatched/unopened, and COM16/COM27 were not opened. The
+[collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T0525Z/collection.json)
+is a current-state receipt only; the source-reader plan still needs a fresh
+preflight after its exact-head hosted CI.
+
+The host correction is implemented in
+[`raw32_pulse_envelope.py`](../python/sdr8266/raw32_pulse_envelope.py): a
+3-second absolute ARM-response deadline, exact one-byte reads, 512-byte and
+4,096-read per-line limits, 8-line startup bound, and retained raw bytes,
+terminator, and per-read host brackets. Each blocking read is limited to its
+requested timeout plus a fixed 25 ms Windows scheduling allowance; the shared
+3-second deadline remains hard. The complete CRLF line must match the
+exact 13-field TX 0.1.24 profile before `_arm` returns; partial, late, or
+misprofiled replies cannot reach START and go through the existing ESTOP path.
+Source-control receipts are versioned `/2`. The independent
+[`analyze_raw32_q_transfer.py`](../tools/analyze_raw32_q_transfer.py) now
+reconstructs those reads from raw bytes and independently checks the profile,
+line framing, time bounds, timestamps, and source-control artifact binding.
+
+The delayed 281-byte response, malformed center, missing field, LF-only line,
+partial timeout, late response, read-count bound, ESTOP/no-START failure path,
+and analyzer tampering cases pass. The full suite passes **1,236 tests in
+114.274 s**; `compileall` and `git diff --check` pass. These are host tests;
+the q-transfer correction has not yet been exercised on hardware, and no
+firmware image changed or was flashed for this host-only patch.
+
+Next commit/push this implementation and verifier, wait for exact-head hosted
+CI, then take a new status-only A/B/C identity/off preflight and freeze a new
+24-bank q-transfer plan. The 05:25 preflight predates that CI and is current
+state evidence only. The failed 01:38 plan and sequence 18 remain unchanged;
+do not resume, replace, or pool cells. Keep A/C gates separate at fixed
+`q=0.16`, cap commanded TX at 320 ms, and stop after the first failed gate. No
+Pico operation is part of this batch; its cable is free.
+
+## Superseded pre-run record — Board B one-event ARM serial diagnostic
 
 This section is authoritative for the next action and supersedes the older
 “next” queues below; dated experiment records remain unchanged. The sparse

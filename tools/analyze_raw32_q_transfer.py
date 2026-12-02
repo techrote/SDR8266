@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +32,30 @@ MAX_ACTIVE_EVENTS = 8
 MAX_TOTAL_GATE_ON_MS = 320
 MAX_BANKSTART_TO_GATE_ACK_MS = 15.0
 MIN_START_AFTER_BANKSTART_MS = 2.0
+TX_ARM_RESPONSE_SCHEMA = "sdr8266-tx-arm-response-receipt/1"
+TX_ARM_LINE_CAPTURE_SCHEMA = "sdr8266-tx-arm-line-capture/1"
+TX_ARM_RESPONSE_TIMEOUT_NS = 3_000_000_000
+TX_ARM_LINE_MAX_BYTES = 512
+TX_ARM_MAX_LINES = 8
+TX_ARM_MAX_READS_PER_LINE = 4096
+TX_ARM_READ_POLL_MAX_S = 0.05
+TX_ARM_READ_OVERRUN_TOLERANCE_S = 0.025
+TX_ARM_COMMAND = "TX ARM LOW_POWER_ISM_2412"
+TX_ARM_EXPECTED_FIELDS = {
+    "channel": "1",
+    "center_mhz": "2412",
+    "tone_k": "0",
+    "ask": "63",
+    "apwr_code": "32",
+    "arm_ms": "5000",
+    "radio": "armed",
+    "tx_clock_disable_issued": "1",
+    "tx_clock_readback_available": "false",
+    "arm_tone_register_readback": "0x00030400",
+    "arm_tone_gate_off_readback": "1",
+    "phy_xtal_selector_sampled": "1",
+    "requested_offset_helper_called": "false",
+}
 TARGET_PROFILES = {
     "A": {"firmware": "sdr8266-rawburst", "version": "BANK32-0.1.1",
           "chip": "ESP8266EX", "cpu_mhz": 80},
@@ -99,21 +124,168 @@ def _source_info_passes(info: Any) -> bool:
     )
 
 
+def _nonnegative_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _canonical_hex(value: Any) -> bytes | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        raw = bytes.fromhex(value)
+    except ValueError:
+        return None
+    return raw if value == raw.hex().upper() else None
+
+
+def _arm_line_capture_bytes(capture: Any, deadline_ns: int) -> bytes | None:
+    """Replay one one-byte-read line receipt, without trusting its summary fields."""
+    if (not isinstance(capture, dict) or
+            capture.get("schema") != TX_ARM_LINE_CAPTURE_SCHEMA or
+            capture.get("max_bytes") != TX_ARM_LINE_MAX_BYTES or
+            capture.get("read_timeout_overrun_tolerance_s") !=
+            TX_ARM_READ_OVERRUN_TOLERANCE_S or
+            capture.get("deadline_monotonic_ns") != deadline_ns):
+        return None
+    raw = _canonical_hex(capture.get("raw_bytes_hex"))
+    reads = capture.get("reads")
+    length = capture.get("raw_bytes_length")
+    started_ns = capture.get("started_monotonic_ns")
+    completed_ns = capture.get("completed_monotonic_ns")
+    if (raw is None or not isinstance(reads, list) or
+            not 1 <= len(reads) <= TX_ARM_MAX_READS_PER_LINE or
+            not _nonnegative_int(length) or length != len(raw) or
+            len(raw) > TX_ARM_LINE_MAX_BYTES or
+            not _nonnegative_int(started_ns) or
+            not _nonnegative_int(completed_ns) or completed_ns < started_ns or
+            completed_ns > deadline_ns or
+            not reads):
+        return None
+
+    rebuilt = bytearray()
+    prior_complete_ns = started_ns
+    saw_empty = False
+    for read in reads:
+        if not isinstance(read, dict):
+            return None
+        requested = read.get("requested_bytes")
+        chunk = _canonical_hex(read.get("data_hex"))
+        read_start_ns = read.get("start_monotonic_ns")
+        read_complete_ns = read.get("complete_monotonic_ns")
+        timeout_s = read.get("timeout_s_applied")
+        if (requested != 1 or isinstance(requested, bool) or chunk is None or
+                len(chunk) > 1 or
+                not _nonnegative_int(read_start_ns) or
+                not _nonnegative_int(read_complete_ns) or
+                read_start_ns < prior_complete_ns or
+                read_complete_ns < read_start_ns or
+                read_complete_ns > completed_ns or
+                read_complete_ns > deadline_ns or
+                read_start_ns > deadline_ns or
+                isinstance(timeout_s, bool) or
+                not isinstance(timeout_s, (int, float)) or
+                not math.isfinite(float(timeout_s)) or
+                timeout_s <= 0 or timeout_s > TX_ARM_READ_POLL_MAX_S or
+                read_complete_ns - read_start_ns >
+                int((float(timeout_s) + TX_ARM_READ_OVERRUN_TOLERANCE_S) *
+                    1_000_000_000) or
+                timeout_s > (deadline_ns - read_start_ns) / 1_000_000_000):
+            return None
+        rebuilt.extend(chunk)
+        saw_empty = saw_empty or not chunk
+        prior_complete_ns = read_complete_ns
+    if (bytes(rebuilt) != raw or
+            capture.get("empty_read_observed") is not saw_empty):
+        return None
+
+    reason = capture.get("completion_reason")
+    complete_line = capture.get("complete_line")
+    terminator = capture.get("terminator")
+    inferred_terminator = (
+        "CRLF" if raw.endswith(b"\r\n") else
+        "LF" if raw.endswith(b"\n") else None)
+    if (reason != "terminator" or complete_line is not True or
+            inferred_terminator is None or terminator != inferred_terminator or
+            raw.count(b"\n") != 1):
+        return None
+    return raw
+
+
 def _arm_ack_passes(control: dict[str, Any]) -> bool:
-    if (control.get("arm_command") != "TX ARM LOW_POWER_ISM_2412" or
+    """Independently replay the raw TX 0.1.24 ARM acknowledgement receipt."""
+    if (control.get("arm_command") != TX_ARM_COMMAND or
+            control.get("arm_command_sent") is not True or
             control.get("arm_verified") is not True):
         return False
-    try:
-        fields = _parse_fields(control.get("arm_response"), "TX_ARMED ")
-    except ValueError:
+    write_start_ns = control.get("arm_command_write_start_monotonic_ns")
+    write_complete_ns = control.get("arm_command_write_complete_monotonic_ns")
+    response_received_ns = control.get("arm_response_received_monotonic_ns")
+    if (not _nonnegative_int(write_start_ns) or
+            not _nonnegative_int(write_complete_ns) or
+            write_complete_ns < write_start_ns or
+            not _nonnegative_int(response_received_ns)):
         return False
-    expected = {
-        "channel": "1", "center_mhz": "2412", "tone_k": "0",
-        "ask": "63", "apwr_code": "32", "arm_ms": "5000",
-        "radio": "armed", "tx_clock_disable_issued": "1",
-        "arm_tone_gate_off_readback": "1",
-    }
-    return all(fields.get(key) == value for key, value in expected.items())
+
+    receipt = control.get("arm_response_capture")
+    if (not isinstance(receipt, dict) or
+            receipt.get("schema") != TX_ARM_RESPONSE_SCHEMA or
+            receipt.get("result") != "PASS" or
+            receipt.get("expected_prefix") != "TX_ARMED " or
+            receipt.get("max_bytes_per_line") != TX_ARM_LINE_MAX_BYTES or
+            receipt.get("max_lines") != TX_ARM_MAX_LINES):
+        return False
+    receipt_start_ns = receipt.get("started_monotonic_ns")
+    deadline_ns = receipt.get("deadline_monotonic_ns")
+    receipt_complete_ns = receipt.get("completed_monotonic_ns")
+    if (not _nonnegative_int(receipt_start_ns) or
+            not _nonnegative_int(deadline_ns) or
+            deadline_ns - receipt_start_ns != TX_ARM_RESPONSE_TIMEOUT_NS or
+            receipt_start_ns < write_complete_ns or
+            not _nonnegative_int(receipt_complete_ns) or
+            receipt_complete_ns < receipt_start_ns):
+        return False
+
+    lines = receipt.get("lines")
+    response_index = receipt.get("response_line_index")
+    if (not isinstance(lines, list) or not 1 <= len(lines) <= TX_ARM_MAX_LINES or
+            not isinstance(response_index, int) or isinstance(response_index, bool) or
+            response_index != len(lines) - 1):
+        return False
+
+    line_bytes: list[bytes] = []
+    prior_line_complete_ns = receipt_start_ns
+    for capture in lines:
+        raw = _arm_line_capture_bytes(capture, deadline_ns)
+        if raw is None:
+            return False
+        line_start_ns = capture["started_monotonic_ns"]
+        line_complete_ns = capture["completed_monotonic_ns"]
+        if line_start_ns < prior_line_complete_ns or line_complete_ns > receipt_complete_ns:
+            return False
+        prior_line_complete_ns = line_complete_ns
+        line_bytes.append(raw)
+
+    arm_indices = [index for index, raw in enumerate(line_bytes)
+                   if raw.startswith(b"TX_ARMED ")]
+    if arm_indices != [response_index]:
+        return False
+    raw_ack = line_bytes[response_index]
+    if not raw_ack.endswith(b"\r\n") or b"\r" in raw_ack[:-2]:
+        return False
+    try:
+        line = raw_ack[:-2].decode("ascii", errors="strict")
+        fields = _parse_fields(line, "TX_ARMED ")
+    except (UnicodeDecodeError, ValueError):
+        return False
+    if (set(fields) != set(TX_ARM_EXPECTED_FIELDS) or
+            fields != TX_ARM_EXPECTED_FIELDS or
+            control.get("arm_response") != line or
+            receipt.get("response_fields") != fields or
+            receipt.get("response_complete_monotonic_ns") !=
+                receipt["lines"][response_index].get("completed_monotonic_ns") or
+            response_received_ns != receipt.get("response_complete_monotonic_ns")):
+        return False
+    return True
 
 
 def _stop_response(control: dict[str, Any]) -> tuple[dict[str, str], bool]:
@@ -317,7 +489,7 @@ def _verify_source_control(control_path: Path, expected: dict[str, Any],
     schedule_matches = all(control.get(field) == expected[field]
                            for field in method.SCHEDULE_FIELDS)
     valid_base = (
-        control.get("schema") == "sdr8266-raw32-q-transfer-source-control/1" and
+        control.get("schema") == "sdr8266-raw32-q-transfer-source-control/2" and
         schedule_matches and
         control.get("source_alias") == "B" and
         str(control.get("receiver_usb_identity_sha256", "")).upper() ==
@@ -336,7 +508,16 @@ def _verify_source_control(control_path: Path, expected: dict[str, Any],
         return "FAIL", {"result": "FAIL", "schedule_identity_and_safe_off": valid_base}
 
     if condition == "source-off":
+        verified = control.get("arm_verified")
         passed = (control.get("arm_command_sent") is False and
+                  (verified is None or verified is False) and
+                  control.get("arm_command") is None and
+                  control.get("arm_response") is None and
+                  control.get("arm_response_capture") is None and
+                  all(control.get(key) is None for key in (
+                      "arm_command_write_start_monotonic_ns",
+                      "arm_command_write_complete_monotonic_ns",
+                      "arm_response_received_monotonic_ns")) and
                   control.get("start_command_sent") is False and
                   control.get("source_off_no_tx_command_gate") == "PASS")
         return ("PASS" if passed else "FAIL"), {
