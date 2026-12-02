@@ -57,8 +57,13 @@ any attempted install, and supports restore-only recovery. It has no custom
 transmit path, applies no RF stimulus, and sends only `INFO?` and the explicit
 synthetic `CANARY` command. Local focused tests pass 24/24 and the full local
 suite passes 1,498 tests. Physical execution is **NOT-RUN** until the source and
-artifacts are committed, exact-head hosted CI passes, and a fresh committed
-identity/status/off preflight is collected. See the
+artifacts are now committed: source [`5af5b04`](https://github.com/techrote/SDR8266/commit/5af5b045d11b81afb61ec239bc1dc433d1a5f38c),
+artifact [`4f53f7e`](https://github.com/techrote/SDR8266/commit/4f53f7e3da5d341387ed0e527376088a9747d53c).
+The 287,616-byte image SHA-256 is
+`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0`; its
+clean-source build receipt and map are preserved in the specimen. Physical
+execution remains **NOT-RUN** until exact-head hosted CI passes and a fresh
+committed identity/status/off preflight is collected. See the
 [canary specimen](../specimens/rawburst019canary/README.md).
 
 The user's current arrangement has the boards hanging on leads at roughly

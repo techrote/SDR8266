@@ -22,9 +22,16 @@ command. The command synthesizes five fixed words and calls the production
 CRC, trailer and radio-off report. The builder checks that the copied target
 serializer body matches the historical RAWBURST 0.1.9 source byte-for-byte.
 
-The target image and linked map gate pass locally; the current durable image
-is SHA-256
-`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0`.
+The target image and linked map gate pass locally. Source is committed at
+[`5af5b04`](https://github.com/techrote/SDR8266/commit/5af5b045d11b81afb61ec239bc1dc433d1a5f38c)
+and the clean-source build artifacts at
+[`4f53f7e`](https://github.com/techrote/SDR8266/commit/4f53f7e3da5d341387ed0e527376088a9747d53c).
+The 287,616-byte durable image is SHA-256
+`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0`; the
+build receipt SHA-256 is
+`B03D5DDF6BEA9D9B726CD7D0CE5F70CCA14EB8F696D8B34522B6024343AFF23A`, and the
+linked-map receipt SHA-256 is
+`3E580AC0F17A8C78A5F69C34382061CF52AC65368C6C9560AC28FFD2AA9C5057`.
 The runner's pre-install safeguard reads Board A's current 284,304-byte app
 region and requires exact match to the pinned 0.1.3 restore image SHA-256
 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`; a

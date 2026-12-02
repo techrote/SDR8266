@@ -51,10 +51,21 @@ a mismatch fails before install or restore and preserves the existing app. The
 runner restores after any attempted install, supports restore-only recovery,
 and finishes with A/B/C off checks. Focused tests pass 24/24 and the current
 full local suite passes **1,498 tests**. The linked map gate passes. The build
-receipt still records uncommitted source inputs, so this is not yet eligible
-for physical use. No device has been opened for this canary; commit, rebuild,
-qualify exact-head hosted CI, then collect a new committed status-only
-preflight before the one-shot.
+was rebuilt cleanly from source commit
+[`5af5b04`](https://github.com/techrote/SDR8266/commit/5af5b045d11b81afb61ec239bc1dc433d1a5f38c)
+and its durable image, checksum, map, and build receipt were committed in
+[`4f53f7e`](https://github.com/techrote/SDR8266/commit/4f53f7e3da5d341387ed0e527376088a9747d53c).
+The 287,616-byte image SHA-256 is
+`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0`; the
+build receipt SHA-256 is
+`B03D5DDF6BEA9D9B726CD7D0CE5F70CCA14EB8F696D8B34522B6024343AFF23A`, reports
+`source_worktree_clean=true`, and pins PlatformIO 6.2.0, ESP8266 platform
+4.2.1, Arduino framework 3.30102.0, GCC 10.3.0 and esptool 4.14.0. The linked
+map receipt SHA-256 is
+`3E580AC0F17A8C78A5F69C34382061CF52AC65368C6C9560AC28FFD2AA9C5057`.
+These are target-build/layout results, not target execution. No device has
+been opened for this canary; push and qualify the committed head, then collect
+a new committed status-only preflight before the one-shot.
 
 After the user reported reconnecting the boards, non-invasive CH340 USB
 fingerprint matching maps A/B/C to current locators COM21/COM24/COM12. No
