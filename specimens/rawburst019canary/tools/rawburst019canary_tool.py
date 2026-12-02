@@ -93,9 +93,6 @@ def _wait_for_startup_ready(session: SerialLike, timeout_s: float) -> bool:
 
 
 def _target_identity(session: SerialLike, timeout_s: float) -> tuple[dict[str, Any], bool]:
-    reset = getattr(session, "reset_input_buffer", None)
-    if callable(reset):
-        reset()
     startup_ready_observed = _wait_for_startup_ready(session, timeout_s)
     session.write(b"INFO?\n")
     flush = getattr(session, "flush", None)
@@ -189,7 +186,7 @@ def run_canary(session: SerialLike, timeout_s: float = 8.0) -> dict[str, Any]:
         "firmware_version": identity.get("version"),
         "startup_ready_observed": startup_ready_observed,
         "startup_sync": ("READY observed" if startup_ready_observed else
-                         "bounded settle window; already-running target assumed"),
+                         "READY not observed; centered/off INFO verified"),
         "count": count,
         "crc32": f"{observed_crc:08X}",
         "words": [f"0x{word:08X}" for word in EXPECTED_WORDS],

@@ -38,6 +38,7 @@ class FakeSerial:
         self.responses = responses or {}
         self.writes: list[bytes] = []
         self.events: list[tuple[str, bytes]] = []
+        self.reset_calls = 0
         self.discard_commands_until_ready = False
         self.discarded_writes: list[bytes] = []
         self.ready_seen = False
@@ -74,6 +75,10 @@ class FakeSerial:
         result = bytes(self.payload[:size])
         del self.payload[:size]
         return result
+
+    def reset_input_buffer(self) -> None:
+        self.reset_calls += 1
+        self.lines.clear()
 
 
 def _valid_session(*, radio_off: int = 1, corrupt_crc: bool = False) -> FakeSerial:
@@ -121,6 +126,7 @@ class CanaryPatternTests(unittest.TestCase):
         session.lines[0] = session.ready_line
         result = canary.run_canary(session)
         self.assertEqual(session.writes, [b"INFO?\n", b"CANARY\n"])
+        self.assertEqual(session.reset_calls, 0)
         self.assertTrue(result["startup_ready_observed"])
         first_read = next(index for index, event in enumerate(session.events)
                           if event[0] == "readline")
@@ -131,7 +137,7 @@ class CanaryPatternTests(unittest.TestCase):
         self.assertEqual(result["physical_sample_field_semantics"], "not qualified")
         self.assertEqual(result["crc32"], f"{zlib.crc32(struct.pack('<5I', *canary.EXPECTED_WORDS)) & 0xFFFFFFFF:08X}")
 
-    def test_running_target_without_retained_ready_banner_still_uses_single_info_query(self) -> None:
+    def test_no_ready_banner_falls_back_to_single_centered_off_info_query(self) -> None:
         session = _valid_session()
         session.lines.clear()
         with patch.object(canary, "STARTUP_READY_WINDOW_S", 0.01):
@@ -139,9 +145,10 @@ class CanaryPatternTests(unittest.TestCase):
         self.assertFalse(result["startup_ready_observed"])
         self.assertEqual(
             result["startup_sync"],
-            "bounded settle window; already-running target assumed",
+            "READY not observed; centered/off INFO verified",
         )
         self.assertEqual(session.writes, [b"INFO?\n", b"CANARY\n"])
+        self.assertEqual(session.reset_calls, 0)
 
     def test_delayed_ready_after_one_second_precedes_the_only_info_query(self) -> None:
         session = _valid_session()
@@ -154,6 +161,7 @@ class CanaryPatternTests(unittest.TestCase):
         self.assertTrue(result["startup_ready_observed"])
         self.assertEqual(session.discarded_writes, [])
         self.assertEqual(session.writes, [b"INFO?\n", b"CANARY\n"])
+        self.assertEqual(session.reset_calls, 0)
         ready_read = next(index for index, event in enumerate(session.events)
                           if event[0] == "readline" and b"READY " in event[1])
         info_write = session.events.index(("write", b"INFO?\n"))
