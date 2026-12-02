@@ -42,6 +42,32 @@ REFERENCE_ASSOCIATION_LIMIT = (
 )
 
 
+def _reference_upper12_word_histogram(payload: bytes, *,
+                                      capture_ids: list[str] | None = None
+                                      ) -> dict[str, Any]:
+    """Count bits 20..31 independently across each complete RAW32 bank."""
+    counts: dict[int, int] = {}
+    for offset in range(0, CAPTURE_BYTES, 4):
+        value = struct.unpack_from("<I", payload, offset)[0] >> 20
+        counts[value] = counts.get(value, 0) + 1
+    result: dict[str, Any] = {
+        "field": "word >> 20",
+        "bit_positions_zero_based": list(range(20, 32)),
+        "rows_zero_based_inclusive": list(range(32)),
+        "guard_row_31_included": True,
+        "word_count": CAPTURE_BYTES // 4,
+        "distinct_value_count": len(counts),
+        "value_counts": [
+            {"value_hex": f"0x{value:03X}", "count": counts[value]}
+            for value in sorted(counts)
+        ],
+    }
+    if capture_ids is not None:
+        result["capture_count"] = len(capture_ids)
+        result["capture_ids"] = list(capture_ids)
+    return result
+
+
 class VerificationError(ValueError):
     pass
 
@@ -150,6 +176,7 @@ def _reference_payload_metrics(payload: bytes) -> dict[str, Any]:
         "outside_signed9_lane_code_count": outside_total,
         "lane_a_outside_signed9_count": outside_a,
         "lane_b_outside_signed9_count": outside_b,
+        "upper12_word_histogram": _reference_upper12_word_histogram(payload),
         "source_association": {
             "statistic": REFERENCE_SCORE_STATISTIC,
             "signed_correlation": signed_correlation,
@@ -228,6 +255,11 @@ def _reference_gain_step_science(
             counts = [row["outside_signed9_lane_code_count"] for row in cell]
             ids = [row["capture_id"] for row in cell
                    if row["outside_signed9_lane_code_count"] > 0]
+            upper12_counts: dict[int, int] = {}
+            for row in cell:
+                for bin_row in row["upper12_word_histogram"]["value_counts"]:
+                    value = int(bin_row["value_hex"], 16)
+                    upper12_counts[value] = upper12_counts.get(value, 0) + bin_row["count"]
             by_state[state] = {
                 "capture_count": len(cell),
                 "capture_ids": [row["capture_id"] for row in cell],
@@ -236,6 +268,20 @@ def _reference_gain_step_science(
                 "outside_signed9_lane_code_count": sum(counts),
                 "lane_code_denominator": len(cell) * lane_codes_per_capture,
                 "capture_counts": counts,
+                "upper12_word_histogram": {
+                    "field": "word >> 20",
+                    "bit_positions_zero_based": list(range(20, 32)),
+                    "rows_zero_based_inclusive": list(range(32)),
+                    "guard_row_31_included": True,
+                    "word_count": len(cell) * (CAPTURE_BYTES // 4),
+                    "distinct_value_count": len(upper12_counts),
+                    "value_counts": [
+                        {"value_hex": f"0x{value:03X}", "count": upper12_counts[value]}
+                        for value in sorted(upper12_counts)
+                    ],
+                    "capture_count": len(cell),
+                    "capture_ids": [row["capture_id"] for row in cell],
+                },
             }
         control_count = sum(
             by_state[state]["outside_signed9_lane_code_count"]
@@ -417,7 +463,7 @@ def _assert_reference_subset(actual: Any, expected: Any, label: str) -> None:
 def _compare_scientific_reference(primary: dict[str, Any], reference: dict[str, Any],
                                   manifest_path: Path) -> None:
     """Require the stored analyzer's numeric and gate outputs to match replay."""
-    _need(primary.get("schema") == "sdr8266-raw32-gain-step-analysis/1" and
+    _need(primary.get("schema") == "sdr8266-raw32-gain-step-analysis/2" and
           primary.get("analysis_result") == "PASS" and
           primary.get("claim_class") == "HOST-DESCRIPTIVE",
           "stored primary analysis has an unexpected schema or result")

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,8 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266.raw32_gain_step_analysis import analyze_raw32_gain_step  # noqa: E402
 from verify_raw32_gain_step import (  # noqa: E402
     REFERENCE_CODE_BITS,
+    VerificationError,
+    _compare_scientific_reference,
     _reference_gain_step_science,
 )
 
@@ -125,7 +128,7 @@ def _compare_with_primary(assignments: list[dict[str, object]],
     for capture_id, expected in primary_capture_by_id.items():
         actual = reference_capture_by_id[capture_id]
         for key in ("outside_signed9_lane_code_count", "lane_a_outside_signed9_count",
-                    "lane_b_outside_signed9_count"):
+                    "lane_b_outside_signed9_count", "upper12_word_histogram"):
             assert expected[key] == actual[key]
         expected_score = expected["source_association"]
         actual_score = actual["source_association"]
@@ -138,6 +141,61 @@ def _compare_with_primary(assignments: list[dict[str, object]],
 
 
 class Raw32GainStepVerifierReferenceTests(unittest.TestCase):
+    def test_upper12_histogram_is_independently_replayed_and_tampering_is_rejected(self):
+        assignments, captures = _case()
+        # Put distinct opaque upper-word values in ordinary data and the guard
+        # row. The fixed signed-lane discriminator must remain untouched.
+        first = captures[0]
+        payload = bytearray(first["payload_bytes"])
+        struct.pack_into("<I", payload, 0, 0x003 << 20)
+        struct.pack_into("<I", payload, 4, 0x005 << 20)
+        struct.pack_into("<I", payload, 31 * 64 * 4, 0xABC << 20)
+        first["payload_bytes"] = bytes(payload)
+        first["payload_sha256"] = hashlib.sha256(payload).hexdigest().upper()
+
+        reference = _reference_gain_step_science(assignments, captures)
+        histogram = reference["captures"][0]["upper12_word_histogram"]
+        self.assertEqual(histogram["word_count"], 2048)
+        self.assertTrue(histogram["guard_row_31_included"])
+        self.assertEqual(histogram["value_counts"], [
+            {"value_hex": "0x000", "count": 2045},
+            {"value_hex": "0x003", "count": 1},
+            {"value_hex": "0x005", "count": 1},
+            {"value_hex": "0xABC", "count": 1},
+        ])
+        control_cell = reference["by_gain"]["0"]["states"]["source-off"]
+        self.assertEqual(control_cell["upper12_word_histogram"]["word_count"], 8192)
+        self.assertEqual(sum(row["count"] for row in
+                             control_cell["upper12_word_histogram"]["value_counts"]), 8192)
+        self.assertEqual(reference["captures"][0]["outside_signed9_lane_code_count"], 0)
+        _compare_with_primary(assignments, captures, reference)
+
+        primary_rows = []
+        for row in captures:
+            words = [word[0] for word in struct.iter_unpack("<I", row["payload_bytes"])]
+            primary_rows.append({
+                **{key: row[key] for key in ("capture_id", "gain_index", "state")},
+                "words": words,
+                "payload_sha256": row["payload_sha256"],
+                "integrity_pass": row["integrity_pass"],
+                "source_event_eligible": row["source_event_eligible"],
+            })
+        primary = analyze_raw32_gain_step(assignments, primary_rows)
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest_path = Path(temporary) / "analysis-manifest.json"
+            manifest_path.write_bytes(b"hash-bound synthetic manifest")
+            primary["input_manifest"] = {
+                "file": manifest_path.name,
+                "sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest().upper(),
+                "payload_directory": ".",
+            }
+            _compare_scientific_reference(primary, reference, manifest_path)
+
+            primary["captures"][0]["upper12_word_histogram"]["value_counts"][0]["count"] += 1
+            with self.assertRaisesRegex(VerificationError,
+                                        "differs from independent reference"):
+                _compare_scientific_reference(primary, reference, manifest_path)
+
     def test_two_active_endpoints_qualify_only_with_clean_candidate_controls_and_gain0(self):
         endpoints = {"g1-bounded-active-1", "g1-bounded-active-3"}
         assignments, captures = _case(endpoint_ids=endpoints)

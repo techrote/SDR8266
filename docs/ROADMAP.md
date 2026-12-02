@@ -32,6 +32,22 @@ only low-20-bit lanes. The upper `0x003` word found in every retained capture
 is present before host replay, but its producer-level physical meaning remains
 unknown. See the [method and report](../research/raw32-lag-structure-20261202.md)
 and [evidence entry](EVIDENCE.md#raw32-word-lag-and-upper-word-canary-qualification--offline--2026-12-02).
+
+The prior 32-capture RAWBURST 0.1.8 prefill screen crossed receivers A/C,
+source-off/bounded-active and both prefill values (`0x5AA`/`0xA55`): all
+65,536 returned words had upper value `0x003`, while integrity passed and the
+registered prefill-follow gate failed. An exact source audit found the 0.1.8
+and 0.1.9 capture-copy, four-byte CRC and RAW32 serializer paths identical;
+0.1.9 changes the PREPARE/GO lifecycle only. A repeat two-prefill sweep is not
+selected. The upper-field producer and physical meaning remain unknown. See
+the [cross-version audit](../research/raw32-prefill-cross-version-audit-20261202.md).
+
+The separate gain-step analyzer now reports `word >> 20` histograms per
+capture and by receiver gain/source state across the full 2,048-word banks,
+including the guard row. Its independent verifier reconstructs each histogram
+from payload bytes. The descriptive summaries do not feed the signed-lane or
+source-association gates; both existing decision outputs are unchanged. The
+physical gain-step campaign remains **NOT-RUN** pending the measured layout.
 All six exact-head push jobs pass on
 [`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
 [broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),

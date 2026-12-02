@@ -134,6 +134,52 @@ class Raw32GainStepAnalysisTests(unittest.TestCase):
         self.assertEqual(result["captures"][0]["lane_a_outside_signed9_count"], 2)
         self.assertEqual(result["captures"][0]["lane_b_outside_signed9_count"], 1)
 
+    def test_upper12_histograms_cover_full_capture_and_aggregate_by_gain_state(self):
+        records = _records()
+        words = records[0]["words"]
+        self.assertIsInstance(words, list)
+        words[0] = 0x003 << 20
+        words[1] = 0x005 << 20
+        # Upper-word diagnostics cover the full transported bank, including
+        # row 31, even though that row remains excluded from fixed lane gates.
+        words[31 * 64] = 0xABC << 20
+        records[0]["payload_sha256"] = _payload_hash(words)
+
+        result = analyze_raw32_gain_step(_plan(), records)
+
+        capture = result["captures"][0]
+        histogram = capture["upper12_word_histogram"]
+        self.assertEqual(histogram["field"], "word >> 20")
+        self.assertEqual(histogram["bit_positions_zero_based"], list(range(20, 32)))
+        self.assertEqual(histogram["rows_zero_based_inclusive"], list(range(32)))
+        self.assertTrue(histogram["guard_row_31_included"])
+        self.assertEqual(histogram["word_count"], WORDS_PER_BANK)
+        self.assertEqual(histogram["value_counts"], [
+            {"value_hex": "0x000", "count": 2045},
+            {"value_hex": "0x003", "count": 1},
+            {"value_hex": "0x005", "count": 1},
+            {"value_hex": "0xABC", "count": 1},
+        ])
+        self.assertEqual(sum(row["count"] for row in histogram["value_counts"]),
+                         WORDS_PER_BANK)
+        self.assertEqual(capture["outside_signed9_lane_code_count"], 0)
+
+        aggregate = result["by_gain"]["0"]["states"]["source-off"]
+        aggregate_histogram = aggregate["upper12_word_histogram"]
+        self.assertEqual(aggregate_histogram["capture_count"], 4)
+        self.assertEqual(aggregate_histogram["capture_ids"], [
+            f"g0-source-off-{rep}" for rep in range(1, 5)
+        ])
+        self.assertEqual(aggregate_histogram["word_count"], 4 * WORDS_PER_BANK)
+        self.assertEqual(aggregate_histogram["value_counts"], [
+            {"value_hex": "0x000", "count": 4 * WORDS_PER_BANK - 3},
+            {"value_hex": "0x003", "count": 1},
+            {"value_hex": "0x005", "count": 1},
+            {"value_hex": "0xABC", "count": 1},
+        ])
+        self.assertEqual(sum(row["count"] for row in aggregate_histogram["value_counts"]),
+                         4 * WORDS_PER_BANK)
+
     def test_two_active_replicates_with_clean_controls_pass(self):
         active = {f"g1-bounded-active-{rep}" for rep in (1, 3)}
         result = analyze_raw32_gain_step(_plan(), _records(active))

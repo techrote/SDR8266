@@ -132,6 +132,36 @@ establish ADC provenance, I/Q semantics, clipping, RF level or sample rate. See
 the [research note](../research/raw32-lag-structure-20261202.md) and
 [representation audit](../research/raw32-word-representation-audit-20261202.md).
 
+### Cross-version prefill audit — repeat sweep not selected — 2026-12-02
+
+The completed 32-capture RAWBURST 0.1.8 experiment crossed receivers A/C,
+source-off/bounded-active and prefill values `0x5AA`/`0xA55`. All 65,536
+payload words had upper value `0x003`. Acquisition integrity **PASS** and the
+registered prefill-follow gate **FAIL**. The exact 0.1.8/0.1.9 source audit
+found identical capture-word copy, four-byte CRC and RAW32 serialization; the
+0.1.9 difference is PREPARE/GO lifecycle. Another two-prefill sweep would
+repeat the same discriminator and is **NOT-RUN / NOT-NEEDED**. The producer and
+physical meaning remain unknown. The later 0.1.9 single-prefill acqdiag-v2
+result is supporting path confirmation, not a new prefill comparison. Methods,
+source/build hashes and immutable receipt links are in the
+[cross-version audit](../research/raw32-prefill-cross-version-audit-20261202.md).
+
+## Gain-step upper-word histograms — implemented / physical campaign NOT-RUN — 2026-12-02
+
+The `/2` gain-step analysis report now includes sparse histograms of opaque
+bits 20..31 for each 2,048-word capture and for each four-capture
+gain-by-source-state cell. Both summaries include row 31, describe full
+transport words, and remain separate from the fixed signed-lane and
+source-association gates. The primary analyzer computes the histograms from
+hash-validated payload bytes; the independent reference verifier recomputes
+them and rejects altered bins. The preregistration remains `/2` because no
+assignment or decision rule changed; plans frozen against older implementation
+hashes must be regenerated. Eighty-five focused tests pass, and comparison
+across 7 primary and 8 independent synthetic cases found the existing gate
+outputs unchanged. The physical 36-bank gain-step campaign remains
+**NOT-RUN** pending operator-measured layout. See the existing
+[gain-step protocol and disposition](ROADMAP.md#separate-candidate--isolated-bank32-gain-step-experiment--selector-smoke-pass--36-bank-capture-not-run).
+
 ## A/C crossover measured-layout contract — implemented / NOT-RUN — 2026-12-02
 
 The existing receiver-by-position experiment now requires a versioned

@@ -4,8 +4,10 @@
 Required manifest fields are documented in --help. Payload files are relative
 to the manifest and must each contain 2,048 little-endian uint32 words. The
 fixed endpoint discriminator and fixed long-code association score are
-reported as separate gates. The tool is read-only and reports no ADC, clipping,
-RF-level, or calibrated-gain claim.
+reported as separate gates. It also reports descriptive opaque upper-12-bit
+histograms per capture and by gain/state across all 2,048 words, including row
+31. Those histograms are not gates. The tool is read-only and reports no ADC,
+clipping, RF-level, or calibrated-gain claim.
 """
 
 from __future__ import annotations
@@ -38,7 +40,9 @@ def main() -> int:
                 "Rows 0..30 use the existing fixed |r|>=0.80 scorer with no lag search; "
                 "this threshold is synthetic-method qualified only. Overall endpoint PASS "
                 "requires a clean gain-0 baseline, zero outside codes in all 24 controls, and "
-                "all 36 integrity/source-event gates. "
+                "all 36 integrity/source-event gates. Per-capture upper-12 histograms and "
+                "gain/state aggregate histograms cover all 2,048 words, including guard row 31, "
+                "and remain descriptive only. "
             "Use --output for a new report file; existing files are never overwritten."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,

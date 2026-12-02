@@ -15,7 +15,9 @@ integrity/source-event gates to pass. The source-association screen uses the
 existing fixed zero-lag Pearson score independently. A controlled-source
 expansion requires the complete endpoint and same-gain association rules.
 No ADC, clipping, calibrated gain, RF-level, or sample-clock interpretation
-is made.
+is made. The versioned report also carries descriptive histograms of bits
+20..31 for each complete capture and aggregates them by gain and source state;
+these opaque upper-word summaries do not enter either fixed gate.
 """
 
 from __future__ import annotations
@@ -34,7 +36,7 @@ from .raw32_longcode_bank import (
 )
 
 
-ANALYSIS_SCHEMA = "sdr8266-raw32-gain-step-analysis/1"
+ANALYSIS_SCHEMA = "sdr8266-raw32-gain-step-analysis/2"
 MANIFEST_SCHEMA = "sdr8266-raw32-gain-step-analysis-manifest/1"
 GAINS = (0, 1, 2)
 STATES = ("source-off", "arm-only", "bounded-active")
@@ -138,6 +140,35 @@ def _count_outside_signed9(payload: bytes) -> tuple[int, int, int]:
     return lane_a + lane_b, lane_a, lane_b
 
 
+def _upper12_word_histogram(payload: bytes, *, capture_ids: Sequence[str] | None = None
+                            ) -> dict[str, Any]:
+    """Describe opaque bits 20..31 across all words in one or more banks.
+
+    The full bank is used, including row 31, because this is a transport-word
+    summary rather than part of the fixed rows 0..30 discriminator.
+    """
+    counts: dict[int, int] = {}
+    for (word,) in struct.iter_unpack("<I", payload):
+        value = word >> 20
+        counts[value] = counts.get(value, 0) + 1
+    result: dict[str, Any] = {
+        "field": "word >> 20",
+        "bit_positions_zero_based": list(range(20, 32)),
+        "rows_zero_based_inclusive": list(range(ROWS)),
+        "guard_row_31_included": True,
+        "word_count": len(payload) // 4,
+        "distinct_value_count": len(counts),
+        "value_counts": [
+            {"value_hex": f"0x{value:03X}", "count": counts[value]}
+            for value in sorted(counts)
+        ],
+    }
+    if capture_ids is not None:
+        result["capture_count"] = len(capture_ids)
+        result["capture_ids"] = list(capture_ids)
+    return result
+
+
 def _canonical_plan_hash(plan: Sequence[Mapping[str, Any]]) -> str:
     data = json.dumps(
         [{key: row[key] for key in ("capture_id", "gain_index", "state")}
@@ -197,6 +228,7 @@ def analyze_raw32_gain_step(
         _need(actual_hash == declared_hash.upper(),
               f"{capture_id} payload SHA-256 differs from its word bytes")
         total, lane_a, lane_b = _count_outside_signed9(payload)
+        upper12_histogram = _upper12_word_histogram(payload)
         association = matched_code_correlation(row_q_values(payload))
         analyzed_by_id[capture_id] = {
             "capture_id": capture_id,
@@ -211,6 +243,7 @@ def analyze_raw32_gain_step(
             "outside_signed9_lane_code_count": total,
             "lane_a_outside_signed9_count": lane_a,
             "lane_b_outside_signed9_count": lane_b,
+            "upper12_word_histogram": upper12_histogram,
             "source_association": {
                 "statistic": association["statistic"],
                 "signed_correlation": association["signed_correlation"],
@@ -240,6 +273,11 @@ def analyze_raw32_gain_step(
             counts = [row["outside_signed9_lane_code_count"] for row in cell]
             any_ids = [row["capture_id"] for row in cell
                        if row["outside_signed9_lane_code_count"] > 0]
+            upper12_counts: dict[int, int] = {}
+            for row in cell:
+                for bin_row in row["upper12_word_histogram"]["value_counts"]:
+                    value = int(bin_row["value_hex"], 16)
+                    upper12_counts[value] = upper12_counts.get(value, 0) + bin_row["count"]
             by_state[state] = {
                 "capture_count": len(cell),
                 "capture_ids": [row["capture_id"] for row in cell],
@@ -248,6 +286,20 @@ def analyze_raw32_gain_step(
                 "outside_signed9_lane_code_count": sum(counts),
                 "lane_code_denominator": len(cell) * SCORED_LANE_CODES_PER_BANK,
                 "capture_counts": counts,
+                "upper12_word_histogram": {
+                    "field": "word >> 20",
+                    "bit_positions_zero_based": list(range(20, 32)),
+                    "rows_zero_based_inclusive": list(range(ROWS)),
+                    "guard_row_31_included": True,
+                    "word_count": len(cell) * WORDS_PER_BANK,
+                    "distinct_value_count": len(upper12_counts),
+                    "value_counts": [
+                        {"value_hex": f"0x{value:03X}", "count": upper12_counts[value]}
+                        for value in sorted(upper12_counts)
+                    ],
+                    "capture_count": len(cell),
+                    "capture_ids": [row["capture_id"] for row in cell],
+                },
             }
         control_count = sum(
             by_state[state]["outside_signed9_lane_code_count"]
@@ -453,6 +505,7 @@ def analyze_raw32_gain_step(
             "A positive result does not prove ADC provenance, analog clipping or saturation, RF level, calibrated gain in dB, or RF/sample-clock timing.",
             "No positive result is INCONCLUSIVE between sign extension, clamping and other transformations.",
             "The fixed source-association score is a separate sample-domain gate; it is not a physical false-alarm calibration or RF measurement.",
+            "Upper-12 histograms summarize opaque bits 20..31 across all 2,048 words per capture, including guard row 31; they are descriptive only and do not enter the signed-lane or source-association gates.",
         ],
     }
 

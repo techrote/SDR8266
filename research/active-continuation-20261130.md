@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 17:56 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 18:24 UTC
 
-## Current implementation and physical priority — 2026-12-02 17:56 UTC
+## Current implementation and physical priority — 2026-12-02 18:24 UTC
 
 The new offline [`RAW32 lag-structure analyzer`](../tools/analyze_raw32_lag_structure.py)
 measures exact-word recurrence and bit-change distributions at word-index lags
@@ -24,6 +24,38 @@ physical captures' upper word `0x003` differs from the verified `0x5AA`
 prefill, but its producer-level physical meaning remains unknown. See the
 [research note](raw32-lag-structure-20261202.md) and
 [representation audit](raw32-word-representation-audit-20261202.md).
+The completed 32-capture RAW32 0.1.8 screen crossed both `0x5AA` and `0xA55`
+with two receivers and source-off/bounded-active conditions; all 65,536 words
+had upper value `0x003`, with integrity **PASS** and prefill-follow **FAIL**.
+The 0.1.8/0.1.9 exact capture-copy, four-byte CRC, and serializer comparison
+shows no relevant transport change; 0.1.9 only moves prefill/readback into its
+PREPARE/GO lifecycle. A repeat two-prefill sweep is therefore not selected.
+See the [cross-version audit](raw32-prefill-cross-version-audit-20261202.md).
+The distinct 36-bank PBUS gain-step analyzer now adds sparse upper-12-bit
+histograms per capture and by gain/source-state cell, covering all 2,048 words
+including row 31. Its independent verifier recomputes those bins from payload
+bytes and rejects altered histogram output. The report schema is `/2`; the
+fixed endpoint and source-association rules are unchanged and remain separate
+from the descriptive histograms. Eighty-five focused tests pass, and an
+independent review found no difference to the previous gate outputs across 15
+synthetic cases. Any future gain-step preregistration must be refrozen against
+the updated analyzer/verifier hashes. The gain-step physical experiment remains
+**NOT-RUN** pending measured layout.
+
+The isolated RAWBURST 0.1.9 radio-off serializer target canary is in software
+implementation. It will synthesize a five-word payload with varied upper 12
+bits on Board A only, without receiver capture or transmission, then restore
+the exact prior 0.1.3 app image. No device has been operated for this canary;
+perform a fresh identity/radio-off preflight after its executable runner and
+CI qualification are complete.
+
+The read-only source audit also identified a distinct future acquisition gate:
+RAWBURST 0.1.9 reads the mapped capture window once into saved words, verifies
+the copy and serializes it, but does not reread that window after capture. A
+streaming second read with mismatch count and CRC could qualify snapshot
+stability without assigning sample semantics. This is a secondary next
+implementation after the active canary/gain-analysis batch; the 48-bank A/C
+position crossover remains the highest-value physical experiment.
 All six applicable exact-head push jobs pass on
 [`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
 [broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),
