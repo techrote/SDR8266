@@ -109,6 +109,8 @@ def validate_preflight(collection_path: Path, *, require_fresh: bool = True
         receipt_path = _path(collection_path.parent / receipt_name,
                              f"Board {alias} preflight receipt")
         receipt = _read_json(receipt_path)
+        if receipt.get("preflight_safe_off") != safe:
+            raise ValueError(f"Board {alias} receipt safe-off result differs from collection")
         profile = RESTORE_PROFILES[alias]
         info = receipt.get("firmware", {})
         passed = (
@@ -128,7 +130,7 @@ def validate_preflight(collection_path: Path, *, require_fresh: bool = True
         if alias in "AC":
             passed = (info.get("channel") == 0 and info.get("rx_pll_offset_units") == 0 and
                       info.get("map_safe") is True and
-                      receipt.get("radio_off_verified") is True)
+                      receipt.get("radio_off_verified_at_collection_end") is True)
         else:
             passed = (info.get("channel") == 0 and info.get("center_mhz") == 0 and
                       info.get("tx_pll_offset_units") == 0 and
@@ -137,6 +139,7 @@ def validate_preflight(collection_path: Path, *, require_fresh: bool = True
                       info.get("wifi_off_readback") is True and
                       info.get("shutdown_checks_passed") is True and
                       receipt.get("radio_off_verified") is True and
+                      receipt.get("radio_off_verified_at_collection_end") is True and
                       receipt.get("shutdown_checks_passed") is True)
         if not passed:
             raise ValueError(f"Board {alias} is not centered and firmware-radio-off")

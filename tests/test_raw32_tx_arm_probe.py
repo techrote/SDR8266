@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 import json
+import shutil
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
@@ -42,6 +43,7 @@ from run_raw32_tx_arm_probe import (  # noqa: E402
     _pre_restore_safe_off_guard,
     _restore_board_b,
 )
+from preregister_raw32_tx_arm_probe import validate_preflight  # noqa: E402
 from sdr8266 import rawburst_capture, serialbench  # noqa: E402
 
 
@@ -121,6 +123,29 @@ def _capture(payload: bytes, *, timeout_s: float = 0.05):
 
 
 class Raw32TxArmProbeProtocolTests(unittest.TestCase):
+    def test_preflight_validator_accepts_collector_receiver_end_state_schema(self) -> None:
+        preflight_dir = ROOT / "evidence/physical/raw32-tx-arm-probe/preflight-20261202T033352Z"
+        collection, bindings = validate_preflight(
+            preflight_dir / "collection.json", require_fresh=False)
+        self.assertEqual(set(bindings["boards"]), set("ABC"))
+        self.assertTrue(collection["all_devices_radio_off_verified"])
+        board_a = json.loads((preflight_dir / "board-a.json").read_text(encoding="utf-8"))
+        self.assertNotIn("radio_off_verified", board_a)
+        self.assertTrue(board_a["radio_off_verified_at_collection_end"])
+
+        with tempfile.TemporaryDirectory(
+                prefix="preflight-schema-test-",
+                dir=ROOT / "evidence/physical/raw32-tx-arm-probe") as temporary:
+            copied = Path(temporary)
+            for source in preflight_dir.iterdir():
+                shutil.copy2(source, copied / source.name)
+            altered = json.loads((copied / "board-a.json").read_text(encoding="utf-8"))
+            altered["radio_off_verified_at_collection_end"] = False
+            (copied / "board-a.json").write_text(
+                json.dumps(altered), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "not centered and firmware-radio-off"):
+                validate_preflight(copied / "collection.json", require_fresh=False)
+
     def test_probe_commands_have_no_tx_start(self) -> None:
         self.assertEqual(ARM_COMMAND, b"TX ARM LOW_POWER_ISM_2412\n")
         self.assertEqual(ESTOP_COMMAND, b"TX ESTOP\n")
