@@ -9,7 +9,7 @@ PAIRS = 512
 PERIOD_US = 4096
 RAW_FRAME = 1052
 MODES = {"raw": 1052, "batch": 1052, "decim2": 540, "decim4": 284,
-         "spectral128": 0, "spectral512": 0, "stats": 0, "trigger": 0}
+         "spectral128": 0, "spectral512": 0, "stats": 0, "trigger": 0, "hybrid": 0}
 
 def export_bytes(mode, ordinal):
     if mode in ("raw", "batch", "decim2", "decim4"):
@@ -17,6 +17,8 @@ def export_bytes(mode, ordinal):
     if mode.startswith("spectral"):
         # One 8-bit log-power row per four input blocks; 28-byte hypothetical header.
         return (128 if mode == "spectral128" else 512) + 28 if ordinal % 4 == 0 else 0
+    if mode == "hybrid":
+        return (156 if ordinal % 4 == 0 else 0) + (64 if ordinal % 16 == 0 else 0) + (542 if ordinal == 32 else 0)
     if mode == "stats":
         return 64 if ordinal % 16 == 0 else 0
     # One bounded 257-pair event in synthetic 256-block session.
@@ -45,7 +47,7 @@ class Result:
         assert self.export_offered == self.export_rejected + self.sent + self.pending
 
 def simulate(mode="raw", blocks=2442, service_bps=253_009, queue_bytes=32768,
-             slots=2, process_us=200, stalls=(), delayed=(), allocation_ok=True):
+             slots=2, process_us=200, stalls=(), delayed=(), allocation_ok=True, trace=None):
     if mode not in MODES or not 0 <= blocks <= 1_000_000 or min(service_bps, queue_bytes, process_us) < 0 or not 1 <= slots <= 8:
         raise ValueError("invalid model profile")
     if any(not 0 <= a < b for a,b in stalls) or any(not 0 <= i < blocks or d < 0 for i,d in delayed):
@@ -96,6 +98,8 @@ def simulate(mode="raw", blocks=2442, service_bps=253_009, queue_bytes=32768,
             last_due = due
             r.copy_payload_bytes += 2*PAIRS
         r.processing_high = max(r.processing_high,len(jobs))
+        if trace is not None and (i % max(1, blocks//512)==0 or i==blocks-1):
+            trace.append({"time_us":now,"processing_blocks":len(jobs),"export_bytes":r.pending,"dropped_blocks":r.acquisition_drop,"rejected_bytes":r.export_rejected})
     r.processing_pending = len(jobs)
     r.duration_us = blocks*PERIOD_US
     r.check()

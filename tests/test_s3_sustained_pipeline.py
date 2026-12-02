@@ -42,4 +42,35 @@ class ModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):parse(txt+"\n"+txt)
         with self.assertRaises(ValueError):parse(txt.replace('"released_blocks": 1','"released_blocks": 0'))
         with self.assertRaises(ValueError):parse("S3LAB "+json.dumps(lab))
+class WorkbenchTests(unittest.TestCase):
+    def test_workloads(self):
+        from tools.s3_sustained_workbench import compute, generated
+        data=generated("event",8193,128)
+        for mode in ("raw","spectral","multirate","triggered","hybrid"):
+            r,avg,rows,dec,event=compute(data,mode=mode)
+            self.assertEqual(r["input_pairs"],8193)
+            self.assertEqual(r["model"]["offered"],16)
+            if mode in ("spectral","hybrid"):
+                self.assertEqual(r["windows"],64)
+                self.assertEqual(r["pending_fft_pairs"],1)
+                self.assertLess(r["max_first_window_dft_error"],1e-10)
+                self.assertEqual(r["compact_payload_bytes"],len(rows)*128)
+            if mode=="multirate":self.assertEqual(r["decimated_pairs"],(8192-32)//4+1)
+            if mode in ("triggered","hybrid"):self.assertEqual(len(event),514)
+    def test_offline_report(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from tools.s3_sustained_workbench import run, parser
+        with TemporaryDirectory() as d:
+            p=Path(d)/"report"
+            report=run(parser().parse_args(["--signal","tone","--pairs","1024","--output",str(p)]))
+            self.assertTrue(report.is_file())
+            self.assertEqual((p/"input.iq8").stat().st_size,2048)
+            r=json.loads((p/"receipt.json").read_text(encoding="utf-8"))
+            self.assertEqual(r["peak_bin"],17)
+            with self.assertRaises(FileExistsError):run(parser().parse_args(["--pairs","1024","--output",str(p)]))
+    def test_import_refused(self):
+        from tools.s3_sustained_workbench import run,parser
+        with self.assertRaises(ValueError):
+            run(parser().parse_args(["--recording","nonexistent.iq8","--output","not-created"]))
 if __name__=="__main__":unittest.main()
