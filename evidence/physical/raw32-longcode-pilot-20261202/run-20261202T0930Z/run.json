@@ -1,0 +1,236 @@
+{
+  "all_restored": null,
+  "all_restored_radios_off": false,
+  "banks": [],
+  "command_limits": {
+    "active_operator_confirmation": "RUN-BOUNDED-2412-LONGCODE-PILOT",
+    "commanded_duration_per_event_ms": 3100,
+    "event_actual_rf_power_measured": false,
+    "gate_on_cap_accounting": "reserve 3100 ms for each attempted TX START command; this is a command-duration bound, not measured RF gate timing",
+    "max_active_events": 8,
+    "max_commanded_gate_on_ms": 24800
+  },
+  "completed_utc": "2026-12-02T09:32:33.916292+00:00",
+  "created_utc": "2026-12-02T09:32:11.365509+00:00",
+  "failure": "runner: AttributeError: module 'run_raw32_pulse_envelope' has no attribute '_read_flash_hash'",
+  "interpretation_scope": {
+    "absolute_rf_frequency_or_power_calibrated": false,
+    "host_timing_is_shared_rf_or_sample_clock": false,
+    "source_relative_peer_detection_only": true
+  },
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "preregistration_file": "evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/preregistration.json",
+  "preregistration_sha256": "C84E058FD06B9BA4225E176D770D14DDD424FC8DFAF447B2C699FCE1F1EA3DC3",
+  "restoration_receipt": "restoration.json",
+  "restoration_result": "NOT-REQUIRED_NO-FLASH",
+  "result": "SETUP-FAIL",
+  "runner_error": {
+    "message": "module 'run_raw32_pulse_envelope' has no attribute '_read_flash_hash'",
+    "type": "AttributeError"
+  },
+  "schedule": [
+    {
+      "block": 1,
+      "capture_id": "LC01",
+      "condition": "source-off",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 1
+    },
+    {
+      "block": 1,
+      "capture_id": "LC02",
+      "condition": "source-off",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 2
+    },
+    {
+      "block": 1,
+      "capture_id": "LC03",
+      "condition": "arm-only",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 3
+    },
+    {
+      "block": 1,
+      "capture_id": "LC04",
+      "condition": "arm-only",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 4
+    },
+    {
+      "block": 1,
+      "capture_id": "LC05",
+      "condition": "bounded-active",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 5
+    },
+    {
+      "block": 1,
+      "capture_id": "LC06",
+      "condition": "bounded-active",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 6
+    },
+    {
+      "block": 2,
+      "capture_id": "LC07",
+      "condition": "arm-only",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 7
+    },
+    {
+      "block": 2,
+      "capture_id": "LC08",
+      "condition": "arm-only",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 8
+    },
+    {
+      "block": 2,
+      "capture_id": "LC09",
+      "condition": "source-off",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 9
+    },
+    {
+      "block": 2,
+      "capture_id": "LC10",
+      "condition": "source-off",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 10
+    },
+    {
+      "block": 2,
+      "capture_id": "LC11",
+      "condition": "bounded-active",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 11
+    },
+    {
+      "block": 2,
+      "capture_id": "LC12",
+      "condition": "bounded-active",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 12
+    },
+    {
+      "block": 3,
+      "capture_id": "LC13",
+      "condition": "bounded-active",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 13
+    },
+    {
+      "block": 3,
+      "capture_id": "LC14",
+      "condition": "bounded-active",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 14
+    },
+    {
+      "block": 3,
+      "capture_id": "LC15",
+      "condition": "source-off",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 15
+    },
+    {
+      "block": 3,
+      "capture_id": "LC16",
+      "condition": "source-off",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 16
+    },
+    {
+      "block": 3,
+      "capture_id": "LC17",
+      "condition": "arm-only",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 17
+    },
+    {
+      "block": 3,
+      "capture_id": "LC18",
+      "condition": "arm-only",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 18
+    },
+    {
+      "block": 4,
+      "capture_id": "LC19",
+      "condition": "bounded-active",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 19
+    },
+    {
+      "block": 4,
+      "capture_id": "LC20",
+      "condition": "bounded-active",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 20
+    },
+    {
+      "block": 4,
+      "capture_id": "LC21",
+      "condition": "source-off",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 21
+    },
+    {
+      "block": 4,
+      "capture_id": "LC22",
+      "condition": "source-off",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 22
+    },
+    {
+      "block": 4,
+      "capture_id": "LC23",
+      "condition": "arm-only",
+      "receiver_alias": "C",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 23
+    },
+    {
+      "block": 4,
+      "capture_id": "LC24",
+      "condition": "arm-only",
+      "receiver_alias": "A",
+      "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
+      "sequence": 24
+    }
+  ],
+  "schedule_seed": "FBFDC89729C42B68",
+  "schema": "sdr8266-raw32-longcode-pilot-run/1",
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

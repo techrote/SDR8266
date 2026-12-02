@@ -96,10 +96,10 @@ aperture is not expanded into a timestamped waveform model.
   both pass. The campaign replay covers raw-byte integrity, metadata/schedule,
   fixed rows 0–30 scoring and agreement with production metrics. It does not
   independently revalidate Board B source-event acknowledgments or A/B/C
-  restoration; those remain mandatory production campaign gates. The A/C
-  source-association pilot remains
-  **NOT-RUN** until those sources and exact-head hosted CI pass and a new fresh
-  A/B/C status-only preflight binds the immutable plan.
+  restoration; those remain mandatory production campaign gates. The first
+  A/C source-association launch is **SETUP-FAIL before flash**. Its stale plan
+  must not be rerun; the corrected implementation needs exact-head hosted CI,
+  then a fresh A/B/C status-only preflight and a new frozen plan.
 - Earlier local full suite: **1,281 tests PASS**. Exact-head hosted CI for the
   smoke implementation: **8/8 PASS** on `807e3d4d5b29b09ad24b2c29851dd34f6e418644`.
 
@@ -110,6 +110,36 @@ pilot once. Preserve failed attempts unchanged. The executable freeze/run/analyz
 [`preregister_raw32_longcode_pilot.py`](../tools/preregister_raw32_longcode_pilot.py),
 [`run_raw32_longcode_pilot.py`](../tools/run_raw32_longcode_pilot.py), and
 [`analyze_raw32_longcode_pilot_campaign.py`](../tools/analyze_raw32_longcode_pilot_campaign.py).
+
+## First pilot launch — SETUP-FAIL before flash — 2026-12-02 09:32 UTC
+
+The 09:30 preflight passed and the immutable plan used seed
+`FBFDC89729C42B68` with SHA-256
+`C84E058FD06B9BA4225E176D770D14DDD424FC8DFAF447B2C699FCE1F1EA3DC3`. The
+runner failed with `AttributeError: module 'run_raw32_pulse_envelope' has no
+attribute '_read_flash_hash'` during original-application image readback,
+before target installation. The [run receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/run.json)
+contains zero banks and zero active events; the
+[installation checkpoint](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/installation.json)
+records no flash attempt. No ARM, START, or custom RF transmission occurred.
+The [no-flash closeout](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/restoration.json)
+reported radio-off false because its source check expected TX 0.1.21 while
+Board B remained at TX 0.1.18. The separate
+[09:33:30 postflight](../evidence/physical/raw32-longcode-pilot-20261202/postflight-setup-failure-20261202T0933Z/collection.json)
+verified the original A/B/C profiles and radio-off states.
+
+The correction routes readback, target flashing and restore flashing through
+the identity-bound BANK32 smoke helper, includes its test module in the frozen
+implementation closure, writes the baseline profiles checkpoint before
+readback, and uses the recovery helper that supports both TX 0.1.18 and 0.1.21
+for source-off. No-flash closeout now records per-board off evidence and keeps
+that evidence if status collection raises. Five new focused regressions cover
+these paths and pre-flash closeout. The exact hosted test set now passes **84 tests** locally, with
+`compileall` and `git diff --check` passing. Hosted CI for this correction is
+**NOT-RUN**. After exact-head CI passes, reidentify the boards, collect fresh
+status-only A/B/C preflight, freeze a new plan with the same seed to preserve
+the order, and run once. The original plan and failure receipts remain
+unchanged.
 
 ## Evidence and implementation
 

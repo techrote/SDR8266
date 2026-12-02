@@ -383,7 +383,7 @@ def _install_targets(ports: dict[str, str], plan: dict[str, Any],
         _write_json(path, installation)
         try:
             artifact = plan["artifacts"][artifact_name]
-            record["flash"] = restore_helpers._flash_image(
+            record["flash"] = bank_smoke._flash_image(
                 ports[alias], identities[alias], artifact["image_file"],
                 artifact["image_sha256"], artifact["image_bytes"])
             _refresh_ports(ports, identities, require_all=True)
@@ -413,7 +413,7 @@ def _validate_original_applications(ports: dict[str, str],
     for alias in "ABC":
         _refresh_ports(ports, identities, require_all=True)
         artifact = plan["artifacts"][f"restore_{alias}"]
-        readback = restore_helpers._read_flash_hash(
+        readback = bank_smoke._read_flash_hash(
             ports[alias], identities[alias], artifact["image_bytes"])
         passed = (readback.get("readback_bytes") == artifact["image_bytes"] and
                   readback.get("readback_sha256") == artifact["image_sha256"])
@@ -713,24 +713,13 @@ def _target_safe_off(ports: dict[str, str], plan: dict[str, Any]) -> dict[str, A
         if "B" not in ports:
             raise RuntimeError("current USB identity mapping is not unique: " +
                                failures.get("B", "no current port"))
-        state = _source_status(ports["B"], identities["B"])
+        state = _force_source_off_for_recovery(ports["B"], identities["B"])
+        if state.get("result") != "PASS" or state.get("radio_off_verified") is not True:
+            raise RuntimeError("Board B source recovery did not verify radio-off")
         result["B"] = {"result": "PASS", "radio_off_verified": True, "status": state}
     except BaseException as exc:
-        try:
-            validate_candidate_fingerprint(ports["B"], identities["B"])
-            with serial.Serial(port=ports["B"], baudrate=SOURCE_BAUD, timeout=0.05,
-                               write_timeout=1.0, rtscts=False, dsrdtr=False) as ser:
-                ser.dtr = False
-                ser.rts = False
-                stop = _source_estop(ser)
-            state = _source_status(ports["B"], identities["B"])
-            result["B"] = {"result": "PASS", "radio_off_verified": True,
-                           "status": state, "recovery_estop": stop,
-                           "initial_status_error": f"{type(exc).__name__}: {exc}"}
-        except BaseException as stop_exc:
-            result["B"] = {"result": "FAIL", "radio_off_verified": False,
-                           "error": f"{type(stop_exc).__name__}: {stop_exc}",
-                           "initial_status_error": f"{type(exc).__name__}: {exc}"}
+        result["B"] = {"result": "FAIL", "radio_off_verified": False,
+                       "error": f"{type(exc).__name__}: {exc}"}
     result["all_off"] = all(result.get(alias, {}).get("result") == "PASS"
                             and result[alias].get("radio_off_verified", True) is not False
                             for alias in "ABC")
@@ -766,7 +755,7 @@ def _restore_all(ports: dict[str, str], plan: dict[str, Any],
                 raise RuntimeError("current USB identity mapping is unavailable for restoration")
             artifact = plan["artifacts"][f"restore_{alias}"]
             item["artifact"] = artifact
-            item["flash"] = restore_helpers._flash_image(
+            item["flash"] = bank_smoke._flash_image(
                 ports[alias], identities[alias], artifact["image_file"],
                 artifact["image_sha256"], artifact["image_bytes"])
             item["result"] = "PASS"
@@ -1028,6 +1017,7 @@ def run(plan_path: Path, *, operator_confirmation: str | None = None,
     result: dict[str, Any] = run_receipt
     try:
         installation["initial_restore_profiles"] = restore_helpers._live_restore_profiles(ports, plan)
+        _write_json(installation_path, installation)
         installation["current_image_readback"] = _validate_original_applications(ports, plan)
         _write_json(installation_path, installation)
         installation["target_flash_attempted"] = True
@@ -1132,11 +1122,19 @@ def run(plan_path: Path, *, operator_confirmation: str | None = None,
                 except BaseException:
                     pass
         else:
+            try:
+                final_safe_off = _target_safe_off(ports, plan)
+            except BaseException as exc:
+                final_safe_off = {
+                    "all_off": False,
+                    "unexpected_error": {"type": type(exc).__name__, "message": str(exc)},
+                }
             restoration = {
                 "schema": RESTORE_SCHEMA,
                 "result": "NOT-REQUIRED_NO-FLASH",
                 "created_utc": _utc_now(),
-                "all_board_radio_off": _target_safe_off(ports, plan).get("all_off") is True,
+                "final_safe_off": final_safe_off,
+                "all_board_radio_off": final_safe_off.get("all_off") is True,
             }
             _write_json(restoration_path, restoration)
         run_receipt["restoration_result"] = restoration.get("result")

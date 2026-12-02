@@ -61,6 +61,7 @@ IMPLEMENTATION_FILES = (
     "tools/preregister_raw32_q_transfer.py",
     "tools/freeze_raw32_longcode_bank_smoke.py",
     "tools/run_raw32_longcode_bank_smoke.py",
+    "tests/test_raw32_longcode_bank_smoke.py",
     "tools/analyze_raw32_longcode_bank.py",
     "tools/run_raw32_pulse_envelope.py",
     "tools/run_raw32_bank_smoke.py",

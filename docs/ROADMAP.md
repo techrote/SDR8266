@@ -1964,15 +1964,15 @@ identity/off checks, plan freeze, one-shot execution, exact application-image
 restoration and final A/B/C radio-off verification. See the
 [method and current batch record](../research/raw32-rowtimed-pulse-envelope-20261201.md).
 
-## BANK32 long-code acquisition and matched-source pilot — implementation / NOT-RUN — 2026-12-02
+## BANK32 long-code acquisition and matched-source pilot — implementation / setup-failure correction in progress — 2026-12-02
 
 The receive-only BANK32-0.1.2 target now supports a 32 × 64-word RAW32 bank at
 100 ms row spacing with 640-byte time-sync metadata and an 8 s lease. The
 fixed 31-chip matcher scores signed-10 row q values against rows 0–30, excludes
 the post-code row 31, performs no alignment search, and keeps its frozen
 `|r| >= 0.80` gate. Source-off, ARM-only and bounded-active controls use the
-same method and produce separate Board A/C results. No physical capture has
-been made with this target.
+same method and produce separate Board A/C results. The matched A/C pilot has
+not collected any banks; the separate Board C source-off smoke passed.
 
 The exact image/build and symbol-level SRAM map pass. Synthetic qualification
 passes positives at the complete modeled 20–67.5 ms phase envelope, ±5,000 ppm
@@ -1983,16 +1983,44 @@ measurements. The host runner stops after the first failure, caps active
 transmission at eight 3.1 s events (24.8 s total) and includes plan-bound
 interrupted-run restoration.
 
-All 1,281 local unittests pass, as do compileall, focused CLI-help checks and
-the target build. Fresh Plug-and-Play fingerprints map A/B/C to COM21/COM24/COM12;
-COM28 remains unmatched, and COM16/COM27 remain excluded S3 endpoints. No board
-has yet been opened for a fresh application/radio-off status check. **Next:**
-after exact-head hosted CI, run status-only preflight, one Board C source-off
-smoke with exact restoration, then the frozen 24-bank A/C pilot only if smoke
-and restore pass. Preserve the older q-transfer result unchanged and do not
+The original local suite passed 1,281 tests, and hosted CI passed 8/8 on
+`1cd3aaf5744f473ef68ab682425b71d8f5f615e7`. A fresh identity/status preflight
+passed at 09:30 UTC; the source-off smoke already passed with exact restoration.
+The first pilot launch then stopped during pre-flash original-image readback
+because the runner referenced a helper missing from its restore-helper module.
+No target image was written, no bank was captured and no active source event
+occurred. A/B/C postflight at 09:33 UTC positively matched the expected
+original firmware and radio-off states. The correction is under local
+verification; it still requires commit and exact-head CI before a new plan or
+physical retry. Preserve the older q-transfer result unchanged and do not
 execute the superseded 31-chip queues in earlier entries.
 
 - [Design and current gates](../research/raw32-longcode-pilot-design-20261202.md)
 - [Target build](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json) · [map](../evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json)
 - [Synthetic qualification](../evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json)
 - [Campaign freezer](../tools/preregister_raw32_longcode_pilot.py) · [runner/recovery](../tools/run_raw32_longcode_pilot.py) · [independent analyzer](../tools/analyze_raw32_longcode_pilot_campaign.py)
+
+### Latest pilot disposition — 2026-12-02 09:44 UTC
+
+The immutable 09:30 plan has SHA-256
+`C84E058FD06B9BA4225E176D770D14DDD424FC8DFAF447B2C699FCE1F1EA3DC3` and seed
+`FBFDC89729C42B68`. Its [run](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/run.json)
+is **SETUP-FAIL**, with zero banks and zero active events. Its
+[installation checkpoint](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/installation.json)
+records `target_flash_attempted=false` and `flash_attempted_any=false`. The
+[no-flash closeout](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/restoration.json)
+reported radio-off false because the old helper path expected Board B TX
+0.1.21 while it still held TX 0.1.18. The independent
+[09:33:30 postflight](../evidence/physical/raw32-longcode-pilot-20261202/postflight-setup-failure-20261202T0933Z/collection.json)
+reidentified all three original profiles and verified them off. There was no
+ARM, START or custom transmission.
+
+The working-tree correction routes image reads, target writes and restoration
+through the identity-bound BANK32 smoke helpers, adds their smoke tests to the
+frozen code/test closure, checkpoints baseline restore profiles before image
+readback, and uses the shared dual-profile source-off recovery for Board B.
+All 84 hosted-workflow-equivalent tests, compileall and `git diff --check` pass
+locally. The old plan cannot be reused after the closure/source hash change.
+Next: commit and pass all eight exact-head CI checks, then reidentify A/B/C,
+collect a fresh status-only preflight, and freeze a new plan with the same seed
+before one run. PR #16 remains Draft/HOLD; do not merge.

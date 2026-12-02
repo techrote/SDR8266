@@ -489,6 +489,197 @@ class Raw32LongCodePilotTests(unittest.TestCase):
         self.assertEqual(result["restoration_gate"], "FAIL")
         self.assertEqual(result["result"], "FAIL")
 
+    def test_original_application_readback_uses_bank_smoke_flash_reader(self):
+        ports = {alias: f"COM{index}" for index, alias in enumerate("ABC", start=1)}
+        identities = {alias: alias * 64 for alias in "ABC"}
+        artifacts = {
+            f"restore_{alias}": {
+                "image_bytes": 100 + index,
+                "image_sha256": hashlib.sha256(f"original-{alias}".encode()).hexdigest().upper(),
+            }
+            for index, alias in enumerate("ABC", start=1)
+        }
+        plan = {"usb_identity_sha256_by_alias": identities, "artifacts": artifacts}
+
+        def readback(_port, identity, length):
+            alias = identity[0]
+            artifact = artifacts[f"restore_{alias}"]
+            self.assertEqual(length, artifact["image_bytes"])
+            return {"readback_bytes": length, "readback_sha256": artifact["image_sha256"]}
+
+        with (
+            mock.patch.object(runner, "_refresh_ports") as refresh,
+            mock.patch.object(runner.bank_smoke, "_read_flash_hash",
+                              side_effect=readback) as flash_reader,
+        ):
+            result = runner._validate_original_applications(ports, plan)
+
+        self.assertEqual(refresh.call_count, 3)
+        self.assertEqual(flash_reader.call_args_list, [
+            mock.call(ports[alias], identities[alias], artifacts[f"restore_{alias}"]["image_bytes"])
+            for alias in "ABC"
+        ])
+        self.assertEqual({alias: result[alias]["result"] for alias in "ABC"},
+                         {alias: "PASS" for alias in "ABC"})
+
+    def test_target_installation_uses_bank_smoke_flash_writer(self):
+        ports = {alias: f"COM{index}" for index, alias in enumerate("ABC", start=1)}
+        identities = {alias: alias * 64 for alias in "ABC"}
+        artifacts = {
+            "receiver_target": {
+                "image_file": "receiver.bin", "image_sha256": "A" * 64, "image_bytes": 1200,
+            },
+            "source_target": {
+                "image_file": "source.bin", "image_sha256": "B" * 64, "image_bytes": 1300,
+            },
+        }
+        plan = {"usb_identity_sha256_by_alias": identities, "artifacts": artifacts}
+        installation = {}
+        path = ROOT / "evidence" / "physical" / "pilot-installation-test.json"
+
+        with (
+            mock.patch.object(runner, "_refresh_ports"),
+            mock.patch.object(runner, "_write_json"),
+            mock.patch.object(runner.bank_smoke, "_flash_image",
+                              return_value={"result": "PASS"}) as flash_writer,
+            mock.patch.object(runner, "_verify_receiver_target", return_value={"result": "PASS"}),
+            mock.patch.object(runner, "_verify_target_tx", return_value={"result": "PASS"}),
+        ):
+            installed = runner._install_targets(ports, plan, installation, path)
+
+        self.assertTrue(installed)
+        self.assertEqual(flash_writer.call_args_list, [
+            mock.call(ports["A"], identities["A"], "receiver.bin", "A" * 64, 1200),
+            mock.call(ports["C"], identities["C"], "receiver.bin", "A" * 64, 1200),
+            mock.call(ports["B"], identities["B"], "source.bin", "B" * 64, 1300),
+        ])
+
+    def test_restoration_uses_bank_smoke_flash_writer(self):
+        ports = {alias: f"COM{index}" for index, alias in enumerate("ABC", start=1)}
+        identities = {alias: alias * 64 for alias in "ABC"}
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temp:
+            directory = Path(temp)
+            artifacts = {}
+            for alias in "ABC":
+                image = directory / f"restore-{alias}.bin"
+                image.write_bytes(f"original-{alias}".encode())
+                artifacts[f"restore_{alias}"] = {
+                    "image_file": _relative(image),
+                    "image_sha256": hashlib.sha256(image.read_bytes()).hexdigest().upper(),
+                    "image_bytes": image.stat().st_size,
+                }
+            plan = {"usb_identity_sha256_by_alias": identities, "artifacts": artifacts}
+            receipt_path = directory / "restoration.json"
+            tx_status = {
+                "result": "PASS", "radio_off_verified": True,
+                "shutdown_checks_passed": True,
+                "firmware": {"firmware": "sdr8266-tx-fixed-2412", "version": "0.1.18",
+                             "chip": "ESP8266EX", "cpu_mhz": 80, "radio": "off"},
+            }
+
+            def receiver_off(port, *, baud):
+                alias = "A" if port == ports["A"] else "C"
+                return {
+                    "radio_off_verified": True,
+                    "firmware": {"firmware": "sdr8266-rawburst",
+                                 "version": "0.1.3" if alias == "A" else "0.1.5",
+                                 "chip": "ESP8266EX", "radio": "off"},
+                }
+
+            with (
+                mock.patch.object(runner, "_target_safe_off", return_value={"all_off": True}),
+                mock.patch.object(runner, "_refresh_ports"),
+                mock.patch.object(runner, "_write_json"),
+                mock.patch.object(runner, "validate_candidate_fingerprint"),
+                mock.patch.object(runner.bank_smoke, "_flash_image",
+                                  return_value={"write_verify": "PASS"}) as flash_writer,
+                mock.patch.object(runner.rawburst_capture, "emergency_rawburst_off",
+                                  side_effect=receiver_off),
+                mock.patch.object(runner, "operate_tx_fixture", return_value=tx_status),
+            ):
+                result = runner._restore_all(ports, plan, receipt_path, plan_hash="D" * 64)
+
+        self.assertEqual(flash_writer.call_args_list, [
+            mock.call(ports[alias], identities[alias], artifacts[f"restore_{alias}"]["image_file"],
+                      artifacts[f"restore_{alias}"]["image_sha256"], artifacts[f"restore_{alias}"]["image_bytes"])
+            for alias in "BAC"
+        ])
+        self.assertEqual(result["result"], "PASS")
+        self.assertTrue(result["all_restored"])
+        self.assertTrue(result["all_board_radio_off"])
+
+    def test_target_safe_off_supports_original_tx018_restore_profile(self):
+        ports = {alias: f"COM{index}" for index, alias in enumerate("ABC", start=1)}
+        identities = {alias: alias * 64 for alias in "ABC"}
+        plan = {"usb_identity_sha256_by_alias": identities}
+
+        def receiver_off(port, *, baud):
+            alias = "A" if port == ports["A"] else "C"
+            return {
+                "radio_off_verified": True,
+                "firmware": {"firmware": "sdr8266-rawburst",
+                             "version": "0.1.3" if alias == "A" else "0.1.5",
+                             "cpu_mhz": 80 if alias == "A" else 160,
+                             "radio": "off"},
+            }
+
+        def tx_action(_port, _device_alias, action):
+            return {"radio_off_verified": True, "shutdown_checks_passed": True,
+                    "action": action}
+
+        with (
+            mock.patch.object(runner, "_refresh_ports", return_value={}),
+            mock.patch.object(runner.bank_smoke, "emergency_bank32_off",
+                              side_effect=RuntimeError("original firmware, not BANK32")),
+            mock.patch.object(runner, "validate_candidate_fingerprint"),
+            mock.patch.object(runner.rawburst_capture, "emergency_rawburst_off",
+                              side_effect=receiver_off),
+            mock.patch.object(runner.serial, "Serial",
+                              side_effect=RuntimeError("not the TX 0.1.21 profile")),
+            mock.patch.object(runner, "operate_tx_fixture", side_effect=tx_action) as tx,
+        ):
+            result = runner._target_safe_off(ports, plan)
+
+        self.assertTrue(result["all_off"])
+        self.assertEqual([call.args[2] for call in tx.call_args_list], ["estop", "status"])
+        self.assertTrue(result["B"]["radio_off_verified"])
+
+    def test_preflash_setup_failure_persists_profile_and_radio_off_receipts(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temp:
+            directory = Path(temp)
+            plan_path = directory / "preregistration.json"
+            plan_path.write_text("{}", encoding="utf-8")
+            identities = {alias: alias * 64 for alias in "ABC"}
+            profiles = {alias: {"result": "PASS", "radio_off_verified": True}
+                        for alias in "ABC"}
+            plan = {"schedule": [], "schedule_seed": "1",
+                    "usb_identity_sha256_by_alias": identities}
+            ports = {alias: f"COM{index}" for index, alias in enumerate("ABC", start=1)}
+
+            with (
+                mock.patch.object(runner, "_verify_plan", return_value=(plan, "D" * 64)),
+                mock.patch.object(runner, "_resolve_ports", return_value=ports),
+                mock.patch.object(runner.restore_helpers, "_live_restore_profiles",
+                                  return_value=profiles),
+                mock.patch.object(runner, "_validate_original_applications",
+                                  side_effect=AttributeError("simulated readback setup failure")),
+                mock.patch.object(runner, "_target_safe_off", return_value={"all_off": True}),
+            ):
+                result = runner.run(plan_path,
+                                    operator_confirmation=runner.OPERATOR_CONFIRMATION)
+
+            installation = json.loads((directory / "installation.json").read_text(encoding="utf-8"))
+            restoration = json.loads((directory / "restoration.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(result["result"], "SETUP-FAIL")
+        self.assertEqual(result["restoration_result"], "NOT-REQUIRED_NO-FLASH")
+        self.assertTrue(result["all_restored_radios_off"])
+        self.assertEqual(installation["initial_restore_profiles"], profiles)
+        self.assertFalse(installation["target_flash_attempted"])
+        self.assertFalse(installation["flash_attempted_any"])
+        self.assertEqual(restoration["final_safe_off"], {"all_off": True})
+        self.assertTrue(restoration["all_board_radio_off"])
+
     def test_run_stops_after_first_failure_and_restores_all_boards(self):
         seed = 0x1234
         schedule = expected_schedule(seed)
