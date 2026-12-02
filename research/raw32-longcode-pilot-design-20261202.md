@@ -21,9 +21,10 @@ The pilot has no CRC, so a score is not a decoded payload.
 - B uses the exact TX 0.1.21 fixed `LONG_CODE_PILOT` profile at channel 1 /
   2412 MHz, 31 chips, 100 ms per chip, 3.1 s total, with a 3.3 s firmware
   hard-stop, ASK mark/space values 32/63, space gate on and APWR code 32.
-  These register settings are uncalibrated; the source image starts with
-  transmission disabled and the runner requires an explicit operator action
-  for each bounded-active event.
+  These register settings are uncalibrated. TX starts disabled. One explicit
+  operator confirmation launches the frozen campaign, capped at eight active
+  events; each event follows the fixed profile and first-failure stop/recovery
+  rules.
 - Original A/B/C application images and exact hashes are frozen for restore.
   Physical execution must finish with exact readback and fresh radio-off
   verification on all three boards.
@@ -81,14 +82,31 @@ aperture is not expanded into a timestamped waveform model.
   291,488 bytes, SHA-256
   `7623135E21CBCD16953AA87D526FA856AE25F3325A30F5F9BA324C334282FB00`.
 - Fixed matcher and synthetic qualification: **PASS**.
-- Physical acquisition, source association and restoration: **NOT-RUN**.
-- Local full suite: **1,281 tests PASS**; exact-head hosted CI is pending.
+- Board C physical source-off acquisition smoke and exact 0.1.5 app-image
+  restoration: **PASS**. Its frozen plan, A/B/C identity/off preflight, raw
+  capture and run/restoration receipts are in
+  [`run-20261202T0857Z`](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/).
+  The plan SHA-256 is `4E9E805E406B58B9724FFFA58106CB3BFA565829E200581F3B9990693CD6C816`.
+  Payload SHA-256 is `59D6E47F3F3AABB1C0E021A2B669A279E232A374904A7DD749F87048A69724DE`;
+  metadata SHA-256 is `CF37462034A54B3A995E95768382228E8780066BDC2D9A6D4CD2E9F66B77931A`.
+- Board B remained source-off; the smoke runner sent STATUS only and no ARM or
+  START. The smoke does not measure ambient RF, source association, RF timing,
+  sample rate, RF output or power.
+- The independent smoke verifier and standard-library campaign score replay
+  both pass. The campaign replay covers raw-byte integrity, metadata/schedule,
+  fixed rows 0–30 scoring and agreement with production metrics. It does not
+  independently revalidate Board B source-event acknowledgments or A/B/C
+  restoration; those remain mandatory production campaign gates. The A/C
+  source-association pilot remains
+  **NOT-RUN** until those sources and exact-head hosted CI pass and a new fresh
+  A/B/C status-only preflight binds the immutable plan.
+- Earlier local full suite: **1,281 tests PASS**. Exact-head hosted CI for the
+  smoke implementation: **8/8 PASS** on `807e3d4d5b29b09ad24b2c29851dd34f6e418644`.
 
-After commit and exact-head hosted CI, obtain fresh fingerprint-bound status-only
-preflight for A/B/C. If all profiles are expected and off, run exactly one
-Board C source-off acquisition smoke and restore C's original image. Freeze and
-run the 24-bank A/C pilot only if that smoke and restoration pass. Preserve
-failed attempts unchanged. The executable freeze/run/analyze tools are
+The smoke and restoration and both verifier layers have passed locally. Commit
+and push the batch, then qualify its exact head. After hosted CI, obtain a fresh
+fingerprint-bound status-only preflight for A/B/C and freeze/run the 24-bank A/C
+pilot once. Preserve failed attempts unchanged. The executable freeze/run/analyze tools are
 [`preregister_raw32_longcode_pilot.py`](../tools/preregister_raw32_longcode_pilot.py),
 [`run_raw32_longcode_pilot.py`](../tools/run_raw32_longcode_pilot.py), and
 [`analyze_raw32_longcode_pilot_campaign.py`](../tools/analyze_raw32_longcode_pilot_campaign.py).

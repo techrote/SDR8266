@@ -67,8 +67,10 @@ IMPLEMENTATION_FILES = (
     "tools/preregister_raw32_longcode_pilot.py",
     "tools/run_raw32_longcode_pilot.py",
     "tools/analyze_raw32_longcode_pilot_campaign.py",
+    "tools/verify_raw32_longcode_pilot_reference.py",
     "tests/test_raw32_longcode_pilot.py",
     "tests/test_raw32_longcode_bank.py",
+    "tests/test_raw32_longcode_pilot_reference.py",
 )
 
 ARTIFACT_SPECS = {

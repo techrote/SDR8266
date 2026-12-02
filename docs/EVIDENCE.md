@@ -10,6 +10,25 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
+## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
+
+The frozen Board C smoke completed one 32×64 RAW32 acquisition on the
+receive-only BANK32-0.1.2 image while Board B remained source-off. Payload and
+metadata integrity, guard/outside, row timing, receiver safe-off, exact C
+0.1.5 application-image readback and final A/B/C software-reported radio-off
+all pass. See the
+[frozen plan](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/preregistration.json),
+[run and capture](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/run.json),
+[restoration](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/restoration.json),
+[independent smoke verification](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/independent-verification.json),
+and [A/B/C preflight](../evidence/physical/raw32-longcode-bank-preflight-20261202T0856Z/collection.json).
+The independent smoke verifier passes all nine gates. The separate campaign
+reference replays raw-byte integrity, metadata/schedule and fixed rows 0–30
+scores. It does not independently validate source-event acknowledgments or
+restoration; those remain mandatory production-analysis gates. No RF output,
+RF timing, sample-clock calibration or source-association claim follows from
+this smoke.
+
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 

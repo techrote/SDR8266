@@ -2,6 +2,36 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
+
+On exact-head hosted-CI PASS commit `807e3d4d5b29b09ad24b2c29851dd34f6e418644`,
+fresh status-only preflight positively reidentified A/COM21 RAWBURST 0.1.3 /
+80 MHz / 115200, B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 /
+160 MHz / 460800; all were centered and radio-off. The frozen one-capture
+Board C plan is
+[`preregistration.json`](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/preregistration.json),
+SHA-256 `4E9E805E406B58B9724FFFA58106CB3BFA565829E200581F3B9990693CD6C816`.
+It completed one source-off 32×64 RAW32 bank with 2,048 changed words, zero
+outside/guard words, zero missed deadlines, 18 µs maximum firmware
+wait-release lateness and 10–34 µs metadata-start lateness. Payload SHA-256 is
+`59D6E47F3F3AABB1C0E021A2B669A279E232A374904A7DD749F87048A69724DE`; metadata
+SHA-256 is `CF37462034A54B3A995E95768382228E8780066BDC2D9A6D4CD2E9F66B77931A`.
+Exact C 0.1.5 application-image readback and final A/B/C radio-off receipts
+pass. Board B received status queries only; there was no ARM or START. All row
+timing is CPU-local, not RF/sample-clock calibration. The
+[`run.json`](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/run.json),
+[`capture sidecar`](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/capture/bank.bank.json),
+[`restoration`](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/restoration.json),
+[independent smoke verification](../evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/independent-verification.json),
+and [preflight](../evidence/physical/raw32-longcode-bank-preflight-20261202T0856Z/collection.json)
+are preserved. The independent smoke replay passes all nine gates. The
+standard-library campaign scorer replays raw bytes and fixed rows 0–30 scores;
+it does not independently validate source-event acknowledgments or restoration,
+which remain mandatory production-analysis gates. The current 79 focused
+tests, compileall and diff checks pass locally. The 24-bank A/C
+source-attribution pilot remains NOT-RUN pending exact-head CI and a fresh
+status-only preflight.
+
 ## Board B ARM serial diagnostic — **PASS / restored** — 2026-12-02
 
 The frozen, exact-head-CI-qualified

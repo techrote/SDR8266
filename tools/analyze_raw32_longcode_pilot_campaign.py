@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +30,7 @@ from preregister_raw32_longcode_pilot import (  # noqa: E402
 )
 
 ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-pilot-campaign-analysis/1"
+REFERENCE_TOOL = ROOT / "tools" / "verify_raw32_longcode_pilot_reference.py"
 
 
 def _restoration_pass(restoration: dict[str, Any], plan: dict[str, Any],
@@ -100,6 +102,11 @@ def _cell_summary(rows: list[dict[str, Any]], condition: str,
 
 def analyze(plan_path: Path, run_path: Path, *, output_path: Path | None = None
             ) -> dict[str, Any]:
+    """Generate the production analysis core.
+
+    The command-line entry point below always follows this core with a separate
+    standard-library reference replay before presenting an accepted result.
+    """
     plan_path = _repo_path(plan_path, "long-code pilot preregistration")
     run_path = _repo_path(run_path, "long-code pilot run receipt")
     plan = _read_json(plan_path, "long-code pilot preregistration")
@@ -315,6 +322,66 @@ def analyze(plan_path: Path, run_path: Path, *, output_path: Path | None = None
     return analysis
 
 
+def _run_reference_replay(plan_path: Path, run_path: Path,
+                          analysis_path: Path) -> dict[str, Any]:
+    """Run the independent verifier in a separate interpreter process."""
+    command = [
+        sys.executable, str(REFERENCE_TOOL), "--plan", str(plan_path),
+        "--run", str(run_path), "--analysis", str(analysis_path),
+    ]
+    try:
+        completed = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True,
+            check=False, timeout=180,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"schema": "sdr8266-raw32-longcode-pilot-reference-replay/1",
+                "result": "FAIL", "errors": [{"type": type(exc).__name__,
+                                                   "error": str(exc)}]}
+    try:
+        report = json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        return {"schema": "sdr8266-raw32-longcode-pilot-reference-replay/1",
+                "result": "FAIL", "errors": [{
+                    "type": "ReferenceOutputError",
+                    "error": f"verifier emitted invalid JSON: {exc}; "
+                             f"stderr={completed.stderr[-2000:]!r}",
+                }]}
+    if not isinstance(report, dict):
+        return {"schema": "sdr8266-raw32-longcode-pilot-reference-replay/1",
+                "result": "FAIL", "errors": [{
+                    "type": "ReferenceOutputError",
+                    "error": "verifier output is not a JSON object",
+                }]}
+    if completed.returncode != 0 and report.get("result") == "PASS":
+        report = {**report, "result": "FAIL", "errors": [{
+            "type": "ReferenceExitError",
+            "error": f"reference verifier exited {completed.returncode} despite PASS output",
+        }]}
+    return report
+
+
+def _reference_summary(report: dict[str, Any]) -> dict[str, Any]:
+    capture_scores = [
+        {key: row.get(key) for key in (
+            "capture_id", "receiver_alias", "condition", "payload_sha256",
+            "absolute_correlation", "signed_correlation", "above_fixed_threshold",
+        )}
+        for row in report.get("capture_references", [])
+    ]
+    return {
+        key: report[key] for key in (
+            "schema", "result", "verification_scope",
+            "not_revalidated_by_this_verifier", "campaign_gate_relationship",
+            "reference_method", "code_bits", "threshold",
+            "score_tolerance", "verifier_source_sha256", "plan_sha256", "run_sha256",
+            "analysis_core_sha256",
+            "capture_count_in_run", "captures_replayed", "captures_missing_or_unrun",
+            "errors",
+        ) if key in report
+    } | {"capture_reference_scores": capture_scores}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
@@ -322,8 +389,27 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = analyze(args.plan, args.run, output_path=args.output)
+    plan_path = _repo_path(args.plan, "long-code pilot preregistration")
+    run_path = _repo_path(args.run, "long-code pilot run receipt")
+    analysis_path = (_repo_path(args.output, "campaign analysis output")
+                     if args.output is not None else run_path.parent / "analysis.json")
+    reference = _run_reference_replay(plan_path, run_path, analysis_path)
+    result["independent_reference_replay"] = _reference_summary(reference)
+    if reference.get("result") != "PASS":
+        if reference.get("result") == "FAIL":
+            result["result"] = "FAIL"
+        elif result.get("result") == "PASS":
+            result["result"] = "INCONCLUSIVE"
+        if result.get("source_association") == "PASS":
+            result["source_association"] = "INCONCLUSIVE"
+    analysis_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
+                             encoding="utf-8", newline="\n")
     print(json.dumps({"result": result["result"],
                       "source_association": result["source_association"],
+                      "independent_reference_replay": result[
+                          "independent_reference_replay"]["result"],
+                      "independent_reference_scope": result[
+                          "independent_reference_replay"]["verification_scope"],
                       "receivers": result["receiver_results"]}, indent=2, sort_keys=True))
     return 0 if result["result"] == "PASS" else 2
 

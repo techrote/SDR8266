@@ -1,8 +1,9 @@
-# Active continuation — SDR8266 — updated 2026-12-02 08:31 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 09:16 UTC
 
 ## Current batch — BANK32 long-code acquisition and matched-source pilot
 
-**Implementation/build/synthetic checks: PASS. Physical execution: NOT-RUN.**
+**Implementation/build/synthetic checks: PASS. Board C source-off smoke and
+exact restoration: PASS. Matched-source pilot: NOT-RUN.**
 The new receive-only BANK32-0.1.2 target captures 32 × 64 RAW32 words at 100 ms
 row spacing, with 640-byte time-sync metadata, a bounded 8 s lease and a final
 post-code guard row. Its 291,488-byte image SHA-256 is
@@ -15,30 +16,51 @@ transition lateness; selected synthetic nulls produced no threshold hits.
 This qualifies the method only; it does not calibrate RF timing, sample rate,
 or RF power.
 
-The full repository suite passes **1,281 tests**. The 64 focused bank/pilot
-tests, compileall, seven new CLI help paths, and the target build all pass. A
-second read-only recovery/safety audit found no remaining blocker. A/C receive
-decisions remain separate in the frozen candidate: four randomized blocks ×
-two receivers × source-off, ARM-only and bounded-active = 24 captures. It stops
-on the first failure, permits no retries or threshold changes, caps TX at
-eight 3.1 s events (24.8 s aggregate commanded gate-on), and requires exact
-A/B/C image restoration/readback plus final radio-off before overall PASS.
+The full repository suite previously passed **1,281 tests**; the last
+exact-head hosted CI was **8/8 PASS** on
+`807e3d4d5b29b09ad24b2c29851dd34f6e418644` (push and PR full qualification,
+RAWBURST 0.1.8, RAWBURST 0.1.9 and BANK32 long-code). The new verifier changes
+are not yet on that hosted head. The current 79 focused bank/pilot/verifier
+tests, compileall and `git diff --check` pass locally. A read-only source and
+independent-verifier audit found no physical blocker. The A/C pilot remains a
+separate frozen-method
+candidate: four randomized blocks × two receivers × source-off, ARM-only and
+bounded-active = 24 captures; first-failure stop, no retries or threshold
+changes, eight 3.1 s source events maximum (24.8 s aggregate commanded
+gate-on), exact A/B/C application-image restoration/readback and final off.
 
-Fresh Windows Plug-and-Play enumeration matched the stored hardware
-fingerprints to A/COM21, B/COM24 and C/COM12. COM28 is an unmatched CH340 and
-remains unopened. COM16/COM27 are the excluded S3 endpoints and remain
-untouched. No board has been opened in this batch; live firmware and radio-off
-state are **NOT-READ**. The initial `Win32_SerialPort` query omitted CH340
-ports; `Get-PnpDevice` and the repository's CH340 fingerprint code provided
-the complete, positive identity match. The Pico/ESP8285 is unused and its USB
-cable remains available.
+Fresh fingerprint matching and status-only preflight passed at 08:57:23 UTC:
+A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 TX 0.1.18 stopped and
+radio-off, C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800; all centered and
+radio-off. The one-shot frozen Board C source-off smoke completed **PASS**.
+Capture integrity passed for 32×64 RAW32 words, 640 metadata bytes, 8,192
+payload bytes, 2,048 changed words, zero guard/outside words, zero missed
+deadlines and 18 µs maximum firmware wait-release lateness. Direct standard
+library decoding independently reproduced payload/metadata CRCs and SHA-256
+and the 32-row metadata schedule (10–34 µs metadata-start lateness; 99,977–
+100,006 µs inter-row intervals). The independent smoke receipt passes all
+nine checks and binds verifier source SHA-256
+`4C83740C0EAEF1891F3B0532107215A90CF4EFD872557CE6C8E2D461B494488D`.
+These are CPU-local scheduling values, not an RF or shared sample-clock
+measurement. Exact Board C 0.1.5 application-image
+readback (`85C2CE0F…9AF59CBF`) and final A/B/C radio-off checks passed. The
+smoke runner sent Board B STATUS only and no ARM/START; source association was
+not tested. The campaign's standard-library scorer passes all seven focused
+tests. Its PASS is scoped to raw-byte integrity, metadata/schedule checks,
+fixed rows 0–30 scoring, and agreement with production metrics/classification;
+it does not independently validate source-event acknowledgments or restoration.
+The production campaign analyzer keeps those gates mandatory for overall PASS.
 
-**Next executable action:** commit and push this implementation, wait for
-exact-head hosted CI, then perform a fresh identity/status-only A/B/C preflight.
-If profiles and all-off states match, freeze and run exactly one Board C
-source-off smoke with exact restoration. Only after that passes, freeze and
-run the 24-bank A/C matched pilot. Preserve every failure and end with verified
-source-off and receiver-off. PR #16 stays Draft/HOLD; do not merge.
+COM28 is an unmatched CH340 and remains unopened. COM16/COM27 are excluded S3
+endpoints and remain untouched. The Pico/ESP8285 is unused and its USB cable
+remains available.
+
+**Next executable action:** commit/push this verifier-and-evidence batch and
+require exact-head hosted CI. After CI, take a fresh fingerprint-bound A/B/C
+status-only preflight, freeze the source-attribution plan, and run its 24 banks
+once. The fixed `|r| >= 0.80` detector and source controls remain unchanged.
+Preserve every failure and finish with exact image readback and verified
+all-board radio-off. PR #16 stays Draft/HOLD; do not merge.
 
 This snapshot governs; older entries below preserve dated evidence and prior
 queues. Do not execute a superseded next-work note from the historical log.
