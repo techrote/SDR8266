@@ -170,7 +170,16 @@ gates outside its scope. V2 and its four focused tests have their source hashes
 in [`score-replay-v2.json`](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/score-replay-v2.json).
 The six new descriptive-analysis tests pass, the complete local repository
 suite passes **1,311 tests**, and `compileall` passes. Hosted qualification for
-this evidence/tool increment is pending.
+this evidence/tool increment passes on commit
+[`44a1dfd`](https://github.com/techrote/SDR8266/commit/44a1dfdbcf5388a29806362639cf38aa698ec0e7):
+14 jobs across seven workflows succeeded. The [push host qualification](https://github.com/techrote/SDR8266/actions/runs/46863818835),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863818800),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863818842),
+[PR host qualification](https://github.com/techrote/SDR8266/actions/runs/46863829065),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863829073),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863828999), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46863828992)
+all passed.
 
 The post-hoc
 [descriptive analyzer](../tools/analyze_raw32_longcode_score_diagnostics.py)

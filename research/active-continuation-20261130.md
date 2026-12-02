@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 10:40 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 10:52 UTC
 
 ## Current batch — BANK32 long-code A/C pilot — acquisition PASS / fixed-score FAIL / restored
 
@@ -50,8 +50,15 @@ The new read-only analyzer and six focused tests are
 and its test file. Its report is explicitly `DESCRIPTIVE-ONLY`; the 0.80 score
 gate and campaign result remain unchanged. The independent replay test suite
 also passes four focused tests. The complete local suite passes **1,311 tests**
-and `compileall` passes. Exact-head hosted qualification for this evidence and
-analysis increment is pending.
+and `compileall` passes. Exact-head hosted qualification passes on commit
+[`44a1dfd`](https://github.com/techrote/SDR8266/commit/44a1dfdbcf5388a29806362639cf38aa698ec0e7):
+all 14 jobs across seven workflows succeeded. Runs: [push qualification](https://github.com/techrote/SDR8266/actions/runs/46863818835),
+[push RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863818800),
+[push RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863818842),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/46863829065),
+[PR RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863829073),
+[PR RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863828999), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46863828992).
 
 An earlier first launch stopped before flash because the runner imported a
 missing image-hash helper. That immutable attempt has zero banks and zero TX;

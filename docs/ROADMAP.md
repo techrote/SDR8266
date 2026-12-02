@@ -30,8 +30,16 @@ diagnostics, installation/restoration receipts, and
 are linked from the
 [completed run directory](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/).
 The complete local repository suite passes **1,311 tests** and `compileall`
-passes; exact-head hosted CI for the replay/diagnostic and evidence commit is
-pending.
+passes. Exact-head hosted CI for replay, diagnostics and evidence passes on
+[`44a1dfd`](https://github.com/techrote/SDR8266/commit/44a1dfdbcf5388a29806362639cf38aa698ec0e7):
+14 jobs across seven workflows succeeded. The [push host qualification](https://github.com/techrote/SDR8266/actions/runs/46863818835),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863818800),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863818842),
+[PR host qualification](https://github.com/techrote/SDR8266/actions/runs/46863829065),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863829073),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863828999), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46863828992)
+all passed.
 The next experiment candidate is an eight-block, two-position A/C crossover
 with B fixed. Alternate A@P1/C@P2 and A@P2/C@P1 four times each; every block
 collects one source-off, ARM-only, and bounded-active bank per receiver. The
