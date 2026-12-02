@@ -61,9 +61,9 @@ python tools/s3_sustained_evaluator.py saved-synthetic-log.txt --svg spectrum.sv
 
 Build profiles with exact ESP-IDF `b774170ff46c393eeb5e495ea37936038d3f4f4f` and ESP-DSP `a53a0756833c045311ea1d79a2badf495cdfde4c` checkouts:
 ```sh
-idf.py -C specimens/s3-sustained-pipeline -B build-s3-spectrum -D IDF_TARGET=esp32s3 -D LAB_PROFILE=spectrum512 -D ESP_DSP_DIR=/path/to/esp-dsp build
+idf.py -C specimens/s3-sustained-pipeline -B build-s3-spectrum -D IDF_TARGET=esp32s3 -D SDKCONFIG=build-s3-spectrum/sdkconfig -D LAB_PROFILE=spectrum512 -D ESP_DSP_DIR=/path/to/esp-dsp build
 ```
-Hosted workflow builds all eight profiles independently, saves map, ELF, app, config and exact hashes. Neither local toolchain availability nor hosted build implies physical qualification. Use CI run and artifact receipts rather than asserting build success from source. The pinned donor uses quad PSRAM 40 MHz; the standalone candidate requires PSRAM, with no all-internal fallback. Existing receiver guards are untouched and must be revalidated if a live adapter is subsequently admitted.
+Hosted workflow builds all eight profiles independently, saves map, ELF, app, config, CMake cache, compile commands and exact hashes. Neither local toolchain availability nor hosted build implies physical qualification. Use CI run and artifact receipts rather than asserting build success from source. The pinned donor uses quad PSRAM 40 MHz; the standalone candidate requires PSRAM, with no all-internal fallback. Existing receiver guards are untouched and must be revalidated if a live adapter is subsequently admitted.
 
 ## Luna handoff (no execution in this mission)
 

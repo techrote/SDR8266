@@ -15,8 +15,9 @@
 static lab_block input;
 static lab_decimator decim;
 static lab_trigger trigger;
-static float work[1024], powers[512], avg[512];
+static float avg[512];
 #if LAB_MODE==3 || LAB_MODE==4
+static float work[1024], powers[512];
 static float dsp_work[1024] __attribute__((aligned(16)));
 static float dsp_powers[512];
 #endif
@@ -85,9 +86,9 @@ void app_main(void) {
         if(ext)psram+=sizeof(lab_block);else internal+=sizeof(lab_block);
     }
     if(failed||!lab_queue_init(&queue,slots,capacity)){printf("S3LAB {\"status\":\"ALLOCATION_REFUSED\",\"profile\":\"%s\"}\n",LAB_PROFILE);goto cleanup;}
-    if(!lab_decim_init(&decim,4)||!lab_trigger_init(&trigger,100,1000)){failed=true;goto cleanup;}
+    if(!lab_decim_init(&decim,4)||!lab_trigger_init(&trigger,100,1000)){printf("S3LAB {\"status\":\"INIT_REFUSED\",\"profile\":\"%s\"}\n",LAB_PROFILE);goto cleanup;}
 #if LAB_MODE==3 || LAB_MODE==4
-    if(dsps_fft2r_init_fc32(NULL,(int)fft_n())!=ESP_OK){failed=true;goto cleanup;}
+    if(dsps_fft2r_init_fc32(NULL,(int)fft_n())!=ESP_OK){printf("S3LAB {\"status\":\"DSP_INIT_REFUSED\",\"profile\":\"%s\"}\n",LAB_PROFILE);goto cleanup;}
 #endif
     int64_t total_start=esp_timer_get_time();
     for(unsigned j=0;j<BLOCKS&&!failed;j++){

@@ -59,7 +59,7 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           . /tmp/idf/export.sh
-          idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build -D IDF_TARGET=esp32s3 -D LAB_PROFILE="$PROFILE" -D ESP_DSP_DIR=/tmp/esp-dsp build
+          idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/s3-build/sdkconfig -D LAB_PROFILE="$PROFILE" -D ESP_DSP_DIR=/tmp/esp-dsp build
           idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build size
           python specimens/s3-sustained-pipeline/receipt.py "$PROFILE" /tmp/s3-build /tmp/idf /tmp/esp-dsp /tmp/receipt
       - uses: actions/upload-artifact@v4

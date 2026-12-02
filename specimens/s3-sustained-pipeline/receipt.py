@@ -7,7 +7,7 @@ def git(root):return subprocess.check_output(["git","-C",str(root),"rev-parse","
 assert git(idf)=="b774170ff46c393eeb5e495ea37936038d3f4f4f"
 assert git(dsp)=="a53a0756833c045311ea1d79a2badf495cdfde4c"
 records={}
-for name in ("s3_pipeline_lab.bin","s3_pipeline_lab.elf","s3_pipeline_lab.map","sdkconfig"):
+for name in ("s3_pipeline_lab.bin","s3_pipeline_lab.elf","s3_pipeline_lab.map","sdkconfig","CMakeCache.txt","compile_commands.json"):
     p=b/name; data=p.read_bytes(); (out/name).write_bytes(data)
     records[name]={"bytes":len(data),"sha256":sha(p)}
 sources={str(p.relative_to(Path(__file__).parent)):sha(p) for p in sorted(Path(__file__).parent.rglob("*")) if p.is_file() and p.suffix in (".c",".h",".txt",".py",".defaults")}
