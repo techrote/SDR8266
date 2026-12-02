@@ -2442,14 +2442,17 @@ receipt was regenerated at the current head for the updated host inputs while
 the target image hash remained unchanged. The correction has not yet been
 physically retried. The consumed preflight is stale and must not be reused.
 
-The operator reports the boards are wire-hung about 30 cm apart and a
-roughly-two-amp power cable is very close and parallel. Cable type, voltage,
-current and exact route remain unmeasured; it is a possible station confound,
-not an established RF cause. The operator can reroute the existing cable and
-boards without unplugging. Wait for confirmation that they are settled before
-fresh device enumeration. The current crossover geometry schema `/2` and plan
-schema `/4` bind source setup and nearby conductors; the proposed layout must
-still be physically measured before freezing the 48-bank A/C crossover.
+The operator reports the boards are wire-hung and the latest photo gives about
+35 cm between boards, but does not define antenna-reference distance or
+measurement method. The image appears to show different heights/orientations
+and a nearby metal curtain rail and eyelets. A roughly-two-amp power cable is
+also very close and parallel; cable type, voltage, exact current and route
+remain unmeasured. Treat these as station confounds, not established RF causes.
+The operator may reroute the cable/boards or fit a longer USB cable. Wait for
+confirmation that movement/reconnection is complete before fresh device
+enumeration. The current crossover geometry schema `/2` and plan schema `/4`
+bind source setup and nearby conductors; the proposed layout must still be
+physically measured before freezing the 48-bank A/C crossover.
 
 ## Current device/session checkpoint — 2026-12-02 19:18 UTC
 

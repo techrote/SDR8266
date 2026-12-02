@@ -64,12 +64,15 @@ exact-head RAWBURST 0.1.9 hosted workflow passes on commit
 path-normalization change; 30 root canary/build/runner tests pass at the
 current head.
 
-The user reports the current boards hang on wires about 30 cm apart and a
-power cable runs very close and parallel, carrying roughly a couple of amps.
-Cable type (AC/DC), voltage, exact current, switching content and measured
-route/distance remain unknown; it is a possible station confound, not an
-established cause of interference. The user can reroute the existing cable and
-boards while plugged in; wait for confirmation that movement is complete
+The user reports the current boards hang on wires and the latest photo gives
+about 35 cm between boards; the distance endpoints and method remain
+unspecified. The photo appears to show different heights/orientations and a
+nearby metal curtain rail and eyelets. A very close, parallel power cable
+carrying roughly a couple of amps was also reported; cable type (AC/DC),
+voltage, exact current, switching content and measured route/distance remain
+unknown. Treat these as possible station confounds, not established causes of
+interference. The operator may reroute the existing cable and boards or fit a
+longer USB cable; wait for confirmation that movement/reconnection is complete
 before re-enumerating. The design-only
 [fixture note](../research/esp8266-crossover-rig-20261202.md) now corresponds
 to geometry schema `/2` and crossover plan `/4`, which bind Board B height,

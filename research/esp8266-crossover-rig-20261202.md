@@ -18,6 +18,26 @@ the lead away from the source-to-receiver paths, avoid pulling on connectors,
 and record its final path and closest measured distance. If it cannot be moved,
 record its path, material, distance and known load in the frozen geometry.
 
+## Operator photo and spacing observation
+
+On 2026-12-02, the operator supplied a photo and reported approximately 35 cm
+between boards; the red arrows indicate their facing directions. This is not
+yet measured antenna-reference geometry: the distance endpoints and method
+are unspecified, and the perspective photo supplies no scale. The boards
+appear to hang freely at different heights and orientations. A metal curtain
+rail and eyelets are also close to the setup. Record these as provisional
+observations, not as a frozen layout or proof of RF effect.
+
+For the crossover, use the ESP module antenna reference point on each board,
+not USB connectors or board edges. Keep Board B at fixed S and measure each
+receiver station from B's antenna reference. A 35 cm source-to-receiver radius
+is usable if that is the measured geometry; the current 30 cm drawing is only a
+nominal design target. Put S, P1 and P2 antenna references in one horizontal
+plane, fix the boards against swinging, and use the same board-face/antenna-axis
+orientation at both receiver stations. Do not point each board differently
+just to face its nearest neighbor. If the metal rail cannot be moved away,
+record its distance and keep the station environment unchanged through the run.
+
 ## Layout
 
 Use Board B as the fixed source at S. Mark a 0-degree centerline from S toward

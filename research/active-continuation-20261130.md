@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 19:40 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 19:46 UTC
 
-## Current checkpoint — 2026-12-02 19:40 UTC
+## Current checkpoint — 2026-12-02 19:46 UTC
 
 ### Objective and next experiment
 
@@ -23,8 +23,9 @@ At 19:18:04 UTC after canary restoration: A/COM21 was RAWBURST 0.1.3 at
 readback matched SHA-256
 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`.
 These are last-run locators, not permanent identities. The user may now move
-the boards/cables, so do not open serial ports until they confirm the layout is
-settled. S3 endpoints and the Pico/ESP8285 remain unused and outside scope;
+the boards/cables and may unplug one ESP8266 to fit a longer USB cable, so do
+not open serial ports until they confirm the layout is settled. Reidentify all
+boards after reconnect; COM locators may change. S3 endpoints and the Pico/ESP8285 remain unused and outside scope;
 the Pico cable is free. Additional boards remain outside scope pending positive
 identity and authorization.
 
@@ -52,18 +53,23 @@ linked map gate passes. The latest exact-head RAWBURST 0.1.9 workflow on commit
 
 ### Station layout and interpretation
 
-The user reports the boards currently hang on wires about 30 cm apart and a
-power cable runs very close and parallel, carrying roughly a couple of amps.
-Its AC/DC type, voltage, exact current, switching content, route and distance
-from antenna references are unmeasured. Record it as a possible station
-confound, not an established interference source. The user can reroute the
-existing cable/boards without unplugging; wait for confirmation before fresh
-status preflight. See the design-only
+The user reports the boards hang on wires and supplied a photo reporting about
+35 cm between boards, with arrows for facing. The measurement endpoints remain
+unclear. The photo appears to show different heights/orientations and a nearby
+metal curtain rail/eyelets. It is a provisional observation, not frozen
+geometry. A very close, parallel power lead carrying roughly a couple of amps
+was also reported; its AC/DC type, voltage, exact current, switching content,
+route and distance from antenna references are unmeasured. Record both the
+metalwork and power lead as station context, not established interference
+causes. The user can reroute existing leads/boards while plugged in; wait for
+confirmation before fresh status preflight. See the design-only
 [crossover fixture](esp8266-crossover-rig-20261202.md). Geometry schema `/2`
 and crossover plan `/4` now bind Board B height, orientation, cable route,
 nearby conductors and fixation as well as receiver positions. The symmetric
-P1/P2 layout remains a proposal, not measured geometry. P1/P2 contrasts are
-station-bundle comparisons, not pure translation effects.
+P1/P2 layout remains a proposal, not measured geometry. A 35 cm source-to-
+receiver antenna-reference radius is usable if that is what the measurement
+means; keep S/P1/P2 at one height and receivers at one consistent orientation.
+P1/P2 contrasts are station-bundle comparisons, not pure translation effects.
 
 Acquisition integrity, controlled-source association and calibrated
 interpretation remain separate gates. Host command cadence does not calibrate
