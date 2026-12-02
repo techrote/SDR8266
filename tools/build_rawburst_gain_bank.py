@@ -16,11 +16,15 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SPECIMEN = ROOT / "specimens/rawburst019longcodebankruntime"
+SPECIMEN = ROOT / "specimens/rawburst019gainstep"
 SOURCE = SPECIMEN / "src/main.cpp"
 PLATFORMIO_FILE = SPECIMEN / "platformio.ini"
-ENVIRONMENT = "rawburst019bankruntime080raw32_bank32_gain"
+ENVIRONMENT = "rawburst019gainstep080raw32_bank32_gain"
+BASELINE_SPECIMEN = ROOT / "specimens/rawburst019longcodebankruntime"
 BASELINE_ENVIRONMENT = "rawburst019bankruntime080raw32_bank32_longcode"
+BASELINE_REFERENCE_COMMIT = "77b20d1205e8688b1b1df60e21ff35c0011ac576"
+BASELINE_SOURCE_SHA256 = "2D165602BCC39850DBE878B72CF2C1394EC543FECA0C828BA21F455C7C72464F"
+BASELINE_PLATFORMIO_SHA256 = "F1E776B642FC4BB6BD8B7CE00EC4EFAFBA95868C464C2557EECCB776CD205A3A"
 METADATA_SYMBOL = "sdr8266_zz_bank_candidate_metadata"
 GAIN_STATE_SYMBOL = "sdr8266_gain_profile_readback"
 METADATA_BYTES = 640
@@ -28,7 +32,8 @@ GAIN_STATE_BYTES = 20
 BUILD_ROOT = SPECIMEN / ".pio/build"
 TARGET_ELF = BUILD_ROOT / ENVIRONMENT / "firmware.elf"
 TARGET_BIN = BUILD_ROOT / ENVIRONMENT / "firmware.bin"
-BASELINE_ELF = BUILD_ROOT / BASELINE_ENVIRONMENT / "firmware.elf"
+BASELINE_BUILD_ROOT = BASELINE_SPECIMEN / ".pio/build"
+BASELINE_ELF = BASELINE_BUILD_ROOT / BASELINE_ENVIRONMENT / "firmware.elf"
 RECEIPT_STEM = "rawburst-bank32-gain-0.1.0-20261202"
 MAP_RECEIPT = ROOT / f"evidence/build/{RECEIPT_STEM}-map.json"
 BUILD_RECEIPT = ROOT / f"evidence/build/{RECEIPT_STEM}.json"
@@ -206,8 +211,9 @@ def validate_target_settings(
     }
 
 
-def _build(pio: str, environment: str, force: bool) -> subprocess.CompletedProcess[str]:
-    command = [pio, "run", "-d", SPECIMEN.relative_to(ROOT).as_posix(), "-e", environment]
+def _build(pio: str, specimen: Path, environment: str,
+           force: bool) -> subprocess.CompletedProcess[str]:
+    command = [pio, "run", "-d", specimen.relative_to(ROOT).as_posix(), "-e", environment]
     if force:
         _run(command + ["-t", "clean"])
     return _run(command)
@@ -219,12 +225,31 @@ def _pinned_source_hashes() -> dict[str, str]:
     return _pinned_sources()
 
 
+def validate_baseline_project() -> dict[str, str]:
+    """Pin the comparison target to the preserved historical BANK32 source."""
+    baseline_source = BASELINE_SPECIMEN / "src/main.cpp"
+    baseline_platformio = BASELINE_SPECIMEN / "platformio.ini"
+    source_hash = _sha256_file(baseline_source)
+    platformio_hash = _sha256_file(baseline_platformio)
+    if source_hash != BASELINE_SOURCE_SHA256 or platformio_hash != BASELINE_PLATFORMIO_SHA256:
+        raise ValueError(
+            "historical BANK32 baseline must match the preserved 77b20d1 source and PlatformIO files")
+    return {
+        "reference_commit": BASELINE_REFERENCE_COMMIT,
+        "source_file": baseline_source.relative_to(ROOT).as_posix(),
+        "source_sha256": source_hash,
+        "platformio_file": baseline_platformio.relative_to(ROOT).as_posix(),
+        "platformio_sha256": platformio_hash,
+    }
+
+
 def build_and_receipt(*, force: bool = False) -> dict[str, Any]:
     pins = _pinned_source_hashes()
+    baseline_source = validate_baseline_project()
     settings = validate_target_settings()
     pio = _find_tool("pio")
-    baseline_build = _build(pio, BASELINE_ENVIRONMENT, force)
-    target_build = _build(pio, ENVIRONMENT, force)
+    baseline_build = _build(pio, BASELINE_SPECIMEN, BASELINE_ENVIRONMENT, force)
+    target_build = _build(pio, SPECIMEN, ENVIRONMENT, force)
     if not BASELINE_ELF.is_file() or not TARGET_ELF.is_file() or not TARGET_BIN.is_file():
         raise FileNotFoundError("expected baseline/runtime ELF or gain candidate image is missing")
 
@@ -291,6 +316,11 @@ def build_and_receipt(*, force: bool = False) -> dict[str, Any]:
         "source_file": SOURCE.relative_to(ROOT).as_posix(),
         "source_sha256": _sha256_file(SOURCE),
         "source_sha256_normalized_lf": _sha256_lf(SOURCE),
+        "baseline_source_file": (BASELINE_SPECIMEN / "src/main.cpp").relative_to(ROOT).as_posix(),
+        "baseline_source_sha256": _sha256_file(BASELINE_SPECIMEN / "src/main.cpp"),
+        "baseline_platformio_file": (BASELINE_SPECIMEN / "platformio.ini").relative_to(ROOT).as_posix(),
+        "baseline_platformio_sha256": _sha256_file(BASELINE_SPECIMEN / "platformio.ini"),
+        "baseline_source_identity": baseline_source,
         "platformio_file": PLATFORMIO_FILE.relative_to(ROOT).as_posix(),
         "platformio_sha256": _sha256_file(PLATFORMIO_FILE),
         "platformio_sha256_normalized_lf": _sha256_lf(PLATFORMIO_FILE),

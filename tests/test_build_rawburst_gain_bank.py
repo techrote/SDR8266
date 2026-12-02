@@ -12,14 +12,25 @@ from build_rawburst_gain_bank import (
     GAIN_STATE_BYTES,
     METADATA_BYTES,
     validate_gain_state_bss_delta,
+    validate_baseline_project,
     validate_target_settings,
 )
 
 
 class GainBankBuildSettingsTests(unittest.TestCase):
+    def test_baseline_is_exact_preserved_77b20d1_runtime(self) -> None:
+        baseline = validate_baseline_project()
+        self.assertEqual(baseline["reference_commit"],
+                         "77b20d1205e8688b1b1df60e21ff35c0011ac576")
+        self.assertEqual(baseline["source_sha256"],
+                         "2D165602BCC39850DBE878B72CF2C1394EC543FECA0C828BA21F455C7C72464F")
+        self.assertEqual(baseline["platformio_sha256"],
+                         "F1E776B642FC4BB6BD8B7CE00EC4EFAFBA95868C464C2557EECCB776CD205A3A")
+
     def test_exact_gain_candidate_profile_and_research_scope(self) -> None:
         settings = validate_target_settings()
         self.assertEqual(settings["reported_version"], "BANK32-GAIN-0.1.0")
+        self.assertEqual(settings["environment"], "rawburst019gainstep080raw32_bank32_gain")
         self.assertEqual(settings["bank_rows"], 32)
         self.assertEqual(settings["samples_per_row"], 64)
         self.assertEqual(settings["row_period_us"], 100_000)
@@ -35,7 +46,7 @@ class GainBankBuildSettingsTests(unittest.TestCase):
         self.assertEqual(settings["source_off_physical_qualification"], "NOT-RUN")
 
     def test_rejects_missing_gain_candidate_flag(self) -> None:
-        config = (ROOT / "specimens/rawburst019longcodebankruntime/platformio.ini").read_text(
+        config = (ROOT / "specimens/rawburst019gainstep/platformio.ini").read_text(
             encoding="utf-8")
         altered = config.replace("    -D SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS=1\n", "", 1)
         self.assertNotEqual(config, altered)
@@ -46,7 +57,7 @@ class GainBankBuildSettingsTests(unittest.TestCase):
                 validate_target_settings(config_path=path)
 
     def test_rejects_private_gain_abi_or_missing_safe_readback_contract(self) -> None:
-        source = (ROOT / "specimens/rawburst019longcodebankruntime/src/main.cpp").read_text(
+        source = (ROOT / "specimens/rawburst019gainstep/src/main.cpp").read_text(
             encoding="utf-8")
         self.assertNotIn("pbus_set_rxbbgain", source)
         self.assertIn("gain_profile_readback_verified", source)
