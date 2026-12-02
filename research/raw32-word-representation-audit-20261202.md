@@ -90,6 +90,12 @@ calibrated I/Q semantics.
 
 ## Bounded follow-up experiment
 
+The exploratory proposal below was implemented as a separate
+[36-bank gain-step campaign](raw32-gain-step-method-20261202.md). That current
+method note supersedes the earlier 64-word description and records the final
+global-control, source-association, integrity, restoration, and geometry
+requirements. The original proposal is retained as dated research history.
+
 **Question:** can readback-verified receiver gain steps produce low-lane codes
 outside the signed-9 interval under the same controlled source condition?
 

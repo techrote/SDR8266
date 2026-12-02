@@ -2,6 +2,32 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## ACTIVE candidate — BANK32 relative gain-step — target build PASS / physical NOT-RUN — 2026-12-02
+
+The next ESP8266 discriminator is a 36-bank randomized Board A receiver
+comparison across readback-verified PBUS profiles 0, 1 and 2, with Board B
+held as the bounded long-code source and Board C status-only. It tests whether
+RAW32 lane codes extend beyond the signed-9 interval under fixed placement and
+source conditions. The exact method, separate fixed source-association gate,
+global control rule, source cap, restoration and calibration limits are in
+the [method note](../research/raw32-gain-step-method-20261202.md).
+
+The target and independent host workflow are implemented locally. The image
+build and static map pass, but target runtime, profile smoke, physical plan and
+capture are NOT-RUN. Physical P1/P2 geometry is still needed before plan
+freeze. The 12:39:37 UTC status/off snapshot
+[reidentified A/B/C](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json);
+after exact-head hosted CI, refresh that preflight within 30 minutes of plan
+freeze. No S3 or Pico endpoint is in this batch.
+
+An early implementation on pushed commit 15d5773 changed the frozen
+long-code runtime source closure and failed existing source-hash and
+saved-synthetic-receipt checks. The correction restores the historical
+runtime/config files to the 77b20d1 versions and isolates the gain candidate
+under specimens/rawburst019gainstep. The prior BANK32-0.1.2 image remains
+bit-identical. Preserve the failed CI result and rerun all exact-head checks
+after the corrected source and evidence batch is committed.
+
 ## BANK32 A/C long-code source-attribution pilot — **SCIENCE FAIL / restored** — 2026-12-02
 
 The exact-head-CI-qualified correction `6c82e40` enabled a one-shot 24-bank

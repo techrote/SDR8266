@@ -1,5 +1,10 @@
 # Reference register
 
+The signed-9 endpoint discriminator's current experimental design is recorded
+in the [BANK32 gain-step method note](../research/raw32-gain-step-method-20261202.md).
+It is based on the pinned upstream lane-decoder convention below and is not a
+vendor RAW32 format definition.
+
 Initial reference snapshots inspected during repository bootstrap on 2026-11-28. Pin and verify before use; upstream claims are EXTERNAL, not newly reproduced measurements.
 
 | Reference | Pinned snapshot | Relevance / boundary |

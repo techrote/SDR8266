@@ -1782,6 +1782,25 @@ headroom, or RF level and does not alter the fixed-score **FAIL**. See the
 [word-representation audit](../research/raw32-word-representation-audit-20261202.md)
 for source boundaries and a bounded gain-step discriminator.
 
+## BANK32 relative gain-step candidate — target build PASS / physical NOT-RUN — 2026-12-02
+
+The isolated BANK32-GAIN-0.1.0 target adds explicit readback-verified receiver
+profiles 0, 1 and 2 while keeping the default profile fixed at 0 and startup
+radio-off. The 292,224-byte image and linked SRAM map pass their local build
+gates; the target has not been flashed or runtime-qualified.
+
+The proposed physical screen uses Board A as the fixed receiver and Board B as
+the bounded source, with four randomized blocks of the 3 × (source-off,
+ARM-only, bounded-active) design. It asks whether code support crosses the
+signed-9 interval and whether the same gain passes the unchanged fixed
+source-association score. A clean gain-0 baseline and all 24 source-off/ARM-only
+controls are required for endpoint expansion. This is not a calibrated gain or
+RF-level test and does not identify ADC/clipping semantics. The full
+[method and stop rules](../research/raw32-gain-step-method-20261202.md) link the
+preregistration, runner, analyzer, verifier, build receipts and current
+physical-state record. Geometry and a post-CI fresh A/B/C preflight remain
+preconditions; no plan or capture is frozen.
+
 The [frozen plan, run and raw captures, production analysis, V1/V2 replays,
 diagnostics, and restoration](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
 preserve the complete batch. The correction for the first setup failure is in

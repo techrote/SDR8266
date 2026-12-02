@@ -1,6 +1,83 @@
-# Active continuation — SDR8266 — updated 2026-12-02 12:30 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 13:34 UTC
 
-## Current batch — A/C receiver-position crossover implementation — local PASS / physical NOT-RUN
+## ACTIVE — isolated BANK32 gain-step experiment — target build PASS / physical NOT-RUN
+
+The current question is whether readback-verified receiver PBUS profiles 0, 1,
+and 2 change observed RAW32 lane-code support beyond the signed-9 interval
+under one fixed controlled source. The upstream signed-10 decoder is a
+convention; the captured words' analog source and effective width remain
+unknown. This experiment can challenge invariant signed-9 support. It cannot
+identify ADC provenance, clipping, calibrated gain, RF level, or sample-clock
+rate.
+
+The 36-bank implementation is in
+[`specimens/rawburst019gainstep`](../specimens/rawburst019gainstep/),
+[`preregister_raw32_gain_step.py`](../tools/preregister_raw32_gain_step.py),
+[`run_raw32_gain_step.py`](../tools/run_raw32_gain_step.py),
+[`analyze_raw32_gain_step.py`](../tools/analyze_raw32_gain_step.py), and
+[`verify_raw32_gain_step.py`](../tools/verify_raw32_gain_step.py). Four seeded
+randomized blocks each contain all three gains crossed with source-off,
+ARM-only, and bounded-active. Each cell has four banks. The source is Board B
+at its fixed 2.412 GHz long-code profile; receiver Board A stays at channel 1,
+80 MHz, 115200 baud, and a fixed physical location. Board C is status-only and
+never flashed. The maximum is 12 active starts × 3.1 s = 37.2 s commanded
+duration. The plan is not frozen and no candidate image has been flashed.
+
+The fixed endpoint discriminator counts either 10-bit lane when bit 9 differs
+from bit 8 on rows 0–30 (3,968 lane codes per bank); row 31 is excluded. A
+candidate gain needs hits in at least two of four active banks, clean matched
+controls at that gain, a fully clean gain-0 baseline, and zero endpoint codes
+in all 24 source-off/ARM-only controls across the experiment. A separate fixed
+zero-lag source-association gate requires all four active scores at or above
+0.80 and all eight same-gain controls below 0.80. The 0.80 threshold is
+synthetic-method-qualified only. A combined result requires both gates at the
+same gain plus all 36 integrity and source-event checks. Any missing gate
+remains INCONCLUSIVE; no threshold or analysis window changes after capture.
+
+Candidate `BANK32-GAIN-0.1.0` has source-inspected radio-off startup, adds no
+transmit path, defaults to profile 0, and verifies exact PBUS/layout readbacks
+for explicit `INIT` profile selection. It is isolated from the historical
+BANK32-0.1.2 source.
+The local image is 292,224 bytes, SHA-256
+`34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6`; target
+execution and physical selector smoke are NOT-RUN. Build and map receipts are
+in [evidence/build](../evidence/build/); the reproducible build is bound to
+implementation commit `d767328`.
+
+**Implementation correction:** pushed commit `15d5773` placed the new build
+environment and gain code in the frozen historical long-code runtime. Exact
+hosted CI then failed existing source-hash and saved-synthetic-receipt checks.
+Commit `d767328` restores that runtime's source/configuration to the `77b20d1`
+blobs and compiles the candidate from its own specimen. The old image remains
+bit-identical. Local compileall, all 50 focused gain-step tests, all 1,399
+repository tests, and the candidate build/map gates pass. The hosted workflow
+now compiles and tests the new analysis, runner, and independent verifier, but
+corrected exact-head hosted CI is still pending. No board was flashed during
+the failed CI round.
+
+**Hardware:** the 12:39:37 UTC status/off preflight
+[`collection.json`](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json)
+reidentified A/COM21 as RAWBURST 0.1.3, B/COM24 as stopped TX 0.1.18, and
+C/COM12 as RAWBURST 0.1.5, all centered/radio-off. It did not capture, flash,
+or transmit. It is a device-state snapshot, not a valid preflight for a later
+plan; refresh it after exact-head hosted CI. COM28 was unmatched/unopened.
+COM16/COM27 and all other S3 endpoints remain outside scope and unopened. The
+Pico/ESP8285 is unused and its USB cable is available.
+
+**Next executable actions:** commit the build receipts, method note, and
+reconnect snapshot; push the correction and wait for exact-head hosted CI; then
+update mission issue #1 and Draft/HOLD PR #16 with the result. Record the
+measured Board B-to-A distance, bearing, height, orientation, and cable routing
+before freezing the plan. After CI, collect a new identity-bound A/B/C
+radio-off preflight within 30 minutes, preregister once into an empty
+directory, run once with the explicit operator token, restore exact A/B
+application images and independently verify all A/B/C radio-off. Board C
+remains untouched by the campaign.
+
+Earlier dated sections below are retained as detailed history; the prior A/C
+position crossover candidate is not the active next experiment.
+
+## Superseded candidate — A/C receiver-position crossover implementation — local PASS / physical NOT-RUN
 
 The long-code A/C pilot remains an acquisition/source-event/restoration
 **PASS** with a fixed scientific-score **FAIL**: Board A passed 4/4 active

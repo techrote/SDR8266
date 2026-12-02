@@ -3,8 +3,8 @@
   "baseline_elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_longcode/firmware.elf",
   "baseline_elf_sha256": "2E1354BAF6676CA7C0301042464D0948BFD2AD654CF4D599DB69C8D42B8834F3",
   "claim_class": "TARGET-LAYOUT",
-  "created_utc": "2026-12-02T12:50:53.838930+00:00",
-  "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_gain/firmware.elf",
+  "created_utc": "2026-12-02T13:31:47.164532+00:00",
+  "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019gainstep/.pio/build/rawburst019gainstep080raw32_bank32_gain/firmware.elf",
   "elf_sha256": "F9E51028093B58B505F817128BC4F97E0F4751EF195E387AD1A062299019A028",
   "geometry_validation": {
     "addresses": {

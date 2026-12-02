@@ -10,6 +10,37 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
+## BANK32 gain-step candidate — TARGET-BUILD / physical NOT-RUN — 2026-12-02
+
+The isolated BANK32-GAIN-0.1.0 receiver candidate is built and passes its
+symbol-level map gate. Source inspection shows radio-off startup, default
+relative profile 0, profile 0/1/2 PBUS readback verification, and no TX path.
+Its 292,224-byte
+image SHA-256 is
+34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6. Build and
+map details are in
+[the build receipt](../evidence/build/rawburst-bank32-gain-0.1.0-20261202.json)
+and
+[map receipt](../evidence/build/rawburst-bank32-gain-0.1.0-20261202-map.json).
+
+The fixed 36-bank plan, raw capture bridge, independent signed-9 endpoint
+analysis, fixed zero-lag source-association gate, restoration verifier, and
+current geometry gate are linked from the
+[method note](../research/raw32-gain-step-method-20261202.md) and
+[active continuation](../research/active-continuation-20261130.md). No target
+has been flashed and no source event occurred. The reconnect preflight is
+[here](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json);
+it is a status/off snapshot, not a plan preflight.
+
+Pushed commit 15d5773 initially modified the historical BANK32 long-code source
+and configuration to host the new candidate. Hosted jobs exposed regressions
+in frozen source-hash checks and exact synthetic-receipt replay. The working
+tree restores those historical files to commit 77b20d1 and builds the candidate
+from a separate specimen. Corrective implementation commit `d767328` restores
+the pinned source and isolates the gain target. The candidate build/map, 50
+focused gain-step tests, and full 1,399-test local suite pass. Corrected
+exact-head hosted CI remains pending; do not describe the initial CI as passing.
+
 ## BANK32 long-code A/C attribution pilot — **scientific FAIL / restored** — 2026-12-02
 
 The one-shot frozen 24-bank run passed acquisition integrity, source-event
