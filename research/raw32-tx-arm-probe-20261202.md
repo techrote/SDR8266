@@ -70,16 +70,36 @@ Timing output reports the first serial read after the historical partial
 prefix and the first nonempty such read separately. If prefix and remainder
 share a chunk, later empty reads cannot support an inter-byte-delay claim.
 
-Focused software checks currently pass 17 serial-capture tests and 39 ARM
-probe tests. Full-suite verification, compile checks and exact-head hosted CI
-are still required. No successor physical plan has been frozen or executed.
+Focused software checks pass 17 serial-capture tests and 39 ARM probe tests.
+The full suite passes **1,212 tests in 108.160 s**; `compileall` and
+`git diff --check` pass. Implementation/evidence commit `3952222` passed all
+12 exact-head push/PR hosted jobs.
+
+## Successor plan — frozen, **NOT-RUN**
+
+After that CI result, a fresh status-only preflight passed at 04:50:30 UTC.
+Fingerprints matched A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24
+stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800; all three
+were centered and radio-off. COM28 was unmatched/unopened, and no S3 or Pico
+endpoint was opened. The [preflight collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T045011Z/collection.json)
+passed the plan validator.
+
+The exact successor plan is
+[`run-20261202T045030Z/preregistration.json`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json),
+SHA-256 `C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A`.
+It freezes the 04:50:30 preflight at 14.6 seconds old and all 28 implementation
+hashes. The plan permits one ARM, forbids START and prohibits row replacement
+or retry; it requires prompt ESTOP, fresh safe-off INFO, exact TX 0.1.18 image
+readback and fresh all-board radio-off postflight. The plan/evidence commit
+must pass exact-head CI, and the preflight must remain under 30 minutes old
+when execution begins. No ARM has yet been issued for this plan.
 
 ## Next executable action
 
-After the coherent software/report commit passes hosted CI, obtain a fresh
-identity-bound A/B/C radio-off preflight. Freeze a new plan and output path
-against the qualified source; never reuse the first run directory. Execute
-once: verify TX 0.1.24 status, capture complete safe-off INFO, issue at most
+After the plan/evidence commit passes hosted CI, confirm the frozen preflight
+is still fresh; otherwise obtain a new preflight and freeze a new plan/output
+path. Never reuse the first run directory. Execute once: verify TX 0.1.24
+status, capture complete safe-off INFO, issue at most
 one ARM, send no START, ESTOP, require fresh safe-off INFO, restore exact TX
 0.1.18 with image readback, and verify all three boards radio-off. Stop on the
 first failed gate. Analyze the exact raw UART bytes and receipts; retain all

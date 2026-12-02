@@ -28,12 +28,17 @@ and fresh A/B/C radio-off postflight passed. See the
 [dated report](../research/raw32-tx-arm-probe-20261202.md).
 
 The opt-in chunked serial reader, raw capture metadata, suffix-preserving
-pushback and ARM queue-guard receipt binding are under implementation. Focused
-software tests currently pass; full local suite and hosted exact-head
-qualification remain pending. A new physical run requires a post-CI identity /
-radio-off preflight and a separate immutable plan. The successor permits one
-ARM, forbids START, and tests host-visible protocol behavior only; it does not
-measure RF output or establish zero RF during ARM.
+pushback and ARM queue-guard receipt binding are implemented in commit
+`3952222`; focused tests pass 17/17 and 39/39, the full suite passes 1,212
+tests, and all 12 exact-head push/PR CI jobs passed. The post-CI identity /
+radio-off preflight passed at 04:50:30 UTC. The separate immutable successor
+plan is
+[`run-20261202T045030Z`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json),
+SHA-256 `C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A`,
+and remains **NOT-RUN** pending exact-head hosted CI for its evidence commit
+and confirmation that the frozen preflight is still within 30 minutes. The
+successor permits one ARM and forbids START; it tests host-visible protocol
+behavior only and does not measure RF output or establish zero RF during ARM.
 
 ## BANK32 source-off row spectrum and q-transfer preflight — **PLAN FROZEN / NOT-RUN** — 2026-12-02
 

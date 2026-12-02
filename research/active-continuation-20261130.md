@@ -23,25 +23,40 @@ See the [attempt run](../evidence/physical/raw32-tx-arm-probe/run-20261202T03342
 [original analysis](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/analysis.json),
 and [restoration](../evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/restoration.json).
 
-Uncommitted implementation adds bounded `in_waiting` chunk reads with exact
+Commit `3952222` adds bounded `in_waiting` chunk reads with exact
 raw-byte capture, source-tagged replay pushback, preserved line suffixes, and
 serial-queue checks. Analyzer fixes now isolate the first nonempty read after
 the historical partial ARM prefix and prevent later empty reads from being
 interpreted as prefix-to-remainder delay; ARM guard receipts are cross-bound
 and their pass bit and time order are verified. Focused tests currently pass
 17/17 (`test_serial_byte_capture.py`) and 39/39
-(`test_raw32_tx_arm_probe.py`). Full-suite, compile and exact-head hosted CI
-qualification remain required.
+(`test_raw32_tx_arm_probe.py`). The full suite passes **1,212 tests in
+108.160 s**; `compileall` and `git diff --check` pass. Commit `3952222` passed
+all **12 exact-head push/PR hosted jobs**.
 
 The 04:07:51 UTC read-only preflight positively matched Board A/COM21 RAWBURST
 0.1.3 at 80 MHz/115200, Board B/COM24 TX 0.1.18 stopped/centered, and Board
 C/COM12 RAWBURST 0.1.5 at 160 MHz/460800. All three were radio-off; COM28 was
 unmatched and unopened, and COM16/COM27 were left outside scope. The exact
 receipt is [preflight collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T040742Z/collection.json).
-This preflight predates the final code push; obtain a new identity/off
-preflight after hosted CI, then freeze a new immutable plan and run directory.
+That preflight predates the final code push and is historical only for the
+successor plan.
 
-After qualification: capture startup and command responses in bounded chunks;
+Post-CI identity mapping and the status-only A/B/C preflight passed at
+04:50:30 UTC: A/COM21 RAWBURST 0.1.3 at 80 MHz/115200, B/COM24 stopped TX
+0.1.18, and C/COM12 RAWBURST 0.1.5 at 160 MHz/460800; all centered/radio-off.
+COM28 was unmatched and unopened; COM16/COM27 and Pico remained unused. The
+[fresh collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T045011Z/collection.json)
+passed the plan validator. The successor
+[`run-20261202T045030Z` plan](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json)
+is **NOT-RUN**, SHA-256
+`C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A`; it binds
+the 04:50:30 preflight at 14.6 seconds old and all 28 implementation hashes.
+The plan/evidence commit must pass exact-head CI while that preflight remains
+within the 30-minute freshness limit.
+
+After plan qualification: confirm preflight freshness, capture startup and
+command responses in bounded chunks;
 require a complete safe-off INFO before the sole ARM; send no START; promptly
 ESTOP and verify fresh INFO; restore and read back TX 0.1.18; then verify A/B/C
 radio-off. A passing ARM acknowledgment will establish host-visible command

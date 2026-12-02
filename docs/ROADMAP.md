@@ -31,9 +31,10 @@ adds bounded available-byte reads, raw chunk receipts, suffix-preserving
 pushback, an immediate pre-write serial-queue guard, and a receipt verifier
 that binds the guard to the ARM write. Timing output separates later host
 read calls from any bytes that shared a chunk with the historical prefix.
-Focused tests pass 17/17 serial-capture and 39/39 ARM-probe cases. Full local
-suite, compile checks, hosted exact-head CI and a fresh post-CI identity/off
-preflight remain pending before a new immutable plan can run.
+Focused tests pass 17/17 serial-capture and 39/39 ARM-probe cases. The full
+local suite passes **1,212 tests in 108.160 s**; `compileall` and
+`git diff --check` pass. Commit `3952222` passed all 12 exact-head push/PR
+hosted jobs.
 
 The 04:07:51 UTC preflight matched A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200,
 B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800; all
@@ -41,6 +42,20 @@ were centered and radio-off. COM28 was unmatched/unopened; COM16/COM27 remain
 excluded. The [preflight collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T040742Z/collection.json)
 is the source for these dated identities, not a substitute for the required
 post-CI recheck.
+
+The post-CI identity/off preflight passed at 04:50:30 UTC. Saved fingerprints
+matched A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 stopped TX 0.1.18,
+and C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800; all centered/radio-off. COM28
+was unmatched/unopened; COM16/COM27 and Pico remained unused. The
+[fresh collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T045011Z/collection.json)
+passed the preregistration validator. The new immutable plan
+[`run-20261202T045030Z`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json)
+is **NOT-RUN**, SHA-256
+`C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A`; it is
+bound to that preflight at 14.6 seconds old and to 28 implementation hashes.
+The plan/evidence commit and its exact-head CI are the last gates before the
+one-event physical run; the preflight must still be within its 30-minute
+freshness window. The original plan and failed attempt remain immutable.
 
 The successor run remains one ARM maximum, no START, followed promptly by
 ESTOP/fresh safe-off INFO, exact TX 0.1.18 restoration, image readback and
