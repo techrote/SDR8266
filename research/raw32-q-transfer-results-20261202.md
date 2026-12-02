@@ -1,0 +1,114 @@
+# Sparse BANK32 q-transfer screen — 2026-12-02
+
+## Question and frozen method
+
+Does the existing TX021 signed-10-bit `q=0.16` classifier transfer from a
+complete contiguous RAW32 record to the 2,048 words in a sparse 32×64 BANK32
+capture? The fixed plan uses four randomized blocks on receivers A and C with
+source-off, ARM-only, and bounded-active conditions. It requires each receiver
+to complete four active banks above threshold and eight controls at or below
+threshold. Results cannot be pooled or replaced. This experiment cannot
+establish row-to-RF timing, absolute RF level, carrier calibration or sample
+rate.
+
+The immutable plan is seed `1118428927`, `q=0.16`, SHA-256
+`623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5`:
+[`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/preregistration.json).
+The fingerprint/status-only preflight passed at 01:38:38 UTC for A/COM21,
+B/COM24 and C/COM12. An additional read-only identity match immediately before
+run confirmed those same bindings; COM28 remained unmatched and unopened, and
+COM16/COM27 remained excluded.
+
+## Physical result
+
+The runner started at 01:50:07 UTC and stopped at 01:53:35 UTC at the first
+failed cell: sequence 18, block 3, position 6, Board A, bounded-active. The
+Board B ARM response decoded as
+`TX_ARMED channel=1 center_mhz=24`; the frozen TX 0.1.24 profile requires
+channel 1 and center 2412 MHz. The host did not send `TX START` for sequence
+18 and issued `TX ESTOP`. It saved the decoded response string but not its raw
+UART bytes or terminator, so this observation cannot distinguish a partial
+timeout read from another transport or firmware anomaly. No retry or cell
+replacement occurred.
+
+Sequences 1–17 have complete payloads and each independently passes BANK32
+integrity replay. Sequence 18 has an incomplete sidecar and no complete
+payload/metadata, so run acquisition integrity is **FAIL**. The fixed source
+profile acknowledgment gate is also **FAIL**. The run used five successful
+bounded-active starts before stopping; their upper-bound commanded gate-on
+total is 200 ms against the frozen 320 ms cap. Their firmware timing and stop
+receipts pass the predeclared checks. They are not independent measurements of
+RF edges or RF output.
+
+### Partial q observations
+
+All 12 completed controls are at or below `q=0.16`, and all five complete
+active banks are above it. These are partial observations, not a pass of the
+24-cell screen.
+
+| Receiver | Source off, n=3 | ARM-only, n=3 | Bounded active | Frozen receiver gate |
+|---|---:|---:|---:|---|
+| A | 0.01046–0.02446 | 0.01708–0.01993 | 0.29693–0.31760, n=2 | 2/4 active; 6/8 controls — **INCOMPLETE** |
+| C | 0.02459–0.03195 | 0.00831–0.03169 | 0.44628–0.54914, n=3 | 3/4 active; 6/8 controls — **INCOMPLETE** |
+
+No short-window threshold, row-level classifier or pooled receiver estimate
+was calculated. The q-transfer gate is **INCOMPLETE**, with sequences 18–24
+missing.
+
+## Analysis correction and gate ledger
+
+The first frozen-plan output
+[`analysis.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis.json)
+is retained unchanged. It reported target installation/readback **FAIL**
+because the analyzer required `center_mhz=0` in the receiver status. Inspection
+of BANK32-0.1.1 `reportIdentity()` and the saved A/C INFO receipts shows that
+the field is omitted; radio-off is reported by `radio=off`, `channel=0`, and
+`rx_pll_offset_units=0`.
+
+The supplemental
+[`analysis-corrected.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis-corrected.json)
+records the SHA-256 of the preserved original and the corrected analyzer source
+hash from commit `8b59552`. It accepts an omitted `center_mhz` while still
+rejecting an explicit nonzero value, and it does not change the method or
+threshold.
+
+| Gate | Result | Evidence |
+|---|---|---|
+| Target image installation and readback | **FAIL** in original; **PASS** in supplemental correction | [`installation.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/installation.json), both analysis reports |
+| Acquisition integrity | **FAIL** for the stopped run; the 17 complete banks replay independently | [`run.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/run.json), analyzer reports |
+| Source ARM/START/STOP control | **FAIL** on sequence 18's malformed ARM response | [`bank-18.tx.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/bank-18.tx.json) |
+| Whole-bank q transfer | **INCOMPLETE** | [`analysis-corrected.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis-corrected.json) |
+| Exact restoration and all-board radio-off | **PASS** | [`restoration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/restoration.json), [`postflight`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/postflight/collection.json) |
+| Overall disposition | **FAIL / INCOMPLETE** | corrected independent analysis |
+
+The correction fixes an analyzer schema assumption only; it does not rescue
+acquisition, source-control or scientific completion.
+
+## Restoration and device state
+
+All three exact original application images were read back and freshly
+identified after restoration. The postflight reports all boards radio-off:
+
+- A / COM21: RAWBURST 0.1.3, 80 MHz, 115200 baud.
+- B / COM24: TX 0.1.18, stopped, 80 MHz, 115200 baud.
+- C / COM12: RAWBURST 0.1.5, 160 MHz, 460800 baud.
+
+These are software status and image-readback results, not independent RF power
+measurements. The S3 endpoints were never opened or operated. The Pico/ESP8285
+was not used.
+
+## Next experiment
+
+Investigate the malformed ARM acknowledgment with one Board B ARM-only probe
+using TX 0.1.24. Save exact received UART bytes, delimiters, read chunks,
+monotonic read timing, and whether each read ended through LF, CRLF, or timeout.
+Issue no `TX START`; promptly send `TX ESTOP`, require its safe-off response,
+and query INFO for radio-off. Restore exact TX 0.1.18 and verify image readback.
+Use a separately frozen plan and fresh fingerprint/status preflight. This
+single diagnostic can tell a partial host timeout read from a complete
+firmware response; it cannot determine why a one-off malformed response
+occurred if it does not recur.
+
+Primary machine records: [`run.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/run.json),
+[`restoration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/restoration.json),
+[`postflight`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/postflight/collection.json).

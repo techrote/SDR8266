@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current batch — sparse BANK32 q transfer and source-off row spectrum — **PLAN FROZEN / CI PENDING / PHYSICAL NOT-RUN** — 2026-12-02 01:40 UTC
+## Completed physical batch — sparse BANK32 q-transfer screen — **INCOMPLETE / restored** — 2026-12-02
 
 The next experiment asks whether the fixed TX021 `q=0.16` full-record
 classifier transfers from contiguous RAW32 captures to sparse 32×64 BANK32
@@ -51,31 +51,65 @@ therefore strongly variable across rows. One source-off bank cannot distinguish
 ambient RF from receiver or acquisition behavior; this is not a stable-tone or
 source-attribution result.
 
-All **49 focused tests** pass across the q method (15), preregistration (9),
-runner (7), independent analyzer (11), build provenance (2), and row spectrum
-(5). The full repository suite passes **1,153 tests in 122.497 s**; compileall
-and all four CLI help checks pass. Implementation commit `1ef9db5` passed all
-12 jobs across six exact-head push/PR workflows. After fresh PnP enumeration
+The corrected analyzer's focused suite passes **14/14** tests, including the
+actual omitted receiver `center_mhz` schema and rejection of an explicit
+nonzero value. The full repository suite passes **1,156 tests in 153.982 s**;
+compileall, analyzer CLI help, and diff checks pass. Implementation commit
+`1ef9db5` passed all 12 jobs across six exact-head push/PR workflows. After fresh PnP enumeration
 and saved-fingerprint matches, the 01:38:38 UTC status-only preflight passed:
 A/COM21 is RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 is stopped TX 0.1.18 / 80
 MHz / 115200, and C/COM12 is RAWBURST 0.1.5 / 160 MHz / 460800. All three
 profiles are centered and radio-off; Board B also passed ESTOP and shutdown
 checks. COM28 remains unmatched and unopened; COM16/27 remain excluded.
 
-The 24-cell q-transfer plan is frozen at seed `1118428927`, threshold 0.16,
-and SHA-256
+The 24-cell q-transfer plan froze at seed `1118428927`, threshold 0.16, and
+SHA-256
 `623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5` in
 [`run-20261202T0138Z`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/).
 Its preflight collection is
 [`here`](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0138Z/collection.json).
-The plan remains **NOT-RUN** while its evidence commit is pushed and qualified.
-If the collection is older than 30 minutes when all exact-head CI checks pass,
-do not run or edit this plan; take a new status-only preflight and freeze a
-successor plan. For a valid run, stop at the first failed gate, make no
-replacements, restore exact original images, and require fresh all-board
-radio-off postflight. Even a q-transfer pass establishes whole-bank classifier
-transfer only; it does not establish row-to-RF timing, sample meaning, absolute
-RF output, or sample rate. The Pico remains unused and its USB cable is free.
+Execution ran 2026-12-02 01:50:07–01:56:37 UTC and stopped at the first failed
+cell: sequence 18, block 3, Board A bounded-active. The ARM response was
+`TX_ARMED channel=1 center_mhz=24`; the required fixed profile is 2412 MHz.
+The runner sent no `TX START` for that cell and issued ESTOP. It saved only the
+decoded response string, not raw UART bytes or terminator, so the cause is
+unknown. Do not retry or replace any cell.
+
+The first 17 complete banks each pass independent capture replay. Sequence 18
+has no complete payload/metadata, so acquisition integrity is **FAIL** for the
+run. The response mismatch makes source control **FAIL**. Five preceding
+bounded-active events pass their host/firmware order and stop gates, with a
+200 ms commanded gate-on upper bound against the frozen 320 ms cap; these are
+not independently measured RF edges or output. All 12 completed controls are
+at or below q=0.16 and all five complete active banks are above it, but neither
+receiver has its required 4/4 active and 8/8 control cells. A has 2/4 active
+and 6/8 controls; C has 3/4 active and 6/8 controls. The classifier-transfer
+gate is **INCOMPLETE**, with no pooling, replacement, or threshold change.
+
+The original [`analysis.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis.json)
+incorrectly marked target installation/readback **FAIL** because it required
+receiver `center_mhz=0`, a field omitted by BANK32-0.1.1 `reportIdentity()`.
+The post-run [`analysis-corrected.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis-corrected.json)
+accepts the absent field while retaining channel 0, radio off and zero RX PLL
+offset checks; an explicit nonzero center still fails. It hashes and preserves
+the original report. This correction changes only target installation/readback
+from **FAIL** to **PASS**: the overall result remains **FAIL / INCOMPLETE**.
+
+Exact original images were read back for A/B/C and fresh postflight confirms all
+three radio-off: A RAWBURST 0.1.3 / 80 MHz / 115200, B TX 0.1.18 stopped, C
+RAWBURST 0.1.5 / 160 MHz / 460800. See the
+[`run.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/run.json),
+[`restoration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/restoration.json),
+and [`postflight`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/postflight/collection.json).
+The completed experiment establishes no RF calibration, row-to-RF timing,
+sample meaning, absolute RF output or sample rate.
+
+Next, diagnose the single malformed ARM acknowledgment with one bounded,
+ARM-only Board B probe: capture exact UART bytes, line terminator, chunk timing
+and timeout state, issue no START, then ESTOP, verify fresh INFO radio-off,
+restore exact TX 0.1.18 and verify its image readback. Freeze a separate plan
+and repeat identity/off preflight before touching hardware. The Pico remains
+unused for this ESP8266 batch; its USB cable is free.
 
 ## Completed batch — UART SYNC transport diagnostic — **PASS / restored** — 2026-12-02 00:15 UTC
 

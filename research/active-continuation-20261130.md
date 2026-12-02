@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 01:40 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 after q-transfer run
 
-## Current batch — sparse BANK32 q transfer — **PLAN FROZEN / CI PENDING / PHYSICAL NOT-RUN**
+## Current state — sparse BANK32 q transfer — **INCOMPLETE / restored**
 
 The question is whether the existing TX021 `q=0.16` classifier transfers from
 contiguous RAW32 records to sparse 32×64 BANK32 records. The fixed schedule is
@@ -55,9 +55,10 @@ average spectrum is driven by
 variable rows, so one bank cannot distinguish ambient RF from receiver or
 acquisition behavior. This remains descriptive and uncalibrated.
 
-Focused tests pass **49/49**: q method 15, preregistration 9, runner 7,
-independent analyzer 11, build provenance 2 and row spectrum 5. The full suite
-passes **1,153 tests in 122.497 s**; compileall and CLI help checks pass.
+The corrected analyzer's focused suite passes **14/14** tests, including the
+actual omitted receiver `center_mhz` schema and rejection of an explicit
+nonzero value. The full suite passes **1,156 tests in 153.982 s**; compileall,
+analyzer CLI help and diff checks pass.
 Implementation commit `1ef9db5` passed all 12 jobs across six exact-head
 push/PR workflows. Fresh PnP fingerprints matched A/COM21, B/COM24 and C/COM12;
 the sequential status-only preflight passed at 01:38:38 UTC. Current firmware is
@@ -67,22 +68,61 @@ passed ESTOP/shutdown. Unassigned COM28 stayed unopened; COM16/27 stayed
 excluded. The full receipt is
 [`preflight-20261202T0138Z`](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0138Z/collection.json).
 
-The fixed 24-bank plan is frozen at q=0.16, seed `1118428927`, SHA-256
+The completed 24-bank plan froze at q=0.16, seed `1118428927`, SHA-256
 `623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5`:
 [`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/preregistration.json).
-No physical q-transfer cell has run. The plan's evidence commit is awaiting
-exact-head qualification. If CI finishes after the preflight exceeds 30
-minutes, leave this immutable plan unrun and collect a fresh preflight for a
-successor plan. Otherwise execute the explicit operator-gated run, stop at the
-first failure, restore all three exact original images, and verify fresh
-radio-off postflight.
+The run started at 01:50:07 UTC and stopped at 01:53:35 on sequence 18, block 3,
+Board A bounded-active. The source ARM response was the decoded line
+`TX_ARMED channel=1 center_mhz=24`, which fails the expected 2412 MHz profile.
+No `TX START` was sent for sequence 18; ESTOP followed. Raw UART bytes and line
+terminator were not retained, so this does not establish whether the short line
+came from a partial timeout read or another transport/firmware issue. No cell
+was retried or replaced.
 
-After q transfer, a candidate high-value question is whether sparse complex
-code follows a bounded source-offset change. Do not freeze that screen until
-saved-data and synthetic checks establish identifiable per-row tone fits; it
-would be relative cycles/sample evidence only. The earlier candidate schedule
-remains four blocks × A/C × source-off, offset-matched ARM-only and active at
-−12/+12 (40 banks, 16 active starts, 640 ms commanded gate-on).
+Sequences 1–17 have complete payloads and independently pass bank replay.
+Sequence 18 has incomplete bank metadata and no complete payload, making run
+acquisition integrity **FAIL**. The source-control gate also **FAILS**. The
+first five bounded-active events passed their host/firmware timing and stop
+checks; commanded gate-on totals 200 ms of the frozen 320 ms cap. For the 17
+complete banks, the 12 controls are all q≤0.16 and the five active banks are
+all q>0.16. A has 2/4 active and 6/8 controls; C has 3/4 active and 6/8
+controls. The full-bank q-transfer result is **INCOMPLETE** and remains
+receiver-separated.
+
+The first frozen [`analysis.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis.json)
+has a target-installation false negative: receiver `center_mhz` is omitted by
+BANK32-0.1.1 `reportIdentity()`. The supplemental
+[`analysis-corrected.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/analysis-corrected.json)
+accepts the absent field but still requires channel 0, radio off and zero RX
+offset; explicit nonzero center fails. Its input hash ties it to the preserved
+original. Corrected target installation/readback is **PASS**; acquisition and
+source control remain **FAIL**, whole-bank q transfer **INCOMPLETE**,
+restoration/radio-off **PASS**, and overall disposition **FAIL / INCOMPLETE**.
+
+All exact original A/B/C images were read back and the fresh all-board
+postflight confirms radio-off: A RAWBURST 0.1.3 / 80 MHz / 115200, B TX 0.1.18
+stopped, C RAWBURST 0.1.5 / 160 MHz / 460800. Machine receipts and the dated
+result are in
+[`raw32-q-transfer-results-20261202.md`](raw32-q-transfer-results-20261202.md)
+and [`run-20261202T0138Z`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/).
+
+**Next executable batch:** diagnose the ARM acknowledgment with one
+ARM-only/no-START Board B probe running TX 0.1.24. Preserve raw bytes,
+terminator, read chunks/timing and timeout outcome; send ESTOP, verify INFO
+radio-off, restore exact TX 0.1.18 and verify its image readback. First add a
+small regression-tested host capture path, freeze a separate bounded plan, and
+freshly fingerprint/preflight devices. The previous q-transfer plan remains
+immutable and receives no retry or replacement.
+
+## Completed supporting analysis — source-off row spectrum
+
+The corrected Board C BANK32 source-off capture passes integrity. Its
+independent row-by-row spectrum report shows median Hann-weighted AC RMS
+0.003255 normalized code; zero-based row 6 is an outlier at 0.221935, with a
+descriptive maximum at −5/64 cycles/sample. Row 27's +5/64 maximum has about
+22 times less power. One capture cannot separate ambient RF, receiver effects
+and acquisition artifacts. See the
+[`derived report`](../evidence/derived/raw32-bank-source-off-spectrum-20261202.json).
 
 ## Completed batch — UART SYNC diagnostic — **PASS / restored** — 2026-12-02 00:05–00:15 UTC
 
