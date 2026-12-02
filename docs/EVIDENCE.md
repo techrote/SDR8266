@@ -10,6 +10,36 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
+## RAWBURST 0.1.9 target serializer canary — target build PASS / physical NOT-RUN — 2026-12-02
+
+The isolated
+[`rawburst019canary` specimen](../specimens/rawburst019canary/README.md)
+builds an ESP8266 image that adds an explicit, radio-off `CANARY` serial
+command. The command synthesizes five fixed words and calls the production
+`sendRaw32()` implementation. The canary test values hold low bits at
+`0x54321` and vary upper 12-bit values across `0x000`, `0x003`, `0x5AA`,
+`0xA55`, and `0xFFF`; the host verifies exact little-endian payload, count,
+CRC, trailer and radio-off report. The builder checks that the copied target
+serializer body matches the historical RAWBURST 0.1.9 source byte-for-byte.
+
+The target image and linked map gate pass locally; the current durable image
+is SHA-256
+`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0`.
+The runner's pre-install safeguard reads Board A's current 284,304-byte app
+region and requires exact match to the pinned 0.1.3 restore image SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`; a
+mismatch fails before writing or restoring that board. The image, build source
+and map have not yet passed exact-head hosted qualification, so physical
+execution remains **NOT-RUN**. Focused tests pass 24/24; the full local suite
+passes 1,498 tests. No board was operated for this canary in this batch.
+
+The user reports a loose, wire-hung layout with about 30 cm between boards.
+The [fixture design note](../research/esp8266-crossover-rig-20261202.md) is
+proposed geometry only: build and measure the nonconductive fixture before
+freezing the 48-bank crossover. The current physical scope remains Boards
+A/B/C; extra boards are not operated until positively identified and added to
+a successor plan.
+
 ## RAW32 word-domain inspector — implemented; retrospective run PASS / descriptive only — 2026-12-02
 
 The new [`tools/inspect_raw32_words.py`](../tools/inspect_raw32_words.py)

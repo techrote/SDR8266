@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 18:24 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 18:52 UTC
 
-## Current implementation and physical priority — 2026-12-02 18:24 UTC
+## Current implementation and physical priority — 2026-12-02 18:52 UTC
 
 The new offline [`RAW32 lag-structure analyzer`](../tools/analyze_raw32_lag_structure.py)
 measures exact-word recurrence and bit-change distributions at word-index lags
@@ -42,12 +42,38 @@ synthetic cases. Any future gain-step preregistration must be refrozen against
 the updated analyzer/verifier hashes. The gain-step physical experiment remains
 **NOT-RUN** pending measured layout.
 
-The isolated RAWBURST 0.1.9 radio-off serializer target canary is in software
-implementation. It will synthesize a five-word payload with varied upper 12
-bits on Board A only, without receiver capture or transmission, then restore
-the exact prior 0.1.3 app image. No device has been operated for this canary;
-perform a fresh identity/radio-off preflight after its executable runner and
-CI qualification are complete.
+The isolated RAWBURST 0.1.9 radio-off serializer target canary is implemented
+and target-built. It synthesizes a five-word payload with varied upper 12 bits
+on Board A only, sends it through the production RAW32 serializer, and then
+restores the exact prior 0.1.3 app image. Its one-shot runner verifies A's
+current app bytes against the exact pinned 0.1.3 image before any flash write;
+a mismatch fails before install or restore and preserves the existing app. The
+runner restores after any attempted install, supports restore-only recovery,
+and finishes with A/B/C off checks. Focused tests pass 24/24 and the current
+full local suite passes **1,498 tests**. The linked map gate passes. The build
+receipt still records uncommitted source inputs, so this is not yet eligible
+for physical use. No device has been opened for this canary; commit, rebuild,
+qualify exact-head hosted CI, then collect a new committed status-only
+preflight before the one-shot.
+
+After the user reported reconnecting the boards, non-invasive CH340 USB
+fingerprint matching maps A/B/C to current locators COM21/COM24/COM12. No
+serial port has been opened in this resumed round, and firmware/radio status
+has not been freshly queried. The last formal A/B/C status/off collection was
+17:56:43 UTC and is stale. COM16/COM27 remain excluded; no S3 or Pico endpoint
+was opened. Other boards mentioned by the user remain outside the active
+physical scope until their family and identity are positively established.
+
+The user describes the current boards as hanging on leads about 30 cm apart
+and asked for a more repeatable setup. A design-only fixture note proposes a
+600 × 600 mm nonconductive base, fixed Board B source point, and symmetric P1/P2
+receiver marks at a nominal 300 mm radius; the values are not measurements and
+must not be used to freeze the plan. See the
+[fixture design](esp8266-crossover-rig-20261202.md) and its
+[top-view drawing](figures/esp8266-crossover-rig.svg). The next geometry step
+is to build and measure this fixture, then enter actual antenna-reference
+distances, bearings, heights, yaw, cable routes, nearby conductors and fixation
+in a successor plan.
 
 The read-only source audit also identified a distinct future acquisition gate:
 RAWBURST 0.1.9 reads the mapped capture window once into saved words, verifies
@@ -72,9 +98,9 @@ hideable, paged, and disabled for CAP20/CF32/synthetic data. The change is
 Its six exact-head hosted jobs pass: [broad qualification](https://github.com/techrote/SDR8266/actions/runs/46932487431),
 [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46932487363),
 and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46932487472).
-The combined local suite now passes **1,472 tests**, including the 38-test
-crossover set, six lag-structure tests, and two canary tests. `compileall`,
-`py_compile`, and `git diff --check` pass. The Workbench’s real-Tk
+The canary-specific runner, build-receipt and firmware wiring suite passes
+24 tests, and the current full repository suite passes **1,498 tests**.
+`compileall`, `py_compile`, and `git diff --check` pass. The Workbench’s real-Tk
 test covers both standard and minimum windows, paging, hide/reopen, on-screen
 geometry, no modal grab, and unchanged plot bounds. The standalone CAP20 layout
 qualifier also passes. Screenshot-level inspection was not available because

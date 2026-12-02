@@ -12,8 +12,13 @@ specimens/tx/platformio.ini text eol=lf
 specimens/tx/src/main.cpp text eol=lf
 specimens/rawburst019/platformio.ini text eol=lf
 specimens/rawburst019/src/main.cpp text eol=lf
+specimens/rawburst019canary/README.md text eol=lf
+specimens/rawburst019canary/platformio.ini text eol=lf
+specimens/rawburst019canary/src/main.cpp text eol=lf
 specimens/rawburst019longcodebankruntime/platformio.ini text eol=lf
 specimens/rawburst019longcodebankruntime/src/main.cpp text eol=lf
+research/esp8266-crossover-rig-20261202.md text eol=lf
+research/figures/esp8266-crossover-rig.svg text eol=lf
 dist/rawburst-bank32-0.1.2/SHA256SUMS.txt text eol=lf
 
 # Preserve exact capture and receipt bytes for evidence hashes.

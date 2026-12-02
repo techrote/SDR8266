@@ -48,6 +48,28 @@ including the guard row. Its independent verifier reconstructs each histogram
 from payload bytes. The descriptive summaries do not feed the signed-lane or
 source-association gates; both existing decision outputs are unchanged. The
 physical gain-step campaign remains **NOT-RUN** pending the measured layout.
+
+The radio-off RAWBURST 0.1.9 synthetic serializer target canary is now
+implemented with a target build and passing linked memory-map gate. Its
+identity-bound Board A runner checks that the current application bytes match
+the exact pinned RAWBURST 0.1.3 restore image before any write, restores after
+any attempted install, and supports restore-only recovery. It has no custom
+transmit path, applies no RF stimulus, and sends only `INFO?` and the explicit
+synthetic `CANARY` command. Local focused tests pass 24/24 and the full local
+suite passes 1,498 tests. Physical execution is **NOT-RUN** until the source and
+artifacts are committed, exact-head hosted CI passes, and a fresh committed
+identity/status/off preflight is collected. See the
+[canary specimen](../specimens/rawburst019canary/README.md).
+
+The user's current arrangement has the boards hanging on leads at roughly
+30 cm spacing; those positions are not sufficiently measured for the 48-bank
+A/C receiver-by-position plan. The proposed
+[nonconductive crossover fixture](../research/esp8266-crossover-rig-20261202.md)
+sets Board B at a fixed source mark and P1/P2 at symmetric nominal 300 mm
+radius points, with marked yaw, height and cable routes. This is **design
+only**, not measured geometry, and must be replaced by actual values before
+plan freeze. The P1/P2 crossover remains the highest-value physical experiment;
+additional uncharacterized boards remain outside the current hardware scope.
 All six exact-head push jobs pass on
 [`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
 [broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),
