@@ -1,0 +1,9 @@
+{
+  "consumed_utc": "2026-12-02T19:16:06.828951+00:00",
+  "one_shot": true,
+  "preflight_commit": "c21ea51bc315548de25b3eb819cc65485538e9e6",
+  "preflight_file": "evidence/physical/rawburst019canary/preflight-20261202T1908Z/collection.json",
+  "preflight_sha256": "5EC25B97485FF1F7B04916F53BC974D0360B6D6A14D3A4DD0252FDA525B8D0FE",
+  "run_directory": "specimens/rawburst019canary/runs/board-a-target-20261202T1916Z",
+  "schema": "sdr8266-rawburst019canary-preflight-consumption/1"
+}
