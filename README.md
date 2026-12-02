@@ -6,7 +6,7 @@ Experimental narrowband software-defined radio research on three owner-supplied 
 
 **Latest verified restoration (2026-12-01 04:13 UTC):** Board A / COM21 rawburst 0.1.3 at 115200 baud, Board B / COM24 TX 0.1.18 stopped, and Board C / COM12 rawburst 0.1.5 at 160 MHz / 460800 baud. Board C's exact app image passed readback; A/B/C radio-off checks passed. This was app-image restoration, not a full-flash restore. The separate earlier 16-row READY/GO failure remains under [`ready-go attempt-03`](evidence/physical/rawburst-0.1.9-ready-go-20261201/attempt-03/).
 
-**ESP8266 reconnection preflight (2026-12-02 12:39 UTC):** after the user reconnected all three boards, A / COM21 identified as RAWBURST 0.1.3, B / COM24 as stopped TX 0.1.18, and C / COM12 as RAWBURST 0.1.5; all were centered and radio-off. This was identity/status/safe-off only: no flash, capture, ARM, or source start. Unmatched COM28 remained unopened. The [preflight receipt](evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json) is a reconnect snapshot, not a plan preflight; refresh after exact-head CI and within 30 minutes of plan freeze. Corrective implementation/evidence commits `d767328` / `d67f3dc` pass all eight exact-head hosted workflows; the [evidence index](docs/EVIDENCE.md) records run links and boundaries.
+**Latest ESP8266 status/off preflight (2026-12-02 17:31 UTC):** USB fingerprints reidentified A / COM21 as RAWBURST 0.1.3, B / COM24 as stopped TX 0.1.18, and C / COM12 as RAWBURST 0.1.5; all three reported centered/stopped and radio-off. This used status and safe-off commands only: no flash, capture, TX start or RF stimulus. Unmatched COM28 remained unopened. See the [preflight receipt](evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1731Z/collection.json); refresh again within 30 minutes of any eventual plan freeze. The Pico cable remains free; no Pico, ESP8285 or S3 endpoint was operated.
 
 **Latest status-only preflight before the diagnostic (2026-12-01 03:46 UTC):** A/B/C were positively reidentified at those profiles and all radios were verified off. COM28 appeared as unassigned and remained unopened. This collection used no capture or RF stimulus and is bound into the diagnostic plan. No S3, Pico or ESP8285 endpoint was operated during this continuation; the Pico is outside the active device scope.
 
@@ -48,6 +48,7 @@ The BPSK decoder now refines CFO over the full CRC-valid frame: the canonical sy
 - [Reference register](docs/REFERENCES.md) — upstream provenance and evidence limitations.
 - [Evidence contract](docs/EVIDENCE.md) — reproducibility and qualification.
 - [RAW32 spectrum explorer](docs/raw32-spectrum.md) — strict-replay descriptive spectra for finite RAW32 captures.
+- [RAW32 word-lag analysis](research/raw32-lag-structure-20261202.md) — receipt-bound exact-word recurrence and bit-change profiles, without sample or time interpretation.
 - [Initial implementation handover](docs/INITIAL-IMPLEMENTATION.md) — measured status, artifacts, recovery and next gates.
 - [Additional specimens](research/additional-specimens-20261129.md) — COM12 ESP8266 and COM16/COM27 S3 identities, roles and bounded plans.
 
@@ -82,6 +83,8 @@ The receiver CLI also exposes an experimental direct-estimator low-IF path with 
 The workbench Open… action also accepts a .cap20 rawburst capture when its adjacent .cap20.capture.json receipt passes sample-count, encoding, post-capture radio-off, and payload-hash checks. The spectrum and status identify the sample rate as assumed/unmeasured and keep continuity unknown; this is recorded replay and does not start radio or serial acquisition. The [recorded CAP20 sample](evidence/physical/rx/rawburst-board-a-active-01.cap20) is available for inspection. Hosted Windows qualification passed on a 1024×768 desktop: the standard layout adapted to 960×700 with a 944×484 plot, while the 900×580 minimum retained an 884×364 plot. The [CI receipt](evidence/ui/workbench-cap20-replay-ci-46315252565.json) records CAP20 replay state, assumed-rate labeling, and unknown gap/drop counts; this is geometry/replay-state evidence, not screenshot-level visual inspection.
 
 For validated `.raw32` captures, the Workbench also enables **Words…**. Its separate modeless viewer rechecks the payload and capture-receipt hashes, then shows paged little-endian 32-bit words by zero-based file index, hex value and opaque bit context. It does not infer ADC, I/Q lane or sample meaning, and opening the local file does not start serial or RF activity.
+
+For a bounded offline view of repeated-word and bit-change structure, run `python tools/analyze_raw32_lag_structure.py capture.raw32 --output report.json`. The tool revalidates the adjacent capture receipt, reports lags 1–64 in word indices, and makes no conversion to sample time, frequency or physical units. See the [eight-capture report and method](research/raw32-lag-structure-20261202.md).
 
 ## Synthetic BPSK capture and replay
 

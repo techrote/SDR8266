@@ -420,8 +420,10 @@ class RawBurstCaptureTests(unittest.TestCase):
         self.assertEqual(receipt["encoding"], "cap20-lsb-first-signed-10-bit-A-B")
 
     def test_raw32_capture_reads_binary_newlines_and_records_full_word_crc(self) -> None:
-        payload = b"\x0a\x00\x00\x5a\x0d\x0a\xff\xa5" + bytes(range(12))
+        payload = b"".join(struct.pack("<I", (upper << 20) | 0x00A0D)
+                           for upper in (0x000, 0x003, 0x5AA, 0xA55, 0xFFF))
         self.assertEqual(len(payload), 20)
+        self.assertIn(b"\r\n", payload)
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "capture.raw32"
             fake = FakeRaw32Serial(payload)

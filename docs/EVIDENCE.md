@@ -84,6 +84,48 @@ Screenshot-level inspection was not captured because both Windows
 computer-use kernels failed initialization; Tk geometry and widget behavior
 were exercised programmatically.
 
+## RAW32 word-lag and upper-word canary qualification — offline / 2026-12-02
+
+The new [`raw32_lag_structure.py`](../python/sdr8266/raw32_lag_structure.py)
+and [`analyze_raw32_lag_structure.py`](../tools/analyze_raw32_lag_structure.py)
+report exact-word recurrence, Hamming-distance distributions and per-bit XOR
+counts for word-index lags 1–64. They receipt-validate and hash-bind every
+input and apply no thresholds or time/frequency conversion. The
+[eight-capture acqdiag-v2 report](../evidence/derived/raw32-lag-structure-acqdiag-v2-20261202.json)
+has SHA-256
+`14ADCDCE23BB80F9AC965AC25A0AB072D2C11FD937E47D6F450296A19D5DDF17`.
+It found lag-1 exact-word fractions of 0.765 and 0.663 in the two A active
+receipts, 0.162 and 1.000 in the two C active receipts, and 0.006/0.096 (A)
+and 0.122/0.029 (C) in the source-off receipts. C's constant active capture
+confirms the earlier persistence result; the unequal active captures remain
+descriptive and do not change the source-association **FAIL**. Six focused
+lag tests and two word-transport canary tests pass.
+
+The canary test binds exact RAWBURST 0.1.9 source SHA-256
+`21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D`, the
+source recorded in the acqdiag-v2 plan. It checks unchanged capture-buffer
+copying, full four-byte RAW32 CRC and serialization, and the contrast with
+CAP20's low-20-bit mask. Synthetic high-word values `0x000`, `0x003`, `0x5AA`,
+`0xA55` and `0xFFF` pass through full-word CRC, capture/replay and inspection;
+the chosen decoder output depends on the low 20 bits. The existing fake-serial
+capture test also carries all five canaries, including CR/LF bytes, unchanged
+through the host capture writer. This is a source and synthetic host-path
+qualification, not an execution of the firmware on the target.
+
+The full repository suite passes **1,472 tests** in 133.815 seconds;
+`compileall` and CLI `--help` pass. A repeat run over the same eight captures
+reproduced the report byte-for-byte at the same SHA-256.
+
+Across the eight retained acquisition-diagnostic captures, the previous
+[word-inspection report](../evidence/derived/raw32-word-inspection-acqdiag-v2-20261201.json)
+found upper word value `0x003` in all 16,384 words, while the bound capture
+prefill was `0x5AA`. The source/transport audit therefore places `0x003` in the
+captured payload before host replay; its origin is the capture-buffer producer
+or output fields and its physical meaning remains unknown. This does not
+establish ADC provenance, I/Q semantics, clipping, RF level or sample rate. See
+the [research note](../research/raw32-lag-structure-20261202.md) and
+[representation audit](../research/raw32-word-representation-audit-20261202.md).
+
 ## A/C crossover measured-layout contract — implemented / NOT-RUN — 2026-12-02
 
 The existing receiver-by-position experiment now requires a versioned
@@ -98,8 +140,20 @@ fixation. `NONE_OBSERVED` requires an explicit description. This is placement
 metadata, not RF calibration. **No plan is frozen and no physical capture was
 made.** The old `/2` plan is rejected by design; no historical receipt was
 modified. Thirty-eight focused tests and the **1,464-test** full suite pass
-locally; exact-head hosted qualification is pending for the schema-update
-commit.
+locally. Exact-head hosted qualification passed all six applicable jobs on
+[`02af7a2`](https://github.com/techrote/SDR8266/commit/02af7a2de45107ebb20b7fc8df41839767c4aa9f):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46933161042),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46933160982),
+and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46933160993).
+The long-code-bank workflow was path-filtered and did not run for these plan
+files. The authorized [issue #1 update](https://github.com/techrote/SDR8266/issues/1#issuecomment-7353350000)
+and [PR #16 update](https://github.com/techrote/SDR8266/pull/16#issuecomment-7353351493)
+record the current priority and pending physical geometry. A fresh
+identity/status/off-only preflight on 2026-12-02 17:31:55 UTC reidentified all
+three boards and confirmed their expected firmware profiles and radio-off
+state; see the [collection receipt](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1731Z/collection.json).
+COM28 remained unmatched and unopened, and no capture, flash or RF stimulus was
+used.
 
 ## BANK32 gain selector smoke — PASS / restored; 36-bank capture NOT-RUN — 2026-12-02
 

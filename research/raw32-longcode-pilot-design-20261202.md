@@ -258,6 +258,39 @@ receiver path; if neither repeats, pursue RF-time/relative-clock experiments.
 Do not run the earlier code-decoy candidate before this receiver-versus-path
 question is addressed.
 
+## Measured-layout contract update — 2026-12-02
+
+The schema-v2 reference above describes the earlier implementation. Before any
+crossover plan was frozen, the geometry contract was tightened to plan schema
+`sdr8266-raw32-longcode-crossover-plan/3`, geometry schema
+`sdr8266-raw32-longcode-position-geometry/1`, and position-record and
+placement-confirmation schemas `/2`. The frozen object now names the fixed
+Board B source point, receiver reference point and bearing zero mark; the
+bearing convention, shared height datum and orientation convention; and, for
+each P1/P2, distance and measurement method, cable route, nearby-conductor
+status/description, and placement fixation. The normalized object and digest
+are checked by the preregistration, runner, block receipts, analyzer path and
+independent verifier. The previous `/2` plan is rejected by design, and no
+historical physical evidence is rewritten. The update passes 38 focused
+crossover tests and the 1,464-test local suite. All six applicable exact-head
+hosted jobs passed on [`02af7a2`](https://github.com/techrote/SDR8266/commit/02af7a2de45107ebb20b7fc8df41839767c4aa9f):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46933161042),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46933160982),
+and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46933160993).
+The long-code-bank workflow was path-filtered. Measured P1/P2 layout is still
+absent, so the campaign remains **NOT-RUN**.
+
+The matched receiver profile is explicit: the pilot and crossover install the
+same pinned 291,488-byte BANK32-0.1.2 image (SHA-256
+`7623135E21CBCD16953AA87D526FA856AE25F3325A30F5F9BA324C334282FB00`) on both
+A and C, then verify the image readback. The pilot installation record
+[documents both target writes and statuses](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/installation.json).
+Both receivers run at 80 MHz / 115200 baud, channel 1, zero RX offset, and the
+same bank timing. Their earlier pre-install 0.1.3 / 0.1.5 profiles therefore
+do not confound the planned comparison. This matches firmware/settings but
+does not equalize intrinsic receiver-unit differences or establish sample/RF
+calibration.
+
 ## Evidence and implementation
 
 - [BANK32-0.1.2 target build](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json)

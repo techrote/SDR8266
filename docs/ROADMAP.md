@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation — Workbench RAW32 viewer / A-C position crossover priority — 2026-12-02
+## Current continuation — RAW32 word analysis / A-C position crossover priority — 2026-12-02
 
 The Workbench now exposes exact validated RAW32 transport words in a separate,
 modeless, paged window. It rechecks payload and receipt SHA-256 values before
@@ -11,7 +11,8 @@ canvas. Synthetic, CF32 and CAP20 state do not enable the viewer. The
 implementation is commit
 [`1f7e3ad`](https://github.com/techrote/SDR8266/commit/1f7e3add5c806fb66efc1cb65bcba6fa17bcc536);
 all six applicable exact-head hosted jobs pass. The combined local suite now
-passes **1,464 tests**, including the crossover geometry metadata update.
+passes **1,472 tests**, including the crossover geometry and RAW32 analysis
+updates.
 Real-Tk tests cover both standard and minimum sizes,
 page navigation, hide/reopen, on-screen geometry, no modal grab, and unchanged
 plot limits. The separate CAP20 layout qualifier passes. Screenshot-level
@@ -19,16 +20,33 @@ inspection could not run because the Windows computer-use kernels failed to
 initialize; the limitation is recorded in the active continuation. No physical
 receiver, serial port, source, or RF activity is part of this viewer.
 
+An offline RAW32 lag-structure tool now reports exact-word recurrence and
+per-bit change profiles through word-index lag 64 on receipt-validated files.
+Its eight-capture acqdiag-v2 report is **DESCRIPTIVE_ONLY**: A's two active
+captures have 0.765 and 0.663 adjacent exact-word fractions; C's are 0.162 and
+1.000, with one constant record. Source-off controls vary too. A separate
+source-pinned canary qualification confirms that RAWBURST 0.1.9 copies,
+CRCs and serializes the full word, while CAP20 masks its low 20 bits; synthetic
+canaries survive host capture/replay/inspection, and the chosen decoder uses
+only low-20-bit lanes. The upper `0x003` word found in every retained capture
+is present before host replay, but its producer-level physical meaning remains
+unknown. See the [method and report](../research/raw32-lag-structure-20261202.md)
+and [evidence entry](EVIDENCE.md#raw32-word-lag-and-upper-word-canary-qualification--offline--2026-12-02).
+
 The current physical priority is the already implemented **48-bank A/C
 receiver-by-position crossover**. The prior 24-bank long-code pilot passed
 acquisition integrity, source-event eligibility and restoration but failed its
 fixed source-association gate: A was 4/4 active and C 0/4. Board identity and
 position were not crossed. The subsequent 14-capture COM12/COM24 phase-slope
 screen used different firmware/clock settings and does not resolve that
-confound. The crossover reports four A/C-by-P1/P2 cells separately, retains
-the fixed scorer and controls, and provides first-failure stop, exact restore
-and independent replay. It remains **NOT-RUN** until operator-measured P1/P2
-geometry around fixed Board B is recorded. Its versioned geometry input binds
+confound. The crossover installs one pinned BANK32-0.1.2 receiver image to
+both A and C (80 MHz, 115200 baud, channel 1, zero RX offset) and restores each
+board's exact prior application image; the pilot install and target readbacks
+confirm this matching. The crossover reports four A/C-by-P1/P2 cells
+separately, retains the fixed scorer and controls, and provides first-failure
+stop, exact restore and independent replay. It remains **NOT-RUN** until
+operator-measured P1/P2 geometry around fixed Board B is recorded. Its
+versioned geometry input binds
 reference points and angle/height conventions, distance method, cable routes,
 nearby-conductor status and placement fixation; the plan, runner, block receipts
 and independent verifier validate the same record. Refresh the identity/off
@@ -41,9 +59,16 @@ shared bearing/height/orientation conventions, each distance and measurement
 method, cable routing, nearby-conductor status/description, and placement
 fixation. The preregistration, runner, block confirmation receipts and
 independent verifier validate the same normalized record and digest. This
-schema update has local qualification; exact-head hosted qualification is
-pending commit/push. No crossover plan is frozen; old `/2` records are rejected
-by design, with no physical receipts rewritten.
+schema update has exact-head hosted qualification passed for all six applicable
+jobs on
+[`02af7a2`](https://github.com/techrote/SDR8266/commit/02af7a2de45107ebb20b7fc8df41839767c4aa9f):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46933161042),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46933160982),
+and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46933160993).
+The long-code-bank workflow was path-filtered and did not trigger. No crossover
+plan is frozen; old `/2` records are rejected by design, with no physical
+receipts rewritten. Authorized updates are in [issue #1](https://github.com/techrote/SDR8266/issues/1#issuecomment-7353350000)
+and [Draft/HOLD PR #16](https://github.com/techrote/SDR8266/pull/16#issuecomment-7353351493).
 
 The separate 36-bank PBUS gain-step comparison remains a candidate for the
 different question of lane-code support versus receiver profile. Its

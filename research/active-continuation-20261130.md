@@ -1,6 +1,29 @@
-# Active continuation — SDR8266 — updated 2026-12-02 17:23 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 17:46 UTC
 
-## Current implementation and physical priority — 2026-12-02 17:23 UTC
+## Current implementation and physical priority — 2026-12-02 17:46 UTC
+
+The new offline [`RAW32 lag-structure analyzer`](../tools/analyze_raw32_lag_structure.py)
+measures exact-word recurrence and bit-change distributions at word-index lags
+1–64 without assigning physical time or sample meaning. Its receipt-validated
+[eight-capture acqdiag-v2 report](../evidence/derived/raw32-lag-structure-acqdiag-v2-20261202.json)
+has report SHA-256
+`14ADCDCE23BB80F9AC965AC25A0AB072D2C11FD937E47D6F450296A19D5DDF17`. Lag-1
+exact match fractions were 0.765/0.663 for A active, 0.162/1.000 for C active,
+0.006/0.096 for A source-off, and 0.122/0.029 for C source-off. The 1.000 C
+active record is constant. These descriptive results do not change the earlier
+source-association **FAIL**.
+
+Source inspection and a synthetic canary regression localize the upper-word
+pattern before host replay: the acqdiag-v2 plan pins RAWBURST 0.1.9 source
+SHA-256 `21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D`,
+whose capture copy is unmasked and whose RAW32 CRC/serializer processes all
+four bytes. The new test exercises upper values `0x000`, `0x003`, `0x5AA`,
+`0xA55`, and `0xFFF` through host capture/replay/inspection; CAP20 remains the
+separate masked path and the chosen decoder depends on low 20 bits only. The
+physical captures' upper word `0x003` differs from the verified `0x5AA`
+prefill, but its producer-level physical meaning remains unknown. See the
+[research note](raw32-lag-structure-20261202.md) and
+[representation audit](raw32-word-representation-audit-20261202.md).
 
 The Windows Workbench now has a separate **Words…** viewer for validated
 `.raw32` captures. It rereads the payload and receipt, binds the view to both
@@ -11,9 +34,9 @@ hideable, paged, and disabled for CAP20/CF32/synthetic data. The change is
 Its six exact-head hosted jobs pass: [broad qualification](https://github.com/techrote/SDR8266/actions/runs/46932487431),
 [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46932487363),
 and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46932487472).
-The combined local suite now passes **1,464 tests**, including the 38-test
-crossover geometry/plan/runner/analyzer set. `py_compile` and `git diff
---check` pass. The Workbench’s real-Tk
+The combined local suite now passes **1,472 tests**, including the 38-test
+crossover set, six lag-structure tests, and two canary tests. `compileall`,
+`py_compile`, and `git diff --check` pass. The Workbench’s real-Tk
 test covers both standard and minimum windows, paging, hide/reopen, on-screen
 geometry, no modal grab, and unchanged plot bounds. The standalone CAP20 layout
 qualifier also passes. Screenshot-level inspection was not available because
@@ -31,7 +54,10 @@ resolve that confound. The crossover keeps the fixed scorer and tests A/C at
 both measured P1/P2 positions around fixed Board B, with separately reported
 cells, balanced source-off and ARM-only controls, first-failure stop, exact
 restore, and independent replay. Its 16 bounded source starts reserve at most
-49.6 seconds of commanded duration. It remains **NOT-RUN** until the actual
+49.6 seconds of commanded duration. It installs the same pinned BANK32-0.1.2
+receiver image/settings on both A and C (80 MHz/115200 baud/channel 1/zero RX
+offset), then restores the exact previous images; the pilot install receipt
+confirms both target image readbacks. It remains **NOT-RUN** until actual P1/P2
 layout is measured and recorded.
 
 The crossover geometry contract is now versioned: plan `/3`, geometry `/1`,
@@ -41,16 +67,29 @@ distance and method; cable route; nearby-conductor status/description; and
 placement fixation. The runner carries the full geometry and digest into each
 block receipt, while the analyzer and independent verifier check that record
 against the plan. The old `/2` plan is rejected by design; no such plan was
-frozen, and historical capture evidence is unchanged.
+frozen, and historical capture evidence is unchanged. Exact-head hosted CI
+passed all six applicable jobs on
+[`02af7a2`](https://github.com/techrote/SDR8266/commit/02af7a2de45107ebb20b7fc8df41839767c4aa9f):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46933161042),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46933160982),
+and [RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46933160993).
+The long-code-bank workflow was path-filtered and did not trigger. The new
+[issue update](https://github.com/techrote/SDR8266/issues/1#issuecomment-7353350000)
+and [PR #16 update](https://github.com/techrote/SDR8266/pull/16#issuecomment-7353351493)
+record both software batches and the next physical gate. PR #16 remains open,
+Draft/HOLD, and unmerged.
 
 The 36-bank PBUS gain-step comparison remains a distinct, lower-priority
 question about lane-code support versus receiver profile; its selector smoke
 passed, but the sample comparison remains **NOT-RUN**. It cannot replace the
-position crossover for source attribution. Board A/B/C last passed a fresh
-identity/status/off preflight at 16:26:56 UTC after the user reconnected them;
-no capture, flash, TX, or RF stimulus followed. Reidentify all boards and
-collect a fresh all-off receipt within 30 minutes of plan freeze, after the
-measured geometry is supplied. Do not infer placement from earlier runs.
+position crossover for source attribution. Board A/B/C passed a fresh
+identity/status/off preflight at 17:31:55 UTC after the user reconnected them;
+the [receipt](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1731Z/collection.json)
+again maps A/COM21 to RAWBURST 0.1.3, B/COM24 to stopped TX 0.1.18, and C/COM12
+to RAWBURST 0.1.5, with all three software-reported radio-off. COM28 remained
+unmatched and unopened. No capture, flash, TX, or RF stimulus was used. Refresh
+identity/off again within 30 minutes of plan freeze, after measured geometry is
+supplied. Do not infer placement from earlier runs.
 COM16/COM27 and all S3 endpoints remain outside scope. The Pico/ESP8285 was
 not used; its cable remains free.
 
