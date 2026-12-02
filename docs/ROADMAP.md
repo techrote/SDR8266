@@ -67,15 +67,22 @@ deadline and the 500 ms READY-to-GO stop bound. Independent audit confirmed a
 late read still fails closed; Windows timeout granularity can delay an already
 failing deadline-edge response. The full suite passes **1,236 tests in
 127.520 s**, and compileall/diff checks pass. This physical plan is closed; do
-not retry sequence 2. Commit `61ed41f` passed all push jobs; its PR firmware and
-specialized workflows passed, but one PR host test failed because the fake
-serial response delay started at object construction. The test now starts its
-delay from the ARM write and all 8 focused reader tests pass locally. This
-fixture-only correction passed the full local suite (**1,236 tests in
-112.285 s**), compileall and diff checks. It needs new exact-head CI before the
-fresh identity/off preflight, new frozen successor plan, and one run with the
-fixed `q=0.16` gates, separate A/C decisions, 320 ms aggregate gate-on cap,
-and first-failure stop.
+not retry sequence 2. Commit `61ed41f` passed all push jobs; its PR host suite
+exposed a flaky mock delay that began before the ARM command. The fixture now
+anchors delay to the command write. Commit `2a4c245` passed all 12 exact-head
+hosted jobs; its full local suite also passes (**1,236 tests in 112.285 s**).
+
+The 06:50:58 UTC identity/off preflight passed for A/COM21 RAWBURST 0.1.3 / 80
+MHz / 115200, B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz
+/ 460800. All are ESP8266EX, centered, and software-reported radio-off. COM28
+remained unopened; COM16/27 were not opened. The new immutable 24-bank
+[`plan`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json)
+uses `q=0.16`, seed `1013669533`, and SHA-256
+`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`. Its
+plan/evidence commit needs exact-head CI; run once only if that preflight is
+still under 30 minutes old. Keep separate A/C decisions, 320 ms aggregate
+gate-on cap, first-failure stop, exact restoration, and all-board radio-off
+postflight.
 
 ## Superseded pre-run continuation — Board B ARM serial diagnostic — 2026-12-02
 

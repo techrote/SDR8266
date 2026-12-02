@@ -161,8 +161,12 @@ timing improvement. PySerial 3.5's
 reconfigures an open port, and its
 [Windows backend](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialwin32.py)
 reapplies COM state. The fix skips equal timeout assignments, preserves exact
-one-byte framing, and restores the caller's timeout. A new exact-head CI run,
-fresh identity/off preflight, and separately frozen plan remain required before
-the next physical attempt. Keep the same 500 ms READY-to-GO bound, READY lease,
-q threshold, first-failure stop, gate-on cap, restoration, and radio-off
-postflight.
+one-byte framing, and restores the caller's timeout. The deterministic test
+fixture correction in commit `2a4c245` passed all 12 exact-head hosted jobs.
+After its CI, a fresh 06:50:58 UTC identity/off A/B/C preflight passed and a
+new 24-bank plan was frozen at `q=0.16`, seed `1013669533`, SHA-256
+`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`:
+[`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json).
+The plan/evidence commit must pass exact-head CI before the physical attempt.
+Keep the same 500 ms READY-to-GO bound, READY lease, q threshold,
+first-failure stop, gate-on cap, restoration, and radio-off postflight.

@@ -202,10 +202,10 @@ shows that assigning an open port's `timeout` reconfigures it; the
 reapplies COM state. The host fix now skips redundant timeout assignments,
 retaining one-byte framing and the fixed stop gate. The deadline auditor
 confirmed a late read still fails closed; Windows timeout granularity can
-delay an already-failing deadline-edge response. Exact-head CI for this fix
-and a new separately frozen plan remain pending. Never resume either failed
-plan or replace its stopping cell. Keep fixed `q=0.16`, separate A/C gates,
-320 ms aggregate cap, first-failure stop, exact restoration and fresh
+delay an already-failing deadline-edge response. The test-fixture correction
+in commit `2a4c245` passed all 12 exact-head hosted jobs. Never resume either
+failed plan or replace its stopping cell. Keep fixed `q=0.16`, separate A/C
+gates, 320 ms aggregate cap, first-failure stop, exact restoration and fresh
 all-board radio-off postflight.
 
 The pushed reader-fix commit `61ed41f` passed every push job. Its PR firmware
@@ -213,4 +213,9 @@ and two specialized workflow pairs passed; the PR host suite exposed a
 test-fixture timing failure because the mock response delay began before ARM
 was written. The fixture now anchors arrival to the command write. All 8
 focused reader tests and the full local suite (**1,236 tests in 112.285 s**)
-pass; exact-head hosted CI for this correction is pending.
+pass. A fresh identity/off preflight then passed at 06:50:58 UTC; the next
+24-bank plan is frozen at
+[`run-20261202T0650Z-timeoutfix-2a4c245`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
+with `q=0.16`, seed `1013669533`, and SHA-256
+`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`. The
+plan/evidence commit's exact-head CI remains required before execution.

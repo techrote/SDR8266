@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 06:40 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 06:51 UTC
 
 ## CURRENT BATCH — Remove per-byte Windows COM reconfiguration from ARM capture
 
@@ -34,20 +34,25 @@ can delay an already-failing deadline-edge response. Full suite passes **1,236
 tests in 127.520 s**; compileall and `git diff --check` pass. No firmware image
 changed.
 
-Commit `61ed41f` is pushed. Its six push jobs passed, as did PR firmware and
-both specialized workflow pairs. The PR host suite exposed a flaky fake-serial
-deadline test: its 30 ms first-byte delay began when the fake was constructed,
-so hosted setup time could consume the delay before ARM was written. The test
-now anchors arrival to the command write; all 8 focused ARM reader tests pass
-locally. The full suite then passed **1,236 tests in 112.285 s**; compileall
-and diff checks pass. This is test-fixture-only; no receiver code changed. Next
-commit/push and exact-head CI, then fresh identity/off A/B/C preflight, a new 24-bank
-`q=0.16` plan, and one successor run. Require the same 500 ms READY-to-GO
-bound, 320 ms aggregate gate-on cap, first-failure stop, exact image
-restoration and fresh all-board radio-off postflight. The 06:00 plan is closed
-and cannot be resumed. Enumeration shows known CH340 bridges on COM12/21/24 and
-unmatched COM28; no identity query has been made since the run postflight.
-COM16/27 remain excluded S3 endpoints and unopened. The Pico remains unused.
+The Windows COM timeout optimization is committed in `61ed41f`; the fake-
+serial deadline fixture correction is committed in `2a4c245`. The latter passes
+all 12 exact-head hosted push/PR jobs. The full local suite passes **1,236
+tests in 112.285 s**, compileall, diff checks, and all 8 focused ARM tests.
+
+A fresh status-only preflight at 06:50:58 UTC positively identified A/COM21 as
+RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 as stopped TX 0.1.18, and C/COM12 as
+RAWBURST 0.1.5 / 160 MHz / 460800. All are ESP8266EX, centered, and
+software-reported radio-off. COM28 was enumerated but unopened; COM16/27 were
+not opened. The [preflight](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/collection.json)
+passed. A new immutable 24-bank plan is frozen at
+[`run-20261202T0650Z-timeoutfix-2a4c245`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
+SHA-256 `AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`,
+seed `1013669533`, and `q=0.16`. The plan/evidence commit still needs exact-head
+CI; execute once only while its preflight is under 30 minutes old. Keep the
+500 ms READY-to-GO bound, 320 ms aggregate gate-on cap, separate receiver
+decisions, first-failure stop, exact image restoration, and fresh all-board
+radio-off postflight. Do not resume either earlier stopped plan. The Pico
+remains unused and its cable is free.
 
 ## Superseded pre-run record — Board B one-event ARM serial diagnostic
 

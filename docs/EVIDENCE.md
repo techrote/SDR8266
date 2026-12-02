@@ -68,9 +68,25 @@ workflow pairs also passed. Its PR host suite exposed a flaky fake-serial test
 whose 30 ms response delay began at object construction rather than ARM write.
 The test now starts that delay from the command; all eight focused ARM reader
 tests pass locally. The full local suite then passed **1,236 tests in
-112.285 s**; compileall and diff checks pass. Exact-head hosted qualification
-is pending for this test fixture correction; no target or physical procedure
-changed.
+112.285 s**; compileall and diff checks pass. Commit `2a4c245` passed all 12
+exact-head hosted jobs: push [main](https://github.com/techrote/SDR8266/actions/runs/46826974005),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46826974215),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46826973999),
+and PR [main](https://github.com/techrote/SDR8266/actions/runs/46826981875),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46826981902),
+[RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46826981849).
+No target or physical procedure changed in this fix.
+
+The 06:50:58 UTC status-only preflight reidentified A/COM21 as RAWBURST 0.1.3
+/ 80 MHz / 115200, B/COM24 as stopped TX 0.1.18, and C/COM12 as RAWBURST 0.1.5
+/ 160 MHz / 460800. All positively identify as ESP8266EX, centered and
+radio-off. COM28 was enumerated but unopened; COM16/27 remained unopened. See
+the [fresh collection](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/collection.json).
+The successor is frozen with 24 banks, seed `1013669533`, and `q=0.16` at
+[`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
+SHA-256 `AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`.
+It remains **NOT-RUN** until its plan/evidence commit passes exact-head CI and
+the preflight is still under 30 minutes old. Earlier plans remain closed.
 
 Commit `8abd841` passes all 12 exact-head hosted push/PR jobs: push
 [repository](https://github.com/techrote/SDR8266/actions/runs/46820398273),

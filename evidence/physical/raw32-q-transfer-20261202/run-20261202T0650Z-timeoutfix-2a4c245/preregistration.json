@@ -1,0 +1,605 @@
+{
+  "artifacts": {
+    "receiver_target": {
+      "build_source_sha256": {
+        "specimens/rawburst019bankruntime/platformio.ini": "4B2B67663B98B5A9D14DA2E096CF476D5E5822FF78B931452861538839704ED7",
+        "specimens/rawburst019bankruntime/src/main.cpp": "32451C8F44462D671CE4B642BB864BB1C29420B84D4606548E87E44D9152B39F"
+      },
+      "image_bytes": 291440,
+      "image_file": "dist/rawburst-bank32-0.1.1/sdr8266-rawburst-bank32-0.1.1.bin",
+      "image_sha256": "F5D973742DFC2D864A743F60BA489C0650D0271A16E713D9693DCB39E8F63E13",
+      "receipt_file": "evidence/build/rawburst-bank-runtime-0.1.1-20261201.json",
+      "receipt_sha256": "AA9DF0825BC34511EB87EC3B57A3BFC0350C60A67D308D3C50A7563B5CBD14FD",
+      "specimen": "rawburst-bank-runtime-0.1.1"
+    },
+    "restore_A": {
+      "image_bytes": 284304,
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+      "specimen": "rx-rawburst-0.1.3"
+    },
+    "restore_B": {
+      "image_bytes": 289728,
+      "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+      "receipt_sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0",
+      "specimen": "tx-fixed-2412-0.1.18"
+    },
+    "restore_C": {
+      "image_bytes": 284288,
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+      "specimen": "rx-rawburst-460800-0.1.5"
+    },
+    "source_target": {
+      "build_source_sha256": {
+        "specimens/tx-burst-timing-0.1.24/platformio.ini": "ECA66100EA44702A6DD7195C830544238D361FF1D88754DC0556092025433614",
+        "specimens/tx-burst-timing-0.1.24/src/main.cpp": "CC6F97225F009E8FA5DADF8CDA00200509F635E0203A5B214BBAD20EE8D0E280"
+      },
+      "image_bytes": 291664,
+      "image_file": "dist/tx-burst-timing-0.1.24/sdr8266-tx-fixed-2412-timing-0.1.24.bin",
+      "image_sha256": "5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F",
+      "receipt_file": "evidence/build/tx-fixed-2412-timing-0.1.24.json",
+      "receipt_sha256": "78909D5A6BFCEF5793DD127688D0D219F71C60544D1352970767EF99DBFA89E8",
+      "specimen": "tx-fixed-2412-timing-0.1.24"
+    }
+  },
+  "boards": {
+    "A": {
+      "port_at_preflight": "COM21",
+      "preflight_profile": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "radio": "off",
+        "serial_baud": 115200,
+        "version": "0.1.3"
+      },
+      "restore_profile": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "specimen": "rx-rawburst-0.1.3",
+        "version": "0.1.3"
+      },
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "port_at_preflight": "COM24",
+      "preflight_profile": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "radio": "off",
+        "serial_baud": 115200,
+        "version": "0.1.18"
+      },
+      "restore_profile": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "specimen": "tx-fixed-2412-0.1.18",
+        "version": "0.1.18"
+      },
+      "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    "C": {
+      "port_at_preflight": "COM12",
+      "preflight_profile": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "radio": "off",
+        "serial_baud": 460800,
+        "version": "0.1.5"
+      },
+      "restore_profile": {
+        "baud": 460800,
+        "cpu_mhz": 160,
+        "firmware": "sdr8266-rawburst",
+        "specimen": "rx-rawburst-460800-0.1.5",
+        "version": "0.1.5"
+      },
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "claim_class": "PHYSICAL-EXPERIMENT-PLAN",
+  "clock_alignment_scope": "Whole-bank scalar q comparison only; host command order and latency are not a shared RF/sample clock.",
+  "condition_protocol": {
+    "arm-only": "TX ARM with gate-off readback before BANK GO; no START; ESTOP and safe-off verification after capture",
+    "bounded-active": "TX ARM with gate-off readback; after BANKSTART receipt wait at least 2 ms, send TX START once, require readback ACK within 15 ms, then complete trace and pattern-complete stop",
+    "source-off": "no TX ARM or START; source initial/final INFO radio-off; receiver performs one finite BANK32 capture"
+  },
+  "created_utc": "2026-12-02T06:51:09.065150+00:00",
+  "immutability": {
+    "exclusive_create": true,
+    "filesystem_read_only_after_freeze": true,
+    "mutating_the_plan_invalidates_the_experiment": true
+  },
+  "implementation_file_sha256": {
+    ".gitattributes": "EA5E50C8976A64D81B43353699C17C3C3D3347FD1E0265E2F5A3AC93F5E4F9B4",
+    "python/sdr8266/artifacts.py": "498189598E456A3E33251B9FA1D0CEAABEA7A02C75F7E2A1B14FEAD453877D9B",
+    "python/sdr8266/ask.py": "84BF3D8A8718FC0EA33065D4BCBFDFA1477813ADBBBBC495FC6DC0F22A658B71",
+    "python/sdr8266/build_provenance.py": "17629A550AB408E82A4A08D6D14D8DE560E7445095B67D03363CA9F3AECA6F33",
+    "python/sdr8266/duplex_clock_alignment.py": "DBF27657FA4B3A1BF43FA5A41C10C57159EC2DC37D64556875FE8AD88A886B6F",
+    "python/sdr8266/formats.py": "25FD8DEECAA73931D5A805E5E42D927FC8780E18475C83B4CA756400122CDD31",
+    "python/sdr8266/pilot.py": "B02DABA12338BCD34FA92E5AD60AEE10EB1697CA2823C128D38512E8E9686EF4",
+    "python/sdr8266/protocol.py": "1F82064B3C08D22728717D40CD73CA6A971F4BDFFF97F2A524CD09B8A03DCD23",
+    "python/sdr8266/raw32_bank_q.py": "5F35303A7E1BA828574086E505B595FEAFBE7783F0C1F5FBEF81FB4941CF24FF",
+    "python/sdr8266/raw32_pulse_envelope.py": "D83487F5F175B56B15FA1D4872CBF82B8815DAC197C3339EEAB8CBF6802BEA0F",
+    "python/sdr8266/raw32_pulse_envelope_analysis.py": "AEA651B9A4697731B95ACD71144B4E9AEAB076D5C66FA3C94C32D82C7DA36DEB",
+    "python/sdr8266/raw32_q_transfer.py": "467745CCBFEEF5587880C7B8EE7E924685D205F644A43B3CFB3592EAA24E6249",
+    "python/sdr8266/rawburst.py": "1A6C7E3D63662FF31DD8AFC904F3A88AA5D6FB1B76A41060BCCB1CBEC3617652",
+    "python/sdr8266/rawburst018.py": "22B03D7ED72A75C1841EA6D26ACB1A1E618EFC04B9BBFEA87F76294DEE92D088",
+    "python/sdr8266/rawburst_bank.py": "362D14BB8C850C9FA404F659EF4FBD497CD89EE948BEFB3130F8103A614B3CB8",
+    "python/sdr8266/rawburst_capture.py": "0F75FB4110257BE307C5DC33CAE1734226E02A47D3C60208A00764F822543AA6",
+    "python/sdr8266/rawburst_gates.py": "596BE2870D1604C14A3F6E271769D7DC171D2EA0B3EFF141C25D6FC8E197AE6A",
+    "python/sdr8266/rxwire.py": "A22DBBC81AFEC7EFBA44B594B84F2E71E870C9048660D8D49463C1801954DA1D",
+    "python/sdr8266/serialbench.py": "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552",
+    "python/sdr8266/tx021_reference.py": "8D20834AE3CFD772775881C080F9AF2825297C476B435E28EBF1F2D1BC07EA5B",
+    "python/sdr8266/tx_burst_timing.py": "86CEEDECC376C9BB7A611D171210C9408E3B1BC51015CD98ACCFE2855F49BA6E",
+    "python/sdr8266/txcontrol.py": "2B9FBE18F4A62B4FE64D696D62117BCF529A1545595D35755262187EBE4EFA52",
+    "specimens/rawburst019bankruntime/platformio.ini": "4B2B67663B98B5A9D14DA2E096CF476D5E5822FF78B931452861538839704ED7",
+    "specimens/rawburst019bankruntime/src/main.cpp": "32451C8F44462D671CE4B642BB864BB1C29420B84D4606548E87E44D9152B39F",
+    "specimens/tx-burst-timing-0.1.24/platformio.ini": "ECA66100EA44702A6DD7195C830544238D361FF1D88754DC0556092025433614",
+    "specimens/tx-burst-timing-0.1.24/src/main.cpp": "CC6F97225F009E8FA5DADF8CDA00200509F635E0203A5B214BBAD20EE8D0E280",
+    "tests/test_analyze_raw32_q_transfer.py": "D0BFAB6925B7803BFC145F38C627EAE38CD5BA40CEA0B214EDE2DD4CA3E3EFAB",
+    "tests/test_artifacts.py": "99148FF053D325F451A8FC6A89049AF8A60D183DE460A6FCA94300B149F1F83A",
+    "tests/test_ask.py": "E7025A4F52E75892E356AC8814310D0E154BF29EE65CC7D7F140458E92E2717A",
+    "tests/test_ask_profile_matrix.py": "6B81C64F0832FA8F8DCE758617BF894928B5FA9E3EC873229176E20162E1CE6C",
+    "tests/test_build_provenance.py": "E7B36821A7320A199069F1D41C7FC54BF101923417B91E851E0A087EB7BCF228",
+    "tests/test_duplex_clock_alignment.py": "BF1C2F6403B591C9C56AEB40D15A21332AE0FE8F491C9EBBFBC85CB0FAD7C661",
+    "tests/test_pilot.py": "F8949BF38E5A5A772C48496FC0187F8FDCD548E581B360E1C7DE08D85430F3F5",
+    "tests/test_preregister_raw32_pulse_envelope.py": "2147905E5EFB31E47280D8621B91709761099C13A7CCB90A3B8EDFE664E2C4F6",
+    "tests/test_preregister_raw32_q_transfer.py": "259146736D8C8B563206483150F1C57662C7A0B3C29E1D367544C9A36EFD2F78",
+    "tests/test_protocol.py": "BBF53BFC9865D09185228975E2CCA33AA39DAE7B204546BFD086EB98E6D4AAE0",
+    "tests/test_raw32_bank_q.py": "581C5F1A8A93C70215057004EC4F051CF87CD947C56D9A6893A4FBB07E000CB9",
+    "tests/test_raw32_bank_smoke.py": "8397100DA1FC65B2A9DD5594A6F4974E18C8445A5CE60A44DF207E65E13CCDBF",
+    "tests/test_raw32_bank_smoke_verifier.py": "2D4AAF67E93AE4FEECBC9CC58D78DF8910F95C18112376185FA178A85AB2BEC7",
+    "tests/test_raw32_pulse_envelope.py": "2E582DE4B3D526C2EA039F91512D03BD75443BC5486F2252A2B99D7398392F23",
+    "tests/test_raw32_pulse_envelope_analysis.py": "96766B7CD561045F1C8DAA71D62698030638597384658FA98E73E062582B0C2A",
+    "tests/test_raw32_pulse_envelope_arm_protocol.py": "BF4504850316FAAAE9BDFB71EBEABA0D5D8D53372B0D02F30422E76BAF661041",
+    "tests/test_raw32_q_transfer.py": "A22D8D57E5CA758A98EDF3F2B841CD537201EFDE03101C0FB2D46E48E3523437",
+    "tests/test_rawburst.py": "E980C20E55F5DBFBF2CB05C0053F10C295518E7456592B1929BE7EDA5705365F",
+    "tests/test_rawburst018.py": "0082570DE1A32D72CD21CC8632AD2623572671D1D09509EFD2B54C2601F9A270",
+    "tests/test_rawburst_bank.py": "63213E91D864465F03AB5454294720BBA705C4D83833CBF149D64C1826FB68F8",
+    "tests/test_rawburst_capture.py": "B0164742A9932B428304609760FACB9AAAB21CF973A26FBB223A5612AC72AE62",
+    "tests/test_run_raw32_pulse_envelope.py": "1246986461BAA9D025FCDB520E99B5FA326AAD93D9D098F5655EBA40F6FBE4C9",
+    "tests/test_run_raw32_q_transfer.py": "8710CC52A697EE4D0F07310827C2F764358FEF04A25895CDDAE57C42BA962600",
+    "tests/test_rxwire.py": "8EE27A9B93C8328E95B9964E0D8D9BCD8F4C874D27AC39881FF120C13DB97673",
+    "tests/test_tx021analysis.py": "05720E0792042F0C29FC5A1BE1E418DA7C91988987F2FC069F59610E754F2A71",
+    "tests/test_tx_burst_timing.py": "4D3B818088FF0DA8E135FAC3BA90741B41D58D6A8D48D2AC59336945CCCD709B",
+    "tools/analyze_raw32_bank_q.py": "AD9C79CD67CA18E98A19B26607DC9E9803CE22EFEA0FD5227BB40D295FA2244A",
+    "tools/analyze_raw32_q_transfer.py": "D9BD269DB6E9F85FD2B236C0E63B44CDB0815739174A2646E5CEB81D105C8691",
+    "tools/build_rawburst_bank_runtime.py": "05C7BEC5BE7DBB118D805AB1CB6ED44EAFDE49B394E8ABEB164CE07F09B9B634",
+    "tools/build_tx_burst_timing_0124_receipt.py": "0D31C99229FEC91A67C36CF7EA87055B169476B60BB461F0BC07EBA037AF3B13",
+    "tools/firmware_receipts.py": "54F010F8C4E56BB0BB6A0A364CC5731780129A1CADDF31811DD9ADC227992E86",
+    "tools/freeze_raw32_bank_smoke.py": "118FB15A52B46936B7DB251EF405DFDD5044552D3E2EA0E047154BE041C604DA",
+    "tools/prepare_raw32_preflight.py": "F70520AFFFBCB1708EE81B9BADCC06F8910B630CE84B6BCFC8EEE29095ACB380",
+    "tools/preregister_raw32_pulse_envelope.py": "3C6E92998D60DA7BAEE2AB0A100F701C0D0C99800AA7C964D942D2457747A716",
+    "tools/preregister_raw32_q_transfer.py": "C52E8FF6151602D6FE7046F955A0639096225532D9D12B961872F42B205B34FA",
+    "tools/qualify_rawburst_bank_runtime.py": "7FDA51A7AD3F06A1653FCE289E9C5D16899C601467459BFC99F270E96E2499E7",
+    "tools/run_raw32_bank_smoke.py": "706E50E7F05499DE93809F74881BB745BA95BA5C0BCF3B0A00CA832AD6C4AEA7",
+    "tools/run_raw32_pulse_envelope.py": "CB796F5789EC30F45F6DDD699B663ABA760C01B23BE9573A90C558209AC57A3F",
+    "tools/run_raw32_q_transfer.py": "422FC3D8C255596CBDD9C92F43EBE2587CD77F20C46602FB45259EC88BE4AB05"
+  },
+  "implementation_file_sha256_semantics": "SHA-256 of UTF-8 text after CRLF and CR newlines are normalized to LF",
+  "independent_gates": {
+    "acquisition_integrity": "every bank must pass exact 32x64 count, payload/metadata CRC and SHA, row status, prefill marker, guard/outside memory, lease, and receiver radio-off checks",
+    "calibrated_interpretation": "NOT-ESTABLISHED; no RF power/frequency, RF edge, sample rate, or generic complex-I/Q claim",
+    "clock_alignment": "NOT-REQUIRED",
+    "restoration": "all three exact original application images must read back at frozen SHA-256, then all three original profiles/radio-off states must pass postflight",
+    "source_association": "for each receiver all four bounded-active full-bank q values must be >0.16 and all eight source-off/ARM-only values must be <=0.16; no pooling",
+    "source_stop": "bounded-active requires TX 0.1.24's complete eight-edge CPU register-readback trace, <=2000 us schedule lateness, pattern-complete stop, and verified final source radio-off"
+  },
+  "method": {
+    "classification": {
+      "arm-only": "full_bank_q <= 0.16",
+      "bounded-active": "full_bank_q > 0.16",
+      "source-off": "full_bank_q <= 0.16"
+    },
+    "metric": "TX021_Q_FULL_BANK_2048_V1",
+    "metric_source": "python/sdr8266/raw32_bank_q.py:analyze_bank",
+    "module": "python/sdr8266/raw32_q_transfer.py",
+    "sample_words_per_bank": 2048,
+    "schema": "sdr8266-raw32-q-transfer-analysis/1",
+    "scope": "whole-bank source association only; no row-to-RF or sample-clock timing claim",
+    "threshold": 0.16,
+    "threshold_unit": "dimensionless full-bank code-domain RMS q"
+  },
+  "mission": "SDR8266-RX-Q-001",
+  "outputs": {
+    "analysis": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/analysis.json",
+    "installation": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/installation.json",
+    "postflight_dir": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/postflight",
+    "preregistration": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json",
+    "restoration": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/restoration.json",
+    "root": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245",
+    "run": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/run.json"
+  },
+  "preflight": {
+    "age_seconds_at_freeze": 10.081816,
+    "boards": {
+      "A": {
+        "port_at_preflight": "COM21",
+        "preflight_profile": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "radio": "off",
+          "serial_baud": 115200,
+          "version": "0.1.3"
+        },
+        "restore_profile": {
+          "baud": 115200,
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-rawburst",
+          "specimen": "rx-rawburst-0.1.3",
+          "version": "0.1.3"
+        },
+        "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+      },
+      "B": {
+        "port_at_preflight": "COM24",
+        "preflight_profile": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "flash_bytes": 4194304,
+          "radio": "off",
+          "serial_baud": 115200,
+          "version": "0.1.18"
+        },
+        "restore_profile": {
+          "baud": 115200,
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "specimen": "tx-fixed-2412-0.1.18",
+          "version": "0.1.18"
+        },
+        "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+      },
+      "C": {
+        "port_at_preflight": "COM12",
+        "preflight_profile": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "radio": "off",
+          "serial_baud": 460800,
+          "version": "0.1.5"
+        },
+        "restore_profile": {
+          "baud": 460800,
+          "cpu_mhz": 160,
+          "firmware": "sdr8266-rawburst",
+          "specimen": "rx-rawburst-460800-0.1.5",
+          "version": "0.1.5"
+        },
+        "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+      }
+    },
+    "created_utc": "2026-12-02T06:50:58.983334+00:00",
+    "max_age_seconds_at_run": 1800,
+    "ports_are_transient_locators": true
+  },
+  "preflight_receipts": {
+    "boards": {
+      "A": {
+        "file": "evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/board-a.json",
+        "sha256": "1B3B84E0BF64E818877CAAD83B56558AD6CD345E177681EA1697230CE849C5B6"
+      },
+      "B": {
+        "file": "evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/board-b.json",
+        "sha256": "BBE65FC970DA0F00865B4645C93531C108D6104FAF7B5E4C6046FF6181B3FA83"
+      },
+      "C": {
+        "file": "evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/board-c.json",
+        "sha256": "276AC1098E6E54EAFB064E35C0A249C337A01463FEFE3BB667D7D8952B7B93E5"
+      }
+    },
+    "collection": {
+      "file": "evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/collection.json",
+      "sha256": "66599CEFBC1449AA59556B0A22F9A4C8E05B0952177DBA125C4E94E0C89AF5F2"
+    }
+  },
+  "profiles": {
+    "receiver": {
+      "baud": 115200,
+      "center_mhz": 2412,
+      "channel": 1,
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-rawburst",
+      "first_row_us": 1000,
+      "max_row_lateness_us": 1000,
+      "row_period_us": 3000,
+      "rows": 32,
+      "rx_pll_offset_units": 0,
+      "version": "BANK32-0.1.1",
+      "words_per_bank": 2048,
+      "words_per_row": 64
+    },
+    "source": {
+      "apwr_code": 32,
+      "ask_code": 63,
+      "baud": 115200,
+      "center_mhz": 2412,
+      "channel": 1,
+      "cpu_mhz": 80,
+      "event": "four 10 ms gate-on pulses; 70 ms epoch span; 40 ms aggregate gate-on",
+      "firmware": "sdr8266-tx-fixed-2412",
+      "host_start_order": "TX START no earlier than 2 ms after host receives BANKSTART; readback ACK within 15 ms",
+      "max_event_span_ms": 70,
+      "max_events": 8,
+      "max_gate_readback_lateness_us": 2000,
+      "max_per_event_gate_on_ms": 40,
+      "max_total_gate_on_ms": 320,
+      "measured_rf_power": false,
+      "rf_edge_measured": false,
+      "sdk_hard_gate_deadline_ms": 100,
+      "tone_k": 0,
+      "trace_required": "complete eight-edge trace and pattern-complete stop",
+      "version": "0.1.24"
+    }
+  },
+  "replication": {
+    "banks_per_receiver_condition": 4,
+    "blocks": 4,
+    "conditions": [
+      "source-off",
+      "arm-only",
+      "bounded-active"
+    ],
+    "randomization": "seeded schedule generated by raw32_q_transfer.make_schedule",
+    "receivers": [
+      "A",
+      "C"
+    ],
+    "replacement_or_retry": "none; stop at first failure",
+    "schedule_cells": 24
+  },
+  "repository_head_at_freeze": "2a4c2458b718af4842714b52b7df3f5e9ef9078f",
+  "restoration_policy": {
+    "final_all_board_radio_off_required": true,
+    "full_flash_backup_or_restore": false,
+    "method": "esptool write_flash --verify at 0x0 with flash_size keep, then exact original application-length readback SHA-256",
+    "restore_all_three_boards": true,
+    "run_restore_on_pass_failure_or_interruption": true,
+    "targets": {
+      "A": {
+        "image_bytes": 284304,
+        "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+        "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+        "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+        "specimen": "rx-rawburst-0.1.3"
+      },
+      "B": {
+        "image_bytes": 289728,
+        "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+        "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+        "receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+        "receipt_sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0",
+        "specimen": "tx-fixed-2412-0.1.18"
+      },
+      "C": {
+        "image_bytes": 284288,
+        "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+        "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+        "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+        "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+        "specimen": "rx-rawburst-460800-0.1.5"
+      }
+    }
+  },
+  "result": "NOT-RUN",
+  "schedule": [
+    {
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "receiver_alias": "C",
+      "sequence": 1
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 2
+    },
+    {
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 3,
+      "receiver_alias": "A",
+      "sequence": 3
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 4
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "receiver_alias": "A",
+      "sequence": 5
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 6
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 7
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "C",
+      "sequence": 8
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 3,
+      "receiver_alias": "C",
+      "sequence": 9
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 10
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "receiver_alias": "A",
+      "sequence": 11
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 6,
+      "receiver_alias": "A",
+      "sequence": 12
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "C",
+      "sequence": 13
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 14
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "receiver_alias": "A",
+      "sequence": 15
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 4,
+      "receiver_alias": "A",
+      "sequence": 16
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 5,
+      "receiver_alias": "C",
+      "sequence": 17
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 18
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 19
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 20
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "receiver_alias": "C",
+      "sequence": 21
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 22
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "receiver_alias": "C",
+      "sequence": 23
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "A",
+      "sequence": 24
+    }
+  ],
+  "schedule_seed": 1013669533,
+  "schema": "sdr8266-raw32-q-transfer-plan/1",
+  "scientific_question": "Does the fixed TX021 full-record q=0.16 threshold transfer to sparse 32x64 BANK32 captures and classify each bounded-active whole bank above all source-off and ARM-only controls, independently on receivers A and C?",
+  "scope": {
+    "ambient_rf_measured": false,
+    "hardware": "ESP8266 Boards A/B/C only",
+    "other_endpoints_operated": [],
+    "receiver_boards": [
+      "A",
+      "C"
+    ],
+    "source_board": "B",
+    "transmission": "explicit, operator-gated fixed 2.412 GHz profile only; no startup TX"
+  },
+  "stop_criteria": [
+    "any A/B/C USB fingerprint resolves to zero or multiple current ports, differs from its frozen identity, or maps to a changed endpoint",
+    "any original application image readback or preflash radio-off/profile check fails",
+    "any target image write/readback hash differs from its frozen build artifact",
+    "any receiver bank identity, profile, lease, row-count/status, CRC/hash, prefill, guard, outside-memory, timing, or radio-off integrity check fails",
+    "any required TX ARM gate-off readback, START ACK/order limit, complete eight-edge trace, pattern-complete stop, or final radio-off check fails",
+    "any restore readback or fresh all-board postflight fails",
+    "no retry, replacement capture, threshold adjustment, row-level thresholding, or cross-receiver pooling"
+  ]
+}
