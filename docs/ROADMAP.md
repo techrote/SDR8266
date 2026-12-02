@@ -14,11 +14,18 @@ the [method note](../research/raw32-gain-step-method-20261202.md).
 
 The target and independent host workflow are implemented locally. The image
 build and static map pass, but target runtime, profile smoke, physical plan and
-capture are NOT-RUN. Physical P1/P2 geometry is still needed before plan
-freeze. The 12:39:37 UTC status/off snapshot
-[reidentified A/B/C](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json);
-after exact-head hosted CI, refresh that preflight within 30 minutes of plan
-freeze. No S3 or Pico endpoint is in this batch.
+capture are NOT-RUN. Measured fixed-layout geometry is still needed before
+plan freeze. The preregistration now requires the structured
+`sdr8266-raw32-fixed-layout/1` record through `--layout-json`; the exact record
+is stored in the immutable plan and revalidated by the runner and independent
+verifier. The 12:39:37 UTC status/off snapshot
+[reidentified A/B/C](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json)
+is retained as the earlier reconnect check. A newer 14:31:54 UTC
+[identity-bound A/B/C status/off preflight](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1431Z/collection.json)
+matches all three expected firmware profiles and verifies every radio off,
+with no failures or interruptions. This newer receipt is not a frozen-plan
+preflight: after geometry is measured, refresh it if it will be older than
+30 minutes at eventual plan freeze. No S3 or Pico endpoint is in this batch.
 
 An early implementation on pushed commit 15d5773 changed the frozen
 long-code runtime source closure and failed existing source-hash and
@@ -30,6 +37,44 @@ implementation commit `d767328` and evidence commit `d67f3dc` pass the
 candidate build, map gate, full 1,399-test local suite, and all eight exact-head
 push/PR workflows (16 jobs); see the
 [qualification record](../docs/EVIDENCE.md#bank32-gain-step-candidate--target-build--physical-not-run--2026-12-02).
+
+**Current continuation update — exact head `2c42461`:** commit `d0cd338`
+enforces the measured layout schema, and commit `f3482aa` extends the
+hash-pinned SDK call-argument audit. The audit maps a conditional static path
+to 20 `ram_rfcal_rxiq` calls and up to 40 slot-18 callback calls if the runtime
+entry gate passes. Runtime values, gate state, and ordinary-startup reachability
+remain INCONCLUSIVE; firmware invocation is PROHIBITED and RAWBURST provenance
+is NOT-ESTABLISHED. The local full suite passes 1,408 tests, including 50
+gain-step and 9 ABI-audit tests. All seven triggered exact-head workflows pass:
+[push broad](https://github.com/techrote/SDR8266/actions/runs/46901769092),
+[PR broad](https://github.com/techrote/SDR8266/actions/runs/46901785695),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46901769040),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46901785452),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46901769156),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46901785652), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46901785853).
+No board was flashed, captured, or transmitted in this continuation. See the
+[active handover](../research/active-continuation-20261130.md), [method](../research/raw32-gain-step-method-20261202.md),
+and [SDK audit receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json).
+
+The map/freezer mismatch is corrected: the actual target-layout receipt calls
+its ELF digest `elf_sha256`, while the build receipt calls the same digest
+`target_elf_sha256`. The freezer, physical runner, and independent verifier
+normalize either field, reject malformed or conflicting values, and require a
+passing map schema/claim/geometry contract bound to the exact target ELF. A
+committed-receipt regression exercises the freezer end-to-end.
+
+A geometry-free source-off selector smoke is implemented in
+[`run_raw32_gain_step_selector_smoke.py`](../tools/run_raw32_gain_step_selector_smoke.py).
+It flashes only Board A after exact 0.1.3 app-image readback, checks profiles
+0/1/2 while B remains status-checked TX 0.1.18, performs no RX capture or TX
+ARM/START, and attempts exact A restoration after every target-flash attempt.
+The tested restore-only path can recover A when only A is connected and
+reports missing B/C off checks as failure; a failed checkpoint write does not
+prevent the restore attempt. The 18 focused map/smoke tests pass. Physical
+selector execution remains NOT-RUN until exact-head hosted CI and a new live
+A/B/C preflight. The 36-bank gain comparison still needs measured layout before
+plan freeze.
 
 ## BANK32 A/C long-code source-attribution pilot — **SCIENCE FAIL / restored** — 2026-12-02
 

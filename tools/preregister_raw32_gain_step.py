@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import re
 import secrets
 import subprocess
 import sys
@@ -35,6 +36,7 @@ ACTIVE_DURATION_MS = 3_100
 COMMAND_GATE_ON_CAP_MS = ACTIVE_EVENTS * ACTIVE_DURATION_MS
 MAX_PREFLIGHT_AGE_S = 30 * 60
 OPERATOR_CONFIRMATION = "RUN-BOUNDED-2412-GAIN-STEP"
+_SHA256_RE = re.compile(r"[0-9A-Fa-f]{64}\Z")
 
 # Add the target builder's exact files when its path is finalized. This closure
 # already binds the full host contract and its independent endpoint scorer.
@@ -83,6 +85,42 @@ def _relative(path: Path) -> str:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def _map_elf_sha256(receipt: dict[str, Any]) -> str:
+    """Return the map's ELF digest across the two established receipt schemas.
+
+    Static-map receipts use ``elf_sha256``; some target build receipts use
+    ``target_elf_sha256``. If both names occur, require them to agree so an
+    ambiguous map cannot qualify a different ELF.
+    """
+    values = [receipt[key] for key in ("elf_sha256", "target_elf_sha256")
+              if key in receipt]
+    if not values or any(not isinstance(value, str) or
+                         _SHA256_RE.fullmatch(value) is None for value in values):
+        raise ValueError("gain-step map receipt must contain a valid ELF SHA-256")
+    normalized = {value.upper() for value in values}
+    if len(normalized) != 1:
+        raise ValueError("gain-step map receipt contains conflicting ELF SHA-256 values")
+    return normalized.pop()
+
+
+def _validate_map_elf_binding(receipt: dict[str, Any], target_elf_sha256: Any) -> None:
+    if (not isinstance(target_elf_sha256, str) or
+            _SHA256_RE.fullmatch(target_elf_sha256) is None or
+            _map_elf_sha256(receipt) != target_elf_sha256.upper()):
+        raise ValueError("candidate static map receipt does not qualify the exact built ELF")
+
+
+def _validate_target_map_receipt(receipt: dict[str, Any],
+                                 target_elf_sha256: Any) -> None:
+    geometry = receipt.get("geometry_validation")
+    if (receipt.get("schema") != "sdr8266-rawburst-bank-runtime-map/1" or
+            receipt.get("claim_class") != "TARGET-LAYOUT" or
+            receipt.get("result") != "PASS" or not isinstance(geometry, dict) or
+            geometry.get("result") != "PASS"):
+        raise ValueError("candidate static map receipt is not a passing target-layout qualification")
+    _validate_map_elf_binding(receipt, target_elf_sha256)
 
 
 def _source_sha256(path: Path) -> str:
@@ -382,9 +420,8 @@ def freeze(output_path: Path, preflight_collection_path: Path,
             _sha256(expected_map_path) != map_sha_value:
         raise ValueError("candidate target map receipt is missing or differs from build receipt")
     map_receipt = _read_json(expected_map_path, "gain-step target map receipt")
-    if (map_receipt.get("result") != "PASS" or
-            map_receipt.get("target_elf_sha256") != candidate_receipt.get("target_elf_sha256")):
-        raise ValueError("candidate static map receipt does not qualify the exact built ELF")
+    _validate_target_map_receipt(map_receipt,
+                                 candidate_receipt.get("target_elf_sha256"))
 
     # The runtime's version, build flags and board configuration are checked
     # again by the live runner against this receipt; the host freezes its hash.

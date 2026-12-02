@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 14:20 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 15:09 UTC
 
 ## ACTIVE — isolated BANK32 gain-step experiment — target build PASS / physical NOT-RUN
 
@@ -59,29 +59,59 @@ Commit [69302a8](https://github.com/techrote/SDR8266/commit/69302a80e0fa932f5881
 
 Commit `f3482aa` adds a fixture-backed register/stack argument-flow audit against the pinned ESP8266 `libphy.a`. The static call path resolves to 20 conditional `ram_rfcal_rxiq` calls and up to 40 slot-18 callback calls if its runtime entry gate passes; the previous eight-call estimate is superseded. Runtime values, dynamic gates, and ordinary startup reachability remain INCONCLUSIVE. The callback must not be invoked from application firmware, and this does not establish that it supplies RAWBURST samples. See [the updated audit note](ram-rxiq-get-mis-audit.md) and [machine receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json). The local full suite passes 1,408 tests, including 50 gain-step and 9 ABI-audit tests. The exact-head hosted workflow set for this continuation record is a required preflight gate.
 
-**Hardware:** the 12:39:37 UTC status/off preflight
-[`collection.json`](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json)
+**Hardware:** the 14:31:54 UTC status/off preflight
+[`collection.json`](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1431Z/collection.json)
 reidentified A/COM21 as RAWBURST 0.1.3, B/COM24 as stopped TX 0.1.18, and
-C/COM12 as RAWBURST 0.1.5, all centered/radio-off. It did not capture, flash,
-or transmit. It is a device-state snapshot, not a valid preflight for a later
-plan; refresh it after exact-head hosted CI for the final docs/evidence head.
-COM28 was unmatched/unopened.
+C/COM12 as RAWBURST 0.1.5. All three expected profiles and safe-off checks
+passed. It did not capture, flash, or transmit; Board B's bounded safe-off
+returned `TX_STOPPED` with no prior active source. This is a status snapshot,
+not yet a frozen-plan preflight: retain it only if geometry is supplied and
+plan freeze occurs within 30 minutes; otherwise collect a new one. The earlier
+12:39:37 UTC receipt remains preserved. COM28 was unmatched/unopened.
 COM16/COM27 and all other S3 endpoints remain outside scope and unopened. The
 Pico/ESP8285 is unused and its USB cable is available.
 
-**Next executable actions:** wait for the measured fixed-layout record from the
-operator. It must identify Board B and Board A antenna reference points,
-distance and measurement method, bearing convention, shared height datum,
-both board orientations, both cable routes, nearby conductors (or explicit
-none-observed), and placement/fixation procedure. Save it as the schema
-`sdr8266-raw32-fixed-layout/1` JSON input; do not infer values from the earlier
-pilot. Then collect a new identity-bound A/B/C radio-off preflight after exact-
-head CI and within 30 minutes of plan freeze, preregister in an empty directory
-with `--layout-json`, and run once with the explicit operator token. The
-one-shot runner first flashes Board A, checks all three gain-profile readbacks
-with Board B source-off, then performs the 36 captures; it restores exact A/B
-application images and verifies all A/B/C radio-off even on failure. Board C
-remains untouched.
+**Implementation correction:** the real passing map receipt uses
+`elf_sha256`, while its passing target-build receipt uses `target_elf_sha256`;
+the freezer and independent verifier previously compared only the latter map
+key and rejected this exact valid pair. Both now accept the two supported
+aliases only when each present value is valid 64-hex SHA-256 and aliases agree.
+They also require the target-layout schema, claim class, map PASS, nested
+geometry PASS, and exact ELF digest. The physical runner rechecks the contract
+before flashing. A regression calls the freezer against the actual committed
+build/map receipts and rejects mismatched, missing, malformed, conflicting,
+null, or nonpassing map metadata.
+
+The geometry-free selector smoke is implemented in
+[`run_raw32_gain_step_selector_smoke.py`](../tools/run_raw32_gain_step_selector_smoke.py).
+It binds a fresh (<=30 minute) A/B/C identity/status-off preflight, checks
+Board A's exact RAWBURST 0.1.3 app image before any write, flashes only A,
+reads back profiles 0/1/2, keeps Board B at stopped TX 0.1.18 with status-only
+checks during the selector sequence, and restores exact A 0.1.3 after every
+target-flash attempt. It performs no receiver capture and issues no TX ARM or
+START. Restoration permits A-only recovery, records missing B/C off checks as
+failed, and continues restore when the pre-restore smoke receipt write fails.
+The focused suite covers those recovery paths and pre/post off gates. The
+physical smoke is **NOT-RUN** pending exact-head hosted CI and a new live
+preflight; no candidate image has been flashed. This exact worktree passes 13
+selector-smoke tests, 5 map-binding tests, the 1,433-test full unittest suite,
+Python `compileall`, and `git diff --check`. No board was operated in this
+software batch.
+
+**Next executable actions:** commit and qualify the map-binding and selector-
+smoke batch. Then reidentify A/B/C, collect a new identity-bound radio-off
+preflight, and run the smoke once into an empty evidence directory with its
+explicit operator token. Verify both receipts, exact A 0.1.3 image readback,
+and all-board source/receiver off state. The 14:31:54 UTC snapshot is retained
+as history and will be stale after CI. After that smoke, do not freeze the
+36-bank experiment until the operator supplies the measured fixed layout:
+Board B and A antenna reference points, distance and measurement method,
+bearing convention, shared height datum, both board orientations, both cable
+routes, nearby conductors (or explicit none-observed), and placement/fixation
+procedure. Save it as `sdr8266-raw32-fixed-layout/1`; do not infer values from
+the earlier pilot. Collect another identity-bound preflight within 30 minutes
+of freezing that measured-layout plan. The one-shot runner then flashes and
+restores A/B only, leaves C unflashed, and stops on the first failed gate.
 
 Earlier dated sections below are retained as detailed history; the prior A/C
 position crossover candidate is not the active next experiment.

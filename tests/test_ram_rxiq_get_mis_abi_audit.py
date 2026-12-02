@@ -59,6 +59,33 @@ class RamRxiqGetMisAbiAuditTests(unittest.TestCase):
         self.assertEqual(trace["exact_runtime_argument_values"], "INCONCLUSIVE")
         self.assertEqual(trace["entry_gate_values"], "INCONCLUSIVE")
         self.assertEqual(trace["firmware_call_recommendation"], "PROHIBITED")
+        init_trace = trace["ordinary_init_entry_trace"]
+        self.assertEqual(
+            init_trace["chip_v6_initialize_bb_to_phy_bb_rx_cfg"][
+                "reachability_within_chip_v6_initialize_bb"],
+            "PASS")
+        helper_gate = init_trace["phy_bb_rx_cfg_to_set_rx_gain_testchip_50"]
+        self.assertEqual(helper_gate["register_arguments"]["a2"], "1 (literal)")
+        self.assertEqual(helper_gate["helper_a2_nonzero_gate"], "PASS")
+        self.assertEqual(helper_gate["helper_config_bit16_clear_gate"], "INCONCLUSIVE")
+        entry_args = init_trace["set_rx_gain_testchip_50_entry_arguments"]
+        self.assertEqual(entry_args["entry_a2_saved_to"],
+                         "[callee a1+32] at +0x6d7")
+        self.assertEqual(entry_args["entry_a3_saved_to"],
+                         "[callee a1+28] at +0x6d9")
+        self.assertEqual(entry_args["a2_nonzero_gate"],
+                         "PASS; phy_bb_rx_cfg supplies literal a2=1")
+        self.assertEqual(entry_args["config_bit16_clear_gates"],
+                         "INCONCLUSIVE; chip6_sleep_params first-word value is runtime state")
+        counter = trace["outer_loop_counter_trace"]
+        self.assertEqual(counter["local_counter_initial_value"], 0)
+        self.assertEqual(counter["limit_when_setter_passes_a2_zero"], 5)
+        self.assertEqual(counter["local_counter_slot"],
+                         "callee a1+76 == callee entry SP-4")
+        self.assertEqual(counter["caller_stack_argument_7_slot"],
+                         "callee a1+80 == callee entry SP+0 == caller pre-call a1+0")
+        self.assertTrue(counter["slots_are_distinct"])
+        self.assertEqual(counter["result"], "PASS")
         self.assertEqual(
             trace["set_rx_gain_testchip_50_to_set_rx_gain_cal_iq"][
                 "register_arguments"]["a2"], "0 (literal)")
@@ -86,6 +113,73 @@ class RamRxiqGetMisAbiAuditTests(unittest.TestCase):
         changed = self.fixture["disassembly"].replace(
             "8a3: bbsi a9, 16, 8bf", "8a3: bbsi a9, 16, 8c0")
         with self.assertRaisesRegex(audit.AuditError, "config bit-16 skip gate"):
+            self.evaluate(disassembly=changed)
+
+    def test_changed_or_missing_local_outer_counter_store_fails_closed(self) -> None:
+        mutations = (
+            self.fixture["disassembly"].replace(
+                "1ce: s32i a12, a1, 76\n", ""),
+            self.fixture["disassembly"].replace(
+                "1ce: s32i a12, a1, 76", "1ce: s32i a11, a1, 76"),
+            self.fixture["disassembly"].replace(
+                "1ce: s32i a12, a1, 76", "1ce: s32i a12, a1, 72"),
+        )
+        for changed in mutations:
+            with self.subTest(mutation=changed != self.fixture["disassembly"]):
+                with self.assertRaisesRegex(
+                    audit.AuditError, "local counter initialization and limit"
+                ):
+                    self.evaluate(disassembly=changed)
+
+    def test_missing_intervening_outer_counter_instruction_fails_closed(self) -> None:
+        changed = self.fixture["disassembly"].replace(
+            "429: l32i.n a6, a13, 4\n", "")
+        with self.assertRaisesRegex(audit.AuditError,
+                                    "outer counter increment, store"):
+            self.evaluate(disassembly=changed)
+
+    def test_changed_or_missing_outer_counter_write_fails_closed(self) -> None:
+        mutations = (
+            self.fixture["disassembly"].replace(
+                "430: s32i a3, a1, 76\n", ""),
+            self.fixture["disassembly"].replace(
+                "430: s32i a3, a1, 76", "430: s32i a4, a1, 76"),
+            self.fixture["disassembly"].replace(
+                "430: s32i a3, a1, 76", "430: s32i a3, a1, 72"),
+        )
+        for index, changed in enumerate(mutations):
+            with self.subTest(mutation=index):
+                with self.assertRaisesRegex(
+                    audit.AuditError, "outer counter increment, store"
+                ):
+                    self.evaluate(disassembly=changed)
+
+    def test_changed_helper_saved_a2_source_fails_closed(self) -> None:
+        changed = self.fixture["disassembly"].replace(
+            "6d7: s32i.n a2, a1, 32", "6d7: s32i.n a3, a1, 32")
+        with self.assertRaisesRegex(audit.AuditError,
+                                    "helper argument saves and early config-bit-16 gate"):
+            self.evaluate(disassembly=changed)
+
+    def test_changed_ordinary_init_a2_gate_input_fails_closed(self) -> None:
+        changed = self.fixture["disassembly"].replace(
+            "2a18: movi.n a2, 1", "2a18: movi.n a2, 0")
+        with self.assertRaisesRegex(audit.AuditError,
+                                    "nonzero a2 and BSS config pointer"):
+            self.evaluate(disassembly=changed)
+
+    def test_changed_config_pointer_relocation_fails_closed(self) -> None:
+        changed = self.fixture["relocations"].replace(
+            "00002694 R_XTENSA_32 .bss", "00002694 R_XTENSA_32 .data")
+        with self.assertRaisesRegex(audit.AuditError,
+                                    "config pointer literal is not relocated to BSS"):
+            self.evaluate(relocations=changed)
+
+    def test_changed_baseband_init_branch_that_skips_rx_config_fails_closed(self) -> None:
+        changed = self.fixture["disassembly"].replace(
+            "3038: beqz.n a9, 3042", "3038: beqz.n a9, 3045")
+        with self.assertRaisesRegex(audit.AuditError,
+                                    "both baseband-init channel branches converge"):
             self.evaluate(disassembly=changed)
 
     def test_changed_archive_symbol_layout_fails_closed(self) -> None:

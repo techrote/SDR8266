@@ -230,6 +230,40 @@ def evaluate_disassembly(
                   "calibration four-iteration loop exit")
     _need_pattern(cal_body, r"j\s+30b",
                   "calibration loop back-edge")
+    # The five outer iterations are proven by the function's own local-frame
+    # initialization, not by its incoming seventh stack argument. Let S be
+    # the callee entry SP (the caller's SP just before call0). The 80-byte
+    # frame makes local a1+76 == S-4; CALL0's first stack argument at S+0 is
+    # therefore callee a1+80. GCC 10.3 Xtensa source defines this layout.
+    _need_pattern(cal_body, r"16c:.*addi\s+a1,\s*a1,\s*-80",
+                  "calibration 80-byte local frame allocation")
+    _need_pattern(
+        cal_body,
+        r"1c6:.*movi\.n\s+a0,\s*1"
+        r"[\s\S]{0,100}?1c8:.*movi\.n\s+a15,\s*5"
+        r"[\s\S]{0,100}?1ca:.*movi\.n\s+a12,\s*0"
+        r"\n\s*1cc:.*l32i\.n\s+a2,\s*a1,\s*52"
+        r"\n\s*1ce:.*s32i\s+a12,\s*a1,\s*76"
+        r"\n\s*1d1:.*movnez\s+a15,\s*a0,\s*a2"
+        r"\n\s*1d4:.*s32i\.n\s+a15,\s*a1,\s*48"
+        r"\n\s*1d6:.*l32i\.n\s+a4,\s*a1,\s*48"
+        r"\n\s*1d8:.*l32i\s+a3,\s*a1,\s*76"
+        r"\n\s*1db:.*blt\s+a3,\s*a4,\s*1e1",
+        "ordered five-iteration local counter initialization and limit",
+    )
+    _need_pattern(
+        cal_body,
+        r"426:[^\n]*l32i[ \t]+a3,[ \t]*a1,[ \t]*76"
+        r"\n[ \t]*429:[^\n]*l32i(?:\.n)?[ \t]+a6,[ \t]*a13,[ \t]*4"
+        r"\n[ \t]*42b:[^\n]*addi\.n[ \t]+a4,[ \t]*a3,[ \t]*1"
+        r"\n[ \t]*42d:[^\n]*extui[ \t]+a3,[ \t]*a4,[ \t]*0,[ \t]*8"
+        r"\n[ \t]*430:[^\n]*s32i[ \t]+a3,[ \t]*a1,[ \t]*76"
+        r"\n[ \t]*433:[^\n]*slli[ \t]+a6,[ \t]*a6,[ \t]*2"
+        r"\n[ \t]*436:[^\n]*or[ \t]+a5,[ \t]*a5,[ \t]*a6"
+        r"\n[ \t]*439:[^\n]*s32i\.n[ \t]+a5,[ \t]*a13,[ \t]*4"
+        r"\n[ \t]*43b:[^\n]*j[ \t]+1d6",
+        "ordered outer counter increment, store, and loop back-edge",
+    )
 
     # Preserve the argument flow at each indirect boundary.  These checks are
     # intentionally structural: the callee inputs depend on RF calibration
@@ -390,11 +424,59 @@ def evaluate_disassembly(
           "PHY RX configuration lacks its RX-gain calibration call")
     _need_pattern(bb_cfg_body, r"call0\s+2a3c",
                   "baseband configuration calls the gated RX-gain helper")
+    _need_pattern(
+        bb_cfg_body,
+        r"2a18:.*movi\.n\s+a2,\s*1"
+        r"\n\s*2a1a:.*l32r\s+a3,\s*2694"
+        r"[\s\S]{0,1500}?2a3a:.*call0\s+2a3c",
+        "ordered baseband RX-gain call with nonzero a2 and BSS config pointer",
+    )
+    # The helper's frame saves its incoming a2/a3 before the later entry gates.
+    # At the callsite, phy_bb_rx_cfg sets a2=1 and loads a3 from the BSS pointer
+    # literal; the prologue stores those values at [a1+32] and [a1+28].
+    # set_rx_gain_testchip_50 then reloads the pointer for the config-bit tests
+    # and reloads its saved a2 as the nonzero-gate input.
+    _need_pattern(
+        gain_body,
+        r"6d2:[^\n]*addi[ \t]+a1,[ \t]*a1,[ \t]*-96"
+        r"[\s\S]{0,100}?6d7:[^\n]*s32i\.n[ \t]+a2,[ \t]*a1,[ \t]*32"
+        r"\n[ \t]*6d9:[^\n]*s32i\.n[ \t]+a3,[ \t]*a1,[ \t]*28"
+        r"[\s\S]{0,2000}?6f8:[^\n]*l32i\.n[ \t]+a10,[ \t]*a3,[ \t]*0"
+        r"\n[ \t]*6fa:[^\n]*s32i\.n[ \t]+a3,[ \t]*a1,[ \t]*28"
+        r"\n[ \t]*6fc:[^\n]*extui[ \t]+a10,[ \t]*a10,[ \t]*16,[ \t]*1"
+        r"\n[ \t]*6ff:[^\n]*bnez[ \t]+a10,[ \t]*922",
+        "ordered helper argument saves and early config-bit-16 gate",
+    )
+    _need_pattern(
+        gain_body,
+        r"89d:[^\n]*l32i\.n[ \t]+a9,[ \t]*a1,[ \t]*28"
+        r"\n[ \t]*89f:[^\n]*l32i\.n[ \t]+a9,[ \t]*a9,[ \t]*0"
+        r"\n[ \t]*8a1:[^\n]*l32i\.n[ \t]+a10,[ \t]*a1,[ \t]*32"
+        r"\n[ \t]*8a3:[^\n]*bbsi[ \t]+a9,[ \t]*16,[ \t]*8bf"
+        r"[\s\S]{0,100}?8a6:[^\n]*beqz\.n[ \t]+a10,[ \t]*8bf",
+        "ordered late config-bit-16 and saved-a2 entry gates",
+    )
+    _need(_find_relocation(relocations, "phy_chip_v6.o", 0x2694, ".bss") is not None,
+          "RX-gain config pointer literal is not relocated to BSS")
+    _need_pattern(disassembly_text, r"(?m)^\s*2694:\s*10\s+00\s+00\s+00",
+                  "RX-gain config pointer BSS offset literal")
+    _need_pattern(symbol_text,
+                  r"00000010\s+g\s+O\s+\.bss\s+00000094\s+chip6_sleep_params",
+                  "RX-gain config pointer BSS symbol")
     _need(_find_relocation(relocations, "phy_chip_v6.o", 0x3042,
                            "phy_bb_rx_cfg") is not None,
           "baseband initialization lacks its baseband configuration call")
-    _need_pattern(bb_init_body, r"call0\s+3044",
-                  "baseband initialization calls RX configuration")
+    _need_pattern(
+        bb_init_body,
+        r"3035:.*l8ui\s+a9,\s*a12,\s*0"
+        r"\n\s*3038:.*beqz\.n\s+a9,\s*3042"
+        r"[\s\S]{0,500}?303f:.*callx0\s+a0"
+        r"[\s\S]{0,100}?3042:.*call0\s+3044",
+        "both baseband-init channel branches converge on RX configuration",
+    )
+    _need(_find_relocation(relocations, "phy_chip_v6.o", 0x3038,
+                           ".irom0.text+0x00003042") is not None,
+          "baseband-init conditional branch no longer targets the RX-config call")
 
     direct_call = re.search(r"\bram_rxiq_get_mis\s*\(", rx_source_text)
     _need(direct_call is None,
@@ -458,10 +540,52 @@ def evaluate_disassembly(
             "entry_gate_values": "INCONCLUSIVE",
             "firmware_call_recommendation": "PROHIBITED",
             "dynamic_entry_gates": [
-                "set_rx_gain_testchip_50 calls set_rx_gain_cal_iq only when bit 16 of the word at its a3 input is clear and its a2 input is nonzero",
-                "the exact runtime values of that config word and a2 input are not recoverable from this archive alone",
+                "phy_bb_rx_cfg calls set_rx_gain_testchip_50 with a2=1, so the helper a2-nonzero gate is statically satisfied on this call path",
+                "the helper a3 pointer targets chip6_sleep_params at .bss+0x10; its runtime first-word bit 16 is not established by the static archive",
                 "ordinary startup reachability remains conditional on the SDK RF-calibration branch"
             ],
+            "ordinary_init_entry_trace": {
+                "chip_v6_initialize_bb_to_phy_bb_rx_cfg": {
+                    "call_site": "phy_chip_v6.o+0x3042",
+                    "branch_convergence": "PASS; both outcomes of the preceding channel check reach the phy_bb_rx_cfg call",
+                    "reachability_within_chip_v6_initialize_bb": "PASS"
+                },
+                "phy_bb_rx_cfg_to_set_rx_gain_testchip_50": {
+                    "call_site": "phy_chip_v6.o+0x2a3a",
+                    "register_arguments": {
+                        "a2": "1 (literal)",
+                        "a3": "pointer to chip6_sleep_params at .bss+0x10"
+                    },
+                    "helper_a2_nonzero_gate": "PASS",
+                    "config_word_first_word_bit16": "INCONCLUSIVE",
+                    "helper_config_bit16_clear_gate": "INCONCLUSIVE",
+                    "combined_helper_entry_gate": "INCONCLUSIVE"
+                },
+                "set_rx_gain_testchip_50_entry_arguments": {
+                    "function_frame_bytes": 96,
+                    "entry_a2_saved_to": "[callee a1+32] at +0x6d7",
+                    "entry_a3_saved_to": "[callee a1+28] at +0x6d9",
+                    "entry_a2_reload_for_nonzero_gate": "[callee a1+32] to a10 at +0x8a1",
+                    "entry_a3_reload_for_config_gate": "[callee a1+28] to a9 at +0x89d",
+                    "config_bit16_checks": [
+                        "extract and branch-to-skip at +0x6fc/+0x6ff",
+                        "bit-test and branch-to-skip at +0x8a3"
+                    ],
+                    "a2_nonzero_gate": "PASS; phy_bb_rx_cfg supplies literal a2=1",
+                    "config_bit16_clear_gates": "INCONCLUSIVE; chip6_sleep_params first-word value is runtime state"
+                }
+            },
+            "outer_loop_counter_trace": {
+                "function_frame_bytes": 80,
+                "local_counter_slot": "callee a1+76 == callee entry SP-4",
+                "caller_stack_argument_7_slot": "callee a1+80 == callee entry SP+0 == caller pre-call a1+0",
+                "slots_are_distinct": True,
+                "local_counter_initial_value": 0,
+                "local_counter_initialization": "a12=0 stored to [a1+76] at set_rx_gain_cal_iq+0x1ce before the first load at +0x1d8",
+                "limit_when_setter_passes_a2_zero": 5,
+                "iterations_if_entry_gate_passes": outer_iterations,
+                "result": "PASS"
+            },
             "set_rx_gain_testchip_50_to_set_rx_gain_cal_iq": {
                 "call_site": "phy_chip_v6.o+0x8bc",
                 "register_arguments": {
@@ -523,7 +647,8 @@ def evaluate_disassembly(
                 "calls_if_static_loop_and_dynamic_entry_conditions_hold": predicted_callback_calls
             },
             "unresolved": [
-                "runtime values of the RX calibration inputs and config gate",
+                "runtime value of chip6_sleep_params[0] and whether its bit 16 is clear at phy_bb_rx_cfg entry",
+                "runtime values of the remaining RX calibration inputs",
                 "runtime calibration table outputs feeding callback a3/a4/a5/a6",
                 "semantic types, units and valid ranges of the callback inputs",
                 "whether ordinary startup takes this conditional SDK path",
@@ -616,7 +741,7 @@ def audit_archive(archive: Path, objdump: Path, *, rx_source: Path | None = None
                 rf_cal_use_flash = int(match.group(1))
 
     return {
-        "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/2",
+        "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/3",
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "result": "INCONCLUSIVE",
         "historical_20261201_static_audit_result": (
@@ -647,10 +772,14 @@ def audit_archive(archive: Path, objdump: Path, *, rx_source: Path | None = None
         "callback_invoked": False,
         "interpretation": (
             "The exact archive passes static symbol, table, call-chain, register/stack "
-            "source-mapping and loop-shape checks. Exact runtime argument values and "
-            "the dynamic gates remain INCONCLUSIVE. Do not call the callback from "
-            "application firmware. This audit does not establish that the callback "
-            "ran during RAWBURST capture or supplies RAWBURST data."
+            "source-mapping and loop-shape checks. It proves that chip_v6_initialize_bb "
+            "reaches phy_bb_rx_cfg on both local branch outcomes, that this call passes "
+            "a2=1 to set_rx_gain_testchip_50, and that set_rx_gain_cal_iq initializes "
+            "its five-iteration counter locally. The config word at chip6_sleep_params "
+            ".bss+0x10 and its bit-16 gate remain INCONCLUSIVE, as do broader startup "
+            "reachability and runtime calibration values. Do not call the callback from "
+            "application firmware. This audit does not establish that the callback ran "
+            "during RAWBURST capture or supplies RAWBURST data."
         ),
     }
 

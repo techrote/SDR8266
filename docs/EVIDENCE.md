@@ -41,6 +41,71 @@ the pinned source and isolates the gain target. The candidate build/map, 50
 focused gain-step tests, and full 1,399-test local suite pass. All eight exact
 push/PR workflows (16 jobs) pass on evidence commit `d67f3dc`: [push broad](https://github.com/techrote/SDR8266/actions/runs/46893241140), [PR broad](https://github.com/techrote/SDR8266/actions/runs/46893254843), [push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46893240671), [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46893254979), [push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46893241143), [PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46893254787), [push BANK32](https://github.com/techrote/SDR8266/actions/runs/46893241471), and [PR BANK32](https://github.com/techrote/SDR8266/actions/runs/46893254882). The initial failing CI result remains part of the history and is not reported as passing.
 
+**Continuation update — 2026-12-02, exact head `2c42461`:** commit
+[`d0cd338`](https://github.com/techrote/SDR8266/commit/d0cd338a0409392668ee1d443d59a8c4452e6e65)
+upgrades the preregistration to schema /2 and requires a structured
+`--layout-json` record using schema `sdr8266-raw32-fixed-layout/1`. The record
+binds Board B and A antenna reference points, measured distance and method,
+bearing convention, shared height datum, each board's orientation, both cable
+routes, nearby-conductor inventory, and placement/fixation procedure. It is
+stored unchanged in the frozen plan and validated by both runner and
+independent verifier. The measured geometry has not yet been supplied, so no
+plan is frozen.
+
+Commit
+[`f3482aa`](https://github.com/techrote/SDR8266/commit/f3482aa)
+extends the fixture-backed static audit of the pinned ESP8266 PHY archive.
+The static loop/call path conditionally maps to 20 `ram_rfcal_rxiq` calls and
+up to 40 slot-18 callback calls if the dynamic entry gate passes. The earlier
+eight-call estimate is superseded. The result remains **INCONCLUSIVE** about
+runtime argument values, gate state, and ordinary-startup reachability;
+firmware invocation is **PROHIBITED**, and RAWBURST sample provenance is
+**NOT-ESTABLISHED**. The audit receipt is
+[`rx-iq-get-mis-abi-audit-20261201.json`](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json),
+with interpretation in the [audit note](../research/ram-rxiq-get-mis-audit.md).
+
+Local verification on the code at `2c42461` passes **1,408 tests**, including
+50 focused gain-step tests and 9 ABI-audit tests. All seven triggered
+exact-head workflows pass: [push broad](https://github.com/techrote/SDR8266/actions/runs/46901769092),
+[PR broad](https://github.com/techrote/SDR8266/actions/runs/46901785695),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46901769040),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46901785452),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46901769156),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46901785652), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46901785853).
+The earlier 12:39:37 UTC A/B/C receipt is retained as history. The newer
+14:31:54 UTC [identity-bound status/off preflight](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1431Z/collection.json)
+matches A/COM21 RAWBURST 0.1.3, B/COM24 TX 0.1.18, and C/COM12 RAWBURST
+0.1.5; all expected preflight profiles pass, all radios are verified off, and
+the receipt records no failures or interruptions. Its scope is status/off only:
+no capture, flash, or TX occurred. It is not a frozen-plan preflight; after
+geometry is measured, refresh it if older than 30 minutes at eventual plan
+freeze. See the [active continuation](../research/active-continuation-20261130.md)
+for the next executable step.
+
+The exact candidate map receipt is a `sdr8266-rawburst-bank-runtime-map/1`
+target-layout receipt with `elf_sha256`; the paired gain build receipt records
+the same ELF as `target_elf_sha256`. The freezer and independent verifier now
+normalize the two field names, require valid non-conflicting hashes and a
+passing schema/claim/geometry contract, and bind the map to the exact built
+ELF. The runner rechecks the contract before a physical flash. An end-to-end
+freezer regression uses the committed candidate image/build/map receipts.
+
+The [selector smoke runner](../tools/run_raw32_gain_step_selector_smoke.py)
+and [13 focused tests](../tests/test_raw32_gain_step_selector_smoke.py) add a
+geometry-free, no-capture/no-TX Board A firmware readback check. It verifies the
+original A 0.1.3 application image, flashes only A, reads back gain profiles
+0/1/2 while checking B's existing TX 0.1.18 source-off status, then restores
+exact A 0.1.3 and verifies A/B/C source/receiver off. Tests cover partial-flash
+restoration, A-only recovery, failed receipt checkpoints, restore readback,
+pre-flash off rejection, and final-off failure. The [five map-binding tests](../tests/test_raw32_gain_step_map_elf_binding.py)
+exercise the actual receipt pair plus malformed and adversarial cases. The
+physical smoke is **NOT-RUN** pending exact-head hosted qualification and a
+fresh live preflight; the 36-bank campaign still requires measured layout.
+The current worktree passes all 13 selector-smoke tests, all 5 map-binding
+tests, the 1,433-test local unittest suite, Python `compileall`, and
+`git diff --check`; no hardware was used for these checks.
+
 ## BANK32 long-code A/C attribution pilot — **scientific FAIL / restored** — 2026-12-02
 
 The one-shot frozen 24-bank run passed acquisition integrity, source-event

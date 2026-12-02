@@ -119,3 +119,63 @@ symbol, call-chain, argument-source and loop checks passing. Do not call the
 callback from application firmware. This result does not show that ordinary
 startup ran the callback, that any previous RAWBURST capture exercised it, or
 that it supplies RAWBURST sample data. No hardware was used for this follow-up.
+
+## Initialization gate and counter confirmation — 2026-12-02
+
+The updated exact-archive audit follows the caller values into
+`set_rx_gain_testchip_50` and resolves the counter initialization. It checks
+`NONOSDK22x_190703/libphy.a` at SHA-256
+`6320879d112258c817c0e9825b9c19a15b8f4711448feb89b4d8fd29e48780e5`. The
+machine receipt remains **INCONCLUSIVE** overall because the BSS configuration
+word and broader ordinary-startup reachability are not known at runtime.
+
+Within `chip_v6_initialize_bb`, the channel check at `+0x3038` branches directly
+to `phy_bb_rx_cfg` at `+0x3042` when zero; when nonzero, the intervening
+`chip_v6_set_chan` call falls through to that same call. This proves local
+branch convergence inside the function. It does not prove that the function is
+called on every ordinary boot.
+
+At `phy_bb_rx_cfg+0x3a0` (`+0x2a3a`), the caller sets `a2=1` at `+0x2a18` and
+loads `a3` from a literal at `+0x2a1a`. The literal at `+0x2694` relocates to
+`.bss+0x10`, the start of `chip6_sleep_params`. In the helper,
+`set_rx_gain_testchip_50` saves incoming `a2` to `[a1+32]` and `a3` to
+`[a1+28]`; it later reloads them for the nonzero-`a2` gate and configuration
+bit checks. The passed `a2=1` resolves the nonzero gate to **PASS** on this
+static call path. The configuration pointer's first word is runtime BSS state:
+the helper checks bit 16 in both its early skip branch (`+0x6fc/+0x6ff`) and its
+later entry gate (`+0x8a3`). Whether bit 16 is clear at these checks is
+**INCONCLUSIVE**. The combined gate therefore remains **INCONCLUSIVE**.
+
+The five-iteration loop count is supported by local initialization, not by an
+unknown incoming stack value. `set_rx_gain_cal_iq` allocates an 80-byte frame
+at `+0x16c`, writes literal zero from `a12` to `[a1+76]` at `+0x1ce`, then
+first reloads that slot at `+0x1d8`. The setter supplies `a2=0` at `+0x8a8`,
+so the callee's `movnez` leaves its default limit of five. The loop increments
+and stores the local counter at `+0x426..+0x430`, then returns to its condition
+at `+0x43b`.
+
+The caller also writes its outgoing seventh argument to `[caller a1+0]` at
+`+0x8ba` before the `call0` at `+0x8bc`. Here caller `a1` is the caller's
+current stack pointer at the call site. The local RX toolchain reports GCC
+10.3.0. Its Xtensa target uses `a2` through `a7` for six argument words;
+`FIRST_PARM_OFFSET` is zero, and the backend places argument words beyond six
+on the stack. The callsites here use `call0`, for which the target's
+non-windowed `WINDOW_SIZE` is zero. GCC maps the incoming argument pointer to
+the caller's pre-call stack pointer plus the callee's frame size. Therefore,
+if S is the callee entry SP (equal to caller pre-call `a1`), the caller's
+stack argument at S+0 appears at callee `[a1+80]` after the 80-byte frame. The
+initialized counter at callee `[a1+76]` is S-4, so the slots are distinct.
+This is corroborated by the observed caller store, callee frame allocation,
+and local counter store in the exact archive. See the GCC 10.3
+[Xtensa argument-pointer definition](https://github.com/gcc-mirror/gcc/blob/releases/gcc-10.3.0/gcc/config/xtensa/xtensa.h#L183-L189),
+[target and stack argument layout](https://github.com/gcc-mirror/gcc/blob/releases/gcc-10.3.0/gcc/config/xtensa/xtensa.h#L390-L432),
+[argument mapping](https://github.com/gcc-mirror/gcc/blob/releases/gcc-10.3.0/gcc/config/xtensa/xtensa.c#L1996-L2044),
+and [incoming argument-pointer elimination](https://github.com/gcc-mirror/gcc/blob/releases/gcc-10.3.0/gcc/config/xtensa/xtensa.c#L2572-L2592).
+
+Conditional on the helper gates passing and the shown static loops running,
+the resulting schedule is five outer iterations, four `ram_rfcal_rxiq` calls
+per iteration, one slot-67 call per RF-calibration invocation, and two slot-18
+calls per cover-wrapper invocation: 20 RF-calibration calls and 40 callback
+calls. This is still a static conditional count, not observed execution or an
+RF sample-rate calibration. The callback remains prohibited from direct
+firmware invocation, and no hardware was used for this follow-up.

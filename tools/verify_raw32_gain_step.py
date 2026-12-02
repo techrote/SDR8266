@@ -31,6 +31,7 @@ CAPTURE_BYTES = 32 * 64 * 4
 METADATA_BYTES = 32 * 20
 ACTIVE_EVENTS = prereg.ACTIVE_EVENTS
 _HEX = re.compile(r"[0-9A-Fa-f]{8}\Z")
+_SHA256 = re.compile(r"[0-9A-Fa-f]{64}\Z")
 REFERENCE_CODE_BITS = "1000110111010100001001011001111"
 REFERENCE_CORRELATION_THRESHOLD = 0.80
 REFERENCE_SCORE_STATISTIC = "absolute Pearson correlation of row q against centered fixed OOK code"
@@ -60,6 +61,36 @@ def _sha256_bytes(data: bytes) -> str:
 
 def _sha256(path: Path) -> str:
     return _sha256_bytes(path.read_bytes())
+
+
+def _map_elf_sha256(receipt: dict[str, Any]) -> str:
+    """Independently read either supported static-map ELF hash field."""
+    values = [receipt[key] for key in ("elf_sha256", "target_elf_sha256")
+              if key in receipt]
+    _need(bool(values) and all(isinstance(value, str) and _SHA256.fullmatch(value)
+                               for value in values),
+          "gain target map receipt must contain a valid ELF SHA-256")
+    normalized = {value.upper() for value in values}
+    _need(len(normalized) == 1,
+          "gain target map receipt contains conflicting ELF SHA-256 values")
+    return normalized.pop()
+
+
+def _verify_map_elf_binding(map_receipt: dict[str, Any], target_elf_sha256: Any) -> None:
+    _need(isinstance(target_elf_sha256, str) and _SHA256.fullmatch(target_elf_sha256) is not None
+          and _map_elf_sha256(map_receipt) == target_elf_sha256.upper(),
+          "gain target map receipt does not qualify the exact image ELF")
+
+
+def _verify_target_map_receipt(map_receipt: dict[str, Any],
+                              target_elf_sha256: Any) -> None:
+    geometry = map_receipt.get("geometry_validation")
+    _need(map_receipt.get("schema") == "sdr8266-rawburst-bank-runtime-map/1" and
+          map_receipt.get("claim_class") == "TARGET-LAYOUT" and
+          map_receipt.get("result") == "PASS" and isinstance(geometry, dict) and
+          geometry.get("result") == "PASS",
+          "gain target map receipt is not a passing target-layout qualification")
+    _verify_map_elf_binding(map_receipt, target_elf_sha256)
 
 
 def _reference_payload_metrics(payload: bytes) -> dict[str, Any]:
@@ -423,9 +454,8 @@ def _verify_artifact(entry: dict[str, Any], label: str) -> None:
         _need(map_path.is_file() and _sha256(map_path) == entry.get("map_receipt_sha256"),
               "gain target map receipt hash differs from plan")
         map_receipt = _read_json(map_path, "gain target map receipt")
-        _need(map_receipt.get("result") == "PASS" and
-              map_receipt.get("target_elf_sha256") == receipt.get("target_elf_sha256"),
-              "gain target map receipt does not qualify the exact image ELF")
+        _verify_target_map_receipt(map_receipt,
+                                   receipt.get("target_elf_sha256"))
 
 
 def _verify_fixed_layout_record(record: Any) -> None:

@@ -119,6 +119,12 @@ def _verify_artifact_entry(entry: Any, label: str) -> None:
         map_path = _repo_path(entry.get("map_receipt_file", ""), "receiver target map receipt")
         if not map_path.is_file() or _sha256(map_path) != entry.get("map_receipt_sha256"):
             raise ValueError("frozen gain-step map receipt is missing or changed")
+        map_receipt = _read_json(map_path, "receiver target map receipt")
+        try:
+            prereg._validate_target_map_receipt(
+                map_receipt, value.get("target_elf_sha256"))
+        except ValueError as exc:
+            raise ValueError(f"frozen gain-step map receipt no longer qualifies target ELF: {exc}") from exc
 
 
 def _validate_plan_layout(plan: dict[str, Any]) -> dict[str, Any]:
