@@ -1,0 +1,6 @@
+set(deps esp_timer heap)
+if(LAB_PROFILE MATCHES "^spectrum")
+  list(APPEND deps esp-dsp)
+endif()
+idf_component_register(SRCS "app.c" "../pipeline.c" INCLUDE_DIRS ".." REQUIRES ${deps})
+target_compile_definitions(${COMPONENT_LIB} PRIVATE LAB_MODE=${profile_index} LAB_PROFILE="${LAB_PROFILE}")

@@ -1,0 +1,70 @@
+name: S3 sustained synthetic pipeline
+on:
+  pull_request:
+    paths:
+      - 'specimens/s3-sustained-pipeline/**'
+      - 'tools/s3_sustained_*.py'
+      - 'tests/test_s3_sustained_pipeline.py'
+      - '.github/workflows/s3-sustained-pipeline.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline accounting and evaluator
+        run: python -m unittest tests.test_s3_sustained_pipeline -v
+      - name: Native C numerical oracle and ownership test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-sustained-pipeline/pipeline.c specimens/s3-sustained-pipeline/native_test.c -lm -o /tmp/s3-test
+          /tmp/s3-test
+      - run: python tools/s3_sustained_model.py --output model.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: model.json
+          if-no-files-found: error
+  target:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [reference, timed, batch, spectrum128, spectrum512, decim, trigger, stats]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Fetch exact toolchain and component revisions
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-idf.git /tmp/idf
+          git -C /tmp/idf checkout --detach b774170ff46c393eeb5e495ea37936038d3f4f4f
+          git -C /tmp/idf submodule update --init --recursive
+          git clone --filter=blob:none --no-checkout https://github.com/espressif/esp-dsp.git /tmp/esp-dsp
+          git -C /tmp/esp-dsp checkout --detach a53a0756833c045311ea1d79a2badf495cdfde4c
+          /tmp/idf/install.sh esp32s3
+      - name: Build only and create source/image receipt
+        env:
+          IDF_COMPONENT_MANAGER: '0'
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          . /tmp/idf/export.sh
+          idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build -D IDF_TARGET=esp32s3 -D SDKCONFIG=/tmp/s3-build/sdkconfig -D LAB_PROFILE="$PROFILE" -D ESP_DSP_DIR=/tmp/esp-dsp build
+          idf.py -C specimens/s3-sustained-pipeline -B /tmp/s3-build size
+          python specimens/s3-sustained-pipeline/receipt.py "$PROFILE" /tmp/s3-build /tmp/idf /tmp/esp-dsp /tmp/receipt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s3-synthetic-${{ matrix.profile }}-${{ github.event.pull_request.head.sha }}
+          path: /tmp/receipt
+          if-no-files-found: error
+          retention-days: 30
