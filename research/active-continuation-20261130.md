@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 15:09 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 15:26 UTC
 
-## ACTIVE — isolated BANK32 gain-step experiment — target build PASS / physical NOT-RUN
+## ACTIVE — isolated BANK32 gain-step experiment — selector smoke PASS / 36-bank capture NOT-RUN
 
 The current question is whether readback-verified receiver PBUS profiles 0, 1,
 and 2 change observed RAW32 lane-code support beyond the signed-9 interval
@@ -21,7 +21,9 @@ ARM-only, and bounded-active. Each cell has four banks. The source is Board B
 at its fixed 2.412 GHz long-code profile; receiver Board A stays at channel 1,
 80 MHz, 115200 baud, and a fixed physical location. Board C is status-only and
 never flashed. The maximum is 12 active starts × 3.1 s = 37.2 s commanded
-duration. The plan is not frozen and no candidate image has been flashed.
+duration. The plan is not frozen and no capture has been made. The candidate
+image was flashed to Board A only for a geometry-free source-off selector
+smoke and was restored by exact application-image readback.
 
 The fixed endpoint discriminator counts either 10-bit lane when bit 9 differs
 from bit 8 on rows 0–30 (3,968 lane codes per bank); row 31 is excluded. A
@@ -40,9 +42,30 @@ for explicit `INIT` profile selection. It is isolated from the historical
 BANK32-0.1.2 source.
 The local image is 292,224 bytes, SHA-256
 `34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6`; target
-execution and physical selector smoke are NOT-RUN. Build and map receipts are
-in [evidence/build](../evidence/build/); the reproducible build is bound to
-implementation commit `d767328`.
+build and map gates pass. The reproducible build is bound to implementation
+commit `d767328`.
+
+**Completed selector smoke — PASS / restored.** After exact-head CI passed on
+`e6f35425bf49c53f31b9a214774b796a6720bb89`, fresh preflight at 15:18:30 UTC
+reidentified A/COM21 as RAWBURST 0.1.3, B/COM24 as stopped TX 0.1.18, and
+C/COM12 as RAWBURST 0.1.5; all three were centered/stopped and radio-off.
+COM28 was unmatched and not opened. The runner verified A's initial
+284,304-byte 0.1.3 application readback, flashed only A with the exact
+292,224-byte candidate, and passed INIT/INFO readback for profiles 0/1/2.
+The fixed PBUS fields were `gain_pbus_b2_a1=454` and
+`gain_pbus_b3_a1=0`; `gain_pbus_b3_a2` was 6/14/22; the layout readback stayed
+`50462976`. Each profile ended OFF. There was no capture, TX ARM/START, or RF
+stimulus. The runner restored exact A 0.1.3 and final OFF checks passed on
+A/B/C. This establishes selector/runtime readbacks only; it does not show that
+sample codes change or measure RF output. The [batch manifest](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/batch-manifest.json),
+[raw smoke receipt](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/selector-smoke.json),
+[restoration receipt](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/restoration.json),
+and [fresh preflight](../evidence/physical/raw32-gain-step-selector-smoke-20261202/preflight-20261202T151820Z/collection.json)
+record the run.
+
+The current local tree passes all 1,433 unittest tests, Python `compileall`,
+`git diff --check`, and the eight-input receipt/build hash cross-check. The 13
+focused selector recovery tests also pass.
 
 **Implementation correction:** pushed commit `15d5773` placed the new build
 environment and gain code in the frozen historical long-code runtime. Exact
@@ -59,12 +82,30 @@ Commit [69302a8](https://github.com/techrote/SDR8266/commit/69302a80e0fa932f5881
 
 Commit `f3482aa` adds a fixture-backed register/stack argument-flow audit against the pinned ESP8266 `libphy.a`. The static call path resolves to 20 conditional `ram_rfcal_rxiq` calls and up to 40 slot-18 callback calls if its runtime entry gate passes; the previous eight-call estimate is superseded. Runtime values, dynamic gates, and ordinary startup reachability remain INCONCLUSIVE. The callback must not be invoked from application firmware, and this does not establish that it supplies RAWBURST samples. See [the updated audit note](ram-rxiq-get-mis-audit.md) and [machine receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json). The local full suite passes 1,408 tests, including 50 gain-step and 9 ABI-audit tests. The exact-head hosted workflow set for this continuation record is a required preflight gate.
 
-**Hardware:** the 14:31:54 UTC status/off preflight
+**Current hardware state:** the smoke's 15:18:30 UTC preflight
+and post-restoration receipts positively identify A/COM21 on RAWBURST 0.1.3,
+B/COM24 on TX 0.1.18, and C/COM12 on RAWBURST 0.1.5, with all three radios
+off. A's exact restore image was read back after the smoke. COM28 was
+unmatched/unopened. S3 endpoints were not opened. The Pico/ESP8285 was not
+used; its USB cable is free.
+
+**Separate offline PHY finding:** a pinned archive trace found only bit-18 and
+bit-27 direct first-word mutations of `chip6_sleep_params`; both preserve the
+RX-gain gate's bit 16. BSS is cleared before the conditional startup path into
+PHY registration, so bit 16 is statically predicted clear if that post-clear
+path reaches RX setup and no ROM/non-archive code changes it. Runtime path
+reachability and RAWBURST provenance remain inconclusive. The
+[dated audit note](ram-rxiq-get-mis-audit.md#bss-config-bit-16-writer-and-startup-trace--2026-12-02)
+and [machine summary](../evidence/offline/rx-iq-config-bit16-static-trace-20261202.json)
+preserve this separately from the selector smoke.
+
+The earlier 14:31:54 UTC status/off preflight
 [`collection.json`](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1431Z/collection.json)
 reidentified A/COM21 as RAWBURST 0.1.3, B/COM24 as stopped TX 0.1.18, and
 C/COM12 as RAWBURST 0.1.5. All three expected profiles and safe-off checks
-passed. It did not capture, flash, or transmit; Board B's bounded safe-off
-returned `TX_STOPPED` with no prior active source. This is a status snapshot,
+passed at that earlier checkpoint. It did not capture, flash, or transmit;
+Board B's bounded safe-off returned `TX_STOPPED` with no prior active source.
+This is a status snapshot,
 not yet a frozen-plan preflight: retain it only if geometry is supplied and
 plan freeze occurs within 30 minutes; otherwise collect a new one. The earlier
 12:39:37 UTC receipt remains preserved. COM28 was unmatched/unopened.
@@ -91,20 +132,15 @@ checks during the selector sequence, and restores exact A 0.1.3 after every
 target-flash attempt. It performs no receiver capture and issues no TX ARM or
 START. Restoration permits A-only recovery, records missing B/C off checks as
 failed, and continues restore when the pre-restore smoke receipt write fails.
-The focused suite covers those recovery paths and pre/post off gates. The
-physical smoke is **NOT-RUN** pending exact-head hosted CI and a new live
-preflight; no candidate image has been flashed. This exact worktree passes 13
-selector-smoke tests, 5 map-binding tests, the 1,433-test full unittest suite,
-Python `compileall`, and `git diff --check`. No board was operated in this
-software batch.
+The focused suite covers those recovery paths and pre/post off gates. At
+historical head `2c42461`, the physical smoke was **NOT-RUN** pending exact-head
+hosted CI and a fresh preflight. It is now complete and recorded above. The
+then-current worktree passed 13 selector-smoke tests, 5 map-binding tests, the
+1,433-test unittest suite, Python `compileall`, and `git diff --check`; those
+software checks did not operate hardware.
 
-**Next executable actions:** commit and qualify the map-binding and selector-
-smoke batch. Then reidentify A/B/C, collect a new identity-bound radio-off
-preflight, and run the smoke once into an empty evidence directory with its
-explicit operator token. Verify both receipts, exact A 0.1.3 image readback,
-and all-board source/receiver off state. The 14:31:54 UTC snapshot is retained
-as history and will be stale after CI. After that smoke, do not freeze the
-36-bank experiment until the operator supplies the measured fixed layout:
+**Next executable action:** do not freeze the 36-bank comparison until the
+operator supplies the measured fixed layout:
 Board B and A antenna reference points, distance and measurement method,
 bearing convention, shared height datum, both board orientations, both cable
 routes, nearby conductors (or explicit none-observed), and placement/fixation

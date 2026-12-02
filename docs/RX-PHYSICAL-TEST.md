@@ -1782,12 +1782,35 @@ headroom, or RF level and does not alter the fixed-score **FAIL**. See the
 [word-representation audit](../research/raw32-word-representation-audit-20261202.md)
 for source boundaries and a bounded gain-step discriminator.
 
-## BANK32 relative gain-step candidate — target build PASS / physical NOT-RUN — 2026-12-02
+## BANK32 gain-step selector smoke — PASS / restored — 2026-12-02
+
+The source-off `BANK32-GAIN-0.1.0` selector smoke ran after exact-head CI and a
+fresh identity-bound A/B/C preflight. A was positively identified as RAWBURST
+0.1.3 on COM21, B as stopped TX 0.1.18 on COM24, and C as RAWBURST 0.1.5 on
+COM12. A's initial application readback matched the exact 0.1.3 restore image.
+Only A was flashed. Explicit INIT and final INFO readbacks passed for profiles
+0, 1 and 2: `gain_pbus_b2_a1=454`, `gain_pbus_b3_a1=0`, and
+`gain_pbus_b3_a2=6/14/22`; `gain_layout=50462976` was constant. Receiver OFF
+was acknowledged after each profile.
+
+The run started no capture, issued no TX ARM/START, and applied no RF stimulus.
+Board A was restored and its exact 0.1.3 application image was read back;
+final software-reported source/receiver OFF checks passed on A/B/C. The
+[preflight](../evidence/physical/raw32-gain-step-selector-smoke-20261202/preflight-20261202T151820Z/collection.json),
+[smoke receipt](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/selector-smoke.json),
+[restoration receipt](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/restoration.json),
+and [hash manifest](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/batch-manifest.json)
+preserve the batch. This PASS demonstrates firmware selector and PBUS/layout
+readback only; it does not demonstrate a change in sample codes, calibrated
+gain, or independently measured RF output.
+
+## BANK32 relative gain-step candidate — target build PASS / 36-bank physical NOT-RUN — 2026-12-02
 
 The isolated BANK32-GAIN-0.1.0 target adds explicit readback-verified receiver
 profiles 0, 1 and 2 while keeping the default profile fixed at 0 and startup
 radio-off. The 292,224-byte image and linked SRAM map pass their local build
-gates; the target has not been flashed or runtime-qualified.
+gates; its source-off profile selector runtime smoke is recorded above. The
+36-bank capture comparison has not run.
 
 The proposed physical screen uses Board A as the fixed receiver and Board B as
 the bounded source, with four randomized blocks of the 3 × (source-off,

@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## ACTIVE candidate — BANK32 relative gain-step — target build PASS / physical NOT-RUN — 2026-12-02
+## ACTIVE candidate — BANK32 relative gain-step — selector smoke PASS / 36-bank capture NOT-RUN — 2026-12-02
 
 The next ESP8266 discriminator is a 36-bank randomized Board A receiver
 comparison across readback-verified PBUS profiles 0, 1 and 2, with Board B
@@ -12,13 +12,20 @@ source conditions. The exact method, separate fixed source-association gate,
 global control rule, source cap, restoration and calibration limits are in
 the [method note](../research/raw32-gain-step-method-20261202.md).
 
-The target and independent host workflow are implemented locally. The image
-build and static map pass, but target runtime, profile smoke, physical plan and
-capture are NOT-RUN. Measured fixed-layout geometry is still needed before
-plan freeze. The preregistration now requires the structured
+The target image and static map pass, and the geometry-free source-off selector
+smoke has passed: only Board A was flashed, profiles 0/1/2 passed reported
+PBUS/layout readbacks, exact A 0.1.3 restoration passed, and all three boards
+ended radio-off. No samples were captured and no TX command or RF stimulus was
+used. The 36-bank physical plan and capture remain NOT-RUN. Measured
+fixed-layout geometry is still needed before plan freeze. The preregistration
+now requires the structured
 `sdr8266-raw32-fixed-layout/1` record through `--layout-json`; the exact record
 is stored in the immutable plan and revalidated by the runner and independent
-verifier. The 12:39:37 UTC status/off snapshot
+verifier. The completed smoke's [preflight](../evidence/physical/raw32-gain-step-selector-smoke-20261202/preflight-20261202T151820Z/collection.json),
+[run receipt](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/selector-smoke.json),
+[restoration](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/restoration.json),
+and [hash manifest](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/batch-manifest.json)
+are retained together. The 12:39:37 UTC status/off snapshot
 [reidentified A/B/C](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json)
 is retained as the earlier reconnect check. A newer 14:31:54 UTC
 [identity-bound A/B/C status/off preflight](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1431Z/collection.json)

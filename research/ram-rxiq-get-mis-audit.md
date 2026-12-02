@@ -179,3 +179,43 @@ calls per cover-wrapper invocation: 20 RF-calibration calls and 40 callback
 calls. This is still a static conditional count, not observed execution or an
 RF sample-rate calibration. The callback remains prohibited from direct
 firmware invocation, and no hardware was used for this follow-up.
+
+## BSS config bit-16 writer and startup trace — 2026-12-02
+
+A later object-relocation pass refined the earlier statement that the
+`chip6_sleep_params` bit-16 state was wholly unknown. The exact pinned
+`NONOSDK22x_190703/libphy.a` archive SHA-256 is still
+`6320879d112258c817c0e9825b9c19a15b8f4711448feb89b4d8fd29e48780e5`;
+`phy_chip_v6.o` has SHA-256
+`6c30e830837b39ae0e874c562cbcef1c8ba2a2b9c7fb0794525e1f690c7b8d66`.
+The `chip6_sleep_params` object is `.bss+0x10`, size `0x94`.
+
+Among all direct first-word stores found in the pinned archive:
+
+- `phy_chip_v6.o::tx_cap_init` loads word 0 at `+0xe78`, ORs `0x00040000`
+  (bit 18) at `+0xe7a`, then stores at `+0xe7d`; it preserves bit 16.
+- `phy_sleep.o::pm_wakeup_init` ORs `0x08000000` (bit 27) into word 0 at
+  `+0xcf1..+0xcf8`, calls `register_chipv6_phy`, then clears bit 27 with mask
+  `0xf7ffffff` at `+0xd0b..+0xd10`; both stores preserve bit 16.
+- The earlier apparent low-word writer was misattributed. In
+  `phy_chip_v6_ana.o::chip_v6_set_chan_offset`, literal relocations at `+0xf58`
+  and `+0xf5c` resolve to `chip6_phy_init_ctrl` and `phy_freq_offset`; its
+  `s16i` stores target `phy_freq_offset`, not `chip6_sleep_params`.
+
+In `libmain.a::app_main.o`, the BSS-zeroing loop at `.irom0.text+0xfc8..+0xfdb`
+precedes a conditional startup path through local entry `+0xa8` to
+`register_chipv6_phy` at `+0xb1`; another branch at `+0xc45` can bypass that
+path. On the branch that reaches RX setup after BSS clearing, the archive's
+known first-word stores leave bit 16 clear. `phy_bb_rx_cfg` passes `a2=1` and
+the pointer to `chip6_sleep_params` into `set_rx_gain_testchip_50`; under those
+conditions the static entry-gate inputs predict bit 16 clear and the nonzero
+selector satisfied. The machine summary is
+[`rx-iq-config-bit16-static-trace-20261202.json`](../evidence/offline/rx-iq-config-bit16-static-trace-20261202.json).
+
+This is a pinned-archive **static prediction**, conditional on the BSS-cleared
+startup branch being reached and on no ROM or non-archive code mutating the
+word. It is not a runtime observation, does not prove that a prior RAWBURST
+capture exercised the calibration path, and does not establish sample
+provenance. The overall runtime disposition remains **INCONCLUSIVE**. Do not
+invoke the callback directly; no firmware, RF, or hardware operation was part
+of this audit.

@@ -1,0 +1,85 @@
+{
+  "schema": "sdr8266-phy-rx-gain-config-bit16-static-audit/1",
+  "date_utc": "2026-12-02",
+  "claim_class": "PINNED-ARCHIVE-STATIC",
+  "result": "PASS",
+  "runtime_disposition": "INCONCLUSIVE",
+  "hardware_used": false,
+  "firmware_invoked": false,
+  "audit_scope": "Pinned NONOSDK22x_190703 PHY archive members and local app_main startup disassembly; direct config-word writer/relocation trace only.",
+  "archive": {
+    "core_version": "3.1.2",
+    "sdk_variant": "NONOSDK22x_190703",
+    "path": "framework-arduinoespressif8266/tools/sdk/lib/NONOSDK22x_190703/libphy.a",
+    "sha256": "6320879D112258C817C0E9825B9C19A15B8F4711448FEB89B4D8FD29E48780E5",
+    "object": "phy_chip_v6.o",
+    "object_sha256": "6C30E830837B39AE0E874C562CBCEF1C8BA2A2B9C7FB0794525E1F690C7B8D66"
+  },
+  "configuration_object": {
+    "symbol": "chip6_sleep_params",
+    "section_offset": "0x10",
+    "section": ".bss",
+    "size_bytes": 148,
+    "gate_bit": 16,
+    "gate_checks": [
+      "phy_chip_v6.o:set_rx_gain_testchip_50+0x6fc/+0x6ff",
+      "phy_chip_v6.o:set_rx_gain_testchip_50+0x8a3"
+    ]
+  },
+  "direct_first_word_writers_found": [
+    {
+      "symbol": "phy_chip_v6.o:tx_cap_init",
+      "load_offset": "0xe78",
+      "or_instruction_offset": "0xe7a",
+      "or_mask": "0x00040000",
+      "store_offset": "0xe7d",
+      "changed_bit": 18,
+      "preserves_bit_16": true
+    },
+    {
+      "symbol": "phy_sleep.o:pm_wakeup_init",
+      "set_load_offset": "0xcf1",
+      "set_or_mask": "0x08000000",
+      "set_store_offset": "0xcf8",
+      "register_phy_call_offsets": ["0xcfa", "0xcfd"],
+      "clear_load_offset": "0xd0b",
+      "clear_and_mask": "0xf7ffffff",
+      "clear_store_offset": "0xd10",
+      "changed_bit": 27,
+      "preserves_bit_16": true
+    }
+  ],
+  "corrected_relocation_attribution": {
+    "symbol": "phy_chip_v6_ana.o:chip_v6_set_chan_offset",
+    "relocations": {
+      "0xf58": "chip6_phy_init_ctrl",
+      "0xf5c": "phy_freq_offset"
+    },
+    "s16i_targets": "phy_freq_offset",
+    "writes_chip6_sleep_params": false
+  },
+  "startup_trace": {
+    "object": "libmain.a:app_main.o",
+    "bss_zero_loop_offsets": ["0xfc8", "0xfdb"],
+    "conditional_register_chipv6_phy_path": {
+      "local_entry": "0xa8",
+      "call_offset": "0xb1"
+    },
+    "branch_that_can_bypass_path": "0xc45",
+    "claim": "BSS is zeroed before the conditional path reaching PHY registration."
+  },
+  "receive_gain_call": {
+    "caller": "phy_chip_v6.o:phy_bb_rx_cfg",
+    "selector_a2_value": 1,
+    "config_pointer": "chip6_sleep_params",
+    "call_offset": "0x2a3a",
+    "static_prediction": "On the post-BSS-clear branch reaching RX setup, known archive first-word writers preserve bit 16, so it remains clear at the helper unless ROM or non-archive code changes it. The nonzero selector condition is satisfied by a2=1."
+  },
+  "limitations": [
+    "The startup branch is conditional; archive analysis does not prove it was taken on an ordinary boot.",
+    "The prediction assumes no ROM or non-archive mutation of chip6_sleep_params before the helper.",
+    "No runtime config-word observation was made.",
+    "This does not prove a past RAWBURST capture exercised the calibration path or establish RAWBURST sample provenance.",
+    "Do not invoke the callback directly with guessed arguments."
+  ]
+}

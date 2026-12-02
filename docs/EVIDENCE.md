@@ -10,7 +10,67 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
-## BANK32 gain-step candidate — TARGET-BUILD / physical NOT-RUN — 2026-12-02
+## BANK32 gain selector smoke — PASS / restored; 36-bank capture NOT-RUN — 2026-12-02
+
+After exact-head hosted qualification passed on `e6f3542`, a fresh
+identity-bound status/off preflight at 15:18:30 UTC positively matched Board A
+to RAWBURST 0.1.3, Board B to stopped TX 0.1.18, and Board C to RAWBURST 0.1.5.
+All three were centered/stopped and verified radio-off. COM28 was an unmatched
+CH340 and was not opened. No S3 or Pico endpoint was used. The preflight is
+[here](../evidence/physical/raw32-gain-step-selector-smoke-20261202/preflight-20261202T151820Z/collection.json).
+
+The source-off firmware runtime smoke is **PASS** at repository head
+`e6f35425bf49c53f31b9a214774b796a6720bb89`. Board A's initial application
+readback matched the exact 284,304-byte RAWBURST 0.1.3 restore image
+(`9C34A60D…F8816FDE`). Only A was flashed with the 292,224-byte
+BANK32-GAIN-0.1.0 image (`34E9A48A…1741E24F6`). Explicit INIT profile 0, 1,
+and 2 each passed PBUS/layout readback verification. `gain_pbus_b2_a1=454`,
+`gain_pbus_b3_a1=0`, and `gain_layout=50462976` remained fixed; the reported
+`gain_pbus_b3_a2` values were 6, 14, and 22. Each profile ended with receiver
+OFF. Board B remained status-only TX 0.1.18; no capture, TX ARM/START, or RF
+stimulus occurred.
+
+The runner restored A and read back the exact 0.1.3 application image; final
+identity-bound source/receiver OFF checks passed on A/B/C. The result is
+limited to firmware profile selection and reported PBUS/layout values. It does
+not show that profiles change captured samples, establish ADC/sample
+provenance, calibrate gain, or measure RF output. The independent
+[batch manifest](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/batch-manifest.json)
+records hashes for the smoke, restoration, preflight, and build inputs; raw
+[smoke](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/selector-smoke.json)
+and [restoration](../evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/restoration.json)
+receipts are preserved alongside it. The 36-bank receiver/source comparison
+remains **NOT-RUN** until measured fixed-layout geometry is supplied.
+
+Post-smoke local verification passes all **1,433 unittest tests**, Python
+`compileall`, `git diff --check`, the focused 13-test selector suite, and an
+8-file receipt/build hash cross-check. Exact-head hosted qualification had
+already passed all eight push/PR workflows on `e6f3542`: [push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46911398799),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46911428102),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46911398969),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46911428180),
+[push long-code bank](https://github.com/techrote/SDR8266/actions/runs/46911398837),
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46911428145),
+[push broad qualification](https://github.com/techrote/SDR8266/actions/runs/46911398986),
+and [PR broad qualification](https://github.com/techrote/SDR8266/actions/runs/46911427993).
+
+## PHY RX gain config bit-16 gate — archive trace PASS / runtime INCONCLUSIVE — 2026-12-02
+
+A read-only relocation and call-order audit of the pinned ESP8266
+`NONOSDK22x_190703/libphy.a` refines the `chip6_sleep_params` bit-16 gate
+analysis. Its only direct first-word writers found set/clear bit 18 or bit 27;
+both preserve bit 16. An apparent channel-offset writer was corrected to a
+different relocated object, `phy_freq_offset`. `app_main.o` clears BSS before
+the conditional path into `register_chipv6_phy`; on that post-clear path, the
+static archive therefore predicts bit 16 remains clear at RX-gain setup,
+assuming no ROM/non-archive mutation. This is a conditional static prediction,
+not runtime evidence. Ordinary-startup reachability and RAWBURST sample
+provenance remain **INCONCLUSIVE / NOT-ESTABLISHED**, and the callback remains
+prohibited from direct firmware invocation. See the
+[audit note](../research/ram-rxiq-get-mis-audit.md#bss-config-bit-16-writer-and-startup-trace--2026-12-02)
+and [machine summary](../evidence/offline/rx-iq-config-bit16-static-trace-20261202.json).
+
+## BANK32 gain-step candidate — TARGET-BUILD history through 2c42461 — 2026-12-02
 
 The isolated BANK32-GAIN-0.1.0 receiver candidate is built and passes its
 symbol-level map gate. Source inspection shows radio-off startup, default
@@ -27,8 +87,10 @@ The fixed 36-bank plan, raw capture bridge, independent signed-9 endpoint
 analysis, fixed zero-lag source-association gate, restoration verifier, and
 current geometry gate are linked from the
 [method note](../research/raw32-gain-step-method-20261202.md) and
-[active continuation](../research/active-continuation-20261130.md). No target
-has been flashed and no source event occurred. The reconnect preflight is
+[active continuation](../research/active-continuation-20261130.md). At head
+`2c42461`, no target had been flashed and no source event had occurred; that
+status is superseded by the selector smoke recorded above. The earlier
+reconnect preflight is
 [here](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json);
 it is a status/off snapshot, not a plan preflight.
 
@@ -100,11 +162,12 @@ exact A 0.1.3 and verifies A/B/C source/receiver off. Tests cover partial-flash
 restoration, A-only recovery, failed receipt checkpoints, restore readback,
 pre-flash off rejection, and final-off failure. The [five map-binding tests](../tests/test_raw32_gain_step_map_elf_binding.py)
 exercise the actual receipt pair plus malformed and adversarial cases. The
-physical smoke is **NOT-RUN** pending exact-head hosted qualification and a
-fresh live preflight; the 36-bank campaign still requires measured layout.
-The current worktree passes all 13 selector-smoke tests, all 5 map-binding
-tests, the 1,433-test local unittest suite, Python `compileall`, and
-`git diff --check`; no hardware was used for these checks.
+At head `2c42461`, the physical selector smoke was **NOT-RUN** pending exact-
+head hosted qualification and a fresh live preflight. The current result is
+recorded above. The then-current worktree passed all 13 selector-smoke tests,
+all 5 map-binding tests, the 1,433-test local unittest suite, Python
+`compileall`, and `git diff --check`; those software checks did not operate
+hardware.
 
 ## BANK32 long-code A/C attribution pilot — **scientific FAIL / restored** — 2026-12-02
 
