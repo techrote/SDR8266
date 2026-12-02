@@ -1,8 +1,17 @@
-# Preserve exact capture and receipt bytes for evidence hashes.
-evidence/** -text
+# Keep source checkout bytes stable for build receipts and frozen plan hashes.
+*.py text eol=lf
+*.gitattributes text eol=lf
+specimens/rawburst019bankruntime/platformio.ini text eol=lf
+specimens/rawburst019bankruntime/src/main.cpp text eol=lf
+specimens/tx-burst-timing-0.1.24/platformio.ini text eol=lf
+specimens/tx-burst-timing-0.1.24/src/main.cpp text eol=lf
+
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/safe-rx-adaptation.patch whitespace=-blank-at-eol
 specimens/tx/platformio.ini text eol=lf
 specimens/tx/src/main.cpp text eol=lf
 specimens/rawburst019/platformio.ini text eol=lf
 specimens/rawburst019/src/main.cpp text eol=lf
+
+# Preserve exact capture and receipt bytes for evidence hashes.
+evidence/** -text

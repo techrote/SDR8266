@@ -1,4 +1,76 @@
-# Active continuation — SDR8266 — updated 2026-12-02 00:15 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 01:28 UTC
+
+## Current batch — sparse BANK32 q transfer — **IMPLEMENTED / PHYSICAL NOT-RUN**
+
+The question is whether the existing TX021 `q=0.16` classifier transfers from
+contiguous RAW32 records to sparse 32×64 BANK32 records. The fixed schedule is
+four randomized blocks × A/C receivers × source-off, ARM-only, bounded-active
+(24 banks). q is computed only over each full 2,048-word bank. Each receiver
+passes only if all four active banks are above 0.16 and all eight controls are
+at or below 0.16; results are not pooled.
+
+The method, immutable-plan builder, runner, and independent artifact analyzer
+are implemented in [`raw32_q_transfer.py`](../python/sdr8266/raw32_q_transfer.py),
+[`preregister_raw32_q_transfer.py`](../tools/preregister_raw32_q_transfer.py),
+[`run_raw32_q_transfer.py`](../tools/run_raw32_q_transfer.py), and
+[`analyze_raw32_q_transfer.py`](../tools/analyze_raw32_q_transfer.py). The plan
+binds the complete code/build dependency closure, the source and receiver build
+receipts, A/B/C identities and original restore images, schedule, controls,
+thresholds, output paths, and fresh preflight. It is exclusively created and
+made read-only.
+
+The runner uses `capture_raw32_bank_on_serial` with the reviewed TX 0.1.24 ARM,
+START and STOP protocol helpers; it omits the previous cross-device SYNC map.
+Source-off sends INFO only during normal execution, with no ARM/START. ARM-only
+requires ARM gate-off acknowledgment and ESTOP/readback, with no START. Each
+active start occurs at least 2 ms after host receipt of BANKSTART; the gate-on
+readback ACK must arrive within 15 ms. Accept only a complete eight-edge trace,
+≤2,000 µs reported lateness, pattern-complete stop, and final radio-off. Eight
+events bound commanded gate-on to 320 ms. Stop after the first failure; no
+replacements. Capture integrity, source lifecycle, q-transfer classification,
+restoration, and fresh postflight are reported as distinct gates. The control
+telemetry is firmware-side CPU/register readback, not RF-edge measurement.
+
+The analyzer independently checks the saved Board B profile, fixed ARM/STOP
+acknowledgments, timing-trace wire line, installed firmware readbacks and exact
+BANK32 0.1.1 receiver version. Frozen code pins use normalized UTF-8/LF hashes
+to survive Windows checkout conversion; image, plan, capture and receipt hashes
+remain exact-byte hashes. The two target build receipts retain their historical
+raw-worktree hashes, and source checks use their normalized fields.
+
+The separate row-spectrum analyzer is implemented in
+[`raw32_bank_spectrum.py`](../python/sdr8266/raw32_bank_spectrum.py) and
+[`analyze_raw32_bank_spectrum.py`](../tools/analyze_raw32_bank_spectrum.py). It
+validates each BANK32 and transforms all 32 rows independently, reporting DC,
+per-row spectra and average row power in cycles/sample. It does not concatenate
+the 3 ms-separated rows or apply a detector threshold. A direct-DFT reference
+fixture and tone, DC, variation and corruption cases pass.
+
+Focused tests pass **49/49**: q method 15, preregistration 9, runner 7,
+independent analyzer 11, build provenance 2 and row spectrum 5. The full suite
+passes **1,153 tests in 122.497 s**; compileall and CLI help checks pass. The q
+experiment remains **NOT-RUN** and no plan is frozen. The last verified A/B/C
+profile/off postflight was 00:15 UTC and has expired: A/COM21 RAWBURST 0.1.3,
+B/COM24 stopped TX 0.1.18, C/COM12 RAWBURST 0.1.5. After reconnection, PnP
+shows CH340 candidate ports COM21/24/12 and unassigned COM28; COM16/27 remain
+excluded. No firmware identity or radio state has been rechecked since the old
+postflight. No serial port has been opened in this continuation. Pico remains
+unused and its USB cable is free.
+
+Next: stage/review, commit/push, and wait for exact-head CI. Analyze the retained
+source-off BANK32 as a descriptive row-spectrum baseline. Then fingerprint-check
+A/B/C with a fresh status-only preflight, freeze a new read-only plan, qualify
+the exact plan head, and execute only while the preflight is at most 30 minutes
+old. Stop on first failure, make no replacements, restore exact original images
+and require fresh A/B/C radio-off postflight. If q transfers successfully, the
+next high-value question is whether sparse complex code follows a bounded
+source-offset change; preregister a ±12 translation screen only after saved-data
+and synthetic checks show the per-row tone fit is identifiable. It would remain
+a relative cycles/sample observation, not calibrated RF frequency or sample
+rate. A candidate balanced schedule is four blocks × A/C × source-off,
+offset-matched ARM-only and active at −12 and +12 (40 banks, 16 active starts,
+640 ms total commanded gate-on); its analysis must keep each 64-word row
+separate and freeze fit-quality and separation gates before acquisition.
 
 ## Completed batch — UART SYNC diagnostic — **PASS / restored** — 2026-12-02 00:05–00:15 UTC
 

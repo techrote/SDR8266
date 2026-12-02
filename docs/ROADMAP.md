@@ -2,6 +2,66 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## Current batch — sparse BANK32 q transfer and row spectrum — **IMPLEMENTED / PHYSICAL NOT-RUN** — 2026-12-02 01:28 UTC
+
+The next experiment asks whether the fixed TX021 `q=0.16` full-record
+classifier transfers from contiguous RAW32 captures to sparse 32×64 BANK32
+captures. Its fixed schedule is four randomized blocks × receivers A/C ×
+source-off, ARM-only, and bounded-active (24 banks). It applies q only to a
+complete 2,048-word bank and keeps the two receivers' results separate. Each
+receiver must have all four active banks above 0.16 and all eight controls at
+or below 0.16.
+
+The method, immutable-plan builder, hardware runner, independent artifact
+replay, and focused tests are implemented in
+[`raw32_q_transfer.py`](../python/sdr8266/raw32_q_transfer.py),
+[`preregister_raw32_q_transfer.py`](../tools/preregister_raw32_q_transfer.py),
+[`run_raw32_q_transfer.py`](../tools/run_raw32_q_transfer.py), and
+[`analyze_raw32_q_transfer.py`](../tools/analyze_raw32_q_transfer.py). The plan
+pins all transitive source/build dependencies, artifact identities, the fresh
+A/B/C identity-and-off receipts, schedule seed, fixed thresholds, and output
+paths. Its file is created exclusively and marked read-only. Source-off sends
+no ARM or START; ARM-only requires the gate-off acknowledgment and a safe stop;
+active START waits at least 2 ms after BANKSTART and requires the gate-readback
+ack within 15 ms, a complete eight-edge trace, and pattern-complete stop. The
+cap is eight starts / 320 ms aggregate commanded gate-on. No cross-device clock
+map is used. CPU timing and gate-register readback do not measure an RF edge.
+
+The analyzer also rechecks the saved Board B INFO profiles, ARM/STOP/timing
+wire lines, installed image hashes and target firmware versions. It rejects
+BANK32 0.1.0 records for this frozen 0.1.1 profile. The implementation closure
+uses normalized UTF-8/LF text hashes so Windows checkout conversion does not
+change source identity; firmware images and saved evidence retain exact-byte
+hashes. Historical raw build hashes remain recorded, while target source checks
+use the normalized hashes already present in the build receipts.
+
+The separate [`raw32_bank_spectrum.py`](../python/sdr8266/raw32_bank_spectrum.py)
+and [`analyze_raw32_bank_spectrum.py`](../tools/analyze_raw32_bank_spectrum.py)
+tools validate BANK32 sidecars and metadata, transform each 64-word row
+independently, and report DC, per-row spectra, and row-power variation in
+cycles/sample. They never join rows across 3 ms gaps or apply a detection
+threshold. An independent direct-DFT fixture checks the FFT output.
+
+All **49 focused tests** pass across the q method (15), preregistration (9),
+runner (7), independent analyzer (11), build provenance (2), and row spectrum
+(5). The full repository suite passes **1,153 tests in 122.497 s**; compileall
+and all four CLI help checks pass. Physical q transfer remains **NOT-RUN**; no
+plan is frozen. The last verified A/B/C profile/off postflight is 00:15 UTC and
+expired. Current PnP enumeration shows CH340 candidate ports COM21/24/12 and
+unassigned COM28; excluded COM16/27 remain untouched. Firmware identity and
+radio state still require the fresh status-only preflight after hosted CI.
+The Pico remains unused and its USB cable is free.
+
+Next: stage and review the implementation, commit/push, and wait for exact-head
+CI. Analyze the retained source-off BANK32 as a descriptive row-spectrum
+baseline. Then fingerprint-check A/B/C with a fresh status-only preflight, freeze
+a read-only plan, qualify its exact head, and run only while preflight age is at
+most 30 minutes. Stop at the first failed gate, make no replacements, restore
+exact original images, and require a fresh all-board radio-off postflight. A
+q-transfer pass establishes classifier transfer only at the whole-bank level;
+it does not establish row-to-RF timing, sample meaning, absolute RF output, or
+sample rate.
+
 ## Completed batch — UART SYNC transport diagnostic — **PASS / restored** — 2026-12-02 00:15 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
