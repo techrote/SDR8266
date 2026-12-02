@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-01 23:52 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 00:15 UTC
 
-## Current implementation batch — UART SYNC diagnostic (first attempt stopped/restored; retry fixed; successor plan frozen)
+## Completed batch — UART SYNC diagnostic — **PASS / restored** — 2026-12-02 00:05–00:15 UTC
 
 The radio-free serial diagnostic firmware, balanced schedule, executor,
 restoration path and independent analyzer are implemented. Target builds for
@@ -59,16 +59,35 @@ B/COM24, and C/COM12; COM28 was unmatched and unopened. All expected centered/
 stopped profiles and radio-off checks passed. Its collection is
 [`collection.json`](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/collection.json).
 
-A distinct successor plan is frozen `NOT-RUN` at
+A distinct successor plan was frozen `NOT-RUN` at
 [`run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json),
 SHA-256
 `2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`, seed
 `3820491170`, with the same 54-cell method and unchanged image hashes. It is
-bound to `54ac900` and a preflight 22.7 seconds old at freeze. No second
-diagnostic image has been flashed; no capture, TX command, or RF stimulus has
-occurred. Commit the new plan/preflight, require exact-head hosted CI, then run
-only while the frozen preflight remains within its 30-minute limit. If it
-expires, keep this plan `NOT-RUN` and freeze a separate successor.
+bound to implementation head `54ac900`; plan and preflight receipts were
+committed as `9555d8f`, whose six exact-head push/PR workflows passed. The
+23:49:55 UTC status-only preflight was 15m38s old when execution started at
+00:05:32 UTC, within its fixed 30-minute limit. All 54 cells / 324 exchanges
+passed. The independent analysis replay matched the receipt exactly. Acquisition
+integrity, the per-cell monotonic/±20% 8N1 serialization gate, the 9-byte/
+460800 diagnostic clock-map budget, and restoration all passed. Source
+association is `NOT-RUN`; the run sent no TX command, started no capture, and
+used no RF stimulus.
+
+Across the three randomized blocks, median observed slopes were 84,988 / 86,776
+/ 87,070 ns per byte for A/B/C at 115200 baud (expected 86,806), and 22,652 /
+21,361 / 21,476 ns per byte at 460800 (expected 21,701). Clock-map uncertainty
+was A 1.187 ms, B 0.973 ms, C 0.964 ms; combined B+A was 2.160 ms and B+C was
+1.936 ms. These qualify only the diagnostic-image software clocks and
+host-visible serial path. They do not calibrate RF/sample clocks or transfer
+across a firmware reset. The [run](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/run.json),
+[analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/analysis.json),
+[restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/restoration.json)
+and [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/postflight/collection.json)
+receipts are linked from the batch directory. Restoration read back the exact
+original application hashes on A/B/C; final centered/stopped radio-off checks
+and fresh postflight all passed. Current profiles are A/COM21 RAWBURST 0.1.3,
+B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5; all three are radio-off.
 
 The fixed schedule contains 54 board/baud/length/block cells and 324
 `SYNC` exchanges. Three blocks randomize 9/41/73-byte responses within each
@@ -94,32 +113,48 @@ The Pico is unused and its cable is free; no S3 endpoint is in scope.
 The saved source-off BANK32 bank was independently reanalyzed with the fixed
 whole-bank TX021 metric: `q=0.01070014355197763`, below 0.16, with an explicit
 PASS against `tx021_reference.analyze_raw32_bytes`. This is one post-hoc bank,
-not a replicated control or source-association result. A preliminary summary
-value was superseded by this hash-linked machine receipt. The default
-timing-independent successor is a separate 24-bank sparse-bank q transfer
-screen, not another unchanged 115200 timing sweep: four randomized blocks with
-one source-off, one ARM-only and one bounded-active bank on each receiver A/C
-per block. Reuse BANK32 capture and dual-serial TX 0.1.24 machinery, but omit
-the failed SYNC gate and do not alter the frozen pulse-envelope plan. Start one
-70 ms source event after `BANKSTART` with the existing ≥2 ms delay and ≤15 ms
-start-ACK bound; require the complete eight-edge firmware timing trace (≤2 ms
-lateness) and pattern-complete stop. Source-off sends no ARM or START; ARM-only
-verifies PHY-prepared/gate-off but is not verified RF-off. Keep the 0.16
-threshold only on the complete 2,048-word bank: for each receiver require all
-four active banks above and all eight controls at or below threshold. The bank
-lasts about 94 ms, so this is a whole-capture transfer screen, not row-to-RF
-alignment. Stop on first identity, protocol, integrity, timing, stop or
-safe-off failure, make no replacement captures, then restore exact A/B/C images
-and verify all-board radio-off. Aggregate active commanded gate-on time is
-capped at 320 ms across eight 40 ms events. If the SYNC 460800 slope and
-diagnostic-image map gates pass, consider one matched high-baud instrument
-build with its own in-session clock map before row-timing work; the SYNC map
-cannot survive restoration or qualify that later experiment.
+not a replicated control or source-association result. The next physical
+candidate is a separate 24-bank sparse-bank q transfer screen: four randomized
+blocks × A/C receivers × source-off, ARM-only, and bounded-active. Each active
+bank uses TX 0.1.24's fixed four-pulse event; cap aggregate commanded gate-on
+at 320 ms across eight active banks. Require START ≥2 ms after `BANKSTART`,
+ACK ≤15 ms, the complete eight-edge trace (each edge ≤2 ms late), and
+pattern-complete stop. Source-off sends no ARM/START; ARM-only verifies prepared
+and gate-off but is not verified RF-off. Apply `q=0.16` only to the complete
+2,048-word bank, separately per receiver: all four active values above and all
+eight controls at or below threshold. This is whole-bank transfer evidence,
+not row-to-RF timing. Do not reuse the failed row-timed plan or its
+cross-device clock-map gate; a later row-timing build needs its own in-session
+clock map because firmware changes reset these software clocks.
 
-Next executable step: commit and push the successor plan/preflight, wait for
-exact-head CI, run the radio-free diagnostic while the preflight remains fresh,
-then analyze its result and exact restoration. Update issue #1 and Draft/HOLD
-PR #16 after that evidence-bearing batch. No merge.
+Next executable step: implement a separate timing-independent sparse BANK32
+whole-bank q-transfer method/runner/analyzer and preregistration for A/C
+receivers with B as the bounded source. Freeze four randomized blocks × two
+receivers × source-off, ARM-only, bounded-active (24 banks). Preserve the fixed
+`q=0.16` classifier only on each complete 2,048-word bank: per receiver all
+four active banks must exceed 0.16, and all eight controls must be at or below
+it. Do not reuse or mutate the stopped row-timed plan, pool receivers, replace
+captures, or threshold rows/windows.
+
+Reuse `capture_raw32_bank_on_serial`, `raw32_bank_q.analyze_bank`, TX 0.1.24
+protocol/trace helpers, and the existing pulse-envelope runner's identity,
+restoration, and postflight structure. Each active bank uses the fixed
+four-pulse event; cap total commanded gate-on at 320 ms across eight events.
+Require START ≥2 ms after `BANKSTART`, ACK ≤15 ms, the complete eight-edge
+trace with each edge ≤2 ms late, and pattern-complete stop. Source-off sends
+no ARM/START; ARM-only requires prepared/gate-off and is not verified RF-off.
+Omit cross-device clock-map acceptance, since those maps are firmware-session
+local. Stop at first identity, protocol, integrity, timing, stop, or safe-off
+failure; no replacement captures. Test schedule/provenance, full-bank scoring,
+command ordering, bounded start/ACK and trace, first-failure, and restoration.
+Only whole-bank source association can follow a pass, not row-to-RF timing,
+sample meaning, absolute RF level, or sample-rate interpretation.
+
+Implementation files to add: `python/sdr8266/raw32_q_transfer.py`,
+`tools/preregister_raw32_q_transfer.py`, `tools/run_raw32_q_transfer.py`,
+`tools/analyze_raw32_q_transfer.py`, plus focused `tests/` coverage. The
+completed SYNC batch is now ready to report on issue #1 and Draft/HOLD PR #16;
+keep the PR open and draft, with no merge.
 
 ## Superseded physical batch — row-timed source screen, first attempt — 2026-12-01 21:34 UTC
 

@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Active implementation — UART SYNC transport diagnostic — 2026-12-01 23:52 UTC
+## Completed batch — UART SYNC transport diagnostic — **PASS / restored** — 2026-12-02 00:15 UTC
 
 The radio-free serial diagnostic firmware, preregistration builder, three-board
 runner, exact-image restoration/recovery path, and independent analyzer are
@@ -34,12 +34,13 @@ addresses the observed timeout path. The follow-up 54-cell plan
 [`run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json)
 is separately frozen at SHA-256
 `2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`, seed
-`3820491170`, bound to implementation head `54ac900` and still `NOT-RUN`.
-Its preflight passed at 23:49:55 UTC, fingerprint-matched A/COM21,
+`3820491170`, bound to implementation head `54ac900`, and executed as a
+separate immutable successor. Its preflight passed at 23:49:55 UTC, fingerprint-matched A/COM21,
 B/COM24, and C/COM12 to their exact restored profiles, and verified all
 three radio-off; COM28 was unmatched and unopened. The preflight was 22.7 s
-old at plan freeze and has a 1,800 s run-time age limit. The exact successor
-plan and four preflight receipts are ready for the next evidence commit.
+old at plan freeze and 15m38s old at execution start, within the 1,800 s run
+limit. Plan and four preflight receipts were committed as `9555d8f`; all six
+exact-head push/PR workflows passed.
 
 The first physical execution at 23:27–23:29 UTC stopped at Board A / 115200
 before any scheduled exchange. The diagnostic image flashed and read back at
@@ -73,11 +74,23 @@ three probes. Fake-serial tests cover boot noise plus first-command loss
 followed by recovery, and permanent timeout after the fixed attempt bound; the
 focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests in
 122.430 s**, and compileall and diff checks pass. Commit `54ac900` passed all
-six exact-head push/PR workflow runs (12 jobs). Commit and push the new
-plan/preflight receipts with this record, require exact-head CI, then execute
-the frozen plan only while its preflight is within 1,800 seconds. If it
-expires, preserve it as `NOT-RUN`, repeat status-only identification, and
-freeze a separate successor plan.
+six exact-head push/PR workflow runs (12 jobs). The successor run executed
+00:05:32–00:15 UTC and passed 54/54 cells / 324 exchanges. Acquisition
+integrity, all 18 monotonic/±20% 8N1 serialization checks, the 9-byte/460800
+software-clock budget and exact restoration passed. Independent replay of the
+offline analysis matched its receipt exactly. Source association is
+`NOT-RUN`; no TX command, capture or RF stimulus occurred. Median observed
+slopes for A/B/C were 84,988 / 86,776 / 87,070 ns/byte at 115200 baud
+(expected 86,806), and 22,652 / 21,361 / 21,476 ns/byte at 460800 (expected
+21,701). Clock-map uncertainties were A 1.187 ms, B 0.973 ms and C 0.964 ms;
+combined B+A and B+C were 2.160 ms and 1.936 ms, within their fixed limits.
+These are diagnostic-image software-clock results only, not RF/sample-clock
+calibration. See the [run](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/run.json),
+[analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/analysis.json),
+[restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/restoration.json),
+and [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/postflight/collection.json).
+All three exact original application images read back and all three final
+radio-off checks passed.
 
 The validator correction handles the literal `"80000000L"` CPU setting and
 checks exact CPU/flash values, source/config/environment, deterministic target
@@ -92,22 +105,32 @@ diagnostic tests 19/19) plus all 12 push/PR hosted jobs. The six exact-head
 workflow runs are linked from the
 [active continuation](../research/active-continuation-20261130.md).
 
-The next physical experiment remains the timing-independent sparse BANK32
-whole-bank q-transfer screen. The retained source-off bank was independently
-cross-checked at `q=0.01070014355197763`, below 0.16, but is one post-hoc
-control only. After the serial diagnostic, the proposed distinct batch is 24
-banks: four randomized blocks × receivers A/C × source-off, PHY-prepared
-ARM-only, and bounded-active. Require all four active whole-bank q values above
-0.16 and all eight controls at or below it per receiver. Keep integrity,
-identity, timing, stop, exact restoration, and all-board radio-off gates;
-stop at the first failure and do not replace captures. ARM-only is not verified
-RF-off. This is whole-bank transfer evidence only, not row-to-RF alignment.
-The prior failed clock-map gate is not reused to block this experiment, and the
-known 115200 timing path is not repeated unchanged.
+The next physical experiment is a new timing-independent sparse BANK32
+whole-bank q-transfer screen. TX021/TX022 support `q=0.16` on contiguous
+records, but its transfer to a sparse 2,048-word BANK32 capture is unresolved.
+The one retained source-off bank independently measured
+`q=0.01070014355197763`; that is a single post-hoc control only. Use 24 banks:
+four randomized blocks × receivers A/C × source-off, PHY-prepared ARM-only,
+and bounded-active. Per receiver, require all four active whole-bank q values
+above 0.16 and all eight controls at or below it; do not pool receivers or
+threshold individual rows/windows.
 
-Update issue #1 and Draft/HOLD PR #16 after a completed qualified successor
-batch. No merge. The Pico is not in use and its cable is free; no S3 endpoint
-is in scope.
+Use the existing TX 0.1.24 fixed four-pulse event for each of eight active
+banks (≤320 ms aggregate commanded gate-on). Require START at least 2 ms after
+BANKSTART, acknowledgment within 15 ms, the complete eight-edge timing trace
+(each edge ≤2 ms late), and pattern-complete stop. Source-off sends no ARM or
+START. ARM-only confirms PHY preparation and gate-off, but is not verified
+RF-off. A new runner/plan will preserve identity, integrity, first-failure,
+exact-image restoration and all-board radio-off gates. It will not use the
+failed cross-device clock-map acceptance rule; the SYNC map resets with its
+diagnostic firmware and cannot be transferred. Stop on the first failure and
+make no replacement captures. A pass supports whole-bank source association
+only, not row-to-RF alignment, sample meaning, calibrated RF level, or sample
+rate.
+
+Report this completed SYNC result on issue #1 and Draft/HOLD PR #16. Keep PR
+#16 open/draft; no merge. The Pico is not in use and its cable is free; no S3
+endpoint is in scope.
 
 ## Closed row-timed attempt — 2026-12-01 21:34 UTC (historical)
 

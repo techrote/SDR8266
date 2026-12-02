@@ -1,0 +1,808 @@
+{
+  "created_utc": "2026-12-02T00:05:32.960293+00:00",
+  "original_application_readbacks": {
+    "A": {
+      "esptool": {
+        "argv": [
+          "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+          "-m",
+          "esptool",
+          "--chip",
+          "esp8266",
+          "--port",
+          "COM21",
+          "--baud",
+          "115200",
+          "read_flash",
+          "0x0",
+          "0x45690",
+          "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-dm62tw_4\\application-readback.bin"
+        ],
+        "returncode": 0,
+        "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "stdout_sha256": "CD4716A7496A01B7799656FB76942059FB9164AECABB3F99C662B74C640177D3"
+      },
+      "expected_bytes": 284304,
+      "expected_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "readback_bytes": 284304,
+      "readback_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "result": "PASS"
+    },
+    "B": {
+      "esptool": {
+        "argv": [
+          "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+          "-m",
+          "esptool",
+          "--chip",
+          "esp8266",
+          "--port",
+          "COM24",
+          "--baud",
+          "115200",
+          "read_flash",
+          "0x0",
+          "0x46BC0",
+          "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-hcrmluu9\\application-readback.bin"
+        ],
+        "returncode": 0,
+        "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "stdout_sha256": "D1EBEBF81E7738B9B22E14D03AA9542A5C29FAEEB5F092450556D054BBD0D839"
+      },
+      "expected_bytes": 289728,
+      "expected_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "readback_bytes": 289728,
+      "readback_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "result": "PASS"
+    },
+    "C": {
+      "esptool": {
+        "argv": [
+          "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+          "-m",
+          "esptool",
+          "--chip",
+          "esp8266",
+          "--port",
+          "COM12",
+          "--baud",
+          "115200",
+          "read_flash",
+          "0x0",
+          "0x45680",
+          "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-eh2xtd1r\\application-readback.bin"
+        ],
+        "returncode": 0,
+        "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "stdout_sha256": "457B604769E3075E4F2A82CFF0ADBEFC796416DC3BA8CE2840123FE54A3CAC26"
+      },
+      "expected_bytes": 284288,
+      "expected_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "readback_bytes": 284288,
+      "readback_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "result": "PASS"
+    }
+  },
+  "phase": "COMPLETE",
+  "preflash_safe_off": {
+    "A": {
+      "firmware": {
+        "bss_end": "0x3fff3328",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34664,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff09e4",
+        "version": "0.1.3"
+      },
+      "port": "COM21",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "safe_off_receipt": {
+        "centered": true,
+        "firmware": {
+          "bss_end": "0x3fff3328",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34664,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff09e4",
+          "version": "0.1.3"
+        },
+        "off_ack": "OFF ok",
+        "radio_off_verified": true
+      },
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "firmware": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47728,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.18",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "port": "COM24",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "safe_off_receipt": {
+        "action": "estop",
+        "claim_class": "PHYSICAL",
+        "device_alias": "Board B",
+        "firmware": {
+          "apwr_code": 32,
+          "ask": 63,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+          "center_mhz": 0,
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "flash_bytes": 4194304,
+          "heap_free": 47728,
+          "manual_mode_off_readback": true,
+          "pbus_teardown_ok": true,
+          "protocol": 1,
+          "radio": "off",
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false,
+          "tx_pll_offset_center_restore_issued": false,
+          "tx_pll_offset_max_units": 12,
+          "tx_pll_offset_supported": true,
+          "tx_pll_offset_unit_hz": 976.5625,
+          "tx_pll_offset_units": 0,
+          "tx_window_ms": 0,
+          "type": "info",
+          "version": "0.1.18",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_off_readback": true
+        },
+        "radio_off_verified": true,
+        "response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+        "result": "PASS",
+        "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+        "shutdown_checks_passed": true,
+        "tx_clock_readback_available": false
+      },
+      "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    "C": {
+      "firmware": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "port": "COM12",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "safe_off_receipt": {
+        "centered": true,
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "off_ack": "OFF ok",
+        "radio_off_verified": true
+      },
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "preregistration_file": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json",
+  "preregistration_sha256": "2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61",
+  "resolved_ports_at_start": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-uart-sync-diagnostic-installation/1",
+  "target_flash_attempted_by_board": {
+    "A": true,
+    "B": true,
+    "C": true
+  },
+  "target_flash_attempts": [
+    {
+      "baud": 115200,
+      "board": "A",
+      "completed_utc": "2026-12-02T00:07:54.204099+00:00",
+      "flash": {
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+        "image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM21",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x421F0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-ahixw2wx\\application-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "FC9D0CFB9CE9527B796EE5E0970D7D70E95FEAE34535E64B23B2C9BF3099C9BC"
+          },
+          "readback_bytes": 270832,
+          "readback_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E"
+        },
+        "write": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM21",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\uart-sync-diagnostic-0.1.0\\sdr8266-uart-sync-diagnostic-0.1.0-115200.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "7A48153AF901F4ED67CF8FA15D12BB34574E3DD49C028A0DCD70931311F31F0E"
+        },
+        "write_verify": "PASS"
+      },
+      "flash_may_have_started": true,
+      "post_session_info": {
+        "baud": "115200",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "73"
+      },
+      "result": "PASS",
+      "start_utc": "2026-12-02T00:07:05.049951+00:00",
+      "target_firmware_scope": "serial-only application; source has no RF/TX APIs; framework boot off is not a readback",
+      "target_image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+      "target_info": {
+        "baud": "115200",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "target_info_attempts": [
+        {
+          "attempt": 1,
+          "error": "timed out waiting for 'INFO '; skipped=[\"{$\\x00l\ufffd\ufffd<\\x00\ufffdl\ufffd<\\x03\\x0c\\x04\\x04\ufffd\\x04l\ufffd\\x04c|\ufffd\ufffd\\x02\ufffd\\x1b\ufffd{\ufffdc\ufffd\\x0c#\ufffd\ufffdno\ufffddog\ufffd\ufffd\ufffd\\x04c\\x1c8\ufffd\ufffdlrl;lp\ufffd'\ufffd\\x10\\x02\\x04\\x0c\ufffd\\x04l\\x04\ufffd\ufffd\\x04\\x0c\\x0cb\\x0c'\ufffd|\\x02\ufffd\\x0c\ufffd\\x1c\ufffd\\x0c#\ufffd\ufffdng\ufffd\\x00$\ufffd\ufffdl`\\x03\ufffd\\x13\\x1bg'\\x04l`\\x03\\x07\\x03o;\ufffd\ufffd\ufffdg\\x04\\x0cc$\"]",
+          "result": "TIMEOUT"
+        },
+        {
+          "attempt": 2,
+          "response": "INFO SYNC-DIAG-0.1.0 baud=115200 reply_bytes=9 radio=framework-boot-off-no-readback",
+          "result": "PASS"
+        }
+      ],
+      "target_info_result": "PASS"
+    },
+    {
+      "baud": 460800,
+      "board": "A",
+      "completed_utc": "2026-12-02T00:08:45.963476+00:00",
+      "flash": {
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-460800.bin",
+        "image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM21",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x421F0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-zufd23ul\\application-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "BB2C08E7AC1FE507A087638AF3FEB4E738D581C79CF54F5E64603908E207E9C0"
+          },
+          "readback_bytes": 270832,
+          "readback_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C"
+        },
+        "write": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM21",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\uart-sync-diagnostic-0.1.0\\sdr8266-uart-sync-diagnostic-0.1.0-460800.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "D1BA7142268CE540A1961C980C0C0DF36E3B9E4FB0BDCE157F83786570357445"
+        },
+        "write_verify": "PASS"
+      },
+      "flash_may_have_started": true,
+      "post_session_info": {
+        "baud": "460800",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "73"
+      },
+      "result": "PASS",
+      "start_utc": "2026-12-02T00:07:56.987082+00:00",
+      "target_firmware_scope": "serial-only application; source has no RF/TX APIs; framework boot off is not a readback",
+      "target_image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+      "target_info": {
+        "baud": "460800",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "target_info_attempts": [
+        {
+          "attempt": 1,
+          "error": "timed out waiting for 'INFO '; skipped=['\ufffd\ufffd\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00\\x00\\x00\ufffd\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\ufffd\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\\x00\\x00\ufffd\\x00\ufffd\ufffd\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00\ufffd\\x00\\x00\\x00\\x00\\x00\ufffd\\x00\\x00\\x00\\x00\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\ufffd\ufffd\\x00\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00']",
+          "result": "TIMEOUT"
+        },
+        {
+          "attempt": 2,
+          "response": "INFO SYNC-DIAG-0.1.0 baud=460800 reply_bytes=9 radio=framework-boot-off-no-readback",
+          "result": "PASS"
+        }
+      ],
+      "target_info_result": "PASS"
+    },
+    {
+      "baud": 460800,
+      "board": "B",
+      "completed_utc": "2026-12-02T00:09:36.906833+00:00",
+      "flash": {
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-460800.bin",
+        "image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM24",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x421F0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-nbw0sg52\\application-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "8A0AB118DCE3A22C5AC64864ACE19EF1D8550DB7EE938F21B3664A96D69BCEDB"
+          },
+          "readback_bytes": 270832,
+          "readback_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C"
+        },
+        "write": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM24",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\uart-sync-diagnostic-0.1.0\\sdr8266-uart-sync-diagnostic-0.1.0-460800.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "5ABF5EA9E30F4D374D234B07E901E91417CC56D6741D6C85A389D46D6824CC98"
+        },
+        "write_verify": "PASS"
+      },
+      "flash_may_have_started": true,
+      "post_session_info": {
+        "baud": "460800",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "41"
+      },
+      "result": "PASS",
+      "start_utc": "2026-12-02T00:08:48.696945+00:00",
+      "target_firmware_scope": "serial-only application; source has no RF/TX APIs; framework boot off is not a readback",
+      "target_image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+      "target_info": {
+        "baud": "460800",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "target_info_attempts": [
+        {
+          "attempt": 1,
+          "error": "timed out waiting for 'INFO '; skipped=['\ufffd\ufffd\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00\\x00\\x00\ufffd\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\ufffd\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\\x00\\x00\ufffd\\x00\ufffd\ufffd\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00\ufffd\\x00\\x00\\x00\\x00\\x00\ufffd\\x00\\x00\\x00\\x00\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\ufffd\ufffd\\x00\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00']",
+          "result": "TIMEOUT"
+        },
+        {
+          "attempt": 2,
+          "response": "INFO SYNC-DIAG-0.1.0 baud=460800 reply_bytes=9 radio=framework-boot-off-no-readback",
+          "result": "PASS"
+        }
+      ],
+      "target_info_result": "PASS"
+    },
+    {
+      "baud": 115200,
+      "board": "B",
+      "completed_utc": "2026-12-02T00:10:27.940882+00:00",
+      "flash": {
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+        "image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM24",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x421F0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-cz5smy23\\application-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "1206211DB61C54CC0758138C80F75D796F3B1E815583DE89DADDFFAF5789CA91"
+          },
+          "readback_bytes": 270832,
+          "readback_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E"
+        },
+        "write": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM24",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\uart-sync-diagnostic-0.1.0\\sdr8266-uart-sync-diagnostic-0.1.0-115200.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "34462F80A9B41AD800C7621B573415315EDF855598BE6E41220DAB36A01FA934"
+        },
+        "write_verify": "PASS"
+      },
+      "flash_may_have_started": true,
+      "post_session_info": {
+        "baud": "115200",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "41"
+      },
+      "result": "PASS",
+      "start_utc": "2026-12-02T00:09:39.649609+00:00",
+      "target_firmware_scope": "serial-only application; source has no RF/TX APIs; framework boot off is not a readback",
+      "target_image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+      "target_info": {
+        "baud": "115200",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "target_info_attempts": [
+        {
+          "attempt": 1,
+          "error": "timed out waiting for 'INFO '; skipped=[\"rd\\x00l\ufffd\ufffd|\\x00\ufffdl\ufffd|\\x02\\x04\\x04\\x0c\ufffd\\x0c$\ufffd\\x04#<\ufffd\ufffd\\x03\ufffd\\x13\ufffds\ufffdc\ufffd\\x04c\ufffd\ufffdo'\ufffddgn\ufffd\ufffd\ufffd\\x04c\\x1cp\ufffd\ufffd$;drdp\ufffd'\ufffd\\x18\\x03\\x0c\\x04\ufffd\\x04d\\x0c\ufffd\ufffd\\x04\\x04\\x0c#\\x0cn\ufffd<\\x03\ufffd\\x0c\ufffd\\x1c\ufffd\\x04c\ufffd\ufffdo'\ufffd\\x00$\ufffd\ufffdd`\\x03\ufffd\\x13\\x1b'o\\x04l \\x03\\x07\\x03gs\ufffd\ufffd\ufffdg\\x04\\x04#d\"]",
+          "result": "TIMEOUT"
+        },
+        {
+          "attempt": 2,
+          "response": "INFO SYNC-DIAG-0.1.0 baud=115200 reply_bytes=9 radio=framework-boot-off-no-readback",
+          "result": "PASS"
+        }
+      ],
+      "target_info_result": "PASS"
+    },
+    {
+      "baud": 115200,
+      "board": "C",
+      "completed_utc": "2026-12-02T00:11:18.847189+00:00",
+      "flash": {
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+        "image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM12",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x421F0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-bkp4n3l2\\application-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "44923E84893BE65341172BE857046010B8235BCE7BC0B050DCBC9D657058DC36"
+          },
+          "readback_bytes": 270832,
+          "readback_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E"
+        },
+        "write": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM12",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\uart-sync-diagnostic-0.1.0\\sdr8266-uart-sync-diagnostic-0.1.0-115200.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "E1C9FEE222455402F6C4A14704E8E2FB107192573AEE87666F6BFBFD9543ABAE"
+        },
+        "write_verify": "PASS"
+      },
+      "flash_may_have_started": true,
+      "post_session_info": {
+        "baud": "115200",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "41"
+      },
+      "result": "PASS",
+      "start_utc": "2026-12-02T00:10:30.710869+00:00",
+      "target_firmware_scope": "serial-only application; source has no RF/TX APIs; framework boot off is not a readback",
+      "target_image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+      "target_info": {
+        "baud": "115200",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "target_info_attempts": [
+        {
+          "attempt": 1,
+          "error": "timed out waiting for 'INFO '; skipped=[\"sd\\x00d\ufffd\ufffd|\\x00\ufffdl\ufffd|\\x03\\x0c\\x0c\\x04\ufffd\\x0cl\ufffd\\x04c<\ufffd\ufffd\\x03\ufffd\\x1b\ufffds\ufffdc\ufffd\\x0cb\ufffd\ufffdgn\ufffdlg'\ufffd\ufffd\ufffd\\x0cc\\x1c8\ufffd\ufffddsd{$x\ufffdn\ufffd\\x10\\x02\\x0c\\x04\ufffd\\x04l\\x0c\ufffd\ufffd\\x04\\x0c\\x0c#\\x04o\ufffd|\\x03\ufffd\\x04\ufffd\\x1c\ufffd\\x04b\ufffd\ufffdg'\ufffd\\x00l\ufffd\ufffdd`\\x03\ufffd\\x13\\x1bog\\x0cd`\\x03\\x07\\x02gs\ufffd\ufffd\ufffdg\\x04\\x04#l\"]",
+          "result": "TIMEOUT"
+        },
+        {
+          "attempt": 2,
+          "response": "INFO SYNC-DIAG-0.1.0 baud=115200 reply_bytes=9 radio=framework-boot-off-no-readback",
+          "result": "PASS"
+        }
+      ],
+      "target_info_result": "PASS"
+    },
+    {
+      "baud": 460800,
+      "board": "C",
+      "completed_utc": "2026-12-02T00:12:09.722966+00:00",
+      "flash": {
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-460800.bin",
+        "image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM12",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x421F0",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-uart-sync-readback-q4ffx8_0\\application-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "44923E84893BE65341172BE857046010B8235BCE7BC0B050DCBC9D657058DC36"
+          },
+          "readback_bytes": 270832,
+          "readback_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C"
+        },
+        "write": {
+          "argv": [
+            "C:\\cyd-diviner\\SDR8266\\.venv\\Scripts\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM12",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\uart-sync-diagnostic-0.1.0\\sdr8266-uart-sync-diagnostic-0.1.0-460800.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "2B623005E5AFC0939EC49AF1D5F7B8EF76194CCA6CA4412C4B49E474561BD201"
+        },
+        "write_verify": "PASS"
+      },
+      "flash_may_have_started": true,
+      "post_session_info": {
+        "baud": "460800",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "result": "PASS",
+      "start_utc": "2026-12-02T00:11:21.614137+00:00",
+      "target_firmware_scope": "serial-only application; source has no RF/TX APIs; framework boot off is not a readback",
+      "target_image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+      "target_info": {
+        "baud": "460800",
+        "radio": "framework-boot-off-no-readback",
+        "reply_bytes": "9"
+      },
+      "target_info_attempts": [
+        {
+          "attempt": 1,
+          "error": "timed out waiting for 'INFO '; skipped=['\ufffd\ufffd\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00\\x00\\x00\ufffd\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\ufffd\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\\x00\\x00\\x00\ufffd\ufffd\\x00\ufffd\\x00\ufffd\ufffd\\x00\\x00\ufffd\\x00\ufffd\ufffd\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00\ufffd\\x00\\x00\\x00\\x00\\x00\ufffd\\x00\\x00\\x00\\x00\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\ufffd\ufffd\\x00\\x00\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\x00\\x00\ufffd\ufffd\ufffd\\x00\ufffd\\x00']",
+          "result": "TIMEOUT"
+        },
+        {
+          "attempt": 2,
+          "response": "INFO SYNC-DIAG-0.1.0 baud=460800 reply_bytes=9 radio=framework-boot-off-no-readback",
+          "result": "PASS"
+        }
+      ],
+      "target_info_result": "PASS"
+    }
+  ],
+  "updated_utc": "2026-12-02T00:14:58.920800+00:00",
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

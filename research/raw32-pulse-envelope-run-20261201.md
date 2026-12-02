@@ -189,18 +189,35 @@ focused runner suite passes 6/6; the post-fix full suite passes **1,106 tests
 in 122.430 s**, and compileall and diff checks pass. This fix does not prove
 the reset hypothesis.
 Do not mutate or rerun this plan. A separate successor plan is now frozen
-`NOT-RUN` at
+and executed at
 [`uart-sync-diagnostic/run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json),
 SHA-256 `2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`,
-seed `3820491170`, against implementation head `54ac900`. Its 23:49:55 UTC
-status-only preflight matched A/COM21, B/COM24, and C/COM12 to their expected
-profiles and verified each radio-off; COM28 was unmatched and unopened. The
-preflight was 22.7 seconds old at plan freeze and its execution cutoff is
-2026-12-02 00:19:55 UTC (1,800 seconds after preflight). The new
-plan/preflight receipts await their evidence commit and exact-head hosted CI;
-execute only while that preflight remains fresh. If it
-expires, preserve the plan as `NOT-RUN` and freeze a separate successor. No
-Pico or S3 endpoint was used; the Pico cable remains free.
+seed `3820491170`, bound to implementation head `54ac900`. Plan/preflight
+evidence commit `9555d8f` passed all six exact-head push/PR workflows. Its
+23:49:55 UTC status-only preflight matched A/COM21, B/COM24, and C/COM12 to
+their expected profiles and verified each radio-off; COM28 was unmatched and
+unopened. The preflight was 22.7 seconds old at freeze and 15m38s old when the
+run began at 00:05:32 UTC, within the 30-minute limit.
+
+The distinct run completed 54/54 cells / 324/324 `SYNC` exchanges. Acquisition
+integrity, all 18 monotonic/±20% 8N1 serialization checks, the diagnostic
+clock-map gate, and restoration passed. Replaying the independent analyzer
+returned the same analysis object as the saved receipt. Median observed slopes
+for A/B/C were 84,988 / 86,776 / 87,070 ns/byte at 115200 baud (expected
+86,806) and 22,652 / 21,361 / 21,476 ns/byte at 460800 (expected 21,701).
+Clock-map uncertainties were A 1.187 ms, B 0.973 ms, C 0.964 ms; combined B+A
+was 2.160 ms and B+C was 1.936 ms. Those qualify only diagnostic-image CPU
+clock mapping and host-visible serial transport; no RF/sample-clock
+calibration follows.
+
+Receipts: [run](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/run.json),
+[analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/analysis.json),
+[restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/restoration.json),
+and [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/postflight/collection.json).
+Every cell passed; no TX command, capture, or RF stimulus occurred. All three
+original app images were read back at the frozen hashes, and postflight
+confirmed the original centered/stopped profiles and radio-off state. No Pico
+or S3 endpoint was used; the Pico cable remains free.
 
 Source SHA-256 is
 `5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D`. The

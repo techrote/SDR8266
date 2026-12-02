@@ -46,7 +46,7 @@ records the run and confirmed mechanism. Commit `5fc9cd3` normalizes UTF-8 text
 hashes to LF in the builder, preregistration and runner; 19 focused tests and
 the 1,104-test local suite pass, and all 12 push/PR hosted jobs passed.
 
-## UART SYNC diagnostic — **TARGET-BUILD / first attempt STOPPED_FIRST_FAILURE / restored; successor plan NOT-RUN** — 2026-12-01
+## UART SYNC diagnostic — **54/54 cells PASS / restored** — 2026-12-02
 
 Two matched 80 MHz serial-only ESP8266 images build and pass image validation:
 [115200 receipt](../evidence/build/uart-sync-diagnostic-0.1.0-115200.json) and
@@ -93,19 +93,40 @@ per-attempt timeout/identity outcomes are retained. Focused runner tests pass
 and diff checks pass. All six exact-head push/PR workflows passed (12 jobs).
 The separate successor plan
 [`run-20261201T2350Z/preregistration.json`](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/preregistration.json)
-is frozen `NOT-RUN` at SHA-256
+was frozen at SHA-256
 `2BB5863005249601295E0F8EA1B4E44A35031A792088B10B7991F9A2F1A05C61`, seed
 `3820491170`, against implementation head `54ac900`. Its fresh 23:49:55 UTC
 status-only preflight fingerprint-matched A/COM21, B/COM24, and C/COM12 to the
 expected original profiles and verified each radio-off; COM28 was unmatched
 and unopened ([preflight collection](../evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/collection.json)).
-It was 22.7 seconds old at plan freeze, with a 1,800-second
-maximum age at run. No second diagnostic image has been flashed and no capture,
-TX command, or RF stimulus has occurred. Commit the immutable plan, preflight
-receipts, and continuation updates, require exact-head hosted CI, then run
-within the preflight age limit. If it expires, preserve it `NOT-RUN` and freeze
-a distinct successor against another status-only check. The Pico is unused and
-its cable is free; no S3 endpoint is in scope.
+It was 22.7 seconds old at freeze and 15m38s old at execution start, within the
+1,800-second run limit. Plan/preflight evidence commit `9555d8f` passed all six
+exact-head push/PR workflows. The physical run passed **54/54 cells and 324/324
+SYNC exchanges**; acquisition integrity, all 18 monotonic/±20% 8N1 serialization
+checks, the diagnostic clock-map budget, and exact restoration passed. The
+independent `analyze_run` replay exactly matched the committed analysis receipt.
+Source association is `NOT-RUN`; the diagnostic itself sent no TX command,
+started no capture, and used no RF stimulus.
+
+Across three randomized blocks, median observed slopes were A/B/C 84,988 /
+86,776 / 87,070 ns/byte at 115200 baud (expected 86,806), and 22,652 / 21,361 /
+21,476 ns/byte at 460800 baud (expected 21,701). For 9-byte/460800 diagnostic
+clock maps, uncertainties were A 1.187 ms, B 0.973 ms, and C 0.964 ms; combined
+B+A was 2.160 ms and B+C 1.936 ms, all within their fixed budgets. These are
+host-visible serial and diagnostic-image software-clock results, not RF/sample
+clock calibration; firmware restoration resets the clock mapping.
+
+The [run receipt](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/run.json)
+SHA-256 is `D8379F61099C1D3BF8FCFD60505715116F258377F33922FDCE1B916569A8C2C0`;
+the [analysis](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/analysis.json)
+is `867CC40ED831EE66B17F0BCA290E11950DF0BE6F438EE714E093045F28708DD3`;
+the [restoration](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/restoration.json)
+is `1FF921DFCB24886313D068FFC2FABA41B4A619F9C7562DEC054F5565E398C086`;
+and the [postflight](../evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/postflight/collection.json)
+is `000D14ACA595BFFCCDC40AD37B04CBCC1FBF838B15C4FDBCE5B9323F5E36B98B`. All
+three exact original application images read back at their frozen hashes and
+fresh postflight verified all three radio-off. The Pico is unused and its cable
+is free; no S3 endpoint is in scope.
 
 ## RAW32 bank source-off smoke — first **FAIL**, corrected **PASS**, restored — 2026-12-01
 
