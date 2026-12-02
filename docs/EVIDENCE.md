@@ -2652,3 +2652,46 @@ records 37 focused tests and a passing map, SHA-256
 smoke runner has been repinned and passes its artifact gate; that pin batch is
 not yet committed or qualified. No second source attempt is eligible until
 the pin commit passes exact-head hosted checks and a fresh status/off preflight.
+
+## RAWBURST 0.1.9 snapshot smoke — PASS / restored / radio-off — 2026-12-02
+
+After the profile fix and artifact pin, commit `96cab9726c55728d8b79fcc787dccb6ecd69a3ae`
+passed all seven triggered hosted workflows. The [post-CI status/off preflight](../evidence/physical/esp8266-ceiling-line-20261202/preflight-postci-20261202T2216Z/collection.json)
+completed at 22:17:09 UTC and identified A/COM21 as RAWBURST 0.1.3 at
+80 MHz, B/COM12 as stopped TX 0.1.18, and C/COM24 as RAWBURST 0.1.5 at
+160 MHz; all three were radio-off. COM28 remained unmatched and unopened.
+The earlier 22:14:55 status/off preflight is also preserved, but the post-CI
+collection is the one immediately associated with this physical run.
+
+The [one-shot run receipt and raw frame](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2217Z/run-receipt.json)
+record completion at 22:17:32 UTC. Board B supplied one fixed 30 ms
+channel-1, nominal 2412 MHz `RAWBURST_WINDOW`; Board A performed one GO and
+received 1,024 RAW32 words. There was exactly one start attempt, one start
+acknowledgement and one capture GO. The 386.4937 ms READY-to-GO interval
+passed the predeclared 500 ms limit.
+
+| Independent gate | Result | Evidence and limits |
+| --- | --- | --- |
+| Acquisition integrity | **PASS** | Exact 4,747-byte frame; 1,024-word / 4,096-byte payload; header/trailer identity and CRC32 `5E24D678`; no target count, overrun, guard or prefill failures. |
+| Snapshot stability | **PASS at recorded read points** | Prefix read before/after radio-off and saved-copy CRCs agree; tail/guard sentinel mismatches are zero. Transient changes that revert between reads remain possible. |
+| Source control | **PASS** | One bounded source start; firmware gate readback and host timing admission passed. These checks do not prove exact RF/sample overlap or independently measured RF output. |
+| Restoration and closeout | **PASS** | Board A's prior 284,304-byte RAWBURST 0.1.3 image was restored and read back exactly (SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`); final status entries for A/B/C all report off; `restore_required=false`. |
+
+The opaque payload SHA-256 is
+`438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932`; the
+whole-frame SHA-256 is
+`6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60`.
+A separate read-only byte-level audit independently matched the framed and
+saved payload bytes and recomputed CRC32/SHA-256 without unpacking sample
+values. This does not assign ADC/IQ semantics or calibrate sample rate, PLL
+scale, carrier or RF power. The failed 22:02 attempt remains **FAIL before
+target action**; its recovery preflight is preserved separately and is not
+overwritten by this successful retry.
+
+The next implementation candidate adds fixed 10 ms and 100 ms post-radio-off
+read points for the same prefix/tail/guard and records their times, while
+retaining the current acquisition and snapshot gates. The A/C 48-bank
+receiver-by-position crossover remains **NOT-RUN** pending a frozen station
+record. The operator has confirmed 29 cm PCB edge gaps, 31 cm antenna-center
+spacing and common trace direction; rail clearance, distance method/datums,
+fixation and cable routes are still needed.

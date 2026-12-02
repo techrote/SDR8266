@@ -1,6 +1,87 @@
-# Active continuation — SDR8266 — updated 2026-12-02 22:10 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 22:24 UTC
 
-## Current checkpoint — 2026-12-02 22:10 UTC
+## Current checkpoint — 2026-12-02 22:24 UTC
+
+### Objective and completed physical batch
+
+Continue acquisition research with an isolated delayed-readout diagnostic as
+the next implementation. The preceding RAWBURST 0.1.9 snapshot smoke is now
+complete and preserved under
+[`rawburst019snapshot-smoke-20261202T2217Z`](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2217Z/).
+The post-CI identity/status/off preflight at 22:17:09 UTC passed, and the
+runner completed at 22:17:32 UTC with overall **PASS**. One source event and
+one receiver GO were attempted and acknowledged, each exactly once. No retry
+is eligible for that consumed run.
+
+Board B/COM12 supplied one fixed 30 ms channel-1 nominal 2412 MHz
+`RAWBURST_WINDOW`; Board A/COM21 acquired one 1,024-word RAW32 frame. Board
+C/COM24 stayed in its prior off state. The payload is 4,096 opaque bytes,
+CRC32 `5E24D678`, SHA-256
+`438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932`; the
+4,747-byte frame SHA-256 is
+`6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60`. The
+READY-to-GO interval was 386.4937 ms against the fixed 500 ms gate.
+
+Acquisition integrity **PASS** (framing, count, CRC, identity and target
+integrity fields). The snapshot-read stability gate **PASS** (prefix checks
+before and after radio-off, saved-copy CRC before/after, tail and guard at the
+recorded points). Source gate **PASS**, including the pre-GO live gate and
+host admission estimate; it does not prove exact RF/sample overlap. Independent
+byte-level audit by a separate read-only verifier matched the frame/payload,
+CRC and hashes without unpacking values. These gates do not establish ADC/IQ
+semantics, exclude transient writes that revert between read points, or
+calibrate RF output, carrier or sample rate.
+
+Board A was restored and read back to the exact prior 284,304-byte RAWBURST
+0.1.3 application image, SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`.
+Runner restoration and final A/B/C radio-off checks all **PASS**;
+`restore_required=false`. The closeout profiles were A/COM21 RAWBURST 0.1.3
+at 80 MHz, B/COM12 TX 0.1.18 stopped, C/COM24 RAWBURST 0.1.5 at 160 MHz.
+COM28 remained unmatched/unopened; COM16/COM27 and every S3 endpoint were
+untouched. The separate 22:02 host-gate failure and its recovery preflight
+remain preserved as **FAIL before target action** followed by recovery **PASS**.
+
+The candidate image was 288,288 bytes, SHA-256
+`C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`, from
+the 37-test clean-source qualification receipt
+`282718E3B9F47EF259992541330F0DF7F55E68DC3BEE0C512C1C1CD992387795`.
+All seven triggered hosted workflows pass on `96cab9726c55728d8b79fcc787dccb6ecd69a3ae`.
+The local full suite had passed 1,545 tests before the four baud regressions;
+the post-fix focused 37-test set, Python compilation and artifact checks pass.
+
+### Next executable work
+
+Build a separate delayed-readout candidate that retains the current acquisition
+and snapshot gates and adds predeclared post-radio-off scans at 10 ms and
+100 ms for the same captured prefix, tail sentinel and guard, with actual
+read-point timing recorded. Keep the payload opaque and report the new
+observations as a separate diagnostic gate. A read-only specialist is also
+turning the smoke audit into reusable byte-level host instrumentation. After
+integration and exact-head hosted qualification, the next physical run may use
+one newly preflighted bounded source event. Do not reuse the consumed preflight
+or run an unbounded sweep.
+
+### Layout and next physical comparison
+
+The operator clarified adjacent boards have a **29 cm PCB edge gap** and
+**31 cm antenna-reference center spacing**, with antenna traces pointing the
+same direction; all board faces point down. Board B is M and is the proposed
+fixed source; A/C at L/R are each 31 cm from its antenna center along the row,
+with opposite bearings. The ceiling is artexed gypsum board; the steel tube
+rail is reported 20 cm below the row. This confirms useful station geometry
+but does not yet freeze it: the measurement tool/endpoints/resolution, bearing
+and height datums, closest rail clearance, fixation/strain relief and USB and
+high-current cable routes are still missing. The roughly two-amp parallel
+lead is a possible fixed station condition, not an established interference
+cause. The 48-bank A/C position crossover remains **NOT-RUN** until these
+conditions are recorded. No retaping or unplugging is required merely to
+continue offline work.
+
+Preserve untracked `evidence/physical/tmpe80tztu4/`; never stage it. The Pico/
+ESP8285 and all S3 hardware remain outside this continuation.
+
+## Superseded checkpoint — 2026-12-02 22:10 UTC
 
 ### Objective and active batch
 

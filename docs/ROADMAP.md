@@ -2514,3 +2514,34 @@ Do not treat COM numbers as durable identities. Because the operator may move
 the boards/cable after this checkpoint, take a new identity/status/off
 preflight after the layout is declared settled. COM16/COM27 and all S3 devices
 remain excluded; the Pico/ESP8285 remains unused and its USB cable is free.
+
+## RAWBURST 0.1.9 post-off snapshot smoke — complete / restored — 2026-12-02
+
+The corrected physical smoke completed after the exact candidate head
+`96cab9726c55728d8b79fcc787dccb6ecd69a3ae` passed all seven triggered hosted
+workflows. The 22:17:09 UTC preflight identified A/COM21 RAWBURST 0.1.3,
+B/COM12 stopped TX 0.1.18 and C/COM24 RAWBURST 0.1.5; all radios were off.
+The run used one 30 ms nominal 2412 MHz Board B source window and one Board A
+1,024-word opaque RAW32 capture. Acquisition integrity, the recorded
+pre-/post-radio-off snapshot gate, source control, exact Board A image
+restoration, and final A/B/C radio-off closure each passed. Frame/payload
+hashes and scope limits are in [EVIDENCE](EVIDENCE.md#rawburst-019-snapshot-smoke--pass--restored--radio-off--2026-12-02)
+and [RX-PHYSICAL-TEST](RX-PHYSICAL-TEST.md#rawburst-019-controlled-source-snapshot--pass--restored--2026-12-02).
+The separate first attempt remains a failure before target action and is
+preserved as such.
+
+Next, extend the isolated snapshot diagnostic with fixed 10 ms and 100 ms
+post-off reads of the captured prefix, unused tail and guard, recording actual
+read-point timing while retaining the existing acquisition/stability gates.
+This can test stability over a longer bounded interval without assigning
+payload semantics. After implementation and exact-head qualification, one
+newly preflighted bounded event may exercise the successor.
+
+The A/C 48-bank receiver-by-position crossover remains **NOT-RUN**. The
+operator confirmed a 29 cm PCB edge gap, 31 cm adjacent antenna-center spacing
+and common trace direction. With B fixed at M, the L/R stations are nominally
+31 cm from B on opposite row bearings; this is not yet a freeze-ready survey.
+Record distance method/endpoints/resolution, height and bearing conventions,
+rail clearance, cable routes/clearances and repeatable fixation first. The
+in-place checklist is in
+[esp8266-crossover-rig-20261202.md](../research/esp8266-crossover-rig-20261202.md#in-place-geometry-closeout--required-before-freezing).

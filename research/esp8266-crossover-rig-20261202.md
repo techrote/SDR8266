@@ -54,7 +54,9 @@ change again.
 ## Current ceiling-line layout — operator report and geometry addendum
 
 The operator reports adjacent PCB antenna-reference centers 31 cm apart and a
-29 cm PCB edge gap, with all traces pointing the same direction. The new
+29 cm PCB edge gap, with all traces pointing the same direction. The operator
+confirmed that 29 cm is the PCB edge gap and 31 cm is the antenna-center
+spacing. The new
 [geometry addendum](../evidence/physical/esp8266-ceiling-line-20261202/antenna-geometry-addendum-20261202T2116Z.json)
 preserves these measurements separately from the earlier identity receipt.
 With B at M, the implied B-to-A and B-to-C center spacing is 31 cm each and
@@ -231,3 +233,40 @@ repeatability choice, not an RF calibration distance. Results remain
 comparative receiver/source
 observations under this room layout, not calibrated field strength, EIRP,
 sensitivity, bandwidth, or compliance measurements.
+
+## In-place geometry closeout — required before freezing
+
+The reported adjacent antenna spacing makes the current L–M and M–R stations
+useful starting marks. With B fixed at M, the reported geometry implies each
+receiver station is 31 cm from B along the row, with opposite bearings; the
+62 cm A–C span is the sum of two adjacent reports, not an independent
+measurement. Keep that distinction in the plan. These checks can be made with
+the boards still taped up and connected:
+
+1. Take a square-on photo of L/M/R and a side photo of the rail and cable paths.
+   Use a nonconductive ruler or marked card beside the boards for scale without
+   covering any antenna trace.
+2. Measure from the center of each printed antenna element to its neighbor,
+   L–M and M–R separately, twice. Record the tool, endpoints and smallest
+   graduation; resolve any mismatch before plan freeze.
+3. Name the row through the three antenna centers as the position axis. Use
+   B-to-R as bearing zero and B-to-L as 180 degrees. Record each antenna trace
+   axis relative to this line; “same direction” is a useful relative report,
+   but does not set its absolute angle.
+4. Use the ceiling surface as an explicit height datum. Record the antenna
+   plane height and verify the boards have not sagged or rotated; keep their
+   faces down and trace yaw fixed through the experiment.
+5. Measure the shortest antenna-reference-point clearance to the outside of
+   the steel rail. Record each USB lead’s exit direction and fixed path, plus
+   the nearest distance from each antenna reference to the roughly-two-amp
+   power lead. Record any known supply voltage/load label; the current alone
+   does not show interference.
+6. Record the existing tape/fixation and a repeatable way to restore it after
+   A/C exchange. Avoid tugging on the connected boards. If the power lead can
+   safely be rerouted, choose one fixed route away from the source/receiver
+   line and document it before capture; otherwise leave it fixed and include
+   it as part of the station environment.
+
+Until these values are recorded, the 48-bank crossover stays NOT-RUN. The
+photos and ruler readings document a station arrangement; they do not remove
+room multipath or calibrate RF output.

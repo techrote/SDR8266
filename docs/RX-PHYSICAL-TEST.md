@@ -1876,3 +1876,42 @@ map and SHA-256
 runner is repinned locally and passes its artifact gate. Commit the receipt and
 pin, run exact-head hosted checks and a fresh status/off preflight before the
 one actual bounded-source smoke. Do not retry after a source-start attempt.
+
+## RAWBURST 0.1.9 controlled-source snapshot — PASS / restored — 2026-12-02
+
+The corrected one-shot runner completed at 22:17:32 UTC after the 22:17:09
+post-CI identity/status/off preflight. Board B/COM12 delivered one fixed
+30 ms channel-1, nominal 2412 MHz `RAWBURST_WINDOW`; Board A/COM21 captured
+1,024 opaque RAW32 words in one GO. Board C/COM24 stayed off. The runner
+receipt records exactly one source-start sequence, one acknowledged start,
+one capture GO, and a 386.4937 ms READY-to-GO interval against the fixed
+500 ms ceiling.
+
+Acquisition integrity **PASS** and snapshot stability **PASS at the recorded
+read points** are separate gates. The 4,096-byte payload CRC32 is `5E24D678`
+and SHA-256 is
+`438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932`;
+the full 4,747-byte frame SHA-256 is
+`6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60`.
+An independent read-only byte audit matched the frame and saved payload and
+recomputed CRC/SHA without interpreting payload words. The pre-/post-off
+prefix values and saved-copy CRCs, tail and guard checks matched at the
+reported read points; transient changes that later revert remain untested.
+
+The source gate passed and the firmware's fixed window completed naturally
+with radio off, followed by passing shutdown checks. This does not prove exact
+RF/sample overlap or independently measured output. Board A's exact prior
+284,304-byte RAWBURST 0.1.3 image was restored and read back (SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`);
+the runner final checks passed all three radios off and `restore_required` is
+false. No ADC/IQ, sample-rate, carrier or RF-power claim follows.
+
+The next implementation is an isolated fixed 10 ms / 100 ms post-radio-off
+reread of the same prefix/tail/guard with timing receipts and unchanged
+current integrity gates. The A/C 48-bank position crossover stays **NOT-RUN**
+until the ceiling stations' measurement conventions, rail and cable clearances,
+fixation and cable routes are recorded. The operator confirms adjacent boards
+are 31 cm antenna-center to center with 29 cm PCB edge gaps, common antenna
+trace direction, face-down orientation and Board B at M; this implies L/R
+receiver stations 31 cm from B along opposite row bearings, subject to
+remeasurement with stated endpoints and tool.
