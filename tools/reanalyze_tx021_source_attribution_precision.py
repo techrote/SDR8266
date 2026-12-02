@@ -3,10 +3,12 @@
 
 This tool is intentionally pinned to the 2026-12-01 Board C run. It leaves the
 frozen plan and original analyzer failure untouched. It reconstructs the exact
-historical plan while normalizing only the documented q precision correction
-and the post-run runner's exclusive campaign-claim correction. It then delegates
-all row, identity, control, payload and restoration checks to the existing
-analyzer using its corrected float64 path. It performs no hardware I/O.
+historical plan while normalizing only three exact post-run host-side source
+corrections: q precision, exclusive campaign-claim validation, and opening
+ESP8266 serial ports with DTR/RTS inactive before open. The serial correction
+does not affect offline reanalysis. It then delegates all row, identity,
+control, payload and restoration checks to the existing analyzer using its
+corrected float64 path. It performs no hardware I/O.
 """
 
 from __future__ import annotations
@@ -43,12 +45,15 @@ Q_SOURCE_PATH = "python/sdr8266/tx021analysis.py"
 RUNNER_SOURCE_PATH = "tools/run_tx021_source_attribution.py"
 FROZEN_RUNNER_SOURCE_SHA256 = "6196F338AE2DB5126D67A76196A9733E9D306A9EFA72907329B166449902F194"
 CLAIM_RUNNER_SOURCE_SHA256 = "FA6193A82AA0ECB28251B741F29083ADDA7E6C8DCC98B5252486F9128CB5965B"
+SERIALBENCH_SOURCE_PATH = "python/sdr8266/serialbench.py"
+ORIGINAL_SERIALBENCH_SOURCE_SHA256 = "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552"
+CURRENT_SERIALBENCH_SOURCE_SHA256 = "4F21F63FF3C92FAB5684E87F067C5F5210FE77A474950AD53DAD387A2C8225B6"
 INITIAL_ANALYSIS_SHA256 = "5371BC254C7982BB68C26ADA9CD399A14D65BBF3096F255DB93DADBFDC4E8D87"
 INITIAL_ANALYSIS_NAME = "analysis-initial-float32-precision-failure.json"
 
 
 def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> None:
-    """Validate the exact frozen plan with its two explicitly known host corrections."""
+    """Validate the exact frozen plan with three explicitly pinned host corrections."""
     path = Path(plan_path).resolve()
     try:
         path.relative_to(ROOT.resolve())
@@ -66,13 +71,16 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
     pinned_sources = plan.get("implementation_file_sha256")
     if not isinstance(pinned_sources, dict) or \
             pinned_sources.get(Q_SOURCE_PATH) != ORIGINAL_Q_SOURCE_SHA256 or \
-            pinned_sources.get(RUNNER_SOURCE_PATH) != FROZEN_RUNNER_SOURCE_SHA256:
-        raise ValueError("frozen plan does not contain its exact pre-run q and runner hashes")
+            pinned_sources.get(RUNNER_SOURCE_PATH) != FROZEN_RUNNER_SOURCE_SHA256 or \
+            pinned_sources.get(SERIALBENCH_SOURCE_PATH) != ORIGINAL_SERIALBENCH_SOURCE_SHA256:
+        raise ValueError("frozen plan does not contain its exact pre-run q, runner, and serialbench hashes")
     current_q_source = _source_sha256(ROOT / Q_SOURCE_PATH)
     if current_q_source != CORRECTED_Q_SOURCE_SHA256:
         raise ValueError("current q source is not the reviewed float64 precision repair")
     if _source_sha256(ROOT / RUNNER_SOURCE_PATH) != CLAIM_RUNNER_SOURCE_SHA256:
         raise ValueError("current campaign runner is not the reviewed exclusive-claim correction")
+    if _source_sha256(ROOT / SERIALBENCH_SOURCE_PATH) != CURRENT_SERIALBENCH_SOURCE_SHA256:
+        raise ValueError("current serial helper is not the reviewed reset-safe opener correction")
 
     created = datetime.fromisoformat(str(plan["created_utc"]).replace("Z", "+00:00"))
     preflight_file = (ROOT / plan["preflight_collection"]["file"]).resolve()
@@ -87,13 +95,17 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
         raise ValueError("rebuilt implementation source inventory differs from the plan")
     if rebuilt_sources.get(Q_SOURCE_PATH) != CORRECTED_Q_SOURCE_SHA256:
         raise ValueError("rebuilt plan does not bind the reviewed corrected q source")
+    if rebuilt_sources.get(SERIALBENCH_SOURCE_PATH) != CURRENT_SERIALBENCH_SOURCE_SHA256:
+        raise ValueError("rebuilt plan does not bind the reviewed reset-safe serial helper")
 
     rebuilt_original_view = copy.deepcopy(rebuilt)
     rebuilt_original_view["implementation_file_sha256"][Q_SOURCE_PATH] = ORIGINAL_Q_SOURCE_SHA256
     rebuilt_original_view["implementation_file_sha256"][RUNNER_SOURCE_PATH] = FROZEN_RUNNER_SOURCE_SHA256
+    rebuilt_original_view["implementation_file_sha256"][SERIALBENCH_SOURCE_PATH] = (
+        ORIGINAL_SERIALBENCH_SOURCE_SHA256)
     if rebuilt_original_view != plan:
         raise ValueError(
-            "post-run plan rebuild differs beyond the two pinned host-side corrections")
+            "post-run plan rebuild differs beyond the three pinned host-side corrections")
 
     initial_path = path.parent / INITIAL_ANALYSIS_NAME
     if not initial_path.is_file() or _sha256(initial_path) != INITIAL_ANALYSIS_SHA256:
@@ -134,10 +146,14 @@ def run_reanalysis(run_order_path: Path, output_path: Path | None = None) -> dic
         "original_analysis_sha256": INITIAL_ANALYSIS_SHA256,
         "original_q_source_sha256": ORIGINAL_Q_SOURCE_SHA256,
         "corrected_q_source_sha256": CORRECTED_Q_SOURCE_SHA256,
+        "original_serialbench_source_sha256": ORIGINAL_SERIALBENCH_SOURCE_SHA256,
+        "current_serialbench_source_sha256": CURRENT_SERIALBENCH_SOURCE_SHA256,
         "source_closure_exception": (
-            "The rebuild is byte-for-byte identical to the frozen plan except for "
-            "python/sdr8266/tx021analysis.py, whose float64-before-square precision "
-            "repair leaves the q definition, threshold, schedule and controls unchanged."
+            "The rebuilt plan is byte-for-byte identical to the frozen plan after "
+            "normalizing three exact post-run host source corrections: the "
+            "float64-before-square q precision repair, the exclusive campaign-claim "
+            "runner correction, and the reset-safe serial opener. The serial opener "
+            "does not participate in this offline analysis."
         ),
         "correction": (
             "Promote decoded I/Q components to float64 before squaring; the previous "

@@ -4,12 +4,14 @@ import copy
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from preregister_tx021_source_attribution import _read_json  # noqa: E402
-from reanalyze_tx021_source_attribution_precision import (  # noqa: E402
+import reanalyze_tx021_source_attribution_precision as reanalysis  # noqa: E402
+from reanalyze_tx021_source_attribution_precision import (
     PLAN_SHA256,
     validate_postrun_precision_plan,
 )
@@ -22,10 +24,16 @@ PLAN = ROOT / (
 
 
 class TX021PrecisionReanalysisTests(unittest.TestCase):
-    def test_exact_postrun_rebuild_allows_only_two_pinned_host_corrections(self) -> None:
+    def test_exact_postrun_rebuild_allows_only_three_pinned_host_corrections(self) -> None:
         plan = _read_json(PLAN)
         validate_postrun_precision_plan(PLAN, plan)
         self.assertEqual(PLAN_SHA256, "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604")
+
+    def test_unreviewed_serialbench_correction_is_rejected(self) -> None:
+        plan = _read_json(PLAN)
+        with patch.object(reanalysis, "CURRENT_SERIALBENCH_SOURCE_SHA256", "0" * 64):
+            with self.assertRaisesRegex(ValueError, "reset-safe opener correction"):
+                validate_postrun_precision_plan(PLAN, plan)
 
     def test_modified_plan_content_is_rejected(self) -> None:
         plan = copy.deepcopy(_read_json(PLAN))
