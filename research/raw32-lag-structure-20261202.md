@@ -77,6 +77,12 @@ or disassembly result.
 Six focused lag tests and two canary tests pass, as does the full **1,472-test**
 repository suite. `compileall`, the CLI help check, and byte-for-byte repeated
 report generation pass.
+All six applicable exact-head push jobs passed on
+[`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46934632747),
+and [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46934632737).
+The long-code-bank workflow was path-filtered.
 
 The report disposition is **DESCRIPTIVE_ONLY**. It does not establish ADC
 provenance, IQ lane meaning, analog clipping, RF level, sample-clock rate,

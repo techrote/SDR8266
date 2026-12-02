@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 17:46 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 17:56 UTC
 
-## Current implementation and physical priority — 2026-12-02 17:46 UTC
+## Current implementation and physical priority — 2026-12-02 17:56 UTC
 
 The new offline [`RAW32 lag-structure analyzer`](../tools/analyze_raw32_lag_structure.py)
 measures exact-word recurrence and bit-change distributions at word-index lags
@@ -24,6 +24,12 @@ physical captures' upper word `0x003` differs from the verified `0x5AA`
 prefill, but its producer-level physical meaning remains unknown. See the
 [research note](raw32-lag-structure-20261202.md) and
 [representation audit](raw32-word-representation-audit-20261202.md).
+All six applicable exact-head push jobs pass on
+[`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46934632747),
+and [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46934632737).
+Long-code-bank qualification was path-filtered and did not trigger.
 
 The Windows Workbench now has a separate **Words…** viewer for validated
 `.raw32` captures. It rereads the payload and receipt, binds the view to both
@@ -83,13 +89,15 @@ The 36-bank PBUS gain-step comparison remains a distinct, lower-priority
 question about lane-code support versus receiver profile; its selector smoke
 passed, but the sample comparison remains **NOT-RUN**. It cannot replace the
 position crossover for source attribution. Board A/B/C passed a fresh
-identity/status/off preflight at 17:31:55 UTC after the user reconnected them;
-the [receipt](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1731Z/collection.json)
-again maps A/COM21 to RAWBURST 0.1.3, B/COM24 to stopped TX 0.1.18, and C/COM12
-to RAWBURST 0.1.5, with all three software-reported radio-off. COM28 remained
-unmatched and unopened. No capture, flash, TX, or RF stimulus was used. Refresh
-identity/off again within 30 minutes of plan freeze, after measured geometry is
-supplied. Do not infer placement from earlier runs.
+identity/status/off preflight at 17:56:43 UTC after the user reconnected them;
+the [receipt](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T1756Z/collection.json)
+has SHA-256 `A47A0E28AC2694F1E20E000603CD466443D801E69D39A0D7F8F875D1C8DD6EAF`
+and maps A/COM21 to RAWBURST 0.1.3, B/COM24 to stopped TX 0.1.18, and C/COM12
+to RAWBURST 0.1.5, with all three software-reported centered/stopped and
+radio-off. COM28 remained unmatched and unopened. No capture, flash, TX start,
+or RF stimulus was used. Refresh identity/off again within 30 minutes of plan
+freeze, after measured geometry is supplied. Do not infer placement from
+earlier runs.
 COM16/COM27 and all S3 endpoints remain outside scope. The Pico/ESP8285 was
 not used; its cable remains free.
 

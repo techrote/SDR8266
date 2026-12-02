@@ -32,6 +32,12 @@ only low-20-bit lanes. The upper `0x003` word found in every retained capture
 is present before host replay, but its producer-level physical meaning remains
 unknown. See the [method and report](../research/raw32-lag-structure-20261202.md)
 and [evidence entry](EVIDENCE.md#raw32-word-lag-and-upper-word-canary-qualification--offline--2026-12-02).
+All six exact-head push jobs pass on
+[`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46934632747),
+and [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46934632737).
+The long-code-bank workflow was path-filtered.
 
 The current physical priority is the already implemented **48-bank A/C
 receiver-by-position crossover**. The prior 24-bank long-code pilot passed

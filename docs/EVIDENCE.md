@@ -115,6 +115,12 @@ qualification, not an execution of the firmware on the target.
 The full repository suite passes **1,472 tests** in 133.815 seconds;
 `compileall` and CLI `--help` pass. A repeat run over the same eight captures
 reproduced the report byte-for-byte at the same SHA-256.
+Exact-head hosted push qualification passed all six jobs on
+[`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
+[broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),
+[RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46934632747),
+and [RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46934632737).
+The long-code-bank workflow was path-filtered and did not trigger.
 
 Across the eight retained acquisition-diagnostic captures, the previous
 [word-inspection report](../evidence/derived/raw32-word-inspection-acqdiag-v2-20261201.json)
