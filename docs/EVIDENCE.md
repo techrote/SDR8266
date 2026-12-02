@@ -2625,3 +2625,26 @@ COM27 are excluded S3 devices. Application profiles/radio-off state have not
 yet been re-read in this batch. The next physical step is exact-head hosted CI,
 then a fresh status-only preflight and one source-off Board C smoke with exact
 restoration before any matched-pilot run.
+
+## RAWBURST 0.1.9 snapshot smoke attempt 1 — FAIL / no target action — 2026-12-02
+
+All eight exact-head push/PR workflows passed on
+[`7108bc7`](https://github.com/techrote/SDR8266/commit/7108bc7367d98cfafa37230aa6b20e8f0dfe3b2d).
+The full local suite passed 1,545 tests. The fresh
+[21:58 UTC status/off preflight](../evidence/physical/esp8266-ceiling-line-20261202/preflight-20261202T2158Z/collection.json)
+identified A/COM21 RAWBURST 0.1.3, B/COM12 stopped TX 0.1.18 and C/COM24
+RAWBURST 0.1.5, all off.
+
+The [22:02 attempt receipt](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2202Z/run-receipt.json)
+is **FAIL / NO-TARGET-ACTION**. It stopped during the Board A profile gate
+because RAWBURST 0.1.3 omits `serial_baud` from INFO while the runner required
+it. No application readback or write, capture, GO or source-start occurred.
+The runner's final A OFF check also refused that invalid profile, so its
+all-device-off gate is not a pass. The separate
+[22:02:04 recovery preflight](../evidence/physical/esp8266-ceiling-line-20261202/preflight-recovery-20261202T2202Z/collection.json)
+then verified A/B/C identity, centering and radio-off state, with no source
+event. The issue is a host-profile compatibility error; it does not establish
+an RF or receiver failure. The narrowly scoped legacy-baud fix has four new
+regression tests and is undergoing a clean-source receipt rebuild and new
+exact-head qualification. No second source attempt is eligible until those
+gates pass.

@@ -38,9 +38,18 @@ retains one 1,024-word payload as opaque bytes, checks acquisition integrity
 separately from snapshot read-point agreement, verifies Board B shutdown
 before payload drain, restores Board A's exact prior image and checks all
 radios off. It makes no sample-meaning or exact RF/sample-overlap claim. Target
-flash/capture remains **NOT-RUN** pending exact-head hosted checks and a fresh
-radio-off preflight. This diagnostic is a tooling qualification step, not a
-replacement for the higher-value A/C crossover.
+flash/capture remains **NOT-RUN**. All eight exact-head checks passed on
+`7108bc7`, then the first physical attempt stopped before image readback,
+install, capture or TX because the host runner incorrectly required an INFO
+`serial_baud` field omitted by legacy RAWBURST 0.1.3. Its own final A-off check
+therefore failed closed; a dedicated recovery preflight immediately afterward
+passed identity and radio-off checks for A/B/C. The runner now admits this
+missing field only for A/0.1.3 queried at the known 115200 baud, with four
+regression tests. That host/test fix needs a fresh clean-source build receipt,
+repinned smoke runner and new exact-head CI before another attempt. The
+completed 1,545-test local suite predates this four-test regression batch;
+focused runner tests pass. This diagnostic is a tooling qualification step,
+not a replacement for the higher-value A/C crossover.
 
 The Workbench now exposes exact validated RAW32 transport words in a separate,
 modeless, paged window. It rechecks payload and receipt SHA-256 values before

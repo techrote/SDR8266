@@ -208,6 +208,63 @@ class FakeHardwareOps(smoke.HardwareOps):
         }
 
 
+class LegacyReceiverBaudTests(unittest.TestCase):
+    def test_a_013_profile_uses_selected_host_baud_when_info_omits_it(self) -> None:
+        info = rx_info("0.1.3", 80, smoke.BAUD)
+        del info["serial_baud"]
+
+        self.assertIsNone(smoke._profile_problem(
+            info, alias="A", version="0.1.3", cpu_mhz=80, baud=smoke.BAUD))
+        self.assertIn("omits serial_baud", smoke._profile_problem(
+            info, alias="C", version="0.1.3", cpu_mhz=80, baud=smoke.BAUD) or "")
+        self.assertIn("omits serial_baud", smoke._profile_problem(
+            info, alias="A", version="0.1.3", cpu_mhz=80, baud=460800) or "")
+
+    def test_reported_baud_must_match_selected_host_baud(self) -> None:
+        info = rx_info("0.1.3", 80, 460800)
+
+        self.assertIn("expected 115200", smoke._profile_problem(
+            info, alias="A", version="0.1.3", cpu_mhz=80, baud=smoke.BAUD) or "")
+
+    def test_receiver_off_identity_admits_only_known_legacy_baud_omission(self) -> None:
+        legacy = rx_info("0.1.3", 80, smoke.BAUD)
+        del legacy["serial_baud"]
+        current = rx_info("0.1.5", 160, 460800)
+        del current["serial_baud"]
+
+        self.assertIsNone(smoke._receiver_off_identity_problem(
+            legacy, alias="A", version="0.1.3", host_baud=smoke.BAUD))
+        self.assertIn("selected host baud", smoke._receiver_off_identity_problem(
+            legacy, alias="A", version="0.1.3", host_baud=460800) or "")
+        self.assertIn("omits serial_baud", smoke._receiver_off_identity_problem(
+            current, alias="C", version="0.1.5", host_baud=460800) or "")
+
+    def test_hardware_off_verifies_legacy_a_without_fabricating_info_baud(self) -> None:
+        before = rx_info("0.1.3", 80, smoke.BAUD)
+        after = rx_info("0.1.3", 80, smoke.BAUD)
+        del before["serial_baud"]
+        del after["serial_baud"]
+        ser = mock.MagicMock()
+        context = mock.MagicMock()
+        context.__enter__.return_value = ser
+        ops = smoke.HardwareOps()
+        ops.validate_identity = mock.Mock()
+        ops._read_line = mock.Mock(return_value=b"OFF ok\r\n")
+
+        with (mock.patch.object(smoke.serialbench, "_connect", return_value=context),
+              mock.patch.object(smoke.rawburst_capture, "_request_rawburst_info",
+                                side_effect=[before, after])):
+            result = ops.off_receiver(
+                "A", "COM21", IDENTITIES["A"], smoke.BAUD, ("0.1.3",))
+
+        self.assertEqual(result["result"], "PASS")
+        self.assertTrue(result["radio_off_verified"])
+        self.assertEqual(result["host_baud"], smoke.BAUD)
+        self.assertNotIn("serial_baud", result["firmware"])
+        ser.write.assert_called_once_with(b"OFF\n")
+        self.assertEqual(ops._read_line.call_count, 1)
+
+
 class SnapshotSmokeRunnerTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(

@@ -1848,3 +1848,29 @@ physical runner or plan. Capture, installation, restoration and final safe-off
 integration still need implementation and hosted qualification. Position
 labels, operator move confirmations and balanced repeat count must be frozen
 before collection. No crossover has been preregistered or executed.
+
+## RAWBURST 0.1.9 snapshot smoke attempt 1 — FAIL / no target action — 2026-12-02
+
+The exact-head candidate passed all eight push/PR workflows on
+`7108bc7367d98cfafa37230aa6b20e8f0dfe3b2d`; the full local suite passed 1,545
+tests. The fresh 21:58 UTC status/off preflight identified A/COM21 as RAWBURST
+0.1.3, B/COM12 as stopped TX 0.1.18, and C/COM24 as RAWBURST 0.1.5. All
+three were centered and radio-off.
+
+The [attempt receipt](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2202Z/run-receipt.json)
+records **FAIL before Board A application readback, flash, capture or source
+start**. RAWBURST 0.1.3 does not advertise `serial_baud`, but the host runner
+incorrectly required that field in its profile gate and refused to send its
+OFF command. Its final all-board off gate therefore did not pass. The separate
+[22:02:04 recovery preflight](../evidence/physical/esp8266-ceiling-line-20261202/preflight-recovery-20261202T2202Z/collection.json)
+used the established status-only path to verify A/B/C centered and radio-off.
+The mismatch was a host compatibility bug; no RF event or receiver result was
+obtained.
+
+The local correction accepts an unreported baud only for Board A's known
+0.1.3 profile when the host selects 115200 baud; reported mismatches and other
+firmware profiles still fail closed. Four regression tests pass with the
+snapshot runner's 14-test module. Rebuild the clean-source receipt, refresh the
+runner's pinned receipt hash, then rerun exact-head hosted checks and a fresh
+status/off preflight before the one actual bounded-source smoke. Do not retry
+after a source-start attempt.

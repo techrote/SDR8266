@@ -301,18 +301,37 @@ def _validate_device_map(ports: Mapping[str, str], identities: Mapping[str, str]
         raise ValueError("Boards A, B and C require three distinct USB endpoint fingerprints")
 
 
+def _serial_baud_problem(info: Mapping[str, Any], *, alias: str,
+                         version: str, host_baud: int) -> str | None:
+    if "serial_baud" in info:
+        if info.get("serial_baud") != host_baud:
+            return (f"Board {alias} INFO serial_baud={info.get('serial_baud')!r}, "
+                    f"expected {host_baud!r}")
+        return None
+    # RAWBURST 0.1.3 does not report its UART baud in INFO. For this known
+    # legacy Board A profile, the selected host-side 115200 setting is the
+    # baud evidence; do not invent an INFO field that the target never emits.
+    if alias == "A" and version == "0.1.3" and host_baud == BAUD:
+        return None
+    return f"Board {alias} INFO omits serial_baud at host baud {host_baud}"
+
+
 def _profile_problem(info: Mapping[str, Any], *, alias: str,
                      version: str, cpu_mhz: int, baud: int) -> str | None:
     expected = {
         "firmware": "sdr8266-rawburst", "version": version,
         "chip": "ESP8266EX", "flash_bytes": 4_194_304,
-        "cpu_mhz": cpu_mhz, "serial_baud": baud,
+        "cpu_mhz": cpu_mhz,
         "radio": "off", "channel": 0, "rx_pll_offset_units": 0,
         "map_safe": True,
     }
     for name, value in expected.items():
         if info.get(name) != value:
             return f"Board {alias} INFO {name}={info.get(name)!r}, expected {value!r}"
+    baud_problem = _serial_baud_problem(
+        info, alias=alias, version=version, host_baud=baud)
+    if baud_problem:
+        return baud_problem
     if info.get("rx_pll_offset_readback_available") is not False:
         return f"Board {alias} INFO does not identify PLL offset readback honestly"
     return None
@@ -336,22 +355,29 @@ def _target_profile_problem(info: Mapping[str, Any]) -> str | None:
 
 
 def _receiver_off_identity_problem(info: Mapping[str, Any], *, alias: str,
-                                   version: str) -> str | None:
+                                   version: str, host_baud: int) -> str | None:
     """Admit OFF only for a known rawburst build, including an active RX state."""
     expected_profile = {
         "0.1.3": (80, BAUD),
         "0.1.5": (160, 460800),
         TARGET_VERSION: (80, BAUD),
     }
-    cpu_mhz, baud = expected_profile[version]
+    cpu_mhz, expected_baud = expected_profile[version]
+    if host_baud != expected_baud:
+        return (f"Board {alias} selected host baud {host_baud!r}, "
+                f"expected {expected_baud!r} for RAWBURST {version}")
     for name, expected in {
         "firmware": "sdr8266-rawburst", "version": version,
         "chip": "ESP8266EX", "flash_bytes": 4_194_304,
-        "cpu_mhz": cpu_mhz, "serial_baud": baud,
+        "cpu_mhz": cpu_mhz,
         "map_safe": True, "encoding": "CAP20-LSB20-S10",
     }.items():
         if info.get(name) != expected:
             return f"Board {alias} INFO {name}={info.get(name)!r}, expected {expected!r}"
+    baud_problem = _serial_baud_problem(
+        info, alias=alias, version=version, host_baud=host_baud)
+    if baud_problem:
+        return baud_problem
     if info.get("radio") not in {"off", "rx-idle"}:
         return f"Board {alias} radio state {info.get('radio')!r} is not a known receiver state"
     offset = info.get("rx_pll_offset_units")
@@ -676,7 +702,7 @@ class HardwareOps:
                     before.get("flash_bytes") != 4_194_304):
                 raise SmokeError(f"Board {alias} is not on an admitted rawburst profile; refusing OFF")
             problem = _receiver_off_identity_problem(
-                before, alias=alias, version=before["version"])
+                before, alias=alias, version=before["version"], host_baud=baud)
             if problem:
                 raise SmokeError(f"refusing Board {alias} OFF on an invalid profile: {problem}")
             ser.write(b"OFF\n")
@@ -687,7 +713,7 @@ class HardwareOps:
             after = rawburst_capture._request_rawburst_info(ser)
         self.validate_identity(port, identity_sha256)
         problem = _receiver_off_identity_problem(
-            after, alias=alias, version=before["version"])
+            after, alias=alias, version=before["version"], host_baud=baud)
         if problem:
             raise SmokeError(f"Board {alias} post-OFF INFO identity failed: {problem}")
         if (after.get("radio") != "off" or after.get("channel") != 0 or
@@ -695,6 +721,7 @@ class HardwareOps:
             raise SmokeError(f"Board {alias} did not verify radio-off and centered after OFF")
         return {"result": "PASS", "device_alias": f"Board {alias}",
                 "port": port, "usb_endpoint_hwid_sha256": identity_sha256.upper(),
+                "host_baud": baud,
                 "firmware": after, "radio_off_verified": True,
                 "centered": True, "off_ack": "OFF ok"}
 
