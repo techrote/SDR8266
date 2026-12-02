@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 10:52 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 11:05 UTC
 
 ## Current batch — BANK32 long-code A/C pilot — acquisition PASS / fixed-score FAIL / restored
 
@@ -21,7 +21,7 @@ pattern. The frozen plan is
 [`preregistration.json`](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/preregistration.json),
 SHA-256 `EFA9494D70632894B00BB8EA809A998E739E9F5912EF9D441C46FF20224FE28F`.
 The run, production analysis, exact restoration, independent score replay v2,
-descriptive score diagnostics, and fresh postflight are
+descriptive score and endpoint diagnostics, and fresh postflight are
 [here](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/).
 
 The independent v2 replay passes as a verifier while preserving the campaign
@@ -59,6 +59,28 @@ all 14 jobs across seven workflows succeeded. Runs: [push qualification](https:/
 [PR RAWBURST 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46863829073),
 [PR RAWBURST 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863828999), and
 [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46863828992).
+The qualification-record documentation follow-up passed 14/14 jobs on
+[`2d3bfbc`](https://github.com/techrote/SDR8266/commit/2d3bfbc908274688f2b0a186abf93e1e931038b8): [push host](https://github.com/techrote/SDR8266/actions/runs/46865924516),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46865924797),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46865924522),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46865934081),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46865934056),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46865934061), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46865934166).
+
+A second independent, read-only replay counts the signed-10 lane endpoint codes
+`-256` and `+255` in each capture. On active code-0 rows, A has 0/3,840
+endpoint words and C has 3,758/3,840 (97.86%); on code-1 rows both have
+4,096/4,096. All 16 controls have zero endpoint words. Per-capture numerators
+and denominators, fixed gate context, and all raw input hashes are in the
+[descriptive receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+from [`analyze_raw32_longcode_endpoint_occupancy.py`](../tools/analyze_raw32_longcode_endpoint_occupancy.py)
+and its [four focused tests](../tests/test_analyze_raw32_longcode_endpoint_occupancy.py).
+The receipt SHA-256 is
+`3F80C9CCB71F82342D73E83A5D246634E4655F59743C6EDBA82E1DA3303B292C`.
+This raises a receiver/path range-limitation hypothesis but cannot establish
+analog clipping, saturation, or RF level; it remains descriptive and does not
+alter the fixed-score **FAIL**.
 
 An earlier first launch stopped before flash because the runner imported a
 missing image-hash helper. That immutable attempt has zero banks and zero TX;
@@ -69,12 +91,13 @@ artifact annotation `NOT-READ` describes the pre-run status-identified
 baseline; the same receipt's later restoration `readback_sha256_check=PASS`
 confirms the original TX 0.1.18 image was read back after restoration.
 
-After the owner reconnected the boards, a new 10:18 UTC fingerprint-bound
-status/off preflight passed. Current mapping and restored profiles are A/COM21
-RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 TX 0.1.18 stopped, and C/COM12
-RAWBURST 0.1.5 / 160 MHz / 460800; all are centered and radio-off. COM28 is
-unmatched and unopened. No S3 or Pico was touched; the Pico cable remains
-available.
+After the owner reconnected the boards, the 10:18 and fresh 10:57 UTC
+fingerprint-bound status/off preflights passed. The latest
+[10:57 receipt](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1056Z/collection.json)
+maps A/COM21 to RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 to stopped TX 0.1.18,
+and C/COM12 to RAWBURST 0.1.5 / 160 MHz / 460800; all three are centered and
+radio-off. COM28 is unmatched and unopened. No S3 or Pico was touched; the Pico
+cable remains available.
 
 **Next high-value experiment:** a counterbalanced receiver-by-position
 crossover with Board B fixed. Move A and C through two explicitly recorded
@@ -83,11 +106,23 @@ repeats per receiver-position cell for source-off, ARM-only and bounded-active.
 Eight alternating assignment blocks yield 48 banks and sixteen 3.1 s active
 starts (49.6 s aggregate commanded-duration cap). This preserves four active
 replicates per cell while crossing both receiver identities through both
-locations. Preserve the zero-lag `|r| >= 0.80` gate unchanged and report each
-board-position cell separately; the run is diagnostic, not a new receiver
-qualification. If results follow the location, investigate path and placement;
-if they follow C in both locations, investigate board-specific receiver
-behavior. No code-identity decoy run should precede this diagnosis.
+locations. The deterministic [schedule preview](../tools/preview_raw32_longcode_crossover.py)
+and its [schedule/position gate](../python/sdr8266/raw32_longcode_crossover.py)
+pass 10 focused tests, but are explicitly **SCHEDULE-PREVIEW-ONLY**: capture,
+installation, restoration, and final safe-off are not yet integrated into a
+physical runner. Keep the zero-lag
+`|r| >= 0.80` gate unchanged and report each board-position cell separately.
+Add endpoint fractions as a second descriptive measure, with no new gate.
+Before freezing, record P1/P2 geometry relative to fixed B (distance, bearing,
+height, orientation, and cable route). If results follow location, investigate
+path and placement; if they follow C in both locations, investigate
+board-specific receiver behavior. No code-identity decoy run should precede
+this diagnosis.
+
+All 10 crossover schedule tests and four endpoint-replay tests pass locally,
+and the five new Python files pass `py_compile`. These implementation and
+evidence changes still need an exact-head hosted qualification before a
+crossover plan is frozen.
 
 ## Superseded continuation snapshot — 2026-12-02 09:16 UTC
 

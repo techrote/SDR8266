@@ -1763,19 +1763,37 @@ or multipath, and RF-time/relative-clock behavior remain hypotheses. The data
 do not establish a shared sample clock, RF timing or generic complex-I/Q
 recovery.
 
+A second independent, hash-bound descriptive replay counts packed signed-10
+lane endpoints `-256` and `+255` over rows 0–30, with row 31 excluded. For
+active code-0 rows, Board A has 0/3,840 endpoint words while Board C has
+3,758/3,840 (97.86%); code-1 rows are 4,096/4,096 for each board. Every one of
+the 16 controls has zero endpoint words. The [receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+retains per-capture counts, denominators, the unchanged campaign result and
+input hashes; source and tests are
+[here](../tools/analyze_raw32_longcode_endpoint_occupancy.py) and
+[here](../tests/test_analyze_raw32_longcode_endpoint_occupancy.py). This
+sample-code statistic supports investigating receiver/path headroom but does
+not establish analog clipping, saturation or RF level. It is not a new detector
+or gate and does not alter the fixed-score **FAIL**.
+
 The [frozen plan, run and raw captures, production analysis, V1/V2 replays,
 diagnostics, and restoration](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
 preserve the complete batch. The correction for the first setup failure is in
 commit `6c82e40`; the immutable 09:30 setup-failure receipt remains separate.
-After the operator reconnected the boards, the fresh
-[10:18 UTC identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
-passed for A/COM21, B/COM24 and C/COM12. All three are back on their original
-application images and software-reported radio-off profiles. No S3 or Pico
+After the operator reconnected the boards, the 10:18 and fresh
+[10:57 UTC identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1056Z/collection.json)
+passed for A/COM21, B/COM24 and C/COM12. The latest check identifies A as
+RAWBURST 0.1.3, B as stopped TX 0.1.18 and C as RAWBURST 0.1.5; all are
+centered and software-reported radio-off. COM28 was not opened. No S3 or Pico
 was touched.
 
 The next candidate is a counterbalanced A/C receiver-by-position crossover
 with Board B held fixed. It will preserve the original fixed score as an
-unchanged reference and report active normalized q contrast descriptively by
-board-position cell. Position labels, operator move confirmations and balanced
-repeat count must be frozen before collection. It is not yet a preregistered
-or executed experiment.
+unchanged reference and report active normalized q contrast and endpoint
+occupancy descriptively by board-position cell. A deterministic eight-block,
+48-bank schedule and radio-off-bound position confirmation gate now pass 10
+focused tests; the current tool is explicitly a schedule preview, not a
+physical runner or plan. Capture, installation, restoration and final safe-off
+integration still need implementation and hosted qualification. Position
+labels, operator move confirmations and balanced repeat count must be frozen
+before collection. No crossover has been preregistered or executed.

@@ -24,11 +24,19 @@ not resolve C's score miss. These measurements do not calibrate RF power,
 sample rate or RF timing and do not distinguish board response from physical
 placement/multipath.
 
+A second independent replay finds signed-10 lane endpoint occupancy of 0/3,840
+on A's active code-0 rows and 3,758/3,840 (97.86%) on C's; both boards have
+4,096/4,096 endpoint samples on active code-1 rows. All 16 controls have zero
+endpoint samples. The hash-bound
+[descriptive receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+preserves every capture count. This is a raw digital-code statistic, not analog
+clipping, RF level or a new gate; the scientific result remains **FAIL**.
+
 The frozen plan, 24 raw banks, production analysis, replay v2, descriptive
-diagnostics, installation/restoration receipts, and
-[10:18 UTC reconnect identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
-are linked from the
+diagnostics and restoration receipts are in the
 [completed run directory](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/).
+The fresh [10:57 UTC A/B/C identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1056Z/collection.json)
+is recorded separately.
 The complete local repository suite passes **1,311 tests** and `compileall`
 passes. Exact-head hosted CI for replay, diagnostics and evidence passes on
 [`44a1dfd`](https://github.com/techrote/SDR8266/commit/44a1dfdbcf5388a29806362639cf38aa698ec0e7):
@@ -40,6 +48,14 @@ passes. Exact-head hosted CI for replay, diagnostics and evidence passes on
 [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46863828999), and
 [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46863828992)
 all passed.
+The qualification-record documentation follow-up also passed all 14 jobs on
+[`2d3bfbc`](https://github.com/techrote/SDR8266/commit/2d3bfbc908274688f2b0a186abf93e1e931038b8): [push host](https://github.com/techrote/SDR8266/actions/runs/46865924516),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46865924797),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46865924522),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46865934081),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46865934056),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46865934061), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46865934166).
 The next experiment candidate is an eight-block, two-position A/C crossover
 with B fixed. Alternate A@P1/C@P2 and A@P2/C@P1 four times each; every block
 collects one source-off, ARM-only, and bounded-active bank per receiver. The
@@ -48,6 +64,11 @@ active starts (49.6 s aggregate commanded-duration cap). Keep the original
 fixed score unchanged and report outcomes by cell. This remains unfrozen until
 position labels, placement geometry, and operator move confirmations are
 explicit.
+The deterministic crossover schedule and radio-off-bound placement prompt are
+implemented and pass 10 focused tests, but their CLI is a schedule preview; an
+integrated capture, installation, restoration and final safe-off runner remains
+to be implemented and qualified. The endpoint fraction will remain a second
+descriptive output, not a new gate.
 
 ## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
 
