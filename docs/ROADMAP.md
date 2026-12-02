@@ -2,7 +2,7 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current batch — sparse BANK32 q transfer and row spectrum — **IMPLEMENTED / PHYSICAL NOT-RUN** — 2026-12-02 01:28 UTC
+## Current batch — sparse BANK32 q transfer and source-off row spectrum — **PLAN FROZEN / CI PENDING / PHYSICAL NOT-RUN** — 2026-12-02 01:40 UTC
 
 The next experiment asks whether the fixed TX021 `q=0.16` full-record
 classifier transfers from contiguous RAW32 captures to sparse 32×64 BANK32
@@ -39,28 +39,43 @@ The separate [`raw32_bank_spectrum.py`](../python/sdr8266/raw32_bank_spectrum.py
 and [`analyze_raw32_bank_spectrum.py`](../tools/analyze_raw32_bank_spectrum.py)
 tools validate BANK32 sidecars and metadata, transform each 64-word row
 independently, and report DC, per-row spectra, and row-power variation in
-cycles/sample. They never join rows across 3 ms gaps or apply a detection
-threshold. An independent direct-DFT fixture checks the FFT output.
+cycles/sample. They never join rows across inter-row gaps or apply a detection
+threshold. An independent direct-DFT fixture checks the FFT output. The
+corrected retained Board C source-off BANK32-0.1.0 bank passed integrity and is
+summarized in the [derived report](../evidence/derived/raw32-bank-source-off-spectrum-20261202.json).
+Median Hann-weighted AC RMS is 0.003255 normalized code; zero-based row index 6
+has the largest row RMS (0.221935) and a descriptive maximum at −5/64
+cycles/sample. Row index 27's maximum at +5/64 is about 22 times lower in
+power. The averaged spectrum is
+therefore strongly variable across rows. One source-off bank cannot distinguish
+ambient RF from receiver or acquisition behavior; this is not a stable-tone or
+source-attribution result.
 
 All **49 focused tests** pass across the q method (15), preregistration (9),
 runner (7), independent analyzer (11), build provenance (2), and row spectrum
 (5). The full repository suite passes **1,153 tests in 122.497 s**; compileall
-and all four CLI help checks pass. Physical q transfer remains **NOT-RUN**; no
-plan is frozen. The last verified A/B/C profile/off postflight is 00:15 UTC and
-expired. Current PnP enumeration shows CH340 candidate ports COM21/24/12 and
-unassigned COM28; excluded COM16/27 remain untouched. Firmware identity and
-radio state still require the fresh status-only preflight after hosted CI.
-The Pico remains unused and its USB cable is free.
+and all four CLI help checks pass. Implementation commit `1ef9db5` passed all
+12 jobs across six exact-head push/PR workflows. After fresh PnP enumeration
+and saved-fingerprint matches, the 01:38:38 UTC status-only preflight passed:
+A/COM21 is RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 is stopped TX 0.1.18 / 80
+MHz / 115200, and C/COM12 is RAWBURST 0.1.5 / 160 MHz / 460800. All three
+profiles are centered and radio-off; Board B also passed ESTOP and shutdown
+checks. COM28 remains unmatched and unopened; COM16/27 remain excluded.
 
-Next: stage and review the implementation, commit/push, and wait for exact-head
-CI. Analyze the retained source-off BANK32 as a descriptive row-spectrum
-baseline. Then fingerprint-check A/B/C with a fresh status-only preflight, freeze
-a read-only plan, qualify its exact head, and run only while preflight age is at
-most 30 minutes. Stop at the first failed gate, make no replacements, restore
-exact original images, and require a fresh all-board radio-off postflight. A
-q-transfer pass establishes classifier transfer only at the whole-bank level;
-it does not establish row-to-RF timing, sample meaning, absolute RF output, or
-sample rate.
+The 24-cell q-transfer plan is frozen at seed `1118428927`, threshold 0.16,
+and SHA-256
+`623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5` in
+[`run-20261202T0138Z`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/).
+Its preflight collection is
+[`here`](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0138Z/collection.json).
+The plan remains **NOT-RUN** while its evidence commit is pushed and qualified.
+If the collection is older than 30 minutes when all exact-head CI checks pass,
+do not run or edit this plan; take a new status-only preflight and freeze a
+successor plan. For a valid run, stop at the first failed gate, make no
+replacements, restore exact original images, and require fresh all-board
+radio-off postflight. Even a q-transfer pass establishes whole-bank classifier
+transfer only; it does not establish row-to-RF timing, sample meaning, absolute
+RF output, or sample rate. The Pico remains unused and its USB cable is free.
 
 ## Completed batch — UART SYNC transport diagnostic — **PASS / restored** — 2026-12-02 00:15 UTC
 

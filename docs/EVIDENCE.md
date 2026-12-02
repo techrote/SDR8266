@@ -13,6 +13,49 @@ Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narro
 ## Minimum receipt
 Mission and specimen ID; UTC time; source commit/tree and dirty-state; toolchain/SDK and dependency pins; build flags/board settings; image size and SHA-256; host OS/tool version; safe board alias and verified chip/flash/bridge (no public unnecessary unique identifiers); authorized fixture and conditions; sample format/rate, scaling, timestamps, requested vs observed duration; sent/received sample or byte counts; lost/corrupt frames and denominators; calibration limitations; raw artifact path/digest; test commands, expected vs observed outcomes and uncertainties. Record every failed attempt that bears on claims, not only best runs.
 
+## BANK32 source-off row spectrum and q-transfer preflight — **PLAN FROZEN / NOT-RUN** — 2026-12-02
+
+Commit `1ef9db5` adds a descriptive analyzer that integrity-validates a BANK32
+capture and transforms its 32 rows separately with a 64-point symmetric Hann
+FFT. Its direct-DFT reference test passes. The retained corrected Board C
+source-off bank is BANK32-0.1.0, with receiver radio-off verified. Its
+[derived report](../evidence/derived/raw32-bank-source-off-spectrum-20261202.json)
+has median Hann-weighted AC RMS 0.003255 normalized code and median row-maximum
+power `1.58e-6` normalized-code-squared. Zero-based row index 6 is the main
+outlier: AC RMS 0.221935 and a largest bin at −5/64 cycles/sample, power
+0.008427. Row index 27's +5/64 maximum has power 0.000377. The firmware reports
+a 2,200 µs row period for this BANK32-0.1.0 capture; this does not calibrate
+the within-row sample clock. This high across-row variation makes the
+average descriptive spectrum sensitive to a few rows. It cannot distinguish
+ambient RF, receiver behavior, or an acquisition artifact, and establishes no
+persistent tone, source attribution, generic I/Q meaning, or calibrated RF
+frequency/power. The analyzer does not join rows across their acquisition gaps
+and reports frequency only in cycles/sample.
+
+The exact implementation commit passed 12 hosted jobs across six push/PR
+workflows; local host verification passed 1,153 tests plus compileall. Fresh
+status-only preflight at 01:38:38 UTC positively matched the three saved USB
+fingerprints to A/COM21, B/COM24, C/COM12. A is RAWBURST 0.1.3 / 80 MHz / 115200,
+B is stopped TX 0.1.18 / 80 MHz / 115200, and C is RAWBURST 0.1.5 / 160 MHz /
+460800. All were centered and radio-off; B also passed ESTOP and shutdown
+checks. The
+[preflight collection](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0138Z/collection.json)
+records the evidence. COM28 remained unmatched and unopened; COM16/27 were not
+opened.
+
+The preregistered q-transfer experiment asks whether full-bank TX021 q=0.16
+separates four bounded-active banks from four source-off and four ARM-only
+controls per receiver, independently for A and C. The 24-cell immutable plan
+uses eight bounded starts with at most 320 ms aggregate commanded gate-on; it
+requires the complete TX 0.1.24 CPU/register readback trace and pattern-complete
+stop. The
+[frozen plan](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/preregistration.json)
+has SHA-256 `623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5`,
+seed `1118428927`. It remains **NOT-RUN** while its evidence commit awaits
+exact-head hosted qualification. Gate/register telemetry does not measure RF
+output or an RF edge. Restoration will read back the three exact original
+application images and require fresh all-board radio-off postflight.
+
 ## RAW32 pulse-envelope attempt — **STOPPED_FIRST_FAILURE / restored** — 2026-12-01
 
 The frozen 24-bank A/C plan was not modified or rerun. Its separate physical

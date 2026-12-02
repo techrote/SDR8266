@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 01:28 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 01:40 UTC
 
-## Current batch — sparse BANK32 q transfer — **IMPLEMENTED / PHYSICAL NOT-RUN**
+## Current batch — sparse BANK32 q transfer — **PLAN FROZEN / CI PENDING / PHYSICAL NOT-RUN**
 
 The question is whether the existing TX021 `q=0.16` classifier transfers from
 contiguous RAW32 records to sparse 32×64 BANK32 records. The fixed schedule is
@@ -42,35 +42,47 @@ The separate row-spectrum analyzer is implemented in
 [`raw32_bank_spectrum.py`](../python/sdr8266/raw32_bank_spectrum.py) and
 [`analyze_raw32_bank_spectrum.py`](../tools/analyze_raw32_bank_spectrum.py). It
 validates each BANK32 and transforms all 32 rows independently, reporting DC,
-per-row spectra and average row power in cycles/sample. It does not concatenate
-the 3 ms-separated rows or apply a detector threshold. A direct-DFT reference
+per-row spectra and average row power in cycles/sample. It never concatenates
+samples across inter-row gaps or applies a detector threshold. A direct-DFT reference
 fixture and tone, DC, variation and corruption cases pass.
+
+The retained corrected Board C source-off BANK32-0.1.0 bank passes integrity.
+Its [derived report](../evidence/derived/raw32-bank-source-off-spectrum-20261202.json)
+shows median Hann-weighted AC RMS 0.003255 normalized code; zero-based row index
+6 is a strong outlier (0.221935) with a descriptive maximum at −5/64
+cycles/sample. Row index 27's +5/64 maximum has about 22 times less power. The
+average spectrum is driven by
+variable rows, so one bank cannot distinguish ambient RF from receiver or
+acquisition behavior. This remains descriptive and uncalibrated.
 
 Focused tests pass **49/49**: q method 15, preregistration 9, runner 7,
 independent analyzer 11, build provenance 2 and row spectrum 5. The full suite
-passes **1,153 tests in 122.497 s**; compileall and CLI help checks pass. The q
-experiment remains **NOT-RUN** and no plan is frozen. The last verified A/B/C
-profile/off postflight was 00:15 UTC and has expired: A/COM21 RAWBURST 0.1.3,
-B/COM24 stopped TX 0.1.18, C/COM12 RAWBURST 0.1.5. After reconnection, PnP
-shows CH340 candidate ports COM21/24/12 and unassigned COM28; COM16/27 remain
-excluded. No firmware identity or radio state has been rechecked since the old
-postflight. No serial port has been opened in this continuation. Pico remains
-unused and its USB cable is free.
+passes **1,153 tests in 122.497 s**; compileall and CLI help checks pass.
+Implementation commit `1ef9db5` passed all 12 jobs across six exact-head
+push/PR workflows. Fresh PnP fingerprints matched A/COM21, B/COM24 and C/COM12;
+the sequential status-only preflight passed at 01:38:38 UTC. Current firmware is
+A RAWBURST 0.1.3 / 80 MHz / 115200, B stopped TX 0.1.18 / 80 MHz / 115200,
+C RAWBURST 0.1.5 / 160 MHz / 460800. All report centered and radio-off; B also
+passed ESTOP/shutdown. Unassigned COM28 stayed unopened; COM16/27 stayed
+excluded. The full receipt is
+[`preflight-20261202T0138Z`](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0138Z/collection.json).
 
-Next: stage/review, commit/push, and wait for exact-head CI. Analyze the retained
-source-off BANK32 as a descriptive row-spectrum baseline. Then fingerprint-check
-A/B/C with a fresh status-only preflight, freeze a new read-only plan, qualify
-the exact plan head, and execute only while the preflight is at most 30 minutes
-old. Stop on first failure, make no replacements, restore exact original images
-and require fresh A/B/C radio-off postflight. If q transfers successfully, the
-next high-value question is whether sparse complex code follows a bounded
-source-offset change; preregister a ±12 translation screen only after saved-data
-and synthetic checks show the per-row tone fit is identifiable. It would remain
-a relative cycles/sample observation, not calibrated RF frequency or sample
-rate. A candidate balanced schedule is four blocks × A/C × source-off,
-offset-matched ARM-only and active at −12 and +12 (40 banks, 16 active starts,
-640 ms total commanded gate-on); its analysis must keep each 64-word row
-separate and freeze fit-quality and separation gates before acquisition.
+The fixed 24-bank plan is frozen at q=0.16, seed `1118428927`, SHA-256
+`623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5`:
+[`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/preregistration.json).
+No physical q-transfer cell has run. The plan's evidence commit is awaiting
+exact-head qualification. If CI finishes after the preflight exceeds 30
+minutes, leave this immutable plan unrun and collect a fresh preflight for a
+successor plan. Otherwise execute the explicit operator-gated run, stop at the
+first failure, restore all three exact original images, and verify fresh
+radio-off postflight.
+
+After q transfer, a candidate high-value question is whether sparse complex
+code follows a bounded source-offset change. Do not freeze that screen until
+saved-data and synthetic checks establish identifiable per-row tone fits; it
+would be relative cycles/sample evidence only. The earlier candidate schedule
+remains four blocks × A/C × source-off, offset-matched ARM-only and active at
+−12/+12 (40 banks, 16 active starts, 640 ms commanded gate-on).
 
 ## Completed batch — UART SYNC diagnostic — **PASS / restored** — 2026-12-02 00:05–00:15 UTC
 
