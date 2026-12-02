@@ -93,7 +93,14 @@ class Raw32LongcodeEndpointOccupancyTests(unittest.TestCase):
         report = occupancy.analyze_campaign(*inputs_for(ARCHIVE))
         self.assertEqual(report["result"], "PASS")
         self.assertEqual(report["disposition"], "DESCRIPTIVE-ONLY")
+        self.assertEqual(report["schema"],
+                         "sdr8266-raw32-longcode-endpoint-occupancy/2")
         self.assertEqual(report["fixed_campaign_result_preserved"], "FAIL")
+        self.assertIn("not an Espressif format specification",
+                      report["measurement"]["signed_lane_decode"])
+        self.assertIn("signed-9-range boundary",
+                      report["measurement"]["endpoint_semantics"])
+        self.assertIn("cause is unresolved", report["limits"][1])
         context = report["fixed_campaign_context_preserved"]
         self.assertEqual(context["threshold"], 0.8)
         self.assertEqual(context["scientific_score_gate"], "FAIL")

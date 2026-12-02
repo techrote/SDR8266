@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Describe signed-10 endpoint occupancy in the frozen BANK32 long-code run.
+"""Describe signed-9-range boundary codes under the upstream S10 decode.
 
 This read-only replay is DESCRIPTIVE-ONLY. It does not modify the pilot's
 fixed score or scientific disposition and does not measure RF level or prove
@@ -21,7 +21,7 @@ from typing import Any
 PLAN_SCHEMA = "sdr8266-raw32-longcode-pilot-preregistration/1"
 RUN_SCHEMA = "sdr8266-raw32-longcode-pilot-run/1"
 ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-pilot-campaign-analysis/1"
-REPORT_SCHEMA = "sdr8266-raw32-longcode-endpoint-occupancy/1"
+REPORT_SCHEMA = "sdr8266-raw32-longcode-endpoint-occupancy/2"
 CODE_BITS = "1000110111010100001001011001111"
 RECEIVERS = ("A", "C")
 CONDITIONS = ("source-off", "arm-only", "bounded-active")
@@ -32,7 +32,7 @@ SAMPLES_PER_ROW = 64
 WORD_BYTES = 4
 PAYLOAD_BYTES = ROWS * SAMPLES_PER_ROW * WORD_BYTES
 METADATA_BYTES = ROWS * 20
-INNER_ENDPOINTS = frozenset((-256, 255))
+SIGNED9_RANGE_BOUNDARIES = frozenset((-256, 255))
 
 
 class EndpointOccupancyError(ValueError):
@@ -130,12 +130,12 @@ def decode_endpoint_occupancy(payload: bytes, code_bits: str = CODE_BITS,
                               row_count: int = ROWS,
                               samples_per_row: int = SAMPLES_PER_ROW
                               ) -> dict[str, Any]:
-    """Decode signed-10 lanes and count -256/+255 endpoints by chip group.
+    """Decode signed-10 lanes and count signed-9-range boundaries by chip group.
 
     Only rows named by ``code_bits`` are scored. Any remaining payload rows,
     including the registered guard row in the physical run, are excluded.
     Endpoint fractions use RAW32 words/samples as the denominator; an I/Q
-    sample contributes once to the union count if either lane is an endpoint.
+    sample contributes once to the union count if either lane is a boundary code.
     """
     _need(isinstance(payload, bytes), "payload must be bytes")
     _need(isinstance(code_bits, str) and len(code_bits) > 0 and
@@ -170,8 +170,8 @@ def decode_endpoint_occupancy(payload: bytes, code_bits: str = CODE_BITS,
             word = struct.unpack_from("<I", payload, word_offset)[0]
             i_value = _signed10(word)
             q_value = _signed10(word >> 10)
-            i_endpoint = i_value in INNER_ENDPOINTS
-            q_endpoint = q_value in INNER_ENDPOINTS
+            i_endpoint = i_value in SIGNED9_RANGE_BOUNDARIES
+            q_endpoint = q_value in SIGNED9_RANGE_BOUNDARIES
             either_endpoint = i_endpoint or q_endpoint
             counts["sample_denominator"] += 1
             counts["i_endpoint_sample_count"] += int(i_endpoint)
@@ -395,19 +395,25 @@ def analyze_campaign(plan_path: Path, run_path: Path,
         "claim_class": "DERIVED/REPLAY",
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "purpose": (
-            "Describe signed-10 lane endpoint occupancy in the completed long-code "
-            "RAW32 captures; preserve the fixed campaign score and disposition."),
+            "Describe occupancy of signed-9-range boundary values under the chosen "
+            "signed-10 decode in the completed long-code RAW32 captures; preserve "
+            "the fixed campaign score and disposition."),
         "result_semantics": (
             "PASS means that frozen input bindings, artifact hashes, payload sizes, and "
             "endpoint-count arithmetic passed. It is not a scientific gate."),
         "measurement": {
             "score_rows": "0..30; fixed source chip mapping; row 31 guard excluded",
-            "signed_lane_decode": "signed 10-bit two's-complement I=bits 0..9, Q=bits 10..19",
+            "signed_lane_decode": (
+                "upstream-convention signed 10-bit two's-complement I=bits 0..9, "
+                "Q=bits 10..19; this is not an Espressif format specification"),
             "code_bits": CODE_BITS,
             "endpoint_values": [-256, 255],
+            "endpoint_semantics": (
+                "-256 and +255 are signed-9-range boundary values under the chosen "
+                "signed-10 decode, not the signed-10 extrema (-512 and +511)"),
             "per_sample_predicate": (
-                "I or Q equals -256 or +255; a sample contributes once to the union count "
-                "even if both lanes are endpoints"),
+                "I or Q equals -256 or +255 under the chosen signed-10 decode; a sample "
+                "contributes once to the union count even if both lanes are boundary values"),
             "active_group_denominator": (
                 "64 times the number of fixed code chips with that bit value, per capture"),
             "active_group_fraction": (
@@ -439,7 +445,8 @@ def analyze_campaign(plan_path: Path, run_path: Path,
         "per_capture": per_capture,
         "limits": [
             "DESCRIPTIVE-ONLY; counts do not change the fixed zero-lag score or campaign result.",
-            "The endpoint statistic is a decoded sample-code property, not a measurement of analog/ADC clipping, saturation, or RF level.",
+            "The observed boundary-code statistic does not distinguish sign extension, a code clamp, or another transformation; its cause is unresolved.",
+            "These values are not established analog/ADC clipping or saturation rails, headroom, or RF level; no scale calibration was made.",
             "Source-off and ARM-only rows are not code-bit grouped; their raw endpoint counts use rows 0..30.",
             "The replay binds input bytes but does not independently validate source acknowledgments or restoration.",
             "Samples and chips within one capture are nested observations; the capture remains the physical replicate.",

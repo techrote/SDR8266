@@ -1,4 +1,50 @@
-# Active continuation — SDR8266 — updated 2026-12-02 11:19 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 12:04 UTC
+
+## Current batch — A/C receiver-position crossover implementation — local PASS / physical NOT-RUN
+
+The long-code A/C pilot remains an acquisition/source-event/restoration
+**PASS** with a fixed scientific-score **FAIL**: Board A passed 4/4 active
+captures and Board C passed 0/4 under the unchanged zero-lag `|r| >= 0.80`
+gate. This suggests either a receiver-specific response or a placement/path
+effect; those explanations are still confounded. The endpoint replay correction
+also established that `-256/+255` are signed-9-range boundaries under the
+chosen upstream signed-10 decode, not signed-10 rails. Their physical source
+and transformation remain unknown.
+
+The balanced receiver-by-position follow-up is now fully implemented in
+[`preregister_raw32_longcode_crossover.py`](../tools/preregister_raw32_longcode_crossover.py),
+[`run_raw32_longcode_crossover.py`](../tools/run_raw32_longcode_crossover.py),
+[`analyze_raw32_longcode_crossover.py`](../tools/analyze_raw32_longcode_crossover.py),
+and [`verify_raw32_longcode_crossover.py`](../tools/verify_raw32_longcode_crossover.py).
+It defines eight balanced assignment blocks and 48 banks (two receivers ×
+source-off, ARM-only and bounded-active in every block), with four active
+repeats in every receiver-position cell and a 49.6 s aggregate commanded
+source-duration cap. It keeps acquisition integrity, source-event eligibility,
+position confirmations, fixed score, restoration and final safe-off as
+independent gates. The operator token is required before a run; interruptions
+permit restore-only recovery and never resume capture.
+
+The final software snapshot passes 43 focused crossover/endpoint/ARM tests,
+all four CLI help checks, compileall, `git diff --check`, and the complete
+local suite: **1,346 tests PASS**. The independent adversarial source review
+found no remaining plan, stopped-prefix, or recovery-helper blocker. The
+crossover plan has not been frozen and no crossover capture has occurred.
+Exact-head hosted CI is pending the next commit; last head `da40116` had one
+push-only Windows scheduling failure in the pre-existing ARM-deadline test.
+The test now uses the production clock basis and a larger late-arrival margin;
+the isolated correction passed 100 repetitions before this 1,346-test run.
+
+Fresh 11:36 UTC identity/status preflight confirmed Boards A/B/C as RAWBURST
+0.1.3, stopped TX 0.1.18, and RAWBURST 0.1.5, centered and radio-off. Refresh
+the fingerprint-bound all-board preflight after exact-head CI and within the
+plan's freshness window before freezing. Physical P1/P2 geometry relative to
+fixed Board B is still needed; the operator has been asked for distance,
+bearing, height, orientation, and cable routing. Until those positions are
+recorded, keep the tools in preview/qualification state and do not generate a
+physical preregistration.
+
+The Pico/ESP8285 remains unused and its USB cable is available. Excluded S3
+serial interfaces may be listed by PnP but must not be opened or operated.
 
 ## Current batch — BANK32 long-code A/C pilot — acquisition PASS / fixed-score FAIL / restored
 
@@ -68,19 +114,23 @@ The qualification-record documentation follow-up passed 14/14 jobs on
 [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46865934061), and
 [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46865934166).
 
-A second independent, read-only replay counts the signed-10 lane endpoint codes
-`-256` and `+255` in each capture. On active code-0 rows, A has 0/3,840
-endpoint words and C has 3,758/3,840 (97.86%); on code-1 rows both have
-4,096/4,096. All 16 controls have zero endpoint words. Per-capture numerators
-and denominators, fixed gate context, and all raw input hashes are in the
-[descriptive receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+A second independent, read-only replay counts the signed-9-range boundary
+values `-256` and `+255` under the chosen upstream-convention signed-10 decode.
+On active code-0 rows, A has 0/3,840 boundary-code samples and C has 3,758/3,840
+(97.86%); on code-1 rows both have 4,096/4,096. All 16 controls have zero.
+The V1 receipt
+[`endpoint-occupancy-descriptive.json`](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+is preserved unchanged. Its semantics are superseded by the hash-bound
+[V2 receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive-v2.json),
+SHA-256 `E9CEBA38CFBD52EE87D19A347B931ABCC2E7AB7CED50902EA3D7C87478BF78A`,
 from [`analyze_raw32_longcode_endpoint_occupancy.py`](../tools/analyze_raw32_longcode_endpoint_occupancy.py)
 and its [four focused tests](../tests/test_analyze_raw32_longcode_endpoint_occupancy.py).
-The receipt SHA-256 is
-`3F80C9CCB71F82342D73E83A5D246634E4655F59743C6EDBA82E1DA3303B292C`.
-This raises a receiver/path range-limitation hypothesis but cannot establish
-analog clipping, saturation, or RF level; it remains descriptive and does not
-alter the fixed-score **FAIL**.
+The local capture copies words unchanged; the pinned upstream decoder is an
+implementation convention, not an Espressif format specification. The values
+are inside the signed-10 range; their cause is unresolved. They do not establish
+ADC provenance, analog clipping/saturation, headroom, or RF level and do not
+alter the fixed-score **FAIL**. See the
+[word-representation audit](raw32-word-representation-audit-20261202.md).
 
 An earlier first launch stopped before flash because the runner imported a
 missing image-hash helper. That immutable attempt has zero banks and zero TX;
@@ -91,13 +141,13 @@ artifact annotation `NOT-READ` describes the pre-run status-identified
 baseline; the same receipt's later restoration `readback_sha256_check=PASS`
 confirms the original TX 0.1.18 image was read back after restoration.
 
-After the owner reconnected the boards, the 10:18 and fresh 10:57 UTC
+After the owner reconnected the boards, the 10:18, 10:57, and fresh 11:36 UTC
 fingerprint-bound status/off preflights passed. The latest
-[10:57 receipt](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1056Z/collection.json)
+[11:36 receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-reconnect-20261202T113632Z/collection.json)
 maps A/COM21 to RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 to stopped TX 0.1.18,
 and C/COM12 to RAWBURST 0.1.5 / 160 MHz / 460800; all three are centered and
-radio-off. COM28 is unmatched and unopened. No S3 or Pico was touched; the Pico
-cable remains available.
+radio-off. COM28 is unmatched and unopened. COM16/COM27 S3 interfaces were
+enumerated but not opened. No Pico was used; its cable remains available.
 
 **Next high-value experiment:** a counterbalanced receiver-by-position
 crossover with Board B fixed. Move A and C through two explicitly recorded

@@ -24,13 +24,19 @@ not resolve C's score miss. These measurements do not calibrate RF power,
 sample rate or RF timing and do not distinguish board response from physical
 placement/multipath.
 
-A second independent replay finds signed-10 lane endpoint occupancy of 0/3,840
-on A's active code-0 rows and 3,758/3,840 (97.86%) on C's; both boards have
-4,096/4,096 endpoint samples on active code-1 rows. All 16 controls have zero
-endpoint samples. The hash-bound
-[descriptive receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
-preserves every capture count. This is a raw digital-code statistic, not analog
-clipping, RF level or a new gate; the scientific result remains **FAIL**.
+A second independent replay counts signed-9-range boundary values `-256` and
+`+255` under the chosen upstream-convention signed-10 decode. Active code-0
+boundary-code counts are 0/3,840 on A and 3,758/3,840 (97.86%) on C; active
+code-1 counts are 4,096/4,096 on both, while all 16 controls have zero. The
+original V1 [receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+is preserved; V2 corrects its semantics in the current hash-bound
+[receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive-v2.json),
+SHA-256 `E9CEBA38CFBD52EE87D19A347B931ABCC2E7AB7CED50902EA3D7C87478BF78A`.
+Local RAWBURST copies each word unchanged; the upstream decoder is an
+implementation convention, not an Espressif format specification. The cause
+is unresolved; these counts do not establish ADC provenance, analog clipping,
+saturation, headroom, or RF level and do not change the scientific **FAIL**.
+See the [source audit](../research/raw32-word-representation-audit-20261202.md).
 
 The frozen plan, 24 raw banks, production analysis, replay v2, descriptive
 diagnostics and restoration receipts are in the
@@ -73,11 +79,37 @@ active starts (49.6 s aggregate commanded-duration cap). Keep the original
 fixed score unchanged and report outcomes by cell. This remains unfrozen until
 position labels, placement geometry, and operator move confirmations are
 explicit.
-The deterministic crossover schedule and radio-off-bound placement prompt are
-implemented and pass 10 focused tests, but their CLI is a schedule preview; an
-integrated capture, installation, restoration and final safe-off runner remains
-to be implemented and qualified. The endpoint fraction will remain a second
-descriptive output, not a new gate.
+The deterministic schedule preview passes its focused tests, and the separate
+freeze/runner/analyzer/independent-verifier implementation is complete. The
+final local snapshot passes 43 focused crossover/endpoint/ARM tests, all four
+CLI help checks, compileall, diff-check, and **1,346 repository tests**. The
+adversarial source/recovery audit found no remaining blocker. The new tools
+bind a deterministic 48-bank plan, exact firmware and restore artifacts,
+fresh all-board preflight, explicit position geometry, first-failure stop, and
+restore-only recovery; source starts require a separate operator token. The
+signed-9-range boundary-code fraction remains descriptive and separate from
+the fixed scientific gate.
+
+## Current continuation checkpoint — 2026-12-02 11:36 UTC
+
+Fresh PnP enumeration and saved USB-fingerprint matching identified Boards
+A/B/C at COM21/COM24/COM12. The status/off preflight passed for RAWBURST 0.1.3,
+stopped TX 0.1.18, and RAWBURST 0.1.5 respectively; all report centered and
+radio-off. The unmatched CH340 at COM28 was not opened. COM16/COM27 remain
+excluded S3 interfaces and were not opened. The receipt is
+[here](../evidence/physical/raw32-longcode-crossover-20261202/preflight-reconnect-20261202T113632Z/collection.json).
+
+Commit `da40116` is pushed, but one push-side host test failed in the existing
+ARM-response deadline timing test; its PR-side counterpart passed, as did the
+other six hosted jobs. Root cause was a Windows scheduling margin in the fake
+serial test, not a production-path defect. The local test now uses the
+production `perf_counter` basis and a 100 ms late arrival; it passed 100
+repetitions. The corrected test and crossover implementation await a new
+commit and exact-head hosted qualification. Before freezing a plan, record
+P1/P2 distance, bearing, height, orientation, and cable route relative to
+fixed Board B, then take a fresh fingerprint-bound all-board status/off
+preflight after CI. No physical plan is frozen and no crossover capture has
+occurred.
 
 ## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
 

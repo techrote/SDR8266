@@ -1,0 +1,2190 @@
+{
+  "claim_class": "DERIVED/REPLAY",
+  "created_utc": "2026-12-02T11:33:28.196957+00:00",
+  "disposition": "DESCRIPTIVE-ONLY",
+  "fixed_campaign_context_preserved": {
+    "acquisition_integrity": "PASS",
+    "fixed_detector": {
+      "row_31": "guard only; excluded",
+      "row_mapping": "row 0 to chip 0; no alignment search",
+      "rows_scored": "0..30",
+      "same_detector_all_conditions": true,
+      "statistic": "absolute Pearson correlation"
+    },
+    "restoration_gate": "PASS",
+    "scientific_score_gate": "FAIL",
+    "source_association": "FAIL",
+    "source_event_eligibility": "PASS",
+    "threshold": 0.8
+  },
+  "fixed_campaign_result_preserved": "FAIL",
+  "inputs": {
+    "analysis": {
+      "file": "analysis.json",
+      "sha256": "B3459FF82CE0155D1E79F4EF4243F194F3CB2E6EA01552DE5CDB6D47962A7030"
+    },
+    "analyzer_source": {
+      "file": "analyze_raw32_longcode_endpoint_occupancy.py",
+      "sha256": "AEEE48FF0162F8DAD36D7389976CB0161DC72B7518C9C8DCC32A8BD392E4F252"
+    },
+    "capture_artifacts": [
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14730,
+            "file": "bank-01.bank.json",
+            "sha256": "78E2BF2C28D1B535F0CA742472C7EA09FFF2376C58BA9EFBCFE7285F810F62B5"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-01.metadata.bin",
+            "sha256": "C0AD0DBD373B756B46341288F5960413B07B3125F5B81F7FFF4597789495D7D1"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-01.raw32",
+            "sha256": "68E2595A6F009821F7B898A10A73E98379DD425C6209C157962E415B0B198724"
+          },
+          "source_state": {
+            "bytes": 5577,
+            "file": "bank-01.source.json",
+            "sha256": "EFB3F9A6C88CE19DC91343A190B509DCC76205032A2DA04FD00C6DF0D4E021A2"
+          }
+        },
+        "capture_id": "LC01",
+        "condition": "source-off",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14730,
+            "file": "bank-02.bank.json",
+            "sha256": "31EE13EA69FB2F926D81A13C8655AFC6ADD3ADE88D2E9430EF03393AF8104136"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-02.metadata.bin",
+            "sha256": "3ABF46A3F13DB0A9FD25E51B25B1FEE1313E06ABB71C1DC462A12C5407049D0B"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-02.raw32",
+            "sha256": "DE94DFC804D0CD66DAE579896B315183DD3A716C7F55EA9736227024C1786693"
+          },
+          "source_state": {
+            "bytes": 5577,
+            "file": "bank-02.source.json",
+            "sha256": "78AFBCFF629487ED35E12BCD41CE3054E5E9BB9AB7ECAFF4389E26E32CE5965F"
+          }
+        },
+        "capture_id": "LC02",
+        "condition": "source-off",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14733,
+            "file": "bank-03.bank.json",
+            "sha256": "EC7B638F9CBD864DD81348DBABE2CD0CD9BD632DDE7E1B0B10ACC7232F7B4235"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-03.metadata.bin",
+            "sha256": "828F27499F5EABBCF8F4049A85E470A413416EDC9EF57E253430823CA92847E9"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-03.raw32",
+            "sha256": "7490EA87C913FE2D3047791D1514AA7E2ABFBC8C1172C7F11F120B32D4C9F328"
+          },
+          "source_state": {
+            "bytes": 6398,
+            "file": "bank-03.source.json",
+            "sha256": "1F967BC27BCF5C232C48CE854DE6B92A95AFD56ECFC755D69D39CE733E692840"
+          }
+        },
+        "capture_id": "LC03",
+        "condition": "arm-only",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14733,
+            "file": "bank-04.bank.json",
+            "sha256": "F107076F6C7FDEFC343F853C631E2C2703E83498882366CBB8B7F8AFB5E3EF98"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-04.metadata.bin",
+            "sha256": "ADE95DFCD1E0337F9276B90BE30C6A94FF3A1B88662B50D95B9996846DF24F28"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-04.raw32",
+            "sha256": "6CF91A7FDA35C04136A9B27F7ADE250FF615B9485BDB85D28D2A999F42ED555F"
+          },
+          "source_state": {
+            "bytes": 6398,
+            "file": "bank-04.source.json",
+            "sha256": "87861E0FDD51BF3E9E661CBDE11786783D5EE5E137B062393D2C85E1D81FC5F3"
+          }
+        },
+        "capture_id": "LC04",
+        "condition": "arm-only",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-05.bank.json",
+            "sha256": "B03F71C2CD5226F4F0290F237956562844279CF17FF49FBCBC092764D5401369"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-05.metadata.bin",
+            "sha256": "7E20A29151DBC960B655B6D761645C729D3D26D5FEA481FF006A43972577D119"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-05.raw32",
+            "sha256": "C6FCB779C6B7E513D58A6393A42D1795CD21BA689D4A2A66307BD4986D42C8B6"
+          },
+          "source_state": {
+            "bytes": 6907,
+            "file": "bank-05.source.json",
+            "sha256": "C70CD258512251209F3CFC6E10B6E2FEDC1B53A40C7D55A4C08C296A90A85224"
+          }
+        },
+        "capture_id": "LC05",
+        "condition": "bounded-active",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-06.bank.json",
+            "sha256": "6C3B6D6F7FB2EACC3A5689D00682B6581166ABABBB0D53EF65C7D0AC2B002690"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-06.metadata.bin",
+            "sha256": "2741D6E120640EB216A2C396008B9D0B760BED810BC62D911E8FEE9C493761D0"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-06.raw32",
+            "sha256": "C3EE2E301D39896257B6DE46FCA561E661CA676A614DB71EB26A824046DC6F0B"
+          },
+          "source_state": {
+            "bytes": 6906,
+            "file": "bank-06.source.json",
+            "sha256": "B3071D1DF7C8264DE98CACA44D2D0B94A8D542AADFD15DE1DB4368F014C5E291"
+          }
+        },
+        "capture_id": "LC06",
+        "condition": "bounded-active",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14740,
+            "file": "bank-07.bank.json",
+            "sha256": "837959AA98946CB63811BB0FB97F46ED9539A56F1979057DAEB63F9DE20C9A75"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-07.metadata.bin",
+            "sha256": "5718DB1C8A28D979B29F41374C56207EF52645A6F6C42618029368F0A251CC3D"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-07.raw32",
+            "sha256": "2F61D3B757C0534FB5CCB1B96724DE7E10DB0576A5E5855293202E07780FDD5B"
+          },
+          "source_state": {
+            "bytes": 6398,
+            "file": "bank-07.source.json",
+            "sha256": "A8DEA492A83BC7057137D93E3236BA3593AC9D7A305B044E93F2F6AC61F28CEC"
+          }
+        },
+        "capture_id": "LC07",
+        "condition": "arm-only",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-08.bank.json",
+            "sha256": "4D7218DDD3FD13E1D6F6417F86D10D1917011D54DD5EEF26B9CF8A1B41262990"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-08.metadata.bin",
+            "sha256": "E940BF1E13DC9CDFDC3F391A4127013A99E75E5E4C6DDE62168F6A8D973CAA06"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-08.raw32",
+            "sha256": "3FC62AF29DADA036C08CECBBCF6FFD4E89B5EA70DD1CFF83BE27142C38863CA9"
+          },
+          "source_state": {
+            "bytes": 6398,
+            "file": "bank-08.source.json",
+            "sha256": "795B9A34D49CB49CC36FA317A794F60C624FC8BA2195A6750E5D3EE1BC81DD7C"
+          }
+        },
+        "capture_id": "LC08",
+        "condition": "arm-only",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14730,
+            "file": "bank-09.bank.json",
+            "sha256": "70262DB080BC343BD3BEAB9475DE67B0E5577343BE006E3C82B93C490688A9FB"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-09.metadata.bin",
+            "sha256": "0920C96F314467B40D5364ECCA88E79BE71FE0D13020228559F9DDAD561739F2"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-09.raw32",
+            "sha256": "59C3C06338D0ED879B26D4A5CA081DF0EA096F81441D44B672AE6B18204B9BF9"
+          },
+          "source_state": {
+            "bytes": 5577,
+            "file": "bank-09.source.json",
+            "sha256": "B93B0AF56A6FA4DD6D5DCCA8592E9A02CE5405FD21AE560B2CE0E77C7F1A8526"
+          }
+        },
+        "capture_id": "LC09",
+        "condition": "source-off",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14729,
+            "file": "bank-10.bank.json",
+            "sha256": "A2F9F52D62A6676284846027DCA495555E6BEFADC53159A0D2EF618E1CE2F534"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-10.metadata.bin",
+            "sha256": "A997B6F59C7BA2A18219BC5A5203E8A08985605CB72C22E715D14D78DD1FCEE4"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-10.raw32",
+            "sha256": "4EA182BF03F78B130362E7BD51F6228D1361935C4917382653D92B274DE06FC1"
+          },
+          "source_state": {
+            "bytes": 5578,
+            "file": "bank-10.source.json",
+            "sha256": "A2B895A3C6D591BA80495A5127D848AF268100C805097FB9720785F9E3B6A58A"
+          }
+        },
+        "capture_id": "LC10",
+        "condition": "source-off",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-11.bank.json",
+            "sha256": "21BC8690B7FCDAEE0CC8877F0AEA5B4CD268413F4A27C3E012C3D673B7A67BBC"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-11.metadata.bin",
+            "sha256": "BB34B5C7902468CFA37894F2B3F36C908BB2D4753740D6F34A945DDE5B0DDDE3"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-11.raw32",
+            "sha256": "2ECF34479F0F179F7B833C994080BA26DA371B9DCBD10317BDC83F3284D6C89D"
+          },
+          "source_state": {
+            "bytes": 6908,
+            "file": "bank-11.source.json",
+            "sha256": "651DA1AD0EFE98708A6B25133F50B142BFF9AA6EDFA011DFB4D219781FA58469"
+          }
+        },
+        "capture_id": "LC11",
+        "condition": "bounded-active",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-12.bank.json",
+            "sha256": "E5D31C27EEE1010BE1A294B1381AC8EB3CE5FC0B78AEEE81812040AE56E2C26D"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-12.metadata.bin",
+            "sha256": "2A9684BD2D2A7E1A629AA83E5C451F0097E189730F33B31EF838A9984A7414A1"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-12.raw32",
+            "sha256": "AA34E44F27B2DE02A3699B584FA58E538A73DF31735548CB449C63188AB6E03F"
+          },
+          "source_state": {
+            "bytes": 6908,
+            "file": "bank-12.source.json",
+            "sha256": "8D75E7259DA21F7DBF244584760D42DE3C131A4C4DCC12A3B9D28434C0BA4854"
+          }
+        },
+        "capture_id": "LC12",
+        "condition": "bounded-active",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14733,
+            "file": "bank-13.bank.json",
+            "sha256": "FF11933E6117D165F242D25E5E564C778869E956FB0E1C6DBE8D312EBAFF5A3D"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-13.metadata.bin",
+            "sha256": "700263E2FB4FD2BC9242A454ADD29DB41703C4466350F803BFA1DC3AE29DD960"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-13.raw32",
+            "sha256": "C8CAF2D1BB4D611DDCB749C701C088C5397AF490515A51E11D957AA07847E3ED"
+          },
+          "source_state": {
+            "bytes": 6908,
+            "file": "bank-13.source.json",
+            "sha256": "E47921C230830529EC46BAFA21AC9377506C8345764BEA34B5C96C205C9E3623"
+          }
+        },
+        "capture_id": "LC13",
+        "condition": "bounded-active",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-14.bank.json",
+            "sha256": "6B41EDB028FE0E92A9F43D7FB13446E95309330F1BB241926B4805F8D79BB791"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-14.metadata.bin",
+            "sha256": "73E9FDFE5BCF4EB2ABAD58470C85B6543CE8D400546A71DE46010DCAE5370422"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-14.raw32",
+            "sha256": "D43FDDE16A00CC64070406B3FD18043103143391459D67D43DB115AE40CF652C"
+          },
+          "source_state": {
+            "bytes": 6907,
+            "file": "bank-14.source.json",
+            "sha256": "D9CC7FAEED2861E0B8A208AA5FE7635A2932A624A1491E8B32C859BF7AE6D570"
+          }
+        },
+        "capture_id": "LC14",
+        "condition": "bounded-active",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14730,
+            "file": "bank-15.bank.json",
+            "sha256": "F3F09BAC34B11F20BCD3DF85545D458E7C60942DBC36A1ACE9F14A300128E034"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-15.metadata.bin",
+            "sha256": "C0855C4DFF71B84A4AF44EC036DDA82084C93B5D359C39825BB777BEB1671335"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-15.raw32",
+            "sha256": "DACDE38C17DCB6A41E0E29578A2616EB1E4EF92FB4ADED0B5A150025614266ED"
+          },
+          "source_state": {
+            "bytes": 5578,
+            "file": "bank-15.source.json",
+            "sha256": "7A0794200866A55AE3104710D9872A25DB1643E2C2F405CA4B85075ACBB03EBE"
+          }
+        },
+        "capture_id": "LC15",
+        "condition": "source-off",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14729,
+            "file": "bank-16.bank.json",
+            "sha256": "FAB89684E82F8BEA2A7A6AFF6BD795C080011515C892B9C49555BBC6EEE839CB"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-16.metadata.bin",
+            "sha256": "FE5EC7FAC0A3C6278E4E98429289038C989F42DB54769F21784A35A14ADFBB9B"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-16.raw32",
+            "sha256": "6EA4552C405DD33F9699F9A8E8775441F2A14645E186F5BD064C3164AE4B7C5D"
+          },
+          "source_state": {
+            "bytes": 5577,
+            "file": "bank-16.source.json",
+            "sha256": "B4CD59FE176360F81A49575E14069790F8684C91B42EA77732C31551A7E03E02"
+          }
+        },
+        "capture_id": "LC16",
+        "condition": "source-off",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14740,
+            "file": "bank-17.bank.json",
+            "sha256": "71626E505D46B7C9337104A0CE30C952475C676FAD5C29C95C266A96107A3937"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-17.metadata.bin",
+            "sha256": "24DB9113DAA071F60267E4C4AC468946F80E4D189DA40DC5B39CC76147CDC588"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-17.raw32",
+            "sha256": "E0AFCA0EFF9A3ECA75FCB099E16491747B94D33E133509323BE91DCE5A2DF6BC"
+          },
+          "source_state": {
+            "bytes": 6399,
+            "file": "bank-17.source.json",
+            "sha256": "A24E3302ED1FA573E1513D63FC95F07F972F47D87661948855A2AF0FA1F7C552"
+          }
+        },
+        "capture_id": "LC17",
+        "condition": "arm-only",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-18.bank.json",
+            "sha256": "99CA259366F6663C6E2BB51E38CD659EECD9C110F4253FE044DF4DD5C63D63F6"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-18.metadata.bin",
+            "sha256": "D98AF4EF05106CE354FDA7AB0A9042C49702E0581AC146C93E9A45CC4D90BB69"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-18.raw32",
+            "sha256": "83645424ED4FCF48AA9F15ACD714D7BB9A2324D4D10FEC31AC130F16C109B956"
+          },
+          "source_state": {
+            "bytes": 6399,
+            "file": "bank-18.source.json",
+            "sha256": "7655824872FF2EC18053E1BC12A4AE47AC70C48C63512B94A9CB09B1D6B83FD4"
+          }
+        },
+        "capture_id": "LC18",
+        "condition": "arm-only",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-19.bank.json",
+            "sha256": "B99EBA4492DECD0255F6C217938B6B33EAEA611E35F8022018FAA5B812F8AB95"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-19.metadata.bin",
+            "sha256": "A4DBF9B551D3B58D72E34AFAB51AB7297FB4B2AD93C564315EB930775C4D477D"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-19.raw32",
+            "sha256": "3C2B16E8C8EC0B063403EE8E69280E7AE9B42510CCB0A58E486AED9790528ED9"
+          },
+          "source_state": {
+            "bytes": 6908,
+            "file": "bank-19.source.json",
+            "sha256": "57C2C491B91E73F568254D46E790891F0E1009CEA87A1E697F9313E380543BC4"
+          }
+        },
+        "capture_id": "LC19",
+        "condition": "bounded-active",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-20.bank.json",
+            "sha256": "F9DA38B944106D8847EDD1EB7A3E332F4FB6EBB1BC3E5E1BA15A2CD8B7463056"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-20.metadata.bin",
+            "sha256": "2B95F96170793260968D6E1BF4E56134B47332E96E21AC0DADBF4AE8865B0639"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-20.raw32",
+            "sha256": "AE1F5E86DE8888FB83DAE29F95C69E912B2B4FDC2BFD26175B30BCB6DD2CF4E1"
+          },
+          "source_state": {
+            "bytes": 6907,
+            "file": "bank-20.source.json",
+            "sha256": "387FF14F9E3A5AE82F3A9A0191DC14CFD245C6B2CF6AA484DD7092E13F1DCC46"
+          }
+        },
+        "capture_id": "LC20",
+        "condition": "bounded-active",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14730,
+            "file": "bank-21.bank.json",
+            "sha256": "5D3E5CD11187642DD4CF32925EDC3D320FEBB8A184162C3AC394D618BF661854"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-21.metadata.bin",
+            "sha256": "22CE307F9FD9E0DA335F6E659B2ACB6E4D52057E4CC2A6A209F094E20DAE384D"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-21.raw32",
+            "sha256": "83347A3E3938FDDB42A812B6666E72ED819B51D0E71D1E2DFC233994E2A391F9"
+          },
+          "source_state": {
+            "bytes": 5578,
+            "file": "bank-21.source.json",
+            "sha256": "1E0FB9A40521A319BD3EF3249618C45F76426135F70367165B22B1DE66263D7D"
+          }
+        },
+        "capture_id": "LC21",
+        "condition": "source-off",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14730,
+            "file": "bank-22.bank.json",
+            "sha256": "E7D1BC4F47953C87388CC10953444F1F0E3A8F818DF8160E69AA2B2C45123721"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-22.metadata.bin",
+            "sha256": "68F88623FE435083BFB8D04350B38EBA8C5803F9772E2F444191AFFAF949FB2A"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-22.raw32",
+            "sha256": "16DD2ACFB88E28FBD730C019904FBC0489DAC8F5E300E21FE2FF51852FCCEE10"
+          },
+          "source_state": {
+            "bytes": 5578,
+            "file": "bank-22.source.json",
+            "sha256": "141EEA4965E446FE04E2C9CDA06213CDF15504EFF713427630BBBBBE49448748"
+          }
+        },
+        "capture_id": "LC22",
+        "condition": "source-off",
+        "receiver_alias": "A"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14734,
+            "file": "bank-23.bank.json",
+            "sha256": "AD88CD44E22FF1A985F1AC2538E5A2FC1C0209CC445ED47EAA951F563DEE20F0"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-23.metadata.bin",
+            "sha256": "A88F9DD93F7ABD266509170AC7DA5E64A09CC9E2DAD31574129B8F2BD16AECFA"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-23.raw32",
+            "sha256": "40AD2976480D40BF704450A61BB36C2766B75041152E3B1EF8C17A51181E756C"
+          },
+          "source_state": {
+            "bytes": 6399,
+            "file": "bank-23.source.json",
+            "sha256": "0B2CE07F4EC341CEE9DEA1623D95F7A245144D9F2F7B8A0B3AB5D1ABCBEA2487"
+          }
+        },
+        "capture_id": "LC23",
+        "condition": "arm-only",
+        "receiver_alias": "C"
+      },
+      {
+        "artifacts": {
+          "bank_receipt": {
+            "bytes": 14733,
+            "file": "bank-24.bank.json",
+            "sha256": "C03823AB762E0C19064A5CCB54B7BA83BF6B55F108DB9490EB487B40F2FDFE7F"
+          },
+          "metadata": {
+            "bytes": 640,
+            "file": "bank-24.metadata.bin",
+            "sha256": "7BDB3A926B9470DDB766461391E071AE43158BB535A86EECCF4BEE215473DAE2"
+          },
+          "payload": {
+            "bytes": 8192,
+            "file": "bank-24.raw32",
+            "sha256": "072E93637C041B8F167634C7D267BE41F34927220B5110E27EBA84F0D81E8272"
+          },
+          "source_state": {
+            "bytes": 6399,
+            "file": "bank-24.source.json",
+            "sha256": "9DBC58A500708F486C4DBA190DC5C61AACEA94F5B91904C464488A74FF81224F"
+          }
+        },
+        "capture_id": "LC24",
+        "condition": "arm-only",
+        "receiver_alias": "A"
+      }
+    ],
+    "plan": {
+      "file": "preregistration.json",
+      "sha256": "EFA9494D70632894B00BB8EA809A998E739E9F5912EF9D441C46FF20224FE28F"
+    },
+    "run": {
+      "file": "run.json",
+      "sha256": "702DE566DC5FCE6AF6CA5D45401A19626962614F87E0133C50E3071495A924FE"
+    }
+  },
+  "limits": [
+    "DESCRIPTIVE-ONLY; counts do not change the fixed zero-lag score or campaign result.",
+    "The observed boundary-code statistic does not distinguish sign extension, a code clamp, or another transformation; its cause is unresolved.",
+    "These values are not established analog/ADC clipping or saturation rails, headroom, or RF level; no scale calibration was made.",
+    "Source-off and ARM-only rows are not code-bit grouped; their raw endpoint counts use rows 0..30.",
+    "The replay binds input bytes but does not independently validate source acknowledgments or restoration.",
+    "Samples and chips within one capture are nested observations; the capture remains the physical replicate."
+  ],
+  "measurement": {
+    "active_group_denominator": "64 times the number of fixed code chips with that bit value, per capture",
+    "active_group_fraction": "either_lane_endpoint_sample_count / sample_denominator",
+    "code_bits": "1000110111010100001001011001111",
+    "control_denominator": "31 scored rows times 64 samples per row, per capture",
+    "endpoint_semantics": "-256 and +255 are signed-9-range boundary values under the chosen signed-10 decode, not the signed-10 extrema (-512 and +511)",
+    "endpoint_values": [
+      -256,
+      255
+    ],
+    "guard_row": "raw payload hash-bound; excluded from endpoint counts",
+    "per_sample_predicate": "I or Q equals -256 or +255 under the chosen signed-10 decode; a sample contributes once to the union count even if both lanes are boundary values",
+    "score_rows": "0..30; fixed source chip mapping; row 31 guard excluded",
+    "signed_lane_decode": "upstream-convention signed 10-bit two's-complement I=bits 0..9, Q=bits 10..19; this is not an Espressif format specification"
+  },
+  "per_capture": [
+    {
+      "block": 1,
+      "capture_id": "LC01",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14730,
+          "file": "bank-01.bank.json",
+          "sha256": "78E2BF2C28D1B535F0CA742472C7EA09FFF2376C58BA9EFBCFE7285F810F62B5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "C0AD0DBD373B756B46341288F5960413B07B3125F5B81F7FFF4597789495D7D1"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "68E2595A6F009821F7B898A10A73E98379DD425C6209C157962E415B0B198724"
+        },
+        "source_state": {
+          "bytes": 5577,
+          "file": "bank-01.source.json",
+          "sha256": "EFB3F9A6C88CE19DC91343A190B509DCC76205032A2DA04FD00C6DF0D4E021A2"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 1
+    },
+    {
+      "block": 1,
+      "capture_id": "LC02",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14730,
+          "file": "bank-02.bank.json",
+          "sha256": "31EE13EA69FB2F926D81A13C8655AFC6ADD3ADE88D2E9430EF03393AF8104136"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-02.metadata.bin",
+          "sha256": "3ABF46A3F13DB0A9FD25E51B25B1FEE1313E06ABB71C1DC462A12C5407049D0B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-02.raw32",
+          "sha256": "DE94DFC804D0CD66DAE579896B315183DD3A716C7F55EA9736227024C1786693"
+        },
+        "source_state": {
+          "bytes": 5577,
+          "file": "bank-02.source.json",
+          "sha256": "78AFBCFF629487ED35E12BCD41CE3054E5E9BB9AB7ECAFF4389E26E32CE5965F"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 2
+    },
+    {
+      "block": 1,
+      "capture_id": "LC03",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14733,
+          "file": "bank-03.bank.json",
+          "sha256": "EC7B638F9CBD864DD81348DBABE2CD0CD9BD632DDE7E1B0B10ACC7232F7B4235"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-03.metadata.bin",
+          "sha256": "828F27499F5EABBCF8F4049A85E470A413416EDC9EF57E253430823CA92847E9"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-03.raw32",
+          "sha256": "7490EA87C913FE2D3047791D1514AA7E2ABFBC8C1172C7F11F120B32D4C9F328"
+        },
+        "source_state": {
+          "bytes": 6398,
+          "file": "bank-03.source.json",
+          "sha256": "1F967BC27BCF5C232C48CE854DE6B92A95AFD56ECFC755D69D39CE733E692840"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 3
+    },
+    {
+      "block": 1,
+      "capture_id": "LC04",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14733,
+          "file": "bank-04.bank.json",
+          "sha256": "F107076F6C7FDEFC343F853C631E2C2703E83498882366CBB8B7F8AFB5E3EF98"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-04.metadata.bin",
+          "sha256": "ADE95DFCD1E0337F9276B90BE30C6A94FF3A1B88662B50D95B9996846DF24F28"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-04.raw32",
+          "sha256": "6CF91A7FDA35C04136A9B27F7ADE250FF615B9485BDB85D28D2A999F42ED555F"
+        },
+        "source_state": {
+          "bytes": 6398,
+          "file": "bank-04.source.json",
+          "sha256": "87861E0FDD51BF3E9E661CBDE11786783D5EE5E137B062393D2C85E1D81FC5F3"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 4
+    },
+    {
+      "block": 1,
+      "capture_id": "LC05",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.0,
+          "either_lane_endpoint_sample_count": 0,
+          "i_endpoint_sample_count": 0,
+          "q_endpoint_sample_count": 0,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 571,
+          "q_endpoint_sample_count": 598,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-05.bank.json",
+          "sha256": "B03F71C2CD5226F4F0290F237956562844279CF17FF49FBCBC092764D5401369"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-05.metadata.bin",
+          "sha256": "7E20A29151DBC960B655B6D761645C729D3D26D5FEA481FF006A43972577D119"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-05.raw32",
+          "sha256": "C6FCB779C6B7E513D58A6393A42D1795CD21BA689D4A2A66307BD4986D42C8B6"
+        },
+        "source_state": {
+          "bytes": 6907,
+          "file": "bank-05.source.json",
+          "sha256": "C70CD258512251209F3CFC6E10B6E2FEDC1B53A40C7D55A4C08C296A90A85224"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.5161290322580645,
+        "either_lane_endpoint_sample_count": 1024,
+        "i_endpoint_sample_count": 571,
+        "q_endpoint_sample_count": 598,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 5
+    },
+    {
+      "block": 1,
+      "capture_id": "LC06",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 960,
+          "i_endpoint_sample_count": 512,
+          "q_endpoint_sample_count": 448,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 819,
+          "q_endpoint_sample_count": 768,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-06.bank.json",
+          "sha256": "6C3B6D6F7FB2EACC3A5689D00682B6581166ABABBB0D53EF65C7D0AC2B002690"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-06.metadata.bin",
+          "sha256": "2741D6E120640EB216A2C396008B9D0B760BED810BC62D911E8FEE9C493761D0"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-06.raw32",
+          "sha256": "C3EE2E301D39896257B6DE46FCA561E661CA676A614DB71EB26A824046DC6F0B"
+        },
+        "source_state": {
+          "bytes": 6906,
+          "file": "bank-06.source.json",
+          "sha256": "B3071D1DF7C8264DE98CACA44D2D0B94A8D542AADFD15DE1DB4368F014C5E291"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 1.0,
+        "either_lane_endpoint_sample_count": 1984,
+        "i_endpoint_sample_count": 1331,
+        "q_endpoint_sample_count": 1216,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 6
+    },
+    {
+      "block": 2,
+      "capture_id": "LC07",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14740,
+          "file": "bank-07.bank.json",
+          "sha256": "837959AA98946CB63811BB0FB97F46ED9539A56F1979057DAEB63F9DE20C9A75"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-07.metadata.bin",
+          "sha256": "5718DB1C8A28D979B29F41374C56207EF52645A6F6C42618029368F0A251CC3D"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-07.raw32",
+          "sha256": "2F61D3B757C0534FB5CCB1B96724DE7E10DB0576A5E5855293202E07780FDD5B"
+        },
+        "source_state": {
+          "bytes": 6398,
+          "file": "bank-07.source.json",
+          "sha256": "A8DEA492A83BC7057137D93E3236BA3593AC9D7A305B044E93F2F6AC61F28CEC"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 7
+    },
+    {
+      "block": 2,
+      "capture_id": "LC08",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-08.bank.json",
+          "sha256": "4D7218DDD3FD13E1D6F6417F86D10D1917011D54DD5EEF26B9CF8A1B41262990"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-08.metadata.bin",
+          "sha256": "E940BF1E13DC9CDFDC3F391A4127013A99E75E5E4C6DDE62168F6A8D973CAA06"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-08.raw32",
+          "sha256": "3FC62AF29DADA036C08CECBBCF6FFD4E89B5EA70DD1CFF83BE27142C38863CA9"
+        },
+        "source_state": {
+          "bytes": 6398,
+          "file": "bank-08.source.json",
+          "sha256": "795B9A34D49CB49CC36FA317A794F60C624FC8BA2195A6750E5D3EE1BC81DD7C"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 8
+    },
+    {
+      "block": 2,
+      "capture_id": "LC09",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14730,
+          "file": "bank-09.bank.json",
+          "sha256": "70262DB080BC343BD3BEAB9475DE67B0E5577343BE006E3C82B93C490688A9FB"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-09.metadata.bin",
+          "sha256": "0920C96F314467B40D5364ECCA88E79BE71FE0D13020228559F9DDAD561739F2"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-09.raw32",
+          "sha256": "59C3C06338D0ED879B26D4A5CA081DF0EA096F81441D44B672AE6B18204B9BF9"
+        },
+        "source_state": {
+          "bytes": 5577,
+          "file": "bank-09.source.json",
+          "sha256": "B93B0AF56A6FA4DD6D5DCCA8592E9A02CE5405FD21AE560B2CE0E77C7F1A8526"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 9
+    },
+    {
+      "block": 2,
+      "capture_id": "LC10",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14729,
+          "file": "bank-10.bank.json",
+          "sha256": "A2F9F52D62A6676284846027DCA495555E6BEFADC53159A0D2EF618E1CE2F534"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-10.metadata.bin",
+          "sha256": "A997B6F59C7BA2A18219BC5A5203E8A08985605CB72C22E715D14D78DD1FCEE4"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-10.raw32",
+          "sha256": "4EA182BF03F78B130362E7BD51F6228D1361935C4917382653D92B274DE06FC1"
+        },
+        "source_state": {
+          "bytes": 5578,
+          "file": "bank-10.source.json",
+          "sha256": "A2B895A3C6D591BA80495A5127D848AF268100C805097FB9720785F9E3B6A58A"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 10
+    },
+    {
+      "block": 2,
+      "capture_id": "LC11",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.9395833333333333,
+          "either_lane_endpoint_sample_count": 902,
+          "i_endpoint_sample_count": 416,
+          "q_endpoint_sample_count": 486,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 813,
+          "q_endpoint_sample_count": 744,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-11.bank.json",
+          "sha256": "21BC8690B7FCDAEE0CC8877F0AEA5B4CD268413F4A27C3E012C3D673B7A67BBC"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-11.metadata.bin",
+          "sha256": "BB34B5C7902468CFA37894F2B3F36C908BB2D4753740D6F34A945DDE5B0DDDE3"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-11.raw32",
+          "sha256": "2ECF34479F0F179F7B833C994080BA26DA371B9DCBD10317BDC83F3284D6C89D"
+        },
+        "source_state": {
+          "bytes": 6908,
+          "file": "bank-11.source.json",
+          "sha256": "651DA1AD0EFE98708A6B25133F50B142BFF9AA6EDFA011DFB4D219781FA58469"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.9707661290322581,
+        "either_lane_endpoint_sample_count": 1926,
+        "i_endpoint_sample_count": 1229,
+        "q_endpoint_sample_count": 1230,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 11
+    },
+    {
+      "block": 2,
+      "capture_id": "LC12",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.0,
+          "either_lane_endpoint_sample_count": 0,
+          "i_endpoint_sample_count": 0,
+          "q_endpoint_sample_count": 0,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 576,
+          "q_endpoint_sample_count": 450,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-12.bank.json",
+          "sha256": "E5D31C27EEE1010BE1A294B1381AC8EB3CE5FC0B78AEEE81812040AE56E2C26D"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-12.metadata.bin",
+          "sha256": "2A9684BD2D2A7E1A629AA83E5C451F0097E189730F33B31EF838A9984A7414A1"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-12.raw32",
+          "sha256": "AA34E44F27B2DE02A3699B584FA58E538A73DF31735548CB449C63188AB6E03F"
+        },
+        "source_state": {
+          "bytes": 6908,
+          "file": "bank-12.source.json",
+          "sha256": "8D75E7259DA21F7DBF244584760D42DE3C131A4C4DCC12A3B9D28434C0BA4854"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.5161290322580645,
+        "either_lane_endpoint_sample_count": 1024,
+        "i_endpoint_sample_count": 576,
+        "q_endpoint_sample_count": 450,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 12
+    },
+    {
+      "block": 3,
+      "capture_id": "LC13",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.996875,
+          "either_lane_endpoint_sample_count": 957,
+          "i_endpoint_sample_count": 384,
+          "q_endpoint_sample_count": 573,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 927,
+          "q_endpoint_sample_count": 597,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14733,
+          "file": "bank-13.bank.json",
+          "sha256": "FF11933E6117D165F242D25E5E564C778869E956FB0E1C6DBE8D312EBAFF5A3D"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-13.metadata.bin",
+          "sha256": "700263E2FB4FD2BC9242A454ADD29DB41703C4466350F803BFA1DC3AE29DD960"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-13.raw32",
+          "sha256": "C8CAF2D1BB4D611DDCB749C701C088C5397AF490515A51E11D957AA07847E3ED"
+        },
+        "source_state": {
+          "bytes": 6908,
+          "file": "bank-13.source.json",
+          "sha256": "E47921C230830529EC46BAFA21AC9377506C8345764BEA34B5C96C205C9E3623"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.9984879032258065,
+        "either_lane_endpoint_sample_count": 1981,
+        "i_endpoint_sample_count": 1311,
+        "q_endpoint_sample_count": 1170,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 13
+    },
+    {
+      "block": 3,
+      "capture_id": "LC14",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.0,
+          "either_lane_endpoint_sample_count": 0,
+          "i_endpoint_sample_count": 0,
+          "q_endpoint_sample_count": 0,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 320,
+          "q_endpoint_sample_count": 798,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-14.bank.json",
+          "sha256": "6B41EDB028FE0E92A9F43D7FB13446E95309330F1BB241926B4805F8D79BB791"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-14.metadata.bin",
+          "sha256": "73E9FDFE5BCF4EB2ABAD58470C85B6543CE8D400546A71DE46010DCAE5370422"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-14.raw32",
+          "sha256": "D43FDDE16A00CC64070406B3FD18043103143391459D67D43DB115AE40CF652C"
+        },
+        "source_state": {
+          "bytes": 6907,
+          "file": "bank-14.source.json",
+          "sha256": "D9CC7FAEED2861E0B8A208AA5FE7635A2932A624A1491E8B32C859BF7AE6D570"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.5161290322580645,
+        "either_lane_endpoint_sample_count": 1024,
+        "i_endpoint_sample_count": 320,
+        "q_endpoint_sample_count": 798,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 14
+    },
+    {
+      "block": 3,
+      "capture_id": "LC15",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14730,
+          "file": "bank-15.bank.json",
+          "sha256": "F3F09BAC34B11F20BCD3DF85545D458E7C60942DBC36A1ACE9F14A300128E034"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-15.metadata.bin",
+          "sha256": "C0855C4DFF71B84A4AF44EC036DDA82084C93B5D359C39825BB777BEB1671335"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-15.raw32",
+          "sha256": "DACDE38C17DCB6A41E0E29578A2616EB1E4EF92FB4ADED0B5A150025614266ED"
+        },
+        "source_state": {
+          "bytes": 5578,
+          "file": "bank-15.source.json",
+          "sha256": "7A0794200866A55AE3104710D9872A25DB1643E2C2F405CA4B85075ACBB03EBE"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 15
+    },
+    {
+      "block": 3,
+      "capture_id": "LC16",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14729,
+          "file": "bank-16.bank.json",
+          "sha256": "FAB89684E82F8BEA2A7A6AFF6BD795C080011515C892B9C49555BBC6EEE839CB"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-16.metadata.bin",
+          "sha256": "FE5EC7FAC0A3C6278E4E98429289038C989F42DB54769F21784A35A14ADFBB9B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-16.raw32",
+          "sha256": "6EA4552C405DD33F9699F9A8E8775441F2A14645E186F5BD064C3164AE4B7C5D"
+        },
+        "source_state": {
+          "bytes": 5577,
+          "file": "bank-16.source.json",
+          "sha256": "B4CD59FE176360F81A49575E14069790F8684C91B42EA77732C31551A7E03E02"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 16
+    },
+    {
+      "block": 3,
+      "capture_id": "LC17",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14740,
+          "file": "bank-17.bank.json",
+          "sha256": "71626E505D46B7C9337104A0CE30C952475C676FAD5C29C95C266A96107A3937"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-17.metadata.bin",
+          "sha256": "24DB9113DAA071F60267E4C4AC468946F80E4D189DA40DC5B39CC76147CDC588"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-17.raw32",
+          "sha256": "E0AFCA0EFF9A3ECA75FCB099E16491747B94D33E133509323BE91DCE5A2DF6BC"
+        },
+        "source_state": {
+          "bytes": 6399,
+          "file": "bank-17.source.json",
+          "sha256": "A24E3302ED1FA573E1513D63FC95F07F972F47D87661948855A2AF0FA1F7C552"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 17
+    },
+    {
+      "block": 3,
+      "capture_id": "LC18",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-18.bank.json",
+          "sha256": "99CA259366F6663C6E2BB51E38CD659EECD9C110F4253FE044DF4DD5C63D63F6"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-18.metadata.bin",
+          "sha256": "D98AF4EF05106CE354FDA7AB0A9042C49702E0581AC146C93E9A45CC4D90BB69"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-18.raw32",
+          "sha256": "83645424ED4FCF48AA9F15ACD714D7BB9A2324D4D10FEC31AC130F16C109B956"
+        },
+        "source_state": {
+          "bytes": 6399,
+          "file": "bank-18.source.json",
+          "sha256": "7655824872FF2EC18053E1BC12A4AE47AC70C48C63512B94A9CB09B1D6B83FD4"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 18
+    },
+    {
+      "block": 4,
+      "capture_id": "LC19",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.0,
+          "either_lane_endpoint_sample_count": 0,
+          "i_endpoint_sample_count": 0,
+          "q_endpoint_sample_count": 0,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 768,
+          "q_endpoint_sample_count": 308,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-19.bank.json",
+          "sha256": "B99EBA4492DECD0255F6C217938B6B33EAEA611E35F8022018FAA5B812F8AB95"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-19.metadata.bin",
+          "sha256": "A4DBF9B551D3B58D72E34AFAB51AB7297FB4B2AD93C564315EB930775C4D477D"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-19.raw32",
+          "sha256": "3C2B16E8C8EC0B063403EE8E69280E7AE9B42510CCB0A58E486AED9790528ED9"
+        },
+        "source_state": {
+          "bytes": 6908,
+          "file": "bank-19.source.json",
+          "sha256": "57C2C491B91E73F568254D46E790891F0E1009CEA87A1E697F9313E380543BC4"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.5161290322580645,
+        "either_lane_endpoint_sample_count": 1024,
+        "i_endpoint_sample_count": 768,
+        "q_endpoint_sample_count": 308,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 19
+    },
+    {
+      "block": 4,
+      "capture_id": "LC20",
+      "condition": "bounded-active",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "endpoint_counts_by_code_bit": {
+        "0": {
+          "chip_count": 15,
+          "either_lane_endpoint_fraction": 0.978125,
+          "either_lane_endpoint_sample_count": 939,
+          "i_endpoint_sample_count": 509,
+          "q_endpoint_sample_count": 448,
+          "row_indices": [
+            1,
+            2,
+            3,
+            6,
+            10,
+            12,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            22,
+            25,
+            26
+          ],
+          "sample_denominator": 960
+        },
+        "1": {
+          "chip_count": 16,
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 1024,
+          "i_endpoint_sample_count": 895,
+          "q_endpoint_sample_count": 874,
+          "row_indices": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            13,
+            18,
+            21,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30
+          ],
+          "sample_denominator": 1024
+        }
+      },
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-20.bank.json",
+          "sha256": "F9DA38B944106D8847EDD1EB7A3E332F4FB6EBB1BC3E5E1BA15A2CD8B7463056"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-20.metadata.bin",
+          "sha256": "2B95F96170793260968D6E1BF4E56134B47332E96E21AC0DADBF4AE8865B0639"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-20.raw32",
+          "sha256": "AE1F5E86DE8888FB83DAE29F95C69E912B2B4FDC2BFD26175B30BCB6DD2CF4E1"
+        },
+        "source_state": {
+          "bytes": 6907,
+          "file": "bank-20.source.json",
+          "sha256": "387FF14F9E3A5AE82F3A9A0191DC14CFD245C6B2CF6AA484DD7092E13F1DCC46"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.9894153225806451,
+        "either_lane_endpoint_sample_count": 1963,
+        "i_endpoint_sample_count": 1404,
+        "q_endpoint_sample_count": 1322,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 20
+    },
+    {
+      "block": 4,
+      "capture_id": "LC21",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14730,
+          "file": "bank-21.bank.json",
+          "sha256": "5D3E5CD11187642DD4CF32925EDC3D320FEBB8A184162C3AC394D618BF661854"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-21.metadata.bin",
+          "sha256": "22CE307F9FD9E0DA335F6E659B2ACB6E4D52057E4CC2A6A209F094E20DAE384D"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-21.raw32",
+          "sha256": "83347A3E3938FDDB42A812B6666E72ED819B51D0E71D1E2DFC233994E2A391F9"
+        },
+        "source_state": {
+          "bytes": 5578,
+          "file": "bank-21.source.json",
+          "sha256": "1E0FB9A40521A319BD3EF3249618C45F76426135F70367165B22B1DE66263D7D"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 21
+    },
+    {
+      "block": 4,
+      "capture_id": "LC22",
+      "condition": "source-off",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14730,
+          "file": "bank-22.bank.json",
+          "sha256": "E7D1BC4F47953C87388CC10953444F1F0E3A8F818DF8160E69AA2B2C45123721"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-22.metadata.bin",
+          "sha256": "68F88623FE435083BFB8D04350B38EBA8C5803F9772E2F444191AFFAF949FB2A"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-22.raw32",
+          "sha256": "16DD2ACFB88E28FBD730C019904FBC0489DAC8F5E300E21FE2FF51852FCCEE10"
+        },
+        "source_state": {
+          "bytes": 5578,
+          "file": "bank-22.source.json",
+          "sha256": "141EEA4965E446FE04E2C9CDA06213CDF15504EFF713427630BBBBBE49448748"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 22
+    },
+    {
+      "block": 4,
+      "capture_id": "LC23",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14734,
+          "file": "bank-23.bank.json",
+          "sha256": "AD88CD44E22FF1A985F1AC2538E5A2FC1C0209CC445ED47EAA951F563DEE20F0"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-23.metadata.bin",
+          "sha256": "A88F9DD93F7ABD266509170AC7DA5E64A09CC9E2DAD31574129B8F2BD16AECFA"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-23.raw32",
+          "sha256": "40AD2976480D40BF704450A61BB36C2766B75041152E3B1EF8C17A51181E756C"
+        },
+        "source_state": {
+          "bytes": 6399,
+          "file": "bank-23.source.json",
+          "sha256": "0B2CE07F4EC341CEE9DEA1623D95F7A245144D9F2F7B8A0B3AB5D1ABCBEA2487"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "C",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 23
+    },
+    {
+      "block": 4,
+      "capture_id": "LC24",
+      "condition": "arm-only",
+      "control_scope": "pooled across rows 0..30; no code-bit grouping because no pilot was sent",
+      "disposition": "DESCRIPTIVE-ONLY",
+      "input_artifacts": {
+        "bank_receipt": {
+          "bytes": 14733,
+          "file": "bank-24.bank.json",
+          "sha256": "C03823AB762E0C19064A5CCB54B7BA83BF6B55F108DB9490EB487B40F2FDFE7F"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-24.metadata.bin",
+          "sha256": "7BDB3A926B9470DDB766461391E071AE43158BB535A86EECCF4BEE215473DAE2"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-24.raw32",
+          "sha256": "072E93637C041B8F167634C7D267BE41F34927220B5110E27EBA84F0D81E8272"
+        },
+        "source_state": {
+          "bytes": 6399,
+          "file": "bank-24.source.json",
+          "sha256": "9DBC58A500708F486C4DBA190DC5C61AACEA94F5B91904C464488A74FF81224F"
+        }
+      },
+      "raw_endpoint_counts": {
+        "either_lane_endpoint_fraction": 0.0,
+        "either_lane_endpoint_sample_count": 0,
+        "i_endpoint_sample_count": 0,
+        "q_endpoint_sample_count": 0,
+        "rows_scored": 31,
+        "sample_denominator": 1984,
+        "samples_per_row": 64
+      },
+      "receiver_alias": "A",
+      "rows_scored": 31,
+      "samples_per_row": 64,
+      "sequence": 24
+    }
+  ],
+  "pooled_descriptive_summary_by_receiver": {
+    "A": {
+      "active_by_code_bit": {
+        "0": {
+          "either_lane_endpoint_fraction": 0.0,
+          "either_lane_endpoint_sample_count": 0,
+          "sample_denominator": 3840
+        },
+        "1": {
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 4096,
+          "sample_denominator": 4096
+        }
+      },
+      "active_capture_count": 4,
+      "active_union_endpoint_sample_count": 4096,
+      "active_union_sample_denominator": 7936,
+      "aggregation_scope": "pooled sample counts across captures for description only; physical replicate is the capture",
+      "control_capture_count": 8,
+      "control_sample_denominator": 15872,
+      "control_union_endpoint_fraction": 0.0,
+      "control_union_endpoint_sample_count": 0,
+      "disposition": "DESCRIPTIVE-ONLY"
+    },
+    "C": {
+      "active_by_code_bit": {
+        "0": {
+          "either_lane_endpoint_fraction": 0.9786458333333333,
+          "either_lane_endpoint_sample_count": 3758,
+          "sample_denominator": 3840
+        },
+        "1": {
+          "either_lane_endpoint_fraction": 1.0,
+          "either_lane_endpoint_sample_count": 4096,
+          "sample_denominator": 4096
+        }
+      },
+      "active_capture_count": 4,
+      "active_union_endpoint_sample_count": 7854,
+      "active_union_sample_denominator": 7936,
+      "aggregation_scope": "pooled sample counts across captures for description only; physical replicate is the capture",
+      "control_capture_count": 8,
+      "control_sample_denominator": 15872,
+      "control_union_endpoint_fraction": 0.0,
+      "control_union_endpoint_sample_count": 0,
+      "disposition": "DESCRIPTIVE-ONLY"
+    }
+  },
+  "purpose": "Describe occupancy of signed-9-range boundary values under the chosen signed-10 decode in the completed long-code RAW32 captures; preserve the fixed campaign score and disposition.",
+  "result": "PASS",
+  "result_semantics": "PASS means that frozen input bindings, artifact hashes, payload sizes, and endpoint-count arithmetic passed. It is not a scientific gate.",
+  "schema": "sdr8266-raw32-longcode-endpoint-occupancy/2"
+}

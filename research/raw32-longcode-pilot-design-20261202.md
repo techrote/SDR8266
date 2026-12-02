@@ -193,21 +193,29 @@ alternate detector. Board identity and physical position were not crossed, so
 receiver hardware, placement/multipath, and RF-time alignment remain competing
 hypotheses.
 
-A separate independent replay counts signed-10 lane endpoints `-256` and
-`+255`, with row 31 excluded. Active code-0 endpoint occupancy is A 0/3,840
-and C 3,758/3,840 (97.86%); code-1 occupancy is 4,096/4,096 for both. All 16
-controls have zero endpoint words. The hash-bound
+A separate independent replay counts `-256` and `+255` under the chosen pinned
+upstream signed-10 lane-decoder convention, with row 31 excluded. They are
+signed-9-range boundary values under that convention, not signed-10 extrema.
+Active code-0 boundary-code occupancy is A 0/3,840 and C 3,758/3,840
+(97.86%); code-1 occupancy is 4,096/4,096 for both. All 16 controls have zero
+boundary-code samples. The original V1 hash-bound
 [receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
-includes per-capture counts, denominators, and the unchanged campaign/gate
-context. This is a decoded sample-code property and does not establish analog
-clipping, saturation, or RF level; it is descriptive only.
+is preserved. V2 corrects its semantics and records the same counts in the
+[current receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive-v2.json),
+SHA-256 `E9CEBA38CFBD52EE87D19A347B931ABCC2E7AB7CED50902EA3D7C87478BF78A`.
+Local RAWBURST copies words unchanged; the decoder is an upstream
+implementation convention, not an Espressif format specification. The cause
+of the code pattern is unresolved. It does not establish ADC provenance,
+analog clipping/saturation, headroom, or RF level and remains descriptive
+only. See the [word-representation source audit](raw32-word-representation-audit-20261202.md)
+for the capture path and a bounded gain-step discriminator.
 
-After the owner reconnected the three boards, the new
-[10:18 UTC status/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
-was superseded by a fresh [10:57 UTC status/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1056Z/collection.json),
-which passed. A/COM21 is RAWBURST 0.1.3, B/COM24 is stopped TX 0.1.18, and
-C/COM12 is RAWBURST 0.1.5; COM28 was not opened. The Pico and excluded S3
-boards remain untouched.
+After the owner reconnected the three boards, fresh 10:18, 10:57, and 11:36 UTC
+status/off preflights passed. The latest
+[11:36 receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-reconnect-20261202T113632Z/collection.json)
+maps A/COM21 to RAWBURST 0.1.3, B/COM24 to stopped TX 0.1.18, and C/COM12 to
+RAWBURST 0.1.5; all three report centered/radio-off. COM28 was unmatched and
+not opened. The Pico and excluded S3 boards remain untouched.
 
 **Next experiment candidate, not yet frozen:** counterbalance Boards A and C
 through two recorded receiver positions while Board B and the source location
@@ -222,21 +230,25 @@ no retries or replacement banks. Restore exact A/B/C images and verify all
 radios off.
 
 Retain the existing zero-lag `|r| >= 0.80` score unchanged in every cell.
-Preregister normalized active-q code contrast and signed-10 endpoint occupancy
-as descriptive only, report all four board-position cells separately, and do
+Preregister normalized active-q code contrast and signed-9-range boundary-code
+occupancy under the chosen signed-10 decode as descriptive only, report all
+four board-position cells separately, and do
 not create a new score gate or pool outcomes. Four active repeats per cell
 match the previous per-receiver replicate count while crossing receiver
 identity and location. The run remains
 diagnostic, not a sensitivity/population qualification. A prompt-and-pause
 operator procedure must record placement at capture time; define and record
 position relative to fixed Board B, receiver height, orientation and cable
-routing before freezing. A deterministic schedule/placement-confirmation
-preview and 10 focused tests are implemented; the capture/restoration runner
-remains to be integrated and qualified. If results follow location, investigate
-path and placement; if they follow Board C at both positions, investigate its
-receiver path; if neither repeats, pursue RF-time/relative-clock experiments. Do not run
-the earlier code-decoy candidate before this receiver-versus-path question is
-addressed.
+routing before freezing. The deterministic schedule/placement-confirmation
+gate, plan freezer, one-shot capture/restoration runner, analyzer and
+independent verifier are implemented. The final local snapshot passes 43
+focused crossover/endpoint/ARM tests and all 1,346 repository tests; exact-head
+hosted CI remains pending. No plan is frozen until real P1/P2 geometry and a
+fresh post-CI preflight are bound. If results follow location, investigate path
+and placement; if they follow Board C at both positions, investigate its
+receiver path; if neither repeats, pursue RF-time/relative-clock experiments.
+Do not run the earlier code-decoy candidate before this receiver-versus-path
+question is addressed.
 
 ## Evidence and implementation
 

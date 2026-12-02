@@ -52,7 +52,7 @@ class FakeByteSerial:
 
     def write(self, payload: bytes) -> int:
         self.commands.append(payload)
-        self.first_byte_at = time.monotonic() + self.first_byte_delay_s
+        self.first_byte_at = time.perf_counter() + self.first_byte_delay_s
         return len(payload)
 
     def flush(self) -> None:
@@ -62,13 +62,13 @@ class FakeByteSerial:
         if size != 1:
             raise AssertionError(f"ARM reader requested an unbounded read: {size}")
         if self.first_byte_at is None:
-            self.first_byte_at = time.monotonic() + self.first_byte_delay_s
-        remaining_to_arrival = self.first_byte_at - time.monotonic()
+            self.first_byte_at = time.perf_counter() + self.first_byte_delay_s
+        remaining_to_arrival = self.first_byte_at - time.perf_counter()
         if remaining_to_arrival > 0:
             pause = min(float(self.timeout or 0.0), remaining_to_arrival)
             if pause > 0:
                 time.sleep(pause)
-            if time.monotonic() < self.first_byte_at:
+            if time.perf_counter() < self.first_byte_at:
                 return b""
         if self.response:
             value = bytes(self.response[:1])
@@ -191,7 +191,7 @@ class TxArmResponseTests(unittest.TestCase):
 
     def test_absolute_deadline_rejects_line_that_arrives_after_deadline(self) -> None:
         ack = _ack()
-        port = FakeByteSerial(ack, first_byte_delay_s=0.03)
+        port = FakeByteSerial(ack, first_byte_delay_s=0.1)
         control: dict[str, object] = {}
         with patch.object(envelope, "TX_ARM_RESPONSE_TIMEOUT_S", 0.02), \
                 patch.object(envelope, "TX_ARM_RESPONSE_READ_POLL_S", 0.005):

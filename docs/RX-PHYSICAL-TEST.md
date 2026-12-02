@@ -1763,29 +1763,35 @@ or multipath, and RF-time/relative-clock behavior remain hypotheses. The data
 do not establish a shared sample clock, RF timing or generic complex-I/Q
 recovery.
 
-A second independent, hash-bound descriptive replay counts packed signed-10
-lane endpoints `-256` and `+255` over rows 0–30, with row 31 excluded. For
-active code-0 rows, Board A has 0/3,840 endpoint words while Board C has
-3,758/3,840 (97.86%); code-1 rows are 4,096/4,096 for each board. Every one of
-the 16 controls has zero endpoint words. The [receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
-retains per-capture counts, denominators, the unchanged campaign result and
-input hashes; source and tests are
-[here](../tools/analyze_raw32_longcode_endpoint_occupancy.py) and
-[here](../tests/test_analyze_raw32_longcode_endpoint_occupancy.py). This
-sample-code statistic supports investigating receiver/path headroom but does
-not establish analog clipping, saturation or RF level. It is not a new detector
-or gate and does not alter the fixed-score **FAIL**.
+A second independent, hash-bound descriptive replay counts values `-256` and
+`+255` after applying the pinned upstream signed-10 lane decoder to rows 0–30;
+row 31 remains excluded. These are signed-9-range boundary values under that
+convention, not signed-10 extrema. For active code-0 rows, Board A has 0/3,840
+boundary-code samples while Board C has 3,758/3,840 (97.86%); code-1 rows are
+4,096/4,096 for each board. Every one of the 16 controls has zero boundary-code
+samples. The original V1 [receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive.json)
+is preserved; its wording is superseded by the hash-bound [V2 receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/endpoint-occupancy-descriptive-v2.json),
+SHA-256 `E9CEBA38CFBD52EE87D19A347B931ABCC2E7AB7CED50902EA3D7C87478BF78A`.
+The analyzer and tests are [here](../tools/analyze_raw32_longcode_endpoint_occupancy.py)
+and [here](../tests/test_analyze_raw32_longcode_endpoint_occupancy.py). Local
+RAWBURST copies each captured word unchanged; the decoder is an implementation
+convention, not an Espressif format specification. The boundary-code pattern's
+cause is unresolved: sign extension, a clamp or another transformation remain
+possible. It does not establish ADC provenance, analog clipping/saturation,
+headroom, or RF level and does not alter the fixed-score **FAIL**. See the
+[word-representation audit](../research/raw32-word-representation-audit-20261202.md)
+for source boundaries and a bounded gain-step discriminator.
 
 The [frozen plan, run and raw captures, production analysis, V1/V2 replays,
 diagnostics, and restoration](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
 preserve the complete batch. The correction for the first setup failure is in
 commit `6c82e40`; the immutable 09:30 setup-failure receipt remains separate.
-After the operator reconnected the boards, the 10:18 and fresh
-[10:57 UTC identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1056Z/collection.json)
-passed for A/COM21, B/COM24 and C/COM12. The latest check identifies A as
-RAWBURST 0.1.3, B as stopped TX 0.1.18 and C as RAWBURST 0.1.5; all are
-centered and software-reported radio-off. COM28 was not opened. No S3 or Pico
-was touched.
+After the operator reconnected the boards, the 10:18, 10:57 and fresh
+[11:36 UTC identity/off preflight](../evidence/physical/raw32-longcode-crossover-20261202/preflight-reconnect-20261202T113632Z/collection.json)
+passed for A/COM21, B/COM24 and C/COM12. A is RAWBURST 0.1.3, B is stopped TX
+0.1.18, and C is RAWBURST 0.1.5; all are centered and software-reported
+radio-off. The extra CH340 at COM28 was unmatched and not opened. COM16/COM27
+S3 interfaces were not opened; the Pico was not used.
 
 The next candidate is a counterbalanced A/C receiver-by-position crossover
 with Board B held fixed. It will preserve the original fixed score as an
