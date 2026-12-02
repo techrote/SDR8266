@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 13:50 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 13:58 UTC
 
 ## ACTIVE — isolated BANK32 gain-step experiment — target build PASS / physical NOT-RUN
 
@@ -53,6 +53,8 @@ bit-identical. Local compileall, all 50 focused gain-step tests, all 1,399
 repository tests, and the candidate build/map gates pass. All eight exact-head
 push/PR workflow runs (16 jobs) also pass on `d67f3dc`: [push broad](https://github.com/techrote/SDR8266/actions/runs/46893241140), [PR broad](https://github.com/techrote/SDR8266/actions/runs/46893254843), [push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46893240671), [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46893254979), [push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46893241143), [PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46893254787), [push BANK32](https://github.com/techrote/SDR8266/actions/runs/46893241471), and [PR BANK32](https://github.com/techrote/SDR8266/actions/runs/46893254882). The BANK32 workflow compiles and tests the new analysis, runner, independent verifier, isolated target, and restored historical runtime. No board was flashed during the failed CI round.
 
+The documentation/evidence follow-up [51c83f9](https://github.com/techrote/SDR8266/commit/51c83f9c7661954659a7649bd6e7e1d49e9393e8) passes all seven triggered workflows (14 jobs), including the [PR broad qualification](https://github.com/techrote/SDR8266/actions/runs/46895137044). Mission issue [#1](https://github.com/techrote/SDR8266/issues/1#issuecomment-7347649902) and Draft/HOLD PR [#16](https://github.com/techrote/SDR8266/pull/16#issuecomment-7347659048) have been updated. PR #16 remains open, Draft/HOLD, and unmerged.
+
 **Hardware:** the 12:39:37 UTC status/off preflight
 [`collection.json`](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json)
 reidentified A/COM21 as RAWBURST 0.1.3, B/COM24 as stopped TX 0.1.18, and
@@ -63,15 +65,14 @@ COM28 was unmatched/unopened.
 COM16/COM27 and all other S3 endpoints remain outside scope and unopened. The
 Pico/ESP8285 is unused and its USB cable is available.
 
-**Next executable actions:** update mission issue #1 and Draft/HOLD PR #16
-with the corrected CI result. Record the measured Board B-to-A distance,
+**Next executable actions:** record the measured Board B-to-A distance,
 bearing, height, orientation, and cable routing before freezing the plan.
-Then collect a new identity-bound A/B/C radio-off preflight within 30 minutes,
-preregister once into an empty directory, and run once with the explicit
-operator token. The one-shot runner first flashes Board A, checks all three
-gain-profile readbacks with Board B source-off, then performs the 36 captures;
-it restores exact A/B application images and verifies all A/B/C radio-off even
-on failure. Board C remains untouched.
+Then collect a new identity-bound A/B/C radio-off preflight within 30 minutes
+of plan freeze, preregister once into an empty directory, and run once with the
+explicit operator token. The one-shot runner first flashes Board A, checks all
+three gain-profile readbacks with Board B source-off, then performs the 36
+captures; it restores exact A/B application images and verifies all A/B/C
+radio-off even on failure. Board C remains untouched.
 
 Earlier dated sections below are retained as detailed history; the prior A/C
 position crossover candidate is not the active next experiment.
