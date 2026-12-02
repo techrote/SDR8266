@@ -195,6 +195,29 @@ def run_canary(session: SerialLike, timeout_s: float = 8.0) -> dict[str, Any]:
     }
 
 
+def _open_serial_no_reset(serial_module: Any, port: str, baud: int,
+                          timeout: float) -> Any:
+    """Open the ESP8266 UART with DTR/RTS inactive from the first edge."""
+    serial_port = serial_module.Serial(
+        port=None, baudrate=baud, timeout=timeout,
+        rtscts=False, dsrdtr=False,
+    )
+    # pySerial otherwise starts with both modem-control lines asserted. On the
+    # ESP8266 USB-UART wiring those transitions can reset the target at open.
+    serial_port.dtr = False
+    serial_port.rts = False
+    serial_port.port = port
+    try:
+        serial_port.open()
+    except BaseException:
+        try:
+            serial_port.close()
+        except Exception:
+            pass
+        raise
+    return serial_port
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, help="explicit serial port, e.g. COM12")
@@ -213,7 +236,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        with serial.Serial(args.port, args.baud, timeout=min(args.timeout, 1.0)) as port:
+        with _open_serial_no_reset(
+                serial, args.port, args.baud, timeout=min(args.timeout, 1.0)) as port:
             result = run_canary(port, timeout_s=args.timeout)
     except (OSError, CanaryError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)

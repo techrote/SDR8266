@@ -8,7 +8,6 @@ import json
 import os
 import re
 import secrets
-import serial
 import sys
 import tempfile
 import time
@@ -31,7 +30,10 @@ from sdr8266.rawburst_gain_step_capture import (  # noqa: E402
     _verify_gain_profile,
     capture_raw32_gain_step_bank_on_serial,
 )
-from sdr8266.serialbench import validate_candidate_fingerprint  # noqa: E402
+from sdr8266.serialbench import (  # noqa: E402
+    _connect as _connect_serial,
+    validate_candidate_fingerprint,
+)
 from sdr8266.txcontrol import operate_tx_fixture  # noqa: E402
 import preregister_raw32_gain_step as prereg  # noqa: E402
 import run_raw32_longcode_bank_smoke as bank_smoke  # noqa: E402
@@ -64,6 +66,11 @@ def _sha256(path: Path) -> str:
 def _source_sha256(path: Path) -> str:
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n")
     return hashlib.sha256(text.encode("utf-8")).hexdigest().upper()
+
+
+def _connect_source_serial(port: str) -> Any:
+    """Use the shared no-reset opener with the TX source's pinned UART profile."""
+    return _connect_serial(port, SOURCE_BAUD, timeout=0.05, write_timeout=1.0)
 
 
 def _repo_path(value: str | Path, label: str) -> Path:
@@ -493,10 +500,7 @@ def _capture_one(spec: dict[str, Any], plan: dict[str, Any], ports: dict[str, st
         source_state["status_before"] = before_status
         if condition != "source-off":
             validate_candidate_fingerprint(source_port, source_identity)
-            source_ser = serial.Serial(port=source_port, baudrate=SOURCE_BAUD, timeout=0.05,
-                                       write_timeout=1.0, rtscts=False, dsrdtr=False)
-            source_ser.dtr = False
-            source_ser.rts = False
+            source_ser = _connect_source_serial(source_port)
             direct_info = pilot._read_info21(source_ser)
             if not pilot._source_safe_off(direct_info):
                 raise RuntimeError("Board B direct INFO before source event is not source-off")

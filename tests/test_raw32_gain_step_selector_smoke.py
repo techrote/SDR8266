@@ -93,6 +93,15 @@ def _selector_smoke() -> dict[str, object]:
 
 
 class Raw32GainStepSelectorSmokeTests(unittest.TestCase):
+    def test_source_serial_uses_shared_no_reset_opener_and_pinned_uart_profile(self):
+        source_ser = object()
+        with patch.object(gain_runner, "_connect_serial", return_value=source_ser) as connect:
+            observed = gain_runner._connect_source_serial("COM24")
+
+        self.assertIs(observed, source_ser)
+        connect.assert_called_once_with(
+            "COM24", gain_runner.SOURCE_BAUD, timeout=0.05, write_timeout=1.0)
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(prefix="gain-step-selector-smoke-", dir=ROOT)
         self.root = Path(self.temp.name)

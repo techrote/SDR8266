@@ -66,14 +66,28 @@ def validate_candidate(port: str) -> None:
         raise RuntimeError(f"{port} is not an enumerated CH340 candidate; reidentify the board")
 
 
-def _connect(port: str, baud: int, timeout: float = 1.0) -> serial.Serial:
+def _connect(port: str, baud: int, timeout: float = 1.0,
+             write_timeout: float | None = None) -> serial.Serial:
     validate_candidate(port)
     stop_bits = serial.STOPBITS_TWO if baud >= 921600 else serial.STOPBITS_ONE
-    ser = serial.Serial(port=port, baudrate=baud, timeout=timeout,
-                        write_timeout=timeout, stopbits=stop_bits,
+    # Open only after the USB-UART control lines are inactive. On ESP8266
+    # boards, opening with pySerial's default DTR/RTS levels can reset or
+    # change the boot strap state before the caller sends any command.
+    ser = serial.Serial(port=None, baudrate=baud, timeout=timeout,
+                        write_timeout=(timeout if write_timeout is None else write_timeout),
+                        stopbits=stop_bits,
                         rtscts=False, dsrdtr=False)
     ser.dtr = False
     ser.rts = False
+    ser.port = port
+    try:
+        ser.open()
+    except BaseException:
+        try:
+            ser.close()
+        except Exception:
+            pass
+        raise
     return ser
 
 

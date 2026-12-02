@@ -8,7 +8,6 @@ import json
 import os
 import re
 import secrets
-import serial
 import sys
 import tempfile
 import time
@@ -26,7 +25,10 @@ from sdr8266.rawburst_longcode_bank import (  # noqa: E402
     _validate_info as _validate_bank_info,
     capture_raw32_bank_on_serial,
 )
-from sdr8266.serialbench import validate_candidate_fingerprint  # noqa: E402
+from sdr8266.serialbench import (  # noqa: E402
+    _connect as _connect_serial,
+    validate_candidate_fingerprint,
+)
 from sdr8266.txcontrol import operate_tx_fixture  # noqa: E402
 import run_raw32_longcode_bank_smoke as bank_smoke  # noqa: E402
 import run_raw32_pulse_envelope as restore_helpers  # noqa: E402
@@ -273,12 +275,14 @@ def _public_info(info: dict[str, Any]) -> dict[str, Any]:
             if key not in {"chip_id", "flash_chip_id", "mac"}}
 
 
+def _connect_source_serial(port: str) -> Any:
+    """Use the shared no-reset opener with the TX source's pinned UART profile."""
+    return _connect_serial(port, SOURCE_BAUD, timeout=0.05, write_timeout=1.0)
+
+
 def _source_status(port: str, identity: str) -> dict[str, Any]:
     validate_candidate_fingerprint(port, identity)
-    with serial.Serial(port=port, baudrate=SOURCE_BAUD, timeout=0.05,
-                       write_timeout=1.0, rtscts=False, dsrdtr=False) as ser:
-        ser.dtr = False
-        ser.rts = False
+    with _connect_source_serial(port) as ser:
         info = _read_info21(ser)
     if not _source_safe_off(info):
         raise RuntimeError("Board B status does not prove centered TX 0.1.21 source-off")
@@ -527,10 +531,7 @@ def _capture_one(spec: dict[str, Any], plan: dict[str, Any], ports: dict[str, st
         source_state = _new_source_state(spec, plan, source_port, status_before)
         if spec["condition"] != "source-off":
             validate_candidate_fingerprint(source_port, source_identity)
-            source_ser = serial.Serial(port=source_port, baudrate=SOURCE_BAUD, timeout=0.05,
-                                       write_timeout=1.0, rtscts=False, dsrdtr=False)
-            source_ser.dtr = False
-            source_ser.rts = False
+            source_ser = _connect_source_serial(source_port)
             direct_info = _read_info21(source_ser)
             if not _source_safe_off(direct_info):
                 raise RuntimeError("Board B direct INFO before event is not source-off")
@@ -820,10 +821,7 @@ def _force_source_off_for_recovery(port: str, identity: str) -> dict[str, Any]:
     """ESTOP either the installed TX 0.1.21 target or restored TX 0.1.18 image."""
     validate_candidate_fingerprint(port, identity)
     try:
-        with serial.Serial(port=port, baudrate=SOURCE_BAUD, timeout=0.05,
-                           write_timeout=1.0, rtscts=False, dsrdtr=False) as ser:
-            ser.dtr = False
-            ser.rts = False
+        with _connect_source_serial(port) as ser:
             info = _read_info21(ser)
             stop = _source_estop(ser)
         status = _source_status(port, identity)

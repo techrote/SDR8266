@@ -181,6 +181,15 @@ class _Context:
 
 
 class Raw32LongCodePilotTests(unittest.TestCase):
+    def test_source_serial_uses_shared_no_reset_opener_and_pinned_uart_profile(self):
+        source_ser = object()
+        with mock.patch.object(runner, "_connect_serial", return_value=source_ser) as connect:
+            observed = runner._connect_source_serial("COM24")
+
+        self.assertIs(observed, source_ser)
+        connect.assert_called_once_with(
+            "COM24", runner.SOURCE_BAUD, timeout=0.05, write_timeout=1.0)
+
     def test_schedule_is_seeded_and_four_per_receiver_condition_cell(self):
         first = expected_schedule(0x8266C0DE)
         self.assertEqual(first, expected_schedule(0x8266C0DE))
@@ -270,7 +279,7 @@ class Raw32LongCodePilotTests(unittest.TestCase):
             with (
                 mock.patch.object(runner, "_source_status", side_effect=[_status(), _status()]),
                 mock.patch.object(runner, "_read_info21", return_value=_source_info()),
-                mock.patch.object(runner.serial, "Serial", return_value=source_ser),
+                mock.patch.object(runner, "_connect_source_serial", return_value=source_ser) as connect_source,
                 mock.patch.object(runner.rawburst_capture, "_connect", return_value=_Context(object())),
                 mock.patch.object(runner, "capture_raw32_bank_on_serial", side_effect=fake_capture),
                 mock.patch.object(runner, "_source_estop", return_value=safe_stop) as estop,
@@ -284,6 +293,7 @@ class Raw32LongCodePilotTests(unittest.TestCase):
         self.assertEqual(state["arm_ack"], false_ack.decode().strip())
         self.assertFalse(state["start_command_attempted"])
         self.assertTrue(state["stop_command_attempted"])
+        connect_source.assert_called_once_with("COM2")
         self.assertEqual(source_ser.writes.count(runner.ARM_COMMAND), 1)
         self.assertEqual(source_ser.writes.count(runner.START_COMMAND), 0)
         estop.assert_called_once()
@@ -634,7 +644,7 @@ class Raw32LongCodePilotTests(unittest.TestCase):
             mock.patch.object(runner, "validate_candidate_fingerprint"),
             mock.patch.object(runner.rawburst_capture, "emergency_rawburst_off",
                               side_effect=receiver_off),
-            mock.patch.object(runner.serial, "Serial",
+            mock.patch.object(runner, "_connect_source_serial",
                               side_effect=RuntimeError("not the TX 0.1.21 profile")),
             mock.patch.object(runner, "operate_tx_fixture", side_effect=tx_action) as tx,
         ):

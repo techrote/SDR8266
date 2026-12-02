@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import struct
 import sys
@@ -8,6 +9,7 @@ import unittest
 from unittest.mock import patch
 import zlib
 from pathlib import Path
+from contextlib import redirect_stdout
 
 
 SPECIMEN = Path(__file__).resolve().parents[1]
@@ -108,6 +110,76 @@ def _valid_session(*, radio_off: int = 1, corrupt_crc: bool = False) -> FakeSeri
             ],
         },
     )
+
+
+class CanarySerialOpenTests(unittest.TestCase):
+    def test_cli_deasserts_control_lines_before_opening_the_explicit_port(self) -> None:
+        events: list[tuple[object, ...]] = []
+
+        class SerialProbe:
+            def __init__(self, **kwargs):
+                events.append(("init", kwargs))
+                self._dtr = True
+                self._rts = True
+                self._port = None
+
+            @property
+            def dtr(self):
+                return self._dtr
+
+            @dtr.setter
+            def dtr(self, value):
+                self._dtr = value
+                events.append(("dtr", value))
+
+            @property
+            def rts(self):
+                return self._rts
+
+            @rts.setter
+            def rts(self, value):
+                self._rts = value
+                events.append(("rts", value))
+
+            @property
+            def port(self):
+                return self._port
+
+            @port.setter
+            def port(self, value):
+                self._port = value
+                events.append(("port", value))
+
+            def open(self):
+                events.append(("open", self._dtr, self._rts, self._port))
+
+            def close(self):
+                events.append(("close",))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_exc):
+                return False
+
+        serial_module = type("SerialModule", (), {"Serial": SerialProbe})()
+        with patch.dict(sys.modules, {"serial": serial_module}), \
+             patch.object(canary, "run_canary", return_value={"result": "PASS"}) as run_canary, \
+             redirect_stdout(io.StringIO()):
+            result = canary.main(["--port", "COM12", "--timeout", "2.0"])
+
+        self.assertEqual(result, 0)
+        run_canary.assert_called_once()
+        self.assertIsInstance(run_canary.call_args.args[0], SerialProbe)
+        self.assertEqual(run_canary.call_args.kwargs, {"timeout_s": 2.0})
+        self.assertEqual(events, [
+            ("init", {"port": None, "baudrate": 115200, "timeout": 1.0,
+                      "rtscts": False, "dsrdtr": False}),
+            ("dtr", False),
+            ("rts", False),
+            ("port", "COM12"),
+            ("open", False, False, "COM12"),
+        ])
 
 
 class CanaryPatternTests(unittest.TestCase):
