@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BYTEBANG • Waveform Renaissance</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#10141b;color:#e1e7ee}body{margin:0 auto;max-width:1400px;padding:24px}h1{font-size:30px;margin:0}h2{font-size:17px;margin:8px 0}p{color:#a8b8c7;max-width:90ch}header{border-bottom:1px solid #384858;padding-bottom:16px}button,select,input{font:inherit;color:inherit;background:#202a37;border:1px solid #506175;border-radius:5px;padding:7px}button{cursor:pointer}button:disabled{opacity:.45}label{display:inline-flex;flex-direction:column;gap:4px;color:#c5d2df}#controls,.actions{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#17212b;border:1px solid #344759;border-radius:8px;padding:14px;min-width:0}canvas{width:100%;background:#090f15;display:block;image-rendering:pixelated;border-radius:4px}canvas.plot{image-rendering:auto}#stats{white-space:pre-wrap;font:13px monospace;line-height:1.6}audio{width:100%;margin:8px 0}.muted{color:#9db2c3}#status{min-height:24px;color:#82ded4}#bits{word-break:break-all;color:#83e6bf;font:13px monospace}@media(max-width:800px){.pair{grid-template-columns:1fr}}
+</style>
+<header><h1>BYTEBANG / Waveform Renaissance</h1><p>Offline packed signal laboratory • Q16 numerical model • no device, radio, network or electrical experiment. RGB raster packets are artistic data, not composite video.</p></header>
+<section id="controls"><label>Specimen<select id="preset"></select></label><label>Representation<select id="mode"></select></label><label>Bits per component<select id="group"><option>8</option><option selected>16</option><option>32</option></select></label><label>Word size<select id="word"><option>8</option><option selected>16</option><option>32</option></select></label><label>Seed<input id="seed" type="number" min="1" max="4294967295" value="173"></label><button id="run">Generate experiment</button><button id="animate" disabled>Play frames</button></section><div id="status" role="status">Ready — choose a specimen and generate.</div>
+<section class="pair"><div class="panel"><h2>Original procedural state</h2><canvas id="source" width="96" height="64"></canvas><p>Unquantised RGB source.</p><audio id="origAudio" controls></audio></div><div class="panel"><h2>Reconstructed packed raster</h2><canvas id="decoded" width="96" height="64"></canvas><p>Independent bit-count integration per component.</p><audio id="recAudio" controls></audio></div></section>
+<p><label>Frame <input id="frame" type="range" min="0" max="11" value="0"></label> <span id="frameNo">0 / 11</span></p>
+<section class="pair"><div class="panel"><h2>Waveform: source / reconstructed</h2><canvas class="plot" id="wave" width="640" height="200"></canvas><p class="muted">Audio window: first 512 samples; cyan source, amber reconstruction.</p><h2>Audio reconstruction error spectrum</h2><canvas class="plot" id="spectrum" width="640" height="190"></canvas><p class="muted">Hann-windowed error power, relative dB, linear frequency.</p></div><div class="panel"><h2>Comparative measurements</h2><div id="stats"></div><h2>Packed stream — first 128 bits</h2><div id="bits"></div><p>Storage compression does not reduce the reconstructed stream's bit count.</p></div></section>
+<section class="panel" style="margin-top:14px"><h2>Export current experiment</h2><div class="actions" id="exports"></div><p>Each experiment is reproducible from its preset, seed, encoder, word size and reconstruction interval. The exported JSON includes exact meaningful bit counts; final padding is zero.</p></section>
+<script>
+'use strict';
+const BytebangCore = (function coreFactory(){
+"use strict";
+const Q=65536, LIMIT=8000000, MODES=["pwm","pdm","sd1","sd2","stochastic","ordered-dither"];
+const assert=(b,m)=>{if(!b)throw new Error(m)};
+function levels(a){assert(a.length>0&&a.length<=LIMIT,"sample count");return Uint32Array.from(a,x=>{assert(Number.isFinite(x)&&x>=0&&x<=1,"normalized level");return Math.round(x*Q)})}
+function pack(bits){assert(bits.length<=LIMIT,"bit limit");let bytes=new Uint8Array(Math.ceil(bits.length/8));for(let i=0;i<bits.length;i++){assert(bits[i]===0||bits[i]===1,"invalid bit");bytes[i>>3]|=bits[i]<<(7-(i&7))}return {bytes,count:bits.length}}
+function unpack(p){assert(Number.isInteger(p.count)&&p.count>=0&&p.count<=LIMIT&&p.bytes instanceof Uint8Array&&p.bytes.length===Math.ceil(p.count/8),"packed length");if(p.count%8)assert((p.bytes[p.bytes.length-1]&((1<<(8-p.count%8))-1))===0,"padding");return Uint8Array.from({length:p.count},(_,i)=>(p.bytes[i>>3]>>(7-(i&7)))&1)}
+const concat=(chunks)=>{let n=chunks.reduce((s,c)=>s+c.length,0);assert(n<=LIMIT,"concatenation limit");let a=new Uint8Array(n),i=0;for(let c of chunks){a.set(c,i);i+=c.length}return a};
+class Encoder{
+ constructor(mode="sd1",word=16,seed=123456789){assert(MODES.includes(mode)&&[8,16,32].includes(word)&&Number.isInteger(seed)&&seed>0&&seed<=0xffffffff,"encoder config");this.mode=mode;this.word=word;this.seed=seed>>>0;this.e1=0;this.e2=0;this.pending=[];this.total=0;this.closed=false;this.failed=false;this.peak=0}
+ random(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed>>>16}
+ block(out){let n=this.pending.length;if(!n)return;let count=Math.floor((this.pending.reduce((a,b)=>a+b,0)+Q/2)/Q);for(let j=0;j<n;j++)out.push(this.mode==="pwm"?+(j<count):+(Math.floor((j+1)*count/n)!==Math.floor(j*count/n)));this.pending=[]}
+ push(a){assert(!this.closed&&!this.failed&&a.length<=LIMIT-this.total,"encoder lifecycle/budget");for(let x of a)assert(Number.isInteger(x)&&x>=0&&x<=Q,"Q16 level");let out=[];for(let x of a){let i=this.total++;if(this.mode==="pwm"||this.mode==="pdm"){this.pending.push(x);if(this.pending.length===this.word)this.block(out);continue}let q=0;
+ if(this.mode==="sd1"){let v=x+this.e1;q=+(v>=Q);this.e1=v-q*Q}
+ else if(this.mode==="sd2"){ // Leaky second-order feedback, integer, deliberately not ideal SD2.
+ let v=x+this.e1+Math.trunc((this.e1-this.e2)/2);q=+(v>=Q/2);let e=v-q*Q;if(Math.abs(e)>4*Q){this.failed=true;throw new Error("feedback bound exceeded")}this.e2=this.e1;this.e1=e}
+ else if(this.mode==="stochastic")q=+(x>this.random());
+ else {const b=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];q=+(x>(b[i&15]*4096+2048))}
+ this.peak=Math.max(this.peak,Math.abs(this.e1));out.push(q)
+ }return Uint8Array.from(out)}
+ finish(){assert(!this.closed&&!this.failed,"encoder lifecycle");this.closed=true;let out=[];this.block(out);return Uint8Array.from(out)}
+}
+function encode(a,mode="sd1",word=16,seed=123456789,partition=4093){assert(Number.isInteger(partition)&&partition>0,"partition");let e=new Encoder(mode,word,seed),c=[];for(let i=0;i<a.length;i+=partition)c.push(e.push(a.subarray(i,i+partition)));c.push(e.finish());return { ...pack(concat(c)),peak:e.peak}}
+function reconstruct(p,group=16){assert(Number.isInteger(group)&&group>0&&group<=4096,"reconstruction interval");let b=unpack(p);assert(b.length%group===0,"partial reconstruction group");let a=new Float64Array(b.length/group);for(let i=0;i<a.length;i++){let s=0;for(let j=0;j<group;j++)s+=b[i*group+j];a[i]=s/group}return a}
+function average(a,n){assert(Number.isInteger(n)&&n>0&&a.length%n===0,"average group");let v=new Float64Array(a.length/n);for(let i=0;i<v.length;i++){let s=0;for(let j=0;j<n;j++)s+=a[i*n+j];v[i]=s/(n*Q)}return v}
+function repeat(a,n){assert(Number.isInteger(n)&&n>0&&a.length*n<=LIMIT,"repeat bound");let o=new Uint32Array(a.length*n);for(let i=0;i<a.length;i++)o.fill(a[i],i*n,(i+1)*n);return o}
+function fftPower(a){let n=1;while(n*2<=Math.min(a.length,8192))n*=2;assert(n>=8,"FFT input");let re=new Float64Array(n),im=new Float64Array(n);for(let i=0,j=0;i<n;i++){re[j]=a[i]*(.5-.5*Math.cos(2*Math.PI*i/(n-1)));let bit=n>>1;while(bit&&(j&bit)){j^=bit;bit>>=1}j^=bit}for(let k=2;k<=n;k*=2){for(let j=0;j<k/2;j++){let t=-2*Math.PI*j/k,c=Math.cos(t),s=Math.sin(t);for(let i=j;i<n;i+=k){let z=i+k/2,r=c*re[z]-s*im[z],v=s*re[z]+c*im[z];re[z]=re[i]-r;im[z]=im[i]-v;re[i]+=r;im[i]+=v}}}return Float64Array.from({length:n/2+1},(_,i)=>(re[i]**2+im[i]**2)/(n*n))}
+function metrics(ref,rec){assert(ref.length===rec.length&&ref.length>=8,"metric length");let n=ref.length,err=new Float64Array(n),sum=0,dc=0,signal=0,max=0,mean=ref.reduce((s,x)=>s+x,0)/n;for(let i=0;i<n;i++){let e=rec[i]-ref[i];err[i]=e;sum+=e*e;dc+=e;signal+=(ref[i]-mean)**2;max=Math.max(max,Math.abs(e))}let rms=Math.sqrt(sum/n),p=fftPower(err),power=p.reduce((s,x)=>s+x,0);return {rms,dc:dc/n,max,snrDb:sum===0?null:signal===0?null:10*Math.log10(signal/sum),lowQuarterError:power?p.slice(0,Math.ceil(p.length/4)).reduce((s,x)=>s+x,0)/power:0,spectrum:p,error:err}}
+function toneMetrics(a,cycles){assert(Number.isInteger(cycles)&&cycles>0&&cycles*10<a.length,"coherent tone");let n=a.length,dc=a.reduce((s,x)=>s+x,0)/n,p=[];for(let k=1;k<=5;k++){let s=0,c=0;for(let i=0;i<n;i++){let t=2*Math.PI*cycles*k*i/n;s+=(a[i]-dc)*Math.sin(t);c+=(a[i]-dc)*Math.cos(t)}p.push(2*Math.hypot(s,c)/n)}let energy=a.reduce((s,x)=>s+(x-dc)**2,0)/n;let residual=Math.max(0,energy-p[0]**2/2);return {amplitude:p[0],thd:p[0]?Math.hypot(...p.slice(1))/p[0]:null,sinadDb:residual>0&&p[0]>0?10*Math.log10(p[0]**2/2/residual):null}}
+function dictionary(p){unpack(p);let a=p.bytes,m=new Map();for(let i=0;i+4<=a.length;i+=4){let k=(((a[i]<<24)|(a[i+1]<<16)|(a[i+2]<<8)|a[i+3])>>>0);m.set(k,(m.get(k)||0)+1)}let keys=[...m].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,64).map(x=>x[0]),idx=new Map(keys.map((k,i)=>[k,i])),data=[];for(let i=0;i+4<=a.length;i+=4){let k=(((a[i]<<24)|(a[i+1]<<16)|(a[i+2]<<8)|a[i+3])>>>0);if(idx.has(k))data.push(idx.get(k));else data.push(255,a[i],a[i+1],a[i+2],a[i+3])}let tail=a.slice(a.length-a.length%4),size=9+keys.length*4+data.length+tail.length;let raw=size>=9+a.length;let out=new Uint8Array(raw?9+a.length:size),view=new DataView(out.buffer);out.set([66,66,68,1]);view.setUint32(4,p.count,true);out[8]=raw?255:keys.length;if(raw)out.set(a,9);else{keys.forEach((k,i)=>view.setUint32(9+4*i,k));out.set(data,9+keys.length*4);out.set(tail,out.length-tail.length)}return {bytes:out,raw,entries:raw?0:keys.length,storedBytes:out.length,originalBytes:a.length}}
+function undictionary(a){assert(a instanceof Uint8Array&&a.length>=9&&a[0]===66&&a[1]===66&&a[2]===68&&a[3]===1,"dictionary header");let view=new DataView(a.buffer,a.byteOffset,a.byteLength),count=view.getUint32(4,true),k=a[8],n=Math.ceil(count/8);assert(count<=LIMIT,"dictionary output bound");let b=new Uint8Array(n);if(k===255){assert(a.length===9+n,"raw size");b.set(a.subarray(9))}else{assert(k<=64&&a.length>=9+4*k,"dictionary size");let pos=9+4*k;for(let i=0;i+4<=n;i+=4){assert(pos<a.length,"truncated index");let code=a[pos++];if(code===255){assert(pos+4<=a.length,"truncated literal");b.set(a.subarray(pos,pos+4),i);pos+=4}else{assert(code<k,"invalid index");b.set(a.subarray(9+code*4,13+code*4),i)}}let tail=n%4;assert(pos+tail===a.length,"dictionary tail");b.set(a.subarray(pos),n-tail)}let p={bytes:b,count};unpack(p);return p}
+return {Q,LIMIT,MODES,levels,pack,unpack,concat,Encoder,encode,reconstruct,average,repeat,fftPower,metrics,toneMetrics,dictionary,undictionary};
+})();
+if(typeof module!=='undefined')module.exports=BytebangCore;
+
+</script><script>
+'use strict';
+const BytebangGallery = (function galleryFactory(){
+"use strict";
+const W=96,H=64,FPS=12,RATE=16000,PRESETS=["Dither Gardens","Chromatic Phase Fields","Spectral Lattices","Temporal Feedback","Binary Wave Organisms","Packed Audiovisual Interference"];
+const tau=2*Math.PI,clamp=x=>Math.max(0,Math.min(1,x));
+function specimen(name,frames=12,seed=173){
+ if(!PRESETS.includes(name)||!Number.isInteger(frames)||frames<1||frames>24||!Number.isInteger(seed)||seed<1||seed>0xffffffff)throw Error("invalid specimen");
+ let rng=seed>>>0;function rand(){rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;return (rng>>>0)/4294967296}
+ let u=Float64Array.from({length:W*H},()=>rand()*.4),v=Float64Array.from(u,x=>x>.32?1:0),ph=[0,1.4,3.1],images=[],sound=new Float64Array(Math.floor(frames*RATE/FPS)),prev=0,osc=0;
+ for(let f=0;f<frames;f++){
+  let t=f/FPS;for(let k=0;k<ph.length;k++)ph[k]+= .18*(k+1)+.06*Math.sin(ph[(k+1)%3]-ph[k]);
+  let next=new Float64Array(W*H),nv=new Float64Array(W*H),rgb=new Uint8Array(W*H*3),energy=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=y*W+x,xx=(x-W/2)/(W/2),yy=(y-H/2)/(H/2),r=Math.hypot(xx,yy),a=Math.atan2(yy,xx),neighbors=[y*W+(x+W-1)%W,y*W+(x+1)%W,((y+H-1)%H)*W+x,((y+1)%H)*W+x],mean=neighbors.reduce((s,j)=>s+u[j],0)/4;
+   let p=0,b=0,c=0;
+   if(name===PRESETS[0]){let q=.5+.5*Math.sin(14*r-2*t+4*Math.sin(a*5+t));p=clamp(.63*u[i]+.28*mean+.18*q-.03);b=clamp(2*p-0.35+.14*rand());c=clamp(Math.sin(11*p+ph[0])*.5+.5);next[i]=p}
+   else if(name===PRESETS[1]){let q=8*xx+6*yy+ph[0]+2*Math.sin(5*yy+ph[1]);p=.5+.5*Math.sin(q);b=.5+.5*Math.sin(q+ph[1]);c=.5+.5*Math.sin(q+ph[2]+3*r);next[i]=p}
+   else if(name===PRESETS[2]){let q=Math.sin(17*xx+ph[0])*Math.cos(12*yy-ph[1]),z=Math.sin(13*(xx+yy)+ph[2]);p=.5+.25*q+.25*z;b=.5+.5*Math.sin(7*r+5*q+t);c=clamp(Math.abs(q-z)*.7);next[i]=p}
+   else if(name===PRESETS[3]){let j=((y+1+H)%H)*W+(x+2)%W;p=clamp(.94*u[j]+.16*(.5+.5*Math.sin(18*r-4*t+3*a))-.04);b=clamp((p-mean)*3+.5);c=clamp(.4*mean+.6*p);next[i]=p}
+   else if(name===PRESETS[4]){let n=neighbors.reduce((s,j)=>s+v[j],0);let alive=+(n===2||(v[i]===1&&n===3));nv[i]=alive;p=clamp(.78*u[i]+.32*alive);b=alive?1:p*.3;c=clamp(n/4*.7+p*.3);next[i]=p}
+   else {let q=Math.sin(22*r-5*t+3*Math.cos(a*4)),z=Math.sin(16*Math.hypot(xx-.4*Math.sin(ph[0]),yy-.35*Math.cos(ph[1]))+ph[2]);p=.5+.25*(q+z);b=clamp(Math.abs(q+z)/2);c=.5+.5*q*z;next[i]=p}
+   energy+=Math.abs(p-u[i]);let shade=name===PRESETS[0]?Math.floor(p*8+rand())/8:p;
+   rgb[3*i]=Math.round(255*clamp(shade));rgb[3*i+1]=Math.round(255*clamp(b));rgb[3*i+2]=Math.round(255*clamp(c));
+  }
+  u=next;if(name===PRESETS[4])v=nv;images.push(rgb);energy/=W*H;let mean=u.reduce((s,x)=>s+x,0)/u.length;
+  let start=Math.floor(f*RATE/FPS),end=Math.floor((f+1)*RATE/FPS);
+  for(let i=start;i<end;i++){let blend=(i-start)/(end-start),control=prev+(mean-prev)*blend;osc+=tau*(110+190*control+75*energy)/RATE;let s=Math.sin(osc),other=Math.sin(osc*(1+(PRESETS.indexOf(name)+1)*.25)+ph[1]*.1);sound[i]=.55*Math.tanh(s+.45*other+.25*Math.sin(2*osc+5*control))}
+  prev=mean
+ }
+ // Edge taper only: avoid playback clicks; retain internal continuity.
+ for(let i=0;i<Math.min(160,sound.length);i++){let gain=i/160;sound[i]*=gain;sound[sound.length-1-i]*=gain}
+ return {name,seed,width:W,height:H,fps:FPS,rate:RATE,images,sound}
+}
+function render(C,s,mode="sd1",group=16,word=16){
+ if(![8,16,32].includes(group))throw Error("group");let n=s.width*s.height*3*s.images.length;if(n*group>C.LIMIT)throw Error("video budget");
+ let input=new Uint32Array(n);let off=0;for(let img of s.images){for(let x of img)input[off++]=Math.round(x*C.Q/255)}
+ let video=C.encode(C.repeat(input,group),mode,word,s.seed),r=C.reconstruct(video,group),reconstructed=[];for(let i=0;i<s.images.length;i++)reconstructed.push(Uint8Array.from(r.subarray(i*s.width*s.height*3,(i+1)*s.width*s.height*3),x=>Math.round(x*255)));
+ let audioInput=C.repeat(C.levels(Float64Array.from(s.sound,x=>(x+1)/2)),group),audio=C.encode(audioInput,mode,word,s.seed),ar=C.reconstruct(audio,group),audioMetrics=C.metrics(C.average(audioInput,group),ar);
+ let videoMetrics=C.metrics(Float64Array.from(input,x=>x/C.Q),r),vd=C.dictionary(video),ad=C.dictionary(audio);
+ return {video,audio,reconstructed,sound:Float64Array.from(ar,x=>2*x-1),videoMetrics,audioMetrics,vd,ad}
+}
+function wav(a,rate){let b=new Uint8Array(44+2*a.length),d=new DataView(b.buffer);function str(at,s){for(let i=0;i<s.length;i++)b[at+i]=s.charCodeAt(i)}str(0,"RIFF");d.setUint32(4,b.length-8,true);str(8,"WAVE");str(12,"fmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,"data");d.setUint32(40,a.length*2,true);for(let i=0;i<a.length;i++)d.setInt16(44+2*i,Math.round(Math.max(-1,Math.min(1,a[i]))*32767),true);return b}
+function ppm(img,w,h){let head=Uint8Array.from(("P6\n"+w+" "+h+"\n255\n").split(""),c=>c.charCodeAt(0)),b=new Uint8Array(head.length+img.length);b.set(head);b.set(img,head.length);return b}
+function gif(frames,w,h,fps){
+ // GIF89a, fixed RGB332 palette; clear LZW before dictionary grows past 9 bits.
+ let a=[],put=(...x)=>a.push(...x),u16=x=>put(x&255,x>>8),str=s=>put(...Array.from(s,c=>c.charCodeAt(0)));str("GIF89a");u16(w);u16(h);put(247,0,0);
+ for(let k=0;k<256;k++)put(Math.round((k>>5)*255/7),Math.round(((k>>2)&7)*255/7),Math.round((k&3)*255/3));
+ put(33,255,11);str("NETSCAPE2.0");put(3,1,0,0,0);
+ for(let rgb of frames){put(33,249,4,4);u16(Math.round(100/fps));put(0,0,44);u16(0);u16(0);u16(w);u16(h);put(0,8);let data=[],acc=0,nb=0;function code(x){acc|=x<<nb;nb+=9;while(nb>=8){data.push(acc&255);acc>>>=8;nb-=8}}
+ for(let i=0;i<w*h;i++){if(i%200===0)code(256);code((rgb[3*i]&224)|((rgb[3*i+1]&224)>>3)|(rgb[3*i+2]>>6))}code(257);if(nb)data.push(acc&255);for(let j=0;j<data.length;j+=255){let d=data.slice(j,j+255);put(d.length,...d)}put(0)}
+ put(59);return Uint8Array.from(a)
+}
+return {W,H,FPS,RATE,PRESETS,specimen,render,wav,ppm,gif}
+})();
+if(typeof module!=='undefined')module.exports=BytebangGallery;
+
+</script><script>
+"use strict";
+const C=BytebangCore,G=BytebangGallery,$=id=>document.getElementById(id);
+for(let name of G.PRESETS)$("preset").add(new Option(name,name));for(let mode of C.MODES)$("mode").add(new Option(mode,mode));$("mode").value="sd1";
+let current=null,timer=null,urls=[];
+function download(name,data,type){let url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function showImage(id,img){let c=$(id).getContext("2d"),a=c.createImageData(G.W,G.H);for(let i=0;i<G.W*G.H;i++){a.data[4*i]=img[3*i];a.data[4*i+1]=img[3*i+1];a.data[4*i+2]=img[3*i+2];a.data[4*i+3]=255}c.putImageData(a,0,0)}
+function drawPlot(id,series,lo,hi){let el=$(id),c=el.getContext("2d"),w=el.width,h=el.height;c.fillStyle="#090f15";c.fillRect(0,0,w,h);c.strokeStyle="#283c50";for(let y=0;y<=4;y++){c.beginPath();c.moveTo(0,y*h/4);c.lineTo(w,y*h/4);c.stroke()}for(let k=0;k<series.length;k++){let a=series[k];c.strokeStyle=["#5bdbd0","#f5be6c"][k%2];c.beginPath();for(let i=0;i<a.length;i++){let x=i*w/(a.length-1),y=h-(a[i]-lo)*h/(hi-lo);if(i)c.lineTo(x,y);else c.moveTo(x,y)}c.stroke()}}
+function updateFrame(){if(!current)return;let i=+$("frame").value;showImage("source",current.s.images[i]);showImage("decoded",current.r.reconstructed[i]);$("frameNo").textContent=i+" / "+(current.s.images.length-1)}
+function stop(){if(timer!==null){clearInterval(timer);timer=null}$("animate").textContent="Play frames"}
+$("animate").onclick=()=>{if(timer!==null){stop();return}$("animate").textContent="Pause frames";timer=setInterval(()=>{$("frame").value=(+$("frame").value+1)%current.s.images.length;updateFrame()},1000/current.s.fps)};
+$("frame").oninput=updateFrame;
+const thin=m=>({rms:m.rms,dc:m.dc,max:m.max,snrDb:m.snrDb,lowQuarterError:m.lowQuarterError});
+function receipt(){let {s,r,mode,group,word,ms}=current;return {schema:"bytebang.renaissance/1",evidence:"OFFLINE MODEL",name:s.name,seed:s.seed,mode,group,word,width:s.width,height:s.height,frames:s.images.length,fps:s.fps,audioRate:s.rate,videoBits:r.video.count,audioBits:r.audio.count,videoPackedBytes:r.video.bytes.length,audioPackedBytes:r.audio.bytes.length,videoStoredBytes:r.vd.storedBytes,audioStoredBytes:r.ad.storedBytes,videoStatePeak:r.video.peak,audioStatePeak:r.audio.peak,videoMetrics:thin(r.videoMetrics),audioMetrics:thin(r.audioMetrics),generationMs:ms}}
+function play(id,a,rate){let url=URL.createObjectURL(new Blob([G.wav(a,rate)],{type:"audio/wav"}));urls.push(url);$(id).src=url}
+function execute(){stop();$("status").textContent="Generating…";$("run").disabled=true;setTimeout(()=>{try{let start=performance.now(),mode=$("mode").value,group=+$("group").value,word=+$("word").value,s=G.specimen($("preset").value,12,+$("seed").value),r=G.render(C,s,mode,group,word);current={s,r,mode,group,word,ms:performance.now()-start};$("frame").max=s.images.length-1;$("frame").value=0;updateFrame();for(let u of urls)URL.revokeObjectURL(u);urls=[];play("origAudio",s.sound,s.rate);play("recAudio",r.sound,s.rate);drawPlot("wave",[s.sound.slice(0,512),r.sound.slice(0,512)],-1,1);let p=r.audioMetrics.spectrum,max=Math.max(...p,1e-20);drawPlot("spectrum",[Array.from(p,x=>Math.max(-100,10*Math.log10(Math.max(x,1e-20)/max)))],-100,0);$("stats").textContent=JSON.stringify(receipt(),null,2);$("bits").textContent=Array.from(C.unpack(r.audio).slice(0,128)).join("").match(/.{1,8}/g).join(" ");$("animate").disabled=false;for(let b of $("exports").children)b.disabled=false;$("status").textContent="Complete • "+current.ms.toFixed(0)+" ms on this host."}catch(e){$("status").textContent="Experiment rejected: "+e.message}finally{$("run").disabled=false}},0)}
+$("run").onclick=execute;
+function exp(label,fn){let b=document.createElement("button");b.textContent=label;b.disabled=true;b.onclick=()=>{try{fn()}catch(e){$("status").textContent=e.message}};$("exports").append(b)}
+exp("Reconstructed WAV",()=>download("reconstructed.wav",G.wav(current.r.sound,current.s.rate),"audio/wav"));
+exp("Source WAV",()=>download("source.wav",G.wav(current.s.sound,current.s.rate),"audio/wav"));
+exp("Reconstructed PNG",()=>{$("decoded").toBlob(b=>download("decoded.png",b,"image/png"))});
+exp("Animated GIF",()=>download("reconstructed.gif",G.gif(current.r.reconstructed,G.W,G.H,G.FPS),"image/gif"));
+exp("Packed audio",()=>download("audio.bits",current.r.audio.bytes,"application/octet-stream"));
+exp("Packed raster",()=>download("raster.bits",current.r.video.bytes,"application/octet-stream"));
+exp("Dictionary raster",()=>download("raster.bbd",current.r.vd.bytes,"application/octet-stream"));
+exp("Experiment JSON",()=>download("experiment.json",JSON.stringify(receipt(),null,2),"application/json"));
+</script></html>
