@@ -116,16 +116,6 @@
         "observed": "D9A44F7F",
         "result": "PASS"
       },
-      "original_image_readback_bytes": {
-        "expected": 284304,
-        "observed": 284304,
-        "result": "PASS"
-      },
-      "original_image_readback_sha256": {
-        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
-        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
-        "result": "PASS"
-      },
       "payload_bytes_match_receipt": {
         "expected": 4096,
         "observed": 4096,
@@ -139,6 +129,16 @@
       "payload_sha256_matches_receipt": {
         "expected": "438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932",
         "observed": "438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932",
+        "result": "PASS"
+      },
+      "pre_install_image_bytes_match_pinned_board_a": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "pre_install_image_sha256_matches_pinned_board_a": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
         "result": "PASS"
       },
       "ready_sha256_matches_receipt": {
@@ -159,6 +159,16 @@
       "restore_not_required": {
         "expected": false,
         "observed": false,
+        "result": "PASS"
+      },
+      "restored_image_bytes_match_pinned_board_a": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "restored_image_sha256_matches_pinned_board_a": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
         "result": "PASS"
       },
       "restored_profile_verified": {
@@ -217,13 +227,13 @@
         "result": "PASS"
       },
       "source_stop_ack_reports_natural_completion": {
-        "expected": true,
-        "observed": true,
+        "expected": "rawburst-window-complete",
+        "observed": "rawburst-window-complete",
         "result": "PASS"
       },
       "source_stop_ack_reports_radio_off": {
-        "expected": true,
-        "observed": true,
+        "expected": "off",
+        "observed": "off",
         "result": "PASS"
       },
       "valid_go_commands_max": {
@@ -241,8 +251,8 @@
     "result": "PASS"
   },
   "verification": {
-    "created_utc": "2026-12-02T22:31:59.506561+00:00",
+    "created_utc": "2026-12-02T22:45:11.457910+00:00",
     "tool": "tools/verify_rawburst019snapshot_bytes.py",
-    "tool_sha256": "0610574A21619823E5AECC0C72A2450289130C587489A014F11E87B09AACBC05"
+    "tool_sha256": "FA67B89856111294234C2E2BDEF36D4A168D8765DDB2ED02BFCC6DDE1EA22D74"
   }
 }\n

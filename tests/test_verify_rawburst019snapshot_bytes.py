@@ -24,7 +24,8 @@ class Rawburst019SnapshotByteAuditTests(unittest.TestCase):
         self.frame = self._frame(self.payload)
         self.ready = (
             f"RAW32READY seq={self.sequence} nonce={self.nonce} count={self.count} "
-            "prefill=5AA crc32=F3540FBA lease_ms=1500\n"
+            "prefill=5AA crc32=F3540FBA lease_ms=1500 prefill_words=2048 "
+            "prefill_mismatches=0\n"
         ).encode("ascii")
         self._write_artifacts(self.frame, self.payload, self.ready)
         self._write_receipt()
@@ -37,8 +38,17 @@ class Rawburst019SnapshotByteAuditTests(unittest.TestCase):
         header = f"RAW32DATA {len(payload) // 4} {crc} 1234 5678\n".encode("ascii")
         trailer = (
             f"RAW32END seq={self.sequence} nonce={self.nonce} changed={len(payload) // 4} "
-            f"source_pre_crc32={crc.upper()} source_post_crc32={crc.upper()} "
-            f"saved_crc_before_off={crc.upper()} saved_crc_after_off={crc.upper()}\r\n"
+            f"outside=0 guard=0 radio_off=1 prefill=5AA prefill_words=2048 "
+            f"prefill_mismatches=0 prefill_crc32=F3540FBA "
+            f"source_pre_words={len(payload) // 4} source_pre_mismatches=0 "
+            f"source_pre_first=FFFFFFFF source_pre_crc32={crc.upper()} "
+            f"source_post_words={len(payload) // 4} source_post_mismatches=0 "
+            f"source_post_first=FFFFFFFF source_post_crc32={crc.upper()} "
+            f"saved_crc_before_off={crc.upper()} saved_crc_after_off={crc.upper()} "
+            f"saved_crc_stable=1 tail_post_words=2046 tail_post_mismatches=0 "
+            f"tail_post_first=FFFFFFFF tail_post_crc32=12345678 "
+            f"guard_post_words=16 guard_post_mismatches=0 "
+            f"guard_post_first=FFFFFFFF guard_post_crc32=12345678\r\n"
         ).encode("ascii")
         return header + payload + trailer
 
@@ -79,12 +89,12 @@ class Rawburst019SnapshotByteAuditTests(unittest.TestCase):
                 "nonce": self.nonce,
             },
             "pre_install_app_image_readback": {
-                "readback_bytes": 100,
-                "readback_sha256": "D" * 64,
+                "readback_bytes": 284304,
+                "readback_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
             },
             "restoration": {
-                "readback_bytes": 100,
-                "readback_sha256": "D" * 64,
+                "readback_bytes": 284304,
+                "readback_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
                 "readback_sha256_check": "PASS",
                 "write_verify": "PASS",
                 "restored_profile_verified": True,
@@ -103,6 +113,13 @@ class Rawburst019SnapshotByteAuditTests(unittest.TestCase):
         (self.root / "run-receipt.json").write_text(
             json.dumps(receipt), encoding="utf-8"
         )
+
+    def _update_receipt(self, update) -> dict:
+        path = self.root / "run-receipt.json"
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        update(receipt)
+        path.write_text(json.dumps(receipt), encoding="utf-8")
+        return receipt
 
     def test_valid_frame_reports_hash_crc_and_opaque_payload_match(self) -> None:
         result = audit_directory(self.root)
@@ -132,6 +149,107 @@ class Rawburst019SnapshotByteAuditTests(unittest.TestCase):
         self._write_artifacts(self.frame, bytes(changed), self.ready)
         with self.assertRaisesRegex(AuditError, "does not exactly match"):
             audit_directory(self.root)
+
+    def test_minimal_ready_and_truncated_end_fields_fail(self) -> None:
+        minimal_ready = (
+            f"RAW32READY seq={self.sequence} nonce={self.nonce} count={self.count}\n"
+        ).encode("ascii")
+        self._write_artifacts(self.frame, self.payload, minimal_ready)
+        with self.assertRaisesRegex(AuditError, "READY artifact fields differ from protocol"):
+            audit_directory(self.root)
+
+        minimal_trailer = (
+            f"RAW32END seq={self.sequence} nonce={self.nonce}\n"
+        ).encode("ascii")
+        frame = self.frame[:self.frame.find(b"RAW32END")] + minimal_trailer
+        self._write_artifacts(frame, self.payload, self.ready)
+        with self.assertRaisesRegex(AuditError, "frame trailer fields differ from protocol"):
+            audit_directory(self.root)
+
+    def test_duplicate_or_reordered_end_fields_fail(self) -> None:
+        trailer_start = self.frame.find(b"RAW32END")
+        prefix = self.frame[:trailer_start]
+        trailer = self.frame[trailer_start:]
+        duplicate = trailer.replace(b"seq=7 nonce=", b"seq=7 seq=7 nonce=", 1)
+        reordered = trailer.replace(
+            f"seq={self.sequence} nonce={self.nonce}".encode("ascii"),
+            f"nonce={self.nonce} seq={self.sequence}".encode("ascii"),
+            1,
+        )
+
+        self._write_artifacts(prefix + duplicate, self.payload, self.ready)
+        with self.assertRaisesRegex(AuditError, "duplicate fields"):
+            audit_directory(self.root)
+
+        self._write_artifacts(prefix + reordered, self.payload, self.ready)
+        with self.assertRaisesRegex(AuditError, "out of protocol order"):
+            audit_directory(self.root)
+
+        duplicate_ready = self.ready.replace(b"seq=7 nonce=", b"seq=7 seq=7 nonce=", 1)
+        self._write_artifacts(self.frame, self.payload, duplicate_ready)
+        with self.assertRaisesRegex(AuditError, "duplicate fields"):
+            audit_directory(self.root)
+
+        reordered_ready = self.ready.replace(
+            f"seq={self.sequence} nonce={self.nonce}".encode("ascii"),
+            f"nonce={self.nonce} seq={self.sequence}".encode("ascii"),
+            1,
+        )
+        self._write_artifacts(self.frame, self.payload, reordered_ready)
+        with self.assertRaisesRegex(AuditError, "out of protocol order"):
+            audit_directory(self.root)
+
+    def test_stop_ack_substrings_do_not_pass_exact_tokens(self) -> None:
+        def update(receipt):
+            receipt["source_control"]["stop"]["stop_ack"] = (
+                "TX_STOPPED reason=rawburst-window-completed notradio=off"
+            )
+
+        self._update_receipt(update)
+        result = audit_directory(self.root)
+        assertions = result["receipt_assertions"]["assertions"]
+        self.assertEqual(result["byte_check_result"], "PASS")
+        self.assertEqual(assertions["source_stop_ack_reports_natural_completion"]["result"], "FAIL")
+        self.assertEqual(assertions["source_stop_ack_reports_radio_off"]["result"], "FAIL")
+
+    def test_boolean_counter_does_not_match_integer_one(self) -> None:
+        self._update_receipt(lambda receipt: receipt.__setitem__("source_start_command_count", True))
+        result = audit_directory(self.root)
+        self.assertEqual(result["receipt_assertions"]["result"], "FAIL")
+        self.assertEqual(
+            result["receipt_assertions"]["assertions"]["source_start_command_count"]["result"],
+            "FAIL",
+        )
+
+    def test_missing_image_readbacks_fail_instead_of_matching_none(self) -> None:
+        def update(receipt):
+            receipt["pre_install_app_image_readback"].pop("readback_bytes")
+            receipt["pre_install_app_image_readback"].pop("readback_sha256")
+            receipt["restoration"].pop("readback_bytes")
+            receipt["restoration"].pop("readback_sha256")
+
+        self._update_receipt(update)
+        result = audit_directory(self.root)
+        assertions = result["receipt_assertions"]["assertions"]
+        for name in (
+            "pre_install_image_bytes_match_pinned_board_a",
+            "pre_install_image_sha256_matches_pinned_board_a",
+            "restored_image_bytes_match_pinned_board_a",
+            "restored_image_sha256_matches_pinned_board_a",
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(assertions[name]["result"], "FAIL")
+
+    def test_wrong_but_matching_original_hash_fails_pinned_identity(self) -> None:
+        def update(receipt):
+            receipt["pre_install_app_image_readback"]["readback_sha256"] = "D" * 64
+            receipt["restoration"]["readback_sha256"] = "D" * 64
+
+        self._update_receipt(update)
+        result = audit_directory(self.root)
+        assertions = result["receipt_assertions"]["assertions"]
+        self.assertEqual(assertions["pre_install_image_sha256_matches_pinned_board_a"]["result"], "FAIL")
+        self.assertEqual(assertions["restored_image_sha256_matches_pinned_board_a"]["result"], "FAIL")
 
     def test_bad_receipt_count_is_separate_from_byte_pass(self) -> None:
         self._write_receipt(start_count=2)
