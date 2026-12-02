@@ -1,6 +1,93 @@
-# Active continuation — SDR8266 — updated 2026-12-02 20:40 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 21:31 UTC
 
-## Current checkpoint — 2026-12-02 20:40 UTC
+## Current checkpoint — 2026-12-02 21:31 UTC
+
+### Objective and active batch
+
+Continue the ESP8266 receiver/acquisition campaign with a bounded, controlled
+smoke of the RAWBURST 0.1.9 post-radio-off snapshot diagnostic. The user
+reconnected the mounted boards left-to-right; the fresh 20:39:39 UTC profile
+and radio-off preflight maps L=A/COM21 (RAWBURST 0.1.3, 80 MHz),
+M=B/COM12 (TX 0.1.18 stopped), R=C/COM24 (RAWBURST 0.1.5, 160 MHz). Do not
+infer a board from COM or the CH340 `LOCATION`-based endpoint fingerprint.
+The preflight passed; COM28 remains unopened/unmatched, and COM16/COM27/S3
+and the Pico remain outside scope. No target flash, capture or TX occurred
+after that preflight.
+
+The operator now reports 31 cm between adjacent Wemos PCB antenna-reference
+centers, 29 cm PCB edge gap, all board faces down and all antenna traces
+pointing the same direction. The measuring tool and endpoint marks were not
+specified; the steel rail is 20 cm below the board row, and its closest
+antenna clearance, cable routes/fixation and the reported couple-amp parallel
+power lead details remain unknown. The
+[geometry addendum](../evidence/physical/esp8266-ceiling-line-20261202/antenna-geometry-addendum-20261202T2116Z.json)
+records these values without rewriting the earlier identity receipt. The
+48-bank A/C crossover remains **NOT-RUN** until station geometry and nearby
+conductors/cables are frozen. Board B is at M; L/R are opposite receiver
+stations about 31 cm from its antenna reference by the operator report.
+
+The isolated RAWBURST 0.1.9 snapshot firmware, parser, fail-closed runner and
+build receipt tool are implemented. The candidate image is 288,288 bytes,
+SHA-256 `C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`;
+the linked map passes and uses 47,336 bytes reported RAM. The physical method
+now uses one explicitly opted-in fixed 30 ms Board B channel-1 source event,
+checks live source gate before exactly one GO, verifies source shutdown before
+binary payload drain, retains one 1,024-word capture only as opaque bytes, and
+does no third-party communications decoding. The former uncontrolled
+source-off capture is excluded. Exact RF/sample overlap and sample semantics
+remain unclaimed.
+
+Independent review found the original no-source plan conflicted with
+`docs/RX-PHYSICAL-TEST.md`'s explicit prohibition on ambient-only raw snapshots;
+the plan has been revised to the owned bounded source. A separate review found
+the crossover's USB fingerprint is a host endpoint path, not silicon identity;
+keep each board attached to its original cable/host port through any A/C swap
+and treat recabling as invalidating the map. The runner labels these values as
+endpoint hashes in its source-control receipt.
+
+The runner review found that a failed final status-only check did not trigger
+source recovery after a previously verified natural stop. Final closure now
+issues one bounded ESTOP fallback and requires a new safe-state readback. A
+deterministic production-orchestration test also injects a receiver error after
+GO and verifies the source abort path. The combined firmware/parser/runner/
+builder suite passes **32 tests**, and `py_compile` plus `git diff --check`
+pass. The generated build receipt still records uncommitted source, so rebuild
+it after committing the source batch. No target flash/capture/TX occurred
+after the 20:39 preflight. Exact-head CI and a fresh (<30 minute)
+identity/profile/radio-off preflight remain required before the one-shot.
+Preserve untracked `evidence/physical/tmpe80tztu4/`; do not stage it.
+
+### Immediate continuation
+
+1. Commit the reviewed source, workflow and geometry record as a coherent batch.
+2. Regenerate the clean-source build receipt and commit its image/checksum/map.
+   Pin that receipt in the runner and pass exact-head hosted CI.
+3. Obtain a fresh A/B/C status/off receipt, then run exactly one controlled
+   Board B to Board A snapshot smoke, restore the exact A 0.1.3 app, verify
+   A/B/C radio-off and record gates independently.
+4. Update issue #1 and Draft/HOLD PR #16. Then freeze/run the higher-value
+   48-bank position crossover if its cable/conductor geometry is sufficiently
+   recorded; otherwise retain NOT-RUN and select the next executable offline
+   implementation.
+
+## Superseded checkpoint — 2026-12-02 21:16 UTC
+
+The 21:16 checkpoint recorded L=A, M=B, R=C from the 20:39 profile/off
+preflight; adjacent operator-reported antenna-reference centers at 31 cm,
+29 cm PCB edge gap, all faces down and common trace direction; and the still
+incomplete rail/cable/fixation record. It selected a one-shot RAWBURST 0.1.9
+snapshot diagnostic using one explicit fixed 30 ms Board B channel-1 source
+event and one opaque 1,024-word Board A capture. The image was 288,288 bytes,
+SHA-256
+`C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`; the
+linked map reported 47,336 bytes RAM. The uncontrolled source-off capture had
+already been excluded after review of the ambient-traffic restriction. At
+that checkpoint the build receipt still recorded uncommitted source; initial
+focused results were 21 implementation/parser/runner tests and 8 builder
+tests. The later review identified and fixed the final-status recovery gap and
+added production serial-abort coverage, as recorded in the current checkpoint.
+
+## Superseded checkpoint — 2026-12-02 20:40 UTC
 
 ### Objective and next experiments
 

@@ -140,6 +140,10 @@ dist/uart-sync-diagnostic-0.1.0/*
 dist/rawburst019canary/*
 !dist/rawburst019canary/sdr8266-rx-rawburst-0.1.9-canary.1.bin
 !dist/rawburst019canary/sdr8266-rx-rawburst-0.1.9-canary.1.bin.sha256
+!dist/rawburst019snapshot/
+dist/rawburst019snapshot/*
+!dist/rawburst019snapshot/sdr8266-rx-rawburst-0.1.9-snapshot.1.bin
+!dist/rawburst019snapshot/sdr8266-rx-rawburst-0.1.9-snapshot.1.bin.sha256
 # Checked-in build receipts are evidence, not local compiler output.
 !evidence/build/
 !evidence/build/*.json

@@ -1,0 +1,47 @@
+{
+  "schema": "sdr8266-ceiling-line-antenna-geometry-addendum/1",
+  "created_utc": "2026-12-02T21:16:39Z",
+  "claim_class": "PHYSICAL-OPERATOR-REPORTED-GEOMETRY",
+  "result": "RECORDED-PROVISIONAL",
+  "base_position_map": {
+    "file": "position-map-20261202T2039Z.json",
+    "sha256": "DDB436A7B2DD4D583DB234A61672374DC136EF932450E065E56FD6801BC0BC6B"
+  },
+  "device_form_factor": "Wemos D1 mini ESP8266 development boards, operator reported",
+  "positions": {
+    "L": "Board A",
+    "M": "Board B",
+    "R": "Board C"
+  },
+  "measurements": {
+    "adjacent_pcb_antenna_reference_centers_cm": 31,
+    "adjacent_pcb_edge_gap_cm": 29,
+    "method": "Operator-reported measurement; tool, resolution and exact marks were not specified",
+    "antenna_axis_orientation": "All three PCB antenna traces point in the same direction",
+    "board_face_orientation": "All three boards face down",
+    "outer_antenna_center_spacing_cm": {
+      "value": 62,
+      "basis": "Sum of the two operator-reported 31 cm adjacent intervals; not separately measured"
+    },
+    "curtain_rail": {
+      "material": "steel tube",
+      "reported_position": "20 cm below the board row",
+      "closest_antenna_reference_clearance_cm": null,
+      "rf_effect": "unknown"
+    }
+  },
+  "remaining_station_context": {
+    "usb_cable_routes_and_strain_relief": "Not measured or marked; ceiling photo shows leads hanging from the boards",
+    "nearby_parallel_power_lead": "Previously reported as carrying roughly a couple of amps; AC/DC type, load, path and antenna clearance remain unknown",
+    "height_datum": "The boards are taped to one ceiling plane by operator report; exact antenna-center height was not measured",
+    "placement_fixation": "Tape on the ceiling; exact tape marks and repeatability method not recorded"
+  },
+  "interpretation": "The 31 cm adjacent antenna-reference spacing supports the one-event Board B-to-neighbor snapshot smoke. It does not calibrate RF field strength or sample rate. The A/C position crossover remains NOT-RUN until its source/receiver bearings, cable paths, conductor clearances and repeatable P1/P2 placements are frozen.",
+  "next_physical_smoke": {
+    "source": "Board B, one fixed 30 ms channel-1 RAWBURST_WINDOW event with explicit operator opt-in and live gate/shutdown checks",
+    "receiver": "Board A, one 1024-word snapshot diagnostic capture",
+    "payload_handling": "Retain as opaque RAW32 bytes; no decode or communications interpretation",
+    "source_off_capture": false,
+    "exact_rf_sample_overlap_claim": false
+  }
+}

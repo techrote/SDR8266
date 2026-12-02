@@ -18,20 +18,29 @@ B. The Windows CH340 hardware IDs include `LOCATION` but no `SERIAL`, so these
 hashes identify host USB paths rather than boards. COM names and USB path hashes
 remain locators, not board identifiers.
 
-The ceiling line gives Board B the middle station, so L/R are usable receiver
-stations for the existing 48-bank A/C crossover. User-reported spacing is
-31 cm between PCB centers, with faces down and a steel rail 20 cm below. The
-crossover remains **NOT-RUN** until antenna-reference distances, yaw,
-nearby-conductor clearance and cable routes/fixation are recorded. The close
-parallel power lead is a reported station factor with route and load details
-still unknown. See the [updated rig note](../research/esp8266-crossover-rig-20261202.md).
+The ceiling line gives Board B the middle station, so L/R are the A/C receiver
+stations for the existing 48-bank crossover. The operator reports adjacent
+Wemos PCB antenna-reference centers 31 cm apart, a 29 cm PCB edge gap, faces
+down, and all antenna traces pointing the same direction. The measurement tool
+and exact endpoint marks are not recorded. The steel rail is reported 20 cm
+below the row; nearest antenna clearance, USB paths/fixation and the parallel
+couple-amp power lead remain station context to record. The crossover remains
+**NOT-RUN** until those conditions are frozen. The dated
+[antenna geometry addendum](../evidence/physical/esp8266-ceiling-line-20261202/antenna-geometry-addendum-20261202T2116Z.json)
+and [rig note](../research/esp8266-crossover-rig-20261202.md) preserve the
+current partial measurements.
 
-The separate RAWBURST 0.1.9 snapshot-window diagnostic builds and passes its
-linked SRAM-map gate locally; strict host parser tests pass 14/14. It adds no
-sample-sized array and does not define RAW32 sample meaning. A one-shot runner
-and recovery tests are in progress; no target flash or capture has occurred.
-The prototype and a future single 1,024-word physical check remain distinct
-from the higher-value source-attribution crossover.
+The isolated RAWBURST 0.1.9 snapshot diagnostic now has an offline build
+receipt, durable image, linked SRAM-map gate and a fail-closed one-shot runner.
+The smoke has been revised to use one explicitly authorized, fixed 30 ms
+Board B channel-1 source event; the no-source ambient capture is excluded. It
+retains one 1,024-word payload as opaque bytes, checks acquisition integrity
+separately from snapshot read-point agreement, verifies Board B shutdown
+before payload drain, restores Board A's exact prior image and checks all
+radios off. It makes no sample-meaning or exact RF/sample-overlap claim. Target
+flash/capture remains **NOT-RUN** pending exact-head hosted checks and a fresh
+radio-off preflight. This diagnostic is a tooling qualification step, not a
+replacement for the higher-value A/C crossover.
 
 The Workbench now exposes exact validated RAW32 transport words in a separate,
 modeless, paged window. It rechecks payload and receipt SHA-256 values before

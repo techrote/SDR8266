@@ -2,13 +2,15 @@
 
 **Status: PROVISIONAL OPERATOR SETUP.** On 2026-12-02 the operator taped the
 three boards to an artexed gypsum-board ceiling, in a line, all board faces
-down. Reported board-center spacing is 31 cm. A steel-tube curtain rail runs
-20 cm below the row. Antenna-reference distances, yaw along the row, cable
-routes, rail clearance from each antenna, and the board-to-position identity
-map are not yet recorded. The 48-bank A/C receiver-station crossover remains
-NOT-RUN until those values are measured and frozen in a new plan. The older
-600 × 600 mm base with ±30° positions below is an unbuilt alternate, not the
-current setup.
+down. The operator later reported 31 cm between adjacent Wemos D1 mini PCB
+antenna-reference centers and a 29 cm PCB edge gap; all three antenna traces
+point the same direction. The spacing tool and exact endpoint marks were not
+specified. A steel-tube curtain rail runs 20 cm below the row. Cable routes,
+strain relief, closest rail-to-antenna clearance and exact height/yaw datum
+remain unrecorded. The 48-bank A/C receiver-station crossover remains NOT-RUN
+until its station geometry and nearby-conductor/cable conditions are frozen in
+a new plan. The older 600 × 600 mm base with ±30° positions below is an
+unbuilt alternate, not the current setup.
 
 The operator wants positional labels that do not require retaping. Use **L/M/R**
 for left/middle/right physical locations and keep those separate from durable
@@ -17,8 +19,8 @@ source; if identity checks show B at M, L/R can be P1/P2 and A/C can cross
 between them. Do not assign source/receiver roles from position alone.
 
 See the [ceiling-line sketch](figures/esp8266-ceiling-line-layout.svg), which
-shows reported spacing and rail separation while marking antenna geometry and
-device aliases as unresolved.
+shows the reported 31 cm antenna-reference spacing, 29 cm PCB edge gap and rail
+separation. It remains an operator-report sketch, not a scale survey.
 
 ## Ordered reconnect map — 2026-12-02 20:39 UTC
 
@@ -49,29 +51,33 @@ ordered physical plug sequence with each board's distinct, live-verified
 firmware profile. The current COM ports and USB paths are locators and may
 change again.
 
-## Current ceiling-line layout — operator report
+## Current ceiling-line layout — operator report and geometry addendum
 
-The reported 31 cm is center-to-center between adjacent board bodies, not yet
-the geometry input required by the plan. Measure from Board B's ESP-module
-antenna reference to each outer receiver's corresponding reference. If B is at
-M, the line gives opposite station bearings; record the actual bearings and
-distances rather than copying the old ±30° drawing. The geometry validator
-accepts measured line stations and does not require the earlier triangular
-layout.
+The operator reports adjacent PCB antenna-reference centers 31 cm apart and a
+29 cm PCB edge gap, with all traces pointing the same direction. The new
+[geometry addendum](../evidence/physical/esp8266-ceiling-line-20261202/antenna-geometry-addendum-20261202T2116Z.json)
+preserves these measurements separately from the earlier identity receipt.
+With B at M, the implied B-to-A and B-to-C center spacing is 31 cm each and
+the stations have opposite bearings along the row. The A-to-C antenna-center
+spacing is 62 cm by summing those adjacent intervals; it was not measured
+independently. The plan accepts actual line stations and does not require the
+older triangular drawing.
 
-All board faces currently point down, which fixes their face direction, but
-the antenna-axis yaw along the line still needs a common mark. Align the board
-long edges and ESP-module antenna ends to the same global direction. Keep the
-boards secured against rotation or sag; use the existing tape edges/marks for
-repeatable swaps. Do not cover the module antenna area with tape.
+All board faces point down and all antenna traces point the same direction by
+operator report. Absolute yaw from a datum remains unknown. Keep the boards
+secured against rotation or sag; mark repeatable positions and preserve the
+same board face and antenna-axis direction when receivers change stations. Do
+not cover the module antenna area with tape.
 
 Record the ceiling as operator-reported artexed gypsum board. Record the steel
 curtain rail as a nearby conductor 20 cm below the board row and measure its
-closest distance to each antenna reference. Its RF effect is unknown; keep the
-rail and cable paths fixed for every block and include them in the station
-description. The earlier roughly-two-amp parallel power cable remains a
-possible station factor; its type, exact load, final route and antenna clearance
-are unmeasured.
+closest distance to each antenna reference before the crossover. Its RF effect
+is unknown; keep the rail and cable paths fixed for every block and include
+them in the station description. The earlier roughly-two-amp parallel power
+cable remains a possible station factor; its type, exact load, final route and
+antenna clearance are unmeasured. If those paths cannot be fully measured, bind
+the current arrangement as a named station condition and do not move it during
+the run.
 
 The earlier read-only USB enumeration after the cable change saw two expected
 CH340 paths and no expected Board B path. At that time the L/M/R-to-A/B/C map
@@ -100,14 +106,14 @@ appear to hang freely at different heights and orientations. A metal curtain
 rail and eyelets are also close to the setup. Record these as provisional
 observations, not as a frozen layout or proof of RF effect.
 
-For the crossover, use the ESP module antenna reference point on each board,
-not USB connectors or board edges. Keep Board B at fixed S and measure each
-receiver station from B's antenna reference. A 35 cm source-to-receiver radius
-is usable if that is the measured geometry; the current 30 cm drawing is only a
-nominal design target. Put S, P1 and P2 antenna references in one horizontal
-plane, fix the boards against swinging, and use the same board-face/antenna-axis
-orientation at both receiver stations. Do not point each board differently
-just to face its nearest neighbor. If the metal rail cannot be moved away,
+For the crossover, use the center of the Wemos PCB antenna trace area on each
+board, not USB connectors or PCB edges. Keep Board B fixed at M/S and record
+the two reported 31 cm source-to-receiver antenna-center intervals as
+operator-measured inputs, with tool/resolution unspecified. L/R are opposite
+bearings from the fixed source. Keep all three boards on the same ceiling plane,
+fix them against movement, and preserve the same face-down and common
+antenna-axis orientation at both receiver stations. Do not point each board
+differently just to face its nearest neighbor. If the metal rail cannot be moved away,
 record its distance and keep the station environment unchanged through the run.
 
 ## Earlier alternate layout — nonconductive base, not current

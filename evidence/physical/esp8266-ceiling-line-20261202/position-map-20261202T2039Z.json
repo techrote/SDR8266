@@ -79,6 +79,21 @@
       "OFF",
       "ESTOP"
     ],
+    "initial_right_board_query": {
+      "port": "COM24",
+      "commands": [
+        "INFO?",
+        "INFO"
+      ],
+      "host_baud_rates": [
+        115200,
+        460800
+      ],
+      "result": "INCONCLUSIVE_NO_PARSED_PROFILE",
+      "observed_output": "IDENTIFY_NO_RESPONSE at both baud rates",
+      "raw_serial_bytes_retained": false,
+      "recovery": "A subsequent sdr8266.rawburst_capture.identify_rawburst_port query at COM24 and 460800 baud returned Board C RAWBURST 0.1.5 identity successfully. The complete status/off preflight then passed."
+    },
     "flash_write_performed": false,
     "capture_started": false,
     "custom_tx_started": false,
