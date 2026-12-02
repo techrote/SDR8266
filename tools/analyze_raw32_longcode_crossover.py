@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze one frozen 48-bank BANK32 receiver-position crossover run."""
+"""Analyze one frozen 48-bank BANK32 receiver-station crossover run."""
 
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     CONDITIONS,
     POSITIONS,
     RECEIVERS,
+    STATION_BUNDLE_SCOPE,
     assignment_for_block,
     confirmation_token,
 )
@@ -32,7 +33,7 @@ import preregister_raw32_longcode_crossover as crossover_plan  # noqa: E402
 import run_raw32_longcode_crossover as crossover_runner  # noqa: E402
 import analyze_raw32_longcode_endpoint_occupancy as endpoint_occupancy  # noqa: E402
 
-ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-crossover-analysis/1"
+ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-crossover-analysis/2"
 VERIFIER_TOOL = ROOT / "tools" / "verify_raw32_longcode_crossover.py"
 SCORE_TOLERANCE = 1e-12
 
@@ -398,6 +399,11 @@ def analyze(plan_path: Path, run_path: Path, *, output_path: Path | None = None)
             run.get("preregistration_sha256") != plan_hash or
             run.get("schedule_seed") != plan.get("schedule_seed") or
             run.get("schedule") != plan.get("schedule") or
+            run.get("position_geometry_sha256") != plan["position_geometry_sha256"] or
+            run.get("source_setup_sha256") != plan["source_setup_sha256"] or
+            run.get("position_effect_scope") != STATION_BUNDLE_SCOPE or
+            run.get("station_outcomes_are_pure_translation") is not False or
+            run.get("interpretation_scope", {}).get("position_effect_scope") != STATION_BUNDLE_SCOPE or
             run_path != crossover_plan._repo_path(plan["outputs"]["run"], "frozen run path")):
         raise ValueError("run receipt does not bind the exact frozen crossover plan and schedule")
     threshold = plan["analysis"]["threshold"]
@@ -699,6 +705,10 @@ def analyze(plan_path: Path, run_path: Path, *, output_path: Path | None = None)
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "preregistration_file": crossover_plan._relative(plan_path),
         "preregistration_sha256": plan_hash,
+        "position_geometry_sha256": plan["position_geometry_sha256"],
+        "source_setup_sha256": plan["source_setup_sha256"],
+        "position_effect_scope": STATION_BUNDLE_SCOPE,
+        "station_outcomes_are_pure_translation": False,
         "run_file": crossover_plan._relative(run_path),
         "run_sha256": crossover_plan._sha256(run_path.read_bytes()),
         "fixed_threshold": threshold,
@@ -746,7 +756,7 @@ def analyze(plan_path: Path, run_path: Path, *, output_path: Path | None = None)
             "structure_or_resource": structural_errors,
         },
         "interpretation_limits": [
-            "A PASS is fixed code-domain association for these two receiver units and two marked positions only.",
+            "A PASS is fixed code-domain association for these two receiver units and two station bundles only; station effects combine location/bearing, receiver orientation, receiver cable route/fixation, and local environment, not pure translation.",
             "Endpoint counts at signed-9-range boundaries are descriptive and never enter the score gate.",
             "The signed-10 decoder's -256/+255 values identify signed-9-range boundaries; their physical estimator scale is unresolved.",
             "The 0.80 detector threshold is a synthetic-method gate, not a physical false-alarm calibration.",
@@ -773,12 +783,14 @@ def _reference_replay(plan_path: Path, run_path: Path,
             report.setdefault("errors", []).append("verifier exit status disagrees with report")
         return report
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, ValueError) as exc:
-        return {"schema": "sdr8266-raw32-longcode-crossover-score-replay/1",
+        return {"schema": "sdr8266-raw32-longcode-crossover-score-replay/2",
                 "result": "FAIL", "errors": [{"type": type(exc).__name__, "message": str(exc)}]}
 
 
 def _reference_summary(report: dict[str, Any]) -> dict[str, Any]:
-    keys = ("schema", "result", "verification_scope", "not_revalidated_by_this_verifier",
+    keys = ("schema", "result", "verification_scope", "position_effect_scope",
+            "position_geometry_sha256", "source_setup_sha256",
+            "station_outcomes_are_pure_translation", "not_revalidated_by_this_verifier",
             "campaign_gate_relationship", "plan_sha256", "run_sha256", "analysis_sha256",
             "captures_replayed", "captures_missing_or_unrun", "errors", "verifier_source_sha256")
     return {key: report.get(key) for key in keys if key in report}

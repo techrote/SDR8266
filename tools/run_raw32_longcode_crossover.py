@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one frozen BANK32 A/C receiver-by-position crossover campaign.
+"""Run one frozen BANK32 A/C receiver-station crossover campaign.
 
 This runner has an independent plan/run schema. It reuses the earlier pilot's
 identity-bound capture, bounded source, exact-image restoration and safe-off
@@ -38,7 +38,7 @@ from sdr8266.serialbench import validate_candidate_fingerprint  # noqa: E402
 import preregister_raw32_longcode_crossover as crossover_plan  # noqa: E402
 import run_raw32_longcode_pilot as pilot_runner  # noqa: E402
 
-RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/1"
+RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/2"
 INSTALL_SCHEMA = "sdr8266-raw32-longcode-crossover-installation/1"
 RESTORE_SCHEMA = "sdr8266-raw32-longcode-crossover-restoration/1"
 OFF_PROBE_SCHEMA = "sdr8266-raw32-longcode-crossover-radio-off-probe/1"
@@ -346,6 +346,9 @@ def _execute(plan_path: Path, plan: dict[str, Any], plan_hash: str,
         "schedule_seed": plan["schedule_seed"],
         "schedule": plan["schedule"],
         "position_geometry_sha256": plan["position_geometry_sha256"],
+        "source_setup_sha256": plan["source_setup_sha256"],
+        "position_effect_scope": plan["position_effect_scope"],
+        "station_outcomes_are_pure_translation": False,
         "banks": [],
         "position_confirmations": [],
         "active_start_attempts": 0,
@@ -361,6 +364,8 @@ def _execute(plan_path: Path, plan: dict[str, Any], plan_hash: str,
             "host_timing_is_shared_rf_or_sample_clock": False,
             "absolute_rf_frequency_or_power_calibrated": False,
             "position_occupancy_changes_score": False,
+            "position_effect_scope": plan["position_effect_scope"],
+            "station_outcomes_are_pure_translation": False,
         },
         "restoration_receipt": "restoration.json",
     }

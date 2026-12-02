@@ -34,6 +34,14 @@ def _geometry():
         "bearing_convention": "degrees clockwise from zero mark viewed from above",
         "height_datum": "vertical from tabletop to antenna element center",
         "orientation_convention": "0 degrees points receiver antenna axis to bench front",
+        "source": {
+            "height_cm": 90,
+            "orientation_deg": 0,
+            "cable_route": "USB exits behind Board B and follows north bench edge",
+            "nearby_conductors": {"status": "NONE_OBSERVED",
+                                  "description": "none observed within 30 cm zone"},
+            "placement_fixation": "Board B held in a marked nonconductive cradle",
+        },
         "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 10,
                "height_cm": 90, "orientation_deg": 0,
                "distance_method": "steel tape between defined antenna centers",
@@ -80,12 +88,16 @@ class CrossoverPlanValidationTests(unittest.TestCase):
             "schema": plan_tool.PLAN_SCHEMA,
             "mission": plan_tool.MISSION,
             "result": "NOT-RUN",
+            "scientific_question": plan_tool.SCIENTIFIC_QUESTION,
+            "hypotheses": dict(plan_tool.SCIENTIFIC_HYPOTHESES),
             "repository_head_at_freeze": "1" * 40,
             "created_utc": datetime(2026, 12, 2, 10, tzinfo=timezone.utc).isoformat(),
             "schedule_seed": f"{seed:016X}",
             "schedule": expected_schedule(seed),
             "position_geometry": geometry,
             "position_geometry_sha256": plan_tool._position_geometry_hash(geometry),
+            "source_setup_sha256": plan_tool._position_geometry_hash(geometry["source"]),
+            "position_effect_scope": contract["position_effect_scope"],
             "source_location": {
                 "board_alias": "B",
                 "movement": "fixed for every block and capture",
@@ -125,7 +137,8 @@ class CrossoverPlanValidationTests(unittest.TestCase):
                 "polarity_search": "absolute value only",
                 "guard_row_31_included": False,
                 "same_detector_applied_to": ["source-off", "arm-only", "bounded-active"],
-                "receiver_position_outcomes": "four separate A/C-by-P1/P2 cells; no pooling",
+                "receiver_position_outcomes": "four separate A/C-by-P1/P2 station-bundle cells; no pooling",
+                "position_effect_scope": contract["position_effect_scope"],
                 "cell_pass_rule": contract["score"]["cell_pass_rule"],
                 "endpoint_occupancy": "SIGNED9-RANGE-BOUNDARY-ONLY-DESCRIPTIVE; cannot change the fixed score gate",
             },
@@ -146,6 +159,37 @@ class CrossoverPlanValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
             plan, path, preflight, bindings = self._fixture(Path(temporary))
             self.assertEqual(self._validate(plan, path, preflight, bindings), plan)
+
+    def test_schema_three_plan_is_rejected_by_successor_contract(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            plan, path, preflight, bindings = self._fixture(Path(temporary))
+            plan["schema"] = "sdr8266-raw32-longcode-crossover-plan/3"
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "immutable NOT-RUN crossover plan"):
+                self._validate(plan, path, preflight, bindings)
+
+    def test_source_setup_fields_are_required_and_range_checked(self):
+        geometry = _geometry()
+        geometry["schema"] = "sdr8266-raw32-longcode-position-geometry/1"
+        with self.assertRaisesRegex(ValueError, "schema must be sdr8266-raw32-longcode-position-geometry/2"):
+            validate_position_geometry(geometry)
+
+        geometry = _geometry()
+        del geometry["source"]["cable_route"]
+        with self.assertRaisesRegex(ValueError, "Board B height, orientation, cable route"):
+            validate_position_geometry(geometry)
+
+        geometry = _geometry()
+        geometry["source"]["orientation_deg"] = 360
+        with self.assertRaisesRegex(ValueError, "source orientation"):
+            validate_position_geometry(geometry)
+
+        geometry = _geometry()
+        geometry["source"]["nearby_conductors"] = {
+            "status": "NONE_OBSERVED", "description": "unknown",
+        }
+        with self.assertRaisesRegex(ValueError, "source.nearby_conductors must explicitly say none observed"):
+            validate_position_geometry(geometry)
 
     def test_schedule_assignment_tampering_is_rejected(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
@@ -175,6 +219,18 @@ class CrossoverPlanValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "geometry"):
                 self._validate(plan, path, preflight, bindings)
 
+            plan, path, preflight, bindings = self._fixture(Path(temporary) / "source")
+            plan["position_geometry"]["source"]["cable_route"] = "changed source route"
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "geometry"):
+                self._validate(plan, path, preflight, bindings)
+
+            plan, path, preflight, bindings = self._fixture(Path(temporary) / "scope")
+            plan["analysis"]["position_effect_scope"] = "pure translation"
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "fixed score definition"):
+                self._validate(plan, path, preflight, bindings)
+
             plan, path, preflight, bindings = self._fixture(Path(temporary) / "next")
             plan["resource_limits"]["maximum_commanded_duration_ms"] += 3100
             path.write_bytes(plan_tool._json_bytes(plan))
@@ -196,6 +252,14 @@ class CrossoverPlanValidationTests(unittest.TestCase):
             plan["source_location"]["reference_origin"] = "unrecorded source point"
             path.write_bytes(plan_tool._json_bytes(plan))
             with self.assertRaisesRegex(ValueError, "exact frozen coordinate datum"):
+                self._validate(plan, path, preflight, bindings)
+
+    def test_question_and_hypotheses_keep_position_effect_as_station_bundle(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            plan, path, preflight, bindings = self._fixture(Path(temporary))
+            plan["hypotheses"]["H_position"] = "pure translation follows P1/P2"
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "distinguish receiver identity from station bundle"):
                 self._validate(plan, path, preflight, bindings)
 
     def test_implementation_closure_hash_tampering_is_rejected(self):

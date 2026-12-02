@@ -42,6 +42,16 @@ def _positions() -> dict[str, object]:
         "bearing_convention": "degrees clockwise from bearing_zero_mark viewed from above",
         "height_datum": "vertical distance from tabletop to antenna element center",
         "orientation_convention": "0 degrees is the receiver antenna axis toward the bench front",
+        "source": {
+            "height_cm": 90,
+            "orientation_deg": 0,
+            "cable_route": "behind source along the marked north bench edge",
+            "nearby_conductors": {
+                "status": "NONE_OBSERVED",
+                "description": "none observed within the recorded 30 cm inspection zone",
+            },
+            "placement_fixation": "Board B cradle fixed to the marked source point",
+        },
         "P1": {
             "distance_cm_from_B": 40,
             "bearing_deg_from_B": 15,
@@ -115,6 +125,9 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
                          _positions()["coordinate_datum"]["source_point"])
         self.assertEqual(normalized["P1"]["nearby_conductors"]["status"],
                          "NONE_OBSERVED")
+        self.assertEqual(normalized["source"]["height_cm"], 90.0)
+        self.assertEqual(normalized["source"]["orientation_deg"], 0.0)
+        self.assertIn("not a pure translation", crossover_contract()["position_effect_scope"])
         same = _positions()
         same["P2"] = dict(same["P1"])
         with self.assertRaisesRegex(ValueError, "distinct"):
@@ -137,7 +150,7 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
     def test_position_geometry_requires_shared_conventions_and_explicit_conductor_status(self):
         bad = _positions()
         del bad["height_datum"]
-        with self.assertRaisesRegex(ValueError, "versioned shared datum"):
+        with self.assertRaisesRegex(ValueError, "versioned datum, Board B source setup"):
             validate_position_geometry(bad)
         bad = _positions()
         bad["P1"]["nearby_conductors"] = {
@@ -159,7 +172,7 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
         self.assertEqual(record["schema"], POSITION_SCHEMA)
         self.assertEqual(record["receiver_positions"], assignment["receiver_positions"])
         self.assertTrue(record["all_radios_off_before_and_after"])
-        self.assertIn("no RF calibration", record["position_measurement_scope"])
+        self.assertIn("not a pure translation", record["position_measurement_scope"])
 
     def test_confirmation_refuses_move_without_initial_radio_off(self):
         assignment = assignment_for_block(expected_schedule(3), 1)
@@ -209,6 +222,7 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
                          COMMAND_DURATION_CAP_MS)
         self.assertEqual(candidate["contract"]["score"]["threshold"], 0.80)
         self.assertFalse(candidate["contract"]["score"]["new_gate"])
+        self.assertEqual(candidate["position_effect_scope"], crossover_contract()["position_effect_scope"])
 
 
 if __name__ == "__main__":

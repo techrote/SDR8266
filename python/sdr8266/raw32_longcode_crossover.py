@@ -1,4 +1,4 @@
-"""Versioned schedule and operator gate for a BANK32 receiver-position crossover.
+"""Versioned schedule and operator gate for a BANK32 receiver-station crossover.
 
 This module is deliberately hardware-independent. It freezes the planned
 receiver/position assignments and provides a prompt gate that a physical runner
@@ -16,9 +16,22 @@ from typing import Any
 
 from .raw32_longcode_bank import CORRELATION_THRESHOLD
 
-CROSSOVER_SCHEMA = "sdr8266-raw32-longcode-crossover/3"
-GEOMETRY_SCHEMA = "sdr8266-raw32-longcode-position-geometry/1"
+CROSSOVER_SCHEMA = "sdr8266-raw32-longcode-crossover/4"
+GEOMETRY_SCHEMA = "sdr8266-raw32-longcode-position-geometry/2"
 POSITION_SCHEMA = "sdr8266-raw32-position-record/2"
+STATION_BUNDLE_SCOPE = (
+    "P1/P2 receiver-station bundle: measured location and bearing, receiver orientation, "
+    "receiver cable route and fixation, and local environment; not a pure translation effect")
+SCIENTIFIC_QUESTION = (
+    "Does the fixed 31-chip BANK32 score follow receiver identity or P1/P2 station assignment "
+    "(measured location/bearing, receiver orientation, cable route/fixation, and local environment) "
+    "when Boards A and C cross around fixed source Board B?")
+SCIENTIFIC_HYPOTHESES = {
+    "H_receiver": "the fixed score pattern follows Board A/C across both receiver stations",
+    "H_position": "the fixed score pattern follows the P1/P2 station bundle across both receivers",
+    "H_interaction_or_unstable": (
+        "neither receiver nor station-bundle effect repeats consistently in four active blocks per cell"),
+}
 RECEIVERS = ("A", "C")
 POSITIONS = ("P1", "P2")
 CONDITIONS = ("source-off", "arm-only", "bounded-active")
@@ -84,7 +97,7 @@ def validate_schedule(schedule: Any, seed: int) -> None:
         for position in POSITIONS:
             for condition in CONDITIONS:
                 if cells[(receiver, position, condition)] != 4:
-                    raise ValueError("each receiver-position-condition cell must contain four banks")
+                    raise ValueError("each receiver-station-bundle-condition cell must contain four banks")
     for block in range(1, BLOCK_COUNT + 1):
         rows = [row for row in schedule if row["block"] == block]
         if len(rows) != 6 or {(row["receiver_alias"], row["condition"]) for row in rows} != {
@@ -157,18 +170,20 @@ def _expected_schedule_unchecked(seed: int) -> list[dict[str, Any]]:
 
 
 def validate_position_geometry(value: Any) -> dict[str, Any]:
-    """Validate the operator-measured layout and context for P1/P2.
+    """Validate the measured Board B source and P1/P2 receiver-station setup.
 
-    Coordinate points, bearing reference, height datum and orientation
-    convention are explicit operator records. This is placement metadata, not
-    an RF propagation or power calibration.
+    Coordinate points, source setup, bearing reference, height datum and
+    orientation convention are explicit operator records. P1/P2 outcomes
+    bundle location with station-specific orientation, cabling and surroundings;
+    they are not a pure translation effect or an RF calibration.
     """
     required_root = {
-        "schema", "coordinate_datum", "bearing_convention", "height_datum",
+        "schema", "coordinate_datum", "bearing_convention", "height_datum", "source",
         "orientation_convention", *POSITIONS,
     }
     if not isinstance(value, Mapping) or set(value) != required_root:
-        raise ValueError("position geometry must define the versioned shared datum and exactly P1/P2")
+        raise ValueError(
+            "station geometry must define the versioned datum, Board B source setup, and exactly P1/P2")
     if value.get("schema") != GEOMETRY_SCHEMA:
         raise ValueError(f"position geometry schema must be {GEOMETRY_SCHEMA}")
 
@@ -193,6 +208,46 @@ def validate_position_geometry(value: Any) -> dict[str, Any]:
         if not isinstance(convention, str) or not convention.strip():
             raise ValueError(f"{field} must be a non-empty shared measurement convention")
         normalized[field] = convention.strip()
+
+    source = value["source"]
+    source_fields = {"height_cm", "orientation_deg", "cable_route",
+                     "nearby_conductors", "placement_fixation"}
+    if not isinstance(source, Mapping) or set(source) != source_fields:
+        raise ValueError(
+            "source setup must record Board B height, orientation, cable route, nearby conductors, and fixation")
+    normalized_source: dict[str, Any] = {}
+    for field in ("height_cm", "orientation_deg"):
+        raw = source[field]
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
+            raise ValueError(f"source.{field} must be a finite number")
+        normalized_source[field] = float(raw)
+    if normalized_source["height_cm"] < 0:
+        raise ValueError("source height must be nonnegative")
+    if not 0 <= normalized_source["orientation_deg"] < 360:
+        raise ValueError("source orientation must be in [0, 360)")
+    for field in ("cable_route", "placement_fixation"):
+        description = source[field]
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"source.{field} must be a non-empty description")
+        normalized_source[field] = description.strip()
+    source_conductors = source["nearby_conductors"]
+    conductor_fields = {"status", "description"}
+    if not isinstance(source_conductors, Mapping) or set(source_conductors) != conductor_fields:
+        raise ValueError("source.nearby_conductors must define status and description")
+    source_status = source_conductors["status"]
+    if source_status not in ("OBSERVED", "NONE_OBSERVED"):
+        raise ValueError("source.nearby_conductors.status must be OBSERVED or NONE_OBSERVED")
+    source_description = source_conductors["description"]
+    if not isinstance(source_description, str) or not source_description.strip():
+        raise ValueError("source.nearby_conductors.description must be non-empty")
+    source_description = source_description.strip()
+    if source_status == "NONE_OBSERVED" and "none observed" not in source_description.casefold():
+        raise ValueError("source.nearby_conductors must explicitly say none observed")
+    normalized_source["nearby_conductors"] = {
+        "status": source_status,
+        "description": source_description,
+    }
+    normalized["source"] = normalized_source
 
     for position in POSITIONS:
         item = value[position]
@@ -251,7 +306,7 @@ def validate_position_geometry(value: Any) -> dict[str, Any]:
              ("distance_cm_from_B", "bearing_deg_from_B", "height_cm")) == tuple(
                  normalized["P2"][key] for key in
                  ("distance_cm_from_B", "bearing_deg_from_B", "height_cm")):
-        raise ValueError("P1 and P2 must be distinct recorded positions")
+        raise ValueError("P1 and P2 must be distinct recorded receiver stations")
     return normalized
 
 
@@ -296,8 +351,8 @@ def confirm_block_positions(
         raise RuntimeError("all three boards must be identity-verified radio-off before moving receivers")
     token = confirmation_token(assignment)
     entered = input_fn(
-        f"Place A@{assignment['receiver_positions']['A']} and "
-        f"C@{assignment['receiver_positions']['C']} using frozen P1/P2 marks; "
+        f"Place A at station {assignment['receiver_positions']['A']} and "
+        f"C at station {assignment['receiver_positions']['C']} using frozen P1/P2 marks; "
         f"keep B fixed. Type {token}: ")
     if entered.strip() != token:
         raise PermissionError("block assignment confirmation did not match the frozen assignment")
@@ -312,7 +367,7 @@ def confirm_block_positions(
         "operator_typed_confirmation": entered.strip(),
         "all_radios_off_before_and_after": True,
         "position_geometry": geometry,
-        "position_measurement_scope": "operator-recorded relative geometry; no RF calibration",
+        "position_measurement_scope": STATION_BUNDLE_SCOPE,
     }
 
 
@@ -367,13 +422,18 @@ def crossover_contract() -> dict[str, Any]:
             "polarity_search": "absolute value only",
             "guard_row_31_included": False,
             "new_gate": False,
-            "report_by_receiver_position_cell": True,
+            "report_by_receiver_station_bundle_cell": True,
+            "position_effect_scope": STATION_BUNDLE_SCOPE,
             "cell_pass_rule": (
                 "all four bounded-active scores >=0.80 and all four source-off plus four ARM-only "
-                "scores <0.80 within that receiver-position cell"),
+                "scores <0.80 within that receiver-station-bundle cell"),
         },
         "stop_rule": "stop on first identity, placement, profile, capture, source, timing, stop, or restoration failure; no retries",
         "source_location": "Board B remains fixed for the campaign",
+        "position_effect_scope": STATION_BUNDLE_SCOPE,
         "radio_movement_rule": "verify A/B/C radio-off immediately before and after every block placement confirmation",
-        "interpretation": "two-unit/two-position diagnostic only; no RF power, sample-rate, RF-time, or population calibration",
+        "interpretation": (
+            "two-receiver/two-station-bundle diagnostic only; P1/P2 effects combine measured location/bearing, "
+            "receiver orientation, receiver cable route/fixation, and local environment; not pure translation; "
+            "no RF power, sample-rate, RF-time, or population calibration"),
     }

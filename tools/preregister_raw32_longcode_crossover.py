@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Freeze a BANK32 A/C receiver-by-position crossover plan.
+"""Freeze a BANK32 A/C receiver-station crossover plan.
 
-Freezing requires a fresh identity/off preflight and operator-recorded P1/P2
-geometry relative to fixed Board B. The resulting plan is one-shot and does
-not itself install firmware, capture data, or authorize TX without the runner's
-separate operator confirmation.
+Freezing requires a fresh identity/off preflight and operator-recorded Board B
+source setup plus P1/P2 receiver-station geometry. The resulting plan is
+one-shot and does not itself install firmware, capture data, or authorize TX
+without the runner's separate operator confirmation.
 """
 
 from __future__ import annotations
@@ -32,6 +32,9 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     CONDITIONS,
     POSITION_SCHEMA,
     RECEIVERS,
+    SCIENTIFIC_HYPOTHESES,
+    SCIENTIFIC_QUESTION,
+    STATION_BUNDLE_SCOPE,
     assignment_for_block,
     crossover_contract,
     expected_schedule,
@@ -41,7 +44,7 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
 import preregister_raw32_longcode_pilot as pilot_plan  # noqa: E402
 from preregister_raw32_q_transfer import _validate_preflight  # noqa: E402
 
-PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/3"
+PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/4"
 MISSION = "SDR8266-RX-LONGCODE-CROSSOVER-001"
 MAX_PREFLIGHT_AGE_S = 30 * 60
 POSITION_CONFIRMATION_PATTERN = "block-{block:02d}-position.json"
@@ -271,7 +274,14 @@ def validate_plan_data(plan: dict[str, Any], plan_path: Path, *, live: bool = Fa
     geometry = validate_position_geometry(plan.get("position_geometry"))
     if (geometry != plan.get("position_geometry") or
             plan.get("position_geometry_sha256") != _position_geometry_hash(geometry)):
-        raise ValueError("frozen P1/P2 geometry or its digest is invalid")
+        raise ValueError("frozen source/station geometry or its digest is invalid")
+    if plan.get("source_setup_sha256") != _position_geometry_hash(geometry["source"]):
+        raise ValueError("frozen Board B source setup or its digest is invalid")
+    if plan.get("position_effect_scope") != STATION_BUNDLE_SCOPE:
+        raise ValueError("frozen position effect must remain a station-bundle effect")
+    if (plan.get("scientific_question") != SCIENTIFIC_QUESTION or
+            plan.get("hypotheses") != SCIENTIFIC_HYPOTHESES):
+        raise ValueError("frozen question and hypotheses must distinguish receiver identity from station bundle")
     if plan.get("source_location") != {
             "board_alias": "B",
             "movement": "fixed for every block and capture",
@@ -363,7 +373,8 @@ def validate_plan_data(plan: dict[str, Any], plan_path: Path, *, live: bool = Fa
             "polarity_search": "absolute value only",
             "guard_row_31_included": False,
             "same_detector_applied_to": list(CONDITIONS),
-            "receiver_position_outcomes": "four separate A/C-by-P1/P2 cells; no pooling",
+            "receiver_position_outcomes": "four separate A/C-by-P1/P2 station-bundle cells; no pooling",
+            "position_effect_scope": STATION_BUNDLE_SCOPE,
             "cell_pass_rule": contract["score"]["cell_pass_rule"],
             "endpoint_occupancy": "SIGNED9-RANGE-BOUNDARY-ONLY-DESCRIPTIVE; cannot change the fixed score gate",
     }:
@@ -424,14 +435,8 @@ def freeze(output_path: Path, preflight_collection_path: Path,
             "run_once": True,
             "interrupted_capture_campaign_must_not_resume": True,
         },
-        "scientific_question": (
-            "Does the fixed 31-chip BANK32 score follow receiver identity or marked position "
-            "when Boards A and C cross P1/P2 around fixed source Board B?"),
-        "hypotheses": {
-            "H_receiver": "the fixed score pattern follows Board A/C across both positions",
-            "H_position": "the fixed score pattern follows P1/P2 across both receivers",
-            "H_interaction_or_unstable": "neither effect repeats consistently in four active blocks per cell",
-        },
+        "scientific_question": SCIENTIFIC_QUESTION,
+        "hypotheses": dict(SCIENTIFIC_HYPOTHESES),
         "preflight": {
             "created_utc": preflight["created_utc"],
             "max_age_seconds_at_run": MAX_PREFLIGHT_AGE_S,
@@ -450,6 +455,8 @@ def freeze(output_path: Path, preflight_collection_path: Path,
         },
         "position_geometry": geometry,
         "position_geometry_sha256": _position_geometry_hash(geometry),
+        "source_setup_sha256": _position_geometry_hash(geometry["source"]),
+        "position_effect_scope": STATION_BUNDLE_SCOPE,
         "position_confirmation": {
             "per_block_operator_confirmation_required": True,
             "confirmation_schema": POSITION_SCHEMA,
@@ -506,7 +513,8 @@ def freeze(output_path: Path, preflight_collection_path: Path,
             "polarity_search": "absolute value only",
             "guard_row_31_included": False,
             "same_detector_applied_to": list(CONDITIONS),
-            "receiver_position_outcomes": "four separate A/C-by-P1/P2 cells; no pooling",
+            "receiver_position_outcomes": "four separate A/C-by-P1/P2 station-bundle cells; no pooling",
+            "position_effect_scope": STATION_BUNDLE_SCOPE,
             "cell_pass_rule": contract["score"]["cell_pass_rule"],
             "endpoint_occupancy": "SIGNED9-RANGE-BOUNDARY-ONLY-DESCRIPTIVE; cannot change the fixed score gate",
         },
@@ -520,10 +528,10 @@ def freeze(output_path: Path, preflight_collection_path: Path,
         "independent_gates": {
             "acquisition_integrity": "count/CRC/SHA/guard/overrun/lease/row schedule/receiver safe-off per bank",
             "source_event": "exact profile, ARM/START/ACK/DONE, controls, source-off and host timing",
-            "scientific_score": "fixed 0.80 zero-lag correlation rule, all four receiver-position cells separately",
+            "scientific_score": "fixed 0.80 zero-lag correlation rule, all four receiver-station bundle cells separately",
             "position_confirmation": "fresh identity-bound all-board off probes before and after every block assignment",
             "restoration": "exact A/B/C restore image write/readback plus final all-board radio-off verification",
-            "interpretation": "two receivers/two marked positions only; no RF power, RF-time, sample-rate, or population calibration",
+            "interpretation": contract["interpretation"],
         },
         "stop_criteria": [
             "any identity/port/preflight/profile ambiguity or changed artifact/source closure",
@@ -584,8 +592,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preflight-collection", type=Path, required=True)
     parser.add_argument("--positions-json", type=Path, required=True,
-                        help=("versioned P1/P2 layout with exact source/receiver points, "
-                              "measurement methods and placement context"))
+                        help=("versioned Board B source setup plus P1/P2 station geometry, "
+                              "measurement methods, cable routes, and placement context"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=lambda value: int(value, 0),
                         help="unsigned 64-bit schedule seed (decimal or 0x-prefixed)")

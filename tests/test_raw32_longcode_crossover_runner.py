@@ -34,6 +34,14 @@ def _geometry():
         "bearing_convention": "degrees clockwise from zero mark viewed from above",
         "height_datum": "vertical from tabletop to antenna element center",
         "orientation_convention": "0 degrees points receiver antenna axis to bench front",
+        "source": {
+            "height_cm": 90,
+            "orientation_deg": 0,
+            "cable_route": "USB exits behind the fixed source and follows the north edge",
+            "nearby_conductors": {"status": "OBSERVED",
+                                  "description": "host hub 40 cm behind the source point"},
+            "placement_fixation": "Board B retained in the fixed nonconductive cradle",
+        },
         "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 0,
                "height_cm": 90, "orientation_deg": 0,
                "distance_method": "steel tape between defined antenna centers",
@@ -60,6 +68,8 @@ def _plan(path: Path):
         "schedule": expected_schedule(seed),
         "position_geometry": geometry,
         "position_geometry_sha256": plan_tool._position_geometry_hash(geometry),
+        "source_setup_sha256": plan_tool._position_geometry_hash(geometry["source"]),
+        "position_effect_scope": plan_tool.STATION_BUNDLE_SCOPE,
         "usb_identity_sha256_by_alias": identities,
         "artifacts": {"source_target": {"image_sha256": "F" * 64}},
         "outputs": plan_tool._expected_outputs(path),
@@ -170,6 +180,9 @@ class CrossoverRunnerTests(unittest.TestCase):
         self.assertEqual(result["active_start_attempts"], 16)
         self.assertEqual(result["active_event_count_reserved"], 16)
         self.assertEqual(result["commanded_duration_ms_reserved"], 49_600)
+        self.assertEqual(result["source_setup_sha256"], plan["source_setup_sha256"])
+        self.assertEqual(result["position_effect_scope"], plan["position_effect_scope"])
+        self.assertFalse(result["station_outcomes_are_pure_translation"])
         self.assertEqual(len(result["position_confirmations"]), 8)
         first_position = json.loads(
             (output_dir / "block-01-position.json").read_text(encoding="utf-8"))

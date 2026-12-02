@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent stdlib replay for one BANK32 receiver-position crossover.
+"""Independent stdlib replay for one BANK32 receiver-station crossover.
 
 This verifier is intentionally separate from the production scorer. It checks
 the deterministic plan/schedule, block confirmation receipts, raw capture
@@ -23,13 +23,27 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = "sdr8266-raw32-longcode-crossover-score-replay/1"
-PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/3"
-RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/1"
-ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-crossover-analysis/1"
+SCHEMA = "sdr8266-raw32-longcode-crossover-score-replay/2"
+PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/4"
+RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/2"
+ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-crossover-analysis/2"
 OFF_PROBE_SCHEMA = "sdr8266-raw32-longcode-crossover-radio-off-probe/1"
 POSITION_SCHEMA = "sdr8266-raw32-longcode-crossover-position-confirmation/2"
 POSITION_RECORD_SCHEMA = "sdr8266-raw32-position-record/2"
+GEOMETRY_SCHEMA = "sdr8266-raw32-longcode-position-geometry/2"
+POSITION_EFFECT_SCOPE = (
+    "P1/P2 receiver-station bundle: measured location and bearing, receiver orientation, "
+    "receiver cable route and fixation, and local environment; not a pure translation effect")
+SCIENTIFIC_QUESTION = (
+    "Does the fixed 31-chip BANK32 score follow receiver identity or P1/P2 station assignment "
+    "(measured location/bearing, receiver orientation, cable route/fixation, and local environment) "
+    "when Boards A and C cross around fixed source Board B?")
+SCIENTIFIC_HYPOTHESES = {
+    "H_receiver": "the fixed score pattern follows Board A/C across both receiver stations",
+    "H_position": "the fixed score pattern follows the P1/P2 station bundle across both receivers",
+    "H_interaction_or_unstable": (
+        "neither receiver nor station-bundle effect repeats consistently in four active blocks per cell"),
+}
 BANK_SCHEMA = "sdr8266-raw32-bank-capture/1"
 CODE_BITS = "1000110111010100001001011001111"
 THRESHOLD = 0.80
@@ -234,19 +248,18 @@ def _validate_assignment_randomization(plan: dict[str, Any]) -> None:
 
 
 def _canonical_geometry(value: Any) -> dict[str, Any]:
-    geometry_schema = "sdr8266-raw32-longcode-position-geometry/1"
     root_fields = {"schema", "coordinate_datum", "bearing_convention", "height_datum",
-                   "orientation_convention", *POSITIONS}
+                   "orientation_convention", "source", *POSITIONS}
     _need(isinstance(value, dict) and set(value) == root_fields and
-          value.get("schema") == geometry_schema,
-          "plan geometry differs from the versioned shared P1/P2 contract")
+          value.get("schema") == GEOMETRY_SCHEMA,
+          "plan geometry differs from the versioned source and receiver-station contract")
 
     coordinate_fields = {"source_point", "receiver_point", "bearing_zero_mark"}
     datum = value["coordinate_datum"]
     _need(isinstance(datum, dict) and set(datum) == coordinate_fields,
           "coordinate datum must identify source/receiver points and bearing zero mark")
     normalized: dict[str, Any] = {
-        "schema": geometry_schema,
+        "schema": GEOMETRY_SCHEMA,
         "coordinate_datum": {},
     }
     for field in coordinate_fields:
@@ -260,6 +273,40 @@ def _canonical_geometry(value: Any) -> dict[str, Any]:
         _need(isinstance(text, str) and bool(text.strip()),
               f"{field} must be an explicit shared measurement reference")
         normalized[field] = text.strip()
+
+    source = value["source"]
+    source_fields = {"height_cm", "orientation_deg", "cable_route",
+                     "nearby_conductors", "placement_fixation"}
+    _need(isinstance(source, dict) and set(source) == source_fields,
+          "source setup fields differ from the versioned Board B contract")
+    normalized_source: dict[str, Any] = {}
+    for field in ("height_cm", "orientation_deg"):
+        number = source[field]
+        _need(isinstance(number, (int, float)) and not isinstance(number, bool) and
+              math.isfinite(float(number)), f"source.{field} must be finite")
+        normalized_source[field] = float(number)
+    _need(normalized_source["height_cm"] >= 0 and
+          0 <= normalized_source["orientation_deg"] < 360,
+          "source setup is outside valid height/orientation bounds")
+    for field in ("cable_route", "placement_fixation"):
+        text = source[field]
+        _need(isinstance(text, str) and bool(text.strip()),
+              f"source.{field} must be an explicit record")
+        normalized_source[field] = text.strip()
+    conductors = source["nearby_conductors"]
+    _need(isinstance(conductors, dict) and set(conductors) == {"status", "description"},
+          "source.nearby_conductors must record status and description")
+    status = conductors["status"]
+    _need(status in ("OBSERVED", "NONE_OBSERVED"),
+          "source.nearby_conductors.status is invalid")
+    description = conductors["description"]
+    _need(isinstance(description, str) and bool(description.strip()),
+          "source.nearby_conductors.description is required")
+    description = description.strip()
+    _need(status != "NONE_OBSERVED" or "none observed" in description.casefold(),
+          "source.nearby_conductors must explicitly say none observed")
+    normalized_source["nearby_conductors"] = {"status": status, "description": description}
+    normalized["source"] = normalized_source
 
     position_fields = {"distance_cm_from_B", "bearing_deg_from_B", "height_cm",
                        "orientation_deg", "distance_method", "cable_route",
@@ -307,7 +354,7 @@ def _canonical_geometry(value: Any) -> dict[str, Any]:
                ("distance_cm_from_B", "bearing_deg_from_B", "height_cm"))
     p2 = tuple(normalized["P2"][key] for key in
                ("distance_cm_from_B", "bearing_deg_from_B", "height_cm"))
-    _need(p1 != p2, "P1/P2 must be distinct locations")
+    _need(p1 != p2, "P1/P2 must be distinct receiver stations")
     return normalized
 
 
@@ -317,7 +364,15 @@ def _validate_geometry_contract(plan: dict[str, Any]) -> dict[str, Any]:
                         ensure_ascii=False).encode("utf-8"))
     _need(plan.get("position_geometry") == geometry and
           plan.get("position_geometry_sha256") == geom_hash,
-          "frozen position geometry or hash differs")
+          "frozen source/station geometry or hash differs")
+    source_hash = _sha(json.dumps(geometry["source"], sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=False).encode("utf-8"))
+    _need(plan.get("source_setup_sha256") == source_hash and
+          plan.get("position_effect_scope") == POSITION_EFFECT_SCOPE,
+          "Board B source setup hash or receiver-station effect scope differs")
+    _need(plan.get("scientific_question") == SCIENTIFIC_QUESTION and
+          plan.get("hypotheses") == SCIENTIFIC_HYPOTHESES,
+          "frozen question and hypotheses must distinguish receiver identity from station bundle")
     _need(plan.get("source_location") == {
         "board_alias": "B",
         "movement": "fixed for every block and capture",
@@ -346,11 +401,21 @@ def _validate_plan(plan: dict[str, Any], plan_path: Path) -> list[dict[str, Any]
           "plan schedule differs from independent 48-bank reconstruction")
     _validate_assignment_randomization(plan)
     _validate_geometry_contract(plan)
+    contract = plan.get("experiment_contract", {})
+    score_contract = contract.get("score", {}) if isinstance(contract, dict) else {}
+    _need(isinstance(contract, dict) and contract.get("schema") == PLAN_SCHEMA and
+          contract.get("position_effect_scope") == POSITION_EFFECT_SCOPE and
+          score_contract.get("position_effect_scope") == POSITION_EFFECT_SCOPE and
+          score_contract.get("report_by_receiver_station_bundle_cell") is True,
+          "experiment contract does not define the station-bundle position effect")
     analysis = plan.get("analysis", {})
     _need(analysis.get("threshold") == THRESHOLD and
           analysis.get("alignment_search") is False and
           analysis.get("polarity_search") == "absolute value only" and
           analysis.get("guard_row_31_included") is False and
+          analysis.get("receiver_position_outcomes") ==
+          "four separate A/C-by-P1/P2 station-bundle cells; no pooling" and
+          analysis.get("position_effect_scope") == POSITION_EFFECT_SCOPE and
           analysis.get("endpoint_occupancy") ==
           "SIGNED9-RANGE-BOUNDARY-ONLY-DESCRIPTIVE; cannot change the fixed score gate",
           "plan changed the fixed zero-lag 0.80 score contract")
@@ -724,12 +789,20 @@ def verify(plan_path: Path, run_path: Path, analysis_path: Path) -> dict[str, An
     analysis = _json(analysis_path, "production analysis")
     _need(run.get("schema") == RUN_SCHEMA and run.get("preregistration_sha256") == plan_hash and
           run.get("schedule") == schedule and run.get("schedule_seed") == plan["schedule_seed"] and
+          run.get("position_geometry_sha256") == plan["position_geometry_sha256"] and
+          run.get("source_setup_sha256") == plan["source_setup_sha256"] and
+          run.get("position_effect_scope") == POSITION_EFFECT_SCOPE and
+          run.get("station_outcomes_are_pure_translation") is False and
           run_path.relative_to(plan_path.parent).as_posix() == "run.json" and
           analysis_path.relative_to(plan_path.parent).as_posix() == "analysis.json",
           "run receipt does not bind independent plan schedule")
     _need(analysis.get("schema") == ANALYSIS_SCHEMA and
           analysis.get("preregistration_sha256") == plan_hash and
-          analysis.get("run_sha256") == _sha_file(run_path),
+          analysis.get("run_sha256") == _sha_file(run_path) and
+          analysis.get("position_geometry_sha256") == plan["position_geometry_sha256"] and
+          analysis.get("source_setup_sha256") == plan["source_setup_sha256"] and
+          analysis.get("position_effect_scope") == POSITION_EFFECT_SCOPE and
+          analysis.get("station_outcomes_are_pure_translation") is False,
           "production analysis does not bind exact plan and run bytes")
     confirmations = _confirmations(plan, run, plan_hash, run_path.parent)
     _preinstall_off(plan, run)
@@ -845,10 +918,15 @@ def verify(plan_path: Path, run_path: Path, analysis_path: Path) -> dict[str, An
         "schema": SCHEMA,
         "result": "PASS" if not errors else "FAIL",
         "claim_class": "DERIVED-INDEPENDENT-RAW32-REPLAY",
+        "position_geometry_sha256": plan["position_geometry_sha256"],
+        "source_setup_sha256": plan["source_setup_sha256"],
+        "position_effect_scope": POSITION_EFFECT_SCOPE,
+        "station_outcomes_are_pure_translation": False,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "verification_scope": (
             "plan/schedule and confirmation bindings; independent RAW32/metadata hashes, CRC, "
-            "fixed signed-10 q decode, absolute correlation, threshold classifications, and score gate"),
+            "fixed signed-10 q decode, absolute correlation, threshold classifications, score gate, "
+            "and bound source/station setup semantics"),
         "not_revalidated_by_this_verifier": [
             "physical source ARM/START commands and acknowledgments",
             "source-off versus emission attribution",

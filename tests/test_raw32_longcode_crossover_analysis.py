@@ -18,6 +18,7 @@ import preregister_raw32_longcode_crossover as crossover_plan  # noqa: E402
 import run_raw32_longcode_crossover as crossover_runner  # noqa: E402
 from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     GEOMETRY_SCHEMA,
+    STATION_BUNDLE_SCOPE,
     assignment_for_block,
     confirmation_token,
     expected_schedule,
@@ -41,9 +42,16 @@ def _passing_cells():
 
 
 class CrossoverAnalysisTests(unittest.TestCase):
+    def test_independent_verifier_rejects_schema_three_plan(self):
+        with self.assertRaisesRegex(verifier.VerificationError, "immutable crossover plan"):
+            verifier._validate_plan({
+                "schema": "sdr8266-raw32-longcode-crossover-plan/3",
+                "result": "NOT-RUN",
+            }, ROOT / "unused-preregistration.json")
+
     def test_independent_geometry_replay_requires_all_context_fields(self):
         geometry = validate_position_geometry({
-            "schema": "sdr8266-raw32-longcode-position-geometry/1",
+            "schema": GEOMETRY_SCHEMA,
             "coordinate_datum": {
                 "source_point": "Board B antenna center",
                 "receiver_point": "receiver antenna center",
@@ -52,6 +60,13 @@ class CrossoverAnalysisTests(unittest.TestCase):
             "bearing_convention": "clockwise degrees from the marked baseline",
             "height_datum": "vertical from tabletop",
             "orientation_convention": "zero points toward the bench front",
+            "source": {
+                "height_cm": 90, "orientation_deg": 0,
+                "cable_route": "behind B along the north edge",
+                "nearby_conductors": {"status": "NONE_OBSERVED",
+                                      "description": "none observed within 30 cm"},
+                "placement_fixation": "Board B cradle fixed to the marked point",
+            },
             "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 10,
                    "height_cm": 90, "orientation_deg": 0,
                    "distance_method": "tape between antenna centers",
@@ -71,8 +86,13 @@ class CrossoverAnalysisTests(unittest.TestCase):
 
         missing_context = dict(geometry)
         missing_context.pop("height_datum")
-        with self.assertRaisesRegex(verifier.VerificationError, "versioned shared P1/P2"):
+        with self.assertRaisesRegex(verifier.VerificationError, "versioned source and receiver-station"):
             verifier._canonical_geometry(missing_context)
+
+        stale_geometry = dict(geometry)
+        stale_geometry["schema"] = "sdr8266-raw32-longcode-position-geometry/1"
+        with self.assertRaisesRegex(verifier.VerificationError, "versioned source and receiver-station"):
+            verifier._canonical_geometry(stale_geometry)
 
         missing_fixation = dict(geometry)
         missing_fixation["P1"] = dict(geometry["P1"])
@@ -88,11 +108,37 @@ class CrossoverAnalysisTests(unittest.TestCase):
         with self.assertRaisesRegex(verifier.VerificationError, "none observed"):
             verifier._canonical_geometry(false_none)
 
+        missing_source_route = dict(geometry)
+        missing_source_route["source"] = dict(geometry["source"])
+        missing_source_route["source"].pop("cable_route")
+        with self.assertRaisesRegex(verifier.VerificationError, "source setup fields"):
+            verifier._canonical_geometry(missing_source_route)
+
+        invalid_source_yaw = dict(geometry)
+        invalid_source_yaw["source"] = dict(geometry["source"])
+        invalid_source_yaw["source"]["orientation_deg"] = 360
+        with self.assertRaisesRegex(verifier.VerificationError, "source setup is outside"):
+            verifier._canonical_geometry(invalid_source_yaw)
+
+        false_source_none = dict(geometry)
+        false_source_none["source"] = dict(geometry["source"])
+        false_source_none["source"]["nearby_conductors"] = {
+            "status": "NONE_OBSERVED", "description": "uncertain",
+        }
+        with self.assertRaisesRegex(verifier.VerificationError, "source.nearby_conductors must explicitly"):
+            verifier._canonical_geometry(false_source_none)
+
         geometry_hash = verifier._sha(json.dumps(
             geometry, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
         contract_plan = {
             "position_geometry": geometry,
             "position_geometry_sha256": geometry_hash,
+            "source_setup_sha256": verifier._sha(json.dumps(
+                geometry["source"], sort_keys=True, separators=(",", ":"),
+                ensure_ascii=False).encode()),
+            "position_effect_scope": STATION_BUNDLE_SCOPE,
+            "scientific_question": verifier.SCIENTIFIC_QUESTION,
+            "hypotheses": verifier.SCIENTIFIC_HYPOTHESES,
             "source_location": {
                 "board_alias": "B",
                 "movement": "fixed for every block and capture",
@@ -110,6 +156,16 @@ class CrossoverAnalysisTests(unittest.TestCase):
         bad_plan = {**contract_plan, "source_location": {
             **contract_plan["source_location"], "reference_origin": "unrecorded source"}}
         with self.assertRaisesRegex(verifier.VerificationError, "exact frozen coordinate datum"):
+            verifier._validate_geometry_contract(bad_plan)
+        bad_plan = {**contract_plan, "source_setup_sha256": "0" * 64}
+        with self.assertRaisesRegex(verifier.VerificationError, "source setup hash"):
+            verifier._validate_geometry_contract(bad_plan)
+        bad_plan = {**contract_plan, "position_effect_scope": "pure translation"}
+        with self.assertRaisesRegex(verifier.VerificationError, "source setup hash"):
+            verifier._validate_geometry_contract(bad_plan)
+        bad_plan = {**contract_plan, "hypotheses": {
+            **contract_plan["hypotheses"], "H_position": "pure translation"}}
+        with self.assertRaisesRegex(verifier.VerificationError, "station bundle"):
             verifier._validate_geometry_contract(bad_plan)
         bad_plan = {**contract_plan, "position_confirmation": {
             **contract_plan["position_confirmation"],
@@ -256,6 +312,13 @@ class CrossoverAnalysisTests(unittest.TestCase):
                 "bearing_convention": "degrees clockwise from zero mark viewed from above",
                 "height_datum": "vertical from tabletop to antenna element center",
                 "orientation_convention": "0 degrees points receiver antenna axis to bench front",
+                "source": {
+                    "height_cm": 90, "orientation_deg": 0,
+                    "cable_route": "behind B along the north edge",
+                    "nearby_conductors": {"status": "OBSERVED",
+                                          "description": "hub behind the source point"},
+                    "placement_fixation": "Board B held in a fixed nonconductive cradle",
+                },
                 "P1": {"distance_cm_from_B": 40, "bearing_deg_from_B": 10,
                        "height_cm": 90, "orientation_deg": 0,
                        "distance_method": "steel tape between defined antenna centers",
