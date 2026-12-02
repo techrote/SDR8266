@@ -94,13 +94,16 @@ Eight starts retain the 320 ms commanded gate-on upper bound. No RF edge,
 output, or sample-clock calibration was made.
 
 The q-transfer question is answered for sparse BANK32; further q-only
-replication has low value. Next: analyze retained TX021 captures in fixed
-non-overlapping 32/64/128/256-word windows, then implement the bounded 31-chip
-long-code BANK32 snapshot and an independent held-out matched-code/CRC
-analyzer. The existing 31×64 layout candidate has a compile-only receipt, so
-the next implementation work is runtime capture and decoding, not another
-memory-layout exercise. Keep the two earlier stopped plans immutable and
-unpooled.
+replication has low value. The follow-up host-only [TX021 fixed-window study](../research/tx021-fixed-window-study-20261202.md)
+also passes: all six matched blocks separate active from both controls at 32,
+64, 128 and 256 words, and every directly replayed window agrees with the
+existing q reference. Because the original active stimulus was a 30 ms tone,
+this does not establish 31-chip recovery or sample-time alignment. Use 64-word
+rows as a practical candidate for the next preregistration, then implement a
+bounded 31-chip long-code BANK32 snapshot and a prequalified fixed-alignment
+matched-code analyzer. The pilot carries no CRC. The existing 31×64 layout candidate has a
+compile-only receipt, so next work is runtime capture and decoding. Keep the
+two earlier stopped q-transfer plans immutable and unpooled.
 
 ## Superseded pre-run continuation — Board B ARM serial diagnostic — 2026-12-02
 

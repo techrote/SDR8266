@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 07:05 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 07:21 UTC
 
 ## CURRENT BATCH — Sparse BANK32 q transfer — **PASS / restored**
 
@@ -36,23 +36,37 @@ record **PASS / restored**. Postflight reidentified A/COM21 RAWBURST 0.1.3 /
 160 MHz / 460800, all software-reported radio-off. COM28 stayed unopened;
 COM16/27 and the Pico were not touched.
 
-## Next implementation — fixed-window replay then 31-chip BANK32
+## Follow-up analysis — TX021 fixed windows — **PASS / descriptive only**
+
+The host-only [study](tx021-fixed-window-study-20261202.md) integrity-checked
+and replayed all 18 retained Board C TX021 captures in fixed non-overlapping
+32/64/128/256-word windows. Direct signed-10 q values matched the prior
+microblock reference to max absolute difference `0.0`. For every size, all six
+matched blocks put bounded-active above both source-off and ARM-only; active
+and control capture-median and nested-window envelopes were disjoint. The
+lowest 64-word active nested q was `0.498415`, versus `0.010994` maximum across
+controls. This is descriptive only: one Board C session, windows are nested,
+and active stimulus was a 30 ms tone rather than the 31-chip pilot. No timing,
+chip recovery, or q=0.16 subwindow gate is claimed. See the [derived receipt](../evidence/derived/tx021-fixed-window-study-20261202.json).
+
+## Next implementation — 31-chip BANK32 confirmation
 
 The q-transfer question is answered for this sparse 32×64 path; do not run
-another q-only replication. The high-value next path is controlled long-code
-recovery: replay retained TX021 captures in fixed non-overlapping 32/64/128/256
-word windows, then extend the existing 31×64 layout candidate into a bounded
-31-row snapshot capture and fixed matched-code analyzer. Preserve separate A/C
-decisions and source-off, ARM-only, bounded-active controls; require held-out
-exact code/CRC recovery rather than q alone. No sample-rate, row-to-RF timing,
-or absolute RF interpretation follows from this q result. See
+another q-only replication. Use the 64-word row as a practical preregistration
+candidate because it matches the smoke-tested BANK32 row and existing 31×64
+layout; the offline study does not show it is optimal. The next useful path is
+controlled long-code recovery: extend that layout candidate into a bounded
+31-row capture and fixed-alignment matched-code analyzer, with its threshold
+qualified on independent synthetic positives and nulls. The pilot carries no
+CRC. Preserve separate A/C decisions and source-off, ARM-only and bounded-active controls. No
+sample-rate, row-to-RF timing or absolute RF interpretation follows from the q
+result. See
 [`rawburst-snapshot-bank-design-20261201.md`](rawburst-snapshot-bank-design-20261201.md).
 
 The reader fix is commit `61ed41f`; deterministic test fixture fix is
-`2a4c245`; the fresh plan/preflight record is `84b6a93`. All 12 exact-head
-hosted jobs passed on both implementation and plan/evidence heads. The exact
-run evidence is the batch commit to record and push next. Do not resume either
-older stopped q-transfer plan.
+`2a4c245`; the fresh plan/preflight record is `84b6a93`; exact physical run and
+results are recorded in commit `eacf37d`. Do not resume either older stopped
+q-transfer plan.
 
 ## Superseded pre-run record — Board B one-event ARM serial diagnostic
 

@@ -106,6 +106,27 @@ transfer; it does not calibrate sample rate, RF output or RF timing. ARM-only
 gate-off status is not an independent RF-zero measurement. Earlier stopped
 plans remain immutable and must not be resumed or pooled.
 
+## TX021 fixed-window replay — **PASS / descriptive only** — 2026-12-02
+
+The offline [study report](../research/tx021-fixed-window-study-20261202.md)
+replays all 18 retained Board C TX021 RAW32 captures in fixed non-overlapping
+32/64/128/256-word signed-10 q windows. It validates the frozen schedule,
+run-order, payloads, sidecars, source-state receipts and restoration before
+computing. All window values agree with the independent TX021 microblock
+reference (maximum absolute difference `0.0`); the saved
+[derived receipt](../evidence/derived/tx021-fixed-window-study-20261202.json)
+binds all 18 captures and five source files.
+
+Across all sizes, bounded-active capture-median and nested-window envelopes
+are disjoint from both source-off and ARM-only controls, with all six matched
+block contrasts positive. The 64-word window's lowest active nested q is
+`0.498415`, versus a maximum control nested q of `0.010994`. Nested windows are
+not independent samples; the result is one Board C session with six captures
+per condition, and its active source used a 30 ms tone, not the 31-chip ASK
+pilot. Use 64 words as a practical preregistration candidate, not an optimum
+or a time/symbol interpretation. The next experiment needs a held-out exact
+chip/CRC gate; q alone does not establish long-code recovery.
+
 Commit `8abd841` passes all 12 exact-head hosted push/PR jobs: push
 [repository](https://github.com/techrote/SDR8266/actions/runs/46820398273),
 [RAW32 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46820398247),
