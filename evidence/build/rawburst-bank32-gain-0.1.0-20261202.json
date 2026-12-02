@@ -1,0 +1,121 @@
+{
+  "artifact_bytes": 292224,
+  "artifact_checksums_file": "dist/rawburst-bank32-gain-0.1.0/SHA256SUMS.txt",
+  "artifact_checksums_sha256": "8C78D7B8534A98FD2C40EAF2F0CB193CB367B34A4E95DDB8EDFF297CAFA98BF2",
+  "artifact_file": "dist/rawburst-bank32-gain-0.1.0/sdr8266-rawburst-bank32-gain-0.1.0.bin",
+  "artifact_sha256": "34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6",
+  "baseline_build_stdout_sha256": "671AB98EDC65609D73CD72305CA83487ED481851A0D9A0C82572EDB734ABD8C5",
+  "baseline_elf_sha256": "2E1354BAF6676CA7C0301042464D0948BFD2AD654CF4D599DB69C8D42B8834F3",
+  "build_output_file": "specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_gain/firmware.bin",
+  "build_output_sha256": "34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6",
+  "build_tool_file": "tools/build_rawburst_gain_bank.py",
+  "build_tool_sha256": "160FC22F49216DE2AD0D1E7203C7D9B12A7C4A7138FCFE77EE872DD8801B33F3",
+  "built_from_commit": "77b20d1205e8688b1b1df60e21ff35c0011ac576",
+  "claim_class": "TARGET-BUILD",
+  "created_utc": "2026-12-02T12:50:54.044906+00:00",
+  "esptool_image_info_sha256": "E3DB5503CC1C083D3050B56B0D3CC45E472E87C69C33BE68FD5F733BF00108AD",
+  "image_header_and_checksum": "PASS",
+  "linked_sections": {
+    ".bss": {
+      "address": 1073658096,
+      "bytes": 34712
+    },
+    ".data": {
+      "address": 1073643520,
+      "bytes": 9736
+    },
+    ".noinit": {
+      "address": 1073653256,
+      "bytes": 56
+    },
+    ".rodata": {
+      "address": 1073653312,
+      "bytes": 4780
+    }
+  },
+  "map_receipt_file": "evidence/build/rawburst-bank32-gain-0.1.0-20261202-map.json",
+  "map_receipt_sha256": "ADC4E4C346EEDE332BF97950EC886BA0443601204BA3BBD355DF2BBB1E58E0E9",
+  "map_result": "PASS",
+  "mission": "SDR8266-RX-001",
+  "physical_execution": "NOT-RUN",
+  "pinned_tx021_source_hashes": {
+    "specimens/rawburst019/platformio.ini": "19C81B882268B3D255ABCF1CE70EE9BD1B4A1496142629152D61D8823064278F",
+    "specimens/rawburst019/src/main.cpp": "21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D"
+  },
+  "platformio_core": "PlatformIO Core, version 6.2.0",
+  "platformio_file": "specimens/rawburst019longcodebankruntime/platformio.ini",
+  "platformio_sha256": "ECFB258FA9C86CA016B00B7A571F78CDEC5F74F39C51A5F58990CA79DDEE7C69",
+  "platformio_sha256_normalized_lf": "ECFB258FA9C86CA016B00B7A571F78CDEC5F74F39C51A5F58990CA79DDEE7C69",
+  "result": "PASS",
+  "runtime_build_stdout_sha256": "7D67C023E122D8ADC77048527B8ABFC3C56C75BDE12217704FE4652508DE3CD2",
+  "runtime_heap": "NOT-RUN; fresh target INFO and source-off acquisition required",
+  "schema": "sdr8266-rawburst-gain-bank-build/1",
+  "scope": "Compile-only receive-mode BANK32 candidate with three readback-verified relative PBUS profiles. It does not establish target runtime behavior, gain in dB, RF level, or sample provenance.",
+  "settings": {
+    "bank_rows": 32,
+    "baseline_environment": "rawburst019bankruntime080raw32_bank32_longcode",
+    "board": "esp12e",
+    "build_flags": [
+      "-D SDR_FIRMWARE_VERSION=\\\"0.1.9\\\"",
+      "-D SDR_RAWBURST_CPU_MHZ=80",
+      "-D SDR_SERIAL_BAUD=115200",
+      "-D SDR_RAWBURST_ENABLE_RAW32=1",
+      "-D SDR_RAWBURST_ENABLE_RAW32_PREFILL_SELECTOR=1",
+      "-D SDR_RAWBURST_ENABLE_RAW32_PREPARE_GO=1",
+      "-D SDR_RAWBURST_BANK_LAYOUT_CANDIDATE=1",
+      "-D SDR_RAWBURST_BANK32_LAYOUT_CANDIDATE=1",
+      "-D SDR_RAWBURST_ENABLE_RAW32_BANK=1",
+      "-D SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC=1",
+      "-D SDR_RAWBURST_ENABLE_RAW32_LONGCODE=1",
+      "-D SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS=1",
+      "-D SDR_RAWBURST_BANK_PERIOD_US=100000",
+      "-D PIO_FRAMEWORK_ARDUINO_LWIP2_LOW_MEMORY"
+    ],
+    "cpu_hz": "80000000L",
+    "environment": "rawburst019bankruntime080raw32_bank32_gain",
+    "first_row_us": 1000,
+    "flash_hz": "40000000L",
+    "flash_mode": "dout",
+    "framework_package": "framework-arduinoespressif8266 @ 3.30102.0",
+    "gain_indices": [
+      0,
+      1,
+      2
+    ],
+    "gain_profile_change": "INIT only; third positional field explicit; retained after successful readback until reset",
+    "gain_profiles_pbus_bank3_address_1_2": {
+      "0": [
+        0,
+        6
+      ],
+      "1": [
+        0,
+        14
+      ],
+      "2": [
+        0,
+        22
+      ]
+    },
+    "gain_state_bss_bytes": 20,
+    "metadata_bytes": 640,
+    "platform": "espressif8266@4.2.1",
+    "receiver_lease_ms": 8000,
+    "reported_version": "BANK32-GAIN-0.1.0",
+    "row_period_us": 100000,
+    "row_schedule_span_us": 3100000,
+    "samples_per_row": 64,
+    "serial_baud": "115200",
+    "serial_format": "8N1",
+    "source_off_physical_qualification": "NOT-RUN",
+    "startup_radio_state": "OFF; source inspection only",
+    "transmit_path": "NOT-PRESENT"
+  },
+  "source_file": "specimens/rawburst019longcodebankruntime/src/main.cpp",
+  "source_sha256": "A6527D7BAD47793AB4AFC5CB08F0DBAFE8A11E7930F6DA3675786BB9DDBB31B2",
+  "source_sha256_normalized_lf": "A6527D7BAD47793AB4AFC5CB08F0DBAFE8A11E7930F6DA3675786BB9DDBB31B2",
+  "specimen": "rawburst-bank32-gain-0.1.0",
+  "target_elf_file": "specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_gain/firmware.elf",
+  "target_elf_sha256": "F9E51028093B58B505F817128BC4F97E0F4751EF195E387AD1A062299019A028",
+  "target_execution": "NOT-RUN"
+}

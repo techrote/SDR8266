@@ -119,6 +119,10 @@ dist/rawburst-bank32-0.1.1/*
 dist/rawburst-bank32-0.1.2/*
 !dist/rawburst-bank32-0.1.2/SHA256SUMS.txt
 !dist/rawburst-bank32-0.1.2/sdr8266-rawburst-bank32-0.1.2.bin
+!dist/rawburst-bank32-gain-0.1.0/
+dist/rawburst-bank32-gain-0.1.0/*
+!dist/rawburst-bank32-gain-0.1.0/SHA256SUMS.txt
+!dist/rawburst-bank32-gain-0.1.0/sdr8266-rawburst-bank32-gain-0.1.0.bin
 !dist/tx-burst-timing-0.1.23/
 dist/tx-burst-timing-0.1.23/*
 !dist/tx-burst-timing-0.1.23/SHA256SUMS.txt

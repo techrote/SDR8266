@@ -42,6 +42,9 @@
 #ifndef SDR_RAWBURST_ENABLE_RAW32_LONGCODE
 #define SDR_RAWBURST_ENABLE_RAW32_LONGCODE 0
 #endif
+#ifndef SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+#define SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS 0
+#endif
 #ifndef SDR_RAWBURST_BANK_PERIOD_US
 #define SDR_RAWBURST_BANK_PERIOD_US 2200u
 #endif
@@ -68,7 +71,9 @@
 
 #if SDR_RAWBURST_ENABLE_RAW32_BANK
 #undef SDR_RAWBURST_REPORTED_VERSION
-#if SDR_RAWBURST_ENABLE_RAW32_LONGCODE
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+#define SDR_RAWBURST_REPORTED_VERSION "BANK32-GAIN-0.1.0"
+#elif SDR_RAWBURST_ENABLE_RAW32_LONGCODE
 #define SDR_RAWBURST_REPORTED_VERSION "BANK32-0.1.2"
 #elif SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC
 #define SDR_RAWBURST_REPORTED_VERSION "BANK32-0.1.1"
@@ -80,6 +85,23 @@
 #if SDR_RAWBURST_ENABLE_RAW32_LONGCODE && \
     (!SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC || SDR_RAWBURST_BANK_PERIOD_US != 100000u)
 #error "long-code BANK32 profile requires binary timing metadata and 100 ms row spacing"
+#endif
+
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS && \
+    (!SDR_RAWBURST_ENABLE_RAW32_BANK || !SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC || \
+     !SDR_RAWBURST_ENABLE_RAW32_LONGCODE || SDR_RAWBURST_BANK_PERIOD_US != 100000u)
+#error "gain-step candidate requires the 100 ms BANK32 long-code runtime"
+#endif
+
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+struct GainProfileReadback {
+  uint32_t pbusBank2Address1;
+  uint32_t pbusBank3Address1;
+  uint32_t pbusBank3Address2;
+  uint32_t layout;
+  uint8_t selectedIndex;
+  bool verified;
+};
 #endif
 
 #if SDR_RAWBURST_ENABLE_RAW32_TIME_SYNC && !SDR_RAWBURST_ENABLE_RAW32_BANK
@@ -192,6 +214,10 @@ BankCandidateMetadata
     sdr8266_zz_bank_candidate_metadata[kBankCandidateRecords] = {};
 static_assert(sizeof(sdr8266_raw_saved_words) == kMaxSamples * sizeof(uint32_t),
               "bank candidate must reuse the existing saved-word allocation");
+#endif
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+__attribute__((used, aligned(4)))
+GainProfileReadback sdr8266_gain_profile_readback = {};
 #endif
 }
 
@@ -357,7 +383,15 @@ bool radioOff() {
          (readReg(kPbusCommand) & 1u) == 0;
 }
 
-bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
+bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+                        , uint8_t gainIndex
+#endif
+) {
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+  if (gainIndex > 2u) return false;
+  sdr8266_gain_profile_readback.verified = false;
+#endif
   if (channel < 1u || channel > 13u ||
       pllOffsetUnits < -kMaxRxPllOffsetUnits ||
       pllOffsetUnits > kMaxRxPllOffsetUnits || !memoryMapSafe()) return false;
@@ -394,11 +428,36 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
   // Configure the private receive estimator path and fixed minimum-gain profile.
   ram_pbus_debugmode();
   rom_pbus_force_test(2u, 1u, 0x1c6u);
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+  const uint32_t gainPbusBank3Address1 = 0u;
+  const uint32_t gainPbusBank3Address2 =
+      6u + 8u * static_cast<uint32_t>(gainIndex);
+  rom_pbus_force_test(3u, 1u, gainPbusBank3Address1);
+  rom_pbus_force_test(3u, 2u, gainPbusBank3Address2);
+#else
   rom_pbus_force_test(3u, 1u, 0u);
   rom_pbus_force_test(3u, 2u, 6u);
+#endif
   writeReg(kLayout, kExpectedLayout);
   writeReg(kControl, readReg(kControl) & ~kArm);
   delay(2);
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+  const uint32_t pbusBank2Address1 = rom_pbus_rd(2u, 1u);
+  const uint32_t pbusBank3Address1 = rom_pbus_rd(3u, 1u);
+  const uint32_t pbusBank3Address2 = rom_pbus_rd(3u, 2u);
+  const uint32_t layoutReadback = readReg(kLayout);
+  sdr8266_gain_profile_readback.pbusBank2Address1 = pbusBank2Address1;
+  sdr8266_gain_profile_readback.pbusBank3Address1 = pbusBank3Address1;
+  sdr8266_gain_profile_readback.pbusBank3Address2 = pbusBank3Address2;
+  sdr8266_gain_profile_readback.layout = layoutReadback;
+  const bool initialized =
+      (readReg(kPbusCommand) & 1u) != 0u &&
+      pbusBank2Address1 == 0x1c6u &&
+      pbusBank3Address1 == gainPbusBank3Address1 &&
+      pbusBank3Address2 == gainPbusBank3Address2 &&
+      layoutReadback == kExpectedLayout &&
+      (readReg(kControl) & kArm) == 0u;
+#else
   const bool initialized =
       (readReg(kPbusCommand) & 1u) != 0u &&
       rom_pbus_rd(2u, 1u) == 0x1c6u &&
@@ -406,10 +465,15 @@ bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
       rom_pbus_rd(3u, 2u) == 6u &&
       readReg(kLayout) == kExpectedLayout &&
       (readReg(kControl) & kArm) == 0u;
+#endif
   if (!initialized) {
     radioOff();
     return false;
   }
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+  sdr8266_gain_profile_readback.selectedIndex = gainIndex;
+  sdr8266_gain_profile_readback.verified = true;
+#endif
   if (pllOffsetUnits != 0) {
 #if SDR_REPORT_PHY_XTAL_SELECTOR
     set_rf_freq_offset(rxPllXtalSelector,
@@ -723,6 +787,12 @@ void reportIdentity() {
       "\"flash_bytes\":%u,\"radio\":\"%s\",\"channel\":%u,"
       "\"rx_pll_offset_units\":%ld,\"rx_pll_offset_unit_hz_nominal\":976.5625,"
       "\"rx_pll_offset_readback_available\":false,"
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+      "\"raw32_gain_steps\":true,\"gain_profile_index\":%u,"
+      "\"gain_profile_readback_verified\":%s,"
+      "\"gain_pbus_b2_a1\":%lu,\"gain_pbus_b3_a1\":%lu,"
+      "\"gain_pbus_b3_a2\":%lu,\"gain_layout\":%lu,"
+#endif
 #if SDR_REPORT_PHY_XTAL_SELECTOR
       "\"phy_xtal_selector\":%d,\"phy_xtal_selector_known\":%s,"
 #endif
@@ -756,6 +826,14 @@ void reportIdentity() {
       static_cast<unsigned>(SDR_SERIAL_BAUD), ESP.getFlashChipSize(),
       rxReady ? "rx-idle" : "off",
       rxChannel, static_cast<long>(rxPllOffsetUnits),
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+      static_cast<unsigned>(sdr8266_gain_profile_readback.selectedIndex),
+      sdr8266_gain_profile_readback.verified ? "true" : "false",
+      static_cast<unsigned long>(sdr8266_gain_profile_readback.pbusBank2Address1),
+      static_cast<unsigned long>(sdr8266_gain_profile_readback.pbusBank3Address1),
+      static_cast<unsigned long>(sdr8266_gain_profile_readback.pbusBank3Address2),
+      static_cast<unsigned long>(sdr8266_gain_profile_readback.layout),
+#endif
 #if SDR_REPORT_PHY_XTAL_SELECTOR
       rxPllXtalSelectorKnown ? static_cast<int>(rxPllXtalSelector) : -1,
       rxPllXtalSelectorKnown ? "true" : "false",
@@ -788,6 +866,15 @@ bool parseUnsigned(const char *s, uint32_t &value) {
   value = parsed;
   return true;
 }
+
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+bool parseGainIndex(const char *s, uint8_t &gainIndex) {
+  uint32_t parsed = 0;
+  if (!parseUnsigned(s, parsed) || parsed > 2u) return false;
+  gainIndex = static_cast<uint8_t>(parsed);
+  return true;
+}
+#endif
 
 bool parseRaw32Prefill(const char *s, uint16_t &value) {
   if (strcmp(s, "5AA") == 0) {
@@ -1532,6 +1619,22 @@ void handleCommand(char *line) {
   }
   if (strcmp(line, "INIT") == 0 && space) {
     char *offsetText = strchr(space, ' ');
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+    char *gainText = nullptr;
+    if (offsetText) {
+      *offsetText++ = '\0';
+      gainText = strchr(offsetText, ' ');
+      if (gainText) {
+        *gainText++ = '\0';
+        if (strchr(gainText, ' ')) {
+          const bool off = radioOff();
+          Serial.printf("ERR INIT syntax: channel [offset [-12..12] [gain 0..2]] radio_off=%u\n",
+                        off ? 1u : 0u);
+          return;
+        }
+      }
+    }
+#else
     if (offsetText) {
       *offsetText++ = '\0';
       if (strchr(offsetText, ' ')) {
@@ -1539,8 +1642,42 @@ void handleCommand(char *line) {
         return;
       }
     }
+#endif
     uint32_t channel = 0;
     int32_t pllOffsetUnits = 0;
+#if SDR_RAWBURST_ENABLE_RAW32_GAIN_STEPS
+    uint8_t gainIndex = sdr8266_gain_profile_readback.selectedIndex;
+    const bool gainSyntaxOk = !gainText || parseGainIndex(gainText, gainIndex);
+    const bool initSyntaxOk =
+        parseUnsigned(space, channel) && channel >= 1u && channel <= 13u &&
+        (!offsetText || parsePllOffset(offsetText, pllOffsetUnits)) && gainSyntaxOk;
+    if (!initSyntaxOk) {
+      const bool off = radioOff();
+      Serial.printf("ERR INIT channel 1..13 offset -12..12 gain 0..2 radio_off=%u\n",
+                    off ? 1u : 0u);
+      return;
+    }
+    // A third positional field explicitly selects the profile. Later INITs
+    // without that field reuse the last successfully readback-verified index;
+    // zero is the boot default. Profile changes happen only inside INIT.
+    const bool ok = initializeReceiver(static_cast<uint8_t>(channel),
+                                       pllOffsetUnits, gainIndex);
+    if (!ok) radioOff();
+    Serial.printf("INIT %s channel=%u lease_ms=%lu gain_profile_index=%u "
+                  "gain_profile_readback_verified=%s gain_pbus_b2_a1=%lu "
+                  "gain_pbus_b3_a1=%lu gain_pbus_b3_a2=%lu gain_layout=%lu "
+                  "rx_pll_offset_units=%ld "
+                  "pll_offset_readback=false\n",
+                  ok ? "ok" : "failed", wifi_get_channel(),
+                  static_cast<unsigned long>(kRxLeaseMs),
+                  static_cast<unsigned>(gainIndex),
+                  sdr8266_gain_profile_readback.verified ? "true" : "false",
+                  static_cast<unsigned long>(sdr8266_gain_profile_readback.pbusBank2Address1),
+                  static_cast<unsigned long>(sdr8266_gain_profile_readback.pbusBank3Address1),
+                  static_cast<unsigned long>(sdr8266_gain_profile_readback.pbusBank3Address2),
+                  static_cast<unsigned long>(sdr8266_gain_profile_readback.layout),
+                  static_cast<long>(ok ? rxPllOffsetUnits : 0));
+#else
     if (!parseUnsigned(space, channel) || channel < 1u || channel > 13u ||
         (offsetText && !parsePllOffset(offsetText, pllOffsetUnits))) {
       Serial.print("ERR INIT channel 1..13 offset -12..12\n");
@@ -1563,6 +1700,7 @@ void handleCommand(char *line) {
                   ok && rxPllOffsetUnits != 0 ? "true" : "false"
 #endif
                   );
+#endif
     return;
   }
 #if SDR_RAWBURST_ENABLE_RAW32_BANK

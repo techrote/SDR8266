@@ -1,0 +1,117 @@
+{
+  "base_rawburst_map_result": "PASS",
+  "baseline_elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_longcode/firmware.elf",
+  "baseline_elf_sha256": "2E1354BAF6676CA7C0301042464D0948BFD2AD654CF4D599DB69C8D42B8834F3",
+  "claim_class": "TARGET-LAYOUT",
+  "created_utc": "2026-12-02T12:50:53.838930+00:00",
+  "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_gain/firmware.elf",
+  "elf_sha256": "F9E51028093B58B505F817128BC4F97E0F4751EF195E387AD1A062299019A028",
+  "geometry_validation": {
+    "addresses": {
+      "_bss_end": "0x3FFF4088",
+      "_bss_start": "0x3FFEB8F0",
+      "_data_start": "0x3FFE8000",
+      "_heap_start": "0x3FFF4088",
+      "capture_start": "0x3FFE8000",
+      "guard_end_exclusive": "0x3FFEA040",
+      "guard_start": "0x3FFEA000",
+      "metadata_end_exclusive": "0x3FFF1744",
+      "metadata_start": "0x3FFF14C4",
+      "saved_end_exclusive": "0x3FFF3744",
+      "saved_start": "0x3FFF1744"
+    },
+    "baseline_sections": {
+      ".bss": {
+        "address": 1073657728,
+        "bytes": 34696
+      },
+      ".data": {
+        "address": 1073643520,
+        "bytes": 9736
+      },
+      ".noinit": {
+        "address": 1073653256,
+        "bytes": 56
+      },
+      ".rodata": {
+        "address": 1073653312,
+        "bytes": 4412
+      }
+    },
+    "bss_growth_allowed_section_bytes": [
+      16,
+      20
+    ],
+    "bss_growth_bytes": 16,
+    "bss_growth_expected_symbol_bytes": 20,
+    "bss_symbol_delta_validation": {
+      "added_symbols": [
+        {
+          "bytes": 20,
+          "count": 1,
+          "name": "sdr8266_gain_profile_readback",
+          "type": "B"
+        }
+      ],
+      "baseline_bss_symbol_count": 250,
+      "expected_only_additions": [
+        {
+          "bytes": 20,
+          "count": 1,
+          "name": "sdr8266_gain_profile_readback",
+          "type": "B"
+        }
+      ],
+      "metadata_symbol_already_present_in_baseline": "sdr8266_zz_bank_candidate_metadata",
+      "metadata_symbol_matches_baseline_and_target": true,
+      "method": "nm_allocated_bss_symbol_delta",
+      "removed_symbols": [],
+      "result": "PASS",
+      "target_bss_symbol_count": 251
+    },
+    "checks": {
+      "bss_growth_matches_gain_state_with_alignment": true,
+      "bss_section_matches_symbols": true,
+      "bss_symbol_delta_is_exact": true,
+      "capture_and_guard_exact": true,
+      "capture_data_start": true,
+      "heap_at_bss_end": true,
+      "initialized_data_unchanged": true,
+      "metadata_exact": true,
+      "metadata_inside_bss": true,
+      "saved_inside_bss": true,
+      "saved_metadata_disjoint": true,
+      "saved_words_exact": true
+    },
+    "issues": [],
+    "metadata_bytes": 640,
+    "read_only_data_growth_bytes": 368,
+    "result": "PASS",
+    "sections": {
+      ".bss": {
+        "address": 1073658096,
+        "bytes": 34712
+      },
+      ".data": {
+        "address": 1073643520,
+        "bytes": 9736
+      },
+      ".noinit": {
+        "address": 1073653256,
+        "bytes": 56
+      },
+      ".rodata": {
+        "address": 1073653312,
+        "bytes": 4780
+      }
+    }
+  },
+  "issues": [],
+  "mission": "SDR8266-RX-001",
+  "physical_execution": "NOT-RUN",
+  "result": "PASS",
+  "runtime_heap_measurement": "NOT-RUN; target INFO heap_free is required",
+  "schema": "sdr8266-rawburst-bank-runtime-map/1",
+  "scope": "Static ELF geometry and section-size comparison against the same-source, gain-candidate-disabled BANK32-0.1.2 target. Exact BSS additions are limited to the 20-byte gain readback receipt; the 640-byte bank metadata already exists in both images.",
+  "target_execution": "NOT-RUN"
+}
