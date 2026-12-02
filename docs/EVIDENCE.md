@@ -2644,7 +2644,11 @@ all-device-off gate is not a pass. The separate
 [22:02:04 recovery preflight](../evidence/physical/esp8266-ceiling-line-20261202/preflight-recovery-20261202T2202Z/collection.json)
 then verified A/B/C identity, centering and radio-off state, with no source
 event. The issue is a host-profile compatibility error; it does not establish
-an RF or receiver failure. The narrowly scoped legacy-baud fix has four new
-regression tests and is undergoing a clean-source receipt rebuild and new
-exact-head qualification. No second source attempt is eligible until those
-gates pass.
+an RF or receiver failure. The narrowly scoped legacy-baud fix and four new
+regression tests are in local commit `1ac1641`. Its clean-source
+[build receipt](../specimens/rawburst019snapshot/qualification-build-receipt.json)
+records 37 focused tests and a passing map, SHA-256
+`282718E3B9F47EF259992541330F0DF7F55E68DC3BEE0C512C1C1CD992387795`. The
+smoke runner has been repinned and passes its artifact gate; that pin batch is
+not yet committed or qualified. No second source attempt is eligible until
+the pin commit passes exact-head hosted checks and a fresh status/off preflight.

@@ -45,11 +45,15 @@ install, capture or TX because the host runner incorrectly required an INFO
 therefore failed closed; a dedicated recovery preflight immediately afterward
 passed identity and radio-off checks for A/B/C. The runner now admits this
 missing field only for A/0.1.3 queried at the known 115200 baud, with four
-regression tests. That host/test fix needs a fresh clean-source build receipt,
-repinned smoke runner and new exact-head CI before another attempt. The
-completed 1,545-test local suite predates this four-test regression batch;
-focused runner tests pass. This diagnostic is a tooling qualification step,
-not a replacement for the higher-value A/C crossover.
+regression tests. Commit `1ac1641` records the fix, failure receipt and recovery
+preflight. A new clean-source build receipt for that commit includes 37
+focused tests and a passing map; its SHA-256 is
+`282718E3B9F47EF259992541330F0DF7F55E68DC3BEE0C512C1C1CD992387795`. The
+repinned runner passes its local artifact gate. This receipt/pin batch still
+needs commit, push and new exact-head CI before another attempt. The completed
+1,545-test local suite predates this four-test regression batch; the 37-test
+focused snapshot/build suite passes after it. This diagnostic is a tooling
+qualification step, not a replacement for the higher-value A/C crossover.
 
 The Workbench now exposes exact validated RAW32 transport words in a separate,
 modeless, paged window. It rechecks payload and receipt SHA-256 values before

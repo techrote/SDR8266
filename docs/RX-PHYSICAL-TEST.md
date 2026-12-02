@@ -1869,8 +1869,10 @@ obtained.
 
 The local correction accepts an unreported baud only for Board A's known
 0.1.3 profile when the host selects 115200 baud; reported mismatches and other
-firmware profiles still fail closed. Four regression tests pass with the
-snapshot runner's 14-test module. Rebuild the clean-source receipt, refresh the
-runner's pinned receipt hash, then rerun exact-head hosted checks and a fresh
-status/off preflight before the one actual bounded-source smoke. Do not retry
-after a source-start attempt.
+firmware profiles still fail closed. Commit `1ac1641` contains four regression
+tests. The new clean-source build receipt records 37 focused tests, a passing
+map and SHA-256
+`282718E3B9F47EF259992541330F0DF7F55E68DC3BEE0C512C1C1CD992387795`; the
+runner is repinned locally and passes its artifact gate. Commit the receipt and
+pin, run exact-head hosted checks and a fresh status/off preflight before the
+one actual bounded-source smoke. Do not retry after a source-start attempt.

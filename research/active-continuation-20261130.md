@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 22:06 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 22:10 UTC
 
-## Current checkpoint — 2026-12-02 22:06 UTC
+## Current checkpoint — 2026-12-02 22:10 UTC
 
 ### Objective and active batch
 
@@ -23,16 +23,21 @@ then positively reidentified A/B/C and passed centered/radio-off checks on
 all three. No source-start command was issued; preserve both receipts and do
 not treat the failed runner's all-off gate as a pass.
 
-Local code now accepts a missing reported baud only for Board A RAWBURST 0.1.3
+Local code accepts a missing reported baud only for Board A RAWBURST 0.1.3
 when the host selected its known 115200-baud profile. A present wrong baud or
-missing baud on another profile still fails closed. Four regression tests cover
-baseline identity, safe-off, wrong and absent baud cases; 14 snapshot-runner
-tests pass, as do `py_compile` and `git diff --check`. This code/test fix is
-uncommitted. The build receipt covers the runner tests, so after committing the
-fix, rebuild the clean-source receipt, repin the runner, run focused tests and
-artifact validation, push, and wait for all exact-head workflows. Then collect
-a fresh status/off preflight and make one actual bounded 30 ms source event
-with one opaque 1,024-word Board A capture. Do not retry after a source start.
+missing baud on another profile still fails closed. The fix and four regressions
+are committed locally in `1ac1641`; 37 focused snapshot/build tests pass. The
+new clean-source build receipt records that commit with 37 tests and a passing
+map. Its SHA-256 is
+`282718E3B9F47EF259992541330F0DF7F55E68DC3BEE0C512C1C1CD992387795`, and the
+builder SHA-256 remains
+`5230C74F926A99026544493C05F1819790B5871F8A255A57E5A57EFACAF4B66A`. The
+smoke runner is repinned locally; its artifact gate, CLI help, Python
+compilation and `git diff --check` pass. The receipt/runner pin batch is not
+yet committed or pushed. Commit it, push both changes, and wait for every
+exact-head workflow. Then collect a fresh status/off preflight and make one
+actual bounded 30 ms source event with one opaque 1,024-word Board A capture.
+Do not retry after a source-start attempt.
 
 The isolated snapshot image remains 288,288 bytes, SHA-256
 `C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`; its
