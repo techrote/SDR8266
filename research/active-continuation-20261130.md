@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 13:58 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 14:20 UTC
 
 ## ACTIVE — isolated BANK32 gain-step experiment — target build PASS / physical NOT-RUN
 
@@ -55,6 +55,10 @@ push/PR workflow runs (16 jobs) also pass on `d67f3dc`: [push broad](https://git
 
 The documentation/evidence follow-up [51c83f9](https://github.com/techrote/SDR8266/commit/51c83f9c7661954659a7649bd6e7e1d49e9393e8) passes all seven triggered workflows (14 jobs), including the [PR broad qualification](https://github.com/techrote/SDR8266/actions/runs/46895137044). Mission issue [#1](https://github.com/techrote/SDR8266/issues/1#issuecomment-7347649902) and Draft/HOLD PR [#16](https://github.com/techrote/SDR8266/pull/16#issuecomment-7347659048) have been updated. PR #16 remains open, Draft/HOLD, and unmerged.
 
+Commit [69302a8](https://github.com/techrote/SDR8266/commit/69302a80e0fa932f58813d15b26d5908b48fba1c) records the corrected continuation actions and passes all seven triggered workflows (14 jobs). Commit [d0cd338](https://github.com/techrote/SDR8266/commit/d0cd338a0409392668ee1d443d59a8c4452e6e65) upgrades the gain-step preregistration to schema /2: measured layout is now a structured `--layout-json` input, stored in the immutable plan and validated independently by the runner and campaign verifier. All eight exact-head push/PR workflows (16 jobs) pass on d0cd338: [push broad](https://github.com/techrote/SDR8266/actions/runs/46899358380), [PR broad](https://github.com/techrote/SDR8266/actions/runs/46899377666), [push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46899358002), [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46899377869), [push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46899357988), [PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46899377899), [push long-code bank](https://github.com/techrote/SDR8266/actions/runs/46899357992), and [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46899377957).
+
+Commit `f3482aa` adds a fixture-backed register/stack argument-flow audit against the pinned ESP8266 `libphy.a`. The static call path resolves to 20 conditional `ram_rfcal_rxiq` calls and up to 40 slot-18 callback calls if its runtime entry gate passes; the previous eight-call estimate is superseded. Runtime values, dynamic gates, and ordinary startup reachability remain INCONCLUSIVE. The callback must not be invoked from application firmware, and this does not establish that it supplies RAWBURST samples. See [the updated audit note](ram-rxiq-get-mis-audit.md) and [machine receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json). The local full suite passes 1,408 tests, including 50 gain-step and 9 ABI-audit tests. The exact-head hosted workflow set for this continuation record is a required preflight gate.
+
 **Hardware:** the 12:39:37 UTC status/off preflight
 [`collection.json`](../evidence/physical/raw32-gain-step-20261202/preflight-reconnect-20261202T123927Z/collection.json)
 reidentified A/COM21 as RAWBURST 0.1.3, B/COM24 as stopped TX 0.1.18, and
@@ -65,14 +69,19 @@ COM28 was unmatched/unopened.
 COM16/COM27 and all other S3 endpoints remain outside scope and unopened. The
 Pico/ESP8285 is unused and its USB cable is available.
 
-**Next executable actions:** record the measured Board B-to-A distance,
-bearing, height, orientation, and cable routing before freezing the plan.
-Then collect a new identity-bound A/B/C radio-off preflight within 30 minutes
-of plan freeze, preregister once into an empty directory, and run once with the
-explicit operator token. The one-shot runner first flashes Board A, checks all
-three gain-profile readbacks with Board B source-off, then performs the 36
-captures; it restores exact A/B application images and verifies all A/B/C
-radio-off even on failure. Board C remains untouched.
+**Next executable actions:** wait for the measured fixed-layout record from the
+operator. It must identify Board B and Board A antenna reference points,
+distance and measurement method, bearing convention, shared height datum,
+both board orientations, both cable routes, nearby conductors (or explicit
+none-observed), and placement/fixation procedure. Save it as the schema
+`sdr8266-raw32-fixed-layout/1` JSON input; do not infer values from the earlier
+pilot. Then collect a new identity-bound A/B/C radio-off preflight after exact-
+head CI and within 30 minutes of plan freeze, preregister in an empty directory
+with `--layout-json`, and run once with the explicit operator token. The
+one-shot runner first flashes Board A, checks all three gain-profile readbacks
+with Board B source-off, then performs the 36 captures; it restores exact A/B
+application images and verifies all A/B/C radio-off even on failure. Board C
+remains untouched.
 
 Earlier dated sections below are retained as detailed history; the prior A/C
 position crossover candidate is not the active next experiment.
