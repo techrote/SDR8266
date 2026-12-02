@@ -121,6 +121,14 @@ def _verify_artifact_entry(entry: Any, label: str) -> None:
             raise ValueError("frozen gain-step map receipt is missing or changed")
 
 
+def _validate_plan_layout(plan: dict[str, Any]) -> dict[str, Any]:
+    """Recheck the immutable measured geometry before any device operation."""
+    try:
+        return prereg.validate_fixed_layout_record(plan.get("fixed_layout"))
+    except ValueError as exc:
+        raise ValueError(f"frozen fixed-layout record is invalid: {exc}") from exc
+
+
 def _verify_plan(plan_path: Path, *, live: bool) -> tuple[dict[str, Any], str]:
     plan_path = _repo_path(plan_path, "gain-step preregistration")
     plan = _read_json(plan_path, "gain-step preregistration")
@@ -154,9 +162,7 @@ def _verify_plan(plan_path: Path, *, live: bool) -> tuple[dict[str, Any], str]:
     }
     if outputs != expected_outputs:
         raise ValueError("frozen output paths differ from the plan directory")
-    if (not isinstance(plan.get("fixed_layout_description"), str) or
-            len(plan["fixed_layout_description"].strip()) < 24):
-        raise ValueError("frozen fixed source/receiver layout description is missing")
+    _validate_plan_layout(plan)
     implementation = plan.get("implementation_file_sha256_normalized_lf")
     if not isinstance(implementation, dict) or set(implementation) != set(prereg.IMPLEMENTATION_FILES):
         raise ValueError("implementation source closure differs from the gain-step runner")
@@ -865,6 +871,7 @@ def restore_only(plan_path: Path, checkpoint_path: Path,
     plan_hash = _sha256(plan_path)
     if plan.get("schema") != PLAN_SCHEMA or plan.get("result") != "NOT-RUN":
         raise ValueError("restore-only requires the original immutable NOT-RUN plan")
+    _validate_plan_layout(plan)
     checkpoint = _read_json(checkpoint_path, "installation checkpoint")
     identities = plan.get("usb_identity_sha256_by_alias", {})
     if (checkpoint.get("schema") != INSTALL_SCHEMA or

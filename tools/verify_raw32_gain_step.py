@@ -428,6 +428,101 @@ def _verify_artifact(entry: dict[str, Any], label: str) -> None:
               "gain target map receipt does not qualify the exact image ELF")
 
 
+def _verify_fixed_layout_record(record: Any) -> None:
+    """Independently validate the hash-bound physical layout in the plan."""
+    required = {
+        "schema", "height_reference", "source", "receiver", "separation",
+        "bearing_zero_axis", "cable_routing", "nearby_conductors",
+        "placement_procedure", "fixation_method",
+    }
+    _need(isinstance(record, dict) and set(record) == required,
+          "fixed-layout record fields are missing or unknown")
+    _need(record.get("schema") == prereg.FIXED_LAYOUT_SCHEMA,
+          "fixed-layout record schema is unsupported")
+
+    def description(value: Any, label: str) -> None:
+        _need(isinstance(value, str) and len(value.strip()) >= 8,
+              f"fixed-layout {label} is missing or too short")
+        normalized = value.strip().casefold()
+        _need(not any(token in normalized for token in
+                      ("unknown", "tbd", "todo", "n/a", "not measured", "not recorded")),
+              f"fixed-layout {label} contains a placeholder")
+
+    def number(value: Any, label: str, minimum: float,
+               maximum: float | None = None) -> None:
+        try:
+            finite = math.isfinite(value)
+        except (OverflowError, TypeError):
+            finite = False
+        _need(not isinstance(value, bool) and isinstance(value, (int, float)) and finite and
+              value >= minimum and (maximum is None or value < maximum),
+              f"fixed-layout {label} is not a finite in-range JSON number")
+
+    description(record.get("height_reference"), "height_reference")
+    for field, alias in (("source", "B"), ("receiver", "A")):
+        board = record.get(field)
+        _need(isinstance(board, dict) and set(board) ==
+              {"board_alias", "reference_point", "height_m", "orientation"},
+              f"fixed-layout {field} fields are incomplete or unknown")
+        _need(board.get("board_alias") == alias,
+              f"fixed-layout {field} must identify Board {alias}")
+        description(board.get("reference_point"), f"{field}.reference_point")
+        number(board.get("height_m"), f"{field}.height_m", 0.0)
+        description(board.get("orientation"), f"{field}.orientation")
+
+    separation = record.get("separation")
+    _need(isinstance(separation, dict) and set(separation) == {
+        "distance_m", "measurement_method", "from_reference_point",
+        "to_reference_point", "bearing_degrees", "bearing_convention",
+    }, "fixed-layout separation fields are incomplete or unknown")
+    number(separation.get("distance_m"), "separation.distance_m", 0.0)
+    _need(separation.get("distance_m") > 0,
+          "fixed-layout separation distance must be greater than zero")
+    description(separation.get("measurement_method"), "separation.measurement_method")
+    _need(separation.get("from_reference_point") == record["source"]["reference_point"] and
+          separation.get("to_reference_point") == record["receiver"]["reference_point"],
+          "fixed-layout separation reference points do not match source and receiver")
+    number(separation.get("bearing_degrees"), "separation.bearing_degrees", 0.0, 360.0)
+    conventions = {
+        "clockwise_from_true_north_receiver_to_source",
+        "clockwise_from_magnetic_north_receiver_to_source",
+        "clockwise_from_local_axis_receiver_to_source",
+    }
+    bearing_convention = separation.get("bearing_convention")
+    _need(isinstance(bearing_convention, str) and bearing_convention in conventions,
+          "fixed-layout bearing convention is not explicit receiver-to-source clockwise bearing")
+    if bearing_convention.endswith("local_axis_receiver_to_source"):
+        description(record.get("bearing_zero_axis"), "bearing_zero_axis")
+    else:
+        _need(record.get("bearing_zero_axis") is None,
+              "fixed-layout bearing_zero_axis is only valid with the local-axis convention")
+
+    routing = record.get("cable_routing")
+    _need(isinstance(routing, dict) and set(routing) == {"source", "receiver"},
+          "fixed-layout cable routing must describe both boards")
+    description(routing.get("source"), "cable_routing.source")
+    description(routing.get("receiver"), "cable_routing.receiver")
+    conductors = record.get("nearby_conductors")
+    _need(isinstance(conductors, dict) and set(conductors) == {"none_observed", "items"} and
+          isinstance(conductors.get("none_observed"), bool) and
+          isinstance(conductors.get("items"), list),
+          "fixed-layout nearby-conductor inventory is malformed")
+    items = conductors["items"]
+    if conductors["none_observed"]:
+        _need(not items, "fixed-layout none_observed inventory must have no items")
+    else:
+        _need(bool(items), "fixed-layout inventory must list observed conductors or explicitly state none_observed")
+        for index, item in enumerate(items):
+            _need(isinstance(item, dict) and set(item) ==
+                  {"description", "location_relative_to_layout"},
+                  f"fixed-layout conductor item {index} fields are incomplete or unknown")
+            description(item.get("description"), f"nearby_conductors.items[{index}].description")
+            description(item.get("location_relative_to_layout"),
+                        f"nearby_conductors.items[{index}].location_relative_to_layout")
+    description(record.get("placement_procedure"), "placement_procedure")
+    description(record.get("fixation_method"), "fixation_method")
+
+
 def _validate_plan(plan_path: Path, plan: dict[str, Any]) -> str:
     _need(plan.get("schema") == prereg.PLAN_SCHEMA and plan.get("result") == "NOT-RUN",
           "plan must be an immutable NOT-RUN gain-step preregistration")
@@ -460,9 +555,7 @@ def _validate_plan(plan_path: Path, plan: dict[str, Any]) -> str:
     _need(artifacts["source_target"].get("image_sha256") ==
           source_method._LONG_CODE_TX_PROFILE_021["image_sha256"],
           "source image is not the frozen TX 0.1.21 long-code build")
-    _need(plan.get("fixed_layout_description") and
-          len(plan["fixed_layout_description"].strip()) >= 24,
-          "physical source/receiver layout description is absent")
+    _verify_fixed_layout_record(plan.get("fixed_layout"))
     _need(plan.get("scope", {}).get("receiver_alias") == "A" and
           plan.get("scope", {}).get("source_alias") == "B" and
           plan.get("scope", {}).get("untouched_alias") == "C" and

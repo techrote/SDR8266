@@ -123,6 +123,53 @@ clipping/saturation, calibrated gain, RF level, sensitivity, or RF sample
 rate. Host command timing and request-to-DONE cadence are not a shared RF
 sample clock.
 
+## Fixed-layout record
+
+The preregistration accepts a structured JSON record through `--layout-json`;
+the old free-text `--layout-description` option is not accepted. The record is
+copied into the immutable plan as `fixed_layout`, and both the live runner and
+the independent campaign verifier validate its schema and measurements.
+
+The record must contain:
+
+- `schema`: `sdr8266-raw32-fixed-layout/1`.
+- `height_reference`: the shared vertical datum for both board heights.
+- `source` and `receiver`: fixed aliases B and A, respectively; each gives the
+  measured antenna reference point, height in metres, and orientation.
+- `separation`: a positive measured distance in metres, measurement method,
+  exact `from_reference_point` and `to_reference_point` strings matching the
+  source and receiver records, and bearing degrees in `[0, 360)`.
+- `bearing_convention`: one of `clockwise_from_true_north_receiver_to_source`,
+  `clockwise_from_magnetic_north_receiver_to_source`, or
+  `clockwise_from_local_axis_receiver_to_source`. The last option requires a
+  top-level `bearing_zero_axis` description; the field must be JSON `null` for
+  either north-based convention. All bearings run clockwise from the stated
+  zero toward Board B, measured from Board A.
+- `cable_routing`: separate descriptions for the source and receiver cables.
+- `nearby_conductors`: an explicit inventory. Use `{"none_observed": true,
+  "items": []}` only when no nearby conductive objects were observed. If any
+  were observed, use `none_observed: false` and provide one or more objects with
+  a description and location relative to the layout.
+- `placement_procedure` and `fixation_method`: how the reference points are
+  placed at the measured geometry and what keeps the boards from moving.
+
+All descriptive fields must be concrete, at least eight characters long, and
+must not contain `unknown`, `TBD`, `TODO`, `N/A`, `not measured`, or
+`not recorded`. Measurements must be finite JSON numbers rather than strings;
+heights may be zero or greater. The record is rejected if fields are omitted,
+extra, internally inconsistent, or use a placeholder. These checks make the
+plan reproducible; they do not certify measurement accuracy or environmental
+RF isolation.
+
+The CLI form is:
+
+```powershell
+python tools/preregister_raw32_gain_step.py `
+  --output <empty-run-directory>/preregistration.json `
+  --preflight <fresh-preflight>/collection.json `
+  --layout-json <measured-fixed-layout.json>
+```
+
 ## Execution preconditions and artifacts
 
 The 2026-12-02 12:39:37 UTC status-only
@@ -132,12 +179,13 @@ to RAWBURST 0.1.5, all centered/radio-off. It is retained as a reconnect
 snapshot and is not fresh enough for a later plan. Refresh after exact-head CI
 and within 30 minutes of freezing.
 
-Before that preflight, record the fixed source-to-receiver distance, bearing,
-height, antenna/module orientation, USB/power cable routing, nearby conductive
-objects, and the exact placement procedure. Preserve these measurements with
-the frozen plan so this receiver-only comparison can be reproduced. If the
-physical layout cannot be established, continue software and saved-data work
-without claiming a completed physical batch.
+Before that preflight, measure and complete the fixed-layout JSON record above.
+Use actual source/receiver reference points and a single height datum, record
+the chosen bearing convention, describe both cable paths and nearby conductors,
+and state the placement and fixation procedure. Preserve the record in the
+frozen plan so this receiver-only comparison can be reproduced. If the physical
+layout cannot be established, continue software and saved-data work without
+claiming a completed physical batch.
 
 The preregistration, one-shot runner, raw payload capture bridge, analyzer, and
 verifier are linked from the

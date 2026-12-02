@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import random
 import secrets
@@ -20,8 +21,9 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from preregister_raw32_q_transfer import _validate_preflight  # noqa: E402
 
-PLAN_SCHEMA = "sdr8266-raw32-gain-step-preregistration/1"
+PLAN_SCHEMA = "sdr8266-raw32-gain-step-preregistration/2"
 RUN_SCHEMA = "sdr8266-raw32-gain-step-run/1"
+FIXED_LAYOUT_SCHEMA = "sdr8266-raw32-fixed-layout/1"
 MISSION = "SDR8266-RX-RAW32-GAIN-STEP-001"
 GAINS = (0, 1, 2)
 CONDITIONS = ("source-off", "arm-only", "bounded-active")
@@ -95,6 +97,117 @@ def _read_json(path: Path, label: str) -> dict[str, Any]:
         raise ValueError(f"cannot read {label}: {path}") from exc
     if not isinstance(value, dict):
         raise ValueError(f"{label} must be a JSON object")
+    return value
+
+
+def validate_fixed_layout_record(value: Any) -> dict[str, Any]:
+    """Validate the measured, structured source/receiver placement record.
+
+    The record is stored unchanged in the frozen plan. Numeric fields must be
+    JSON numbers (booleans and numeric strings are rejected), and descriptive
+    fields must contain concrete observations rather than placeholders.
+    """
+    if not isinstance(value, dict):
+        raise ValueError("fixed_layout must be a structured JSON object")
+    expected_top = {
+        "schema", "height_reference", "source", "receiver", "separation",
+        "bearing_zero_axis", "cable_routing", "nearby_conductors",
+        "placement_procedure", "fixation_method",
+    }
+    if set(value) != expected_top:
+        missing = sorted(expected_top - set(value))
+        extra = sorted(set(value) - expected_top)
+        raise ValueError(f"fixed_layout fields differ from schema; missing={missing}, extra={extra}")
+    if value.get("schema") != FIXED_LAYOUT_SCHEMA:
+        raise ValueError(f"fixed_layout schema must be {FIXED_LAYOUT_SCHEMA}")
+
+    def description(item: Any, label: str) -> None:
+        if not isinstance(item, str) or len(item.strip()) < 8:
+            raise ValueError(f"fixed_layout {label} must be a concrete description of at least 8 characters")
+        normalized = item.strip().casefold()
+        placeholders = ("unknown", "tbd", "todo", "n/a", "not measured", "not recorded")
+        if any(token in normalized for token in placeholders):
+            raise ValueError(f"fixed_layout {label} cannot contain an unknown or placeholder value")
+
+    def finite_number(item: Any, label: str, *, minimum: float,
+                      maximum: float | None = None) -> None:
+        try:
+            finite = math.isfinite(item)
+        except (OverflowError, TypeError):
+            finite = False
+        if (isinstance(item, bool) or not isinstance(item, (int, float)) or
+                not finite or item < minimum or
+                (maximum is not None and item >= maximum)):
+            bound = f"[{minimum}, {maximum})" if maximum is not None else f">= {minimum}"
+            raise ValueError(f"fixed_layout {label} must be a finite JSON number {bound}")
+
+    description(value.get("height_reference"), "height_reference")
+    for alias, field in (("B", "source"), ("A", "receiver")):
+        board = value.get(field)
+        if not isinstance(board, dict) or set(board) != {
+                "board_alias", "reference_point", "height_m", "orientation"}:
+            raise ValueError(f"fixed_layout {field} must contain alias, reference_point, height_m, and orientation")
+        if board.get("board_alias") != alias:
+            raise ValueError(f"fixed_layout {field}.board_alias must be {alias}")
+        description(board.get("reference_point"), f"{field}.reference_point")
+        finite_number(board.get("height_m"), f"{field}.height_m", minimum=0.0)
+        description(board.get("orientation"), f"{field}.orientation")
+
+    separation = value.get("separation")
+    if not isinstance(separation, dict) or set(separation) != {
+            "distance_m", "measurement_method", "from_reference_point",
+            "to_reference_point", "bearing_degrees", "bearing_convention"}:
+        raise ValueError("fixed_layout separation fields are incomplete or unknown")
+    finite_number(separation.get("distance_m"), "separation.distance_m", minimum=0.0)
+    if separation.get("distance_m") == 0:
+        raise ValueError("fixed_layout separation.distance_m must be greater than zero")
+    description(separation.get("measurement_method"), "separation.measurement_method")
+    if separation.get("from_reference_point") != value["source"]["reference_point"]:
+        raise ValueError("fixed_layout separation.from_reference_point must match Board B source reference_point")
+    if separation.get("to_reference_point") != value["receiver"]["reference_point"]:
+        raise ValueError("fixed_layout separation.to_reference_point must match Board A receiver reference_point")
+    finite_number(separation.get("bearing_degrees"), "separation.bearing_degrees",
+                  minimum=0.0, maximum=360.0)
+    conventions = {
+        "clockwise_from_true_north_receiver_to_source",
+        "clockwise_from_magnetic_north_receiver_to_source",
+        "clockwise_from_local_axis_receiver_to_source",
+    }
+    bearing_convention = separation.get("bearing_convention")
+    if not isinstance(bearing_convention, str) or bearing_convention not in conventions:
+        raise ValueError("fixed_layout separation.bearing_convention must explicitly define clockwise receiver-to-source bearing")
+    if bearing_convention.endswith("local_axis_receiver_to_source"):
+        description(value.get("bearing_zero_axis"), "bearing_zero_axis")
+    elif value.get("bearing_zero_axis") is not None:
+        raise ValueError("fixed_layout bearing_zero_axis is allowed only with the local-axis bearing convention")
+
+    routing = value.get("cable_routing")
+    if not isinstance(routing, dict) or set(routing) != {"source", "receiver"}:
+        raise ValueError("fixed_layout cable_routing must describe both source and receiver cable paths")
+    description(routing.get("source"), "cable_routing.source")
+    description(routing.get("receiver"), "cable_routing.receiver")
+
+    conductors = value.get("nearby_conductors")
+    if not isinstance(conductors, dict) or set(conductors) != {"none_observed", "items"}:
+        raise ValueError("fixed_layout nearby_conductors must explicitly inventory observed conductors or mark none_observed")
+    if not isinstance(conductors.get("none_observed"), bool) or not isinstance(conductors.get("items"), list):
+        raise ValueError("fixed_layout nearby_conductors needs a boolean none_observed and an items list")
+    items = conductors["items"]
+    if conductors["none_observed"]:
+        if items:
+            raise ValueError("fixed_layout nearby_conductors items must be empty when none_observed is true")
+    else:
+        if not items:
+            raise ValueError("fixed_layout nearby_conductors must list at least one observed conductor or set none_observed true")
+        for index, item in enumerate(items):
+            if not isinstance(item, dict) or set(item) != {"description", "location_relative_to_layout"}:
+                raise ValueError(f"fixed_layout nearby_conductors.items[{index}] fields are incomplete or unknown")
+            description(item.get("description"), f"nearby_conductors.items[{index}].description")
+            description(item.get("location_relative_to_layout"),
+                        f"nearby_conductors.items[{index}].location_relative_to_layout")
+
+    description(value.get("placement_procedure"), "placement_procedure")
+    description(value.get("fixation_method"), "fixation_method")
     return value
 
 
@@ -182,7 +295,8 @@ def _freeze_file(path: Path, data: dict[str, Any]) -> None:
     path.chmod(0o444)
 
 
-def freeze(output_path: Path, preflight_collection_path: Path, layout_description: str,
+def freeze(output_path: Path, preflight_collection_path: Path,
+           fixed_layout_record: dict[str, Any],
            seed: int | None = None, *, now_utc: datetime | None = None,
            candidate_build_receipt_path: Path | None = None,
            candidate_image_path: Path | None = None) -> dict[str, Any]:
@@ -197,8 +311,7 @@ def freeze(output_path: Path, preflight_collection_path: Path, layout_descriptio
         raise FileExistsError(f"refusing to overwrite preregistration: {output_path}")
     if output_path.parent.exists() and any(output_path.parent.iterdir()):
         raise ValueError("experiment directory must be empty; keep fresh preflight elsewhere")
-    if not isinstance(layout_description, str) or len(layout_description.strip()) < 24:
-        raise ValueError("fixed source/receiver geometry description must be specific and nonblank")
+    fixed_layout_record = validate_fixed_layout_record(fixed_layout_record)
     now = datetime.now(timezone.utc) if now_utc is None else now_utc
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("freeze time must be timezone-aware")
@@ -358,7 +471,7 @@ def freeze(output_path: Path, preflight_collection_path: Path, layout_descriptio
             "PBUS gain profiles 1 or 2 produce repeatable signed-10 lane codes outside "
             "the signed-9 interval during bounded-active long-code captures, with no such "
             "codes in source-off or ARM-only controls?"),
-        "fixed_layout_description": layout_description.strip(),
+        "fixed_layout": fixed_layout_record,
         "hypotheses": {
             "H1": "at gain 1 or 2, outside-signed-9 lane codes recur in at least two active captures, remain absent from all controls and all gain-0 captures, and fixed-code association passes",
             "H0": "the fixed gain-step discriminator is not met; a no-expansion result remains inconclusive between sign extension, clamp and other transformations",
@@ -498,8 +611,8 @@ def main() -> int:
                         help="new preregistration.json in an otherwise empty directory")
     parser.add_argument("--preflight", type=Path, required=True,
                         help="fresh three-board status/off preflight collection.json")
-    parser.add_argument("--layout-description", required=True,
-                        help="fixed transmitter/receiver distance, orientation/height and cable routing")
+    parser.add_argument("--layout-json", type=Path, required=True,
+                        help="measured fixed-layout JSON record; see research/raw32-gain-step-method-20261202.md")
     parser.add_argument("--candidate-build-receipt", type=Path,
                         default=Path("evidence/build/rawburst-bank32-gain-0.1.0-20261202.json"))
     parser.add_argument("--candidate-image", type=Path,
@@ -507,7 +620,8 @@ def main() -> int:
     parser.add_argument("--seed", type=lambda value: int(value, 0))
     args = parser.parse_args()
     try:
-        plan = freeze(args.output, args.preflight, args.layout_description, args.seed,
+        layout_record = _read_json(args.layout_json, "fixed-layout record")
+        plan = freeze(args.output, args.preflight, layout_record, args.seed,
                       candidate_build_receipt_path=args.candidate_build_receipt,
                       candidate_image_path=args.candidate_image)
         print(json.dumps({"result": "NOT-RUN", "plan": str(args.output),

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -12,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import preregister_raw32_gain_step as gain_plan  # noqa: E402
 import run_raw32_gain_step as gain_runner  # noqa: E402
+import verify_raw32_gain_step as gain_verify  # noqa: E402
 from sdr8266.rawburst_gain_step_capture import (  # noqa: E402
     GAIN_VERSION,
     _parse_gain_init_fields,
@@ -102,6 +104,134 @@ def _source_smoke() -> dict[str, object]:
         "source_before": {"firmware": source_info},
         "source_after": {"firmware": dict(source_info)},
     }
+
+
+def _fixed_layout_record() -> dict[str, object]:
+    return {
+        "schema": gain_plan.FIXED_LAYOUT_SCHEMA,
+        "height_reference": "finished floor to center of each board antenna element",
+        "source": {
+            "board_alias": "B",
+            "reference_point": "center of Board B PCB antenna element",
+            "height_m": 1.02,
+            "orientation": "antenna end faces east; component side faces upward",
+        },
+        "receiver": {
+            "board_alias": "A",
+            "reference_point": "center of Board A PCB antenna element",
+            "height_m": 1.01,
+            "orientation": "antenna end faces west; component side faces upward",
+        },
+        "separation": {
+            "distance_m": 2.4,
+            "measurement_method": "tape measured between the two antenna centers",
+            "from_reference_point": "center of Board B PCB antenna element",
+            "to_reference_point": "center of Board A PCB antenna element",
+            "bearing_degrees": 270.0,
+            "bearing_convention": "clockwise_from_local_axis_receiver_to_source",
+        },
+        "bearing_zero_axis": "east-facing edge of the marked workbench",
+        "cable_routing": {
+            "source": "USB cable exits south and follows the table rear edge",
+            "receiver": "USB cable exits north and runs behind the marked stand",
+        },
+        "nearby_conductors": {
+            "none_observed": True,
+            "items": [],
+        },
+        "placement_procedure": "Place antenna centers over tape marks and keep both boards flat on their stands.",
+        "fixation_method": "Use weighted stands and low-tack tape to prevent movement during captures.",
+    }
+
+
+class Raw32GainStepFixedLayoutTests(unittest.TestCase):
+    def assert_layout_rejected_everywhere(self, record: dict[str, object]) -> None:
+        with self.assertRaises(ValueError):
+            gain_plan.validate_fixed_layout_record(record)
+        with self.assertRaisesRegex(ValueError, "fixed-layout record is invalid"):
+            gain_runner._validate_plan_layout({"fixed_layout": record})
+        with self.assertRaises(gain_verify.VerificationError):
+            gain_verify._verify_fixed_layout_record(record)
+
+    def test_valid_measured_layout_is_preserved_and_rechecked_by_runner_and_verifier(self):
+        record = _fixed_layout_record()
+
+        self.assertEqual(gain_plan.validate_fixed_layout_record(record), record)
+        self.assertEqual(gain_runner._validate_plan_layout({"fixed_layout": record}), record)
+        gain_verify._verify_fixed_layout_record(record)
+
+    def test_legacy_free_text_layout_is_not_a_compatibility_path(self):
+        with self.assertRaisesRegex(ValueError, "structured JSON object"):
+            gain_plan.validate_fixed_layout_record("Board B to A is about 2 m away")
+        with self.assertRaises(ValueError):
+            gain_runner._validate_plan_layout({
+                "fixed_layout_description": "Board B to A is about 2 m away",
+            })
+        with self.assertRaises(gain_verify.VerificationError):
+            gain_verify._verify_fixed_layout_record(None)
+
+    def test_missing_top_level_geometry_fields_are_rejected(self):
+        record = _fixed_layout_record()
+        for field in ("height_reference", "source", "receiver", "separation",
+                      "bearing_zero_axis", "cable_routing", "nearby_conductors",
+                      "placement_procedure", "fixation_method"):
+            with self.subTest(field=field):
+                malformed = copy.deepcopy(record)
+                del malformed[field]
+                self.assert_layout_rejected_everywhere(malformed)
+
+    def test_missing_nested_geometry_fields_are_rejected(self):
+        cases = (
+            ("source", "reference_point"),
+            ("receiver", "orientation"),
+            ("separation", "measurement_method"),
+            ("separation", "bearing_convention"),
+            ("cable_routing", "receiver"),
+            ("nearby_conductors", "items"),
+        )
+        for section, field in cases:
+            with self.subTest(section=section, field=field):
+                malformed = copy.deepcopy(_fixed_layout_record())
+                del malformed[section][field]
+                self.assert_layout_rejected_everywhere(malformed)
+
+    def test_malformed_measurements_bearing_and_conductor_inventory_are_rejected(self):
+        mutations = (
+            ("source_height_bool", lambda row: row["source"].update(height_m=True)),
+            ("distance_string", lambda row: row["separation"].update(distance_m="2.4")),
+            ("distance_reference_mismatch", lambda row: row["separation"].update(
+                from_reference_point="center of another object")),
+            ("bearing_upper_bound", lambda row: row["separation"].update(bearing_degrees=360.0)),
+            ("bearing_convention", lambda row: row["separation"].update(
+                bearing_convention="bearing, unspecified")),
+            ("unhashable_bearing_convention", lambda row: row["separation"].update(
+                bearing_convention=[])),
+            ("unknown_orientation", lambda row: row["receiver"].update(orientation="unknown")),
+            ("none_observed_with_item", lambda row: row["nearby_conductors"].update(
+                items=[{"description": "metal shelf", "location_relative_to_layout": "behind receiver"}])),
+            ("empty_unreported_inventory", lambda row: row["nearby_conductors"].update(
+                none_observed=False)),
+        )
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                malformed = copy.deepcopy(_fixed_layout_record())
+                mutate(malformed)
+                self.assert_layout_rejected_everywhere(malformed)
+
+    def test_observed_conductor_inventory_requires_descriptions_and_locations(self):
+        record = _fixed_layout_record()
+        record["nearby_conductors"] = {
+            "none_observed": False,
+            "items": [{
+                "description": "metal table frame",
+                "location_relative_to_layout": "below and 0.35 m behind receiver",
+            }],
+        }
+        record["separation"]["bearing_convention"] = (
+            "clockwise_from_true_north_receiver_to_source")
+        record["bearing_zero_axis"] = None
+        gain_plan.validate_fixed_layout_record(record)
+        gain_verify._verify_fixed_layout_record(record)
 
 
 class Raw32GainStepScheduleTests(unittest.TestCase):
