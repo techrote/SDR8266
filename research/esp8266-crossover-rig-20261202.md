@@ -18,6 +18,13 @@ P2. Those are proposed fixture dimensions based on the reported approximate
 30 cm spacing, not measured values. Measure the built positions before
 entering them in the plan.
 
+Use the 0-degree centerline as the yaw zero too, with yaw increasing clockwise
+viewed from above. Mark an arrow along each board's PCB antenna axis. The
+receivers point that arrow toward S, giving target yaw values of 150 degrees
+at P1 and 210 degrees at P2. Keep the same board face up at both cradles. These
+angles define repeatable orientation; they are not assumed antenna gain or
+polarization measurements.
+
 The [top-view drawing](figures/esp8266-crossover-rig.svg) shows the same
 dimensioned arrangement. A second nonconductive holder can be added at P0 on
 the centerline for a future reference receiver. P0 is not part of the current
@@ -78,7 +85,7 @@ nominal 300 mm, in the existing position-geometry schema:
 | `coordinate_datum.bearing_zero_mark` | Physical S-to-midpoint centerline mark |
 | `bearing_convention` | Degrees clockwise from the centerline, viewed from above |
 | `height_datum` | Exact surface/plane used for antenna-center heights |
-| `orientation_convention` | PCB antenna-axis arrow and yaw zero mark |
+| `orientation_convention` | PCB antenna-axis arrow; 0 degrees is +x, yaw clockwise from above |
 | `P1/P2.distance_cm_from_B` | Measured antenna-reference-point distance |
 | `P1/P2.bearing_deg_from_B` | Measured bearing from the centerline |
 | `P1/P2.height_cm` | Measured height from the stated datum |
