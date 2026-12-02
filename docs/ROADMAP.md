@@ -56,6 +56,15 @@ The qualification-record documentation follow-up also passed all 14 jobs on
 [PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46865934056),
 [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46865934061), and
 [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46865934166).
+The endpoint-replay/crossover-schedule commit
+[`dd66363`](https://github.com/techrote/SDR8266/commit/dd6636319c0d202e9d941884e9c8df77ff5ede3b)
+also passed 14/14 jobs: [push host](https://github.com/techrote/SDR8266/actions/runs/46868840839),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46868840884),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46868840975),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46868852902),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46868852987),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46868853031), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46868852959).
 The next experiment candidate is an eight-block, two-position A/C crossover
 with B fixed. Alternate A@P1/C@P2 and A@P2/C@P1 four times each; every block
 collects one source-off, ARM-only, and bounded-active bank per receiver. The

@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 11:05 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 11:19 UTC
 
 ## Current batch — BANK32 long-code A/C pilot — acquisition PASS / fixed-score FAIL / restored
 
@@ -120,9 +120,15 @@ board-specific receiver behavior. No code-identity decoy run should precede
 this diagnosis.
 
 All 10 crossover schedule tests and four endpoint-replay tests pass locally,
-and the five new Python files pass `py_compile`. These implementation and
-evidence changes still need an exact-head hosted qualification before a
-crossover plan is frozen.
+and the five new Python files pass `py_compile`. Exact-head hosted
+qualification for commit [`dd66363`](https://github.com/techrote/SDR8266/commit/dd6636319c0d202e9d941884e9c8df77ff5ede3b)
+passed all 14 jobs across seven workflows: [push host](https://github.com/techrote/SDR8266/actions/runs/46868840839),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46868840884),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46868840975),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46868852902),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46868852987),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46868853031), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46868852959).
 
 ## Superseded continuation snapshot — 2026-12-02 09:16 UTC
 
