@@ -759,7 +759,9 @@ def verify_tx_off_port(port: str, identity_sha256: str) -> dict[str, Any]:
         stop_fields: dict[str, str] = {}
         stop_error: str | None = None
         trace: dict[str, Any] | None = None
+        stop_command_attempt_count = 0
         try:
+            stop_command_attempt_count += 1
             _write_full_line(ser, TX_ESTOP)
             stop_line, _ = _read_prefix(ser, "TX_STOPPED ", 1.5)
             stop_passed, stop_fields = _safe_stop_line(stop_line)
@@ -769,6 +771,7 @@ def verify_tx_off_port(port: str, identity_sha256: str) -> dict[str, Any]:
         except Exception as exc:
             stop_error = f"{type(exc).__name__}: {exc}"
             try:
+                stop_command_attempt_count += 1
                 _write_full_line(ser, TX_ESTOP)
             except Exception as retry_exc:
                 stop_error += f"; ESTOP retry: {type(retry_exc).__name__}: {retry_exc}"
@@ -784,6 +787,7 @@ def verify_tx_off_port(port: str, identity_sha256: str) -> dict[str, Any]:
     return {
         "result": "PASS" if stop_passed and off_verified else "FAIL",
         "stop_response": stop_line,
+        "stop_command_attempt_count": stop_command_attempt_count,
         "stop_fields": stop_fields,
         "stop_error": stop_error,
         "trace": trace,
