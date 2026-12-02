@@ -12,7 +12,7 @@
     "saved_copy_within_bss": true
   },
   "claim_class": "TARGET-LAYOUT",
-  "created_utc": "2026-12-02T19:33:59.970497+00:00",
+  "created_utc": "2026-12-02T19:36:09.312632+00:00",
   "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019canary/.pio/build/rawburst019canary080raw32/firmware.elf",
   "elf_sha256": "D428E71CF85422ED68A0468EE3C339CBD007CBA9AA414BE1CA17004D2E471B35",
   "guard_bytes": 64,
