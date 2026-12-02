@@ -97,6 +97,8 @@ failed attempts unchanged. The executable freeze/run/analyze tools are
 
 - [BANK32-0.1.2 target build](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json)
   · [SRAM map receipt](../evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json)
+- [Preserved target image](../dist/rawburst-bank32-0.1.2/sdr8266-rawburst-bank32-0.1.2.bin)
+  · [SHA256SUMS](../dist/rawburst-bank32-0.1.2/SHA256SUMS.txt)
 - [Synthetic qualification receipt](../evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json)
 - [Runtime firmware source](../specimens/rawburst019longcodebankruntime/src/main.cpp)
   · [Receiver host protocol](../python/sdr8266/rawburst_longcode_bank.py)

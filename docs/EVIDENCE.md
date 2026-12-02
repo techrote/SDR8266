@@ -2107,7 +2107,7 @@ long-code bank or source association is claimed.
 
 | Artifact | Result | Use |
 | --- | --- | --- |
-| [BANK32-0.1.2 build receipt](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json) | PASS | 291,488-byte receive-only target; source/artifact hashes, build settings and target execution status |
+| [BANK32-0.1.2 build receipt](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json) · [preserved image](../dist/rawburst-bank32-0.1.2/sdr8266-rawburst-bank32-0.1.2.bin) · [checksums](../dist/rawburst-bank32-0.1.2/SHA256SUMS.txt) | PASS | 291,488-byte receive-only target; source/artifact hashes, build settings and target execution status |
 | [SRAM map receipt](../evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json) | PASS | Symbol-level bounded metadata allocation; no physical heap/cadence claim |
 | [Synthetic matcher receipt](../evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json) | PASS / synthetic only | 5,000 vectors per class; selected null hit rate 0/5,000 each; physical detection NOT-RUN |
 | [Pilot design/status](../research/raw32-longcode-pilot-design-20261202.md) | IMPLEMENTED / NOT-RUN | Frozen 24-bank schedule, controls, timing gates, source stop and restore criteria |
