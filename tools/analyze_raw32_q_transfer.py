@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266 import raw32_bank_q, raw32_q_transfer as method  # noqa: E402
-from sdr8266.build_provenance import IMPLEMENTATION_HASH_SEMANTICS  # noqa: E402
+from sdr8266.build_provenance import (  # noqa: E402
+    IMPLEMENTATION_HASH_SEMANTICS,
+    sha256_text_lf,
+)
 from sdr8266.tx_burst_timing import parse_toneburst_timing_line  # noqa: E402
 from preregister_raw32_q_transfer import PLAN_SCHEMA  # noqa: E402
 from run_raw32_q_transfer import RUN_SCHEMA  # noqa: E402
@@ -148,7 +152,11 @@ def _target_info_passes(alias: str, status: Any) -> bool:
     if alias in "AC":
         return (
             info.get("serial_baud") == 115200 and info.get("channel") == 0 and
-            info.get("center_mhz") == 0 and info.get("rx_pll_offset_units") == 0 and
+            # BANK32 reportIdentity() does not emit center_mhz. The radio-off
+            # state is represented by channel=0; an optional explicit center
+            # field must still be zero if a future compatible build reports it.
+            info.get("center_mhz", 0) == 0 and
+            info.get("rx_pll_offset_units") == 0 and
             info.get("raw32_bank_capable") is True and
             info.get("raw32_bank_rows") == 32 and
             info.get("raw32_bank_samples_per_row") == 64
@@ -818,15 +826,62 @@ def _validate_output_path(plan_path: Path, plan: dict[str, Any], output_path: Pa
     return output
 
 
+def _validate_supplemental_output_path(
+    plan_path: Path, plan: dict[str, Any], output_path: Path,
+) -> Path:
+    """Permit one distinct post-run correction beside the immutable report.
+
+    The frozen analysis output is preserved. A supplemental correction is
+    explicitly named and may only be written after that primary report exists.
+    """
+    output = _path(output_path, "supplemental analysis output")
+    frozen = _path(plan.get("outputs", {}).get("analysis", ""), "frozen analysis output")
+    if (output.parent != frozen.parent or output.name != "analysis-corrected.json" or
+            frozen.parent != plan_path.parent):
+        raise ValueError(
+            "supplemental analysis must be analysis-corrected.json beside the frozen report")
+    if not frozen.is_file():
+        raise ValueError("supplemental analysis requires the preserved frozen analysis report")
+    return output
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--run", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    output_args = parser.add_mutually_exclusive_group(required=True)
+    output_args.add_argument("--output", type=Path)
+    output_args.add_argument(
+        "--supplemental-output", type=Path,
+        help="write analysis-corrected.json beside the preserved frozen report",
+    )
     args = parser.parse_args()
     result = analyze(args.plan, args.run)
     plan_path = _path(args.plan, "preregistration")
-    output = _validate_output_path(plan_path, _read_json(plan_path), args.output)
+    plan = _read_json(plan_path)
+    if args.supplemental_output is None:
+        assert args.output is not None
+        output = _validate_output_path(plan_path, plan, args.output)
+    else:
+        output = _validate_supplemental_output_path(
+            plan_path, plan, args.supplemental_output)
+        primary = _path(plan.get("outputs", {}).get("analysis", ""),
+                        "frozen analysis output")
+        result["supplemental_analysis"] = {
+            "role": "POST-RUN ANALYSIS CORRECTION; preserves the original frozen report",
+            "primary_report": primary.relative_to(ROOT).as_posix(),
+            "primary_report_sha256": _sha256(primary),
+            "center_field_correction": (
+                "BANK32-0.1.1 reportIdentity() omits center_mhz; receiver safe-off "
+                "validation relies on radio=off, channel=0, and rx_pll_offset_units=0. "
+                "An explicit nonzero center_mhz still fails."),
+            "method_or_threshold_changed": False,
+            "analyzer_file": Path(__file__).resolve().relative_to(ROOT).as_posix(),
+            "analyzer_sha256_normalized_lf": sha256_text_lf(Path(__file__)),
+            "repository_head": subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+                capture_output=True, text=True).stdout.strip(),
+        }
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(result, indent=2, sort_keys=True) + "\n")

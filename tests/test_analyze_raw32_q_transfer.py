@@ -207,7 +207,6 @@ def _target_status(alias: str) -> dict:
             "firmware": "sdr8266-rawburst", "version": "BANK32-0.1.1",
             "chip": "ESP8266EX", "flash_bytes": 4_194_304, "cpu_mhz": 80,
             "radio": "off", "serial_baud": 115200, "channel": 0,
-            "center_mhz": 0,
             "rx_pll_offset_units": 0, "map_safe": True,
             "raw32_bank_capable": True, "raw32_bank_rows": 32,
             "raw32_bank_samples_per_row": 64,
@@ -499,6 +498,29 @@ class Raw32QTransferIndependentAnalyzerTests(unittest.TestCase):
         self.assertEqual(result["counts"]["independently_validated_banks"], 24)
         self.assertEqual(result["counts"]["active_start_commands"], 8)
         self.assertEqual(result["counts"]["commanded_gate_on_upper_bound_ms"], 320)
+
+    def test_receiver_safe_off_status_accepts_unreported_center_field(self) -> None:
+        status = _target_status("A")
+        self.assertNotIn("center_mhz", status["final"])
+        self.assertTrue(analyzer._target_info_passes("A", status))
+
+    def test_receiver_safe_off_status_rejects_explicit_nonzero_center(self) -> None:
+        status = _target_status("C")
+        status["final"]["center_mhz"] = 24
+        self.assertFalse(analyzer._target_info_passes("C", status))
+
+    def test_supplemental_analysis_path_preserves_primary_report(self) -> None:
+        with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
+            root = Path(temporary)
+            plan_path, _run_path, plan, _run = _complete_fixture(root)
+            frozen = root / "analysis.json"
+            frozen.write_text("{}\n", encoding="utf-8")
+            accepted = analyzer._validate_supplemental_output_path(
+                plan_path, plan, root / "analysis-corrected.json")
+            self.assertEqual(accepted, root / "analysis-corrected.json")
+            with self.assertRaisesRegex(ValueError, "analysis-corrected.json"):
+                analyzer._validate_supplemental_output_path(
+                    plan_path, plan, root / "other.json")
 
     def test_source_initial_info_must_match_frozen_tx_profile(self) -> None:
         with tempfile.TemporaryDirectory(dir=PHYSICAL_ROOT) as temporary:
