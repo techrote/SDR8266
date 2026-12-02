@@ -110,7 +110,7 @@ def compute(data,mode="hybrid",n=128,window="hann",factor=4,average=4,band=(0,16
         event=b"".join(struct.pack("bb",int(z.real),int(z.imag)) for z in retained)
     elapsed=time.perf_counter()-start
     trace=[]
-    modelmode={"raw":"raw","spectral":"spectral"+str(n),"multirate":"decim"+str(factor),"triggered":"trigger","hybrid":"hybrid"}[mode]
+    modelmode={"raw":"raw","spectral":"spectral"+str(n),"multirate":"decim"+str(factor),"triggered":"trigger","hybrid":"hybrid" if n==128 else "hybrid512"}[mode]
     # Model contract uses fixed 125 kpair/s and its own four-block cadence.
     modeled=simulate(modelmode,blocks=len(samples)//512,process_us=process_us,service_bps=service_bps,trace=trace)
     result={"classification":"OFFLINE_PYTHON_REFERENCE_AND_SEPARATE_MODEL","mode":mode,"sample_rate_label":rate,
@@ -118,11 +118,12 @@ def compute(data,mode="hybrid",n=128,window="hann",factor=4,average=4,band=(0,16
             "fft_n":n,"window":window,"windows":windows,"pending_fft_pairs":len(samples)%n if mode in ("spectral","hybrid") else 0,
             "spectrogram_row_windows":average,"compact_payload_bytes":compact_bytes,"energy_code_squared":energy,
             "peak_bin":max(range(n),key=avg.__getitem__) if windows else None,
-            "band_bins":list(band),"band_power":sum(avg[band[0]:band[1]]) if windows else None,
+            "peak_frequency_hz":((max(range(n),key=avg.__getitem__)+n//2)%n-n//2)*rate/n if windows else None,
+            "bin_spacing_hz":rate/n,"band_bins":list(band),"band_power":sum(avg[band[0]:band[1]]) if windows else None,
             "max_first_window_dft_error":error if windows else None,"decimated_pairs":len(decimated)//2,
             "decimated_first_input_index":32 if decimated else None,"decimated_stride":factor,"decimated_group_delay_input_pairs":16,
             "event_index":event_index,"event_pairs":len(event)//2,"raw_retained_bytes":len(data),
-            "host_python_compute_seconds":elapsed,"model_nominal_pair_rate":NOMINAL,"model_process_us_assumption":process_us,
+            "host_python_compute_seconds":elapsed,"model_nominal_pair_rate":NOMINAL,"model_unmodeled_tail_pairs":len(samples)%512,"model_process_us_assumption":process_us,
             "model_service_bps_assumption":service_bps,"model":vars(modeled),"model_trace":trace}
     return result,avg,rows,decimated,event
 

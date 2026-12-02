@@ -9,7 +9,7 @@ PAIRS = 512
 PERIOD_US = 4096
 RAW_FRAME = 1052
 MODES = {"raw": 1052, "batch": 1052, "decim2": 540, "decim4": 284,
-         "spectral128": 0, "spectral512": 0, "stats": 0, "trigger": 0, "hybrid": 0}
+         "spectral128": 0, "spectral512": 0, "stats": 0, "trigger": 0, "hybrid": 0, "hybrid512": 0}
 
 def export_bytes(mode, ordinal):
     if mode in ("raw", "batch", "decim2", "decim4"):
@@ -17,8 +17,8 @@ def export_bytes(mode, ordinal):
     if mode.startswith("spectral"):
         # One 8-bit log-power row per four input blocks; 28-byte hypothetical header.
         return (128 if mode == "spectral128" else 512) + 28 if ordinal % 4 == 0 else 0
-    if mode == "hybrid":
-        return (156 if ordinal % 4 == 0 else 0) + (64 if ordinal % 16 == 0 else 0) + (542 if ordinal == 32 else 0)
+    if mode in ("hybrid","hybrid512"):
+        return ((156 if mode=="hybrid" else 540) if ordinal % 4 == 0 else 0) + (64 if ordinal % 16 == 0 else 0) + (542 if ordinal == 32 else 0)
     if mode == "stats":
         return 64 if ordinal % 16 == 0 else 0
     # One bounded 257-pair event in synthetic 256-block session.
