@@ -45,7 +45,7 @@ replays the raw timing and safe-off fields. ARM gate-off readback is not a
 measured RF-zero result; no RF output, spectrum, or sample-clock calibration
 was made. See the [dated report](../research/raw32-tx-arm-probe-20261202.md).
 
-## BANK32 q-transfer ARM reader hardening — **SOFTWARE PASS / NEW PLAN NOT-RUN** — 2026-12-02
+## BANK32 q-transfer ARM reader and successor run — **SOFTWARE PASS / PHYSICAL INCOMPLETE, RESTORED** — 2026-12-02
 
 The q-transfer ARM reader now uses a 3 s absolute deadline, one-byte reads,
 512-byte and 4,096-read per-line bounds, and an 8-line startup bound. Each
@@ -57,10 +57,12 @@ late, wrong-terminator, or misprofiled responses fail closed into the existing
 ESTOP/recovery path. The independent analyzer replays the `/2` source-control
 receipt bytes and timing rather than accepting a decoded-text fallback. The
 new ARM protocol cases, failure-path safe-stop case, analyzer tamper cases, and
-preregistration tests pass. Full suite: **1,236 tests in 114.274 s**;
-compileall and `git diff --check` pass. This host-only implementation did not
-change or flash a target firmware image and has not yet been physically
-exercised in a new q-transfer run.
+preregistration tests pass. The initial reader commit passed **1,236 tests in
+114.274 s**. A follow-up skips redundant PySerial timeout assignments; the
+full suite on that source passes **1,236 tests in 127.520 s**, with compileall
+and `git diff --check`. Independent review confirmed a deadline-edge late read
+still fails closed, although Windows timeout granularity can delay that
+failure. This host-only implementation did not change or flash a target image.
 
 Commit `8abd841` passes all 12 exact-head hosted push/PR jobs: push
 [repository](https://github.com/techrote/SDR8266/actions/runs/46820398273),
@@ -77,15 +79,43 @@ radio-off; COM28 was enumerated but left unopened. The
 [preflight collection](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0600Z-reader-8abd841/collection.json)
 passed with distinct device identities.
 
-The new immutable 24-bank plan is
+The immutable 24-bank plan was frozen at
 [`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
 SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
 seed `60373811`, fixed threshold `q=0.16`. It binds the corrected reader and
-its regressions plus the fresh A/B/C status receipts. It is **NOT-RUN** pending
-exact-head CI for the evidence commit and run-time confirmation that its
-preflight remains under the 30-minute limit. The consumed 01:38 plan cannot be
-resumed and sequence 18 cannot be replaced. Preserve separate A/C gates, the
-320 ms aggregate commanded gate-on cap, and the first-failure stop rule.
+its regressions plus the fresh A/B/C status receipts. The plan/evidence commit
+`8c65a3f` passed all 12 exact-head push/PR jobs before execution. The run is
+[`run.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/run.json),
+with its [independent analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/analysis.json),
+[restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/restoration.json),
+and [postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/postflight/collection.json).
+
+The runner stopped at sequence 2, Board A bounded-active, after sequence 1
+source-off passed. Sequence 2 received BANKREADY, sent one ARM, and captured
+the full 281-byte exact TX 0.1.24 ACK. The single-byte host reader took
+1,660.36 ms; the complete READY-to-GO hook was 1,660.55 ms, over the fixed
+500 ms host bound and 1,500 ms receiver lease. The runner withheld GO, sent
+ESTOP, and sent no TX START. Aggregate commanded gate-on remained 0 ms. The
+one q-eligible bank had `q=0.01603727`, below `0.16`. Acquisition integrity
+and source control are **FAIL** for the stopped attempt; whole-bank q transfer
+and first-failure execution are **INCOMPLETE**. Exact original A/B/C image
+restoration and fresh all-board radio-off postflight **PASS**. The ARM gate-off
+readback is not an independent RF-zero measurement.
+
+The retained ACK receipt has 285 one-byte read calls (281 nonempty, four
+empty). Read-call durations sum to 244.973 ms, while inter-call gaps sum to
+1,407.055 ms, median 4.977 ms. Local PySerial 3.5's
+[timeout setter](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialutil.py)
+reconfigures an open port on assignment; its
+[Windows backend](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialwin32.py)
+reapplies COM state. The reader now skips redundant assignments, retaining
+one-byte framing, raw receipts, the hard deadline, timeout restoration, and
+the 500 ms stop gate. The separate deadline audit confirmed late responses
+still fail closed. The plan is closed; do not retry sequence 2 or replace/pool
+any cell. The consumed 01:38 plan and sequence 18 remain unchanged. Any
+successor requires exact-head CI, fresh preflight and a separately frozen
+plan. Keep `q=0.16`, separate A/C gates, the 320 ms aggregate gate-on cap, and
+the first-failure stop.
 
 ## BANK32 source-off row spectrum and q-transfer preflight — **PLAN FROZEN / NOT-RUN** — 2026-12-02
 

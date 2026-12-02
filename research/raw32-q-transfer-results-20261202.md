@@ -97,7 +97,7 @@ These are software status and image-readback results, not independent RF power
 measurements. The S3 endpoints were never opened or operated. The Pico/ESP8285
 was not used.
 
-## Next experiment
+## Next experiment at the time of the first stopped run — **SUPERSEDED**
 
 Investigate the malformed ARM acknowledgment with one Board B ARM-only probe
 using TX 0.1.24. Save exact received UART bytes, delimiters, read chunks,
@@ -112,3 +112,57 @@ occurred if it does not recur.
 Primary machine records: [`run.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/run.json),
 [`restoration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/restoration.json),
 [`postflight`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/postflight/collection.json).
+
+## Successor run after ARM reader correction — **INCOMPLETE / restored** — 2026-12-02
+
+The partial-response hypothesis was tested with a separately frozen plan,
+[`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
+SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
+seed `60373811`, and unchanged `q=0.16` threshold. Commit `8abd841` passed
+all 12 implementation push/PR jobs; the fresh A/B/C identity/off preflight
+passed at 06:00:02 UTC. The plan/evidence commit `8c65a3f` also passed all 12
+exact-head jobs before the physical run.
+
+The runner installed and read back the three planned test images, then stopped
+at the first failure. Sequence 1 was a complete Board A source-off bank and
+passed independent integrity replay at `q=0.01603727`, below threshold.
+Sequence 2 was Board A bounded-active. The receiver returned a valid
+`BANKREADY`; the source received one `TX ARM` and returned the complete 281-byte
+CRLF acknowledgment with all 13 expected TX 0.1.24 fields. The host hook took
+`1660.5515 ms`, exceeding the receiver’s 1500 ms READY lease and the fixed
+500 ms READY-to-GO bound. The runner sent ESTOP and withheld GO. No TX START was
+sent and commanded gate-on remained 0 ms. ARM’s gate-off readback is not an
+independently measured RF-zero result; RF output was not measured.
+
+The independent [analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/analysis.json)
+reports acquisition integrity **FAIL**, source control **FAIL**, execution
+first-failure policy **INCOMPLETE**, and whole-bank q transfer **INCOMPLETE**.
+Only the sequence 1 bank is eligible; no active bank or receiver disposition
+can be claimed. Exact A/B/C original-image restoration and fresh all-board
+radio-off postflight both **PASS**. See the [run](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/run.json),
+[installation](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/installation.json),
+[restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/restoration.json),
+and [postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/postflight/collection.json).
+
+The retained ARM capture has 285 read calls for 281 bytes (four empty polls).
+Read-call brackets total `244.973 ms`, while gaps between calls total
+`1407.055 ms` (median `4.977 ms`, maximum `5.047 ms`). Local PySerial 3.5
+source shows that setting `timeout` on an open port calls
+`_reconfigure_port()` even when the value is unchanged; the Windows backend
+reapplies COM timeout/mask/state through Win32 calls. This matches the observed
+inter-call delay and gives a concrete host-side mechanism, though the previous
+sequence-18 run has no raw UART bytes and remains unexplained at byte level.
+The current successor plan is closed: sequence 2 is not retried or replaced.
+
+The timeout-assignment change was implemented and passed the full host suite;
+the physical result above was obtained before that fix and is not a test of its
+timing improvement. PySerial 3.5's
+[timeout setter](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialutil.py)
+reconfigures an open port, and its
+[Windows backend](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialwin32.py)
+reapplies COM state. The fix skips equal timeout assignments, preserves exact
+one-byte framing, and restores the caller's timeout. A new exact-head CI run,
+fresh identity/off preflight, and separately frozen plan remain required before
+the next physical attempt. Keep the same 500 ms READY-to-GO bound, READY lease,
+q threshold, first-failure stop, gate-on cap, restoration, and radio-off
+postflight.

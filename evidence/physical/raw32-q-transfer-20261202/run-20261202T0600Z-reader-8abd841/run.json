@@ -1,0 +1,620 @@
+{
+  "acquisition_results": [
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14476,
+          "file": "bank-01.bank.json",
+          "sha256": "282A7C4096CBBCA7A7DC802052429D5B13B2DD1F0D02621180E565750F4F0359"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "A23182989395D6B7129C81DB190A9CDA7F9515610A9C0D465C17502714A94CF2"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "3A88A7CB414257C24177E92F865E99E8BC266ED5049FE446E8791EB60C2DB772"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-01.tx.json",
+          "sha256": "CBC0066FCB0ECD120004772030E28EADCF205CFA6421E699BB94232B2951020D"
+        }
+      },
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "q_rms": 0.016037270410073235,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 1
+    }
+  ],
+  "active_start_command_count": 0,
+  "aggregate_gate_on_cap_ms": 320,
+  "all_restored": true,
+  "all_restored_radios_off": true,
+  "bank_results": [
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14476,
+          "file": "bank-01.bank.json",
+          "sha256": "282A7C4096CBBCA7A7DC802052429D5B13B2DD1F0D02621180E565750F4F0359"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "A23182989395D6B7129C81DB190A9CDA7F9515610A9C0D465C17502714A94CF2"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "3A88A7CB414257C24177E92F865E99E8BC266ED5049FE446E8791EB60C2DB772"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-01.tx.json",
+          "sha256": "CBC0066FCB0ECD120004772030E28EADCF205CFA6421E699BB94232B2951020D"
+        }
+      },
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "q_rms": 0.016037270410073235,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 1
+    }
+  ],
+  "banks": [
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14476,
+          "file": "bank-01.bank.json",
+          "sha256": "282A7C4096CBBCA7A7DC802052429D5B13B2DD1F0D02621180E565750F4F0359"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "A23182989395D6B7129C81DB190A9CDA7F9515610A9C0D465C17502714A94CF2"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "3A88A7CB414257C24177E92F865E99E8BC266ED5049FE446E8791EB60C2DB772"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-01.tx.json",
+          "sha256": "CBC0066FCB0ECD120004772030E28EADCF205CFA6421E699BB94232B2951020D"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T06:12:21.044104+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-01.raw32",
+      "position_in_block": 1,
+      "q_rms": 0.016037270410073235,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 1,
+      "source_control_file": "bank-01.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T06:12:19.215071+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 5172,
+          "file": "bank-02.bank.json",
+          "sha256": "07389C6D2CB00104959DCBD9B3C18F4784D6D49E87C1016FC17D99355E2A85C4"
+        },
+        "source_control": {
+          "bytes": 74309,
+          "file": "bank-02.tx.json",
+          "sha256": "2A1795FC11BBE726ECDECCDC7453A888741CF8CE3A5219A40BACB9A46F473100"
+        }
+      },
+      "bank_q_result": "NOT-RUN",
+      "block": 1,
+      "capture_result": "FAIL",
+      "completed_utc": "2026-12-02T06:12:23.659152+00:00",
+      "condition": "bounded-active",
+      "failure": {
+        "message": "host BANK READY-to-GO bound expired; no GO was sent",
+        "type": "RuntimeError"
+      },
+      "payload_file": "bank-02.raw32",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "result": "FAIL",
+      "sequence": 2,
+      "source_control_file": "bank-02.tx.json",
+      "source_control_result": "FAIL",
+      "started_utc": "2026-12-02T06:12:21.045169+00:00",
+      "tx_start_command_sent": false
+    }
+  ],
+  "commanded_gate_on_upper_bound_ms": 0,
+  "completed_utc": "2026-12-02T06:15:20.355360+00:00",
+  "created_utc": "2026-12-02T06:09:30.097649+00:00",
+  "failure": "bank 2 failed capture/source/control gate",
+  "gate_on_budget_gate": "PASS",
+  "installation_receipt": "installation.json",
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "postflight": {
+    "all_devices_radio_off_verified": true,
+    "collection_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/postflight/collection.json",
+    "collection_sha256": "81F70B0DD26362CED911EB30D4C0D11C3F805A5E4CB30F8C401EA45CA627CE07",
+    "identity_match": true,
+    "profiles_and_safe_off_passed": true,
+    "result": "PASS",
+    "selected_ports": {
+      "A": "COM21",
+      "B": "COM24",
+      "C": "COM12"
+    },
+    "usb_identity_sha256_by_alias": {
+      "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+      "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "postflight_result": "PASS",
+  "preregistration_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json",
+  "preregistration_sha256": "0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40",
+  "protocol_scope": {
+    "arm_only_commands": "ARM before BANK GO, then ESTOP after the completed bank; no START",
+    "bounded_active_commands": "ARM before BANK GO; one TX START at least 2 ms after BANKSTART",
+    "commanded_gate_on_cap_ms": 320,
+    "cross_device_sync_used": false,
+    "maximum_active_events": 8,
+    "per_event_gate_on_ms": 40,
+    "rf_edge_calibration": false,
+    "source_off_commands": "INFO only during a normal completed source-off bank; no ARM or START",
+    "start_ack_limit_ms": 15.0
+  },
+  "restoration_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/restoration.json",
+  "restoration_receipt": "restoration.json",
+  "restoration_result": "PASS",
+  "restoration_sha256": "908E47272345CFACCE44E175626CDE33ED4506592AA7E03B9A0AB57B755AD0B9",
+  "result": "STOPPED_FIRST_FAILURE",
+  "schedule": [
+    {
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 1
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 2
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "receiver_alias": "C",
+      "sequence": 3
+    },
+    {
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 4
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "receiver_alias": "A",
+      "sequence": 5
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 6
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 7
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "C",
+      "sequence": 8
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 3,
+      "receiver_alias": "A",
+      "sequence": 9
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "receiver_alias": "A",
+      "sequence": 10
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "receiver_alias": "C",
+      "sequence": 11
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 12
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 13
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "receiver_alias": "C",
+      "sequence": 14
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "receiver_alias": "A",
+      "sequence": 15
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 4,
+      "receiver_alias": "A",
+      "sequence": 16
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "receiver_alias": "C",
+      "sequence": 17
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 18
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 19
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 20
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 3,
+      "receiver_alias": "C",
+      "sequence": 21
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 22
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 5,
+      "receiver_alias": "A",
+      "sequence": 23
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 24
+    }
+  ],
+  "schedule_seed": 60373811,
+  "schema": "sdr8266-raw32-q-transfer-run/1",
+  "target_safe_off_before_restore": {
+    "A": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    },
+    "B": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_command_attempt_count": 1,
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    },
+    "C": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    }
+  },
+  "target_status_before_run": {
+    "A": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    },
+    "B": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_command_attempt_count": 1,
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    },
+    "C": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    }
+  },
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

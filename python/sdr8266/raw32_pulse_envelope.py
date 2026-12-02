@@ -178,7 +178,14 @@ def _capture_line_bounded(ser: Any, *, deadline_monotonic_ns: int,
             if timeout_applied_s <= 0:
                 completion_reason = "deadline"
                 break
-            ser.timeout = timeout_applied_s
+            # PySerial's Windows setter reconfigures the COM port. Reassigning
+            # the same short poll timeout for every byte adds several
+            # milliseconds per read on some drivers, which can consume the
+            # receiver's 500 ms READY-to-GO window even though the reads
+            # themselves are fast. Keep the already-applied value until the
+            # absolute-deadline calculation actually requires a change.
+            if ser.timeout != timeout_applied_s:
+                ser.timeout = timeout_applied_s
             read_start_ns = time.perf_counter_ns()
             chunk = ser.read(1)
             read_complete_ns = time.perf_counter_ns()

@@ -35,9 +35,19 @@ def _ack(**overrides: str) -> bytes:
 class FakeByteSerial:
     def __init__(self, response: bytes, *, first_byte_delay_s: float = 0.0) -> None:
         self.response = bytearray(response)
-        self.timeout: float | None = 0.25
+        self._timeout: float | None = 0.25
+        self.timeout_set_calls: list[float | None] = []
         self.commands: list[bytes] = []
         self.first_byte_at = time.monotonic() + first_byte_delay_s
+
+    @property
+    def timeout(self) -> float | None:
+        return self._timeout
+
+    @timeout.setter
+    def timeout(self, value: float | None) -> None:
+        self.timeout_set_calls.append(value)
+        self._timeout = value
 
     def write(self, payload: bytes) -> int:
         self.commands.append(payload)
@@ -94,6 +104,7 @@ class TxArmResponseTests(unittest.TestCase):
         receipt = control["arm_response_capture"]
         self.assertEqual(port.commands, [envelope.TX_ARM])
         self.assertEqual(port.timeout, prior_timeout)
+        self.assertEqual(port.timeout_set_calls, [0.05, prior_timeout])
         self.assertTrue(control["arm_verified"])
         self.assertEqual(control["arm_response"], expected[:-2].decode("ascii"))
         self.assertEqual(receipt["result"], "PASS")

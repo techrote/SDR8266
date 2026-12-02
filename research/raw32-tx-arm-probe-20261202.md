@@ -149,7 +149,7 @@ stop/restore path. It is not a reliability estimate. ARM reports the tone gate
 off, but there is no calibrated RF-zero measurement, spectrum, carrier, or
 sample-clock calibration.
 
-## q-transfer reader correction — **SOFTWARE PASS / SUCCESSOR PLAN FROZEN, NOT-RUN**
+## q-transfer reader correction — **SOFTWARE PASS / physical successor INCOMPLETE, restored**
 
 The TX ARM source path in
 [`raw32_pulse_envelope.py`](../python/sdr8266/raw32_pulse_envelope.py) now
@@ -171,23 +171,39 @@ bounds, CRLF framing, strict ASCII, exact fields, response timestamps, and
 artifact binding. It rejects text-only fallback. Host regressions cover the
 delayed 281-byte ACK, `center_mhz=24`, missing fields, LF-only framing, partial
 and late timeouts, read-count and per-read-overrun bounds, the ESTOP/no-START
-failure path, and tampered analyzer receipts. The full suite passes **1,236
-tests in 114.274 s**. Compileall and `git diff --check` pass. No target image
-was changed or flashed, and no new q-transfer run has been executed.
+failure path, and tampered analyzer receipts. The initial reader passed 1,236
+tests in 114.274 s. A follow-up skipping redundant timeout assignments passed
+the full suite (**1,236 tests in 127.520 s**), compileall, and `git diff --check`.
+No target image was changed or flashed.
 
 Commit `8abd841` passed all 12 exact-head hosted push/PR jobs. Its fresh
 06:00:02 UTC status-only preflight identified A/COM21 RAWBURST 0.1.3 / 80 MHz
 / 115200, B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz /
-460800; all were centered and radio-off. The immutable successor plan is
+460800; all were centered and radio-off. The immutable successor plan was
 [`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
 SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
-seed `60373811`, threshold `q=0.16`. It remains **NOT-RUN** until the plan
-evidence commit passes exact-head CI and the same identity-bound preflight is
-still under the 30-minute run limit.
+seed `60373811`, threshold `q=0.16`. It ran once after its evidence commit
+passed exact-head CI.
 
-Next run that frozen plan once. Keep the failed 01:38 plan and sequence 18
-unchanged; do not resume or replace them. Preserve the fixed `q=0.16`
-threshold, separate A/C gates, 320 ms aggregate commanded-TX cap, and
-first-failure stop. Restore all three original images with readback and verify
-fresh all-board radio-off afterward. The partial-line explanation remains
-**INCONCLUSIVE** until that complete successor run tests the corrected path.
+The second physical attempt is **INCOMPLETE / restored**; see the full
+[successor result and failure analysis](raw32-q-transfer-results-20261202.md).
+The corrected reader captured a complete 281-byte, exact-profile ARM line,
+but the one-byte loop took 1,660.36 ms and exceeded the fixed 500 ms receiver
+READY-to-GO bound. The runner withheld GO, sent ESTOP, sent no TX START, and
+recorded zero commanded gate-on. It then restored all three exact images and
+passed fresh all-board radio-off checks. Its single eligible source-off bank
+was below the `q=0.16` threshold; the physical q-transfer result remains
+**INCOMPLETE**.
+
+The failed hook receipt has about 1.407 s between 285 read calls. Local
+PySerial 3.5 [source](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialutil.py)
+shows that assigning an open port's `timeout` reconfigures it; the
+[Windows backend](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialwin32.py)
+reapplies COM state. The host fix now skips redundant timeout assignments,
+retaining one-byte framing and the fixed stop gate. The deadline auditor
+confirmed a late read still fails closed; Windows timeout granularity can
+delay an already-failing deadline-edge response. Exact-head CI for this fix
+and a new separately frozen plan remain pending. Never resume either failed
+plan or replace its stopping cell. Keep fixed `q=0.16`, separate A/C gates,
+320 ms aggregate cap, first-failure stop, exact restoration and fresh
+all-board radio-off postflight.

@@ -1,67 +1,49 @@
-# Active continuation — SDR8266 — updated 2026-12-02 06:00 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 06:31 UTC
 
-## CURRENT BATCH — BANK32 q-transfer reader correction / plan freeze
+## CURRENT BATCH — Remove per-byte Windows COM reconfiguration from ARM capture
 
-The Board B ARM-only transport diagnostic is complete and **PASS / restored**.
-The exact plan, source-off postflight, 281-byte CRLF acknowledgment, one ARM,
-zero START, ESTOP, TX 0.1.18 image readback, and fresh A/B/C radio-off state are
-recorded in
-[`run-20261202T045030Z`](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/).
-The [v3 independent receipt](../evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/independent-verification-v3.json)
-replays raw chunks, checks the analyzer's timing fields, and verifies each
-safe-off readback flag. One full host-visible ACK is not a reliability result;
-ARM gate-off readback is not a calibrated RF-zero measurement.
+The corrected q-transfer successor plan was executed once and stopped at its
+first failure. Sequence 1, Board A source-off, passed; independent replay gave
+`q=0.01603727`, below fixed `0.16`. Sequence 2, Board A bounded-active,
+received BANKREADY and a complete exact 281-byte TX 0.1.24 ARM acknowledgment,
+but the before-GO hook took 1,660.5515 ms. The fixed READY-to-GO bound is
+500 ms and the receiver lease is 1,500 ms, so the runner withheld GO, sent
+ESTOP, and sent no TX START. Aggregate commanded gate-on was 0 ms. The frozen
+plan stopped at the first failure; do not retry sequence 2 or replace/pool
+cells.
 
-The timing is consistent with a plausible cause for the prior q-transfer
-truncation: the first ARM read call waited 246.195 ms, began 9.7343 ms after
-write completion, and the complete line took 279.7809 ms. The old q-transfer
-reader uses `readline()` with a 250 ms serial timeout. The earlier
-`center_mhz=24` response has no saved raw bytes, so this explanation remains
-**INCONCLUSIVE**.
+The [run](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/run.json),
+[independent analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/analysis.json),
+[restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/restoration.json),
+and [postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/postflight/collection.json)
+record **FAIL / INCOMPLETE** for this physical attempt and **PASS** for exact
+restoration and fresh all-board radio-off state. The plan and schedule remain
+immutable; the earlier 01:38 sequence-18 failure remains independently
+preserved. ARM’s tone-gate-off readback is not calibrated RF-zero.
 
-Fresh status-only identity/off checks at 05:25:45 UTC reconfirmed A/COM21
-RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 stopped TX 0.1.18, and C/COM12
-RAWBURST 0.1.5 / 160 MHz / 460800. All are centered/radio-off. COM28 was
-unmatched/unopened, and COM16/COM27 were not opened. That 05:25
-[collection](../evidence/physical/raw32-tx-arm-probe/preflight-20261202T0525Z/collection.json)
-is retained as historical status evidence; the new plan uses a separate
-post-CI preflight below.
+The raw ARM receipt has 285 one-byte reads for 281 bytes. Read calls account
+for 244.973 ms; inter-call gaps account for 1,407.055 ms, median 4.977 ms.
+PySerial 3.5's [timeout setter](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialutil.py)
+reconfigures an open port even when the value is unchanged; the
+[Windows backend](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialwin32.py)
+reapplies COM state. The reader now skips redundant timeout assignments while
+retaining one-byte framing, exact raw receipts, the 25 ms per-read allowance,
+three-second hard deadline, and 500 ms READY-to-GO stop gate. Independent
+review confirmed late responses still fail closed; Windows timeout granularity
+can delay an already-failing deadline-edge response. Full suite passes **1,236
+tests in 127.520 s**; compileall and `git diff --check` pass. No firmware image
+changed.
 
-The host correction is implemented in
-[`raw32_pulse_envelope.py`](../python/sdr8266/raw32_pulse_envelope.py): a
-3-second absolute ARM-response deadline, exact one-byte reads, 512-byte and
-4,096-read per-line limits, 8-line startup bound, and retained raw bytes,
-terminator, and per-read host brackets. Each blocking read is limited to its
-requested timeout plus a fixed 25 ms Windows scheduling allowance; the shared
-3-second deadline remains hard. The complete CRLF line must match the
-exact 13-field TX 0.1.24 profile before `_arm` returns; partial, late, or
-misprofiled replies cannot reach START and go through the existing ESTOP path.
-Source-control receipts are versioned `/2`. The independent
-[`analyze_raw32_q_transfer.py`](../tools/analyze_raw32_q_transfer.py) now
-reconstructs those reads from raw bytes and independently checks the profile,
-line framing, time bounds, timestamps, and source-control artifact binding.
-
-The delayed 281-byte response, malformed center, missing field, LF-only line,
-partial timeout, late response, read-count bound, ESTOP/no-START failure path,
-and analyzer tampering cases pass. The full suite passes **1,236 tests in
-114.274 s**; `compileall` and `git diff --check` pass. Commit `8abd841` passed
-all 12 exact-head hosted push/PR jobs. No firmware image changed or was
-flashed for this host-only patch.
-
-After those CI results, a fresh status-only preflight at 06:00:02 UTC
-identified A/COM21 RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 stopped TX
-0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz / 460800. All were centered and
-radio-off. COM28 was enumerated but unopened. The
-[preflight](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0600Z-reader-8abd841/collection.json)
-passed. A new immutable plan is frozen at
-[`run-20261202T0600Z-reader-8abd841`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/preregistration.json),
-SHA-256 `0706350CAD29EF58806C6B078FD30489F07675D1682173675EEAF80B15A51B40`,
-seed `60373811`, threshold `q=0.16`. It remains **NOT-RUN** pending exact-head
-CI for the plan/evidence commit and a run-time under-30-minute preflight-age
-check. Do not resume or modify the failed 01:38 plan or its sequence 18.
-Keep A/C gates separate, cap commanded TX at 320 ms aggregate, stop at the
-first failed gate, and perform exact restoration plus all-board radio-off
-postflight. The Pico remains unused and its cable is free.
+Next: commit/push, pass exact-head hosted CI, then take a fresh identity/off
+A/B/C preflight, freeze a new 24-bank plan with unchanged `q=0.16` separate
+receiver gates, and run that successor once. Require the same 500 ms
+READY-to-GO bound, 320 ms aggregate gate-on cap, first-failure stop, exact
+image restoration and fresh all-board radio-off postflight. The 06:00 plan is
+closed and cannot be resumed. Current Windows enumeration again shows known
+CH340 bridges on COM12/21/24 and a separate unmatched COM28; no board status
+query has been made since the run's postflight. COM16 and COM27 remain excluded
+S3 endpoints and unopened. Board A/B/C are the only physical devices in scope.
+The Pico remains unused and its cable is free.
 
 ## Superseded pre-run record — Board B one-event ARM serial diagnostic
 
