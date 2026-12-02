@@ -1,0 +1,17 @@
+{
+  "capture_started": false,
+  "claim_class": "HOST-ORCHESTRATION-ATTEMPT",
+  "created_utc": "2026-12-02T12:28:32.752512+00:00",
+  "device_status_queried": false,
+  "failure": {
+    "correction": "place python/ before tools/ on sys.path and retry",
+    "mechanism": "tools/ preceded python/ on sys.path, allowing tools/sdr8266.py to shadow the sdr8266 package",
+    "message": "cannot import name '__version__' from partially initialized module 'sdr8266' (most likely due to a circular import) (C:\\cyd-diviner\\SDR8266\\tools\\sdr8266.py)",
+    "type": "ImportError"
+  },
+  "pnp_enumeration_started": false,
+  "result": "FAIL-BEFORE-PNP-ENUMERATION",
+  "rf_stimulus_used": false,
+  "schema": "sdr8266-raw32-crossover-preflight-attempt/1",
+  "serial_port_opened": false
+}

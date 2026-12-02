@@ -210,17 +210,20 @@ analog clipping/saturation, headroom, or RF level and remains descriptive
 only. See the [word-representation source audit](raw32-word-representation-audit-20261202.md)
 for the capture path and a bounded gain-step discriminator.
 
-After the owner reconnected the three boards, fresh 10:18, 10:57, and 11:36 UTC
-status/off preflights passed. The latest
-[11:36 receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-reconnect-20261202T113632Z/collection.json)
+After the owner reconnected the three boards, fresh 10:18, 10:57, 11:36 and
+12:28 UTC status/off preflights passed. The latest
+[post-CI receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-postci-20261202T122848Z/collection.json)
 maps A/COM21 to RAWBURST 0.1.3, B/COM24 to stopped TX 0.1.18, and C/COM12 to
 RAWBURST 0.1.5; all three report centered/radio-off. COM28 was unmatched and
-not opened. The Pico and excluded S3 boards remain untouched.
+not opened. The Pico and excluded S3 boards remain untouched. A first wrapper
+attempt failed before PnP/serial I/O from a Python module-path shadow; see its
+[attempt receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-attempts/preflight-python-path-shadow-20261202T1228Z.json).
 
 **Next experiment candidate, not yet frozen:** counterbalance Boards A and C
 through two recorded receiver positions while Board B and the source location
-stay fixed. Alternate the receiver-position assignment across eight blocks:
-A@P1/C@P2 in four blocks and A@P2/C@P1 in four. Each block collects one
+stay fixed. Seed-randomize the receiver-position assignment across eight
+blocks, with two of each of A@P1/C@P2 and A@P2/C@P1 in each four-block half,
+no run longer than two, and strict alternation excluded. Each block collects one
 source-off, ARM-only and bounded-active capture for each receiver. This yields
 48 banks, with four repeats of each condition in each of the four
 receiver-position cells. Sixteen active starts of 3.1 s each give a frozen
@@ -246,10 +249,10 @@ that exact sequence in the plan. The deterministic schedule/placement-confirmati
 gate, plan freezer, one-shot capture/restoration runner, analyzer and
 independent verifier are implemented. The plan schema v2 binds a seeded
 assignment sequence stratified across two four-block halves and excludes
-strict alternation. The final local snapshot passes 46 focused
-crossover/endpoint/ARM tests and all 1,349 repository tests; exact-head hosted
-CI remains pending for this revision. No plan is frozen until real P1/P2
-geometry and a fresh post-CI preflight are bound. If results follow location, investigate path
+strict alternation. Commit `f03c5e9` passes 46 focused crossover/endpoint/ARM
+tests and all 1,349 repository tests; exact-head hosted CI passes all 14
+push/PR jobs. No plan is frozen until real P1/P2 geometry is recorded. If
+results follow location, investigate path
 and placement; if they follow Board C at both positions, investigate its
 receiver path; if neither repeats, pursue RF-time/relative-clock experiments.
 Do not run the earlier code-decoy candidate before this receiver-versus-path

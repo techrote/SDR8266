@@ -106,25 +106,32 @@ ARM-response deadline timing test; its PR-side counterpart passed, as did the
 other six hosted jobs. Root cause was a Windows scheduling margin in the fake
 serial test, not a production-path defect. The local test now uses the
 production `perf_counter` basis and a 100 ms late arrival; it passed 100
-repetitions. The corrected test and crossover implementation await a new
-commit and exact-head hosted qualification. Before freezing a plan, record
-P1/P2 distance, bearing, height, orientation, and cable route relative to
-fixed Board B, then take a fresh fingerprint-bound all-board status/off
-preflight after CI. No physical plan is frozen and no crossover capture has
-occurred. The initial implementation commit `6efcd52` passed all 14 hosted
-jobs across seven push/PR workflows: [push host](https://github.com/techrote/SDR8266/actions/runs/46877803083),
-[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877802682),
-[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877802820),
-[PR host](https://github.com/techrote/SDR8266/actions/runs/46877811821),
-[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877811799),
-[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877812168), and
-[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46877812044).
-A read-only method review then identified
+repetitions. Before freezing a plan, record P1/P2 distance, bearing, height,
+orientation, and cable route relative to fixed Board B; then use a fresh
+fingerprint-bound all-board status/off preflight. No physical plan is frozen
+and no crossover capture has occurred. The initial implementation commit
+`6efcd52` passed 14/14 hosted jobs. A read-only method review then identified
 odd/even time-order aliasing in strict alternation. The current plan schema v2
 uses seeded randomized assignments stratified so each four-block half contains
 two blocks of each assignment, with no run longer than two and strict
-alternation excluded. This correction passes locally but requires a follow-up
-commit and exact-head hosted qualification.
+alternation excluded. Corrected commit `f03c5e9` passed all 14 exact-head jobs
+across seven workflows: [push host](https://github.com/techrote/SDR8266/actions/runs/46880633906),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46880633885),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46880633869),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46880648673),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46880648686),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46880648749), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46880648785).
+
+After CI, fresh PnP enumeration matched saved A/B/C CH340 fingerprints to
+COM21/COM24/COM12. Status/off checks passed for RAWBURST 0.1.3, stopped TX
+0.1.18, and RAWBURST 0.1.5; all centered and radio-off. The unmatched COM28
+was not opened; no S3 or Pico endpoint was operated. See the
+[fresh preflight](../evidence/physical/raw32-longcode-crossover-20261202/preflight-postci-20261202T122848Z/collection.json).
+A first host wrapper failed before PnP enumeration because of Python module
+shadowing; no port was opened. Its [attempt receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-attempts/preflight-python-path-shadow-20261202T1228Z.json)
+preserves the exact failure. P1/P2 geometry relative to fixed Board B remains
+the last input before a physical plan can be frozen.
 
 ## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
 

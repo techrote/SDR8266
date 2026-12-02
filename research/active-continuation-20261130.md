@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 12:17 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 12:30 UTC
 
 ## Current batch — A/C receiver-position crossover implementation — local PASS / physical NOT-RUN
 
@@ -42,22 +42,32 @@ across seven push/PR workflows: [push host](https://github.com/techrote/SDR8266/
 [PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877811799),
 [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877812168), and
 [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46877812044).
-The method-corrected schema-v2 schedule is the
-current uncommitted revision and still requires its own commit and exact-head
-hosted qualification. Earlier head `da40116` had one push-only Windows
+Commit `f03c5e9` contains the method-corrected schema-v2 schedule and passed all
+14 exact-head hosted jobs across seven push/PR workflows: [push host](https://github.com/techrote/SDR8266/actions/runs/46880633906),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46880633885),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46880633869),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46880648673),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46880648686),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46880648749), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46880648785).
+Earlier head `da40116` had one push-only Windows
 scheduling failure in the
 pre-existing ARM-deadline test. The test now uses the production clock basis
 and a larger late-arrival margin; the isolated correction passed 100
 repetitions before this 1,346-test run.
 
-Fresh 11:36 UTC identity/status preflight confirmed Boards A/B/C as RAWBURST
-0.1.3, stopped TX 0.1.18, and RAWBURST 0.1.5, centered and radio-off. Refresh
-the fingerprint-bound all-board preflight after exact-head CI and within the
-plan's freshness window before freezing. Physical P1/P2 geometry relative to
-fixed Board B is still needed; the operator has been asked for distance,
-bearing, height, orientation, and cable routing. Until those positions are
-recorded, keep the tools in preview/qualification state and do not generate a
-physical preregistration.
+Fresh 12:28 UTC PnP enumeration matched the saved Board A/B/C CH340
+fingerprints to COM21/COM24/COM12; the status/off preflight passed for RAWBURST
+0.1.3, stopped TX 0.1.18, and RAWBURST 0.1.5, all centered and radio-off. The
+unmatched COM28 was not opened; no S3 or Pico endpoint was operated. A first
+host wrapper failed before PnP enumeration due to Python module-path shadowing;
+its [attempt receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-attempts/preflight-python-path-shadow-20261202T1228Z.json)
+records that no port was opened. The corrected
+[post-CI preflight](../evidence/physical/raw32-longcode-crossover-20261202/preflight-postci-20261202T122848Z/collection.json)
+is the current device-state receipt. Physical P1/P2 geometry relative to fixed
+Board B is still needed; the operator has been asked for distance, bearing,
+height, orientation, and cable routing. Until those positions are recorded, do
+not generate a physical preregistration.
 
 The Pico/ESP8285 remains unused and its USB cable is available. Excluded S3
 serial interfaces may be listed by PnP but must not be opened or operated.

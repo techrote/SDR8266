@@ -1786,12 +1786,15 @@ The [frozen plan, run and raw captures, production analysis, V1/V2 replays,
 diagnostics, and restoration](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
 preserve the complete batch. The correction for the first setup failure is in
 commit `6c82e40`; the immutable 09:30 setup-failure receipt remains separate.
-After the operator reconnected the boards, the 10:18, 10:57 and fresh
-[11:36 UTC identity/off preflight](../evidence/physical/raw32-longcode-crossover-20261202/preflight-reconnect-20261202T113632Z/collection.json)
+After the operator reconnected the boards, fresh 10:18, 10:57, 11:36 and
+[12:28 UTC post-CI identity/off preflights](../evidence/physical/raw32-longcode-crossover-20261202/preflight-postci-20261202T122848Z/collection.json)
 passed for A/COM21, B/COM24 and C/COM12. A is RAWBURST 0.1.3, B is stopped TX
 0.1.18, and C is RAWBURST 0.1.5; all are centered and software-reported
-radio-off. The extra CH340 at COM28 was unmatched and not opened. COM16/COM27
-S3 interfaces were not opened; the Pico was not used.
+radio-off. The extra CH340 at COM28 was unmatched and not opened. The first
+post-CI host wrapper failed before PnP enumeration because of Python module
+shadowing; the [attempt receipt](../evidence/physical/raw32-longcode-crossover-20261202/preflight-attempts/preflight-python-path-shadow-20261202T1228Z.json)
+records that no port was opened. COM16/COM27 S3 interfaces were not opened;
+the Pico was not used.
 
 The next candidate is a counterbalanced A/C receiver-by-position crossover
 with Board B held fixed. It will preserve the original fixed score as an
