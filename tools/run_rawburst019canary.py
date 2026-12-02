@@ -320,15 +320,16 @@ def validate_build_receipt(path: Path = BUILD_RECEIPT) -> tuple[dict[str, Any], 
     checksum = _repo_file(receipt.get("checksum_file", ""), "canary image checksum")
     elf = _repo_file(receipt.get("elf_file", ""), "canary ELF")
     map_path = _repo_file(receipt.get("linked_map_receipt_file", ""), "canary map receipt")
-    if (image != ROOT / "dist" / "rawburst019canary" /
-            "sdr8266-rx-rawburst-0.1.9-canary.1.bin" or
-            checksum != ROOT / "dist" / "rawburst019canary" /
-            "sdr8266-rx-rawburst-0.1.9-canary.1.bin.sha256" or
+    if (image != (ROOT / "dist" / "rawburst019canary" /
+                  "sdr8266-rx-rawburst-0.1.9-canary.1.bin").resolve() or
+            checksum != (ROOT / "dist" / "rawburst019canary" /
+                         "sdr8266-rx-rawburst-0.1.9-canary.1.bin.sha256").resolve() or
             receipt.get("durable_dist_artifact") is not True or
-            build_image != SPECIMEN / ".pio" / "build" /
-            "rawburst019canary080raw32" / "firmware.bin" or
-            elf != SPECIMEN / ".pio" / "build" / "rawburst019canary080raw32" / "firmware.elf" or
-            map_path != SPECIMEN / "qualification-map.json"):
+            build_image != (SPECIMEN / ".pio" / "build" /
+                            "rawburst019canary080raw32" / "firmware.bin").resolve() or
+            elf != (SPECIMEN / ".pio" / "build" /
+                    "rawburst019canary080raw32" / "firmware.elf").resolve() or
+            map_path != (SPECIMEN / "qualification-map.json").resolve()):
         raise ValueError("canary build receipt points outside the isolated target artifacts")
     if (not image.is_file() or image.stat().st_size != receipt.get("bytes") or
             _sha256(image) != receipt.get("sha256")):
