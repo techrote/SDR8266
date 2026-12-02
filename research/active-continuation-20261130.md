@@ -1,65 +1,66 @@
-# Active continuation — SDR8266 — updated 2026-12-02 06:51 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 07:05 UTC
 
-## CURRENT BATCH — Remove per-byte Windows COM reconfiguration from ARM capture
+## CURRENT BATCH — Sparse BANK32 q transfer — **PASS / restored**
 
-The corrected q-transfer successor plan was executed once and stopped at its
-first failure. Sequence 1, Board A source-off, passed; independent replay gave
-`q=0.01603727`, below fixed `0.16`. Sequence 2, Board A bounded-active,
-received BANKREADY and a complete exact 281-byte TX 0.1.24 ARM acknowledgment,
-but the before-GO hook took 1,660.5515 ms. The fixed READY-to-GO bound is
-500 ms and the receiver lease is 1,500 ms, so the runner withheld GO, sent
-ESTOP, and sent no TX START. Aggregate commanded gate-on was 0 ms. The frozen
-plan stopped at the first failure; do not retry sequence 2 or replace/pool
-cells.
+After the Windows timeout-setter fix and a deterministic fake-serial test, the
+new exact-head-CI-qualified 24-bank plan completed all cells. Independent
+analysis passes acquisition integrity, source control, installation/readback,
+first-failure execution, exact restoration/all-board radio-off, and the fixed
+whole-bank q-transfer gate. The immutable plan used seed `1013669533`,
+`q=0.16`, and SHA-256
+`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`.
 
-The [run](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/run.json),
-[independent analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/analysis.json),
-[restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/restoration.json),
-and [postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0600Z-reader-8abd841/postflight/collection.json)
-record **FAIL / INCOMPLETE** for this physical attempt and **PASS** for exact
-restoration and fresh all-board radio-off state. The plan and schedule remain
-immutable; the earlier 01:38 sequence-18 failure remains independently
-preserved. ARM’s tone-gate-off readback is not calibrated RF-zero.
+Each receiver completed four 2,048-word source-off banks, four ARM-only banks,
+and four bounded-active banks. All 8/8 active captures were above threshold;
+all 16/16 controls were at or below it. A active q was 0.2951–0.4416, with
+source-off 0.0051–0.0211 and ARM-only 0.0046–0.0183. C active q was
+0.4535–0.5342, source-off 0.0213–0.0451, and ARM-only 0.0078–0.0300. All
+24 banks independently replayed and all 24 source-control records passed.
 
-The raw ARM receipt has 285 one-byte reads for 281 bytes. Read calls account
-for 244.973 ms; inter-call gaps account for 1,407.055 ms, median 4.977 ms.
-PySerial 3.5's [timeout setter](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialutil.py)
-reconfigures an open port even when the value is unchanged; the
-[Windows backend](https://github.com/pyserial/pyserial/blob/v3.5/serial/serialwin32.py)
-reapplies COM state. The reader now skips redundant timeout assignments while
-retaining one-byte framing, exact raw receipts, the 25 ms per-read allowance,
-three-second hard deadline, and 500 ms READY-to-GO stop gate. Independent
-review confirmed late responses still fail closed; Windows timeout granularity
-can delay an already-failing deadline-edge response. Full suite passes **1,236
-tests in 127.520 s**; compileall and `git diff --check` pass. No firmware image
-changed.
+Eight exact 281-byte `center_mhz=2412` ARM replies completed in 282.393–
+283.487 ms (median 283.003 ms); each bounded start, ACK trace, and stop passed.
+The previously failed 06:00 attempt took 1,660.55 ms before GO, withheld GO,
+and sent zero START; it remains unchanged and incomplete. This successful run
+shows the timeout correction makes the fixed 500 ms READY-to-GO path usable.
+Eight active starts retain the 320 ms aggregate commanded gate-on upper bound.
+This is sample-domain/source-control evidence only: ARM gate-off is not RF-zero,
+no output power or RF edge was measured, and RF/sample clocks remain
+uncalibrated.
 
-The Windows COM timeout optimization is committed in `61ed41f`; the fake-
-serial deadline fixture correction is committed in `2a4c245`. The latter passes
-all 12 exact-head hosted push/PR jobs. The full local suite passes **1,236
-tests in 112.285 s**, compileall, diff checks, and all 8 focused ARM tests.
+The [run](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/run.json),
+[independent analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/analysis.json),
+[exact restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/restoration.json),
+and [radio-off postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/postflight/collection.json)
+record **PASS / restored**. Postflight reidentified A/COM21 RAWBURST 0.1.3 /
+80 MHz / 115200, B/COM24 TX 0.1.18 stopped, and C/COM12 RAWBURST 0.1.5 /
+160 MHz / 460800, all software-reported radio-off. COM28 stayed unopened;
+COM16/27 and the Pico were not touched.
 
-A fresh status-only preflight at 06:50:58 UTC positively identified A/COM21 as
-RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 as stopped TX 0.1.18, and C/COM12 as
-RAWBURST 0.1.5 / 160 MHz / 460800. All are ESP8266EX, centered, and
-software-reported radio-off. COM28 was enumerated but unopened; COM16/27 were
-not opened. The [preflight](../evidence/physical/raw32-q-transfer-20261202/preflight-20261202T0650Z-timeoutfix-2a4c245/collection.json)
-passed. A new immutable 24-bank plan is frozen at
-[`run-20261202T0650Z-timeoutfix-2a4c245`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
-SHA-256 `AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`,
-seed `1013669533`, and `q=0.16`. The plan/evidence commit still needs exact-head
-CI; execute once only while its preflight is under 30 minutes old. Keep the
-500 ms READY-to-GO bound, 320 ms aggregate gate-on cap, separate receiver
-decisions, first-failure stop, exact image restoration, and fresh all-board
-radio-off postflight. Do not resume either earlier stopped plan. The Pico
-remains unused and its cable is free.
+## Next implementation — fixed-window replay then 31-chip BANK32
+
+The q-transfer question is answered for this sparse 32×64 path; do not run
+another q-only replication. The high-value next path is controlled long-code
+recovery: replay retained TX021 captures in fixed non-overlapping 32/64/128/256
+word windows, then extend the existing 31×64 layout candidate into a bounded
+31-row snapshot capture and fixed matched-code analyzer. Preserve separate A/C
+decisions and source-off, ARM-only, bounded-active controls; require held-out
+exact code/CRC recovery rather than q alone. No sample-rate, row-to-RF timing,
+or absolute RF interpretation follows from this q result. See
+[`rawburst-snapshot-bank-design-20261201.md`](rawburst-snapshot-bank-design-20261201.md).
+
+The reader fix is commit `61ed41f`; deterministic test fixture fix is
+`2a4c245`; the fresh plan/preflight record is `84b6a93`. All 12 exact-head
+hosted jobs passed on both implementation and plan/evidence heads. The exact
+run evidence is the batch commit to record and push next. Do not resume either
+older stopped q-transfer plan.
 
 ## Superseded pre-run record — Board B one-event ARM serial diagnostic
 
-This section is authoritative for the next action and supersedes the older
-“next” queues below; dated experiment records remain unchanged. The sparse
-BANK32 q-transfer run stopped at its first failure and was restored. Do not
-retry it or replace a cell. The new bounded question is whether the malformed
+This section preserves the earlier ARM diagnostic and q-transfer context.
+It is superseded by the completed q-transfer PASS and the fixed-window/31-chip
+follow-on above; dated experiment records remain unchanged. The earlier sparse
+BANK32 plans stopped at their first failures and were restored. Do not retry
+either plan or replace a cell. The bounded question at that time was whether the malformed
 `TX_ARMED ... center_mhz=24` seen there is caused by host byte-at-a-time
 capture/line framing or is still present in a fresh Board B acknowledgment.
 This is a one-event protocol diagnostic, not a source-reliability test.

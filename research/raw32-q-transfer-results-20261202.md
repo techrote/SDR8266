@@ -167,6 +167,38 @@ After its CI, a fresh 06:50:58 UTC identity/off A/B/C preflight passed and a
 new 24-bank plan was frozen at `q=0.16`, seed `1013669533`, SHA-256
 `AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`:
 [`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json).
-The plan/evidence commit must pass exact-head CI before the physical attempt.
-Keep the same 500 ms READY-to-GO bound, READY lease, q threshold,
-first-failure stop, gate-on cap, restoration, and radio-off postflight.
+Plan/evidence commit `84b6a93` passed all 12 exact-head hosted jobs, and the
+frozen-plan audit reported zero source-hash mismatches. The one-shot physical
+successor completed **PASS / restored** with the original 500 ms READY-to-GO
+bound, READY lease, `q` threshold, first-failure stop, gate-on cap, exact
+restoration and fresh all-board radio-off postflight. Detailed results follow.
+
+## Timeout-fix successor — **PASS / restored**
+
+The fixed plan completed all 24 banks. All 24 payloads passed independent
+integrity replay, and all source-control records passed. For each receiver,
+all four bounded-active banks exceeded the preregistered `q=0.16` threshold;
+all eight source-off and ARM-only controls remained at or below it:
+
+| Receiver | Active q (4/4 above threshold) | Source-off q (4) | ARM-only q (4) |
+| --- | ---: | ---: | ---: |
+| A | 0.295053–0.441624 | 0.005068–0.021144 | 0.004562–0.018337 |
+| C | 0.453526–0.534175 | 0.021322–0.045129 | 0.007761–0.030038 |
+
+All eight active events returned the exact 281-byte `center_mhz=2412` ARM ACK
+and passed the fixed start, edge, stop and source-off checks. ACK completion was
+282.393–283.487 ms after the ARM command write (median 283.003 ms); aggregate
+commanded gate-on remained capped at 320 ms. The run records contain all bank,
+source, installation and restoration details: [plan](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
+[run](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/run.json),
+[independent analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/analysis.json),
+[restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/restoration.json),
+and [fresh all-board postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/postflight/collection.json).
+Exact original A/B/C images read back successfully; every board was freshly
+verified radio-off.
+
+This resolves sparse BANK32 `q=0.16` source-associated transfer under the
+tested profile. It remains a whole-bank sample-domain classification result:
+no independent RF edge or output measurement, absolute RF calibration, or
+sample-clock calibration was made. ARM gate-off readback does not establish
+independent RF zero. Do not pool this run with either stopped predecessor.

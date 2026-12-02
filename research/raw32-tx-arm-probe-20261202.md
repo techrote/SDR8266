@@ -217,5 +217,11 @@ pass. A fresh identity/off preflight then passed at 06:50:58 UTC; the next
 24-bank plan is frozen at
 [`run-20261202T0650Z-timeoutfix-2a4c245`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
 with `q=0.16`, seed `1013669533`, and SHA-256
-`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`. The
-plan/evidence commit's exact-head CI remains required before execution.
+`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`. Commit
+`84b6a93` then passed all 12 exact-head jobs, and the plan audit found no source
+hash mismatches. That successor ran once and completed **PASS / restored**;
+see the [full result and limits](raw32-q-transfer-results-20261202.md) and its
+[run receipt](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/run.json),
+[analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/analysis.json),
+[restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/restoration.json),
+and [radio-off postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/postflight/collection.json).

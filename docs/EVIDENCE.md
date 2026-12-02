@@ -45,7 +45,7 @@ replays the raw timing and safe-off fields. ARM gate-off readback is not a
 measured RF-zero result; no RF output, spectrum, or sample-clock calibration
 was made. See the [dated report](../research/raw32-tx-arm-probe-20261202.md).
 
-## BANK32 q-transfer ARM reader and successor run — **SOFTWARE PASS / PHYSICAL INCOMPLETE, RESTORED** — 2026-12-02
+## BANK32 q-transfer reader and sparse-bank screens — **HOST FIX PASS / PHYSICAL PASS, restored** — 2026-12-02
 
 The q-transfer ARM reader now uses a 3 s absolute deadline, one-byte reads,
 512-byte and 4,096-read per-line bounds, and an 8-line startup bound. Each
@@ -85,8 +85,26 @@ the [fresh collection](../evidence/physical/raw32-q-transfer-20261202/preflight-
 The successor is frozen with 24 banks, seed `1013669533`, and `q=0.16` at
 [`preregistration.json`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json),
 SHA-256 `AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`.
-It remains **NOT-RUN** until its plan/evidence commit passes exact-head CI and
-the preflight is still under 30 minutes old. Earlier plans remain closed.
+Its plan/evidence commit `84b6a93` passed all 12 exact-head hosted jobs and the
+plan audit passed. The one-shot run completed **PASS**; independent analysis
+reports all gates PASS. The
+[run](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/run.json),
+[analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/analysis.json),
+[exact restoration](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/restoration.json),
+and [postflight](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/postflight/collection.json)
+are retained.
+
+Each A/C receiver passed all four active banks above `q=0.16` and all eight
+controls at or below it: A active `0.2951–0.4416`, source-off
+`0.0051–0.0211`, ARM-only `0.0046–0.0183`; C active `0.4535–0.5342`,
+source-off `0.0213–0.0451`, ARM-only `0.0078–0.0300`. All 24 banks passed
+independent integrity replay and all 24 source-control records passed. The 8
+exact 281-byte `center_mhz=2412` ARM lines arrived in 282.393–283.487 ms
+(median 283.003 ms). Eight active starts retain a 320 ms aggregate commanded
+gate-on upper bound. The q result is a full-bank sample-domain classifier
+transfer; it does not calibrate sample rate, RF output or RF timing. ARM-only
+gate-off status is not an independent RF-zero measurement. Earlier stopped
+plans remain immutable and must not be resumed or pooled.
 
 Commit `8abd841` passes all 12 exact-head hosted push/PR jobs: push
 [repository](https://github.com/techrote/SDR8266/actions/runs/46820398273),

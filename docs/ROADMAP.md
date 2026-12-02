@@ -28,7 +28,7 @@ ARM gate-off register readback is not a measurement of RF-zero. No RF output,
 spectrum, sample-clock calibration, or reliability result was obtained. The
 initial pre-ARM startup/INFO failure remains preserved independently.
 
-## BANK32 q-transfer reader and successor — **PHYSICAL INCOMPLETE / restored** — 2026-12-02
+## Sparse BANK32 q transfer after ARM reader fix — **PASS / restored** — 2026-12-02
 
 Commit `8abd841` added the host-side ARM reader correction: 3 s absolute
 deadline, one-byte reads, 512-byte/4,096-read per-line bounds, eight-line
@@ -78,11 +78,29 @@ MHz / 115200, B/COM24 stopped TX 0.1.18, and C/COM12 RAWBURST 0.1.5 / 160 MHz
 remained unopened; COM16/27 were not opened. The new immutable 24-bank
 [`plan`](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json)
 uses `q=0.16`, seed `1013669533`, and SHA-256
-`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`. Its
-plan/evidence commit needs exact-head CI; run once only if that preflight is
-still under 30 minutes old. Keep separate A/C decisions, 320 ms aggregate
-gate-on cap, first-failure stop, exact restoration, and all-board radio-off
-postflight.
+`AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB`. The
+preflight was fresh at freeze. Commit `84b6a93` passed all 12 exact-head hosted
+jobs, and the frozen-plan audit passed with zero source-hash mismatches. The
+plan completed all 24 cells. Independent [analysis](../evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/analysis.json)
+passes acquisition integrity, source control, installation/readback,
+first-failure execution, receiver-separated q transfer, and restoration/
+postflight. All 8/8 active banks exceeded `q=0.16`; all 16/16 source-off and
+ARM-only controls were below it. A active q: 0.2951–0.4416; A controls:
+0.0046–0.0211. C active q: 0.4535–0.5342; C controls: 0.0078–0.0451.
+Each active event returned the 281-byte 2412 MHz ARM ACK in 282.393–283.487 ms
+(median 283.003 ms), then passed its fixed start/edge/stop gates. Exact original
+A/B/C images read back and fresh postflight confirmed all three radio-off.
+Eight starts retain the 320 ms commanded gate-on upper bound. No RF edge,
+output, or sample-clock calibration was made.
+
+The q-transfer question is answered for sparse BANK32; further q-only
+replication has low value. Next: analyze retained TX021 captures in fixed
+non-overlapping 32/64/128/256-word windows, then implement the bounded 31-chip
+long-code BANK32 snapshot and an independent held-out matched-code/CRC
+analyzer. The existing 31×64 layout candidate has a compile-only receipt, so
+the next implementation work is runtime capture and decoding, not another
+memory-layout exercise. Keep the two earlier stopped plans immutable and
+unpooled.
 
 ## Superseded pre-run continuation — Board B ARM serial diagnostic — 2026-12-02
 
