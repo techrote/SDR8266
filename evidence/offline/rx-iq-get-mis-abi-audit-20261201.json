@@ -1,15 +1,97 @@
 {
+  "call_argument_trace": {
+    "dynamic_entry_gates": [
+      "set_rx_gain_testchip_50 calls set_rx_gain_cal_iq only when bit 16 of the word at its a3 input is clear and its a2 input is nonzero",
+      "the exact runtime values of that config word and a2 input are not recoverable from this archive alone",
+      "ordinary startup reachability remains conditional on the SDK RF-calibration branch"
+    ],
+    "entry_gate_values": "INCONCLUSIVE",
+    "exact_runtime_argument_values": "INCONCLUSIVE",
+    "firmware_call_recommendation": "PROHIBITED",
+    "ram_rfcal_rxiq_to_slot_67_wrapper": {
+      "call_site": "phy_chip_v6_cal.o+0x2214",
+      "calls_per_ram_rfcal_rxiq_invocation": 1,
+      "register_arguments": {
+        "a2": "ram_rfcal_rxiq entry a2 (13 in this call path)",
+        "a3": "u8(local calibration result byte 0; dynamic)",
+        "a4": "u8(local calibration result byte 1; dynamic)",
+        "a5": "calibration table result stored at frame offset 36 (dynamic)",
+        "a6": "calibration table result stored at frame offset 40 (dynamic)",
+        "a7": "pointer to local result buffer at frame offset 18"
+      },
+      "stack_arguments": {
+        "7": "pointer to local byte at frame offset 19",
+        "8": "ram_rfcal_rxiq entry a6",
+        "9": "ram_rfcal_rxiq entry a7"
+      }
+    },
+    "rawburst_data_provenance": "NOT-ESTABLISHED",
+    "result": "INCONCLUSIVE",
+    "set_rx_gain_cal_iq_to_ram_rfcal_rxiq": {
+      "call_site": "phy_chip_v6.o+0x31c",
+      "calls_if_entry_gate_passes": 20,
+      "calls_per_outer_iteration": 4,
+      "outer_iterations_when_entered_from_testchip50": 5,
+      "register_arguments": {
+        "a2": "13 (literal)",
+        "a3": "8 (literal from set_rx_gain_testchip_50)",
+        "a4": "outer-iteration calibration value (dynamic)",
+        "a5": "pointer to local two-byte result buffer",
+        "a6": "set_rx_gain_cal_iq entry a6",
+        "a7": "set_rx_gain_cal_iq entry a7"
+      }
+    },
+    "set_rx_gain_testchip_50_to_set_rx_gain_cal_iq": {
+      "call_site": "phy_chip_v6.o+0x8bc",
+      "register_arguments": {
+        "a2": "0 (literal)",
+        "a3": "8 (literal)",
+        "a4": "set_rx_gain_testchip_50 entry a6",
+        "a5": "set_rx_gain_testchip_50 entry a5",
+        "a6": "u8(set_rx_gain_testchip_50 entry stack argument 8)",
+        "a7": "u8(set_rx_gain_testchip_50 entry stack argument 9)",
+        "stack_argument_7": "u8(set_rx_gain_testchip_50 entry stack argument 10)"
+      }
+    },
+    "slot_67_wrapper_to_slot_18_callback": {
+      "call_site": "phy_chip_v6_cal.o+0x1ff6",
+      "callback_a2_minus_two_register": "11 (static arithmetic from callback a2=13; meaning unknown)",
+      "calls_if_static_loop_and_dynamic_entry_conditions_hold": 40,
+      "calls_per_wrapper_invocation": 2,
+      "register_arguments": {
+        "a2": "wrapper entry a2 (13 in this call path)",
+        "a3": "wrapper entry a3 (dynamic calibration byte)",
+        "a4": "wrapper entry a4 (dynamic calibration byte)",
+        "a5": "local byte 17 if it equals wrapper entry a6; otherwise 1",
+        "a6": "local byte 16 if it equals wrapper entry a5; otherwise 1",
+        "a7": "pointer to local two-byte callback result buffer at frame offset 18"
+      },
+      "stack_argument_7": "u8(wrapper entry stack argument 9)"
+    },
+    "static_register_and_stack_mapping": "PASS",
+    "unresolved": [
+      "runtime values of the RX calibration inputs and config gate",
+      "runtime calibration table outputs feeding callback a3/a4/a5/a6",
+      "semantic types, units and valid ranges of the callback inputs",
+      "whether ordinary startup takes this conditional SDK path",
+      "whether the callback contributes to RAWBURST capture data"
+    ]
+  },
   "call_path": {
     "baseband_initialization_to_gated_rx_calibration_path": "PASS",
     "normal_path_reachability": "INCONCLUSIVE",
     "ram_rfcal_rxiq_slot_67_call": "PASS",
     "ram_rxiq_cover_mg_mp_slot_18_call": "PASS",
-    "set_rx_gain_cal_iq_entry": "called by RX-gain helper only when config bit 16 is clear and its first argument is nonzero",
+    "set_rx_gain_cal_iq_entry": "set_rx_gain_testchip_50 calls it only when the config word's bit 16 is clear and the helper's own a2 input is nonzero",
     "slot_67_call_gate": "inherited from the conditional RX-gain calibration caller; the call itself is unconditional inside ram_rfcal_rxiq",
     "static_loop_counts": {
+      "ram_rfcal_rxiq_calls_slot_67_per_invocation": 1,
       "ram_rxiq_cover_mg_mp_calls_slot_18_per_invocation": 2,
-      "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq": 4,
-      "slot_18_calls_if_entire_conditional_path_runs": 8
+      "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_if_entry_gate_passes": 20,
+      "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_per_outer_iteration": 4,
+      "set_rx_gain_cal_iq_outer_iterations_when_called_from_testchip50": 5,
+      "slot_18_calls_if_entire_conditional_path_runs": 40,
+      "superseded_20261201_estimate": "8 callback calls counted one outer calibration iteration; the exact setter call passes a2=0, selecting five iterations"
     },
     "table_slot_18_install": "PASS",
     "wrapper_output_handling": "two signed-byte threshold checks against 5"
@@ -39,9 +121,10 @@
   },
   "callback_invoked": false,
   "claim_class": "LOCAL-SDK-STATIC-DISASSEMBLY",
-  "created_utc": "2026-12-01T11:50:01.205814+00:00",
+  "created_utc": "2026-12-02T14:15:18.731535+00:00",
   "hardware_accessed": false,
-  "interpretation": "Static binary inspection establishes the pinned table and call-site shape only. It does not establish callback semantics or ordinary-path execution.",
+  "historical_20261201_static_audit_result": "PASS for the narrower static call-path checks; the later exact argument-resolution requirement remains inconclusive",
+  "interpretation": "The exact archive passes static symbol, table, call-chain, register/stack source-mapping and loop-shape checks. Exact runtime argument values and the dynamic gates remain INCONCLUSIVE. Do not call the callback from application firmware. This audit does not establish that the callback ran during RAWBURST capture or supplies RAWBURST data.",
   "limitations": [
     "The audit checks a pinned archive's static disassembly only.",
     "It does not invoke, execute or emulate the callback.",
@@ -53,9 +136,9 @@
     "sha256": "5144D7DFDB83123B72D3BA35560EF08C5911BD4AF06FE19DB3C6D053F16CA194",
     "version_first_line": "GNU objdump (GNU Binutils) 2.32"
   },
-  "result": "PASS",
+  "result": "INCONCLUSIVE",
   "rx_application_direct_callback_check": "PASS",
-  "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/1",
+  "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/2",
   "sdk_archive": {
     "core_default_variant_check": "PASS",
     "relative_path": "tools/sdk/lib/NONOSDK22x_190703/libphy.a",
@@ -67,7 +150,7 @@
     "core_phy_source_sha256": "E70FF4664C0C2F970151230B3B1B955FC937A69AD8DF1CD253AF4CE9E80B8470",
     "rf_cal_use_flash_default_from_core_source": 1,
     "rx_application": "specimens/rx/src/main.cpp",
-    "rx_application_sha256": "9E029078EA02DEC67D70E69087396A81AB604E98C0A5B5E149A4D4ABE6C236AF"
+    "rx_application_sha256": "B72E5B663E9F7CAE8BF6FBB7C5E3CD89D7D7D52E0057695378A31B919CC79215"
   },
   "static_disassembly_checks": "PASS",
   "symbols": {

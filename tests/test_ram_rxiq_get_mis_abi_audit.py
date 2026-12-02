@@ -33,19 +33,60 @@ class RamRxiqGetMisAbiAuditTests(unittest.TestCase):
 
     def test_pinned_fixture_proves_static_abi_shape_and_call_chain(self) -> None:
         result = self.evaluate()
+        self.assertEqual(result["result"], "INCONCLUSIVE")
         self.assertEqual(result["static_disassembly_checks"], "PASS")
         self.assertEqual(result["call_path"]["table_slot_18_install"], "PASS")
         self.assertIn("unconditional inside ram_rfcal_rxiq",
                       result["call_path"]["slot_67_call_gate"])
         self.assertEqual(
             result["call_path"]["static_loop_counts"][
-                "slot_18_calls_if_entire_conditional_path_runs"], 8)
+                "slot_18_calls_if_entire_conditional_path_runs"], 40)
+        self.assertEqual(
+            result["call_path"]["static_loop_counts"][
+                "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_if_entry_gate_passes"], 20)
         self.assertEqual(
             result["call_path"]["baseband_initialization_to_gated_rx_calibration_path"],
             "PASS")
         self.assertEqual(result["call_path"]["normal_path_reachability"], "INCONCLUSIVE")
         self.assertEqual(result["callback_abi_shape"]["stack_arguments_observed"], 1)
         self.assertEqual(result["callback_abi_shape"]["output_semantics"], "INCONCLUSIVE")
+
+    def test_argument_trace_maps_static_flow_but_refuses_runtime_claims(self) -> None:
+        result = self.evaluate()
+        trace = result["call_argument_trace"]
+        self.assertEqual(trace["result"], "INCONCLUSIVE")
+        self.assertEqual(trace["static_register_and_stack_mapping"], "PASS")
+        self.assertEqual(trace["exact_runtime_argument_values"], "INCONCLUSIVE")
+        self.assertEqual(trace["entry_gate_values"], "INCONCLUSIVE")
+        self.assertEqual(trace["firmware_call_recommendation"], "PROHIBITED")
+        self.assertEqual(
+            trace["set_rx_gain_testchip_50_to_set_rx_gain_cal_iq"][
+                "register_arguments"]["a2"], "0 (literal)")
+        self.assertEqual(
+            trace["set_rx_gain_testchip_50_to_set_rx_gain_cal_iq"][
+                "register_arguments"]["a6"],
+            "u8(set_rx_gain_testchip_50 entry stack argument 8)")
+        self.assertEqual(
+            trace["slot_67_wrapper_to_slot_18_callback"][
+                "register_arguments"]["a2"],
+            "wrapper entry a2 (13 in this call path)")
+        self.assertEqual(
+            trace["slot_67_wrapper_to_slot_18_callback"][
+                "callback_a2_minus_two_register"],
+            "11 (static arithmetic from callback a2=13; meaning unknown)")
+        self.assertEqual(trace["rawburst_data_provenance"], "NOT-ESTABLISHED")
+
+    def test_changed_static_callback_argument_fails_closed(self) -> None:
+        changed = self.fixture["disassembly"].replace(
+            "30b: movi.n a2, 13", "30b: movi.n a2, 12")
+        with self.assertRaisesRegex(audit.AuditError, "first argument constant"):
+            self.evaluate(disassembly=changed)
+
+    def test_changed_dynamic_entry_gate_fails_closed(self) -> None:
+        changed = self.fixture["disassembly"].replace(
+            "8a3: bbsi a9, 16, 8bf", "8a3: bbsi a9, 16, 8c0")
+        with self.assertRaisesRegex(audit.AuditError, "config bit-16 skip gate"):
+            self.evaluate(disassembly=changed)
 
     def test_changed_archive_symbol_layout_fails_closed(self) -> None:
         changed = self.fixture["symbol_table"].replace(

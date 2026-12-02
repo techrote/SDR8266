@@ -89,3 +89,33 @@ observation through the natural calibration path only after the prototype and
 valid call window are proven. No callback instrumentation or physical capture
 was performed. See [Espressif's RF calibration guidance](https://docs.espressif.com/projects/esp-faq/en/latest/development-environment/debugging.html)
 and the preserved [machine receipt](../evidence/offline/rx-iq-get-mis-sdk-audit.json).
+
+## Exact argument-flow follow-up — 2026-12-02
+
+The fixture-backed auditor now traces register and stack argument sources
+through the conditional call chain in the same hash-pinned archive. The static
+source mapping passes; exact runtime argument values, dynamic gate values, and
+ordinary startup reachability remain **INCONCLUSIVE**. The updated machine
+receipt is
+[`rx-iq-get-mis-abi-audit-20261201.json`](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json).
+
+At `set_rx_gain_testchip_50+0x8bc`, the SDK calls `set_rx_gain_cal_iq` only if
+the config word at the first helper's `a3` pointer has bit 16 clear and the
+helper's `a2` input is nonzero. When that gate passes, the call supplies
+`a2=0` and `a3=8`; the other register and stack arguments are caller inputs or
+bytes loaded from its incoming stack. This zero selector chooses five outer
+iterations in `set_rx_gain_cal_iq`; its inner loop calls `ram_rfcal_rxiq` four
+times per outer iteration. Therefore the exact static schedule is 20
+`ram_rfcal_rxiq` calls if the gate passes. Each invocation calls table slot 67
+once, and `ram_rxiq_cover_mg_mp` calls slot 18 twice, for a conditional static
+prediction of 40 callback calls.
+
+The earlier eight-call estimate counted only the four inner calls in one
+outer iteration. It is superseded by this five-iteration trace. The callback
+arguments' source expressions and local output pointers are mapped, but several
+numeric inputs depend on runtime calibration results and the dynamic entry
+gate. The audit result is consequently **INCONCLUSIVE**, despite the static
+symbol, call-chain, argument-source and loop checks passing. Do not call the
+callback from application firmware. This result does not show that ordinary
+startup ran the callback, that any previous RAWBURST capture exercised it, or
+that it supplies RAWBURST sample data. No hardware was used for this follow-up.

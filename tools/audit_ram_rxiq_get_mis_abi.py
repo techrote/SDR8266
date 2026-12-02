@@ -231,6 +231,135 @@ def evaluate_disassembly(
     _need_pattern(cal_body, r"j\s+30b",
                   "calibration loop back-edge")
 
+    # Preserve the argument flow at each indirect boundary.  These checks are
+    # intentionally structural: the callee inputs depend on RF calibration
+    # values and live caller state, so matching the exact binary does not make
+    # those runtime values known.
+    for pattern, label in (
+        (r"l32i(?:\.n)?\s+a9,\s*a1,\s*28", "RX-gain config pointer reload"),
+        (r"l32i(?:\.n)?\s+a9,\s*a9,\s*0", "RX-gain config word load"),
+        (r"l32i(?:\.n)?\s+a10,\s*a1,\s*32", "RX-gain first input reload"),
+        (r"bbsi\s+a9,\s*16,\s*8bf", "RX-gain config bit-16 skip gate"),
+        (r"beqz\.n\s+a10,\s*8bf", "RX-gain nonzero first-input gate"),
+        (r"movi\.n\s+a2,\s*0", "calibration selector argument zero"),
+        (r"movi\.n\s+a3,\s*8", "calibration count argument eight"),
+        (r"l32i(?:\.n)?\s+a4,\s*a1,\s*68", "calibration fourth argument source"),
+        (r"l32i(?:\.n)?\s+a5,\s*a1,\s*24", "calibration fifth argument source"),
+        (r"l8ui\s+a6,\s*a1,\s*100", "calibration sixth argument source"),
+        (r"l8ui\s+a7,\s*a1,\s*104", "calibration seventh argument source"),
+        (r"l8ui\s+a11,\s*a1,\s*108", "calibration stack argument source"),
+        (r"s32i\.n\s+a11,\s*a1,\s*0", "calibration stack argument store"),
+        (r"movi\.n\s+a15,\s*5", "calibration default outer-loop limit"),
+        (r"movnez\s+a15,\s*a0,\s*a2", "calibration nonzero-selector loop override"),
+        (r"l32i(?:\.n)?\s+a4,\s*a1,\s*48", "calibration outer-loop limit reload"),
+        (r"l32i(?:\.n)?\s+a3,\s*a1,\s*76", "calibration outer-loop counter reload"),
+        (r"blt\s+a3,\s*a4,\s*1e1", "calibration outer-loop condition"),
+        (r"movi\.n\s+a2,\s*13", "RF-calibration first argument constant"),
+        (r"l32i(?:\.n)?\s+a3,\s*a1,\s*60", "RF-calibration second argument source"),
+        (r"l32i(?:\.n)?\s+a4,\s*a1,\s*64", "RF-calibration third argument source"),
+        (r"addi\s+a5,\s*a1,\s*18", "RF-calibration fourth argument pointer"),
+        (r"l32i(?:\.n)?\s+a6,\s*a1,\s*56", "RF-calibration fifth argument source"),
+        (r"mov\.n\s+a7,\s*a14", "RF-calibration sixth argument source"),
+        (r"l32i\s+a0,\s*a0,\s*0x10c", "slot-67 function pointer load"),
+        (r"addi\s+a6,\s*a1,\s*19", "slot-67 first stack pointer argument"),
+        (r"s32i\.n\s+a6,\s*a1,\s*0", "slot-67 seventh argument store"),
+        (r"s32i\.n\s+a15,\s*a1,\s*4", "slot-67 eighth argument store"),
+        (r"s32i(?:\.n)?\s+a7,\s*a1,\s*8", "slot-67 ninth argument store"),
+        (r"l32i(?:\.n)?\s+a2,\s*a1,\s*20", "slot-67 first register argument reload"),
+        (r"l8ui\s+a3,\s*a1,\s*16", "slot-67 second register argument reload"),
+        (r"l8ui\s+a4,\s*a1,\s*17", "slot-67 third register argument reload"),
+        (r"l32i(?:\.n)?\s+a5,\s*a1,\s*36", "slot-67 fourth register argument reload"),
+        (r"l32i(?:\.n)?\s+a6,\s*a1,\s*40", "slot-67 fifth register argument reload"),
+        (r"addi\s+a7,\s*a1,\s*18", "slot-67 sixth register argument pointer"),
+        (r"l8ui\s+a15,\s*a1,\s*84", "wrapper eighth incoming argument load"),
+        (r"l8ui\s+a0,\s*a1,\s*88", "wrapper ninth incoming argument load"),
+        (r"s32i\.n\s+a0,\s*a1,\s*56", "wrapper ninth argument preservation"),
+        (r"movi\.n\s+a2,\s*2", "wrapper two-call loop bound"),
+        (r"l32i(?:\.n)?\s+a2,\s*a1,\s*64", "callback first argument provenance"),
+        (r"l32i(?:\.n)?\s+a3,\s*a1,\s*24", "callback second argument provenance"),
+        (r"l32i(?:\.n)?\s+a4,\s*a1,\s*20", "callback third argument provenance"),
+        (r"l8ui\s+a5,\s*a1,\s*17", "callback fourth argument initial value"),
+        (r"l8ui\s+a6,\s*a1,\s*16", "callback fifth argument initial value"),
+        (r"l32i(?:\.n)?\s+a8,\s*a1,\s*68", "callback fourth-argument comparison input"),
+        (r"l32i(?:\.n)?\s+a8,\s*a1,\s*72", "callback fifth-argument comparison input"),
+        (r"movnez\s+a6,\s*a9,\s*a6", "callback fifth-argument mismatch clamp"),
+        (r"movnez\s+a5,\s*a9,\s*a5", "callback fourth-argument mismatch clamp"),
+        (r"l32i(?:\.n)?\s+a8,\s*a1,\s*56", "callback stack argument reload"),
+        (r"s32i\.n\s+a8,\s*a1,\s*0", "callback stack argument store"),
+        (r"addi\s+a7,\s*a1,\s*18", "callback output pointer"),
+        (r"l32i\s+a0,\s*a0,\s*72", "slot-18 callback pointer load"),
+        (r"callx0\s+a0", "slot-18 indirect callback call"),
+        (r"bnez\s+a3,\s*1f7d", "wrapper two-call loop back-edge"),
+    ):
+        if label.startswith(("RX-gain", "calibration selector", "calibration count",
+                             "calibration fourth", "calibration fifth",
+                             "calibration sixth", "calibration seventh",
+                             "calibration stack")):
+            body = gain_body
+        elif label.startswith(("calibration default", "calibration nonzero",
+                               "calibration outer")):
+            body = cal_body
+        elif label.startswith("RF-calibration"):
+            body = cal_body
+        elif label.startswith("slot-67"):
+            body = rfcal_body
+        else:
+            body = cover_body
+        _need_pattern(
+            body, pattern, label,
+        )
+    _need(_find_relocation(relocations, "phy_chip_v6.o", 0x319,
+                           "ram_rfcal_rxiq") is not None,
+          "argument-trace RF-calibration call relocation is missing")
+    _need_pattern(
+        gain_body,
+        r"8a8:.*movi\.n\s+a2,\s*0\n\s*8aa:.*movi\.n\s+a3,\s*8"
+        r"\n\s*8ac:.*l32i\s+a4,\s*a1,\s*68"
+        r"\n\s*8af:.*l32i\.n\s+a5,\s*a1,\s*24"
+        r"\n\s*8b1:.*l8ui\s+a6,\s*a1,\s*100"
+        r"\n\s*8b4:.*l8ui\s+a7,\s*a1,\s*104"
+        r"\n\s*8b7:.*l8ui\s+a11,\s*a1,\s*108"
+        r"\n\s*8ba:.*s32i\.n\s+a11,\s*a1,\s*0"
+        r"\n\s*8bc:.*call0\s+8c0",
+        "ordered RX-gain calibration call argument setup",
+    )
+    _need_pattern(
+        cal_body,
+        r"30b:.*movi\.n\s+a2,\s*13\n\s*30d:.*l32i\.n\s+a3,\s*a1,\s*60"
+        r"\n\s*30f:.*l32i(?:\.n)?\s+a4,\s*a1,\s*64"
+        r"\n\s*312:.*addi\s+a5,\s*a1,\s*18"
+        r"\n\s*315:.*l32i(?:\.n)?\s+a6,\s*a1,\s*56"
+        r"\n\s*317:.*mov\.n\s+a7,\s*a14"
+        r"\n\s*319:.*l32r\s+a0,\s*15c"
+        r"[\s\S]{0,300}?31c:.*callx0\s+a0",
+        "ordered RAM RF-calibration call argument setup",
+    )
+    _need_pattern(
+        rfcal_body,
+        r"220f:.*l32i\s+a0,\s*a0,\s*0x10c"
+        r"\n\s*2212:.*mov\.n\s+a15,\s*a6"
+        r"\n\s*2214:.*callx0\s+a0",
+        "ordered slot-67 wrapper call setup",
+    )
+    _need_pattern(
+        cover_body,
+        r"1ff0:.*l32i\s+a0,\s*a0,\s*72"
+        r"\n\s*1ff3:.*addi\s+a7,\s*a1,\s*18"
+        r"\n\s*1ff6:.*callx0\s+a0",
+        "ordered slot-18 callback call setup",
+    )
+    # set_rx_gain_testchip_50 passes a literal zero selector to the callee.
+    # This selects five outer profile iterations; each has a four-call inner
+    # loop.  The earlier v1 receipt counted only one outer iteration.
+    outer_iterations = 5
+    inner_calls = 4
+    slot67_calls_per_rfcal = 1
+    slot18_calls_per_wrapper = 2
+    predicted_rfcal_calls = outer_iterations * inner_calls
+    predicted_callback_calls = (
+        predicted_rfcal_calls * slot67_calls_per_rfcal * slot18_calls_per_wrapper
+    )
+
     _need_pattern(register_body, r"l32r\s+a13,\s*3a7c",
                   "registration callback pointer literal load")
     _need_pattern(register_body, r"s32i\s+a13,\s*a2,\s*72",
@@ -272,6 +401,11 @@ def evaluate_disassembly(
           "RX application source contains a direct callback invocation")
 
     return {
+        "result": "INCONCLUSIVE",
+        "historical_20261201_static_audit_result": (
+            "PASS for the narrower static call-path checks; the later exact "
+            "argument-resolution requirement remains inconclusive"
+        ),
         "static_disassembly_checks": "PASS",
         "rx_application_direct_callback_check": "PASS",
         "symbols": {
@@ -302,13 +436,100 @@ def evaluate_disassembly(
             "ram_rxiq_cover_mg_mp_slot_18_call": "PASS",
             "wrapper_output_handling": "two signed-byte threshold checks against 5",
             "baseband_initialization_to_gated_rx_calibration_path": "PASS",
-            "set_rx_gain_cal_iq_entry": "called by RX-gain helper only when config bit 16 is clear and its first argument is nonzero",
+            "set_rx_gain_cal_iq_entry": "set_rx_gain_testchip_50 calls it only when the config word's bit 16 is clear and the helper's own a2 input is nonzero",
             "static_loop_counts": {
-                "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq": 4,
-                "ram_rxiq_cover_mg_mp_calls_slot_18_per_invocation": 2,
-                "slot_18_calls_if_entire_conditional_path_runs": 8,
+                "set_rx_gain_cal_iq_outer_iterations_when_called_from_testchip50": outer_iterations,
+                "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_per_outer_iteration": inner_calls,
+                "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_if_entry_gate_passes": predicted_rfcal_calls,
+                "ram_rfcal_rxiq_calls_slot_67_per_invocation": slot67_calls_per_rfcal,
+                "ram_rxiq_cover_mg_mp_calls_slot_18_per_invocation": slot18_calls_per_wrapper,
+                "slot_18_calls_if_entire_conditional_path_runs": predicted_callback_calls,
+                "superseded_20261201_estimate": (
+                    "8 callback calls counted one outer calibration iteration; "
+                    "the exact setter call passes a2=0, selecting five iterations"
+                ),
             },
             "normal_path_reachability": "INCONCLUSIVE",
+        },
+        "call_argument_trace": {
+            "result": "INCONCLUSIVE",
+            "static_register_and_stack_mapping": "PASS",
+            "exact_runtime_argument_values": "INCONCLUSIVE",
+            "entry_gate_values": "INCONCLUSIVE",
+            "firmware_call_recommendation": "PROHIBITED",
+            "dynamic_entry_gates": [
+                "set_rx_gain_testchip_50 calls set_rx_gain_cal_iq only when bit 16 of the word at its a3 input is clear and its a2 input is nonzero",
+                "the exact runtime values of that config word and a2 input are not recoverable from this archive alone",
+                "ordinary startup reachability remains conditional on the SDK RF-calibration branch"
+            ],
+            "set_rx_gain_testchip_50_to_set_rx_gain_cal_iq": {
+                "call_site": "phy_chip_v6.o+0x8bc",
+                "register_arguments": {
+                    "a2": "0 (literal)",
+                    "a3": "8 (literal)",
+                    "a4": "set_rx_gain_testchip_50 entry a6",
+                    "a5": "set_rx_gain_testchip_50 entry a5",
+                    "a6": "u8(set_rx_gain_testchip_50 entry stack argument 8)",
+                    "a7": "u8(set_rx_gain_testchip_50 entry stack argument 9)",
+                    "stack_argument_7": "u8(set_rx_gain_testchip_50 entry stack argument 10)"
+                }
+            },
+            "set_rx_gain_cal_iq_to_ram_rfcal_rxiq": {
+                "call_site": "phy_chip_v6.o+0x31c",
+                "register_arguments": {
+                    "a2": "13 (literal)",
+                    "a3": "8 (literal from set_rx_gain_testchip_50)",
+                    "a4": "outer-iteration calibration value (dynamic)",
+                    "a5": "pointer to local two-byte result buffer",
+                    "a6": "set_rx_gain_cal_iq entry a6",
+                    "a7": "set_rx_gain_cal_iq entry a7"
+                },
+                "calls_per_outer_iteration": inner_calls,
+                "outer_iterations_when_entered_from_testchip50": outer_iterations,
+                "calls_if_entry_gate_passes": predicted_rfcal_calls
+            },
+            "ram_rfcal_rxiq_to_slot_67_wrapper": {
+                "call_site": "phy_chip_v6_cal.o+0x2214",
+                "register_arguments": {
+                    "a2": "ram_rfcal_rxiq entry a2 (13 in this call path)",
+                    "a3": "u8(local calibration result byte 0; dynamic)",
+                    "a4": "u8(local calibration result byte 1; dynamic)",
+                    "a5": "calibration table result stored at frame offset 36 (dynamic)",
+                    "a6": "calibration table result stored at frame offset 40 (dynamic)",
+                    "a7": "pointer to local result buffer at frame offset 18"
+                },
+                "stack_arguments": {
+                    "7": "pointer to local byte at frame offset 19",
+                    "8": "ram_rfcal_rxiq entry a6",
+                    "9": "ram_rfcal_rxiq entry a7"
+                },
+                "calls_per_ram_rfcal_rxiq_invocation": slot67_calls_per_rfcal
+            },
+            "slot_67_wrapper_to_slot_18_callback": {
+                "call_site": "phy_chip_v6_cal.o+0x1ff6",
+                "callback_a2_minus_two_register": (
+                    "11 (static arithmetic from callback a2=13; meaning unknown)"
+                ),
+                "register_arguments": {
+                    "a2": "wrapper entry a2 (13 in this call path)",
+                    "a3": "wrapper entry a3 (dynamic calibration byte)",
+                    "a4": "wrapper entry a4 (dynamic calibration byte)",
+                    "a5": "local byte 17 if it equals wrapper entry a6; otherwise 1",
+                    "a6": "local byte 16 if it equals wrapper entry a5; otherwise 1",
+                    "a7": "pointer to local two-byte callback result buffer at frame offset 18"
+                },
+                "stack_argument_7": "u8(wrapper entry stack argument 9)",
+                "calls_per_wrapper_invocation": slot18_calls_per_wrapper,
+                "calls_if_static_loop_and_dynamic_entry_conditions_hold": predicted_callback_calls
+            },
+            "unresolved": [
+                "runtime values of the RX calibration inputs and config gate",
+                "runtime calibration table outputs feeding callback a3/a4/a5/a6",
+                "semantic types, units and valid ranges of the callback inputs",
+                "whether ordinary startup takes this conditional SDK path",
+                "whether the callback contributes to RAWBURST capture data"
+            ],
+            "rawburst_data_provenance": "NOT-ESTABLISHED"
         },
         "unresolved": [
             "source-level prototype and input types",
@@ -395,9 +616,13 @@ def audit_archive(archive: Path, objdump: Path, *, rx_source: Path | None = None
                 rf_cal_use_flash = int(match.group(1))
 
     return {
-        "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/1",
+        "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/2",
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "result": "PASS",
+        "result": "INCONCLUSIVE",
+        "historical_20261201_static_audit_result": (
+            "PASS for the narrower static call-path checks; the later exact "
+            "argument-resolution requirement remains inconclusive"
+        ),
         "claim_class": "LOCAL-SDK-STATIC-DISASSEMBLY",
         "sdk_archive": {
             "variant": EXPECTED_VARIANT,
@@ -421,8 +646,11 @@ def audit_archive(archive: Path, objdump: Path, *, rx_source: Path | None = None
         "hardware_accessed": False,
         "callback_invoked": False,
         "interpretation": (
-            "Static binary inspection establishes the pinned table and call-site shape only. "
-            "It does not establish callback semantics or ordinary-path execution."
+            "The exact archive passes static symbol, table, call-chain, register/stack "
+            "source-mapping and loop-shape checks. Exact runtime argument values and "
+            "the dynamic gates remain INCONCLUSIVE. Do not call the callback from "
+            "application firmware. This audit does not establish that the callback "
+            "ran during RAWBURST capture or supplies RAWBURST data."
         ),
     }
 
