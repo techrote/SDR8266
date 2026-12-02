@@ -1,4 +1,39 @@
-# Active continuation — SDR8266 — updated 2026-12-02 15:26 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 16:44 UTC
+
+## Latest reconnect and implementation checkpoint — 2026-12-02 16:26 UTC
+
+After the user reconnected the boards, fresh PnP fingerprints were matched
+against the saved A/B/C USB identities. The status-only
+[preflight](../evidence/physical/raw32-gain-step-20261202/preflight-user-reconnect-20261202T162646Z/collection.json)
+passed at 16:26:56 UTC: Board A/COM21 is RAWBURST 0.1.3 at 80 MHz, Board B/COM24
+is stopped TX 0.1.18, and Board C/COM12 is RAWBURST 0.1.5 at 160 MHz. All three
+reported centered/stopped and radio-off. COM28 is unmatched and was not opened.
+COM16/COM27 and all S3 endpoints were left unopened. The Pico/ESP8285 was not
+used; its USB cable is free. No capture, flash, or RF stimulus occurred.
+
+The new offline
+[RAW32 word inspector](../tools/inspect_raw32_words.py) analyzes exact
+receipt-validated words without assuming a sample format. Its retrospective
+[eight-capture report](../evidence/derived/raw32-word-inspection-acqdiag-v2-20261201.json)
+SHA-256 `E9F45C88A93AFC25BB29FD6823E8DF1B092B693A8CA7628D6F5129B4DA395059`
+reproduces the `0x003` upper-word pattern and the single constant Board C
+active record already present in the persistence audit. The original source
+gate result is unchanged. The active research write-up is
+[here](raw32-word-inspector-20261202.md).
+
+Independent standard-library replay matches every report hash, CRC, word
+histogram, bit-plane count, run summary and pairwise contrast. Seven focused
+inspector tests and all 1,455 repository tests pass; `compileall` passes. The
+CLI collision guard rejects report paths equal to a capture payload or
+sidecar. This implementation/evidence batch is committed locally; exact-head
+hosted qualification is pending. PR #16 remains open Draft/HOLD and unmerged.
+
+The 36-bank gain/source experiment remains **NOT-RUN** because the measured
+fixed-layout record is still missing. Do not infer antenna geometry from prior
+runs. Once the measurements are available, refresh the status/off preflight
+within 30 minutes of freezing the plan, then run the existing frozen analysis
+and independent verification. Continue offline implementation and saved-data
+work while the layout input is pending.
 
 ## ACTIVE — isolated BANK32 gain-step experiment — selector smoke PASS / 36-bank capture NOT-RUN
 
@@ -82,7 +117,7 @@ Commit [69302a8](https://github.com/techrote/SDR8266/commit/69302a80e0fa932f5881
 
 Commit `f3482aa` adds a fixture-backed register/stack argument-flow audit against the pinned ESP8266 `libphy.a`. The static call path resolves to 20 conditional `ram_rfcal_rxiq` calls and up to 40 slot-18 callback calls if its runtime entry gate passes; the previous eight-call estimate is superseded. Runtime values, dynamic gates, and ordinary startup reachability remain INCONCLUSIVE. The callback must not be invoked from application firmware, and this does not establish that it supplies RAWBURST samples. See [the updated audit note](ram-rxiq-get-mis-audit.md) and [machine receipt](../evidence/offline/rx-iq-get-mis-abi-audit-20261201.json). The local full suite passes 1,408 tests, including 50 gain-step and 9 ABI-audit tests. The exact-head hosted workflow set for this continuation record is a required preflight gate.
 
-**Latest identity and safe-off check — 2026-12-02 15:45 UTC:** the fresh
+**Previous identity and safe-off check — 2026-12-02 15:45 UTC:** the fresh
 status-only [preflight](../evidence/physical/raw32-gain-step-20261202/preflight-resume-20261202T154455Z/collection.json)
 reidentified Board A/COM21 as RAWBURST 0.1.3 at 80 MHz, Board B/COM24 as
 fixed-profile TX 0.1.18, and Board C/COM12 as RAWBURST 0.1.5 at 160 MHz.

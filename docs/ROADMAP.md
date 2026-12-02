@@ -2258,3 +2258,24 @@ locally. The old plan cannot be reused after the closure/source hash change.
 Next: commit and pass all eight exact-head CI checks, then reidentify A/B/C,
 collect a fresh status-only preflight, and freeze a new plan with the same seed
 before one run. PR #16 remains Draft/HOLD; do not merge.
+
+## Format-agnostic RAW32 word inspector — implemented / descriptive replay PASS — 2026-12-02
+
+An offline inspector now validates the normal RAW32 capture receipt, payload
+length, CRC, SHA-256 and target-reported radio-off gate, then analyzes the
+original little-endian 32-bit words without decoding lanes. Its report includes
+exact word histograms, per-bit occupancy and adjacent-word transition counts,
+repeated-word runs and pairwise empirical distribution contrasts. It records
+the analyzer and replay-validator source hashes, capture/receipt hashes, and
+duplicate payloads. It applies no threshold and does not report a physical
+sample rate or assign ADC, I/Q, analog-unit or calibration meaning.
+
+Applied to the eight preserved `rawburst-0.1.9-acqdiag-v2` captures, the report
+shows the same `0x003` upper-word pattern and one constant Board C active
+record already documented in the persistence analysis. The original physical
+source-association disposition remains unchanged. Implementation and evidence
+are linked in the
+[inspector research note](../research/raw32-word-inspector-20261202.md).
+Continue with the frozen 36-bank gain/source comparison only after the measured
+fixed-layout gate is supplied; the latest all-board identity/status/off check
+is recorded separately at 16:26:56 UTC.

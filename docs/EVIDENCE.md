@@ -10,6 +10,42 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
+## RAW32 word-domain inspector — implemented; retrospective run PASS / descriptive only — 2026-12-02
+
+The new [`tools/inspect_raw32_words.py`](../tools/inspect_raw32_words.py)
+requires each RAW32 payload to pass the existing receipt, length, CRC, hash,
+capture-count and radio-off checks. It then reports exact 32-bit word
+histograms, bit-plane occupancy and transitions, repeated-word runs, and
+pairwise empirical word-distribution contrasts without assigning word or
+sample meaning. See the
+[method and retrospective analysis](../research/raw32-word-inspector-20261202.md).
+Pairwise outputs also mark firmware-profile and limited source-control-flag
+matches. The tool compares all selected pairs mechanically and does not
+qualify a pair as fully matched.
+
+The tool processed the eight existing acquisition-diagnostic v2 captures.
+The resulting
+[machine report](../evidence/derived/raw32-word-inspection-acqdiag-v2-20261201.json)
+has SHA-256 `E9F45C88A93AFC25BB29FD6823E8DF1B092B693A8CA7628D6F5129B4DA395059`;
+it reproduces an upper-word pattern of `0x003` across that run and identifies one
+Board C active record containing a single repeated word across all 2,048
+positions. This agrees with the existing persistence diagnostic and does not
+alter the original source-attribution **FAIL**. The report is descriptive
+replay, not a new physical observation or an independent RF/sample
+interpretation.
+
+At 16:26:56 UTC, after the user's reconnect, the fresh status-only
+[A/B/C preflight](../evidence/physical/raw32-gain-step-20261202/preflight-user-reconnect-20261202T162646Z/collection.json)
+passed for RAWBURST 0.1.3 on A/COM21, stopped TX 0.1.18 on B/COM24 and
+RAWBURST 0.1.5 on C/COM12; all three reported radio off. No capture, flash,
+source start, or RF stimulus occurred. COM28 was unmatched and unopened, and
+no S3 or Pico endpoint was operated.
+
+Seven focused inspector tests and the full 1,455-test repository suite pass.
+Python `compileall` passes. The Windows CLI help check and explicit attempts to
+write a report over either the payload or receipt were also checked; both
+collisions were refused and both source files remained byte-identical.
+
 ## BANK32 gain selector smoke — PASS / restored; 36-bank capture NOT-RUN — 2026-12-02
 
 After exact-head hosted qualification passed on `e6f3542`, a fresh
