@@ -38,7 +38,8 @@ class FakeByteSerial:
         self._timeout: float | None = 0.25
         self.timeout_set_calls: list[float | None] = []
         self.commands: list[bytes] = []
-        self.first_byte_at = time.monotonic() + first_byte_delay_s
+        self.first_byte_delay_s = first_byte_delay_s
+        self.first_byte_at: float | None = None
 
     @property
     def timeout(self) -> float | None:
@@ -51,6 +52,7 @@ class FakeByteSerial:
 
     def write(self, payload: bytes) -> int:
         self.commands.append(payload)
+        self.first_byte_at = time.monotonic() + self.first_byte_delay_s
         return len(payload)
 
     def flush(self) -> None:
@@ -59,6 +61,8 @@ class FakeByteSerial:
     def read(self, size: int) -> bytes:
         if size != 1:
             raise AssertionError(f"ARM reader requested an unbounded read: {size}")
+        if self.first_byte_at is None:
+            self.first_byte_at = time.monotonic() + self.first_byte_delay_s
         remaining_to_arrival = self.first_byte_at - time.monotonic()
         if remaining_to_arrival > 0:
             pause = min(float(self.timeout or 0.0), remaining_to_arrival)

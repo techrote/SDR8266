@@ -63,6 +63,14 @@ full suite on that source passes **1,236 tests in 127.520 s**, with compileall
 and `git diff --check`. Independent review confirmed a deadline-edge late read
 still fails closed, although Windows timeout granularity can delay that
 failure. This host-only implementation did not change or flash a target image.
+Commit `61ed41f` passed all six push jobs; the PR firmware and two specialized
+workflow pairs also passed. Its PR host suite exposed a flaky fake-serial test
+whose 30 ms response delay began at object construction rather than ARM write.
+The test now starts that delay from the command; all eight focused ARM reader
+tests pass locally. The full local suite then passed **1,236 tests in
+112.285 s**; compileall and diff checks pass. Exact-head hosted qualification
+is pending for this test fixture correction; no target or physical procedure
+changed.
 
 Commit `8abd841` passes all 12 exact-head hosted push/PR jobs: push
 [repository](https://github.com/techrote/SDR8266/actions/runs/46820398273),

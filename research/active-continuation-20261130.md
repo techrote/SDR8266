@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 06:31 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 06:40 UTC
 
 ## CURRENT BATCH — Remove per-byte Windows COM reconfiguration from ARM capture
 
@@ -34,16 +34,20 @@ can delay an already-failing deadline-edge response. Full suite passes **1,236
 tests in 127.520 s**; compileall and `git diff --check` pass. No firmware image
 changed.
 
-Next: commit/push, pass exact-head hosted CI, then take a fresh identity/off
-A/B/C preflight, freeze a new 24-bank plan with unchanged `q=0.16` separate
-receiver gates, and run that successor once. Require the same 500 ms
-READY-to-GO bound, 320 ms aggregate gate-on cap, first-failure stop, exact
-image restoration and fresh all-board radio-off postflight. The 06:00 plan is
-closed and cannot be resumed. Current Windows enumeration again shows known
-CH340 bridges on COM12/21/24 and a separate unmatched COM28; no board status
-query has been made since the run's postflight. COM16 and COM27 remain excluded
-S3 endpoints and unopened. Board A/B/C are the only physical devices in scope.
-The Pico remains unused and its cable is free.
+Commit `61ed41f` is pushed. Its six push jobs passed, as did PR firmware and
+both specialized workflow pairs. The PR host suite exposed a flaky fake-serial
+deadline test: its 30 ms first-byte delay began when the fake was constructed,
+so hosted setup time could consume the delay before ARM was written. The test
+now anchors arrival to the command write; all 8 focused ARM reader tests pass
+locally. The full suite then passed **1,236 tests in 112.285 s**; compileall
+and diff checks pass. This is test-fixture-only; no receiver code changed. Next
+commit/push and exact-head CI, then fresh identity/off A/B/C preflight, a new 24-bank
+`q=0.16` plan, and one successor run. Require the same 500 ms READY-to-GO
+bound, 320 ms aggregate gate-on cap, first-failure stop, exact image
+restoration and fresh all-board radio-off postflight. The 06:00 plan is closed
+and cannot be resumed. Enumeration shows known CH340 bridges on COM12/21/24 and
+unmatched COM28; no identity query has been made since the run postflight.
+COM16/27 remain excluded S3 endpoints and unopened. The Pico remains unused.
 
 ## Superseded pre-run record — Board B one-event ARM serial diagnostic
 

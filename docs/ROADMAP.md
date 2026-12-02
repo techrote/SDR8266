@@ -67,10 +67,15 @@ deadline and the 500 ms READY-to-GO stop bound. Independent audit confirmed a
 late read still fails closed; Windows timeout granularity can delay an already
 failing deadline-edge response. The full suite passes **1,236 tests in
 127.520 s**, and compileall/diff checks pass. This physical plan is closed; do
-not retry sequence 2. The earlier failed 01:38 plan and sequence 18 also
-remain unchanged. Next: exact-head hosted CI, a fresh identity/off preflight,
-a new frozen successor plan, then one run with the fixed `q=0.16` gates,
-separate A/C decisions, 320 ms aggregate gate-on cap, and first-failure stop.
+not retry sequence 2. Commit `61ed41f` passed all push jobs; its PR firmware and
+specialized workflows passed, but one PR host test failed because the fake
+serial response delay started at object construction. The test now starts its
+delay from the ARM write and all 8 focused reader tests pass locally. This
+fixture-only correction passed the full local suite (**1,236 tests in
+112.285 s**), compileall and diff checks. It needs new exact-head CI before the
+fresh identity/off preflight, new frozen successor plan, and one run with the
+fixed `q=0.16` gates, separate A/C decisions, 320 ms aggregate gate-on cap,
+and first-failure stop.
 
 ## Superseded pre-run continuation — Board B ARM serial diagnostic — 2026-12-02
 

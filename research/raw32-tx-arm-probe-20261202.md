@@ -207,3 +207,10 @@ and a new separately frozen plan remain pending. Never resume either failed
 plan or replace its stopping cell. Keep fixed `q=0.16`, separate A/C gates,
 320 ms aggregate cap, first-failure stop, exact restoration and fresh
 all-board radio-off postflight.
+
+The pushed reader-fix commit `61ed41f` passed every push job. Its PR firmware
+and two specialized workflow pairs passed; the PR host suite exposed a
+test-fixture timing failure because the mock response delay began before ARM
+was written. The fixture now anchors arrival to the command write. All 8
+focused reader tests and the full local suite (**1,236 tests in 112.285 s**)
+pass; exact-head hosted CI for this correction is pending.
