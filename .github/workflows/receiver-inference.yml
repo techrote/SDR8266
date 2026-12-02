@@ -1,0 +1,48 @@
+name: Receiver inference offline laboratory
+on:
+  push:
+    branches: [research/receiver-inference-002]
+  pull_request:
+    branches: [research/sdr-renaissance-synthesis-001]
+    paths:
+      - 'research/receiver-inference-002/**'
+      - '.github/workflows/receiver-inference.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lab
+      - uses: actions/checkout@v4
+        with:
+          ref: c3bc9bcd3965abac5e473c1eeee44645ece54b03
+          path: synthesis
+      - uses: actions/checkout@v4
+        with:
+          ref: ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0
+          path: esp8266
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate embedded workbench and numerical tests
+        working-directory: lab
+        run: node research/receiver-inference-002/check.mjs
+      - name: Replay synthetic and pinned archives
+        working-directory: lab
+        run: node research/receiver-inference-002/replay.mjs dist/receiver-inference/receipt.json ../synthesis ../esp8266
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            lab/research/receiver-inference-002/workbench.html
+            lab/research/receiver-inference-002/README.md
+            lab/dist/receiver-inference/receipt.json
+          if-no-files-found: error
