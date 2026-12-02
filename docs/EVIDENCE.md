@@ -10,7 +10,7 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
-## RAWBURST 0.1.9 target serializer canary — target build PASS / physical NOT-RUN — 2026-12-02
+## RAWBURST 0.1.9 target serializer canary — build PASS / first physical attempt FAIL, restored; corrected retry NOT-RUN — 2026-12-02
 
 The isolated
 [`rawburst019canary` specimen](../specimens/rawburst019canary/README.md)
@@ -35,20 +35,48 @@ linked-map receipt SHA-256 is
 The runner's pre-install safeguard reads Board A's current 284,304-byte app
 region and requires exact match to the pinned 0.1.3 restore image SHA-256
 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`; a
-mismatch fails before writing or restoring that board. The image, build source
-and map have not yet passed exact-head hosted qualification, so physical
-execution remains **NOT-RUN**. Focused tests pass 24/24; the full local suite
-passes 1,498 tests. No board was operated for this canary in this batch.
+mismatch fails before writing or restoring that board.
 
-The user reports a loose, wire-hung layout with about 30 cm between boards.
-The [fixture design note](../research/esp8266-crossover-rig-20261202.md) is
-proposed geometry only: build and measure the nonconductive fixture before
-freezing the 48-bank crossover. A read-only review found the current geometry
-schema lacks structured source height, yaw and cable-route fields; add and
-bind those before plan freeze. P1/P2 results are station bundles, not pure
-translation effects. The current physical scope remains Boards A/B/C; extra
-boards are not operated until positively identified and added to a successor
-plan.
+The first physical attempt followed a committed status-only
+[A/B/C preflight](../evidence/physical/rawburst019canary/preflight-20261202T1908Z/collection.json).
+Board A's app image matched the pinned 0.1.3 restore image before installation;
+the canary image was written and read back exactly. The attempt then **FAILED**
+waiting for target response. The byte-preserved
+[run receipt](../specimens/rawburst019canary/runs/board-a-target-20261202T1916Z/run-state.json)
+and serial transcript show that the only host command was `INFO?\n` and the
+target's centered/off READY banner arrived after it. No CANARY command,
+capture, custom TX or RF stimulus occurred. The failure is attributed to the
+Windows pySerial open path applying default DTR/RTS control-line states and
+resetting Board A before INFO could be parsed.
+
+Restoration **PASS**: the exact Board A 0.1.3 app image was written and fully
+read back, and final identity/status checks recorded A/COM21, B/COM24 and
+C/COM12 radio-off at 19:18:04 UTC. This is last-run state; a later user-led
+layout change requires fresh identity/off checks before another physical run.
+
+The host correction sets DTR/RTS false before opening the serial port, retains
+startup bytes, waits for READY, and gates CANARY on a valid centered/off INFO
+response without retry. The delayed-start and pre-READY command-loss cases are
+covered by tests. The target image and linked map still pass; the latest
+exact-head RAWBURST 0.1.9 hosted workflow passes on commit
+`67c60aed5be641cf39046a5a5aa937007dc78518`. The corrected physical retry is
+**NOT-RUN**. The full local suite passed 1,506 tests before the last
+path-normalization change; 30 root canary/build/runner tests pass at the
+current head.
+
+The user reports the current boards hang on wires about 30 cm apart and a
+power cable runs very close and parallel, carrying roughly a couple of amps.
+Cable type (AC/DC), voltage, exact current, switching content and measured
+route/distance remain unknown; it is a possible station confound, not an
+established cause of interference. The user can reroute the existing cable and
+boards while plugged in; wait for confirmation that movement is complete
+before re-enumerating. The design-only
+[fixture note](../research/esp8266-crossover-rig-20261202.md) now corresponds
+to geometry schema `/2` and crossover plan `/4`, which bind Board B height,
+orientation, cable route, nearby conductors and fixation. Measure the actual
+layout before freezing the 48-bank receiver-by-position plan. Treat P1/P2 as
+station-bundle comparisons. The active physical scope remains Boards A/B/C;
+extra boards require positive identity and a successor plan.
 
 ## RAW32 word-domain inspector — implemented; retrospective run PASS / descriptive only — 2026-12-02
 

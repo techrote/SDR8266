@@ -2,9 +2,21 @@
 
 **Status: DESIGN ONLY.** The rig has not been built and its geometry has not
 been measured. It is intended to replace the current loose, wire-hung layout
-with a repeatable fixture for the already-qualified 48-bank A/C receiver-by-
-position crossover. The existing experiment remains NOT-RUN until actual
-geometry is recorded and frozen in a new plan.
+with a repeatable fixture for the 48-bank A/C receiver-station crossover. Its
+schedule and fixed score gate are implemented; the physical plan remains
+NOT-RUN until actual geometry is recorded and frozen in a new plan.
+
+## Reported nearby power lead
+
+On 2026-12-02, the operator reported a power cable very close and parallel to
+the present devboard layout, carrying roughly a couple of amps. Its type
+(AC/DC), exact current, switching content, length, route and distance from each
+antenna reference point have not been measured. Treat it as a station-environment
+confound, not evidence that it has already caused RF interference. The operator
+can reroute the existing cable and boards while they remain plugged in. Keep
+the lead away from the source-to-receiver paths, avoid pulling on connectors,
+and record its final path and closest measured distance. If it cannot be moved,
+record its path, material, distance and known load in the frozen geometry.
 
 ## Layout
 
@@ -57,10 +69,10 @@ all-board safe-off checks.
 
 Keep the three antenna reference points in one horizontal plane. Record that
 plane's height from a clearly named datum and record the source height, source
-yaw and source USB route. The current geometry schema has receiver height/yaw/
-route fields but no structured source height/yaw/route fields. Before freezing
-a plan for this fixture, extend the schema and bind those source fields in the
-plan and block receipts. Record the surface and its material. Keep the host,
+yaw and source USB route. Geometry schema `/2` and plan schema `/4` now bind
+Board B's height, orientation, cable route, nearby conductors and fixation in
+both the overall geometry hash and a separate source-setup hash carried into
+the plan and block receipts. Record the surface and its material. Keep the host,
 USB hub and power supplies behind the source along the marked cable route. Aim
 to keep large conductors and moving objects at least 1 m from the fixture; if
 the room cannot meet that spacing, list the objects and their distances rather
@@ -86,7 +98,7 @@ nominal 300 mm, in the existing position-geometry schema:
 
 | Field | What to record |
 |---|---|
-| `coordinate_datum.source_point` | Board B antenna reference point and height datum; bind numeric height, yaw and USB route in the next geometry-schema version |
+| `coordinate_datum.source_point` | Board B antenna reference point and named height datum; numeric height, orientation, cable route, nearby conductors and fixation are separately bound under `source` |
 | `coordinate_datum.receiver_point` | Receiver antenna reference point used for both A and C |
 | `coordinate_datum.bearing_zero_mark` | Physical S-to-midpoint centerline mark |
 | `bearing_convention` | Degrees clockwise from the centerline, viewed from above |
@@ -101,15 +113,14 @@ nominal 300 mm, in the existing position-geometry schema:
 | `nearby_conductors` | Observed objects/materials and approximate distances, or explicit NONE_OBSERVED |
 | `placement_fixation` | Cradle, marks and restraint used to reproduce the position |
 
-The current plan freezer accepts only the existing geometry version through
-`tools/preregister_raw32_longcode_crossover.py --positions-json <file>`; it
-does not bind Board B's height, yaw or cable route. Do not freeze this rig's
-plan until a versioned schema successor binds those source fields too. Do not
-copy coordinates from test fixtures: those numbers are synthetic. Freeze a
-new plan only after the rig has been assembled, measured and photographed.
-Keep the four A/C-by-P1/P2 results separate. Interpret each P1/P2 contrast as
-a **station bundle** (location, source bearing, cable path and local room
-environment), not a pure translation effect. Retain the fixed 48-bank schedule
+The plan freezer accepts geometry schema `/2` through
+`tools/preregister_raw32_longcode_crossover.py --positions-json <file>` and
+binds the source setup into plan schema `/4`. Do not copy coordinates from test
+fixtures: those numbers are synthetic. Freeze a new plan only after the rig has
+been assembled, measured and photographed. Keep the four A/C-by-P1/P2 results
+separate. Interpret each P1/P2 contrast as a **station bundle** including
+location and bearing, receiver orientation, cable path and fixation, and local
+environment, not a pure translation effect. Retain the fixed 48-bank schedule
 and analysis rules unless a separately reviewed protocol version changes them.
 
 ## Scope and interpretation

@@ -2413,3 +2413,50 @@ RAWBURST 0.1.8, and RAWBURST 0.1.9 workflows; the long-code-bank workflow was
 path-filtered for these changes. The six host/firmware contexts appear as pass
 on PR #16. See the [mission update](https://github.com/techrote/SDR8266/issues/1#issuecomment-7352534729)
 and [PR discussion](https://github.com/techrote/SDR8266/pull/16#issuecomment-7352535228).
+
+## RAWBURST 0.1.9 radio-off serializer canary — first attempt FAIL / restored; corrected retry pending — 2026-12-02
+
+The isolated Board A canary image and linked memory-map gate pass. Its
+287,616-byte image has SHA-256
+`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0` and sends
+five synthetic RAW32 words through the production serializer. It has no
+capture or transmit path. Exact-head hosted qualification for the canary
+passed on `67c60aed5be641cf39046a5a5aa937007dc78518`.
+
+The 19:16 UTC physical attempt installed the image on Board A only after a
+fresh identity/status/off preflight and exact readback of the pinned prior
+0.1.3 application image. It then **FAILED** before the CANARY command: the
+Windows serial-port open applied default DTR/RTS control-line states and reset
+the target, so the sole `INFO?` command arrived before target setup had emitted
+READY. The exact [run receipt](../specimens/rawburst019canary/runs/board-a-target-20261202T1916Z/run-state.json)
+and byte-preserved transcript show no CANARY, capture, source start or RF
+stimulus. Board A was restored and its application image read back exactly;
+final A/B/C identity/status checks reported all radios off at 19:18:04 UTC.
+
+The host correction sets DTR/RTS false before serial open, preserves startup
+bytes, waits for READY and gates CANARY on centered/off INFO without retry.
+Delayed READY, discarded pre-READY commands, and no-banner fallback are
+covered by tests. The root canary/build/runner suite passes 30 tests after path
+normalization; the preceding full suite passed 1,506 tests. A fresh build
+receipt was regenerated at the current head for the updated host inputs while
+the target image hash remained unchanged. The correction has not yet been
+physically retried. The consumed preflight is stale and must not be reused.
+
+The operator reports the boards are wire-hung about 30 cm apart and a
+roughly-two-amp power cable is very close and parallel. Cable type, voltage,
+current and exact route remain unmeasured; it is a possible station confound,
+not an established RF cause. The operator can reroute the existing cable and
+boards without unplugging. Wait for confirmation that they are settled before
+fresh device enumeration. The current crossover geometry schema `/2` and plan
+schema `/4` bind source setup and nearby conductors; the proposed layout must
+still be physically measured before freezing the 48-bank A/C crossover.
+
+## Current device/session checkpoint — 2026-12-02 19:18 UTC
+
+At the end of the failed canary attempt, A/COM21 was restored to RAWBURST
+0.1.3/80 MHz, B/COM24 remained stopped TX 0.1.18, and C/COM12 remained
+RAWBURST 0.1.5/160 MHz. The final status checks reported all three radio-off.
+Do not treat COM numbers as durable identities. Because the operator may move
+the boards/cable after this checkpoint, take a new identity/status/off
+preflight after the layout is declared settled. COM16/COM27 and all S3 devices
+remain excluded; the Pico/ESP8285 remains unused and its USB cable is free.

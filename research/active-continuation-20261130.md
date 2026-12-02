@@ -1,6 +1,97 @@
-# Active continuation — SDR8266 — updated 2026-12-02 18:52 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 19:40 UTC
 
-## Current implementation and physical priority — 2026-12-02 18:52 UTC
+## Current checkpoint — 2026-12-02 19:40 UTC
+
+### Objective and next experiment
+
+Continue experimental ESP8266 receiver/acquisition work with independently
+checked firmware, host tools and physical evidence. The no-RF RAWBURST 0.1.9
+serializer canary has one failed physical attempt caused by host/target startup
+synchronization; firmware restoration and all-board radio-off checks passed.
+The host synchronization fix is implemented, locally qualified and passed its
+exact-head canary workflow. Retry the canary once after the operator confirms
+the boards and nearby power lead have settled, beginning with a fresh committed
+identity/status/off preflight. The larger physical priority remains the
+measured-layout 48-bank A/C receiver-by-position crossover; it is NOT-RUN until
+actual geometry and the station environment are recorded and frozen.
+
+### Devices and last verified state
+
+At 19:18:04 UTC after canary restoration: A/COM21 was RAWBURST 0.1.3 at
+80 MHz, B/COM24 was stopped TX 0.1.18, and C/COM12 was RAWBURST 0.1.5 at
+160 MHz. The failure run recorded each radio off; A's exact 0.1.3 app image
+readback matched SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`.
+These are last-run locators, not permanent identities. The user may now move
+the boards/cables, so do not open serial ports until they confirm the layout is
+settled. S3 endpoints and the Pico/ESP8285 remain unused and outside scope;
+the Pico cable is free. Additional boards remain outside scope pending positive
+identity and authorization.
+
+### Canary attempt and correction
+
+The status-only preflight is
+[`preflight-20261202T1908Z`](../evidence/physical/rawburst019canary/preflight-20261202T1908Z/collection.json).
+The first one-shot attempt is recorded in
+[`run-state.json`](../specimens/rawburst019canary/runs/board-a-target-20261202T1916Z/run-state.json)
+and its byte-preserved transcript. Target image write/readback passed, but the
+runner timed out: opening the Windows pySerial port applied default DTR/RTS
+control-line states, resetting Board A; the only host payload was `INFO?\n`,
+which arrived before the centered/off READY banner. No CANARY was sent, no
+capture or custom TX occurred, and no RF stimulus was used. Board A's original
+image was restored and read back exactly; final A/B/C radio-off checks passed.
+
+The host fix sets DTR/RTS false before opening the port, waits for READY before
+INFO, and sends CANARY only after a valid centered/off INFO response. Startup
+bytes remain in the transcript; no command retry was added. Tests simulate
+delayed READY and a target that discards pre-READY commands. The target image
+remains 287,616 bytes, SHA-256
+`5D24832244400CCE9C15665C880E0F372FA794C9442DE0B7D06A5B21FB98B1A0`; its
+linked map gate passes. The latest exact-head RAWBURST 0.1.9 workflow on commit
+`67c60aed5be641cf39046a5a5aa937007dc78518` passed. The retry has not run.
+
+### Station layout and interpretation
+
+The user reports the boards currently hang on wires about 30 cm apart and a
+power cable runs very close and parallel, carrying roughly a couple of amps.
+Its AC/DC type, voltage, exact current, switching content, route and distance
+from antenna references are unmeasured. Record it as a possible station
+confound, not an established interference source. The user can reroute the
+existing cable/boards without unplugging; wait for confirmation before fresh
+status preflight. See the design-only
+[crossover fixture](esp8266-crossover-rig-20261202.md). Geometry schema `/2`
+and crossover plan `/4` now bind Board B height, orientation, cable route,
+nearby conductors and fixation as well as receiver positions. The symmetric
+P1/P2 layout remains a proposal, not measured geometry. P1/P2 contrasts are
+station-bundle comparisons, not pure translation effects.
+
+Acquisition integrity, controlled-source association and calibrated
+interpretation remain separate gates. Host command cadence does not calibrate
+the sample clock. Previous source-association failures remain failures; the
+crossed receiver/position experiment is intended to distinguish receiver
+identity from position after the setup is measured.
+
+### Exact repository state
+
+Branch `campaign/initial-implementation`, HEAD
+`67c60aed5be641cf39046a5a5aa937007dc78518`; PR #16 stays open Draft/HOLD.
+The canary physical attempt is **FAIL / restored**, retry **NOT-RUN**. The
+full suite passed 1,506 tests before the latest host-path normalization; 30
+root canary/build/runner tests and 42 crossover tests pass at the current
+head. Exact-head canary workflow 46953849908 passed. The current
+untracked `evidence/physical/tmpe80tztu4/` is pre-existing and must be preserved.
+
+### Immediate execution sequence
+
+1. Wait for user confirmation that cable/boards are no longer moving.
+2. Re-enumerate and positively match A/B/C, then make and commit a fresh
+   status-only radio-off preflight. Do not reuse the consumed 19:08 preflight.
+3. Run the corrected no-RF one-shot on A, verify CANARY payload/count/CRC and
+   trailer, restore the exact 0.1.3 image, and verify all three boards off.
+4. Update evidence, roadmap, issue #1 and PR #16. Then use actual measured
+   geometry to freeze and run the existing receiver/position crossover.
+
+## Superseded detailed checkpoint — 2026-12-02 18:52 UTC
 
 The new offline [`RAW32 lag-structure analyzer`](../tools/analyze_raw32_lag_structure.py)
 measures exact-word recurrence and bit-change distributions at word-index lags
