@@ -150,10 +150,12 @@ class FakeBankReceiver:
             elif self.fault == "metadata_lateness_above_firmware_max":
                 firmware_lateness = 2
             epoch_field = " epoch_us=FFFFFFF0" if self.time_sync else ""
+            acquisition_us = (rawburst_bank.BANK_FIRST_US +
+                              (rawburst_bank.BANK_ROWS - 1) * self.period_us + 20)
             self.buffer.extend((
                 f"BANKEND rows=32 changed={changed} outside=0 guard=0 radio_off=1 "
                 f"prefill_words=2048 prefill_mismatches=0 prefill_crc32={prefill_crc:08X} "
-                f"acquisition_us={100_000 if self.time_sync else 75_000} "
+                f"acquisition_us={acquisition_us} "
                 f"max_lateness_us={firmware_lateness} missed_deadlines=0 lease_ok=1"
                 f"{epoch_field}\n"
             ).encode("ascii"))

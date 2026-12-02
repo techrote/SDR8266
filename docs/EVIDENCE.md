@@ -2092,3 +2092,30 @@ or sample rate is calibrated.
 The 17:53 UTC A/B/C status-only preflight has expired and is not eligible for
 plan freeze. No board has received either target image and no active source row
 has been sent.
+
+## BANK32 long-code receiver and matched pilot — implementation / NOT-RUN — 2026-12-02
+
+The receive-only BANK32-0.1.2 target, fixed scorer, source-state validator,
+source-off Board C smoke runner, and plan-bound 24-bank A/C pilot runner are
+implemented. Exact target image and SRAM map pass. The fixed scorer uses
+rows 0–30 of the signed-10 q series against a fixed 31-chip code, excludes the
+post-code row 31, performs no alignment search, and keeps the frozen 0.80
+absolute-correlation threshold. Its seven synthetic classes pass the declared
+method gates, including the complete 20–67.5 ms modeled phase, ±5,000 ppm
+timing-skew positives and 0–5 ms source transition lateness. No physical
+long-code bank or source association is claimed.
+
+| Artifact | Result | Use |
+| --- | --- | --- |
+| [BANK32-0.1.2 build receipt](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json) | PASS | 291,488-byte receive-only target; source/artifact hashes, build settings and target execution status |
+| [SRAM map receipt](../evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json) | PASS | Symbol-level bounded metadata allocation; no physical heap/cadence claim |
+| [Synthetic matcher receipt](../evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json) | PASS / synthetic only | 5,000 vectors per class; selected null hit rate 0/5,000 each; physical detection NOT-RUN |
+| [Pilot design/status](../research/raw32-longcode-pilot-design-20261202.md) | IMPLEMENTED / NOT-RUN | Frozen 24-bank schedule, controls, timing gates, source stop and restore criteria |
+
+Local verification: 1,281 repository tests pass, along with focused test suite,
+Python compileall, CLI help checks and the target build. Fresh PnP/fingerprint
+matching mapped A/B/C to COM21/COM24/COM12; COM28 remains unmatched. COM16 and
+COM27 are excluded S3 devices. Application profiles/radio-off state have not
+yet been re-read in this batch. The next physical step is exact-head hosted CI,
+then a fresh status-only preflight and one source-off Board C smoke with exact
+restoration before any matched-pilot run.

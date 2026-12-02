@@ -1933,3 +1933,36 @@ the candidate remains **NOT-RUN** until commit/hosted qualification, fresh
 identity/off checks, plan freeze, one-shot execution, exact application-image
 restoration and final A/B/C radio-off verification. See the
 [method and current batch record](../research/raw32-rowtimed-pulse-envelope-20261201.md).
+
+## BANK32 long-code acquisition and matched-source pilot — implementation / NOT-RUN — 2026-12-02
+
+The receive-only BANK32-0.1.2 target now supports a 32 × 64-word RAW32 bank at
+100 ms row spacing with 640-byte time-sync metadata and an 8 s lease. The
+fixed 31-chip matcher scores signed-10 row q values against rows 0–30, excludes
+the post-code row 31, performs no alignment search, and keeps its frozen
+`|r| >= 0.80` gate. Source-off, ARM-only and bounded-active controls use the
+same method and produce separate Board A/C results. No physical capture has
+been made with this target.
+
+The exact image/build and symbol-level SRAM map pass. Synthetic qualification
+passes positives at the complete modeled 20–67.5 ms phase envelope, ±5,000 ppm
+relative row/source scale and up to 5 ms source transition lateness, with zero
+threshold hits in the selected null classes. These are synthetic method
+results, not physical false-alarm estimates, clock calibration or RF
+measurements. The host runner stops after the first failure, caps active
+transmission at eight 3.1 s events (24.8 s total) and includes plan-bound
+interrupted-run restoration.
+
+All 1,281 local unittests pass, as do compileall, focused CLI-help checks and
+the target build. Fresh Plug-and-Play fingerprints map A/B/C to COM21/COM24/COM12;
+COM28 remains unmatched, and COM16/COM27 remain excluded S3 endpoints. No board
+has yet been opened for a fresh application/radio-off status check. **Next:**
+after exact-head hosted CI, run status-only preflight, one Board C source-off
+smoke with exact restoration, then the frozen 24-bank A/C pilot only if smoke
+and restore pass. Preserve the older q-transfer result unchanged and do not
+execute the superseded 31-chip queues in earlier entries.
+
+- [Design and current gates](../research/raw32-longcode-pilot-design-20261202.md)
+- [Target build](../evidence/build/rawburst-bank-runtime-0.1.2-20261202.json) · [map](../evidence/build/rawburst-bank-runtime-0.1.2-map-20261202.json)
+- [Synthetic qualification](../evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json)
+- [Campaign freezer](../tools/preregister_raw32_longcode_pilot.py) · [runner/recovery](../tools/run_raw32_longcode_pilot.py) · [independent analyzer](../tools/analyze_raw32_longcode_pilot_campaign.py)

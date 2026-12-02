@@ -1,0 +1,85 @@
+name: SDR8266 long-code bank qualification
+
+on:
+  push:
+    paths:
+      - '.github/workflows/longcode-bank-qualification.yml'
+      - 'python/sdr8266/rawburst_longcode_bank.py'
+      - 'python/sdr8266/raw32_longcode_bank.py'
+      - 'tools/build_rawburst_longcode_bank.py'
+      - 'tools/analyze_raw32_longcode_bank.py'
+      - 'tools/freeze_raw32_longcode_bank_smoke.py'
+      - 'tools/run_raw32_longcode_bank_smoke.py'
+      - 'tools/preregister_raw32_longcode_pilot.py'
+      - 'tools/run_raw32_longcode_pilot.py'
+      - 'tools/analyze_raw32_longcode_pilot_campaign.py'
+      - 'specimens/rawburst019longcodebankruntime/**'
+      - 'evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json'
+      - 'tests/test_build_rawburst_longcode_bank.py'
+      - 'tests/test_rawburst_bank.py'
+      - 'tests/test_rawburst_longcode_bank.py'
+      - 'tests/test_raw32_longcode_bank.py'
+      - 'tests/test_raw32_longcode_bank_smoke.py'
+      - 'tests/test_raw32_longcode_pilot.py'
+  pull_request:
+    paths:
+      - '.github/workflows/longcode-bank-qualification.yml'
+      - 'python/sdr8266/rawburst_longcode_bank.py'
+      - 'python/sdr8266/raw32_longcode_bank.py'
+      - 'tools/build_rawburst_longcode_bank.py'
+      - 'tools/analyze_raw32_longcode_bank.py'
+      - 'tools/freeze_raw32_longcode_bank_smoke.py'
+      - 'tools/run_raw32_longcode_bank_smoke.py'
+      - 'tools/preregister_raw32_longcode_pilot.py'
+      - 'tools/run_raw32_longcode_pilot.py'
+      - 'tools/analyze_raw32_longcode_pilot_campaign.py'
+      - 'specimens/rawburst019longcodebankruntime/**'
+      - 'evidence/derived/raw32-longcode-bank-synthetic-qualification-20261202.json'
+      - 'tests/test_build_rawburst_longcode_bank.py'
+      - 'tests/test_rawburst_bank.py'
+      - 'tests/test_rawburst_longcode_bank.py'
+      - 'tests/test_raw32_longcode_bank.py'
+      - 'tests/test_raw32_longcode_bank_smoke.py'
+      - 'tests/test_raw32_longcode_pilot.py'
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install host dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile long-code bank host tools
+        run: python -m compileall -q python/sdr8266 tools/build_rawburst_longcode_bank.py tools/analyze_raw32_longcode_bank.py tools/freeze_raw32_longcode_bank_smoke.py tools/run_raw32_longcode_bank_smoke.py tools/preregister_raw32_longcode_pilot.py tools/run_raw32_longcode_pilot.py tools/analyze_raw32_longcode_pilot_campaign.py tests/test_build_rawburst_longcode_bank.py tests/test_rawburst_bank.py tests/test_rawburst_longcode_bank.py tests/test_raw32_longcode_bank.py tests/test_raw32_longcode_bank_smoke.py tests/test_raw32_longcode_pilot.py
+      - name: Run focused long-code bank tests
+        run: python -m unittest tests.test_build_rawburst_longcode_bank tests.test_rawburst_bank tests.test_rawburst_longcode_bank tests.test_raw32_longcode_bank tests.test_raw32_longcode_bank_smoke tests.test_raw32_longcode_pilot -v
+
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Install pinned build tools
+        run: python -m pip install -r requirements-build.txt
+      - name: Build and statically qualify BANK32-0.1.2
+        run: python tools/build_rawburst_longcode_bank.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdr8266-bank32-longcode-${{ github.sha }}
+          path: |
+            dist/rawburst-bank32-0.1.2/*
+            evidence/build/rawburst-bank-runtime-0.1.2*.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,4 +1,49 @@
-# Active continuation — SDR8266 — updated 2026-12-02 07:21 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 08:31 UTC
+
+## Current batch — BANK32 long-code acquisition and matched-source pilot
+
+**Implementation/build/synthetic checks: PASS. Physical execution: NOT-RUN.**
+The new receive-only BANK32-0.1.2 target captures 32 × 64 RAW32 words at 100 ms
+row spacing, with 640-byte time-sync metadata, a bounded 8 s lease and a final
+post-code guard row. Its 291,488-byte image SHA-256 is
+`7623135E21CBCD16953AA87D526FA856AE25F3325A30F5F9BA324C334282FB00`; header,
+checksum and symbol-level SRAM-map gates pass. The fixed scorer uses rows 0–30
+against the 31-chip Board B pilot, excludes row 31, has no alignment search,
+and retains the preregistered `|r| >= 0.80` gate. Synthetic positives cover the
+admitted 20–67.5 ms row phase, ±5,000 ppm relative scale and 0–5 ms source
+transition lateness; selected synthetic nulls produced no threshold hits.
+This qualifies the method only; it does not calibrate RF timing, sample rate,
+or RF power.
+
+The full repository suite passes **1,281 tests**. The 64 focused bank/pilot
+tests, compileall, seven new CLI help paths, and the target build all pass. A
+second read-only recovery/safety audit found no remaining blocker. A/C receive
+decisions remain separate in the frozen candidate: four randomized blocks ×
+two receivers × source-off, ARM-only and bounded-active = 24 captures. It stops
+on the first failure, permits no retries or threshold changes, caps TX at
+eight 3.1 s events (24.8 s aggregate commanded gate-on), and requires exact
+A/B/C image restoration/readback plus final radio-off before overall PASS.
+
+Fresh Windows Plug-and-Play enumeration matched the stored hardware
+fingerprints to A/COM21, B/COM24 and C/COM12. COM28 is an unmatched CH340 and
+remains unopened. COM16/COM27 are the excluded S3 endpoints and remain
+untouched. No board has been opened in this batch; live firmware and radio-off
+state are **NOT-READ**. The initial `Win32_SerialPort` query omitted CH340
+ports; `Get-PnpDevice` and the repository's CH340 fingerprint code provided
+the complete, positive identity match. The Pico/ESP8285 is unused and its USB
+cable remains available.
+
+**Next executable action:** commit and push this implementation, wait for
+exact-head hosted CI, then perform a fresh identity/status-only A/B/C preflight.
+If profiles and all-off states match, freeze and run exactly one Board C
+source-off smoke with exact restoration. Only after that passes, freeze and
+run the 24-bank A/C matched pilot. Preserve every failure and end with verified
+source-off and receiver-off. PR #16 stays Draft/HOLD; do not merge.
+
+This snapshot governs; older entries below preserve dated evidence and prior
+queues. Do not execute a superseded next-work note from the historical log.
+
+## Completed prior batch — Sparse BANK32 q transfer — PASS / restored
 
 ## CURRENT BATCH — Sparse BANK32 q transfer — **PASS / restored**
 
@@ -49,18 +94,14 @@ controls. This is descriptive only: one Board C session, windows are nested,
 and active stimulus was a 30 ms tone rather than the 31-chip pilot. No timing,
 chip recovery, or q=0.16 subwindow gate is claimed. See the [derived receipt](../evidence/derived/tx021-fixed-window-study-20261202.json).
 
-## Next implementation — 31-chip BANK32 confirmation
+## Superseded planning note — 31-chip BANK32 confirmation
 
-The q-transfer question is answered for this sparse 32×64 path; do not run
-another q-only replication. Use the 64-word row as a practical preregistration
-candidate because it matches the smoke-tested BANK32 row and existing 31×64
-layout; the offline study does not show it is optimal. The next useful path is
-controlled long-code recovery: extend that layout candidate into a bounded
-31-row capture and fixed-alignment matched-code analyzer, with its threshold
-qualified on independent synthetic positives and nulls. The pilot carries no
-CRC. Preserve separate A/C decisions and source-off, ARM-only and bounded-active controls. No
-sample-rate, row-to-RF timing or absolute RF interpretation follows from the q
-result. See
+This plan was implemented as the current batch at the top of this record. The
+64-word row was a practical preregistration choice, not an optimality result.
+The fixed-alignment matched-code screen carries no CRC and remains
+unexecuted physically. Preserve separate A/C decisions and source-off,
+ARM-only and bounded-active controls. No sample-rate, row-to-RF timing or
+absolute RF interpretation follows from the earlier q result. See
 [`rawburst-snapshot-bank-design-20261201.md`](rawburst-snapshot-bank-design-20261201.md).
 
 The reader fix is commit `61ed41f`; deterministic test fixture fix is

@@ -1,0 +1,220 @@
+{
+  "claim_class": "SYNTHETIC-METHOD-QUALIFICATION-ONLY",
+  "disposition": "THRESHOLD-FROZEN-FOR-FUTURE-ANALYSIS",
+  "gates": {
+    "alignment_search_used": false,
+    "crc_claim": false,
+    "null_classes_at_most_1_percent": "PASS",
+    "positive_classes_at_least_99_percent": "PASS",
+    "q_0_16_per_row_used": false,
+    "timing_skew_positive_classes_at_least_99_percent": "PASS"
+  },
+  "metric": {
+    "alignment_search": "none",
+    "code_bits": "1000110111010100001001011001111",
+    "name": "absolute Pearson correlation of 31 row-q values against the centered fixed 31-chip code",
+    "null_maximum_hit_rate": 0.01,
+    "polarity_policy": "absolute correlation; both q-level polarities count as a synthetic positive",
+    "positive_minimum_pass_rate": 0.99,
+    "row_mapping": "rows 0..30 map to chips 0..30; row 31 is excluded as guard",
+    "threshold": 0.8,
+    "threshold_rationale": "prespecified method threshold; not selected or tuned using TX021 or physical code captures"
+  },
+  "physical_detection": "NOT-RUN",
+  "physical_requirements_not_satisfied": [
+    "No BANK32-0.1.2 100 ms cadence bank has been acquired.",
+    "No matched physical source-off / ARM-only / bounded-active bank set has been analyzed.",
+    "No source-associated physical code recovery or CRC result is claimed."
+  ],
+  "question": "Does the fixed signed-10 row-q Pearson matcher separate prespecified synthetic pilot vectors, including declared \u00b15000 ppm timing-skew cases, from selected synthetic null classes?",
+  "result": "PASS",
+  "results_by_class": {
+    "null-correlated-drift": {
+      "maximum_score": 0.5306497338304254,
+      "median_score": 0.12593487662312572,
+      "minimum_score": 7.890978738463238e-06,
+      "positive_pass_rate": null,
+      "synthetic_only": true,
+      "threshold_hit_rate": 0.0,
+      "threshold_hits": 0,
+      "trials": 5000
+    },
+    "null-iid-q-noise": {
+      "maximum_score": 0.6706841661038137,
+      "median_score": 0.12890774413439987,
+      "minimum_score": 2.1648980247360862e-07,
+      "positive_pass_rate": null,
+      "synthetic_only": true,
+      "threshold_hit_rate": 0.0,
+      "threshold_hits": 0,
+      "trials": 5000
+    },
+    "null-unrelated-balanced-code": {
+      "maximum_score": 0.655467270984583,
+      "median_score": 0.12529139021499852,
+      "minimum_score": 2.6118030081291177e-05,
+      "positive_pass_rate": null,
+      "synthetic_only": true,
+      "threshold_hit_rate": 0.0,
+      "threshold_hits": 0,
+      "trials": 5000
+    },
+    "positive-mark-high": {
+      "maximum_score": 0.9877442585635693,
+      "median_score": 0.9570149325556726,
+      "minimum_score": 0.8893459806222793,
+      "positive_pass_rate": 1.0,
+      "synthetic_only": true,
+      "threshold_hit_rate": 1.0,
+      "threshold_hits": 5000,
+      "trials": 5000
+    },
+    "positive-mark-low": {
+      "maximum_score": 0.9885874205789488,
+      "median_score": 0.9563430538070613,
+      "minimum_score": 0.8851578114589674,
+      "positive_pass_rate": 1.0,
+      "synthetic_only": true,
+      "threshold_hit_rate": 1.0,
+      "threshold_hits": 5000,
+      "trials": 5000
+    },
+    "positive-timing-skew-minus-5000ppm": {
+      "maximum_score": 0.9896071631165265,
+      "median_score": 0.9564507743167405,
+      "minimum_score": 0.8807404297443063,
+      "positive_pass_rate": 1.0,
+      "synthetic_only": true,
+      "threshold_hit_rate": 1.0,
+      "threshold_hits": 5000,
+      "timing_edge_cases": [
+        {
+          "above_frozen_threshold": true,
+          "absolute_correlation": 0.9557926630879005,
+          "case": "phase-minimum",
+          "phase_ms": 20.0,
+          "sampled_fixed_code_exactly": true,
+          "trial_index": 0
+        },
+        {
+          "above_frozen_threshold": true,
+          "absolute_correlation": 0.9647308533117657,
+          "case": "phase-maximum",
+          "phase_ms": 67.5,
+          "sampled_fixed_code_exactly": true,
+          "trial_index": 1
+        },
+        {
+          "above_frozen_threshold": true,
+          "absolute_correlation": 0.9573278231640258,
+          "case": "source-chip-transition",
+          "phase_ms": 20.0,
+          "receiver_row": 30,
+          "sampled_fixed_code_exactly": true,
+          "source_boundary_lateness_ms": 5.0,
+          "source_chip": 30,
+          "trial_index": 2
+        }
+      ],
+      "trials": 5000
+    },
+    "positive-timing-skew-plus-5000ppm": {
+      "maximum_score": 0.985921136481135,
+      "median_score": 0.9561556764294105,
+      "minimum_score": 0.8928026114283849,
+      "positive_pass_rate": 1.0,
+      "synthetic_only": true,
+      "threshold_hit_rate": 1.0,
+      "threshold_hits": 5000,
+      "timing_edge_cases": [
+        {
+          "above_frozen_threshold": true,
+          "absolute_correlation": 0.9616236205694199,
+          "case": "phase-minimum",
+          "phase_ms": 20.0,
+          "sampled_fixed_code_exactly": true,
+          "trial_index": 0
+        },
+        {
+          "above_frozen_threshold": true,
+          "absolute_correlation": 0.9660234122123598,
+          "case": "phase-maximum",
+          "phase_ms": 67.5,
+          "sampled_fixed_code_exactly": true,
+          "trial_index": 1
+        }
+      ],
+      "trials": 5000
+    }
+  },
+  "schema": "sdr8266-raw32-longcode-bank-synthetic-qualification/1",
+  "source_hashes": {
+    "python/sdr8266/pilot.py": "B02DABA12338BCD34FA92E5AD60AEE10EB1697CA2823C128D38512E8E9686EF4",
+    "python/sdr8266/raw32_bank_q.py": "5F35303A7E1BA828574086E505B595FEAFBE7783F0C1F5FBEF81FB4941CF24FF",
+    "python/sdr8266/raw32_longcode_bank.py": "13875023AF55BE424F8C5FD7153642A07E0420AFDB7F90A0F9EE5834257966D9",
+    "python/sdr8266/rawburst_bank.py": "362D14BB8C850C9FA404F659EF4FBD497CD89EE948BEFB3130F8103A614B3CB8",
+    "python/sdr8266/rawburst_longcode_bank.py": "5321ECC7F4B4A6051C90E8414EDF52D37DB51925F69F3FA3E1F9159C55D75C1F",
+    "specimens/rawburst019bankruntime/src/main.cpp": "32451C8F44462D671CE4B642BB864BB1C29420B84D4606548E87E44D9152B39F",
+    "specimens/rawburst019longcodebankruntime/src/main.cpp": "2D165602BCC39850DBE878B72CF2C1394EC543FECA0C828BA21F455C7C72464F",
+    "specimens/tx/src/main.cpp": "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D",
+    "tests/test_raw32_longcode_bank.py": "5AFDFD268A01A63E4E0099E6EA2860814D4ADDCBDA5F00DAD350E032E586260C",
+    "tools/analyze_raw32_longcode_bank.py": "68DD516704B1345E49DBF21E96385DEA77FBFD3E8DA23AFA0F425467B9C00D41",
+    "tools/build_rawburst_longcode_bank.py": "5C4331F8C0FB5A42C0D6C9A3A3A2773CB9266FF2B026562CE179352D182DD5CB"
+  },
+  "synthetic_model": {
+    "classes": {
+      "null-correlated-drift": "AR(1) q perturbation (rho=0.90) with independent linear and quadratic drift",
+      "null-iid-q-noise": "baseline 0.70 with independent bounded Irwin-Hall q perturbation",
+      "null-unrelated-balanced-code": "same-popcount shuffled code, correlated q noise, fixed target code used for scoring",
+      "positive-mark-high": "baseline 0.70; centered code amplitude +0.35; bounded correlated noise and linear drift",
+      "positive-mark-low": "baseline 0.70; centered code amplitude -0.35; bounded correlated noise and linear drift",
+      "positive-timing-skew-minus-5000ppm": "piecewise-constant code sample under -5000 ppm receiver/source period ratio, 20..67.5 ms row-0 phase, 0..5 ms transition lateness; deterministic endpoints and in-envelope transition breakpoints are included",
+      "positive-timing-skew-plus-5000ppm": "piecewise-constant code sample under +5000 ppm receiver/source period ratio, 20..67.5 ms row-0 phase, 0..5 ms transition lateness; deterministic endpoints and in-envelope transition breakpoints are included"
+    },
+    "limitations": [
+      "Synthetic vectors are not measured ESP8266 PHY or ambient-noise samples.",
+      "Synthetic hit rates do not estimate a physical false-alarm probability.",
+      "The model does not map ASK mark/space polarity to RF amplitude or raw q.",
+      "The \u00b15000 ppm ratio, 20..67.5 ms phase, and 0..5 ms symbol delay are modeled bounds, not measurements of either ESP8266 clock or RF edge timing.",
+      "The finite 64-word aperture is not expanded into individual synthetic sample times."
+    ],
+    "prng": "fixed SplitMix64 stream; 12-uniform Irwin-Hall noise",
+    "seed": 82661202,
+    "timing_skew_model": {
+      "fixed_receiver_row_period_ms": 100.0,
+      "fixed_source_symbol_period_ms": 100.0,
+      "interpretation": "declared synthetic timing envelope only; no source/receiver clock or RF timing was measured",
+      "receiver_over_source_period_ratio_ppm": [
+        -5000,
+        5000
+      ],
+      "row0_phase_after_chip0_ms": [
+        20.0,
+        67.5
+      ],
+      "row0_phase_basis": "TX_STARTING is flushed before chip 0; combine the 10..50 ms source-ACK-to-GO bound, the admitted GO-to-BANKSTART serial receipt gate (including line serialization), and the 1 ms first-row schedule offset; the conservative admitted synthetic phase envelope is 20..67.5 ms",
+      "source_symbol_boundary_lateness_ms": [
+        0.0,
+        5.0
+      ]
+    },
+    "trials_per_class": 5000,
+    "unrelated_balanced_code_examples": [
+      {
+        "absolute_binary_code_correlation_to_target": 0.09583333333333334,
+        "code_bits": "1111001111000010101000011011100",
+        "same_mark_count_as_target": true
+      },
+      {
+        "absolute_binary_code_correlation_to_target": 0.03333333333333331,
+        "code_bits": "0100101001001101010111001011110",
+        "same_mark_count_as_target": true
+      },
+      {
+        "absolute_binary_code_correlation_to_target": 0.09583333333333334,
+        "code_bits": "0101010010011000011000111111110",
+        "same_mark_count_as_target": true
+      }
+    ]
+  }
+}
