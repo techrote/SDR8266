@@ -1,4 +1,4 @@
-# Active continuation — SDR8266 — updated 2026-12-02 12:04 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 12:17 UTC
 
 ## Current batch — A/C receiver-position crossover implementation — local PASS / physical NOT-RUN
 
@@ -19,20 +19,36 @@ and [`verify_raw32_longcode_crossover.py`](../tools/verify_raw32_longcode_crosso
 It defines eight balanced assignment blocks and 48 banks (two receivers ×
 source-off, ARM-only and bounded-active in every block), with four active
 repeats in every receiver-position cell and a 49.6 s aggregate commanded
-source-duration cap. It keeps acquisition integrity, source-event eligibility,
+source-duration cap. A method review identified odd/even time-order aliasing
+in strict alternation before any plan was frozen. Crossover/plan schema v2 now
+uses a seeded, stratified randomized assignment sequence: two of each
+assignment per four-block half, no run longer than two, and strict alternation
+excluded. The exact sequence is fixed in the preregistration. It keeps
+acquisition integrity, source-event eligibility,
 position confirmations, fixed score, restoration and final safe-off as
 independent gates. The operator token is required before a run; interruptions
 permit restore-only recovery and never resume capture.
 
-The final software snapshot passes 43 focused crossover/endpoint/ARM tests,
+The final software snapshot passes 46 focused crossover/endpoint/ARM tests,
 all four CLI help checks, compileall, `git diff --check`, and the complete
-local suite: **1,346 tests PASS**. The independent adversarial source review
+local suite: **1,349 tests PASS**. The independent adversarial source review
 found no remaining plan, stopped-prefix, or recovery-helper blocker. The
-crossover plan has not been frozen and no crossover capture has occurred.
-Exact-head hosted CI is pending the next commit; last head `da40116` had one
-push-only Windows scheduling failure in the pre-existing ARM-deadline test.
-The test now uses the production clock basis and a larger late-arrival margin;
-the isolated correction passed 100 repetitions before this 1,346-test run.
+crossover plan has not been frozen and no crossover capture has occurred. The
+initial implementation commit `6efcd52` passed all 14 exact-head hosted jobs
+across seven push/PR workflows: [push host](https://github.com/techrote/SDR8266/actions/runs/46877803083),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877802682),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877802820),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46877811821),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877811799),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877812168), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46877812044).
+The method-corrected schema-v2 schedule is the
+current uncommitted revision and still requires its own commit and exact-head
+hosted qualification. Earlier head `da40116` had one push-only Windows
+scheduling failure in the
+pre-existing ARM-deadline test. The test now uses the production clock basis
+and a larger late-arrival margin; the isolated correction passed 100
+repetitions before this 1,346-test run.
 
 Fresh 11:36 UTC identity/status preflight confirmed Boards A/B/C as RAWBURST
 0.1.3, stopped TX 0.1.18, and RAWBURST 0.1.5, centered and radio-off. Refresh

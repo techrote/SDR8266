@@ -56,7 +56,7 @@ def preview(seed: int, geometry: dict[str, dict[str, Any]] | None = None) -> dic
             "exact receiver/source/restore build and image hashes",
             "frozen P1/P2 distance/bearing/height/orientation/cable-route geometry",
             "plan-bound per-block operator confirmation after A/B/C radio-off checks",
-            "integrated first-failure stop, exact restoration, and final all-board safe-off runner",
+            "exact-head hosted qualification for the plan, one-shot runner, analyzer, and independent verifier",
         ],
     }
 

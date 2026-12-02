@@ -40,7 +40,7 @@ from sdr8266.raw32_longcode_crossover import (  # noqa: E402
 import preregister_raw32_longcode_pilot as pilot_plan  # noqa: E402
 from preregister_raw32_q_transfer import _validate_preflight  # noqa: E402
 
-PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/1"
+PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/2"
 MISSION = "SDR8266-RX-LONGCODE-CROSSOVER-001"
 MAX_PREFLIGHT_AGE_S = 30 * 60
 POSITION_CONFIRMATION_PATTERN = "block-{block:02d}-position.json"
@@ -274,6 +274,10 @@ def validate_plan_data(plan: dict[str, Any], plan_path: Path, *, live: bool = Fa
     contract = crossover_contract()
     if plan.get("experiment_contract") != contract:
         raise ValueError("crossover analysis/resource contract changed")
+    replication = plan.get("replication", {})
+    if (not isinstance(replication, dict) or
+            replication.get("assignment_randomization") != contract["assignment_randomization"]):
+        raise ValueError("replication assignment randomization differs from the frozen contract")
     if (plan.get("mission") != MISSION or
             plan.get("resource_limits") != {
                 "max_bounded_active_events": ACTIVE_EVENT_COUNT,
@@ -445,7 +449,7 @@ def freeze(output_path: Path, preflight_collection_path: Path,
         "block_assignments": assignments,
         "replication": {
             "blocks": BLOCK_COUNT,
-            "alternating_assignment": True,
+            "assignment_randomization": contract["assignment_randomization"],
             "captures": CAPTURE_COUNT,
             "receivers": list(RECEIVERS),
             "positions": ["P1", "P2"],

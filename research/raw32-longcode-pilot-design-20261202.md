@@ -239,12 +239,17 @@ identity and location. The run remains
 diagnostic, not a sensitivity/population qualification. A prompt-and-pause
 operator procedure must record placement at capture time; define and record
 position relative to fixed Board B, receiver height, orientation and cable
-routing before freezing. The deterministic schedule/placement-confirmation
+routing before freezing. Strict alternation would confound assignment with
+odd/even block order, so use a seeded sequence with two of each assignment in
+each four-block half, no run longer than two, and no strict alternation. Freeze
+that exact sequence in the plan. The deterministic schedule/placement-confirmation
 gate, plan freezer, one-shot capture/restoration runner, analyzer and
-independent verifier are implemented. The final local snapshot passes 43
-focused crossover/endpoint/ARM tests and all 1,346 repository tests; exact-head
-hosted CI remains pending. No plan is frozen until real P1/P2 geometry and a
-fresh post-CI preflight are bound. If results follow location, investigate path
+independent verifier are implemented. The plan schema v2 binds a seeded
+assignment sequence stratified across two four-block halves and excludes
+strict alternation. The final local snapshot passes 46 focused
+crossover/endpoint/ARM tests and all 1,349 repository tests; exact-head hosted
+CI remains pending for this revision. No plan is frozen until real P1/P2
+geometry and a fresh post-CI preflight are bound. If results follow location, investigate path
 and placement; if they follow Board C at both positions, investigate its
 receiver path; if neither repeats, pursue RF-time/relative-clock experiments.
 Do not run the earlier code-decoy candidate before this receiver-versus-path

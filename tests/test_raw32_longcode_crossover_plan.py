@@ -67,6 +67,9 @@ class CrossoverPlanValidationTests(unittest.TestCase):
             "position_geometry": geometry,
             "position_geometry_sha256": plan_tool._position_geometry_hash(geometry),
             "experiment_contract": contract,
+            "replication": {
+                "assignment_randomization": contract["assignment_randomization"],
+            },
             "resource_limits": {
                 "max_bounded_active_events": 16,
                 "commanded_duration_per_event_ms": 3100,
@@ -119,6 +122,17 @@ class CrossoverPlanValidationTests(unittest.TestCase):
                 "P2" if plan["schedule"][0]["receiver_position"] == "P1" else "P1")
             path.write_bytes(plan_tool._json_bytes(plan))
             with self.assertRaisesRegex(ValueError, "deterministic crossover seed"):
+                self._validate(plan, path, preflight, bindings)
+
+    def test_replication_randomization_declaration_is_bound(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
+            plan, path, preflight, bindings = self._fixture(Path(temporary))
+            plan["replication"]["assignment_randomization"] = {
+                **plan["replication"]["assignment_randomization"],
+                "strict_alternation_excluded": False,
+            }
+            path.write_bytes(plan_tool._json_bytes(plan))
+            with self.assertRaisesRegex(ValueError, "replication assignment randomization"):
                 self._validate(plan, path, preflight, bindings)
 
     def test_geometry_and_cap_tampering_are_rejected(self):

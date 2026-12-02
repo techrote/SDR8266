@@ -7,6 +7,7 @@ must call after independently verifying all three boards are radio-off.
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from collections import Counter
@@ -15,7 +16,7 @@ from typing import Any
 
 from .raw32_longcode_bank import CORRELATION_THRESHOLD
 
-CROSSOVER_SCHEMA = "sdr8266-raw32-longcode-crossover/1"
+CROSSOVER_SCHEMA = "sdr8266-raw32-longcode-crossover/2"
 POSITION_SCHEMA = "sdr8266-raw32-position-record/1"
 RECEIVERS = ("A", "C")
 POSITIONS = ("P1", "P2")
@@ -28,20 +29,22 @@ COMMAND_DURATION_CAP_MS = ACTIVE_EVENT_COUNT * ACTIVE_DURATION_MS
 
 
 def expected_schedule(seed: int) -> list[dict[str, Any]]:
-    """Return eight balanced blocks with seeded order inside each assignment.
+    """Return an eight-block, temporally stratified randomized assignment.
 
-    The seeded first assignment is counterbalanced by the alternating sequence;
-    every receiver-position cell therefore gets four blocks. Within a block,
-    condition order and receiver order are independently shuffled.
+    Each four-block half contains two of each A/C position assignment, no
+    assignment occurs more than twice consecutively, and strict alternation is
+    excluded. This preserves balance while avoiding a fixed odd/even link
+    between receiver position and block order. Within each block, condition
+    order and receiver order are independently shuffled.
     """
     if not isinstance(seed, int) or isinstance(seed, bool) or not 0 <= seed < 2**64:
         raise ValueError("schedule seed must be an unsigned 64-bit integer")
     rng = random.Random(seed)
-    first_swapped = rng.randrange(2)
+    assignments = _seeded_assignment_order(rng)
     result: list[dict[str, Any]] = []
     sequence = 0
     for block in range(1, BLOCK_COUNT + 1):
-        swapped = bool((block - 1 + first_swapped) % 2)
+        swapped = assignments[block - 1]
         assignment = {"A": "P2", "C": "P1"} if swapped else {"A": "P1", "C": "P2"}
         assignment_id = "A-P2_C-P1" if swapped else "A-P1_C-P2"
         condition_order = list(CONDITIONS)
@@ -94,19 +97,42 @@ def validate_schedule(schedule: Any, seed: int) -> None:
         next(row["position_assignment_id"] for row in schedule if row["block"] == block)
         for block in range(1, BLOCK_COUNT + 1)
     ]
-    if any(left == right for left, right in zip(block_assignments, block_assignments[1:])):
-        raise ValueError("position assignments must alternate between adjacent blocks")
+    for start in (0, 4):
+        if Counter(block_assignments[start:start + 4]) != Counter({
+                "A-P1_C-P2": 2, "A-P2_C-P1": 2}):
+            raise ValueError("each four-block half must contain two of each position assignment")
+    assignment_bits = [value == "A-P2_C-P1" for value in block_assignments]
+    if any(assignment_bits[i] == assignment_bits[i + 1] == assignment_bits[i + 2]
+           for i in range(len(assignment_bits) - 2)):
+        raise ValueError("a position assignment may not occur more than twice consecutively")
+    if all(left != right for left, right in zip(assignment_bits, assignment_bits[1:])):
+        raise ValueError("strict alternation is excluded from the randomized block schedule")
+
+
+def _seeded_assignment_order(rng: random.Random) -> list[bool]:
+    """Choose uniformly from balanced orders that avoid temporal aliasing."""
+    halves = [items for items in itertools.product((False, True), repeat=4)
+              if sum(items) == 2]
+    candidates = [first + second for first in halves for second in halves]
+    candidates = [items for items in candidates
+                  if not any(items[i] == items[i + 1] == items[i + 2]
+                             for i in range(BLOCK_COUNT - 2))]
+    candidates = [items for items in candidates
+                  if not all(left != right for left, right in zip(items, items[1:]))]
+    if not candidates:
+        raise AssertionError("no admissible stratified assignment order")
+    return list(rng.choice(candidates))
 
 
 def _expected_schedule_unchecked(seed: int) -> list[dict[str, Any]]:
     if not isinstance(seed, int) or isinstance(seed, bool) or not 0 <= seed < 2**64:
         raise ValueError("schedule seed must be an unsigned 64-bit integer")
     rng = random.Random(seed)
-    first_swapped = rng.randrange(2)
+    assignments = _seeded_assignment_order(rng)
     result: list[dict[str, Any]] = []
     sequence = 0
     for block in range(1, BLOCK_COUNT + 1):
-        swapped = bool((block - 1 + first_swapped) % 2)
+        swapped = assignments[block - 1]
         assignment = {"A": "P2", "C": "P1"} if swapped else {"A": "P1", "C": "P2"}
         assignment_id = "A-P2_C-P1" if swapped else "A-P1_C-P2"
         conditions = list(CONDITIONS)
@@ -267,6 +293,13 @@ def crossover_contract() -> dict[str, Any]:
         "schedule_blocks": BLOCK_COUNT,
         "capture_count": CAPTURE_COUNT,
         "active_events": ACTIVE_EVENT_COUNT,
+        "assignment_randomization": {
+            "algorithm": "seeded uniformly selected admissible order",
+            "blocks_1_to_4": "two of each A/P1-C/P2 and A/P2-C/P1 assignment",
+            "blocks_5_to_8": "two of each A/P1-C/P2 and A/P2-C/P1 assignment",
+            "maximum_identical_assignments_consecutively": 2,
+            "strict_alternation_excluded": True,
+        },
         "commanded_duration_per_active_ms": ACTIVE_DURATION_MS,
         "maximum_commanded_duration_ms": COMMAND_DURATION_CAP_MS,
         "score": {

@@ -50,7 +50,7 @@ def _positions() -> dict[str, dict[str, object]]:
 
 
 class Raw32LongCodeCrossoverTests(unittest.TestCase):
-    def test_schedule_is_deterministic_balanced_and_alternates_positions(self):
+    def test_schedule_is_seeded_randomized_balanced_and_temporally_stratified(self):
         first = expected_schedule(0x8266C0DE)
         self.assertEqual(first, expected_schedule(0x8266C0DE))
         self.assertEqual(len(first), CAPTURE_COUNT)
@@ -66,7 +66,18 @@ class Raw32LongCodeCrossoverTests(unittest.TestCase):
         assignments = [assignment_for_block(first, block)["position_assignment_id"]
                        for block in range(1, BLOCK_COUNT + 1)]
         self.assertEqual(len(set(assignments)), 2)
-        self.assertTrue(all(a != b for a, b in zip(assignments, assignments[1:])))
+        for start in (0, 4):
+            self.assertEqual(Counter(assignments[start:start + 4]),
+                             Counter({"A-P1_C-P2": 2, "A-P2_C-P1": 2}))
+        self.assertFalse(all(a != b for a, b in zip(assignments, assignments[1:])))
+        self.assertTrue(all(not (assignments[i] == assignments[i + 1] == assignments[i + 2])
+                            for i in range(len(assignments) - 2)))
+        orders = {
+            tuple(assignment_for_block(expected_schedule(seed), block)["position_assignment_id"]
+                  for block in range(1, BLOCK_COUNT + 1))
+            for seed in range(64)
+        }
+        self.assertGreater(len(orders), 1)
         validate_schedule(first, 0x8266C0DE)
 
     def test_schedule_rejects_position_assignment_mutation(self):

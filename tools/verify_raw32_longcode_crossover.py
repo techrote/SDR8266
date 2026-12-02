@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -23,7 +24,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "sdr8266-raw32-longcode-crossover-score-replay/1"
-PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/1"
+PLAN_SCHEMA = "sdr8266-raw32-longcode-crossover-plan/2"
 RUN_SCHEMA = "sdr8266-raw32-longcode-crossover-run/1"
 ANALYSIS_SCHEMA = "sdr8266-raw32-longcode-crossover-analysis/1"
 OFF_PROBE_SCHEMA = "sdr8266-raw32-longcode-crossover-radio-off-probe/1"
@@ -50,6 +51,13 @@ CAPTURES = 48
 ACTIVE_EVENTS = 16
 ACTIVE_DURATION_MS = 3_100
 MAX_DURATION_MS = 49_600
+ASSIGNMENT_RANDOMIZATION = {
+    "algorithm": "seeded uniformly selected admissible order",
+    "blocks_1_to_4": "two of each A/P1-C/P2 and A/P2-C/P1 assignment",
+    "blocks_5_to_8": "two of each A/P1-C/P2 and A/P2-C/P1 assignment",
+    "maximum_identical_assignments_consecutively": 2,
+    "strict_alternation_excluded": True,
+}
 BASE_IMPLEMENTATION = {
     "python/sdr8266/raw32_longcode_bank.py",
     "python/sdr8266/rawburst_longcode_bank.py",
@@ -180,11 +188,20 @@ def _schedule(seed: int) -> list[dict[str, Any]]:
     _need(isinstance(seed, int) and not isinstance(seed, bool) and 0 <= seed < 2**64,
           "seed outside unsigned 64-bit range")
     rng = random.Random(seed)
-    first_swapped = rng.randrange(2)
+    halves = [items for items in itertools.product((False, True), repeat=4)
+              if sum(items) == 2]
+    assignments = [first + second for first in halves for second in halves]
+    assignments = [items for items in assignments
+                   if not any(items[i] == items[i + 1] == items[i + 2]
+                              for i in range(BLOCKS - 2))]
+    assignments = [items for items in assignments
+                   if not all(left != right for left, right in zip(items, items[1:]))]
+    _need(bool(assignments), "no admissible seeded crossover assignment sequence")
+    assignment_order = rng.choice(assignments)
     rows: list[dict[str, Any]] = []
     sequence = 0
     for block in range(1, BLOCKS + 1):
-        swapped = bool((block - 1 + first_swapped) % 2)
+        swapped = assignment_order[block - 1]
         receiver_positions = {"A": "P2", "C": "P1"} if swapped else {"A": "P1", "C": "P2"}
         assignment_id = "A-P2_C-P1" if swapped else "A-P1_C-P2"
         conditions = list(CONDITIONS)
@@ -205,6 +222,14 @@ def _schedule(seed: int) -> list[dict[str, Any]]:
                     "row_mapping": "row 0..30 to code chip 0..30; row 31 guard",
                 })
     return rows
+
+
+def _validate_assignment_randomization(plan: dict[str, Any]) -> None:
+    contract = plan.get("experiment_contract", {}).get("assignment_randomization")
+    replication = plan.get("replication", {}).get("assignment_randomization")
+    _need(contract == ASSIGNMENT_RANDOMIZATION and
+          replication == ASSIGNMENT_RANDOMIZATION,
+          "plan does not declare the frozen stratified assignment randomization")
 
 
 def _canonical_geometry(value: Any) -> dict[str, dict[str, Any]]:
@@ -251,6 +276,7 @@ def _validate_plan(plan: dict[str, Any], plan_path: Path) -> list[dict[str, Any]
     _need(plan.get("schedule") == schedule and len(schedule) == CAPTURES and
           sum(row["condition"] == "bounded-active" for row in schedule) == ACTIVE_EVENTS,
           "plan schedule differs from independent 48-bank reconstruction")
+    _validate_assignment_randomization(plan)
     geometry = _canonical_geometry(plan.get("position_geometry"))
     geom_hash = _sha(json.dumps(geometry, sort_keys=True, separators=(",", ":"),
                                 ensure_ascii=False).encode("utf-8"))

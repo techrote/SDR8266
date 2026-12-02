@@ -19,6 +19,7 @@ import run_raw32_longcode_crossover as crossover_runner  # noqa: E402
 from sdr8266.raw32_longcode_crossover import (  # noqa: E402
     assignment_for_block,
     confirmation_token,
+    expected_schedule,
     validate_position_geometry,
 )
 
@@ -39,6 +40,28 @@ def _passing_cells():
 
 
 class CrossoverAnalysisTests(unittest.TestCase):
+    def test_independent_verifier_reconstructs_seeded_stratified_schedule(self):
+        for seed in (0, 1, 9, 11, 0x8266C0DE, 2**64 - 1):
+            with self.subTest(seed=seed):
+                self.assertEqual(verifier._schedule(seed), expected_schedule(seed))
+
+    def test_independent_verifier_requires_randomization_contract(self):
+        plan = {
+            "experiment_contract": {
+                "assignment_randomization": verifier.ASSIGNMENT_RANDOMIZATION,
+            },
+            "replication": {
+                "assignment_randomization": verifier.ASSIGNMENT_RANDOMIZATION,
+            },
+        }
+        verifier._validate_assignment_randomization(plan)
+        plan["replication"]["assignment_randomization"] = {
+            **verifier.ASSIGNMENT_RANDOMIZATION,
+            "strict_alternation_excluded": False,
+        }
+        with self.assertRaisesRegex(verifier.VerificationError, "does not declare"):
+            verifier._validate_assignment_randomization(plan)
+
     def test_custom_analysis_output_fails_before_creating_an_unbound_file(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "evidence" / "physical") as temporary:
             folder = Path(temporary)

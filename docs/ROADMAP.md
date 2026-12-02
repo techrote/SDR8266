@@ -72,8 +72,10 @@ also passed 14/14 jobs: [push host](https://github.com/techrote/SDR8266/actions/
 [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46868853031), and
 [PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46868852959).
 The next experiment candidate is an eight-block, two-position A/C crossover
-with B fixed. Alternate A@P1/C@P2 and A@P2/C@P1 four times each; every block
-collects one source-off, ARM-only, and bounded-active bank per receiver. The
+with B fixed. Seed-randomize four blocks each of A@P1/C@P2 and A@P2/C@P1,
+with two of each assignment in each four-block half, no run longer than two,
+and strict alternation excluded; every block collects one source-off,
+ARM-only, and bounded-active bank per receiver. The
 48-bank schedule gives four repeats per receiver-position cell and sixteen
 active starts (49.6 s aggregate commanded-duration cap). Keep the original
 fixed score unchanged and report outcomes by cell. This remains unfrozen until
@@ -81,8 +83,8 @@ position labels, placement geometry, and operator move confirmations are
 explicit.
 The deterministic schedule preview passes its focused tests, and the separate
 freeze/runner/analyzer/independent-verifier implementation is complete. The
-final local snapshot passes 43 focused crossover/endpoint/ARM tests, all four
-CLI help checks, compileall, diff-check, and **1,346 repository tests**. The
+final local snapshot passes 46 focused crossover/endpoint/ARM tests, all four
+CLI help checks, compileall, diff-check, and **1,349 repository tests**. The
 adversarial source/recovery audit found no remaining blocker. The new tools
 bind a deterministic 48-bank plan, exact firmware and restore artifacts,
 fresh all-board preflight, explicit position geometry, first-failure stop, and
@@ -109,7 +111,20 @@ commit and exact-head hosted qualification. Before freezing a plan, record
 P1/P2 distance, bearing, height, orientation, and cable route relative to
 fixed Board B, then take a fresh fingerprint-bound all-board status/off
 preflight after CI. No physical plan is frozen and no crossover capture has
-occurred.
+occurred. The initial implementation commit `6efcd52` passed all 14 hosted
+jobs across seven push/PR workflows: [push host](https://github.com/techrote/SDR8266/actions/runs/46877803083),
+[push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877802682),
+[push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877802820),
+[PR host](https://github.com/techrote/SDR8266/actions/runs/46877811821),
+[PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46877811799),
+[PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46877812168), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46877812044).
+A read-only method review then identified
+odd/even time-order aliasing in strict alternation. The current plan schema v2
+uses seeded randomized assignments stratified so each four-block half contains
+two blocks of each assignment, with no run longer than two and strict
+alternation excluded. This correction passes locally but requires a follow-up
+commit and exact-head hosted qualification.
 
 ## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
 
