@@ -54,8 +54,16 @@ enforces the 30-minute preflight age, checks candidate identity/radio-off
 before INIT, exact profile readbacks, no-capture/no-TX scope, exact restore,
 and final all-off. Fifteen focused mutation/receipt tests and all 1,448
 repository unittest tests pass; Python `compileall` and `git diff --check`
-pass. Exact-head hosted CI for this verifier update remains pending. The
-source smoke receipt's initial/final per-action OFF wrappers omit their own
+pass. The seven exact-head hosted workflow runs (14 jobs) pass on commit
+[`0b42219`](https://github.com/techrote/SDR8266/commit/0b422192b56ecd1de584419ee0cf695b4f7f6b3b):
+[push broad](https://github.com/techrote/SDR8266/actions/runs/46921671115),
+[PR broad](https://github.com/techrote/SDR8266/actions/runs/46921712390),
+[push rawburst 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46921671097),
+[PR rawburst 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46921712329),
+[push rawburst 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46921670980),
+[PR rawburst 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46921712358), and
+[PR long-code bank](https://github.com/techrote/SDR8266/actions/runs/46921712353).
+The source smoke receipt's initial/final per-action OFF wrappers omit their own
 port and USB-fingerprint fields; the verifier reports that limitation and
 cross-checks their A/B/C aliases through the detailed preflight and pinned
 runner source.

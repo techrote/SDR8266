@@ -48,8 +48,10 @@ fresh identity-bound preflight, pre-INIT candidate OFF status, all three PBUS
 readbacks, no-capture/no-TX scope, exact A restoration, and final all-off. The
 [machine verification result](../evidence/offline/raw32-gain-step-selector-smoke-verification-20261202.json)
 is PASS. Fifteen focused tests and the full 1,448-test unittest suite pass;
-`compileall` and `git diff --check` pass. Exact-head hosted CI for this update
-remains pending. The receipt format omits per-call port/fingerprint fields in
+`compileall` and `git diff --check` pass. All seven exact-head hosted workflows
+(14 jobs) pass on `0b42219`; links are in the
+[evidence record](../docs/EVIDENCE.md#bank32-gain-selector-smoke--pass--restored-36-bank-capture-not-run--2026-12-02).
+The receipt format omits per-call port/fingerprint fields in
 the initial/final OFF wrappers; the checker calls out this limit while
 cross-checking their aliases through the detailed preflight and pinned runner
 source.

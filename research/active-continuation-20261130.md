@@ -103,8 +103,10 @@ radio-off candidate status before INIT, profiles 0/1/2, no capture/TX, exact
 restoration, and final all-off evidence. Its
 [machine result](../evidence/offline/raw32-gain-step-selector-smoke-verification-20261202.json)
 is PASS. Fifteen focused verifier tests and the 1,448-test repository suite
-pass; `compileall` and `git diff --check` pass. Exact-head hosted CI is still
-pending for this implementation update. The original smoke's initial/final
+pass; `compileall` and `git diff --check` pass. Seven exact-head hosted
+workflows (14 jobs) also pass on commit `0b42219`; the detailed run links are
+in the [evidence record](../docs/EVIDENCE.md#bank32-gain-selector-smoke--pass--restored-36-bank-capture-not-run--2026-12-02).
+The original smoke's initial/final
 per-action safe-off wrappers contain A/B/C labels but omit their own USB
 fingerprints; the verifier reports this limit and cross-binds those aliases
 through the detailed preflight and pinned runner source.
