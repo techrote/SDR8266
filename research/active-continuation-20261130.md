@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 21:45 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 21:51 UTC
 
-## Current checkpoint — 2026-12-02 21:45 UTC
+## Current checkpoint — 2026-12-02 21:51 UTC
 
 ### Objective and active batch
 
@@ -14,17 +14,22 @@ The preflight passed; COM28 remains unopened/unmatched, and COM16/COM27/S3
 and the Pico remain outside scope. No target flash, capture or TX occurred
 after that preflight.
 
-The operator now reports 31 cm between adjacent Wemos PCB antenna-reference
+The operator confirmed 31 cm between adjacent Wemos PCB antenna-reference
 centers, 29 cm PCB edge gap, all board faces down and all antenna traces
-pointing the same direction. The measuring tool and endpoint marks were not
-specified; the steel rail is 20 cm below the board row, and its closest
-antenna clearance, cable routes/fixation and the reported couple-amp parallel
-power lead details remain unknown. The
+pointing the same direction. The exact measurement tool/endpoints, bearing and
+height references, repeatable fixation, USB cable routes and closest antenna
+clearance to the steel rail 20 cm below remain unrecorded. The reported
+couple-amp parallel power lead route and clearance are also unknown. The
 [geometry addendum](../evidence/physical/esp8266-ceiling-line-20261202/antenna-geometry-addendum-20261202T2116Z.json)
 records these values without rewriting the earlier identity receipt. The
 48-bank A/C crossover remains **NOT-RUN** until station geometry and nearby
 conductors/cables are frozen. Board B is at M; L/R are opposite receiver
-stations about 31 cm from its antenna reference by the operator report.
+stations about 31 cm from its antenna reference by the operator report. An
+independent prior-art review confirms that the fixed eight-block, 48-bank
+receiver/position crossover adds information beyond the completed 24-bank
+long-code pilot, which confounded Board A/C identity with station. Keep its
+seeded schedule, per-cell repeats, unchanged score, and separate integrity,
+source, association and restoration gates; interpret P1/P2 as station bundles.
 
 The isolated RAWBURST 0.1.9 snapshot firmware, parser, fail-closed runner and
 build receipt tool are implemented. The candidate image is 288,288 bytes,
@@ -54,14 +59,28 @@ and verifies the source abort path. The original committed artifact is
 `C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`; its
 clean-source build/map receipt and 32 focused tests passed locally.
 
+Commit `0021fbd` fixes cross-host qualification by comparing stable linked-map
+layout fields while checking the fresh map gate against its own freshly built
+ELF hash. The regenerated clean-source build receipt records source commit
+`0021fbd44187ada92012818f0fca941f01b1bb68`, a passing linked map and 33
+focused tests. Its SHA-256 is
+`976535FFBC3368A6D3A3042C63547B133862FB9E0CD46E4E6D287640E7BBA732`; the
+builder SHA-256 is
+`5230C74F926A99026544493C05F1819790B5871F8A255A57E5A57EFACAF4B66A`. The
+smoke runner now pins both values. Its artifact gate passes, all 33 focused
+tests pass locally, CLI help renders, Python compilation passes, and
+`git diff --check` passes. Commit `ecd66db` records the runner/receipt pin
+batch. Both it and `0021fbd` need pushing and exact-head hosted qualification
+before target installation.
+
 On exact head `84ca0da`, six of eight push/PR workflows passed. Both
 RAWBURST 0.1.9 jobs passed host tests but failed the snapshot build step: the
 builder required the retained Windows ELF hash to equal the fresh Linux ELF
 hash. The fresh map gate itself passed. The builder now compares stable
 linked-layout fields across hosts, records the fresh ELF hash separately and
-still requires a passing fresh gate. Its nine builder tests pass locally; the
-fix and regenerated receipt still need commit, repinning and exact-head hosted
-qualification before flashing or capture.
+still requires a passing fresh gate. Commit `0021fbd` contains that fix; the
+new pin batch has not been pushed, so replacement exact-head workflows are
+still pending before flashing or capture.
 
 A fresh status-only preflight at
 [21:41:18 UTC](../evidence/physical/esp8266-ceiling-line-20261202/preflight-20261202T214118Z/collection.json)
@@ -77,15 +96,19 @@ preflight. Preserve untracked `evidence/physical/tmpe80tztu4/`; do not stage it.
 ### Immediate continuation
 
 1. Commit the cross-host map comparison fix and its tests together with the
-   fresh preflight and its adjudication.
-2. Rebuild a clean-source receipt, repin it in the runner and push exact-head
-   changes. Run the one-shot only after all applicable hosted checks pass and
-   the A/B/C preflight is less than 30 minutes old.
-3. Run exactly one Board B to Board A fixed 30 ms source event, restore A's
-   exact 0.1.3 app and verify A/B/C radio-off. Record integrity, snapshot
-   stability and source control independently.
-4. Update the RX log, issue #1 and Draft/HOLD PR #16; then continue the A/C
-   position crossover if cable and conductor conditions are frozen.
+   fresh preflight and its adjudication. **DONE locally:** commit `0021fbd`;
+   push is pending.
+2. **DONE locally:** rebuild the clean-source receipt, repin it in the runner,
+   and pass 33 focused tests plus the artifact/CLI gates. Commit `ecd66db` is
+   complete; push both commits and wait for exact-head hosted qualification.
+3. Only after all applicable hosted checks pass and a status-only A/B/C
+   preflight is less than 30 minutes old, run exactly one Board B to Board A
+   fixed 30 ms source event, restore A's exact 0.1.3 app and verify A/B/C
+   radio-off. Record integrity, snapshot stability and source control
+   independently.
+4. Update the RX log, issue #1 and Draft/HOLD PR #16. Then freeze and execute
+   the A/C position crossover only after the remaining geometry, cable and
+   nearby-conductor conditions are recorded and repeatable.
 
 ## Superseded checkpoint — 2026-12-02 21:16 UTC
 
