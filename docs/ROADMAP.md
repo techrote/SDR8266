@@ -73,8 +73,13 @@ A/C receiver-by-position plan. The proposed
 sets Board B at a fixed source mark and P1/P2 at symmetric nominal 300 mm
 radius points, with marked yaw, height and cable routes. This is **design
 only**, not measured geometry, and must be replaced by actual values before
-plan freeze. The P1/P2 crossover remains the highest-value physical experiment;
-additional uncharacterized boards remain outside the current hardware scope.
+plan freeze. P1/P2 outcomes are station-bundle effects (position, source
+bearing, cable path and room), not pure translation effects. The current
+geometry schema does not bind Board B's height, yaw or USB route; version it
+and add those source fields to the plan and block receipts before any physical
+plan is frozen. P0 is conceptual and outside this plan. The P1/P2 crossover
+remains the highest-value physical experiment; additional uncharacterized
+boards remain outside the current hardware scope.
 All six exact-head push jobs pass on
 [`1e8068f`](https://github.com/techrote/SDR8266/commit/1e8068fbf92741df5c22bf328e8aafab5a83b717):
 [broad host/ESP8266](https://github.com/techrote/SDR8266/actions/runs/46934632793),

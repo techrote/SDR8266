@@ -44,12 +44,12 @@
 
   <!-- Receiver stations -->
   <rect x="247" y="171" width="58" height="38" rx="7" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
-  <path d="M276 190 L257 201" stroke="#15803d" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M276 190 L297 190" stroke="#15803d" stroke-width="3" marker-end="url(#arrow)"/>
   <text x="322" y="187" class="label">P1</text>
   <text x="322" y="207" class="small muted">A/C alternate</text>
 
   <rect x="247" y="351" width="58" height="38" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
-  <path d="M276 370 L257 359" stroke="#b45309" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M276 370 L297 370" stroke="#b45309" stroke-width="3" marker-end="url(#arrow)"/>
   <text x="322" y="369" class="label">P2</text>
   <text x="322" y="389" class="small muted">A/C alternate</text>
 
@@ -68,11 +68,11 @@
   <text x="516" y="181" class="small">• Same antenna height</text>
   <text x="516" y="205" class="small">• Same yaw per cradle</text>
   <text x="516" y="229" class="small">• Mark antenna points</text>
-  <text x="516" y="253" class="small">• Fix each USB route</text>
-  <text x="516" y="277" class="small">• Keep metal clear</text>
-  <text x="516" y="313" class="small muted">Optional future P0</text>
-  <text x="516" y="333" class="small muted">reference station is</text>
-  <text x="516" y="353" class="small muted">not in current plan.</text>
+  <text x="516" y="253" class="small">• Arrows show yaw only</text>
+  <text x="516" y="277" class="small">• Fix each USB route</text>
+  <text x="516" y="301" class="small">• Keep metal clear</text>
+  <text x="516" y="337" class="small muted">Conceptual future P0</text>
+  <text x="516" y="357" class="small muted">is not in current plan.</text>
 
-  <text x="28" y="476" class="small muted">Swap receiver identity only; keep source, positions, cables, height, room and fixture fixed.</text>
+  <text x="28" y="476" class="small muted">Swap receiver identity only; keep source, stations, cables, height, room and fixture fixed. Arrows mark yaw, not RF direction.</text>
 </svg>

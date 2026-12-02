@@ -19,17 +19,20 @@ P2. Those are proposed fixture dimensions based on the reported approximate
 entering them in the plan.
 
 Use the 0-degree centerline as the yaw zero too, with yaw increasing clockwise
-viewed from above. Mark an arrow along each board's PCB antenna axis. The
-receivers point that arrow toward S, giving target yaw values of 150 degrees
-at P1 and 210 degrees at P2. Keep the same board face up at both cradles. These
-angles define repeatable orientation; they are not assumed antenna gain or
-polarization measurements.
+viewed from above. Mark an arrow along each board's PCB antenna axis and keep
+all three arrows on the 0-degree line at both receiver stations. Receiver yaw
+is therefore the same at P1 and P2; keep the same board face up too. This
+prevents rotating a board as it moves between stations. The ±30-degree source
+bearing remains part of each station's geometry. The yaw marks define
+repeatable orientation; they are not antenna-gain or polarization
+measurements.
 
 The [top-view drawing](figures/esp8266-crossover-rig.svg) shows the same
-dimensioned arrangement. A second nonconductive holder can be added at P0 on
-the centerline for a future reference receiver. P0 is not part of the current
-48-bank plan; adding a powered board there changes the setup and requires a
-successor protocol and authorization for that positively identified board.
+dimensioned arrangement. A possible P0 reference station is only conceptual:
+it has no frozen radius, geometry or role and is not part of the current rig or
+48-bank plan. A powered board there changes the setup and requires positive
+identity, authorization, a successor protocol, and recorded geometry and
+all-board safe-off checks.
 
 ## Build with ordinary materials
 
@@ -44,8 +47,8 @@ successor protocol and authorization for that positively identified board.
   from the 0-degree centerline. The line and angle template are setup aids and
   should be removed before captures.
 - Board and cable marks at every cradle. Hold each PCB at a fixed height and
-  yaw. Put the receiver antenna axis toward Board B at both P1 and P2; keep
-  Board B's antenna axis on the 0-degree centerline.
+  yaw. Keep the PCB antenna-axis arrow on the 0-degree centerline at S, P1 and
+  P2; keep the face-up direction the same.
 - Route the existing USB cables away from the direct source-to-receiver paths.
   Give each cradle its own fixed exit route, then run the cables around the
   outside edge toward the host. Use slack loops and plastic strain relief so a
@@ -53,8 +56,11 @@ successor protocol and authorization for that positively identified board.
   board.
 
 Keep the three antenna reference points in one horizontal plane. Record that
-plane's height from a clearly named datum and include the source height in the
-source-point description. Record the surface and its material. Keep the host,
+plane's height from a clearly named datum and record the source height, source
+yaw and source USB route. The current geometry schema has receiver height/yaw/
+route fields but no structured source height/yaw/route fields. Before freezing
+a plan for this fixture, extend the schema and bind those source fields in the
+plan and block receipts. Record the surface and its material. Keep the host,
 USB hub and power supplies behind the source along the marked cable route. Aim
 to keep large conductors and moving objects at least 1 m from the fixture; if
 the room cannot meet that spacing, list the objects and their distances rather
@@ -80,12 +86,12 @@ nominal 300 mm, in the existing position-geometry schema:
 
 | Field | What to record |
 |---|---|
-| `coordinate_datum.source_point` | Board B antenna reference point and its height datum |
+| `coordinate_datum.source_point` | Board B antenna reference point and height datum; bind numeric height, yaw and USB route in the next geometry-schema version |
 | `coordinate_datum.receiver_point` | Receiver antenna reference point used for both A and C |
 | `coordinate_datum.bearing_zero_mark` | Physical S-to-midpoint centerline mark |
 | `bearing_convention` | Degrees clockwise from the centerline, viewed from above |
 | `height_datum` | Exact surface/plane used for antenna-center heights |
-| `orientation_convention` | PCB antenna-axis arrow; 0 degrees is +x, yaw clockwise from above |
+| `orientation_convention` | PCB antenna-axis arrow; 0 degrees is +x, yaw clockwise from above; same receiver yaw at P1 and P2 |
 | `P1/P2.distance_cm_from_B` | Measured antenna-reference-point distance |
 | `P1/P2.bearing_deg_from_B` | Measured bearing from the centerline |
 | `P1/P2.height_cm` | Measured height from the stated datum |
@@ -95,20 +101,24 @@ nominal 300 mm, in the existing position-geometry schema:
 | `nearby_conductors` | Observed objects/materials and approximate distances, or explicit NONE_OBSERVED |
 | `placement_fixation` | Cradle, marks and restraint used to reproduce the position |
 
-The current plan freezer accepts this geometry through
-`tools/preregister_raw32_longcode_crossover.py --positions-json <file>`. Do not
-copy coordinates from test fixtures: those numbers are synthetic. Freeze a new
-plan only after the rig has been assembled, measured and photographed. Keep
-the four A/C-by-P1/P2 results separate and use the frozen 48-bank schedule and
-analysis unchanged.
+The current plan freezer accepts only the existing geometry version through
+`tools/preregister_raw32_longcode_crossover.py --positions-json <file>`; it
+does not bind Board B's height, yaw or cable route. Do not freeze this rig's
+plan until a versioned schema successor binds those source fields too. Do not
+copy coordinates from test fixtures: those numbers are synthetic. Freeze a
+new plan only after the rig has been assembled, measured and photographed.
+Keep the four A/C-by-P1/P2 results separate. Interpret each P1/P2 contrast as
+a **station bundle** (location, source bearing, cable path and local room
+environment), not a pure translation effect. Retain the fixed 48-bank schedule
+and analysis rules unless a separately reviewed protocol version changes them.
 
 ## Scope and interpretation
 
 This is a mechanical fixture for Boards A, B and C, which are the only boards
 currently identified and authorized for physical operation. Additional boards
-can use the spare cradle positions after they are positively identified and a
-separate plan records their role; their presence alone does not add them to the
-current physical scope. The 300 mm spacing is a repeatability choice, not an
-RF calibration distance. Results remain comparative receiver/source
+remain outside the current rig and physical scope until positively identified,
+authorized and included in a successor plan. The 300 mm spacing is a
+repeatability choice, not an RF calibration distance. Results remain
+comparative receiver/source
 observations under this room layout, not calibrated field strength, EIRP,
 sensitivity, bandwidth, or compliance measurements.

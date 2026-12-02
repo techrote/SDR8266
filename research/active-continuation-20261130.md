@@ -84,7 +84,12 @@ must not be used to freeze the plan. See the
 [top-view drawing](figures/esp8266-crossover-rig.svg). The next geometry step
 is to build and measure this fixture, then enter actual antenna-reference
 distances, bearings, heights, yaw, cable routes, nearby conductors and fixation
-in a successor plan.
+in a successor plan. Peer review confirmed the coordinate math but found that
+the current geometry schema has no structured Board B height, yaw or cable
+route fields. Version that schema and bind the source fields before freezing a
+plan. Interpret P1/P2 as station bundles (position, bearing, cable path and
+local room), not pure translation. Keep conceptual P0 outside the current
+three-board plan.
 
 The read-only source audit also identified a distinct future acquisition gate:
 RAWBURST 0.1.9 reads the mapped capture window once into saved words, verifies

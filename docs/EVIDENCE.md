@@ -43,9 +43,12 @@ passes 1,498 tests. No board was operated for this canary in this batch.
 The user reports a loose, wire-hung layout with about 30 cm between boards.
 The [fixture design note](../research/esp8266-crossover-rig-20261202.md) is
 proposed geometry only: build and measure the nonconductive fixture before
-freezing the 48-bank crossover. The current physical scope remains Boards
-A/B/C; extra boards are not operated until positively identified and added to
-a successor plan.
+freezing the 48-bank crossover. A read-only review found the current geometry
+schema lacks structured source height, yaw and cable-route fields; add and
+bind those before plan freeze. P1/P2 results are station bundles, not pure
+translation effects. The current physical scope remains Boards A/B/C; extra
+boards are not operated until positively identified and added to a successor
+plan.
 
 ## RAW32 word-domain inspector — implemented; retrospective run PASS / descriptive only — 2026-12-02
 
