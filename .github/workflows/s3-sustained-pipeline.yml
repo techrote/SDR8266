@@ -30,6 +30,8 @@ jobs:
           /tmp/s3-test
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-sustained-pipeline/pipeline.c specimens/s3-sustained-pipeline/spectral.c specimens/s3-sustained-pipeline/spectral_test.c -lm -o /tmp/s3-spectrum-test
           /tmp/s3-spectrum-test
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -fno-omit-frame-pointer -fno-pie -no-pie specimens/s3-sustained-pipeline/pipeline.c specimens/s3-sustained-pipeline/spectral.c specimens/s3-sustained-pipeline/resident.c specimens/s3-sustained-pipeline/resident_test.c -lm -o /tmp/s3-resident-test
+          /tmp/s3-resident-test
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Native C numerical qualification (Windows)
@@ -43,6 +45,10 @@ jobs:
           cl /nologo /std:c11 /O2 /Fe:s3-spectrum-test.exe specimens\s3-sustained-pipeline\pipeline.c specimens\s3-sustained-pipeline\spectral.c specimens\s3-sustained-pipeline\spectral_test.c
           if errorlevel 1 exit /b 1
           s3-spectrum-test.exe
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /O2 /Fe:s3-resident-test.exe specimens\s3-sustained-pipeline\pipeline.c specimens\s3-sustained-pipeline\spectral.c specimens\s3-sustained-pipeline\resident.c specimens\s3-sustained-pipeline\resident_test.c
+          if errorlevel 1 exit /b 1
+          s3-resident-test.exe
           if errorlevel 1 exit /b 1
       - run: python tools/s3_sustained_model.py --output model.json
       - uses: actions/upload-artifact@v4
