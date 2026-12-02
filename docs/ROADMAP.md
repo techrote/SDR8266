@@ -25,8 +25,11 @@ long-code runtime source closure and failed existing source-hash and
 saved-synthetic-receipt checks. The correction restores the historical
 runtime/config files to the 77b20d1 versions and isolates the gain candidate
 under specimens/rawburst019gainstep. The prior BANK32-0.1.2 image remains
-bit-identical. Preserve the failed CI result and rerun all exact-head checks
-after the corrected source and evidence batch is committed.
+bit-identical. The initial failed CI result is preserved. Corrective
+implementation commit `d767328` and evidence commit `d67f3dc` pass the
+candidate build, map gate, full 1,399-test local suite, and all eight exact-head
+push/PR workflows (16 jobs); see the
+[qualification record](../docs/EVIDENCE.md#bank32-gain-step-candidate--target-build--physical-not-run--2026-12-02).
 
 ## BANK32 A/C long-code source-attribution pilot — **SCIENCE FAIL / restored** — 2026-12-02
 

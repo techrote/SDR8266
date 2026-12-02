@@ -38,8 +38,8 @@ in frozen source-hash checks and exact synthetic-receipt replay. The working
 tree restores those historical files to commit 77b20d1 and builds the candidate
 from a separate specimen. Corrective implementation commit `d767328` restores
 the pinned source and isolates the gain target. The candidate build/map, 50
-focused gain-step tests, and full 1,399-test local suite pass. Corrected
-exact-head hosted CI remains pending; do not describe the initial CI as passing.
+focused gain-step tests, and full 1,399-test local suite pass. All eight exact
+push/PR workflows (16 jobs) pass on evidence commit `d67f3dc`: [push broad](https://github.com/techrote/SDR8266/actions/runs/46893241140), [PR broad](https://github.com/techrote/SDR8266/actions/runs/46893254843), [push 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46893240671), [PR 0.1.8](https://github.com/techrote/SDR8266/actions/runs/46893254979), [push 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46893241143), [PR 0.1.9](https://github.com/techrote/SDR8266/actions/runs/46893254787), [push BANK32](https://github.com/techrote/SDR8266/actions/runs/46893241471), and [PR BANK32](https://github.com/techrote/SDR8266/actions/runs/46893254882). The initial failing CI result remains part of the history and is not reported as passing.
 
 ## BANK32 long-code A/C attribution pilot — **scientific FAIL / restored** — 2026-12-02
 

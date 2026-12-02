@@ -146,6 +146,7 @@ BANK32-0.1.2 source/configuration remains pinned; the gain target has its own
 source tree and build environment. The first candidate commit changed the
 historical source closure and failed exact-head host checks. Commit `d767328`
 restores the baseline and isolates the target. Focused and full local suites
-and the static target build pass; corrected exact-head hosted CI is still
-pending. Preserve the initial failure in the roadmap and never replace the
+and the static target build pass. All eight exact-head push/PR workflows
+(16 jobs) passed on `d67f3dc`; the initial CI failure remains recorded in the
+roadmap and must not be replaced by the later pass. Never replace the
 historical synthetic receipt.
