@@ -1,0 +1,248 @@
+{
+  "byte_check_result": "PASS",
+  "byte_checks": {
+    "frame": {
+      "bytes": 4747,
+      "sha256": "6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60"
+    },
+    "header": {
+      "capture_cycles": 2788,
+      "command_to_start_cycles": 7167,
+      "count": 1024,
+      "crc32": "5E24D678"
+    },
+    "payload": {
+      "bytes": 4096,
+      "crc32": "5E24D678",
+      "saved_file_equals_frame_payload": true,
+      "sha256": "438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932"
+    },
+    "ready": {
+      "nonce": "D9A44F7F",
+      "sequence": "1",
+      "sha256": "302337639F60C9D9D1B10D36037DFAAE64EDE6089D07CA42A5518D7C0EC8F246"
+    },
+    "trailer": {
+      "nonce": "D9A44F7F",
+      "payload_crc_fields_checked": [
+        "source_pre_crc32",
+        "source_post_crc32",
+        "saved_crc_before_off",
+        "saved_crc_after_off"
+      ],
+      "sequence": "1"
+    }
+  },
+  "payload_interpretation": "none; payload words were not unpacked or interpreted",
+  "receipt_assertions": {
+    "assertions": {
+      "all_devices_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "count_matches_receipt": {
+        "expected": 1024,
+        "observed": 1024,
+        "result": "PASS"
+      },
+      "final_A_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_A_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_A_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "final_B_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_B_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_B_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "final_C_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_C_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_C_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "frame_sha256_matches_receipt": {
+        "expected": "6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60",
+        "observed": "6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60",
+        "result": "PASS"
+      },
+      "go_capture_command_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "go_capture_started": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "go_write_not_pending": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "nonce_matches_receipt": {
+        "expected": "D9A44F7F",
+        "observed": "D9A44F7F",
+        "result": "PASS"
+      },
+      "original_image_readback_bytes": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "original_image_readback_sha256": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "result": "PASS"
+      },
+      "payload_bytes_match_receipt": {
+        "expected": 4096,
+        "observed": 4096,
+        "result": "PASS"
+      },
+      "payload_crc32_matches_receipt": {
+        "expected": "5E24D678",
+        "observed": "5E24D678",
+        "result": "PASS"
+      },
+      "payload_sha256_matches_receipt": {
+        "expected": "438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932",
+        "observed": "438F07CAC7530FB8C64094F076DAA4EC8B09F73181F6848105B36EC7BB12B932",
+        "result": "PASS"
+      },
+      "ready_sha256_matches_receipt": {
+        "expected": "302337639F60C9D9D1B10D36037DFAAE64EDE6089D07CA42A5518D7C0EC8F246",
+        "observed": "302337639F60C9D9D1B10D36037DFAAE64EDE6089D07CA42A5518D7C0EC8F246",
+        "result": "PASS"
+      },
+      "restoration_hash_check": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "restoration_write_verify": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "restore_not_required": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "restored_profile_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "runner_result": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "sequence_matches_receipt": {
+        "expected": "1",
+        "observed": "1",
+        "result": "PASS"
+      },
+      "source_control_gate": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "source_final_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "source_natural_stop_method": {
+        "expected": "fixed-window-natural-completion",
+        "observed": "fixed-window-natural-completion",
+        "result": "PASS"
+      },
+      "source_recovery_not_required": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "source_start_acknowledged": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_start_attempted": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_start_command_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "source_start_sequence_attempt_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "source_stop_ack_reports_natural_completion": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_stop_ack_reports_radio_off": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "valid_go_commands_max": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "valid_tx_start_commands_max": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      }
+    },
+    "basis": "Runner receipt assertions only; fields are reported by run-receipt.json and are not independently measured device or RF facts.",
+    "result": "PASS"
+  },
+  "verification": {
+    "created_utc": "2026-12-02T22:31:59.506561+00:00",
+    "tool": "tools/verify_rawburst019snapshot_bytes.py",
+    "tool_sha256": "0610574A21619823E5AECC0C72A2450289130C587489A014F11E87B09AACBC05"
+  }
+}\n

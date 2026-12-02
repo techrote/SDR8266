@@ -1894,7 +1894,10 @@ and SHA-256 is
 the full 4,747-byte frame SHA-256 is
 `6B496C002A1CB5BBD5F49621A6F0BAE20E3D933230185CACA051D68ED521FA60`.
 An independent read-only byte audit matched the frame and saved payload and
-recomputed CRC/SHA without interpreting payload words. The pre-/post-off
+recomputed CRC/SHA without interpreting payload words. The saved [audit
+receipt](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2217Z/independent-byte-audit.json)
+is reproducible using the [standard-library verifier](../tools/verify_rawburst019snapshot_bytes.py).
+The pre-/post-off
 prefix values and saved-copy CRCs, tail and guard checks matched at the
 reported read points; transient changes that later revert remain untested.
 

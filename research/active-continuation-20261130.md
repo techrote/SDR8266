@@ -28,7 +28,9 @@ before and after radio-off, saved-copy CRC before/after, tail and guard at the
 recorded points). Source gate **PASS**, including the pre-GO live gate and
 host admission estimate; it does not prove exact RF/sample overlap. Independent
 byte-level audit by a separate read-only verifier matched the frame/payload,
-CRC and hashes without unpacking values. These gates do not establish ADC/IQ
+CRC and hashes without unpacking values. Its [durable audit receipt](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2217Z/independent-byte-audit.json)
+can be reproduced with the standard-library [verifier](../tools/verify_rawburst019snapshot_bytes.py).
+These gates do not establish ADC/IQ
 semantics, exclude transient writes that revert between read points, or
 calibrate RF output, carrier or sample rate.
 
@@ -49,6 +51,9 @@ the 37-test clean-source qualification receipt
 All seven triggered hosted workflows pass on `96cab9726c55728d8b79fcc787dccb6ecd69a3ae`.
 The local full suite had passed 1,545 tests before the four baud regressions;
 the post-fix focused 37-test set, Python compilation and artifact checks pass.
+The new independent frame/payload verifier passes six synthetic tests and the
+retained physical receipt; receipt-derived source/restoration/off fields are
+explicitly labeled as runner assertions.
 
 ### Next executable work
 
@@ -56,11 +61,12 @@ Build a separate delayed-readout candidate that retains the current acquisition
 and snapshot gates and adds predeclared post-radio-off scans at 10 ms and
 100 ms for the same captured prefix, tail sentinel and guard, with actual
 read-point timing recorded. Keep the payload opaque and report the new
-observations as a separate diagnostic gate. A read-only specialist is also
-turning the smoke audit into reusable byte-level host instrumentation. After
-integration and exact-head hosted qualification, the next physical run may use
-one newly preflighted bounded source event. Do not reuse the consumed preflight
-or run an unbounded sweep.
+observations as a separate diagnostic gate. A standard-library independent
+byte verifier and synthetic negative tests are now in the worktree; its audit
+receipt is saved with the capture. A second specialist is implementing the
+isolated delayed-readout target. After integration and exact-head hosted
+qualification, the next physical run may use one newly preflighted bounded
+source event. Do not reuse the consumed preflight or run an unbounded sweep.
 
 ### Layout and next physical comparison
 
