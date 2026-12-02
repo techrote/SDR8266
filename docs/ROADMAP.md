@@ -404,3 +404,23 @@ characterized. COM12 finished on rawburst 0.1.5 / 460800 with radio off.
 See the [hash-linked analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
 [run-order receipt](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
 and the [raw captures and sidecars](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/).
+
+## RECEIVER-INFERENCE-002 E4 timing sensitivity — 2026-12-02
+
+The new offline affine-clock sensitivity compared the PR #21 single-lock,
+header-only fixed-clock receiver against a frozen 21-point within-frame drift
+grid across three previously unsuccessful evening E4 groups. The method was
+selected before replay, all 18 E4 samples and capture sidecars passed pinned
+hash/count checks, and matched source-off captures received the same search.
+Exact tail recovery remained 0/9 for active captures under both receivers;
+matched off CRC-valid candidates remained 0/9. The predeclared timing-rescue
+criterion FAILS; the broader timing cause is INCONCLUSIVE. The affine fit often selected
+its ±0.5-symbol frame-boundary limit for both active and off records, so its
+fitted drift is not a physical clock estimate. E4 remains an uncalibrated
+unsigned statistic, and the three receiver-firmware/IQ-mode strata are not
+pooled. Startup AGC status is separate from the fixed-profile readback recorded
+before each capture. See the [method](../research/receiver-inference-002/E4-AFFINE-METHOD.md),
+[receipt](../research/receiver-inference-002/e4-affine-receipt.json) and
+[results](../research/receiver-inference-002/RESULTS.md#e4-affine-clock-sensitivity--2026-12-02).
+No physical operation occurred. PR #22 remains Draft/HOLD, stacked on PR #21;
+final-head Windows/Linux qualification is pending.

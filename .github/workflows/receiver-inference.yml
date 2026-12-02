@@ -38,11 +38,15 @@ jobs:
       - name: Replay synthetic and pinned archives
         working-directory: lab
         run: node research/receiver-inference-002/replay.mjs dist/receiver-inference/receipt.json ../synthesis ../esp8266
+      - name: Replay frozen evening E4 affine sensitivity
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_affine_replay.mjs dist/receiver-inference/e4-affine.json ../synthesis ../esp8266 --verify research/receiver-inference-002/e4-affine-receipt.json
       - uses: actions/upload-artifact@v4
         with:
           name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
           path: |
             lab/research/receiver-inference-002/workbench.html
             lab/research/receiver-inference-002/README.md
+            lab/dist/receiver-inference/e4-affine.json
             lab/dist/receiver-inference/receipt.json
           if-no-files-found: error

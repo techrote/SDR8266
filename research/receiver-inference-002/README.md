@@ -25,4 +25,6 @@ Open [workbench.html](workbench.html) locally in a browser (no server or install
 
 ## Frozen E4 affine-clock sensitivity
 
-The next offline test is frozen in [E4-AFFINE-METHOD.md](E4-AFFINE-METHOD.md): fit one affine within-frame clock from the known 16-bit `55 D3` header, then decode the 24-bit tail once. It keeps the PR #21 fixed-clock header-only receiver as baseline and applies the same bounded search to each matched source-off capture. The three evening firmware/configuration groups remain separate. No physical operations are part of this analysis. The source-pinned replay and numerical result are NOT-RUN until the method/code checkpoint is committed.
+The frozen method in [E4-AFFINE-METHOD.md](E4-AFFINE-METHOD.md) fits one affine within-frame clock from the known 16-bit `55 D3` header, then decodes the 24-bit tail once. It keeps the PR #21 fixed-clock header-only receiver as baseline and applies the same bounded search to each matched source-off capture. The three evening firmware/configuration groups remain separate. The [18-record source-pinned receipt](e4-affine-receipt.json) shows no new exact tail recovery in 9 active records and no CRC-valid off-control accept in 9 matched records. Full limits and interpretation are in [RESULTS.md](RESULTS.md#e4-affine-clock-sensitivity--2026-12-02). No physical operations were performed.
+
+The active branch state and next offline action are tracked in [CONTINUATION.md](CONTINUATION.md).

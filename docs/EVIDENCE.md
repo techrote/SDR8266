@@ -4,6 +4,10 @@
 
 [SDR-RENAISSANCE-SYNTHESIS-001](../research/SDR-RENAISSANCE-SYNTHESIS-001.md) freezes the complete six-branch intake, separates inventory from targeted independent replay, and records derived RF, DSP, queue, memory and clock findings. Its [source snapshot](../evidence/derived/sdr-renaissance-001/source-snapshot.json), [execution record](../evidence/derived/sdr-renaissance-001/execution-validation.json) and [future protocols](../research/sdr-renaissance-next-experiments.json) preserve provenance and uncertainty. Original evidence and historical gates are unchanged. OBSERVED/DERIVED/MODEL/HYPOTHESIS/SPECULATION/REFUTED/INCONCLUSIVE are interpretation labels and do not elevate PHYSICAL, NATIVE-EXECUTED or TARGET-BUILD scope.
 
+## Evening E4 affine-clock sensitivity — 2026-12-02
+
+The offline [RECEIVER-INFERENCE-002 result](../research/receiver-inference-002/RESULTS.md#e4-affine-clock-sensitivity--2026-12-02) compares the frozen PR #21 header-only fixed-clock decoder with one bounded affine within-frame drift model on 18 source-pinned E4 records. The 9 active captures produced 0/9 exact expected tails under both methods; the 9 matched off controls produced 0/9 CRC-valid candidates under the affine search. The [method](../research/receiver-inference-002/E4-AFFINE-METHOD.md) and [hash/count-linked receipt](../research/receiver-inference-002/e4-affine-receipt.json) are retained. The result weakens this timing-rescue model only; E4 remains an uncalibrated scalar statistic and the three firmware/configuration strata remain separate. No physical operation occurred.
+
 ## Claim classes
 
 - EXTERNAL: reported by upstream; cite pinned source and assumptions.

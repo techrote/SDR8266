@@ -9,6 +9,7 @@ import { AFFINE_METHOD, preambleAffineReceiver } from './e4_affine.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const labRoot = path.resolve(here, '../..');
 const EXPECTED_REVISION = 'c3bc9bcd3965abac5e473c1eeee44645ece54b03';
+const EXPECTED_GAIN_PROFILE = 'sp8esa-rf0-vga0';
 const GROUPS = ['evening_failure_0', 'evening_failure_1', 'evening_failure_2'];
 
 function sha256(bytes) {
@@ -54,12 +55,21 @@ function stableCompare(actual, expected, location = '$') {
 function pickCaptureMetadata(capture) {
   const rx = capture.firmware ?? {};
   const tx = capture.transmission_control?.firmware ?? {};
+  const preparation = capture.receiver_preparation ?? {};
   return {
     receiver_firmware_version: rx.version ?? null,
     iq_estimator_mode_reported: rx.iq_estimator_mode ?? capture.iq_estimator_mode ?? null,
+    startup_info_radio_state: rx.radio ?? null,
+    startup_info_gain_state: rx.rx_gain_state ?? null,
+    startup_info_default_profile: rx.rx_gain_capture_profile ?? null,
     requested_gain_profile: capture.receiver_gain_profile_requested ?? null,
-    reported_gain_state: rx.rx_gain_state ?? null,
-    reported_capture_profile: rx.rx_gain_capture_profile ?? null,
+    prepared_before_capture: capture.receiver_prepared_before_capture ?? null,
+    capture_preparation: {
+      gain_profile: preparation.gain_profile ?? null,
+      readback_verified: preparation.readback_verified ?? null,
+      rf_gain_code: preparation.rf_gain_code ?? null,
+      vga_gain_code: preparation.vga_gain_code ?? null,
+    },
     transmitter_firmware_version_recorded: tx.version ?? null,
   };
 }
@@ -111,6 +121,14 @@ function analyze(synthesisRoot, esp8266Root) {
     if (!e4 || e4.raw_sha256.toLowerCase() !== archived.sha256.toLowerCase()
       || e4.sample_count !== archived.count || !close(e4.sample_rate_hz_derived, input.sample_rate)) {
       throw new Error(`capture sidecar/E4 identity mismatch: ${input.path}`);
+    }
+    const preparation = capture.receiver_preparation;
+    if (capture.receiver_prepared_before_capture !== true
+      || capture.receiver_gain_profile_requested !== EXPECTED_GAIN_PROFILE
+      || preparation?.gain_profile !== EXPECTED_GAIN_PROFILE
+      || preparation?.readback_verified !== true
+      || preparation.rf_gain_code !== 0 || preparation.vga_gain_code !== 0) {
+      throw new Error(`capture gain-preparation readback mismatch: ${input.path}`);
     }
     const configuredFrame = capture.transmission_control?.configuration?.frame_hex;
     if (input.role === 'active' && configuredFrame && configuredFrame.toLowerCase() !== input.expected.toLowerCase()) {
@@ -194,6 +212,15 @@ function analyze(synthesisRoot, esp8266Root) {
       matched_off_crc_valid_false_accepts: groupPairs.filter((row) => row.affine_off_crc_valid_false_accept).length,
     };
   });
+  const baselineActiveTailRecoveries = records.filter((row) => row.role === 'active'
+    && row.fixed_clock_header_only.expected_tail_match
+    && row.fixed_clock_header_only.crc_valid_after_single_lock).length;
+  const affineActiveTailRecoveries = records.filter((row) => row.role === 'active'
+    && row.affine_clock_header_only.expected_tail_match
+    && row.affine_clock_header_only.crc_valid_after_single_lock).length;
+  const affineOffCrcValid = records.filter((row) => row.role === 'off'
+    && row.affine_clock_header_only.crc_valid_after_single_lock).length;
+  const newAffineTailRecoveries = affineActiveTailRecoveries - baselineActiveTailRecoveries;
 
   const algorithmPath = path.join(here, 'e4_affine.mjs');
   const replayPath = path.join(here, 'e4_affine_replay.mjs');
@@ -231,6 +258,15 @@ function analyze(synthesisRoot, esp8266Root) {
       stopping_rule: 'one frozen 21-point affine grid, one replay; no result-driven retuning',
     },
     source_files: [sourceIdentity(methodPath), sourceIdentity(baselinePath), sourceIdentity(algorithmPath), sourceIdentity(replayPath)],
+    decision: {
+      criterion: 'at least one additional exact active tail with accepted header and CRC, and zero matched-off CRC-valid accepts',
+      outcome: newAffineTailRecoveries > 0 && affineOffCrcValid === 0 ? 'PASS' : 'FAIL',
+      broader_timing_cause: 'INCONCLUSIVE',
+      baseline_active_exact_tail_recoveries: baselineActiveTailRecoveries,
+      affine_active_exact_tail_recoveries: affineActiveTailRecoveries,
+      additional_affine_active_tail_recoveries: newAffineTailRecoveries,
+      affine_matched_off_crc_valid_candidates: affineOffCrcValid,
+    },
     groups: groupSummary,
     pairs,
     records,
