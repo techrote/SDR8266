@@ -1192,3 +1192,27 @@ measurement is associated with this image. The source clocks and register
 states support only the experimental timing design in the
 [row-timed method note](../research/raw32-rowtimed-pulse-envelope-20261201.md),
 not an RF-edge, power, carrier, spectrum or sample-clock claim.
+
+## TX 0.1.21 fixed long-code source events in the A/C BANK32 pilot — completed / restored — 2026-12-02
+
+Board B's fixed `LONG_CODE_PILOT` profile supplied the bounded-active cells in
+the 24-bank A/C experiment. The plan admitted exactly eight 31-chip events at
+100 ms per chip (3.1 s each), with the existing 3.3 s firmware hard stop and
+24.8 s aggregate commanded-duration cap. Every start acknowledgement matched
+the frozen profile, each event completed normally, and the source stop/off
+receipts passed. This is the source-state gate only; software readbacks do not
+measure RF-zero, emitted power, actual RF gate duration or spectral shape.
+
+The experiment's acquisition and source-event gates passed, but the fixed
+receiver code-score gate failed on Board C (0/4 active cells); Board A passed
+4/4. The separate [RX report](RX-PHYSICAL-TEST.md#bank32-012-matched-ac-long-code-source-pilot--completed--scientific-fail--restored--2026-12-02)
+records the frozen score and all controls. No conclusion about absolute RF
+output or calibrated link margin follows.
+
+The transmitter used the installed TX 0.1.21 image during the run, then exact
+TX 0.1.18 application-image restoration/readback passed. Board B's fresh
+10:18 UTC status/off recheck again identified stopped TX 0.1.18. The
+[frozen plan, source receipts, run, restoration, replay and postflight](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
+retain the exact sequence and hashes. The next candidate holds Board B at a
+fixed position while A and C cross two recorded receiver positions; it remains
+unfrozen and will keep the same per-event hard stop.

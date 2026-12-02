@@ -2,6 +2,45 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
+## BANK32 A/C long-code source-attribution pilot — **SCIENCE FAIL / restored** — 2026-12-02
+
+The exact-head-CI-qualified correction `6c82e40` enabled a one-shot 24-bank
+pilot. Acquisition integrity, source-event eligibility, and exact A/B/C
+restoration with final software-reported radio-off passed. The receiver
+scientific score gate failed under its frozen zero-lag `|r| >= 0.80` rule:
+Board A detected 4/4 active captures with all 8 controls below threshold;
+Board C detected 0/4 active captures, also with all 8 controls below threshold.
+The score gate was not retuned, captures were not retried, and receiver outcomes
+were not pooled. Eight 3.1 s source starts used the 24.8 s aggregate commanded
+duration cap; it is not a calibrated RF gate-time measurement.
+
+Independent score replay v2 passes its raw-byte, metadata, schedule and fixed
+score checks while reporting the campaign result separately as **FAIL**. The
+preserved V1 replay failure is a schema mismatch: production scores do not
+store the V1 verifier's required 32 q rows. A separate descriptive report finds
+active normalized q contrast of about 47.5% on A and 11.8% on C, with C active
+q magnitude elevated but weakly patterned. A fixed ±2-row lag diagnostic does
+not resolve C's score miss. These measurements do not calibrate RF power,
+sample rate or RF timing and do not distinguish board response from physical
+placement/multipath.
+
+The frozen plan, 24 raw banks, production analysis, replay v2, descriptive
+diagnostics, installation/restoration receipts, and
+[10:18 UTC reconnect identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
+are linked from the
+[completed run directory](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/).
+The complete local repository suite passes **1,311 tests** and `compileall`
+passes; exact-head hosted CI for the replay/diagnostic and evidence commit is
+pending.
+The next experiment candidate is an eight-block, two-position A/C crossover
+with B fixed. Alternate A@P1/C@P2 and A@P2/C@P1 four times each; every block
+collects one source-off, ARM-only, and bounded-active bank per receiver. The
+48-bank schedule gives four repeats per receiver-position cell and sixteen
+active starts (49.6 s aggregate commanded-duration cap). Keep the original
+fixed score unchanged and report outcomes by cell. This remains unfrozen until
+position labels, placement geometry, and operator move confirmations are
+explicit.
+
 ## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
 
 On exact-head hosted-CI PASS commit `807e3d4d5b29b09ad24b2c29851dd34f6e418644`,

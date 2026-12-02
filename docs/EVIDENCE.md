@@ -10,6 +10,31 @@
 
 Per gate: PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT-RUN. Do not promote a narrower evidence class to a broader physical claim.
 
+## BANK32 long-code A/C attribution pilot — **scientific FAIL / restored** — 2026-12-02
+
+The one-shot frozen 24-bank run passed acquisition integrity, source-event
+eligibility, exact restoration and final radio-off checks. Its fixed zero-lag
+`|r| >= 0.80` scientific gate failed: A passed 4/4 active records with 8/8
+controls below threshold; C passed 0/4 active records with 8/8 controls below
+threshold. Eight source starts used 24.8 s of commanded duration under the
+frozen aggregate cap; RF gate time was not independently measured.
+
+The independent V2 replay reports `verifier_result=PASS` and
+`campaign_result=FAIL`, verifying all 24 raw payloads, metadata, schedules,
+fixed scores and production classifications. It does not verify source-event
+acknowledgments or restoration. The preserved V1 replay failure is a
+schema mismatch: the production metrics omit V1's required 32-row q array. A
+separate descriptive-only report finds lower active code contrast on C than A
+and no threshold recovery in the fixed ±2-row diagnostic set; neither the
+threshold nor campaign classification changes. These are sample-code
+statistics, not RF power or timing calibration.
+
+- [Frozen plan, all raw captures, analysis, V1/V2 replay, diagnostics, installation, and restoration](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
+- [Fresh 10:18 UTC A/B/C identity and radio-off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
+- [Independent V2 score verifier](../tools/verify_raw32_longcode_pilot_scores_v2.py) and [focused tests](../tests/test_verify_raw32_longcode_pilot_scores_v2.py)
+- [Post-hoc contrast/lag diagnostics](../tools/analyze_raw32_longcode_score_diagnostics.py), [tests](../tests/test_analyze_raw32_longcode_score_diagnostics.py), and [derived receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/score-diagnostics.json)
+- [Design and next receiver-by-position crossover candidate](../research/raw32-longcode-pilot-design-20261202.md)
+
 ## BANK32-0.1.2 source-off long-code smoke — **PASS / restored** — 2026-12-02
 
 The frozen Board C smoke completed one 32×64 RAW32 acquisition on the

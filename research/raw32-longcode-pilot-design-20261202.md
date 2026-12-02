@@ -76,7 +76,7 @@ the null hit rates are not physical false-alarm estimates, and the clock/RF
 timing bounds have not been measured on either board. The finite 64-word sample
 aperture is not expanded into a timestamped waveform model.
 
-## Current status and next action
+## Pre-pilot status — superseded by the completed run below
 
 - Target build, image checksum and symbol-level SRAM map: **PASS**. Image is
   291,488 bytes, SHA-256
@@ -140,6 +140,81 @@ these paths and pre-flash closeout. The exact hosted test set now passes **84 te
 status-only A/B/C preflight, freeze a new plan with the same seed to preserve
 the order, and run once. The original plan and failure receipts remain
 unchanged.
+
+## Completed A/C long-code pilot — fixed-score FAIL / restored — 2026-12-02
+
+The corrective helper change was committed as `6c82e40`, passed exact-head
+hosted CI (16/16 push and PR jobs), and a fresh fingerprint-bound status/off
+preflight preceded a new immutable plan. The frozen plan SHA-256 is
+`EFA9494D70632894B00BB8EA809A998E739E9F5912EF9D441C46FF20224FE28F`; the
+[run directory](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
+contains the plan, all 24 raw captures and sidecars, production analysis,
+installation and restoration receipts, independent score replay v2, and the
+descriptive diagnostic report.
+
+Acquisition integrity, source-event eligibility, exact original A/B/C image
+restoration, and final all-board radio-off passed. There were eight active
+starts, no retries, and 24.8 s of commanded gate-on reserved under the frozen
+aggregate cap. The score gate remains **FAIL**: A passed 4/4 active cells with
+all controls below 0.80; C passed 0/4 active cells, also with all controls
+below 0.80. Production source association is **FAIL**. This does not show that
+no emission occurred or that C is defective.
+
+The original V1 verifier failure is preserved in `analysis.json`: it rejected
+all 24 rows because production metrics do not include its required 32-element
+`row_q_values`. The separately versioned
+[V2 verifier](../tools/verify_raw32_longcode_pilot_scores_v2.py) passes
+independent RAW32/metadata/hash and fixed-score replay, while explicitly
+retaining campaign result **FAIL** and leaving source-event and restoration
+gates outside its scope. V2 and its four focused tests have their source hashes
+in [`score-replay-v2.json`](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/score-replay-v2.json).
+The six new descriptive-analysis tests pass, the complete local repository
+suite passes **1,311 tests**, and `compileall` passes. Hosted qualification for
+this evidence/tool increment is pending.
+
+The post-hoc
+[descriptive analyzer](../tools/analyze_raw32_longcode_score_diagnostics.py)
+and [receipt](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/score-diagnostics.json)
+show weaker code contrast at C despite strong bounded-active q magnitude:
+mean q for code-1/code-0 rows is approximately 0.593/0.364 on A and
+0.641/0.569 on C. The normalized active contrast is 47.5% on A and 11.8% on
+C. A fixed −2..+2-row diagnostic lag set does not raise C to threshold. These
+are normalized signed-10 sample-code statistics, not RF power or a validated
+alternate detector. Board identity and physical position were not crossed, so
+receiver hardware, placement/multipath, and RF-time alignment remain competing
+hypotheses.
+
+After the owner reconnected the three boards, the new
+[10:18 UTC status/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
+passed identity and radio-off checks. A/COM21 is RAWBURST 0.1.3, B/COM24 is
+stopped TX 0.1.18, and C/COM12 is RAWBURST 0.1.5; COM28 was not opened. The
+Pico and excluded S3 boards remain untouched.
+
+**Next experiment candidate, not yet frozen:** counterbalance Boards A and C
+through two recorded receiver positions while Board B and the source location
+stay fixed. Alternate the receiver-position assignment across eight blocks:
+A@P1/C@P2 in four blocks and A@P2/C@P1 in four. Each block collects one
+source-off, ARM-only and bounded-active capture for each receiver. This yields
+48 banks, with four repeats of each condition in each of the four
+receiver-position cells. Sixteen active starts of 3.1 s each give a frozen
+49.6 s aggregate commanded-duration cap. Stop on the first identity, position
+confirmation, profile, acquisition, timing, source-stop or restoration failure;
+no retries or replacement banks. Restore exact A/B/C images and verify all
+radios off.
+
+Retain the existing zero-lag `|r| >= 0.80` score unchanged in every cell.
+Preregister normalized active-q code contrast as descriptive only, report all
+four board-position cells separately, and do not create a new score gate or
+pool outcomes. Four active repeats per cell match the previous per-receiver
+replicate count while crossing receiver identity and location. The run remains
+diagnostic, not a sensitivity/population qualification. A prompt-and-pause
+operator procedure must record placement at capture time; define and record
+position relative to fixed Board B, receiver height, orientation and cable
+routing before freezing. If results follow location, investigate path and
+placement; if they follow Board C at both positions, investigate its receiver
+path; if neither repeats, pursue RF-time/relative-clock experiments. Do not run
+the earlier code-decoy candidate before this receiver-versus-path question is
+addressed.
 
 ## Evidence and implementation
 

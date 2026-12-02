@@ -1,77 +1,86 @@
-# Active continuation — SDR8266 — updated 2026-12-02 09:44 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 10:40 UTC
 
-## Current batch — BANK32 long-code acquisition and matched-source pilot
+## Current batch — BANK32 long-code A/C pilot — acquisition PASS / fixed-score FAIL / restored
 
-**BANK32 build, synthetic qualification and Board C source-off smoke: PASS.
-First matched-pilot launch: SETUP-FAIL before flash, capture or TX. Fresh
-postflight: PASS, all A/B/C off.**
+The corrected BANK32 setup completed its one-shot frozen 24-bank A/C pilot.
+The runner recorded 24/24 captures and source-state records, exactly eight
+active starts, no retry, and 24,800 ms of commanded gate-on allowance used
+against the preregistered cap. Acquisition integrity, source-event eligibility,
+restoration, and final safe-off pass. The independent campaign score replay
+reproduces all 24 fixed correlations. The scientific result remains **FAIL**:
+Board A passes all four active captures and keeps all eight controls below the
+frozen `|r| >= 0.80` threshold; Board C passes zero of four active captures and
+keeps all eight controls below it. No pooling, threshold change, lag rescue,
+or retry was applied.
 
-The receive-only BANK32-0.1.2 target captures 32 × 64 RAW32 words at 100 ms
-row spacing, with 640-byte time-sync metadata, an 8 s lease and a final guard
-row. Its 291,488-byte image SHA-256 is
-`7623135E21F3AABB1C0E021A2B669A279E232A374904A7DD749F87048A69724DE`; image,
-header, checksum and SRAM-map gates pass. The fixed scorer uses rows 0–30
-against the 31-chip Board B pattern, excludes guard row 31, performs no
-alignment search and retains `|r| >= 0.80`. Synthetic positives span the
-modeled 20–67.5 ms row phase, ±5,000 ppm relative scale and 0–5 ms transition
-lateness. These qualify the method only; RF timing, sample rate and power are
-uncalibrated.
+The receive-only BANK32-0.1.2 image is 291,488 bytes,
+`7623135E21F3AABB1C0E021A2B669A279E232A374904A7DD749F87048A69724DE`. It
+captures 32 × 64 RAW32 words at 100 ms row spacing with a final guard row.
+Scoring uses rows 0–30, no alignment search and the same fixed 31-chip source
+pattern. The frozen plan is
+[`preregistration.json`](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/preregistration.json),
+SHA-256 `EFA9494D70632894B00BB8EA809A998E739E9F5912EF9D441C46FF20224FE28F`.
+The run, production analysis, exact restoration, independent score replay v2,
+descriptive score diagnostics, and fresh postflight are
+[here](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/).
 
-The source-off Board C smoke passed with exact 0.1.5 image readback and final
-A/B/C radio-off checks. It validated 32×64 acquisition integrity, metadata,
-guards and local row scheduling; it did not test source association or RF
-timing. The independent smoke verifier and campaign score replay pass. The
-replay checks raw-byte integrity, metadata/schedule, fixed rows 0–30 and
-agreement with production scores; source-event acknowledgments and restoration
-remain separate mandatory production gates.
+The independent v2 replay passes as a verifier while preserving the campaign
+FAIL. It independently verifies all payload and metadata hashes, signed-10 q
+rows, fixed correlations, and production classifications. Its scope excludes
+source acknowledgments and restoration, which have separate production gates.
+The V1 verifier failure remains unchanged and is a schema/output mismatch:
+production per-capture records have scalar scores but do not emit the V1
+verifier's required 32-row q array. The V2 source and tests are
+[`verify_raw32_longcode_pilot_scores_v2.py`](../tools/verify_raw32_longcode_pilot_scores_v2.py)
+and its focused test file; the archived receipt records their hashes.
 
-The first pilot launch used immutable plan SHA-256
-`C84E058FD06B9BA4225E176D770D14DDD424FC8DFAF447B2C699FCE1F1EA3DC3` and seed
-`FBFDC89729C42B68`, from the 09:30 UTC preflight. It stopped on
-`AttributeError: run_raw32_pulse_envelope has no _read_flash_hash` while
-checking original app images. The installation checkpoint records
-`target_flash_attempted=false` and `flash_attempted_any=false`; the run has
-zero banks and zero active events. No target firmware was written and no ARM,
-START or custom TX occurred. The attempt and its receipts remain immutable:
-[run](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/run.json),
-[installation](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/installation.json),
-[no-flash closeout](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/restoration.json).
-That runner closeout reported `all_board_radio_off=false`; it did not match the
-still-installed Board B TX 0.1.18 profile. The independent 09:33:30 UTC
-[postflight](../evidence/physical/raw32-longcode-pilot-20261202/postflight-setup-failure-20261202T0933Z/collection.json)
-positively reidentified A/COM21 RAWBURST 0.1.3, B/COM24 TX 0.1.18 stopped,
-and C/COM12 RAWBURST 0.1.5, all centered/off. COM28 stayed unopened;
-COM16/COM27 and the Pico were not touched.
+Post-hoc descriptive replay finds average active q around 0.593 on code-1 rows
+and 0.364 on code-0 rows for A, versus 0.641 and 0.569 for C. The normalized
+active q contrast is about 47.5% for A and 11.8% for C. The fixed q feature
+shows substantial bounded-source activity at C, but much weaker code-level
+contrast. A fixed diagnostic of row lags −2..+2 does not raise any C active
+score to threshold. This points first toward receiver/path-dependent envelope
+contrast, then unmeasured RF-time alignment or relative-clock behavior; capture
+corruption is less likely because all hashes and acquisition gates pass. The
+evidence does not distinguish board behavior from placement or multipath and
+does not identify q as calibrated RF power.
 
-The corrective working-tree change routes original-image reads, target flashes
-and restoration through the identity-bound BANK32 smoke helpers, includes the
-smoke tests in the frozen implementation closure, persists baseline restore
-profiles before readback, and supports TX 0.1.18 as well as TX 0.1.21 during
-source-off recovery. No-flash closeout now stores per-board safe-off evidence
-and preserves baseline profiles when setup stops early. All
-**84 hosted-workflow-equivalent tests** pass locally;
-compileall and `git diff --check` pass. These changes are not committed or
-hosted-qualified yet. The previous exact-head hosted CI was 8/8 on
-`1cd3aaf5744f473ef68ab682425b71d8f5f615e7`; it does not qualify this fix.
+The new read-only analyzer and six focused tests are
+[`analyze_raw32_longcode_score_diagnostics.py`](../tools/analyze_raw32_longcode_score_diagnostics.py)
+and its test file. Its report is explicitly `DESCRIPTIVE-ONLY`; the 0.80 score
+gate and campaign result remain unchanged. The independent replay test suite
+also passes four focused tests. The complete local suite passes **1,311 tests**
+and `compileall` passes. Exact-head hosted qualification for this evidence and
+analysis increment is pending.
 
-**Next executable action:** commit/push this corrective batch and require all
-eight exact-head push/PR CI checks to pass. Then reidentify devices and collect
-a new status-only A/B/C preflight. Freeze a new plan with the same seed so the
-randomized order remains identical; do not reuse the failed plan. Run the
-24-bank A/C pilot once with its unchanged four-block source-off, ARM-only and
-bounded-active schedule, fixed `|r| >= 0.80` gate, first-failure stop and
-24.8 s aggregate commanded gate-on cap. Follow it with production analysis,
-independent score replay, exact image restoration and verified all-board
-radio-off. PR #16 remains Draft/HOLD; do not merge.
+An earlier first launch stopped before flash because the runner imported a
+missing image-hash helper. That immutable attempt has zero banks and zero TX;
+the corrective recovery change is in commit `6c82e40`. The corrected physical
+run did install temporary candidate firmware, then read back exact original
+A/B/C images and passed final all-board safe-off. Board B's restoration
+artifact annotation `NOT-READ` describes the pre-run status-identified
+baseline; the same receipt's later restoration `readback_sha256_check=PASS`
+confirms the original TX 0.1.18 image was read back after restoration.
 
-If the pilot passes every gate, the highest-value next candidate is **code
-identity discrimination**: implement a versioned second fixed 31-chip TX
-profile with a same-weight, same-transition decoy
-(`1010111101101011011101000000001`), then preregister target/decoy active events
-balanced across both receivers and score both patterns with fixed rows. This
-tests which code was sent rather than repeating the established activity
-detector. The current runner, analyzer and independent verifier need two-profile
-support before any such physical run.
+After the owner reconnected the boards, a new 10:18 UTC fingerprint-bound
+status/off preflight passed. Current mapping and restored profiles are A/COM21
+RAWBURST 0.1.3 / 80 MHz / 115200, B/COM24 TX 0.1.18 stopped, and C/COM12
+RAWBURST 0.1.5 / 160 MHz / 460800; all are centered and radio-off. COM28 is
+unmatched and unopened. No S3 or Pico was touched; the Pico cable remains
+available.
+
+**Next high-value experiment:** a counterbalanced receiver-by-position
+crossover with Board B fixed. Move A and C through two explicitly recorded
+positions, keep receiver and source profiles unchanged, and collect four
+repeats per receiver-position cell for source-off, ARM-only and bounded-active.
+Eight alternating assignment blocks yield 48 banks and sixteen 3.1 s active
+starts (49.6 s aggregate commanded-duration cap). This preserves four active
+replicates per cell while crossing both receiver identities through both
+locations. Preserve the zero-lag `|r| >= 0.80` gate unchanged and report each
+board-position cell separately; the run is diagnostic, not a new receiver
+qualification. If results follow the location, investigate path and placement;
+if they follow C in both locations, investigate board-specific receiver
+behavior. No code-identity decoy run should precede this diagnosis.
 
 ## Superseded continuation snapshot — 2026-12-02 09:16 UTC
 

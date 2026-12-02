@@ -1726,3 +1726,56 @@ PHY sample aperture. Binary pre/post SYNC maps each board's CPU `micros()` to
 host monotonic time, with empirical envelope limits and the affine-map caveat
 specified in the [frozen-method design note](../research/raw32-rowtimed-pulse-envelope-20261201.md).
 No sample rate, RF edge or absolute RF quantity is calibrated by these times.
+
+## BANK32-0.1.2 matched A/C long-code source pilot — completed / scientific FAIL / restored — 2026-12-02
+
+The frozen 24-bank run compared receiver Board A and Board C against the same
+Board B fixed 31-chip, 100 ms-per-chip source. Each receiver had four active,
+four source-off and four ARM-only banks. All capture payloads, metadata,
+schedule records and source-state files passed integrity checks. The source
+runner recorded eight bounded starts with normal profile completion and source
+off checks; the run used the full 24.8 s aggregate commanded-duration cap. That
+ledger value is not an independent RF gate-time measurement.
+
+The fixed sample-domain gate remains **FAIL**. Zero-lag Pearson scoring uses
+rows 0–30 against the frozen code, excludes row 31, performs no alignment
+search and keeps `|r| >= 0.80`. A passes all four active scores (`0.907–0.937`)
+and all eight controls remain below threshold. C passes none of its four active
+scores (`0.222–0.610`); its eight controls also remain below threshold. The
+run's acquisition-integrity, source-event eligibility, exact A/B/C original
+image restoration/readback and final radio-off gates pass. The independent
+score replay reproduces all 24 fixed scores. The original V1 replay failure is
+preserved: its schema requires per-capture 32-row q arrays absent from the
+production analysis. V2 independently replays the raw data and score
+classifications while keeping its verifier PASS distinct from the campaign
+FAIL.
+
+A separate post-hoc descriptive analysis reports mean normalized q magnitude
+of about `0.593` on code-1 rows and `0.364` on code-0 rows for A; C reports
+`0.641` and `0.569`. This is about 47.5% versus 11.8% normalized active
+contrast. A fixed −2..+2 row-lag diagnostic does not raise any C active score
+to 0.80. The q feature is a normalized statistic from signed-10 packed lanes,
+not a calibrated RF magnitude or power. C's active captures have elevated q
+magnitude relative to its controls, but weaker code-level contrast under this
+feature; this does not turn the frozen source-association gate into a pass. The result
+does not establish why: receiver board response, unrecorded physical position
+or multipath, and RF-time/relative-clock behavior remain hypotheses. The data
+do not establish a shared sample clock, RF timing or generic complex-I/Q
+recovery.
+
+The [frozen plan, run and raw captures, production analysis, V1/V2 replays,
+diagnostics, and restoration](../evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0957Z/)
+preserve the complete batch. The correction for the first setup failure is in
+commit `6c82e40`; the immutable 09:30 setup-failure receipt remains separate.
+After the operator reconnected the boards, the fresh
+[10:18 UTC identity/off preflight](../evidence/physical/raw32-longcode-pilot-20261202/preflight-reconnect-20261202T1018Z/collection.json)
+passed for A/COM21, B/COM24 and C/COM12. All three are back on their original
+application images and software-reported radio-off profiles. No S3 or Pico
+was touched.
+
+The next candidate is a counterbalanced A/C receiver-by-position crossover
+with Board B held fixed. It will preserve the original fixed score as an
+unchanged reference and report active normalized q contrast descriptively by
+board-position cell. Position labels, operator move confirmations and balanced
+repeat count must be frozen before collection. It is not yet a preregistered
+or executed experiment.
