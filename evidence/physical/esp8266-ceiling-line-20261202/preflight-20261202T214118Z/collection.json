@@ -1,0 +1,154 @@
+{
+  "adjudicates_prior_gate": "preflight-20261202T213958Z/adjudication.json",
+  "board_map": {
+    "A": {
+      "firmware_status": {
+        "action": "INFO?",
+        "firmware": {
+          "bss_end": "0x3fff3328",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34664,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff09e4",
+          "version": "0.1.3"
+        },
+        "result": "PASS"
+      },
+      "port": "COM21",
+      "position": "L",
+      "post_query_endpoint_unchanged": true,
+      "profile_gate": "PASS",
+      "profile_validation": "Repository firmware identity/status parser plus explicit campaign profile fields; RAWBURST INFO baud is validated by selected baud, not an INFO serial_baud field.",
+      "query_baud": 115200,
+      "radio_off_verified": true,
+      "usb_endpoint_hwid_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "firmware_status": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "device_alias": "Board B",
+        "firmware": {
+          "apwr_code": 32,
+          "ask": 63,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+          "center_mhz": 0,
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "flash_bytes": 4194304,
+          "heap_free": 47728,
+          "manual_mode_off_readback": true,
+          "pbus_teardown_ok": true,
+          "protocol": 1,
+          "radio": "off",
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false,
+          "tx_pll_offset_center_restore_issued": false,
+          "tx_pll_offset_max_units": 12,
+          "tx_pll_offset_supported": true,
+          "tx_pll_offset_unit_hz": 976.5625,
+          "tx_pll_offset_units": 0,
+          "tx_window_ms": 0,
+          "type": "info",
+          "version": "0.1.18",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_off_readback": true
+        },
+        "radio_off_verified": true,
+        "response": null,
+        "result": "PASS",
+        "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+        "shutdown_checks_passed": true,
+        "tx_clock_readback_available": false
+      },
+      "port": "COM12",
+      "position": "M",
+      "post_query_endpoint_unchanged": true,
+      "profile_gate": "PASS",
+      "profile_validation": "Repository firmware identity/status parser plus explicit campaign profile fields; RAWBURST INFO baud is validated by selected baud, not an INFO serial_baud field.",
+      "query_baud": 115200,
+      "radio_off_verified": true,
+      "usb_endpoint_hwid_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    },
+    "C": {
+      "firmware_status": {
+        "action": "INFO?",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "result": "PASS"
+      },
+      "port": "COM24",
+      "position": "R",
+      "post_query_endpoint_unchanged": true,
+      "profile_gate": "PASS",
+      "profile_validation": "Repository firmware identity/status parser plus explicit campaign profile fields; RAWBURST INFO baud is validated by selected baud, not an INFO serial_baud field.",
+      "query_baud": 460800,
+      "radio_off_verified": true,
+      "usb_endpoint_hwid_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    }
+  },
+  "capture_or_flash_or_tx": "NOT-PERFORMED",
+  "claim_class": "PHYSICAL-IDENTITY-STATUS-PREFLIGHT",
+  "completed_utc": "2026-12-02T21:41:18.708446+00:00",
+  "enumerated_ch340_ports": [
+    "COM12",
+    "COM21",
+    "COM24",
+    "COM28"
+  ],
+  "excluded_unopened_ports": [
+    "COM16",
+    "COM27"
+  ],
+  "final_radio_state": "OFF",
+  "fingerprint_scope": "Current CH340 USB endpoint path hash; not a silicon or unique board identity.",
+  "mission": "SDR8266-RX-001",
+  "physical_actions": [
+    "reset-safe serial open",
+    "firmware identity/status query"
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-esp8266-snapshot-preflight/1",
+  "started_utc": "2026-12-02T21:41:18.461266+00:00",
+  "unopened_unmatched_ch340": [
+    "COM28"
+  ]
+}

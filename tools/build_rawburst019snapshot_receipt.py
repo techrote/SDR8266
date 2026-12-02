@@ -301,10 +301,27 @@ def validate_source_config() -> dict[str, Any]:
 
 
 def _same_map_qualification(left: dict[str, Any], right: dict[str, Any]) -> bool:
-    """Ignore only the generated timestamp when retaining the pinned map file."""
-    normalized_left = {key: value for key, value in left.items() if key != "created_utc"}
-    normalized_right = {key: value for key, value in right.items() if key != "created_utc"}
+    """Compare stable linked-map results across hosts.
+
+    Linux and Windows linkers can emit different ELF container bytes while
+    producing the same ESP image and linked addresses/symbol sizes. Each fresh
+    map is independently bound to its local ELF before this comparison; the
+    retained Windows receipt remains pinned for the physical runner.
+    """
+    volatile_fields = {"created_utc", "elf_sha256"}
+    normalized_left = {key: value for key, value in left.items()
+                       if key not in volatile_fields}
+    normalized_right = {key: value for key, value in right.items()
+                        if key not in volatile_fields}
     return normalized_left == normalized_right
+
+
+def _map_qualification_differences(
+    left: dict[str, Any], right: dict[str, Any],
+) -> list[str]:
+    volatile_fields = {"created_utc", "elf_sha256"}
+    keys = (set(left) | set(right)) - volatile_fields
+    return sorted(key for key in keys if left.get(key) != right.get(key))
 
 
 def _pinned_tool_versions(pio_version: str, esptool_version: str,
@@ -354,11 +371,12 @@ def build_receipt(*, pio: Path | None = None, force: bool = False) -> dict[str, 
         if MAP_RECEIPT.exists():
             retained_map = json.loads(MAP_RECEIPT.read_text(encoding="utf-8"))
             if (retained_map.get("result") != "PASS" or
-                    retained_map.get("elf_sha256") != sha256(ELF) or
                     not _same_map_qualification(fresh_map, retained_map)):
+                differences = _map_qualification_differences(fresh_map, retained_map)
                 raise ValueError(
                     "retained qualification-map.json differs from the fresh gate; "
-                    "refusing to change the smoke runner's pinned map artifact"
+                    "refusing to change the smoke runner's pinned map artifact; "
+                    f"structural fields differ: {differences}"
                 )
         else:
             MAP_RECEIPT.parent.mkdir(parents=True, exist_ok=True)
@@ -444,6 +462,7 @@ def build_receipt(*, pio: Path | None = None, force: bool = False) -> dict[str, 
         "linked_map_receipt_sha256": sha256(MAP_RECEIPT),
         "linked_map_result": retained_map.get("result"),
         "linked_map_elf_sha256": retained_map.get("elf_sha256"),
+        "fresh_map_gate_elf_sha256": fresh_map.get("elf_sha256"),
         "fresh_map_gate_output_sha256": fresh_map_sha256,
         "fresh_map_gate_stdout": map_stdout,
         "commands": {

@@ -171,6 +171,19 @@ class SnapshotBuildReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bracket verified radio-off in order"):
             builder.validate_source_config()
 
+    def test_map_comparison_ignores_host_elf_hash_but_requires_same_layout(self) -> None:
+        retained = map_value(self.elf)
+        fresh = {
+            **retained,
+            "created_utc": "2026-12-03T12:34:56+00:00",
+            "elf_sha256": "B" * 64,
+        }
+        self.assertTrue(builder._same_map_qualification(fresh, retained))
+
+        changed_layout = {**fresh, "checks": dict(fresh["checks"])}
+        changed_layout["checks"]["heap_follows_bss"] = False
+        self.assertFalse(builder._same_map_qualification(changed_layout, retained))
+
     def _mock_run(self, command, *, cwd=None, timeout=None):
         command = [str(item) for item in command]
         if command[:3] == [sys.executable, "-m", "unittest"]:
@@ -202,6 +215,10 @@ class SnapshotBuildReceiptTests(unittest.TestCase):
         raise AssertionError(f"unexpected build command: {command}")
 
     def test_build_receipt_preserves_exact_dist_image_checksum_and_map(self) -> None:
+        retained_map = json.loads(self.map_receipt.read_text(encoding="utf-8"))
+        retained_map["elf_sha256"] = "B" * 64
+        self.map_receipt.write_text(
+            json.dumps(retained_map, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         retained_map_before = self.map_receipt.read_bytes()
         patched = [
             mock.patch.object(builder, "run", side_effect=self._mock_run),
@@ -227,6 +244,10 @@ class SnapshotBuildReceiptTests(unittest.TestCase):
                          f"{sha256(self.dist_image)}  {self.dist_image.name}\n")
         self.assertEqual(self.map_receipt.read_bytes(), retained_map_before)
         self.assertEqual(receipt["linked_map_result"], "PASS")
+        self.assertEqual(receipt["linked_map_elf_sha256"], "B" * 64)
+        self.assertEqual(receipt["fresh_map_gate_elf_sha256"], sha256(self.elf))
+        self.assertNotEqual(receipt["linked_map_elf_sha256"],
+                            receipt["fresh_map_gate_elf_sha256"])
         self.assertNotEqual(receipt["fresh_map_gate_output_sha256"],
                             receipt["linked_map_receipt_sha256"])
         saved = json.loads(self.receipt.read_text(encoding="utf-8"))

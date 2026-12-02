@@ -1,0 +1,10 @@
+{
+  "cause": "The one-off profile gate incorrectly required INFO field serial_baud for Board A RAWBURST 0.1.3. Its parsed INFO line does not emit that field.",
+  "created_utc": "2026-12-02T21:41:18.460756+00:00",
+  "device_evidence": "Board A identify_rawburst_port at 115200 returned successfully with the expected 0.1.3/ESP8266EX/4 MiB/80 MHz profile, channel 0, RX offset 0, map-safe and radio off. The API validates the selected baud from the expected firmware profile.",
+  "disposition": "PRESERVE-ORIGINAL-FAIL; replace this gate with the repository validator and repeat status queries before hardware run.",
+  "physical_capture_flash_tx": "NOT-PERFORMED",
+  "prior_receipt": "preflight-20261202T213958Z/collection.json",
+  "prior_result": "FAIL",
+  "schema": "sdr8266-esp8266-snapshot-preflight-adjudication/1"
+}

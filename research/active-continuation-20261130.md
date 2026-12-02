@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-02 21:31 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 21:45 UTC
 
-## Current checkpoint — 2026-12-02 21:31 UTC
+## Current checkpoint — 2026-12-02 21:45 UTC
 
 ### Objective and active batch
 
@@ -48,27 +48,44 @@ endpoint hashes in its source-control receipt.
 The runner review found that a failed final status-only check did not trigger
 source recovery after a previously verified natural stop. Final closure now
 issues one bounded ESTOP fallback and requires a new safe-state readback. A
-deterministic production-orchestration test also injects a receiver error after
-GO and verifies the source abort path. The combined firmware/parser/runner/
-builder suite passes **32 tests**, and `py_compile` plus `git diff --check`
-pass. The generated build receipt still records uncommitted source, so rebuild
-it after committing the source batch. No target flash/capture/TX occurred
-after the 20:39 preflight. Exact-head CI and a fresh (<30 minute)
-identity/profile/radio-off preflight remain required before the one-shot.
-Preserve untracked `evidence/physical/tmpe80tztu4/`; do not stage it.
+deterministic production-orchestration test injects a receiver error after GO
+and verifies the source abort path. The original committed artifact is
+288,288 bytes, SHA-256
+`C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`; its
+clean-source build/map receipt and 32 focused tests passed locally.
+
+On exact head `84ca0da`, six of eight push/PR workflows passed. Both
+RAWBURST 0.1.9 jobs passed host tests but failed the snapshot build step: the
+builder required the retained Windows ELF hash to equal the fresh Linux ELF
+hash. The fresh map gate itself passed. The builder now compares stable
+linked-layout fields across hosts, records the fresh ELF hash separately and
+still requires a passing fresh gate. Its nine builder tests pass locally; the
+fix and regenerated receipt still need commit, repinning and exact-head hosted
+qualification before flashing or capture.
+
+A fresh status-only preflight at
+[21:41:18 UTC](../evidence/physical/esp8266-ceiling-line-20261202/preflight-20261202T214118Z/collection.json)
+passes A/COM21 RAWBURST 0.1.3, B/COM12 TX 0.1.18 stopped, and C/COM24
+RAWBURST 0.1.5; all three report radio-off. COM28 remained unopened and
+unmatched; COM16/COM27 remained unopened. An earlier 21:39 custom-gate
+receipt failed because its ad-hoc script expected an INFO `serial_baud` field
+not emitted by RAWBURST 0.1.3. The
+[adjudication](../evidence/physical/esp8266-ceiling-line-20261202/preflight-20261202T213958Z/adjudication.json)
+preserves that tooling error. No flash, capture or TX occurred in either
+preflight. Preserve untracked `evidence/physical/tmpe80tztu4/`; do not stage it.
 
 ### Immediate continuation
 
-1. Commit the reviewed source, workflow and geometry record as a coherent batch.
-2. Regenerate the clean-source build receipt and commit its image/checksum/map.
-   Pin that receipt in the runner and pass exact-head hosted CI.
-3. Obtain a fresh A/B/C status/off receipt, then run exactly one controlled
-   Board B to Board A snapshot smoke, restore the exact A 0.1.3 app, verify
-   A/B/C radio-off and record gates independently.
-4. Update issue #1 and Draft/HOLD PR #16. Then freeze/run the higher-value
-   48-bank position crossover if its cable/conductor geometry is sufficiently
-   recorded; otherwise retain NOT-RUN and select the next executable offline
-   implementation.
+1. Commit the cross-host map comparison fix and its tests together with the
+   fresh preflight and its adjudication.
+2. Rebuild a clean-source receipt, repin it in the runner and push exact-head
+   changes. Run the one-shot only after all applicable hosted checks pass and
+   the A/B/C preflight is less than 30 minutes old.
+3. Run exactly one Board B to Board A fixed 30 ms source event, restore A's
+   exact 0.1.3 app and verify A/B/C radio-off. Record integrity, snapshot
+   stability and source control independently.
+4. Update the RX log, issue #1 and Draft/HOLD PR #16; then continue the A/C
+   position crossover if cable and conductor conditions are frozen.
 
 ## Superseded checkpoint — 2026-12-02 21:16 UTC
 
