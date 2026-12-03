@@ -20,6 +20,7 @@ on:
       - 'tests/test_e4_board_c_v2_transaction.py'
       - 'tests/test_e4_board_c_v2_finalizer.py'
       - 'tests/test_e4_board_c_v2_replay_oracle.py'
+      - 'tests/test_e4_board_c_v2_identity.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
       - 'tests/e4_board_c_v2_executable_plan_oracle.py'
       - 'tests/test_e4_board_c_v2_executable_plan.py'
@@ -33,11 +34,13 @@ on:
       - 'python/sdr8266/e4_board_c_v2_transaction.py'
       - 'python/sdr8266/e4_board_c_v2_finalizer.py'
       - 'python/sdr8266/e4_board_c_v2_replay_oracle.py'
+      - 'python/sdr8266/e4_board_c_v2_identity.py'
       - 'python/sdr8266/e4_board_c_v2_executable_plan.py'
       - 'python/sdr8266/receipt_redaction.py'
       - 'tools/e4_holdout_replay_adapter.py'
       - 'tools/e4_holdout_replay_receipt.py'
       - 'tools/e4_holdout_descriptive_decomposition.py'
+      - 'tools/e4_board_c_v2_identity.py'
       - 'tools/sdr8266.py'
       - 'tools/research_estimator_dsp.mjs'
 permissions:
@@ -167,6 +170,9 @@ jobs:
       - name: Independently replay Board C v2 evidence bytes and registered gates
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_replay_oracle -v
+      - name: Verify read-only Board C v2 identity preflight
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_identity -v
       - name: Independently audit Board C v2 schedule and role map
         working-directory: lab
         run: python tests/e4_board_c_v2_plan_oracle.py

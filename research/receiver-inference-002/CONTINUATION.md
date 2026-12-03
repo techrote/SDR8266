@@ -660,3 +660,38 @@ and 0.1.18 adds another main-loop path. Do not substitute 0.1.18 without a
 reviewed plan/hash revision. Keep the v1 A-receiver/C-idle path unchanged. Do
 not draw a seed or execute the draft until the v2 toolchain is reviewed and
 qualified.
+
+## Read-only Board C v2 identity preflight — implemented, not executed — 2026-12-03
+
+The separate [identity/status preflight](../../tools/e4_board_c_v2_identity.py)
+and [implementation](../../python/sdr8266/e4_board_c_v2_identity.py) require
+explicit Board A/B/C port locators, enumerate before serial I/O, qualify the
+three selected VID/PID descriptors as CH340, and stop before opening any port
+if a selection is missing, ambiguous, duplicated, or not CH340. On selected
+ports only, it checks the pinned rawburst/TX firmware, ESP8266EX family, flash
+size, CPU and baud profile, and all available radio-off/shutdown readbacks.
+Its receipt uses an allowlist and accurately records that the PySerial/OS
+enumeration backend may inspect metadata for unselected endpoints even though
+application code does not access or persist USB serial numbers/full hardware
+IDs. Receipt paths are exclusive-create and restricted to the physical
+receiver-inference evidence tree. Failed opens are recorded as attempts; open
+may automatically reset an ESP8266; interruption receives a terminal FAIL
+receipt where storage permits, and serial streams close in a nested cleanup.
+
+The focused fake-device suite passes **14/14**, Python compilation and CLI help
+pass, and `git diff --check` passes. All identity tests use mocked descriptors
+and serial devices. This implementation was not invoked against real ports:
+no hardware was enumerated or opened, no reset/readback occurred, no seed was
+drawn, and no capture/TX/flash operation occurred. A future operator command
+requires a fresh positive map; COM locators remain transient. The checked
+geometry remains **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**.
+
+The next offline research action is the held-out one-symbol-history model on
+the existing randomized-matrix E4 archive: fit static and predecessor/successor
+scalar predictors using only the known header after the frozen header fit,
+score the 24-symbol tail once, and compare per-record relative gain for active
+versus matched-off rows by profile and block. This is descriptive only, has no
+p-value or new gate, and cannot distinguish estimator memory from residual
+timing error because E4 cadence is not an independent RF sample clock. Do not
+repeat the fixed-lag, first-difference, affine-clock, or one-pole searches; do
+not operate hardware for this offline batch.
