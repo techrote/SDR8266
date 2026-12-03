@@ -35,6 +35,7 @@ from sdr8266.serialbench import TransportSetupError, benchmark, candidates, iden
 from sdr8266.e4_holdout_provision import (
     E4HoldoutProvisioningError, prepare_e4_holdout, restore_e4_holdout,
 )
+from sdr8266.e4_board_c_v2_plan import e4_board_c_v2_dry_run
 from sdr8266.txcontrol import (CustomTxCaptureError, E4HoldoutCaptureError,
                                build_e4_holdout_final_manifest,
                                capture_custom_ask_frame, capture_custom_envelope_pilot,
@@ -727,6 +728,36 @@ def command_tx_e4_holdout_restore(args: argparse.Namespace) -> int:
         return 2
 
 
+def command_tx_e4_board_c_v2_dry_run(args: argparse.Namespace) -> int:
+    """Show the role-aware Board C v2 plan without serial or filesystem writes."""
+    try:
+        result = e4_board_c_v2_dry_run(
+            synthesis_root=args.synthesis_root,
+            output_dir=args.output_dir,
+            ports_by_board={
+                "Board A": args.board_a_port,
+                "Board B": args.board_b_port,
+                "Board C": args.board_c_port,
+            },
+            plan_path=args.plan,
+            templates_path=args.templates,
+        )
+        _json(result)
+        return 2 if result["output_collisions"] else 0
+    except Exception as exc:
+        _json({
+            "result": "FAIL",
+            "draft_status": "DRAFT_NOT_EXECUTABLE",
+            "physical_execution_permitted": False,
+            "physical_operations": "NONE",
+            "serial_accessed": False,
+            "hardware_accessed": False,
+            "radio_emission": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+        })
+        return 2
+
+
 def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "link" / (
@@ -1357,6 +1388,26 @@ def build_parser() -> argparse.ArgumentParser:
     e4_restore.add_argument("--restore-original-images", action="store_true",
                             help="explicitly restore A/B originals and verify C without flashing it")
     e4_restore.set_defaults(func=command_tx_e4_holdout_restore)
+
+    e4_board_c_v2_preview = sub.add_parser(
+        "tx-e4-board-c-v2-dry-run",
+        help="validate and preview the non-executable Board C receiver replication plan",
+    )
+    e4_board_c_v2_preview.add_argument("--synthesis-root", required=True,
+                                       help="root for the future evidence directory; it is not created")
+    e4_board_c_v2_preview.add_argument("--output-dir", required=True,
+                                       help="proposed future evidence directory beneath the synthesis root")
+    e4_board_c_v2_preview.add_argument("--board-a-port", required=True,
+                                       help="current locator for left idle Board A")
+    e4_board_c_v2_preview.add_argument("--board-b-port", required=True,
+                                       help="current locator for middle source Board B")
+    e4_board_c_v2_preview.add_argument("--board-c-port", required=True,
+                                       help="current locator for right receiver Board C")
+    e4_board_c_v2_preview.add_argument("--plan", type=Path,
+                                       help="draft plan path; defaults to the checked-in Board C plan")
+    e4_board_c_v2_preview.add_argument("--templates", type=Path,
+                                       help="template artifact; defaults to the checked-in frozen templates")
+    e4_board_c_v2_preview.set_defaults(func=command_tx_e4_board_c_v2_dry_run)
 
     tx_pilot = sub.add_parser(
         "tx-envelope-pilot",

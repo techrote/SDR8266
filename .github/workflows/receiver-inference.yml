@@ -14,9 +14,12 @@ on:
       - 'tests/test_e4_holdout_replay_adapter.py'
       - 'tests/test_e4_holdout_replay_receipt.py'
       - 'tests/test_e4_holdout_descriptive_decomposition.py'
+      - 'tests/test_e4_board_c_v2_plan.py'
+      - 'tests/e4_board_c_v2_plan_oracle.py'
       - 'tests/test_txcontrol.py'
       - 'python/sdr8266/txcontrol.py'
       - 'python/sdr8266/e4_holdout_provision.py'
+      - 'python/sdr8266/e4_board_c_v2_plan.py'
       - 'python/sdr8266/receipt_redaction.py'
       - 'tools/e4_holdout_replay_adapter.py'
       - 'tools/e4_holdout_replay_receipt.py'
@@ -111,6 +114,12 @@ jobs:
       - name: Verify post-hoc E4 descriptive breakdown
         working-directory: lab
         run: python -m unittest tests.test_e4_holdout_descriptive_decomposition -v
+      - name: Validate Board C v2 draft and no-serial preview
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_plan -v
+      - name: Independently audit Board C v2 schedule and role map
+        working-directory: lab
+        run: python tests/e4_board_c_v2_plan_oracle.py
       - uses: actions/upload-artifact@v4
         with:
           name: receiver-inference-${{ matrix.os }}-${{ github.sha }}

@@ -2,10 +2,13 @@
 
 **Status: DRAFT, NOT EXECUTABLE.** This method and its companion plan define a
 candidate replication only. Do not use them to open serial ports, flash, reset,
-capture, or transmit. The role-aware v2 prepare/restore controller, capture
-controller, finalizer, Node replay, independent Python oracle, and fail-closed
-tests have not been implemented or qualified. Freeze a new method and plan
-only after those components pass hosted qualification. The companion
+capture, or transmit. An offline plan validator, no-serial CLI preview, and
+independent schedule oracle now check the draft's role map, firmware profiles,
+baud transitions, fixed settings, geometry, schedule balance, and output path.
+The v2 prepare/restore controller, capture controller, finalizer, Node replay,
+and independent replay of physical receipts have not been implemented or
+qualified. Freeze a new method and plan only after the complete toolchain passes
+hosted qualification. The companion
 [draft plan](e4-board-c-replication-draft-plan.json) is explicitly marked
 DRAFT_NOT_EXECUTABLE.
 
@@ -34,7 +37,10 @@ same direction and all boards facing down on the artexed gypsum ceiling. The
 steel curtain rail is about 20 cm below. The close, parallel high-current
 cable supplies about 2 A; its clearance, parallel length, and current spectrum
 are unmeasured. Keep the cable, load, boards, and surrounding objects as found
-and record them as covariates. Do not attribute a result to geometry or cable
+and record them as covariates. At session start, record the load's observable
+operating state and note any observed load switching during each block. If its
+state is not observable, record `unknown`; do not change the load or add
+instrumentation for this draft. Do not attribute a result to geometry or cable
 coupling.
 
 ## Explicit role map and firmware
@@ -42,8 +48,8 @@ coupling.
 | Board alias | Station | Role | Original app | Session app |
 |---|---|---|---|---|
 | Board A | left | idle, radio off | rawburst 0.1.3, 80 MHz, 115200 baud | same original app; no write |
-| Board B | middle | source | fixed TX 0.1.18, 80 MHz, 115200 baud | fixed TX 0.1.16 |
-| Board C | right | receiver | rawburst 0.1.5, 160 MHz, 460800 baud | RX IQ_EST 0.1.10 |
+| Board B | middle | source | fixed TX 0.1.18, 80 MHz, 115200 baud | fixed TX 0.1.16, 80 MHz, 115200 baud |
+| Board C | right | receiver | rawburst 0.1.5, 160 MHz, 460800 baud | RX IQ_EST 0.1.10, 80 MHz, 115200 baud |
 
 The draft plan binds the observed original-app and session-app SHA-256
 identities. A role-aware implementation must verify each board's live INFO,
@@ -51,6 +57,13 @@ chip, baud profile, radio-off state, and exact original app readback before any
 write. It may install the RX image only on C and the TX image only on B. A must
 remain on its original idle image. Port locators are supplied by the operator
 after enumeration and are never evidence of board identity.
+
+Baud changes are role-specific. Board C's original rawburst image is queried at
+460800 baud, then the installed RX 0.1.10 image is queried/captured at 115200
+baud; after restoration, its original rawburst image is queried again at
+460800. Board A remains rawburst 0.1.3 at 115200 throughout. Board B stays at
+115200. The draft plan pins each phase's firmware, CPU clock, serial baud and
+application-image SHA so a port alias alone cannot authorize a write.
 
 ## Fixed acquisition and controls
 
@@ -187,12 +200,16 @@ Keep the frozen v1 method, plan, source, receipts, and reports unchanged.
 Before any physical work, implement a separate v2 path that validates this
 explicit A-idle/B-source/C-receiver map through plan loading, fresh identity
 and baud checks, provisioning, row captures, bindings, restoration, finalizer,
-Node replay, and an independent Python oracle. Add no-serial dry-run checks
-and positive/negative tests for swapped, duplicated, missing, and mismatched
-role, port, firmware, image-hash, and sidecar declarations. Verify the new
-schedule and both exact randomization enumerations independently. Freeze the
-final v2 method and plan hashes only when all local and hosted checks pass.
+Node replay, and independent Python replay. The initial no-serial plan loader
+and dry-run now reject malformed roles, ports, firmware/image/baud profiles,
+geometry, schedule ordering and unsafe output paths; focused tests and an
+independent schedule oracle pass. Still required are fresh identity binding,
+prepare/restore, capture, finalization, physical-receipt replay and tests for
+swapped, duplicated, missing, and mismatched role, image-hash, source-state,
+and sidecar declarations. Verify both exact randomization enumerations
+independently. Freeze the final v2 method and plan hashes only after all local
+and hosted checks pass.
 
-This draft is not evidence that v2 code exists or that any physical action has
-occurred. The campaign's existing ESP8266 authorization does not make this
-draft plan executable by itself.
+This draft is not evidence that a physical-capable v2 controller exists or
+that any physical action has occurred. The campaign's existing ESP8266
+authorization does not make this draft plan executable by itself.

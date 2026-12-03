@@ -116,7 +116,8 @@
       "surface": "artexed gypsum board ceiling",
       "steel_rail_below_cm_approximately": 20,
       "nearby_power_cable": "operator reports close and parallel to the antenna line, supplying a couple of amps; clearance and parallel length not measured",
-      "cable_route": "as found and unchanged; record in the physical session receipt"
+      "cable_route": "as found and unchanged; record in the physical session receipt",
+      "power_load_covariate": "record the observable load state at session start and any observed load switching during each block; do not alter the load; if state is not observable, record unknown"
     },
     "duration_limit": "one 1.2 s frame per active row; no retries or replacement captures"
   },
@@ -544,6 +545,8 @@
       "session": {
         "firmware": "sdr8266-rawburst",
         "version": "0.1.3",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
         "app_image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
         "flash_write_allowed": false,
         "radio_state": "off throughout"
@@ -561,6 +564,8 @@
       "session": {
         "firmware": "sdr8266-tx-fixed-2412",
         "version": "0.1.16",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
         "app_image_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34"
       }
     },
@@ -576,6 +581,8 @@
       "session": {
         "firmware": "sdr8266-rx-iqest",
         "version": "0.1.10",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
         "app_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359"
       }
     }

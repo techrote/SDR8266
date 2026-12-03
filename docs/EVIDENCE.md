@@ -1010,3 +1010,12 @@ The transient incomplete capture accumulator embeds a startup INFO transcript wi
 Geometry was fixed at 31 cm antenna-centre spacing and 29 cm board-edge gap; all traces were aligned and boards faced down. The steel rail was approximately 20 cm below. The close parallel cable supplying about 2 A remained an unmeasured covariate; clearance, parallel length and current spectrum were not measured. A follow-up Board-C/right-side replication is recommended, but it requires an explicit role-aware controller/provisioner path and can test only the combined board-and-path condition.
 
 The source-bound [post-hoc profile/block decomposition](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json) reports profile recovery of 3/6, 1/6, and 5/6, with all six profile-1 active margins below zero. Omitting block 5 or 6 makes the overall active margin negative. This is marked **POST_HOC_DESCRIPTIVE_ONLY**: it adds no p-values, changes no frozen gate, and shows the narrow one-session PASS is block-sensitive. The offline [replay tool](../tools/e4_holdout_descriptive_decomposition.py) checks the invocation-bound Node report hash before calculating these summaries.
+
+The separate Board-C/right-side replication is still a draft. Its initial
+offline plan checker ([module](../python/sdr8266/e4_board_c_v2_plan.py),
+[CLI](../tools/sdr8266.py), [focused tests](../tests/test_e4_board_c_v2_plan.py),
+and [independent schedule oracle](../tests/e4_board_c_v2_plan_oracle.py))
+validates roles, firmware/baud profiles, fixed protocol, geometry and schedule
+without opening serial ports or writing output files. This is plan validation,
+not physical evidence; prepare/restore, capture and independent physical replay
+are not yet implemented.
