@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · E4 36-row physical holdout PASS; Board C v2 offline transaction/finalizer verified locally; physical tooling remains DRAFT · PR #22 Draft/HOLD**
+**As of 2026-12-03 · E4 36-row physical holdout PASS; Board C v2 offline finalizer passes exact-head hosted CI; independent byte-replay oracle in progress · PR #22 Draft/HOLD**
 
 ## Objective and active result
 
@@ -315,12 +315,16 @@ repository TX firmware response format and host completion predicate. The
 focused finalizer suite passes 18 tests; the full local Python suite passes 717 tests
 with two expected Windows symlink-privilege skips. Python compilation,
 `git diff --check`, the independent Board-C plan oracle, and the offline
-workbench check pass. Exact-head hosted qualification is still required before
-updating the Draft/HOLD PR. The fresh identity refresh above is the latest
-device record; no seed has been drawn and no flash, capture or TX occurred in
-this code batch. The next code milestone is a separately reviewed capture
-producer and independently replayable physical-receipt path; keep physical
-execution blocked until the entire toolchain is qualified.
+workbench check pass. All four exact-head hosted workflows passed: [push
+qualification](https://github.com/techrote/SDR8266/actions/runs/47118568295),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47118568328),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47118580605),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47118580495).
+The PR body now records this batch while preserving Draft/HOLD. The fresh
+identity refresh above is the latest device record; no seed has been drawn and
+no flash, capture or TX occurred in this code batch. The independent byte-only
+replay oracle is the next implementation step; physical execution remains
+blocked until the complete toolchain is independently reviewed and qualified.
 
 Prior-art check: the separate [TX022 ceiling transfer report](https://github.com/techrote/SDR8266/blob/ad335cfc75a633c9e25490a42f52994df64807ee/research/tx022-geometry-transfer-results-20261203.md)
 already tested Board A and Board C under the confirmed 31 cm antenna-centre /

@@ -570,12 +570,18 @@ response-schema adversarial tests are included in
 [`test_e4_board_c_v2_finalizer.py`](../tests/test_e4_board_c_v2_finalizer.py).
 
 Local verification: 717 Python unittest cases pass with two expected Windows
-symlink-privilege skips; the focused finalizer suite passes 18 cases. Python
-compilation, `git diff --check`, the independent Board C plan oracle, and the
-offline workbench numerical check pass. Hosted exact-head CI remains pending.
+symlink-privilege skips; the focused finalizer/transaction suite passes 50
+cases. Python compilation, `git diff --check`, the independent Board C plan
+oracle, and the offline workbench numerical check pass. All four exact-head
+hosted workflows passed: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47118568295),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47118568328),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47118580605),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47118580495).
 The only physical activity in this batch was the separately recorded
 read-only ESP8266 identity/status refresh; no seed draw, firmware write,
 capture, or TX occurred. The physical setup remains the user's confirmed
-31 cm antenna-centre spacing and 29 cm PCB edge gap, with antenna traces aligned.
-Next: qualify a dedicated capture producer and independent physical-receipt
-replay before freezing the method or drawing a physical seed.
+31 cm antenna-centre-to-centre spacing and 29 cm PCB edge gap, with antenna
+traces aligned. Next: finish the independent byte-replay oracle, then continue
+the separately reviewed physical capture and receipt path. Do not draw a
+physical seed or execute the draft until the complete toolchain is reviewed and
+qualified.
