@@ -1,0 +1,120 @@
+{
+  "schema": "sdr8266-e4-observation-identifiability-freeze-v1",
+  "claim_class": "SYNTHETIC_ONLY",
+  "question": "Which fixed E4/CF32-log-power tail-order scores separate bit-following payload response from source-state-only and smooth-state observations under deterministic bounded synthetic conditions?",
+  "physical_operations": "NOT_RUN",
+  "hardware_accessed": false,
+  "serial_ports_opened": false,
+  "seed_draw": "NONE; the integer seeds are fixed synthetic PRNG inputs, not physical randomization receipts",
+  "radio_emission": false,
+  "config": {
+    "schema": "sdr8266-e4-observation-identifiability-config-v1",
+    "claim_class": "SYNTHETIC_ONLY",
+    "profiles": {
+      "0": "55d301a5f5",
+      "1": "55d3023c0c",
+      "2": "55d3039646"
+    },
+    "sample_count": 1024,
+    "nominal_start_sample": 128,
+    "nominal_period_samples": 16,
+    "symbol_count": 40,
+    "aperture_fraction": 0.6,
+    "header_training_symbols": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "tail_first_symbol": 16,
+    "tail_symbol_count": 24,
+    "rank_tolerance": 1e-12,
+    "noise_sigma_over_mark_space": [
+      0.1,
+      0.25,
+      0.5
+    ],
+    "calibration_seed_start": 20000,
+    "calibration_seed_count": 24,
+    "holdout_seed_start": 30000,
+    "holdout_seed_count": 96,
+    "holdout_block_count": 6,
+    "null_models": [
+      "state_only",
+      "state_drift"
+    ],
+    "scored_models": [
+      "state_only",
+      "state_drift",
+      "ask_direct",
+      "ask_filtered",
+      "mixed",
+      "permuted"
+    ],
+    "calibration_null_quantile": 0.95,
+    "filtered_tau_symbols": 0.2,
+    "drift_component_period_samples": [
+      512,
+      256,
+      128
+    ],
+    "drift_amplitude_over_mark_space": 0.45,
+    "e4_off_baseline": 1000,
+    "e4_active_baseline": 3000,
+    "e4_mark_space_gain": 1000,
+    "cf32_off_log_power_baseline": 1,
+    "cf32_active_log_power_baseline": 2,
+    "cf32_mark_space_log_power_gain": 0.8,
+    "cf32_complex_noise_fraction": 0.7,
+    "timing_start_jitter_samples": [
+      -1,
+      0,
+      1
+    ],
+    "timing_period_fractional_jitter": [
+      -0.02,
+      0,
+      0.02
+    ],
+    "random_generator": "fixed 32-bit LCG plus 12-uniform normal approximation; synthetic seeds only",
+    "quantile_rule": "nearest rank: sorted[ceil(p*n)-1]",
+    "threshold_rule": "per domain and noise level, nearest-rank 95th percentile of both null models across all profiles and calibration seeds",
+    "blocks": "six reporting blocks of 16 consecutive holdout seeds; no block values tune the threshold"
+  },
+  "source_identities": [
+    {
+      "path": "research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md",
+      "sha256": "a0c611bcab5617e0c3e4d9fe0f6729f19f1ba41300100292f787eb021a20597d"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_observation_identifiability.mjs",
+      "sha256": "fec0f61083ae4161a58a9ae5d9ce87d1e29a0dd2d3e819c2c71034c321a11a23"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_observation_identifiability_oracle.py",
+      "sha256": "5d9376d4176fd8e480446e099dc6e82d5fd206fa2db5c6bccbe49b5eb13e2f85"
+    },
+    {
+      "path": "tests/test_e4_observation_identifiability.py",
+      "sha256": "c364e0a3b2a6d0e78e0e499d929c6d4620d26cfb6cff4298cbef6ea5fe46e780"
+    },
+    {
+      "path": "research/receiver-inference-002/E4-ORDER-SPECIFICITY-METHOD.md",
+      "sha256": "7601205a51c4eaba156de059a5e8228343f83f61787bd4ac78cd75acbc6d826a"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_order_specificity.mjs",
+      "sha256": "5612049a50973ca0514c9bcc97d7957aede66934296f6fdfe1933771e7777eb7"
+    }
+  ]
+}

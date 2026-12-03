@@ -20,6 +20,13 @@ research/receiver-inference-002/e4_order_specificity_oracle.py text eol=lf
 research/receiver-inference-002/e4_order_specificity_freeze.json -text whitespace=cr-at-eol
 research/receiver-inference-002/e4_order_specificity_result.json -text
 tests/test_e4_order_specificity.py text eol=lf
+# Freeze exact source bytes for the synthetic observation-identifiability assay.
+research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md text eol=lf
+research/receiver-inference-002/e4_observation_identifiability.mjs text eol=lf
+research/receiver-inference-002/e4_observation_identifiability_oracle.py text eol=lf
+research/receiver-inference-002/e4-observation-identifiability-freeze.json text eol=lf
+research/receiver-inference-002/e4-observation-identifiability-result.json text eol=lf
+tests/test_e4_observation_identifiability.py text eol=lf
 # Freeze exact bytes for the retrospective holdout history-model analysis.
 research/receiver-inference-002/E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md text eol=lf
 research/receiver-inference-002/e4-holdout-symbol-history-freeze.json text eol=lf
