@@ -7,6 +7,10 @@ Node 22+ (no dependencies):
 ```
 node research/receiver-inference-002/replay.mjs dist/receiver-inference/synthetic.json
 node research/receiver-inference-002/replay.mjs dist/receiver-inference/archive.json /path/to/synthesis-checkout /path/to/esp8266-checkout
+node research/receiver-inference-002/e4_state_response_replay.mjs dist/e4-state-response.json /path/to/synthesis-checkout --verify research/receiver-inference-002/e4-state-response-receipt.json
+python tests/e4_state_response_oracle.py /path/to/synthesis-checkout . research/receiver-inference-002/e4-state-response-receipt.json
+node research/receiver-inference-002/e4_randomization_replay.mjs dist/e4-profile-label-randomization.json /path/to/synthesis-checkout --verify research/receiver-inference-002/e4-profile-label-randomization-receipt.json
+python research/receiver-inference-002/e4_randomization_oracle.py /path/to/synthesis-checkout research/receiver-inference-002/e4-profile-label-randomization-receipt.json
 ```
 The second command requires the synthesis donor at c3bc9bcd3965abac5e473c1eeee44645ece54b03 and the ESP8266 archive donor at ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0 (read-only). SHA-256 and sample count are checked against the manifest for each input, fail closed. Historical labels are used for scoring only, not feature computation. The manifest contains 32 RAW32, 42 E4, 8 physical CF32 and one synthetic CF32 input. Original captures are not copied or modified. Synthesis data also exists at the parent of this branch.
 
@@ -32,3 +36,11 @@ The active branch state and next offline action are tracked in [CONTINUATION.md]
 ## Frozen E4 randomized-matrix repeat shape
 
 The held-out, source-pinned [comparison](E4-REPEAT-SHAPE-METHOD.md) finds that same-profile active payload-symbol shapes remain correlated after header-only alignment and header-derived offset/scale normalization: active scores exceed their matched-off controls in 9/9 folds and wrong-profile templates in 8/9. Each profile has only three folds, and two off controls pass the best-header acceptance rule; this is descriptive profile-associated shape evidence, not fresh message recovery, clock calibration or RF characterization. See the per-profile results and limits in [RESULTS.md](RESULTS.md#e4-randomized-matrix-repeat-shape-diagnostic--2026-12-03) and the [18-record verified receipt](e4-repeat-shape-receipt.json). The independent Python oracle and Windows/Linux workflow reproduce the calculation. No physical operation occurred.
+
+## Frozen E4 scalar one-pole response replay
+
+The separate [method](E4-STATE-RESPONSE-METHOD.md) tests one first-order scalar response model on the 18 existing evening captures, using only the known header to select timing and response time before one tail/CRC decode. It produces no new exact-frame recovery (0/9 rescues) and no matched-off CRC-valid accept (0/9). This retrospective gate **FAILS** for lack of active rescues and weakens this one-pole explanation for these records; it does not identify the physical observation mechanism. The [source-pinned receipt](e4-state-response-receipt.json), independent Python oracle, synthetic tests and Windows/Linux workflow preserve the result. No physical operations occurred.
+
+## Retrospective E4 profile-label allocation audit
+
+The separate [frozen method](E4-RANDOMIZATION-METHOD.md) exhaustively reallocates profile labels across the 18 randomized-matrix captures while keeping each active/off pair together. The observed active-minus-off profile-margin statistic is 0.5786094466270262; its ascending rank interval is 211–216 of 216, with six ties at the maximum. This calculation was selected after the shape result was known, so the rank is **RETROSPECTIVE_EXPLORATORY**, not a p-value or prospective confirmation. The [source-pinned receipt](e4-profile-label-randomization-receipt.json), Node replay and independent Python oracle reproduce it. It concerns a different capture group from the evening one-pole 0/9 FAIL result and changes none of the earlier recovery outcomes. No physical operations occurred.

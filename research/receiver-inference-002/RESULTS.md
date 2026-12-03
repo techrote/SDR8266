@@ -82,3 +82,72 @@ The frozen [method](E4-REPEAT-SHAPE-METHOD.md) tests whether the 24 normalized p
 Across the nine held-out folds, own-profile active correlation exceeded its matched-off correlation in **9/9** and the strongest wrong-profile correlation in **8/9**. All nine active records had accepted header fits; the same best-header search accepted **2/9** source-off fits. That off-control acceptance shows why this is a controlled correlation comparison, not a new header-decoder success rate.
 
 The result supports repeatable, profile-associated temporal shape in this randomized-matrix corpus after header-derived offset/scale normalization. It extends the prior scalar RMS contrast but remains **DESCRIPTIVE_ONLY**: three folds per profile, a retrospective capture series, and best-header alignment on every capture, with no independent sample clock or calibrated RF scale. It neither decodes a fresh message nor identifies a receiver transfer function or physical timing. The independent standard-library Python oracle matched all 18 identities, nine fold scores and three profile medians with zero displayed difference locally (verification tolerances: 1e-7 for fit fields and 1e-10 for scores). Core, affine and repeated-shape self-checks pass 17/17, 10/10 and 9/9 locally. No physical operation occurred.
+
+## E4 scalar one-pole response replay — 2026-12-03
+
+The frozen [method](E4-STATE-RESPONSE-METHOD.md) compares one causal
+first-order scalar low-pass model against the pinned fixed-clock receiver on
+the same 18 evening captures. For each capture, the model searches only the
+known `55 D3` header over the same 61 period candidates and integer starts,
+crossed with 11 fixed response times from 0 to 0.5 symbol. Offset and positive
+gain are fit from the header, then the selected timing/response parameters are
+frozen before one deconvolution and one tail/CRC decision. The matched source-
+off captures receive exactly the same search. The expected frame and source
+role are used only after the lock.
+
+| Evening group | Active header accepted, fixed → one-pole | Active exact frame, fixed → one-pole | New exact-frame rescues | Matched-off CRC-valid one-pole accepts |
+|---|---:|---:|---:|---:|
+| 0 | 0/3 → 0/3 | 0/3 → 0/3 | 0 | 0/3 |
+| 1 | 1/3 → 1/3 | 0/3 → 0/3 | 0 | 0/3 |
+| 2 | 0/3 → 1/3 | 0/3 → 0/3 | 0 | 0/3 |
+
+Across all nine active pairs, the candidate produced **0/9 exact-frame
+rescues** and **0/9 matched-off CRC-valid accepts**. The preregistered
+sensitivity gate therefore **FAILS** because no active frame was recovered;
+the zero off-control accepts preserve specificity for this corpus. This
+weakens this particular one-pole response explanation, while leaving the
+underlying observation mechanism INCONCLUSIVE. It does not identify a physical
+time constant or a receiver transfer function, and it does not change the
+earlier 0/9 fixed-clock or affine-clock outcomes.
+
+The [receipt](e4-state-response-receipt.json) pins all 18 source files,
+capture sidecars, archive/manifest hashes, and analysis sources. The independent
+standard-library Python oracle reproduced every record and decision; a second
+Node replay matched the stored receipt. Core, affine, one-pole synthetic, and
+Node replay matched the stored receipt. The local check runner passes core
+17/17, affine 10/10, one-pole synthetic 7/7, repeat-shape 9/9 and label-
+allocation 9/9 checks; four focused Python oracle tests also pass. No physical
+operation occurred.
+
+## E4 randomized-matrix profile-label allocation audit — 2026-12-03
+
+This separate, frozen [method](E4-RANDOMIZATION-METHOD.md) analyzes the 18
+`randomized_matrix` records (three blocks × three profile cells × matched
+active/off captures). It reuses each record's pinned header-only fit and
+header-derived tail normalization, then enumerates all 216 within-block
+permutations of the three profile labels while keeping every active/off pair
+together. The statistic is the mean active own-profile-minus-best-wrong
+correlation margin minus the corresponding matched-off mean. The method does
+not use expected payloads, CRC, decoded bits or source role to choose fits or
+labels.
+
+| Measure | Observed result |
+|---|---:|
+| Active minus matched-off mean profile margin | 0.5786094466270262 |
+| Active margins above zero | 8/9 |
+| Matched-off margins above zero | 3/9 |
+| Strictly lower allocations | 210/216 |
+| Tied at observed maximum | 6/216 |
+| Strictly greater allocations | 0/216 |
+| Ascending rank interval | 211–216/216 |
+
+This is **RETROSPECTIVE_EXPLORATORY**: the allocation statistic was selected
+after the repeated-shape result was known. Its exact rank is descriptive, not a
+p-value, confidence level, prospective randomization test or binary
+PASS/FAIL gate. The Python oracle independently reconstructs the 18 source
+identities, prior nine-fold replay, observed fold scores and all 216 allocation
+statistics; the largest Node/Python statistic difference is zero. Node's
+allocation self-test passes 9/9. The result is from the randomized-matrix
+stratum and does not alter the separate evening one-pole sensitivity FAIL
+(0/9 active exact-frame rescues, 0/9 matched-off CRC-valid accepts), nor the
+fixed/affine 0/9 recovery results. No physical operation occurred.

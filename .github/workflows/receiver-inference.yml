@@ -44,12 +44,27 @@ jobs:
       - name: Replay frozen randomized E4 repeated-shape comparison
         working-directory: lab
         run: node research/receiver-inference-002/e4_repeat_shape_replay.mjs dist/receiver-inference/e4-repeat-shape.json ../synthesis --verify research/receiver-inference-002/e4-repeat-shape-receipt.json
+      - name: Replay frozen retrospective E4 profile-label allocation audit
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_randomization_replay.mjs dist/receiver-inference/e4-profile-label-randomization.json ../synthesis --verify research/receiver-inference-002/e4-profile-label-randomization-receipt.json
+      - name: Replay frozen E4 scalar one-pole response model
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_state_response_replay.mjs dist/receiver-inference/e4-state-response.json ../synthesis --verify research/receiver-inference-002/e4-state-response-receipt.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Run focused E4 state-response oracle tests
+        working-directory: lab
+        run: python -m unittest tests.test_e4_state_response_replay -v
       - name: Independently verify repeated-shape receipt in Python
         working-directory: lab
         run: python tests/e4_repeat_shape_oracle.py ../synthesis . research/receiver-inference-002/e4-repeat-shape-receipt.json
+      - name: Independently verify retrospective profile-label audit in Python
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_randomization_oracle.py ../synthesis research/receiver-inference-002/e4-profile-label-randomization-receipt.json
+      - name: Independently verify state-response receipt in Python
+        working-directory: lab
+        run: python tests/e4_state_response_oracle.py ../synthesis . research/receiver-inference-002/e4-state-response-receipt.json
       - uses: actions/upload-artifact@v4
         with:
           name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
@@ -58,5 +73,7 @@ jobs:
             lab/research/receiver-inference-002/README.md
             lab/dist/receiver-inference/e4-affine.json
             lab/dist/receiver-inference/e4-repeat-shape.json
+            lab/dist/receiver-inference/e4-profile-label-randomization.json
+            lab/dist/receiver-inference/e4-state-response.json
             lab/dist/receiver-inference/receipt.json
           if-no-files-found: error
