@@ -185,8 +185,28 @@ def _make_fixture() -> dict[str, Any]:
             "raw_file": Path(raw_ref["path"]).name, "raw_sha256": raw_ref["sha256"],
             "sample_count": 1024, "iq_sample_stride": 4, "sample_decimation": 16,
             "estimator_window_k": 11, "e4_sample_rate_hz_derived": rate,
+            "paired_iq_file": f"row-{sequence:02d}.cf32",
         }
         metadata_ref = add(f"evidence/row-{sequence:02d}.e4.json", _json_bytes(metadata))
+        cf32_bytes = struct.pack("<f", float(sequence)) * (4096 * 2)
+        cf32_ref = add(f"evidence/row-{sequence:02d}.cf32", cf32_bytes)
+        identity_fields = (
+            "sequence", "capture_id", "block", "pair_index_in_block", "pair_id",
+            "profile", "role", "active_first", "expected_frame_hex",
+        )
+        cf32_metadata = {
+            "format": "complex-f32-le-interleaved-iq", "claim_class": "PHYSICAL",
+            "device_alias": "Board C", "sample_count": 4096, "iq_order": "I,Q",
+            "scale": "dimensionless linear; not calibrated RF amplitude",
+            "capture_mode": "physical-rx-finite-iq-estimator", "estimator_channel": 1,
+            "estimator_window_k": 11, "sample_decimation": 16,
+            "requested_pll_offset_units": 0, "receiver_prepare_pll_offset_units": 0,
+            "sample_rate_hz": rate * 4,
+            "e4_holdout": {field: planned[field] for field in identity_fields},
+        }
+        cf32_metadata_ref = add(
+            f"evidence/row-{sequence:02d}.cf32.json", _json_bytes(cf32_metadata),
+        )
 
         pre_info = _tx_off("0.1.16")
         post_info = _tx_off("0.1.16")
@@ -262,7 +282,12 @@ def _make_fixture() -> dict[str, Any]:
                 "raw_file": Path(raw_ref["path"]).name, "raw_sha256": raw_ref["sha256"],
                 "metadata_file": Path(metadata_ref["path"]).name, "metadata_sha256": metadata_ref["sha256"],
                 "sample_count": 1024, "sample_stride": 4, "sample_rate_hz_derived": rate,
+                "paired_iq_file": Path(cf32_ref["path"]).name,
             },
+            "complex_file": Path(cf32_ref["path"]).name,
+            "complex_sha256": cf32_ref["sha256"],
+            "complex_metadata_file": Path(cf32_metadata_ref["path"]).name,
+            "complex_metadata_sha256": cf32_metadata_ref["sha256"],
         }
         sidecar_ref = add(f"evidence/row-{sequence:02d}.capture.json", _json_bytes(sidecar))
         binding = {
@@ -273,7 +298,8 @@ def _make_fixture() -> dict[str, Any]:
             )},
             "receiver_alias": "Board C", "source_alias": "Board B", "idle_alias": "Board A",
             "started_utc": _time(start_s), "completed_utc": _time(end_s),
-            "raw": raw_ref, "sidecar": sidecar_ref, "metadata": metadata_ref, "source_state": source_ref,
+            "raw": raw_ref, "sidecar": sidecar_ref, "metadata": metadata_ref,
+            "cf32": cf32_ref, "cf32_metadata": cf32_metadata_ref, "source_state": source_ref,
         }
         binding_ref = add(f"evidence/row-{sequence:02d}.binding.json", _json_bytes(binding))
         manifest_rows.append({
@@ -281,6 +307,7 @@ def _make_fixture() -> dict[str, Any]:
                 "sequence", "capture_id", "block", "pair_index_in_block", "pair_id", "profile", "role", "active_first", "expected_frame_hex",
             )},
             "raw": raw_ref, "sidecar": sidecar_ref, "metadata": metadata_ref,
+            "cf32": cf32_ref, "cf32_metadata": cf32_metadata_ref,
             "source_state": source_ref, "binding": binding_ref,
             "idle_board_pre_info": _status(plan, start_s + 0.1),
             "idle_board_post_info": _status(plan, start_s + 0.3),
@@ -363,6 +390,35 @@ class BoardCV2ReplayOracleTests(unittest.TestCase):
         with self.assertRaisesRegex(oracle.E4BoardCV2ReplayOracleError, "SHA-256 mismatch"):
             oracle.replay_e4_board_c_v2(
                 data["plan_bytes"], data["capture_bytes"], data["session_bytes"], data["evidence"], data["templates_bytes"],
+            )
+
+    def test_cf32_nan_is_rejected_after_all_row_hash_links_are_updated(self) -> None:
+        data = _make_fixture()
+        row = data["manifest"]["records"][0]
+        evidence = data["evidence"]
+        cf32_ref = row["cf32"]
+        changed_cf32 = struct.pack("<f", float("nan")) + evidence[cf32_ref["path"]][4:]
+        cf32_ref["sha256"] = _sha(changed_cf32)
+        evidence[cf32_ref["path"]] = changed_cf32
+
+        sidecar_ref = row["sidecar"]
+        sidecar = json.loads(evidence[sidecar_ref["path"]])
+        sidecar["complex_sha256"] = cf32_ref["sha256"]
+        sidecar_bytes = _json_bytes(sidecar)
+        sidecar_ref["sha256"] = _sha(sidecar_bytes)
+        evidence[sidecar_ref["path"]] = sidecar_bytes
+
+        binding_ref = row["binding"]
+        binding = json.loads(evidence[binding_ref["path"]])
+        binding["cf32"] = cf32_ref
+        binding["sidecar"] = sidecar_ref
+        binding_bytes = _json_bytes(binding)
+        binding_ref["sha256"] = _sha(binding_bytes)
+        evidence[binding_ref["path"]] = binding_bytes
+        with self.assertRaisesRegex(oracle.E4BoardCV2ReplayOracleError, "non-finite float32"):
+            oracle.replay_e4_board_c_v2(
+                data["plan_bytes"], _json_bytes(data["manifest"]), data["session_bytes"],
+                evidence, data["templates_bytes"],
             )
 
     def test_wrong_geometry_is_rejected_before_session_claims(self) -> None:

@@ -889,7 +889,9 @@ def replay_e4_board_c_v2(
             _same(record.get(field), planned.get(field), f"row {index}.{field}")
         refs: dict[str, dict[str, str]] = {}
         payloads: dict[str, bytes] = {}
-        for kind in ("raw", "sidecar", "metadata", "source_state", "binding"):
+        for kind in (
+                "raw", "sidecar", "metadata", "cf32", "cf32_metadata",
+                "source_state", "binding"):
             refs[kind], payloads[kind] = _reference(record.get(kind), f"row {index}.{kind}", evidence_files, used_paths, used_hashes)
         if any(refs[kind]["sha256"] in old_hashes for kind in ("raw", "sidecar", "metadata")) \
                 or any(refs[kind]["path"] in old_paths for kind in ("raw", "sidecar", "metadata")):
@@ -901,8 +903,14 @@ def replay_e4_board_c_v2(
         raw = payloads["raw"]
         if len(raw) != 4096:
             _fail(f"row {index} raw capture is not exactly 1024 little-endian u32 values")
+        cf32 = payloads["cf32"]
+        if len(cf32) != 4096 * 2 * 4:
+            _fail(f"row {index} CF32 capture is not exactly 4096 complex float32 samples")
+        if any(not math.isfinite(value[0]) for value in struct.iter_unpack("<f", cf32)):
+            _fail(f"row {index} CF32 capture contains a non-finite float32 sample")
         sidecar = _json_object(payloads["sidecar"], f"row {index} sidecar")
         metadata = _json_object(payloads["metadata"], f"row {index} E4 metadata")
+        cf32_metadata = _json_object(payloads["cf32_metadata"], f"row {index} CF32 metadata")
         source = _json_object(payloads["source_state"], f"row {index} source-state")
         binding = _json_object(payloads["binding"], f"row {index} acquisition binding")
         control = _verify_source_state(source, planned, plan_hash)
@@ -937,12 +945,15 @@ def replay_e4_board_c_v2(
             _fail(f"row {index} E4 metadata link is missing")
         raw_name = PurePosixPath(refs["raw"]["path"]).name
         metadata_name = PurePosixPath(refs["metadata"]["path"]).name
-        if PurePosixPath(refs["raw"]["path"]).parent != PurePosixPath(refs["metadata"]["path"]).parent \
-                or PurePosixPath(refs["raw"]["path"]).parent != PurePosixPath(refs["sidecar"]["path"]).parent:
-            _fail(f"row {index} raw, sidecar and metadata paths are not siblings")
+        cf32_name = PurePosixPath(refs["cf32"]["path"]).name
+        cf32_metadata_name = PurePosixPath(refs["cf32_metadata"]["path"]).name
+        if any(PurePosixPath(refs["raw"]["path"]).parent != PurePosixPath(refs[kind]["path"]).parent
+               for kind in ("metadata", "sidecar", "cf32", "cf32_metadata")):
+            _fail(f"row {index} E4, CF32, sidecar and metadata paths are not siblings")
         expected_e4 = {
             "raw_file": raw_name, "raw_sha256": refs["raw"]["sha256"], "metadata_file": metadata_name,
             "metadata_sha256": refs["metadata"]["sha256"], "sample_count": 1024, "sample_stride": 4,
+            "paired_iq_file": cf32_name,
         }
         for field, wanted in expected_e4.items():
             _same(e4.get(field), wanted, f"row {index}.e4_series.{field}")
@@ -953,12 +964,33 @@ def replay_e4_board_c_v2(
             "format": "SDR8266-E4U32-v1", "endianness": "little", "register": "0x600005E4",
             "raw_file": raw_name, "raw_sha256": refs["raw"]["sha256"], "sample_count": 1024,
             "iq_sample_stride": 4, "sample_decimation": 16, "estimator_window_k": 11,
+            "paired_iq_file": cf32_name,
         }
         for field, wanted in expected_meta.items():
             _same(metadata.get(field), wanted, f"row {index}.metadata.{field}")
         meta_rate = metadata.get("e4_sample_rate_hz_derived")
         if not _is_number(meta_rate) or abs(float(meta_rate) - float(rate)) > 1e-9:
             _fail(f"row {index} E4 metadata and sidecar sample rates differ")
+        expected_cf32 = {
+            "format": "complex-f32-le-interleaved-iq", "claim_class": "PHYSICAL",
+            "device_alias": "Board C", "sample_count": 4096, "iq_order": "I,Q",
+            "scale": "dimensionless linear; not calibrated RF amplitude",
+            "capture_mode": "physical-rx-finite-iq-estimator", "estimator_channel": 1,
+            "estimator_window_k": 11, "sample_decimation": 16,
+            "requested_pll_offset_units": 0, "receiver_prepare_pll_offset_units": 0,
+            "e4_holdout": {field: planned[field] for field in identity_fields},
+        }
+        for field, wanted in expected_cf32.items():
+            _same(cf32_metadata.get(field), wanted, f"row {index}.cf32_metadata.{field}")
+        cf32_rate = cf32_metadata.get("sample_rate_hz")
+        if not _is_number(cf32_rate) or abs(float(cf32_rate) / 4.0 - float(rate)) > max(1e-9, abs(float(rate)) * 1e-9):
+            _fail(f"row {index} CF32 cadence does not match the fixed E4 stride")
+        for field, wanted in {
+            "complex_file": cf32_name, "complex_sha256": refs["cf32"]["sha256"],
+            "complex_metadata_file": cf32_metadata_name,
+            "complex_metadata_sha256": refs["cf32_metadata"]["sha256"],
+        }.items():
+            _same(sidecar.get(field), wanted, f"row {index}.sidecar.{field}")
         holdout = sidecar.get("e4_holdout")
         for field in identity_fields:
             _same(holdout.get(field) if isinstance(holdout, dict) else None, planned.get(field), f"row {index}.e4_holdout.{field}")
@@ -974,7 +1006,7 @@ def replay_e4_board_c_v2(
             _same(binding.get(field), wanted, f"row {index}.binding.{field}")
         for field in identity_fields:
             _same(binding.get(field), planned.get(field), f"row {index}.binding.{field}")
-        for field in ("raw", "sidecar", "metadata", "source_state"):
+        for field in ("raw", "sidecar", "metadata", "cf32", "cf32_metadata", "source_state"):
             _same(binding.get(field), refs[field], f"row {index}.binding.{field}")
         started = _utc(binding.get("started_utc"), f"row {index}.binding.started_utc")
         completed = _utc(binding.get("completed_utc"), f"row {index}.binding.completed_utc")

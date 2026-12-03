@@ -11,6 +11,13 @@ research/receiver-inference-002/e4_iq_innovation_specificity.mjs text eol=lf
 research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py text eol=lf
 research/receiver-inference-002/device-state-refresh-20261203T1115Z.json text eol=lf
 tests/test_e4_iq_energy_fixed_lag_diagnostic.py text eol=lf
+# Freeze exact assay source, method, test and result bytes for the E4 order-specificity receipt.
+research/receiver-inference-002/E4-ORDER-SPECIFICITY-METHOD.md text eol=lf
+research/receiver-inference-002/e4_order_specificity.mjs text eol=lf
+research/receiver-inference-002/e4_order_specificity_oracle.py text eol=lf
+research/receiver-inference-002/e4_order_specificity_freeze.json -text whitespace=cr-at-eol
+research/receiver-inference-002/e4_order_specificity_result.json -text
+tests/test_e4_order_specificity.py text eol=lf
 # Freeze exact bytes for the retrospective holdout history-model analysis.
 research/receiver-inference-002/E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md text eol=lf
 research/receiver-inference-002/e4-holdout-symbol-history-freeze.json text eol=lf

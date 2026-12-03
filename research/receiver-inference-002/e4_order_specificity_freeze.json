@@ -1,0 +1,127 @@
+{
+  "schema": "sdr8266-e4-order-specificity-freeze-v1",
+  "status": "FROZEN_BEFORE_SCORING",
+  "freeze_date": "2026-12-03",
+  "claim_class": "RETROSPECTIVE_DESCRIPTIVE_ONLY",
+  "analysis_performed_at_freeze": false,
+  "physical_operations": "NONE",
+  "hardware_accessed": false,
+  "serial_accessed": false,
+  "radio_emission": false,
+  "seed_drawn": false,
+  "question": "Does the true scheduled 24-bit tail order predict paired E4 or IQ_EST magnitude beyond scalar level and count-preserving cyclic rotations, and does that differ between previously recovered and failed active rows?",
+  "dataset": {
+    "group": "e4_holdout_20261203T0732Z",
+    "records": 36,
+    "active": 18,
+    "matched_off": 18,
+    "pairs": 18,
+    "blocks": 6,
+    "profiles": 3,
+    "receiver": "Board A / left",
+    "source": "Board B / middle",
+    "plan_path": "research/receiver-inference-002/e4-prospective-holdout-plan.json",
+    "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+    "manifest_path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json",
+    "manifest_sha256": "e45d227f3123916faf10b226dce028572fe9acd8696717a6edebcbc3c56660b5",
+    "adapted_manifest_path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json",
+    "adapted_manifest_sha256": "ae70da3ee04090bfc233ecaf38fbd0da6efe91071392ea9e1ddb3cb333325ebf",
+    "templates_path": "research/receiver-inference-002/e4-prospective-templates.json",
+    "templates_sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778",
+    "baseline_replay_path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json",
+    "baseline_replay_sha256": "55574f545a192bebc4a28ee5918326f16a6e7113fcfc454e9cd67f849c34643e",
+    "one_symbol_freeze_path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze.json",
+    "one_symbol_freeze_sha256": "fb5320dbfd3bcb18a3ccefe029468e115d111528f92ef052ee891655fd4c634a",
+    "one_symbol_result_path": "research/receiver-inference-002/e4-holdout-symbol-history-result.json",
+    "one_symbol_result_sha256": "db01833795fb828c1538e93b131fd128a54effc70407cc175052e493c3c91d48",
+    "fixture_geometry_cm": {
+      "antenna_center_spacing": 31,
+      "pcb_edge_gap": 29
+    }
+  },
+  "profile_frames": {
+    "0": "55d301a5f5",
+    "1": "55d3023c0c",
+    "2": "55d3039646"
+  },
+  "fixed_method": {
+    "alignment_source": "header_fit fields copied unchanged from the hash-pinned e4-holdout-symbol-history-result.json; do not rerun the preamble search",
+    "symbol_aperture": "exact piecewise-constant integral with linear edge interpolation; central 60 percent of each of the 40 symbols",
+    "header_training_indices": "k=1..14 inclusive; static OLS y[k]=a+g*b[k], independently fit per observable and row",
+    "tail_evaluation_indices": "k=16..39 inclusive; 24 symbols",
+    "bit_order": "MSB first within the pinned five-byte frame",
+    "e4_input": "1,024 little-endian unsigned 32-bit E4 words; each is the integer mean of 16 reads from 0x600005E4; pairing stride 4 to CF32",
+    "cf32_input": "1,024 values log1p(re[4n]^2+im[4n]^2), n=0..1023, from the paired 4,096-sample CF32 stream",
+    "pairing": "fixed metadata relation E4[n] to CF32[4n]; no CF32 timing search",
+    "rotation_definition": "candidate_r[i]=tail_bits[(i+r) mod 24], r=0..23; rotation 0 is the scheduled order",
+    "fixed_prediction": "a+g*candidate_r[i]; keep header-trained a and g fixed across all rotations",
+    "structure_score": "(median(SSE_1..SSE_23)-SSE_0)/(24*g^2); positive means actual order beats a typical equal-count cyclic rotation",
+    "exact_order_score": "(min(SSE_1..SSE_23)-SSE_0)/(24*g^2); positive means actual order beats every nonzero rotation",
+    "rank_tie_tolerance": "1e-12 * max(1, max(abs(SSE_0..SSE_23)))",
+    "source_off_handling": "assign matched active profile only as placebo; no source-off row is said to have an expected transmitted frame",
+    "summaries": "all rows and 18 paired active-minus-off differences, separately for E4 and CF32; active rows stratified by fixed prior exact-frame-plus-CRC outcome; no p-values, confidence intervals or gates",
+    "synthetic_shuffle": "fixed permutation [7,2,19,0,14,4,22,11,1,17,9,23,5,18,13,3,21,10,6,16,8,20,12,15]; no external or campaign seed"
+  },
+  "input_artifacts": [
+    {
+      "path": "research/receiver-inference-002/e4-prospective-holdout-plan.json",
+      "sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json",
+      "sha256": "e45d227f3123916faf10b226dce028572fe9acd8696717a6edebcbc3c56660b5"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json",
+      "sha256": "ae70da3ee04090bfc233ecaf38fbd0da6efe91071392ea9e1ddb3cb333325ebf"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-prospective-templates.json",
+      "sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-invocation.json",
+      "sha256": "28a136459cde1c94c8f2f1f486a483e90caf7e15570d13d9b6ce308633808333"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json",
+      "sha256": "55574f545a192bebc4a28ee5918326f16a6e7113fcfc454e9cd67f849c34643e"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze.json",
+      "sha256": "fb5320dbfd3bcb18a3ccefe029468e115d111528f92ef052ee891655fd4c634a"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-holdout-symbol-history-result.json",
+      "sha256": "db01833795fb828c1538e93b131fd128a54effc70407cc175052e493c3c91d48"
+    }
+  ],
+  "analysis_sources": [
+    {
+      "path": "research/receiver-inference-002/E4-ORDER-SPECIFICITY-METHOD.md",
+      "sha256": "7601205a51c4eaba156de059a5e8228343f83f61787bd4ac78cd75acbc6d826a"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_order_specificity.mjs",
+      "sha256": "5612049a50973ca0514c9bcc97d7957aede66934296f6fdfe1933771e7777eb7"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_order_specificity_oracle.py",
+      "sha256": "e520d63008f8aaf1993c9eb9d9117989d8906a33ad2f4f03e539fb315adb2201"
+    },
+    {
+      "path": "tests/test_e4_order_specificity.py",
+      "sha256": "37b35318b70385d519f7504045aec7a58d662e75fe9b3b7d818dbd2a1570a3e2"
+    }
+  ],
+  "interpretation_limits": [
+    "A positive sample-domain order score does not establish calibrated RF power, sample rate, coherent interval, an unknown-payload link, or the physical cause of the response.",
+    "A zero or negative score is inconclusive because a fixed header alignment can miss residual drift, acquisition state, or aperture changes.",
+    "E4 and CF32 are paired outputs from the same receiver acquisition, not independent receiver measurements; CF32 magnitude omits phase.",
+    "Matched source-off profiles are placebo labels, and the 23 cyclic rotations are dependent within-record controls rather than randomization assignments.",
+    "Slow environmental or estimator-state variation can correlate with code order; the positive/negative synthetic controls validate arithmetic only.",
+    "The data are from one receiver, one source, one session and a three-frame fixed codebook; do not generalize to unknown payloads or other sessions.",
+    "No inferential p-value or confidence interval is computed; the historical plan seed provenance limitation remains.",
+    "Absolute RF frequency, RF amplitude and internal sample-clock scale remain uncalibrated."
+  ]
+}

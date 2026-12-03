@@ -1,5 +1,22 @@
 # SDR8266 implementation roadmap
 
+## Active continuation scope — 2026-12-03
+
+The current campaign operates only the three positively identified ESP8266
+boards. The ESP32-S3 specimens and their dated work below remain historical,
+read-only context; do not open, reset, flash, or operate any S3 endpoint. The
+Pico W / ESP8285 hybrid is optional and is not part of the current batch; its
+separate narrow authorization remains in `AGENTS.md`.
+
+The owner's current left-to-right locators are A/COM21, B/COM12, and C/COM24.
+These names are transient: the latest selected-endpoint preflight
+re-enumerated all three CH340s and verified A as rawburst 0.1.3 / 80 MHz /
+115200, B as TX fixed 0.1.18 / 80 MHz / 115200, and C as rawburst 0.1.5 /
+160 MHz / 460800. Each reported ESP8266EX / 4 MiB and radio off. The physical
+layout remains **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**, with
+all antenna traces aligned. The detailed receipt and continuation are linked
+from `research/receiver-inference-002/CONTINUATION.md`.
+
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
 | Stage | Issue | Mandatory outcome | Dependency / gate |
@@ -646,6 +663,40 @@ v2 physical prepare/restore/capture/receipt path. Keep the v1 A-receiver /
 C-idle controller unchanged, and do not draw a seed or execute the draft
 before exact-head qualification.
 
+## RECEIVER-INFERENCE-002 order-specificity and v2 evidence gate — 2026-12-03
+
+The frozen retrospective E4/CF32 bit-order assay found positive exact-order
+advantage in 13/18 active E4 records (median `+0.169`), versus median `-0.359`
+for matched-off placebo rows. The paired active-minus-off median was `+0.501`
+and positive in 16/18 pairs. All 9 active records previously decoded exactly
+scored positive; among 9 exact-decode failures, 4 scored positive and the
+median was `-0.089`. CF32 magnitude did not reproduce the pattern. These are
+descriptive sample-domain scores from one receiver/session, not p-values,
+calibrated RF, E4 semantics, or a generic payload decoder. The pinned method,
+Node replay, independent Python oracle, freeze, result and four focused tests
+are in the continuation entry below; independent implementations matched
+9,577 numeric fields.
+
+The offline Board C v2 capture path now binds E4 and CF32 artifacts, metadata,
+schedule rows and receiver/source state, with finite-float and four-to-one
+cadence checks in both finalizer and independent oracle. Failed capture rows
+retain source-state evidence but do not count complete. The review inventory
+now includes capture/state/replay code, runtime dependencies, focused tests,
+five exact app images and build receipts. Hosted CI runs the newly added suites
+and the order-specificity replay.
+
+**Physical execution remains HOLD.** An independent audit found there is no
+production session builder/finalizer seam that replays and binds the seed,
+prepare terminal/journal, capture manifest, restore terminal/journal, ports,
+and preflight/runtime/postrun receipts together. No production seed draw or
+physical operation occurred in this offline batch. The next software change
+must close this end-to-end chain before the Board C/right-side replication.
+For the follow-on experiment, consider using the middle source and balancing
+left/right receivers in one session so both observe the same bounded
+transmissions; keep integrity, source association and interpretation as
+separate gates. The user-confirmed fixture geometry remains 31 cm antenna
+centre-to-centre and 29 cm PCB gap, with aligned traces and boards facing down.
+
 ## RECEIVER-INFERENCE-002 E4 one-symbol-history comparison — 2026-12-03
 
 The frozen [method](../research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md)
@@ -663,3 +714,58 @@ calibration. See the [receipt](../research/receiver-inference-002/e4-symbol-hist
 and detailed [interpretation](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).
 That unchanged out-of-cohort replay on the separate 36-capture holdout is now
 complete. See the new [Board A holdout result](../research/receiver-inference-002/RESULTS.md#e4-board-a-holdout-one-symbol-history-replay--2026-12-03): active predecessor gain is small, active successor mean is negative, and paired contrasts are driven mostly by poor source-off predictions. This is **INCONCLUSIVE** for active-specific history and does not identify an estimator/RF mechanism. Node and independent NumPy replay agree over 2,218 numeric fields; no physical operation occurred. The next batch is software-only qualification of the drafted Board-C/right transaction, restoration and receipt path using synthetic devices/evidence and the independent replay oracle. Resolve the pinned TX 0.1.16 versus current TX 0.1.18 image identity before any future physical plan is executable.
+
+## RECEIVER-INFERENCE-002 completed-session receipt gate — local qualification — 2026-12-03
+
+The Board C v2 finalizer now fails closed if only a schema-shaped session with
+self-asserted restoration flags is supplied. A passing result requires raw
+seed receipt, explicit ports, actual prepare and restore terminal/journal
+bytes, and raw preflight/runtime/postrun state receipts. The finalizer replays
+the receipt chain in a fresh temporary root, binds the prepare identity to the
+capture manifest, binds restore/state identities into the session, and checks
+prepare < runtime < capture < restore < postrun ordering. The new bundle
+validator is included in the freeze/live reviewed-source inventory. The
+independent replay still cannot authenticate serialized physical actions or
+the operating system's CSPRNG origin.
+
+Synthetic coverage rejects a missing bundle, missing/tampered restore
+evidence, a restore journal linked to another prepare, capture hash mismatch,
+postrun identity/hash/time mismatch, and a complete bundle without source
+authenticity claims. Local checks pass: **844 tests with 3 expected
+platform-dependent skips**, plus Python compilation and `git diff --check`.
+The E4/CF32 order-specificity receipt replays all 36 rows/18 pairs; the
+independent Python implementation agrees across 9,577 numeric fields (maximum
+relative difference `4.86e-13`). A clean Windows-style checkout with
+`core.autocrlf=true` preserves pinned hashes and passes both replays and the
+four focused assay tests. Exact-head Windows/Linux hosted qualification is
+pending.
+
+No production seed, serial access, flash, capture or transmission occurred in
+this offline batch. The user-confirmed fixture remains **31 cm antenna-centre
+spacing / 29 cm PCB edge gap**, aligned antenna traces, boards facing down;
+the nearby parallel high-current cable remains an unmeasured covariate. Keep
+PR #22 Draft/HOLD until exact-head hosted checks pass. A later physical batch
+must use a fresh review/seed receipt and the pinned TX 0.1.16 session image,
+restoring Board B's original TX 0.1.18 image. Do not repeat the prior RAWBURST
+q=0.16 classification sweep.
+
+## RECEIVER-INFERENCE-002 Board B pre-write safety gate — 2026-12-03
+
+The live prepare, restore and rollback paths now re-identify Board B's exact TX
+profile and verify its off predicates immediately before an application-image
+write. An active source receives only the bounded ESTOP recovery and a fresh
+off readback. The durable pre-write proof is adjacent to the write intent, and
+physical receipt replay rejects missing or reordered proof. Synthetic tests
+cover re-armed Board B and ESTOP success/failure. The focused safety/finalizer
+set passes 84 tests; the complete local suite passes **854 tests with 3
+expected platform-dependent skips**. No hardware or seed was used. Exact-head
+hosted CI remains the next gate; PR #22 stays Draft/HOLD.
+
+R&D source inspection found E4 and CF32 are generated from the same IQ_EST
+decimation loop. The best next experiment is therefore the already-frozen
+Board C/right, Board B-source replication of the narrow E4 profile-shape
+result, interpreted as a combined board-and-station test. The recorded setup
+remains **31 cm antenna-centre spacing / 29 cm PCB edge gap**, aligned antenna
+traces, all boards facing down. Keep the steel rail and nearby current-carrying
+cable as unmeasured environmental covariates. Physical execution requires
+exact-head CI, a fresh reviewed-source receipt and a fresh seed receipt.

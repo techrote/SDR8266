@@ -23,7 +23,9 @@ PORTS = {"Board A": "COM21", "Board B": "COM12", "Board C": "COM24"}
 
 def rawburst_info(version: str, cpu_mhz: int, baud: int | None = None) -> dict[str, Any]:
     info: dict[str, Any] = {
-        "type": "info", "chip": "ESP8266EX", "firmware": "sdr8266-rawburst",
+        # rawburst uses an `INFO ` line prefix; its JSON payload has no `type`
+        # field. This matches the actual firmware wire response.
+        "chip": "ESP8266EX", "firmware": "sdr8266-rawburst",
         "version": version, "protocol": 1, "cpu_mhz": cpu_mhz,
         "flash_bytes": 4 * 1024 * 1024, "radio": "off", "map_safe": True,
         "encoding": "CAP20-LSB20-S10", "rx_pll_offset_units": 0,
@@ -231,6 +233,7 @@ class BoardCV2IdentityPreflightTests(unittest.TestCase):
         self.assertFalse(receipt["enumeration"]["application_read_full_hardware_id_fields"])
         self.assertFalse(receipt["enumeration"]["unique_values_persisted"])
         self.assertEqual(receipt["devices_by_board"]["Board C"]["host_baud"], 460800)
+        self.assertNotIn("type", receipt["devices_by_board"]["Board A"]["firmware_status"])
         self.assertNotIn("state", receipt["devices_by_board"]["Board B"]["firmware_status"])
         self.assertEqual(receipt["devices_by_board"]["Board C"]["firmware_status"]["version"], "0.1.5")
         self.assertNotIn("chip_id", json.dumps(receipt))
@@ -292,6 +295,13 @@ class BoardCV2IdentityPreflightTests(unittest.TestCase):
         self.assertEqual(receipt["failure"]["code"], "firmware_profile_mismatch")
         self.assertEqual(receipt["devices_by_board"]["Board A"]["status_result"], "FAIL")
         self.assertNotIn("private-chip-id", json.dumps(receipt))
+        self.assertFalse(receipt["devices_by_board"]["Board B"]["serial_opened"])
+
+    def test_rawburst_info_rejects_an_explicit_non_info_type(self) -> None:
+        self.infos["COM21"]["type"] = "error"
+        receipt = self.run_preflight()
+        self.assertEqual(receipt["result"], "FAIL")
+        self.assertEqual(receipt["failure"]["code"], "unexpected_info_message_type")
         self.assertFalse(receipt["devices_by_board"]["Board B"]["serial_opened"])
 
     def test_radio_not_off_is_recorded_and_later_aliases_remain_unattempted(self) -> None:

@@ -1,18 +1,19 @@
 # E4 Board-C/right-side replication — DRAFT method
 
-**Status: DRAFT, NOT EXECUTABLE.** This method and its companion plan define a
-candidate replication only. Do not use them to open serial ports, flash, reset,
-capture, or transmit. An offline plan validator, no-serial CLI previews, and
-independent plan oracle check the draft's role map, firmware profiles, baud
-transitions, fixed settings, geometry, schedule balance, output paths, and
-frozen plan identity. The offline provision/restore module classifies pinned
-image and caller-supplied profile evidence, but has no serial or flash path. A
-physical v2 provisioner, capture controller, finalizer, Node replay, and
-independent physical-receipt replay have not been implemented or qualified.
-Freeze a new method and plan only after the complete toolchain passes hosted
-qualification. The companion
-[draft plan](e4-board-c-replication-draft-plan.json) is explicitly marked
-DRAFT_NOT_EXECUTABLE.
+**Status: DRAFT, NOT EXECUTABLE; physical execution NOT-RUN.** The offline
+seed/freeze path, plan-bound prepare/restore adapter, durable journals, capture
+controller, CF32-aware finalizer, independent sample replay, and end-to-end
+session binding are implemented and pass local synthetic qualification. The
+finalizer now requires the raw seed, explicit ports, prepare/restore terminal
+and journal bytes, and all three raw device-state receipts; it replays and
+cross-binds them to the capture before returning `replay_ready`. Its PASS is
+still a structural receipt check: it cannot authenticate physical actions or
+prove OS CSPRNG origin. No production seed, physical prepare/capture/restore,
+or TX has been run for this Board C v2 plan. Exact-head Windows/Linux hosted
+qualification is still pending, and the companion
+[draft plan](e4-board-c-replication-draft-plan.json) remains explicitly
+`DRAFT_NOT_EXECUTABLE`. Do not use it for hardware work until a new reviewed
+source receipt and executable plan are generated after hosted qualification.
 
 ## Question and scope
 
@@ -52,6 +53,14 @@ coupling.
 | Board A | left | idle, radio off | rawburst 0.1.3, 80 MHz, 115200 baud | same original app; no write |
 | Board B | middle | source | fixed TX 0.1.18, 80 MHz, 115200 baud | fixed TX 0.1.16, 80 MHz, 115200 baud |
 | Board C | right | receiver | rawburst 0.1.5, 160 MHz, 460800 baud | RX IQ_EST 0.1.10, 80 MHz, 115200 baud |
+
+The TX split is intentional and exact: Board B's original/restoration image is
+TX 0.1.18 (`b09cf8…f93a2c`); the session image is TX 0.1.16
+(`5ec14e…c69b34`) to match the preceding Board A session. Source review found
+that 0.1.18 preserves the fixed ASK profile table but adds other TX paths and
+loop work. The images and timing context are not equivalent. Keep the pinned
+0.1.16 session image and 0.1.18 restoration image unless a separately
+reviewed, hash-bound plan explicitly changes the source profile.
 
 The draft plan binds the observed original-app and session-app SHA-256
 identities. A role-aware implementation must verify each board's live INFO,
@@ -114,6 +123,15 @@ application-image SHA so a port alias alone cannot authorize a write.
   sidecar, metadata, and source-state receipt.
 
 ## Stop and restoration gates
+
+The v2 adapter performs a fresh Board B INFO/profile/off check immediately
+before each Board B application-image write in prepare, restore and rollback.
+If the exact admitted TX source is active, it sends only bounded ESTOP and
+requires a new verified off readback before proceeding. The durable pre-write
+proof must directly precede the write intent, and independent receipt replay
+enforces that order. This closes the preflight-to-write gap in the software
+sequence; it does not make the final INFO check and flash write atomic against
+an independent operator.
 
 Stop the entire run on a board/profile/baud/image mismatch, duplicated or
 ambiguous role-to-port map, failed source stop or off check, missing source
@@ -233,6 +251,21 @@ profile-specific threshold, removal of rows, a changed primary gate, or pooling
 the sessions.
 
 ## Required v2 implementation before a physical run
+
+**Status update — 2026-12-03:** the offline v2 path now includes role-pinned
+identity/state receipts, OS-CSPRNG seed freeze, journaled prepare/restore,
+one-pass finite capture, physical receipt replay, finalization and an
+independent replay oracle. Its reviewed source inventory covers capture/state
+code, runtime dependencies, focused tests, exact board firmware images and
+build receipts. No seed was drawn and no physical operation was run.
+
+The original checklist below is superseded on those implementation items. One
+production gate remains: no session builder yet binds the capture manifest and
+state receipts to the seed-bound prepare terminal and the post-capture restore
+terminal/journal replay. The current finalizer accepts a schema-shaped session
+document without that end-to-end linkage. Keep this plan Draft/HOLD and do not
+run physical capture until the session-builder/finalizer seam consumes and
+cross-checks those receipts and journals.
 
 The existing v1 controller and readers hardcode A as receiver and C as idle.
 Keep the frozen v1 method, plan, source, receipts, and reports unchanged.

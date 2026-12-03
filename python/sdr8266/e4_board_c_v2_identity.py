@@ -292,7 +292,14 @@ def _public_info(info: Mapping[str, Any]) -> dict[str, Any]:
 
 def _validate_status(board: str, info: dict[str, Any]) -> None:
     expected = EXPECTED_PROFILE[board]
-    if info.get("type") not in {"hello", "info"}:
+    # The rawburst wire protocol prefixes its JSON with ``INFO `` but its
+    # payload has no ``type`` field. TX firmware returns bare JSON and does
+    # carry ``type: info``. Validate the transport-specific contract instead
+    # of requiring one schema field from both protocols.
+    if expected["transport"] == "rawburst":
+        if "type" in info and info["type"] != "info":
+            raise _StageFailure(board, "identity", "unexpected_info_message_type")
+    elif info.get("type") not in {"hello", "info"}:
         raise _StageFailure(board, "identity", "unexpected_info_message_type")
     if info.get("chip") != "ESP8266EX":
         raise _StageFailure(board, "identity", "wrong_chip_family")

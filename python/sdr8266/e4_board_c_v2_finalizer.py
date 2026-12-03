@@ -21,21 +21,24 @@ Contract v1 (separate from the legacy Board A receiver finalizer):
 * The incomplete capture schema is
   ``sdr8266-e4-board-c-v2-capture-incomplete-v1``. It has a 36-element
   ``records`` list in exact plan order. Each record repeats its schedule row
-  fields and contains unique ``raw``, ``sidecar``, ``metadata``,
-  ``source_state``, and ``binding`` references of shape ``{path, sha256}``,
+  fields and contains unique ``raw``, ``sidecar``, ``metadata``, ``cf32``,
+  ``cf32_metadata``, ``source_state``, and ``binding`` references of shape
+  ``{path, sha256}``,
   plus Board A ``idle_board_pre_info`` and ``idle_board_post_info`` statuses.
   These status objects carry the host-selected ``query_baud`` separately:
   legacy rawburst 0.1.3 may omit serial baud from INFO. If INFO does report
   ``serial_baud`` or ``serial_format``, the finalizer cross-checks them.
   Paths are relative POSIX paths. The evidence mapping must contain exactly
   those files; hashes are lower-case SHA-256 over the exact supplied bytes.
-* Raw E4 bytes are exactly 1024 little-endian uint32 values (4096 bytes).
-  The sidecar and metadata bind those bytes and each other, and declare the
-  frozen Board C receiver settings: IQ_EST 0.1.10, channel 1, 4096 requested
-  and received IQ samples, decimation 16, estimator window 11, fixed
-  ``sp8esa-rf0-vga0`` readback 0/0, PLL offset 0, and 1024 E4 values at IQ
-  stride 4. These are file-identity and settings checks; they do not interpret
-  E4 as calibrated RF power or prove an absolute RF sample clock.
+* Raw E4 bytes are exactly 1024 little-endian uint32 values (4096 bytes), and
+  paired CF32 bytes are exactly 4096 complex little-endian float32 samples.
+  CF32 values must be finite. The sidecar and metadata bind both files and
+  their schedule row, and declare the frozen Board C receiver settings:
+  IQ_EST 0.1.10, channel 1, 4096 requested and received IQ samples, decimation
+  16, estimator window 11, fixed ``sp8esa-rf0-vga0`` readback 0/0, PLL offset
+  0, and 1024 E4 values at IQ stride 4. These are file-identity and settings
+  checks; they do not interpret E4 or CF32 as calibrated RF amplitude or prove
+  an absolute RF sample clock.
 * Each source-state file is a plan-bound Board B 0.1.16 readback. An active row
   must show exactly one START, one completed expected frame, the natural
   frame-complete stop within the 1400 ms gate plus 250 ms UART and 100 ms
@@ -71,6 +74,7 @@ import hashlib
 import json
 import math
 import re
+import struct
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 from typing import Any, Mapping
@@ -621,10 +625,14 @@ def _validate_source_state(
 def _validate_sidecar_and_metadata(
     sidecar: dict[str, Any],
     metadata: dict[str, Any],
+    cf32_metadata: dict[str, Any],
+    cf32_bytes: bytes,
     planned: Mapping[str, Any],
     raw_ref: Mapping[str, str],
     sidecar_ref: Mapping[str, str],
     metadata_ref: Mapping[str, str],
+    cf32_ref: Mapping[str, str],
+    cf32_metadata_ref: Mapping[str, str],
     source_control: dict[str, Any] | None,
     label: str,
 ) -> None:
@@ -664,12 +672,16 @@ def _validate_sidecar_and_metadata(
     raw_path = PurePosixPath(raw_ref["path"])
     sidecar_path = PurePosixPath(sidecar_ref["path"])
     meta_path = PurePosixPath(metadata_ref["path"])
-    if raw_path.parent != meta_path.parent or raw_path.parent != sidecar_path.parent:
-        raise E4BoardCV2FinalizerError(f"{label} raw, sidecar and metadata files are not siblings")
+    cf32_path = PurePosixPath(cf32_ref["path"])
+    cf32_meta_path = PurePosixPath(cf32_metadata_ref["path"])
+    if any(path.parent != raw_path.parent for path in (
+            meta_path, sidecar_path, cf32_path, cf32_meta_path)):
+        raise E4BoardCV2FinalizerError(f"{label} E4, CF32, sidecar and metadata files are not siblings")
     if (e4.get("raw_file") != raw_path.name
             or e4.get("raw_sha256") != raw_ref["sha256"]
             or e4.get("metadata_file") != meta_path.name
             or e4.get("metadata_sha256") != metadata_ref["sha256"]
+            or e4.get("paired_iq_file") != cf32_path.name
             or type(e4.get("sample_count")) is not int
             or e4.get("sample_count") != EXPECTED_E4["sample_count"]
             or type(e4.get("sample_stride")) is not int
@@ -687,6 +699,7 @@ def _validate_sidecar_and_metadata(
         "iq_sample_stride": 4,
         "sample_decimation": 16,
         "estimator_window_k": 11,
+        "paired_iq_file": cf32_path.name,
     }
     if any(type(metadata.get(field)) is not type(expected)
            or metadata.get(field) != expected for field, expected in fixed_metadata.items()
@@ -697,6 +710,55 @@ def _validate_sidecar_and_metadata(
             or abs(float(metadata["e4_sample_rate_hz_derived"])
                    - float(e4["sample_rate_hz_derived"])) > 1e-9):
         raise E4BoardCV2FinalizerError(f"{label} metadata does not match raw E4 and fixed acquisition settings")
+
+    cf32_sidecar_fields = {
+        "complex_file": cf32_path.name,
+        "complex_sha256": cf32_ref["sha256"],
+        "complex_metadata_file": cf32_meta_path.name,
+        "complex_metadata_sha256": cf32_metadata_ref["sha256"],
+    }
+    if any(type(sidecar.get(field)) is not type(expected)
+           or sidecar.get(field) != expected for field, expected in cf32_sidecar_fields.items()):
+        raise E4BoardCV2FinalizerError(f"{label} sidecar does not bind the paired CF32 artifacts")
+
+    cf32_fixed_metadata = {
+        "format": "complex-f32-le-interleaved-iq",
+        "claim_class": "PHYSICAL",
+        "device_alias": "Board C",
+        "sample_count": 4096,
+        "iq_order": "I,Q",
+        "scale": "dimensionless linear; not calibrated RF amplitude",
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "estimator_channel": 1,
+        "estimator_window_k": 11,
+        "sample_decimation": 16,
+        "requested_pll_offset_units": 0,
+        "receiver_prepare_pll_offset_units": 0,
+    }
+    if any(type(cf32_metadata.get(field)) is not type(expected)
+           or cf32_metadata.get(field) != expected
+           for field, expected in cf32_fixed_metadata.items()):
+        raise E4BoardCV2FinalizerError(f"{label} CF32 metadata differs from the fixed IQ_EST capture contract")
+    expected_holdout = {
+        field: planned[field] for field in (
+            "sequence", "capture_id", "block", "pair_index_in_block", "pair_id",
+            "profile", "role", "active_first", "expected_frame_hex",
+        )
+    }
+    if cf32_metadata.get("e4_holdout") != expected_holdout:
+        raise E4BoardCV2FinalizerError(f"{label} CF32 metadata does not bind its schedule row")
+    if len(cf32_bytes) != 4096 * 2 * 4:
+        raise E4BoardCV2FinalizerError(f"{label} CF32 raw file must contain exactly 4096 complex float32 samples")
+    for (value,) in struct.iter_unpack("<f", cf32_bytes):
+        if not math.isfinite(value):
+            raise E4BoardCV2FinalizerError(f"{label} CF32 raw file contains a non-finite float32 sample")
+    cf32_rate = cf32_metadata.get("sample_rate_hz")
+    e4_rate = e4.get("sample_rate_hz_derived")
+    if (not _is_number(cf32_rate) or float(cf32_rate) <= 0
+            or not _is_number(e4_rate) or float(e4_rate) <= 0
+            or abs(float(cf32_rate) / 4.0 - float(e4_rate))
+            > max(1e-9, abs(float(e4_rate)) * 1e-9)):
+        raise E4BoardCV2FinalizerError(f"{label} CF32 cadence does not match the fixed E4 stride")
 
 
 def _validate_binding(
@@ -717,7 +779,7 @@ def _validate_binding(
             or binding.get("idle_alias") != "Board A"):
         raise E4BoardCV2FinalizerError(f"{label} does not bind the frozen plan and A/B/C roles")
     _same_row_fields(binding, planned, label)
-    for field in ("raw", "sidecar", "metadata", "source_state"):
+    for field in ("raw", "sidecar", "metadata", "cf32", "cf32_metadata", "source_state"):
         if binding.get(field) != refs[field]:
             raise E4BoardCV2FinalizerError(f"{label} does not bind the exact {field} reference")
     started = _utc(binding.get("started_utc"), f"{label}.started_utc")
@@ -774,12 +836,20 @@ def finalize_e4_board_c_v2(
     capture_manifest_bytes: bytes,
     session_bytes: bytes,
     evidence_files: Mapping[str, bytes],
+    *,
+    physical_evidence_bundle: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Validate a completed offline evidence set and return a finalizer receipt.
 
-    The function does no I/O and never raises for invalid evidence: every
-    malformed or incomplete input returns a receipt with ``replay_ready`` set
-    to false. Callers must retain the original supplied bytes separately.
+    The only filesystem use is a fresh temporary root containing the exact
+    caller-supplied prepare/restore terminal and journal bytes, which are
+    replayed internally. No caller-supplied PASS replay receipt can substitute
+    for those bytes. No live device access occurs. Invalid or incomplete inputs
+    return a receipt with ``replay_ready`` set to false.
+
+    ``physical_evidence_bundle`` is mandatory for PASS. It must contain the
+    raw seed receipt, explicit three-board port map, exact prepare/restore
+    terminal and journal bytes, and the three raw device-state receipts.
     """
     capture_doc: Any = None
     incomplete = False
@@ -809,6 +879,31 @@ def finalize_e4_board_c_v2(
             raise E4BoardCV2FinalizerError("capture manifest is partial or did not complete all 36 rows")
         if capture_doc.get("failure") not in (None, {}):
             raise E4BoardCV2FinalizerError("capture manifest records a failure")
+        if not isinstance(physical_evidence_bundle, Mapping):
+            raise E4BoardCV2FinalizerError(
+                "completed session requires raw seed, port, prepare/restore, and device-state evidence",
+            )
+        required_bundle_fields = {
+            "seed_receipt_bytes", "ports_by_board", "transaction_evidence_files",
+            "prepare_terminal_path", "restore_terminal_path",
+            "preflight_receipt_bytes", "runtime_preflight_receipt_bytes",
+            "postrun_receipt_bytes",
+        }
+        if set(physical_evidence_bundle) != required_bundle_fields:
+            raise E4BoardCV2FinalizerError(
+                "physical evidence bundle field set differs from the reviewed bundle contract",
+            )
+        session_doc_for_bundle = _parse_json(session_bytes, "completed v2 session")
+        from . import e4_board_c_v2_bundle as bundle
+        try:
+            physical_replay = bundle.validate_completed_session_bundle(
+                plan_bytes=plan_bytes,
+                capture_manifest=capture_doc,
+                session=session_doc_for_bundle,
+                **dict(physical_evidence_bundle),
+            )
+        except bundle.E4BoardCV2BundleError as exc:
+            raise E4BoardCV2FinalizerError(str(exc)) from exc
         session, pre_time, runtime_time, post_time, runtime_hash = _validate_session(
             session_bytes, plan, plan_hash,
         )
@@ -837,7 +932,9 @@ def finalize_e4_board_c_v2(
             _same_row_fields(record, planned, f"record {index}")
             refs: dict[str, dict[str, str]] = {}
             payloads: dict[str, bytes] = {}
-            for field in ("raw", "sidecar", "metadata", "source_state", "binding"):
+            for field in (
+                    "raw", "sidecar", "metadata", "cf32", "cf32_metadata",
+                    "source_state", "binding"):
                 refs[field], payloads[field] = _verify_reference(
                     record.get(field), f"record {index}.{field}", evidence_files,
                     used_paths, used_hashes,
@@ -846,9 +943,15 @@ def finalize_e4_board_c_v2(
             raw_bytes = payloads["raw"]
             if len(raw_bytes) != 4096:
                 raise E4BoardCV2FinalizerError(f"record {index} raw E4 capture must be exactly 4096 bytes")
+            cf32_bytes = payloads["cf32"]
+            if len(cf32_bytes) != 4096 * 2 * 4:
+                raise E4BoardCV2FinalizerError(
+                    f"record {index} CF32 capture must be exactly 4096 complex float32 samples"
+                )
             try:
                 sidecar = _parse_json(payloads["sidecar"], f"record {index} sidecar")
                 metadata = _parse_json(payloads["metadata"], f"record {index} E4 metadata")
+                cf32_metadata = _parse_json(payloads["cf32_metadata"], f"record {index} CF32 metadata")
                 source = _parse_json(payloads["source_state"], f"record {index} source state")
                 binding = _parse_json(payloads["binding"], f"record {index} capture binding")
             except E4BoardCV2FinalizerError:
@@ -857,8 +960,9 @@ def finalize_e4_board_c_v2(
                 source, planned, plan, plan_hash, f"record {index} source state",
             )
             _validate_sidecar_and_metadata(
-                sidecar, metadata, planned, refs["raw"], refs["sidecar"], refs["metadata"], control,
-                f"record {index} sidecar",
+                sidecar, metadata, cf32_metadata, cf32_bytes, planned,
+                refs["raw"], refs["sidecar"], refs["metadata"],
+                refs["cf32"], refs["cf32_metadata"], control, f"record {index} sidecar",
             )
             if sidecar.get("e4_holdout") != {
                 field: planned[field] for field in (
@@ -915,14 +1019,18 @@ def finalize_e4_board_c_v2(
             "radio_emission_by_finalizer": False,
             "seed_origin_proof_available": False,
             "scope": (
-                "All 36 plan-bound capture files, Board A idle checks, Board B source states, "
-                "Board C receiver metadata, and original-image/all-radio-off restoration receipts "
-                "passed offline integrity validation. This is not an RF calibration or independent RF measurement."
+                "Seed-bound prepare and restore terminals and their journals were replayed; both replay identities "
+                "are bound to the capture manifest and pre/runtime/postrun state receipts. All 36 plan-bound E4 "
+                "and CF32 capture files, Board A idle checks, Board B source states, Board C receiver metadata, "
+                "and original-image/all-radio-off restoration receipts passed offline integrity validation. "
+                "This checks supplied evidence structure and hashes; it cannot prove physical actions or CSPRNG "
+                "origin, and it is not an RF calibration or independent RF measurement."
             ),
             "plan_sha256": plan_hash,
             "schedule_sha256": schedule_hash,
             "capture_manifest_sha256": _sha256(capture_manifest_bytes),
             "session_sha256": _sha256(session_bytes),
+            "physical_transaction_replay": physical_replay,
             "capture_interval_utc": {
                 "started": capture_doc["capture_started_utc"],
                 "completed": capture_doc["capture_completed_utc"],

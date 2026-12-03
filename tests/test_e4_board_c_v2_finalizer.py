@@ -4,17 +4,28 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib
 import json
+import struct
 import sys
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266 import e4_board_c_v2_finalizer as finalizer
+from sdr8266 import e4_board_c_v2_bundle as bundle
+from sdr8266 import e4_board_c_v2_journal as journal_module
 from sdr8266.e4_board_c_v2_plan import DEFAULT_PLAN, _compact_json_sha256
+
+try:
+    _physical_replay_test_module = importlib.import_module("test_e4_board_c_v2_physical_replay")
+except ModuleNotFoundError:
+    _physical_replay_test_module = importlib.import_module("tests.test_e4_board_c_v2_physical_replay")
 
 
 def _sha(data: bytes) -> str:
@@ -77,6 +88,58 @@ def _device_state(plan: dict[str, Any], plan_hash: str, phase: str, created_utc:
     }
 
 
+def _physical_transaction_fixture(*, wrong_prepare_link: bool = False) -> dict[str, Any]:
+    """Build synthetic prepare/restore journals with ordered test timestamps."""
+    physical = _physical_replay_test_module.PhysicalReplayTests()
+    physical.setUp()
+    original_append = journal_module.E4BoardCV2Journal.append
+    counts = {"prep": 0, "restore": 0}
+    starts = {
+        "prep": datetime(2026, 12, 3, 10, 1, tzinfo=timezone.utc),
+        "restore": datetime(2026, 12, 3, 10, 6, tzinfo=timezone.utc),
+    }
+
+    def append_with_ordered_test_time(self: Any, event: Any) -> Any:
+        phase = self.transaction_dir.name
+        if phase not in counts:
+            raise AssertionError("unexpected synthetic journal directory")
+        counts[phase] += 1
+        timestamp = (starts[phase] + timedelta(seconds=counts[phase])).isoformat(
+            timespec="microseconds",
+        ).replace("+00:00", "Z")
+        with patch.object(journal_module, "_recorded_utc", return_value=timestamp):
+            return original_append(self, event)
+
+    try:
+        with patch.object(journal_module.E4BoardCV2Journal, "append", append_with_ordered_test_time):
+            if wrong_prepare_link:
+                paths = physical._build_bundle(
+                    restore_bindings_mutator=lambda bindings: bindings.update(
+                        preparation_receipt_sha256="0" * 64,
+                    ),
+                )
+            else:
+                paths = physical._build_bundle()
+        prepare_path, restore_path = paths
+        transaction_files = {
+            prepare_path: (physical.root / prepare_path).read_bytes(),
+            "prep/events.jsonl": (physical.root / "prep" / "events.jsonl").read_bytes(),
+            restore_path: (physical.root / restore_path).read_bytes(),
+            "restore/events.jsonl": (physical.root / "restore" / "events.jsonl").read_bytes(),
+        }
+        return {
+            "plan": physical.plan,
+            "plan_bytes": physical.plan_bytes,
+            "seed_receipt_bytes": physical.seed_bytes,
+            "ports_by_board": dict(physical.ports),
+            "transaction_evidence_files": transaction_files,
+            "prepare_terminal_path": prepare_path,
+            "restore_terminal_path": restore_path,
+        }
+    finally:
+        physical.tearDown()
+
+
 def _idle_status(plan: dict[str, Any], created_utc: str) -> dict[str, Any]:
     profile = plan["role_profiles"]["Board A"]["session"]
     return {
@@ -99,32 +162,29 @@ def _idle_status(plan: dict[str, Any], created_utc: str) -> dict[str, Any]:
 
 
 def _make_inputs() -> dict[str, Any]:
-    # This is an executable-shaped synthetic fixture only. It reuses the
-    # checked-in schedule, whose draft remains non-executable; no seed is drawn.
-    plan = json.loads(Path(DEFAULT_PLAN).read_bytes().decode("utf-8"))
-    plan["schema"] = finalizer.PLAN_SCHEMA
-    plan["claim_class"] = "FROZEN_EXECUTABLE_PLAN"
-    plan["draft_status"] = "FROZEN_EXECUTABLE"
-    plan["draft_enforcement"]["physical_execution_permitted_from_this_artifact"] = True
-    plan["draft_enforcement"]["state"] = "FROZEN_EXECUTABLE"
-    plan["execution_seed_provenance"] = {
-        "status": "HOST_CSPRNG_SEED_RECORDED",
-        "accepted_seed": plan["seed"],
-        "fixture_only": True,
-    }
-    plan["frozen_inputs"] = {
-        "method_sha256": _sha(b"synthetic frozen method"),
-        "generator_sha256": _sha(b"synthetic schedule generator"),
-        "template_sha256": _sha(b"synthetic frozen templates"),
-        "schedule_sha256": _compact_json_sha256(plan["schedule"]),
-    }
-    plan_bytes = _json_bytes(plan)
+    physical = _physical_transaction_fixture()
+    plan = physical["plan"]
+    plan_bytes = physical["plan_bytes"]
+    seed_receipt_bytes = physical["seed_receipt_bytes"]
     plan_hash = _sha(plan_bytes)
     schedule_hash = _compact_json_sha256(plan["schedule"])
 
     preflight = _device_state(plan, plan_hash, "preflight", "2026-12-03T10:00:00Z")
     runtime = _device_state(plan, plan_hash, "runtime_preflight", "2026-12-03T10:02:00Z")
     postrun = _device_state(plan, plan_hash, "postrun", "2026-12-03T10:10:00Z")
+    preflight_bytes = _json_bytes(preflight)
+    runtime_preflight_bytes = _json_bytes(runtime)
+    postrun_bytes = _json_bytes(postrun)
+    physical_bundle = {
+        "seed_receipt_bytes": seed_receipt_bytes,
+        "ports_by_board": physical["ports_by_board"],
+        "transaction_evidence_files": physical["transaction_evidence_files"],
+        "prepare_terminal_path": physical["prepare_terminal_path"],
+        "restore_terminal_path": physical["restore_terminal_path"],
+        "preflight_receipt_bytes": preflight_bytes,
+        "runtime_preflight_receipt_bytes": runtime_preflight_bytes,
+        "postrun_receipt_bytes": postrun_bytes,
+    }
     session = {
         "schema": finalizer.SESSION_SCHEMA,
         "claim_class": "PHYSICAL",
@@ -140,6 +200,17 @@ def _make_inputs() -> dict[str, Any]:
         "runtime_preflight": runtime,
         "postrun": postrun,
     }
+    session["physical_evidence"] = bundle.build_session_physical_evidence_binding(
+        plan_bytes=plan_bytes,
+        seed_receipt_bytes=seed_receipt_bytes,
+        ports_by_board=physical["ports_by_board"],
+        transaction_evidence_files=physical["transaction_evidence_files"],
+        prepare_terminal_path=physical["prepare_terminal_path"],
+        restore_terminal_path=physical["restore_terminal_path"],
+        preflight_receipt_bytes=preflight_bytes,
+        runtime_preflight_receipt_bytes=runtime_preflight_bytes,
+        postrun_receipt_bytes=postrun_bytes,
+    )
     session_bytes = _json_bytes(session)
 
     records: list[dict[str, Any]] = []
@@ -169,10 +240,42 @@ def _make_inputs() -> dict[str, Any]:
             "sample_decimation": 16,
             "estimator_window_k": 11,
             "e4_sample_rate_hz_derived": 125000.0,
+            "paired_iq_file": f"row-{sequence:02d}.cf32",
         }
         metadata_bytes = _json_bytes(metadata)
         metadata_ref = {"path": metadata_path, "sha256": _sha(metadata_bytes)}
         evidence_files[metadata_path] = metadata_bytes
+
+        cf32_path = f"evidence/row-{sequence:02d}.cf32"
+        cf32_bytes = struct.pack("<f", float(sequence)) * (4096 * 2)
+        cf32_ref = {"path": cf32_path, "sha256": _sha(cf32_bytes)}
+        evidence_files[cf32_path] = cf32_bytes
+
+        cf32_metadata_path = f"evidence/row-{sequence:02d}.cf32.json"
+        cf32_metadata = {
+            "format": "complex-f32-le-interleaved-iq",
+            "claim_class": "PHYSICAL",
+            "device_alias": "Board C",
+            "sample_count": 4096,
+            "iq_order": "I,Q",
+            "scale": "dimensionless linear; not calibrated RF amplitude",
+            "capture_mode": "physical-rx-finite-iq-estimator",
+            "estimator_channel": 1,
+            "estimator_window_k": 11,
+            "sample_decimation": 16,
+            "requested_pll_offset_units": 0,
+            "receiver_prepare_pll_offset_units": 0,
+            "sample_rate_hz": 500000.0,
+            "e4_holdout": {
+                field: planned[field] for field in (
+                    "sequence", "capture_id", "block", "pair_index_in_block", "pair_id",
+                    "profile", "role", "active_first", "expected_frame_hex",
+                )
+            },
+        }
+        cf32_metadata_bytes = _json_bytes(cf32_metadata)
+        cf32_metadata_ref = {"path": cf32_metadata_path, "sha256": _sha(cf32_metadata_bytes)}
+        evidence_files[cf32_metadata_path] = cf32_metadata_bytes
 
         source_pre = _state_info("0.1.16")
         source_post = _state_info("0.1.16")
@@ -311,7 +414,12 @@ def _make_inputs() -> dict[str, Any]:
                 "sample_count": 1024,
                 "sample_stride": 4,
                 "sample_rate_hz_derived": 125000.0,
+                "paired_iq_file": cf32_path.split("/")[-1],
             },
+            "complex_file": cf32_path.split("/")[-1],
+            "complex_sha256": cf32_ref["sha256"],
+            "complex_metadata_file": cf32_metadata_path.split("/")[-1],
+            "complex_metadata_sha256": cf32_metadata_ref["sha256"],
         }
         sidecar_bytes = _json_bytes(sidecar)
         sidecar_ref = {"path": sidecar_path, "sha256": _sha(sidecar_bytes)}
@@ -335,6 +443,8 @@ def _make_inputs() -> dict[str, Any]:
             "raw": raw_ref,
             "sidecar": sidecar_ref,
             "metadata": metadata_ref,
+            "cf32": cf32_ref,
+            "cf32_metadata": cf32_metadata_ref,
             "source_state": source_ref,
         }
         binding_path = f"evidence/row-{sequence:02d}.binding.json"
@@ -350,6 +460,8 @@ def _make_inputs() -> dict[str, Any]:
             "raw": raw_ref,
             "sidecar": sidecar_ref,
             "metadata": metadata_ref,
+            "cf32": cf32_ref,
+            "cf32_metadata": cf32_metadata_ref,
             "source_state": source_ref,
             "binding": binding_ref,
             "idle_board_pre_info": _idle_status(
@@ -373,6 +485,12 @@ def _make_inputs() -> dict[str, Any]:
         "created_utc": "2026-12-03T10:02:30Z",
         "capture_started_utc": first_started,
         "capture_completed_utc": last_completed,
+        "seed_receipt_sha256": _sha(seed_receipt_bytes),
+        "ports_by_board": physical["ports_by_board"],
+        "prepare_terminal_path": physical["prepare_terminal_path"],
+        "prepare_terminal_sha256": session["physical_evidence"]["prepare"]["terminal_sha256"],
+        "prepare_journal_sha256": session["physical_evidence"]["prepare"]["journal_sha256"],
+        "preflight_sha256": _sha(preflight_bytes),
         "runtime_preflight_sha256": _compact_json_sha256(runtime),
         "roles": {"receiver_board": "Board C", "source_board": "Board B", "idle_board": "Board A"},
         "failure": None,
@@ -386,12 +504,14 @@ def _make_inputs() -> dict[str, Any]:
         "plan": plan,
         "manifest": manifest,
         "session": session,
+        "physical_evidence_bundle": physical_bundle,
     }
 
 
 def _finalize(data: dict[str, Any]) -> dict[str, Any]:
     return finalizer.finalize_e4_board_c_v2(
         data["plan_bytes"], data["capture_manifest_bytes"], data["session_bytes"], data["evidence_files"],
+        physical_evidence_bundle=data.get("physical_evidence_bundle"),
     )
 
 
@@ -418,8 +538,23 @@ def _replace_json_artifact(data: dict[str, Any], record_index: int, field: str,
     _refresh_manifest(data)
 
 
+def _replace_bytes_artifact(data: dict[str, Any], record_index: int, field: str,
+                            payload: bytes) -> None:
+    record = data["manifest"]["records"][record_index]
+    ref = record[field]
+    data["evidence_files"][ref["path"]] = payload
+    ref["sha256"] = _sha(payload)
+    binding_ref = record["binding"]
+    binding = json.loads(data["evidence_files"][binding_ref["path"]].decode())
+    binding[field] = ref
+    binding_bytes = _json_bytes(binding)
+    data["evidence_files"][binding_ref["path"]] = binding_bytes
+    binding_ref["sha256"] = _sha(binding_bytes)
+    _refresh_manifest(data)
+
+
 class E4BoardCV2FinalizerTests(unittest.TestCase):
-    def test_complete_synthetic_evidence_set_is_replay_ready(self) -> None:
+    def test_complete_fake_evidence_bundle_passes(self) -> None:
         result = _finalize(_make_inputs())
         self.assertEqual(result["schema"], finalizer.FINAL_SCHEMA)
         self.assertEqual(result["result"], "PASS")
@@ -428,12 +563,115 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         self.assertFalse(result["physical_execution_permitted"])
         self.assertFalse(result["radio_emission_by_finalizer"])
         self.assertFalse(result["seed_origin_proof_available"])
+        self.assertEqual(result["physical_transaction_replay"]["result"], "PASS")
+        self.assertFalse(result["physical_transaction_replay"]["hardware_accessed"])
+        self.assertFalse(result["physical_transaction_replay"]["seed_origin_proof_available"])
+
+    def test_capture_manifest_must_bind_seed_prepare_ports_and_state_receipts(self) -> None:
+        mutations = {
+            "seed_receipt_sha256": "0" * 64,
+            "ports_by_board": {**_physical_replay_test_module.PORTS, "Board A": "COM99"},
+            "prepare_terminal_path": "other/prepare-terminal.json",
+            "prepare_terminal_sha256": "1" * 64,
+            "prepare_journal_sha256": "2" * 64,
+            "preflight_sha256": "3" * 64,
+            "runtime_preflight_sha256": "4" * 64,
+        }
+        for field, value in mutations.items():
+            with self.subTest(field=field):
+                data = _make_inputs()
+                data["manifest"][field] = value
+                _refresh_manifest(data)
+                result = _finalize(data)
+                self.assertFalse(result["replay_ready"])
+                self.assertIn("capture manifest is not bound", result["failure"]["message"])
+
+    def test_schema_shaped_session_alone_cannot_produce_replay_ready(self) -> None:
+        data = _make_inputs()
+        result = finalizer.finalize_e4_board_c_v2(
+            data["plan_bytes"], data["capture_manifest_bytes"],
+            data["session_bytes"], data["evidence_files"],
+        )
+        self.assertFalse(result["replay_ready"])
+        self.assertEqual(result["result"], "FAIL")
+        self.assertIn("requires raw seed", result["failure"]["message"])
+
+    def test_missing_or_tampered_restore_evidence_is_rejected(self) -> None:
+        for mutation in ("missing", "tampered"):
+            with self.subTest(mutation=mutation):
+                data = _make_inputs()
+                transaction_files = data["physical_evidence_bundle"]["transaction_evidence_files"]
+                if mutation == "missing":
+                    transaction_files.pop("restore/events.jsonl")
+                else:
+                    transaction_files["restore/events.jsonl"] += b"tampered"
+                result = _finalize(data)
+                self.assertFalse(result["replay_ready"])
+                self.assertEqual(result["result"], "FAIL")
+
+    def test_restore_journal_must_link_to_the_replayed_prepare(self) -> None:
+        data = _make_inputs()
+        wrong = _physical_transaction_fixture(wrong_prepare_link=True)
+        data["physical_evidence_bundle"]["transaction_evidence_files"] = wrong["transaction_evidence_files"]
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertEqual(result["result"], "FAIL")
+        self.assertIn("replay failed", result["failure"]["message"])
+
+    def test_postrun_receipt_hash_identity_and_time_are_bound_after_capture(self) -> None:
+        stale_binding = _make_inputs()
+        stale_binding["session"]["physical_evidence"]["state_receipts"]["postrun_sha256"] = "0" * 64
+        stale_binding["session_bytes"] = _json_bytes(stale_binding["session"])
+        stale_binding_result = _finalize(stale_binding)
+        self.assertFalse(stale_binding_result["replay_ready"])
+        self.assertIn("physical_evidence hashes/paths", stale_binding_result["failure"]["message"])
+
+        stale_hash = _make_inputs()
+        postrun = json.loads(stale_hash["physical_evidence_bundle"]["postrun_receipt_bytes"])
+        postrun["created_utc"] = "2026-12-03T10:10:01Z"
+        stale_hash["physical_evidence_bundle"]["postrun_receipt_bytes"] = _json_bytes(postrun)
+        stale_result = _finalize(stale_hash)
+        self.assertFalse(stale_result["replay_ready"])
+        self.assertIn("session postrun snapshot differs", stale_result["failure"]["message"])
+
+        wrong_identity = _make_inputs()
+        postrun = json.loads(wrong_identity["physical_evidence_bundle"]["postrun_receipt_bytes"])
+        postrun["boards"]["Board C"]["app_image_sha256"] = "0" * 64
+        wrong_identity["physical_evidence_bundle"]["postrun_receipt_bytes"] = _json_bytes(postrun)
+        wrong_identity["session"]["postrun"] = postrun
+        wrong_identity["session_bytes"] = _json_bytes(wrong_identity["session"])
+        wrong_identity_result = _finalize(wrong_identity)
+        self.assertFalse(wrong_identity_result["replay_ready"])
+        self.assertIn("application image", wrong_identity_result["failure"]["message"])
+
+        early = _make_inputs()
+        bundle_inputs = early["physical_evidence_bundle"]
+        postrun = json.loads(bundle_inputs["postrun_receipt_bytes"])
+        postrun["created_utc"] = "2026-12-03T10:04:00Z"
+        bundle_inputs["postrun_receipt_bytes"] = _json_bytes(postrun)
+        early["session"]["postrun"] = postrun
+        early["session"]["physical_evidence"] = bundle.build_session_physical_evidence_binding(
+            plan_bytes=early["plan_bytes"],
+            seed_receipt_bytes=bundle_inputs["seed_receipt_bytes"],
+            ports_by_board=bundle_inputs["ports_by_board"],
+            transaction_evidence_files=bundle_inputs["transaction_evidence_files"],
+            prepare_terminal_path=bundle_inputs["prepare_terminal_path"],
+            restore_terminal_path=bundle_inputs["restore_terminal_path"],
+            preflight_receipt_bytes=bundle_inputs["preflight_receipt_bytes"],
+            runtime_preflight_receipt_bytes=bundle_inputs["runtime_preflight_receipt_bytes"],
+            postrun_receipt_bytes=bundle_inputs["postrun_receipt_bytes"],
+        )
+        early["session_bytes"] = _json_bytes(early["session"])
+        early_result = _finalize(early)
+        self.assertFalse(early_result["replay_ready"])
+        self.assertIn("postrun readback must follow capture completion", early_result["failure"]["message"])
 
     def test_checked_in_draft_is_rejected(self) -> None:
         data = _make_inputs()
         draft_bytes = Path(DEFAULT_PLAN).read_bytes()
         result = finalizer.finalize_e4_board_c_v2(
             draft_bytes, data["capture_manifest_bytes"], data["session_bytes"], data["evidence_files"],
+            physical_evidence_bundle=data["physical_evidence_bundle"],
         )
         self.assertFalse(result["replay_ready"])
         self.assertEqual(result["result"], "FAIL")
@@ -443,12 +681,14 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         duplicate_plan = b'{"schema":"first","schema":"second"}'
         result = finalizer.finalize_e4_board_c_v2(
             duplicate_plan, data["capture_manifest_bytes"], data["session_bytes"], data["evidence_files"],
+            physical_evidence_bundle=data["physical_evidence_bundle"],
         )
         self.assertFalse(result["replay_ready"])
         self.assertIn("duplicate JSON object key", result["failure"]["message"])
         nonfinite = data["capture_manifest_bytes"].replace(b'"completed_rows":36', b'"completed_rows":NaN')
         result = finalizer.finalize_e4_board_c_v2(
             data["plan_bytes"], nonfinite, data["session_bytes"], data["evidence_files"],
+            physical_evidence_bundle=data["physical_evidence_bundle"],
         )
         self.assertFalse(result["replay_ready"])
         self.assertIn("non-finite", result["failure"]["message"])
@@ -456,6 +696,7 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         overflow = data["capture_manifest_bytes"].replace(b"{", b'{"unused_number":1e999,', 1)
         result = finalizer.finalize_e4_board_c_v2(
             data["plan_bytes"], overflow, data["session_bytes"], data["evidence_files"],
+            physical_evidence_bundle=data["physical_evidence_bundle"],
         )
         self.assertFalse(result["replay_ready"])
         self.assertIn("non-finite", result["failure"]["message"])
@@ -636,6 +877,57 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         )
         result = _finalize(data)
         self.assertFalse(result["replay_ready"])
+
+    def test_cf32_is_row_bound_finite_and_cadence_checked(self) -> None:
+        self.assertTrue(_finalize(_make_inputs())["replay_ready"])
+
+        data = _make_inputs()
+        ref = data["manifest"]["records"][0]["cf32"]
+        _replace_bytes_artifact(data, 0, "cf32", b"\x00" * (len(data["evidence_files"][ref["path"]]) - 4))
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertIn("exactly 4096 complex float32", result["failure"]["message"])
+
+        data = _make_inputs()
+        ref = data["manifest"]["records"][0]["cf32"]
+        original = data["evidence_files"][ref["path"]]
+        changed = struct.pack("<f", float("nan")) + original[4:]
+        changed_hash = _sha(changed)
+        _replace_json_artifact(
+            data, 0, "sidecar", lambda sidecar: sidecar.update({"complex_sha256": changed_hash}),
+        )
+        _replace_bytes_artifact(data, 0, "cf32", changed)
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertIn("non-finite float32", result["failure"]["message"])
+
+        data = _make_inputs()
+        _replace_json_artifact(
+            data, 0, "cf32_metadata", lambda metadata: metadata.update({"sample_rate_hz": 400000.0}),
+        )
+        _replace_json_artifact(
+            data, 0, "sidecar",
+            lambda sidecar: sidecar.update({
+                "complex_metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
+            }),
+        )
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertIn("cadence", result["failure"]["message"])
+
+        data = _make_inputs()
+        _replace_json_artifact(
+            data, 0, "cf32_metadata", lambda metadata: metadata["e4_holdout"].update({"sequence": 99}),
+        )
+        _replace_json_artifact(
+            data, 0, "sidecar",
+            lambda sidecar: sidecar.update({
+                "complex_metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
+            }),
+        )
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertIn("does not bind its schedule row", result["failure"]["message"])
 
         data = _make_inputs()
         _replace_json_artifact(

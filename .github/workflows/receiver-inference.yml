@@ -21,6 +21,7 @@ on:
       - 'tests/test_e4_board_c_v2_cli.py'
       - 'tests/test_e4_board_c_v2_transaction.py'
       - 'tests/test_e4_board_c_v2_finalizer.py'
+      - 'tests/test_e4_board_c_v2_*.py'
       - 'tests/test_e4_board_c_v2_replay_oracle.py'
       - 'tests/test_e4_board_c_v2_identity.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
@@ -28,6 +29,7 @@ on:
       - 'tests/test_e4_board_c_v2_executable_plan.py'
       - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
       - 'tests/test_e4_iq_innovation_specificity.py'
+      - 'tests/test_e4_order_specificity.py'
       - 'tests/e4_symbol_history_oracle.py'
       - 'tests/test_e4_symbol_history_model.py'
       - 'tests/test_txcontrol.py'
@@ -37,6 +39,18 @@ on:
       - 'python/sdr8266/e4_board_c_v2_provision.py'
       - 'python/sdr8266/e4_board_c_v2_transaction.py'
       - 'python/sdr8266/e4_board_c_v2_finalizer.py'
+      - 'python/sdr8266/e4_board_c_v2_bundle.py'
+      - 'python/sdr8266/e4_board_c_v2_*.py'
+      - 'python/sdr8266/rawburst.py'
+      - 'python/sdr8266/rawburst_capture.py'
+      - 'python/sdr8266/rxwire.py'
+      - 'python/sdr8266/serialbench.py'
+      - 'python/sdr8266/ask.py'
+      - 'python/sdr8266/artifacts.py'
+      - 'python/sdr8266/formats.py'
+      - 'python/sdr8266/protocol.py'
+      - 'python/sdr8266/pilot.py'
+      - 'python/sdr8266/receipt_redaction.py'
       - 'python/sdr8266/e4_board_c_v2_replay_oracle.py'
       - 'python/sdr8266/e4_board_c_v2_identity.py'
       - 'python/sdr8266/e4_board_c_v2_executable_plan.py'
@@ -46,6 +60,17 @@ on:
       - 'tools/e4_holdout_descriptive_decomposition.py'
       - 'tools/e4_board_c_v2_identity.py'
       - 'tools/sdr8266.py'
+      - 'dist/rawburst-0.1.3/**'
+      - 'dist/tx-0.1.16/**'
+      - 'dist/tx-0.1.18/**'
+      - 'dist/rx-0.1.10/**'
+      - 'dist/rawburst-0.1.5/**'
+      - 'evidence/build/rx-rawburst-0.1.3.json'
+      - 'evidence/build/tx-fixed-2412-0.1.16.json'
+      - 'evidence/build/tx-fixed-2412-0.1.18.json'
+      - 'evidence/build/rx-iqest-0.1.10.json'
+      - 'evidence/build/rx-rawburst-460800-0.1.5.json'
+      - 'evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/**'
       - 'tools/research_estimator_dsp.mjs'
 permissions:
   contents: read
@@ -156,6 +181,15 @@ jobs:
       - name: Run focused E4 state-response oracle tests
         working-directory: lab
         run: python -m unittest tests.test_e4_state_response_replay -v
+      - name: Replay frozen E4 and CF32 bit-order specificity assay
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_order_specificity.mjs run dist/receiver-inference/e4-order-specificity.json
+      - name: Independently verify E4 and CF32 bit-order specificity
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_order_specificity_oracle.py --node-report dist/receiver-inference/e4-order-specificity.json
+      - name: Verify frozen order-specificity controls and parity
+        working-directory: lab
+        run: python -m unittest tests.test_e4_order_specificity -v
       - name: Independently verify repeated-shape receipt in Python
         working-directory: lab
         run: python tests/e4_repeat_shape_oracle.py ../synthesis . research/receiver-inference-002/e4-repeat-shape-receipt.json
@@ -189,9 +223,9 @@ jobs:
       - name: Exercise Board C v2 fake-device transaction state machine
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_transaction -v
-      - name: Validate Board C v2 capture and restoration evidence offline
+      - name: Validate Board C v2 freeze, capture and restoration gates offline
         working-directory: lab
-        run: python -m unittest tests.test_e4_board_c_v2_finalizer -v
+        run: python -m unittest tests.test_e4_board_c_v2_freeze tests.test_e4_board_c_v2_live tests.test_e4_board_c_v2_journal tests.test_e4_board_c_v2_physical_replay tests.test_e4_board_c_v2_capture tests.test_e4_board_c_v2_state tests.test_e4_board_c_v2_finalizer -v
       - name: Independently replay Board C v2 evidence bytes and registered gates
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_replay_oracle -v
@@ -222,6 +256,7 @@ jobs:
             lab/research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json
             lab/dist/receiver-inference/e4-symbol-history.json
             lab/dist/receiver-inference/e4-holdout-symbol-history.json
+            lab/dist/receiver-inference/e4-order-specificity.json
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json
