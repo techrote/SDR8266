@@ -780,7 +780,7 @@ All 36 E4 files, capture sidecars, source states and bindings were verified via
 the original physical manifest and invocation-pinned adapted manifest. The
 existing uniform-index replay reproduces the archived baseline. The final
 [Node result](e4-holdout-symbol-history-result.json) has SHA-256
-`08264e492b10b24bc10eb95c4ec204240b0999d1a4fd4bbe581c31b4a215169a`; the
+`dc9cd3a258bf7bf732135cf79eabfbbc5514f7a0ff0cc71ae0465406d2916ed2`; the
 independent [NumPy oracle](e4_holdout_symbol_history_oracle.py) matches 2,218
 numeric fields (maximum absolute difference `0.328125` on raw SSE; maximum
 relative difference `6.58e-10`, within `1e-6` absolute / `2e-8` relative).
@@ -802,6 +802,18 @@ not exactly `NONE`; and the baseline analyzer must receive its adapted manifest.
 Passing the original manifest produced the exact error `source-state receipt
 is repeated or recorded at the wrong phase for e4h-b01-p2-on`. Both were
 resolved before the successful baseline recomputation and model analysis.
+
+Exact-head hosted validation then caught two cross-platform pre-replay checks:
+the Windows workbench self-check compared CRLF and LF text literally, and the
+Linux holdout replay rejected the Windows-CRLF hashes of imported `core.mjs`
+and `research_estimator_dsp.mjs` (`frozen input identities changed`). The
+workbench comparison now normalizes line endings and the imported source
+closure is pinned to LF. The final freeze was refreshed with only those
+canonical source-byte identities and the replay was rerun. The independent
+NumPy oracle again matches 2,218 fields, and all 36 row values plus all summary
+and decomposition tables match the preserved preliminary report exactly. The
+failed CI runs stopped before evaluating holdout model values; no physical
+operation occurred.
 
 No physical operation occurred in this batch. Geometry remains as recorded:
 **31 cm antenna-centre-to-centre, 29 cm PCB edge gap**, with antenna traces

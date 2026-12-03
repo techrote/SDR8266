@@ -595,8 +595,9 @@ Final artifacts: [method](E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md),
 [freeze](e4-holdout-symbol-history-freeze.json),
 [Node result](e4-holdout-symbol-history-result.json),
 [independent NumPy oracle](e4_holdout_symbol_history_oracle.py), and
-[tests](../../tests/test_e4_holdout_symbol_history.py). The result SHA-256 is
-`08264e492b10b24bc10eb95c4ec204240b0999d1a4fd4bbe581c31b4a215169a`.
+[tests](../../tests/test_e4_holdout_symbol_history.py). The canonical-LF
+result SHA-256 is
+`dc9cd3a258bf7bf732135cf79eabfbbc5514f7a0ff0cc71ae0465406d2916ed2`.
 The final row-level values match the preserved preliminary report exactly; its
 integrated test had a test-only pair-ID lookup error (`KeyError: b01-p0-on`),
 which is now corrected. No model/data choice changed. Two earlier validation
@@ -605,6 +606,18 @@ stops are also preserved in the freeze: the older operations field begins with
 baseline replay requires the adapted manifest (the original manifest alone
 produced `source-state receipt is repeated or recorded at the wrong phase for
 e4h-b01-p2-on`). Both were corrected before successful model replay.
+
+The first exact-head hosted run then exposed two portability guards before the
+new model rows ran: the Windows workbench check rejected an otherwise identical
+embedded core solely because one checkout used CRLF, and the Ubuntu replay
+reported `frozen input identities changed` for `core.mjs` and
+`research_estimator_dsp.mjs`, whose hashes had been taken from CRLF working
+copies. The workbench guard now compares normalized line endings; the imported
+source closure is pinned to canonical LF and the final freeze records the LF
+hashes. The replay and independent oracle were rerun; `summary`, `pairs`,
+profile/block decompositions and all 36 row results are identical to the
+preserved preliminary report. No model, evidence, or scientific decision
+changed during this portability correction.
 
 This batch used no hardware or serial ports. Fixture geometry remains the
 user-confirmed 31 cm antenna-centre spacing and 29 cm PCB edge gap. The next

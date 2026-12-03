@@ -17,7 +17,7 @@
   "inputs": {
     "freeze": {
       "path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze.json",
-      "sha256": "1a1b01dd736e2c84b279b3b2e1752f37c4e8516aeb29071d402570e3fa4b6a8f"
+      "sha256": "7e3863eb5c5d33b1d5f0db827c760688157ba80cf7d46db24f39a86570acfb1e"
     },
     "analysis_sources": [
       {
@@ -26,11 +26,11 @@
       },
       {
         "path": "research/receiver-inference-002/e4_holdout_symbol_history.mjs",
-        "sha256": "ebf7f9a3eb95024325cfa40149acafb68a5f9b9b0e297f0e923a1a7cea68d8e4"
+        "sha256": "c53e79541b25a64fc5e202baea9a24914e6b1cd3c65f022c81eaa6ccc73ba582"
       },
       {
         "path": "research/receiver-inference-002/e4_holdout_symbol_history_oracle.py",
-        "sha256": "75b11a436a599bae1394b89d3be634ad45e52ffe0c0ba03afc04babb56d21011"
+        "sha256": "51c738ddec31d60100b258af2e4116fa9ed6ea29e06a14013abbc5fcc49e810c"
       },
       {
         "path": "tests/test_e4_holdout_symbol_history.py",
@@ -88,7 +88,7 @@
       },
       {
         "path": "research/receiver-inference-002/core.mjs",
-        "sha256": "82c78d21cb1a6fc176960b7b6f8aa2d11499abd3bd982b4655b6ee26937586b1"
+        "sha256": "f6edd6383ebee2d5a67003c9a07be1a55308100ad82fdd60f91866ab27c939c1"
       },
       {
         "path": "research/receiver-inference-002/repeat_shape.mjs",
@@ -96,7 +96,7 @@
       },
       {
         "path": "tools/research_estimator_dsp.mjs",
-        "sha256": "0081f84d92353eda3653709f513e3579dd4d9dc613331cbf449e982a917bdd7f"
+        "sha256": "cb61a77d177c30feda8640d8acd7f09815f4b27814c8c53c1ccbc880494e9669"
       },
       {
         "path": "research/receiver-inference-002/e4_symbol_history_model.mjs",

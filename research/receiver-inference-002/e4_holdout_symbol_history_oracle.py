@@ -141,7 +141,7 @@ def profile_frames_from_schedule(schedule: list[dict[str, Any]]) -> dict[str, st
 def _validate_freeze(root: Path) -> tuple[dict[str, Any], list[dict[str, str]], list[dict[str, str]], dict[str, Any], dict[str, str]]:
     freeze = _read_json(root / FREEZE_REL)[1]
     if (freeze.get("schema") != "sdr8266-e4-holdout-symbol-history-freeze-v1"
-            or freeze.get("status") != "FROZEN_BEFORE_FINAL_REPLAY_AFTER_QUALIFICATION_FIX"
+            or freeze.get("status") != "FROZEN_BEFORE_FINAL_REPLAY_AFTER_CROSS_PLATFORM_IDENTITY_FIX"
             or freeze.get("claim_class") != "RETROSPECTIVE_OUT_OF_COHORT_DESCRIPTIVE_ONLY"):
         raise VerificationError("holdout history-model freeze has unexpected schema/status")
     current_analysis = [_identity(root, item) for item in ANALYSIS_REL]

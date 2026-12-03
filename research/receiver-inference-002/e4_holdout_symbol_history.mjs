@@ -105,7 +105,7 @@ function profileFramesFromSchedule(schedule) {
 function validateFreeze() {
   const freeze = readJson(FREEZE_REL).value;
   if (freeze.schema !== 'sdr8266-e4-holdout-symbol-history-freeze-v1'
-      || freeze.status !== 'FROZEN_BEFORE_FINAL_REPLAY_AFTER_QUALIFICATION_FIX'
+      || freeze.status !== 'FROZEN_BEFORE_FINAL_REPLAY_AFTER_CROSS_PLATFORM_IDENTITY_FIX'
       || freeze.claim_class !== 'RETROSPECTIVE_OUT_OF_COHORT_DESCRIPTIVE_ONLY') {
     fail('holdout model freeze has an unexpected schema or status');
   }
