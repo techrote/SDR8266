@@ -17,6 +17,8 @@ research/receiver-inference-002/e4-symbol-history-freeze.json text eol=lf
 research/receiver-inference-002/e4_symbol_history_model.mjs text eol=lf
 tests/e4_symbol_history_oracle.py text eol=lf
 tests/test_e4_symbol_history_model.py text eol=lf
+# This frozen receipt is raw-hashed by the symbol-history model.
+research/receiver-inference-002/e4-repeat-shape-receipt.json text eol=lf
 # Independent validators pin these plan files by their raw bytes.
 research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
 research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
