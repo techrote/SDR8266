@@ -695,3 +695,33 @@ p-value or new gate, and cannot distinguish estimator memory from residual
 timing error because E4 cadence is not an independent RF sample clock. Do not
 repeat the fixed-lag, first-difference, affine-clock, or one-pole searches; do
 not operate hardware for this offline batch.
+
+## E4 one-symbol-history replay — source root resolved before analysis — 2026-12-03
+
+The method and byte-pinned analysis sources were frozen and pushed in commit
+[`60c6be2`](https://github.com/techrote/SDR8266/commit/60c6be23fa5dcb5536f8c5b2a9b34f602447c962)
+before any raw capture or sidecar was read by this model. The independent
+review confirmed unique exact source lists, matching hashes, matching model
+specification, and freeze checks before raw reads. Five focused Python tests
+and six Node synthetic checks pass; no corpus replay has yet occurred.
+
+A read-only source-root audit found that the archived E4 metadata, raw files,
+and capture sidecars are tracked in this lab repository: the raw rows and
+sidecars were recorded in `309d865`, the DSP input manifest in `a1f1f50`, and
+the archive manifest in `aedcbc`. The separate commit declared by the archive
+as `synthesis_revision` (`c3bc9bcd3965abac5e473c1eeee44645ece54b03`) does not
+contain those manifest or sample paths. Treat that value as a manifest-declared
+revision, not as verified Git provenance for the capture bytes. For this
+replay, use the lab repository root at the frozen commit as the input root and
+require all 18 raw-file digests/counts and sidecar digests to match the frozen
+manifests. The batch can establish content integrity against the tracked lab
+snapshot; it cannot independently establish that the source bytes originated
+from the declared `c3bc` commit.
+
+The replay remains retrospective/descriptive, with no p-value or gate. Keep
+acquisition/content integrity, active/off source association, and calibrated
+interpretation separate. Report the source-revision attribution as
+**INCONCLUSIVE** and the sample-rate/frequency scale as **NOT CALIBRATED**.
+No hardware, serial port, seed, flash, capture, or TX operation is part of this
+batch. The established physical geometry remains **31 cm antenna-centre to
+antenna-centre; 29 cm PCB edge gap**.
