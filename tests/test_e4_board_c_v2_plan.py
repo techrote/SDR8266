@@ -172,19 +172,18 @@ class E4BoardCV2PlanTests(unittest.TestCase):
 
     def test_symlink_output_escape_is_rejected_when_supported(self) -> None:
         valid = {"Board A": "COM21", "Board B": "COM12", "Board C": "COM24"}
-        outside = self.root / "outside"
-        outside.mkdir()
-        link = self.root / "linked-output"
-        try:
-            link.symlink_to(outside, target_is_directory=True)
-        except OSError as exc:
-            self.skipTest(f"host cannot create a symlink: {exc}")
-        with self.assertRaises(E4BoardCPlanError):
-            e4_board_c_v2_dry_run(
-                synthesis_root=self.root,
-                output_dir="linked-output/capture",
-                ports_by_board=valid,
-            )
+        with tempfile.TemporaryDirectory(prefix="board-c-v2-outside-") as outside_root:
+            link = self.root / "linked-output"
+            try:
+                link.symlink_to(Path(outside_root), target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"host cannot create a symlink: {exc}")
+            with self.assertRaises(E4BoardCPlanError):
+                e4_board_c_v2_dry_run(
+                    synthesis_root=self.root,
+                    output_dir="linked-output/capture",
+                    ports_by_board=valid,
+                )
 
     def test_existing_output_is_reported_without_modification(self) -> None:
         output = self.root / "existing"
