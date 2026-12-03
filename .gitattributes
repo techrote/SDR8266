@@ -11,6 +11,12 @@ research/receiver-inference-002/e4_iq_innovation_specificity.mjs text eol=lf
 research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py text eol=lf
 research/receiver-inference-002/device-state-refresh-20261203T1115Z.json text eol=lf
 tests/test_e4_iq_energy_fixed_lag_diagnostic.py text eol=lf
+# Preserve exact source bytes named by the E4 symbol-history freeze.
+research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md text eol=lf
+research/receiver-inference-002/e4-symbol-history-freeze.json text eol=lf
+research/receiver-inference-002/e4_symbol_history_model.mjs text eol=lf
+tests/e4_symbol_history_oracle.py text eol=lf
+tests/test_e4_symbol_history_model.py text eol=lf
 # Independent validators pin these plan files by their raw bytes.
 research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
 research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
