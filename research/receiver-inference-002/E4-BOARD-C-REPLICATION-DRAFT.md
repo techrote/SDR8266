@@ -10,7 +10,8 @@ cross-binds them to the capture before returning `replay_ready`. Its PASS is
 still a structural receipt check: it cannot authenticate physical actions or
 prove OS CSPRNG origin. No production seed, physical prepare/capture/restore,
 or TX has been run for this Board C v2 plan. Exact-head Windows/Linux hosted
-qualification is still pending, and the companion
+workflows passed for implementation commit
+`162acb43a025e5cb3cff79861325ff4a21935d05`; the companion
 [draft plan](e4-board-c-replication-draft-plan.json) remains explicitly
 `DRAFT_NOT_EXECUTABLE`. Do not use it for hardware work until a new reviewed
 source receipt and executable plan are generated after hosted qualification.

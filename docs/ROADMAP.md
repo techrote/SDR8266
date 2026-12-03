@@ -759,7 +759,12 @@ physical receipt replay rejects missing or reordered proof. Synthetic tests
 cover re-armed Board B and ESTOP success/failure. The focused safety/finalizer
 set passes 84 tests; the complete local suite passes **854 tests with 3
 expected platform-dependent skips**. No hardware or seed was used. Exact-head
-hosted CI remains the next gate; PR #22 stays Draft/HOLD.
+hosted checks passed for implementation commit `162acb43a025e5cb3cff79861325ff4a21935d05`:
+[qualification push run #630](https://github.com/techrote/SDR8266/actions/runs/47200947548),
+[qualification PR run #631](https://github.com/techrote/SDR8266/actions/runs/47200961852),
+[offline lab push run #73](https://github.com/techrote/SDR8266/actions/runs/47200947564),
+and [offline lab PR run #74](https://github.com/techrote/SDR8266/actions/runs/47200961965)
+all passed their Windows/Linux jobs. PR #22 stays Draft/HOLD.
 
 R&D source inspection found E4 and CF32 are generated from the same IQ_EST
 decimation loop. The best next experiment is therefore the already-frozen
@@ -767,5 +772,5 @@ Board C/right, Board B-source replication of the narrow E4 profile-shape
 result, interpreted as a combined board-and-station test. The recorded setup
 remains **31 cm antenna-centre spacing / 29 cm PCB edge gap**, aligned antenna
 traces, all boards facing down. Keep the steel rail and nearby current-carrying
-cable as unmeasured environmental covariates. Physical execution requires
-exact-head CI, a fresh reviewed-source receipt and a fresh seed receipt.
+cable as unmeasured environmental covariates. Physical execution requires a
+fresh reviewed-source receipt and a fresh seed receipt.

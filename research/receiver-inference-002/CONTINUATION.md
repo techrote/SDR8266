@@ -990,7 +990,12 @@ The focused live/replay/finalizer/freeze set passes **84 tests**. The complete
 local suite passes **854 tests with 3 expected platform-dependent skips**;
 Python compilation and staged/unstaged `git diff --check` pass. No hardware,
 serial port, seed draw, flash, capture or RF operation occurred. Exact-head
-Windows/Linux hosted qualification is still pending; PR #22 remains Draft/HOLD.
+hosted checks passed for implementation commit
+`162acb43a025e5cb3cff79861325ff4a21935d05`: [qualification push run #630](https://github.com/techrote/SDR8266/actions/runs/47200947548),
+[qualification PR run #631](https://github.com/techrote/SDR8266/actions/runs/47200961852),
+[offline lab push run #73](https://github.com/techrote/SDR8266/actions/runs/47200947564),
+and [offline lab PR run #74](https://github.com/techrote/SDR8266/actions/runs/47200961965)
+all passed on their Windows/Linux jobs. PR #22 remains Draft/HOLD.
 
 The next high-value physical question remains the frozen 36-capture Board
 C/right replication with Board B as the source. A source review confirms E4
@@ -1003,9 +1008,8 @@ antenna-centre, 29 cm PCB edge gap**, aligned antenna traces and boards facing
 down. Treat the nearby steel rail and close parallel high-current cable as
 unmeasured environmental covariates.
 
-Before physical execution, first qualify this exact source head on hosted CI.
-Then create a fresh reviewed-source receipt and new OS-CSPRNG seed receipt,
-refresh the three ESP8266 identities, and execute only the pinned plan. Keep
-Board B TX 0.1.16 as the session source and restore its original TX 0.1.18
-image. Do not repeat the failed timing rescues or the already-settled RAWBURST
-q=0.16 classification sweep.
+Before physical execution, create a fresh reviewed-source receipt and new
+OS-CSPRNG seed receipt, refresh the three ESP8266 identities, and execute only
+the pinned plan. Keep Board B TX 0.1.16 as the session source and restore its
+original TX 0.1.18 image. Do not repeat the failed timing rescues or the
+already-settled RAWBURST q=0.16 classification sweep.
