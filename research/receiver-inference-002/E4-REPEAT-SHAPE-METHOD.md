@@ -44,9 +44,12 @@ search, refitting, thresholding or model selection is allowed.
 Report all nine fold rows and profile-specific descriptive medians for own
 profile, matched off and wrong-profile correlations. Do not pool profiles,
 calculate p-values, add a binary pass/fail threshold, retune or stop early based
-on observed scores. Stop after these nine folds. An integrity or invalid-input
-failure invalidates the batch; do not report a partial result as a completed
-comparison.
+on observed scores. Retain each record's header-fit score, header errors and
+acceptance, selected start/period, threshold and mark-minus-space span beside
+the fold scores; off records also receive the same best-header search, which is
+part of the control. Stop after these nine folds. An integrity or
+invalid-input failure invalidates the batch; do not report a partial result as
+a completed comparison.
 
 ## Interpretation limits
 
