@@ -816,7 +816,11 @@ and decomposition tables match the preserved preliminary report exactly. The
 failed CI runs stopped before evaluating holdout model values. A clean Windows
 checkout then revealed CRLF conversion in the hash-bound template and
 historical model-result JSON; both are now pinned to LF and the final replay
-was rerun. No model/data decision changed and no physical operation occurred.
+was rerun. A separate clean Windows worktree with `core.autocrlf=true` passes
+all frozen identity and embedded-workbench checks; its Node result SHA is
+`db01833795fb828c1538e93b131fd128a54effc70407cc175052e493c3c91d48`, and
+independent NumPy parity again covers 2,218 fields. No model/data decision
+changed and no physical operation occurred.
 
 No physical operation occurred in this batch. Geometry remains as recorded:
 **31 cm antenna-centre-to-centre, 29 cm PCB edge gap**, with antenna traces

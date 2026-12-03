@@ -626,6 +626,11 @@ rules had been omitted: `e4-prospective-templates.json` and
 `e4-symbol-history-result.json` were read as CRLF, while the freeze records the
 canonical LF bytes. Both now have explicit LF attributes; the Node replay,
 independent NumPy oracle and focused tests were rerun against that byte set.
+A separate clean Windows worktree created with `core.autocrlf=true` now passes
+all frozen identity checks and the embedded-workbench check; its replay
+reproduces result SHA-256
+`db01833795fb828c1538e93b131fd128a54effc70407cc175052e493c3c91d48`, and the
+independent oracle again matches 2,218 numeric fields.
 
 This batch used no hardware or serial ports. Fixture geometry remains the
 user-confirmed 31 cm antenna-centre spacing and 29 cm PCB edge gap. The next
