@@ -12,7 +12,7 @@
     "saved_copy_within_bss": true
   },
   "claim_class": "TARGET-LAYOUT",
-  "created_utc": "2026-12-03T01:47:35.452882+00:00",
+  "created_utc": "2026-12-03T02:03:54.365290+00:00",
   "elf_file": "specimens/rawburst019snapshot_lifecycle_v2/.pio/build/rawburst019snapshotlifecyclev2080raw32/firmware.elf",
   "elf_sha256": "8DBA91B90BAF2C97B6262B960FC548B14E1699B41C0461AD18BC8A5F2739B78A",
   "guard_bytes": 64,

@@ -2775,11 +2775,14 @@ It keeps all v1 value checks and fixed timing limits and moves the 10 ms point
 ahead of the baseline scans. V1/v2 source and ELF review shows v2 removed
 per-sample memory fences and an out-of-line CRC call from the scan loops in
 favor of one scan-entry fence and inline CRC. This is static implementation
-evidence; physical timing remains **NOT-RUN**. The 11 focused tests, PlatformIO
-target build and linked SRAM map pass; image size is 290,256 bytes and SHA-256
-`DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`. Next
-integrate/pin this candidate in the one-shot runner and qualify exact-head CI
-before considering a new one-shot physical run. Its first build receipt
-records `source_worktree_clean=false` because the candidate source was
-untracked; it is not yet a clean-input qualification. Rebuild after commit and
-bind only the resulting clean-source receipt into the runner.
+evidence; physical timing remains **NOT-RUN**. After candidate source commit
+`3345ca381de76231f5a19c0905b3163c51eb13c9`, the clean-source qualifier passed
+11 focused tests, the PlatformIO target build and linked SRAM map;
+`source_worktree_clean=true`. The clean build receipt SHA-256 is
+`E54A5AE50A8235C15BD027BA5EC9E5069FE25C1CB617618D1A26DAE9CA2E35F0`, map
+SHA-256 `5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F`,
+and image SHA-256
+`DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982` (290,256
+bytes). The initial untracked-source receipt is superseded. Next integrate/pin
+this clean candidate in the one-shot runner and qualify exact-head CI before
+considering a new one-shot physical run.

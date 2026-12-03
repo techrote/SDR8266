@@ -2609,10 +2609,13 @@ CRC. These source/assembly findings motivate the candidate but do not establish
 runtime behavior. Its 11 focused tests, PlatformIO build and linked SRAM map
 pass; the 290,256-byte image SHA-256 is
 `DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`.
-The first receipt records an untracked source worktree, so it is target-build
-and map evidence only, not clean-source qualification. Commit the candidate
-then rerun its qualifier before pinning the clean receipt. Physical timing is
-**NOT-RUN**. Next integrate and pin v2 in the existing
+After candidate source commit `3345ca381de76231f5a19c0905b3163c51eb13c9`,
+the clean-source receipt (`source_worktree_clean=true`) has SHA-256
+`E54A5AE50A8235C15BD027BA5EC9E5069FE25C1CB617618D1A26DAE9CA2E35F0` and the
+map SHA-256 is
+`5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F`. The
+initial untracked-source receipt is superseded. Physical timing is **NOT-RUN**.
+Next integrate and pin v2 in the existing
 one-shot runner, qualify exact-head CI, and only then use a new fresh
 identity/status/off preflight before one new bounded run. Do not retry v1 or
 widen its gates.
