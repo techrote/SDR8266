@@ -307,6 +307,21 @@ class LifecycleRunnerTests(unittest.TestCase):
     def output_path(self, name: str) -> Path:
         return self.root / name
 
+    def test_checksum_sidecar_hash_is_independent_of_checkout_newlines(self) -> None:
+        expected = (
+            f"{smoke.LIFECYCLE_IMAGE_SHA256}  "
+            f"{smoke.LIFECYCLE_IMAGE_REL.name}\n"
+        ).encode("ascii")
+        with tempfile.TemporaryDirectory() as directory:
+            lf_path = Path(directory) / "checksum-lf.sha256"
+            crlf_path = Path(directory) / "checksum-crlf.sha256"
+            lf_path.write_bytes(expected)
+            crlf_path.write_bytes(expected.replace(b"\n", b"\r\n"))
+            self.assertEqual(smoke._sha256_lf_text(lf_path),
+                             smoke.LIFECYCLE_CHECKSUM_SHA256)
+            self.assertEqual(smoke._sha256_lf_text(crlf_path),
+                             smoke.LIFECYCLE_CHECKSUM_SHA256)
+
     def test_candidate_profile_is_accepted_and_other_versions_are_refused(self) -> None:
         info = lifecycle_info()
         self.assertIsNone(smoke._target_profile_problem(

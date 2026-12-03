@@ -241,6 +241,12 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest().upper()
 
 
+def _sha256_lf_text(path: Path) -> str:
+    """Hash canonical LF text so Windows checkout translation is immaterial."""
+    content = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(content).hexdigest().upper()
+
+
 def _repo_path(relative: Path) -> Path:
     path = (ROOT / relative).resolve()
     if not path.is_relative_to(ROOT.resolve()):
@@ -312,7 +318,6 @@ def _validate_lifecycle_artifacts() -> dict[str, Any]:
 
     for path, expected, label in (
         (image, LIFECYCLE_IMAGE_SHA256, "lifecycle candidate image"),
-        (checksum, LIFECYCLE_CHECKSUM_SHA256, "lifecycle checksum sidecar"),
         (build_path, LIFECYCLE_BUILD_RECEIPT_SHA256, "lifecycle build receipt"),
         (map_path, LIFECYCLE_MAP_SHA256, "lifecycle map receipt"),
         (source, LIFECYCLE_SOURCE_SHA256, "lifecycle firmware source"),
@@ -326,6 +331,9 @@ def _validate_lifecycle_artifacts() -> dict[str, Any]:
     ):
         if not path.is_file() or _sha256(path) != expected:
             raise SmokeError(f"pinned {label} is missing or its SHA-256 changed")
+    if (not checksum.is_file() or
+            _sha256_lf_text(checksum) != LIFECYCLE_CHECKSUM_SHA256):
+        raise SmokeError("pinned lifecycle checksum sidecar is missing or its SHA-256 changed")
     if image.stat().st_size != LIFECYCLE_IMAGE_BYTES:
         raise SmokeError("pinned lifecycle image length changed")
     if restore_image.stat().st_size != RESTORE_IMAGE_BYTES:
