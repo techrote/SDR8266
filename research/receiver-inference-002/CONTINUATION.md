@@ -780,7 +780,7 @@ All 36 E4 files, capture sidecars, source states and bindings were verified via
 the original physical manifest and invocation-pinned adapted manifest. The
 existing uniform-index replay reproduces the archived baseline. The final
 [Node result](e4-holdout-symbol-history-result.json) has SHA-256
-`dc9cd3a258bf7bf732135cf79eabfbbc5514f7a0ff0cc71ae0465406d2916ed2`; the
+`db01833795fb828c1538e93b131fd128a54effc70407cc175052e493c3c91d48`; the
 independent [NumPy oracle](e4_holdout_symbol_history_oracle.py) matches 2,218
 numeric fields (maximum absolute difference `0.328125` on raw SSE; maximum
 relative difference `6.58e-10`, within `1e-6` absolute / `2e-8` relative).
@@ -813,8 +813,10 @@ closure is pinned to LF. The final freeze was refreshed with only those
 canonical source-byte identities and the replay was rerun. The independent
 NumPy oracle again matches 2,218 fields, and all 36 row values plus all summary
 and decomposition tables match the preserved preliminary report exactly. The
-failed CI runs stopped before evaluating holdout model values; no physical
-operation occurred.
+failed CI runs stopped before evaluating holdout model values. A clean Windows
+checkout then revealed CRLF conversion in the hash-bound template and
+historical model-result JSON; both are now pinned to LF and the final replay
+was rerun. No model/data decision changed and no physical operation occurred.
 
 No physical operation occurred in this batch. Geometry remains as recorded:
 **31 cm antenna-centre-to-centre, 29 cm PCB edge gap**, with antenna traces

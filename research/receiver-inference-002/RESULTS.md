@@ -597,7 +597,7 @@ Final artifacts: [method](E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md),
 [independent NumPy oracle](e4_holdout_symbol_history_oracle.py), and
 [tests](../../tests/test_e4_holdout_symbol_history.py). The canonical-LF
 result SHA-256 is
-`dc9cd3a258bf7bf732135cf79eabfbbc5514f7a0ff0cc71ae0465406d2916ed2`.
+`db01833795fb828c1538e93b131fd128a54effc70407cc175052e493c3c91d48`.
 The final row-level values match the preserved preliminary report exactly; its
 integrated test had a test-only pair-ID lookup error (`KeyError: b01-p0-on`),
 which is now corrected. No model/data choice changed. Two earlier validation
@@ -620,6 +620,12 @@ independent oracle were rerun; `summary`, `pairs`,
 profile/block decompositions and all 36 row results are identical to the
 preserved preliminary report. No model, evidence, or scientific decision
 changed during this portability correction.
+
+A clean Windows checkout also exposed two hash-bound inputs whose checkout
+rules had been omitted: `e4-prospective-templates.json` and
+`e4-symbol-history-result.json` were read as CRLF, while the freeze records the
+canonical LF bytes. Both now have explicit LF attributes; the Node replay,
+independent NumPy oracle and focused tests were rerun against that byte set.
 
 This batch used no hardware or serial ports. Fixture geometry remains the
 user-confirmed 31 cm antenna-centre spacing and 29 cm PCB edge gap. The next

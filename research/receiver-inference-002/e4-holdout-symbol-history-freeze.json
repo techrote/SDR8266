@@ -197,10 +197,14 @@
     {
       "failure": "Linux hosted replay rejected the two imported source hashes with exact error: frozen input identities changed; their Windows working copies used CRLF while canonical repository bytes were LF",
       "resolution": "pin the imported sources to LF, update only their frozen byte identities, and rerun the same fixed model/data; the failure occurred during pre-model freeze validation and evaluated no model values"
+    },
+    {
+      "failure": "a fresh Windows checkout again rejected frozen input identities; exact mismatches were e4-prospective-templates.json and e4-symbol-history-result.json because their working copies were CRLF",
+      "resolution": "pin both hash-bound JSON inputs to LF so Windows and Linux read the same repository bytes; the failure occurred during pre-model freeze validation and evaluated no model values"
     }
   ],
   "replay_revision": {
-    "reason": "The first frozen model replay and independent NumPy parity completed, then the integrated test exposed a test-only capture-ID lookup error (KeyError: b01-p0-on). After that fix, hosted Linux replay exposed that imported core and DSP sources had Windows CRLF working-tree hashes but canonical LF repository bytes. Their LF source identities are now pinned in this freeze before the final replay; the model, evidence rows and scientific decisions are unchanged.",
+    "reason": "The first frozen model replay and independent NumPy parity completed, then the integrated test exposed a test-only capture-ID lookup error (KeyError: b01-p0-on). Hosted Linux replay exposed CRLF working-tree hashes for imported core/DSP sources, and a clean Windows checkout exposed CRLF hashes for two input JSON files. All affected text artifacts are now pinned to their canonical LF bytes in .gitattributes and the freeze before the final cross-platform replay; model, evidence rows and scientific decisions are unchanged.",
     "previous_freeze": {
       "path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze-prequalification.json",
       "sha256": "6a306d434f6151cadb7e5aa00182795c50af210b44e35cae899ed1c64fd5765a"

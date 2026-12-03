@@ -17,7 +17,7 @@
   "inputs": {
     "freeze": {
       "path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze.json",
-      "sha256": "7e3863eb5c5d33b1d5f0db827c760688157ba80cf7d46db24f39a86570acfb1e"
+      "sha256": "fb5320dbfd3bcb18a3ccefe029468e115d111528f92ef052ee891655fd4c634a"
     },
     "analysis_sources": [
       {
