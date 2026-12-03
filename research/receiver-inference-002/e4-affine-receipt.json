@@ -79,20 +79,20 @@
     },
     {
       "path": "research/receiver-inference-002/e4_affine.mjs",
-      "sha256": "51444394d3da38f087008a938589a48fa4c3b4d058461651bc27d87dcdfbdd0a"
+      "sha256": "e9cefdd64a3bbfe10241ef03109ef223307315141fb3bf1d9895feccebad89d3"
     },
     {
       "path": "research/receiver-inference-002/e4_affine_replay.mjs",
-      "sha256": "3d7014277068fa0460d70369ab3a3eee7f2d22cfec06966bcaeea930f1d4a080"
+      "sha256": "3af5d46ef0cb1dcf47c81c8e2b3671524458c9b1a41d9af7085b12722aef000a"
     }
   ],
   "decision": {
-    "criterion": "at least one additional exact active tail with accepted header and CRC, and zero matched-off CRC-valid accepts",
+    "criterion": "at least one per-record active exact-frame rescue over fixed baseline (accepted header, expected full frame, valid CRC), and zero matched-off CRC-valid accepts",
     "outcome": "FAIL",
     "broader_timing_cause": "INCONCLUSIVE",
-    "baseline_active_exact_tail_recoveries": 0,
-    "affine_active_exact_tail_recoveries": 0,
-    "additional_affine_active_tail_recoveries": 0,
+    "baseline_active_exact_frame_recoveries": 0,
+    "affine_active_exact_frame_recoveries": 0,
+    "additional_affine_active_exact_frame_recoveries": 0,
     "affine_matched_off_crc_valid_candidates": 0
   },
   "groups": [
@@ -131,7 +131,7 @@
           "exact_expected_frame_with_accepted_header": 0
         }
       },
-      "affine_new_active_tail_recoveries": 0,
+      "affine_new_active_exact_frame_recoveries": 0,
       "matched_off_crc_valid_false_accepts": 0
     },
     {
@@ -169,7 +169,7 @@
           "exact_expected_frame_with_accepted_header": 0
         }
       },
-      "affine_new_active_tail_recoveries": 0,
+      "affine_new_active_exact_frame_recoveries": 0,
       "matched_off_crc_valid_false_accepts": 0
     },
     {
@@ -207,7 +207,7 @@
           "exact_expected_frame_with_accepted_header": 0
         }
       },
-      "affine_new_active_tail_recoveries": 0,
+      "affine_new_active_exact_frame_recoveries": 0,
       "matched_off_crc_valid_false_accepts": 0
     }
   ],
@@ -217,7 +217,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z-01.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -227,7 +229,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z-02.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -237,7 +241,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z-03.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -247,7 +253,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-mode0-control-k11-d16-20261129T212133Z-01.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -257,7 +265,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-mode0-control-k11-d16-20261129T212133Z-02.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -267,7 +277,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-mode0-control-k11-d16-20261129T212133Z-03.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -277,7 +289,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-tx016-control-k11-d16-20261129T212353Z-01.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -287,7 +301,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-tx016-control-k11-d16-20261129T212353Z-02.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false
@@ -297,7 +313,9 @@
       "pair": "evidence/physical/link/board-b-to-board-a-e4-tx016-control-k11-d16-20261129T212353Z-03.e4u32",
       "baseline_active_tail_recovered": false,
       "affine_active_tail_recovered": false,
-      "affine_new_active_tail_recovery": false,
+      "baseline_active_exact_frame_recovered": false,
+      "affine_active_exact_frame_recovered": false,
+      "affine_new_active_exact_frame_recovery": false,
       "baseline_off_crc_valid_false_accept": false,
       "affine_off_crc_valid_false_accept": false,
       "affine_off_expected_tail_match": false

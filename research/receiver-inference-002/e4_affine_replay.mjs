@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decode } from './core.mjs';
 import { preambleReceiver } from '../../tools/research_estimator_dsp.mjs';
-import { AFFINE_METHOD, preambleAffineReceiver } from './e4_affine.mjs';
+import { AFFINE_METHOD, countPerRecordRescues, preambleAffineReceiver } from './e4_affine.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const labRoot = path.resolve(here, '../..');
@@ -186,8 +186,10 @@ function analyze(synthesisRoot, esp8266Root) {
       pair: active.pair,
       baseline_active_tail_recovered: active.fixed_clock_header_only.expected_tail_match,
       affine_active_tail_recovered: active.affine_clock_header_only.expected_tail_match,
-      affine_new_active_tail_recovery: active.affine_clock_header_only.expected_tail_match
-        && !active.fixed_clock_header_only.expected_tail_match,
+      baseline_active_exact_frame_recovered: active.fixed_clock_header_only.exact_frame_match,
+      affine_active_exact_frame_recovered: active.affine_clock_header_only.exact_frame_match,
+      affine_new_active_exact_frame_recovery: active.affine_clock_header_only.exact_frame_match
+        && !active.fixed_clock_header_only.exact_frame_match,
       baseline_off_crc_valid_false_accept: off.fixed_clock_header_only.crc_valid_after_single_lock,
       affine_off_crc_valid_false_accept: off.affine_clock_header_only.crc_valid_after_single_lock,
       affine_off_expected_tail_match: off.affine_clock_header_only.expected_tail_match,
@@ -208,19 +210,20 @@ function analyze(synthesisRoot, esp8266Root) {
         active: summarize(rows, 'affine_clock_header_only', 'active'),
         off: summarize(rows, 'affine_clock_header_only', 'off'),
       },
-      affine_new_active_tail_recoveries: groupPairs.filter((row) => row.affine_new_active_tail_recovery).length,
+      affine_new_active_exact_frame_recoveries: groupPairs.filter((row) => row.affine_new_active_exact_frame_recovery).length,
       matched_off_crc_valid_false_accepts: groupPairs.filter((row) => row.affine_off_crc_valid_false_accept).length,
     };
   });
-  const baselineActiveTailRecoveries = records.filter((row) => row.role === 'active'
-    && row.fixed_clock_header_only.expected_tail_match
-    && row.fixed_clock_header_only.crc_valid_after_single_lock).length;
-  const affineActiveTailRecoveries = records.filter((row) => row.role === 'active'
-    && row.affine_clock_header_only.expected_tail_match
-    && row.affine_clock_header_only.crc_valid_after_single_lock).length;
+  const baselineActiveExactFrameRecoveries = records.filter((row) => row.role === 'active'
+    && row.fixed_clock_header_only.exact_frame_match).length;
+  const affineActiveExactFrameRecoveries = records.filter((row) => row.role === 'active'
+    && row.affine_clock_header_only.exact_frame_match).length;
   const affineOffCrcValid = records.filter((row) => row.role === 'off'
     && row.affine_clock_header_only.crc_valid_after_single_lock).length;
-  const newAffineTailRecoveries = affineActiveTailRecoveries - baselineActiveTailRecoveries;
+  const newAffineExactFrameRecoveries = countPerRecordRescues(pairs.map((row) => ({
+    baseline: row.baseline_active_exact_frame_recovered,
+    candidate: row.affine_active_exact_frame_recovered,
+  })));
 
   const algorithmPath = path.join(here, 'e4_affine.mjs');
   const replayPath = path.join(here, 'e4_affine_replay.mjs');
@@ -259,12 +262,12 @@ function analyze(synthesisRoot, esp8266Root) {
     },
     source_files: [sourceIdentity(methodPath), sourceIdentity(baselinePath), sourceIdentity(algorithmPath), sourceIdentity(replayPath)],
     decision: {
-      criterion: 'at least one additional exact active tail with accepted header and CRC, and zero matched-off CRC-valid accepts',
-      outcome: newAffineTailRecoveries > 0 && affineOffCrcValid === 0 ? 'PASS' : 'FAIL',
+      criterion: 'at least one per-record active exact-frame rescue over fixed baseline (accepted header, expected full frame, valid CRC), and zero matched-off CRC-valid accepts',
+      outcome: newAffineExactFrameRecoveries > 0 && affineOffCrcValid === 0 ? 'PASS' : 'FAIL',
       broader_timing_cause: 'INCONCLUSIVE',
-      baseline_active_exact_tail_recoveries: baselineActiveTailRecoveries,
-      affine_active_exact_tail_recoveries: affineActiveTailRecoveries,
-      additional_affine_active_tail_recoveries: newAffineTailRecoveries,
+      baseline_active_exact_frame_recoveries: baselineActiveExactFrameRecoveries,
+      affine_active_exact_frame_recoveries: affineActiveExactFrameRecoveries,
+      additional_affine_active_exact_frame_recoveries: newAffineExactFrameRecoveries,
       affine_matched_off_crc_valid_candidates: affineOffCrcValid,
     },
     groups: groupSummary,

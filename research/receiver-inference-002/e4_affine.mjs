@@ -128,6 +128,10 @@ export function preambleAffineReceiver(envelope, sampleRateHz) {
   };
 }
 
+export function countPerRecordRescues(transitions) {
+  return transitions.filter(({ baseline, candidate }) => candidate && !baseline).length;
+}
+
 export function syntheticCapture({ sampleRateHz, p0, endDriftSymbols, start, frameBytes, offset = 100, gain = 3 }) {
   const frameBits = bits(frameBytes);
   const dP = (endDriftSymbols * p0) / DRIFT_DENOMINATOR;
@@ -191,5 +195,9 @@ export function selfTestAffine() {
   check(AFFINE_METHOD.affineEndDriftSymbols.length === 21, 'frozen 21-point drift grid');
   check(AFFINE_METHOD.affineEndDriftSymbols[0] === -0.5
     && AFFINE_METHOD.affineEndDriftSymbols.at(-1) === 0.5, 'drift boundary is half a symbol');
+  check(countPerRecordRescues([
+    { baseline: true, candidate: false },
+    { baseline: false, candidate: true },
+  ]) === 1, 'per-record rescue survives equal aggregate counts with one loss and one gain');
   return { status: 'PASS', checks };
 }

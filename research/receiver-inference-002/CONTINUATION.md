@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-02 · Offline only · PR #22 Draft/HOLD**
+**As of 2026-12-03 · Offline only · PR #22 Draft/HOLD**
 
 ## Objective and active result
 
@@ -12,6 +12,13 @@ produces 0/9 CRC-valid matched-off candidates. The predeclared affine
 timing-rescue criterion FAILS; the broader timing cause remains INCONCLUSIVE.
 The earlier 9/9 active/off scalar RMS contrast is preserved and is not
 information recovery.
+
+A post-run review corrected the receipt's “additional recovery” calculation
+from a net aggregate-count difference to a per-record exact-frame rescue
+(header accepted, expected frame and CRC valid, with no exact baseline match).
+The records and 0/9 result are unchanged; a synthetic equal-count loss/rescue
+case now guards the decision logic. The frozen timing grid and threshold were
+not changed.
 
 ## Ownership and physical state
 
@@ -39,7 +46,7 @@ ESP32-S3 devices remain out of scope. The Pico/ESP8285 specimen was not used.
 
 ## Remaining uncertainty and next executable action
 
-The affine grid did not recover tails. Its fitted drift landed at ±0.5 symbol
+The affine grid did not recover exact frames. Its fitted drift landed at ±0.5 symbol
 for 5/9 active and 5/9 off records, and median training-correlation increase
 was similar for active and off records; fitted drift is not a physical clock
 measurement. The E4 scale and RF/sample timing remain uncalibrated. Firmware,
