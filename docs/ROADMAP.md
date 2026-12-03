@@ -645,3 +645,21 @@ behavioral replication. First implement and independently qualify the separate
 v2 physical prepare/restore/capture/receipt path. Keep the v1 A-receiver /
 C-idle controller unchanged, and do not draw a seed or execute the draft
 before exact-head qualification.
+
+## RECEIVER-INFERENCE-002 E4 one-symbol-history comparison — 2026-12-03
+
+The frozen [method](../research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md)
+compares static, predecessor and successor scalar predictors on the existing
+18-row randomized-matrix archive. All raw and sidecar hashes pass, and direct
+Git-tree checks confirm the 18 sample/sidecar pairs are byte-identical to the
+manifest-declared synthesis revision. The independent NumPy oracle matches
+923 numeric fields from the Node report. Active median gain is only `+0.18%`
+for the predecessor and `-0.76%` for the successor; active gain exceeds matched
+off in 5/9 pairs for either model. The positive paired means are mostly driven
+by more-negative source-off prediction, and predecessor contrast reverses in
+block 3. This is **INCONCLUSIVE** for repeatable sample-domain history, with no
+p-values or gates. It does not establish estimator/RF memory or sample-clock
+calibration. See the [receipt](../research/receiver-inference-002/e4-symbol-history-result.json)
+and detailed [interpretation](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).
+The next offline action is an unchanged out-of-cohort replay on the separate
+36-capture holdout, with a new freeze before reading that cohort.

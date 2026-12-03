@@ -696,32 +696,50 @@ timing error because E4 cadence is not an independent RF sample clock. Do not
 repeat the fixed-lag, first-difference, affine-clock, or one-pole searches; do
 not operate hardware for this offline batch.
 
-## E4 one-symbol-history replay — source root resolved before analysis — 2026-12-03
+## E4 one-symbol-history replay — completed — 2026-12-03
 
-The method and byte-pinned analysis sources were frozen and pushed in commit
-[`60c6be2`](https://github.com/techrote/SDR8266/commit/60c6be23fa5dcb5536f8c5b2a9b34f602447c962)
-before any raw capture or sidecar was read by this model. The independent
-review confirmed unique exact source lists, matching hashes, matching model
-specification, and freeze checks before raw reads. Five focused Python tests
-and six Node synthetic checks pass; no corpus replay has yet occurred.
+Method and exact-byte sources were frozen before model replay in commit
+[`60c6be2`](https://github.com/techrote/SDR8266/commit/60c6be23fa5dcb5536f8c5b2a9b34f602447c962).
+The pre-replay review confirmed unique source lists, matching hashes and model
+specification, and that both runners validate the freeze before reading raw
+captures. Five focused Python tests and six Node synthetic checks passed.
 
-A read-only source-root audit found that the archived E4 metadata, raw files,
-and capture sidecars are tracked in this lab repository: the raw rows and
-sidecars were recorded in `309d865`, the DSP input manifest in `a1f1f50`, and
-the archive manifest in `aedcbc`. The separate commit declared by the archive
-as `synthesis_revision` (`c3bc9bcd3965abac5e473c1eeee44645ece54b03`) does not
-contain those manifest or sample paths. Treat that value as a manifest-declared
-revision, not as verified Git provenance for the capture bytes. For this
-replay, use the lab repository root at the frozen commit as the input root and
-require all 18 raw-file digests/counts and sidecar digests to match the frozen
-manifests. The batch can establish content integrity against the tracked lab
-snapshot; it cannot independently establish that the source bytes originated
-from the declared `c3bc` commit.
+The model replay ran once against the lab repository root at `c4239af`; the
+Node receipt contains all 18 per-record results and has SHA-256
+`44cbc4c2d11f2ed5b434d37269251d84bde7dc3eea3287b5a2883859fb5e2604`.
+Every raw-file hash/count and sidecar hash matched the tracked lab manifests.
+The independent Python `numpy.linalg.lstsq` oracle matched 923 numeric fields;
+maximum relative difference was `1.50e-10` (within the frozen tolerance).
 
-The replay remains retrospective/descriptive, with no p-value or gate. Keep
-acquisition/content integrity, active/off source association, and calibrated
-interpretation separate. Report the source-revision attribution as
-**INCONCLUSIVE** and the sample-rate/frequency scale as **NOT CALIBRATED**.
-No hardware, serial port, seed, flash, capture, or TX operation is part of this
-batch. The established physical geometry remains **31 cm antenna-centre to
-antenna-centre; 29 cm PCB edge gap**.
+Source-root audit correction: the archive and DSP-input manifests are tracked
+in the lab repository (`aedcbc` and `a1f1f50` respectively), while the raw E4
+records and sidecars are also present in the declared synthesis commit
+`c3bc9bcd3965abac5e473c1eeee44645ece54b03`. Direct Git-blob hashing checked
+all 18 raw files and 18 sidecars against the frozen SHA-256 values and sample
+lengths with zero mismatches. The Node run used the lab copies; this Git-tree
+check establishes that the analyzed bytes are identical to the pinned
+synthesis source. The source revision is therefore verified for these input
+bytes. No waveforms were decoded during the Git-tree hash check.
+
+| Model | Active mean / median G | Matched-off mean / median G | Paired active-minus-off mean / median | Active G greater in |
+|---|---:|---:|---:|---:|
+| Predecessor | `+0.00930 / +0.00181` | `-0.08201 / -0.03947` | `+0.09131 / +0.03963` | `5/9` |
+| Successor | `-0.01798 / -0.00761` | `-0.16322 / -0.03961` | `+0.14525 / +0.03200` | `5/9` |
+
+The active median gain is tiny for the predecessor model and negative for the
+successor model. Both paired mean contrasts are largely driven by worse
+source-off prediction; active gain beats off in only 5/9 pairs. The
+predecessor contrast also changes sign by block (`+0.174`, `+0.230`,
+`-0.129` for blocks 1–3), with 0/3 active gains greater than off in block 3.
+This is **INCONCLUSIVE** for a repeatable sample-domain history effect and
+does not identify RF memory, estimator memory, timing, aperture phase or
+receiver state. No p-values or gates were used. Acquisition/content integrity
+and archived source identity PASS; calibrated sample-rate/frequency scale
+remains **NOT CALIBRATED**. No hardware or serial port was used.
+
+Next, apply the frozen model unchanged to the separate 36-capture physical
+holdout as a retrospective out-of-cohort reproducibility check. Reuse its
+existing header fits, freeze a separate method/receipt before any new read,
+and stop after its 18 active/off pairs. No p-value or gate; the prior frame
+recovery outcome is known. The established physical geometry remains **31 cm
+antenna-centre to antenna-centre; 29 cm PCB edge gap**.

@@ -51,4 +51,30 @@ The new [method](E4-PROSPECTIVE-HOLDOUT-METHOD.md), [36-capture schedule](e4-pro
 
 The replay verifies all planned rows, `.e4u32.json` metadata, hash-bound acquisition order, per-row source-state, receiver/source configuration, distinct capture identities, and semantic preflight/install/post-run restoration receipts before scoring. It reports exact-frame plus CRC, raw scalar E4, profile-shape specificity, and source-state association separately. The primary test enumerates 720 assignments of the six distinct profile orders to blocks and reports exact one-sided p-values for both the active-only margin and the active-minus-off margin. PASS requires both means to be positive and both p-values <= 0.05. This conjunctive gate was amended before any holdout capture after an off-only inversion counterexample exposed a false pass from testing only the difference statistic. The secondary active/off source-state test enumerates 8,000 within-pair order assignments. An independent Python oracle rebuilds the schedule and old templates, validates the new acquisition bindings, and reproduces all exact tests.
 
-The negative suite includes source-off, profile-label, metadata/binding, session-state, generic-active, off-only inversion, and weak-positive-active/off-inversion controls. The latter produces a significant active-minus-off result but active-only p=1/3, so the composite gate fails. Reported synthetic gates are software tests only; they do not measure receiver behavior. The frozen prospective 36-row holdout is now complete: acquisition integrity and source-state gates pass, 9/18 active captures recover the exact expected frame plus CRC, and 0/18 off captures do. The conjunctive profile-shape gate passes in this one session (720 assignments; active-specificity p=0.04028, active-minus-off p=0.04722); source-state association is p=0.000125 over 8,000 assignments. This is sample-domain and session-specific evidence, not calibrated RF power, sample rate, generic I/Q demodulation, or a cross-session replication. Board A/B original application images were restored and read back; Board C stayed unflashed; all three report radio off. The 8 provisioning tests, 63 focused controller/TX tests, 7 replay-adapter/receipt tests and full 617-test suite pass (one Windows symlink-privilege skip). Windows/Linux hosted CI is pending. See [RESULTS.md](RESULTS.md) and [CONTINUATION.md](CONTINUATION.md) for the evidence and next action.
+
+## Frozen E4 one-symbol-history model
+
+The [method](E4-SYMBOL-HISTORY-METHOD.md) compares a static current-bit model
+with fixed one-symbol predecessor and successor models on the 18-record
+randomized matrix. The active median predecessor gain is only 0.18%; active
+successor median gain is negative. Positive active/off paired means are mostly
+due to more-negative source-off prediction, and only 5/9 pairs favor active
+for either model. This is **INCONCLUSIVE** for repeatable sample-domain
+history; it does not identify RF or estimator memory. See the full per-record
+[receipt](e4-symbol-history-result.json), [independent NumPy oracle](../../tests/e4_symbol_history_oracle.py),
+and [results](RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).
+All 18 raw files and 18 sidecars pass source hashes, including a Git-tree
+check against the manifest-declared `c3bc…` source revision. The E4 sample-rate
+scale remains uncalibrated; no hardware was operated.
+
+For a local replay from the repository root, install the pinned Python
+dependencies first, then run Node and the independent Python oracle:
+
+```text
+python -m pip install -r requirements.txt
+node research/receiver-inference-002/e4_symbol_history_model.mjs run . dist/receiver-inference/e4-symbol-history.json
+python tests/e4_symbol_history_oracle.py . . dist/receiver-inference/e4-symbol-history.json
+```
+
+The Node output path is exclusive-create. The normal replay workflow already
+creates `dist/receiver-inference`; use a fresh output name for another run.

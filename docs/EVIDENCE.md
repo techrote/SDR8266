@@ -1051,3 +1051,20 @@ statistic was chosen after the Board-A outcome was observed and is explicitly
 estimator outputs; it does not identify E4 register meaning or calibrated RF
 power. Receipt SHA-256 is
 `b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.
+
+## E4 one-symbol-history model — 2026-12-03
+
+The frozen [method](../research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md)
+fits static and one-symbol neighbor models on known header symbols, then scores
+fixed held-out tails in 18 existing randomized-matrix E4 records. All 18 raw
+hash/count checks and sidecar hashes pass; a direct Git-tree check matches the
+input bytes at the declared synthesis revision. The independent NumPy oracle
+matches 923 numeric fields from the Node [report](../research/receiver-inference-002/e4-symbol-history-result.json)
+(maximum relative difference `1.50e-10`). Active median relative-SSE gain is
+`+0.18%` for predecessor and `-0.76%` for successor; for both, active gain
+exceeds matched off in only 5/9 pairs. Positive paired means are mainly due to
+negative off-control gains, and the predecessor difference reverses by block
+3. This is **INCONCLUSIVE** for repeatable sample-domain history and does not
+identify RF or estimator memory. No p-values/gates were used, and the E4 sample
+clock remains uncalibrated. No hardware operation occurred. See the detailed
+[result and limits](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).

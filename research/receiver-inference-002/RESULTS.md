@@ -498,3 +498,61 @@ independent streams. The delayed control yields `r(4)=0.997913` and
 `r(0)=0.027700`, protecting the registered positive-lag convention. Node and
 Python outputs match; synthetic controls validate arithmetic only and do not
 model the ESP8266 RF path.
+
+## E4 randomized-matrix one-symbol-history model — 2026-12-03
+
+The frozen [method](E4-SYMBOL-HISTORY-METHOD.md) compares a static current-bit
+model (`M0`) with one-symbol predecessor and successor models. All three use
+only known-header aperture means at `k=1..14`; the fixed held-out supports are
+`k=16..39` for the predecessor and `k=16..38` for the successor, each against
+an M0 baseline on the same support. The metric is relative SSE reduction
+`G = 1 - SSE(M1)/SSE(M0)`. There are no p-values, confidence intervals or
+decision gates. This is post-hoc model comparison on the existing 18-record
+randomized-matrix cohort.
+
+| Model | Active mean / median G | Matched-off mean / median G | Paired active-minus-off mean / median | Active G > off |
+|---|---:|---:|---:|---:|
+| Predecessor | `+0.00930 / +0.00181` | `-0.08201 / -0.03947` | `+0.09131 / +0.03963` | `5/9` |
+| Successor | `-0.01798 / -0.00761` | `-0.16322 / -0.03961` | `+0.14525 / +0.03200` | `5/9` |
+
+The predecessor active median improvement is only about `0.18%`; the successor
+active median is negative. Both positive paired mean contrasts mostly reflect
+more-negative source-off generalization. Only five of nine active rows exceed
+their matched-off row for either model. The predecessor paired contrast is
+block-sensitive: means are `+0.174`, `+0.230`, and `-0.129` in blocks 1–3,
+and active G exceeds off in 0/3 rows in block 3. Profile-specific summaries
+also change sign. The result is **INCONCLUSIVE** for a repeatable sample-domain
+history effect. It does not isolate estimator memory from residual timing,
+aperture phase, receiver state, or other observation mechanisms. Source-off
+rows retain best-header-selection bias and serve only as a descriptive
+placebo.
+
+The [Node report](e4-symbol-history-result.json) covers all 18 records and nine
+matched pairs; its SHA-256 is
+`44cbc4c2d11f2ed5b434d37269251d84bde7dc3eea3287b5a2883859fb5e2604`. The
+independent [Python oracle](../../tests/e4_symbol_history_oracle.py) uses
+NumPy's `lstsq` SVD-backed solver, versus Node's normal-equation solver. It
+reproduced 923 numeric fields; maximum relative difference was `1.50e-10`
+(tolerance `2e-8` relative and `1e-6` absolute). The five focused unit tests
+and six static/predecessor/successor synthetic checks pass. The [freeze
+manifest](e4-symbol-history-freeze.json) SHA-256 is
+`d42f777aa4ca8501380aa68ead9bc64e6d7c9157c21703c9c101c37b2b9a303f`; it was
+committed before corpus replay in
+[`60c6be2`](https://github.com/techrote/SDR8266/commit/60c6be23fa5dcb5536f8c5b2a9b34f602447c962).
+
+Input identity: all 18 raw files and 18 capture sidecars passed SHA-256 and
+length checks against the tracked lab manifests. A direct Git-tree check also
+matched those exact content hashes in the declared synthesis revision
+`c3bc9bcd3965abac5e473c1eeee44645ece54b03`; the model replay used byte-identical
+copies from lab commit `c4239af`. The archive and DSP-input manifests are
+tracked in the lab repository, while the raw data and sidecars are tracked at
+the synthesis revision. Thus acquisition/content integrity and source-byte
+association **PASS** for this archive. The archive's active/off labels and
+capture receipts remain historical metadata; this analysis does not
+independently demonstrate RF causality or source output power.
+
+This is sample-domain descriptive evidence only. E4 cadence is not an
+independent calibrated RF sample clock; absolute sample rate, frequency scale,
+RF amplitude, coherent I/Q meaning and transfer function remain
+**NOT CALIBRATED**. No hardware, ports, seed, flash, capture or RF transmission
+were used. Geometry remains 31 cm antenna-centre spacing and 29 cm PCB edge gap.

@@ -26,6 +26,8 @@ on:
       - 'tests/test_e4_board_c_v2_executable_plan.py'
       - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
       - 'tests/test_e4_iq_innovation_specificity.py'
+      - 'tests/e4_symbol_history_oracle.py'
+      - 'tests/test_e4_symbol_history_model.py'
       - 'tests/test_txcontrol.py'
       - 'python/sdr8266/txcontrol.py'
       - 'python/sdr8266/e4_holdout_provision.py'
@@ -116,6 +118,9 @@ jobs:
       - name: Verify innovation-specificity receipt, parity and synthetic controls
         working-directory: lab
         run: python -m unittest tests.test_e4_iq_innovation_specificity -v
+      - name: Replay frozen E4 one-symbol-history model
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_symbol_history_model.mjs run ../synthesis dist/receiver-inference/e4-symbol-history.json
       - name: Regenerate and verify frozen prospective E4 templates
         working-directory: lab
         run: node research/receiver-inference-002/e4_prospective_holdout.mjs templates dist/receiver-inference/e4-prospective-templates.json ../synthesis --verify research/receiver-inference-002/e4-prospective-templates.json
@@ -128,6 +133,12 @@ jobs:
       - name: Install pinned host test dependencies
         working-directory: lab
         run: python -m pip install -r requirements.txt
+      - name: Independently replay E4 one-symbol-history with NumPy
+        working-directory: lab
+        run: python tests/e4_symbol_history_oracle.py ../synthesis . dist/receiver-inference/e4-symbol-history.json
+      - name: Verify E4 one-symbol-history synthetic controls
+        working-directory: lab
+        run: python -m unittest tests.test_e4_symbol_history_model -v
       - name: Run focused E4 state-response oracle tests
         working-directory: lab
         run: python -m unittest tests.test_e4_state_response_replay -v
@@ -195,6 +206,7 @@ jobs:
             lab/dist/receiver-inference/e4-iq-energy-fixed-lag-python-oracle.json
             lab/dist/receiver-inference/e4-iq-innovation-specificity.json
             lab/research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json
+            lab/dist/receiver-inference/e4-symbol-history.json
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json
