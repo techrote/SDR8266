@@ -547,3 +547,35 @@ Python calculation compares 2,800 numeric fields across all descriptive
 levels. It reuses the frozen base Python oracle for evidence structure,
 metadata, and sidecar checks. The synthetic smooth-envelope and independent-
 innovation controls are arithmetic checks, not an RF model.
+
+### RECEIVER-INFERENCE-002 Board C v2 offline transaction and finalizer — 2026-12-03
+
+The synthetic transaction seam now binds the candidate receipt, regenerated
+36-row schedule, registered source bytes, image hashes, and three distinct
+board locators before simulating provision or restoration. Board A remains
+verify-only; B/C writes are journaled, provision failures roll back known
+attempts in reverse order, unknown partial images fail closed, and partial
+restoration can be retried only for boards still on session images. This stays
+fake-only, with no serial/esptool adapter or TX START path.
+
+The pure offline [Board C v2 finalizer](../python/sdr8266/e4_board_c_v2_finalizer.py)
+cross-binds a 36-row schedule to raw E4, receiver settings, sidecars,
+source-state records, row bindings, idle-board status, and exact original-image
+and all-radio-off restoration receipts. It parses the repository TX firmware's
+unique response fields and checks the 40-bit frame, 39 symbol updates, natural
+stop and 500 us lateness bound. It validates supplied bytes only: it does not
+authenticate their physical origin, prove CSPRNG origin, capture or decode
+samples, write a physical receipt, or authorize hardware. The exact-trace and
+response-schema adversarial tests are included in
+[`test_e4_board_c_v2_finalizer.py`](../tests/test_e4_board_c_v2_finalizer.py).
+
+Local verification: 717 Python unittest cases pass with two expected Windows
+symlink-privilege skips; the focused finalizer suite passes 18 cases. Python
+compilation, `git diff --check`, the independent Board C plan oracle, and the
+offline workbench numerical check pass. Hosted exact-head CI remains pending.
+The only physical activity in this batch was the separately recorded
+read-only ESP8266 identity/status refresh; no seed draw, firmware write,
+capture, or TX occurred. The physical setup remains the user's confirmed
+31 cm antenna-centre spacing and 29 cm PCB edge gap, with antenna traces aligned.
+Next: qualify a dedicated capture producer and independent physical-receipt
+replay before freezing the method or drawing a physical seed.

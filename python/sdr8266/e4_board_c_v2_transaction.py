@@ -10,14 +10,32 @@ state machine and recovery behavior can be exercised with fake devices.
 from __future__ import annotations
 
 import hashlib
+import json
+import copy
+import math
 import re
 from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Mapping, Protocol
 
+from .txcontrol import _holdout_tx_is_off
+from . import e4_board_c_v2_executable_plan as candidate_builder
+from .e4_board_c_v2_executable_plan import (
+    E4BoardCExecutablePlanError,
+    _make_schedule,
+    validate_candidate_changes_only,
+    validate_pre_capture_candidate_receipt,
+)
 from .e4_board_c_v2_plan import (
     DEFAULT_PLAN,
     DEFAULT_TEMPLATES,
     E4BoardCPlanError,
+    PINNED_DRAFT_PLAN_SHA256,
+    _canonical_text_sha256,
+    _compact_json_sha256,
+    _validate_roles_and_profiles,
+    _validate_schedule,
     load_board_c_v2_draft_plan,
 )
 
@@ -41,6 +59,7 @@ EXPECTED_RUNTIME_PROFILES = {
 EXPECTED_CHIP = "ESP8266EX"
 EXPECTED_FLASH_BYTES = 4 * 1024 * 1024
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
+EXECUTABLE_PLAN_SCHEMA = "sdr8266-e4-board-c-replication-plan-v2-executable"
 
 
 class E4BoardCV2TransactionError(ValueError):
@@ -107,6 +126,15 @@ class SyntheticTransactionContract:
     boards: Mapping[str, BoardContract]
     synthetic_fixture: bool
     tx_start_allowed: bool = False
+    pinned_image_hashes: Mapping[str, Mapping[str, str]] | None = None
+    seed_receipt_sha256: str | None = None
+    schedule_sha256: str | None = None
+    accepted_seed: int | None = None
+    seed_origin_proof_available: bool = False
+    candidate_plan_sha256: str | None = None
+    analysis_sha256: str | None = None
+    generator_sha256: str | None = None
+    template_sha256: str | None = None
 
 
 def admit_checked_in_plan(
@@ -137,6 +165,237 @@ def admit_checked_in_plan(
     )
 
 
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    value: dict[str, Any] = {}
+    for key, item in pairs:
+        if key in value:
+            raise E4BoardCV2PlanNotExecutable(f"duplicate JSON field: {key}")
+        value[key] = item
+    return value
+
+
+def _parse_finite_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError(f"non-finite JSON number: {token}")
+    return value
+
+
+def _parse_json(data: bytes, label: str) -> dict[str, Any]:
+    if type(data) is not bytes or not data:
+        raise E4BoardCV2PlanNotExecutable(f"{label} must be nonempty raw bytes")
+    try:
+        value = json.loads(
+            data.decode("utf-8"), object_pairs_hook=_json_object,
+            parse_constant=lambda token: (_ for _ in ()).throw(ValueError(token)),
+            parse_float=_parse_finite_float,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise E4BoardCV2PlanNotExecutable(f"{label} is not strict UTF-8 JSON") from exc
+    if not isinstance(value, dict):
+        raise E4BoardCV2PlanNotExecutable(f"{label} root must be an object")
+    return value
+
+
+def _valid_utc_timestamp(value: Any) -> bool:
+    if not isinstance(value, str) or value != value.strip():
+        return False
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)", value) is None:
+        return False
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() == timedelta(0)
+
+
+def admit_executable_transaction_contract(
+    *,
+    candidate_plan_bytes: bytes,
+    candidate_receipt_bytes: bytes,
+    frozen_plan_bytes: bytes,
+    method_bytes: bytes,
+    generator_bytes: bytes,
+    template_bytes: bytes,
+    analysis_source_bytes: Mapping[str, bytes],
+    images_by_board: Mapping[str, Mapping[str, bytes]],
+    ports_by_board: Mapping[str, str],
+) -> SyntheticTransactionContract:
+    """Bind a candidate receipt to a separate freeze and exact firmware bytes.
+
+    The existing candidate validator checks recorded seed/source claims. The
+    registered generator is then rerun and the rows/order are compared before
+    a synthetic contract is returned. Caller-supplied draw bytes remain
+    unverified as OS-CSPRNG output. This function has no device callbacks.
+    """
+    for label, value in (
+        ("method", method_bytes), ("generator", generator_bytes), ("template", template_bytes),
+    ):
+        if type(value) is not bytes or not value:
+            raise E4BoardCV2PlanNotExecutable(f"{label} must be supplied as nonempty frozen bytes")
+    try:
+        draft, base_sha256 = load_board_c_v2_draft_plan()
+        candidate = _parse_json(candidate_plan_bytes, "seeded candidate")
+        candidate_receipt = _parse_json(candidate_receipt_bytes, "candidate receipt")
+        validate_candidate_changes_only(draft, candidate)
+        validate_pre_capture_candidate_receipt(candidate, candidate_receipt, plan_bytes=candidate_plan_bytes)
+    except (E4BoardCPlanError, E4BoardCExecutablePlanError, OSError, ValueError) as exc:
+        raise E4BoardCV2PlanNotExecutable("candidate and receipt failed offline validation") from exc
+
+    if not _valid_utc_timestamp(candidate_receipt.get("timestamp_utc")):
+        raise E4BoardCV2PlanNotExecutable("candidate receipt timestamp_utc must be valid explicit UTC ISO-8601")
+    if candidate_receipt.get("base_draft", {}).get("canonical_sha256") != base_sha256:
+        raise E4BoardCV2PlanNotExecutable("candidate receipt is based on a different pinned draft")
+    candidate_hash = candidate_receipt["plan"]["sha256"]
+    candidate_receipt_hash = _sha256(candidate_receipt_bytes)
+    seed = candidate["seed"]
+    schedule_sha256 = _compact_json_sha256(candidate["schedule"])
+    method_sha256 = _canonical_text_sha256(method_bytes)
+    generator_sha256 = _canonical_text_sha256(generator_bytes)
+    template_sha256 = _canonical_text_sha256(template_bytes)
+    try:
+        implementation_sha256 = _canonical_text_sha256(Path(candidate_builder.__file__).read_bytes())
+    except OSError as exc:
+        raise E4BoardCV2PlanNotExecutable("cannot verify the registered schedule generator source") from exc
+    if generator_sha256 != implementation_sha256:
+        raise E4BoardCV2PlanNotExecutable("supplied generator bytes differ from the generator used at this seam")
+    analysis_sha256 = candidate_receipt["analysis_sha256"]
+    if (candidate_receipt["method"].get("sha256") != method_sha256
+            or candidate_receipt["generator"].get("sha256") != generator_sha256
+            or candidate_receipt["template"].get("sha256") != template_sha256):
+        raise E4BoardCV2PlanNotExecutable("supplied method/generator/template bytes differ from the candidate receipt")
+    analyses = candidate_receipt["analysis_sources"]
+    if (not isinstance(analysis_source_bytes, Mapping)
+            or set(analysis_source_bytes) != {item["path"] for item in analyses}):
+        raise E4BoardCV2PlanNotExecutable("analysis byte map must match every receipt source path exactly")
+    for item in analyses:
+        raw = analysis_source_bytes[item["path"]]
+        if type(raw) is not bytes or _canonical_text_sha256(raw) != item["sha256"]:
+            raise E4BoardCV2PlanNotExecutable("supplied analysis source differs from the candidate receipt")
+
+    plan = _parse_json(frozen_plan_bytes, "frozen executable plan")
+    enforcement = plan.get("draft_enforcement")
+    if (plan.get("schema") != EXECUTABLE_PLAN_SCHEMA
+            or plan.get("draft_status") != "FROZEN_EXECUTABLE"
+            or plan.get("claim_class") != "FROZEN_EXECUTABLE_PLAN"
+            or not isinstance(enforcement, dict)
+            or enforcement.get("physical_execution_permitted_from_this_artifact") is not True):
+        raise E4BoardCV2PlanNotExecutable("candidate remains non-executable; a separate frozen plan is required")
+    plan_hash = _sha256(frozen_plan_bytes)
+    if (plan.get("candidate_plan_sha256") != candidate_hash
+            or plan.get("candidate_receipt_sha256") != candidate_receipt_hash
+            or plan.get("analysis_sha256") != analysis_sha256
+            or plan.get("seed") != seed
+            or plan.get("schedule") != candidate["schedule"]
+            or plan.get("design", {}).get("profile_order_by_block")
+            != candidate["design"].get("profile_order_by_block")):
+        raise E4BoardCV2PlanNotExecutable("frozen plan does not bind the validated candidate, seed and schedule")
+
+    frozen_inputs = plan.get("frozen_inputs")
+    expected_inputs = {
+        "method_sha256": method_sha256,
+        "generator_sha256": generator_sha256,
+        "template_sha256": template_sha256,
+        "schedule_sha256": schedule_sha256,
+        "analysis_sha256": analysis_sha256,
+    }
+    if (not isinstance(frozen_inputs, dict)
+            or any(frozen_inputs.get(key) != value for key, value in expected_inputs.items())
+            or plan.get("schedule_sha256") != schedule_sha256
+            or plan.get("reference_template_sha256") != template_sha256):
+        raise E4BoardCV2PlanNotExecutable("frozen plan hash manifest differs from admitted source bytes")
+    seed_binding = plan.get("execution_seed_provenance")
+    expected_binding = {
+        "status": "RECORDED_CLAIM_ONLY_ORIGIN_UNPROVEN",
+        "candidate_plan_sha256": candidate_hash,
+        "candidate_receipt_sha256": candidate_receipt_hash,
+        "accepted_seed": seed,
+        "raw_seed_draws_hex": candidate_receipt["raw_seed_draws_hex"],
+        "draw_origin": "CALLER_SUPPLIED_BYTES; OS CSPRNG ORIGIN NOT PROVEN",
+        "schedule_sha256": schedule_sha256,
+    }
+    if seed_binding != expected_binding:
+        raise E4BoardCV2PlanNotExecutable("frozen plan seed claims differ from the validated pre-capture receipt")
+
+    # Re-run the repository's registered generator instead of trusting a
+    # rehashed candidate schedule. The validator above checks receipt links.
+    generated_rows, generated_order = _make_schedule(seed, draft)
+    if (candidate["schedule"] != generated_rows
+            or candidate["design"].get("profile_order_by_block") != generated_order):
+        raise E4BoardCV2PlanNotExecutable("candidate schedule/order differ from seed regeneration")
+    normalized = copy.deepcopy(plan)
+    allowed = {
+        "schema", "claim_class", "draft_status", "seed", "schedule", "schedule_sha256",
+        "draft_enforcement", "frozen_inputs", "execution_seed_provenance",
+        "candidate_plan_sha256", "candidate_receipt_sha256", "analysis_sha256",
+    }
+    for key in allowed:
+        if key in draft:
+            normalized[key] = copy.deepcopy(draft[key])
+        else:
+            normalized.pop(key, None)
+    normalized["design"]["profile_order_by_block"] = copy.deepcopy(draft["design"]["profile_order_by_block"])
+    if normalized != draft:
+        raise E4BoardCV2PlanNotExecutable("frozen plan changed a method, role, geometry or protocol field")
+    try:
+        _validate_roles_and_profiles(plan)
+        _validate_schedule(plan)
+    except (E4BoardCPlanError, KeyError, TypeError, ValueError) as exc:
+        raise E4BoardCV2PlanNotExecutable("frozen plan role/profile/schedule checks failed") from exc
+
+    if (not isinstance(ports_by_board, Mapping) or set(ports_by_board) != set(BOARD_ORDER)
+            or any(not isinstance(ports_by_board[alias], str)
+                   or re.fullmatch(r"COM[1-9][0-9]*", ports_by_board[alias], re.IGNORECASE) is None
+                   for alias in BOARD_ORDER)
+            or len({ports_by_board[alias].casefold() for alias in BOARD_ORDER}) != len(BOARD_ORDER)):
+        raise E4BoardCV2PlanNotExecutable("each board needs a distinct explicit COM locator")
+    if not isinstance(images_by_board, Mapping) or set(images_by_board) != set(BOARD_ORDER):
+        raise E4BoardCV2PlanNotExecutable("image map must cover all three boards")
+
+    boards: dict[str, BoardContract] = {}
+    pinned: dict[str, dict[str, str]] = {}
+    for alias in BOARD_ORDER:
+        phases = images_by_board[alias]
+        if not isinstance(phases, Mapping) or set(phases) != {"original", "session"}:
+            raise E4BoardCV2PlanNotExecutable(f"{alias} image map must contain original and session")
+        profiles: dict[str, FirmwareImage] = {}
+        pinned[alias] = {}
+        for phase in ("original", "session"):
+            raw = phases[phase]
+            profile = plan["role_profiles"][alias][phase]
+            digest = hashlib.sha256(raw).hexdigest() if type(raw) is bytes else ""
+            expected_digest = profile["app_image_sha256"]
+            if not raw or digest != expected_digest:
+                raise E4BoardCV2PlanNotExecutable(f"{alias} {phase} image does not match the plan-pinned SHA-256")
+            pinned[alias][phase] = expected_digest
+            profiles[phase] = FirmwareImage(
+                profile["firmware"], profile["version"], profile["cpu_mhz"], profile["serial_baud"], raw,
+            )
+        if alias == "Board A" and not _same_image_profile(profiles["original"], profiles["session"]):
+            raise E4BoardCV2PlanNotExecutable("Board A must retain its exact verify-only original profile")
+        if alias in {"Board B", "Board C"} and _same_image_profile(profiles["original"], profiles["session"]):
+            raise E4BoardCV2PlanNotExecutable(f"{alias} session profile must differ from its original")
+        boards[alias] = BoardContract(
+            alias=alias, role=EXPECTED_ROLES[alias], port=ports_by_board[alias],
+            original=profiles["original"], session=profiles["session"],
+            flash_write_allowed=alias != "Board A",
+        )
+    return SyntheticTransactionContract(
+        plan_sha256=plan_hash, method_sha256=method_sha256,
+        draft_status="SYNTHETIC_EXECUTABLE_FIXTURE", physical_execution_permitted=False,
+        boards=boards, synthetic_fixture=True, pinned_image_hashes=pinned,
+        seed_receipt_sha256=candidate_receipt_hash, schedule_sha256=schedule_sha256,
+        accepted_seed=seed, seed_origin_proof_available=False,
+        candidate_plan_sha256=candidate_hash, analysis_sha256=analysis_sha256,
+        generator_sha256=generator_sha256, template_sha256=template_sha256,
+    )
+
+
 def _validate_contract(
     contract: SyntheticTransactionContract,
     ops: DeviceOps,
@@ -155,10 +414,21 @@ def _validate_contract(
     if (not isinstance(contract.plan_sha256, str) or not HASH_RE.fullmatch(contract.plan_sha256)
             or not isinstance(contract.method_sha256, str) or not HASH_RE.fullmatch(contract.method_sha256)):
         raise E4BoardCV2TransactionError("plan and method identities must be lowercase SHA-256 values")
+    for value in (
+        contract.seed_receipt_sha256, contract.schedule_sha256, contract.candidate_plan_sha256,
+        contract.analysis_sha256, contract.generator_sha256, contract.template_sha256,
+    ):
+        if value is not None and (not isinstance(value, str) or HASH_RE.fullmatch(value) is None):
+            raise E4BoardCV2TransactionError("admitted candidate identities must be lowercase SHA-256 values")
     if contract.tx_start_allowed is not False:
         raise E4BoardCV2TransactionError("transaction contract must prohibit TX START")
     if not isinstance(contract.boards, Mapping) or set(contract.boards) != set(BOARD_ORDER):
         raise E4BoardCV2TransactionError("contract must bind Board A, Board B, and Board C exactly once")
+    if (contract.pinned_image_hashes is not None
+            and set(contract.pinned_image_hashes) != set(BOARD_ORDER)):
+        raise E4BoardCV2TransactionError("plan-pinned image hashes must cover the three boards exactly")
+    if contract.seed_origin_proof_available is not False:
+        raise E4BoardCV2TransactionError("seed origin cannot be proven by this synthetic transaction core")
 
     ports: set[str] = set()
     for alias in BOARD_ORDER:
@@ -182,6 +452,12 @@ def _validate_contract(
                 raise E4BoardCV2TransactionError(
                     f"{alias} {phase} runtime profile differs from the frozen v2 role map"
                 )
+        if contract.pinned_image_hashes is not None:
+            phases = contract.pinned_image_hashes.get(alias)
+            if (not isinstance(phases, Mapping) or set(phases) != {"original", "session"}
+                    or phases["original"] != board.original.sha256
+                    or phases["session"] != board.session.sha256):
+                raise E4BoardCV2TransactionError(f"{alias} image bytes differ from the plan-pinned hashes")
 
     control = contract.boards["Board A"]
     if not _same_image_profile(control.original, control.session):
@@ -227,16 +503,38 @@ def _check_runtime(info: Mapping[str, Any], alias: str, profile: FirmwareImage) 
         "firmware": profile.firmware,
         "version": profile.version,
         "cpu_mhz": profile.cpu_mhz,
-        "serial_baud": profile.serial_baud,
         "radio": "off",
     }
     for field, value in expected.items():
         actual = info.get(field)
-        if field in {"flash_bytes", "cpu_mhz", "serial_baud"}:
+        if field in {"flash_bytes", "cpu_mhz"}:
             if type(actual) is not int:
                 raise E4BoardCV2TransactionError(f"{alias} {field} INFO is not an exact integer")
         if actual != value:
             raise E4BoardCV2TransactionError(f"{alias} {field} INFO differs from the pinned {profile.version} profile")
+    # The query baud is supplied by the admitted host profile to identify().
+    # Some deployed INFO implementations omit the baud/format fields, so they
+    # are cross-checked when present rather than treated as universal fields.
+    if "serial_baud" in info:
+        actual_baud = info["serial_baud"]
+        if type(actual_baud) is not int or actual_baud != profile.serial_baud:
+            raise E4BoardCV2TransactionError(
+                f"{alias} reported serial baud differs from the selected {profile.version} host profile"
+            )
+    if "serial_format" in info and info["serial_format"] != "8N1":
+        raise E4BoardCV2TransactionError(f"{alias} reported serial format must be 8N1")
+    if (alias == "Board C" and profile.firmware == "sdr8266-rawburst"
+            and profile.version == "0.1.5"
+            and (info.get("serial_baud") != 460800 or info.get("serial_format") != "8N1")):
+        raise E4BoardCV2TransactionError(
+            "Board C rawburst 0.1.5 must explicitly report 460800 baud and serial format 8N1"
+        )
+    if alias == "Board B" and not _holdout_tx_is_off(
+        dict(info), original=profile.version == "0.1.18",
+    ):
+        raise E4BoardCV2TransactionError(
+            "Board B TX must report tx_window_ms=0 and every shutdown predicate as verified"
+        )
 
 
 def _readback(ops: DeviceOps, alias: str, port: str, profile: FirmwareImage) -> None:
@@ -254,6 +552,14 @@ def _emit(sink: ReceiptSink, events: list[dict[str, Any]], event: dict[str, Any]
         "event_index": len(events) + 1,
         "plan_sha256": contract.plan_sha256,
         "method_sha256": contract.method_sha256,
+        "seed_receipt_sha256": contract.seed_receipt_sha256,
+        "schedule_sha256": contract.schedule_sha256,
+        "candidate_plan_sha256": contract.candidate_plan_sha256,
+        "analysis_sha256": contract.analysis_sha256,
+        "generator_sha256": contract.generator_sha256,
+        "template_sha256": contract.template_sha256,
+        "seed_origin_proof_available": False,
+        "seed_provenance_validation": "RECORDED_CLAIM_ONLY_ORIGIN_UNPROVEN",
         **event,
     }
     try:
@@ -276,6 +582,23 @@ def _outcome(
         "status": status,
         "plan_sha256": contract.plan_sha256,
         "method_sha256": contract.method_sha256,
+        "seed_receipt_sha256": contract.seed_receipt_sha256,
+        "schedule_sha256": contract.schedule_sha256,
+        "candidate_plan_sha256": contract.candidate_plan_sha256,
+        "analysis_sha256": contract.analysis_sha256,
+        "generator_sha256": contract.generator_sha256,
+        "template_sha256": contract.template_sha256,
+        "accepted_seed": contract.accepted_seed,
+        "seed_origin_proof_available": False,
+        "seed_provenance_validation": "RECORDED_CLAIM_ONLY_ORIGIN_UNPROVEN",
+        "ports_by_board": {alias: contract.boards[alias].port for alias in BOARD_ORDER},
+        "image_hashes_by_board": {
+            alias: {
+                "original": contract.boards[alias].original.sha256,
+                "session": contract.boards[alias].session.sha256,
+            }
+            for alias in BOARD_ORDER
+        },
         "events": list(events),
         "attempted_write_boards": list(attempted),
         "board_a_write_count": 0,
@@ -305,6 +628,13 @@ def _attempt_rollback(
         board = contract.boards[alias]
         original = board.original
         try:
+            phase, current = _current_profile(ops, board)
+            if phase == "original":
+                results[alias] = "PASS_ALREADY_ORIGINAL"
+                _emit(sink, events, {"phase": "rollback", "event": "already_original", "board": alias}, contract)
+                continue
+            if current.sha256 != board.session.sha256:
+                raise E4BoardCV2TransactionError("rollback classification is not the exact admitted session image")
             _emit(sink, events, {
                 "phase": "rollback",
                 "event": "write_attempt",
@@ -312,9 +642,7 @@ def _attempt_rollback(
                 "image_sha256": original.sha256,
             }, contract)
             ops.write_application_image(alias, board.port, original.image)
-            _readback(ops, alias, board.port, original)
-            info = ops.identify(alias, board.port, original.serial_baud)
-            _check_runtime(info, alias, original)
+            _preflight_board(ops, board, original)
             results[alias] = "PASS"
             _emit(sink, events, {"phase": "rollback", "event": "verified", "board": alias}, contract)
         except Exception as exc:
@@ -437,11 +765,7 @@ def _profile_phase(info: Mapping[str, Any], board: BoardContract) -> str | None:
 
 def _current_profile(ops: DeviceOps, board: BoardContract) -> tuple[str, FirmwareImage]:
     failures: list[Exception] = []
-    seen_bauds: set[int] = set()
     for phase, profile in (("original", board.original), ("session", board.session)):
-        if profile.serial_baud in seen_bauds:
-            continue
-        seen_bauds.add(profile.serial_baud)
         try:
             info = ops.identify(board.alias, board.port, profile.serial_baud)
         except Exception as exc:
@@ -479,11 +803,26 @@ def simulate_restore_transaction(
     expected_ports = {alias: contract.boards[alias].port for alias in BOARD_ORDER}
     if dict(current_ports) != expected_ports:
         raise E4BoardCV2TransactionError("restore port map differs from the plan-bound preparation map")
+    expected_images = {
+        alias: {
+            "original": contract.boards[alias].original.sha256,
+            "session": contract.boards[alias].session.sha256,
+        }
+        for alias in BOARD_ORDER
+    }
     if (not isinstance(provision_receipt, Mapping)
             or provision_receipt.get("claim_class") != "SYNTHETIC_TEST_ONLY"
             or provision_receipt.get("status") != "READY"
             or provision_receipt.get("plan_sha256") != contract.plan_sha256
-            or provision_receipt.get("method_sha256") != contract.method_sha256):
+            or provision_receipt.get("method_sha256") != contract.method_sha256
+            or provision_receipt.get("seed_receipt_sha256") != contract.seed_receipt_sha256
+            or provision_receipt.get("candidate_plan_sha256") != contract.candidate_plan_sha256
+            or provision_receipt.get("schedule_sha256") != contract.schedule_sha256
+            or provision_receipt.get("analysis_sha256") != contract.analysis_sha256
+            or provision_receipt.get("generator_sha256") != contract.generator_sha256
+            or provision_receipt.get("template_sha256") != contract.template_sha256
+            or provision_receipt.get("ports_by_board") != expected_ports
+            or provision_receipt.get("image_hashes_by_board") != expected_images):
         raise E4BoardCV2TransactionError("restore requires this contract's complete READY preparation receipt")
 
     events: list[dict[str, Any]] = []

@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · E4 36-row physical holdout PASS; exact restoration and all-radio-off verified · PR #22 Draft/HOLD**
+**As of 2026-12-03 · E4 36-row physical holdout PASS; Board C v2 offline transaction/finalizer verified locally; physical tooling remains DRAFT · PR #22 Draft/HOLD**
 
 ## Objective and active result
 
@@ -84,8 +84,10 @@ ports and creates no output files; the plan remains explicitly
 DRAFT_NOT_EXECUTABLE. Focused unit tests and the separate standard-library plan
 oracle pass. A separate offline provision/restore decision path is now added
 below. Neither path opens serial, reads or writes flash, or produces physical
-preparation/restoration receipts; capture, finalization, and physical replay
-remain unimplemented.
+preparation/restoration receipts. A pure byte-only evidence finalizer has since
+been added (see the current implementation entry below); it validates supplied
+receipts but does not create them. A physical capture producer, physical
+receipt writer, and independent replay remain unimplemented.
 
 The E4/CF32 aligned-energy reanalysis uses the metadata-fixed `E4[n]` to
 `CF32[4n]` pairing, with no timing search. Its receipt reports active median
@@ -116,10 +118,10 @@ serial or flash implementation.
 
 The capture-session restoration receipt at `2026-12-03T07:49:45Z` confirmed
 the exact original A/B app images, left C unflashed, and all three radios off.
-A new read-only identity/status refresh ran in the `2026-12-03T11:15Z` minute;
-the [sanitized receipt](device-state-refresh-20261203T1115Z.json) records its
-source hashes and observations (SHA-256
-`a6a9a7d92da2e91ff8f65431facdc23aa60c66006d211b3b3017d9bb00b610a`):
+The latest sequential read-only identity/status refresh completed at
+`2026-12-03T12:57:44Z`; the [sanitized receipt](../../evidence/physical/receiver-inference-002/device-state-refresh-20261203T125744Z.json)
+records its source hashes and observations (SHA-256
+`66f1ad49b3c46e144cbab750dfb4ac7c9ed9ad1320cbec0f2973290d39ee32b3`):
 
 | Alias / position | Port locator | Verified runtime profile | Radio |
 |---|---|---|---|
@@ -129,13 +131,12 @@ source hashes and observations (SHA-256
 
 All three positively reported ESP8266EX and 4 MiB flash. Board B passed its
 firmware shutdown checks; TX-clock disable was issued but has no clock
-readback. COM28 was another active CH340 candidate and remains unmatched and
-unopened. COM16/COM27 and all other non-CH340 or unknown serial endpoints were
-left unopened; no S3 endpoint was accessed. Opening these INFO ports can
-automatically reset an ESP8266, so a reset may have occurred during this
-read-only refresh; no manual reset, flash, capture, or TX operation was issued.
-The fixed setup remains 31 cm antenna-centre spacing / 29 cm PCB edge gap with
-all traces in the same direction. No Pico/ESP8285 operation occurred.
+readback. COM28 remained unmatched and unopened. COM16/COM27, the S3 endpoints,
+were left unopened. Opening the three INFO/status ports can automatically
+reset an ESP8266, so a reset may have occurred; no reset command, flash,
+capture, or TX operation was issued during this refresh. The fixed setup is
+31 cm antenna-centre spacing / 29 cm PCB edge gap with all traces in the same
+direction. No Pico/ESP8285 operation occurred.
 
 ## Reproducibility identity
 
@@ -270,10 +271,12 @@ hosted checks pass at `f4759cf5a2bc82d3496e9bfb859817f3a7bf30c6`:
 [PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105562332),
 and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47105562235).
 No actual seed draw, serial operation, flash, capture or RF operation occurred.
-The method remains DRAFT: the physical controller, capture, finalizer and
-replay have not qualified, so the method/toolchain are not frozen enough for a
-real seed draw. Physical
-prepare/restore, capture, finalization and physical-receipt replay require
+The method remains DRAFT: the physical controller and capture producer have
+not qualified, and there is no independent physical-receipt replay, so the
+method/toolchain are not frozen enough for a real seed draw. The new byte-only
+finalizer validates a supplied evidence bundle but creates no physical
+receipts, authenticates no capture, and does not authorize hardware. Physical
+prepare/restore, capture, and independent physical-receipt replay require
 separate review and a dedicated hardware adapter. The next implementation is
 a separate fail-closed B-source/C-receiver prepare/restore adapter, with no TX
 START in either path. A future Board-C/right
@@ -281,6 +284,43 @@ replication is a combined board-and-path comparison, not a pure receiver-board
 effect. Preserve the registered **31 cm antenna-centre spacing / 29 cm PCB
 edge gap**, cable route and load, report Board C separately, and keep both
 E4/CF32 outcomes secondary to the existing gates.
+
+### Board C v2 offline transaction and evidence-finalizer batch — 2026-12-03
+
+The synthetic transaction model now binds a separately frozen plan to the
+candidate receipt, regenerated 36-row schedule, registered generator and
+analysis/source bytes, plan-pinned original/session images, and distinct board
+port locators. It checks all three original states before simulated writes,
+writes B then C, requires Board B's complete TX safe-off readback and zero
+window, reverses known attempted writes on failure, fails closed on unknown
+partial images, and permits retry of only boards still on session images.
+Board A remains verify-only. These paths use marked fake devices and receipts;
+there is no serial/esptool backend or TX START operation.
+
+The pure offline finalizer checks an executable-shaped plan and 36 capture
+records, strict JSON/UTC and relative paths, raw/sidecar/metadata/source-state/
+binding hashes, fixed receiver settings, source controls, Board A idle status,
+and exact original-image/all-radio-off restoration receipts. Its only positive
+result is internally bound evidence readiness for a later offline replay. It
+does not establish OS-CSPRNG origin, independently verify source-code hashes,
+perform physical operations, authorize a run, or decode E4. Board A's legacy
+INFO baud/format fields are optional where the firmware omits them; the host
+query baud is recorded separately. Board C rawburst 0.1.5 continues to require
+explicit 460800/8N1 INFO. A finite-float parser rejects exponent overflow.
+
+The finalizer now rejects noncanonical or prefixed command traces, duplicate
+response fields, unknown TX response fields, incomplete frame counters, and
+firmware-reported lateness above 500 us. Its response allowlists match the
+repository TX firmware response format and host completion predicate. The
+focused finalizer suite passes 18 tests; the full local Python suite passes 717 tests
+with two expected Windows symlink-privilege skips. Python compilation,
+`git diff --check`, the independent Board-C plan oracle, and the offline
+workbench check pass. Exact-head hosted qualification is still required before
+updating the Draft/HOLD PR. The fresh identity refresh above is the latest
+device record; no seed has been drawn and no flash, capture or TX occurred in
+this code batch. The next code milestone is a separately reviewed capture
+producer and independently replayable physical-receipt path; keep physical
+execution blocked until the entire toolchain is qualified.
 
 Prior-art check: the separate [TX022 ceiling transfer report](https://github.com/techrote/SDR8266/blob/ad335cfc75a633c9e25490a42f52994df64807ee/research/tx022-geometry-transfer-results-20261203.md)
 already tested Board A and Board C under the confirmed 31 cm antenna-centre /
