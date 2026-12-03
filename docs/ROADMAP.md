@@ -486,11 +486,23 @@ vector reproduces all 36 rows of the draft; the oracle binds the pinned draft,
 method, analysis sources, generator, template, seed bytes, schedule and full
 candidate serialization, and explicitly reports that CSPRNG origin is not
 proven. Fifteen focused candidate tests and the full 686-test suite (two
-skips) pass locally; hosted exact-head checks remain pending for this commit.
-No seed was drawn and no physical operation occurred. The next implementation
-is a distinct fail-closed B-source/C-receiver prepare/restore adapter; capture,
-finalization and physical-receipt replay still need implementation and review
-before this method/toolchain can be frozen or any physical seed drawn.
+skips) pass locally. All four exact-head hosted checks pass at
+`f4759cf5a2bc82d3496e9bfb859817f3a7bf30c6`: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47105552611),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105552703),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105562332),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47105562235).
+No seed was drawn and no physical operation occurred.
+
+The separate [TX022 ceiling transfer](https://github.com/techrote/SDR8266/blob/ad335cfc75a633c9e25490a42f52994df64807ee/research/tx022-geometry-transfer-results-20261203.md)
+already used the recorded 31 cm antenna-centre spacing / 29 cm PCB gap and
+passed its fixed Board A/C RAW32 `q=0.16` source-state gate on all 24 captures,
+with 12/12 matched condition classifications. Do not repeat that q comparison.
+It does not establish E4 frame recovery or profile-shape reproducibility; the
+current Board C/right E4 replication remains a separate cross-session
+board-and-path question. The next implementation is a distinct fail-closed
+B-source/C-receiver prepare/restore adapter; capture, finalization and
+physical-receipt replay still need implementation and review before this
+method/toolchain can be frozen or any physical seed drawn.
 
 Exact-head Windows/Linux receiver replay and push/PR repository qualification
 pass for the earlier plan-only implementation commit

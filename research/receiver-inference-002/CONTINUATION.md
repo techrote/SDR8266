@@ -263,9 +263,13 @@ sources, generator, template, supplied seed bytes, schedule and full serialized
 candidate. Its claims explicitly state that caller-supplied bytes do not prove
 OS-CSPRNG origin and physical execution is prohibited. The CLI rejects
 duplicate JSON keys and invalid UTC dates. Fifteen focused candidate tests
-and the full local suite (686 passed, 2 skipped) pass. Exact-head hosted
-checks remain pending; no actual seed draw, serial operation, flash, capture or
-RF operation occurred.
+and the full local suite (686 passed, 2 skipped) pass. All four exact-head
+hosted checks pass at `f4759cf5a2bc82d3496e9bfb859817f3a7bf30c6`:
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47105552611),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105552703),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105562332),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47105562235).
+No actual seed draw, serial operation, flash, capture or RF operation occurred.
 The method remains DRAFT: the physical controller, capture, finalizer and
 replay have not qualified, so the method/toolchain are not frozen enough for a
 real seed draw. Physical
@@ -277,6 +281,15 @@ replication is a combined board-and-path comparison, not a pure receiver-board
 effect. Preserve the registered **31 cm antenna-centre spacing / 29 cm PCB
 edge gap**, cable route and load, report Board C separately, and keep both
 E4/CF32 outcomes secondary to the existing gates.
+
+Prior-art check: the separate [TX022 ceiling transfer report](https://github.com/techrote/SDR8266/blob/ad335cfc75a633c9e25490a42f52994df64807ee/research/tx022-geometry-transfer-results-20261203.md)
+already tested Board A and Board C under the confirmed 31 cm antenna-centre /
+29 cm PCB-gap layout, with Board B as the source and identical RAWBURST 0.1.9
+receiver profiles. Its 24 captures passed the fixed RAW32 `q=0.16` source-state
+gate for both receivers and all 12 matched condition classifications agreed.
+This is not E4 evidence: it does not test expected-frame recovery or E4
+profile-shape reproducibility. Keep the current C-only E4 replication as that
+separate Board-C/right cross-session question; do not rerun TX022's q test.
 
 ## Continuation update — E4 prospective holdout frozen — 2026-12-03
 
