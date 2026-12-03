@@ -5,10 +5,12 @@ This tool is intentionally pinned to the 2026-12-01 Board C run. It leaves the
 frozen plan and original analyzer failure untouched. It reconstructs the exact
 historical plan while normalizing only three exact post-run host-side source
 corrections: q precision, exclusive campaign-claim validation, and opening
-ESP8266 serial ports with DTR/RTS inactive before open. The serial correction
-does not affect offline reanalysis. It then delegates all row, identity,
-control, payload and restoration checks to the existing analyzer using its
-corrected float64 path. It performs no hardware I/O.
+ESP8266 serial ports with DTR/RTS inactive before open. It separately pins and
+normalizes the later geometry-mode extension to the TX021 planner, which is
+needed by a new campaign but did not change TX021's default strict behavior.
+The serial correction does not affect offline reanalysis. It then delegates
+all row, identity, control, payload and restoration checks to the existing
+analyzer using its corrected float64 path. It performs no hardware I/O.
 """
 
 from __future__ import annotations
@@ -48,12 +50,15 @@ CLAIM_RUNNER_SOURCE_SHA256 = "FA6193A82AA0ECB28251B741F29083ADDA7E6C8DCC98B52524
 SERIALBENCH_SOURCE_PATH = "python/sdr8266/serialbench.py"
 ORIGINAL_SERIALBENCH_SOURCE_SHA256 = "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552"
 CURRENT_SERIALBENCH_SOURCE_SHA256 = "4F21F63FF3C92FAB5684E87F067C5F5210FE77A474950AD53DAD387A2C8225B6"
+TX021_PREREG_SOURCE_PATH = "tools/preregister_tx021_source_attribution.py"
+ORIGINAL_TX021_PREREG_SOURCE_SHA256 = "081483487768A02E2AD97E9E35B31E862E573E4A78CFA312CD20B50B4387A4B7"
+CURRENT_TX021_PREREG_SOURCE_SHA256 = "37F6150E9F7035B4BB88756D3FA3DEBC7532D5CCBBB1185B06C99BBC352CEAB9"
 INITIAL_ANALYSIS_SHA256 = "5371BC254C7982BB68C26ADA9CD399A14D65BBF3096F255DB93DADBFDC4E8D87"
 INITIAL_ANALYSIS_NAME = "analysis-initial-float32-precision-failure.json"
 
 
 def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> None:
-    """Validate the exact frozen plan with three explicitly pinned host corrections."""
+    """Validate the exact frozen plan with pinned post-run source normalizations."""
     path = Path(plan_path).resolve()
     try:
         path.relative_to(ROOT.resolve())
@@ -72,7 +77,8 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
     if not isinstance(pinned_sources, dict) or \
             pinned_sources.get(Q_SOURCE_PATH) != ORIGINAL_Q_SOURCE_SHA256 or \
             pinned_sources.get(RUNNER_SOURCE_PATH) != FROZEN_RUNNER_SOURCE_SHA256 or \
-            pinned_sources.get(SERIALBENCH_SOURCE_PATH) != ORIGINAL_SERIALBENCH_SOURCE_SHA256:
+            pinned_sources.get(SERIALBENCH_SOURCE_PATH) != ORIGINAL_SERIALBENCH_SOURCE_SHA256 or \
+            pinned_sources.get(TX021_PREREG_SOURCE_PATH) != ORIGINAL_TX021_PREREG_SOURCE_SHA256:
         raise ValueError("frozen plan does not contain its exact pre-run q, runner, and serialbench hashes")
     current_q_source = _source_sha256(ROOT / Q_SOURCE_PATH)
     if current_q_source != CORRECTED_Q_SOURCE_SHA256:
@@ -81,6 +87,8 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
         raise ValueError("current campaign runner is not the reviewed exclusive-claim correction")
     if _source_sha256(ROOT / SERIALBENCH_SOURCE_PATH) != CURRENT_SERIALBENCH_SOURCE_SHA256:
         raise ValueError("current serial helper is not the reviewed reset-safe opener correction")
+    if _source_sha256(ROOT / TX021_PREREG_SOURCE_PATH) != CURRENT_TX021_PREREG_SOURCE_SHA256:
+        raise ValueError("current TX021 planner is not the reviewed geometry-mode extension")
 
     created = datetime.fromisoformat(str(plan["created_utc"]).replace("Z", "+00:00"))
     preflight_file = (ROOT / plan["preflight_collection"]["file"]).resolve()
@@ -97,15 +105,20 @@ def validate_postrun_precision_plan(plan_path: Path, plan: dict[str, Any]) -> No
         raise ValueError("rebuilt plan does not bind the reviewed corrected q source")
     if rebuilt_sources.get(SERIALBENCH_SOURCE_PATH) != CURRENT_SERIALBENCH_SOURCE_SHA256:
         raise ValueError("rebuilt plan does not bind the reviewed reset-safe serial helper")
+    if rebuilt_sources.get(TX021_PREREG_SOURCE_PATH) != CURRENT_TX021_PREREG_SOURCE_SHA256:
+        raise ValueError("rebuilt plan does not bind the reviewed geometry-mode planner extension")
 
     rebuilt_original_view = copy.deepcopy(rebuilt)
     rebuilt_original_view["implementation_file_sha256"][Q_SOURCE_PATH] = ORIGINAL_Q_SOURCE_SHA256
     rebuilt_original_view["implementation_file_sha256"][RUNNER_SOURCE_PATH] = FROZEN_RUNNER_SOURCE_SHA256
     rebuilt_original_view["implementation_file_sha256"][SERIALBENCH_SOURCE_PATH] = (
         ORIGINAL_SERIALBENCH_SOURCE_SHA256)
+    rebuilt_original_view["implementation_file_sha256"][TX021_PREREG_SOURCE_PATH] = (
+        ORIGINAL_TX021_PREREG_SOURCE_SHA256)
     if rebuilt_original_view != plan:
         raise ValueError(
-            "post-run plan rebuild differs beyond the three pinned host-side corrections")
+            "post-run plan rebuild differs beyond the three pinned host-side corrections "
+            "and the exact planner-source normalization")
 
     initial_path = path.parent / INITIAL_ANALYSIS_NAME
     if not initial_path.is_file() or _sha256(initial_path) != INITIAL_ANALYSIS_SHA256:

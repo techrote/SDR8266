@@ -24,10 +24,16 @@ PLAN = ROOT / (
 
 
 class TX021PrecisionReanalysisTests(unittest.TestCase):
-    def test_exact_postrun_rebuild_allows_only_three_pinned_host_corrections(self) -> None:
+    def test_exact_postrun_rebuild_allows_pinned_host_corrections_and_planner_extension(self) -> None:
         plan = _read_json(PLAN)
         validate_postrun_precision_plan(PLAN, plan)
         self.assertEqual(PLAN_SHA256, "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604")
+
+    def test_unreviewed_tx021_planner_extension_is_rejected(self) -> None:
+        plan = _read_json(PLAN)
+        with patch.object(reanalysis, "CURRENT_TX021_PREREG_SOURCE_SHA256", "0" * 64):
+            with self.assertRaisesRegex(ValueError, "reviewed geometry-mode extension"):
+                validate_postrun_precision_plan(PLAN, plan)
 
     def test_unreviewed_serialbench_correction_is_rejected(self) -> None:
         plan = _read_json(PLAN)

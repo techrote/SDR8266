@@ -1,6 +1,36 @@
-# Active continuation — SDR8266 — updated 2026-12-03 03:01 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 03:13 UTC
 
-## Current checkpoint — 2026-12-03 03:01 UTC
+## Current checkpoint — 2026-12-03 03:13 UTC
+
+The active scope remains Boards A/B/C (ESP8266EX); PR #16 is Draft/HOLD and
+unmerged. The confirmed ceiling layout remains 31 cm antenna-centre spacing,
+29 cm PCB edge gap, same antenna direction, face-down, with the steel rail
+about 20 cm below. This measurement was repeated in the setup receipt; do not
+ask the user to restate or estimate it. The power and USB cable routes remain
+as-found and incompletely described, so preserve their current state and make
+no causal cable claim.
+
+Hosted broad CI on `e5c7540` exposed a historical TX021 replay failure after
+the geometry-only planner extension changed a source hash pinned in the old
+TX021 plan. The replay fix separately pins the exact planner extension hash
+`37F6150E9F7035B4BB88756D3FA3DEBC7532D5CCBBB1185B06C99BBC352CEAB9` and
+normalizes only that inventory entry back to the frozen plan's original hash;
+the three prior host-side corrections and all other frozen fields remain
+strict. It rejects any other planner revision. The focused TX021/TX022 suites
+pass 18/18; full local unittest passes 1,578/1,578; `compileall` passes. Hosted
+CI must pass on the resulting exact head before any new board operation.
+
+The last fresh physical status/off preflight is still the 02:31 UTC receipt
+linked below and is stale for a new run. No board has been touched since the
+one-shot v2 closeout. Next: push the correction, wait for exact-head hosted
+qualification, then enumerate CH340 endpoints and make a new status-only A/B/C
+preflight by the recorded endpoint fingerprints and profile readback. Do not
+open COM28 or any S3/Pico endpoint. If fresh identity/profile/off checks pass,
+freeze the new geometry-bound TX022 plan and run its 24-row one-shot protocol;
+stop at first failed/invalid row, restore exact prior images, and verify every
+board radio-off.
+
+## Superseded checkpoint — 2026-12-03 03:01 UTC
 
 The active scope remains the three ESP8266EX boards only. The current branch is
 `campaign/initial-implementation` at `1485b4a7e5afbeb83dd9e8fbedca78f3f71e3822`;
