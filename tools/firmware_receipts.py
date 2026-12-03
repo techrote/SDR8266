@@ -28,6 +28,56 @@ TARGETS = (
 )
 
 
+def _git_output(root: Path, *args: str) -> str:
+    return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+
+def _git_bytes(root: Path, *args: str) -> bytes:
+    return subprocess.check_output(["git", *args], cwd=root)
+
+
+def _source_provenance(root: Path, specimen: str, environment: str) -> dict[str, object]:
+    """Bind a newly collected build receipt to a clean source revision.
+
+    PlatformIO output directories are ignored and do not affect this check.
+    The revision/tree IDs bind the complete repository state; the input hash
+    map makes the specimen source and build configuration directly inspectable.
+    """
+    commit = _git_output(root, "rev-parse", "HEAD")
+    tree = _git_output(root, "rev-parse", "HEAD^{tree}")
+    status = _git_output(root, "status", "--porcelain=v1", "--untracked-files=all")
+    if status:
+        raise RuntimeError(
+            "firmware build receipts require a clean Git worktree; "
+            f"found changes before collecting {specimen}/{environment}"
+        )
+
+    specimen_root = f"specimens/{specimen}"
+    tracked = _git_output(
+        root, "ls-files", "-z", "--", specimen_root, "requirements-build.txt", "requirements.txt"
+    )
+    paths = sorted({
+        item for item in tracked.split("\0") if item
+        and (item in {"requirements-build.txt", "requirements.txt"}
+             or item.startswith(specimen_root + "/"))
+        and "/.pio/" not in item
+    })
+    if f"{specimen_root}/platformio.ini" not in paths or not any(
+            item.startswith(specimen_root + "/src/") for item in paths):
+        raise RuntimeError(f"tracked build inputs are incomplete for {specimen}/{environment}")
+    input_hashes = {
+        path: hashlib.sha256(_git_bytes(root, "show", f"HEAD:{path}")).hexdigest()
+        for path in paths
+    }
+    return {
+        "source_commit": commit,
+        "source_tree": tree,
+        "working_tree_clean": True,
+        "build_command": ["pio", "run", "-e", environment],
+        "source_input_sha256": input_hashes,
+    }
+
+
 def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[str, str]]:
     ini_path = ROOT / "specimens" / specimen / "platformio.ini"
     config = configparser.ConfigParser(interpolation=None)
@@ -101,6 +151,7 @@ def collect(output_dir: Path, binary_dir: Path | None,
         if binary_dir is not None:
             shutil.copy2(source, destination)
         digest = hashlib.sha256(destination.read_bytes()).hexdigest().upper()
+        source_provenance = _source_provenance(ROOT, specimen, environment)
         manifest: dict[str, object] = {
             "specimen": f"{specimen_id}-{version}",
             "claim_class": "TARGET-BUILD",
@@ -111,9 +162,10 @@ def collect(output_dir: Path, binary_dir: Path | None,
             "sha256": digest,
             "image_header_and_checksum": "PASS",
             "platformio_core": pio_version.replace("PlatformIO Core, version ", ""),
-        "xtensa_toolchain_pin": "toolchain-xtensa@2.100300.220621",
-        "standalone_esptool": "4.14.0",
+            "xtensa_toolchain_pin": "toolchain-xtensa@2.100300.220621",
+            "standalone_esptool": "4.14.0",
             "settings": settings,
+            **source_provenance,
         }
         receipt = output_dir / f"{specimen_id}-{version}.json"
         receipt.write_text(

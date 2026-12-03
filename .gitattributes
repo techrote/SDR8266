@@ -1,5 +1,7 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text
+# This manifest's bytes are named by the source-to-image qualification receipt.
+tools/pinned_firmware_provenance_candidates.json text eol=lf
 # These source files are byte-pinned by the cross-language coupling receipt.
 research/receiver-inference-002/e4_iq_energy_coupling_replay.mjs text eol=lf
 research/receiver-inference-002/e4_iq_energy_coupling_oracle.py text eol=lf

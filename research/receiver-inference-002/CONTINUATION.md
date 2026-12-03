@@ -1,21 +1,32 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · E4 36-row physical holdout retained; E4/CF32 order-specificity assay completed; Board C v2 capture/CF32 and end-to-end session binding pass local synthetic qualification; exact-head hosted checks pending · PR #22 Draft/HOLD**
+**As of 2026-12-03 · Pinned firmware source-to-image provenance passes five clean local historical rebuilds; full review inventory is rehashed before any seed draw; exact-head hosted checks pending · no seed or physical operation in this batch · PR #22 Draft/HOLD**
 
-## Latest completed offline batch
+## Latest completed offline batch — pinned firmware provenance
 
-The unchanged predecessor/successor one-symbol model has now been replayed on
-the already-known 36-row Board A holdout using its exact existing header fits.
-This is retrospective cross-cohort description, not independent confirmation.
-The 36-row integrity/source-state baseline reproduces exactly; Node and NumPy
-agree within the frozen tolerance over 2,218 numeric fields. The report covers
-all 18 active/off pairs, reports no p-values or gate, and finds small active
-gains with a large paired contrast driven mainly by poor source-off predictions.
-That pattern remains inconclusive for active-specific history and identifies no
-receiver/RF mechanism. No hardware, serial port, seed, flash, capture or TX was
-used; the 31 cm antenna-centre spacing and 29 cm PCB edge gap remain recorded.
-See the latest detailed entry at the end of this file and
-[RESULTS.md](RESULTS.md#e4-board-a-holdout-one-symbol-history-replay--2026-12-03).
+All five Board C v2 firmware images now have clean rebuild parity against their
+exact historical source commits: rawburst 0.1.3, TX 0.1.16, TX 0.1.18, RX
+IQ_EST 0.1.10, and rawburst 0.1.5 at 460800 baud. Every rebuilt SHA-256 and
+ESP8266 image checksum passes. The new [machine receipt](../../evidence/build/pinned-firmware-provenance.json)
+records source/tree/config/build-receipt identities and the actual execution
+environment; the [method](PINNED-FIRMWARE-PROVENANCE.md) explains the gate and
+its limits. Historical build receipts alone did not bind source commits.
+
+The freezer now checks every registered physical source, test, firmware image,
+build receipt and provenance file against the review receipt immediately
+before asking for seed bytes. New build receipts bind a clean Git commit/tree
+and canonical Git-blob input hashes. The full local suite passed **860 tests
+with 3 expected platform-dependent skips** on the final implementation; the
+focused freeze/receipt/provenance suite passed 23 tests. No device,
+serial port, seed, flash, capture or RF was used. The fixture remains exactly
+**31 cm antenna-centre to antenna-centre, 29 cm PCB edge gap**, with aligned
+traces and boards facing down.
+
+Next: push and require exact-head hosted Windows/Linux and historical firmware
+qualification. If green, do a fresh selected ESP8266 identity/radio-off
+preflight, produce a new complete source-review receipt and CSPRNG seed receipt,
+then run only the frozen Board C/right 36-capture replication. Do not change
+the measured geometry. See the latest detailed entry at the end of this file.
 
 ## Current scope and fresh device identity — 2026-12-03
 
@@ -1013,3 +1024,55 @@ OS-CSPRNG seed receipt, refresh the three ESP8266 identities, and execute only
 the pinned plan. Keep Board B TX 0.1.16 as the session source and restore its
 original TX 0.1.18 image. Do not repeat the failed timing rescues or the
 already-settled RAWBURST q=0.16 classification sweep.
+
+## RECEIVER-INFERENCE-002 pinned firmware provenance and pre-seed source gate — 2026-12-03
+
+The five firmware images admitted by the frozen Board C v2 plan have now been
+rebuilt from their exact historical source commits in fresh temporary project
+directories. All five clean builds reproduce the tracked image byte-for-byte,
+and each ESP8266 image header/checksum passes. This establishes source-to-image
+build parity for the pinned candidates; it does not establish which image is
+currently on a physical device or measure RF output. Exact commits, source/tree
+and PlatformIO config hashes, co-located old-receipt hashes, settings, output
+hashes and execution environment are preserved in the
+[machine receipt](../../evidence/build/pinned-firmware-provenance.json).
+
+The qualification method is recorded in
+[PINNED-FIRMWARE-PROVENANCE.md](PINNED-FIRMWARE-PROVENANCE.md). The historical
+build receipts did not bind source commit or tree, so their original hashes
+were insufficient by themselves. The new qualification verifies each
+candidate commit/tree and source/config/receipt/image tuple, extracts the
+commit with `git archive`, starts with an absent `.pio` project build
+directory, runs the pinned PlatformIO environment, validates the image
+checksum, then requires exact SHA-256 equality. The local run used PlatformIO
+6.2.0, esptool 4.14.0, platform `espressif8266@4.2.1`, Arduino framework
+3.30102.0 and Xtensa toolchain 2.100300.220621. It ran on Windows 11 / Python
+3.13.16 with the existing package cache reused; each extracted source/build
+workspace was fresh. The firmware workflow repeats the parity check in its
+Ubuntu 24.04 / Python 3.12.10 environment and requires identity parity with the
+committed machine receipt.
+
+The firmware receipt generator now records the clean Git commit/tree, complete
+tracked specimen input hashes, build command, and canonical Git-blob bytes;
+it refuses to emit provenance when the worktree is dirty. This avoids
+line-ending-dependent source hashes. The freezer now rehashes the complete
+registered operational, firmware, build, and test inventory immediately
+before requesting any seed bytes. An altered operational path or firmware
+receipt therefore fails before consuming a seed. The candidate manifest and
+machine receipt are both in that inventory.
+
+The complete local suite passes **860 tests with 3 expected
+platform-dependent skips**; after final inventory additions, the focused
+freeze/receipt/provenance suite passes **23 tests**. Python compilation and
+`git diff --check` pass. Exact-head hosted qualification for this batch remains
+pending. No physical or serial activity, seed draw, flash, capture, or RF
+occurred. The recorded layout remains **31 cm antenna-centre to antenna-centre
+and 29 cm PCB edge gap**, aligned traces, boards facing down.
+
+Next: push this exact implementation and require all hosted jobs, including
+historical rebuild parity. If they pass, reidentify the three ESP8266s and
+verify radio-off, produce a fresh reviewed-source receipt and separate host
+CSPRNG seed receipt, then execute only the frozen Board C/right 36-capture
+replication with Board B as source. Restore Board B to its exact original TX
+0.1.18 image. Keep the geometry fixed; interpret the result as a combined
+Board-C/right-station replication. PR #22 remains Draft/HOLD.

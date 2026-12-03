@@ -157,7 +157,28 @@ class FreezeGateTests(unittest.TestCase):
             calls.append(size)
             return bytes.fromhex("01020304")
 
-        with self.assertRaisesRegex(freeze.E4BoardCV2FreezeError, "hash does not match supplied source bytes"):
+        with self.assertRaisesRegex(freeze.E4BoardCV2FreezeError, "review receipt hash does not match current source bytes"):
+            freeze.freeze_board_c_v2_plan(
+                qualification_receipt=review,
+                draw_context=copy.deepcopy(DRAW_CONTEXT),
+                seed_bytes_drawer=drawer,
+            )
+        self.assertEqual(calls, [])
+
+    def test_stale_operational_source_hash_fails_before_drawing(self) -> None:
+        review = _review_receipt()
+        next(item for item in review["required_source_identities"]
+             if item["path"] == freeze.LIVE_CONTROLLER_PATH)["sha256"] = "0" * 64
+        calls: list[int] = []
+
+        def drawer(size: int) -> bytes:
+            calls.append(size)
+            return bytes.fromhex("01020304")
+
+        with self.assertRaisesRegex(
+            freeze.E4BoardCV2FreezeError,
+            "review receipt hash does not match current source bytes",
+        ):
             freeze.freeze_board_c_v2_plan(
                 qualification_receipt=review,
                 draw_context=copy.deepcopy(DRAW_CONTEXT),

@@ -774,3 +774,25 @@ remains **31 cm antenna-centre spacing / 29 cm PCB edge gap**, aligned antenna
 traces, all boards facing down. Keep the steel rail and nearby current-carrying
 cable as unmeasured environmental covariates. Physical execution requires a
 fresh reviewed-source receipt and a fresh seed receipt.
+
+## RECEIVER-INFERENCE-002 pinned firmware provenance — 2026-12-03
+
+The source-to-image gate for the planned Board C v2 session is now implemented.
+Five clean historical rebuilds passed locally with exact binary parity and
+valid ESP8266 image checksums: rawburst 0.1.3, TX 0.1.16, TX 0.1.18, RX
+IQ_EST 0.1.10, and rawburst 0.1.5 at 460800 baud. The machine result and
+method are in the [provenance receipt](../evidence/build/pinned-firmware-provenance.json)
+and [qualification note](../research/receiver-inference-002/PINNED-FIRMWARE-PROVENANCE.md).
+The firmware receipt generator now binds a clean commit/tree, build command,
+and source/config hashes from canonical Git blobs. The pre-seed freezer
+rehashes its entire registered operational and firmware inventory before
+requesting random bytes.
+
+The complete local suite passes **860 tests with 3 expected
+platform-dependent skips**; the focused freeze/provenance suite passes **23**.
+Exact-head hosted qualification is pending. No seed or hardware action
+occurred. Keep PR #22 Draft/HOLD until hosted jobs pass; then refresh selected
+ESP8266 identities and radio-off state, issue a new review and seed receipt,
+and run only the frozen 36-capture Board C/right replication. Keep the fixture
+at **31 cm antenna-centre to antenna-centre and 29 cm PCB edge gap**. This
+replicates the combined board-and-station path and does not calibrate RF output.

@@ -108,6 +108,21 @@ REVIEW_FIRMWARE_PATHS = (
     "evidence/build/tx-fixed-2412-0.1.18.json",
     "evidence/build/rx-iqest-0.1.10.json",
     "evidence/build/rx-rawburst-460800-0.1.5.json",
+    "evidence/build/pinned-firmware-provenance.json",
+)
+
+REVIEW_FIRMWARE_PROVENANCE_PATHS = (
+    ".gitattributes",
+    ".github/workflows/qualification.yml",
+    "requirements-build.txt",
+    "requirements.txt",
+    "research/receiver-inference-002/PINNED-FIRMWARE-PROVENANCE.md",
+    "tools/firmware_receipts.py",
+    "tools/qualify_pinned_firmware_provenance.py",
+    "tools/pinned_firmware_provenance_candidates.json",
+    "tests/test_firmware_receipts.py",
+    "tests/test_pinned_firmware_provenance.py",
+    "tests/test_txcontrol.py",
 )
 
 PRIMARY_NODE_ANALYSIS_PATH = "research/receiver-inference-002/e4_prospective_holdout.mjs"
@@ -157,6 +172,7 @@ REQUIRED_REVIEW_SOURCE_PATHS = tuple(sorted({
     *RUNTIME_DEPENDENCY_PATHS,
     *REVIEW_TEST_PATHS,
     *REVIEW_FIRMWARE_PATHS,
+    *REVIEW_FIRMWARE_PROVENANCE_PATHS,
     *ANALYSIS_SOURCE_PATHS,
 }))
 
@@ -415,6 +431,19 @@ def _validate_review_receipt(
     if observed_paths != expected_paths:
         raise E4BoardCV2FreezeError("review receipt source paths differ from the exact registered inventory")
     normalized_rows.sort(key=lambda row: row["path"])
+
+    # A PASS review is useful only while every reviewed source is unchanged.
+    # The seed drawer is the boundary before which the full operational,
+    # firmware, test, image, and build-receipt inventory must be rehashed.
+    # Checking only the files used to regenerate the randomized schedule could
+    # otherwise consume a production seed under a stale physical adapter or
+    # firmware identity; the later live gate would reject it, but too late.
+    for row in normalized_rows:
+        current_bytes = _read_path_bytes(row["path"])
+        if _sha256(current_bytes) != row["sha256"]:
+            raise E4BoardCV2FreezeError(
+                f"review receipt hash does not match current source bytes: {row['path']}"
+            )
 
     supplied_by_path = {item["path"]: item["sha256"] for item in source_identities}
     for path, digest in supplied_by_path.items():
