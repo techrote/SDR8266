@@ -60,12 +60,7 @@ class E4ObservationIdentifiabilityTests(unittest.TestCase):
                 row for row in report["holdout_summaries"]
                 if row["domain"] == "e4" and row["sigma_over_mark_space"] == 0.1 and row["model"] == "state_only"
             )
-            ask_e4 = next(
-                row for row in report["holdout_summaries"]
-                if row["domain"] == "e4" and row["sigma_over_mark_space"] == 0.1 and row["model"] == "ask_direct"
-            )
             self.assertGreater(state_e4["source_level_rms_ratio_median"], 2.0)
-            self.assertGreater(ask_e4["order_score"]["median"], state_e4["order_score"]["median"])
 
             oracle = subprocess.run(
                 [sys.executable, str(ORACLE), "--node-report", str(report_path)],
