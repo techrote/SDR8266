@@ -439,7 +439,7 @@ The post-hoc profile/block decomposition shows the narrow primary shape result i
 
 The offline-only implementation validates the DRAFT_NOT_EXECUTABLE Board-C
 plan, pins its whole-document identity at
-`89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb`, and
+`5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e`, and
 provides plan, provision and restore-decision CLIs. It binds the A-idle/
 B-source/C-receiver map, exact app images and CPU/baud profiles, fixed
 protocol, 36-row schedule, geometry and current port map. A valid reschedule
@@ -449,10 +449,28 @@ requires radio off, prohibits Board A writes, supports B/C partial-restore
 decisions, and recomputes the entire current preview before accepting it. No
 serial, flash or RF operation is available; caller-supplied states are
 explicitly unauthenticated decision inputs, not physical receipts. The fixed
-20261204 seed is a deterministic offline fixture, not a random draw; future
-design-based inference requires recorded pre-capture host-CSPRNG provenance
-and a regenerated executable plan. Physical prepare/restore, capture,
-finalizer and physical-receipt replay remain unimplemented.
+20261204 seed is a deterministic offline fixture, not a random draw. The
+physical seed protocol specifies four raw OS-CSPRNG bytes decoded as unsigned
+big-endian, recording/rejecting zero and accepting the first nonzero uint32
+without modulo reduction; provenance binds raw draws, host/runtime,
+method/generator/template/schedule and full-plan hashes. No seed has been drawn.
+
+A synthetic-only transaction model now tests provision/rollback/restore with
+marked fake device and receipt doubles. It verifies all boards before writes,
+writes B then C only, restores attempted boards in reverse on provision
+failure, permits safe partial-restore retries, and checks radio-off after each
+final full-image readback. A regression models a readback-triggered reset and
+prevents false `READY`. The fixture requires
+`physical_execution_permitted=false`; no serial/esptool adapter, CLI,
+persistent physical receipt writer or TX START operation exists. These markers
+are misuse guardrails, not physical authorization; keep the simulator isolated.
+Focused transaction, draft-plan, decision-helper and CLI checks pass 41 tests
+(one expected Windows symlink-privilege skip); the full local suite passes 671
+tests with two expected skips. Exact-head hosted qualification remains pending.
+The next implementation is a
+CSPRNG-provenance plan generator plus an independent schedule/receipt verifier;
+physical preparation and capture remain gated on a frozen method/toolchain and
+a separately reviewed hardware adapter.
 
 Exact-head Windows/Linux receiver replay and push/PR repository qualification
 pass for the earlier plan-only implementation commit

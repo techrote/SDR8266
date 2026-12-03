@@ -102,7 +102,7 @@ the source review is supporting mechanism evidence rather than an exact
 source-to-image proof.
 
 The current Board-C draft SHA-256 is
-`89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb`. Plan
+`5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e`. Plan
 validation now rejects an alternate structurally valid schedule even if its
 schedule digest is recomputed under the registered seed. The offline
 provision/restore decision code pins local image hashes, ESP8266EX family,
@@ -211,35 +211,45 @@ needs a prospectively held-out owned session with matched source-off controls;
 continue under the active physical continuation and do not reinterpret this
 retrospective result as a physical validation.
 
-The current offline v2 slice includes strict Board C plan loading, no-serial
-plan and provision/restore decision CLIs, exact local image binding, exact
+The offline v2 slice includes strict Board C plan loading, no-serial plan and
+provision/restore decision CLIs, exact local image binding, exact
 firmware/version/CPU/baud/image state classification, chip-family and 4 MiB
 flash-capacity checks, Board-A no-write and B/C partial-restore decisions.
 The checked-in draft plan is pinned at
-`89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb`; tests
-reject a structurally valid, rehashed alternate schedule. These helpers have
-no serial, flash, or RF operations. The draft also now fixes the secondary
-E4/CF32 lag-offset list and requires a CSPRNG draw and regenerated executable
-plan before any prospective physical use. The Board-A lag diagnostic is
-strictly retrospective and descriptive. The independent Python oracle now
-recomputes the full fixed-lag report, including pair Fisher-z results and all
-group summaries and compared 2,800 numeric fields against the Node output.
-Node's two synthetic controls pass. The final local suite ran 652 tests with
-two expected skips; the focused v2/fixed-lag group ran 26 with one expected
-Windows symlink-privilege skip. Exact-head hosted checks for this batch remain
-the next gate; PR #22 remains Draft/HOLD. This batch did not touch hardware,
-serial ports, firmware, or RF.
+`5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e`; tests
+reject a structurally valid, rehashed alternate schedule. A new synthetic-only
+transaction model exercises all-board preflight, B/C-only writes, reverse
+rollback and retryable partial restoration using explicitly marked fake
+device/receipt doubles. It requires `physical_execution_permitted=false`, has
+no serial/esptool adapter, CLI, persistent receipt writer or TX START route,
+and cannot consume the checked-in draft: its admission gate rejects before any
+callback. A review found and fixed a final-readback reset edge; each final
+readback is now followed by a fresh exact-profile/radio-off query, with a fake
+reset regression test. The fixed-lag diagnostic remains retrospective and
+descriptive; its independent Python oracle recomputes the full report and
+2,800 numeric fields. The synthetic markers are misuse guardrails, not
+physical authorization; these entrypoints must remain simulator-only. The
+focused v2/fixed-lag checks and independent plan oracle pass. The full local
+suite passes 671 tests with two expected skips; the focused Board-C
+transaction/plan/decision/CLI set passes 41 with one expected Windows
+symlink-privilege skip. Exact-head hosted runs remain pending. No seed has been
+drawn and no hardware, serial port, firmware or RF was touched in this batch.
 
-The next implementation is the v2 transaction state machine with a
-dependency-injected fake-device interface and failure-injection tests, after
-exact-head hosted qualification. Keep it isolated from real serial adapters.
-Physical prepare/restore, capture, finalization and physical-receipt replay
-follow only after a separate method and CSPRNG-seeded executable plan are
-reviewed and frozen. A future Board-C/right replication is a combined
-board-and-path comparison, not a pure receiver-board effect. Preserve the
-registered **31 cm antenna-centre spacing / 29 cm PCB edge gap**, cable route
-and load, report Board C separately, and keep both E4/CF32 outcomes secondary
-to the existing gates.
+The deterministic `20261204` seed remains only an offline draft fixture. For a
+future executable plan, draw four raw bytes from the host OS CSPRNG, decode
+unsigned big-endian, record and reject zero draws, accept the first nonzero
+uint32 without modulo reduction, and bind all raw draws plus host/runtime,
+method, generator, template, schedule and whole-plan hashes in the pre-capture
+receipt. Do not draw until the method/toolchain are frozen, hosted-qualified
+and the physical session is ready. The next action is to commit and
+hosted-qualify this model batch, then implement and independently verify the
+executable-plan generator and provenance receipt. Physical
+prepare/restore, capture, finalization and physical-receipt replay require
+separate review and a dedicated hardware adapter. A future Board-C/right
+replication is a combined board-and-path comparison, not a pure receiver-board
+effect. Preserve the registered **31 cm antenna-centre spacing / 29 cm PCB
+edge gap**, cable route and load, report Board C separately, and keep both
+E4/CF32 outcomes secondary to the existing gates.
 
 ## Continuation update — E4 prospective holdout frozen — 2026-12-03
 

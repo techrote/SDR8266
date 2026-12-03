@@ -67,6 +67,15 @@ class E4BoardCV2PlanTests(unittest.TestCase):
         lag = plan["secondary_reporting"]["fixed_lag_specificity"]
         self.assertEqual(lag["iq_output_offsets"], [0, 1, 2, 3, 4, 16, 64, 256])
         self.assertIn("compute no p-values", lag["summary"])
+        seed_policy = plan["randomization"]["seed_provenance"]
+        self.assertEqual(
+            seed_policy["seed_domain"],
+            "uniform nonzero uint32 in 1..2^32-1; xorshift32 seed zero is invalid",
+        )
+        self.assertIn("exactly four bytes", seed_policy["physical_execution_requirement"])
+        self.assertIn("unsigned big-endian uint32", seed_policy["physical_execution_requirement"])
+        self.assertIn("reject and record each zero draw", seed_policy["physical_execution_requirement"])
+        self.assertIn("do not use modulo reduction", seed_policy["physical_execution_requirement"])
 
     def test_rehashed_but_rescheduled_draft_cannot_change_registered_order(self) -> None:
         def swap_profile_zero_order(value: dict) -> None:

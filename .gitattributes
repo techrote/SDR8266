@@ -9,7 +9,8 @@ research/receiver-inference-002/E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md text eol=lf
 research/receiver-inference-002/e4-iq-energy-fixed-lag-diagnostic-receipt.json text eol=lf
 research/receiver-inference-002/device-state-refresh-20261203T1115Z.json text eol=lf
 tests/test_e4_iq_energy_fixed_lag_diagnostic.py text eol=lf
-# The aligned-energy receipt hashes this frozen plan as raw bytes.
+# Independent validators pin these plan files by their raw bytes.
 research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
+research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol

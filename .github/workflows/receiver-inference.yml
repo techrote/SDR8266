@@ -17,6 +17,7 @@ on:
       - 'tests/test_e4_board_c_v2_plan.py'
       - 'tests/test_e4_board_c_v2_provision.py'
       - 'tests/test_e4_board_c_v2_cli.py'
+      - 'tests/test_e4_board_c_v2_transaction.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
       - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
       - 'tests/test_txcontrol.py'
@@ -24,6 +25,7 @@ on:
       - 'python/sdr8266/e4_holdout_provision.py'
       - 'python/sdr8266/e4_board_c_v2_plan.py'
       - 'python/sdr8266/e4_board_c_v2_provision.py'
+      - 'python/sdr8266/e4_board_c_v2_transaction.py'
       - 'python/sdr8266/receipt_redaction.py'
       - 'tools/e4_holdout_replay_adapter.py'
       - 'tools/e4_holdout_replay_receipt.py'
@@ -139,6 +141,9 @@ jobs:
       - name: Validate Board C v2 draft and offline provision/restore decisions
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_plan tests.test_e4_board_c_v2_provision tests.test_e4_board_c_v2_cli -v
+      - name: Exercise Board C v2 fake-device transaction state machine
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_transaction -v
       - name: Independently audit Board C v2 schedule and role map
         working-directory: lab
         run: python tests/e4_board_c_v2_plan_oracle.py

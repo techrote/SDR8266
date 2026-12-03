@@ -27,7 +27,7 @@ DEFAULT_PLAN = Path(__file__).resolve().parents[2] / (
 DEFAULT_TEMPLATES = Path(__file__).resolve().parents[2] / (
     "research/receiver-inference-002/e4-prospective-templates.json"
 )
-PINNED_DRAFT_PLAN_SHA256 = "89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb"
+PINNED_DRAFT_PLAN_SHA256 = "5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e"
 EXPECTED_FIXED_LAG_SPECIFICITY = {
     "status": "RETROSPECTIVE_DESCRIPTIVE_ONLY for Board A; fixed non-gating diagnostic for a future Board C session",
     "iq_output_offsets": [0, 1, 2, 3, 4, 16, 64, 256],
@@ -39,10 +39,14 @@ EXPECTED_FIXED_LAG_SPECIFICITY = {
 SEED_PROVENANCE_POLICY = {
     "status": "FIXED_DETERMINISTIC_DRAFT_FIXTURE_NOT_RANDOM_DRAW",
     "purpose": "reproduce only this DRAFT_NOT_EXECUTABLE offline schedule",
+    "seed_domain": "uniform nonzero uint32 in 1..2^32-1; xorshift32 seed zero is invalid",
     "physical_execution_requirement": (
-        "After method and analysis freeze and before provisioning or capture, draw a uniform 32-bit seed "
-        "from the host OS CSPRNG; record draw tool, UTC timestamp, frozen method hash, seed and resulting "
-        "schedule hash in a pre-capture receipt; regenerate and review a new executable plan."
+        "After method and analysis freeze and before provisioning or capture, draw exactly four bytes from "
+        "the host OS CSPRNG and interpret them as an unsigned big-endian uint32; reject and record each "
+        "zero draw, accept the first nonzero value, and do not use modulo reduction. Record all raw draws, "
+        "the accepted seed, tool, UTC timestamp, host/runtime, frozen method and generator hashes, and the "
+        "resulting schedule and full-plan hashes in a pre-capture receipt; regenerate and review a new "
+        "executable plan."
     ),
     "without_recorded_draw": (
         "report assignment enumeration as a conditional/model-based fraction, not an exact design-based p-value"
