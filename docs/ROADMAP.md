@@ -2539,14 +2539,18 @@ newly preflighted bounded event may exercise the successor.
 
 The A/C 48-bank receiver-by-position crossover remains **NOT-RUN**. The
 operator confirmed a 29 cm PCB edge gap, 31 cm adjacent antenna-center spacing
-and common trace direction. With B fixed at M, the L/R stations are nominally
-31 cm from B on opposite row bearings; this is not yet a freeze-ready survey.
-Record distance method/endpoints/resolution, height and bearing conventions,
-rail clearance, cable routes/clearances and repeatable fixation first. The
-in-place checklist is in
+and common trace direction; retain those values without estimating them again
+from the photos. With B fixed at M, the L/R stations are each 31 cm from B on
+opposite row bearings. Before freezing the crossover, record the height and
+bearing references, closest rail clearance, cable routes/clearances and
+repeatable fixation. The in-place checklist is in
 [esp8266-crossover-rig-20261202.md](../research/esp8266-crossover-rig-20261202.md#in-place-geometry-closeout--required-before-freezing).
 
-## RAWBURST 0.1.9 delayed-readout lifecycle candidate — TARGET-BUILD / NOT-RUN
+## RAWBURST 0.1.9 delayed-readout lifecycle v1 — historical pre-run TARGET-BUILD checkpoint
+
+The following status was recorded before the 2026-12-03 physical run. It is
+retained as the v1 design/build record and superseded by the completed result
+below.
 
 An isolated successor now records fixed 10 ms and 100 ms post-radio-off
 observations of the capture prefix, unused tail and guard, with timing for
@@ -2565,3 +2569,50 @@ one start/GO, lifecycle failure restoration, profile-matched restore-only, and
 a real pinned-image rejection before device I/O. The 1,569-test full local
 suite passes. Push the implementation, require exact-head hosted CI, and take
 a fresh identity/status/off preflight before one bounded physical event.
+
+## Lifecycle v1 physical run — acquisition/snapshot/value PASS; timing FAIL; restored — 2026-12-03
+
+At 01:26 UTC, after exact-head hosted CI passed, the one-shot runner made one
+acknowledged fixed 30 ms Board B channel-1 / nominal 2412 MHz source-window
+start and one Board A 1,024-word opaque RAW32 capture. There was no retry.
+Acquisition integrity, the original snapshot gate, and an independent byte,
+CRC, SHA, tail and guard audit **PASS**. The delayed lifecycle gate **FAILs on
+timing only**; all prefix/tail/guard values and CRCs matched with zero
+mismatches.
+
+| Fixed lifecycle limit | 10 ms point | 100 ms point | Result |
+| --- | ---: | ---: | --- |
+| Maximum start lateness: 2,500 µs | 5,405 µs | 2 µs | 10 ms FAIL |
+| Maximum point duration from target: 10,000 µs | 15,833 µs | 10,428 µs | Both FAIL |
+| Maximum per-scan duration: 5,000 µs | Prefix 5,215; tail 5,125 µs | Prefix 5,211; tail 5,133 µs | Prefix/tail FAIL; guards PASS |
+
+Board A was restored/read back to its exact 284,304-byte RAWBURST 0.1.3 image
+(SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`);
+the runner reports all A/B/C off and `restore_required=false`. A separate
+01:47 UTC identity/status/safe-off preflight again mapped L=A/COM21,
+M=B/COM12 and R=C/COM24 and passed for all three. See the [run receipt and
+raw capture](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-20261203T012634Z/),
+[independent audit](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-20261203T012634Z/independent-byte-audit.json),
+and [fresh preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postaudit-20261203T0147Z/collection.json).
+This result says nothing about calibrated sample or RF rate, RF level, ADC/IQ
+semantics, source/sample overlap or payload meaning.
+
+## Lifecycle v2 target candidate — build/map PASS; physical timing NOT-RUN — 2026-12-03
+
+The isolated v2 candidate lives in
+[`specimens/rawburst019snapshot_lifecycle_v2`](../specimens/rawburst019snapshot_lifecycle_v2/).
+It keeps the v1 comparisons, CRCs, mismatch counts, guard and all three fixed
+timing limits. The 10 ms observation now runs before redundant baseline scans;
+source and ELF review also found two memory fences per sample and a per-word
+CRC call in v1's scan loop, replaced in v2 by one scan-entry fence and inline
+CRC. These source/assembly findings motivate the candidate but do not establish
+runtime behavior. Its 11 focused tests, PlatformIO build and linked SRAM map
+pass; the 290,256-byte image SHA-256 is
+`DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`.
+The first receipt records an untracked source worktree, so it is target-build
+and map evidence only, not clean-source qualification. Commit the candidate
+then rerun its qualifier before pinning the clean receipt. Physical timing is
+**NOT-RUN**. Next integrate and pin v2 in the existing
+one-shot runner, qualify exact-head CI, and only then use a new fresh
+identity/status/off preflight before one new bounded run. Do not retry v1 or
+widen its gates.

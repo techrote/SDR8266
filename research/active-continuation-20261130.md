@@ -1,6 +1,30 @@
-# Active continuation — SDR8266 — updated 2026-12-03 01:17 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 01:48 UTC
 
-## Current checkpoint — 2026-12-03 01:17 UTC
+## Current checkpoint — 2026-12-03 01:47 UTC
+
+The exact-head `.gitattributes` repair is at `676ab3f02457c13b63e1296b172d8c1a589ccfaf`; all eight applicable push/PR workflows passed. The current checkout is still on `campaign/initial-implementation`. PR #16 remains open Draft/HOLD and is not merged.
+
+Fresh USB inventory found CH340 ports COM12, COM21, COM24 and unmatched COM28. The saved A/B/C endpoint fingerprints still map L=A/COM21, M=B/COM12 and R=C/COM24. The status/off preflight at [01:47 UTC](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postaudit-20261203T0147Z/collection.json) passed: A is ESP8266EX/4 MiB RAWBURST 0.1.3 at 80 MHz; B is ESP8266EX/4 MiB TX 0.1.18 stopped; C is ESP8266EX/4 MiB RAWBURST 0.1.5 at 160 MHz. Centering/shutdown checks and all three radio-off checks passed. The preflight used OFF/ESTOP/status-safe operations only. COM28 was not opened; COM16/COM27, all other S3 endpoints and the Pico were untouched.
+
+The operator-confirmed station geometry remains **31 cm antenna-centre to antenna-centre**, **29 cm PCB edge gap**, with common antenna-trace direction and all boards facing down. Keep these supplied measurements; do not estimate them again from photos. The A/C position crossover remains separate and NOT-RUN.
+
+### Completed RAWBURST 0.1.9 lifecycle v1 physical batch
+
+The single bounded run is preserved at [run directory](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-20261203T012634Z/). Board B made exactly one acknowledged fixed 30 ms channel-1/nominal 2412 MHz source-window start; Board A made one capture request for 1,024 RAW32 words. No retry was attempted.
+
+Acquisition integrity **PASS** (4,096 opaque payload bytes); the original snapshot gate **PASS**; independent byte, CRC, SHA, tail and guard verification **PASS**. The delayed lifecycle gate **FAIL, timing only**. Its predeclared limits remain 2,500 µs maximum start lateness, 10,000 µs maximum duration from each target, and 5,000 µs maximum per scan. At 10 ms, the scan began at 15,405 µs (5,405 µs late), ended at 25,833 µs (15,833 µs from target), and the prefix/tail scans took 5,215/5,125 µs. At 100 ms, it began at 100,002 µs (2 µs late), ended at 110,428 µs (10,428 µs from target), and prefix/tail took 5,211/5,133 µs. Guard scans passed. All observed prefix/tail/guard values and CRCs matched with zero mismatches; no payload words were unpacked. This is not an acquisition, source-association, RF-calibration or sample-rate failure.
+
+Board A was restored/read back to its exact prior 284,304-byte RAWBURST 0.1.3 image, SHA-256 `9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`. Runner restoration and final-off checks passed with `restore_required=false`; the fresh 01:47 preflight independently reidentified A/B/C and again left all three verified radio-off. Raw frame SHA-256 is `D6EBDACF0B229C7F76F1C0F11AD7A85BFD4ACBEAF9A50FE187FE6B977868350E`; payload CRC32 is `AA1CAC49` and SHA-256 is `5D6230932183A62779BC75EC247F2A7CCBC4D07A11287EA878FB9F1D2ABB21E7`. The independent [byte/lifecycle audit](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-20261203T012634Z/independent-byte-audit.json) is reproducible with [the verifier](../tools/verify_rawburst019snapshot_bytes.py).
+
+### Next executable action
+
+An isolated lifecycle v2 candidate now exists under `specimens/rawburst019snapshot_lifecycle_v2/`. Its 11 focused tests, PlatformIO target build and linked map pass; the 290,256-byte image SHA-256 is `DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`. It keeps every original timing limit and comparison, performs the 10 ms checkpoint before redundant baseline scans, and replaces per-word memory fences/CRC calls with one scan-entry fence and inline CRC. Source/ELF audit supports this timing hypothesis, but physical timing is NOT-RUN. Integrate and pin v2 in the existing one-shot runner, add restoration/failure tests, then require exact-head hosted CI and a new identity/status/off preflight before one new bounded physical run. V1 remains a preserved timing FAIL; do not change its thresholds or retry its consumed run.
+
+The first v2 qualification receipt records `source_worktree_clean=false` because its source directory was untracked when it was built. Treat this as a successful target build and layout check only, not a clean-source qualification. After the candidate sources are committed, rerun its qualifier to produce a clean-input receipt before binding it into the physical runner.
+
+An independent offline E4 profile-label randomization audit is in progress on the separate local `research/receiver-inference-002` ref; it has no hardware ownership. Preserve the unrelated untracked synthetic fixture `evidence/physical/tmpe80tztu4/` and do not stage it.
+
+## Superseded checkpoint — 2026-12-03 01:17 UTC
 
 The delayed-readout lifecycle candidate is still **TARGET-BUILD / NOT-RUN**.
 Exact-head CI for `227a21cbba03d9b61087b56b6a21552daaffe8c1` passed the four

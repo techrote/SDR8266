@@ -44,6 +44,37 @@ END_FIELDS = (
     "guard_post_words", "guard_post_mismatches", "guard_post_first",
     "guard_post_crc32",
 )
+LIFECYCLE_END_FIELDS = (
+    "lifecycle_off_return_uptime_us",
+    "life10_target_us", "life10_start_us", "life10_end_us", "life10_gate",
+    "life10_prefix_start_us", "life10_prefix_end_us", "life10_prefix_words",
+    "life10_prefix_mismatches", "life10_prefix_first", "life10_prefix_crc32",
+    "life10_tail_start_us", "life10_tail_end_us", "life10_tail_words",
+    "life10_tail_mismatches", "life10_tail_first", "life10_tail_crc32",
+    "life10_guard_start_us", "life10_guard_end_us", "life10_guard_words",
+    "life10_guard_mismatches", "life10_guard_first", "life10_guard_crc32",
+    "life100_target_us", "life100_start_us", "life100_end_us", "life100_gate",
+    "life100_prefix_start_us", "life100_prefix_end_us", "life100_prefix_words",
+    "life100_prefix_mismatches", "life100_prefix_first", "life100_prefix_crc32",
+    "life100_tail_start_us", "life100_tail_end_us", "life100_tail_words",
+    "life100_tail_mismatches", "life100_tail_first", "life100_tail_crc32",
+    "life100_guard_start_us", "life100_guard_end_us", "life100_guard_words",
+    "life100_guard_mismatches", "life100_guard_first", "life100_guard_crc32",
+    "lifecycle_gate",
+)
+LIFECYCLE_DECIMAL_FIELDS = tuple(
+    key for key in LIFECYCLE_END_FIELDS
+    if not key.endswith(("_first", "_crc32"))
+)
+LIFECYCLE_HEX_WIDTHS = {
+    key: 8 for key in LIFECYCLE_END_FIELDS
+    if key.endswith(("_first", "_crc32"))
+}
+LIFECYCLE_TARGETS_US = {"life10": 10_000, "life100": 100_000}
+LIFECYCLE_START_LATENESS_MAX_US = 2_500
+LIFECYCLE_POINT_DURATION_MAX_US = 10_000
+LIFECYCLE_SCAN_DURATION_MAX_US = 5_000
+LIFECYCLE_GUARD_WORDS = 16
 READY_DECIMAL_FIELDS = ("seq", "count", "lease_ms", "prefill_words", "prefill_mismatches")
 END_DECIMAL_FIELDS = (
     "seq", "changed", "outside", "guard", "radio_off", "prefill_words",
@@ -95,6 +126,7 @@ def _single_line(data: bytes, label: str) -> bytes:
 
 def _parse_key_values(
     line: bytes, marker: str, label: str, expected_fields: tuple[str, ...],
+    additional_field_orders: tuple[tuple[str, ...], ...] = (),
 ) -> dict[str, str]:
     try:
         text = line.decode("ascii")
@@ -115,13 +147,18 @@ def _parse_key_values(
             raise AuditError(f"{label} has duplicate fields")
         values[key] = value
         keys.append(key)
-    if tuple(keys) != expected_fields:
+    allowed_orders = (expected_fields, *additional_field_orders)
+    if tuple(keys) not in allowed_orders:
         if len(set(keys)) != len(keys):
             raise AuditError(f"{label} has duplicate fields")
-        if set(keys) == set(expected_fields):
+        if any(set(keys) == set(order) for order in allowed_orders):
             raise AuditError(f"{label} fields are out of protocol order")
-        missing = [key for key in expected_fields if key not in values]
-        extra = [key for key in keys if key not in expected_fields]
+        extension_keys = set().union(*(set(order) for order in additional_field_orders)) - set(expected_fields)
+        expected = (additional_field_orders[-1]
+                    if additional_field_orders and any(key in extension_keys for key in keys)
+                    else expected_fields)
+        missing = [key for key in expected if key not in values]
+        extra = [key for key in keys if key not in expected]
         raise AuditError(f"{label} fields differ from protocol (missing={missing}, extra={extra})")
     return values
 
@@ -144,6 +181,206 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest().upper()
 
 
+def _crc_words(words: list[int]) -> int:
+    crc = 0
+    for word in words:
+        crc = zlib.crc32((word & UINT32_MAX).to_bytes(4, "little"), crc)
+    return crc & UINT32_MAX
+
+
+def _expected_buffer_crcs(sequence: int, prefill: int, count: int) -> dict[str, int]:
+    marker = ((prefill & 0x0FFF) << 20) | (0x00050000 ^ ((sequence & 0x0FFF) << 4))
+    return {
+        "prefill": _crc_words([
+            (marker ^ index) & UINT32_MAX for index in range(MAX_COUNT)
+        ]),
+        "tail": _crc_words([
+            (marker ^ index) & UINT32_MAX for index in range(count, MAX_COUNT)
+        ]),
+        "guard": _crc_words([
+            (0xCAFE0000 ^ sequence ^ index) & UINT32_MAX
+            for index in range(LIFECYCLE_GUARD_WORDS)
+        ]),
+    }
+
+
+def _evaluate_snapshot_fields(
+    fields: dict[str, str], *, count: int, payload_crc32: int,
+) -> dict[str, Any]:
+    """Recompute the original snapshot.1 memory-read checks from trailer values."""
+    sequence = int(fields["seq"], 10)
+    prefill = int(fields["prefill"], 16)
+    expected = _expected_buffer_crcs(sequence, prefill, count)
+    checks = {
+        "radio_off": fields["radio_off"] == "1",
+        "prefill": (
+            int(fields["prefill_words"], 10) == MAX_COUNT and
+            int(fields["prefill_mismatches"], 10) == 0 and
+            int(fields["prefill_crc32"], 16) == expected["prefill"]
+        ),
+        "source_pre": (
+            int(fields["source_pre_words"], 10) == count and
+            int(fields["source_pre_mismatches"], 10) == 0 and
+            int(fields["source_pre_first"], 16) == UINT32_MAX and
+            int(fields["source_pre_crc32"], 16) == payload_crc32
+        ),
+        "saved_copy": (
+            int(fields["saved_crc_before_off"], 16) == payload_crc32 and
+            int(fields["saved_crc_after_off"], 16) == payload_crc32 and
+            fields["saved_crc_stable"] == "1"
+        ),
+        "source_post": (
+            int(fields["source_post_words"], 10) == count and
+            int(fields["source_post_mismatches"], 10) == 0 and
+            int(fields["source_post_first"], 16) == UINT32_MAX and
+            int(fields["source_post_crc32"], 16) == payload_crc32
+        ),
+        "unused_tail": (
+            int(fields["tail_post_words"], 10) == MAX_COUNT - count and
+            int(fields["tail_post_mismatches"], 10) == 0 and
+            int(fields["tail_post_first"], 16) == UINT32_MAX and
+            int(fields["tail_post_crc32"], 16) == expected["tail"]
+        ),
+        "guard": (
+            int(fields["guard_post_words"], 10) == LIFECYCLE_GUARD_WORDS and
+            int(fields["guard_post_mismatches"], 10) == 0 and
+            int(fields["guard_post_first"], 16) == UINT32_MAX and
+            int(fields["guard_post_crc32"], 16) == expected["guard"]
+        ),
+    }
+    return {
+        "result": "PASS" if all(checks.values()) else "FAIL",
+        "checks": {key: "PASS" if value else "FAIL" for key, value in checks.items()},
+        "expected_crc32": {key: f"{value:08X}" for key, value in expected.items()},
+        "scope": "Independent recomputation of the original prefill, saved-copy, source-prefix, unused-tail, and guard checks; payload words were not unpacked.",
+    }
+
+
+def _evaluate_lifecycle_fields(
+    fields: dict[str, str], *, count: int, payload_crc32: int,
+) -> dict[str, Any]:
+    """Independently check delayed scan values and the frozen lifecycle timing gate."""
+    sequence = int(fields["seq"], 10)
+    prefill = int(fields["prefill"], 16)
+    saved_crc = int(fields["saved_crc_after_off"], 16)
+    expected_crcs = _expected_buffer_crcs(sequence, prefill, count)
+    expected = {
+        "prefix": (count, saved_crc),
+        "tail": (MAX_COUNT - count, expected_crcs["tail"]),
+        "guard": (LIFECYCLE_GUARD_WORDS, expected_crcs["guard"]),
+    }
+    value_failures: list[str] = []
+    gate_failures: list[str] = []
+    point_results: dict[str, Any] = {}
+
+    if saved_crc != payload_crc32:
+        value_failures.append("saved_crc_after_off_differs_from_payload_crc")
+    if fields["saved_crc_stable"] != "1":
+        value_failures.append("saved_crc_not_stable")
+
+    for point, target in LIFECYCLE_TARGETS_US.items():
+        point_start = int(fields[f"{point}_start_us"], 10)
+        point_end = int(fields[f"{point}_end_us"], 10)
+        target_value = int(fields[f"{point}_target_us"], 10)
+        local_failures: list[str] = []
+        point_value_failures: list[str] = []
+        if target_value != target:
+            local_failures.append(f"{point}_target_mismatch")
+        if point_start < target or point_start - target > LIFECYCLE_START_LATENESS_MAX_US:
+            local_failures.append(f"{point}_start_outside_window")
+        if point_end <= point_start or point_end - target > LIFECYCLE_POINT_DURATION_MAX_US:
+            local_failures.append(f"{point}_duration_outside_window")
+
+        scans: dict[str, Any] = {}
+        previous_end: int | None = None
+        for kind, (expected_words, expected_crc) in expected.items():
+            prefix = f"{point}_{kind}_"
+            start = int(fields[f"{prefix}start_us"], 10)
+            end = int(fields[f"{prefix}end_us"], 10)
+            words = int(fields[f"{prefix}words"], 10)
+            mismatches = int(fields[f"{prefix}mismatches"], 10)
+            first = int(fields[f"{prefix}first"], 16)
+            crc = int(fields[f"{prefix}crc32"], 16)
+            scan_value_ok = (
+                words == expected_words and mismatches == 0 and
+                first == UINT32_MAX and crc == expected_crc
+            )
+            scan_timing_ok = (
+                start >= point_start and end > start and end <= point_end and
+                end - start <= LIFECYCLE_SCAN_DURATION_MAX_US
+            )
+            if not scan_value_ok:
+                point_value_failures.append(f"{point}_{kind}_values_mismatch")
+            if not scan_timing_ok or not scan_value_ok:
+                local_failures.append(f"{point}_{kind}_scan_failed")
+            if previous_end is not None and start < previous_end:
+                local_failures.append(f"{point}_scan_order_invalid")
+            previous_end = end
+            scans[kind] = {
+                "result": "PASS" if scan_value_ok else "FAIL",
+                "timing_result": "PASS" if scan_timing_ok else "FAIL",
+                "words": words,
+                "mismatches": mismatches,
+                "first_mismatch": f"{first:08X}",
+                "crc32": f"{crc:08X}",
+                "expected_words": expected_words,
+                "expected_crc32": f"{expected_crc:08X}",
+                "start_us": start,
+                "end_us": end,
+                "duration_us": end - start,
+            }
+        # The wire order is prefix, tail, guard; also reject overlap even when
+        # each individual scan happens to satisfy its own start/end bounds.
+        if (int(fields[f"{point}_prefix_end_us"], 10) >
+                int(fields[f"{point}_tail_start_us"], 10) or
+                int(fields[f"{point}_tail_end_us"], 10) >
+                int(fields[f"{point}_guard_start_us"], 10)):
+            local_failures.append(f"{point}_scan_order_invalid")
+        computed_point_gate = not local_failures and not point_value_failures
+        firmware_point_gate = fields[f"{point}_gate"] == "1"
+        firmware_gate_consistent = firmware_point_gate == computed_point_gate
+        if firmware_point_gate != computed_point_gate:
+            local_failures.append(f"{point}_firmware_gate_disagrees")
+        if not firmware_point_gate:
+            local_failures.append(f"{point}_firmware_gate_failed")
+        gate_failures.extend(local_failures)
+        value_failures.extend(point_value_failures)
+        point_results[point] = {
+            "result": "PASS" if computed_point_gate and firmware_gate_consistent else "FAIL",
+            "target_us": target_value,
+            "start_us": point_start,
+            "end_us": point_end,
+            "lateness_us": point_start - target,
+            "duration_from_target_us": point_end - target,
+            "scans": scans,
+            "failures": local_failures,
+        }
+
+    computed_lifecycle_gate = not gate_failures and not value_failures
+    firmware_lifecycle_gate = fields["lifecycle_gate"] == "1"
+    if firmware_lifecycle_gate != computed_lifecycle_gate:
+        gate_failures.append("lifecycle_firmware_gate_disagrees")
+    if not firmware_lifecycle_gate:
+        gate_failures.append("lifecycle_firmware_gate_failed")
+    verified_lifecycle_gate = computed_lifecycle_gate and firmware_lifecycle_gate
+    return {
+        "result": "PASS" if verified_lifecycle_gate else "FAIL",
+        "firmware_gate_result": "PASS" if firmware_lifecycle_gate else "FAIL",
+        "value_integrity": {
+            "result": "PASS" if not value_failures else "FAIL",
+            "failures": value_failures,
+            "scope": "Opaque byte CRC, expected prefill tail, and guard values; payload words were not unpacked.",
+        },
+        "failures": list(dict.fromkeys(gate_failures)),
+        "points": point_results,
+        "thresholds": {
+            "start_lateness_max_us": LIFECYCLE_START_LATENESS_MAX_US,
+            "point_duration_max_us": LIFECYCLE_POINT_DURATION_MAX_US,
+            "scan_duration_max_us": LIFECYCLE_SCAN_DURATION_MAX_US,
+        },
+    }
+
+
 def _check_receipt_assertions(
     directory: Path,
     frame_sha256: str,
@@ -154,6 +391,8 @@ def _check_receipt_assertions(
     ready_sha256: str,
     sequence: str,
     nonce: str,
+    snapshot_check: dict[str, Any],
+    lifecycle_check: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Summarize runner-reported fields without presenting them as measurements."""
     receipt_path = directory / RECEIPT_NAME
@@ -194,7 +433,28 @@ def _check_receipt_assertions(
 
     capture = receipt.get("capture")
     capture = capture if isinstance(capture, dict) else {}
-    record("runner_result", receipt.get("result"), "PASS")
+    expected_runner_result = "PASS"
+    if lifecycle_check is not None:
+        acquisition = receipt.get("acquisition_integrity")
+        acquisition = acquisition if isinstance(acquisition, dict) else {}
+        snapshot = receipt.get("snapshot_stability")
+        snapshot = snapshot if isinstance(snapshot, dict) else {}
+        restoration = receipt.get("restoration")
+        restoration = restoration if isinstance(restoration, dict) else {}
+        other_gates_pass = (
+            acquisition.get("result") == "PASS" and
+            snapshot_check.get("result") == "PASS" and
+            isinstance(receipt.get("source_control_gate"), dict) and
+            receipt["source_control_gate"].get("result") == "PASS" and
+            restoration.get("result") == "PASS" and
+            receipt.get("restore_required") is False and
+            receipt.get("all_devices_radio_off_verified") is True
+        )
+        expected_runner_result = (
+            "PASS" if lifecycle_check.get("result") == "PASS" and other_gates_pass
+            else "FAIL"
+        )
+    record("runner_result", receipt.get("result"), expected_runner_result)
     record("frame_sha256_matches_receipt", capture.get("raw_frame_sha256"), frame_sha256)
     record("payload_sha256_matches_receipt", capture.get("payload_sha256"), payload_sha256)
     receipt_payload_crc = capture.get("payload_crc32")
@@ -289,6 +549,21 @@ def _check_receipt_assertions(
         record(f"final_{alias}_firmware_radio_off", firmware.get("radio"), "off")
     record("all_devices_radio_off_verified", receipt.get("all_devices_radio_off_verified"), True)
 
+    if lifecycle_check is not None:
+        lifecycle_receipt = receipt.get("lifecycle_gate")
+        lifecycle_receipt = lifecycle_receipt if isinstance(lifecycle_receipt, dict) else {}
+        record("lifecycle_gate_matches_independent_frame_check",
+               lifecycle_receipt.get("result"), lifecycle_check.get("result"))
+        record("lifecycle_failure_codes_match_independent_frame_check",
+               lifecycle_receipt.get("failures"), lifecycle_check.get("failures"))
+        acquisition = receipt.get("acquisition_integrity")
+        acquisition = acquisition if isinstance(acquisition, dict) else {}
+        snapshot = receipt.get("snapshot_stability")
+        snapshot = snapshot if isinstance(snapshot, dict) else {}
+        record("acquisition_integrity_receipt", acquisition.get("result"), "PASS")
+        record("snapshot_stability_receipt_matches_independent_frame_check",
+               snapshot.get("result"), snapshot_check.get("result"))
+
     return {
         "result": "PASS" if all(item["result"] == "PASS" for item in assertions.values()) else "FAIL",
         "basis": (
@@ -342,8 +617,17 @@ def audit_directory(directory: Path | str) -> dict[str, Any]:
         trailer_line = _single_line(trailer_bytes, "frame trailer")
     except AuditError as exc:
         raise AuditError(f"invalid RAW32END framing: {exc}") from exc
-    trailer_fields = _parse_key_values(trailer_line, "RAW32END", "frame trailer", END_FIELDS)
+    trailer_fields = _parse_key_values(
+        trailer_line, "RAW32END", "frame trailer", END_FIELDS,
+        additional_field_orders=(END_FIELDS + LIFECYCLE_END_FIELDS,),
+    )
     _validate_wire_values(trailer_fields, END_DECIMAL_FIELDS, END_HEX_WIDTHS, "frame trailer")
+    is_lifecycle = len(trailer_fields) == len(END_FIELDS) + len(LIFECYCLE_END_FIELDS)
+    if is_lifecycle:
+        _validate_wire_values(
+            trailer_fields, LIFECYCLE_DECIMAL_FIELDS, LIFECYCLE_HEX_WIDTHS,
+            "lifecycle frame trailer",
+        )
     nonce = trailer_fields.get("nonce", "")
 
     ready_line = _single_line(ready_bytes, "READY artifact")
@@ -372,6 +656,16 @@ def audit_directory(directory: Path | str) -> dict[str, Any]:
                 raise AuditError(f"trailer {key} does not match payload CRC32")
             checked_crc_fields.append(key)
 
+    snapshot_check = _evaluate_snapshot_fields(
+        trailer_fields, count=count, payload_crc32=payload_crc,
+    )
+    lifecycle_check = (
+        _evaluate_lifecycle_fields(
+            trailer_fields, count=count, payload_crc32=payload_crc,
+        )
+        if is_lifecycle else None
+    )
+
     frame_sha256 = _sha256(frame)
     payload_sha256 = _sha256(payload)
     ready_sha256 = _sha256(ready_bytes)
@@ -385,6 +679,8 @@ def audit_directory(directory: Path | str) -> dict[str, Any]:
         ready_sha256,
         sequence,
         nonce,
+        snapshot_check,
+        lifecycle_check,
     )
 
     return {
@@ -411,6 +707,8 @@ def audit_directory(directory: Path | str) -> dict[str, Any]:
             },
         },
         "receipt_assertions": receipt_assertions,
+        "snapshot_check": snapshot_check,
+        "lifecycle_check": lifecycle_check,
         "payload_interpretation": "none; payload words were not unpacked or interpreted",
     }
 

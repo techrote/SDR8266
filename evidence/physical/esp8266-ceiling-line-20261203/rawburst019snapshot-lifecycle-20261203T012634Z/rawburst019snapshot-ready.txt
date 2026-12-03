@@ -1,0 +1,1 @@
+RAW32READY seq=1 nonce=8B4C7B08 count=1024 prefill=5AA crc32=F3540FBA lease_ms=1500 prefill_words=2048 prefill_mismatches=0

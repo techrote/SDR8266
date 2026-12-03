@@ -1912,14 +1912,16 @@ false. No ADC/IQ, sample-rate, carrier or RF-power claim follows.
 The next implementation is an isolated fixed 10 ms / 100 ms post-radio-off
 reread of the same prefix/tail/guard with timing receipts and unchanged
 current integrity gates. The A/C 48-bank position crossover stays **NOT-RUN**
-until the ceiling stations' measurement conventions, rail and cable clearances,
-fixation and cable routes are recorded. The operator confirms adjacent boards
-are 31 cm antenna-center to center with 29 cm PCB edge gaps, common antenna
-trace direction, face-down orientation and Board B at M; this implies L/R
-receiver stations 31 cm from B along opposite row bearings, subject to
-remeasurement with stated endpoints and tool.
+until rail and cable clearances, bearing/height references and repeatable
+fixation are recorded. The operator-confirmed 31 cm antenna-centre spacing and
+29 cm PCB edge gap are the station values; keep them as given and do not
+estimate them from photos. All traces point the same way, boards face down and
+Board B is at M, so L/R are 31 cm from B on opposite row bearings.
 
-## Delayed-readout lifecycle successor — TARGET-BUILD / NOT-RUN
+## Delayed-readout lifecycle v1 — historical pre-run checkpoint
+
+The following build-only entry was current before the 2026-12-03 physical run;
+its disposition is now recorded below.
 
 The next receiver image is an isolated lifecycle successor, not yet a physical
 result. It adds read-only prefix, unused-tail and guard scans at fixed 10 ms
@@ -1942,3 +1944,42 @@ CI pass, followed by a fresh A/B/C status/off preflight. Then run only one
 bounded source event, retain the payload as opaque RAW32 bytes, and report
 acquisition, snapshot, lifecycle, source-control, restoration and final-off
 gates separately.
+
+## Delayed-readout lifecycle v1 physical run — timing FAIL / restored — 2026-12-03
+
+At 01:26 UTC the runner made one Board B bounded source-window start and one
+Board A 1,024-word RAW32 capture; neither operation was retried. Acquisition
+integrity and snapshot.1 stability **PASS**. The independent byte audit passed
+and confirmed all delayed prefix/tail/guard comparisons and CRCs with zero
+mismatches, but the separate lifecycle timing gate **FAIL**.
+
+| Point | Start | End | Prefix / tail / guard scan duration |
+| --- | ---: | ---: | ---: |
+| 10 ms | 15,405 µs (5,405 µs late) | 25,833 µs (15,833 µs from target) | 5,215 / 5,125 / 85 µs |
+| 100 ms | 100,002 µs (2 µs late) | 110,428 µs (10,428 µs from target) | 5,211 / 5,133 / 81 µs |
+
+The unchanged gates are 2,500 µs maximum start lateness, 10,000 µs maximum
+duration from target and 5,000 µs maximum per scan. Prefix, tail and guard
+values were intact; all four over-budget prefix/tail scans and both point
+durations explain the lifecycle FAIL. The [run receipt, raw bytes and
+independent audit](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-20261203T012634Z/)
+preserve the exact result.
+
+Board A restoration/readback passed for the exact prior RAWBURST 0.1.3 image
+(284,304 bytes, SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`). Runner
+final checks passed all three radios off. The fresh [01:47 UTC preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postaudit-20261203T0147Z/collection.json)
+again confirmed L=A/COM21, M=B/COM12, R=C/COM24 and radio-off state. This is
+not a source-association, RF calibration or sample-rate result.
+
+## Delayed-readout lifecycle v2 — TARGET-BUILD / physical NOT-RUN — 2026-12-03
+
+An isolated v2 is under
+[`specimens/rawburst019snapshot_lifecycle_v2`](../specimens/rawburst019snapshot_lifecycle_v2/).
+It preserves the original limits and value checks, performs the 10 ms point
+before baseline scans, and uses scan-entry memory fencing with inline CRC.
+Eleven focused tests, the target build and linked map pass; image size is
+290,256 bytes with SHA-256
+`DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`. Its
+runtime timing remains **NOT-RUN** until the runner is integrated, exact-head
+CI passes, and a new fresh preflight is collected.
