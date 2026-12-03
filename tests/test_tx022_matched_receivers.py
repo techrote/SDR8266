@@ -214,6 +214,58 @@ class TX022MatchedReceiverTests(unittest.TestCase):
             self.assertIn(relative, plan["implementation_file_sha256"])
         self.assertIn("not a verified RF-off", " ".join(plan["interpretation_limits"]))
 
+    def test_geometry_transfer_plan_binds_confirmed_layout_and_setup_hash(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            setup_path = Path(temp) / "setup-observation.json"
+            layout = {
+                "position_map": {"left": "A", "middle": "B", "right": "C"},
+                "antenna_center_spacing_cm": 31,
+                "pcb_edge_gap_cm": 29,
+                "antenna_traces_same_direction": True,
+                "boards_face_down": True,
+                "ceiling": "artexed gypsum board",
+                "curtain_rail": {
+                    "material": "steel tube",
+                    "distance_cm": 20,
+                    "distance_reference": "below board row",
+                },
+            }
+            setup = {
+                "schema": prereg.GEOMETRY_SETUP_SCHEMA,
+                "status": "CONFIRMED_LAYOUT_WITH_UNKNOWN_CABLE_DETAILS",
+                "layout": layout,
+                "cable_handling": {
+                    "high_current_cable": "user-reported close and parallel; exact path unknown",
+                    "usb_cables": "long leads; exact paths unknown",
+                    "hold_as_found": True,
+                    "stop_if_route_or_load_changes": True,
+                },
+            }
+            setup_path.write_text(json.dumps(setup), encoding="utf-8")
+            plan = prereg.build_plan(
+                PREFLIGHT, seed_hex="1234ABCDEF567891",
+                now_utc=datetime(2026, 12, 1, 11, 25, tzinfo=timezone.utc),
+                station_observation_path=setup_path)
+            self.assertEqual(plan["geometry_transfer"]["layout"], layout)
+            self.assertEqual(plan["geometry_transfer"]["station_observation_sha256"],
+                             prereg.tx021._sha256(setup_path))
+            self.assertIn("tx022-geometry-transfer-20261203", plan["outputs"]["root"])
+            self.assertEqual(plan["design"]["fixed_threshold"], 0.16)
+            self.assertEqual(plan["design"]["rows"], 24)
+            self.assertEqual(plan["design"]["active_windows"], 8)
+            plan_path = ROOT / plan["outputs"]["preregistration"]
+            output_root = ROOT / plan["outputs"]["root"]
+            try:
+                prereg.write_plan(plan)
+                prereg.validate_plan(plan_path, plan)
+                setup["cable_handling"]["high_current_cable"] = "changed after freeze"
+                setup_path.write_text(json.dumps(setup), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "pinned preflight, artifacts, schedule or source closure"):
+                    prereg.validate_plan(plan_path, plan)
+            finally:
+                if output_root.exists():
+                    shutil.rmtree(output_root)
+
     def test_plan_freeze_rejects_preflight_older_than_thirty_minutes(self) -> None:
         with self.assertRaisesRegex(ValueError, "older than 30 minutes"):
             prereg.build_plan(

@@ -23,6 +23,8 @@ RUN_SCHEMA = "sdr8266-tx022-matched-receivers-run-order/1"
 INSTALL_SCHEMA = "sdr8266-tx022-matched-receivers-installation/1"
 RESTORE_SCHEMA = "sdr8266-tx022-matched-receivers-restoration/1"
 EVIDENCE_PARENT = Path("evidence/physical/tx022-matched-receivers-20261201")
+GEOMETRY_TRANSFER_PARENT = Path("evidence/physical/tx022-geometry-transfer-20261203")
+GEOMETRY_SETUP_SCHEMA = "sdr8266-tx022-geometry-transfer-setup/1"
 SEED_LENGTH = tx021.SEED_LENGTH
 ROUND_TEMPLATES = (
     ("A", {
@@ -188,9 +190,55 @@ def _artifact_record(root: Path, key: str, spec: dict[str, str]) -> dict[str, An
             "receipt_sha256": tx021._sha256(receipt)}
 
 
+def _geometry_observation_record(path: Path, root: Path) -> dict[str, Any]:
+    observation_path = Path(path).resolve()
+    try:
+        observation_path.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("station observation must be inside this repository") from exc
+    if not observation_path.is_file():
+        raise ValueError("station observation file is missing")
+    observation = tx021._read_json(observation_path)
+    if observation.get("schema") != GEOMETRY_SETUP_SCHEMA:
+        raise ValueError("station observation has an unsupported schema")
+    if observation.get("status") != "CONFIRMED_LAYOUT_WITH_UNKNOWN_CABLE_DETAILS":
+        raise ValueError("station observation must label unknown cable details explicitly")
+    layout = observation.get("layout")
+    expected_layout = {
+        "position_map": {"left": "A", "middle": "B", "right": "C"},
+        "antenna_center_spacing_cm": 31,
+        "pcb_edge_gap_cm": 29,
+        "antenna_traces_same_direction": True,
+        "boards_face_down": True,
+        "ceiling": "artexed gypsum board",
+        "curtain_rail": {
+            "material": "steel tube",
+            "distance_cm": 20,
+            "distance_reference": "below board row",
+        },
+    }
+    if layout != expected_layout:
+        raise ValueError("station observation does not match the operator-confirmed layout")
+    cable_handling = observation.get("cable_handling")
+    if not isinstance(cable_handling, dict) or cable_handling.get("hold_as_found") is not True:
+        raise ValueError("station observation must freeze cable routes and load state as found")
+    if cable_handling.get("stop_if_route_or_load_changes") is not True:
+        raise ValueError("station observation must stop if a cable route or load state changes")
+    relative = observation_path.relative_to(root).as_posix()
+    return {
+        "file": relative,
+        "sha256": tx021._sha256(observation_path),
+        "schema": GEOMETRY_SETUP_SCHEMA,
+        "status": observation["status"],
+        "layout": layout,
+        "cable_handling": cable_handling,
+    }
+
+
 def build_plan(preflight_dir: Path, *, seed_hex: str,
                now_utc: datetime | None = None,
-               repo_root: Path = ROOT) -> dict[str, Any]:
+               repo_root: Path = ROOT,
+               station_observation_path: Path | None = None) -> dict[str, Any]:
     _validate_seed(seed_hex)
     root = Path(repo_root).resolve()
     created = datetime.now(timezone.utc) if now_utc is None else now_utc
@@ -210,7 +258,9 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
     if preflight_age > 30 * 60:
         raise ValueError("fresh status-only A/B/C preflight is older than 30 minutes at plan freeze")
     stamp = created.strftime("%Y%m%dT%H%M%SZ")
-    run_root = EVIDENCE_PARENT / f"run-{stamp}-{seed_hex}"
+    evidence_parent = (GEOMETRY_TRANSFER_PARENT if station_observation_path is not None
+                       else EVIDENCE_PARENT)
+    run_root = evidence_parent / f"run-{stamp}-{seed_hex}"
     plan["schema"] = SCHEMA
     plan["mission"] = "SDR8266-RX-002"
     plan["outputs"] = {
@@ -336,6 +386,44 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
         "The preceding TX021 Board C run is prior evidence and is not included as a row in this run.",
         "No claim of absolute frequency, power, spectrum, ambient-RF absence or compliance is supported.",
     ]
+    if station_observation_path is not None:
+        observation = _geometry_observation_record(station_observation_path, root)
+        plan["outputs"] = {
+            "root": run_root.as_posix(),
+            "preregistration": (run_root / "preregistration.json").as_posix(),
+            "installation": (run_root / "installation.json").as_posix(),
+            "run_order": (run_root / "run-order.json").as_posix(),
+            "analysis": (run_root / "analysis.json").as_posix(),
+            "verification": (run_root / "independent-verification.json").as_posix(),
+            "restoration": (run_root / "restoration.json").as_posix(),
+        }
+        plan["geometry_transfer"] = {
+            "question": (
+                "Does the previously frozen TX022 per-receiver q=0.16 source-state rule "
+                "reproduce in the operator-confirmed L/M/R ceiling-line layout?"),
+            "station_observation_file": observation["file"],
+            "station_observation_sha256": observation["sha256"],
+            "station_observation_schema": observation["schema"],
+            "station_observation_status": observation["status"],
+            "layout": observation["layout"],
+            "cable_handling": observation["cable_handling"],
+            "scientific_scope": (
+                "Transfer of the existing sample-domain source-state association to this recorded setup; "
+                "not a test that spacing, the rail, or any cable caused the response, and not a "
+                "radiated-only mechanism test."),
+            "execution_source_sha256": {
+                relative: tx021._source_sha256(tx021._repo_file(relative, root))
+                for relative in (
+                    "tools/preregister_tx022_matched_receivers.py",
+                    "tools/run_tx022_matched_receivers.py",
+                    "tools/verify_tx022_matched_receivers.py",
+                    "tools/verify_tx022_matched_receivers_postrun.py",
+                )
+            },
+        }
+        plan["design"]["question"] = plan["geometry_transfer"]["question"]
+        plan["interpretation_limits"].append(
+            "The station layout is operator-confirmed and hash-bound; unmeasured cable details remain unknown, are held as found, and cannot be assigned causality by q.")
     return plan
 
 
@@ -352,9 +440,14 @@ def validate_plan(plan_path: Path, plan: dict[str, Any], *, repo_root: Path = RO
         raise ValueError("expected a frozen NOT-RUN TX022 preregistration")
     created = datetime.fromisoformat(str(plan["created_utc"]).replace("Z", "+00:00"))
     preflight_file = tx021._repo_file(plan["preflight_collection"]["file"], root)
+    geometry = plan.get("geometry_transfer")
+    station_observation_path = (
+        tx021._repo_file(geometry["station_observation_file"], root) if geometry is not None
+        else None)
     rebuilt = build_plan(preflight_file.parent,
                          seed_hex=plan["randomization"]["seed_hex"],
-                         now_utc=created, repo_root=root)
+                         now_utc=created, repo_root=root,
+                         station_observation_path=station_observation_path)
     if rebuilt != plan:
         raise ValueError("plan differs from its pinned preflight, artifacts, schedule or source closure")
     if path != tx021._repo_file(plan["outputs"]["preregistration"], root):
@@ -391,10 +484,14 @@ def main() -> int:
     parser.add_argument("--preflight-dir", type=Path, required=True)
     parser.add_argument("--seed", type=str.upper,
                         help="optional 64-bit uppercase hexadecimal randomization seed")
+    parser.add_argument(
+        "--station-observation", type=Path,
+        help="bind a frozen operator-confirmed geometry/cable observation for a new transfer run")
     args = parser.parse_args()
     seed = args.seed or secrets.token_hex(SEED_LENGTH // 2).upper()
     try:
-        plan = build_plan(args.preflight_dir, seed_hex=seed)
+        plan = build_plan(args.preflight_dir, seed_hex=seed,
+                          station_observation_path=args.station_observation)
         output = write_plan(plan)
         validate_plan(output, plan)
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -406,6 +503,7 @@ def main() -> int:
         "capture_count": len(plan["schedule"]),
         "rows_per_receiver": plan["design"]["rows_per_receiver"],
         "bounded_active_events": plan["design"]["active_windows"],
+        "geometry_transfer": "geometry_transfer" in plan,
         "preregistration": output.relative_to(ROOT).as_posix(),
         "sha256": tx021._sha256(output),
         "physical_activity": False,
