@@ -53,6 +53,14 @@ images were restored and read back on A/B, C remained unflashed, and all three
 radios were verified off at 07:49:45 UTC. See the current continuation entry
 at the end of this file for identities, hashes and the next implementation.
 
+Retrospective randomization review found that the frozen Board-A plan's
+date-like seed `20261203` has no separate random-draw provenance receipt in the
+repository. The 720/8,000 enumerations and recorded gate outcomes are retained,
+but their p-values are nominal conditional on the registered assignment
+model; they are not independently verified exact design-based probabilities.
+Future physical inference requires a documented host-CSPRNG seed draw before
+capture, or conditional/model-based language for assignment fractions.
+
 A source-bound post-hoc decomposition now makes the narrow shape result's
 limits visible without changing its frozen gate or adding p-values. Active
 own-minus-best-wrong mean margins were +0.312 (profile 0), -0.321 (profile 1),
@@ -74,8 +82,34 @@ unknown; the load remains untouched. The preview lists the B/C-only planned
 write set and C's 460800 → 115200 → 460800 baud transition. It opens no serial
 ports and creates no output files; the plan remains explicitly
 DRAFT_NOT_EXECUTABLE. Focused unit tests and the separate standard-library plan
-oracle pass. This does not implement preparation, capture, restoration,
-finalization, or replay.
+oracle pass. A separate offline provision/restore decision path is now added
+below. Neither path opens serial, reads or writes flash, or produces physical
+preparation/restoration receipts; capture, finalization, and physical replay
+remain unimplemented.
+
+The E4/CF32 aligned-energy reanalysis uses the metadata-fixed `E4[n]` to
+`CF32[4n]` pairing, with no timing search. Its receipt reports active median
+r=0.71360, off median r=-0.08950, mean paired Fisher-z=0.94732, and an
+exploratory balanced-assignment rank of 1/8,000. The metric was selected after
+the Board-A result and remains **EXPLORATORY_POSTHOC**; a fixed definition is
+now listed only as a secondary future Board-C outcome.
+
+The pinned RX 0.1.10 source snapshot (`eadfcbf`) supports the four-to-one
+mapping: each decimation-16 output combines its own IQ_EST and E4 average, and
+E4 is stored for every fourth output with the paired frame timestamp. The
+build receipt pins the binary image but does not record its source commit, so
+the source review is supporting mechanism evidence rather than an exact
+source-to-image proof.
+
+The full Board-C draft SHA-256 is
+`fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa`. Plan
+validation now rejects an alternate structurally valid schedule even if its
+schedule digest is recomputed under the registered seed. The offline
+provision/restore decision code pins local image hashes and exact firmware,
+version, CPU, baud, image and all-radio-off evidence; Board A is never assigned
+a write, and B/C support per-board partial-restore decisions. It binds the
+canonical plan, current port map, and recomputed provision preview. It exposes
+decisions only and has no serial or flash implementation.
 
 ## Ownership and physical state
 
@@ -84,6 +118,8 @@ were restored to their original app images, C remained unflashed, and all three
 radios reported off. The last observed locators were A/left COM21, B/middle
 COM12 and C/right COM24; reidentify after any enumeration change. The three
 ESP32-S3 devices remain out of scope. The Pico/ESP8285 specimen was not used.
+The current batch was offline-only and performed no fresh hardware or radio-
+state check; the timestamp above is the last verified state, not a new claim.
 
 ## Reproducibility identity
 
@@ -115,6 +151,13 @@ ESP32-S3 devices remain out of scope. The Pico/ESP8285 specimen was not used.
   and [receipt](e4-profile-label-randomization-receipt.json). This covers the
   separate randomized-matrix captures and is explicitly exploratory, not a
   p-value or prospective physical validation.
+- Aligned E4/CF32 energy association:
+  [method](E4-IQ-ALIGNED-ENERGY-METHOD.md), Node replay
+  [e4_iq_energy_coupling_replay.mjs](e4_iq_energy_coupling_replay.mjs),
+  independent Python replay [e4_iq_energy_coupling_oracle.py](e4_iq_energy_coupling_oracle.py),
+  and [receipt](e4-iq-energy-coupling-receipt.json). This post-hoc Board-A
+  result uses only E4[n] to CF32[4n], includes all 36 rows, and is not
+  confirmatory.
 - Pinned capture code explains the gain fields: startup INFO is recorded before
   RX PREPARE, while all 18 sidecars record the fixed profile and successful
   RF/VGA 0/0 readback before capture. This is programmed/read-back state, not
@@ -136,24 +179,26 @@ needs a prospectively held-out owned session with matched source-off controls;
 continue under the active physical continuation and do not reinterpret this
 retrospective result as a physical validation.
 
-The source-bearing implementation commit `a305c48e2462786f3db62359b8581b6add8b1d1a`
-passes the exact-head push and PR qualification workflows and the Windows/Linux
-receiver workflows. The receiver workflow now includes the Board C draft
-checker, its no-serial CLI, and the independent plan oracle. Exact push/PR run
-links are in the [roadmap](../../docs/ROADMAP.md#board-c-v2-offline-plan-preflight--2026-12-03).
-The next implementation slice is a separate `e4_board_c_v2_provision.py` path;
-keep the v1 A-receiver/C-idle functions unchanged. Reuse only role-neutral flash,
-readback and receipt primitives. Preflight all three original images and
-radio-off states before writing, install only B/TX and C/RX, roll back attempted
-B/C writes in reverse order on failure, and prove all three original images
-plus radio-off at restoration. Board C uses 460800 baud on original rawburst,
-115200 during RX IQ_EST, and 460800 after restoration. The plan's Board A image
-must never be flashed. Then implement capture, finalization and independent
-replay. Only after those pieces and exact-head hosted checks pass should the
-Board C/right-side physical replication be considered. It is a combined
-board-and-path replication, not a pure receiver-board effect. Keep the existing
-fixed geometry and cable route as recorded, and report C separately rather
-than pooling it to rescue a failed result.
+The current offline v2 slice includes strict Board C plan loading, no-serial
+plan and provision/restore decision CLIs, exact local image binding, exact
+firmware/version/CPU/baud/image state classification, Board-A no-write and
+B/C partial-restore decisions. The checked-in draft plan is pinned at
+`fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa`; tests
+reject a structurally valid, rehashed alternate schedule. These helpers have
+no serial, flash, or RF operations. Local v2 validation ran 21 tests: 20 passed
+and one expected Windows symlink-privilege skip. The complete local suite then
+ran 647 tests successfully with two skips, including the new offline v2 and
+E4/CF32 replay tests. Exact-head hosted checks for this batch remain the next
+gate; PR #22 remains Draft/HOLD.
+
+The next research action is finish exact-head hosted qualification and record
+the E4/CF32 replay in the active issue/PR handover. The Board-C/right
+replication remains a future physical batch: its physical v2 prepare/restore,
+capture, finalizer, and independent receipt replay still need implementation
+and qualification. Its result is a combined board-and-path comparison, not a
+pure receiver-board effect. Preserve the registered 31 cm antenna-centre
+spacing and 29 cm PCB gap, fixed cable route and load, report Board C
+separately, and keep the new energy metric secondary to the existing gates.
 
 ## Continuation update — E4 prospective holdout frozen — 2026-12-03
 
@@ -312,7 +357,11 @@ complete capture, and run both pinned Node and independent Python replay.
 At that historical point physical preparation was **BLOCKED / NOT-RUN** by the
 missing ESP8266 endpoints. The subsequent completed run is recorded below.
 
-## Current continuation — E4 single-session holdout completed — 2026-12-03
+## Historical checkpoint — E4 single-session holdout completed — 2026-12-03
+
+This section preserves the physical-session handover as recorded at that
+checkpoint. Its next-action queue is superseded by the active offline-only
+continuation at the top of this file.
 
 ### Physical state and exact source
 
@@ -403,7 +452,7 @@ effect is isolated.
   1.49e-8 scalar/fit and 2.22e-16 shape error. Hosted Windows/Linux CI is
   pending for this branch head.
 
-### Next executable action
+### Next executable action at this historical checkpoint (superseded)
 
 Implement a separately versioned role-aware E4 experiment path so receiver and
 idle board aliases are explicit in plans, provision/restore receipts,

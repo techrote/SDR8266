@@ -60,6 +60,48 @@ class E4BoardCV2PlanTests(unittest.TestCase):
         geometry = plan["fixed_protocol"]["geometry"]
         self.assertEqual(geometry["antenna_center_spacing_cm"], 31)
         self.assertEqual(geometry["pcb_edge_gap_cm"], 29)
+        aligned = plan["secondary_reporting"]["aligned_e4_cf32_energy_coupling"]
+        self.assertEqual(aligned["status"],
+                         "secondary outcome; Board A discovery is EXPLORATORY_POSTHOC")
+        self.assertIn("CF32[4n]", aligned["observable_pairing"])
+
+    def test_rehashed_but_rescheduled_draft_cannot_change_registered_order(self) -> None:
+        def swap_profile_zero_order(value: dict) -> None:
+            schedule = value["schedule"]
+            first_start = next(
+                index for index, row in enumerate(schedule)
+                if row["block"] == 1 and row["profile"] == 0
+            )
+            second_start = next(
+                index for index, row in enumerate(schedule)
+                if row["block"] == 2 and row["profile"] == 0
+            )
+            first_pair = schedule[first_start:first_start + 2]
+            second_pair = schedule[second_start:second_start + 2]
+            first_by_role = {row["role"]: row for row in first_pair}
+            second_by_role = {row["role"]: row for row in second_pair}
+            schedule[first_start:first_start + 2] = [
+                first_by_role["active"], first_by_role["off"],
+            ]
+            schedule[second_start:second_start + 2] = [
+                second_by_role["off"], second_by_role["active"],
+            ]
+            for row in schedule[first_start:first_start + 2]:
+                row["active_first"] = True
+            for row in schedule[second_start:second_start + 2]:
+                row["active_first"] = False
+            for sequence, row in enumerate(schedule, start=1):
+                row["sequence"] = sequence
+
+        path = self._mutated_plan_path(swap_profile_zero_order)
+        with self.assertRaisesRegex(E4BoardCPlanError, "frozen preregistration identity"):
+            load_board_c_v2_draft_plan(path, DEFAULT_TEMPLATES)
+        oracle = subprocess.run(
+            [sys.executable, str(ROOT / "tests" / "e4_board_c_v2_plan_oracle.py"), str(path)],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(oracle.returncode, 2)
+        self.assertIn("frozen preregistration identity", oracle.stderr)
 
     def test_dry_run_is_role_aware_non_writing_and_reports_baud_transitions(self) -> None:
         output = self.root / "not-created" / "capture"
@@ -92,6 +134,9 @@ class E4BoardCV2PlanTests(unittest.TestCase):
             lambda p: p["fixed_protocol"]["geometry"].update(antenna_center_spacing_cm=30),
             lambda p: p["fixed_protocol"]["geometry"].update(antenna_center_spacing_cm=31.0),
             lambda p: p["fixed_protocol"].update(source="unregistered TX settings"),
+            lambda p: p["randomization"]["seed_provenance"].update(
+                status="RANDOM_DRAW_VERIFIED"
+            ),
             lambda p: p["draft_enforcement"].update(physical_execution_permitted_from_this_artifact=True),
         ]
         for mutate in mutations:

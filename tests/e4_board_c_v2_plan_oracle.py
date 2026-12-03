@@ -17,6 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PLAN = ROOT / "research/receiver-inference-002/e4-board-c-replication-draft-plan.json"
+PINNED_PLAN_FILE_SHA256 = "fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa"
 SCHEMA = "sdr8266-e4-board-c-replication-plan-v2-draft"
 EXPECTED_ROLES = {
     "receiver_board": "Board C",
@@ -70,6 +71,27 @@ EXPECTED_PROFILES = {
             "app_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359",
         },
     },
+}
+EXPECTED_ALIGNED_COUPLING = {
+    "status": "secondary outcome; Board A discovery is EXPLORATORY_POSTHOC",
+    "observable_pairing": "E4[n] with CF32[4n] from the hash-bound E4 metadata stride of 4; no lag, timing, or feature search",
+    "per_capture_statistic": "Pearson r(log1p(E4[n]), log1p(|CF32[4n]|^2)) over exactly 1024 paired values",
+    "pair_statistic": "Fisher-z(active correlation) minus Fisher-z(matched-off correlation)",
+    "aggregate": "report all 36 records and 18 matched pairs; show overall, profile, and block summaries",
+    "randomization": "all 8000 balanced within-profile assignments; choose 3 active-first pairs of 6 for each of 3 profiles; one-sided upper tail; count ties within 1e-12; design-based inference requires recorded pre-capture randomized seed provenance",
+    "interpretation": "Board A values are post-hoc discovery only; a future Board C result is a separate predeclared secondary sample-domain estimator-output association, not E4 register semantics, calibrated RF power, coherence, message recovery, or a replacement for any primary gate",
+}
+EXPECTED_SEED_PROVENANCE = {
+    "status": "FIXED_DETERMINISTIC_DRAFT_FIXTURE_NOT_RANDOM_DRAW",
+    "purpose": "reproduce only this DRAFT_NOT_EXECUTABLE offline schedule",
+    "physical_execution_requirement": (
+        "After method and analysis freeze and before provisioning or capture, draw a uniform 32-bit seed from the host OS CSPRNG; "
+        "record draw tool, UTC timestamp, frozen method hash, seed and resulting schedule hash in a pre-capture receipt; "
+        "regenerate and review a new executable plan."
+    ),
+    "without_recorded_draw": (
+        "report assignment enumeration as a conditional/model-based fraction, not an exact design-based p-value"
+    ),
 }
 
 
@@ -233,8 +255,19 @@ def _check_schedule(plan: dict[str, Any]) -> dict[str, Any]:
 
     randomization = plan.get("randomization")
     _require(isinstance(randomization, dict), "randomization must be an object")
+    _require(randomization.get("seed_provenance") == EXPECTED_SEED_PROVENANCE,
+             "draft seed must be labeled as a fixture with a pre-capture random-draw requirement")
     _require(randomization.get("generator") == "xorshift32 with rejection-sampled Fisher-Yates",
              "unexpected deterministic randomization generator")
+    _require(randomization.get("within_pair_order_test") == (
+                 "secondary one-sided sharp-null enumeration over the 20 choose(6,3) active-first allocations per profile; "
+                 "exact design-based inference requires recorded pre-capture randomized seed provenance"
+             ), "within-pair inference must depend on recorded seed provenance")
+    _require(randomization.get("primary_profile_test") == (
+                 "two one-sided sharp-null enumerations over the same 6! assignments of six distinct profile permutations to blocks: "
+                 "active mean correct-minus-best-wrong margin and active-minus-off mean margin; exact design-based inference requires "
+                 "recorded pre-capture randomized seed provenance; ties count and both gates must pass"
+             ), "profile randomization inference must depend on recorded seed provenance")
     _require(randomization.get("profile_order_assignment_count") == 720,
              "primary profile-order test must enumerate 720 assignments")
     _require(randomization.get("within_pair_order_assignment_count") == 8000,
@@ -305,7 +338,12 @@ def audit_plan(plan: Any) -> dict[str, Any]:
         "aperture": 0.6, "minimumScore": 0.65, "clockRange": 0.03, "clockSteps": 61,
     }, "fixed receiver-analysis options differ from the existing registered method")
 
-    _require(plan.get("seed") == 20261204, "draft seed differs from the preregistered 20261204 seed")
+    secondary = plan.get("secondary_reporting")
+    _require(isinstance(secondary, dict)
+             and secondary.get("aligned_e4_cf32_energy_coupling") == EXPECTED_ALIGNED_COUPLING,
+             "aligned E4/CF32 secondary statistic differs from the registered definition")
+
+    _require(plan.get("seed") == 20261204, "draft seed differs from the fixed 20261204 fixture seed")
     _require(_is_sha256(plan.get("reference_template_sha256")),
              "reference template identity must be a SHA-256")
     schedule_summary = _check_schedule(plan)
@@ -339,9 +377,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         raw = args.plan.read_bytes()
+        normalized_raw = raw.replace(b"\r\n", b"\n")
+        _require(hashlib.sha256(normalized_raw).hexdigest() == PINNED_PLAN_FILE_SHA256,
+                 "plan file does not match the frozen preregistration identity")
         plan = json.loads(raw.decode("utf-8"))
         result = audit_plan(plan)
-        result["raw_plan_file_sha256"] = hashlib.sha256(raw).hexdigest()
+        result["raw_plan_file_sha256"] = hashlib.sha256(normalized_raw).hexdigest()
         print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
         return 0
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, PlanAuditError, TypeError, ValueError) as exc:

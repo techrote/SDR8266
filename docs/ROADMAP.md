@@ -431,28 +431,54 @@ A frozen leave-one-block-out comparison evaluated the 24 header-aligned, header-
 
 ## RECEIVER-INFERENCE-002 prospective E4 holdout — 2026-12-03
 
-The 36-row frozen physical holdout ran once with Board A receiving, Board B as the bounded source, and C idle/off. Integrity and hash-bound source-state checks PASS; 9/18 active captures recover the expected frame plus CRC and 0/18 off controls do. The conjunctive profile-shape gate narrowly PASSes (active-specificity p=0.04028; active-minus-off p=0.04722 over 720 assignments); source-state association is p=0.000125 over 8,000 assignments. The independent Python oracle reproduces the Node replay through an explicit hash-verifying compatibility adapter; the original finalized manifest is unchanged. This is a single-session sample-domain result, not calibrated RF output, sample rate, generic I/Q or cross-session replication. A/B original application images were restored and read back, C was not flashed, and all three radios were verified off. See [physical results and limitations](../research/receiver-inference-002/RESULTS.md#e4-prospective-physical-holdout--2026-12-03) and the [durable continuation](../research/receiver-inference-002/CONTINUATION.md#current-continuation--e4-single-session-holdout-completed--2026-12-03). The next experiment is a separately preregistered Board-C/right-side replication, after implementing explicit receiver/idle roles in a versioned control path; it tests the combined board-and-path condition.
+The 36-row frozen physical holdout ran once with Board A receiving, Board B as the bounded source, and C idle/off. Integrity and hash-bound source-state checks PASS; 9/18 active captures recover the expected frame plus CRC and 0/18 off controls do. The conjunctive profile-shape gate narrowly PASSes (active-specificity p=0.04028; active-minus-off p=0.04722 over 720 assignments); source-state association is p=0.000125 over 8,000 assignments. The independent Python oracle reproduces the Node replay through an explicit hash-verifying compatibility adapter; the original finalized manifest is unchanged. The fixed date-like seed has no separate random-draw receipt, so p-values are nominal conditional on the registered assignment model, not independently verified exact design-based probabilities; see the [qualification](../research/receiver-inference-002/RESULTS.md#retrospective-randomization-provenance-qualification). This is a single-session sample-domain result, not calibrated RF output, sample rate, generic I/Q or cross-session replication. A/B original application images were restored and read back, C was not flashed, and all three radios were verified off. See [physical results and limitations](../research/receiver-inference-002/RESULTS.md#e4-prospective-physical-holdout--2026-12-03) and the [active continuation](../research/receiver-inference-002/CONTINUATION.md#active-continuation--receiver-inference-002). A future Board-C/right-side replication remains a separate combined board-and-path experiment after its physical controller and independent replay qualify.
 
 The post-hoc profile/block decomposition shows the narrow primary shape result is block-sensitive: profile 1 recovered 1/6 frames with negative margins in 6/6 rows, and omitting either block 5 or 6 makes the descriptive active margin negative. The source-bound [report](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json) changes no preregistered gate and computes no new p-values. The user-confirmed layout remains 31 cm antenna-centre spacing and 29 cm PCB edge gap. The Board-C/right-side replication method and 36-row plan are now drafted but explicitly not executable; implement and qualify the role-aware v2 controller and independent replay before freezing them.
 
-### Board C v2 offline plan preflight — 2026-12-03
+### Board C v2 offline plan and state-decision path — 2026-12-03
 
-An initial offline-only implementation now validates the DRAFT_NOT_EXECUTABLE
-Board-C replication plan and provides the `tx-e4-board-c-v2-dry-run` CLI.
-It pins the A-idle/B-source/C-receiver roles, exact app images and CPU/baud
-profiles, source/RX protocol fields, 36-row schedule and fixed geometry. The
-schedule checks include contiguous blocks, all six distinct profile
-permutations, one active/off pair per profile/block, pair-index order and
-balanced active-first assignment. The preview reports the planned B/C-only
-write set and Board C's 460800→115200→460800 baud transition. Eight focused
-unit tests and the separate standard-library schedule oracle pass. No serial
-port was opened or output directory created; physical execution is still
-prohibited by the draft. The v2 prepare/restore, capture, finalizer and
-independent physical-receipt replay remain unimplemented, so no replication
-has been run. Exact-head Windows/Linux receiver replay and push/PR repository
-qualification pass for implementation commit
+The offline-only implementation validates the DRAFT_NOT_EXECUTABLE Board-C
+plan, pins its whole-document identity at
+`fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa`, and
+provides plan, provision and restore-decision CLIs. It binds the A-idle/
+B-source/C-receiver map, exact app images and CPU/baud profiles, fixed
+protocol, 36-row schedule, geometry and current port map. A valid reschedule
+with a recomputed schedule digest is rejected. The state-decision path matches
+exact firmware/version/CPU/baud/image profiles, requires radio off, prohibits
+Board A writes, supports B/C partial-restore decisions, and recomputes the
+entire current preview before accepting it. No serial, flash or RF operation
+is available; caller-supplied states are explicitly unauthenticated decision
+inputs, not physical receipts. Local v2 plan/provision/CLI validation ran 21
+tests: 20 pass and one expected Windows symlink-privilege skip. The independent
+standard-library plan oracle passes. The complete local suite passes 647 tests
+with two skips. The fixed 20261204 seed is a deterministic offline fixture, not
+a random draw; future design-based inference requires recorded pre-capture
+host-CSPRNG provenance and a regenerated executable plan. Physical
+prepare/restore, capture, finalizer and physical-receipt replay remain
+unimplemented.
+
+Exact-head Windows/Linux receiver replay and push/PR repository qualification
+pass for the earlier plan-only implementation commit
 [`a305c48`](https://github.com/techrote/SDR8266/commit/a305c48e2462786f3db62359b8581b6add8b1d1a):
 [push receiver](https://github.com/techrote/SDR8266/actions/runs/47075670601),
 [push qualification](https://github.com/techrote/SDR8266/actions/runs/47075670619),
 [PR receiver](https://github.com/techrote/SDR8266/actions/runs/47075680936),
 [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47075680863).
+
+### E4/CF32 aligned-energy association — exploratory post-hoc replay
+
+The fixed metadata relation `E4[n]` ↔ `CF32[4n]` was evaluated over all 36
+hash-verified holdout captures, without lag or timing search. The active median
+per-capture correlation is 0.7136010792; off median is -0.0894950151; mean
+paired Fisher-z(active minus off) is 0.9473198530. All 8,000 balanced
+assignments put the observed statistic at rank 1; the observed assignment is
+the sole value within tie tolerance at the maximum (nominal upper-tail fraction
+0.000125). Because this statistic was selected
+after the Board-A result was known, it is **EXPLORATORY_POSTHOC**, not
+confirmatory evidence. It supports aligned association between two estimator
+outputs only; it does not establish E4 register semantics, calibrated RF
+power, coherence or message recovery. The [method](../research/receiver-inference-002/E4-IQ-ALIGNED-ENERGY-METHOD.md),
+[receipt](../research/receiver-inference-002/e4-iq-energy-coupling-receipt.json),
+Node replay and independent standard-library oracle preserve all input and
+source hashes. Receipt SHA-256:
+`b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.

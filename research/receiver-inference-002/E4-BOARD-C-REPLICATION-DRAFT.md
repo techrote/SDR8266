@@ -2,13 +2,15 @@
 
 **Status: DRAFT, NOT EXECUTABLE.** This method and its companion plan define a
 candidate replication only. Do not use them to open serial ports, flash, reset,
-capture, or transmit. An offline plan validator, no-serial CLI preview, and
-independent schedule oracle now check the draft's role map, firmware profiles,
-baud transitions, fixed settings, geometry, schedule balance, and output path.
-The v2 prepare/restore controller, capture controller, finalizer, Node replay,
-and independent replay of physical receipts have not been implemented or
-qualified. Freeze a new method and plan only after the complete toolchain passes
-hosted qualification. The companion
+capture, or transmit. An offline plan validator, no-serial CLI previews, and
+independent plan oracle check the draft's role map, firmware profiles, baud
+transitions, fixed settings, geometry, schedule balance, output paths, and
+frozen plan identity. The offline provision/restore module classifies pinned
+image and caller-supplied profile evidence, but has no serial or flash path. A
+physical v2 provisioner, capture controller, finalizer, Node replay, and
+independent physical-receipt replay have not been implemented or qualified.
+Freeze a new method and plan only after the complete toolchain passes hosted
+qualification. The companion
 [draft plan](e4-board-c-replication-draft-plan.json) is explicitly marked
 DRAFT_NOT_EXECUTABLE.
 
@@ -72,11 +74,16 @@ application-image SHA so a port alias alone cannot authorize a write.
   Every distinct order of profiles 0, 1, and 2 occurs once across the six
   blocks. For each profile, exactly three pairs are active-first and three
   off-first.
-- The draft plan uses the same xorshift32/rejection-sampled Fisher-Yates
-  randomization and a separately selected seed, 20261204. It contains 18
-  matched pairs and 36 rows: six active and six off rows per profile. Make one
-  attempt per row; no retries, replacements, or result-dependent schedule
-  changes.
+- The checked-in seed `20261204` is a deterministic fixture for reproducing
+  this non-executable draft schedule; it is not a random draw. Before any
+  physical provisioning or capture, freeze the method and analysis, draw a
+  uniform 32-bit seed from the host OS CSPRNG, record the draw tool, UTC time,
+  frozen method hash, seed and generated schedule hash in a pre-capture
+  receipt, then regenerate and review a new executable plan. If that provenance
+  is absent, report assignment enumeration only as a conditional/model-based
+  fraction, not an exact design-based p-value. The draft contains 18 matched
+  pairs and 36 rows: six active and six off rows per profile. Make one attempt
+  per row; no retries, replacements, or result-dependent schedule changes.
 - Keep receiver settings fixed: channel 1, 4096 IQ_EST samples, decimation 16,
   window k=11, sp8esa-rf0-vga0 with RF/VGA 0/0 readback, PLL offset 0, and
   E4 1024 values at stride 4.
@@ -165,6 +172,17 @@ Report these independently:
    active-specificity mean using the 15 active rows left after dropping each
    block in turn. Report every value and sign. This exposes block sensitivity;
    it is not another primary test and cannot alter the preregistered decision.
+9. **Secondary aligned E4/CF32 energy association:** use exactly the E4 metadata
+   mapping `E4[n]` to `CF32[4n]` and compute
+   `Pearson r(log1p(E4[n]), log1p(|CF32[4n]|^2))` over 1,024 values per row.
+   Report every capture and matched-pair Fisher-z(active minus off), plus the
+   overall, profile and block summaries. Enumerate the same 8,000 balanced
+   within-profile active-first assignments, one-sided with ties counted within
+   `1e-12`. Design-based inference requires the recorded pre-capture seed
+   provenance above; otherwise the assignment fraction is conditional/model-
+   based. Do no lag, timing or feature search. The Board A result is
+   `EXPLORATORY_POSTHOC`; for Board C this is a predeclared secondary
+   estimator-output association only and does not alter any other gate.
 
 Use these fixed descriptive layouts in the eventual v2 report. A cell contains
 active exact-frame-plus-CRC (0/1) followed by the active
@@ -197,18 +215,19 @@ the sessions.
 
 The existing v1 controller and readers hardcode A as receiver and C as idle.
 Keep the frozen v1 method, plan, source, receipts, and reports unchanged.
-Before any physical work, implement a separate v2 path that validates this
-explicit A-idle/B-source/C-receiver map through plan loading, fresh identity
-and baud checks, provisioning, row captures, bindings, restoration, finalizer,
-Node replay, and independent Python replay. The initial no-serial plan loader
-and dry-run now reject malformed roles, ports, firmware/image/baud profiles,
-geometry, schedule ordering and unsafe output paths; focused tests and an
-independent schedule oracle pass. Still required are fresh identity binding,
-prepare/restore, capture, finalization, physical-receipt replay and tests for
-swapped, duplicated, missing, and mismatched role, image-hash, source-state,
-and sidecar declarations. Verify both exact randomization enumerations
-independently. Freeze the final v2 method and plan hashes only after all local
-and hosted checks pass.
+Before any physical work, a separate v2 path must validate the explicit
+A-idle/B-source/C-receiver map through fresh identity and baud checks,
+provisioning, row captures, bindings, restoration, finalization, Node replay,
+and independent Python replay. The offline plan loader and provision/restore
+decision CLI reject malformed roles, ports, image/CPU/baud profiles, geometry,
+schedule order, changed plan hashes, unsafe paths, stale previews, and runtime
+states outside exact pinned profiles; focused tests and the separate standard-
+library oracle pass. Still required are fresh device identity binding, a
+physical prepare/restore controller, capture, finalization, physical-receipt
+replay and tests for swapped, duplicated, missing, and mismatched roles,
+images, source states, and sidecars. Verify both exact randomization
+enumerations independently. Freeze the final v2 method and plan hashes only
+after all local and hosted checks pass.
 
 This draft is not evidence that a physical-capable v2 controller exists or
 that any physical action has occurred. The campaign's existing ESP8266

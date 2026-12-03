@@ -36,6 +36,9 @@ from sdr8266.e4_holdout_provision import (
     E4HoldoutProvisioningError, prepare_e4_holdout, restore_e4_holdout,
 )
 from sdr8266.e4_board_c_v2_plan import e4_board_c_v2_dry_run
+from sdr8266.e4_board_c_v2_provision import (
+    e4_board_c_v2_provision_dry_run, e4_board_c_v2_restore_decision,
+)
 from sdr8266.txcontrol import (CustomTxCaptureError, E4HoldoutCaptureError,
                                build_e4_holdout_final_manifest,
                                capture_custom_ask_frame, capture_custom_envelope_pilot,
@@ -758,6 +761,77 @@ def command_tx_e4_board_c_v2_dry_run(args: argparse.Namespace) -> int:
         return 2
 
 
+def _e4_board_c_v2_ports(args: argparse.Namespace) -> dict[str, str]:
+    return {
+        "Board A": args.board_a_port,
+        "Board B": args.board_b_port,
+        "Board C": args.board_c_port,
+    }
+
+
+def command_tx_e4_board_c_v2_provision_dry_run(args: argparse.Namespace) -> int:
+    """Bind the v2 provisioning order to pinned images without hardware access."""
+    try:
+        result = e4_board_c_v2_provision_dry_run(
+            synthesis_root=args.synthesis_root,
+            output_dir=args.output_dir,
+            ports_by_board=_e4_board_c_v2_ports(args),
+            plan_path=args.plan,
+            templates_path=args.templates,
+        )
+        _json(result)
+        return 0
+    except Exception as exc:
+        _json({
+            "result": "FAIL",
+            "draft_status": "DRAFT_NOT_EXECUTABLE",
+            "physical_execution_permitted": False,
+            "physical_execution_available": False,
+            "physical_operations": "NOT_RUN",
+            "serial_accessed": False,
+            "hardware_accessed": False,
+            "flash_write": False,
+            "radio_emission": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+        })
+        return 2
+
+
+def command_tx_e4_board_c_v2_restore_decision(args: argparse.Namespace) -> int:
+    """Evaluate supplied state JSON as an offline restore decision only."""
+    try:
+        provision_preview = json.loads(args.provision_preview.read_text(encoding="utf-8"))
+        observed_profiles = json.loads(args.observed_profiles.read_text(encoding="utf-8"))
+        if not isinstance(provision_preview, dict) or not isinstance(observed_profiles, dict):
+            raise ValueError("preview and observed profiles must both contain JSON objects")
+        result = e4_board_c_v2_restore_decision(
+            synthesis_root=args.synthesis_root,
+            output_dir=args.output_dir,
+            provision_output_dir=args.provision_output_dir,
+            ports_by_board=_e4_board_c_v2_ports(args),
+            provision_preview=provision_preview,
+            observed_profiles=observed_profiles,
+            plan_path=args.plan,
+            templates_path=args.templates,
+        )
+        _json(result)
+        return 0
+    except Exception as exc:
+        _json({
+            "result": "FAIL",
+            "draft_status": "DRAFT_NOT_EXECUTABLE",
+            "physical_execution_permitted": False,
+            "physical_execution_available": False,
+            "physical_operations": "NOT_RUN",
+            "serial_accessed": False,
+            "hardware_accessed": False,
+            "flash_write": False,
+            "radio_emission": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+        })
+        return 2
+
+
 def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "link" / (
@@ -1408,6 +1482,52 @@ def build_parser() -> argparse.ArgumentParser:
     e4_board_c_v2_preview.add_argument("--templates", type=Path,
                                        help="template artifact; defaults to the checked-in frozen templates")
     e4_board_c_v2_preview.set_defaults(func=command_tx_e4_board_c_v2_dry_run)
+
+    e4_board_c_v2_provision = sub.add_parser(
+        "tx-e4-board-c-v2-provision-dry-run",
+        help="bind the Board C v2 provision/restore order to local pinned images offline",
+    )
+    e4_board_c_v2_provision.add_argument("--synthesis-root", required=True,
+                                         help="root for the future evidence directory; it is not created")
+    e4_board_c_v2_provision.add_argument("--output-dir", required=True,
+                                         help="proposed future evidence directory beneath the synthesis root")
+    e4_board_c_v2_provision.add_argument("--board-a-port", required=True,
+                                         help="current locator for left idle Board A")
+    e4_board_c_v2_provision.add_argument("--board-b-port", required=True,
+                                         help="current locator for middle source Board B")
+    e4_board_c_v2_provision.add_argument("--board-c-port", required=True,
+                                         help="current locator for right receiver Board C")
+    e4_board_c_v2_provision.add_argument("--plan", type=Path,
+                                         help="draft plan path; defaults to the checked-in Board C plan")
+    e4_board_c_v2_provision.add_argument("--templates", type=Path,
+                                         help="template artifact; defaults to the checked-in frozen templates")
+    e4_board_c_v2_provision.set_defaults(func=command_tx_e4_board_c_v2_provision_dry_run)
+
+    e4_board_c_v2_restore = sub.add_parser(
+        "tx-e4-board-c-v2-restore-decision",
+        help="classify caller-supplied Board C v2 states without querying or writing hardware",
+    )
+    e4_board_c_v2_restore.add_argument("--synthesis-root", required=True,
+                                       help="root for the future evidence directory; it is not created")
+    e4_board_c_v2_restore.add_argument("--output-dir", required=True,
+                                       help="proposed restore-decision evidence path; it is not created")
+    e4_board_c_v2_restore.add_argument("--provision-output-dir", required=True,
+                                       help="same proposed evidence path used by the provision preview")
+    e4_board_c_v2_restore.add_argument("--board-a-port", required=True,
+                                       help="current locator for left idle Board A")
+    e4_board_c_v2_restore.add_argument("--board-b-port", required=True,
+                                       help="current locator for middle source Board B")
+    e4_board_c_v2_restore.add_argument("--board-c-port", required=True,
+                                       help="current locator for right receiver Board C")
+    e4_board_c_v2_restore.add_argument("--provision-preview", type=Path, required=True,
+                                       help="JSON produced by tx-e4-board-c-v2-provision-dry-run")
+    e4_board_c_v2_restore.add_argument("--observed-profiles", type=Path, required=True,
+                                       help="caller-supplied state JSON; no device query is performed")
+    e4_board_c_v2_restore.add_argument("--plan", type=Path,
+                                       help="draft plan path; defaults to the checked-in Board C plan")
+    e4_board_c_v2_restore.add_argument("--templates", type=Path,
+                                       help="template artifact; defaults to the checked-in frozen templates")
+    e4_board_c_v2_restore.set_defaults(func=command_tx_e4_board_c_v2_restore_decision)
 
     tx_pilot = sub.add_parser(
         "tx-envelope-pilot",

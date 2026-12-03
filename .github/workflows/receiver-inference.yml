@@ -15,11 +15,14 @@ on:
       - 'tests/test_e4_holdout_replay_receipt.py'
       - 'tests/test_e4_holdout_descriptive_decomposition.py'
       - 'tests/test_e4_board_c_v2_plan.py'
+      - 'tests/test_e4_board_c_v2_provision.py'
+      - 'tests/test_e4_board_c_v2_cli.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
       - 'tests/test_txcontrol.py'
       - 'python/sdr8266/txcontrol.py'
       - 'python/sdr8266/e4_holdout_provision.py'
       - 'python/sdr8266/e4_board_c_v2_plan.py'
+      - 'python/sdr8266/e4_board_c_v2_provision.py'
       - 'python/sdr8266/receipt_redaction.py'
       - 'tools/e4_holdout_replay_adapter.py'
       - 'tools/e4_holdout_replay_receipt.py'
@@ -72,6 +75,15 @@ jobs:
       - name: Replay frozen E4 scalar one-pole response model
         working-directory: lab
         run: node research/receiver-inference-002/e4_state_response_replay.mjs dist/receiver-inference/e4-state-response.json ../synthesis --verify research/receiver-inference-002/e4-state-response-receipt.json
+      - name: Replay exploratory E4-CF32 aligned-energy association
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_iq_energy_coupling_replay.mjs --output dist/receiver-inference/e4-iq-energy-coupling.json
+      - name: Independently replay E4-CF32 aligned-energy association
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_iq_energy_coupling_oracle.py --output dist/receiver-inference/e4-iq-energy-coupling-python.json
+      - name: Compare E4-CF32 receipt and independent replay
+        working-directory: lab
+        run: python -m unittest tests.test_e4_iq_energy_coupling -v
       - name: Regenerate and verify frozen prospective E4 templates
         working-directory: lab
         run: node research/receiver-inference-002/e4_prospective_holdout.mjs templates dist/receiver-inference/e4-prospective-templates.json ../synthesis --verify research/receiver-inference-002/e4-prospective-templates.json
@@ -114,9 +126,9 @@ jobs:
       - name: Verify post-hoc E4 descriptive breakdown
         working-directory: lab
         run: python -m unittest tests.test_e4_holdout_descriptive_decomposition -v
-      - name: Validate Board C v2 draft and no-serial preview
+      - name: Validate Board C v2 draft and offline provision/restore decisions
         working-directory: lab
-        run: python -m unittest tests.test_e4_board_c_v2_plan -v
+        run: python -m unittest tests.test_e4_board_c_v2_plan tests.test_e4_board_c_v2_provision tests.test_e4_board_c_v2_cli -v
       - name: Independently audit Board C v2 schedule and role map
         working-directory: lab
         run: python tests/e4_board_c_v2_plan_oracle.py
@@ -130,6 +142,8 @@ jobs:
             lab/dist/receiver-inference/e4-repeat-shape.json
             lab/dist/receiver-inference/e4-profile-label-randomization.json
             lab/dist/receiver-inference/e4-state-response.json
+            lab/dist/receiver-inference/e4-iq-energy-coupling.json
+            lab/dist/receiver-inference/e4-iq-energy-coupling-python.json
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json

@@ -1,4 +1,7 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text
+# These source files are byte-pinned by the cross-language coupling receipt.
+research/receiver-inference-002/e4_iq_energy_coupling_replay.mjs text eol=lf
+research/receiver-inference-002/e4_iq_energy_coupling_oracle.py text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol

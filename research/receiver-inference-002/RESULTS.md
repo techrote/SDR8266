@@ -273,6 +273,18 @@ the Node replay: maximum fit/scalar error 1.49e-8 and maximum shape error
 2.22e-16. These are separate inference gates; no source-state association is
 used as proof of message recovery.
 
+### Retrospective randomization-provenance qualification
+
+The frozen plan uses a deterministic, date-like seed (`20261203`), and no
+separate random-draw provenance receipt was found in the retained repository
+evidence. The 720/8,000 assignment enumerations and recorded gate outcomes
+remain reproducible, but the reported p-values are nominal and conditional on
+the registered assignment model; they are not independently verified exact
+design-based probabilities. Future physical inference requires a documented
+host-CSPRNG draw before capture, or must describe the assignment enumeration
+as a conditional/model-based fraction. The Board-C draft now requires that
+provenance before design-based interpretation.
+
 The physical geometry remained the user-confirmed **31 cm antenna-centre
 spacing**, **29 cm PCB edge gap**, with all traces aligned and boards facing
 down on the artexed gypsum ceiling. The steel rail was approximately 20 cm
@@ -363,3 +375,34 @@ and A idle. It tests reproducibility for the combined receiver-and-path
 condition, not a pure board effect; first the frozen controller/provisioner
 must gain an explicit versioned receiver/idle role path. Do not pool sessions
 to rescue a failed C result or tune the threshold after seeing it.
+
+## E4/CF32 aligned-energy association — exploratory post-hoc replay
+
+The separate [method](E4-IQ-ALIGNED-ENERGY-METHOD.md) tests the metadata-pinned
+sample relation `E4[n]` ↔ `CF32[4n]`, using exactly 1,024 aligned values per
+capture and no lag or timing search. The Node [replay](e4_iq_energy_coupling_replay.mjs)
+and independent standard-library Python [oracle](e4_iq_energy_coupling_oracle.py)
+verify the frozen final manifest, plan, all 36 row bindings, E4/CF32 metadata,
+raw-stream hashes and sample counts. Their outputs match identity, count,
+schedule and hash fields exactly and numeric fields within `1e-12`.
+
+| Summary | Value |
+|---|---:|
+| Active median per-capture correlation | 0.7136010792 |
+| Off median per-capture correlation | -0.0894950151 |
+| Mean paired Fisher-z difference (active minus off) | 0.9473198530 |
+| Balanced assignment rank | 1/8,000 (observed assignment is sole value within tie tolerance at maximum) |
+
+The receipt's nominal one-sided assignment fraction is `0.000125`. Because
+this statistic was selected after the Board A outcomes were known, the result
+is **EXPLORATORY_POSTHOC**, not confirmatory evidence. It indicates an aligned
+association between two estimator outputs in this one commanded-source
+session; it does not identify E4 register semantics, calibrated RF power,
+coherence, or message recovery. The hash-bound
+[receipt](e4-iq-energy-coupling-receipt.json) records all 36 values, 18 paired
+differences, input identities, geometry, and implementation hashes. Receipt
+SHA-256: `b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.
+
+The Board-C/right-side draft now records this fixed calculation as a secondary
+outcome before any Board-C captures exist. The Board-A number remains
+discovery-only; it does not alter the primary shape gate or justify pooling.

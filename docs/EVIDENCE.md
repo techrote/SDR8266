@@ -1001,7 +1001,7 @@ The offline [RECEIVER-INFERENCE-002 result](../research/receiver-inference-002/R
 
 ## RECEIVER-INFERENCE-002 prospective E4 physical holdout — 2026-12-03
 
-The frozen 36-row Board-A/left receiver, Board-B source holdout completed once. Integrity and hash-bound source-state checks PASS; the expected frame plus CRC appears in 9/18 active captures and 0/18 off controls. The preregistered profile-shape gate PASSes narrowly in this single session (720 assignments: active-specificity p=0.04028, active-minus-off p=0.04722); source-state association is p=0.000125 over 8,000 assignments. These are separate sample-domain gates, not calibrated power, sample rate, generic I/Q, or cross-session replication. Original A/B application images were restored and read back, C remained unflashed, and all three radios were verified off.
+The frozen 36-row Board-A/left receiver, Board-B source holdout completed once. Integrity and hash-bound source-state checks PASS; the expected frame plus CRC appears in 9/18 active captures and 0/18 off controls. The preregistered profile-shape gate PASSes narrowly in this single session (720 assignments: active-specificity p=0.04028, active-minus-off p=0.04722); source-state association is p=0.000125 over 8,000 assignments. These are separate sample-domain gates, not calibrated power, sample rate, generic I/Q, or cross-session replication. The date-like plan seed has no separate random-draw receipt, so the reported p-values are nominal conditional on the registered assignment model, not independently verified exact design-based probabilities; see the [retrospective qualification](../research/receiver-inference-002/RESULTS.md#retrospective-randomization-provenance-qualification). Original A/B application images were restored and read back, C remained unflashed, and all three radios were verified off.
 
 The original [finalized manifest](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json), separate [replay adapter manifest](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json), [Node report](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json), [Python oracle report](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-python-oracle.json), [invocation receipt](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-invocation.json), and [completed restoration receipt](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/restore/completed-session.json) preserve the result. The compatibility adapter verifies the original manifest and all 36 hash-bound source-state receipts, then adds only duplicated phase/alias fields expected by both pinned readers to a derived copy. The original manifest remains unchanged, and the invocation receipt binds the original and derived inputs, source/tools and both reports.
 
@@ -1011,11 +1011,31 @@ Geometry was fixed at 31 cm antenna-centre spacing and 29 cm board-edge gap; all
 
 The source-bound [post-hoc profile/block decomposition](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json) reports profile recovery of 3/6, 1/6, and 5/6, with all six profile-1 active margins below zero. Omitting block 5 or 6 makes the overall active margin negative. This is marked **POST_HOC_DESCRIPTIVE_ONLY**: it adds no p-values, changes no frozen gate, and shows the narrow one-session PASS is block-sensitive. The offline [replay tool](../tools/e4_holdout_descriptive_decomposition.py) checks the invocation-bound Node report hash before calculating these summaries.
 
-The separate Board-C/right-side replication is still a draft. Its initial
-offline plan checker ([module](../python/sdr8266/e4_board_c_v2_plan.py),
-[CLI](../tools/sdr8266.py), [focused tests](../tests/test_e4_board_c_v2_plan.py),
-and [independent schedule oracle](../tests/e4_board_c_v2_plan_oracle.py))
-validates roles, firmware/baud profiles, fixed protocol, geometry and schedule
-without opening serial ports or writing output files. This is plan validation,
-not physical evidence; prepare/restore, capture and independent physical replay
-are not yet implemented.
+The separate Board-C/right-side replication remains a draft. Offline plan and
+provision/restore-decision code ([plan module](../python/sdr8266/e4_board_c_v2_plan.py),
+[decision module](../python/sdr8266/e4_board_c_v2_provision.py),
+[CLI](../tools/sdr8266.py), focused tests, and the independent schedule oracle)
+bind the exact draft hash, role/profile map, schedule, local firmware images,
+ports and caller-supplied radio-off runtime profiles. They have no serial,
+flash, or RF path and do not constitute a physical preparation or restoration
+receipt. The physical controller, capture, finalizer, and independent physical
+receipt replay are still unimplemented. The draft now also specifies the
+aligned E4/CF32 secondary metric described in the result below; the Board-A
+value remains post-hoc discovery only.
+
+### E4/CF32 aligned-energy association — exploratory post-hoc replay
+
+The hash-bound [receipt](../research/receiver-inference-002/e4-iq-energy-coupling-receipt.json)
+and [method](../research/receiver-inference-002/E4-IQ-ALIGNED-ENERGY-METHOD.md)
+compare `log1p(E4[n])` with `log1p(|CF32[4n]|^2)` at the metadata-fixed stride
+of four, with no timing or lag search. All 36 capture bindings, sidecars,
+metadata and E4/CF32 streams pass SHA/count checks. A Node replay and independent
+standard-library Python oracle match the receipt and each other. Active median
+correlation is 0.7136010792, off median -0.0894950151; mean paired Fisher-z
+difference is 0.9473198530. All 8,000 balanced assignments give rank 1 with
+one tie at the maximum. The nominal assignment fraction is 0.000125, but the
+statistic was chosen after the Board-A outcome was observed and is explicitly
+**EXPLORATORY_POSTHOC**, not confirmatory. It describes association between
+estimator outputs; it does not identify E4 register meaning or calibrated RF
+power. Receipt SHA-256 is
+`b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.

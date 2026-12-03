@@ -27,6 +27,19 @@ DEFAULT_PLAN = Path(__file__).resolve().parents[2] / (
 DEFAULT_TEMPLATES = Path(__file__).resolve().parents[2] / (
     "research/receiver-inference-002/e4-prospective-templates.json"
 )
+PINNED_DRAFT_PLAN_SHA256 = "fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa"
+SEED_PROVENANCE_POLICY = {
+    "status": "FIXED_DETERMINISTIC_DRAFT_FIXTURE_NOT_RANDOM_DRAW",
+    "purpose": "reproduce only this DRAFT_NOT_EXECUTABLE offline schedule",
+    "physical_execution_requirement": (
+        "After method and analysis freeze and before provisioning or capture, draw a uniform 32-bit seed "
+        "from the host OS CSPRNG; record draw tool, UTC timestamp, frozen method hash, seed and resulting "
+        "schedule hash in a pre-capture receipt; regenerate and review a new executable plan."
+    ),
+    "without_recorded_draw": (
+        "report assignment enumeration as a conditional/model-based fraction, not an exact design-based p-value"
+    ),
+}
 
 
 class E4BoardCPlanError(ValueError):
@@ -336,6 +349,7 @@ def _validate_schedule(plan: dict[str, Any]) -> None:
         raise E4BoardCPlanError("randomization must be an object")
     constrained_counts = randomization.get("constrained_active_first_counts_by_profile")
     if (randomization.get("generator") != "xorshift32 with rejection-sampled Fisher-Yates"
+            or randomization.get("seed_provenance") != SEED_PROVENANCE_POLICY
             or not isinstance(constrained_counts, dict)
             or set(constrained_counts) != {"0", "1", "2"}
             or any(not _is_int(value) or value != 3 for value in constrained_counts.values())
@@ -350,11 +364,13 @@ def _validate_schedule(plan: dict[str, Any]) -> None:
                 "independently select three active-first blocks among six for each profile"
             )
             or randomization.get("within_pair_order_test") != (
-                "secondary one-sided sharp-null randomization over the 20 choose(6,3) active-first allocations per profile; profile labels fixed"
+                "secondary one-sided sharp-null enumeration over the 20 choose(6,3) active-first allocations per profile; "
+                "exact design-based inference requires recorded pre-capture randomized seed provenance"
             )
             or randomization.get("primary_profile_test") != (
-                "two one-sided exact randomization tests over the same 6! assignments of six distinct profile permutations to blocks: "
-                "active mean correct-minus-best-wrong margin and active-minus-off mean margin; ties count and both gates must pass"
+                "two one-sided sharp-null enumerations over the same 6! assignments of six distinct profile permutations to blocks: "
+                "active mean correct-minus-best-wrong margin and active-minus-off mean margin; exact design-based inference requires "
+                "recorded pre-capture randomized seed provenance; ties count and both gates must pass"
             )):
         raise E4BoardCPlanError("registered 720/8,000 assignment counts or order balance changed")
 
@@ -386,7 +402,12 @@ def load_board_c_v2_draft_plan(
         raise E4BoardCPlanError("draft plan does not match the current frozen template artifact")
     _validate_roles_and_profiles(plan)
     _validate_schedule(plan)
-    return plan, _canonical_text_sha256(raw)
+    plan_hash = _canonical_text_sha256(raw)
+    if plan_hash != PINNED_DRAFT_PLAN_SHA256:
+        raise E4BoardCPlanError(
+            "Board C draft plan does not match the frozen preregistration identity"
+        )
+    return plan, plan_hash
 
 
 def _validate_port_map(ports_by_board: Mapping[str, str]) -> dict[str, str]:
