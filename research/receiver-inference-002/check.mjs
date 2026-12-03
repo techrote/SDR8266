@@ -11,7 +11,9 @@ const source = fs.readFileSync(new URL('./core.mjs', import.meta.url), 'utf8')
   .replace(/\nexport \{[^}]+\};\s*$/, '');
 const html = fs.readFileSync(new URL('./workbench.html', import.meta.url), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-assert.ok(script.includes(source), 'embedded core differs');
+const normalizeLineEndings = (text) => text.replace(/\r\n?/g, '\n');
+assert.equal(normalizeLineEndings('a\r\nb'), normalizeLineEndings('a\nb'));
+assert.ok(normalizeLineEndings(script).includes(normalizeLineEndings(source)), 'embedded core differs');
 new vm.Script(script);
 
 console.log(JSON.stringify({
