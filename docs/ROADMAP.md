@@ -449,4 +449,10 @@ unit tests and the separate standard-library schedule oracle pass. No serial
 port was opened or output directory created; physical execution is still
 prohibited by the draft. The v2 prepare/restore, capture, finalizer and
 independent physical-receipt replay remain unimplemented, so no replication
-has been run.
+has been run. Exact-head Windows/Linux receiver replay and push/PR repository
+qualification pass for implementation commit
+[`a305c48`](https://github.com/techrote/SDR8266/commit/a305c48e2462786f3db62359b8581b6add8b1d1a):
+[push receiver](https://github.com/techrote/SDR8266/actions/runs/47075670601),
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47075670619),
+[PR receiver](https://github.com/techrote/SDR8266/actions/runs/47075680936),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47075680863).

@@ -136,16 +136,24 @@ needs a prospectively held-out owned session with matched source-off controls;
 continue under the active physical continuation and do not reinterpret this
 retrospective result as a physical validation.
 
-The latest local Node and Python replays pass; hosted Windows/Linux CI has not
-yet run on this branch head. The receiver workflow now includes the Board C
-draft checker, its no-serial CLI, and the independent plan oracle. The next
-implementation slice is a v2 prepare/restore path that uses the validated
-role map and phase-specific baud settings, followed by capture, finalization,
-and independent replay. Only after those pieces and exact-head hosted checks
-pass should the Board C/right-side physical replication be considered. It is
-a combined board-and-path replication, not a pure receiver-board effect. Keep
-the existing fixed geometry and cable route as recorded, and report C
-separately rather than pooling it to rescue a failed result.
+The source-bearing implementation commit `a305c48e2462786f3db62359b8581b6add8b1d1a`
+passes the exact-head push and PR qualification workflows and the Windows/Linux
+receiver workflows. The receiver workflow now includes the Board C draft
+checker, its no-serial CLI, and the independent plan oracle. Exact push/PR run
+links are in the [roadmap](../../docs/ROADMAP.md#board-c-v2-offline-plan-preflight--2026-12-03).
+The next implementation slice is a separate `e4_board_c_v2_provision.py` path;
+keep the v1 A-receiver/C-idle functions unchanged. Reuse only role-neutral flash,
+readback and receipt primitives. Preflight all three original images and
+radio-off states before writing, install only B/TX and C/RX, roll back attempted
+B/C writes in reverse order on failure, and prove all three original images
+plus radio-off at restoration. Board C uses 460800 baud on original rawburst,
+115200 during RX IQ_EST, and 460800 after restoration. The plan's Board A image
+must never be flashed. Then implement capture, finalization and independent
+replay. Only after those pieces and exact-head hosted checks pass should the
+Board C/right-side physical replication be considered. It is a combined
+board-and-path replication, not a pure receiver-board effect. Keep the existing
+fixed geometry and cable route as recorded, and report C separately rather
+than pooling it to rescue a failed result.
 
 ## Continuation update — E4 prospective holdout frozen — 2026-12-03
 
