@@ -1918,3 +1918,27 @@ are 31 cm antenna-center to center with 29 cm PCB edge gaps, common antenna
 trace direction, face-down orientation and Board B at M; this implies L/R
 receiver stations 31 cm from B along opposite row bearings, subject to
 remeasurement with stated endpoints and tool.
+
+## Delayed-readout lifecycle successor — TARGET-BUILD / NOT-RUN
+
+The next receiver image is an isolated lifecycle successor, not yet a physical
+result. It adds read-only prefix, unused-tail and guard scans at fixed 10 ms
+and 100 ms offsets after `radioOff()` returns, recording point and per-scan
+target-local `micros()` timing. Those offsets are not an independently
+calibrated timebase. Existing acquisition and snapshot.1 checks remain unchanged and the
+new lifecycle gate is separate. The 289,936-byte image hash is
+`FC4B056965DC9D07BCA51F9159B51CC287377A8BB9121AF8A3140061D9DB9B81`; its
+clean-input build receipt and SRAM-map hashes are linked in
+[EVIDENCE](EVIDENCE.md#delayed-readout-lifecycle-successor--target-build--not-run--2026-12-02).
+Seven focused synthetic tests pass; no device has been flashed.
+
+The existing one-shot runner now exposes this target only through explicit
+`--profile lifecycle`; `snapshot` remains its default. It validates the pinned
+candidate artifacts, accepts only the strict extended trailer, records the
+lifecycle gate separately, and supports profile-aware safe-off and restore-only
+recovery. Runner and target lifecycle tests pass, as does the 1,569-test full
+repository suite. Physical use remains **NOT-RUN** until push and exact-head
+CI pass, followed by a fresh A/B/C status/off preflight. Then run only one
+bounded source event, retain the payload as opaque RAW32 bytes, and report
+acquisition, snapshot, lifecycle, source-control, restoration and final-off
+gates separately.

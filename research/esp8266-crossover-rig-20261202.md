@@ -71,6 +71,17 @@ secured against rotation or sag; mark repeatable positions and preserve the
 same board face and antenna-axis direction when receivers change stations. Do
 not cover the module antenna area with tape.
 
+### Supplementary taped-layout photos — 2026-12-02
+
+The operator supplied additional close views showing blue-taped board locations
+on the ceiling, hanging leads, and a ruler on the lower trim/rail area. The
+ruler endpoints are not visibly registered to the PCB antenna-reference
+centers. These views therefore do not revise or independently verify the
+operator-reported 31 cm adjacent antenna-center spacing; the measurement method,
+resolution and exact endpoint marks remain unspecified. Do not back-calculate
+spacing or rail clearance from photo perspective. The photographs themselves
+are not copied into the repository.
+
 Record the ceiling as operator-reported artexed gypsum board. Record the steel
 curtain rail as a nearby conductor 20 cm below the board row and measure its
 closest distance to each antenna reference before the crossover. Its RF effect

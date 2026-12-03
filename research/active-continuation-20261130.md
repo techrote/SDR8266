@@ -1,12 +1,12 @@
-# Active continuation — SDR8266 — updated 2026-12-02 22:24 UTC
+# Active continuation — SDR8266 — updated 2026-12-02 22:47 UTC
 
-## Current checkpoint — 2026-12-02 22:24 UTC
+## Current checkpoint — 2026-12-02 22:47 UTC
 
 ### Objective and completed physical batch
 
-Continue acquisition research with an isolated delayed-readout diagnostic as
-the next implementation. The preceding RAWBURST 0.1.9 snapshot smoke is now
-complete and preserved under
+Continue acquisition research by integrating the isolated delayed-readout
+diagnostic into the protected one-shot runner. The preceding RAWBURST 0.1.9
+snapshot smoke is complete and preserved under
 [`rawburst019snapshot-smoke-20261202T2217Z`](../evidence/physical/esp8266-ceiling-line-20261202/rawburst019snapshot-smoke-20261202T2217Z/).
 The post-CI identity/status/off preflight at 22:17:09 UTC passed, and the
 runner completed at 22:17:32 UTC with overall **PASS**. One source event and
@@ -48,25 +48,40 @@ The candidate image was 288,288 bytes, SHA-256
 `C7C46B4B25A41032EFF8C5AF034C39D20B271337BA34C781E6F613D92AF28C4E`, from
 the 37-test clean-source qualification receipt
 `282718E3B9F47EF259992541330F0DF7F55E68DC3BEE0C512C1C1CD992387795`.
-All seven triggered hosted workflows pass on `96cab9726c55728d8b79fcc787dccb6ecd69a3ae`.
+All seven triggered hosted workflows pass on `96cab9726c55728d8b79fcc787dccb6ecd69a3ae`;
+all seven also pass on verifier commit `e4a5461a7767c3668291ff32d10fb233621f5972`.
 The local full suite had passed 1,545 tests before the four baud regressions;
 the post-fix focused 37-test set, Python compilation and artifact checks pass.
-The new independent frame/payload verifier passes six synthetic tests and the
-retained physical receipt; receipt-derived source/restoration/off fields are
-explicitly labeled as runner assertions.
+The independent frame/payload verifier passes 12 synthetic positive and
+negative tests and the retained physical receipt. It requires exact ordered
+READY/END fields, type-checks receipt values, parses exact stop tokens, and
+checks both image readbacks against the pinned Board A image. Its receipt
+assertions remain explicitly distinct from independently measured facts.
+
+An isolated delayed-readout target is now **TARGET-BUILD / NOT-RUN**. Source
+commit `8f2de5fc374aac932a3b66c387afe5cdae6f7259` adds same-buffer prefix,
+tail and guard rereads at fixed 10 ms and 100 ms offsets after `radioOff()`;
+target-local `micros()` offsets are recorded (not an independent timebase
+calibration), and current acquisition/snapshot gates remain unchanged.
+Seven focused target/gate tests pass. The clean-input build receipt
+`2F9D9BE125A843FDC1F2CABC82AF5877F40151FE9B3687BA98E34CE87B35F9B0` binds
+the 289,936-byte image SHA-256
+`FC4B056965DC9D07BCA51F9159B51CC287377A8BB9121AF8A3140061D9DB9B81` and a
+passing SRAM map SHA-256
+`73757452DE21FE752BCF1AA93B6CEF3E0CDC8B4EA0436927434359188CE37E67`.
+Qualification commit is `4933d593dfea34e6855a3ce9d45ebc1965ecb044`; no
+device has received this candidate. Exact-head hosted CI is still pending.
 
 ### Next executable work
 
-Build a separate delayed-readout candidate that retains the current acquisition
-and snapshot gates and adds predeclared post-radio-off scans at 10 ms and
-100 ms for the same captured prefix, tail sentinel and guard, with actual
-read-point timing recorded. Keep the payload opaque and report the new
-observations as a separate diagnostic gate. A standard-library independent
-byte verifier and synthetic negative tests are now in the worktree; its audit
-receipt is saved with the capture. A second specialist is implementing the
-isolated delayed-readout target. After integration and exact-head hosted
-qualification, the next physical run may use one newly preflighted bounded
-source event. Do not reuse the consumed preflight or run an unbounded sweep.
+The physical runner still needs an explicit lifecycle profile, strict extended
+trailer schema, separately reported delayed-read gate, candidate artifact pins,
+safe-off recognition and restore-only support. Keep the snapshot.1 default
+unchanged. Add focused fake-serial tests for delayed DATA header/natural stop,
+one start/GO, lifecycle failure with restoration, and ambiguous GO with no
+retry. After exact-head hosted qualification, take a fresh identity/status/off
+preflight and use one newly authorized-by-command bounded event. Do not reuse
+the consumed preflight or run an unbounded sweep.
 
 ### Layout and next physical comparison
 
@@ -83,6 +98,12 @@ lead is a possible fixed station condition, not an established interference
 cause. The 48-bank A/C position crossover remains **NOT-RUN** until these
 conditions are recorded. No retaping or unplugging is required merely to
 continue offline work.
+
+The 22:43 supplementary photos show taped ceiling locations, hanging leads and
+a ruler on the lower trim/rail area. Its endpoints are not visibly aligned to
+the PCB antenna reference centers, so the photos do not alter or independently
+verify the user's already-confirmed 31 cm spacing; do not estimate it again
+from perspective.
 
 Preserve untracked `evidence/physical/tmpe80tztu4/`; never stage it. The Pico/
 ESP8285 and all S3 hardware remain outside this continuation.

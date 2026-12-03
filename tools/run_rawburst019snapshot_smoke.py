@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Run one controlled-source RAWBURST snapshot smoke capture and restore A.
+"""Run one controlled-source RAWBURST snapshot capture and restore A.
 
-The operation writes the exact pinned snapshot image to Board A only, starts
-one bounded Board B capture-window event, captures one 1024-word RAW32 record
-with prefill 5AA, and restores Board A's exact 0.1.3 app image even after an
-install/capture failure. Use --restore-only to resume a receipt whose durable
-restore_required flag is still true. A required command-line opt-in makes the
-custom source action explicit.
+The default ``snapshot`` profile writes the pinned snapshot.1 image to Board A;
+``--profile lifecycle`` selects the separately pinned lifecycle candidate.
+Both profiles start at most one bounded Board B capture-window event, request
+one 1024-word RAW32 record with prefill 5AA, and restore Board A's exact 0.1.3
+app image after any candidate install attempt. Use ``--restore-only`` to resume
+a receipt whose durable ``restore_required`` flag is still true. The required
+command-line opt-in makes the custom source action explicit.
 
 The source is the existing fixed 30 ms, channel-1 / nominal 2412 MHz Board B
 RAWBURST_WINDOW. The runner requires live gate readback before its single GO,
-then verifies source shutdown before receiving the bulk payload. The capture is
-retained as opaque bytes and is never decoded or interpreted. This smoke checks
-value agreement at the firmware's stated pre-off and post-off read points. It
-does not establish exact RF/sample overlap, sample semantics, exclude transient
-changes that later revert, calibrate RF/sample rate, or measure RF output.
+then verifies source shutdown before receiving the bulk payload. Capture bytes
+remain opaque and are never decoded or interpreted. The lifecycle profile adds
+strictly gated observations at 10 ms and 100 ms after the target's
+``radioOff()`` return. A passing lifecycle gate supports observed value
+stability at those read points; it does not identify the source-register writer
+stop mechanism, establish sample semantics or exact RF/sample overlap, exclude
+transient changes between reads, calibrate RF/sample rate, or measure RF output.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -31,6 +35,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import ModuleType
 from typing import Any, Callable, Mapping
 import uuid
 import zlib
@@ -41,6 +46,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266 import rawburst_capture, serialbench, txcontrol  # noqa: E402
 from sdr8266.rawburst019snapshot import (  # noqa: E402
     SnapshotCapture,
+    LIFECYCLE_END_FIELDS,
     parse_capture_frame,
     parse_ready_line,
 )
@@ -77,6 +83,41 @@ TARGET_SOURCE_SHA256 = "90FF684C73889CE1ACE7D8E86850D2665FBA8E7441B21EA00327234F
 TARGET_PLATFORMIO_REL = Path("specimens/rawburst019snapshot/platformio.ini")
 TARGET_PLATFORMIO_SHA256 = "412DA5CA454336D93186962231EBC1D5FA5B734C97F5F9924022D2FE2E73D618"
 
+LIFECYCLE_SCHEMA = "sdr8266-rawburst019snapshot-lifecycle-smoke/1"
+LIFECYCLE_VERSION = "0.1.9-snapshot-lifecycle.1"
+LIFECYCLE_IMAGE_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle/dist/"
+    "sdr8266-rx-rawburst-0.1.9-snapshot-lifecycle.1.bin"
+)
+LIFECYCLE_IMAGE_SHA256 = "FC4B056965DC9D07BCA51F9159B51CC287377A8BB9121AF8A3140061D9DB9B81"
+LIFECYCLE_IMAGE_BYTES = 289_936
+LIFECYCLE_CHECKSUM_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle/dist/"
+    "sdr8266-rx-rawburst-0.1.9-snapshot-lifecycle.1.bin.sha256"
+)
+LIFECYCLE_CHECKSUM_SHA256 = "37588D75FED8618AC08FBBB717751A973BDD90FEE1755ADE56F044EBE3526444"
+LIFECYCLE_BUILD_RECEIPT_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle/qualification-build-receipt.json"
+)
+LIFECYCLE_BUILD_RECEIPT_SHA256 = "2F9D9BE125A843FDC1F2CABC82AF5877F40151FE9B3687BA98E34CE87B35F9B0"
+LIFECYCLE_MAP_REL = Path("specimens/rawburst019snapshot_lifecycle/qualification-map.json")
+LIFECYCLE_MAP_SHA256 = "73757452DE21FE752BCF1AA93B6CEF3E0CDC8B4EA0436927434359188CE37E67"
+LIFECYCLE_ELF_SHA256 = "0E372F9189689BD983B6B22F27A4FBD5BB109DE4916BEC76B7E797E18E906F50"
+LIFECYCLE_SOURCE_REL = Path("specimens/rawburst019snapshot_lifecycle/src/main.cpp")
+LIFECYCLE_SOURCE_SHA256 = "3F0FF7AA1531DEB29CB95509AA26C7D06F361627189B4168B70A1CA3532E83CD"
+LIFECYCLE_PLATFORMIO_REL = Path("specimens/rawburst019snapshot_lifecycle/platformio.ini")
+LIFECYCLE_PLATFORMIO_SHA256 = "1A49DF365C6FACF98EB47BC11BC7F41DFC1CA90FDA90704D012F76567C1F9CEB"
+LIFECYCLE_GATE_REL = Path("specimens/rawburst019snapshot_lifecycle/lifecycle_gate.py")
+LIFECYCLE_GATE_SHA256 = "24B51BA8F241966454C329B2CAFB0C0AD338C9F0C9B340BDD65E9E0303439B8C"
+LIFECYCLE_TEST_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle/tests/test_lifecycle_diagnostic.py"
+)
+LIFECYCLE_TEST_SHA256 = "911404598B3BFBD9FEA99E86DFEA309BB1C28C5C6A884F6ADA3A853EBD8AF0DB"
+LIFECYCLE_QUALIFIER_REL = Path("specimens/rawburst019snapshot_lifecycle/qualify.py")
+LIFECYCLE_QUALIFIER_SHA256 = "44732F035A1FA1EFC6064B48826D48D79E2C6E54DDD527191ADAC12B0C2675C5"
+LIFECYCLE_MAP_TOOL_SHA256 = "FCC17593382489649F65C21F598B3D20E9253F0EB93F28A58A48267E5D400A72"
+LIFECYCLE_BASE_SOURCE_SHA256 = TARGET_SOURCE_SHA256
+
 RESTORE_IMAGE_REL = Path("dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin")
 RESTORE_IMAGE_SHA256 = "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE"
 RESTORE_IMAGE_BYTES = 284_304
@@ -100,6 +141,61 @@ class CaptureExchange:
     frame: bytes
     ready_to_go_ms: float
     source_control: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class TargetProfile:
+    name: str
+    version: str
+    schema: str
+    claim_class: str
+    image_rel: Path
+    image_sha256: str
+    image_bytes: int
+    checksum_rel: Path
+    checksum_sha256: str
+    build_receipt_rel: Path
+    build_receipt_sha256: str
+    map_rel: Path
+    map_sha256: str
+    elf_sha256: str
+    source_rel: Path
+    source_sha256: str
+    platformio_rel: Path
+    platformio_sha256: str
+    lifecycle: bool = False
+
+
+SNAPSHOT_PROFILE = TargetProfile(
+    name="snapshot", version=TARGET_VERSION, schema=SCHEMA,
+    claim_class="PHYSICAL-CONTROLLED-SOURCE-SNAPSHOT-SMOKE",
+    image_rel=TARGET_IMAGE_REL, image_sha256=TARGET_IMAGE_SHA256,
+    image_bytes=TARGET_IMAGE_BYTES, checksum_rel=TARGET_CHECKSUM_REL,
+    checksum_sha256=TARGET_CHECKSUM_SHA256,
+    build_receipt_rel=TARGET_BUILD_RECEIPT_REL,
+    build_receipt_sha256=TARGET_BUILD_RECEIPT_SHA256,
+    map_rel=TARGET_MAP_REL, map_sha256=TARGET_MAP_SHA256,
+    elf_sha256=TARGET_ELF_SHA256, source_rel=TARGET_SOURCE_REL,
+    source_sha256=TARGET_SOURCE_SHA256,
+    platformio_rel=TARGET_PLATFORMIO_REL,
+    platformio_sha256=TARGET_PLATFORMIO_SHA256,
+)
+LIFECYCLE_PROFILE = TargetProfile(
+    name="lifecycle", version=LIFECYCLE_VERSION, schema=LIFECYCLE_SCHEMA,
+    claim_class="PHYSICAL-CONTROLLED-SOURCE-SNAPSHOT-LIFECYCLE-SMOKE",
+    image_rel=LIFECYCLE_IMAGE_REL, image_sha256=LIFECYCLE_IMAGE_SHA256,
+    image_bytes=LIFECYCLE_IMAGE_BYTES, checksum_rel=LIFECYCLE_CHECKSUM_REL,
+    checksum_sha256=LIFECYCLE_CHECKSUM_SHA256,
+    build_receipt_rel=LIFECYCLE_BUILD_RECEIPT_REL,
+    build_receipt_sha256=LIFECYCLE_BUILD_RECEIPT_SHA256,
+    map_rel=LIFECYCLE_MAP_REL, map_sha256=LIFECYCLE_MAP_SHA256,
+    elf_sha256=LIFECYCLE_ELF_SHA256, source_rel=LIFECYCLE_SOURCE_REL,
+    source_sha256=LIFECYCLE_SOURCE_SHA256,
+    platformio_rel=LIFECYCLE_PLATFORMIO_REL,
+    platformio_sha256=LIFECYCLE_PLATFORMIO_SHA256,
+    lifecycle=True,
+)
+TARGET_PROFILES = {profile.name: profile for profile in (SNAPSHOT_PROFILE, LIFECYCLE_PROFILE)}
 
 
 def _source_abort_passes(value: Mapping[str, Any]) -> bool:
@@ -200,7 +296,134 @@ def _load_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def _validate_artifacts() -> dict[str, Any]:
+def _validate_lifecycle_artifacts() -> dict[str, Any]:
+    image = _repo_path(LIFECYCLE_IMAGE_REL)
+    checksum = _repo_path(LIFECYCLE_CHECKSUM_REL)
+    build_path = _repo_path(LIFECYCLE_BUILD_RECEIPT_REL)
+    map_path = _repo_path(LIFECYCLE_MAP_REL)
+    source = _repo_path(LIFECYCLE_SOURCE_REL)
+    platformio = _repo_path(LIFECYCLE_PLATFORMIO_REL)
+    gate = _repo_path(LIFECYCLE_GATE_REL)
+    test = _repo_path(LIFECYCLE_TEST_REL)
+    qualifier = _repo_path(LIFECYCLE_QUALIFIER_REL)
+    map_tool = _repo_path(Path("tools/qualify_rawburst_map.py"))
+    restore_image = _repo_path(RESTORE_IMAGE_REL)
+    restore_receipt = _repo_path(RESTORE_BUILD_RECEIPT_REL)
+
+    for path, expected, label in (
+        (image, LIFECYCLE_IMAGE_SHA256, "lifecycle candidate image"),
+        (checksum, LIFECYCLE_CHECKSUM_SHA256, "lifecycle checksum sidecar"),
+        (build_path, LIFECYCLE_BUILD_RECEIPT_SHA256, "lifecycle build receipt"),
+        (map_path, LIFECYCLE_MAP_SHA256, "lifecycle map receipt"),
+        (source, LIFECYCLE_SOURCE_SHA256, "lifecycle firmware source"),
+        (platformio, LIFECYCLE_PLATFORMIO_SHA256, "lifecycle build configuration"),
+        (gate, LIFECYCLE_GATE_SHA256, "lifecycle host gate"),
+        (test, LIFECYCLE_TEST_SHA256, "lifecycle focused test"),
+        (qualifier, LIFECYCLE_QUALIFIER_SHA256, "lifecycle qualifier"),
+        (map_tool, LIFECYCLE_MAP_TOOL_SHA256, "lifecycle map tool"),
+        (restore_image, RESTORE_IMAGE_SHA256, "Board A restore image"),
+        (restore_receipt, RESTORE_BUILD_RECEIPT_SHA256, "restore build receipt"),
+    ):
+        if not path.is_file() or _sha256(path) != expected:
+            raise SmokeError(f"pinned {label} is missing or its SHA-256 changed")
+    if image.stat().st_size != LIFECYCLE_IMAGE_BYTES:
+        raise SmokeError("pinned lifecycle image length changed")
+    if restore_image.stat().st_size != RESTORE_IMAGE_BYTES:
+        raise SmokeError("pinned Board A restore image length changed")
+    expected_checksum_text = f"{LIFECYCLE_IMAGE_SHA256}  {LIFECYCLE_IMAGE_REL.name}\n"
+    if checksum.read_text(encoding="ascii") != expected_checksum_text:
+        raise SmokeError("pinned lifecycle checksum sidecar content changed")
+
+    map_receipt = _load_json(map_path)
+    if (map_receipt.get("result") != "PASS" or
+            map_receipt.get("claim_class") != "TARGET-LAYOUT" or
+            map_receipt.get("elf_sha256") != LIFECYCLE_ELF_SHA256 or
+            not map_receipt.get("checks") or
+            not all(map_receipt["checks"].values()) or
+            map_receipt.get("scope") != (
+                "Linked ELF placement only; does not prove runtime DMA behavior or physical capture safety."
+            )):
+        raise SmokeError("lifecycle linked-memory-map receipt does not match its pinned PASS artifact")
+
+    build = _load_json(build_path)
+    focused_tests = build.get("focused_tests")
+    if (build.get("schema") != "sdr8266-rawburst019snapshot-lifecycle-build/1" or
+            build.get("result") != "PASS" or
+            build.get("claim_class") != "TARGET-BUILD" or
+            build.get("candidate") != "rawburst019snapshot-lifecycle.1" or
+            build.get("physical_status") != "NOT-RUN" or
+            build.get("source_worktree_clean") is not True or
+            build.get("source_worktree_status") != "" or
+            build.get("snapshot1_baseline_source_sha256") != LIFECYCLE_BASE_SOURCE_SHA256 or
+            build.get("candidate_source_file") != LIFECYCLE_SOURCE_REL.as_posix() or
+            build.get("candidate_source_sha256") != LIFECYCLE_SOURCE_SHA256 or
+            build.get("platformio_config_file") != LIFECYCLE_PLATFORMIO_REL.as_posix() or
+            build.get("platformio_config_sha256") != LIFECYCLE_PLATFORMIO_SHA256 or
+            build.get("host_gate_file") != LIFECYCLE_GATE_REL.as_posix() or
+            build.get("host_gate_sha256") != LIFECYCLE_GATE_SHA256 or
+            build.get("focused_test_file") != LIFECYCLE_TEST_REL.as_posix() or
+            build.get("focused_test_sha256") != LIFECYCLE_TEST_SHA256 or
+            build.get("qualifier_file") != LIFECYCLE_QUALIFIER_REL.as_posix() or
+            build.get("qualifier_sha256") != LIFECYCLE_QUALIFIER_SHA256 or
+            build.get("map_tool_file") != Path("tools/qualify_rawburst_map.py").as_posix() or
+            build.get("map_tool_sha256") != LIFECYCLE_MAP_TOOL_SHA256 or
+            build.get("image_file") != LIFECYCLE_IMAGE_REL.as_posix() or
+            build.get("image_sha256") != LIFECYCLE_IMAGE_SHA256 or
+            build.get("image_bytes") != LIFECYCLE_IMAGE_BYTES or
+            build.get("checksum_file_sha256") != LIFECYCLE_CHECKSUM_SHA256 or
+            build.get("map_file") != LIFECYCLE_MAP_REL.as_posix() or
+            build.get("map_sha256") != LIFECYCLE_MAP_SHA256 or
+            build.get("elf_sha256") != LIFECYCLE_ELF_SHA256 or
+            build.get("map_result") != "PASS" or
+            not isinstance(focused_tests, dict) or
+            focused_tests.get("result") != "PASS" or
+            not isinstance(focused_tests.get("count"), int) or
+            focused_tests.get("count", 0) < 1):
+        raise SmokeError("lifecycle build receipt does not bind the exact clean-source image and map")
+
+    restore_build = _load_json(restore_receipt)
+    if (restore_build.get("result") != "PASS" or
+            restore_build.get("sha256") != RESTORE_IMAGE_SHA256 or
+            restore_build.get("bytes") != RESTORE_IMAGE_BYTES or
+            restore_build.get("specimen") != "rx-rawburst-0.1.3"):
+        raise SmokeError("Board A restoration build receipt differs from its pinned image")
+
+    return {
+        "target_profile": LIFECYCLE_PROFILE.name,
+        "target_version": LIFECYCLE_VERSION,
+        "target_image_file": LIFECYCLE_IMAGE_REL.as_posix(),
+        "target_image_sha256": LIFECYCLE_IMAGE_SHA256,
+        "target_image_bytes": LIFECYCLE_IMAGE_BYTES,
+        "target_checksum_file": LIFECYCLE_CHECKSUM_REL.as_posix(),
+        "target_checksum_sha256": LIFECYCLE_CHECKSUM_SHA256,
+        "target_build_receipt_file": LIFECYCLE_BUILD_RECEIPT_REL.as_posix(),
+        "target_build_receipt_sha256": LIFECYCLE_BUILD_RECEIPT_SHA256,
+        "target_source_file": LIFECYCLE_SOURCE_REL.as_posix(),
+        "target_source_sha256": LIFECYCLE_SOURCE_SHA256,
+        "target_platformio_file": LIFECYCLE_PLATFORMIO_REL.as_posix(),
+        "target_platformio_sha256": LIFECYCLE_PLATFORMIO_SHA256,
+        "target_lifecycle_gate_file": LIFECYCLE_GATE_REL.as_posix(),
+        "target_lifecycle_gate_sha256": LIFECYCLE_GATE_SHA256,
+        "target_lifecycle_test_file": LIFECYCLE_TEST_REL.as_posix(),
+        "target_lifecycle_test_sha256": LIFECYCLE_TEST_SHA256,
+        "target_qualifier_sha256": LIFECYCLE_QUALIFIER_SHA256,
+        "target_map_file": LIFECYCLE_MAP_REL.as_posix(),
+        "target_map_sha256": LIFECYCLE_MAP_SHA256,
+        "target_elf_sha256": LIFECYCLE_ELF_SHA256,
+        "target_map_result": map_receipt["result"],
+        "restore_image_file": RESTORE_IMAGE_REL.as_posix(),
+        "restore_image_sha256": RESTORE_IMAGE_SHA256,
+        "restore_image_bytes": RESTORE_IMAGE_BYTES,
+        "restore_build_receipt_file": RESTORE_BUILD_RECEIPT_REL.as_posix(),
+        "restore_build_receipt_sha256": RESTORE_BUILD_RECEIPT_SHA256,
+    }
+
+
+def _validate_artifacts(profile: TargetProfile | None = None) -> dict[str, Any]:
+    if profile is not None:
+        if profile.name != "lifecycle" or not profile.lifecycle:
+            raise ValueError("only the explicit lifecycle profile may use profile-specific artifacts")
+        return _validate_lifecycle_artifacts()
     target_image = _repo_path(TARGET_IMAGE_REL)
     target_map = _repo_path(TARGET_MAP_REL)
     target_source = _repo_path(TARGET_SOURCE_REL)
@@ -337,9 +560,10 @@ def _profile_problem(info: Mapping[str, Any], *, alias: str,
     return None
 
 
-def _target_profile_problem(info: Mapping[str, Any]) -> str | None:
+def _target_profile_problem(info: Mapping[str, Any], *,
+                            target_version: str = TARGET_VERSION) -> str | None:
     expected = {
-        "firmware": "sdr8266-rawburst", "version": TARGET_VERSION,
+        "firmware": "sdr8266-rawburst", "version": target_version,
         "chip": "ESP8266EX", "flash_bytes": 4_194_304,
         "cpu_mhz": 80, "serial_baud": BAUD, "radio": "off",
         "channel": 0, "rx_pll_offset_units": 0, "map_safe": True,
@@ -361,6 +585,7 @@ def _receiver_off_identity_problem(info: Mapping[str, Any], *, alias: str,
         "0.1.3": (80, BAUD),
         "0.1.5": (160, 460800),
         TARGET_VERSION: (80, BAUD),
+        LIFECYCLE_VERSION: (80, BAUD),
     }
     cpu_mhz, expected_baud = expected_profile[version]
     if host_baud != expected_baud:
@@ -413,6 +638,9 @@ def _source_problem(status: Mapping[str, Any]) -> str | None:
 
 class HardwareOps:
     """Mockable boundary around USB checks, serial sessions and esptool."""
+
+    def __init__(self) -> None:
+        self.target_version = TARGET_VERSION
 
     def validate_identity(self, port: str, identity_sha256: str) -> None:
         serialbench.validate_candidate_fingerprint(port, identity_sha256.upper())
@@ -520,7 +748,8 @@ class HardwareOps:
                                      write_timeout=1.0) as source_ser:
             # INFO is a fresh identity gate after the reset-safe serial open.
             info = rawburst_capture._request_rawburst_info(ser)
-            problem = _target_profile_problem(info)
+            problem = _target_profile_problem(
+                info, target_version=getattr(self, "target_version", TARGET_VERSION))
             if problem:
                 raise SmokeError(f"refusing capture: {problem}")
             self.validate_identity(port, identity_sha256)
@@ -730,7 +959,7 @@ class HardwareOps:
                      stop_source: bool = False) -> dict[str, Any]:
         states: dict[str, Any] = {}
         receiver_profiles = {
-            "A": (BAUD, ("0.1.3", TARGET_VERSION)),
+            "A": (BAUD, ("0.1.3", TARGET_VERSION, LIFECYCLE_VERSION)),
             "C": (460800, ("0.1.5",)),
         }
         for alias in ("A", "C"):
@@ -812,13 +1041,16 @@ def _image_readback_passed(value: Mapping[str, Any], *,
 
 
 def _initial_receipt(output_dir: Path, device_map: DeviceMap,
-                     artifacts: Mapping[str, Any]) -> dict[str, Any]:
-    return {
-        "schema": SCHEMA, "mission": "SDR8266-RX-001",
-        "claim_class": "PHYSICAL-CONTROLLED-SOURCE-SNAPSHOT-SMOKE",
+                     artifacts: Mapping[str, Any],
+                     profile: TargetProfile = SNAPSHOT_PROFILE) -> dict[str, Any]:
+    receipt = {
+        "schema": profile.schema, "mission": "SDR8266-RX-001",
+        "claim_class": profile.claim_class,
         "result": "RUNNING", "phase": "PRECHECK",
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "updated_utc": datetime.now(timezone.utc).isoformat(),
+        "target_profile": profile.name,
+        "target_profile_version": profile.version,
         "output_dir": output_dir.resolve().relative_to(ROOT.resolve()).as_posix(),
         "ports": {alias: device_map.ports[alias] for alias in "ABC"},
         "usb_endpoint_hwid_sha256_by_alias": {
@@ -868,6 +1100,18 @@ def _initial_receipt(output_dir: Path, device_map: DeviceMap,
             "No calibrated RF output, carrier or sample-rate claim is made."
         ),
     }
+    if profile.lifecycle:
+        receipt["lifecycle_gate"] = None
+        receipt["capture_profile"]["lifecycle_gate_required"] = True
+        receipt["capture_profile"]["lifecycle_read_points_us"] = [10_000, 100_000]
+        receipt["claim_limit"] = (
+            "One controlled-source receive capture records target values at the pre-off and post-off read "
+            "points and at the lifecycle gate's 10 ms and 100 ms post-radio-off points. The saved RAW32 "
+            "payload is opaque and is not decoded; these observations do not establish exact RF/sample "
+            "overlap or exclude transient changes between reads. No calibrated RF output, carrier or "
+            "sample-rate claim is made."
+        )
+    return receipt
 
 
 def _checkpoint(path: Path, receipt: dict[str, Any]) -> None:
@@ -903,8 +1147,9 @@ def _verify_status_baseline(ops: HardwareOps, device_map: DeviceMap) -> dict[str
     return states
 
 
-def _capture_summary(parsed: SnapshotCapture) -> dict[str, Any]:
-    return {
+def _capture_summary(parsed: SnapshotCapture,
+                     lifecycle_gate: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    summary = {
         "sequence": parsed.ready.sequence,
         "nonce": f"{parsed.ready.nonce:08X}",
         "count": parsed.ready.count,
@@ -928,27 +1173,104 @@ def _capture_summary(parsed: SnapshotCapture) -> dict[str, Any]:
             "scope": parsed.snapshot_stability.scope,
         },
     }
+    if lifecycle_gate is not None:
+        summary["lifecycle_gate"] = dict(lifecycle_gate)
+    return summary
+
+
+def _select_target_profile(name: str) -> TargetProfile:
+    try:
+        return TARGET_PROFILES[name]
+    except KeyError as exc:
+        raise ValueError(f"unknown target profile {name!r}") from exc
+
+
+_lifecycle_gate_module: ModuleType | None = None
+
+
+def _load_lifecycle_gate_module() -> ModuleType:
+    global _lifecycle_gate_module
+    if _lifecycle_gate_module is not None:
+        return _lifecycle_gate_module
+    path = _repo_path(LIFECYCLE_GATE_REL)
+    if not path.is_file() or _sha256(path) != LIFECYCLE_GATE_SHA256:
+        raise SmokeError("pinned lifecycle host gate changed after artifact preflight")
+    spec = importlib.util.spec_from_file_location(
+        "sdr8266_rawburst019snapshot_lifecycle_gate", path)
+    if spec is None or spec.loader is None:
+        raise SmokeError("could not load the pinned lifecycle host gate")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        sys.modules.pop(spec.name, None)
+        raise
+    _lifecycle_gate_module = module
+    return module
+
+
+def _lifecycle_trailer_line(frame: bytes, count: int) -> bytes:
+    newline = frame.find(b"\n")
+    if newline < 0:
+        raise SmokeError("lifecycle frame is missing its RAW32DATA line")
+    start = newline + 1 + count * 4
+    if start > len(frame):
+        raise SmokeError("lifecycle frame is truncated before RAW32END")
+    return frame[start:]
+
+
+def _evaluate_lifecycle_gate(frame: bytes, parsed: SnapshotCapture) -> dict[str, Any]:
+    try:
+        lifecycle_gate = _load_lifecycle_gate_module()
+        fields = lifecycle_gate.parse_lifecycle_trailer(
+            _lifecycle_trailer_line(frame, parsed.data_header.count))
+        result = lifecycle_gate.evaluate_lifecycle_gate(
+            fields,
+            count=parsed.ready.count,
+            sequence=parsed.ready.sequence,
+            prefill=parsed.ready.prefill,
+            saved_crc_after_off=parsed.trailer["saved_crc_after_off"],
+        )
+    except Exception as exc:
+        return {
+            "result": "NOT_RUN",
+            "failures": ["lifecycle_trailer_or_gate_input_invalid"],
+            "parse_failure": {"type": type(exc).__name__, "message": str(exc)},
+            "scope": "Lifecycle observations were not evaluated because their trailer failed strict parsing.",
+            "read_points_us": [10_000, 100_000],
+        }
+    return {
+        "result": result.result,
+        "failures": list(result.failures),
+        "scope": result.scope,
+        "read_points_us": [10_000, 100_000],
+    }
 
 
 def run_smoke(output_dir: Path, ports: Mapping[str, str],
               identities: Mapping[str, str], *, ops: HardwareOps | None = None,
               nonce: str | None = None,
-              authorize_bounded_tx: bool = False) -> dict[str, Any]:
+              authorize_bounded_tx: bool = False,
+              profile: str = "snapshot") -> dict[str, Any]:
     """Execute one bounded-source capture; ``ops`` is injectable for tests."""
     if authorize_bounded_tx is not True:
         raise ValueError("explicit bounded-source authorization is required")
+    target_profile = _select_target_profile(profile)
     _validate_device_map(ports, identities)
     ops = ops or HardwareOps()
+    ops.target_version = target_profile.version
     output_dir = output_dir.resolve()
     try:
         output_dir.relative_to(ROOT.resolve() / "evidence" / "physical")
     except ValueError as exc:
         raise ValueError("smoke output directory must be below evidence/physical") from exc
     output_dir.mkdir(parents=True, exist_ok=False)
-    artifacts = _validate_artifacts()
+    artifacts = (_validate_artifacts(target_profile) if target_profile.lifecycle
+                 else _validate_artifacts())
     device_map = DeviceMap(dict(ports), dict(identities))
     receipt_path = output_dir / RECEIPT_NAME
-    receipt = _initial_receipt(output_dir, device_map, artifacts)
+    receipt = _initial_receipt(output_dir, device_map, artifacts, target_profile)
     _checkpoint(receipt_path, receipt)
 
     install_attempted = False
@@ -978,17 +1300,17 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
         receipt["install_attempted"] = True
         receipt["phase"] = "INSTALLING-CANDIDATE"
         _checkpoint(receipt_path, receipt)
-        image_path = _repo_path(TARGET_IMAGE_REL)
+        image_path = _repo_path(target_profile.image_rel)
         receipt["installation"] = ops.install_and_verify(
             device_map.ports["A"], device_map.identities["A"], image_path,
-            TARGET_IMAGE_SHA256, TARGET_IMAGE_BYTES)
+            target_profile.image_sha256, target_profile.image_bytes)
         if not _image_readback_passed(
-                receipt["installation"], image_sha256=TARGET_IMAGE_SHA256,
-                image_bytes=TARGET_IMAGE_BYTES):
+                receipt["installation"], image_sha256=target_profile.image_sha256,
+                image_bytes=target_profile.image_bytes):
             raise SmokeError("candidate image write/readback receipt failed exact hash or length")
         info = ops.receiver_info("A", device_map.ports["A"],
                                  device_map.identities["A"], BAUD)
-        problem = _target_profile_problem(info)
+        problem = _target_profile_problem(info, target_version=target_profile.version)
         if problem:
             raise SmokeError(f"candidate post-install INFO failed: {problem}")
         receipt["installation"]["candidate_info"] = info
@@ -1069,16 +1391,34 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
         ready = parse_ready_line(
             exchange.ready_line, requested_count=CAPTURE_COUNT,
             requested_nonce=selected_nonce, requested_prefill=PREFILL_TOKEN)
-        parsed = parse_capture_frame(
-            exchange.frame, ready, go_sequence=ready.sequence,
-            go_nonce=selected_nonce, expected_count=CAPTURE_COUNT)
+        try:
+            parsed = parse_capture_frame(
+                exchange.frame, ready, go_sequence=ready.sequence,
+                go_nonce=selected_nonce, expected_count=CAPTURE_COUNT,
+                extra_end_fields=(LIFECYCLE_END_FIELDS if target_profile.lifecycle else ()))
+        except Exception as parse_error:
+            if target_profile.lifecycle:
+                receipt["lifecycle_gate"] = {
+                    "result": "NOT_RUN",
+                    "failures": ["lifecycle_frame_parse_failed"],
+                    "parse_failure": {
+                        "type": type(parse_error).__name__,
+                        "message": str(parse_error),
+                    },
+                    "scope": "Lifecycle observations were not evaluated because the extended RAW32 frame failed strict parsing.",
+                    "read_points_us": [10_000, 100_000],
+                }
+                _checkpoint(receipt_path, receipt)
+            raise
+        lifecycle_gate = (_evaluate_lifecycle_gate(exchange.frame, parsed)
+                          if target_profile.lifecycle else None)
         payload_path = output_dir / "rawburst019snapshot-payload.raw32"
         if extracted_payload is None:
             _write_bytes_durable(payload_path, parsed.payload)
         elif extracted_payload != parsed.payload:
             raise SmokeError("host payload extraction differs from strict parser payload")
         receipt["capture"] = {
-            **_capture_summary(parsed),
+            **_capture_summary(parsed, lifecycle_gate),
             "ready_to_go_ms": exchange.ready_to_go_ms,
             "raw_frame_file": frame_path.name,
             "raw_frame_sha256": hashlib.sha256(exchange.frame).hexdigest().upper(),
@@ -1090,6 +1430,8 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
         }
         receipt["acquisition_integrity"] = receipt["capture"]["acquisition_integrity"]
         receipt["snapshot_stability"] = receipt["capture"]["snapshot_stability"]
+        if lifecycle_gate is not None:
+            receipt["lifecycle_gate"] = lifecycle_gate
         receipt["phase"] = "CAPTURE-COMPLETE"
         _checkpoint(receipt_path, receipt)
         if (exchange.ready_to_go_ms < 0 or
@@ -1099,6 +1441,8 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
             raise SmokeError("one-shot capture failed the acquisition integrity gate")
         if parsed.snapshot_stability.result != "PASS":
             raise SmokeError("one-shot capture failed the snapshot read-point stability gate")
+        if lifecycle_gate is not None and lifecycle_gate["result"] != "PASS":
+            raise SmokeError("one-shot capture failed the lifecycle delayed-read-point gate")
     except (Exception, KeyboardInterrupt) as exc:
         failures.append({"type": type(exc).__name__, "message": str(exc)})
 
@@ -1175,6 +1519,9 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
         (receipt.get("snapshot_stability") or {}).get("result") == "PASS" and
         receipt.get("capture_command_count") == 1
     )
+    if target_profile.lifecycle:
+        capture_pass = capture_pass and (
+            (receipt.get("lifecycle_gate") or {}).get("result") == "PASS")
     source_control = receipt.get("source_control") or {}
     source_control_pass = (
         receipt.get("source_start_sequence_attempt_count") == 1 and
@@ -1198,8 +1545,65 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
     return receipt
 
 
+def _receipt_target_profile(receipt: Mapping[str, Any],
+                           expected_profile: str | None = None) -> TargetProfile:
+    schema = receipt.get("schema")
+    if schema == SCHEMA:
+        profile = SNAPSHOT_PROFILE
+    elif schema == LIFECYCLE_SCHEMA:
+        profile = LIFECYCLE_PROFILE
+    else:
+        raise SmokeError("restore-only receipt has an unknown target profile schema")
+
+    selected_name = receipt.get("target_profile")
+    selected_version = receipt.get("target_profile_version")
+    if profile.lifecycle:
+        if selected_name != profile.name or selected_version != profile.version:
+            raise SmokeError("restore-only lifecycle receipt target profile is missing or mismatched")
+    elif selected_name not in (None, profile.name) or selected_version not in (None, profile.version):
+        raise SmokeError("restore-only snapshot receipt target profile is mismatched")
+    if expected_profile is not None and expected_profile != profile.name:
+        raise SmokeError("restore-only requested profile differs from the frozen run receipt")
+
+    artifacts = receipt.get("artifacts")
+    if isinstance(artifacts, Mapping):
+        expected_artifacts = {
+            "target_image_file": profile.image_rel.as_posix(),
+            "target_image_sha256": profile.image_sha256,
+            "target_image_bytes": profile.image_bytes,
+            "target_checksum_file": profile.checksum_rel.as_posix(),
+            "target_checksum_sha256": profile.checksum_sha256,
+            "target_build_receipt_file": profile.build_receipt_rel.as_posix(),
+            "target_build_receipt_sha256": profile.build_receipt_sha256,
+            "target_map_file": profile.map_rel.as_posix(),
+            "target_map_sha256": profile.map_sha256,
+            "target_source_file": profile.source_rel.as_posix(),
+            "target_source_sha256": profile.source_sha256,
+            "target_platformio_file": profile.platformio_rel.as_posix(),
+            "target_platformio_sha256": profile.platformio_sha256,
+        }
+        if profile.lifecycle:
+            expected_artifacts.update({
+                "target_lifecycle_gate_file": LIFECYCLE_GATE_REL.as_posix(),
+                "target_lifecycle_gate_sha256": LIFECYCLE_GATE_SHA256,
+            })
+        if profile.lifecycle and any(
+                artifacts.get(key) != value for key, value in expected_artifacts.items()):
+            raise SmokeError("restore-only receipt artifacts do not match its frozen target profile")
+        if not profile.lifecycle:
+            if artifacts.get("target_image_sha256") != profile.image_sha256:
+                raise SmokeError("restore-only snapshot receipt image pin is mismatched")
+            if any(key in artifacts and artifacts.get(key) != value
+                   for key, value in expected_artifacts.items()):
+                raise SmokeError("restore-only snapshot receipt artifacts do not match its target profile")
+    elif profile.lifecycle:
+        raise SmokeError("restore-only lifecycle receipt has no pinned target artifacts")
+    return profile
+
+
 def restore_only(output_dir: Path, *, ops: HardwareOps | None = None,
-                 ports: Mapping[str, str] | None = None) -> dict[str, Any]:
+                 ports: Mapping[str, str] | None = None,
+                 expected_profile: str | None = None) -> dict[str, Any]:
     """Resume exact Board A restoration from a still-pending durable receipt."""
     ops = ops or HardwareOps()
     output_dir = output_dir.resolve()
@@ -1211,8 +1615,10 @@ def restore_only(output_dir: Path, *, ops: HardwareOps | None = None,
     if not receipt_path.is_file():
         raise FileNotFoundError(f"no smoke receipt exists for restore-only recovery: {receipt_path}")
     receipt = _load_json(receipt_path)
-    if receipt.get("schema") != SCHEMA or receipt.get("restore_required") is not True:
+    if receipt.get("restore_required") is not True:
         raise SmokeError("restore-only requires this smoke's durable restore_required receipt")
+    target_profile = _receipt_target_profile(receipt, expected_profile)
+    ops.target_version = target_profile.version
     device_ids = receipt.get("usb_endpoint_hwid_sha256_by_alias", {})
     saved_ports = receipt.get("ports", {})
     selected_ports = dict(saved_ports if ports is None else ports)
@@ -1288,6 +1694,8 @@ def restore_only(output_dir: Path, *, ops: HardwareOps | None = None,
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=tuple(TARGET_PROFILES),
+                        help="target firmware profile; defaults to the existing snapshot.1 run")
     parser.add_argument("--output-dir", type=Path, required=True,
                         help="exclusive new evidence/physical run directory")
     parser.add_argument("--board-a-port")
@@ -1319,7 +1727,8 @@ def main(argv: list[str] | None = None) -> int:
             if any((args.board_a_endpoint_hwid_sha256, args.board_b_endpoint_hwid_sha256,
                     args.board_c_endpoint_hwid_sha256)):
                 raise ValueError("restore-only uses the frozen USB fingerprints in the receipt")
-            receipt = restore_only(args.output_dir, ports=ports)
+            receipt = restore_only(args.output_dir, ports=ports,
+                                   expected_profile=args.profile)
             result = receipt["restore_only_result"]
         else:
             ports = {"A": args.board_a_port, "B": args.board_b_port,
@@ -1329,20 +1738,25 @@ def main(argv: list[str] | None = None) -> int:
                           "C": args.board_c_endpoint_hwid_sha256}
             receipt = run_smoke(
                 args.output_dir, ports, identities, nonce=args.nonce,
-                authorize_bounded_tx=args.authorize_bounded_source_window)
+                authorize_bounded_tx=args.authorize_bounded_source_window,
+                profile=args.profile or SNAPSHOT_PROFILE.name)
             result = receipt["result"]
     except (OSError, ValueError, SmokeError, KeyError, RuntimeError) as exc:
         _parser().error(str(exc))
-    print(json.dumps({
+    summary = {
         "result": result,
         "phase": receipt.get("phase"),
+        "target_profile": receipt.get("target_profile"),
         "receipt": str((args.output_dir / RECEIPT_NAME).resolve()),
         "restore_required": receipt.get("restore_required"),
         "all_devices_radio_off_verified": receipt.get("all_devices_radio_off_verified"),
         "capture_started": receipt.get("capture_started", False),
         "acquisition_integrity": receipt.get("acquisition_integrity"),
         "snapshot_stability": receipt.get("snapshot_stability"),
-    }, indent=2, sort_keys=True))
+    }
+    if "lifecycle_gate" in receipt:
+        summary["lifecycle_gate"] = receipt.get("lifecycle_gate")
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return 0 if result == "PASS" else 1
 
 

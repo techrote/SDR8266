@@ -2545,3 +2545,23 @@ Record distance method/endpoints/resolution, height and bearing conventions,
 rail clearance, cable routes/clearances and repeatable fixation first. The
 in-place checklist is in
 [esp8266-crossover-rig-20261202.md](../research/esp8266-crossover-rig-20261202.md#in-place-geometry-closeout--required-before-freezing).
+
+## RAWBURST 0.1.9 delayed-readout lifecycle candidate — TARGET-BUILD / NOT-RUN
+
+An isolated successor now records fixed 10 ms and 100 ms post-radio-off
+observations of the capture prefix, unused tail and guard, with timing for
+each point and scan. The offsets use target-local `micros()` relative to
+`radioOff()` return; they are not an independently calibrated timebase.
+Existing acquisition-integrity and snapshot.1 gates are
+retained unchanged and the lifecycle gate is reported separately. The
+289,936-byte target image is
+`FC4B056965DC9D07BCA51F9159B51CC287377A8BB9121AF8A3140061D9DB9B81`; seven
+focused host/gate tests pass and the SRAM map passes. The clean-input build
+receipt and map identities are catalogued in [EVIDENCE](EVIDENCE.md#delayed-readout-lifecycle-successor--target-build--not-run--2026-12-02).
+This target has **not** been flashed. It is integrated through explicit
+`--profile lifecycle` in the restore-safe one-shot runner; `snapshot` remains
+the default. Focused tests cover delayed DATA framing and natural source stop,
+one start/GO, lifecycle failure restoration, profile-matched restore-only, and
+a real pinned-image rejection before device I/O. The 1,569-test full local
+suite passes. Push the implementation, require exact-head hosted CI, and take
+a fresh identity/status/off preflight before one bounded physical event.

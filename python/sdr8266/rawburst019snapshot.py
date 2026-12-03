@@ -33,6 +33,24 @@ END_FIELDS = (
     "guard_post_words", "guard_post_mismatches", "guard_post_first",
     "guard_post_crc32",
 )
+LIFECYCLE_END_FIELDS = (
+    "lifecycle_off_return_uptime_us",
+    "life10_target_us", "life10_start_us", "life10_end_us", "life10_gate",
+    "life10_prefix_start_us", "life10_prefix_end_us", "life10_prefix_words",
+    "life10_prefix_mismatches", "life10_prefix_first", "life10_prefix_crc32",
+    "life10_tail_start_us", "life10_tail_end_us", "life10_tail_words",
+    "life10_tail_mismatches", "life10_tail_first", "life10_tail_crc32",
+    "life10_guard_start_us", "life10_guard_end_us", "life10_guard_words",
+    "life10_guard_mismatches", "life10_guard_first", "life10_guard_crc32",
+    "life100_target_us", "life100_start_us", "life100_end_us", "life100_gate",
+    "life100_prefix_start_us", "life100_prefix_end_us", "life100_prefix_words",
+    "life100_prefix_mismatches", "life100_prefix_first", "life100_prefix_crc32",
+    "life100_tail_start_us", "life100_tail_end_us", "life100_tail_words",
+    "life100_tail_mismatches", "life100_tail_first", "life100_tail_crc32",
+    "life100_guard_start_us", "life100_guard_end_us", "life100_guard_words",
+    "life100_guard_mismatches", "life100_guard_first", "life100_guard_crc32",
+    "lifecycle_gate",
+)
 
 
 class SnapshotProtocolError(ValueError):
@@ -256,28 +274,24 @@ def _parse_data_header(line: bytes) -> DataHeader:
     )
 
 
-def _parse_end_line(line: bytes) -> dict[str, int]:
+def _parse_end_line(line: bytes, *, extra_fields: tuple[str, ...] = ()) -> dict[str, int]:
     body = _line_body(line, "RAW32END")
-    fields = _fixed_fields(body, "RAW32END", END_FIELDS)
+    if extra_fields not in ((), LIFECYCLE_END_FIELDS):
+        raise ValueError("unsupported RAW32END extension schema")
+    fields = _fixed_fields(body, "RAW32END", END_FIELDS + extra_fields)
     parsed: dict[str, int] = {}
-    decimal_fields = {
-        "seq", "changed", "outside", "guard", "radio_off", "prefill_words",
-        "prefill_mismatches", "source_pre_words", "source_pre_mismatches",
-        "source_post_words", "source_post_mismatches", "saved_crc_stable",
-        "tail_post_words", "tail_post_mismatches", "guard_post_words",
-        "guard_post_mismatches",
-    }
     hex_fields = {
         "nonce", "prefill", "prefill_crc32", "source_pre_first",
         "source_pre_crc32", "source_post_first", "source_post_crc32",
         "saved_crc_before_off", "saved_crc_after_off", "tail_post_first",
         "tail_post_crc32", "guard_post_first", "guard_post_crc32",
     }
-    for key in decimal_fields:
-        parsed[key] = _uint_decimal(fields[key], key)
-    for key in hex_fields:
-        width = 3 if key == "prefill" else 8
-        parsed[key] = _hex_value(fields[key], key, width)
+    for key, value in fields.items():
+        if key in hex_fields or key.endswith("_crc32") or key.endswith("_first"):
+            width = 3 if key == "prefill" else 8
+            parsed[key] = _hex_value(value, key, width)
+        else:
+            parsed[key] = _uint_decimal(value, key)
     return parsed
 
 
@@ -383,13 +397,16 @@ def parse_capture_frame(
     go_sequence: int,
     go_nonce: int | str,
     expected_count: int,
+    extra_end_fields: tuple[str, ...] = (),
 ) -> SnapshotCapture:
     """Parse one exact ``RAW32DATA`` + payload + ``RAW32END`` transfer.
 
     ``frame`` starts at the RAW32DATA line and includes its newline, exactly
     ``count * 4`` payload bytes, and one newline-terminated RAW32END line. The
     PREPARE/GO tuple is cross-checked against ``ready`` and the explicit GO
-    arguments before the transfer is accepted.
+    arguments before the transfer is accepted. ``extra_end_fields`` selects
+    only the separately qualified lifecycle trailer schema; the default keeps
+    the original snapshot.1 trailer exact and unchanged.
     """
     if not isinstance(frame, bytes):
         raise TypeError("frame must be bytes")
@@ -420,7 +437,7 @@ def parse_capture_frame(
     # Reattach one newline for the shared line validator; _take_line has
     # already established the exact terminator and isolated one line.
     trailer_line = _trailer_body + b"\n"
-    trailer = _parse_end_line(trailer_line)
+    trailer = _parse_end_line(trailer_line, extra_fields=extra_end_fields)
     payload_crc = zlib.crc32(payload) & UINT32_MAX
 
     acquisition_failures: list[str] = []

@@ -2698,3 +2698,31 @@ receiver-by-position crossover remains **NOT-RUN** pending a frozen station
 record. The operator has confirmed 29 cm PCB edge gaps, 31 cm antenna-center
 spacing and common trace direction; rail clearance, distance method/datums,
 fixation and cable routes are still needed.
+
+## Delayed-readout lifecycle successor — TARGET-BUILD / NOT-RUN — 2026-12-02
+
+The isolated [`rawburst019snapshot_lifecycle`](../specimens/rawburst019snapshot_lifecycle/)
+candidate adds fixed read-only inspections of the captured source prefix, unused
+tail and guard at 10 ms and 100 ms after `radioOff()` returns. It records each
+point and scan start/end offset, while preserving the existing acquisition and
+snapshot.1 gates as separate unchanged checks. Offsets come from the target's
+`micros()` clock relative to `radioOff()` return; they are target-local timing
+observations, not an independently calibrated clock. The payload remains opaque.
+
+| Artifact | Result | Identity |
+| --- | --- | --- |
+| [Clean-input build receipt](../specimens/rawburst019snapshot_lifecycle/qualification-build-receipt.json) | **PASS** | SHA-256 `2F9D9BE125A843FDC1F2CABC82AF5877F40151FE9B3687BA98E34CE87B35F9B0`; focused tests 7/7; `source_worktree_clean=true` |
+| Firmware image | **TARGET-BUILD / NOT-RUN** | 289,936 bytes; SHA-256 `FC4B056965DC9D07BCA51F9159B51CC287377A8BB9121AF8A3140061D9DB9B81` |
+| [Linked SRAM map](../specimens/rawburst019snapshot_lifecycle/qualification-map.json) | **PASS** | SHA-256 `73757452DE21FE752BCF1AA93B6CEF3E0CDC8B4EA0436927434359188CE37E67` |
+| [Host lifecycle gate](../specimens/rawburst019snapshot_lifecycle/lifecycle_gate.py) | **PASS / synthetic only** | Independent 10/100 ms point timing, shape, CRC and gate mutation checks; seven focused tests |
+
+No device has received this image. The one-shot runner now exposes the
+candidate through explicit `--profile lifecycle`, while `snapshot` remains its
+default. This path pins image/build/map/gate/source inputs, accepts only the
+qualified extended-trailer field order, reports the lifecycle gate separately,
+recognizes the version for safe-off, and binds restore-only recovery to the
+receipt profile. A real candidate image-pin mismatch is tested before device
+I/O. Focused results are 8 lifecycle-runner tests, 28 existing snapshot
+parser/host/runner tests, and 7 target lifecycle-gate tests; the full repository
+suite passes 1,569 tests. Physical use remains **NOT-RUN** pending push,
+exact-head CI, and a fresh A/B/C identity/status/off preflight.
