@@ -1,0 +1,23 @@
+{
+  "chip": "ESP8266EX",
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-12-03T07:38:40.865946+00:00",
+  "device_alias": "Board B",
+  "esptool_flash_write_verify": "PASS",
+  "firmware": "sdr8266-tx-fixed-2412",
+  "original_app_image_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c",
+  "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+  "radio_startup": "OFF; no RF operation was requested",
+  "readback_image": {
+    "bytes": 289104,
+    "path": "install-board-b.bin",
+    "sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34"
+  },
+  "readback_image_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34",
+  "readback_verified": true,
+  "result": "PASS",
+  "schema": "sdr8266-e4-holdout-install-v1",
+  "target_image_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34",
+  "version": "0.1.16",
+  "write_result": "PASS"
+}

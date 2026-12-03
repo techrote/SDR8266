@@ -7,6 +7,20 @@ on:
     paths:
       - 'research/receiver-inference-002/**'
       - '.github/workflows/receiver-inference.yml'
+      - 'tests/e4_prospective_*'
+      - 'tests/test_e4_prospective_holdout.py'
+      - 'tests/test_e4_holdout_controller.py'
+      - 'tests/test_e4_holdout_provision.py'
+      - 'tests/test_e4_holdout_replay_adapter.py'
+      - 'tests/test_e4_holdout_replay_receipt.py'
+      - 'tests/test_txcontrol.py'
+      - 'python/sdr8266/txcontrol.py'
+      - 'python/sdr8266/e4_holdout_provision.py'
+      - 'python/sdr8266/receipt_redaction.py'
+      - 'tools/e4_holdout_replay_adapter.py'
+      - 'tools/e4_holdout_replay_receipt.py'
+      - 'tools/sdr8266.py'
+      - 'tools/research_estimator_dsp.mjs'
 permissions:
   contents: read
 jobs:
@@ -35,6 +49,9 @@ jobs:
       - name: Validate embedded workbench and numerical tests
         working-directory: lab
         run: node research/receiver-inference-002/check.mjs
+      - name: Run prospective E4 self-checks
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_prospective_holdout.mjs self-test
       - name: Replay synthetic and pinned archives
         working-directory: lab
         run: node research/receiver-inference-002/replay.mjs dist/receiver-inference/receipt.json ../synthesis ../esp8266
@@ -50,9 +67,18 @@ jobs:
       - name: Replay frozen E4 scalar one-pole response model
         working-directory: lab
         run: node research/receiver-inference-002/e4_state_response_replay.mjs dist/receiver-inference/e4-state-response.json ../synthesis --verify research/receiver-inference-002/e4-state-response-receipt.json
+      - name: Regenerate and verify frozen prospective E4 templates
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_prospective_holdout.mjs templates dist/receiver-inference/e4-prospective-templates.json ../synthesis --verify research/receiver-inference-002/e4-prospective-templates.json
+      - name: Regenerate and verify prospective E4 schedule
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_prospective_holdout.mjs plan dist/receiver-inference/e4-prospective-plan.json 20261203 --verify research/receiver-inference-002/e4-prospective-holdout-plan.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install pinned host test dependencies
+        working-directory: lab
+        run: python -m pip install -r requirements.txt
       - name: Run focused E4 state-response oracle tests
         working-directory: lab
         run: python -m unittest tests.test_e4_state_response_replay -v
@@ -65,6 +91,18 @@ jobs:
       - name: Independently verify state-response receipt in Python
         working-directory: lab
         run: python tests/e4_state_response_oracle.py ../synthesis . research/receiver-inference-002/e4-state-response-receipt.json
+      - name: Independently verify prospective E4 schedule and templates
+        working-directory: lab
+        run: python tests/e4_prospective_holdout_oracle.py ../synthesis . research/receiver-inference-002/e4-prospective-holdout-plan.json research/receiver-inference-002/e4-prospective-templates.json
+      - name: Exercise prospective replay and independent synthetic oracle
+        working-directory: lab
+        run: python -m unittest tests.test_e4_prospective_holdout -v
+      - name: Exercise bounded E4 capture controller and TX control regressions
+        working-directory: lab
+        run: python -m unittest tests.test_txcontrol tests.test_e4_holdout_controller tests.test_e4_holdout_provision -v
+      - name: Exercise hash-bound E4 replay compatibility and invocation receipts
+        working-directory: lab
+        run: python -m unittest tests.test_e4_holdout_replay_adapter tests.test_e4_holdout_replay_receipt -v
       - uses: actions/upload-artifact@v4
         with:
           name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
@@ -75,5 +113,7 @@ jobs:
             lab/dist/receiver-inference/e4-repeat-shape.json
             lab/dist/receiver-inference/e4-profile-label-randomization.json
             lab/dist/receiver-inference/e4-state-response.json
+            lab/dist/receiver-inference/e4-prospective-plan.json
+            lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/receipt.json
           if-no-files-found: error

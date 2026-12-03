@@ -5,7 +5,10 @@ from __future__ import annotations
 import json
 import hashlib
 import math
+import os
+import re
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +21,9 @@ from .ask import (ASK_FRAME_PROFILE_NAMES, ASK_FRAME_PROFILES, FIXED_FRAME,
                   FRAME_DURATION_S, SYMBOL_RATE_BPS, decode_ask_envelope,
                   decode_ask_frame, get_ask_frame_profile)
 from .rxwire import (MAX_RX_PLL_OFFSET_UNITS, RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED,
-                     RX_PLL_OFFSET_UNIT_HZ, RxCaptureAttemptError, capture_rx)
+                     RX_PLL_OFFSET_UNIT_HZ, RxCaptureAttemptError, capture_rx,
+                     disarm_rx, identify_rx)
+from .receipt_redaction import redact_device_error
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
 from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS, PILOT_PATTERNS,
                     PILOT_SYMBOL_DURATION_S, analyze_fixed_complex_envelope_pilot,
@@ -53,9 +58,54 @@ _ASK_LEVEL_START_PREFIX = (
 )
 _FRAME_STOP_PREFIX = "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
 _ASK_RX_START_DELAY_S = 0.250
+_E4_TX_HARD_GATE_DEADLINE_S = 1.400
+_E4_TX_STOP_UART_MARGIN_S = 0.250
+_E4_TX_STOP_MIN_READ_WINDOW_S = 0.100
+_E4_TX_ARMED_STOP_TIMEOUT_S = 0.500
 _PILOT_STOP_PREFIX = (
     "TX_STOPPED reason=envelope-pilot-complete radio=off shutdown_checks_passed=1 "
 )
+
+E4_HOLDOUT_PLAN_SHA256 = "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf"
+E4_HOLDOUT_SCHEDULE_SHA256 = "1551360a64d63a2fcd4f68105d5ea6960cb6d426f54aca4d8d9cfab75246e5e9"
+E4_HOLDOUT_SEED = 20261203
+E4_HOLDOUT_NEARBY_POWER_CABLE = (
+    "operator reports close and parallel to the antenna line, supplying a couple of amps; "
+    "clearance and parallel length not measured"
+)
+E4_HOLDOUT_PLAN_RELATIVE_PATH = Path(
+    "research/receiver-inference-002/e4-prospective-holdout-plan.json"
+)
+E4_HOLDOUT_PROFILE_FRAMES = {
+    profile_id: get_ask_frame_profile(profile_id).hex()
+    for profile_id in (0, 1, 2)
+}
+E4_HOLDOUT_TARGET_IMAGES = {
+    "receiver": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359",
+    "source": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34",
+}
+E4_HOLDOUT_RESTORE_PROFILES = {
+    "Board A": {
+        "firmware": "sdr8266-rawburst", "version": "0.1.3",
+        "image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
+    },
+    "Board B": {
+        "firmware": "sdr8266-tx-fixed-2412", "version": "0.1.18",
+        "image_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c",
+    },
+    "Board C": {
+        "firmware": "sdr8266-rawburst", "version": "0.1.5",
+        "image_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf",
+    },
+}
+E4_HOLDOUT_SESSION_IMAGE_FIELDS = {
+    "receiver_image_sha256": E4_HOLDOUT_TARGET_IMAGES["receiver"],
+    "source_image_sha256": E4_HOLDOUT_TARGET_IMAGES["source"],
+    "idle_image_sha256": E4_HOLDOUT_RESTORE_PROFILES["Board C"]["image_sha256"],
+    "receiver_original_image_sha256": E4_HOLDOUT_RESTORE_PROFILES["Board A"]["image_sha256"],
+    "source_original_image_sha256": E4_HOLDOUT_RESTORE_PROFILES["Board B"]["image_sha256"],
+    "idle_original_image_sha256": E4_HOLDOUT_RESTORE_PROFILES["Board C"]["image_sha256"],
+}
 
 
 def _safe_shutdown(info: dict[str, Any]) -> bool:
@@ -231,6 +281,1744 @@ def _reported_pll_offset_units(line: str) -> int | None:
 def _public_info(info: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in info.items()
             if key not in {"chip_id", "flash_chip_id", "mac"}}
+
+
+def _select_ask_frame_tx_profile(
+    info: dict[str, Any], frame_profile_id: int, expected_frame: bytes,
+) -> dict[str, Any]:
+    """Select the reviewed finite-frame command and acknowledgments for TX firmware."""
+    identity = (info.get("firmware"), info.get("version"))
+    capabilities = set(str(info.get("capabilities", "")).split(","))
+    if identity in {
+        ("sdr8266-tx-fixed-2412", "0.1.11"),
+        ("sdr8266-tx-fixed-2412", "0.1.12"),
+    }:
+        modulation = "OOK"
+        tx_mode = "fixed-ook-frame"
+        start_command = _ASK_START_COMMAND
+        start_prefix = _ASK_START_PREFIX
+        completion_profile_id = None
+    elif identity == ("sdr8266-tx-fixed-2412", "0.1.14"):
+        if "fixed-ook-frame" not in capabilities:
+            raise RuntimeError("TX fixed-waveform firmware 0.1.14 does not advertise fixed-ook-frame")
+        modulation = "OOK"
+        tx_mode = "fixed-ook-frame"
+        start_command = _ASK_START_COMMAND
+        start_prefix = _ASK_START_PREFIX
+        completion_profile_id = None
+    elif identity == ("sdr8266-tx-fixed-2412", "0.1.15"):
+        if frame_profile_id != 0:
+            raise RuntimeError("ASK frame profiles 1 and 2 require TX firmware 0.1.16+")
+        if "fixed-ask-frame" not in capabilities:
+            raise RuntimeError("TX fixed-waveform firmware 0.1.15 does not advertise fixed-ask-frame")
+        modulation = "ASK"
+        tx_mode = "fixed-ask-frame"
+        start_command = _ASK_LEVEL_START_COMMAND
+        start_prefix = _ASK_LEVEL_START_PREFIX
+        completion_profile_id = None
+    elif identity in {
+        ("sdr8266-tx-fixed-2412", "0.1.16"),
+        ("sdr8266-tx-fixed-2412", "0.1.17"),
+        ("sdr8266-tx-fixed-2412", "0.1.18"),
+        ("sdr8266-tx-fixed-2412", "0.1.19"),
+    }:
+        required_capabilities = {"fixed-ask-frame", "fixed-ask-frame-profiles-0-1-2"}
+        if not required_capabilities.issubset(capabilities):
+            raise RuntimeError("TX fixed-waveform firmware 0.1.16+ does not advertise all fixed ASK profiles")
+        modulation = "ASK"
+        tx_mode = "fixed-ask-frame"
+        start_command = (
+            _ASK_LEVEL_START_COMMAND if frame_profile_id == 0 else
+            f"TX START ASK_LEVEL_FRAME PROFILE {frame_profile_id}\n".encode("ascii")
+        )
+        start_prefix = (
+            f"TX_STARTING mode=fixed-ask-frame frame_profile_id={frame_profile_id} "
+            f"frame_hex={expected_frame.hex()} bits=40 symbol_ms=30 "
+            "ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
+            "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
+            "analog_scale_return_code="
+        )
+        completion_profile_id = frame_profile_id
+    else:
+        raise RuntimeError(
+            "fixed frame experiment requires supported TX 0.1.11/0.1.12 OOK, "
+            "TX 0.1.14 fixed-ook-frame, TX 0.1.15 profile-0 ASK, or TX 0.1.16+ fixed ASK profiles"
+        )
+    if frame_profile_id != 0 and modulation != "ASK":
+        raise RuntimeError("nonzero ASK profiles are unavailable in legacy OOK firmware")
+    return {
+        "frame_modulation": modulation,
+        "frame_tx_mode": tx_mode,
+        "start_command": start_command,
+        "start_prefix": start_prefix,
+        "completion_profile_id": completion_profile_id,
+    }
+
+
+def _canonical_text_sha256(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _compact_json_sha256(value: Any) -> str:
+    encoded = json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def load_e4_holdout_plan(plan_path: str | Path) -> tuple[dict[str, Any], str]:
+    """Load only the source-pinned 20261203 schedule admitted for physical capture."""
+    path = Path(plan_path)
+    raw = path.read_bytes()
+    digest = _canonical_text_sha256(raw)
+    if digest != E4_HOLDOUT_PLAN_SHA256:
+        raise ValueError(
+            "E4 holdout plan SHA-256 differs from the pinned 20261203 plan: "
+            f"{digest}"
+        )
+    try:
+        plan = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("E4 holdout plan is not valid UTF-8 JSON") from exc
+    if not isinstance(plan, dict):
+        raise ValueError("E4 holdout plan root must be a JSON object")
+    schedule = plan.get("schedule") if isinstance(plan, dict) else None
+    if (plan.get("schema") != "sdr8266-e4-prospective-holdout-plan-v1"
+            or plan.get("seed") != E4_HOLDOUT_SEED
+            or not isinstance(schedule, list) or len(schedule) != 36
+            or plan.get("schedule_sha256") != E4_HOLDOUT_SCHEDULE_SHA256
+            or _compact_json_sha256(schedule) != E4_HOLDOUT_SCHEDULE_SHA256):
+        raise ValueError("E4 holdout schedule rows differ from the pinned 36-row assignment")
+    expected_sequence = 1
+    for row in schedule:
+        if not isinstance(row, dict):
+            raise ValueError("E4 holdout schedule row is not an object")
+        profile = row.get("profile")
+        role = row.get("role")
+        frame = E4_HOLDOUT_PROFILE_FRAMES.get(profile)
+        expected_id = (
+            f"e4h-b{int(row.get('block', 0)):02d}-p{profile}-"
+            f"{'on' if role == 'active' else 'off'}"
+        ) if isinstance(profile, int) and not isinstance(profile, bool) else ""
+        if (row.get("sequence") != expected_sequence
+                or role not in {"active", "off"}
+                or frame is None
+                or row.get("capture_id") != expected_id
+                or row.get("expected_frame_hex") != (frame if role == "active" else None)
+                or not isinstance(row.get("pair_id"), str)
+                or not isinstance(row.get("active_first"), bool)
+                or not isinstance(row.get("pair_index_in_block"), int)):
+            raise ValueError(f"invalid frozen E4 holdout row at sequence {expected_sequence}")
+        expected_sequence += 1
+    templates_path = _REPO_ROOT / E4_HOLDOUT_PLAN_RELATIVE_PATH.parent / "e4-prospective-templates.json"
+    if plan.get("reference_template_sha256") != _canonical_text_sha256(
+            templates_path.read_bytes()):
+        raise ValueError("E4 holdout plan does not pin the adjacent frozen templates artifact")
+    geometry = (plan.get("fixed_protocol") or {}).get("geometry") or {}
+    if geometry.get("nearby_power_cable") != E4_HOLDOUT_NEARBY_POWER_CABLE:
+        raise ValueError("E4 holdout plan lacks the fixed unmeasured nearby-power-cable covariate")
+    return plan, digest
+
+
+def e4_holdout_dry_run(plan_path: str | Path, synthesis_root: str | Path,
+                       output_dir: str | Path) -> dict[str, Any]:
+    """Return the validated row order without opening serial ports or creating files."""
+    plan, plan_hash = load_e4_holdout_plan(plan_path)
+    root = Path(synthesis_root).resolve()
+    target = Path(output_dir)
+    if not target.is_absolute():
+        target = root / target
+    resolved = target.resolve()
+    try:
+        relative = resolved.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("E4 holdout output directory must stay inside synthesis root") from exc
+    collisions: list[str] = []
+    if resolved.exists():
+        if not resolved.is_dir():
+            collisions.append(relative.as_posix())
+        else:
+            collisions.extend(
+                item.relative_to(root).as_posix() for item in resolved.iterdir()
+            )
+    return {
+        "result": "DRY_RUN",
+        "physical_operations": "NOT_RUN",
+        "serial_accessed": False,
+        "plan_sha256": plan_hash,
+        "schedule_sha256": E4_HOLDOUT_SCHEDULE_SHA256,
+        "row_count": len(plan["schedule"]),
+        "capture_ids_in_order": [row["capture_id"] for row in plan["schedule"]],
+        "output_directory": relative.as_posix(),
+        "output_collisions": collisions,
+    }
+
+
+def _safe_holdout_output_dir(synthesis_root: Path, output_dir: str | Path) -> Path:
+    root = synthesis_root.resolve()
+    target = Path(output_dir)
+    if not target.is_absolute():
+        target = root / target
+    resolved = target.resolve()
+    try:
+        resolved.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("E4 holdout output directory must stay inside synthesis root") from exc
+    if resolved.exists():
+        if not resolved.is_dir() or any(resolved.iterdir()):
+            raise FileExistsError(f"refusing to use non-empty E4 holdout directory: {resolved}")
+    else:
+        resolved.mkdir(parents=True, exist_ok=False)
+    return resolved
+
+
+def _write_json(path: Path, value: dict[str, Any], *, exclusive: bool = False) -> str:
+    encoded = (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+    if exclusive:
+        with path.open("xb") as stream:
+            stream.write(encoded)
+    else:
+        path.write_bytes(encoded)
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _holdout_relative_path(root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError as exc:
+        raise ValueError(f"E4 evidence must stay inside synthesis root: {path}") from exc
+
+
+def _holdout_file_ref(root: Path, path: Path) -> dict[str, str]:
+    return {
+        "path": _holdout_relative_path(root, path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    }
+
+
+def _holdout_tx_is_off(info: dict[str, Any], *, original: bool = False) -> bool:
+    expected_firmware = "sdr8266-tx-fixed-2412"
+    expected_version = "0.1.18" if original else "0.1.16"
+    return (
+        info.get("chip") == "ESP8266EX"
+        and info.get("firmware") == expected_firmware
+        and info.get("version") == expected_version
+        and info.get("radio") == "off"
+        and info.get("tx_window_ms") == 0
+        and _safe_shutdown(info)
+    )
+
+
+def _holdout_tx_status(info: dict[str, Any], created_utc: str | None = None) -> dict[str, Any]:
+    return {
+        "result": "PASS" if _holdout_tx_is_off(info) else "FAIL",
+        "claim_class": "PHYSICAL",
+        "device_alias": "Board B",
+        "action": "status",
+        "created_utc": created_utc or datetime.now(timezone.utc).isoformat(),
+        "firmware": _public_info(info),
+        "response": None,
+        "radio_off_verified": _holdout_tx_is_off(info),
+        "shutdown_checks_passed": _safe_shutdown(info),
+        "tx_clock_readback_available": False,
+        "scope": (
+            "Board B INFO status only. TX-clock disable was issued; the firmware "
+            "provides no readback for whether the clock is physically disabled."
+        ),
+    }
+
+
+def _holdout_rawburst_info(ser: Any, timeout_s: float = 2.0) -> dict[str, Any]:
+    ser.reset_input_buffer()
+    for _attempt in range(3):
+        ser.write(b"INFO?\n")
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            line = ser.readline()
+            if not line.startswith(b"INFO "):
+                continue
+            try:
+                info = json.loads(line[5:].decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if (info.get("firmware") != "sdr8266-rawburst"
+                    or info.get("chip") != "ESP8266EX"):
+                raise RuntimeError("Board C INFO did not identify the expected ESP8266 rawburst firmware")
+            return info
+    raise TimeoutError("Board C did not return a rawburst INFO? response")
+
+
+def _holdout_rawburst_off(info: dict[str, Any]) -> bool:
+    return (info.get("chip") == "ESP8266EX"
+            and info.get("firmware") == "sdr8266-rawburst"
+            and info.get("version") == "0.1.5"
+            and info.get("serial_baud") == 460800
+            and info.get("radio") == "off"
+            and info.get("flash_bytes") == 4 * 1024 * 1024)
+
+
+def _holdout_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _holdout_exception_detail(exc: Exception, ports: tuple[str | None, ...] = ()) -> dict[str, str]:
+    return {
+        "type": type(exc).__name__,
+        "message": redact_device_error(exc, (port for port in ports if port)),
+    }
+
+
+def _e4_session_scaffold(plan: dict[str, Any], plan_hash: str) -> dict[str, Any]:
+    planned_geometry = dict(plan["fixed_protocol"]["geometry"])
+    # The route in the fixed plan is descriptive guidance; the per-session
+    # route must be filled by an observer and remains unknown in this scaffold.
+    planned_geometry["cable_route"] = None
+    session = {
+        "receiver_board": "Board A",
+        "source_board": "Board B",
+        "idle_board": "Board C",
+        "identities_verified": None,
+        "preflight_all_radios_off": None,
+        "postrun_all_radios_off": None,
+        "original_images_restored_and_read_back": None,
+        "geometry": planned_geometry,
+        "firmware": {
+            "receiver": "sdr8266-rx-iqest 0.1.10",
+            "source": "sdr8266-tx-fixed-2412 0.1.16",
+            "idle_board_radio_off": None,
+            **{field: None for field in E4_HOLDOUT_SESSION_IMAGE_FIELDS},
+        },
+        "preflight_receipt": None,
+        "postrun_receipt": None,
+        "receiver_install_receipt": None,
+        "source_install_receipt": None,
+    }
+    return {
+        "schema": "sdr8266-e4-holdout-session-scaffold-v1",
+        "claim_class": "INCOMPLETE_SESSION_TEMPLATE",
+        "result": "PENDING_EXTERNAL_PREFLIGHT_INSTALL_AND_RESTORATION_EVIDENCE",
+        "replay_ready": False,
+        "plan_sha256": plan_hash,
+        "session": session,
+        "instructions": (
+            "Fill this session only from fresh identity, image readback, source-state, and restoration receipts. "
+            "Do not replace nulls with assumptions; record the actual cable route and conditions."
+        ),
+    }
+
+
+class E4HoldoutCaptureError(RuntimeError):
+    """Stopped prospective E4 acquisition with its incomplete manifest retained."""
+
+    def __init__(self, message: str, manifest_path: Path, manifest: dict[str, Any]):
+        super().__init__(message)
+        self.manifest_path = manifest_path
+        self.manifest = manifest
+
+
+def _holdout_info_status(info: dict[str, Any], alias: str, created_utc: str) -> dict[str, Any]:
+    if alias == "Board B":
+        return _holdout_tx_status(info, created_utc)
+    return {
+        "result": "PASS" if _holdout_rawburst_off(info) else "FAIL",
+        "claim_class": "PHYSICAL",
+        "device_alias": alias,
+        "action": "status",
+        "created_utc": created_utc,
+        "firmware": {key: value for key, value in info.items()
+                     if key not in {"chip_id", "flash_chip_id"}},
+        "radio_off_verified": _holdout_rawburst_off(info),
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested.",
+    }
+
+
+def _holdout_rx_profile_ok(info: dict[str, Any]) -> bool:
+    return (info.get("chip") == "ESP8266EX"
+            and info.get("firmware") == "sdr8266-rx-iqest"
+            and info.get("version") == "0.1.10"
+            and info.get("radio") == "off"
+            and info.get("rx_gain_capture_profile") == RX_GAIN_PROFILE_FIXED
+            and info.get("rx_gain_capture_rf") == 0
+            and info.get("rx_gain_capture_vga") == 0
+            and info.get("rx_pll_offset_units") == 0)
+
+
+def _e4_active_capture(
+    source_ser: Any,
+    receiver_port: str,
+    output_prefix: Path,
+    planned: dict[str, Any],
+    initial_info: dict[str, Any],
+) -> dict[str, Any]:
+    """Run one reviewed ASK profile using the same bounded RX-triggered TX path."""
+    receipt_ports = (receiver_port, getattr(source_ser, "port", None))
+    profile_id = int(planned["profile"])
+    expected_frame = get_ask_frame_profile(profile_id)
+    tx_profile = _select_ask_frame_tx_profile(initial_info, profile_id, expected_frame)
+    frame_modulation = tx_profile["frame_modulation"]
+    source_control: dict[str, Any] = {
+        "device_alias": "Board B",
+        "firmware": None,
+        "arm_command_sent": False,
+        "arm_command": None,
+        "arm_response": None,
+        "start_command_sent": False,
+        "start_command": tx_profile["start_command"].decode("ascii").strip(),
+        "start_response": None,
+        "start_verified": False,
+        "frame_stop_response": None,
+        "estop_command_sent": False,
+        "estop_response": None,
+        "frame_complete_verified": False,
+        "stop_verified": False,
+        "final_info": None,
+        "configuration": {
+            "band_scope": "2.4 GHz ISM only",
+            "channel": 1,
+            "center_frequency_hz": 2_412_000_000,
+            "tone_code": 0,
+            "apwr_code": 32,
+            "mode": "fixed two-level ASK using the internal 2412 MHz test tone",
+            "frame_modulation": "ASK",
+            "ask_mark": 32,
+            "ask_space": 63,
+            "tone_gate": "enabled for both symbols",
+            "space_is_attenuated_carrier": True,
+            "frame_profile_id": profile_id,
+            "frame_profile_name": ASK_FRAME_PROFILE_NAMES[profile_id],
+            "frame_hex": expected_frame.hex(),
+            "symbol_rate_bps": SYMBOL_RATE_BPS,
+            "symbol_duration_s": FRAME_DURATION_S / 40,
+            "frame_duration_s": FRAME_DURATION_S,
+            "hard_gate_deadline_ms": 1400,
+            "maximum_symbol_lateness_us": 500,
+            "absolute_rf_power_measured": False,
+            "receiver_sample_count": 4096,
+            "receiver_window_k": 11,
+            "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
+            "receiver_decimation": 16,
+            "receiver_low_if_hz": None,
+            "receiver_low_if_cic_decimation": None,
+            "receiver_sampling_method": "rom-iq-est-window-mean",
+            "capture_rx_iq_moment_registers": False,
+            "receiver_gain_profile": RX_GAIN_PROFILE_FIXED,
+            "receiver_pll_offset_units": 0,
+            "receiver_pll_offset_hz_requested": 0.0,
+            "source_pll_offset_units": 0,
+            "source_pll_offset_hz_requested": 0.0,
+        },
+    }
+    command_trace: list[str] = []
+    active_receipt: dict[str, Any] | None = None
+    capture_error: Exception | None = None
+    tx_start_command_sent_monotonic_s: float | None = None
+    tx_start_verified_monotonic_s: float | None = None
+    source_control.update({
+        "host_start_command_to_ack_elapsed_s": None,
+        "host_start_ack_to_stop_line_elapsed_s": None,
+        "host_natural_stop_wait_timeout_s": None,
+        "host_natural_stop_wait_elapsed_s": None,
+    })
+
+    def start_source_after_rx_request() -> None:
+        nonlocal tx_start_command_sent_monotonic_s, tx_start_verified_monotonic_s
+        time.sleep(_ASK_RX_START_DELAY_S)
+        info = _read_tx_info(source_ser)
+        if not _holdout_tx_is_off(info):
+            raise RuntimeError("Board B TX INFO was not positively radio-off before arm")
+        source_control["firmware"] = _public_info(info)
+        source_ser.reset_input_buffer()
+        source_control["arm_command_sent"] = True
+        source_control["arm_command"] = _ARM_COMMAND.decode("ascii").strip()
+        command_trace.append(source_control["arm_command"])
+        source_ser.write(_ARM_COMMAND)
+        arm = _read_line(source_ser, 3.0, "TX_ARMED ")
+        source_control["arm_response"] = arm
+        if arm != _ARM_ACK:
+            raise RuntimeError(f"TX arm was not verified: {arm!r}")
+        source_control["start_command_sent"] = True
+        command_trace.append(source_control["start_command"])
+        tx_start_command_sent_monotonic_s = time.monotonic()
+        source_ser.write(tx_profile["start_command"])
+        start = _read_line(source_ser, 2.0, "TX_STARTING ")
+        source_control["start_response"] = start
+        if not (start.startswith(tx_profile["start_prefix"])
+                and start.endswith(" measured_rf_power=false")):
+            raise RuntimeError(f"fixed ASK frame start was not verified: {start!r}")
+        source_control["start_verified"] = True
+        tx_start_verified_monotonic_s = time.monotonic()
+        source_control["host_start_command_to_ack_elapsed_s"] = max(
+            0.0, tx_start_verified_monotonic_s - tx_start_command_sent_monotonic_s,
+        )
+
+    try:
+        active_receipt = capture_rx(
+            receiver_port, "Board A", channel=1, sample_count=4096, window_k=11,
+            owned_source_label=(
+                f"Board B fixed 2412 MHz ASK profile {profile_id} frame {expected_frame.hex()}; "
+                "40 bits at 33.3333 bit/s; one 1.2 s bounded frame; owner-authorized 2.4 GHz ISM experiment"
+            ),
+            output_prefix=output_prefix, timeout_s=8.0, prepare_receiver=True,
+            after_capture_request=start_source_after_rx_request,
+            decimation=16, gain_profile=RX_GAIN_PROFILE_FIXED,
+            pll_offset_units=0, capture_moments=False,
+        )
+    except Exception as exc:
+        capture_error = exc
+    finally:
+        if source_control["arm_command_sent"]:
+            try:
+                natural_stop, wait_timeout_s, wait_elapsed_s = _read_e4_natural_stop(
+                    source_ser,
+                    tx_start_verified_monotonic_s=tx_start_verified_monotonic_s,
+                    tx_start_command_sent_monotonic_s=tx_start_command_sent_monotonic_s,
+                )
+                source_control["host_natural_stop_wait_timeout_s"] = wait_timeout_s
+                source_control["host_natural_stop_wait_elapsed_s"] = wait_elapsed_s
+                if (tx_start_verified_monotonic_s is not None
+                        and natural_stop.startswith("TX_STOPPED ")):
+                    source_control["host_start_ack_to_stop_line_elapsed_s"] = max(
+                        0.0, time.monotonic() - tx_start_verified_monotonic_s,
+                    )
+                source_control["frame_stop_response"] = natural_stop
+                command_trace.append("RX " + natural_stop)
+                source_control["frame_complete_verified"] = _frame_completion_passed(
+                    natural_stop, tx_profile["frame_tx_mode"],
+                    tx_profile["completion_profile_id"],
+                )
+                natural_shutdown = _shutdown_fields_passed(natural_stop)
+                if not natural_shutdown or not source_control["frame_complete_verified"]:
+                    source_control["estop_command_sent"] = True
+                    command_trace.append("TX ESTOP")
+                    source_ser.reset_input_buffer()
+                    source_ser.write(_ESTOP_COMMAND)
+                    source_control["estop_response"] = _read_line(
+                        source_ser, 2.0, "TX_STOPPED ",
+                    )
+                final_info = _read_tx_info(source_ser)
+                source_control["final_info"] = _public_info(final_info)
+                source_control["stop_verified"] = (
+                    (natural_shutdown or _shutdown_response_passed(
+                        source_control["estop_response"] or ""))
+                    and _holdout_tx_is_off(final_info)
+                )
+                source_control["safe_off_verified"] = _holdout_tx_is_off(final_info)
+            except Exception as stop_error:
+                source_control["stop_failure"] = _holdout_exception_detail(stop_error, receipt_ports)
+                # A missing or malformed stop receipt always triggers an ESTOP attempt,
+                # even if the natural-stop read itself failed before returning a line.
+                if not source_control["estop_command_sent"]:
+                    source_control["estop_command_sent"] = True
+                    command_trace.append("TX ESTOP")
+                    try:
+                        source_ser.reset_input_buffer()
+                        source_ser.write(_ESTOP_COMMAND)
+                        source_control["estop_response"] = _read_line(
+                            source_ser, 2.0, "TX_STOPPED ",
+                        )
+                    except Exception as estop_error:
+                        source_control["estop_failure"] = _holdout_exception_detail(estop_error, receipt_ports)
+                try:
+                    final_info = _read_tx_info(source_ser)
+                    source_control["final_info"] = _public_info(final_info)
+                    source_control["safe_off_verified"] = _holdout_tx_is_off(final_info)
+                    source_control["stop_verified"] = (
+                        _shutdown_response_passed(source_control.get("estop_response") or "")
+                        and source_control["safe_off_verified"]
+                    )
+                except Exception as info_error:
+                    source_control["final_info_failure"] = _holdout_exception_detail(info_error, receipt_ports)
+                    source_control["safe_off_verified"] = False
+                    source_control["stop_verified"] = False
+        else:
+            try:
+                final_info = _read_tx_info(source_ser)
+                source_control["final_info"] = _public_info(final_info)
+                source_control["safe_off_verified"] = _holdout_tx_is_off(final_info)
+                source_control["stop_verified"] = source_control["safe_off_verified"]
+            except Exception as info_error:
+                source_control["final_info_failure"] = _holdout_exception_detail(info_error, receipt_ports)
+                source_control["safe_off_verified"] = False
+                source_control["stop_verified"] = False
+
+    if active_receipt is not None:
+        active_receipt["transmission_control"] = source_control
+        active_receipt["transmitter_state_verified_off"] = bool(
+            source_control.get("safe_off_verified")
+        )
+        active_receipt["e4_holdout"] = {
+            key: planned[key] for key in (
+                "sequence", "capture_id", "block", "pair_index_in_block", "pair_id",
+                "profile", "role", "active_first",
+            )
+        }
+        _write_json(append_suffix(output_prefix, ".capture.json"), active_receipt)
+    failure = None
+    if capture_error is not None:
+        capture_detail = _holdout_exception_detail(capture_error, receipt_ports)
+        failure = f"receiver capture failed: {capture_detail['type']}: {capture_detail['message']}"
+    elif active_receipt is None:
+        failure = "receiver capture returned no receipt"
+    elif active_receipt.get("result") != "PASS":
+        failure = "receiver capture integrity did not pass"
+    elif not source_control.get("start_verified"):
+        failure = "source start was not verified"
+    elif not source_control.get("frame_complete_verified"):
+        failure = "source frame completion receipt did not pass"
+    elif not source_control.get("stop_verified"):
+        failure = "source stop and final radio-off readback did not pass"
+    elif source_control.get("estop_command_sent"):
+        failure = "natural frame-stop receipt required ESTOP recovery"
+    return {
+        "capture": active_receipt,
+        "control": source_control,
+        "command_trace": command_trace,
+        "post_info": source_control.get("final_info"),
+        "failure": failure,
+    }
+
+
+def _read_e4_natural_stop(
+    source_ser: Any,
+    *,
+    tx_start_verified_monotonic_s: float | None,
+    tx_start_command_sent_monotonic_s: float | None,
+) -> tuple[str, float, float]:
+    """Wait through the TX hard gate plus bounded UART slack for frame completion.
+
+    RX transfer may finish before the 1.2 s frame. Anchor the wait to the
+    verified start acknowledgment (or, if that was malformed/missing, the
+    command-write time) so an early receiver return cannot trigger an
+    unnecessary ESTOP. If no START was sent, retain the short armed-state
+    cleanup window. At least one short read is made when the deadline has
+    already passed to collect a stop line buffered at the UART boundary.
+    """
+    now = time.monotonic()
+    start_reference = (tx_start_verified_monotonic_s
+                       if tx_start_verified_monotonic_s is not None
+                       else tx_start_command_sent_monotonic_s)
+    if start_reference is None:
+        wait_timeout_s = _E4_TX_ARMED_STOP_TIMEOUT_S
+        stop_wait_deadline = now + wait_timeout_s
+    else:
+        hard_stop_deadline = (start_reference + _E4_TX_HARD_GATE_DEADLINE_S
+                              + _E4_TX_STOP_UART_MARGIN_S)
+        # Keep one additional short read window after the bounded hard-gate /
+        # UART deadline, even when capture returns after that deadline.
+        stop_wait_deadline = max(now, hard_stop_deadline) + _E4_TX_STOP_MIN_READ_WINDOW_S
+        wait_timeout_s = stop_wait_deadline - now
+
+    # The serial object is opened with a 250 ms timeout. Narrow each blocking
+    # readline as the deadline approaches so the bounded wait cannot overshoot
+    # by that full serial timeout. Fakes or alternate transports without a
+    # timeout attribute still use this monotonic deadline.
+    has_timeout = hasattr(source_ser, "timeout")
+    original_timeout = getattr(source_ser, "timeout", None)
+    started = time.monotonic()
+    last = ""
+    try:
+        while time.monotonic() < stop_wait_deadline:
+            remaining_s = max(0.0, stop_wait_deadline - time.monotonic())
+            if has_timeout:
+                if original_timeout is None or float(original_timeout) <= 0:
+                    source_ser.timeout = remaining_s
+                else:
+                    source_ser.timeout = min(float(original_timeout), remaining_s)
+            last = source_ser.readline().decode("ascii", errors="replace").strip()
+            if last.startswith("TX_STOPPED ") or last.startswith("ERR "):
+                break
+    finally:
+        if has_timeout:
+            source_ser.timeout = original_timeout
+    elapsed = max(0.0, time.monotonic() - started)
+    return last, wait_timeout_s, elapsed
+
+
+def _e4_row_source_state(
+    planned: dict[str, Any],
+    pre_info: dict[str, Any],
+    post_info: dict[str, Any] | None,
+    *,
+    control: dict[str, Any] | None = None,
+    command_trace: list[str] | None = None,
+) -> dict[str, Any]:
+    role = planned["role"]
+    active = role == "active"
+    if active:
+        control = control or {}
+        trace = list(command_trace or [])
+        state = {
+            "schema": "sdr8266-e4-holdout-row-source-state-v1",
+            "claim_class": "PHYSICAL",
+            "result": "PASS" if (
+                post_info is not None and _holdout_tx_is_off(post_info)
+                and control.get("start_verified") is True
+                and control.get("frame_complete_verified") is True
+                and control.get("stop_verified") is True
+                and control.get("estop_command_sent") is not True
+            ) else "FAIL",
+            "device_alias": "Board B",
+            "capture_id": planned["capture_id"],
+            "sequence": planned["sequence"],
+            "role": role,
+            "phase": "post_active",
+            "created_utc": _holdout_timestamp(),
+            "pre_info": _holdout_tx_status(pre_info),
+            "post_info": _holdout_tx_status(post_info) if post_info is not None else None,
+            "command_trace": trace,
+            "tx_start_count": sum(
+                1 for command in trace if command.upper().startswith("TX START ")
+            ),
+            "start_command_sent": control.get("start_command_sent") is True,
+            "start_verified": control.get("start_verified") is True,
+            "frame_complete_verified": control.get("frame_complete_verified") is True,
+            "stop_verified": control.get("stop_verified") is True,
+            "estop_command_sent": control.get("estop_command_sent") is True,
+            "frame_profile_id": planned["profile"],
+            "frame_hex": planned["expected_frame_hex"],
+        }
+    else:
+        state = {
+            "schema": "sdr8266-e4-holdout-row-source-state-v1",
+            "claim_class": "PHYSICAL",
+            "result": "PASS" if (
+                post_info is not None and _holdout_tx_is_off(post_info)
+            ) else "FAIL",
+            "device_alias": "Board B",
+            "capture_id": planned["capture_id"],
+            "sequence": planned["sequence"],
+            "role": role,
+            "phase": "off_capture",
+            "created_utc": _holdout_timestamp(),
+            "pre_info": _holdout_tx_status(pre_info),
+            "post_info": _holdout_tx_status(post_info) if post_info is not None else None,
+            "command_trace": list(command_trace or ["INFO", "INFO"]),
+            "tx_start_count": 0,
+            "start_command_sent": False,
+            "start_verified": False,
+            "frame_complete_verified": False,
+            "stop_verified": bool(post_info is not None and _holdout_tx_is_off(post_info)),
+            "estop_command_sent": False,
+            "frame_profile_id": None,
+            "frame_hex": None,
+        }
+    return state
+
+
+def _e4_capture_prefix_fields(row: dict[str, Any]) -> dict[str, Any]:
+    return {key: row[key] for key in (
+        "capture_id", "sequence", "block", "pair_index_in_block", "pair_id",
+        "profile", "role", "active_first", "expected_frame_hex",
+    )}
+
+
+def _e4_runtime_holdout_status(rx_port: str, source_port: str, idle_port: str,
+                              idle_baud: int) -> dict[str, Any]:
+    rx_info = identify_rx(rx_port)
+    if not _holdout_rx_profile_ok(rx_info):
+        raise RuntimeError("Board A must identify as radio-off RX 0.1.10 with the fixed 0/0 gain profile")
+    validate_candidate(source_port)
+    validate_candidate(idle_port)
+    with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
+        tx_info = _read_tx_info(source_ser)
+    if not _holdout_tx_is_off(tx_info):
+        raise RuntimeError("Board B must identify as TX 0.1.16 with all firmware-off checks passing")
+    with _connect(idle_port, idle_baud, timeout=0.25) as idle_ser:
+        idle_info = _holdout_rawburst_info(idle_ser)
+    if not _holdout_rawburst_off(idle_info):
+        raise RuntimeError("Board C must identify as rawburst 0.1.5 with radio off")
+    return {
+        "created_utc": _holdout_timestamp(),
+        "receiver": {key: value for key, value in rx_info.items()
+                     if key not in {"chip_id", "flash_chip_id"}},
+        "source_status": _holdout_tx_status(tx_info),
+        "idle_board": _holdout_info_status(idle_info, "Board C", _holdout_timestamp()),
+        "all_radios_off_verified": True,
+        "scope": "Read-only identity/status preflight; no firmware write or RF stimulus.",
+    }
+
+
+def _load_e4_preflight_proof(
+    session_path: str | Path | None, synthesis_root: Path, plan_hash: str,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    if session_path is None:
+        raise ValueError("capture requires --session with plan-bound preflight and image readback receipts")
+    try:
+        document = json.loads(Path(session_path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("capture preflight session JSON is missing or invalid") from exc
+    if (not isinstance(document, dict)
+            or document.get("schema") != "sdr8266-e4-holdout-session-v1"
+            or document.get("claim_class") != "PHYSICAL"
+            or document.get("result") != "PASS"
+            or str(document.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or not isinstance(document.get("session"), dict)):
+        raise ValueError("capture requires a PASS sdr8266-e4-holdout-session-v1 bound to the frozen plan")
+    session = document["session"]
+    snapshot, _preflight_time = _validate_holdout_preflight_session(
+        session, synthesis_root, plan_hash,
+    )
+    proof = {
+        "schema": "sdr8266-e4-holdout-capture-preflight-proof-v1",
+        "claim_class": "PHYSICAL",
+        "result": "PASS",
+        "plan_sha256": plan_hash,
+        "session_snapshot_sha256": _compact_json_sha256(snapshot),
+        "session_snapshot": snapshot,
+    }
+    return session, proof
+
+
+def capture_e4_holdout_schedule(
+    plan_path: str | Path,
+    synthesis_root: str | Path,
+    output_dir: str | Path,
+    receiver_port: str,
+    source_port: str,
+    idle_port: str,
+    session_path: str | Path | None,
+    idle_baud: int = 460800,
+) -> dict[str, Any]:
+    """Capture exactly the frozen E4 schedule; never flashes or restores firmware."""
+    plan, plan_hash = load_e4_holdout_plan(plan_path)
+    receipt_ports = (receiver_port, source_port, idle_port)
+    if len({receiver_port.casefold(), source_port.casefold(), idle_port.casefold()}) != 3:
+        raise ValueError("Board A, Board B and Board C must use three distinct enumerated ports")
+    if idle_baud != 460800:
+        raise ValueError("Board C must use the pinned rawburst 0.1.5 / 460800-baud profile")
+    root = Path(synthesis_root).resolve()
+    _preflight_session, preflight_proof = _load_e4_preflight_proof(
+        session_path, root, plan_hash,
+    )
+    destination = _safe_holdout_output_dir(root, output_dir)
+    manifest_path = destination / "capture-manifest.incomplete.json"
+    scaffold_path = destination / "session-scaffold.json"
+    scaffold = _e4_session_scaffold(plan, plan_hash)
+    _write_json(scaffold_path, scaffold, exclusive=True)
+    initial_utc = _holdout_timestamp()
+    manifest: dict[str, Any] = {
+        "schema": "sdr8266-e4-prospective-holdout-capture-incomplete-v1",
+        "claim_class": "PHYSICAL",
+        "result": "CAPTURE_IN_PROGRESS",
+        "replay_ready": False,
+        "physical_operations": "CAPTURE_ONLY; no image installation or restoration performed",
+        "created_utc": initial_utc,
+        "plan_path": _evidence_path(Path(plan_path)),
+        "plan_sha256": plan_hash,
+        "schedule_sha256": E4_HOLDOUT_SCHEDULE_SHA256,
+        "preflight_proof": preflight_proof,
+        "session_scaffold": _holdout_file_ref(root, scaffold_path),
+        "runtime_preflight": None,
+        "runtime_postrun": None,
+        "records": [],
+        "completed_rows": 0,
+        "planned_rows": len(plan["schedule"]),
+        "failure": None,
+    }
+    _write_json(manifest_path, manifest, exclusive=True)
+
+    source_ser = None
+    idle_ser = None
+    current_row: dict[str, Any] | None = None
+    failure: dict[str, str] | None = None
+    runtime_postrun: dict[str, Any] = {}
+    try:
+        validate_candidate(receiver_port)
+        validate_candidate(source_port)
+        validate_candidate(idle_port)
+        rx_info = identify_rx(receiver_port)
+        if not _holdout_rx_profile_ok(rx_info):
+            raise RuntimeError("Board A must identify as radio-off RX 0.1.10 with fixed RF/VGA 0/0")
+
+        with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as opened_source, \
+             _connect(idle_port, idle_baud, timeout=0.25) as opened_idle:
+            source_ser = opened_source
+            idle_ser = opened_idle
+            initial_tx_info = _read_tx_info(source_ser)
+            _require_current_tx_profile(initial_tx_info)
+            if ((initial_tx_info.get("firmware"), initial_tx_info.get("version"))
+                    != ("sdr8266-tx-fixed-2412", "0.1.16")
+                    or "fixed-ask-frame-profiles-0-1-2" not in
+                    set(str(initial_tx_info.get("capabilities", "")).split(","))
+                    or not _holdout_tx_is_off(initial_tx_info)):
+                raise RuntimeError("Board B must positively identify as safe-off TX 0.1.16 with all three ASK profiles")
+            initial_idle_info = _holdout_rawburst_info(idle_ser)
+            if not _holdout_rawburst_off(initial_idle_info):
+                raise RuntimeError("Board C must positively identify as rawburst 0.1.5 with radio off")
+            manifest["runtime_preflight"] = {
+                "created_utc": _holdout_timestamp(),
+                "receiver": {key: value for key, value in rx_info.items()
+                             if key not in {"chip_id", "flash_chip_id"}},
+                "source_status": _holdout_tx_status(initial_tx_info),
+                "idle_board": _holdout_info_status(
+                    initial_idle_info, "Board C", _holdout_timestamp(),
+                ),
+                "all_radios_off_verified": True,
+            }
+            _write_json(manifest_path, manifest)
+
+            for planned in plan["schedule"]:
+                current_row = planned
+                row_started_utc = _holdout_timestamp()
+                idle_pre = _holdout_rawburst_info(idle_ser)
+                if not _holdout_rawburst_off(idle_pre):
+                    raise RuntimeError(f"Board C radio-off check failed before {planned['capture_id']}")
+                pre_info = _read_tx_info(source_ser)
+                if not _holdout_tx_is_off(pre_info):
+                    raise RuntimeError(f"Board B radio-off check failed before {planned['capture_id']}")
+                prefix = destination / planned["capture_id"]
+                row_failure: str | None = None
+                control: dict[str, Any] | None = None
+                command_trace = ["INFO"]
+                if planned["role"] == "active":
+                    active = _e4_active_capture(
+                        source_ser, receiver_port, prefix, planned, pre_info,
+                    )
+                    capture = active["capture"]
+                    control = active["control"]
+                    command_trace.extend(active["command_trace"])
+                    row_failure = active["failure"]
+                    try:
+                        post_info = _read_tx_info(source_ser)
+                        command_trace.append("INFO")
+                    except Exception as exc:
+                        post_info = None
+                        detail = _holdout_exception_detail(exc, receipt_ports)
+                        row_failure = row_failure or f"post-active INFO failed: {detail['type']}: {detail['message']}"
+                    if post_info is not None and not _holdout_tx_is_off(post_info):
+                        row_failure = row_failure or "post-active TX INFO was not positively radio-off"
+                else:
+                    capture = None
+                    capture_error: Exception | None = None
+                    try:
+                        capture = capture_rx(
+                            receiver_port, "Board A", channel=1, sample_count=4096,
+                            window_k=11,
+                            owned_source_label=(
+                                "Board B TX 0.1.16 freshly verified radio-off; matched source-off E4 row; "
+                                "no TX ARM or START command is issued"
+                            ),
+                            output_prefix=prefix, timeout_s=8.0,
+                            prepare_receiver=True, decimation=16,
+                            gain_profile=RX_GAIN_PROFILE_FIXED, pll_offset_units=0,
+                            capture_moments=False,
+                        )
+                    except Exception as exc:
+                        capture_error = exc
+                        detail = _holdout_exception_detail(exc, receipt_ports)
+                        row_failure = f"source-off RX capture failed: {detail['type']}: {detail['message']}"
+                    try:
+                        post_info = _read_tx_info(source_ser)
+                        command_trace.append("INFO")
+                    except Exception as exc:
+                        post_info = None
+                        detail = _holdout_exception_detail(exc, receipt_ports)
+                        row_failure = row_failure or f"post-off-capture TX INFO failed: {detail['type']}: {detail['message']}"
+                    if post_info is not None and not _holdout_tx_is_off(post_info):
+                        row_failure = row_failure or "Board B was not positively radio-off after source-off capture"
+                    if capture is not None and capture.get("result") != "PASS":
+                        row_failure = row_failure or "source-off RX capture integrity did not pass"
+
+                idle_post = _holdout_rawburst_info(idle_ser)
+                if not _holdout_rawburst_off(idle_post):
+                    row_failure = row_failure or f"Board C radio-off check failed after {planned['capture_id']}"
+                if post_info is None:
+                    post_status = None
+                else:
+                    post_status = _holdout_tx_status(post_info)
+
+                row_state = _e4_row_source_state(
+                    planned, pre_info, post_info, control=control,
+                    command_trace=command_trace,
+                )
+                if row_failure:
+                    row_state["result"] = "FAIL"
+                    if capture is not None:
+                        capture["result"] = "FAIL"
+                if capture is not None:
+                    capture["transmission_control"] = control
+                    capture["transmitter_state_verified_off"] = bool(
+                        post_info is not None and _holdout_tx_is_off(post_info)
+                    )
+                    capture["e4_holdout"] = _e4_capture_prefix_fields(planned)
+                    capture["receipt_file"] = _holdout_relative_path(
+                        root, append_suffix(prefix, ".capture.json"),
+                    )
+                    _write_json(append_suffix(prefix, ".capture.json"), capture)
+
+                row_extra = {
+                    "idle_board_pre_info": _holdout_info_status(
+                        idle_pre, "Board C", row_started_utc,
+                    ),
+                    "idle_board_post_info": _holdout_info_status(
+                        idle_post, "Board C", _holdout_timestamp(),
+                    ),
+                }
+                record: dict[str, Any] | None = None
+                if capture is not None and post_info is not None:
+                    state_path = prefix.with_name(prefix.name + ".source-state.json")
+                    binding_path = prefix.with_name(prefix.name + ".capture-binding.json")
+                    _write_json(state_path, row_state, exclusive=True)
+                    raw_path = append_suffix(prefix, ".e4u32")
+                    sidecar_path = append_suffix(prefix, ".capture.json")
+                    e4 = capture.get("e4_series") or {}
+                    metadata_path = prefix.with_name(str(e4.get("metadata_file", "")))
+                    if not metadata_path.is_file() or not raw_path.is_file() or not sidecar_path.is_file():
+                        row_failure = row_failure or "capture artifacts are incomplete after RX capture"
+                    else:
+                        record = {
+                            **_e4_capture_prefix_fields(planned),
+                            **row_extra,
+                            "raw": _holdout_file_ref(root, raw_path),
+                            "sidecar": _holdout_file_ref(root, sidecar_path),
+                            "metadata": _holdout_file_ref(root, metadata_path),
+                            "source_state": _holdout_file_ref(root, state_path),
+                        }
+                        binding = {
+                            "schema": "sdr8266-e4-prospective-capture-binding-v1",
+                            "claim_class": "PHYSICAL",
+                            "plan_sha256": plan_hash,
+                            **_e4_capture_prefix_fields(planned),
+                            "receiver_alias": "Board A",
+                            "source_alias": "Board B",
+                            "started_utc": row_started_utc,
+                            "completed_utc": _holdout_timestamp(),
+                            "raw": record["raw"],
+                            "sidecar": record["sidecar"],
+                            "metadata": record["metadata"],
+                            "source_state": record["source_state"],
+                        }
+                        _write_json(binding_path, binding, exclusive=True)
+                        record["binding"] = _holdout_file_ref(root, binding_path)
+
+                if record is not None:
+                    manifest["records"].append(record)
+                    manifest["completed_rows"] = len(manifest["records"])
+                if row_failure:
+                    manifest["failure"] = {
+                        "sequence": planned["sequence"],
+                        "capture_id": planned["capture_id"],
+                        "message": row_failure,
+                    }
+                    raise RuntimeError(row_failure)
+                _write_json(manifest_path, manifest)
+
+            final_tx_info = _read_tx_info(source_ser)
+            final_idle_info = _holdout_rawburst_info(idle_ser)
+            runtime_postrun.update({
+                "source_status": _holdout_tx_status(final_tx_info),
+                "idle_board": _holdout_info_status(
+                    final_idle_info, "Board C", _holdout_timestamp(),
+                ),
+                "source_radio_off_verified": _holdout_tx_is_off(final_tx_info),
+                "idle_board_radio_off_verified": _holdout_rawburst_off(final_idle_info),
+            })
+            if not runtime_postrun["source_radio_off_verified"]:
+                raise RuntimeError("Board B final TX INFO was not positively radio-off")
+            if not runtime_postrun["idle_board_radio_off_verified"]:
+                raise RuntimeError("Board C final INFO? was not radio-off")
+    except Exception as exc:
+        failure = _holdout_exception_detail(exc, receipt_ports)
+        if current_row is not None and manifest.get("failure") is None:
+            manifest["failure"] = {
+                "sequence": current_row.get("sequence"),
+                "capture_id": current_row.get("capture_id"),
+                "message": failure["message"],
+            }
+    finally:
+        # Reopen for status only after capture handles have closed. If the status
+        # path reports unsafe state, issue the existing ESTOP-only helper once.
+        try:
+            final_tx_status = operate_tx_fixture(source_port, "Board B", "status")
+        except Exception as status_error:
+            runtime_postrun["source_status_failure"] = _holdout_exception_detail(
+                status_error, receipt_ports,
+            )
+            try:
+                final_tx_status = operate_tx_fixture(source_port, "Board B", "estop")
+                runtime_postrun["source_estop_recovery"] = final_tx_status
+            except Exception as estop_error:
+                final_tx_status = None
+                runtime_postrun["source_estop_failure"] = _holdout_exception_detail(
+                    estop_error, receipt_ports,
+                )
+        if final_tx_status is not None:
+            runtime_postrun["source_status_receipt"] = final_tx_status
+            runtime_postrun["source_radio_off_verified"] = (
+                final_tx_status.get("result") == "PASS"
+                and final_tx_status.get("radio_off_verified") is True
+                and _holdout_tx_is_off(final_tx_status.get("firmware", {}))
+            )
+        try:
+            with _connect(idle_port, idle_baud, timeout=0.25) as final_idle_ser:
+                final_idle_info = _holdout_rawburst_info(final_idle_ser)
+            runtime_postrun["idle_board_status"] = _holdout_info_status(
+                final_idle_info, "Board C", _holdout_timestamp(),
+            )
+            runtime_postrun["idle_board_radio_off_verified"] = _holdout_rawburst_off(final_idle_info)
+        except Exception as idle_error:
+            runtime_postrun["idle_board_radio_off_verified"] = False
+            runtime_postrun["idle_board_status_failure"] = _holdout_exception_detail(
+                idle_error, receipt_ports,
+            )
+        try:
+            disarm_receipt = disarm_rx(receiver_port)
+            runtime_postrun["receiver_disarm"] = disarm_receipt
+            runtime_postrun["receiver_radio_off_verified"] = (
+                disarm_receipt.get("result") == "PASS"
+                and disarm_receipt.get("sdk_opmode_readback") == "off"
+                and disarm_receipt.get("firmware", {}).get("radio") == "off"
+            )
+        except Exception as exc:
+            runtime_postrun["receiver_radio_off_verified"] = False
+            runtime_postrun["receiver_disarm_failure"] = _holdout_exception_detail(
+                exc, receipt_ports,
+            )
+        manifest["runtime_postrun"] = runtime_postrun
+        manifest["capture_completed_utc"] = _holdout_timestamp()
+        if failure is None and manifest["completed_rows"] == len(plan["schedule"]):
+            manifest["result"] = "CAPTURE_COMPLETE_RESTORATION_PENDING"
+            manifest["capture_complete"] = True
+        else:
+            manifest["result"] = "FAIL"
+            manifest["capture_complete"] = False
+            if failure is not None:
+                manifest["failure"] = manifest.get("failure") or failure
+        manifest["replay_ready"] = False
+        manifest["restoration_status"] = "PENDING_EXTERNAL_RESTORE_AND_READBACK"
+        manifest["runtime_postrun"]["all_radios_off_verified"] = bool(
+            manifest["runtime_postrun"].get("receiver_radio_off_verified")
+            and manifest["runtime_postrun"].get("source_radio_off_verified")
+            and manifest["runtime_postrun"].get("idle_board_radio_off_verified")
+        )
+        if not manifest["runtime_postrun"]["all_radios_off_verified"] and failure is None:
+            failure = {
+                "type": "RuntimeError",
+                "message": "not all receiver/source/idle radio-off states were positively verified",
+            }
+            manifest["result"] = "FAIL"
+            manifest["capture_complete"] = False
+            manifest["failure"] = {
+                **failure,
+            }
+        _write_json(manifest_path, manifest)
+
+    if manifest["result"] == "FAIL":
+        raise E4HoldoutCaptureError(
+            f"E4 holdout stopped; inspect incomplete receipt {manifest_path}",
+            manifest_path, manifest,
+        ) from None
+    manifest["manifest_file"] = _holdout_relative_path(root, manifest_path)
+    return manifest
+
+
+def _resolve_holdout_ref(root: Path, reference: dict[str, Any], label: str) -> Path:
+    if not isinstance(reference, dict):
+        raise ValueError(f"{label} reference must be an object")
+    relative = reference.get("path")
+    digest = reference.get("sha256")
+    if (not isinstance(relative, str) or not relative or Path(relative).is_absolute()
+            or re.match(r"^[a-zA-Z]:", relative)
+            or any(part in {"", ".", ".."} for part in relative.replace("\\", "/").split("/"))
+            or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest, re.I)):
+        raise ValueError(f"{label} reference has an unsafe path or invalid SHA-256")
+    base = root.resolve()
+    path = (base / Path(relative.replace("/", os.sep))).resolve()
+    try:
+        path.relative_to(base)
+    except ValueError as exc:
+        raise ValueError(f"{label} path escapes synthesis root") from exc
+    if not path.is_file():
+        raise FileNotFoundError(f"{label} is missing: {relative}")
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual.lower() != digest.lower():
+        raise ValueError(f"{label} SHA-256 mismatch: {relative}")
+    return path
+
+
+def _read_holdout_ref_json(root: Path, reference: dict[str, Any], label: str) -> tuple[dict[str, Any], Path]:
+    path = _resolve_holdout_ref(root, reference, label)
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"{label} is not valid JSON") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} JSON root must be an object")
+    return value, path
+
+
+def _datetime_from_receipt(value: Any, label: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError(f"{label} timestamp is missing")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{label} timestamp is invalid") from exc
+    if parsed.tzinfo is None:
+        raise ValueError(f"{label} timestamp must include a timezone")
+    return parsed.astimezone(timezone.utc)
+
+
+def _validate_original_tx_status(value: Any, label: str) -> dict[str, Any]:
+    return _validate_holdout_tx_status(value, label, original=True)
+
+
+def _validate_holdout_tx_status(
+    value: Any, label: str, *, original: bool = False,
+) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} is missing its TX STATUS wrapper")
+    info = value.get("firmware")
+    if (value.get("result") != "PASS" or value.get("claim_class") != "PHYSICAL"
+            or value.get("device_alias") != "Board B"
+            or value.get("action") != "status"
+            or value.get("radio_off_verified") is not True
+            or value.get("shutdown_checks_passed") is not True
+            or value.get("tx_clock_readback_available") is not False
+            or not isinstance(info, dict)
+            or not _holdout_tx_is_off(info, original=original)):
+        version = "0.1.18" if original else "0.1.16"
+        raise ValueError(f"{label} does not prove Board B TX {version} firmware-reported off state")
+    return info
+
+
+def _validate_holdout_state_receipt(
+    root: Path, reference: dict[str, Any], phase: str, plan_hash: str,
+) -> tuple[dict[str, Any], datetime]:
+    receipt, _path = _read_holdout_ref_json(root, reference, f"{phase} state receipt")
+    created = _datetime_from_receipt(receipt.get("created_utc"), f"{phase} receipt")
+    if (receipt.get("schema") != "sdr8266-e4-holdout-device-state-v1"
+            or receipt.get("claim_class") != "PHYSICAL"
+            or receipt.get("result") != "PASS"
+            or receipt.get("phase") != phase
+            or str(receipt.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or not isinstance(receipt.get("boards"), dict)):
+        raise ValueError(f"{phase} receipt does not match the E4 device-state schema")
+    for alias, restore in E4_HOLDOUT_RESTORE_PROFILES.items():
+        board = receipt["boards"].get(alias)
+        if (not isinstance(board, dict) or board.get("device_alias") != alias
+                or board.get("chip") != "ESP8266EX"
+                or board.get("flash_bytes") != 4 * 1024 * 1024
+                or board.get("firmware") != restore["firmware"]
+                or board.get("version") != restore["version"]
+                or board.get("radio") != "off"
+                or str(board.get("app_image_sha256", "")).lower() != restore["image_sha256"]):
+            raise ValueError(f"{phase} receipt does not verify restored original profile for {alias}")
+        if alias == "Board B":
+            _validate_original_tx_status(board.get("tx_status"), f"{phase} Board B")
+    return receipt, created
+
+
+def _validate_holdout_install_receipt(
+    root: Path, reference: dict[str, Any], plan_hash: str, *,
+    alias: str, firmware: str, version: str, target_hash: str, original_hash: str,
+) -> None:
+    receipt, _path = _read_holdout_ref_json(root, reference, f"{alias} install receipt")
+    if (receipt.get("schema") != "sdr8266-e4-holdout-install-v1"
+            or receipt.get("claim_class") != "PHYSICAL"
+            or receipt.get("result") != "PASS"
+            or str(receipt.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or receipt.get("device_alias") != alias
+            or receipt.get("chip") != "ESP8266EX"
+            or receipt.get("firmware") != firmware
+            or receipt.get("version") != version
+            or receipt.get("write_result") != "PASS"
+            or receipt.get("readback_verified") is not True
+            or str(receipt.get("target_image_sha256", "")).lower() != target_hash
+            or str(receipt.get("readback_image_sha256", "")).lower() != target_hash
+            or str(receipt.get("original_app_image_sha256", "")).lower() != original_hash):
+        raise ValueError(f"{alias} install receipt does not prove the pinned image write/readback")
+
+
+def _e4_session_preflight_snapshot(session: dict[str, Any]) -> dict[str, Any]:
+    """Fields that must remain identical from capture preflight through finalization."""
+    fields = (
+        "receiver_board", "source_board", "idle_board", "identities_verified",
+        "preflight_all_radios_off", "geometry", "firmware", "preflight_receipt",
+        "receiver_install_receipt", "source_install_receipt",
+    )
+    return {field: session.get(field) for field in fields}
+
+
+def _validate_holdout_preflight_session(
+    session: dict[str, Any], synthesis_root: Path, plan_hash: str,
+) -> tuple[dict[str, Any], datetime]:
+    """Require image-readback and all-off evidence before opening any serial port."""
+    if (session.get("receiver_board") != "Board A"
+            or session.get("source_board") != "Board B"
+            or session.get("idle_board") != "Board C"
+            or session.get("identities_verified") is not True
+            or session.get("preflight_all_radios_off") is not True):
+        raise ValueError("capture requires verified Board A/B/C identities and all-off preflight")
+    geometry = session.get("geometry") or {}
+    if (geometry.get("antenna_center_spacing_cm") != 31
+            or geometry.get("pcb_edge_gap_cm") != 29
+            or (geometry.get("station_aliases") or {}).get("left") != "Board A"
+            or (geometry.get("station_aliases") or {}).get("middle") != "Board B"
+            or (geometry.get("station_aliases") or {}).get("right") != "Board C"
+            or geometry.get("receiver_position") != "left of middle source by one antenna-centre interval"
+            or geometry.get("antenna_traces_same_direction") is not True
+            or geometry.get("boards_face") != "down"
+            or geometry.get("surface") != "artexed gypsum board ceiling"
+            or geometry.get("steel_rail_below_cm_approximately") != 20
+            or geometry.get("nearby_power_cable") != E4_HOLDOUT_NEARBY_POWER_CABLE
+            or not isinstance(geometry.get("cable_route"), str)
+            or not geometry["cable_route"].strip()):
+        raise ValueError("capture session geometry is incomplete or differs from the fixed antenna/cable setup")
+    firmware = session.get("firmware") or {}
+    if (firmware.get("receiver") != "sdr8266-rx-iqest 0.1.10"
+            or firmware.get("source") != "sdr8266-tx-fixed-2412 0.1.16"
+            or firmware.get("idle_board_radio_off") is not True):
+        raise ValueError("capture preflight must bind the fixed RX/TX images and idle-board off state")
+    for field, expected in E4_HOLDOUT_SESSION_IMAGE_FIELDS.items():
+        if str(firmware.get(field, "")).lower() != expected:
+            raise ValueError(f"capture preflight image hash differs for {field}")
+    preflight, preflight_time = _validate_holdout_state_receipt(
+        synthesis_root, session.get("preflight_receipt"), "preflight", plan_hash,
+    )
+    _validate_holdout_install_receipt(
+        synthesis_root, session.get("receiver_install_receipt"), plan_hash,
+        alias="Board A", firmware="sdr8266-rx-iqest", version="0.1.10",
+        target_hash=E4_HOLDOUT_TARGET_IMAGES["receiver"],
+        original_hash=E4_HOLDOUT_RESTORE_PROFILES["Board A"]["image_sha256"],
+    )
+    _validate_holdout_install_receipt(
+        synthesis_root, session.get("source_install_receipt"), plan_hash,
+        alias="Board B", firmware="sdr8266-tx-fixed-2412", version="0.1.16",
+        target_hash=E4_HOLDOUT_TARGET_IMAGES["source"],
+        original_hash=E4_HOLDOUT_RESTORE_PROFILES["Board B"]["image_sha256"],
+    )
+    return _e4_session_preflight_snapshot(session), preflight_time
+
+
+def _validate_holdout_completed_session(
+    session: dict[str, Any], synthesis_root: Path, plan_hash: str,
+) -> tuple[datetime, datetime]:
+    _snapshot, preflight_time = _validate_holdout_preflight_session(
+        session, synthesis_root, plan_hash,
+    )
+    if (session.get("postrun_all_radios_off") is not True
+            or session.get("original_images_restored_and_read_back") is not True):
+        raise ValueError("completed session must attest restoration and all radios off")
+    preflight, _ = _read_holdout_ref_json(
+        synthesis_root, session.get("preflight_receipt"), "preflight receipt",
+    )
+    postrun, postrun_time = _validate_holdout_state_receipt(
+        synthesis_root, session.get("postrun_receipt"), "postrun", plan_hash,
+    )
+    if postrun_time <= preflight_time:
+        raise ValueError("postrun receipt must be later than preflight receipt")
+    for alias in E4_HOLDOUT_RESTORE_PROFILES:
+        before = preflight["boards"][alias]
+        after = postrun["boards"][alias]
+        if (before.get("app_image_sha256") != after.get("app_image_sha256")
+                or before.get("firmware") != after.get("firmware")
+                or before.get("version") != after.get("version")):
+            raise ValueError(f"original application image/profile changed for {alias}")
+    return preflight_time, postrun_time
+
+
+def _validate_holdout_row_source_state(
+    row_state: dict[str, Any], planned: dict[str, Any],
+    active_control: dict[str, Any] | None,
+) -> None:
+    active = planned["role"] == "active"
+    expected_phase = "post_active" if active else "off_capture"
+    if (row_state.get("schema") != "sdr8266-e4-holdout-row-source-state-v1"
+            or row_state.get("claim_class") != "PHYSICAL"
+            or row_state.get("result") != "PASS"
+            or row_state.get("device_alias") != "Board B"
+            or row_state.get("capture_id") != planned["capture_id"]
+            or row_state.get("sequence") != planned["sequence"]
+            or row_state.get("role") != planned["role"]
+            or row_state.get("phase") != expected_phase
+            or not isinstance(row_state.get("command_trace"), list)):
+        raise ValueError(f"source-state receipt does not bind {planned['capture_id']}")
+    _validate_holdout_tx_status(row_state["pre_info"], planned["capture_id"] + " pre-capture TX INFO")
+    _validate_holdout_tx_status(row_state["post_info"], planned["capture_id"] + " post-capture TX INFO")
+    starts = [
+        command for command in row_state["command_trace"]
+        if re.match(r"^TX\s+START\b", str(command), re.I)
+    ]
+    if active:
+        if (len(starts) != 1 or row_state.get("tx_start_count") != 1
+                or row_state.get("start_command_sent") is not True
+                or row_state.get("start_verified") is not True
+                or row_state.get("frame_complete_verified") is not True
+                or row_state.get("stop_verified") is not True
+                or row_state.get("estop_command_sent") is True
+                or row_state.get("frame_profile_id") != planned["profile"]
+                or str(row_state.get("frame_hex", "")).lower() != planned["expected_frame_hex"]
+                or not isinstance(active_control, dict)
+                or active_control.get("start_command_sent") is not True
+                or active_control.get("frame_complete_verified") is not True
+                or active_control.get("stop_verified") is not True):
+            raise ValueError(f"active row lacks one complete frame and natural safe-stop receipt: {planned['capture_id']}")
+    elif (starts or row_state.get("tx_start_count") != 0
+          or row_state.get("start_command_sent") is not False
+          or row_state.get("frame_complete_verified") is not False
+          or row_state.get("stop_verified") is not True
+          or row_state.get("frame_profile_id") is not None
+          or row_state.get("frame_hex") is not None):
+        raise ValueError(f"off row contains a TX start or lacks positive off-state checks: {planned['capture_id']}")
+
+
+def _validate_holdout_natural_stop_wait(control: dict[str, Any], label: str) -> None:
+    wait_timeout = control.get("host_natural_stop_wait_timeout_s")
+    maximum_wait = (
+        _E4_TX_HARD_GATE_DEADLINE_S
+        + _E4_TX_STOP_UART_MARGIN_S
+        + _E4_TX_STOP_MIN_READ_WINDOW_S
+    )
+    if (not isinstance(wait_timeout, (int, float)) or isinstance(wait_timeout, bool)
+            or not math.isfinite(float(wait_timeout))
+            or wait_timeout <= 0
+            or wait_timeout > maximum_wait + 1e-9):
+        raise ValueError(f"{label} natural-stop host wait exceeds the frozen bounded deadline")
+
+
+def _validate_holdout_idle_board_status(value: Any, label: str) -> dict[str, Any]:
+    if (not isinstance(value, dict)
+            or value.get("result") != "PASS"
+            or value.get("claim_class") != "PHYSICAL"
+            or value.get("device_alias") != "Board C"
+            or value.get("action") != "status"
+            or value.get("radio_off_verified") is not True
+            or not isinstance(value.get("firmware"), dict)
+            or not _holdout_rawburst_off(value["firmware"])):
+        raise ValueError(f"{label} does not positively verify Board C rawburst 0.1.5 radio-off state")
+    return value["firmware"]
+
+
+def _validate_holdout_capture_runtime_off_states(capture_manifest: dict[str, Any]) -> None:
+    preflight = capture_manifest.get("runtime_preflight")
+    postrun = capture_manifest.get("runtime_postrun")
+    if not isinstance(preflight, dict) or preflight.get("all_radios_off_verified") is not True:
+        raise ValueError("capture runtime preflight does not verify all boards radio-off")
+    receiver_info = preflight.get("receiver")
+    if not isinstance(receiver_info, dict) or not _holdout_rx_profile_ok(receiver_info):
+        raise ValueError("capture runtime preflight does not identify Board A RX radio-off")
+    _validate_holdout_tx_status(preflight.get("source_status"), "capture runtime preflight")
+    _validate_holdout_idle_board_status(preflight.get("idle_board"), "capture runtime preflight")
+
+    if (not isinstance(postrun, dict)
+            or postrun.get("all_radios_off_verified") is not True
+            or postrun.get("receiver_radio_off_verified") is not True
+            or postrun.get("source_radio_off_verified") is not True
+            or postrun.get("idle_board_radio_off_verified") is not True):
+        raise ValueError("capture runtime postrun does not verify all boards radio-off")
+    _validate_holdout_tx_status(postrun.get("source_status"), "capture runtime postrun")
+    _validate_holdout_tx_status(postrun.get("source_status_receipt"), "capture runtime postrun status receipt")
+    _validate_holdout_idle_board_status(
+        postrun.get("idle_board_status"), "capture runtime postrun",
+    )
+    disarm = postrun.get("receiver_disarm")
+    if (not isinstance(disarm, dict)
+            or disarm.get("result") != "PASS"
+            or disarm.get("sdk_opmode_readback") != "off"
+            or not isinstance(disarm.get("firmware"), dict)
+            or disarm["firmware"].get("radio") != "off"):
+        raise ValueError("capture runtime postrun does not verify Board A receiver disarm/off state")
+
+    records = capture_manifest.get("records")
+    if not isinstance(records, list):
+        raise ValueError("capture runtime manifest lacks its per-row Board C state records")
+    for record in records:
+        if not isinstance(record, dict):
+            raise ValueError("capture runtime row is not an object")
+        capture_id = str(record.get("capture_id", "unknown capture"))
+        _validate_holdout_idle_board_status(
+            record.get("idle_board_pre_info"), f"{capture_id} Board C pre-capture status",
+        )
+        _validate_holdout_idle_board_status(
+            record.get("idle_board_post_info"), f"{capture_id} Board C post-capture status",
+        )
+
+
+def _validate_holdout_capture_manifest(
+    capture_manifest: dict[str, Any],
+    plan: dict[str, Any],
+    plan_hash: str,
+    synthesis_root: Path,
+    templates_path: Path,
+) -> tuple[datetime, datetime]:
+    if (capture_manifest.get("schema") != "sdr8266-e4-prospective-holdout-capture-incomplete-v1"
+            or capture_manifest.get("claim_class") != "PHYSICAL"
+            or capture_manifest.get("result") != "CAPTURE_COMPLETE_RESTORATION_PENDING"
+            or capture_manifest.get("replay_ready") is not False
+            or capture_manifest.get("capture_complete") is not True
+            or capture_manifest.get("completed_rows") != 36
+            or capture_manifest.get("planned_rows") != 36
+            or str(capture_manifest.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or capture_manifest.get("schedule_sha256") != E4_HOLDOUT_SCHEDULE_SHA256
+            or not isinstance(capture_manifest.get("records"), list)
+            or len(capture_manifest["records"]) != 36):
+        raise ValueError("capture manifest is incomplete, failed, or bound to a different frozen plan")
+    _validate_holdout_capture_runtime_off_states(capture_manifest)
+    scaffold, _scaffold_path = _read_holdout_ref_json(
+        synthesis_root, capture_manifest.get("session_scaffold"), "incomplete session scaffold",
+    )
+    scaffold_session = scaffold.get("session") or {}
+    scaffold_geometry = scaffold_session.get("geometry") or {}
+    if (scaffold.get("schema") != "sdr8266-e4-holdout-session-scaffold-v1"
+            or scaffold.get("claim_class") != "INCOMPLETE_SESSION_TEMPLATE"
+            or scaffold.get("replay_ready") is not False
+            or str(scaffold.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or scaffold_session.get("receiver_board") != "Board A"
+            or scaffold_session.get("source_board") != "Board B"
+            or scaffold_session.get("idle_board") != "Board C"
+            or any(scaffold_session.get(field) is not None for field in (
+                "identities_verified", "preflight_all_radios_off", "postrun_all_radios_off",
+                "original_images_restored_and_read_back", "preflight_receipt", "postrun_receipt",
+                "receiver_install_receipt", "source_install_receipt",
+            ))
+            or scaffold_geometry.get("antenna_center_spacing_cm") != 31
+            or scaffold_geometry.get("pcb_edge_gap_cm") != 29
+            or scaffold_geometry.get("nearby_power_cable") != E4_HOLDOUT_NEARBY_POWER_CABLE
+            or scaffold_geometry.get("cable_route") is not None):
+        raise ValueError("capture manifest session scaffold is incomplete or differs from the fixed physical setup")
+    templates_bytes = templates_path.read_bytes()
+    if _canonical_text_sha256(templates_bytes) != plan.get("reference_template_sha256"):
+        raise ValueError("template artifact SHA-256 differs from the pinned prospective plan")
+    templates = json.loads(templates_bytes.decode("utf-8"))
+    exclusions = templates.get("old_capture_exclusion_ledger")
+    if not isinstance(exclusions, list) or len(exclusions) != 18:
+        raise ValueError("frozen templates lack the complete old-capture exclusion ledger")
+    old_hashes = {
+        str(row.get(field, "")).lower()
+        for row in exclusions for field in ("raw_sha256", "metadata_sha256", "sidecar_sha256")
+    }
+    old_paths = {
+        str(row.get(field, "")).replace("\\", "/")
+        for row in exclusions for field in ("raw_path", "metadata_path", "sidecar_path")
+    }
+
+    previous_completed: datetime | None = None
+    first_started: datetime | None = None
+    unique_paths: set[str] = set()
+    unique_hashes: dict[str, set[str]] = {
+        "raw": set(), "sidecar": set(), "metadata": set(),
+        "source_state": set(), "binding": set(),
+    }
+    for index, planned in enumerate(plan["schedule"]):
+        record = capture_manifest["records"][index]
+        for key in ("capture_id", "sequence", "block", "pair_index_in_block", "pair_id",
+                    "profile", "role", "active_first"):
+            if record.get(key) != planned.get(key):
+                raise ValueError(f"capture manifest row differs from frozen schedule at sequence {planned['sequence']}")
+        refs: dict[str, tuple[dict[str, Any], Path]] = {}
+        for field in ("raw", "sidecar", "metadata", "source_state", "binding"):
+            ref = record.get(field)
+            path = _resolve_holdout_ref(synthesis_root, ref, f"{planned['capture_id']} {field}")
+            refs[field] = (ref, path)
+            relative = str(ref["path"]).replace("\\", "/")
+            if relative in unique_paths:
+                raise ValueError(f"duplicate evidence path in capture manifest: {relative}")
+            unique_paths.add(relative)
+            digest = str(ref["sha256"]).lower()
+            if digest in unique_hashes[field]:
+                raise ValueError(f"duplicate {field} hash in capture manifest")
+            unique_hashes[field].add(digest)
+        raw_ref, raw_path = refs["raw"]
+        sidecar_ref, sidecar_path = refs["sidecar"]
+        metadata_ref, metadata_path = refs["metadata"]
+        state_ref, state_path = refs["source_state"]
+        binding_ref, binding_path = refs["binding"]
+        raw_hash = str(raw_ref["sha256"]).lower()
+        metadata_hash = str(metadata_ref["sha256"]).lower()
+        sidecar_hash = str(sidecar_ref["sha256"]).lower()
+        if (raw_hash in old_hashes or metadata_hash in old_hashes or sidecar_hash in old_hashes
+                or str(raw_ref["path"]).replace("\\", "/") in old_paths
+                or str(metadata_ref["path"]).replace("\\", "/") in old_paths
+                or str(sidecar_ref["path"]).replace("\\", "/") in old_paths):
+            raise ValueError(f"capture overlaps the retrospective corpus at {planned['capture_id']}")
+        if raw_path.stat().st_size != 4096:
+            raise ValueError(f"E4 raw capture is not 1024 little-endian u32 words: {planned['capture_id']}")
+        try:
+            capture = json.loads(sidecar_path.read_text(encoding="utf-8"))
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            source_state = json.loads(state_path.read_text(encoding="utf-8"))
+            binding = json.loads(binding_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"invalid JSON evidence for {planned['capture_id']}") from exc
+        e4 = capture.get("e4_series") or {}
+        if (capture.get("result") != "PASS"
+                or capture.get("claim_class") != "PHYSICAL"
+                or capture.get("device_alias") != "Board A"
+                or capture.get("firmware", {}).get("chip") != "ESP8266EX"
+                or capture.get("firmware", {}).get("firmware") != "sdr8266-rx-iqest"
+                or capture.get("firmware", {}).get("version") != "0.1.10"
+                or capture.get("firmware", {}).get("radio") != "off"
+                or capture.get("firmware", {}).get("rx_gain_capture_profile") != RX_GAIN_PROFILE_FIXED
+                or capture.get("firmware", {}).get("rx_gain_capture_rf") != 0
+                or capture.get("firmware", {}).get("rx_gain_capture_vga") != 0
+                or capture.get("firmware", {}).get("rx_pll_offset_units") != 0
+                or capture.get("receiver_prepared_before_capture") is not True
+                or (capture.get("receiver_preparation") or {}).get("readback_verified") is not True
+                or (capture.get("receiver_preparation") or {}).get("gain_profile") != RX_GAIN_PROFILE_FIXED
+                or (capture.get("receiver_preparation") or {}).get("rf_gain_code") != 0
+                or (capture.get("receiver_preparation") or {}).get("vga_gain_code") != 0
+                or capture.get("receiver_prepare_pll_offset_units") != 0
+                or capture.get("transmitter_state_verified_off") is not True
+                or capture.get("channel") != 1
+                or capture.get("requested_samples") != 4096
+                or capture.get("received_samples") != 4096
+                or capture.get("sample_decimation") != 16
+                or capture.get("window_k") != 11
+                or e4.get("sample_count") != 1024
+                or e4.get("sample_stride") != 4
+                or e4.get("raw_file") != raw_path.name
+                or str(e4.get("raw_sha256", "")).lower() != raw_hash
+                or not math.isfinite(float(e4.get("sample_rate_hz_derived", 0)))
+                or float(e4.get("sample_rate_hz_derived", 0)) <= 0
+                or Path(str(e4.get("metadata_file", ""))).name != e4.get("metadata_file")
+                or str(e4.get("metadata_sha256", "")).lower() != metadata_hash):
+            raise ValueError(f"RX sidecar differs from the frozen E4 settings for {planned['capture_id']}")
+        expected_metadata_path = raw_path.parent / str(e4["metadata_file"])
+        if expected_metadata_path.resolve() != metadata_path.resolve():
+            raise ValueError(f"E4 metadata path does not accompany its raw capture: {planned['capture_id']}")
+        if (metadata.get("format") != "SDR8266-E4U32-v1"
+                or metadata.get("endianness") != "little"
+                or metadata.get("register") != "0x600005E4"
+                or metadata.get("raw_file") != raw_path.name
+                or str(metadata.get("raw_sha256", "")).lower() != raw_hash
+                or metadata.get("sample_count") != 1024
+                or metadata.get("iq_sample_stride") != 4
+                or metadata.get("sample_decimation") != 16
+                or metadata.get("estimator_window_k") != 11
+                or not math.isfinite(float(metadata.get("e4_sample_rate_hz_derived", 0)))
+                or abs(float(metadata.get("e4_sample_rate_hz_derived", 0))
+                       - float(e4["sample_rate_hz_derived"])) > 1e-9):
+            raise ValueError(f"E4 metadata content differs from capture sidecar for {planned['capture_id']}")
+
+        active_control = capture.get("transmission_control")
+        if planned["role"] == "active":
+            config = (active_control or {}).get("configuration") or {}
+            final_info = (active_control or {}).get("final_info") or {}
+            pre_info = (active_control or {}).get("firmware") or {}
+            if (not isinstance(active_control, dict)
+                    or active_control.get("device_alias") != "Board B"
+                    or config.get("frame_profile_id") != planned["profile"]
+                    or config.get("frame_hex") != planned["expected_frame_hex"]
+                    or config.get("center_frequency_hz") != 2_412_000_000
+                    or config.get("apwr_code") != 32
+                    or config.get("frame_modulation") != "ASK"
+                    or config.get("ask_mark") != 32 or config.get("ask_space") != 63
+                    or config.get("tone_code") != 0
+                    or config.get("space_is_attenuated_carrier") is not True
+                    or config.get("symbol_rate_bps") != SYMBOL_RATE_BPS
+                    or config.get("frame_duration_s") != 1.2
+                    or config.get("hard_gate_deadline_ms") != 1400
+                    or active_control.get("start_command_sent") is not True
+                    or active_control.get("start_verified") is not True
+                    or active_control.get("frame_complete_verified") is not True
+                    or active_control.get("stop_verified") is not True
+                    or active_control.get("estop_command_sent") is True
+                    or not _holdout_tx_is_off(pre_info)
+                    or not _holdout_tx_is_off(final_info)):
+                raise ValueError(f"active TX control does not prove one bounded profile frame: {planned['capture_id']}")
+            _validate_holdout_natural_stop_wait(
+                active_control, f"{planned['capture_id']} active TX control",
+            )
+        elif active_control is not None:
+            raise ValueError(f"source-off row must not contain a TX control block: {planned['capture_id']}")
+
+        _validate_holdout_row_source_state(source_state, planned, active_control)
+        record_started = _datetime_from_receipt(binding.get("started_utc"), "capture binding")
+        record_completed = _datetime_from_receipt(binding.get("completed_utc"), "capture binding")
+        if record_completed < record_started or (previous_completed and record_started <= previous_completed):
+            raise ValueError(f"capture binding timestamps are out of order at {planned['capture_id']}")
+        if first_started is None:
+            first_started = record_started
+        previous_completed = record_completed
+        if (binding.get("schema") != "sdr8266-e4-prospective-capture-binding-v1"
+                or binding.get("claim_class") != "PHYSICAL"
+                or str(binding.get("plan_sha256", "")).lower() != plan_hash.lower()
+                or binding.get("receiver_alias") != "Board A"
+                or binding.get("source_alias") != "Board B"):
+            raise ValueError(f"capture binding does not identify the frozen plan/boards: {planned['capture_id']}")
+        for key in ("capture_id", "sequence", "block", "pair_index_in_block", "pair_id",
+                    "profile", "role", "active_first"):
+            if binding.get(key) != planned.get(key):
+                raise ValueError(f"capture binding differs from frozen schedule at {planned['capture_id']}")
+        for field, ref in (("raw", raw_ref), ("sidecar", sidecar_ref), ("metadata", metadata_ref),
+                           ("source_state", state_ref)):
+            if binding.get(field) != ref:
+                raise ValueError(f"capture binding does not pin {field} for {planned['capture_id']}")
+    if previous_completed is None:
+        raise ValueError("capture manifest contains no completed rows")
+    capture_completed = _datetime_from_receipt(
+        capture_manifest.get("capture_completed_utc"), "capture manifest",
+    )
+    if (first_started is None or capture_completed < previous_completed
+            or _datetime_from_receipt(capture_manifest.get("created_utc"), "capture manifest") > first_started):
+        raise ValueError("capture manifest timestamps do not contain the planned row sequence")
+    return first_started, capture_completed
+
+
+def build_e4_holdout_final_manifest(
+    capture_manifest_path: str | Path,
+    session_path: str | Path,
+    plan_path: str | Path,
+    templates_path: str | Path,
+    synthesis_root: str | Path,
+) -> dict[str, Any]:
+    """Validate completed external restoration evidence and build a replay-ready manifest."""
+    plan, plan_hash = load_e4_holdout_plan(plan_path)
+    root = Path(synthesis_root).resolve()
+    capture_path = Path(capture_manifest_path).resolve()
+    if not capture_path.is_file():
+        raise FileNotFoundError("incomplete capture manifest is missing")
+    capture_bytes = capture_path.read_bytes()
+    try:
+        capture_manifest = json.loads(capture_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("incomplete capture manifest is invalid JSON") from exc
+    if not isinstance(capture_manifest, dict):
+        raise ValueError("incomplete capture manifest root must be an object")
+    session_source_path = Path(session_path)
+    try:
+        session_document = json.loads(session_source_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("completed session receipt set is invalid JSON") from exc
+    if (not isinstance(session_document, dict)
+            or session_document.get("schema") != "sdr8266-e4-holdout-session-v1"
+            or session_document.get("claim_class") != "PHYSICAL"
+            or session_document.get("result") != "PASS"
+            or str(session_document.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or not isinstance(session_document.get("session"), dict)):
+        raise ValueError("completed session must be a PASS plan-bound E4 session receipt")
+    session = session_document["session"]
+    proof = capture_manifest.get("preflight_proof") or {}
+    snapshot = _e4_session_preflight_snapshot(session)
+    if (proof.get("schema") != "sdr8266-e4-holdout-capture-preflight-proof-v1"
+            or proof.get("claim_class") != "PHYSICAL"
+            or proof.get("result") != "PASS"
+            or str(proof.get("plan_sha256", "")).lower() != plan_hash.lower()
+            or proof.get("session_snapshot") != snapshot
+            or proof.get("session_snapshot_sha256") != _compact_json_sha256(snapshot)):
+        raise ValueError("completed session preflight/image proof differs from the proof pinned before capture")
+    capture_started, capture_completed = _validate_holdout_capture_manifest(
+        capture_manifest, plan, plan_hash, root, Path(templates_path),
+    )
+    preflight_time, postrun_time = _validate_holdout_completed_session(
+        session, root, plan_hash,
+    )
+    if (preflight_time > capture_started or postrun_time < capture_completed):
+        raise ValueError("preflight/postrun receipts do not bracket the full capture session")
+    return {
+        "schema": "sdr8266-e4-prospective-holdout-captures-v1",
+        "claim_class": "PHYSICAL",
+        "result": "PASS",
+        "physical_operations": "36 finite captures; no image installation or restoration performed by this controller",
+        "created_utc": _holdout_timestamp(),
+        "plan_sha256": plan_hash,
+        "schedule_sha256": E4_HOLDOUT_SCHEDULE_SHA256,
+        "capture_source": {
+            "path": _holdout_relative_path(root, capture_path),
+            "sha256": hashlib.sha256(capture_bytes).hexdigest(),
+        },
+        "session": session,
+        "records": capture_manifest["records"],
+    }
 
 
 def _capture_metrics(prefix: Path) -> dict[str, float]:
@@ -973,70 +2761,14 @@ def capture_custom_ask_frame(
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
-        tx_identity = (initial_info.get("firmware"), initial_info.get("version"))
-        capabilities = set(str(initial_info.get("capabilities", "")).split(","))
-        if tx_identity in {
-            ("sdr8266-tx-fixed-2412", "0.1.11"),
-            ("sdr8266-tx-fixed-2412", "0.1.12"),
-        }:
-            frame_modulation = "OOK"
-            frame_tx_mode = "fixed-ook-frame"
-            start_command = _ASK_START_COMMAND
-            start_prefix = _ASK_START_PREFIX
-        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.14"):
-            if "fixed-ook-frame" not in capabilities:
-                raise RuntimeError("TX fixed-waveform firmware 0.1.14 does not advertise fixed-ook-frame")
-            frame_modulation = "OOK"
-            frame_tx_mode = "fixed-ook-frame"
-            start_command = _ASK_START_COMMAND
-            start_prefix = _ASK_START_PREFIX
-        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.15"):
-            if frame_profile_id != 0:
-                raise RuntimeError("ASK frame profiles 1 and 2 require TX firmware 0.1.16+")
-            if "fixed-ask-frame" not in capabilities:
-                raise RuntimeError("TX fixed-waveform firmware 0.1.15 does not advertise fixed-ask-frame")
-            frame_modulation = "ASK"
-            frame_tx_mode = "fixed-ask-frame"
-            start_command = _ASK_LEVEL_START_COMMAND
-            start_prefix = _ASK_LEVEL_START_PREFIX
-            completion_profile_id = None
-        elif tx_identity in {
-            ("sdr8266-tx-fixed-2412", "0.1.16"),
-            ("sdr8266-tx-fixed-2412", "0.1.17"),
-            ("sdr8266-tx-fixed-2412", "0.1.18"),
-            ("sdr8266-tx-fixed-2412", "0.1.19"),
-        }:
-            required_capabilities = {"fixed-ask-frame", "fixed-ask-frame-profiles-0-1-2"}
-            if not required_capabilities.issubset(capabilities):
-                raise RuntimeError("TX fixed-waveform firmware 0.1.16+ does not advertise all fixed ASK profiles")
-            frame_modulation = "ASK"
-            frame_tx_mode = "fixed-ask-frame"
-            start_command = (
-                _ASK_LEVEL_START_COMMAND if frame_profile_id == 0 else
-                f"TX START ASK_LEVEL_FRAME PROFILE {frame_profile_id}\n".encode("ascii")
-            )
-            start_prefix = (
-                f"TX_STARTING mode=fixed-ask-frame frame_profile_id={frame_profile_id} "
-                f"frame_hex={expected_frame.hex()} bits=40 symbol_ms=30 "
-                "ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
-                "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
-                "analog_scale_return_code="
-            )
-            completion_profile_id = frame_profile_id
-        else:
-            raise RuntimeError(
-                "fixed frame experiment requires supported TX 0.1.11/0.1.12 OOK, "
-                "TX 0.1.14 fixed-ook-frame, TX 0.1.15 profile-0 ASK, or TX 0.1.16+ fixed ASK profiles"
-            )
-        if tx_identity not in {
-            ("sdr8266-tx-fixed-2412", "0.1.16"),
-            ("sdr8266-tx-fixed-2412", "0.1.17"),
-            ("sdr8266-tx-fixed-2412", "0.1.18"),
-            ("sdr8266-tx-fixed-2412", "0.1.19"),
-        }:
-            completion_profile_id = None
-        if frame_profile_id != 0 and frame_modulation != "ASK":
-            raise RuntimeError("nonzero ASK profiles are unavailable in legacy OOK firmware")
+        tx_profile = _select_ask_frame_tx_profile(
+            initial_info, frame_profile_id, expected_frame,
+        )
+        frame_modulation = tx_profile["frame_modulation"]
+        frame_tx_mode = tx_profile["frame_tx_mode"]
+        start_command = tx_profile["start_command"]
+        start_prefix = tx_profile["start_prefix"]
+        completion_profile_id = tx_profile["completion_profile_id"]
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")

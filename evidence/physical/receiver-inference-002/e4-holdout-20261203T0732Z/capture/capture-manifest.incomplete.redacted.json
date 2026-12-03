@@ -1,0 +1,3801 @@
+{
+  "capture_complete": true,
+  "capture_completed_utc": "2026-12-03T07:45:11.652858+00:00",
+  "claim_class": "PHYSICAL",
+  "completed_rows": 36,
+  "created_utc": "2026-12-03T07:39:08.000225+00:00",
+  "failure": null,
+  "physical_operations": "CAPTURE_ONLY; no image installation or restoration performed",
+  "plan_path": "research/receiver-inference-002/e4-prospective-holdout-plan.json",
+  "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+  "planned_rows": 36,
+  "preflight_proof": {
+    "claim_class": "PHYSICAL",
+    "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+    "result": "PASS",
+    "schema": "sdr8266-e4-holdout-capture-preflight-proof-v1",
+    "session_snapshot": {
+      "firmware": {
+        "idle_board_radio_off": true,
+        "idle_image_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf",
+        "idle_original_image_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf",
+        "receiver": "sdr8266-rx-iqest 0.1.10",
+        "receiver_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359",
+        "receiver_original_image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
+        "source": "sdr8266-tx-fixed-2412 0.1.16",
+        "source_image_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34",
+        "source_original_image_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c"
+      },
+      "geometry": {
+        "antenna_center_spacing_cm": 31,
+        "antenna_traces_same_direction": true,
+        "boards_face": "down",
+        "cable_route": "as photographed; close and parallel to the antenna line, supplying about 2 A; clearance and parallel length not measured",
+        "nearby_power_cable": "operator reports close and parallel to the antenna line, supplying a couple of amps; clearance and parallel length not measured",
+        "pcb_edge_gap_cm": 29,
+        "receiver_position": "left of middle source by one antenna-centre interval",
+        "station_aliases": {
+          "left": "Board A",
+          "middle": "Board B",
+          "right": "Board C"
+        },
+        "steel_rail_below_cm_approximately": 20,
+        "surface": "artexed gypsum board ceiling"
+      },
+      "identities_verified": true,
+      "idle_board": "Board C",
+      "preflight_all_radios_off": true,
+      "preflight_receipt": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/prepare/preflight-device-state.json",
+        "sha256": "d967bda10468e977cb564c65115dc81c9be5386d1e1ee01956fa155727105596"
+      },
+      "receiver_board": "Board A",
+      "receiver_install_receipt": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/prepare/board-a-install.json",
+        "sha256": "2e6913d7300494c6fc14590fae6e8b2cec7958cfcd94aadd87d349438176ea3e"
+      },
+      "source_board": "Board B",
+      "source_install_receipt": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/prepare/board-b-install.json",
+        "sha256": "36618a2142ce2cc4bca8353501a32b6c6fa647a89dcb9392984fa7378c2530de"
+      }
+    },
+    "session_snapshot_sha256": "69b55c0fa181df66518882787406de14c615590287eb1ef7f7a0c2650c81fcaa"
+  },
+  "records": [
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-on.capture-binding.json",
+        "sha256": "f1c65c41d2f25323521c33186eb7f43a8dd68d365d994fc2a6c45a749987a1f8"
+      },
+      "block": 1,
+      "capture_id": "e4h-b01-p2-on",
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:20.638009+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:10.733515+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-on.e4u32.json",
+        "sha256": "6eb77f36ff7a3297dea3d660ff2b20fa3bcae1d337a77fde2bc36a0311e0e015"
+      },
+      "pair_id": "b01-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-on.e4u32",
+        "sha256": "39cc6618f8789434783087110557d6c128d830bf5311fe5655f3c87367321102"
+      },
+      "role": "active",
+      "sequence": 1,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-on.capture.json",
+        "sha256": "58d10df7928182e25201c8c8a62061e4b71372720a91caa1eef846f6a6c1ae76"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-on.source-state.json",
+        "sha256": "61f06e6f8f794e79dda56be68229cdba2c0e346fbdf1e7d3d4334aa5df88d994"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-off.capture-binding.json",
+        "sha256": "079027d8229785d8ab11fd17e7180f56593595ffaf250407896838971a8574e3"
+      },
+      "block": 1,
+      "capture_id": "e4h-b01-p2-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:30.477008+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:20.677601+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-off.e4u32.json",
+        "sha256": "69b869d76790c73500f97f2bccfe9d306bac562fd0dac854ddc194ede8384427"
+      },
+      "pair_id": "b01-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-off.e4u32",
+        "sha256": "1bf85808993b66b9d629737250dc109b0f03fb57d7ba35c8d717cd49b67fd9e7"
+      },
+      "role": "off",
+      "sequence": 2,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-off.capture.json",
+        "sha256": "e2321fe015281846dcd5ecb5d8b824e98a3cb0241728f4b28b6322ca1090ae7f"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p2-off.source-state.json",
+        "sha256": "b9bd4deacb8a6027bf099a42f8819eec5b03c56bbb549b4fce9599a8a15363b1"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-off.capture-binding.json",
+        "sha256": "80edfbc611a222bd06eb0a1ea51a18aefca5a62bc59e86266361eba03f89fdfe"
+      },
+      "block": 1,
+      "capture_id": "e4h-b01-p0-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:40.330920+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:30.519885+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-off.e4u32.json",
+        "sha256": "cc577450de69577d5d06b1ec01ef4ac5a6d36fbf2b1204a01fcbd0be482725bb"
+      },
+      "pair_id": "b01-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-off.e4u32",
+        "sha256": "548ede8ab85eff5860a4b0f2df11a7960c162dd954747f0daa75c6ae08b27079"
+      },
+      "role": "off",
+      "sequence": 3,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-off.capture.json",
+        "sha256": "db8013db7ce61cc8249e9bb12980e44ca87590ea5e1774675692e980c43d026e"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-off.source-state.json",
+        "sha256": "eea9121c0c52870f758d9e491bb845fb0623bccbb3e3693ec1b47ad65251cdb1"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-on.capture-binding.json",
+        "sha256": "bdbc26c288a729f066895f200e18df33cb62bc83b4319fd5f7226f13831c645a"
+      },
+      "block": 1,
+      "capture_id": "e4h-b01-p0-on",
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:50.243476+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:40.366838+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-on.e4u32.json",
+        "sha256": "5a15043a5636bc84fc69aa6f01f27b36d6d047bf6d4939f851f248a56c2a3335"
+      },
+      "pair_id": "b01-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-on.e4u32",
+        "sha256": "b719b1443af0ea877623885dc2d978c35e15a31176114fbab5697feb4607df83"
+      },
+      "role": "active",
+      "sequence": 4,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-on.capture.json",
+        "sha256": "15d92a0f2b2a51c1625c3528bdd8c4c75e9da0d6baf61e63c8920816a429d384"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p0-on.source-state.json",
+        "sha256": "bb198718c59ff3e8e3c7c025aedb5f56757ece7c0b2bf53cabbcbeec788dc8a5"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-off.capture-binding.json",
+        "sha256": "ca8d6641983a7cfabf8f500519e381bddeb00b921d7bf6fecdfba71078c667d6"
+      },
+      "block": 1,
+      "capture_id": "e4h-b01-p1-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:00.076131+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:39:50.281592+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-off.e4u32.json",
+        "sha256": "6cea6f33dfbb131ab53a7168b1021748fff472645f4c0f5466ee6dd186495429"
+      },
+      "pair_id": "b01-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-off.e4u32",
+        "sha256": "4fbf113157299b51ed1a500780806362a1e6db14208e48d30d90cc7c02c2502a"
+      },
+      "role": "off",
+      "sequence": 5,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-off.capture.json",
+        "sha256": "3201fd4aaa6649a3d5c421550ab0f7b3054516430463757d2b5d85344a46d3f9"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-off.source-state.json",
+        "sha256": "ad8435caebb7f8afbc761cd0421e09ebefef42dfd8864998252ac854814e91ac"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-on.capture-binding.json",
+        "sha256": "2cacbd658b6d0942e75c72eedc5ef9f06c2b5b5e73d147274a7e12ffc6562001"
+      },
+      "block": 1,
+      "capture_id": "e4h-b01-p1-on",
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:10.244343+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:00.116650+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-on.e4u32.json",
+        "sha256": "2831eff01fe9ebff5a31bedda5be0a9f31cca5769f97d3da1318282958d3620c"
+      },
+      "pair_id": "b01-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-on.e4u32",
+        "sha256": "ed42a2e16dcf5d8aa1b604d9431019eb27b352b43303c8815c48a4851881475b"
+      },
+      "role": "active",
+      "sequence": 6,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-on.capture.json",
+        "sha256": "fa988f83c2f9531508ee267d22247c65fd299ca6567b78189ce2706e892791ae"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b01-p1-on.source-state.json",
+        "sha256": "faead755b87f95f5bdf44f5b14befeb2a3c0cb3ee6564d313cb8a1ed5b72cd2b"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-on.capture-binding.json",
+        "sha256": "ad0157f7cb25c9051b367a131d1915c97926960a76b73cdc6270a743b216d670"
+      },
+      "block": 2,
+      "capture_id": "e4h-b02-p0-on",
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:20.170265+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:10.286104+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-on.e4u32.json",
+        "sha256": "61c5a8f7a913bccd4d20827f1f5427ebd69378a88caab739b1954539250a4d5f"
+      },
+      "pair_id": "b02-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-on.e4u32",
+        "sha256": "b301945ff08c978be1f6ddd4110ec1d75c1ed36ea61442d9ad9b92eccc08d075"
+      },
+      "role": "active",
+      "sequence": 7,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-on.capture.json",
+        "sha256": "175a14fb36f69465187ad193cf7e5a655caaac9e8d6759b6d158cee99a556759"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-on.source-state.json",
+        "sha256": "992aa5c18f580e618b4f1a0a23b8059e6dbaf7f842dbaa9b396a482222820d7a"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-off.capture-binding.json",
+        "sha256": "9c330d9d24074dba2c77a2d449348b413f9e80d856da994dd5e47d7558b0b2df"
+      },
+      "block": 2,
+      "capture_id": "e4h-b02-p0-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:30.251493+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:20.208503+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-off.e4u32.json",
+        "sha256": "c5d4e0165b234d1ad00bdbdf4c805988ea9483a461d55a1917f40cb66a57a5df"
+      },
+      "pair_id": "b02-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-off.e4u32",
+        "sha256": "d92437639d6d8d52c7dc72a0d62a8aaba02c6a9655a7b9c3be7350075b31194c"
+      },
+      "role": "off",
+      "sequence": 8,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-off.capture.json",
+        "sha256": "423c52b6458a8e5a18b7a5a4bb773ee1e83d6eabba16aae403a50c391303cfbd"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p0-off.source-state.json",
+        "sha256": "d691b5f23f3683e21d1e6f99fc9f04dff09b6a487701d70c1fa67f00e99f6cde"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-on.capture-binding.json",
+        "sha256": "6646fe861f854029a05a63cf763e96c6a224b81be58695a235fdb1ef0117ec27"
+      },
+      "block": 2,
+      "capture_id": "e4h-b02-p1-on",
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:40.413343+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:30.288195+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-on.e4u32.json",
+        "sha256": "037f85c0c29451041bea5a384c1aff185e6294bab3b435b63ddabd9260ca1497"
+      },
+      "pair_id": "b02-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-on.e4u32",
+        "sha256": "d64e9a494d331c4e62df214d51eb22afb3995ceef96e09cc940a7a0faf3eac72"
+      },
+      "role": "active",
+      "sequence": 9,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-on.capture.json",
+        "sha256": "50ee5875ec23c1cd7a150186b7b7510cdb2a7311539ecccaf89d9f8e7ddb7b26"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-on.source-state.json",
+        "sha256": "ee9adbaf1e301ec9bfa4ef5b70f0e394105076e108d191b2c574b880d030ffcb"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-off.capture-binding.json",
+        "sha256": "dbb99551aea8b628c03bfbc25fdf93c013aa3be02a9d67a79d0a25e7386a29d3"
+      },
+      "block": 2,
+      "capture_id": "e4h-b02-p1-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:50.243631+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:40.446792+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-off.e4u32.json",
+        "sha256": "dad4219818002fab36e48447377432a21dead9bb0418b04b95a9e43164600069"
+      },
+      "pair_id": "b02-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-off.e4u32",
+        "sha256": "f7571f7f2fcef5c30624e9d44329ceeaa1c0afb64113f7cb2a747761a105f754"
+      },
+      "role": "off",
+      "sequence": 10,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-off.capture.json",
+        "sha256": "69b756bba4fa57a049ccf8f8e3a66aba8feb221563beac954e310717d2c92f93"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p1-off.source-state.json",
+        "sha256": "d3dd737d0e1a836e6b4911e8c73feab1f1f3415e996bd45a4873d99544493418"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.capture-binding.json",
+        "sha256": "f322e693685cafe22b17aa549fe56c4beb49d08e5ebf1f4435f2bfa95077ffdf"
+      },
+      "block": 2,
+      "capture_id": "e4h-b02-p2-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:00.284744+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:40:50.272283+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.e4u32.json",
+        "sha256": "abc7170fb9cfa362cf2387120201d282c56a329cdfbedcc674d12bcd78e6577c"
+      },
+      "pair_id": "b02-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.e4u32",
+        "sha256": "c925bd0ebb08f97ba35ddf0b8cead68ffccc3b48cb52085b190d74ad6886b837"
+      },
+      "role": "off",
+      "sequence": 11,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.capture.json",
+        "sha256": "e52124aac695a0d7c3ebdd830754cc06964bfb1e4b2fa8845622ca300d1ab808"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.source-state.json",
+        "sha256": "fd22ab27a04063823c12c47e1cd435d298f4f8d0a4468d2fd061232ac2446771"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-on.capture-binding.json",
+        "sha256": "94e60a426324638b4951fdf440c7df12fe53fb994cdfea637ab5e622f7fb8b1e"
+      },
+      "block": 2,
+      "capture_id": "e4h-b02-p2-on",
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:10.455642+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:00.324606+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-on.e4u32.json",
+        "sha256": "41cdca9b5193e77f7f131fd77c9fbf56b808eec023f4fc4aa73c316bb91fadfd"
+      },
+      "pair_id": "b02-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-on.e4u32",
+        "sha256": "9c2ba9a250452c48bfb6370456b051941950a96f410608a97ceb0ed6b6207c74"
+      },
+      "role": "active",
+      "sequence": 12,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-on.capture.json",
+        "sha256": "49092da37e73e4bd2d2428dff42e8634f4116b4cae0bd97907f11348eedd3f41"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-on.source-state.json",
+        "sha256": "67cb6c20fb9a118dc0f8a76290a752195c4c824aa742929753d600f0c92af677"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-on.capture-binding.json",
+        "sha256": "cfcdd7492698e105ab98abfc34cbe0fb0ba2afbc5f151502e2b50f3cfa9ac1c2"
+      },
+      "block": 3,
+      "capture_id": "e4h-b03-p0-on",
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:20.375383+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:10.492360+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-on.e4u32.json",
+        "sha256": "eac3b65fb4bcb81a4d99336a1011fbd325e56bd73a79499ba3df8fbdb0d24f3c"
+      },
+      "pair_id": "b03-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-on.e4u32",
+        "sha256": "173d9c340d785f6db4ca8acfa57fc62b510425a21d50cbf9272ec0d852d32858"
+      },
+      "role": "active",
+      "sequence": 13,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-on.capture.json",
+        "sha256": "f7efa7abb5c62af13fc18f837090a7e235d30006676fb6481768273780af3f2c"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-on.source-state.json",
+        "sha256": "8de2850db178d46523e64421ce9a3f776223447e34d31b283f2027b1e20b2482"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-off.capture-binding.json",
+        "sha256": "91e0f6f7936d6d986b30fb21589a0e53b3f5b726df2b00bafac0abb6ea3d89c8"
+      },
+      "block": 3,
+      "capture_id": "e4h-b03-p0-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:30.214544+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:20.421471+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-off.e4u32.json",
+        "sha256": "fec38f87ccc60a62f9f316b4e1005ed4b2894dac1c5cb608f3a934babca666c0"
+      },
+      "pair_id": "b03-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-off.e4u32",
+        "sha256": "ea8701639d37b421d22dbb9c5d503a30a368717e97a287ca5d45792215ea5f85"
+      },
+      "role": "off",
+      "sequence": 14,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-off.capture.json",
+        "sha256": "4c722d9a810468e77c775a43e9eec78cc11ba5dee44ac582fb2976c4eafd8321"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p0-off.source-state.json",
+        "sha256": "88c6fe2f7996d2a4f139cd8ae563923043b137ce09f9c8d6706ea4f47ea66f1d"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-off.capture-binding.json",
+        "sha256": "87df55303af22a818509e7d9d7714c631f3aad3d6acec4f1c26329df2ebf83f0"
+      },
+      "block": 3,
+      "capture_id": "e4h-b03-p2-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:40.039648+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:30.250432+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-off.e4u32.json",
+        "sha256": "4ba0c6d716c599bd18b7674b75ca163ea62d0fc4794cc2d9215df14adb5d5dd1"
+      },
+      "pair_id": "b03-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-off.e4u32",
+        "sha256": "aba3dbf1d0862257197522937971b9c526eaf3f2660825e7a00d1e1ca23371f9"
+      },
+      "role": "off",
+      "sequence": 15,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-off.capture.json",
+        "sha256": "bb194212373a4d042d3f241cf75937da0174f061b98b54b754d340ac314b4d5c"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-off.source-state.json",
+        "sha256": "4bca3dfcea68362f16e165796ed982ed5907c95608d15a7c1be998c23594ce55"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-on.capture-binding.json",
+        "sha256": "e481a9e97c0fd3c21b65caa3fb760c79c39065892ea48da1199a2a905f8cf5f6"
+      },
+      "block": 3,
+      "capture_id": "e4h-b03-p2-on",
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:49.967028+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:40.078496+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-on.e4u32.json",
+        "sha256": "6d457191f9e2362f37019e4f5b2b6c907217ea553ec7f41e5004815e35353222"
+      },
+      "pair_id": "b03-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-on.e4u32",
+        "sha256": "4f1fd022ff5e712a8db56cde67a18485a5d8ddcf15a228c2084aa26ca822bcf7"
+      },
+      "role": "active",
+      "sequence": 16,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-on.capture.json",
+        "sha256": "1df8862540c58c71947fa1d678c40d7cf5e52b28513c0d6553807ddd960e1a7c"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p2-on.source-state.json",
+        "sha256": "129de6defe6d61018b4b12be30e2820141dca04c90162a8e38da9c8d3dfbb718"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-off.capture-binding.json",
+        "sha256": "aa847b854228530e78e19b406c088acb95f0195b85892c4c64706f51c8318aac"
+      },
+      "block": 3,
+      "capture_id": "e4h-b03-p1-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:59.786596+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:49.993601+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-off.e4u32.json",
+        "sha256": "98f60f027c81866c3b81c603e214775a716cccc7872ab6460977e2a05ed893b7"
+      },
+      "pair_id": "b03-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-off.e4u32",
+        "sha256": "3c0b9a380327308f457aeacfc152237b34d6c57e92d07febd01fab262a4bed86"
+      },
+      "role": "off",
+      "sequence": 17,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-off.capture.json",
+        "sha256": "52cfa0bdece6f1689e9ffda9abbcc8501ec2db732de6f19bdb5c2daf0262ce50"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-off.source-state.json",
+        "sha256": "0c2da3b0d6486ab344202f2f89adfc287f4b896061c4382e5b956f8166020ae6"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-on.capture-binding.json",
+        "sha256": "5ec2f03e07d2fef2f9352e3fde8302ac35e244bb0b53386b7a7aa42fdbb3f545"
+      },
+      "block": 3,
+      "capture_id": "e4h-b03-p1-on",
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:09.719505+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:41:59.821881+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-on.e4u32.json",
+        "sha256": "35feac2044f12d9283688fde2a2ab71e15da23cfba0bc113d5ab53b5b3457f5c"
+      },
+      "pair_id": "b03-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-on.e4u32",
+        "sha256": "391821e5ac5acb01c6e51ea21dcda1eb6e52acdd6b1dadc4943e863b6eb998ca"
+      },
+      "role": "active",
+      "sequence": 18,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-on.capture.json",
+        "sha256": "4c702c6626b80c927eca765bbe2cfe8725dc58d7fc7d4f5a23e180b738f5c125"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b03-p1-on.source-state.json",
+        "sha256": "5cd2e00147990f708abb0a5a7b9ff9d01d07bd27eb0fbc48675687672ba6f2dd"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-off.capture-binding.json",
+        "sha256": "b516f96d918837df387c16806599912bfc33617c4a4f4ee6e751523501631cab"
+      },
+      "block": 4,
+      "capture_id": "e4h-b04-p2-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:19.798538+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:09.758160+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-off.e4u32.json",
+        "sha256": "b5954503c0e00491333f5702dfb0009bf1b8a38c5139819a76885cb8b572e52a"
+      },
+      "pair_id": "b04-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-off.e4u32",
+        "sha256": "976275dff2a129cd2c5ccfaef094a8b3416b3ba166aff963bfe6045abd1c2e74"
+      },
+      "role": "off",
+      "sequence": 19,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-off.capture.json",
+        "sha256": "d87d1ae4142ddb41107015470fbe3d5e569352a96eca95ec438b4e89f464a211"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-off.source-state.json",
+        "sha256": "a943e0b27f4dc2d1834b2cea0fabc8f99205792e480ef83daabcd344a6e67696"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-on.capture-binding.json",
+        "sha256": "529efd27315e34b18f0a2f52d96ca2b2d90e506262c6de461f56b63f2540b392"
+      },
+      "block": 4,
+      "capture_id": "e4h-b04-p2-on",
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:29.958401+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:19.833885+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-on.e4u32.json",
+        "sha256": "9c22bbb6acb6c59dbff0ed6fd184ee4884be13fbdcdf72ff686b303717604c59"
+      },
+      "pair_id": "b04-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-on.e4u32",
+        "sha256": "9a4eee5575cdc73f6a2b1b7ed58ec89509a8082b9cd1ce894371665c2fca227e"
+      },
+      "role": "active",
+      "sequence": 20,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-on.capture.json",
+        "sha256": "44f19e2192a43be05b51f766c0eba4a5390d285ffaacfe6aeed3abe77701c831"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p2-on.source-state.json",
+        "sha256": "8278cdf7040d72a731b24556bc450b373fc2d54ad653bc473e5d3a8f3f06cb27"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-on.capture-binding.json",
+        "sha256": "7d41e739e31bd82e494db3847f1c9dc2c2042bf7886f7f62682c86085e9dce23"
+      },
+      "block": 4,
+      "capture_id": "e4h-b04-p1-on",
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:39.844557+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:29.987699+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-on.e4u32.json",
+        "sha256": "c0028c620968b39835fd3675e4134d733b212ef36ce2ef45b0d1483d16e84138"
+      },
+      "pair_id": "b04-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-on.e4u32",
+        "sha256": "91b309e7bb43ec6b0a752c053438bd2288106ae147dbc48ed711b6fc5f85727e"
+      },
+      "role": "active",
+      "sequence": 21,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-on.capture.json",
+        "sha256": "39c16a68b393f4f754b641ae3448469f5f21ad2964425e424f758b4cfd11ec31"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-on.source-state.json",
+        "sha256": "40d988b3a4c0650b754bcc8af296eab63d3c3b5771a4c163bfcb7ac635554428"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-off.capture-binding.json",
+        "sha256": "44898dfef50c0b230762d2576ef1d35ae7283c0d23b7611f2e4e46d70d0b7ef5"
+      },
+      "block": 4,
+      "capture_id": "e4h-b04-p1-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:49.649665+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:39.869974+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-off.e4u32.json",
+        "sha256": "166db0c1f8986d6d23c287c0dbe55d6be907fde68505ac924ca4a0c7ab109015"
+      },
+      "pair_id": "b04-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-off.e4u32",
+        "sha256": "a54371305273d9e995851768531cb927910183a6c98a7600ab4dac7737722848"
+      },
+      "role": "off",
+      "sequence": 22,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-off.capture.json",
+        "sha256": "fac4133c8c9691079dba07dfc0cf4b08a98289c91d317ce7b538c7f3f19892b8"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p1-off.source-state.json",
+        "sha256": "c1134518a4c3b66c2ac03b26e257c29c414f66a27b1b123445de39561eb9f45c"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-on.capture-binding.json",
+        "sha256": "b7c839ce23c6852815a3704ec924c07e0b73b1eac094fbc16e6b708ddbcfd3c1"
+      },
+      "block": 4,
+      "capture_id": "e4h-b04-p0-on",
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:59.528543+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:49.674055+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-on.e4u32.json",
+        "sha256": "8237b05e361a25d587b4cdbb14758ea31daecdb238761b306f9c467916ca2134"
+      },
+      "pair_id": "b04-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-on.e4u32",
+        "sha256": "f6bd1dfc1e39cd963d86d3656b3e6683859433ddb3b16894bd93b6c83e7b1855"
+      },
+      "role": "active",
+      "sequence": 23,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-on.capture.json",
+        "sha256": "fd9fdabe169cfbe9259ad0dba9d9d5313da5dd0cd6c595ee3771e5c524660d20"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-on.source-state.json",
+        "sha256": "623b29885e59f26a696d8e8112df87d4388aa814b1d6573b4c9722403c171226"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-off.capture-binding.json",
+        "sha256": "fd20e8e631abf9bc8f8a590f01a35054c59ea0b096ae55d666fafebff5894389"
+      },
+      "block": 4,
+      "capture_id": "e4h-b04-p0-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:09.352632+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:42:59.551545+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-off.e4u32.json",
+        "sha256": "2534ac1f8a7e7b96aab99df4c1b580d857f8b31cae6514ecaa22191ba22a196c"
+      },
+      "pair_id": "b04-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-off.e4u32",
+        "sha256": "5e05b4dddae17b21d1c7e701dce4602a327c83567a1728d0acaf4942f4c26a99"
+      },
+      "role": "off",
+      "sequence": 24,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-off.capture.json",
+        "sha256": "2cc6b1b60b7c0c153d7fd5c9648a893a9ad5a4443c442517d16747c53b70b282"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b04-p0-off.source-state.json",
+        "sha256": "bcc80d98fe2e3a9c614e53048c40b90ccfe980195e66ed153936673edf9ac51f"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-off.capture-binding.json",
+        "sha256": "b9a407093d6d2955a12a54ea6004c8868b3ae41cf5b8e9e5eb4b2cc9e0eadfb6"
+      },
+      "block": 5,
+      "capture_id": "e4h-b05-p1-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:19.155898+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:09.380331+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-off.e4u32.json",
+        "sha256": "c834ce259db867b1e52da471ff8bfbecbfd9e5586e69a26fd715660aacd2cb63"
+      },
+      "pair_id": "b05-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-off.e4u32",
+        "sha256": "b295b45202ca54eff1938aa91efc255b365b3b185b2342ad7d7637c6637e2762"
+      },
+      "role": "off",
+      "sequence": 25,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-off.capture.json",
+        "sha256": "109afe0d115ac9e7f365d79752c985816a83725400596ca331f2e5ffe1e39b48"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-off.source-state.json",
+        "sha256": "4311ecf8e246cc98aeaf055fcb0d650d6850976a07606d80533d219532989d67"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-on.capture-binding.json",
+        "sha256": "51915e43a14dc1eb75f0b3953f469d064e004d84148c4a3973463a92fcd7bbf2"
+      },
+      "block": 5,
+      "capture_id": "e4h-b05-p1-on",
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:29.298146+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:19.181469+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-on.e4u32.json",
+        "sha256": "435eb84d6568c94364578ef9aab2be4738d7fb698e3f02bda15851dd4f0c1149"
+      },
+      "pair_id": "b05-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-on.e4u32",
+        "sha256": "b3f06c6eb3fcc8c25bb8a0eb214ad04b7bb2c20e8940176f06e1b51d506ed31b"
+      },
+      "role": "active",
+      "sequence": 26,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-on.capture.json",
+        "sha256": "d7634c0e4d5b921ec64ec581469b89dde2b09f6432a80f05b7c0692fe931580a"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p1-on.source-state.json",
+        "sha256": "1d3787d5ffc4cd279d4482b93afe9fa568bc506d63d22f19084e39c83cd0f448"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-on.capture-binding.json",
+        "sha256": "acfcc770fbe9d845e1075312f13e369fa634a15fe11852bca2c0d10f9851c975"
+      },
+      "block": 5,
+      "capture_id": "e4h-b05-p2-on",
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:39.197021+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:29.325831+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-on.e4u32.json",
+        "sha256": "a724576c8314fcdeac183d4acf16d434877a78369cc61e04cfa8e01d6efdab3b"
+      },
+      "pair_id": "b05-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-on.e4u32",
+        "sha256": "b919e719bfc793c56a1b361ed8bdec2a7bd62f4e94fdf465db0e528ffa5cea25"
+      },
+      "role": "active",
+      "sequence": 27,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-on.capture.json",
+        "sha256": "297c36922d18bde8fd6a0c2d6fead4823f31775eab51918a64c8367b5d06a67d"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-on.source-state.json",
+        "sha256": "55c5331bc292e2f517fcc5fd2303a3ee1c21098762ef56e8622d6a3a93d31afb"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-off.capture-binding.json",
+        "sha256": "18bd2c3dd8cab7fe3cb2825b24f68aa5bb9e13c972d9d7e11bf30d327b332b6f"
+      },
+      "block": 5,
+      "capture_id": "e4h-b05-p2-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:49.245098+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:39.224319+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-off.e4u32.json",
+        "sha256": "b3cbf4a33f06d03a7849b37452b3fb261d56920e4c8aa7d3cbadbeddda1de387"
+      },
+      "pair_id": "b05-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-off.e4u32",
+        "sha256": "204d04514fe5fb0f677a66b3a5038082a3c9f10c1537afbfd860048be6eb452f"
+      },
+      "role": "off",
+      "sequence": 28,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-off.capture.json",
+        "sha256": "16359de076cadf4d7b43194b75228a25b51e6aebcb5a2e5c36ae5c402511e222"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p2-off.source-state.json",
+        "sha256": "7b8f5c0b4195b56a4bb01fa2c5f464561c9e071f234a943e8a8273d7bfc960fa"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-off.capture-binding.json",
+        "sha256": "226a2965499f7f8be330e2ae5e73494562376c0b2fe6d8f69c830ea8b9195907"
+      },
+      "block": 5,
+      "capture_id": "e4h-b05-p0-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:59.303823+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:49.272737+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-off.e4u32.json",
+        "sha256": "9958dd0bd7f8d945e81abda0ef2f56337d858cea33a75f555c5100a6d43a1381"
+      },
+      "pair_id": "b05-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-off.e4u32",
+        "sha256": "7164b515aa7d3cd5311dded455df69f2a51fbea91fca01ca6511d5e0dd519d4f"
+      },
+      "role": "off",
+      "sequence": 29,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-off.capture.json",
+        "sha256": "2934c7dde761b7d6a8c616070f51734f677a2ef6a8372c54de3365d8ad60dc30"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-off.source-state.json",
+        "sha256": "d482e2061d8056c5b45551139447333204d3cd2540471579ec944704eaa32d87"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-on.capture-binding.json",
+        "sha256": "b07b0dd5b545178cf17b7212f9ade9c26aaf5be2b6cf5a7c9c44c378e8a78c3e"
+      },
+      "block": 5,
+      "capture_id": "e4h-b05-p0-on",
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:09.201784+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:43:59.328667+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-on.e4u32.json",
+        "sha256": "e13991f3d4cf3feb90998c79db5ce8c248954d01c642148a9bc8c7b5c5cdc6ec"
+      },
+      "pair_id": "b05-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-on.e4u32",
+        "sha256": "6663f6ab1c7e0654e0bb4c92ddb13ef911a60e8bf48c626bbd9d6ac01ab95708"
+      },
+      "role": "active",
+      "sequence": 30,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-on.capture.json",
+        "sha256": "678a4268f36f30e9e625bf53aa6c21a4685ed87bda51c06c6a95c3eab44aacd8"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b05-p0-on.source-state.json",
+        "sha256": "0fa4ff916f77ef99af64ee258dfa084a82590d0e6ba1e0e43d0a7d17f6cdf795"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-on.capture-binding.json",
+        "sha256": "2c43d154de51e6fab4331b88e93ee21688a75e9c168ae60fc33e19d9dfad6f4a"
+      },
+      "block": 6,
+      "capture_id": "e4h-b06-p1-on",
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:19.345797+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:09.225349+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-on.e4u32.json",
+        "sha256": "ca65c269ca6fb1b722b707abcfb743613fa244bcdf52673789335067391f83a2"
+      },
+      "pair_id": "b06-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-on.e4u32",
+        "sha256": "9464fc099650da41b66ee3342344d87c6f2c8a9d46ec3d8aa2a942043cc18009"
+      },
+      "role": "active",
+      "sequence": 31,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-on.capture.json",
+        "sha256": "6916b049b76f4a75e4050ffbabfdcbfe01e16af27cabdeb94cb68e45cba74db1"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-on.source-state.json",
+        "sha256": "28b2514b474cdff6b7365295bb7cbe786929eb02c29665f6702b405c5c93333b"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-off.capture-binding.json",
+        "sha256": "e51364cd4520174444e82413f8939dc23bc9cad38692bef267289bb4264ec712"
+      },
+      "block": 6,
+      "capture_id": "e4h-b06-p1-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:29.139901+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:19.370187+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-off.e4u32.json",
+        "sha256": "26fb247eb72852904707b1747c7387942f0936d957f575c85dd09537f574185f"
+      },
+      "pair_id": "b06-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-off.e4u32",
+        "sha256": "e08189e6f18b131b3c187ef57be249de3f7f5ebd40b3f9efec7cae6c1f001814"
+      },
+      "role": "off",
+      "sequence": 32,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-off.capture.json",
+        "sha256": "044c77f889caa6eea144dbb83f5011e1ee25f6b00bf1b39226639cb0bbee3ae2"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p1-off.source-state.json",
+        "sha256": "0b5cf381d9ed97ba28c52242fc52f24ac569ef2a009c0b807e8cb5483b522a99"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-off.capture-binding.json",
+        "sha256": "3343b80702e80e021f5e38ab7de1198c85a030b31ed17260ea01e38309ebd6bc"
+      },
+      "block": 6,
+      "capture_id": "e4h-b06-p0-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:39.186644+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:29.165440+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-off.e4u32.json",
+        "sha256": "a19d90c2d59d86b999de51cf333b4372493b61d225c2025aeface819feca786f"
+      },
+      "pair_id": "b06-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-off.e4u32",
+        "sha256": "2b8d82a927ee38710a8f424edbbc1da28ad3fb248256a19304c19bdc61ffd4d2"
+      },
+      "role": "off",
+      "sequence": 33,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-off.capture.json",
+        "sha256": "abd94d4b11d256a7046a9cbee67981d6029dfddbbba6aab9c967416661dada6f"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-off.source-state.json",
+        "sha256": "69cb3caa9364887398844ac76732a26b0ae484477fd8df42692f50f53c2af175"
+      }
+    },
+    {
+      "active_first": false,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-on.capture-binding.json",
+        "sha256": "ee3ada087bb24d1df00220bdd5ff3bef5e9839eaefa899fb399f49b42427caac"
+      },
+      "block": 6,
+      "capture_id": "e4h-b06-p0-on",
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:49.076262+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:39.211806+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-on.e4u32.json",
+        "sha256": "63ae7c9165bfc0d7c945f86bbf6de027326a0cc353d3f3c72c437c53321b1087"
+      },
+      "pair_id": "b06-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-on.e4u32",
+        "sha256": "a4321f64d91f2e7e196503da23d9f185edeb3b0689ca39dc734c28a5fe1149af"
+      },
+      "role": "active",
+      "sequence": 34,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-on.capture.json",
+        "sha256": "eaaffc93f70e297e02080488facf97ba9733e3ff26a24a7834c97df7bd8973a8"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p0-on.source-state.json",
+        "sha256": "263ec9b89e01f927a5d3f23517d42bf86b09d872ea5ee4f4dbe4d8bb6928eb63"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-on.capture-binding.json",
+        "sha256": "81b6ccac1aa13159b3999cad6ef5bbdad10c13c9e722d654af790c109007ea67"
+      },
+      "block": 6,
+      "capture_id": "e4h-b06-p2-on",
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:58.998736+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:49.102107+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-on.e4u32.json",
+        "sha256": "692181f30ab777a8e7bf6c017c4a61bc2c751911bd26e38403acb26cfc5cfd3a"
+      },
+      "pair_id": "b06-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-on.e4u32",
+        "sha256": "195b0b11d4d3eb7e9e01f6586cf6a30cd9f4fd06c02b5c95479eb6ac6143d830"
+      },
+      "role": "active",
+      "sequence": 35,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-on.capture.json",
+        "sha256": "1939b9ba6d5a959695b55145a6ad8b9f7d18eec7a22423ce128e93a570fa3991"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-on.source-state.json",
+        "sha256": "dac0ddb54510e1778bd645becd9da343636883c76968d115077badb1b1036b9f"
+      }
+    },
+    {
+      "active_first": true,
+      "binding": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-off.capture-binding.json",
+        "sha256": "e7fbd2a98df55abeda0b804420319f882f5c87d4fd17b6c62db48b6b3d78a63a"
+      },
+      "block": 6,
+      "capture_id": "e4h-b06-p2-off",
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:45:08.837332+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-03T07:44:59.036964+00:00",
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+      },
+      "metadata": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-off.e4u32.json",
+        "sha256": "e70b1ee64b5f91d95655398f73eef564bbb4c8822ac6a0c11ac4b54e11df0266"
+      },
+      "pair_id": "b06-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-off.e4u32",
+        "sha256": "7f8c3fe35597e39361d679d47fe189e8eb3b37f8f40219abd37326d62576569e"
+      },
+      "role": "off",
+      "sequence": 36,
+      "sidecar": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-off.capture.json",
+        "sha256": "ea75a9118bb788668e490fea0601fad23ca5526f3765b5a7fd5c551022497816"
+      },
+      "source_state": {
+        "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b06-p2-off.source-state.json",
+        "sha256": "1700d767aae161f4e503de7a46cbc058e61a83e552ade98fcc0afc45ddf436cc"
+      }
+    }
+  ],
+  "replay_ready": false,
+  "restoration_status": "PENDING_EXTERNAL_RESTORE_AND_READBACK",
+  "result": "CAPTURE_COMPLETE_RESTORATION_PENDING",
+  "runtime_postrun": {
+    "all_radios_off_verified": true,
+    "idle_board": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "created_utc": "2026-12-03T07:45:08.974136+00:00",
+      "device_alias": "Board C",
+      "firmware": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+    },
+    "idle_board_radio_off_verified": true,
+    "idle_board_status": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "created_utc": "2026-12-03T07:45:11.326201+00:00",
+      "device_alias": "Board C",
+      "firmware": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+    },
+    "receiver_disarm": {
+      "firmware": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "e4_register": "0x600005E4",
+        "firmware": "sdr8266-rx-iqest",
+        "flash_bytes": 4194304,
+        "heap_free": 13232,
+        "max_decimation": 16,
+        "max_samples": 4096,
+        "protocol": 1,
+        "radio": "off",
+        "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+        "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+        "rx_gain_capture_rf": 0,
+        "rx_gain_capture_vga": 0,
+        "rx_gain_restore_ok": true,
+        "rx_gain_state": "agc",
+        "rx_gain_supported_profiles": [
+          "agc",
+          "sp8esa-rf0-vga0"
+        ],
+        "rx_pll_offset_max_units": 12,
+        "rx_pll_offset_supported": true,
+        "rx_pll_offset_unit_hz": 976.5625,
+        "rx_pll_offset_units": 0,
+        "sdk_mode_off_readback": true,
+        "sdk_opmode": 0,
+        "type": "info",
+        "version": "0.1.10",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_mode_call_ok": true
+      },
+      "responses": [
+        "sd\u0000d��|\u0000�d�<\u0003\f\f\u0004�\fd�\f#|��\u0003�\u001b�{�c�\u0004c��g'�l'o���\u0004c\u001c8��l;l{$x�o�\u0018\u0003\u0004\f�\u0004l\f��\f\u0004\u0004c\fn�|\u0003�\f�\u001c�\u0004c��og�\u0000l��$`\u0003�\u0013\u0013og\u0004$`\u0003\u000e\u0003or���g\u0004\fcd�\u000edp�g�\u0010\u0003\f\f{����\u001c��\u0003\fc\u0004o�|\u0003\u0004�\fc��gn�\u0000\f\fd`\u0002�\u001b\u001bg'\u0004l`\u0003\u000f\u0003gs���g\u0004\fb��`\u0002\u0007{��'\u0004\fc��`\u0003�\u0003\f\u0004\u0004�s�d\u0003l`\u0003��'�\u0007d��\u0003�\u001b�g��{��'|�\fl\f�\u0004$`\u0002\u001cc�\u001b\u0003\f�|\u0002{�\u0002l�o�\u0004�g�\u0000\u0004l`\u0002��{�l�d\u001b�\f\f\u0004�{\"type\":\"hello\",\"firmware\":\"sdr8266-rx-iqest\",\"version\":\"0.1.10\",\"protocol\":1,\"radio\":\"off\",\"channel\":0,\"max_samples\":4096,\"max_decimation\":16,\"rx_gain_capture_profile\":\"sp8esa-rf0-vga0\",\"rx_gain_supported_profiles\":[\"agc\",\"sp8esa-rf0-vga0\"],\"rx_gain_capture_rf\":0,\"rx_gain_capture_vga\":0,\"rx_pll_offset_supported\":true,\"rx_pll_offset_max_units\":12,\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":0,\"rx_gain_state\":\"agc\",\"rx_gain_restore_ok\":true,\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\",\"e4_register\":\"0x600005E4\",\"sdk_opmode\":0,\"sdk_mode_off_readback\":true,\"wifi_mode_call_ok\":true,\"wifi_force_sleep_call_ok\":false,\"chip\":\"ESP8266EX\",\"chip_id\":\"[REDACTED]\",\"cpu_mhz\":80,\"flash_bytes\":4194304,\"heap_free\":13232}",
+        "RX_DISARMED radio=off"
+      ],
+      "result": "PASS",
+      "sdk_opmode_readback": "off"
+    },
+    "receiver_radio_off_verified": true,
+    "source_radio_off_verified": true,
+    "source_status": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "created_utc": "2026-12-03T07:45:08.974098+00:00",
+      "device_alias": "Board B",
+      "firmware": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47000,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.16",
+        "wifi_force_sleep_call_ok": true,
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "response": null,
+      "result": "PASS",
+      "scope": "Board B INFO status only. TX-clock disable was issued; the firmware provides no readback for whether the clock is physically disabled.",
+      "shutdown_checks_passed": true,
+      "tx_clock_readback_available": false
+    },
+    "source_status_receipt": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "device_alias": "Board B",
+      "firmware": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47968,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "hello",
+        "version": "0.1.16",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "response": null,
+      "result": "PASS",
+      "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+      "shutdown_checks_passed": true,
+      "tx_clock_readback_available": false
+    }
+  },
+  "runtime_preflight": {
+    "all_radios_off_verified": true,
+    "created_utc": "2026-12-03T07:39:10.732509+00:00",
+    "idle_board": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "created_utc": "2026-12-03T07:39:10.732564+00:00",
+      "device_alias": "Board C",
+      "firmware": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "scope": "Read-only INFO? identity/state probe; no RF operation was requested."
+    },
+    "receiver": {
+      "channel": 0,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "e4_register": "0x600005E4",
+      "firmware": "sdr8266-rx-iqest",
+      "flash_bytes": 4194304,
+      "heap_free": 13232,
+      "max_decimation": 16,
+      "max_samples": 4096,
+      "protocol": 1,
+      "radio": "off",
+      "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+      "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+      "rx_gain_capture_rf": 0,
+      "rx_gain_capture_vga": 0,
+      "rx_gain_restore_ok": true,
+      "rx_gain_state": "agc",
+      "rx_gain_supported_profiles": [
+        "agc",
+        "sp8esa-rf0-vga0"
+      ],
+      "rx_pll_offset_max_units": 12,
+      "rx_pll_offset_supported": true,
+      "rx_pll_offset_unit_hz": 976.5625,
+      "rx_pll_offset_units": 0,
+      "sdk_mode_off_readback": true,
+      "sdk_opmode": 0,
+      "type": "info",
+      "version": "0.1.10",
+      "wifi_force_sleep_call_ok": false,
+      "wifi_mode_call_ok": true
+    },
+    "source_status": {
+      "action": "status",
+      "claim_class": "PHYSICAL",
+      "created_utc": "2026-12-03T07:39:10.732546+00:00",
+      "device_alias": "Board B",
+      "firmware": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "heap_free": 47968,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_center_restore_issued": false,
+        "tx_pll_offset_max_units": 12,
+        "tx_pll_offset_supported": true,
+        "tx_pll_offset_unit_hz": 976.5625,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "hello",
+        "version": "0.1.16",
+        "wifi_force_sleep_call_ok": false,
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "response": null,
+      "result": "PASS",
+      "scope": "Board B INFO status only. TX-clock disable was issued; the firmware provides no readback for whether the clock is physically disabled.",
+      "shutdown_checks_passed": true,
+      "tx_clock_readback_available": false
+    }
+  },
+  "schedule_sha256": "1551360a64d63a2fcd4f68105d5ea6960cb6d426f54aca4d8d9cfab75246e5e9",
+  "schema": "sdr8266-e4-prospective-holdout-capture-incomplete-v1",
+  "session_scaffold": {
+    "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/session-scaffold.json",
+    "sha256": "1be47839e0cc04af648b1b52cfaa1cd843153b26fb31a209a9a5242d16b817c7"
+  }
+}

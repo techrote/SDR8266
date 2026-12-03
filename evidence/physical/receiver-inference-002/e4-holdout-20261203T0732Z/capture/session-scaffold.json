@@ -1,0 +1,48 @@
+{
+  "claim_class": "INCOMPLETE_SESSION_TEMPLATE",
+  "instructions": "Fill this session only from fresh identity, image readback, source-state, and restoration receipts. Do not replace nulls with assumptions; record the actual cable route and conditions.",
+  "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+  "replay_ready": false,
+  "result": "PENDING_EXTERNAL_PREFLIGHT_INSTALL_AND_RESTORATION_EVIDENCE",
+  "schema": "sdr8266-e4-holdout-session-scaffold-v1",
+  "session": {
+    "firmware": {
+      "idle_board_radio_off": null,
+      "idle_image_sha256": null,
+      "idle_original_image_sha256": null,
+      "receiver": "sdr8266-rx-iqest 0.1.10",
+      "receiver_image_sha256": null,
+      "receiver_original_image_sha256": null,
+      "source": "sdr8266-tx-fixed-2412 0.1.16",
+      "source_image_sha256": null,
+      "source_original_image_sha256": null
+    },
+    "geometry": {
+      "antenna_center_spacing_cm": 31,
+      "antenna_traces_same_direction": true,
+      "boards_face": "down",
+      "cable_route": null,
+      "nearby_power_cable": "operator reports close and parallel to the antenna line, supplying a couple of amps; clearance and parallel length not measured",
+      "pcb_edge_gap_cm": 29,
+      "receiver_position": "left of middle source by one antenna-centre interval",
+      "station_aliases": {
+        "left": "Board A",
+        "middle": "Board B",
+        "right": "Board C"
+      },
+      "steel_rail_below_cm_approximately": 20,
+      "surface": "artexed gypsum board ceiling"
+    },
+    "identities_verified": null,
+    "idle_board": "Board C",
+    "original_images_restored_and_read_back": null,
+    "postrun_all_radios_off": null,
+    "postrun_receipt": null,
+    "preflight_all_radios_off": null,
+    "preflight_receipt": null,
+    "receiver_board": "Board A",
+    "receiver_install_receipt": null,
+    "source_board": "Board B",
+    "source_install_receipt": null
+  }
+}

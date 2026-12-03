@@ -151,3 +151,192 @@ allocation self-test passes 9/9. The result is from the randomized-matrix
 stratum and does not alter the separate evening one-pole sensitivity FAIL
 (0/9 active exact-frame rescues, 0/9 matched-off CRC-valid accepts), nor the
 fixed/affine 0/9 recovery results. No physical operation occurred.
+
+## E4 prospective holdout method and executable replay — 2026-12-03
+
+The frozen [method](E4-PROSPECTIVE-HOLDOUT-METHOD.md) was preregistered for a
+new E4 session. It fixed Board A as receiver, Board B as source, Board C
+idle/off, and the already recorded ceiling layout at 31 cm antenna-centre
+spacing and 29 cm PCB edge gap. At the time the method was frozen, no device or
+RF operation had occurred; the completed physical run is recorded below.
+
+The [schedule](e4-prospective-holdout-plan.json) has six blocks, all six
+permutations of the three existing frame profiles, 18 adjacent active/off
+pairs, and 36 captures. For each profile, exactly three pairs are active-first
+and three are off-first. Seed 20261203 is frozen. The primary profile-specific
+test enumerates the 720 assignments of the six distinct profile orders to
+blocks. A separate secondary source-state test enumerates 8,000 allowed
+active-first/off-first allocations. Both tests are distinct from the
+retrospective 216-allocation rank above.
+
+The [reference-template artifact](e4-prospective-templates.json) pins all 18
+old matrix raw, metadata and sidecar identities and uses only the nine
+historical active records to form three 24-value templates. It excludes old
+raw, metadata and sidecar hashes from prospective input. The independent
+Python header-fit oracle recomputed the schedule and templates with maximum
+template-value error 1.11e-16. Current artifact SHA-256 values are recorded in
+the continuation receipt below.
+
+The new [Node replay](e4_prospective_holdout.mjs) applies one unchanged,
+header-only fit to every active and off row, then reports raw scalar E4,
+expected-frame plus CRC recovery, and profile-template correlations
+independently. It rejects schedule/input overlap, missing or repeated capture
+identities, invalid source-state receipts, profile/firmware/settings mismatch,
+missing or altered acquisition bindings, and failed restoration/off
+declarations. The source INFO proves that a TX-clock disable was issued;
+firmware has no clock readback, so the method does not claim direct clock-off
+verification. A generic active-only pattern that matches all three profile
+templates equally fails the primary profile-specificity gate.
+
+Local verification:
+
+- Node self-checks: core 17/17, affine 10/10, one-pole 7/7, repeat-shape 9/9,
+  retrospective label audit 9/9, and prospective self-checks 22/22.
+- Independent Python schedule/template oracle: PASS; 36 rows, 9 active
+  template sources, all 18 old captures excluded.
+- Synthetic future-manifest replay: 18/18 active frame-and-CRC recoveries and
+  0/18 off-frame matches. The primary active mean profile margin is 0.60928
+  (`p_active`=0.001389); the active-minus-off profile-margin statistic is
+  0.65969 (`p_difference`=0.001389), using the same 720 assignments. Both
+  conjunctive conditions pass in this software fixture. The secondary
+  active/off statistic is 0.66465 (8,000 assignments, p=0.000125). A separate
+  generic-active pattern passes only the secondary test and fails the primary
+  gate (zero profile margin, p=1). These are software fixtures, not
+  measurements of a physical receiver.
+- Negative tests reject capture relabeling, unsafe TX status and a semantically
+  invalid preflight. Windows cannot create the symlink used for the path escape
+  test without extra privilege, so that test skips there; Linux CI exercises it.
+- Provisioning-specific suite after independent audit fixes: 8/8 tests pass,
+  including wrong-target-image rejection before recovery writes and failure
+  receipt redaction. The focused controller/TX suite passes 63/63 tests.
+- Full local repository suite after those fixes and the replay adapter/receipt:
+  617 tests pass with one
+  Windows symlink-privilege test skipped. `compileall`, the 74 Node numerical
+  checks, the independent Python plan/template oracle, the CLI preparation
+  dry-run, and `git diff --check` pass.
+- Windows/Linux hosted CI for this new branch head: PENDING.
+
+**Initial protocol-freeze checkpoint — physical E4 holdout NOT-RUN at that
+time; superseded by the completed run below.** A fresh status-only identity and safe-off
+preflight passed at `2026-12-03T05:49:42Z`: Board A on COM21 was ESP8266EX
+RAWBURST 0.1.3 at 80 MHz/115200; Board B on COM12 was ESP8266EX TX 0.1.18 at
+80 MHz/115200, radio/gate off with shutdown checks and TX-clock disable issued
+(no clock readback); Board C on COM24 was ESP8266EX RAWBURST 0.1.5 at
+160 MHz/460800. Each has 4 MiB flash and a passing radio-off receipt. COM28
+was unmatched and unopened; COM16/COM27 were not opened. Sanitized receipts
+are in
+[`evidence/physical/receiver-inference-002/preflight-20261203T054941Z`](../../evidence/physical/receiver-inference-002/preflight-20261203T054941Z);
+the redaction ledger documents removal of stable USB location fingerprints.
+No firmware image was changed and no capture or custom TX occurred.
+
+The E4 provisioning/restoration adapter now produces the exact plan-bound
+preflight/install/postrun proof, verifies original and target app-image
+readbacks, installs targets only on A/B, and leaves C unflashed. An independent
+audit found two safeguards to add before use: runtime-loss recovery must verify
+the currently installed target image hash before recovery writes, and exception
+text must be sanitized against port or device identifier leakage. Both are
+implemented. At this checkpoint, the 8-test provisioning suite and 63-test
+focused controller/TX suite passed; the local repository suite had 610 tests
+pass with one Windows-only symlink privilege skip. At
+`2026-12-03T06:32Z`,
+the latest read-only enumeration showed only COM16 and COM27, the excluded
+ESP32-S3 endpoints; neither was opened. The earlier COM21/COM12/COM24 map is
+historical, so a fresh positive A/B/C identity and radio-off check is required
+after the ESP8266 endpoints return.
+
+The confirmed geometry remains **31 cm antenna-centre spacing and 29 cm
+board-edge gap**, with the antenna traces aligned, boards facing down, and the
+steel rail about 20 cm below. The operator-reported nearby high-current cable
+is a fixed unmeasured covariate. Historical templates and synthetic replay
+remain software/historical evidence, not a new physical result.
+
+## E4 prospective physical holdout — 2026-12-03
+
+The frozen 36-row experiment completed once, with no retries or replacement
+captures. Fresh sequential INFO probes at 07:32 UTC positively identified
+Board A (left, COM21) as ESP8266EX rawburst 0.1.3 at 80 MHz/115200 baud, Board
+B (middle, COM12) as ESP8266EX TX 0.1.18 at 80 MHz/115200 baud, and Board C
+(right, COM24) as ESP8266EX rawburst 0.1.5 at 160 MHz/460800 baud. All reported
+radio off before preparation. COM28 remained unmatched and unopened; COM16 and
+COM27 remained out of scope and unopened.
+
+The frozen run installed RX 0.1.10 on A and TX 0.1.16 on B after exact original
+application readbacks; C was not flashed. The 36 captures comprise 18 active
+and 18 matched-off rows over three profiles. Acquisition integrity and
+hash-bound per-row source-state checks PASS. The exact expected frame plus CRC
+was recovered in 9/18 active captures and 0/18 off captures. The primary
+profile-shape gate PASSes narrowly: over 720 assignments, active-specificity
+mean 0.0272164, one-sided p=0.0402778; active-minus-off mean 0.147737,
+p=0.0472222. The secondary source-state association is mean 0.651626,
+p=0.000125 over 8,000 assignments. The independent Python oracle agrees with
+the Node replay: maximum fit/scalar error 1.49e-8 and maximum shape error
+2.22e-16. These are separate inference gates; no source-state association is
+used as proof of message recovery.
+
+The physical geometry remained the user-confirmed **31 cm antenna-centre
+spacing**, **29 cm PCB edge gap**, with all traces aligned and boards facing
+down on the artexed gypsum ceiling. The steel rail was approximately 20 cm
+below. The user-reported nearby parallel power cable supplied about 2 A; its
+clearance, parallel length and current spectrum were not measured and remain
+fixed covariates. This single session cannot isolate board identity from
+left-side path effects.
+
+Restoration PASS: Board A rawburst 0.1.3 and Board B TX 0.1.18 original app
+images were restored and exactly read back; Board C stayed on its original
+rawburst 0.1.5 image. The post-run receipt verifies all three radios off and
+zero TX start commands during restoration. TX-clock disable was issued in
+source INFO but has no firmware readback. No independent RF output measurement
+was made; sample-rate/frequency scale, power, sensitivity and generic I/Q
+interpretation remain uncalibrated or unsupported.
+
+The original finalized manifest remains unchanged and is hash-bound at
+`e45d227f3123916faf10b226dce028572fe9acd8696717a6edebcbc3c56660b5`. Both
+pinned readers expected duplicated phase/device-alias fields in each source
+state reference although the physical manifest keeps those fields only inside
+the hash-bound receipt. The hash-verifying compatibility adapter adds exactly
+those two derived fields to a separate replay copy; it does not alter the
+original manifest or source-state evidence. The Python oracle used that
+adapted manifest, and the invocation receipt binds the original and adapted
+manifest, plan/templates, adapter, Node analyzer, Python oracle and both
+reports. Its PASS therefore covers the explicitly linked adapted input and
+preserved original, not direct Python parsing of the untouched manifest.
+The transient `capture-manifest.incomplete.json` contains an embedded startup
+INFO transcript with an unnecessary per-chip identifier. The original remains
+local and is excluded from Git. A byte-preserving redacted mirror and
+[redaction ledger](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.source-redaction.json)
+are published beside it; exactly one `chip_id` value is replaced and every
+other byte is unchanged. The original SHA-256 remains in the final manifest as
+a provenance reference and is linked to the redacted mirror by the ledger.
+Replay consumes the finalized manifest's row-level raw, metadata,
+capture-sidecar, binding and source-state files without opening the original
+accumulator.
+
+Evidence:
+
+- [Original finalized 36-row manifest](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json)
+- [Redacted source-accumulator mirror](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.incomplete.redacted.json) and [redaction ledger](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.source-redaction.json)
+- [Derived replay manifest](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json)
+- [Node replay report](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json)
+- [Independent Python report](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-python-oracle.json)
+- [Replay invocation receipt](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-invocation.json)
+- [Completed restoration and session receipt](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/restore/completed-session.json)
+- [Post-run device state](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/restore/postrun-device-state.json)
+- Host source SHA-256 used for the run: `tools/sdr8266.py`
+  `5da92a974f0c0b959c2ff460cea8be7c927fdc2f26d1af2206764dfabfd57fd2`,
+  `python/sdr8266/txcontrol.py`
+  `565f3ecb03224ad4e1fba5f5debfa72c73503ed1e16f71e063f5da497f86ec15`,
+  `python/sdr8266/e4_holdout_provision.py`
+  `5c7ae4067142ae8d5ccd78dc081373359dba44b348874c52299cd133d29d3e45`,
+  and `python/sdr8266/receipt_redaction.py`
+  `86e7daedceddac929103f5db1f01beab0f023da21c7ca2cbc03ef676cd8c5101`.
+
+Local qualification after implementation: 617 unittest cases pass, with one
+Windows symlink-privilege skip; the 63 focused controller/TX tests, 8
+provisioning tests, 7 adapter/receipt tests, 22 prospective Node checks and
+independent numerical replay pass. Hosted Windows/Linux CI is the remaining
+qualification for this branch head. The highest-value next physical check is a
+separately preregistered Board C/right-side replication with Board B as source
+and A idle. It tests reproducibility for the combined receiver-and-path
+condition, not a pure board effect; first the frozen controller/provisioner
+must gain an explicit versioned receiver/idle role path. Do not pool sessions
+to rescue a failed C result or tune the threshold after seeing it.

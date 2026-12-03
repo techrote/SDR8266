@@ -1,0 +1,23 @@
+{
+  "chip": "ESP8266EX",
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-12-03T07:37:47.103813+00:00",
+  "device_alias": "Board A",
+  "esptool_flash_write_verify": "PASS",
+  "firmware": "sdr8266-rx-iqest",
+  "original_app_image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
+  "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+  "radio_startup": "OFF; no RF operation was requested",
+  "readback_image": {
+    "bytes": 283552,
+    "path": "install-board-a.bin",
+    "sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359"
+  },
+  "readback_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359",
+  "readback_verified": true,
+  "result": "PASS",
+  "schema": "sdr8266-e4-holdout-install-v1",
+  "target_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359",
+  "version": "0.1.10",
+  "write_result": "PASS"
+}
