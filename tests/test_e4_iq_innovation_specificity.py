@@ -96,7 +96,12 @@ class E4IqInnovationSpecificityTests(unittest.TestCase):
             ("research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py", ORACLE),
         ):
             self.assertIn(relative, sources)
-            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), sources[relative])
+            source_bytes = path.read_bytes()
+            self.assertNotIn(
+                b"\r", source_bytes,
+                f"{relative} is byte-pinned by the receipt and must check out with LF endings",
+            )
+            self.assertEqual(hashlib.sha256(source_bytes).hexdigest(), sources[relative])
 
         inputs = self.node_report["inputs"]
         self.assertEqual(inputs["final_manifest"]["sha256"], MANIFEST_SHA256)

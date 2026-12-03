@@ -638,7 +638,11 @@ Current local verification: the full suite passes 729 tests with two expected
 Windows symlink-privilege skips; the combined new and existing E4/CF32 focused
 set passes 19 tests. The receiver-inference workflow now includes both new
 test suites and the innovation report artifact; exact-head hosted checks for
-this new code are pending. The latest positively identified physical state
+this new code are pending. Initial exact-head Windows jobs found that Git's
+CRLF checkout changed the raw bytes of the two source-hashed analysis scripts,
+so the checked-in receipt failed its source-hash comparison. Both scripts now
+have explicit LF checkout rules in `.gitattributes`, and the focused replay
+test requires LF-only bytes before verifying their receipt hashes. The latest positively identified physical state
 remains the sanitized 12:57Z receipt above; this code batch only enumerated
 port presence and opened no serial port. No new seed draw, flash, capture or
 TX occurred. The geometry remains **31 cm antenna-centre spacing / 29 cm PCB

@@ -7,6 +7,8 @@ research/receiver-inference-002/e4_iq_energy_fixed_lag_diagnostic.mjs text eol=l
 research/receiver-inference-002/e4_iq_energy_fixed_lag_oracle.py text eol=lf
 research/receiver-inference-002/E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md text eol=lf
 research/receiver-inference-002/e4-iq-energy-fixed-lag-diagnostic-receipt.json text eol=lf
+research/receiver-inference-002/e4_iq_innovation_specificity.mjs text eol=lf
+research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py text eol=lf
 research/receiver-inference-002/device-state-refresh-20261203T1115Z.json text eol=lf
 tests/test_e4_iq_energy_fixed_lag_diagnostic.py text eol=lf
 # Independent validators pin these plan files by their raw bytes.

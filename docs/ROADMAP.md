@@ -622,8 +622,12 @@ The full local suite passes **729 tests with 2 expected Windows
 symlink-privilege skips**; the combined new and existing E4/CF32 focused set
 passes 19 tests. The receiver-inference workflow now runs both new test suites
 and uploads the hash-bound innovation report. Hosted checks for the current
-code head are the remaining qualification. No board was opened, flashed or
-captured and no seed or TX was used in this offline batch. The next physical
+code head are the remaining qualification. Its first Windows runs found that
+`core.autocrlf` changed raw bytes for the two receipt-pinned analysis scripts;
+the scripts now have explicit LF checkout rules in `.gitattributes`, and the
+focused test rejects CRLF source bytes before checking receipt hashes. No board
+was opened, flashed or captured and no seed or TX was used in this offline
+batch. The next physical
 candidate remains a Board-C/right-side replication with Board B as source and
 A idle, testing the combined receiver-and-path condition. First complete the
 independently reviewed physical prepare/restore/capture/receipt toolchain; do
