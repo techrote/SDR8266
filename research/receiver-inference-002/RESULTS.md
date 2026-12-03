@@ -556,3 +556,59 @@ independent calibrated RF sample clock; absolute sample rate, frequency scale,
 RF amplitude, coherent I/Q meaning and transfer function remain
 **NOT CALIBRATED**. No hardware, ports, seed, flash, capture or RF transmission
 were used. Geometry remains 31 cm antenna-centre spacing and 29 cm PCB edge gap.
+
+## E4 Board A holdout one-symbol-history replay — 2026-12-03
+
+The unchanged static/predecessor/successor scalar model was applied once to the
+already-known 36-row Board A physical holdout. This is
+**RETROSPECTIVE_OUT_OF_COHORT_DESCRIPTIVE_ONLY**, not an independent
+confirmation. Each record reuses the exact existing header-only uniform-index
+fit, recomputes the 40 central-60%-aperture means from its hash-verified raw E4
+file, trains only at `k=1..14`, and scores the fixed predecessor/successor
+tails once at `k=16..39` / `k=16..38`. The method adds no p-values, confidence
+intervals, significance test or decision gate.
+
+| Model | Active mean / median G; positive | Matched-off mean / median G; positive | Paired active-minus-off mean / median | Active G > off |
+|---|---:|---:|---:|---:|
+| Predecessor | `+0.00607 / +0.00057; 12/18` | `-0.13488 / -0.05286; 2/18` | `+0.14094 / +0.09161` | `16/18` |
+| Successor | `-0.02115 / +0.00687; 9/18` | `-0.13741 / -0.07486; 2/18` | `+0.11625 / +0.07690` | `14/18` |
+
+Active predecessor gain is small; active successor mean gain is negative.
+Paired contrasts mostly reflect worse source-off tail prediction. An off row
+uses its matched active row's frozen profile frame only as a placebo label;
+its `expected_frame_hex` remains null. Best-header selection makes this an
+inadequate calibrated null, and profile/block results vary. The outcome is
+**INCONCLUSIVE** for active-specific history. It does not identify estimator
+memory, RF response, residual timing, aperture phase or receiver state, and it
+does not change the baseline 9/18 active and 0/18 off exact-frame/CRC counts.
+
+Acquisition-integrity and source-state gates **PASS** after recomputing the
+archived uniform-index replay from the exact invocation-pinned adapted manifest.
+The original final manifest, adapter, adapter source, adapted manifest and
+every imported replay source are hash-pinned. The independent NumPy oracle
+matches 2,218 numeric fields; maximum relative difference is `6.58e-10`
+(tolerance `2e-8` relative / `1e-6` absolute). The four focused tests pass,
+including exact adapter regeneration, source-off labeling and independent
+Node/NumPy replay.
+
+Final artifacts: [method](E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md),
+[freeze](e4-holdout-symbol-history-freeze.json),
+[Node result](e4-holdout-symbol-history-result.json),
+[independent NumPy oracle](e4_holdout_symbol_history_oracle.py), and
+[tests](../../tests/test_e4_holdout_symbol_history.py). The result SHA-256 is
+`08264e492b10b24bc10eb95c4ec204240b0999d1a4fd4bbe581c31b4a215169a`.
+The final row-level values match the preserved preliminary report exactly; its
+integrated test had a test-only pair-ID lookup error (`KeyError: b01-p0-on`),
+which is now corrected. No model/data choice changed. Two earlier validation
+stops are also preserved in the freeze: the older operations field begins with
+`NONE; no hardware, serial ports, capture, seed, or transmission used`, and the
+baseline replay requires the adapted manifest (the original manifest alone
+produced `source-state receipt is repeated or recorded at the wrong phase for
+e4h-b01-p2-on`). Both were corrected before successful model replay.
+
+This batch used no hardware or serial ports. Fixture geometry remains the
+user-confirmed 31 cm antenna-centre spacing and 29 cm PCB edge gap. The next
+software-only implementation batch is to qualify the Board C/right
+transaction/restoration/receipt path with synthetic devices and independent
+replay; the pinned TX 0.1.16 versus current 0.1.18 identity must be resolved
+before any future physical plan is executable.

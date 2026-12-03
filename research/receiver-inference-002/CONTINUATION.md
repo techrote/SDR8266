@@ -1,6 +1,21 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · E4 36-row physical holdout retained; Board C v2 offline finalizer and independent replay implemented; E4/CF32 innovation audit complete · exact-head CI passed at 3fd59ff · PR #22 Draft/HOLD**
+**As of 2026-12-03 · E4 36-row physical holdout retained; Board C v2 offline finalizer and independent replay implemented; E4/CF32 innovation audit and E4 holdout one-symbol-history replay complete · PR #22 Draft/HOLD**
+
+## Latest completed offline batch
+
+The unchanged predecessor/successor one-symbol model has now been replayed on
+the already-known 36-row Board A holdout using its exact existing header fits.
+This is retrospective cross-cohort description, not independent confirmation.
+The 36-row integrity/source-state baseline reproduces exactly; Node and NumPy
+agree within the frozen tolerance over 2,218 numeric fields. The report covers
+all 18 active/off pairs, reports no p-values or gate, and finds small active
+gains with a large paired contrast driven mainly by poor source-off predictions.
+That pattern remains inconclusive for active-specific history and identifies no
+receiver/RF mechanism. No hardware, serial port, seed, flash, capture or TX was
+used; the 31 cm antenna-centre spacing and 29 cm PCB edge gap remain recorded.
+See the latest detailed entry at the end of this file and
+[RESULTS.md](RESULTS.md#e4-board-a-holdout-one-symbol-history-replay--2026-12-03).
 
 ## Objective and active result
 
@@ -686,15 +701,10 @@ drawn, and no capture/TX/flash operation occurred. A future operator command
 requires a fresh positive map; COM locators remain transient. The checked
 geometry remains **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**.
 
-The next offline research action is the held-out one-symbol-history model on
-the existing randomized-matrix E4 archive: fit static and predecessor/successor
-scalar predictors using only the known header after the frozen header fit,
-score the 24-symbol tail once, and compare per-record relative gain for active
-versus matched-off rows by profile and block. This is descriptive only, has no
-p-value or new gate, and cannot distinguish estimator memory from residual
-timing error because E4 cadence is not an independent RF sample clock. Do not
-repeat the fixed-lag, first-difference, affine-clock, or one-pole searches; do
-not operate hardware for this offline batch.
+The action proposed here—applying the unchanged one-symbol-history model to the
+separate 36-capture holdout—is **COMPLETED AND SUPERSEDED** by the latest entry
+at the end of this file. The frozen model was not retuned, no p-values or gate
+were added, and no hardware was accessed.
 
 ## E4 one-symbol-history replay — completed — 2026-12-03
 
@@ -737,9 +747,68 @@ receiver state. No p-values or gates were used. Acquisition/content integrity
 and archived source identity PASS; calibrated sample-rate/frequency scale
 remains **NOT CALIBRATED**. No hardware or serial port was used.
 
-Next, apply the frozen model unchanged to the separate 36-capture physical
-holdout as a retrospective out-of-cohort reproducibility check. Reuse its
-existing header fits, freeze a separate method/receipt before any new read,
-and stop after its 18 active/off pairs. No p-value or gate; the prior frame
-recovery outcome is known. The established physical geometry remains **31 cm
+The separately frozen 36-capture holdout replay is now complete; see the latest
+continuation entry below. Its result is retrospective and inconclusive for
+active-specific history. The established physical geometry remains **31 cm
 antenna-centre to antenna-centre; 29 cm PCB edge gap**.
+
+## E4 Board A holdout one-symbol-history replay — completed — 2026-12-03
+
+This is **RETROSPECTIVE_OUT_OF_COHORT_DESCRIPTIVE_ONLY**: the 36-row Board A
+holdout and its frame/profile outcomes were already known. The unchanged static,
+predecessor and successor one-symbol model reused the exact 61-period ±3%
+uniform-index header fit from each baseline row. It scored predecessor symbols
+`k=16..39` and successor symbols `k=16..38`; training remained `k=1..14`.
+No fit changes, p-values, confidence intervals, significance tests or gate were
+introduced.
+
+| Model | Active mean / median G; positive | Matched-off mean / median G; positive | Paired active-minus-off mean / median | Active G > off |
+|---|---:|---:|---:|---:|
+| Predecessor | `+0.00607 / +0.00057; 12/18` | `-0.13488 / -0.05286; 2/18` | `+0.14094 / +0.09161` | `16/18` |
+| Successor | `-0.02115 / +0.00687; 9/18` | `-0.13741 / -0.07486; 2/18` | `+0.11625 / +0.07690` | `14/18` |
+
+The active predecessor gain is small and the successor mean is negative. The
+large paired contrasts mostly reflect poor source-off predictions. Off rows
+use the matched active row's profile frame only as a placebo label and retain
+`expected_frame_hex: null`; best-header selection makes these rows a biased
+comparison, not a calibrated null. Profile and block patterns vary. The result
+is **INCONCLUSIVE** for active-specific history, and does not identify RF,
+estimator-memory, timing, aperture or receiver-state mechanisms. It changes
+neither baseline recovery (9/18 active, 0/18 off) nor any existing gate.
+
+All 36 E4 files, capture sidecars, source states and bindings were verified via
+the original physical manifest and invocation-pinned adapted manifest. The
+existing uniform-index replay reproduces the archived baseline. The final
+[Node result](e4-holdout-symbol-history-result.json) has SHA-256
+`08264e492b10b24bc10eb95c4ec204240b0999d1a4fd4bbe581c31b4a215169a`; the
+independent [NumPy oracle](e4_holdout_symbol_history_oracle.py) matches 2,218
+numeric fields (maximum absolute difference `0.328125` on raw SSE; maximum
+relative difference `6.58e-10`, within `1e-6` absolute / `2e-8` relative).
+The four focused tests pass, including byte-identical regeneration of the
+adapted manifest and source-off placebo-label checks. The final
+[method](E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md) and
+[freeze](e4-holdout-symbol-history-freeze.json) record the full analyzer import
+closure and the fixed decisions.
+
+The first Node/Python replay had matching numeric values but its integrated
+test used a nonexistent `b01-p0-on` ID and raised `KeyError: b01-p0-on`. The
+test now groups by pair ID and role. The preliminary freeze/result are retained
+in `e4-holdout-symbol-history-freeze-prequalification.json` and
+`e4-holdout-symbol-history-result-prequalification.json`; the final replay
+reproduces the same row-level values. Before that first numerical run, two
+checks also stopped early: the prior result's operations field is the explicit
+string `NONE; no hardware, serial ports, capture, seed, or transmission used`,
+not exactly `NONE`; and the baseline analyzer must receive its adapted manifest.
+Passing the original manifest produced the exact error `source-state receipt
+is repeated or recorded at the wrong phase for e4h-b01-p2-on`. Both were
+resolved before the successful baseline recomputation and model analysis.
+
+No physical operation occurred in this batch. Geometry remains as recorded:
+**31 cm antenna-centre-to-centre, 29 cm PCB edge gap**, with antenna traces
+aligned. The next implementation batch is software-only qualification of the
+Board C/right transaction, restoration and receipt path against synthetic
+devices/evidence and the independent replay oracle. Reconcile the draft's TX
+0.1.16 image with current TX 0.1.18 first. No serial/device execution, seed
+draw, flashing, capture or transmission is part of that offline batch; the
+planned receiver/source roles would test Board C plus the right-side path, not
+a pure board effect.

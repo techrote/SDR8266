@@ -661,5 +661,5 @@ block 3. This is **INCONCLUSIVE** for repeatable sample-domain history, with no
 p-values or gates. It does not establish estimator/RF memory or sample-clock
 calibration. See the [receipt](../research/receiver-inference-002/e4-symbol-history-result.json)
 and detailed [interpretation](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).
-The next offline action is an unchanged out-of-cohort replay on the separate
-36-capture holdout, with a new freeze before reading that cohort.
+That unchanged out-of-cohort replay on the separate 36-capture holdout is now
+complete. See the new [Board A holdout result](../research/receiver-inference-002/RESULTS.md#e4-board-a-holdout-one-symbol-history-replay--2026-12-03): active predecessor gain is small, active successor mean is negative, and paired contrasts are driven mostly by poor source-off predictions. This is **INCONCLUSIVE** for active-specific history and does not identify an estimator/RF mechanism. Node and independent NumPy replay agree over 2,218 numeric fields; no physical operation occurred. The next batch is software-only qualification of the drafted Board-C/right transaction, restoration and receipt path using synthetic devices/evidence and the independent replay oracle. Resolve the pinned TX 0.1.16 versus current TX 0.1.18 image identity before any future physical plan is executable.

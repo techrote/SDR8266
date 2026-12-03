@@ -15,6 +15,7 @@ on:
       - 'tests/test_e4_holdout_replay_adapter.py'
       - 'tests/test_e4_holdout_replay_receipt.py'
       - 'tests/test_e4_holdout_descriptive_decomposition.py'
+      - 'tests/test_e4_holdout_symbol_history.py'
       - 'tests/test_e4_board_c_v2_plan.py'
       - 'tests/test_e4_board_c_v2_provision.py'
       - 'tests/test_e4_board_c_v2_cli.py'
@@ -140,6 +141,18 @@ jobs:
       - name: Verify E4 one-symbol-history synthetic controls
         working-directory: lab
         run: python -m unittest tests.test_e4_symbol_history_model -v
+      - name: Check retrospective holdout history-model synthetic controls
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_holdout_symbol_history.mjs self-test
+      - name: Replay frozen one-symbol model on the retrospective E4 holdout
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_holdout_symbol_history.mjs run dist/receiver-inference/e4-holdout-symbol-history.json
+      - name: Independently verify retrospective holdout replay with NumPy
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_holdout_symbol_history_oracle.py --node-report dist/receiver-inference/e4-holdout-symbol-history.json
+      - name: Verify retrospective holdout replay, placebo assignment and parity
+        working-directory: lab
+        run: python -m unittest tests.test_e4_holdout_symbol_history -v
       - name: Run focused E4 state-response oracle tests
         working-directory: lab
         run: python -m unittest tests.test_e4_state_response_replay -v
@@ -208,6 +221,7 @@ jobs:
             lab/dist/receiver-inference/e4-iq-innovation-specificity.json
             lab/research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json
             lab/dist/receiver-inference/e4-symbol-history.json
+            lab/dist/receiver-inference/e4-holdout-symbol-history.json
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json

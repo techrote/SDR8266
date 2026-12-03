@@ -1,0 +1,215 @@
+{
+  "schema": "sdr8266-e4-holdout-symbol-history-freeze-v1",
+  "status": "FROZEN_BEFORE_FINAL_REPLAY_AFTER_QUALIFICATION_FIX",
+  "freeze_date": "2026-12-03",
+  "claim_class": "RETROSPECTIVE_OUT_OF_COHORT_DESCRIPTIVE_ONLY",
+  "analysis_performed_at_freeze": true,
+  "physical_operations": "NONE",
+  "question": "Does the previously frozen one-symbol predecessor or successor model retain descriptive out-of-cohort predictive association on the known 36-row Board A E4 holdout when its existing header-only fits are reused without adjustment?",
+  "dataset": {
+    "group": "e4_holdout_20261203T0732Z",
+    "records": 36,
+    "active": 18,
+    "matched_off": 18,
+    "blocks": 6,
+    "profiles": 3,
+    "pairs": 18,
+    "plan_path": "research/receiver-inference-002/e4-prospective-holdout-plan.json",
+    "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+    "manifest_path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json",
+    "manifest_sha256": "e45d227f3123916faf10b226dce028572fe9acd8696717a6edebcbc3c56660b5",
+    "baseline_replay_path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json",
+    "baseline_replay_sha256": "55574f545a192bebc4a28ee5918326f16a6e7113fcfc454e9cd67f849c34643e",
+    "fixture_geometry": {
+      "antenna_center_spacing_cm": 31,
+      "pcb_edge_gap_cm": 29
+    },
+    "adapted_manifest_path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json",
+    "adapted_manifest_sha256": "ae70da3ee04090bfc233ecaf38fbd0da6efe91071392ea9e1ddb3cb333325ebf",
+    "adapter_source_path": "tools/e4_holdout_replay_adapter.py",
+    "adapter_source_sha256": "a7e4acc25e6dfe56addd25cd2d2b93448504a2eb22b80d19067024293885cfa7"
+  },
+  "profile_frames": {
+    "0": "55d301a5f5",
+    "1": "55d3023c0c",
+    "2": "55d3039646"
+  },
+  "model_specification": {
+    "bit_order": "MSB first per byte",
+    "training_indices": "k=1..14 for every model",
+    "M0": "a + g*b[k]",
+    "M1_predecessor": "a + g*b[k] + h*b[k-1]",
+    "M1_successor": "a + g*b[k] + h*b[k+1]",
+    "predecessor_evaluation_indices": "k=16..39",
+    "successor_evaluation_indices": "k=16..38",
+    "metric": "G = 1 - SSE(M1)/SSE(M0), undefined if M0 SSE is non-finite or <= 1e-18 raw-units-squared",
+    "node_solver": "direct normal equations with partial pivoting",
+    "independent_python_solver": "numpy.linalg.lstsq with rcond=None (SVD-backed path)",
+    "numpy_version": "2.5.5",
+    "inference": "descriptive summaries by overall/profile/block/profile-by-block and paired active-minus-off; no p-values, confidence intervals, or gate"
+  },
+  "analysis_sources": [
+    {
+      "path": "research/receiver-inference-002/E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md",
+      "sha256": "f925f7f65262f642c5cf7a60155dd277be2d0c5dccf4e12fe37b3e414d05e468"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_holdout_symbol_history.mjs",
+      "sha256": "ebf7f9a3eb95024325cfa40149acafb68a5f9b9b0e297f0e923a1a7cea68d8e4"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_holdout_symbol_history_oracle.py",
+      "sha256": "75b11a436a599bae1394b89d3be634ad45e52ffe0c0ba03afc04babb56d21011"
+    },
+    {
+      "path": "tests/test_e4_holdout_symbol_history.py",
+      "sha256": "6cead9e135653d65d0adf971d01cd42af518fe2c48cd4d17be3ad8573207f303"
+    }
+  ],
+  "input_artifacts": [
+    {
+      "path": "research/receiver-inference-002/e4-prospective-holdout-plan.json",
+      "sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json",
+      "sha256": "e45d227f3123916faf10b226dce028572fe9acd8696717a6edebcbc3c56660b5"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json",
+      "sha256": "ae70da3ee04090bfc233ecaf38fbd0da6efe91071392ea9e1ddb3cb333325ebf"
+    },
+    {
+      "path": "tools/e4_holdout_replay_adapter.py",
+      "sha256": "a7e4acc25e6dfe56addd25cd2d2b93448504a2eb22b80d19067024293885cfa7"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-prospective-templates.json",
+      "sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-invocation.json",
+      "sha256": "28a136459cde1c94c8f2f1f486a483e90caf7e15570d13d9b6ce308633808333"
+    },
+    {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json",
+      "sha256": "55574f545a192bebc4a28ee5918326f16a6e7113fcfc454e9cd67f849c34643e"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-symbol-history-freeze.json",
+      "sha256": "d42f777aa4ca8501380aa68ead9bc64e6d7c9157c21703c9c101c37b2b9a303f"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-symbol-history-result.json",
+      "sha256": "44cbc4c2d11f2ed5b434d37269251d84bde7dc3eea3287b5a2883859fb5e2604"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze-prequalification.json",
+      "sha256": "6a306d434f6151cadb7e5aa00182795c50af210b44e35cae899ed1c64fd5765a"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-holdout-symbol-history-result-prequalification.json",
+      "sha256": "eae1a578b12c1d70b58d54c6ad7f2d94643012b339d3255920e74e9b3a9d4790"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_prospective_holdout.mjs",
+      "sha256": "834a2615f750dec4046ad23adb3e06a4d87c573e2558a70b78efe11a06f96913"
+    },
+    {
+      "path": "research/receiver-inference-002/core.mjs",
+      "sha256": "82c78d21cb1a6fc176960b7b6f8aa2d11499abd3bd982b4655b6ee26937586b1"
+    },
+    {
+      "path": "research/receiver-inference-002/repeat_shape.mjs",
+      "sha256": "ea6cc766e29019355f7cb164a9b82d58f5cc7ad9813989e75f148ae76016b967"
+    },
+    {
+      "path": "tools/research_estimator_dsp.mjs",
+      "sha256": "0081f84d92353eda3653709f513e3579dd4d9dc613331cbf449e982a917bdd7f"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_symbol_history_model.mjs",
+      "sha256": "c64f76925d3cad84e6a6359edae3d831277c6d211550687124f7b3619d0509e5"
+    },
+    {
+      "path": "tests/e4_symbol_history_oracle.py",
+      "sha256": "a0bab5e12ef50fe3b4cf4e90e86df6ba2e8993b9f2f4cbe18b5b896acc05f95b"
+    }
+  ],
+  "historical_reference": {
+    "path": "research/receiver-inference-002/e4-symbol-history-result.json",
+    "sha256": "44cbc4c2d11f2ed5b434d37269251d84bde7dc3eea3287b5a2883859fb5e2604",
+    "cohort": "randomized_matrix, 3 blocks x 3 profiles, 9 active/off pairs",
+    "predecessor": {
+      "pair_count": 9,
+      "active_mean_gain": 0.009300738154112623,
+      "active_median_gain": 0.0018144850496069065,
+      "off_mean_gain": -0.08201320018804857,
+      "off_median_gain": -0.03946961198126786,
+      "mean_active_minus_off_gain": 0.09131393834216119,
+      "median_active_minus_off_gain": 0.0396283539731469,
+      "pairs_active_gain_gt_off_gain": 5,
+      "undefined_gain_pairs": 0
+    },
+    "successor": {
+      "pair_count": 9,
+      "active_mean_gain": -0.0179753179812517,
+      "active_median_gain": -0.007608845217622173,
+      "off_mean_gain": -0.16322273457768488,
+      "off_median_gain": -0.03961069476147672,
+      "mean_active_minus_off_gain": 0.14524741659643317,
+      "median_active_minus_off_gain": 0.032001849543854544,
+      "pairs_active_gain_gt_off_gain": 5,
+      "undefined_gain_pairs": 0
+    }
+  },
+  "fixed_decisions": {
+    "fit": "reuse each exact header-only fit in the pinned prospective replay; do not refit or optimize timing",
+    "aperture": "existing central 60 percent of each symbol period; 40 means per capture",
+    "training_indices": "k=1..14",
+    "predecessor_evaluation_indices": "k=16..39",
+    "successor_evaluation_indices": "k=16..38",
+    "metric": "G = 1 - SSE(M1)/SSE(M0), undefined for nonfinite or <= 1e-18 raw-units-squared M0 SSE",
+    "source_off_frame": "use the paired active scheduled profile frame solely as a placebo label; retain expected_frame_hex=null on the source-off row",
+    "summaries": "descriptive active, matched-off and paired values overall, by profile, block and profile-by-block",
+    "stopping": "stop after all 18 pairs; do not pool cohorts or compute p-values, confidence intervals or a new gate"
+  },
+  "interpretation_limits": [
+    "retrospective because holdout recovery and profile-shape outcomes are already known",
+    "sample-index-domain prediction cannot identify estimator memory, RF response, aperture phase or receiver state",
+    "best-header fit on off captures is selection-biased and is not a calibrated null",
+    "reported E4 cadence is derived; no RF sample-rate, register-scale or coherent-I/Q claim follows",
+    "offline replay does not remeasure or reinterpret fixture geometry"
+  ],
+  "pre_model_validation_notes": [
+    {
+      "failure": "historical randomized-matrix receipt physical_operations was a descriptive string beginning with NONE, not exactly NONE",
+      "resolution": "validator now accepts the existing NONE-prefixed value; no holdout model values were evaluated"
+    },
+    {
+      "failure": "initial model runner passed the original final manifest into a reader that requires the adapted source-state reference fields; exact error: source-state receipt is repeated or recorded at the wrong phase for e4h-b01-p2-on",
+      "resolution": "runner now uses the invocation-pinned adapted manifest and pins the adapter and its source; model values were not evaluated during the failed attempt"
+    },
+    {
+      "failure": "integrated test initially assumed capture IDs were pair_id plus on/off, but retained IDs carry an e4h- prefix; exact error: KeyError: b01-p0-on",
+      "resolution": "test now groups by pair_id and selects active/off by role; the complete frozen analysis is rerun with unchanged model and data"
+    }
+  ],
+  "replay_revision": {
+    "reason": "The first frozen model replay and independent NumPy parity completed, then the integrated test exposed a test-only capture-ID lookup error (KeyError: b01-p0-on). The fixture now locates members by pair_id and role; the model, method, inputs and scientific decisions are unchanged.",
+    "previous_freeze": {
+      "path": "research/receiver-inference-002/e4-holdout-symbol-history-freeze-prequalification.json",
+      "sha256": "6a306d434f6151cadb7e5aa00182795c50af210b44e35cae899ed1c64fd5765a"
+    },
+    "previous_result": {
+      "path": "research/receiver-inference-002/e4-holdout-symbol-history-result-prequalification.json",
+      "sha256": "eae1a578b12c1d70b58d54c6ad7f2d94643012b339d3255920e74e9b3a9d4790"
+    },
+    "previous_numeric_parity": {
+      "status": "PASS",
+      "numeric_fields": 2218,
+      "maximum_absolute_difference": 0.328125,
+      "maximum_relative_difference": 6.570571061571963e-10
+    }
+  }
+}

@@ -11,6 +11,19 @@ research/receiver-inference-002/e4_iq_innovation_specificity.mjs text eol=lf
 research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py text eol=lf
 research/receiver-inference-002/device-state-refresh-20261203T1115Z.json text eol=lf
 tests/test_e4_iq_energy_fixed_lag_diagnostic.py text eol=lf
+# Freeze exact bytes for the retrospective holdout history-model analysis.
+research/receiver-inference-002/E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md text eol=lf
+research/receiver-inference-002/e4-holdout-symbol-history-freeze.json text eol=lf
+research/receiver-inference-002/e4-holdout-symbol-history-result.json text eol=lf
+research/receiver-inference-002/e4-holdout-symbol-history-*.json text eol=lf
+research/receiver-inference-002/e4_holdout_symbol_history.mjs text eol=lf
+research/receiver-inference-002/e4_holdout_symbol_history_oracle.py text eol=lf
+tests/test_e4_holdout_symbol_history.py text eol=lf
+research/receiver-inference-002/e4_prospective_holdout.mjs text eol=lf
+research/receiver-inference-002/core.mjs text eol=lf
+research/receiver-inference-002/repeat_shape.mjs text eol=lf
+tools/research_estimator_dsp.mjs text eol=lf
+tools/e4_holdout_replay_adapter.py text eol=lf
 # Preserve exact source bytes named by the E4 symbol-history freeze.
 research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md text eol=lf
 research/receiver-inference-002/e4-symbol-history-freeze.json text eol=lf
