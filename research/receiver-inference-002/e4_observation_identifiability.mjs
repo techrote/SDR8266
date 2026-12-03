@@ -262,7 +262,7 @@ function scoreOrder(levels, bits) {
   const minAlternative = Math.min(...sse.slice(1));
   const alternatives = sse.slice(1).sort((a, b) => a - b);
   const middle = alternatives.length >> 1;
-  const medianAlternative = (alternatives[middle - 1] + alternatives[middle]) / 2;
+  const medianAlternative = alternatives[middle];
   const tolerance = CONFIG.rank_tolerance * Math.max(1, ...sse.map(Math.abs));
   const bestRotation = sse.reduce((best, value, index) => value < sse[best] ? index : best, 0);
   return {
