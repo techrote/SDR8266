@@ -49,12 +49,20 @@ statistics according to each allowed orientation and recompute the mean paired
 Fisher-z difference. Report the one-sided upper-tail rank and `rank / 8000`,
 counting ties within `1e-12`. This assignment rank is exploratory for the
 already-observed Board A data because the statistic was selected post hoc.
-For a future Board C result to support exact design-based inference, draw a
-uniform 32-bit seed from the host OS CSPRNG after the method and analysis are
-frozen but before provisioning or capture, then preserve the draw tool, UTC
-time, method hash, seed and generated schedule hash in a pre-capture receipt.
-Without that provenance, describe the enumeration as a conditional/model-based
-fraction rather than an exact design-based p-value.
+For a future Board C result to support exact design-based inference, use the
+same pre-capture seed draw and executable schedule as the primary Board C
+method; do not draw a separate seed for this secondary outcome. After the
+method, analysis and toolchain are frozen and hosted-qualified, request exactly
+four raw bytes per draw from the host OS CSPRNG and decode each as an unsigned
+big-endian `uint32`. Record and reject every zero draw (XorShift32 cannot
+advance from zero), accept the first nonzero value without modulo reduction,
+and preserve all raw draws plus the accepted value, tool, UTC time,
+host/runtime, method/analysis and generator hashes, template and schedule
+hashes, and full plan-file hash in the pre-capture receipt. Replay verifies
+hash links and the deterministic schedule but cannot prove the bytes came from
+an OS CSPRNG. No Board C seed has been drawn. Without the complete provenance,
+describe the enumeration as a conditional/model-based fraction rather than an
+exact design-based p-value.
 
 ## Board A discovery result
 

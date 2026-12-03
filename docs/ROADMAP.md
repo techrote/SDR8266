@@ -466,11 +466,18 @@ persistent physical receipt writer or TX START operation exists. These markers
 are misuse guardrails, not physical authorization; keep the simulator isolated.
 Focused transaction, draft-plan, decision-helper and CLI checks pass 41 tests
 (one expected Windows symlink-privilege skip); the full local suite passes 671
-tests with two expected skips. Exact-head hosted qualification remains pending.
-The next implementation is a
-CSPRNG-provenance plan generator plus an independent schedule/receipt verifier;
-physical preparation and capture remain gated on a frozen method/toolchain and
-a separately reviewed hardware adapter.
+tests with two expected skips. Exact-head push/PR receiver-lab and repository
+qualification all pass at `9eebe05432554f6b9bd7ab4febeccb879f4125e8`:
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47099636474),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47099636559),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47099645544),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47099645491).
+The human-readable Board C primary and E4/CF32 aligned-energy method drafts
+now match the four-byte big-endian nonzero CSPRNG rule and full provenance
+protocol above. This documentation correction still needs exact-head hosted
+checks. The next implementation is a CSPRNG-provenance plan generator plus an
+independent schedule/receipt verifier; physical preparation and capture remain
+gated on a frozen method/toolchain and a separately reviewed hardware adapter.
 
 Exact-head Windows/Linux receiver replay and push/PR repository qualification
 pass for the earlier plan-only implementation commit

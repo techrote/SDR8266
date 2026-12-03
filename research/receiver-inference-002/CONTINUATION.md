@@ -232,8 +232,13 @@ physical authorization; these entrypoints must remain simulator-only. The
 focused v2/fixed-lag checks and independent plan oracle pass. The full local
 suite passes 671 tests with two expected skips; the focused Board-C
 transaction/plan/decision/CLI set passes 41 with one expected Windows
-symlink-privilege skip. Exact-head hosted runs remain pending. No seed has been
-drawn and no hardware, serial port, firmware or RF was touched in this batch.
+symlink-privilege skip. Code head `9eebe05432554f6b9bd7ab4febeccb879f4125e8`
+passes all four exact-head hosted runs: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47099636474),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47099636559),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47099645544),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47099645491).
+No seed has been drawn and no hardware, serial port, firmware or RF was
+touched in this batch.
 
 The deterministic `20261204` seed remains only an offline draft fixture. For a
 future executable plan, draw four raw bytes from the host OS CSPRNG, decode
@@ -241,9 +246,15 @@ unsigned big-endian, record and reject zero draws, accept the first nonzero
 uint32 without modulo reduction, and bind all raw draws plus host/runtime,
 method, generator, template, schedule and whole-plan hashes in the pre-capture
 receipt. Do not draw until the method/toolchain are frozen, hosted-qualified
-and the physical session is ready. The next action is to commit and
-hosted-qualify this model batch, then implement and independently verify the
-executable-plan generator and provenance receipt. Physical
+and the physical session is ready. The human-readable primary and aligned-
+energy method drafts now specify the same four-byte, big-endian, nonzero seed
+rule and provenance as the plan. This correction is documentation-only
+relative to the hosted code head above; commit it and run exact-head checks
+before implementing and independently verifying the executable-plan generator
+and provenance receipt.
+The method remains DRAFT: the physical controller, capture, finalizer and
+replay have not qualified, so the method/toolchain are not frozen enough for a
+real seed draw. Physical
 prepare/restore, capture, finalization and physical-receipt replay require
 separate review and a dedicated hardware adapter. A future Board-C/right
 replication is a combined board-and-path comparison, not a pure receiver-board

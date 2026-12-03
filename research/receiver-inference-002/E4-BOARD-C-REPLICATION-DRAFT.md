@@ -76,13 +76,22 @@ application-image SHA so a port alias alone cannot authorize a write.
   off-first.
 - The checked-in seed `20261204` is a deterministic fixture for reproducing
   this non-executable draft schedule; it is not a random draw. Before any
-  physical provisioning or capture, freeze the method and analysis, draw a
-  uniform 32-bit seed from the host OS CSPRNG, record the draw tool, UTC time,
-  frozen method hash, seed and generated schedule hash in a pre-capture
-  receipt, then regenerate and review a new executable plan. If that provenance
-  is absent, report assignment enumeration only as a conditional/model-based
-  fraction, not an exact design-based p-value. The draft contains 18 matched
-  pairs and 36 rows: six active and six off rows per profile. Make one attempt
+  physical provisioning or capture, freeze and host-qualify the method,
+  analysis and toolchain, then request exactly four raw bytes per draw from the
+  host OS CSPRNG. Interpret each as an unsigned big-endian `uint32`; retain the
+  raw bytes, record and reject every zero value (XorShift32's zero state is
+  absorbing), and accept the first nonzero value in `1..2^32-1`. Do not
+  modulo-reduce the seed or redraw to seek a preferred schedule. Only then
+  generate and review a new executable plan. A separate pre-capture receipt
+  must bind every raw draw and the accepted seed to the draw tool, UTC time,
+  host/runtime, frozen method/analysis hash, generator version/source hash,
+  template hash, schedule hash and full plan-file hash. Independent replay can
+  verify the receipt's hash links and deterministic schedule but cannot prove
+  that the recorded bytes actually came from an OS CSPRNG. If provenance is
+  absent, report assignment enumeration only as a conditional/model-based
+  fraction, not an exact design-based p-value. No physical seed has been drawn
+  for this draft. The draft contains 18 matched pairs and 36 rows: six active
+  and six off rows per profile. Make one attempt
   per row; no retries, replacements, or result-dependent schedule changes.
 - Keep receiver settings fixed: channel 1, 4096 IQ_EST samples, decimation 16,
   window k=11, sp8esa-rf0-vga0 with RF/VGA 0/0 readback, PLL offset 0, and
