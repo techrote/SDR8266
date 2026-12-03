@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · E4 36-row physical holdout PASS; Board C v2 offline finalizer passes exact-head hosted CI; independent byte-replay oracle in progress · PR #22 Draft/HOLD**
+**As of 2026-12-03 · E4 36-row physical holdout retained; Board C v2 offline finalizer and independent replay implemented; E4/CF32 innovation audit complete · current code CI pending · PR #22 Draft/HOLD**
 
 ## Objective and active result
 
@@ -322,9 +322,10 @@ qualification](https://github.com/techrote/SDR8266/actions/runs/47118568295),
 and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47118580495).
 The PR body now records this batch while preserving Draft/HOLD. The fresh
 identity refresh above is the latest device record; no seed has been drawn and
-no flash, capture or TX occurred in this code batch. The independent byte-only
-replay oracle is the next implementation step; physical execution remains
-blocked until the complete toolchain is independently reviewed and qualified.
+no flash, capture or TX occurred in that code batch. A follow-on independent
+byte-replay oracle and E4/CF32 innovation-specificity audit are recorded in
+the current batch entry below; physical execution remains blocked until the
+complete toolchain is independently reviewed and qualified.
 
 Prior-art check: the separate [TX022 ceiling transfer report](https://github.com/techrote/SDR8266/blob/ad335cfc75a633c9e25490a42f52994df64807ee/research/tx022-geometry-transfer-results-20261203.md)
 already tested Board A and Board C under the confirmed 31 cm antenna-centre /
@@ -597,3 +598,52 @@ install RX 0.1.10 only on C, preserve the same profiles/settings and frozen
 analysis gates, and restore B/C originals with all-board off verification.
 Keep the result separate from this Board-A/left-side session. The comparison
 tests the combined receiver-and-path condition, not a pure board effect.
+
+## Current offline implementation and observation batch — 2026-12-03
+
+The pure-byte [Board C v2 replay oracle](../../python/sdr8266/e4_board_c_v2_replay_oracle.py)
+independently validates the executable-shaped plan, candidate schedule,
+session/capture claims, 36-row evidence references, hashes, chronology,
+metadata, source state and idle-radio checks. It recomputes the fixed
+header-only fit, one expected-frame/CRC check per complete fit, and the
+registered 720- and 8,000-assignment summaries. It does not import the
+finalizer or trust `replay_ready`. The header-acceptance flag is reported but
+does not gate a complete fit, as specified by the frozen method. Red-team
+review found and fixed two acceptance gaps: noncanonical UTC strings and
+missing template hash cross-binding. The
+eight focused tests cover both, plus mutated raw bytes, rehashed metadata,
+off-row TX activity, forged readiness and geometry. The positive fixture uses
+synthetic evidence only; no physical Board C capture exists. The oracle cannot
+authenticate hardware activity or seed origin, and fixed sample-rate metadata
+is not sample-clock calibration.
+
+The retrospective [E4/CF32 innovation audit](e4_iq_innovation_specificity.mjs)
+and [independent Python replay](e4_iq_innovation_specificity_oracle.py) check
+all 36 raw E4/CF32 streams, fixed stride-4 mapping, sidecars, metadata, source
+states and scheduled pairs. Active zero-lag first-difference r mean/median is
+`-0.024/+0.005`; off is `-0.203/-0.156`. Specificity score S is
+`-0.033/+0.004` active and `-0.245/-0.188` off; mean paired active-minus-off
+S is `+0.212` (median `+0.153`). The positive pair contrast comes mainly from
+more-negative off scores, so it does not show positive exact-lag fast
+co-variation in active captures. This remains
+**RETROSPECTIVE_EXPLORATORY**; no p-values are computed. Differencing can erase
+a smoothed response, and the paired estimator outputs share receiver
+acquisition machinery. The [receipt](e4-iq-innovation-specificity-receipt.json)
+SHA-256 is `7989f56633c799d64c09168c164304825ee3864a577bf5b07f468ed81ce67e93`.
+Its known-delay control protects the positive-lag convention (`r(4)=0.997913`,
+`r(0)=0.027700`); slow-envelope, aligned-fast, independent-stream controls
+and Node/Python numeric parity pass.
+
+Current local verification: the full suite passes 729 tests with two expected
+Windows symlink-privilege skips; the combined new and existing E4/CF32 focused
+set passes 19 tests. The receiver-inference workflow now includes both new
+test suites and the innovation report artifact; exact-head hosted checks for
+this new code are pending. The latest positively identified physical state
+remains the sanitized 12:57Z receipt above; this code batch only enumerated
+port presence and opened no serial port. No new seed draw, flash, capture or
+TX occurred. The geometry remains **31 cm antenna-centre spacing / 29 cm PCB
+edge gap**, with traces aligned. Next after CI is the separately reviewed
+physical prepare/restore/capture/receipt path for a Board-C/right-side
+replication with Board B as source and A idle. That tests a combined
+receiver-and-path condition, not a pure board effect. Do not draw a seed or
+execute the draft until that complete toolchain is reviewed and qualified.

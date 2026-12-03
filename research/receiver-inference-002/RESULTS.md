@@ -451,3 +451,50 @@ profile, block, and profile-by-block outputs. For the manifest, metadata, and
 sidecar evidence semantics, it reuses the already frozen base Python oracle;
 its statistics are independent, while the whole evidence-validation chain is
 not wholly independent.
+
+## E4/CF32 innovation-specificity — retrospective descriptive audit
+
+This follow-up tests whether the aligned level association has a sharper
+first-difference component at the exact E4-to-CF32 pairing. It rechecks all 36
+captures and 18 scheduled pairs from the same Board-A holdout; it adds no new
+physical data. Set `e[n] = log1p(E4[n])` and
+`p[n] = log1p(I[4n]^2 + Q[4n]^2)`, then correlate their first differences at
+fixed positive E4 lags `{0,1,4,16,64}` (CF32 offsets `{0,4,16,64,256}`). The
+per-capture score is `S = atanh(r(0)) - median(atanh(r(1)), atanh(r(4)),
+atanh(r(16)), atanh(r(64)))`. The pair statistic is active `S` minus off `S`.
+No lag is selected and no p-values or confidence intervals are computed.
+
+| Descriptive quantity | Active | Matched off |
+|---|---:|---:|
+| Zero-lag first-difference r, mean / median | -0.024 / 0.005 | -0.203 / -0.156 |
+| Specificity score S, mean / median | -0.033 / 0.004 | -0.245 / -0.188 |
+
+The mean paired active-minus-off score is `+0.212` (median `+0.153`), with
+profile means `+0.427`, `+0.047`, and `+0.162` for profiles 0–2. Active `S`
+is itself near zero; the positive pair contrast is mainly due to more negative
+off-control scores. This does **not** show positive exact-lag fast co-variation
+in active records. The initial level association remains compatible with a
+shared slow envelope or receiver acquisition-state variation, but this audit
+does not identify either cause. Differencing may remove a real smoothed
+response and amplify measurement noise; E4 and CF32 share receiver acquisition
+machinery.
+
+The corpus result is **RETROSPECTIVE_EXPLORATORY** and cannot establish E4
+register semantics, calibrated RF, generic I/Q interpretation, or message
+recovery. The Node [analysis](e4_iq_innovation_specificity.mjs), independent
+standard-library [Python replay](e4_iq_innovation_specificity_oracle.py), and
+[receipt](e4-iq-innovation-specificity-receipt.json) hash-bind the plan,
+schedule, manifest, row bindings, source-state receipts, metadata and all raw
+E4/CF32 streams. The receipt SHA-256 is
+`7989f56633c799d64c09168c164304825ee3864a577bf5b07f468ed81ce67e93`; Node
+source SHA-256 is
+`7d5a7bfc9247336f02cfa29b54c750771a989d92ada6a23dc06f10d260802585`, and the
+Python oracle SHA-256 is
+`5128a1fb9b3efc8706417a21285a15d0763e0bdd60854ef4e47b9f8c07cc4783`.
+
+Deterministic controls cover a shared slow envelope with independent
+innovations, aligned fast innovations, a four-sample delayed innovation, and
+independent streams. The delayed control yields `r(4)=0.997913` and
+`r(0)=0.027700`, protecting the registered positive-lag convention. Node and
+Python outputs match; synthetic controls validate arithmetic only and do not
+model the ESP8266 RF path.

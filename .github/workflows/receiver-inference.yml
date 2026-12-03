@@ -19,10 +19,12 @@ on:
       - 'tests/test_e4_board_c_v2_cli.py'
       - 'tests/test_e4_board_c_v2_transaction.py'
       - 'tests/test_e4_board_c_v2_finalizer.py'
+      - 'tests/test_e4_board_c_v2_replay_oracle.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
       - 'tests/e4_board_c_v2_executable_plan_oracle.py'
       - 'tests/test_e4_board_c_v2_executable_plan.py'
       - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
+      - 'tests/test_e4_iq_innovation_specificity.py'
       - 'tests/test_txcontrol.py'
       - 'python/sdr8266/txcontrol.py'
       - 'python/sdr8266/e4_holdout_provision.py'
@@ -30,6 +32,7 @@ on:
       - 'python/sdr8266/e4_board_c_v2_provision.py'
       - 'python/sdr8266/e4_board_c_v2_transaction.py'
       - 'python/sdr8266/e4_board_c_v2_finalizer.py'
+      - 'python/sdr8266/e4_board_c_v2_replay_oracle.py'
       - 'python/sdr8266/e4_board_c_v2_executable_plan.py'
       - 'python/sdr8266/receipt_redaction.py'
       - 'tools/e4_holdout_replay_adapter.py'
@@ -101,6 +104,15 @@ jobs:
       - name: Verify fixed-lag receipt and independent Python recomputation
         working-directory: lab
         run: python -m unittest tests.test_e4_iq_energy_fixed_lag_diagnostic -v
+      - name: Replay retrospective E4-CF32 innovation specificity
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_iq_innovation_specificity.mjs --output dist/receiver-inference/e4-iq-innovation-specificity.json
+      - name: Independently verify E4-CF32 innovation specificity in Python
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py --node-report dist/receiver-inference/e4-iq-innovation-specificity.json
+      - name: Verify innovation-specificity receipt, parity and synthetic controls
+        working-directory: lab
+        run: python -m unittest tests.test_e4_iq_innovation_specificity -v
       - name: Regenerate and verify frozen prospective E4 templates
         working-directory: lab
         run: node research/receiver-inference-002/e4_prospective_holdout.mjs templates dist/receiver-inference/e4-prospective-templates.json ../synthesis --verify research/receiver-inference-002/e4-prospective-templates.json
@@ -152,6 +164,9 @@ jobs:
       - name: Validate Board C v2 capture and restoration evidence offline
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_finalizer -v
+      - name: Independently replay Board C v2 evidence bytes and registered gates
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_replay_oracle -v
       - name: Independently audit Board C v2 schedule and role map
         working-directory: lab
         run: python tests/e4_board_c_v2_plan_oracle.py
@@ -172,6 +187,8 @@ jobs:
             lab/dist/receiver-inference/e4-iq-energy-coupling-python.json
             lab/dist/receiver-inference/e4-iq-energy-fixed-lag.json
             lab/dist/receiver-inference/e4-iq-energy-fixed-lag-python-oracle.json
+            lab/dist/receiver-inference/e4-iq-innovation-specificity.json
+            lab/research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json

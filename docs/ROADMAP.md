@@ -581,7 +581,50 @@ The only physical activity in this batch was the separately recorded
 read-only ESP8266 identity/status refresh; no seed draw, firmware write,
 capture, or TX occurred. The physical setup remains the user's confirmed
 31 cm antenna-centre-to-centre spacing and 29 cm PCB edge gap, with antenna
-traces aligned. Next: finish the independent byte-replay oracle, then continue
-the separately reviewed physical capture and receipt path. Do not draw a
-physical seed or execute the draft until the complete toolchain is reviewed and
-qualified.
+traces aligned. The independent byte-replay oracle and retrospective
+innovation-specificity audit are recorded in the following section. Continue
+the separately reviewed physical capture and receipt path only after its full
+toolchain is qualified; do not draw a physical seed or execute the draft before
+then.
+
+### RECEIVER-INFERENCE-002 independent replay and observation audit — 2026-12-03
+
+The new pure-byte [Board C v2 replay oracle](../python/sdr8266/e4_board_c_v2_replay_oracle.py)
+independently validates an executable-shaped plan, 36-row session/capture
+bundle, evidence references, bindings, state checks, E4 metadata and raw bytes,
+then recomputes fixed header-only fits, frame/CRC outcomes, and the registered
+720/8,000 assignment summaries. Header acceptance is reported but does not gate
+a complete fit, as defined by the frozen method. It does not import the
+finalizer or trust the capture manifest's `replay_ready` claim. Adversarial
+review found and fixed two false-accept paths: noncanonical UTC timestamps and
+missing cross-binding between the template artifact and both frozen plan
+hashes. Eight focused
+synthetic tests now cover those cases, mutated raw bytes, rehashed metadata,
+off-row TX activity, forged readiness, and geometry. The positive gates are
+software-conformance evidence only; there is no physical Board C bundle and
+the oracle cannot authenticate hardware activity or a CSPRNG draw.
+
+The [E4/CF32 innovation-specificity receipt](../research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json)
+applies first differences at fixed E4 lags `{0,1,4,16,64}` to the existing 36
+Board-A captures. Active zero-lag r has mean/median `-0.024/+0.005`; active
+specificity S has mean/median `-0.033/+0.004`, versus `-0.245/-0.188` for
+matched-off. Mean paired active-minus-off S is `+0.212`, mainly because the
+off scores are more negative; the result does not show positive exact-lag fast
+co-variation in active rows. This is **RETROSPECTIVE_EXPLORATORY**, with no
+p-values. Differencing can erase a smoothed response, and E4/CF32 share
+receiver acquisition machinery. The dual-language [analysis](../research/receiver-inference-002/e4_iq_innovation_specificity.mjs),
+[Python replay](../research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py),
+synthetic slow/fast/independent/delayed controls and tests bind the 31 cm
+antenna-centre / 29 cm PCB-gap record without claiming physical placement was
+independently measured.
+
+The full local suite passes **729 tests with 2 expected Windows
+symlink-privilege skips**; the combined new and existing E4/CF32 focused set
+passes 19 tests. The receiver-inference workflow now runs both new test suites
+and uploads the hash-bound innovation report. Hosted checks for the current
+code head are the remaining qualification. No board was opened, flashed or
+captured and no seed or TX was used in this offline batch. The next physical
+candidate remains a Board-C/right-side replication with Board B as source and
+A idle, testing the combined receiver-and-path condition. First complete the
+independently reviewed physical prepare/restore/capture/receipt toolchain; do
+not draw a seed or execute the draft before exact-head qualification.
