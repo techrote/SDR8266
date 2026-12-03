@@ -1,0 +1,452 @@
+{
+  "byte_check_result": "PASS",
+  "byte_checks": {
+    "frame": {
+      "bytes": 5948,
+      "sha256": "D6EBDACF0B229C7F76F1C0F11AD7A85BFD4ACBEAF9A50FE187FE6B977868350E"
+    },
+    "header": {
+      "capture_cycles": 2441,
+      "command_to_start_cycles": 8309,
+      "count": 1024,
+      "crc32": "AA1CAC49"
+    },
+    "payload": {
+      "bytes": 4096,
+      "crc32": "AA1CAC49",
+      "saved_file_equals_frame_payload": true,
+      "sha256": "5D6230932183A62779BC75EC247F2A7CCBC4D07A11287EA878FB9F1D2ABB21E7"
+    },
+    "ready": {
+      "nonce": "8B4C7B08",
+      "sequence": "1",
+      "sha256": "D973EEC82CA508124E4723F61BF7590B582AF52AE95F98A8608FCC0227D43F97"
+    },
+    "trailer": {
+      "nonce": "8B4C7B08",
+      "payload_crc_fields_checked": [
+        "source_pre_crc32",
+        "source_post_crc32",
+        "saved_crc_before_off",
+        "saved_crc_after_off"
+      ],
+      "sequence": "1"
+    }
+  },
+  "lifecycle_check": {
+    "failures": [
+      "life10_start_outside_window",
+      "life10_duration_outside_window",
+      "life10_prefix_scan_failed",
+      "life10_tail_scan_failed",
+      "life10_firmware_gate_failed",
+      "life100_duration_outside_window",
+      "life100_prefix_scan_failed",
+      "life100_tail_scan_failed",
+      "life100_firmware_gate_failed",
+      "lifecycle_firmware_gate_failed"
+    ],
+    "firmware_gate_result": "FAIL",
+    "points": {
+      "life10": {
+        "duration_from_target_us": 15833,
+        "end_us": 25833,
+        "failures": [
+          "life10_start_outside_window",
+          "life10_duration_outside_window",
+          "life10_prefix_scan_failed",
+          "life10_tail_scan_failed",
+          "life10_firmware_gate_failed"
+        ],
+        "lateness_us": 5405,
+        "result": "FAIL",
+        "scans": {
+          "guard": {
+            "crc32": "D3D9B78E",
+            "duration_us": 85,
+            "end_us": 25832,
+            "expected_crc32": "D3D9B78E",
+            "expected_words": 16,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 25747,
+            "timing_result": "PASS",
+            "words": 16
+          },
+          "prefix": {
+            "crc32": "AA1CAC49",
+            "duration_us": 5215,
+            "end_us": 20620,
+            "expected_crc32": "AA1CAC49",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 15405,
+            "timing_result": "FAIL",
+            "words": 1024
+          },
+          "tail": {
+            "crc32": "731E31E7",
+            "duration_us": 5125,
+            "end_us": 25746,
+            "expected_crc32": "731E31E7",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 20621,
+            "timing_result": "FAIL",
+            "words": 1024
+          }
+        },
+        "start_us": 15405,
+        "target_us": 10000
+      },
+      "life100": {
+        "duration_from_target_us": 10428,
+        "end_us": 110428,
+        "failures": [
+          "life100_duration_outside_window",
+          "life100_prefix_scan_failed",
+          "life100_tail_scan_failed",
+          "life100_firmware_gate_failed"
+        ],
+        "lateness_us": 2,
+        "result": "FAIL",
+        "scans": {
+          "guard": {
+            "crc32": "D3D9B78E",
+            "duration_us": 81,
+            "end_us": 110427,
+            "expected_crc32": "D3D9B78E",
+            "expected_words": 16,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 110346,
+            "timing_result": "PASS",
+            "words": 16
+          },
+          "prefix": {
+            "crc32": "AA1CAC49",
+            "duration_us": 5211,
+            "end_us": 105213,
+            "expected_crc32": "AA1CAC49",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 100002,
+            "timing_result": "FAIL",
+            "words": 1024
+          },
+          "tail": {
+            "crc32": "731E31E7",
+            "duration_us": 5133,
+            "end_us": 110346,
+            "expected_crc32": "731E31E7",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 105213,
+            "timing_result": "FAIL",
+            "words": 1024
+          }
+        },
+        "start_us": 100002,
+        "target_us": 100000
+      }
+    },
+    "result": "FAIL",
+    "thresholds": {
+      "point_duration_max_us": 10000,
+      "scan_duration_max_us": 5000,
+      "start_lateness_max_us": 2500
+    },
+    "value_integrity": {
+      "failures": [],
+      "result": "PASS",
+      "scope": "Opaque byte CRC, expected prefill tail, and guard values; payload words were not unpacked."
+    }
+  },
+  "payload_interpretation": "none; payload words were not unpacked or interpreted",
+  "receipt_assertions": {
+    "assertions": {
+      "acquisition_integrity_receipt": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "all_devices_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "count_matches_receipt": {
+        "expected": 1024,
+        "observed": 1024,
+        "result": "PASS"
+      },
+      "final_A_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_A_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_A_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "final_B_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_B_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_B_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "final_C_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_C_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_C_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "frame_sha256_matches_receipt": {
+        "expected": "D6EBDACF0B229C7F76F1C0F11AD7A85BFD4ACBEAF9A50FE187FE6B977868350E",
+        "observed": "D6EBDACF0B229C7F76F1C0F11AD7A85BFD4ACBEAF9A50FE187FE6B977868350E",
+        "result": "PASS"
+      },
+      "go_capture_command_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "go_capture_started": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "go_write_not_pending": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "lifecycle_failure_codes_match_independent_frame_check": {
+        "expected": [
+          "life10_start_outside_window",
+          "life10_duration_outside_window",
+          "life10_prefix_scan_failed",
+          "life10_tail_scan_failed",
+          "life10_firmware_gate_failed",
+          "life100_duration_outside_window",
+          "life100_prefix_scan_failed",
+          "life100_tail_scan_failed",
+          "life100_firmware_gate_failed",
+          "lifecycle_firmware_gate_failed"
+        ],
+        "observed": [
+          "life10_start_outside_window",
+          "life10_duration_outside_window",
+          "life10_prefix_scan_failed",
+          "life10_tail_scan_failed",
+          "life10_firmware_gate_failed",
+          "life100_duration_outside_window",
+          "life100_prefix_scan_failed",
+          "life100_tail_scan_failed",
+          "life100_firmware_gate_failed",
+          "lifecycle_firmware_gate_failed"
+        ],
+        "result": "PASS"
+      },
+      "lifecycle_gate_matches_independent_frame_check": {
+        "expected": "FAIL",
+        "observed": "FAIL",
+        "result": "PASS"
+      },
+      "nonce_matches_receipt": {
+        "expected": "8B4C7B08",
+        "observed": "8B4C7B08",
+        "result": "PASS"
+      },
+      "payload_bytes_match_receipt": {
+        "expected": 4096,
+        "observed": 4096,
+        "result": "PASS"
+      },
+      "payload_crc32_matches_receipt": {
+        "expected": "AA1CAC49",
+        "observed": "AA1CAC49",
+        "result": "PASS"
+      },
+      "payload_sha256_matches_receipt": {
+        "expected": "5D6230932183A62779BC75EC247F2A7CCBC4D07A11287EA878FB9F1D2ABB21E7",
+        "observed": "5D6230932183A62779BC75EC247F2A7CCBC4D07A11287EA878FB9F1D2ABB21E7",
+        "result": "PASS"
+      },
+      "pre_install_image_bytes_match_pinned_board_a": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "pre_install_image_sha256_matches_pinned_board_a": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "result": "PASS"
+      },
+      "ready_sha256_matches_receipt": {
+        "expected": "D973EEC82CA508124E4723F61BF7590B582AF52AE95F98A8608FCC0227D43F97",
+        "observed": "D973EEC82CA508124E4723F61BF7590B582AF52AE95F98A8608FCC0227D43F97",
+        "result": "PASS"
+      },
+      "restoration_hash_check": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "restoration_write_verify": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "restore_not_required": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "restored_image_bytes_match_pinned_board_a": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "restored_image_sha256_matches_pinned_board_a": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "result": "PASS"
+      },
+      "restored_profile_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "runner_result": {
+        "expected": "FAIL",
+        "observed": "FAIL",
+        "result": "PASS"
+      },
+      "sequence_matches_receipt": {
+        "expected": "1",
+        "observed": "1",
+        "result": "PASS"
+      },
+      "snapshot_stability_receipt_matches_independent_frame_check": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "source_control_gate": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "source_final_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "source_natural_stop_method": {
+        "expected": "fixed-window-natural-completion",
+        "observed": "fixed-window-natural-completion",
+        "result": "PASS"
+      },
+      "source_recovery_not_required": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "source_start_acknowledged": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_start_attempted": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_start_command_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "source_start_sequence_attempt_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "source_stop_ack_reports_natural_completion": {
+        "expected": "rawburst-window-complete",
+        "observed": "rawburst-window-complete",
+        "result": "PASS"
+      },
+      "source_stop_ack_reports_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "valid_go_commands_max": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "valid_tx_start_commands_max": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      }
+    },
+    "basis": "Runner receipt assertions only; fields are reported by run-receipt.json and are not independently measured device or RF facts.",
+    "result": "PASS"
+  },
+  "snapshot_check": {
+    "checks": {
+      "guard": "PASS",
+      "prefill": "PASS",
+      "radio_off": "PASS",
+      "saved_copy": "PASS",
+      "source_post": "PASS",
+      "source_pre": "PASS",
+      "unused_tail": "PASS"
+    },
+    "expected_crc32": {
+      "guard": "D3D9B78E",
+      "prefill": "F3540FBA",
+      "tail": "731E31E7"
+    },
+    "result": "PASS",
+    "scope": "Independent recomputation of the original prefill, saved-copy, source-prefix, unused-tail, and guard checks; payload words were not unpacked."
+  }
+}

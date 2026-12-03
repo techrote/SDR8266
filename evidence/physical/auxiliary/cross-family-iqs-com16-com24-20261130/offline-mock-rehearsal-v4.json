@@ -1,0 +1,2199 @@
+{
+  "schema": "sdr8266-cross-family-iqs-v4-mock-rehearsal/3",
+  "created_utc": "2026-11-30T10:01:36.054Z",
+  "result": "PASS",
+  "preregistration_sha256": "DB84D0A73B655AFDB55897E572BBA6A3B6C00B7E43E4E7B5058453FF07445A77",
+  "source_off_admission_receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-4500ms/receiver-only/run-receipt.json",
+  "source_off_admission_receipt_sha256": "923991BC44842608C2824695B8563499FF7CE05CF684858D1D86F0C1EFD91A29",
+  "source_off_raw_iqs_sha256": "503E4B92D95C8141B4B51D7D4CC934926ABD5F7002F096A9FABBD2EFDC0351EE",
+  "installation_source_receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/installation-source-receipt-v4-historical.json",
+  "installation_source_receipt_sha256": "A465AF971F1A1317275BE1572C3E3D5ADCB326F35B395C6B257DB7EC288CE3B3",
+  "receiver_artifact_sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+  "source_artifact_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+  "firmware_deadline_model": {
+    "firmware": "sdr8266-tx-fixed-2412 0.1.18",
+    "source_path": "specimens/tx/src/main.cpp",
+    "source_commit": "950ade37d992d943d8e8b8e66c29164a57739e96",
+    "source_sha256": "4DF5E35AD5E4BB9EA74E51C19C69B88C37A55F09BED6499ABA82CF56D80CA54E",
+    "platformio_path": "specimens/tx/platformio.ini",
+    "platformio_sha256": "A00A01649356ED89C09AAF2D56F4645136DD572B5DB419FDA542E29598060C8A",
+    "source_artifact_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+    "pulse_ms": 30,
+    "sdk_timer_deadline_ms": 100,
+    "timer_callback_semantics": "hardGateOff clears the hardware tone gate and sets sdkTimerGateFired",
+    "main_loop_cleanup_semantics": "updateRawburstWindow observes sdkTimerGateFired and calls stopTx(hard-timeout)",
+    "mock_link_loss_wait_ms": 125
+  },
+  "randomization_algorithm": "HMAC-SHA256-rejection-v1",
+  "assignments": [
+    [
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    [
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    [
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    [
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ]
+    ],
+    [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ]
+    ],
+    [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ]
+    ],
+    [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ]
+    ],
+    [
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "OFF",
+        "ON"
+      ],
+      [
+        "ON",
+        "OFF"
+      ],
+      [
+        "ON",
+        "OFF"
+      ]
+    ]
+  ],
+  "assignments_sha256": "2838DAB59E788EF58B4E0144E9A9973F94E508472A4993465B5C9E9180D02866",
+  "schedule_runs": [
+    {
+      "order": [
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    },
+    {
+      "order": [
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "OFF",
+          "ON"
+        ],
+        [
+          "ON",
+          "OFF"
+        ],
+        [
+          "ON",
+          "OFF"
+        ]
+      ],
+      "orders_match": true,
+      "pair_count": 5,
+      "off_window_ms": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "on_pulse_ms": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 0,
+      "elapsed_ms": 1560.35138,
+      "cutoff_pass": true,
+      "source_off": true
+    }
+  ],
+  "failure_paths": {
+    "start_timeout": {
+      "failure": "start_timeout",
+      "aborted": true,
+      "error": "TimeoutError: COM24 response timeout",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": true,
+        "identity_verified": true,
+        "identity": {
+          "type": "info",
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame",
+          "radio": "off",
+          "ask": 63,
+          "apwr_code": 32,
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "pbus_teardown_ok": true,
+          "manual_mode_off_readback": true,
+          "wifi_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false
+        },
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "connection_generation": 1,
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "pre_estop_gate": {
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          },
+          "rtt_ms": 3.796,
+          "send_ns": 1400543388,
+          "receive_ns": 1404339388,
+          "reply": "TG 0 0 0 0",
+          "verified_off": true
+        },
+        "pre_estop_tg_error": null,
+        "estop_attempted": true,
+        "estop_receipt": {
+          "cause": "v4_active_link_loss_abort",
+          "estop_command_written": true,
+          "verified_off": true,
+          "estop_readback": {
+            "reason": "emergency-stop",
+            "radio": "off",
+            "shutdown_checks_passed": "1",
+            "gate_off_readback": "1",
+            "pbus_teardown_ok": "1",
+            "manual_mode_off_readback": "1",
+            "wifi_off_readback": "1",
+            "tx_clock_disable_issued": "1",
+            "tx_clock_readback": "false",
+            "previous_active": "0",
+            "previous_gate_active": "0",
+            "tx_mode": "none",
+            "send_ns": "1404339388",
+            "received_ns": "1404339388"
+          },
+          "gate_off": {
+            "stage": "emergency_stop",
+            "reply": "TG 0 0 0 0",
+            "rtt_ms": 3.796,
+            "send_ns": 1404339388,
+            "receive_ns": 1408135388
+          },
+          "info_radio": "off"
+        },
+        "estop_error": null,
+        "final_source_readback": {
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "ask": 63,
+          "apwr_code": 32,
+          "radio": "off",
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          }
+        },
+        "fresh_gate_off": true,
+        "fresh_radio_off": true,
+        "source_off": true
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "disconnect": {
+      "failure": "disconnect",
+      "aborted": true,
+      "error": "SafetyError: cannot verify COM24 off after v4_abort:OSError:mock COM24 disconnected during TX ARM: {'cause': 'v4_abort:OSError:mock COM24 disconnected during TX ARM', 'estop_command_written': False, 'verified_off': False, 'estop_error': 'OSError: mock COM24 disconnected', 'estop_command_attempted': True, 'readback_error': 'OSError: mock COM24 disconnected'}",
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 0,
+      "estop_attempted": true,
+      "source_off": false,
+      "link_recovery_attempted": false,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": null,
+      "reconnect_attempts": 0,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412"
+      ]
+    },
+    "active_disconnect": {
+      "failure": "disconnect_active",
+      "aborted": true,
+      "error": "OSError: mock COM24 disconnected during active pulse gate readback",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": true,
+        "identity_verified": true,
+        "identity": {
+          "type": "info",
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame",
+          "radio": "off",
+          "ask": 63,
+          "apwr_code": 32,
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "pbus_teardown_ok": true,
+          "manual_mode_off_readback": true,
+          "wifi_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false
+        },
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "connection_generation": 1,
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "pre_estop_gate": {
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          },
+          "rtt_ms": 3.796,
+          "send_ns": 1300543388,
+          "receive_ns": 1304339388,
+          "reply": "TG 0 0 0 0",
+          "verified_off": true
+        },
+        "pre_estop_tg_error": null,
+        "estop_attempted": true,
+        "estop_receipt": {
+          "cause": "v4_active_link_loss_abort",
+          "estop_command_written": true,
+          "verified_off": true,
+          "estop_readback": {
+            "reason": "emergency-stop",
+            "radio": "off",
+            "shutdown_checks_passed": "1",
+            "gate_off_readback": "1",
+            "pbus_teardown_ok": "1",
+            "manual_mode_off_readback": "1",
+            "wifi_off_readback": "1",
+            "tx_clock_disable_issued": "1",
+            "tx_clock_readback": "false",
+            "previous_active": "0",
+            "previous_gate_active": "0",
+            "tx_mode": "none",
+            "send_ns": "1304339388",
+            "received_ns": "1304339388"
+          },
+          "gate_off": {
+            "stage": "emergency_stop",
+            "reply": "TG 0 0 0 0",
+            "rtt_ms": 3.796,
+            "send_ns": 1304339388,
+            "receive_ns": 1308135388
+          },
+          "info_radio": "off"
+        },
+        "estop_error": null,
+        "final_source_readback": {
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "ask": 63,
+          "apwr_code": 32,
+          "radio": "off",
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          }
+        },
+        "fresh_gate_off": true,
+        "fresh_radio_off": true,
+        "source_off": true
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [
+        {
+          "event": "sdk_timer_gate_deadline",
+          "deadline_ms": 100,
+          "tone_gate_cleared": true,
+          "main_loop_stop_reason": "hard-timeout",
+          "radio_off": true
+        }
+      ],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "active_disconnect_reconnect_failure": {
+      "failure": "disconnect_active_reconnect_fail",
+      "aborted": true,
+      "error": "V4PilotError: COM24 reconnect identity could not be confirmed; ESTOP withheld: mock COM24 reconnect failed",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 0,
+      "estop_attempted": false,
+      "source_off": false,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": true,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": false,
+        "identity_verified": false,
+        "identity": null,
+        "identity_error": "OSError: mock COM24 reconnect failed",
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "estop_attempted": false,
+        "source_off": false
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [
+        {
+          "event": "sdk_timer_gate_deadline",
+          "deadline_ms": 100,
+          "tone_gate_cleared": true,
+          "main_loop_stop_reason": "hard-timeout",
+          "radio_off": true
+        }
+      ],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?"
+      ]
+    },
+    "active_disconnect_identified_tg_failure": {
+      "failure": "disconnect_active_identified_tg_fail",
+      "aborted": true,
+      "error": "OSError: mock COM24 disconnected during active pulse gate readback",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": true,
+        "identity_verified": true,
+        "identity": {
+          "type": "info",
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame",
+          "radio": "off",
+          "ask": 63,
+          "apwr_code": 32,
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "pbus_teardown_ok": true,
+          "manual_mode_off_readback": true,
+          "wifi_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false
+        },
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "connection_generation": 1,
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "pre_estop_gate": null,
+        "pre_estop_tg_error": "OSError: mock COM24 initial fresh TG query failed after identified reconnect",
+        "estop_attempted": true,
+        "estop_receipt": {
+          "cause": "v4_active_link_loss_abort",
+          "estop_command_written": true,
+          "verified_off": true,
+          "estop_readback": {
+            "reason": "emergency-stop",
+            "radio": "off",
+            "shutdown_checks_passed": "1",
+            "gate_off_readback": "1",
+            "pbus_teardown_ok": "1",
+            "manual_mode_off_readback": "1",
+            "wifi_off_readback": "1",
+            "tx_clock_disable_issued": "1",
+            "tx_clock_readback": "false",
+            "previous_active": "0",
+            "previous_gate_active": "0",
+            "tx_mode": "none",
+            "send_ns": "1300543388",
+            "received_ns": "1300543388"
+          },
+          "gate_off": {
+            "stage": "emergency_stop",
+            "reply": "TG 0 0 0 0",
+            "rtt_ms": 3.796,
+            "send_ns": 1300543388,
+            "receive_ns": 1304339388
+          },
+          "info_radio": "off"
+        },
+        "estop_error": null,
+        "final_source_readback": {
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "ask": 63,
+          "apwr_code": 32,
+          "radio": "off",
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          }
+        },
+        "fresh_gate_off": true,
+        "fresh_radio_off": true,
+        "source_off": true
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [
+        {
+          "event": "sdk_timer_gate_deadline",
+          "deadline_ms": 100,
+          "tone_gate_cleared": true,
+          "main_loop_stop_reason": "hard-timeout",
+          "radio_off": true
+        }
+      ],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "active_disconnect_identity_failure": {
+      "failure": "disconnect_active_identity_fail",
+      "aborted": true,
+      "error": "V4PilotError: COM24 reconnect identity could not be confirmed; ESTOP withheld: reconnected COM24 identity does not match the pinned TX source: {'version': ('0.0.0-unverified', '0.1.18')}",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 0,
+      "estop_attempted": false,
+      "source_off": false,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": true,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": true,
+        "identity_verified": false,
+        "identity": {
+          "type": "info",
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.0.0-unverified",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame",
+          "radio": "off",
+          "ask": 63,
+          "apwr_code": 32,
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "pbus_teardown_ok": true,
+          "manual_mode_off_readback": true,
+          "wifi_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false
+        },
+        "identity_error": "V4PilotError: reconnected COM24 identity does not match the pinned TX source: {'version': ('0.0.0-unverified', '0.1.18')}",
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "estop_attempted": false,
+        "source_off": false
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [
+        {
+          "event": "sdk_timer_gate_deadline",
+          "deadline_ms": 100,
+          "tone_gate_cleared": true,
+          "main_loop_stop_reason": "hard-timeout",
+          "radio_off": true
+        }
+      ],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "INFO"
+      ]
+    },
+    "active_disconnect_estop_readback_failure": {
+      "failure": "disconnect_active_estop_readback_fail",
+      "aborted": true,
+      "error": "V4PilotError: COM24 source identity was confirmed and one ESTOP was attempted, but fresh INFO/TG off verification failed: OSError: mock COM24 fresh TG readback failed after ESTOP attempt",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": false,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": true,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": true,
+        "identity_verified": true,
+        "identity": {
+          "type": "info",
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame",
+          "radio": "off",
+          "ask": 63,
+          "apwr_code": 32,
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "pbus_teardown_ok": true,
+          "manual_mode_off_readback": true,
+          "wifi_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false
+        },
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "pre_estop_gate": {
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          },
+          "rtt_ms": 3.796,
+          "send_ns": 1300543388,
+          "receive_ns": 1304339388,
+          "reply": "TG 0 0 0 0",
+          "verified_off": true
+        },
+        "pre_estop_tg_error": null,
+        "estop_attempted": true,
+        "estop_receipt": null,
+        "estop_error": "SafetyError: cannot verify COM24 off after v4_active_link_loss_abort: {'cause': 'v4_active_link_loss_abort', 'estop_command_written': False, 'verified_off': False, 'estop_error': 'OSError: mock COM24 ESTOP write acknowledgement unavailable', 'estop_command_attempted': True, 'readback_error': 'OSError: mock COM24 fresh TG readback failed after ESTOP attempt'}",
+        "final_readback_error": "OSError: mock COM24 fresh TG readback failed after ESTOP attempt",
+        "source_off": false
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [
+        {
+          "event": "sdk_timer_gate_deadline",
+          "deadline_ms": 100,
+          "tone_gate_cleared": true,
+          "main_loop_stop_reason": "hard-timeout",
+          "radio_off": true
+        }
+      ],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "stop_timeout": {
+      "failure": "stop_timeout",
+      "aborted": true,
+      "error": "TimeoutError: COM24 response timeout",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": true,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": {
+        "attempted": true,
+        "reconnected": true,
+        "identity_verified": true,
+        "identity": {
+          "type": "info",
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame",
+          "radio": "off",
+          "ask": 63,
+          "apwr_code": 32,
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "pbus_teardown_ok": true,
+          "manual_mode_off_readback": true,
+          "wifi_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false
+        },
+        "link_loss_phase": "active_pulse_after_tx_start_ack",
+        "connection_generation": 1,
+        "deadline_wait_ms": 125,
+        "firmware_hard_deadline_ms": 100,
+        "source_start_writes": 1,
+        "pre_estop_gate": {
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          },
+          "rtt_ms": 3.796,
+          "send_ns": 1734339388,
+          "receive_ns": 1738135388,
+          "reply": "TG 0 0 0 0",
+          "verified_off": true
+        },
+        "pre_estop_tg_error": null,
+        "estop_attempted": true,
+        "estop_receipt": {
+          "cause": "v4_active_link_loss_abort",
+          "estop_command_written": true,
+          "verified_off": true,
+          "estop_readback": {
+            "reason": "emergency-stop",
+            "radio": "off",
+            "shutdown_checks_passed": "1",
+            "gate_off_readback": "1",
+            "pbus_teardown_ok": "1",
+            "manual_mode_off_readback": "1",
+            "wifi_off_readback": "1",
+            "tx_clock_disable_issued": "1",
+            "tx_clock_readback": "false",
+            "previous_active": "0",
+            "previous_gate_active": "0",
+            "tx_mode": "none",
+            "send_ns": "1738135388",
+            "received_ns": "1738135388"
+          },
+          "gate_off": {
+            "stage": "emergency_stop",
+            "reply": "TG 0 0 0 0",
+            "rtt_ms": 3.796,
+            "send_ns": 1738135388,
+            "receive_ns": 1741931388
+          },
+          "info_radio": "off"
+        },
+        "estop_error": null,
+        "final_source_readback": {
+          "firmware": "sdr8266-tx-fixed-2412",
+          "version": "0.1.18",
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "flash_bytes": 4194304,
+          "ask": 63,
+          "apwr_code": 32,
+          "radio": "off",
+          "gate": {
+            "active": 0,
+            "gate": 0,
+            "index": 0,
+            "remaining_us": 0
+          }
+        },
+        "fresh_gate_off": true,
+        "fresh_radio_off": true,
+        "source_off": true
+      },
+      "reconnect_attempts": 1,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX STOP"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 1,
+          "command": "TX GATE?"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "readback_mismatch": {
+      "failure": "readback_mismatch",
+      "aborted": true,
+      "error": "PilotError: pair_1_on_post: source TG is not verified off: {'active': 0, 'gate': 1, 'index': 0, 'remaining_us': 0}, RTT=3.796 ms",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": false,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": null,
+      "reconnect_attempts": 0,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX STOP"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO"
+      ]
+    },
+    "iqs_loss": {
+      "failure": "iqs_loss",
+      "aborted": true,
+      "error": "PilotError: mock IQS health failure: injected sample stream loss after source start",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": false,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": null,
+      "reconnect_attempts": 0,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO"
+      ]
+    },
+    "source_reset": {
+      "failure": "source_reset",
+      "aborted": true,
+      "error": "PilotError: active TG admission failed: {'active': 0, 'gate': 0, 'index': 0, 'remaining_us': 0}",
+      "source_start_writes": 1,
+      "potential_starts": 1,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": false,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": null,
+      "reconnect_attempts": 0,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ARM LOW_POWER_ISM_2412"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX START RAWBURST_WINDOW"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO"
+      ]
+    },
+    "first_event_off_gate_failure": {
+      "failure": "first_event_off_gate_failure",
+      "aborted": true,
+      "error": "PilotError: pair_1_on_pre: source TG is not verified off: {'active': 0, 'gate': 1, 'index': 0, 'remaining_us': 0}, RTT=3.796 ms",
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "link_recovery_attempted": false,
+      "link_recovery_failed": false,
+      "link_recovery_receipt": null,
+      "reconnect_attempts": 0,
+      "firmware_events": [],
+      "command_log": [
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX ESTOP"
+        },
+        {
+          "connection_generation": 0,
+          "command": "TX GATE?"
+        },
+        {
+          "connection_generation": 0,
+          "command": "INFO"
+        }
+      ],
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO"
+      ]
+    },
+    "initial_off_gate_failure": {
+      "aborted": true,
+      "error": null,
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "final_off_gate_failure": {
+      "aborted": true,
+      "error": null,
+      "source_start_writes": 5,
+      "potential_starts": 5,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX GATE?",
+        "TX ARM LOW_POWER_ISM_2412",
+        "TX START RAWBURST_WINDOW",
+        "TX GATE?",
+        "TX STOP",
+        "TX GATE?",
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "reader_readiness_failure_before_start": {
+      "aborted": true,
+      "error": null,
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "reader_join_timeout": {
+      "failure": "join_timeout",
+      "aborted": true,
+      "error": "bounded IQS reader exceeded its join deadline",
+      "receipt_result": "PASS",
+      "reader_join_calls": 1,
+      "reader_receipt_calls": 1,
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "recovery_verified_off": true,
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "invalid_iqs_receipt": {
+      "failure": "invalid_receipt",
+      "aborted": true,
+      "error": "V4 IQS receipt validation failed: V4PilotError: V4 IQS result/command/duration failed",
+      "receipt_result": "FAIL",
+      "reader_join_calls": 1,
+      "reader_receipt_calls": 1,
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "recovery_verified_off": true,
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    },
+    "iqs_receipt_exception": {
+      "failure": "receipt_exception",
+      "aborted": true,
+      "error": "V4 IQS receipt validation failed: OSError: injected receipt serialization failure",
+      "receipt_result": null,
+      "reader_join_calls": 1,
+      "reader_receipt_calls": 1,
+      "source_start_writes": 0,
+      "potential_starts": 0,
+      "estop_writes": 1,
+      "estop_attempted": true,
+      "source_off": true,
+      "recovery_verified_off": true,
+      "commands": [
+        "INFO",
+        "TX GATE?",
+        "TX ESTOP",
+        "TX GATE?",
+        "INFO",
+        "INFO",
+        "TX GATE?"
+      ]
+    }
+  },
+  "checks": {
+    "all_ten_schedules_complete": true,
+    "start_ack_timeout_aborts_without_retry": true,
+    "disconnect_aborts_without_retry": true,
+    "active_disconnect_waits_for_deadline_reconnects_and_verifies_off_without_retry": true,
+    "active_disconnect_identified_tg_failure_estops_then_verifies_off": true,
+    "active_disconnect_identity_failure_withholds_estop": true,
+    "active_disconnect_estop_or_final_readback_failure_blocks_safe_success": true,
+    "tx_stop_and_readback_failure_aborts": true,
+    "iqs_loss_aborts_and_estops": true,
+    "source_reset_aborts_safe_off": true,
+    "initial_off_verification_failure_estops_and_rechecks": true,
+    "prestart_off_verification_failure_estops_without_start": true,
+    "final_off_verification_failure_estops_and_rechecks": true,
+    "reader_readiness_failure_estops_before_source_start": true,
+    "reader_join_receipt_failure_estops_and_rechecks": true
+  },
+  "implementation_sha256": {
+    "runner": "954C1CB459F182DFF84098D5A472D791E553E0E69E9DB72A616464EE824BC1E5",
+    "mock_source": "954C1CB459F182DFF84098D5A472D791E553E0E69E9DB72A616464EE824BC1E5",
+    "analyzer": "771E99DB62AAAFCA1913DE39B1F3B97CFE9F97B91096D801F08515B68FD09979",
+    "shared_v3_protocol": "FA4F36298AF28F9CC8DC810E85FD7D6E4D8EE53B49E57A9C7FA3DBC387075006",
+    "focused_tests": "85348E764BA1530099EBE43219FD652594378D29AB037C23F867E1EA086A8860",
+    "focused_analysis_tests": "E78B1B89A17576AAE1D5AE3291D571C6334D5CBFA4A28DA4FCF28D0E42062174"
+  },
+  "hardware_access": false,
+  "com_ports_opened": [],
+  "physical_port_open_calls": 0,
+  "physical_device_io": false,
+  "serial_module_imported": false,
+  "rf_transmissions": 0,
+  "scope": "In-memory protocol mocks only; no COM, USB, GPIO, radio, or physical board operation."
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "cross-family-s3-esp8266-preflight/1",
+  "created_utc": "2026-11-30T03:02:12Z",
+  "read_only": true,
+  "rf_activity": "none",
+  "COM16": {
+    "port": "COM16",
+    "interface": "USB Serial/JTAG",
+    "info": {
+      "profile": "s3-metal-snapshot",
+      "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+      "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+      "sdk": "v5.5.5",
+      "sdk_sha": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+      "backend_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+      "chip_revision": 2,
+      "cpu_mhz": 240,
+      "init_mode": "none",
+      "initialization_attempted": false,
+      "initialized": false,
+      "direct_rx_enabled": false,
+      "wifi_driver_initialized": false,
+      "nvs_enabled": false,
+      "rx_ready": false,
+      "continuous_capture": false
+    },
+    "radio_off": "PASS"
+  },
+  "COM24": {
+    "port": "COM24",
+    "interface": "USB-Serial CH340",
+    "info": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304,
+      "radio": "off",
+      "channel": 0,
+      "center_mhz": 0,
+      "tx_pll_offset_units": 0,
+      "apwr_code": 32,
+      "ask": 63,
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "pbus_teardown_ok": true,
+      "manual_mode_off_readback": true,
+      "wifi_off_readback": true,
+      "tx_clock_disable_issued": true
+    },
+    "gate_query": "TG 0 0 0 0",
+    "radio_off": "PASS"
+  },
+  "enumeration": [
+    {
+      "port": "COM16",
+      "description": "USB Serial Device (COM16)",
+      "vid": 12346,
+      "pid": 4097
+    },
+    {
+      "port": "COM24",
+      "description": "USB-SERIAL CH340 (COM24)",
+      "vid": 6790,
+      "pid": 29987
+    }
+  ],
+  "decision": "PRE-FLIGHT PASS; no flash, arm, start, receive capture, or TX has occurred"
+}

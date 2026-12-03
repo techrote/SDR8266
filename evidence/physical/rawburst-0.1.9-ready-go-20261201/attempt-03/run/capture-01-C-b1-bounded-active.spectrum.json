@@ -1,0 +1,54 @@
+{
+  "display_summary": {
+    "displayed_spectrum_bin_count": 2048,
+    "displayed_spectrum_nonzero_bin_count": 0,
+    "displayed_spectrum_status": "ZERO",
+    "largest_displayed_bin": null,
+    "stored_spectrum_bin_count": 0,
+    "windowed_ac_content": {
+      "definition": "RMS of arithmetic-mean-removed samples weighted by squared Hann window",
+      "status": "ZERO",
+      "units": "normalized signed-10-bit complex code; uncalibrated",
+      "weighted_rms_normalized_code": 0.0
+    }
+  },
+  "input": {
+    "capture_receipt_file": "capture-01-C-b1-bounded-active.raw32.capture.json",
+    "capture_sequence": 1,
+    "firmware_version": "0.1.9",
+    "payload_file": "capture-01-C-b1-bounded-active.raw32",
+    "payload_sha256": "EC080CF29C758D39F9000712D8C74B6A127A6EEDA6BCACF25B42FC8B15EAE3A6",
+    "sample_count": 2048,
+    "sample_rate_hz_from_receipt_ignored": 40000000.0,
+    "source_state_context": "bounded source command recorded"
+  },
+  "interpretation_limits": [
+    "The nominal sample rate in the receipt is not a physical clock measurement and was not used to construct the default frequency axis.",
+    "An explicit Hz axis is only a user-supplied scale and is not independently calibrated.",
+    "Finite-record windowed bins are descriptive; this report applies no detector or significance threshold.",
+    "Spectrum content does not establish source attribution, RF amplitude, RF power, sensitivity, bandwidth, EIRP, or regulatory compliance.",
+    "Zero mean-removed windowed AC content describes this finite decoded record only; it does not establish absence of RF or a cause for the constant samples."
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-raw32-windowed-spectrum/1",
+  "scientific_disposition": "DESCRIPTIVE_ONLY",
+  "transform": {
+    "amplitude_scaling": "FFT divided by Hann window sum",
+    "amplitude_units": "normalized signed-10-bit complex code; uncalibrated",
+    "bin_count": 2048,
+    "bin_spacing_cycles_per_sample": 0.00048828125,
+    "bins": [],
+    "bins_omitted_because_all_zero": true,
+    "dc_handling": "arithmetic mean removed",
+    "dc_mean_normalized_code": {
+      "imag": 0.5,
+      "magnitude": 0.7071067811865476,
+      "real": -0.5
+    },
+    "explicit_sample_rate_hz": null,
+    "frequency_hz_scale_basis": null,
+    "relative_db_reference": "largest displayed bin; descriptive only",
+    "spectrum": "two-sided complex FFT; fftshift order",
+    "window": "symmetric Hann (numpy.hanning)"
+  }
+}

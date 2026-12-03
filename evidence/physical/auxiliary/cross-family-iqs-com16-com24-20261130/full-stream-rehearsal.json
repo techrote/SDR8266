@@ -1,0 +1,1732 @@
+{
+  "schema": "sdr8266-cross-family-iqs-full-stream-offline-rehearsal/1",
+  "result": "PASS",
+  "scope": {
+    "simulation_only": true,
+    "hardware_access": false,
+    "serial_ports_opened": [],
+    "pyserial_imported": false,
+    "mock_source_starts_in_nominal_schedule": 0,
+    "physical_rf_transmissions": 0
+  },
+  "fixture": {
+    "path": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/rate-sweep/com16-iqs-8b_125ksps_baud2000000.iqs",
+    "bytes": 385466,
+    "sha256": "051E3FD1FA0FE67C1AFB02C82DFED554E9F005F8DB0187CF4125BC5E75808A3D",
+    "receipt_path": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/rate-sweep/com16-iqs-baud2000000-experiment.json",
+    "receipt_stream_sha256": "051E3FD1FA0FE67C1AFB02C82DFED554E9F005F8DB0187CF4125BC5E75808A3D",
+    "matches_receipt_hash": true,
+    "host_stream_wall_ms": 1538.6837,
+    "frame_receipt_timing_model": "Fixture has no per-frame host timestamps; frame receipt times are resampled from cumulative framed bytes and the recorded aggregate host wall duration.",
+    "actual_iqsend_line_retained": false
+  },
+  "stream_validation": {
+    "valid": true,
+    "errors": [],
+    "frame_count": 367,
+    "complex_pairs": 187595,
+    "first_sequence": 0,
+    "last_sequence": 366,
+    "first_sample_index": 0,
+    "last_sample_index": 187594,
+    "crc_errors": 0,
+    "sequence_gap_events": 0,
+    "sample_index_gap_events": 0,
+    "gap_flag_frames": 0,
+    "drop_flag_frames": 0,
+    "configuration_mismatch_frames": 0,
+    "terminal_report": {
+      "source": "existing physical run JSON receipt; raw IQSEND line was not retained",
+      "reconstructed_line": "IQSEND 0 0 1953 24012221 1500769 6 0 367 0 0 0 0",
+      "parsed_status": 0,
+      "parsed_frames": 367,
+      "parsed_drops": 0,
+      "parsed_abandoned": 0,
+      "parsed_stopped_by_host": 0
+    }
+  },
+  "nominal_schedule": {
+    "result": "REJECTED",
+    "reason": "schedule_and_guard_would_exceed_admission_budget_before_first_start",
+    "timeline_ms": {
+      "start_ms": 0.0,
+      "iqs_configured": true,
+      "ready_at_ms": 33.594564,
+      "baseline_end_ms": 100.0,
+      "projected_operation_end_ms": 2037.673611,
+      "projected_guarded_end_ms": 2237.673611,
+      "operation_end_ms": null,
+      "fixture_end_ms": 1538.6837,
+      "session_duration_ms": 1500.0
+    },
+    "frames_received_before_completion": 367,
+    "stream_check": {
+      "valid": true,
+      "errors": [],
+      "frame_count": 367,
+      "complex_pairs": 187595,
+      "first_sequence": 0,
+      "last_sequence": 366,
+      "first_sample_index": 0,
+      "last_sample_index": 187594,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "gap_flag_frames": 0,
+      "drop_flag_frames": 0,
+      "configuration_mismatch_frames": 0,
+      "terminal_report": {
+        "source": "existing physical run JSON receipt; raw IQSEND line was not retained",
+        "reconstructed_line": "IQSEND 0 0 1953 24012221 1500769 6 0 367 0 0 0 0",
+        "parsed_status": 0,
+        "parsed_frames": 367,
+        "parsed_drops": 0,
+        "parsed_abandoned": 0,
+        "parsed_stopped_by_host": 0
+      }
+    },
+    "mock_source": {
+      "source_starts": 0,
+      "potential_bounded_starts": 0,
+      "arm_command_writes": 0,
+      "start_command_writes": 0,
+      "estop_count": 0,
+      "source_starts_before_abort": null,
+      "safe_off_at_completion": true,
+      "radio_armed_at_completion": false,
+      "gate_active_at_completion": false,
+      "abort_latched": false,
+      "commands": [],
+      "physical_rf_transmissions": 0
+    },
+    "schedule_cutoff_ms": 1300.0,
+    "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+  },
+  "extended_synthetic_schedule": {
+    "duration_ms": 2500,
+    "fixture_extension_synthetic": true,
+    "fixture_bytes": 642108,
+    "fixture_sha256": "49D678E8A720FAE5A996B3A95C06DF5BD75C7478E4F04B258BDCBD582B918D0B",
+    "extension_method": "Existing captured IQS payload bytes are copied into synthetic IQS1 frames with continuous sequence/sample indices and recalculated CRCs until 312,500 pairs.",
+    "simulated_host_stream_wall_ms": 2563.134267,
+    "stream_validation": {
+      "valid": true,
+      "errors": [],
+      "frame_count": 611,
+      "complex_pairs": 312500,
+      "first_sequence": 0,
+      "last_sequence": 610,
+      "first_sample_index": 0,
+      "last_sample_index": 312499,
+      "crc_errors": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "gap_flag_frames": 0,
+      "drop_flag_frames": 0,
+      "configuration_mismatch_frames": 0,
+      "terminal_report": {
+        "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+        "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+        "parsed_status": 0,
+        "parsed_frames": 611,
+        "parsed_drops": 0,
+        "parsed_abandoned": 0,
+        "parsed_stopped_by_host": 0
+      }
+    },
+    "schedule": {
+      "result": "PASS",
+      "reason": null,
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 1987.673611,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 5,
+        "potential_bounded_starts": 5,
+        "arm_command_writes": 5,
+        "start_command_writes": 5,
+        "estop_count": 0,
+        "source_starts_before_abort": null,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": false,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "reply_ms": 309.895833,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 309.895833,
+            "command_written": true,
+            "reply_ms": 327.951389,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 337.951389,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 20000
+            },
+            "valid": true
+          },
+          {
+            "command": "TX_STOPPED_AUTO",
+            "reply_ms": 402.395833,
+            "gate_off": true
+          },
+          {
+            "command": "TX_STOP",
+            "send_ms": 402.395833,
+            "command_written": true,
+            "reply_ms": 447.534722
+          },
+          {
+            "command": "ON_POST:TG_OFF",
+            "send_ms": 447.534722,
+            "command_written": true,
+            "reply_ms": 457.534722
+          },
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 477.534722,
+            "command_written": true,
+            "reply_ms": 487.534722
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 517.534722,
+            "command_written": true,
+            "reply_ms": 527.534722
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 527.534722,
+            "command_written": true,
+            "reply_ms": 537.534722
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 537.534722,
+            "command_written": true,
+            "reply_ms": 687.430556,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 687.430556,
+            "command_written": true,
+            "reply_ms": 705.486111,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 715.486111,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 20000
+            },
+            "valid": true
+          },
+          {
+            "command": "TX_STOPPED_AUTO",
+            "reply_ms": 779.930556,
+            "gate_off": true
+          },
+          {
+            "command": "TX_STOP",
+            "send_ms": 779.930556,
+            "command_written": true,
+            "reply_ms": 825.069444
+          },
+          {
+            "command": "ON_POST:TG_OFF",
+            "send_ms": 825.069444,
+            "command_written": true,
+            "reply_ms": 835.069444
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 855.069444,
+            "command_written": true,
+            "reply_ms": 865.069444
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 865.069444,
+            "command_written": true,
+            "reply_ms": 1014.965278,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 1014.965278,
+            "command_written": true,
+            "reply_ms": 1033.020833,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 1043.020833,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 20000
+            },
+            "valid": true
+          },
+          {
+            "command": "TX_STOPPED_AUTO",
+            "reply_ms": 1107.465278,
+            "gate_off": true
+          },
+          {
+            "command": "TX_STOP",
+            "send_ms": 1107.465278,
+            "command_written": true,
+            "reply_ms": 1152.604167
+          },
+          {
+            "command": "ON_POST:TG_OFF",
+            "send_ms": 1152.604167,
+            "command_written": true,
+            "reply_ms": 1162.604167
+          },
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 1162.604167,
+            "command_written": true,
+            "reply_ms": 1172.604167
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 1202.604167,
+            "command_written": true,
+            "reply_ms": 1212.604167
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 1232.604167,
+            "command_written": true,
+            "reply_ms": 1242.604167
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 1242.604167,
+            "command_written": true,
+            "reply_ms": 1392.5,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 1392.5,
+            "command_written": true,
+            "reply_ms": 1410.555556,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 1420.555556,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 20000
+            },
+            "valid": true
+          },
+          {
+            "command": "TX_STOPPED_AUTO",
+            "reply_ms": 1485.0,
+            "gate_off": true
+          },
+          {
+            "command": "TX_STOP",
+            "send_ms": 1485.0,
+            "command_written": true,
+            "reply_ms": 1530.138889
+          },
+          {
+            "command": "ON_POST:TG_OFF",
+            "send_ms": 1530.138889,
+            "command_written": true,
+            "reply_ms": 1540.138889
+          },
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 1540.138889,
+            "command_written": true,
+            "reply_ms": 1550.138889
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 1580.138889,
+            "command_written": true,
+            "reply_ms": 1590.138889
+          },
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 1610.138889,
+            "command_written": true,
+            "reply_ms": 1620.138889
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 1650.138889,
+            "command_written": true,
+            "reply_ms": 1660.138889
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 1660.138889,
+            "command_written": true,
+            "reply_ms": 1670.138889
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 1670.138889,
+            "command_written": true,
+            "reply_ms": 1820.034722,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 1820.034722,
+            "command_written": true,
+            "reply_ms": 1838.090278,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 1848.090278,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 20000
+            },
+            "valid": true
+          },
+          {
+            "command": "TX_STOPPED_AUTO",
+            "reply_ms": 1912.534722,
+            "gate_off": true
+          },
+          {
+            "command": "TX_STOP",
+            "send_ms": 1912.534722,
+            "command_written": true,
+            "reply_ms": 1957.673611
+          },
+          {
+            "command": "ON_POST:TG_OFF",
+            "send_ms": 1957.673611,
+            "command_written": true,
+            "reply_ms": 1967.673611
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "receiver_parser_duration_limit_from_source": "1..5000 ms"
+  },
+  "negative_cases": {
+    "prestart_bad_crc": {
+      "result": "REJECTED",
+      "reason": "bad_iqs_integrity_before_readiness",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": null,
+        "baseline_end_ms": null,
+        "projected_operation_end_ms": null,
+        "projected_guarded_end_ms": null,
+        "operation_end_ms": null,
+        "fixture_end_ms": 1538.6837,
+        "session_duration_ms": 1500.0
+      },
+      "frames_received_before_completion": 367,
+      "stream_check": {
+        "valid": false,
+        "errors": [
+          "iqs_crc_error"
+        ],
+        "frame_count": 367,
+        "complex_pairs": 187595,
+        "first_sequence": 0,
+        "last_sequence": 366,
+        "first_sample_index": 0,
+        "last_sample_index": 187594,
+        "crc_errors": 1,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "existing physical run JSON receipt; raw IQSEND line was not retained",
+          "reconstructed_line": "IQSEND 0 0 1953 24012221 1500769 6 0 367 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 367,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 0,
+        "start_command_writes": 0,
+        "estop_count": 0,
+        "source_starts_before_abort": null,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": false,
+        "commands": [],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 1300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "prestart_sequence_gap": {
+      "result": "REJECTED",
+      "reason": "iqs_sequence_gap_before_readiness",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": null,
+        "baseline_end_ms": null,
+        "projected_operation_end_ms": null,
+        "projected_guarded_end_ms": null,
+        "operation_end_ms": null,
+        "fixture_end_ms": 1538.6837,
+        "session_duration_ms": 1500.0
+      },
+      "frames_received_before_completion": 367,
+      "stream_check": {
+        "valid": false,
+        "errors": [
+          "iqs_sequence_gap"
+        ],
+        "frame_count": 367,
+        "complex_pairs": 187595,
+        "first_sequence": 0,
+        "last_sequence": 366,
+        "first_sample_index": 0,
+        "last_sample_index": 187594,
+        "crc_errors": 0,
+        "sequence_gap_events": 2,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "existing physical run JSON receipt; raw IQSEND line was not retained",
+          "reconstructed_line": "IQSEND 0 0 1953 24012221 1500769 6 0 367 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 367,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 0,
+        "start_command_writes": 0,
+        "estop_count": 0,
+        "source_starts_before_abort": null,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": false,
+        "commands": [],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 1300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "insufficient_readiness": {
+      "result": "REJECTED",
+      "reason": "fewer_than_8_complete_iqs_frames",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": null,
+        "baseline_end_ms": null,
+        "projected_operation_end_ms": null,
+        "projected_guarded_end_ms": null,
+        "operation_end_ms": null,
+        "fixture_end_ms": 1538.6837,
+        "session_duration_ms": 1500.0
+      },
+      "frames_received_before_completion": 7,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 7,
+        "complex_pairs": 3584,
+        "first_sequence": 0,
+        "last_sequence": 6,
+        "first_sample_index": 0,
+        "last_sample_index": 3583,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "existing physical run JSON receipt; raw IQSEND line was not retained",
+          "reconstructed_line": "IQSEND 0 0 1953 24012221 1500769 6 0 7 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 7,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 0,
+        "start_command_writes": 0,
+        "estop_count": 0,
+        "source_starts_before_abort": null,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": false,
+        "commands": [],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 1300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "source_arm_command_failure": {
+      "result": "REJECTED",
+      "reason": "arm_command_failed_before_start",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 160.0,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 0,
+        "start_command_writes": 0,
+        "estop_count": 0,
+        "source_starts_before_abort": 0,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": false,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": false,
+            "result": "INJECTED_FAILURE_BEFORE_WRITE"
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "source_arm_ack_timeout": {
+      "result": "ABORTED_SAFE_RECOVERY",
+      "reason": "arm_ack_lost_after_write_estop_verified",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 1015.138889,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 1,
+        "start_command_writes": 0,
+        "estop_count": 1,
+        "source_starts_before_abort": 0,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": true,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "ack_result": "TIMEOUT",
+            "ack_timeout_ms": 800.0,
+            "radio_may_be_armed": true,
+            "gate_active": false
+          },
+          {
+            "command": "TX_ESTOP",
+            "send_ms": 960.0,
+            "reason": "arm_ack_lost_no_start",
+            "command_written": true,
+            "immediate_safe_off_action": true,
+            "potential_pulse_elapsed_ms": null,
+            "potential_pulse_upper_bound_ms": 0
+          },
+          {
+            "command": "TX_ESTOP_ACK",
+            "reply_ms": 1005.138889,
+            "radio": "off"
+          },
+          {
+            "command": "TX_GATE_FINAL_OFF",
+            "reply_ms": 1015.138889,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 0,
+              "gate": 0,
+              "pulse_index": 0,
+              "remaining_us": 0
+            },
+            "verified": true
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "source_start_ack_lost_after_write": {
+      "result": "ABORTED_AFTER_POTENTIAL_START",
+      "reason": "start_ack_lost_after_write_possible_bounded_pulse_estop_verified",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 465.034722,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 1,
+        "arm_command_writes": 1,
+        "start_command_writes": 1,
+        "estop_count": 1,
+        "source_starts_before_abort": 1,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": true,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "reply_ms": 309.895833,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 309.895833,
+            "command_written": true,
+            "ack_result": "TIMEOUT_AMBIGUOUS",
+            "ack_timeout_ms": 100.0,
+            "actual_start_count": "unknown",
+            "potential_bounded_start_count": 1,
+            "maximum_pulse_ms": 30
+          },
+          {
+            "command": "TX_ESTOP",
+            "send_ms": 409.895833,
+            "reason": "start_ack_lost_possible_pulse",
+            "command_written": true,
+            "immediate_safe_off_action": true,
+            "potential_pulse_elapsed_ms": 100.0,
+            "potential_pulse_upper_bound_ms": 30
+          },
+          {
+            "command": "TX_ESTOP_ACK",
+            "reply_ms": 455.034722,
+            "radio": "off"
+          },
+          {
+            "command": "TX_GATE_FINAL_OFF",
+            "reply_ms": 465.034722,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 0,
+              "gate": 0,
+              "pulse_index": 0,
+              "remaining_us": 0
+            },
+            "verified": true
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "iqs_crc_during_arm": {
+      "result": "ABORTED_SAFE_RECOVERY",
+      "reason": "iqs_integrity_during_arm_estop_verified",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 365.034722,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": false,
+        "errors": [
+          "iqs_crc_error"
+        ],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 1,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 1,
+        "start_command_writes": 0,
+        "estop_count": 1,
+        "source_starts_before_abort": 0,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": true,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "reply_ms": 309.895833,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "event": "IQS_READER_ERROR_AFTER_ARM_BEFORE_START",
+            "detected_at_ms": 309.895833,
+            "error": "crc_error_frame_60",
+            "fault_frame_index": 60,
+            "fault_frame_received_ms": 256.158547,
+            "arm_command_send_ms": 160.0,
+            "arm_ack_received_ms": 309.895833,
+            "fault_arrived_during_arm_response": true,
+            "tx_start_written": false
+          },
+          {
+            "command": "TX_ESTOP",
+            "send_ms": 309.895833,
+            "reason": "iqs_integrity_fault_while_arm_ack_pending",
+            "command_written": true,
+            "immediate_safe_off_action": true,
+            "potential_pulse_elapsed_ms": null,
+            "potential_pulse_upper_bound_ms": 0
+          },
+          {
+            "command": "TX_ESTOP_ACK",
+            "reply_ms": 355.034722,
+            "radio": "off"
+          },
+          {
+            "command": "TX_GATE_FINAL_OFF",
+            "reply_ms": 365.034722,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 0,
+              "gate": 0,
+              "pulse_index": 0,
+              "remaining_us": 0
+            },
+            "verified": true
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "iqs_gap_during_arm": {
+      "result": "ABORTED_SAFE_RECOVERY",
+      "reason": "iqs_integrity_during_arm_estop_verified",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 365.034722,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": false,
+        "errors": [
+          "iqs_sequence_gap"
+        ],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 2,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 1,
+        "start_command_writes": 0,
+        "estop_count": 1,
+        "source_starts_before_abort": 0,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": true,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "reply_ms": 309.895833,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "event": "IQS_READER_ERROR_AFTER_ARM_BEFORE_START",
+            "detected_at_ms": 309.895833,
+            "error": "sequence_gap_before_frame_60",
+            "fault_frame_index": 60,
+            "fault_frame_received_ms": 256.158547,
+            "arm_command_send_ms": 160.0,
+            "arm_ack_received_ms": 309.895833,
+            "fault_arrived_during_arm_response": true,
+            "tx_start_written": false
+          },
+          {
+            "command": "TX_ESTOP",
+            "send_ms": 309.895833,
+            "reason": "iqs_integrity_fault_while_arm_ack_pending",
+            "command_written": true,
+            "immediate_safe_off_action": true,
+            "potential_pulse_elapsed_ms": null,
+            "potential_pulse_upper_bound_ms": 0
+          },
+          {
+            "command": "TX_ESTOP_ACK",
+            "reply_ms": 355.034722,
+            "radio": "off"
+          },
+          {
+            "command": "TX_GATE_FINAL_OFF",
+            "reply_ms": 365.034722,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 0,
+              "gate": 0,
+              "pulse_index": 0,
+              "remaining_us": 0
+            },
+            "verified": true
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "iqs_crc_during_active_window": {
+      "result": "ABORTED_SAFE_RECOVERY",
+      "reason": "iqs_integrity_during_active_pulse:crc_error_frame_82",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 403.682485,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": false,
+        "errors": [
+          "iqs_crc_error"
+        ],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 1,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 1,
+        "potential_bounded_starts": 1,
+        "arm_command_writes": 1,
+        "start_command_writes": 1,
+        "estop_count": 1,
+        "source_starts_before_abort": 1,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": true,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "reply_ms": 309.895833,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 309.895833,
+            "command_written": true,
+            "reply_ms": 327.951389,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 337.951389,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 20000
+            },
+            "valid": true
+          },
+          {
+            "event": "IQS_READER_ERROR_DURING_ACTIVE_WINDOW",
+            "stage": "active_pulse",
+            "detected_at_ms": 348.543596,
+            "error": "crc_error_frame_82",
+            "fault_frame_index": 82,
+            "fault_frame_received_ms": 348.543596,
+            "tx_start_already_written": true
+          },
+          {
+            "command": "TX_ESTOP",
+            "send_ms": 348.543596,
+            "reason": "iqs_integrity_fault_during_active_pulse",
+            "command_written": true,
+            "immediate_safe_off_action": true,
+            "potential_pulse_elapsed_ms": 20.592208,
+            "potential_pulse_upper_bound_ms": 30
+          },
+          {
+            "command": "TX_ESTOP_ACK",
+            "reply_ms": 393.682485,
+            "radio": "off"
+          },
+          {
+            "command": "TX_GATE_FINAL_OFF",
+            "reply_ms": 403.682485,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 0,
+              "gate": 0,
+              "pulse_index": 0,
+              "remaining_us": 0
+            },
+            "verified": true
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "prestart_latency_overrun": {
+      "result": "REJECTED",
+      "reason": "schedule_and_guard_would_exceed_admission_budget_before_first_start",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2447.673611,
+        "projected_guarded_end_ms": 2647.673611,
+        "operation_end_ms": null,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 0,
+        "potential_bounded_starts": 0,
+        "arm_command_writes": 0,
+        "start_command_writes": 0,
+        "estop_count": 0,
+        "source_starts_before_abort": null,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": false,
+        "commands": [],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    },
+    "live_tg_rtt_overrun": {
+      "result": "ABORTED_SAFE_RECOVERY",
+      "reason": "live_gate_check_failed_after_one_bounded_start",
+      "timeline_ms": {
+        "start_ms": 0.0,
+        "iqs_configured": true,
+        "ready_at_ms": 33.594564,
+        "baseline_end_ms": 100.0,
+        "projected_operation_end_ms": 2037.673611,
+        "projected_guarded_end_ms": 2237.673611,
+        "operation_end_ms": 393.091278,
+        "fixture_end_ms": 2563.134267,
+        "session_duration_ms": 2500
+      },
+      "frames_received_before_completion": 611,
+      "stream_check": {
+        "valid": true,
+        "errors": [],
+        "frame_count": 611,
+        "complex_pairs": 312500,
+        "first_sequence": 0,
+        "last_sequence": 610,
+        "first_sample_index": 0,
+        "last_sample_index": 312499,
+        "crc_errors": 0,
+        "sequence_gap_events": 0,
+        "sample_index_gap_events": 0,
+        "gap_flag_frames": 0,
+        "drop_flag_frames": 0,
+        "configuration_mismatch_frames": 0,
+        "terminal_report": {
+          "source": "synthetic terminal counters generated for parser rehearsal; not a physical IQSEND report",
+          "reconstructed_line": "IQSEND 0 0 3255 40000000 2500000 6 0 611 0 0 0 0",
+          "parsed_status": 0,
+          "parsed_frames": 611,
+          "parsed_drops": 0,
+          "parsed_abandoned": 0,
+          "parsed_stopped_by_host": 0
+        }
+      },
+      "mock_source": {
+        "source_starts": 1,
+        "potential_bounded_starts": 1,
+        "arm_command_writes": 1,
+        "start_command_writes": 1,
+        "estop_count": 1,
+        "source_starts_before_abort": 1,
+        "safe_off_at_completion": true,
+        "radio_armed_at_completion": false,
+        "gate_active_at_completion": false,
+        "abort_latched": true,
+        "commands": [
+          {
+            "command": "OFF_PRE:TG_OFF",
+            "send_ms": 100.0,
+            "command_written": true,
+            "reply_ms": 110.0
+          },
+          {
+            "command": "OFF_POST:TG_OFF",
+            "send_ms": 140.0,
+            "command_written": true,
+            "reply_ms": 150.0
+          },
+          {
+            "command": "ON_PRE:TG_OFF",
+            "send_ms": 150.0,
+            "command_written": true,
+            "reply_ms": 160.0
+          },
+          {
+            "command": "TX_ARM",
+            "send_ms": 160.0,
+            "command_written": true,
+            "reply_ms": 309.895833,
+            "ack_fields": {
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "radio": "armed"
+            }
+          },
+          {
+            "command": "TX_START",
+            "send_ms": 309.895833,
+            "command_written": true,
+            "reply_ms": 327.951389,
+            "ack_fields": {
+              "pulse_ms": 30,
+              "sdk_timer_deadline_ms": 100,
+              "channel": 1,
+              "center_mhz": 2412,
+              "tone_k": 0,
+              "ask_code": 63,
+              "apwr_code": 32,
+              "measured_rf_power": false
+            }
+          },
+          {
+            "command": "TX_GATE_ACTIVE",
+            "reply_ms": 337.952389,
+            "rtt_ms": 10.001,
+            "fields": {
+              "active": 1,
+              "gate": 1,
+              "pulse_index": 0,
+              "remaining_us": 19999
+            },
+            "valid": false
+          },
+          {
+            "command": "TX_ESTOP",
+            "send_ms": 337.952389,
+            "reason": "live_gate_check_failed",
+            "command_written": true,
+            "immediate_safe_off_action": true,
+            "potential_pulse_elapsed_ms": 10.001,
+            "potential_pulse_upper_bound_ms": 30
+          },
+          {
+            "command": "TX_ESTOP_ACK",
+            "reply_ms": 383.091278,
+            "radio": "off"
+          },
+          {
+            "command": "TX_GATE_FINAL_OFF",
+            "reply_ms": 393.091278,
+            "rtt_ms": 10.0,
+            "fields": {
+              "active": 0,
+              "gate": 0,
+              "pulse_index": 0,
+              "remaining_us": 0
+            },
+            "verified": true
+          }
+        ],
+        "physical_rf_transmissions": 0
+      },
+      "schedule_cutoff_ms": 2300.0,
+      "post_start_gate_failure_semantics": "The active TG query is after TX START. A failed live query can only abort later events after at most one bounded 30 ms pulse may have begun."
+    }
+  },
+  "assertions": {
+    "nominal_full_stream_integrity_pass": true,
+    "original_1500ms_plan_rejected_before_any_start": true,
+    "extended_2500ms_synthetic_rehearsal_completed_before_2300ms_cutoff": true,
+    "extended_synthetic_iqs_integrity_pass": true,
+    "all_prestart_rejections_have_zero_starts": true,
+    "failed_live_tg_aborts_after_at_most_one_start": true,
+    "lost_start_ack_records_one_potential_start_and_estops": true,
+    "lost_start_ack_prohibits_every_later_start": true,
+    "lost_arm_ack_estops_armed_phy_without_tx": true,
+    "iqs_crc_during_arm_estops_before_tx_start": true,
+    "iqs_gap_during_arm_estops_before_tx_start": true,
+    "iqs_crc_during_active_window_estops_and_prohibits_later_starts": true
+  },
+  "timing_inputs_ms": {
+    "active_event_exact": 317.534722,
+    "off_event_exact": 50.0,
+    "phy_start_delay_per_tx_arm_ms": 140.0,
+    "phy_start_delay_basis": "Source audit found phyStart() after radioOff clears phyReady; the path contains delay(100)+delay(40).",
+    "baud": 115200,
+    "pair_transition_allowance": 20.0,
+    "original_duration_ms": 1500,
+    "original_cutoff_ms": 1300,
+    "extended_duration_ms": 2500,
+    "extended_cutoff_ms": 2300,
+    "arm_ack_timeout_fixture_ms": 800.0,
+    "start_ack_timeout_fixture_ms": 100.0
+  },
+  "limitations": [
+    "The source endpoint and shared monotonic clock are deterministic mocks, not hardware.",
+    "The actual raw IQSEND line was not retained; terminal fields are reconstructed from the existing physical JSON receipt.",
+    "Per-frame host receipt times are not in the IQS artifact and are resampled from aggregate run duration and byte count.",
+    "A failing live TG readback occurs after TX START, so one bounded pulse may have begun before the abort.",
+    "The lost START ACK case conservatively treats the written command as one possible bounded start and issues ESTOP without retry.",
+    "The lost ARM ACK case assumes the command may have left the PHY armed, sends ESTOP, and models no TX pulse because START was never written.",
+    "IQS corruption or a sequence gap arriving during the modeled ARM wait is checked before TX START; ESTOP and off verification occur with zero starts.",
+    "An IQS CRC error arriving during the active TG wait or pulse is modeled as an immediate ESTOP; the already-written TX START is one potential bounded start and no later starts are allowed.",
+    "The 20 ms START-ACK and 250 ms ARM-ACK timeout values are deterministic mock inputs, not measured host timeout qualification.",
+    "No result estimates calibrated RF amplitude, frequency, receiver sensitivity, or compliance."
+  ]
+}

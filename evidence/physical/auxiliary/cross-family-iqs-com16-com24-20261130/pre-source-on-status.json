@@ -1,0 +1,54 @@
+{
+  "schema": "cross-family-pre-source-on-status/3",
+  "observed_utc": "2026-11-30T05:36:11.349Z",
+  "read_only": true,
+  "COM16": {
+    "transport": "ESP32-S3 native USB Serial/JTAG",
+    "version": {
+      "revision": "3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty",
+      "build_date": "2026-11-30",
+      "build_timestamp": "2026-11-30T02:15:45Z",
+      "profile": "esp32s3"
+    },
+    "capabilities": [
+      "VERSION",
+      "SAFEINFO",
+      "FREQ",
+      "RX_CAP",
+      "RX_SPEC",
+      "RX_IQS",
+      "RX_RINGCAP"
+    ],
+    "safeinfo_raw_reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+    "safeinfo_radio_off": true,
+    "result": "PASS"
+  },
+  "COM24": {
+    "transport": "CH340 USB-UART",
+    "identity": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304,
+      "ask": 63,
+      "apwr_code": 32,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "pbus_teardown_ok": true,
+      "manual_mode_off_readback": true,
+      "wifi_off_readback": true,
+      "tx_clock_disable_issued": true,
+      "tx_clock_readback": false
+    },
+    "gate_query": "TG 0 0 0 0",
+    "radio_gate_off": true,
+    "result": "PASS"
+  },
+  "COM27_accessed": false,
+  "other_ports_accessed": [],
+  "rf_transmission": "none",
+  "unique_hardware_identifiers": "omitted",
+  "result": "PASS"
+}

@@ -1,0 +1,260 @@
+{
+  "capture_count": 6,
+  "captures": [
+    {
+      "capture_integrity": "PASS",
+      "capture_sequence": 1,
+      "crc32": "9B9DC4D6",
+      "payload_bytes": 8192,
+      "payload_sha256": "0E15B60388958A3EF5E0F4AABFE344996ADCC90EE3929545D5F38312EB99B523",
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 1,
+      "source_gate_stop": "PASS",
+      "upper_word_bits": {
+        "opaque_bit_range": "20..31",
+        "pre_capture_sentinel": "0x5AA",
+        "sentinel_match_count": 0,
+        "sentinel_match_fraction": 0.0,
+        "set_count_by_bit_lsb_first": [
+          2048,
+          2048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value_histogram": [
+          {
+            "count": 2048,
+            "value_hex": "0x003"
+          }
+        ]
+      }
+    },
+    {
+      "capture_integrity": "PASS",
+      "capture_sequence": 1,
+      "crc32": "CF1D5A53",
+      "payload_bytes": 8192,
+      "payload_sha256": "F91F0CD90BCBBB71BBA1B06E57B31621F25A62E4F65051D500650996D7364A7F",
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 2,
+      "source_gate_stop": "PASS",
+      "upper_word_bits": {
+        "opaque_bit_range": "20..31",
+        "pre_capture_sentinel": "0x5AA",
+        "sentinel_match_count": 0,
+        "sentinel_match_fraction": 0.0,
+        "set_count_by_bit_lsb_first": [
+          2048,
+          2048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value_histogram": [
+          {
+            "count": 2048,
+            "value_hex": "0x003"
+          }
+        ]
+      }
+    },
+    {
+      "capture_integrity": "PASS",
+      "capture_sequence": 1,
+      "crc32": "87E4D1ED",
+      "payload_bytes": 8192,
+      "payload_sha256": "1F7989BEC7F845F65412FBC0E3351DEE65C14BAE62A825622A33D8763EBD1BC9",
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 3,
+      "source_gate_stop": "PASS",
+      "upper_word_bits": {
+        "opaque_bit_range": "20..31",
+        "pre_capture_sentinel": "0x5AA",
+        "sentinel_match_count": 0,
+        "sentinel_match_fraction": 0.0,
+        "set_count_by_bit_lsb_first": [
+          2048,
+          2048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value_histogram": [
+          {
+            "count": 2048,
+            "value_hex": "0x003"
+          }
+        ]
+      }
+    },
+    {
+      "capture_integrity": "PASS",
+      "capture_sequence": 1,
+      "crc32": "90C6EFBC",
+      "payload_bytes": 8192,
+      "payload_sha256": "675ABFEBE82DE0974B1CF825C1A2F88AA73AC645B0529DCA77101DBB8E801BB8",
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 4,
+      "source_gate_stop": "PASS",
+      "upper_word_bits": {
+        "opaque_bit_range": "20..31",
+        "pre_capture_sentinel": "0x5AA",
+        "sentinel_match_count": 0,
+        "sentinel_match_fraction": 0.0,
+        "set_count_by_bit_lsb_first": [
+          2048,
+          2048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value_histogram": [
+          {
+            "count": 2048,
+            "value_hex": "0x003"
+          }
+        ]
+      }
+    },
+    {
+      "capture_integrity": "PASS",
+      "capture_sequence": 1,
+      "crc32": "6050DA8C",
+      "payload_bytes": 8192,
+      "payload_sha256": "50F7D4BB984687CD6CC71EA983EC894DAD1B1E09364610F5D37532099ECAD94B",
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 5,
+      "source_gate_stop": "PASS",
+      "upper_word_bits": {
+        "opaque_bit_range": "20..31",
+        "pre_capture_sentinel": "0x5AA",
+        "sentinel_match_count": 0,
+        "sentinel_match_fraction": 0.0,
+        "set_count_by_bit_lsb_first": [
+          2048,
+          2048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value_histogram": [
+          {
+            "count": 2048,
+            "value_hex": "0x003"
+          }
+        ]
+      }
+    },
+    {
+      "capture_integrity": "PASS",
+      "capture_sequence": 1,
+      "crc32": "7840CA15",
+      "payload_bytes": 8192,
+      "payload_sha256": "FCB35B25BCB777D0B002F18BA2B65FCF1F921D64BFDD88EBE4B7BD6698D86A89",
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 6,
+      "source_gate_stop": "PASS",
+      "upper_word_bits": {
+        "opaque_bit_range": "20..31",
+        "pre_capture_sentinel": "0x5AA",
+        "sentinel_match_count": 0,
+        "sentinel_match_fraction": 0.0,
+        "set_count_by_bit_lsb_first": [
+          2048,
+          2048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value_histogram": [
+          {
+            "count": 2048,
+            "value_hex": "0x003"
+          }
+        ]
+      }
+    }
+  ],
+  "claim_class": "INDEPENDENT-OFFLINE-VERIFICATION",
+  "created_utc": "2026-11-30T19:55:37.899960+00:00",
+  "independent_method": "Python standard-library JSON, SHA-256, zlib CRC-32, struct.iter_unpack('<I'), and scalar bit masks; no NumPy or primary analyzer imported.",
+  "interpretation_limit": "Verification establishes the byte-level transport and reproduces the registered sentinel descriptions; it does not establish RF/sample-clock calibration or sample width.",
+  "per_receiver_capture_level_summary": {
+    "A": {
+      "capture_count": 3,
+      "capture_level_max": 0.0,
+      "capture_level_median": 0.0,
+      "capture_level_min": 0.0,
+      "sentinel_match_fraction_by_capture": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "C": {
+      "capture_count": 3,
+      "capture_level_max": 0.0,
+      "capture_level_median": 0.0,
+      "capture_level_min": 0.0,
+      "sentinel_match_fraction_by_capture": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "preregistration_sha256": "1FA1E16D4D4E455B1C4D177708871D87D41A5BD867E4777F6520F15596F803CC",
+  "result": "PASS",
+  "run_order_sha256": "4ACAD21BE4539F786A032A5795B01B97196FAD7E702070D56A4D2425CDBCC1C4",
+  "schema": "sdr8266-raw32-matched-receiver-independent-verification/1",
+  "scientific_disposition": "DESCRIPTIVE_ONLY"
+}

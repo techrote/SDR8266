@@ -1,0 +1,443 @@
+{
+  "active_captures": [
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.cf32",
+          "sha256": "bddd5c1ad69a51be5181b9291643a4b6a8a49a5d97902146f54b35304bda92dd"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.cf32.json",
+          "sha256": "c44780f5f55df8eed788c7a2b400de941228b1786332f714115b642d0e9bc347"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.e4u32",
+          "sha256": "26b79e397b3f09999107b063f963f398b755f6adcdf1bbfad1838c1a6b585f67"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.e4u32.json",
+          "sha256": "82edd68e508efc0b5048ee1ad5830bc7c297d4c8683dbd3b6641816b480b5a34"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.s26wire",
+          "sha256": "40e24118b7d0562597855204c8740d4e5e10a0f96f765206ffe493d34bd16924"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.capture.json",
+      "capture_receipt_sha256": "267ae134fafc0ce5055a90fd55b3ef6352cb07786fbea5560e2390afc18661d3",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.29897009148768233,
+        "observed_symbol_duration_s": 0.10025,
+        "start_offset_s": 0.019772775000000003
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.09960000000000001,
+        "search_start_s": [
+          0.0,
+          0.49971195000000007
+        ],
+        "signed_correlation": 0.47289376953347045,
+        "start_offset_s": 0.0
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6813312000000002,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.1602481189413,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6813312000000002,
+        "iq_sample_rate_hz": 1112.6409924757652,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    },
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.cf32",
+          "sha256": "ef7b50f888e4a89aff745e482099390a04a2b6ec209e6ffce005a7c07a81cdc8"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.cf32.json",
+          "sha256": "f81ca9447e37cb92d047c9661c2f2d20f9d3e75e9c2ca218e67deae2124d008d"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.e4u32",
+          "sha256": "6b5969ab8944bcff37c4f19e6c077d9393a6fbb353f0d614b5a063358a1a7fcd"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.e4u32.json",
+          "sha256": "e6dc9225696dc719c8dbf242241e2d344ca13040d73ce0920f87cb8f2d3c962a"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.s26wire",
+          "sha256": "2f77a2de727dc2cf5c233996c3dc1749cb0c6428b1fa0d4bdccda2b408935033"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.capture.json",
+      "capture_receipt_sha256": "8b0a9f2dbf0e99c5cc80c0eedc50f7fc9f5b3aa03e6d78475e9426af6084c92d",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.3070159625801525,
+        "observed_symbol_duration_s": 0.09975,
+        "start_offset_s": 0.014381799999999998
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.09965,
+        "search_start_s": [
+          0.0,
+          0.49976754999999995
+        ],
+        "signed_correlation": 0.6467134252168776,
+        "start_offset_s": 0.007190899999999999
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6817407999999996,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.12930231264517,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6817407999999996,
+        "iq_sample_rate_hz": 1112.5172092505807,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    }
+  ],
+  "baseline_captures": [
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.cf32",
+          "sha256": "cb7ffdd73aafbaf173e2db95e33696e6b7ae2affc5216a011a1bff5d8e3eef01"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.cf32.json",
+          "sha256": "97a494acda5955243b9f03b3bd18f688207fd6b802b17151fd5eca75bc576062"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.e4u32",
+          "sha256": "7fd1684202c1b7b3f5c3d871df9b0026d2c3b428b21d8b850e92936a88ac7dcf"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.e4u32.json",
+          "sha256": "c3b57d42ba5aa27bf023edf5bfe24f6fa24144eeaff0fb29af914637ef2e7dc5"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.s26wire",
+          "sha256": "640aecdafcb8c0b5d6f019694d34399f18eb9d57922c03c765f1a10f7ec5e886"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.capture.json",
+      "capture_receipt_sha256": "9c43205dd48b4e4d9579d1eb3b20cc5b06348a6ff41c9a93eb1ad25a75296c97",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.21189797057239243,
+        "observed_symbol_duration_s": 0.10029999999999999,
+        "start_offset_s": 0.019701825
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.10010000000000001,
+        "search_start_s": [
+          0.0,
+          0.49791884999999997
+        ],
+        "signed_correlation": 0.40694769861926217,
+        "start_offset_s": 0.43344014999999997
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6681215999999996,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 279.1619558086624,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6681215999999996,
+        "iq_sample_rate_hz": 1116.6478232346496,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    },
+    {
+      "artifacts": {
+        "cf32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.cf32",
+          "sha256": "33404e7d95029f160735b4a0de92fadec5db7eb3161151283a089038e30da403"
+        },
+        "cf32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.cf32.json",
+          "sha256": "c746f2f0ddef8f5eabf90dcfd65c6b6bbfb20494777daa3ed659c51bfd8da67f"
+        },
+        "e4u32": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.e4u32",
+          "sha256": "e0913c4e710666394e0e6fb89c77e0eebfe5eebafa2911a781545c0704ac2f05"
+        },
+        "e4u32_metadata": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.e4u32.json",
+          "sha256": "0dde43ac1407dc1b19931155f7f3a15205a11cee51ab3d33b99dbf6027587276"
+        },
+        "s26wire": {
+          "file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.s26wire",
+          "sha256": "36ee58dd26153cdf396ec88064f9ae0ff9d2e97d3a17a5a17819467e2aac0bca"
+        }
+      },
+      "capture_receipt": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.capture.json",
+      "capture_receipt_sha256": "b32063d6d49fcc2a3c80bde34f84d712b35bfb77e1848aeebf66ba0c4c48ec6f",
+      "complex_iq_fit": {
+        "absolute_correlation": 0.05981561315724423,
+        "observed_symbol_duration_s": 0.09965,
+        "start_offset_s": 0.0026907375
+      },
+      "e4_fit": {
+        "observed_symbol_duration_s": 0.09999999999999999,
+        "search_start_s": [
+          0.0,
+          0.49868334999999997
+        ],
+        "signed_correlation": 0.4024345921058336,
+        "start_offset_s": 0.14709365
+      },
+      "receiver": {
+        "device_alias": "Board A",
+        "e4_duration_s": 3.6737536,
+        "e4_sample_count": 1024,
+        "e4_sample_rate_hz": 278.73399021643695,
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "e4_register": "0x600005E4",
+          "firmware": "sdr8266-rx-iqest",
+          "flash_bytes": 4194304,
+          "heap_free": 13232,
+          "max_decimation": 16,
+          "max_samples": 4096,
+          "protocol": 1,
+          "radio": "off",
+          "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+          "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+          "rx_gain_capture_rf": 0,
+          "rx_gain_capture_vga": 0,
+          "rx_gain_restore_ok": true,
+          "rx_gain_state": "agc",
+          "rx_gain_supported_profiles": [
+            "agc",
+            "sp8esa-rf0-vga0"
+          ],
+          "rx_pll_offset_max_units": 12,
+          "rx_pll_offset_supported": true,
+          "rx_pll_offset_unit_hz": 976.5625,
+          "rx_pll_offset_units": 0,
+          "sdk_mode_off_readback": true,
+          "sdk_opmode": 0,
+          "type": "info",
+          "version": "0.1.10",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_mode_call_ok": true
+        },
+        "iq_duration_s": 3.6737536,
+        "iq_sample_rate_hz": 1114.9359608657478,
+        "sample_count": 4096
+      },
+      "transport": {
+        "crc_errors": 0,
+        "received_samples": 4096,
+        "requested_samples": 4096,
+        "result": "PASS",
+        "sequence_gaps": 0
+      }
+    }
+  ],
+  "capture_integrity": "PASS",
+  "claim_class": "NATIVE-EXECUTED",
+  "created_utc": "2026-11-29T15:41:30+00:00",
+  "criteria": {
+    "all_pairs_required": true,
+    "complex_iq": {
+      "absolute_correlation_minimum": 0.8,
+      "active_minus_baseline_minimum": 0.2,
+      "metric_source": "complex I/Q",
+      "start_search_s": [
+        0.0,
+        0.02
+      ],
+      "window_fraction": 0.4
+    },
+    "e4_raw_register": {
+      "active_minus_baseline_minimum": 0.2,
+      "period_tolerance_fraction": 0.005,
+      "polarity": "mark-high-positive",
+      "signed_correlation_minimum": 0.8,
+      "start_search_s": [
+        0.0,
+        0.5
+      ],
+      "window_fraction": 0.6
+    }
+  },
+  "fixed_code_bits": "1000110111010100001001011001111",
+  "fixed_code_detection_by_metric": {
+    "complex_iq": "INCONCLUSIVE",
+    "e4_raw_register": "INCONCLUSIVE"
+  },
+  "hardware_accessed": false,
+  "limitations": [
+    "This replays saved physical estimator data and does not perform a new acquisition or RF test.",
+    "The E4 detector is screened only against seeded synthetic controls and E4 is undocumented and uncalibrated.",
+    "No arbitrary payload decoding, RF power, sensitivity, spectrum, EIRP, or compliance measurement is performed."
+  ],
+  "original_comparison": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z.long-code-pilot.json",
+  "original_comparison_sha256": "d6a33bf6f6807aa8188461c914f35f8648db918ba9d82c52423bab596bd8d136",
+  "original_physical_result": "INCONCLUSIVE",
+  "pair_results": [
+    {
+      "active_capture": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-01.capture.json",
+      "baseline_capture": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-01.capture.json",
+      "complex_iq": {
+        "active_absolute_correlation": 0.29897009148768233,
+        "active_minus_baseline": 0.0870721209152899,
+        "baseline_absolute_correlation": 0.21189797057239243,
+        "detected": false
+      },
+      "e4_raw_register": {
+        "active_minus_baseline": 0.06594607091420829,
+        "active_signed_correlation": 0.47289376953347045,
+        "baseline_signed_correlation": 0.40694769861926217,
+        "detected": false
+      },
+      "pair": 1
+    },
+    {
+      "active_capture": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-active-02.capture.json",
+      "baseline_capture": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0114-k11-plus8-20261129T1535Z-baseline-02.capture.json",
+      "complex_iq": {
+        "active_absolute_correlation": 0.3070159625801525,
+        "active_minus_baseline": 0.24720034942290828,
+        "baseline_absolute_correlation": 0.05981561315724423,
+        "detected": false
+      },
+      "e4_raw_register": {
+        "active_minus_baseline": 0.24427883311104398,
+        "active_signed_correlation": 0.6467134252168776,
+        "baseline_signed_correlation": 0.4024345921058336,
+        "detected": false
+      },
+      "pair": 2
+    }
+  ],
+  "result": "INCONCLUSIVE",
+  "schema": "SDR8266-LONG-CODE-PILOT-REPLAY-v1",
+  "source_control_integrity": "PASS",
+  "source_data_claim_class": "PHYSICAL"
+}

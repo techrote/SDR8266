@@ -1,0 +1,64 @@
+{
+  "schema": "sdr8266-raw32-tx-arm-probe-attempt-context/1",
+  "claim_class": "PHYSICAL-TRANSPORT-CONTEXT",
+  "created_utc": "2026-12-02T04:39:07+00:00",
+  "disposition": "FAIL_BEFORE_ARM; exact restore and all-board radio-off postflight PASS",
+  "binding": {
+    "preregistration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/preregistration.json",
+    "preregistration_sha256": "827465747BF4B027C12CA9E6BE7647FEE43CDE1623DA4BD490609DD5A2ED9DB1",
+    "run_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/run.json",
+    "run_sha256": "DBCA669E87FD372F0C87BA1E7B180CF3459D8B1CCAF509C9D6379E5B774FE7E2",
+    "original_analysis_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/analysis.json",
+    "original_analysis_sha256": "229A89F5DCFA7CFFDE1F703A40C41E1CAD9215D280A4DB507A2FBFFF56E37229",
+    "restoration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/restoration.json",
+    "restoration_sha256": "DCD21D0B592A34C4DD93C2FEE8C96947535D8EB03C6F8E9DE87D57AEC464E058"
+  },
+  "pre_arm_failure": {
+    "error": "RuntimeError: target TX 0.1.24 did not report complete safe-off INFO before ARM",
+    "boot_capture_bytes": 21,
+    "boot_capture_chunks": 21,
+    "boot_capture_completion": "deadline",
+    "pre_arm_info_line_lengths": [354, 44],
+    "pre_arm_info_chunk_counts": [354, 44],
+    "pre_arm_info_completion_reasons": ["terminator", "deadline"],
+    "pre_arm_info_terminators": ["LF", null],
+    "pre_arm_info_result": "FAIL",
+    "complete_safe_off_info_observed": false
+  },
+  "command_evidence": {
+    "write_ledger": [
+      {
+        "command_ascii": "INFO + LF",
+        "bytes_written": 5,
+        "bytes_requested": 5,
+        "write_result": "PASS"
+      }
+    ],
+    "arm_command_intent_count": 0,
+    "arm_command_count": 0,
+    "start_command_count": 0,
+    "start_command_sent": false,
+    "commanded_rf_burst": false,
+    "protocol_normal_estop_attempt_count": 0
+  },
+  "original_analysis_interpretation": {
+    "result": "FAIL",
+    "no_tx_start_gate": "FAIL",
+    "no_tx_start_gate_scope": "The full-run gate receipt was not produced because execution stopped before ARM; this FAIL is not evidence of a START write.",
+    "observed_host_command_basis": "The complete run.json command_writes ledger contains one INFO + LF write and no ARM or START write."
+  },
+  "recovery": {
+    "pre_restore_target_safe_off_guard": "PASS",
+    "restore_firmware": "sdr8266-tx-fixed-2412 0.1.18",
+    "restore_image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+    "restore_image_readback": "PASS",
+    "all_board_radio_off_postflight": "PASS",
+    "postflight_collection": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/postflight/collection.json",
+    "postflight_collection_sha256": "E5C74606ED1B16B5C696614DA272A43944220E3998F9E4F928208DFF272DCB40"
+  },
+  "limits": [
+    "The run did not test ARM acknowledgment behavior because no ARM was issued.",
+    "No START command or deliberate active RF burst was logged; this is not a calibrated measurement of incidental RF behavior.",
+    "Restoration and final status checks do not establish RF output, spectrum, or compliance."
+  ]
+}

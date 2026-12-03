@@ -1,0 +1,241 @@
+{
+  "call_argument_trace": {
+    "dynamic_entry_gates": [
+      "phy_bb_rx_cfg calls set_rx_gain_testchip_50 with a2=1, so the helper a2-nonzero gate is statically satisfied on this call path",
+      "the helper a3 pointer targets chip6_sleep_params at .bss+0x10; its runtime first-word bit 16 is not established by the static archive",
+      "ordinary startup reachability remains conditional on the SDK RF-calibration branch"
+    ],
+    "entry_gate_values": "INCONCLUSIVE",
+    "exact_runtime_argument_values": "INCONCLUSIVE",
+    "firmware_call_recommendation": "PROHIBITED",
+    "ordinary_init_entry_trace": {
+      "chip_v6_initialize_bb_to_phy_bb_rx_cfg": {
+        "branch_convergence": "PASS; both outcomes of the preceding channel check reach the phy_bb_rx_cfg call",
+        "call_site": "phy_chip_v6.o+0x3042",
+        "reachability_within_chip_v6_initialize_bb": "PASS"
+      },
+      "phy_bb_rx_cfg_to_set_rx_gain_testchip_50": {
+        "call_site": "phy_chip_v6.o+0x2a3a",
+        "combined_helper_entry_gate": "INCONCLUSIVE",
+        "config_word_first_word_bit16": "INCONCLUSIVE",
+        "helper_a2_nonzero_gate": "PASS",
+        "helper_config_bit16_clear_gate": "INCONCLUSIVE",
+        "register_arguments": {
+          "a2": "1 (literal)",
+          "a3": "pointer to chip6_sleep_params at .bss+0x10"
+        }
+      },
+      "set_rx_gain_testchip_50_entry_arguments": {
+        "a2_nonzero_gate": "PASS; phy_bb_rx_cfg supplies literal a2=1",
+        "config_bit16_checks": [
+          "extract and branch-to-skip at +0x6fc/+0x6ff",
+          "bit-test and branch-to-skip at +0x8a3"
+        ],
+        "config_bit16_clear_gates": "INCONCLUSIVE; chip6_sleep_params first-word value is runtime state",
+        "entry_a2_reload_for_nonzero_gate": "[callee a1+32] to a10 at +0x8a1",
+        "entry_a2_saved_to": "[callee a1+32] at +0x6d7",
+        "entry_a3_reload_for_config_gate": "[callee a1+28] to a9 at +0x89d",
+        "entry_a3_saved_to": "[callee a1+28] at +0x6d9",
+        "function_frame_bytes": 96
+      }
+    },
+    "outer_loop_counter_trace": {
+      "caller_stack_argument_7_slot": "callee a1+80 == callee entry SP+0 == caller pre-call a1+0",
+      "function_frame_bytes": 80,
+      "iterations_if_entry_gate_passes": 5,
+      "limit_when_setter_passes_a2_zero": 5,
+      "local_counter_initial_value": 0,
+      "local_counter_initialization": "a12=0 stored to [a1+76] at set_rx_gain_cal_iq+0x1ce before the first load at +0x1d8",
+      "local_counter_slot": "callee a1+76 == callee entry SP-4",
+      "result": "PASS",
+      "slots_are_distinct": true
+    },
+    "ram_rfcal_rxiq_to_slot_67_wrapper": {
+      "call_site": "phy_chip_v6_cal.o+0x2214",
+      "calls_per_ram_rfcal_rxiq_invocation": 1,
+      "register_arguments": {
+        "a2": "ram_rfcal_rxiq entry a2 (13 in this call path)",
+        "a3": "u8(local calibration result byte 0; dynamic)",
+        "a4": "u8(local calibration result byte 1; dynamic)",
+        "a5": "calibration table result stored at frame offset 36 (dynamic)",
+        "a6": "calibration table result stored at frame offset 40 (dynamic)",
+        "a7": "pointer to local result buffer at frame offset 18"
+      },
+      "stack_arguments": {
+        "7": "pointer to local byte at frame offset 19",
+        "8": "ram_rfcal_rxiq entry a6",
+        "9": "ram_rfcal_rxiq entry a7"
+      }
+    },
+    "rawburst_data_provenance": "NOT-ESTABLISHED",
+    "result": "INCONCLUSIVE",
+    "set_rx_gain_cal_iq_to_ram_rfcal_rxiq": {
+      "call_site": "phy_chip_v6.o+0x31c",
+      "calls_if_entry_gate_passes": 20,
+      "calls_per_outer_iteration": 4,
+      "outer_iterations_when_entered_from_testchip50": 5,
+      "register_arguments": {
+        "a2": "13 (literal)",
+        "a3": "8 (literal from set_rx_gain_testchip_50)",
+        "a4": "outer-iteration calibration value (dynamic)",
+        "a5": "pointer to local two-byte result buffer",
+        "a6": "set_rx_gain_cal_iq entry a6",
+        "a7": "set_rx_gain_cal_iq entry a7"
+      }
+    },
+    "set_rx_gain_testchip_50_to_set_rx_gain_cal_iq": {
+      "call_site": "phy_chip_v6.o+0x8bc",
+      "register_arguments": {
+        "a2": "0 (literal)",
+        "a3": "8 (literal)",
+        "a4": "set_rx_gain_testchip_50 entry a6",
+        "a5": "set_rx_gain_testchip_50 entry a5",
+        "a6": "u8(set_rx_gain_testchip_50 entry stack argument 8)",
+        "a7": "u8(set_rx_gain_testchip_50 entry stack argument 9)",
+        "stack_argument_7": "u8(set_rx_gain_testchip_50 entry stack argument 10)"
+      }
+    },
+    "slot_67_wrapper_to_slot_18_callback": {
+      "call_site": "phy_chip_v6_cal.o+0x1ff6",
+      "callback_a2_minus_two_register": "11 (static arithmetic from callback a2=13; meaning unknown)",
+      "calls_if_static_loop_and_dynamic_entry_conditions_hold": 40,
+      "calls_per_wrapper_invocation": 2,
+      "register_arguments": {
+        "a2": "wrapper entry a2 (13 in this call path)",
+        "a3": "wrapper entry a3 (dynamic calibration byte)",
+        "a4": "wrapper entry a4 (dynamic calibration byte)",
+        "a5": "local byte 17 if it equals wrapper entry a6; otherwise 1",
+        "a6": "local byte 16 if it equals wrapper entry a5; otherwise 1",
+        "a7": "pointer to local two-byte callback result buffer at frame offset 18"
+      },
+      "stack_argument_7": "u8(wrapper entry stack argument 9)"
+    },
+    "static_register_and_stack_mapping": "PASS",
+    "unresolved": [
+      "runtime value of chip6_sleep_params[0] and whether its bit 16 is clear at phy_bb_rx_cfg entry",
+      "runtime values of the remaining RX calibration inputs",
+      "runtime calibration table outputs feeding callback a3/a4/a5/a6",
+      "semantic types, units and valid ranges of the callback inputs",
+      "whether ordinary startup takes this conditional SDK path",
+      "whether the callback contributes to RAWBURST capture data"
+    ]
+  },
+  "call_path": {
+    "baseband_initialization_to_gated_rx_calibration_path": "PASS",
+    "normal_path_reachability": "INCONCLUSIVE",
+    "ram_rfcal_rxiq_slot_67_call": "PASS",
+    "ram_rxiq_cover_mg_mp_slot_18_call": "PASS",
+    "set_rx_gain_cal_iq_entry": "set_rx_gain_testchip_50 calls it only when the config word's bit 16 is clear and the helper's own a2 input is nonzero",
+    "slot_67_call_gate": "inherited from the conditional RX-gain calibration caller; the call itself is unconditional inside ram_rfcal_rxiq",
+    "static_loop_counts": {
+      "ram_rfcal_rxiq_calls_slot_67_per_invocation": 1,
+      "ram_rxiq_cover_mg_mp_calls_slot_18_per_invocation": 2,
+      "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_if_entry_gate_passes": 20,
+      "set_rx_gain_cal_iq_calls_ram_rfcal_rxiq_per_outer_iteration": 4,
+      "set_rx_gain_cal_iq_outer_iterations_when_called_from_testchip50": 5,
+      "slot_18_calls_if_entire_conditional_path_runs": 40,
+      "superseded_20261201_estimate": "8 callback calls counted one outer calibration iteration; the exact setter call passes a2=0, selecting five iterations"
+    },
+    "table_slot_18_install": "PASS",
+    "wrapper_output_handling": "two signed-byte threshold checks against 5"
+  },
+  "callback_abi_shape": {
+    "a2_behavior": "subtracts 2, then supplies an arithmetic-right-shift count",
+    "a3_to_a6_behavior": "participate in an XOR-selected arithmetic path; source meanings unknown",
+    "a7_behavior": "pointer to two one-byte outputs",
+    "mmio_reads": [
+      "0x60000580",
+      "0x60000584",
+      "0x60000588",
+      "0x6000058c"
+    ],
+    "output_semantics": "INCONCLUSIVE",
+    "register_arguments_observed": [
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7"
+    ],
+    "scalar_return": false,
+    "seventh_argument_behavior": "gates a diagnostic print path",
+    "stack_arguments_observed": 1
+  },
+  "callback_invoked": false,
+  "claim_class": "LOCAL-SDK-STATIC-DISASSEMBLY",
+  "created_utc": "2026-12-02T14:49:31.607495+00:00",
+  "hardware_accessed": false,
+  "historical_20261201_static_audit_result": "PASS for the narrower static call-path checks; the later exact argument-resolution requirement remains inconclusive",
+  "interpretation": "The exact archive passes static symbol, table, call-chain, register/stack source-mapping and loop-shape checks. It proves that chip_v6_initialize_bb reaches phy_bb_rx_cfg on both local branch outcomes, that this call passes a2=1 to set_rx_gain_testchip_50, and that set_rx_gain_cal_iq initializes its five-iteration counter locally. The config word at chip6_sleep_params .bss+0x10 and its bit-16 gate remain INCONCLUSIVE, as do broader startup reachability and runtime calibration values. Do not call the callback from application firmware. This audit does not establish that the callback ran during RAWBURST capture or supplies RAWBURST data.",
+  "limitations": [
+    "The audit checks a pinned archive's static disassembly only.",
+    "It does not invoke, execute or emulate the callback.",
+    "It does not establish that the SDK path ran on any device.",
+    "The application check detects a named direct call in the RX source; it is not a complete linked-image call-graph proof."
+  ],
+  "objdump": {
+    "executable_name": "xtensa-lx106-elf-objdump.exe",
+    "sha256": "5144D7DFDB83123B72D3BA35560EF08C5911BD4AF06FE19DB3C6D053F16CA194",
+    "version_first_line": "GNU objdump (GNU Binutils) 2.32"
+  },
+  "result": "INCONCLUSIVE",
+  "rx_application_direct_callback_check": "PASS",
+  "schema": "sdr8266-ram-rxiq-get-mis-abi-audit/3",
+  "sdk_archive": {
+    "core_default_variant_check": "PASS",
+    "relative_path": "tools/sdk/lib/NONOSDK22x_190703/libphy.a",
+    "sha256": "6320879D112258C817C0E9825B9C19A15B8F4711448FEB89B4D8FD29E48780E5",
+    "size_bytes": 162522,
+    "variant": "NONOSDK22x_190703"
+  },
+  "source_inputs": {
+    "core_phy_source_sha256": "E70FF4664C0C2F970151230B3B1B955FC937A69AD8DF1CD253AF4CE9E80B8470",
+    "rf_cal_use_flash_default_from_core_source": 1,
+    "rx_application": "specimens/rx/src/main.cpp",
+    "rx_application_sha256": "B72E5B663E9F7CAE8BF6FBB7C5E3CD89D7D7D52E0057695378A31B919CC79215"
+  },
+  "static_disassembly_checks": "PASS",
+  "symbols": {
+    "phy_chip_v6.o:chip_v6_initialize_bb": {
+      "object_offset": "0x2F70",
+      "size_bytes": 328
+    },
+    "phy_chip_v6.o:phy_bb_rx_cfg": {
+      "object_offset": "0x269C",
+      "size_bytes": 1030
+    },
+    "phy_chip_v6.o:register_chipv6_phy": {
+      "object_offset": "0x3B5C",
+      "size_bytes": 1151
+    },
+    "phy_chip_v6.o:set_rx_gain_cal_iq": {
+      "object_offset": "0x168",
+      "size_bytes": 850
+    },
+    "phy_chip_v6.o:set_rx_gain_testchip_50": {
+      "object_offset": "0x6D0",
+      "size_bytes": 829
+    },
+    "phy_chip_v6_cal.o:ram_rfcal_rxiq": {
+      "object_offset": "0x20D8",
+      "size_bytes": 519
+    },
+    "phy_chip_v6_cal.o:ram_rxiq_cover_mg_mp": {
+      "object_offset": "0x1F30",
+      "size_bytes": 420
+    },
+    "phy_chip_v6_cal.o:ram_rxiq_get_mis": {
+      "object_offset": "0x1D54",
+      "size_bytes": 458
+    }
+  },
+  "unresolved": [
+    "source-level prototype and input types",
+    "meanings, units and valid ranges of a2 through a6",
+    "the output-byte encoding and intended statistical meaning",
+    "the valid observation window and whether four MMIO reads are a coherent snapshot",
+    "callback side effects beyond the observed output stores and conditional diagnostic print",
+    "whether ordinary application startup reaches the conditional SDK calibration path"
+  ]
+}

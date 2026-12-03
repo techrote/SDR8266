@@ -1,0 +1,568 @@
+{
+  "schema": "sdr8266-cross-family-iqs-pilot-preregistration/3",
+  "created_utc": "2026-11-30T06:00:45Z",
+  "status": "DRAFT_V3_PILOT_PASS; ANALYSIS_PENDING; FINAL_HARDWARE_SAFE_OFF; OWNER_AUTHORIZED_SCOPE",
+  "physical_execution_performed": true,
+  "source_on_authorized_by_this_document": false,
+  "purpose": "Exploratory paired observation of the existing bounded ESP8266 2412 MHz source in the already-running ESP32-S3 indexed IQS stream, avoiding the measured S3 cold-start delay before the source pulse.",
+  "claim_scope": "Relative changes in uncalibrated native IQS sample-code power only. This does not measure or establish calibrated RF amplitude, frequency, sensitivity, bandwidth, emission level, or compliance.",
+  "evidence_basis": {
+    "failed_cold_start": {
+      "receipt": "evidence/physical/auxiliary/cross-family-com16-com24-20261130/source-off-trial.json",
+      "source_off_cap20_pairs": 4096,
+      "payload_bytes": 10240,
+      "device_host_crc32": "C3900647",
+      "device_capture_elapsed_us": 264,
+      "command_to_rxactive_ms": 59.9897,
+      "prior_admission_limit_ms": 20.0,
+      "source_tx_started": false,
+      "disposition": "Cold-start admission failed; the earlier source-on design is closed."
+    },
+    "recovery": {
+      "final_disposition": "evidence/physical/auxiliary/cross-family-com16-com24-20261130/final-disposition.json",
+      "com16_post_restore_status": "evidence/physical/auxiliary/cross-family-com16-com24-20261130/com16-post-restore-metal-status.json",
+      "com16_app_only_restore": "PASS; owner WiDAC s3-metal-snapshot image hash 9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D verified at 0x10000",
+      "com16_radio_off": "PASS; METAL status reports init_mode=none, initialized=false, direct_rx_enabled=false",
+      "com24_source_off": "PASS; TX 0.1.18, radio off, gate off, shutdown checks passed"
+    },
+    "qualified_iqs_point": {
+      "com16_receipt": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/rate-sweep/com16-iqs-baud2000000-experiment.json",
+      "com27_receipt": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27/com27-iqs-baud2000000-experiment.json",
+      "measured_com16": "1.5 s, 187595 pairs, 367 frames, 8-bit complex at 125000 sample pairs/s, zero CRC/sequence/index/gap/drop errors; 243838 B/s payload and 250517 B/s framed",
+      "com27_replication": "1.5 s, 187594 pairs, zero CRC/sequence/index/gap/drop errors at the same IQS configuration"
+    },
+    "source_build": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "artifact": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "build_receipt": "evidence/build/tx-fixed-2412-0.1.18.json"
+    },
+    "receiver_build": {
+      "firmware": "ESP-SDR S3 safe-RX adaptation 0.1.0",
+      "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin",
+      "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+      "flash_scope_if_needed": "COM16 application region only at 0x10000; user authorization covers reversible app-only writes and restore."
+    },
+    "physical_source_off_iqs_2500ms": {
+      "receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/source-off-iqs-2500ms-receipt.json",
+      "raw_iqs": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-2500ms/com16-iqs-8b_125ksps_baud2000000.iqs",
+      "result": "PASS; 611 frames, 312561 complex pairs, zero CRC/sequence/sample-index/gap/drop events, device drops=0, abandoned=0, radio-off teardown verified",
+      "source_transmission": "none",
+      "com16_restore": "PASS; owner WiDAC application restored app-only at 0x10000, esptool --verify, read-only METAL status reports radio uninitialized/off",
+      "com24_state": "PASS; existing TX 0.1.18 radio/gate off before and after receiver capture"
+    },
+    "v1_timing_abort": {
+      "receipt": "runs/authorized-pilot-20261130T053628Z/run-receipt.json",
+      "result": "ABORTED_BEFORE_TX_START",
+      "iqs_stream": "PASS; 611 frames, 312562 complex pairs, zero integrity/drop errors, radio-off teardown",
+      "source_start_writes": 0,
+      "potential_source_starts": 0,
+      "live_projected_finish_ms": 2590.662,
+      "start_cutoff_ms": 2300,
+      "in_flight_source_result": "ARM response was acknowledged; the post-ARM schedule projection failed. One TX ESTOP followed. TX_STOPPED reported previous_active=0 and previous_gate_active=0; final INFO/TG verified source off.",
+      "limitation": "The v1 controller did not retain the ARM ACK timing in the failed-operation receipt; v2 records in-flight ARM/START timing before any later attempt."
+    },
+    "physical_source_off_iqs_5000ms": {
+      "receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/source-off-5000ms/receiver-only/run-receipt.json",
+      "result": "FAIL; one frame/drop flag and sample-index gap at sequence 1202 near the terminal edge; COM24 remained off."
+    },
+    "v2_failed_5000ms_source_off": {
+      "receipt": "source-off-5000ms/receiver-only/run-receipt.json",
+      "post_capture_source_status": "source-off-5000ms/com24-post-capture-status.json",
+      "result": "FAIL_CONTINUITY_GATE",
+      "iqs_command": "RX IQS 5000 128 8 6",
+      "frames": 1220,
+      "complex_pairs": 624614,
+      "expected_pairs_nominal": 625000,
+      "frame_with_drop_flag": {
+        "sequence": 1202,
+        "sample_index": 615936,
+        "flags": 2,
+        "host_complete_ms_after_iqs_config": 5005.4301,
+        "issues": [
+          "frame_flags_nonzero:2",
+          "sample_index_gap"
+        ]
+      },
+      "device_drops": 1,
+      "device_elapsed_us": 5001017,
+      "source_port_opened": false,
+      "receiver_teardown": "PASS; RXIDLE and exact SAFEINFO radio-off reply",
+      "COM24_after_capture": "PASS; TX 0.1.18 radio off, TG 0 0 0 0, all shutdown readbacks true",
+      "disposition": "Do not run source-on under the v2 plan."
+    },
+    "physical_source_off_iqs_4500ms": {
+      "result": "PASS",
+      "receipt": "source-off-4500ms/receiver-only/run-receipt.json",
+      "raw_iqs": "source-off-4500ms/receiver-only/com16-iqs.iqs",
+      "raw_iqs_sha256": "503E4B92D95C8141B4B51D7D4CC934926ABD5F7002F096A9FABBD2EFDC0351EE",
+      "post_capture_readback": "source-off-4500ms/post-capture-readback.json",
+      "configuration": {
+        "command": "RX IQS 4500 128 8 6",
+        "input_rate_hz": 16000000,
+        "decimation": 128,
+        "bits": 8,
+        "shift": 7,
+        "mode": 0,
+        "center_mhz": 2412,
+        "nominal_output_sample_pairs_per_second": 125000
+      },
+      "frames": 1099,
+      "complex_pairs": 562594,
+      "framed_bytes": 1155960,
+      "payload_bytes": 1125188,
+      "device_report": {
+        "status": 0,
+        "detail": 0,
+        "units": 5857,
+        "pairs": 72012126,
+        "elapsed_us": 4500762,
+        "late_max": 6,
+        "work_max": 0,
+        "frames": 1099,
+        "drops": 0,
+        "abandoned": 0,
+        "ffts": 0,
+        "stopped_by_host": 0
+      },
+      "integrity_errors": [],
+      "flagged_frames": 0,
+      "source_port_opened": false,
+      "source_start_writes": 0,
+      "potential_source_starts": 0,
+      "receiver_teardown": "PASS; RXIDLE and exact SAFEINFO radio-off reply",
+      "COM24_after_capture": "PASS; fixed source identity/profile verified with radio off and TG gate off",
+      "rf_transmission": "none"
+    }
+  },
+  "device_scope": {
+    "receiver": "COM16 only",
+    "source": "COM24 only",
+    "other_devices": "Out of scope and must not be accessed.",
+    "receiver_start_state": "Owner WiDAC app restored, METAL status radio-uninitialized/off; if the run is later approved, install only the exact safe-RX app image above and verify identity before RX.",
+    "source_start_state": "TX firmware 0.1.18; no flash or profile change planned. Require INFO radio=off, shutdown_checks_passed=true, tone_gate_off_readback=true, and TX GATE? gate=0 before IQS starts."
+  },
+  "receiver_configuration": {
+    "pre_tune_command": "FREQ 2412",
+    "pre_tune_expected_reply": "OK stored",
+    "pre_tune_radio_state": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0",
+    "iqs_command": "RX IQS 4500 128 8 6",
+    "duration_ms": 4500,
+    "internal_input_rate_hz_nominal": 16000000,
+    "decimation": 128,
+    "output_rate_hz_nominal": 125000,
+    "component_bits": 8,
+    "shift": 7,
+    "mode": 0,
+    "center_mhz_reported": 2412,
+    "host_line_setting_baudrate": 2000000,
+    "transport": "Native USB Serial/JTAG; DTR/RTS held low, matching the qualified COM16 IQS run.",
+    "expected_start_lines": [
+      "RXACTIVE bounded",
+      "IQS 16000000 128 8 7 0 2412"
+    ],
+    "stream_ready_gate": "Before any source ARM/START, receive at least 8 complete IQS frames with valid CRCs, consecutive sequence and sample indices, no gap/drop flags, and collect at least 100 ms of source-off baseline after the IQS configuration line. Check stream health immediately before TX START and continuously while source commands are pending.",
+    "frame_integrity": "Retain every raw frame and host perf_counter_ns completion timestamp. Verify IQS1 magic, frame length, CRC32, sequence, sample index, flags, decimation, bit depth, and terminal counters. Require zero CRC errors, sequence gaps, sample-index gaps, gap/drop flags, device drops, abandoned banks, and nonzero device status.",
+    "duration_admission_note": "The v1 2500 ms source-off capture passed but source-on schedule aborted after ARM before START. The v2 5000 ms source-off capture had one flagged/drop frame near terminal completion. V3 uses 4500 ms at the same 125 ksample/s, 8-bit configuration; the live schedule cutoff is 4300 ms with a 200 ms end guard. A physical source-off 4500 ms capture and v3 full-stream rehearsal are required before source-on.",
+    "safe_rx_image_install": {
+      "required_before_receive": true,
+      "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-safe-rx-0.1.0.bin",
+      "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+      "scope": "COM16 application region only at 0x10000; do not alter bootloader or partition table",
+      "flash_verify": "Verify local artifact SHA-256 before writing and require esptool --verify PASS after app-only write.",
+      "post_install_identity_gates": {
+        "version_prefix": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\"",
+        "capabilities_exact": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_RINGCAP",
+        "radio_off_exact": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+        "startup_prefix_discarded": false
+      },
+      "restore_after_run_or_abort": {
+        "image": "owner-held WiDAC s3-metal-snapshot application image",
+        "sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+        "scope": "COM16 application region only at 0x10000",
+        "verify": "esptool --verify PASS, followed by read-only METAL status showing init_mode=none and radio uninitialized/off"
+      }
+    }
+  },
+  "source_configuration": {
+    "profile": "LOW_POWER_ISM_2412",
+    "frequency_scope": "Channel 1, nominal 2412 MHz, 2.4 GHz ISM only; not independently calibrated.",
+    "fixed_values_reported_by_firmware": {
+      "channel": 1,
+      "center_mhz": 2412,
+      "tone_k": 0,
+      "ask": 63,
+      "apwr_code": 32,
+      "measured_rf_power": false
+    },
+    "arm_command": "TX ARM LOW_POWER_ISM_2412",
+    "arm_expected": "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed",
+    "start_command": "TX START RAWBURST_WINDOW",
+    "start_expected_fields": "TX_STARTING mode=rawburst-window pulse_ms=30 sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 measured_rf_power=false",
+    "pulse_duration_ms": 30,
+    "sdk_timer_deadline_ms": 100,
+    "pulse_bounds_note": "The 30 ms software pulse and separate 100 ms SDK timer are software-timer bounds, not an independent hardware interlock. Do not change pulse length, profile, offset, mode, or APWR/ASK values.",
+    "start_timing_basis": "In TX 0.1.18 source commit 950ade3, Serial.flush() drains the TX_STARTING acknowledgement before txStartedMs, pulseStartedUs, and setGate(true); schedule models the 30 ms pulse as starting after the ACK is drained. This is firmware control-flow evidence, not an external RF-edge timestamp."
+  },
+  "paired_design": {
+    "pair_count": 5,
+    "conditions": [
+      "OFF",
+      "ON"
+    ],
+    "off_window_ms": 30,
+    "on_window_ms": 30,
+    "randomization": {
+      "generator": "Python random.Random",
+      "seed": 82662420261130,
+      "balanced_orders": "Three OFF_ON and two ON_OFF orders; enumerate these 10 allowed assignments for exact randomization inference.",
+      "pair_order": [
+        {
+          "pair": 1,
+          "order": [
+            "OFF",
+            "ON"
+          ]
+        },
+        {
+          "pair": 2,
+          "order": [
+            "OFF",
+            "ON"
+          ]
+        },
+        {
+          "pair": 3,
+          "order": [
+            "ON",
+            "OFF"
+          ]
+        },
+        {
+          "pair": 4,
+          "order": [
+            "ON",
+            "OFF"
+          ]
+        },
+        {
+          "pair": 5,
+          "order": [
+            "OFF",
+            "ON"
+          ]
+        }
+      ],
+      "procedure": "Enumerate the 10 balanced assignments lexicographically as itertools.combinations(range(5), 2), where the two chosen zero-based positions are ON_OFF and all remaining positions are OFF_ON. Select one with random.Random(82662420261130).choice(assignments). This yields OFF_ON, OFF_ON, ON_OFF, ON_OFF, OFF_ON (ON_OFF pair positions 3 and 4). For the exact null enumerate all 10 assignments.",
+      "mock_rehearsal_result": "V1 aborted before START under an insufficient 2500 ms window; v2 source-off 5000 ms failed continuity near the terminal edge and produced no TX. The v3 full-stream rehearsal passes for a 4500 ms window with the 4300 ms cutoff and 200 ms guard. The physical v3 source-off capture is pending; source-on remains NOT-RUN.",
+      "admission_decision": "The v3 full-stream rehearsal passed with the exact 4500 ms configuration and preserved the deterministic seeded order. The v2 terminal source-off drop remains recorded and excluded from no analysis; v3 must pass its own full-duration source-off integrity gate before the single source-on attempt."
+    },
+    "off_condition": "COM24 radio and tone gate verified off immediately before and after each 30 ms OFF window; leave the transmitter unarmed and send no start command.",
+    "on_condition": "Require COM24 radio/gate off before ARM. Send the exact ARM and START commands once. Immediately after TX_STARTING, send TX GATE? and timestamp command send, reply receive, and all lines. For TX 0.1.18 require exactly TG active gate pulse_index remaining_us; require active=1, gate=1, pulse_index=0, remaining_us>=20000, and query RTT<=10 ms. Verify ask=63 and apwr_code=32 from the fixed TX_ARMED and TX_STARTING acknowledgments, because TX 0.1.18 TG has no ASK field. The active TG check is after START; on failure issue ESTOP immediately, verify off, and prohibit all later starts.",
+    "stop_and_readback": "Allow only the firmware exact 30 ms RAWBURST_WINDOW to complete. Require its TX_STOPPED reason=rawburst-window-complete line with radio=off, shutdown_checks_passed=1, gate_off_readback=1, pbus_teardown_ok=1, manual_mode_off_readback=1, and wifi_off_readback=1. Then issue TX STOP once and require its TX_STOPPED readback, followed by TX GATE? with active=0, gate=0, pulse_index=0, remaining_us=0. The redundant operator STOP is after the bounded pulse and must never lengthen it. On ambiguity or error send TX ESTOP, verify off, and prohibit all later starts.",
+    "event_timestamps": "Use one host perf_counter_ns clock. Record COM16 command write/config line receipt, each complete IQS frame receipt, COM24 ARM/START/TX GATE?/TX STOP/TX GATE? send and reply times, and automatic TX_STOPPED receipt. Preserve IQS sequence/sample indices and all source gate values. The IQS stream has no common-clock timestamp; do not claim sample-edge alignment.",
+    "hardware_access_performed": true,
+    "mock_rehearsal_result": "The v3 full-stream offline rehearsal passed with the 4500 ms window and 4300 ms cutoff. The historical 2500 ms physical source-off capture passed, while the 5000 ms capture failed at the terminal edge. The v3 physical 4500 ms source-off qualification is pending; source-on remains NOT-RUN.",
+    "admission_decision": "The v3 full-stream rehearsal passes and retains the preregistered seeded pair order. Source-on remains conditional on a clean physical 4500 ms source-off capture, live device identity/off checks, stream readiness and integrity, schedule admission, active-gate checks, and bounded stop/readback. The existing owner authorization is limited to the fixed 30 ms COM24 LOW_POWER_ISM_2412 profile in the 2.4 GHz ISM band."
+  },
+  "offline_schedule_preflight": {
+    "hardware_access_performed": true,
+    "mock_rehearsal_result": "PASS; full-stream offline rehearsal uses the exact v3 4500 ms duration, 4300 ms cutoff, seeded pair order, 300 ms/ARM planning allowance, and the same IQS fixture/fault cases. It admits five nominal mock starts, rejects the 1500 ms plan before any mock start, and passes all abort/no-retry cases. No physical source-on operation is represented.",
+    "mock_rehearsal_receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/full-stream-rehearsal-v3.json",
+    "mock_rehearsal_tool": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/tools/rehearse_full_stream.py",
+    "mock_rehearsal_hardware_access": false,
+    "uart_line_rate_baud": 115200,
+    "empirical_source_line_lengths_and_wire_time": {
+      "arm_command_plus_ack_bytes": 114,
+      "start_command_plus_ack_bytes": 208,
+      "pre_arm_gate_off_query_plus_reply_bytes": 20,
+      "active_gate_query_plus_reply_bytes": 24,
+      "automatic_tx_stopped_line_bytes": 512,
+      "operator_stop_command_plus_ack_bytes": 520,
+      "post_stop_gate_query_plus_reply_bytes": 20,
+      "active_gate_query_rtt_reference_ms": 3.796,
+      "source_info_query_rtt_reference_ms": 78.0,
+      "wire_time_formula": "10 serial bits per byte / 115200 baud",
+      "active_event_estimate_ms": 317.534722,
+      "off_window_estimate_ms": 50.0,
+      "phy_start_delay_per_arm_ms": 140,
+      "gate_transactions_per_on_event": 3,
+      "gate_transactions_per_off_event": 2
+    },
+    "stream_budget_ms": 4500,
+    "budget": {
+      "eight_ready_frames_fixture_ms": 33.595,
+      "five_active_events_ms": 2387.673611,
+      "five_off_windows_ms": 250.0,
+      "transition_and_host_command_allowance_ms": 100.0,
+      "host_parser_and_scheduling_guard_ms": 200.0,
+      "total_reserved_ms": 3037.673611,
+      "remaining_margin_ms": 1462.326389,
+      "latest_completion_cutoff_ms_after_iqs_config": 4300.0,
+      "active_event_estimate_ms": 477.534722,
+      "phy_start_delay_per_arm_ms": 300.0,
+      "margin_to_cutoff_ms": 1262.326389,
+      "off_event_estimate_ms": 50.0,
+      "tg_query_rtt_assumption_ms": 10.0,
+      "baseline_from_iqs_config_ms": 100.0,
+      "readiness_plus_baseline_reserved_ms": 100.0
+    },
+    "admission_decision": "The v2 5000 ms source-off capture failed continuity with one terminal frame/drop flag and one device drop at sequence 1202; source-on was not run. V3 uses the unchanged 125 ksample/s IQS format and fixed source conditions in a 4500 ms session, with a 4300 ms start cutoff and 200 ms end guard. The mock planning allowance remains 300 ms per ARM and reserves 3037.674 ms, leaving 1262.326 ms before cutoff. The v3 full-stream rehearsal and physical source-off 4500 ms capture must both pass before any source-on operation. The controller reprojects using live ARM timings and sends no START if schedule margin is insufficient.",
+    "rejected_wire_only_rehearsal": {
+      "receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/offline-preflight.json",
+      "disposition": "SUPERSEDED: its arithmetic PASS omitted 140 ms PHY initialization per TX ARM and did not parse the full IQS fixture or exercise command failure states."
+    },
+    "required_before_source_on": true,
+    "active_gate_query_rtt_admission_limit_ms": 10.0,
+    "physical_source_off_5000ms": {
+      "result": "FAIL_CONTINUITY_GATE",
+      "required_before_source_on": true,
+      "receipt": "source-off-5000ms/receiver-only/run-receipt.json",
+      "device_drops": 1,
+      "flags_and_gaps": 1,
+      "disposition": "Source-on not run; plan superseded by v3."
+    },
+    "physical_source_off_4500ms": {
+      "result": "PASS",
+      "required_before_source_on": false,
+      "receipt": "source-off-4500ms/receiver-only/run-receipt.json",
+      "raw_iqs_sha256": "503E4B92D95C8141B4B51D7D4CC934926ABD5F7002F096A9FABBD2EFDC0351EE",
+      "frames": 1099,
+      "complex_pairs": 562594,
+      "device_drops": 0,
+      "flagged_frames": 0,
+      "source_port_opened": false,
+      "source_start_writes": 0
+    }
+  },
+  "analysis_plan": {
+    "frame_metric": "For each integrity-valid 8-bit complex frame, compute uncentered native-code power mean(I^2+Q^2) over its pairs. Retain I/Q means as secondary descriptive values. Do not subtract each frame's mean in the primary metric, because that could suppress a near-DC response.",
+    "frame_time_model": "Timestamp each complete frame at host receipt. For a candidate single global receive/USB lag L, estimate its sample-window center as host_frame_complete_time - L - frame_sample_count/(2*125000 s^-1). Do not fit a separate lag per pulse. Treat frame-edge overlap as ambiguous and omit it from the primary statistic while preserving it in raw evidence.",
+    "lag_grid": {
+      "range_ms": [
+        0.0,
+        100.0
+      ],
+      "step_ms": 4.096,
+      "points": "0, 4.096, ..., 98.304 ms",
+      "interpretation": "Common host receive-to-sample timing nuisance parameter; not a calibrated latency or trigger. If the best score is at either grid boundary, disposition is INCONCLUSIVE and the lag range must not be widened post hoc."
+    },
+    "pair_metric": "At each lag, compute each pair's delta_db=10*log10(median(P_on_complete_interior_frames)/median(P_off_complete_interior_frames)); use the mean of the five pair deltas as the lag-specific test statistic. Require at least 3 complete interior frames per condition per pair at the selected common lag.",
+    "lag_adjusted_null": "Enumerate all 10 balanced randomized OFF_ON/ON_OFF assignments permitted by the design. For every assignment, rerun the complete 0..98.304 ms lag search and retain that assignment's maximum mean paired delta_db. The exact one-sided lag-adjusted p value is the fraction of the 10 assignment maxima greater than or equal to the observed maximum; this max-statistic procedure accounts for searching over lags.",
+    "minimum_effect_and_decision": {
+      "minimum_valid_pairs": 5,
+      "minimum_positive_pairs": 4,
+      "minimum_median_paired_effect_db": 3.0,
+      "maximum_lag_adjusted_p": 0.1,
+      "candidate_disposition": "EXPLORATORY_SOURCE_ASSOCIATION_LEAD only if all five pairs are valid, at least four deltas are positive, median delta is at least 3.0 dB, exact lag-adjusted p<=0.10, and the best lag is not a grid boundary.",
+      "otherwise": "INCONCLUSIVE; do not interpret as proof of no RF response. Do not repeat or add pulses under this preregistration."
+    },
+    "report_all": "All pair deltas, selected lag, all 10 permutation maxima, p value, frame counts and frame indices per window, raw IQS hash, CRC/sequence/index/gap/drop counts, gate intervals, failed/invalid conditions, and source stop/readback results. No result-driven exclusions. Preserve the v1 no-START timing abort and the v2 in-flight command/timing receipt.",
+    "on_window_time_anchor": "For the 30 ms ON interval, use the host perf_counter_ns receipt time of TX_STARTING (source_events[].start.ack_ns) as the recorded host-time proxy and end the interval 30 ms later. The source-control review preregistered that Serial.flush drains TX_STARTING before the firmware enables the gate. This is not an externally measured RF edge. For OFF intervals, use the runner recorded window_start_ns/window_end_ns.",
+    "minimum_complete_interior_frames_per_condition_per_pair": 3
+  },
+  "abort_conditions": [
+    "Any device identity, firmware, image hash, flash layout, source profile, or initial radio/gate-off state differs from the stated preflight.",
+    "COM16 RXACTIVE or IQS config line differs from the exact expected bounded configuration.",
+    "Fewer than 8 initial consecutive valid IQS frames, failure to collect 100 ms of source-off baseline, or any CRC, sequence, sample-index, gap/drop, or device-drop event before TX.",
+    "Any full-stream mock timing rehearsal fails to finish the corrected five-pair schedule by 4300 ms after IQS config with its 200 ms guard, or the preregistered physical source-off 4.5 s receiver validation fails.",
+    "Any TX GATE? response misses active/gate/pulse-index/remaining criteria or exceeds 10 ms RTT; issue TX ESTOP immediately, verify off, and stop the entire run without retry. ASK/APWR are checked only in TX_ARMED/TX_STARTING acknowledgments.",
+    "Any TX_STOPPED field fails; TX STOP/ESTOP or gate-off readback fails; issue TX ESTOP and verify. Do not start another pulse.",
+    "Any source-on event would start after the 4,300 ms cutoff or leave insufficient time to complete its stop/readback before IQS expiry.",
+    "Any IQS frame error/gap/drop during the run; stop source activity immediately, preserve bytes, and do not resume or add pulses.",
+    "Any unplanned need to change pulse duration, power, center frequency, receiver tune, IQS rate, flash layout, schedule, or analysis window.",
+    "V3 source-on must use RX IQS 4500 128 8 6 with the 4300 ms cutoff and 200 ms end guard. Any source-off integrity failure, live schedule failure, or source-state ambiguity prevents TX START; after any TX START write, do not retry or add pulses."
+  ],
+  "recovery_and_restore": {
+    "source_after_each_pulse": "The 30 ms firmware pulse must auto-stop. Require automatic TX_STOPPED readback, send TX STOP, then require a second TX_STOPPED plus TX GATE? active=0/gate=0/remaining=0.",
+    "source_on_any_error": "Immediately send TX ESTOP; require TX_STOPPED shutdown_checks_passed=1, gate_off_readback=1, pbus_teardown_ok=1, manual_mode_off_readback=1, wifi_off_readback=1; confirm TX GATE? off and INFO radio=off. If serial recovery cannot verify, reset COM24 once using its onboard reset, re-enumerate, and perform read-only INFO/TG checks; no further TX.",
+    "receiver_end": "Allow the bounded 4.5 s IQS operation to finish; require RXIDLE and SAFEINFO radio=off, wifi_initialized=0, wifi_started=0, rx_ready=0. On IQS protocol error, do not send more RX commands; let its bounded session terminate, then query SAFEINFO. If status is uncertain, reset COM16 and verify radio-off startup.",
+    "restore_com16": "After the session or any abort, verify COM24 safe-off, then app-only restore owner WiDAC image at 0x10000 with expected SHA-256 9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D; verify app hash and read-only METAL status radio uninitialized/off. Keep bootloader and partition region unchanged.",
+    "restore_com24": "Leave COM24 on its pre-run TX 0.1.18 fixed low-power profile, radio/gate off; no reflashing."
+  },
+  "artifacts": {
+    "directory": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/",
+    "planned_receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/run-receipt.json",
+    "planned_analysis": "runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3.json",
+    "planned_frames": "runs/authorized-pilot-v3-20261130T061238Z/com16-iqs.iqs and frame metadata in run-receipt.json",
+    "planned_event_log": "source_events array embedded in run-receipt.json; no separate event log",
+    "planned_hardware_run": true,
+    "git_commit": "none",
+    "physical_source_off_validation_receipt": "source-off-4500ms/receiver-only/run-receipt.json",
+    "physical_source_off_raw_stream": "source-off-4500ms/receiver-only/com16-iqs.iqs",
+    "planned_source_on_run": true,
+    "prior_source_off_2500ms_receipt": "source-off-2500ms/source-off-iqs-2500ms-receipt.json",
+    "prior_source_off_2500ms_raw_stream": "source-off-2500ms/com16-iqs-8b_125ksps_baud2000000.iqs"
+  },
+  "owner_authorization": {
+    "source_on_pre_authorized": true,
+    "scope": "COM24 ESP8266 only; existing fixed LOW_POWER_ISM_2412 profile at nominal 2412 MHz, 30 ms RAWBURST_WINDOW; COM16 remains receive-only.",
+    "frequency_scope": "2.4 GHz ISM exclusively, per owner instruction and issue #5.",
+    "settings_may_change": false,
+    "authorization_basis": "Owner explicitly authorized custom transmission in the campaign conversation and updated issue #5 to restrict operation to low-power 2.4 GHz ISM use. No further owner permission is required for the bounded scope recorded here; the source-on attempt remains conditional on the tested fail-closed runner and all preregistered live safety/integrity gates."
+  },
+  "superseded_by": null,
+  "source_on_attempt_v1": {
+    "receipt": "runs/authorized-pilot-20261130T053628Z/run-receipt.json",
+    "result": "ABORTED_BEFORE_TX_START",
+    "iqs_stream": "PASS; 611 frames, 312562 complex pairs, zero integrity/drop errors, radio-off teardown",
+    "source_start_writes": 0,
+    "potential_source_starts": 0,
+    "live_projected_finish_ms": 2590.662,
+    "start_cutoff_ms": 2300,
+    "in_flight_source_result": "ARM response was acknowledged; the post-ARM schedule projection failed. One TX ESTOP followed. TX_STOPPED reported previous_active=0 and previous_gate_active=0; final INFO/TG verified source off.",
+    "limitation": "The v1 controller did not retain the ARM ACK timing in the failed-operation receipt; v2 records in-flight ARM/START timing before any later attempt."
+  },
+  "supersedes": "preregistration-v2.json",
+  "supersession_reason": "The 5000 ms source-off run had one flagged/drop frame at sequence 1202 near the terminal edge, so v2 source-on was not admitted. V3 shortens only the receiver session to 4500 ms, ending before the observed tail loss, while preserving 125 ksample/s, sample format, five-pair order, source frequency/profile, five 30 ms pulses, and the full analysis plan. A clean 4500 ms source-off run and full-stream rehearsal are mandatory before source-on.",
+  "status_note": "V3 source-off 4500 ms gate passed. The single authorized five-pair source-on pilot then completed PASS with five 30 ms fixed-profile source events, a clean concurrent IQS stream, and verified source gate-off after each event. COM16 has been restored app-only to owner WiDAC and reports radio uninitialized/off; COM24 remains fixed TX 0.1.18 with radio and gate off. Offline preregistered lag-adjusted analysis is pending; no calibrated RF output or compliance claim is made.",
+  "source_off_attempt_v2": {
+    "receipt": "source-off-5000ms/receiver-only/run-receipt.json",
+    "post_capture_source_status": "source-off-5000ms/com24-post-capture-status.json",
+    "result": "FAIL_CONTINUITY_GATE",
+    "iqs_command": "RX IQS 5000 128 8 6",
+    "frames": 1220,
+    "complex_pairs": 624614,
+    "expected_pairs_nominal": 625000,
+    "frame_with_drop_flag": {
+      "sequence": 1202,
+      "sample_index": 615936,
+      "flags": 2,
+      "host_complete_ms_after_iqs_config": 5005.4301,
+      "issues": [
+        "frame_flags_nonzero:2",
+        "sample_index_gap"
+      ]
+    },
+    "device_drops": 1,
+    "device_elapsed_us": 5001017,
+    "source_port_opened": false,
+    "receiver_teardown": "PASS; RXIDLE and exact SAFEINFO radio-off reply",
+    "COM24_after_capture": "PASS; TX 0.1.18 radio off, TG 0 0 0 0, all shutdown readbacks true",
+    "disposition": "Do not run source-on under the v2 plan."
+  },
+  "pre_execution_amendments": [
+    {
+      "timestamp_utc": "2026-11-30T06:05:18Z",
+      "reason": "Corrected copied v1/v2 wording that conflicted with the already preregistered v3 4500 ms receiver session and 4300 ms schedule cutoff. No hardware observation, source setting, timing gate, analysis rule, or acceptance criterion was changed or relaxed.",
+      "fields_corrected": [
+        "abort_conditions",
+        "recovery_and_restore.receiver_end",
+        "evidence_basis.physical_source_off_iqs_4500ms",
+        "paired_design.mock_rehearsal_result",
+        "paired_design.admission_decision",
+        "artifacts.physical_source_off_validation_receipt",
+        "artifacts.physical_source_off_raw_stream"
+      ],
+      "historical_2500ms_references_preserved": [
+        "artifacts.prior_source_off_2500ms_receipt",
+        "artifacts.prior_source_off_2500ms_raw_stream"
+      ]
+    },
+    {
+      "timestamp_utc": "2026-11-30T06:20:31Z",
+      "reason": "Before calculating sample powers, made the pre-existing timing model executable by specifying the host-visible anchor for the ON window and expressing the already stated minimum of three interior frames as a machine-readable threshold. The source control-flow basis and 30 ms duration were already registered; no data values, lag range, test statistic, effect threshold, pulse settings, or acceptance gate changed.",
+      "fields_added": [
+        "analysis_plan.on_window_time_anchor",
+        "analysis_plan.minimum_complete_interior_frames_per_condition_per_pair"
+      ]
+    }
+  ],
+  "source_off_attempt_v3": {
+    "result": "PASS",
+    "receipt": "source-off-4500ms/receiver-only/run-receipt.json",
+    "raw_iqs": "source-off-4500ms/receiver-only/com16-iqs.iqs",
+    "raw_iqs_sha256": "503E4B92D95C8141B4B51D7D4CC934926ABD5F7002F096A9FABBD2EFDC0351EE",
+    "post_capture_readback": "source-off-4500ms/post-capture-readback.json",
+    "configuration": {
+      "command": "RX IQS 4500 128 8 6",
+      "input_rate_hz": 16000000,
+      "decimation": 128,
+      "bits": 8,
+      "shift": 7,
+      "mode": 0,
+      "center_mhz": 2412,
+      "nominal_output_sample_pairs_per_second": 125000
+    },
+    "frames": 1099,
+    "complex_pairs": 562594,
+    "framed_bytes": 1155960,
+    "payload_bytes": 1125188,
+    "device_report": {
+      "status": 0,
+      "detail": 0,
+      "units": 5857,
+      "pairs": 72012126,
+      "elapsed_us": 4500762,
+      "late_max": 6,
+      "work_max": 0,
+      "frames": 1099,
+      "drops": 0,
+      "abandoned": 0,
+      "ffts": 0,
+      "stopped_by_host": 0
+    },
+    "integrity_errors": [],
+    "flagged_frames": 0,
+    "source_port_opened": false,
+    "source_start_writes": 0,
+    "potential_source_starts": 0,
+    "receiver_teardown": "PASS; RXIDLE and exact SAFEINFO radio-off reply",
+    "COM24_after_capture": "PASS; fixed source identity/profile verified with radio off and TG gate off",
+    "rf_transmission": "none"
+  },
+  "physical_source_off_4500ms_result": "PASS; updated before source-on execution; experiment settings and analysis rules unchanged.",
+  "source_on_attempt_v3": {
+    "result": "PASS",
+    "receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/run-receipt.json",
+    "receipt_sha256": "8310CC4A8225867429D62B4A647DE677D298ED9E48EECCF4B01A3B6A067047AF",
+    "preflight": "source-off-4500ms/source-on-v3-preflight.json",
+    "post_source_status": "runs/authorized-pilot-v3-20261130T061238Z/post-source-on-source-status.json",
+    "final_hardware_status": "runs/authorized-pilot-v3-20261130T061238Z/final-hardware-status.json",
+    "pair_count": 5,
+    "registered_pair_order": [
+      {
+        "pair": 1,
+        "order": [
+          "OFF",
+          "ON"
+        ]
+      },
+      {
+        "pair": 2,
+        "order": [
+          "OFF",
+          "ON"
+        ]
+      },
+      {
+        "pair": 3,
+        "order": [
+          "ON",
+          "OFF"
+        ]
+      },
+      {
+        "pair": 4,
+        "order": [
+          "ON",
+          "OFF"
+        ]
+      },
+      {
+        "pair": 5,
+        "order": [
+          "OFF",
+          "ON"
+        ]
+      }
+    ],
+    "source_start_writes": 5,
+    "potential_source_starts": 5,
+    "iqs_result": "PASS; 1099 frames, 562591 complex pairs, zero integrity/drop events, 0 device drops",
+    "source_postflight": "PASS; fixed TX 0.1.18 identity/profile, radio off, TG gate off",
+    "final_disposition": "PASS; COM16 owner WiDAC restored app-only and verified radio-uninitialized/off; COM24 fixed TX firmware radio/gate off",
+    "RF_claim": "Five bounded firmware source events completed. Output power, spectrum, and compliance were not independently measured."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "base_rawburst_layout_result": "PASS",
+  "baseline_map_elf_sha256": "3B59FA63FAA8F78D8B69853E7A2B5D9BBFBF311D00E955171140AD197D4C0CAB",
+  "baseline_map_file": "C:/cyd-diviner/SDR8266-bank-layout/evidence/build/rawburst-memory-map-0.1.9-raw32.json",
+  "baseline_map_sha256": "B453431D6011A3CBACA7BA9800FE4E7FBDABFF72189CF22AB754B7D85B6657E9",
+  "claim_class": "TARGET-LAYOUT",
+  "created_utc": "2026-12-01T14:24:06.166578+00:00",
+  "elf_file": "specimens/rawburst019/.pio/build/rawburst019080raw32_bank_layout_candidate/firmware.elf",
+  "elf_sha256": "3EB177EDD147B3484E326CF49F1B90B7AC3434247A395C40CF273F0D03BB0880",
+  "geometry_validation": {
+    "baseline_bss_end": "0x3FFF3708",
+    "bss_growth_bytes": 528,
+    "checks": {
+      "bss_growth_is_metadata_only": false,
+      "capture_base_and_guard_unchanged": true,
+      "heap_starts_at_bss_end": true,
+      "metadata_exact_size_and_placement": true,
+      "saved_and_metadata_do_not_overlap": true,
+      "saved_buffer_reused_for_64_word_scratch_plus_31x64_payload": true,
+      "saved_buffer_size_and_placement": true
+    },
+    "geometry": {
+      "hardware_guard_bytes": 64,
+      "hardware_guard_words": 16,
+      "metadata_bytes_per_record": 16,
+      "metadata_bytes_total": 496,
+      "payload_words": 1984,
+      "records": 31,
+      "samples_per_record": 64,
+      "saved_buffer_bytes": 8192,
+      "saved_buffer_words": 2048,
+      "scratch_samples": 64,
+      "used_words": 2048
+    },
+    "issues": [
+      "candidate .bss growth is 528 bytes; expected 496"
+    ],
+    "result": "FAIL",
+    "symbols": {
+      "_bss_end": "0x3FFF3918",
+      "_bss_start": "0x3FFEB218",
+      "_data_start": "0x3FFE8000",
+      "_heap_start": "0x3FFF3918",
+      "capture_samples_end_exclusive": "0x3FFEA000",
+      "guard_end_exclusive": "0x3FFEA040",
+      "guard_start": "0x3FFEA000",
+      "metadata_end_exclusive": "0x3FFF0FD0",
+      "saved_end_exclusive": "0x3FFF2FD0",
+      "sdr8266_raw_bank_candidate_metadata": "0x3FFF0DE0",
+      "sdr8266_raw_capture_storage": "0x3FFE8000",
+      "sdr8266_raw_saved_words": "0x3FFF0FD0"
+    }
+  },
+  "issues": [
+    "candidate .bss growth is 528 bytes; expected 496"
+  ],
+  "mission": "SDR8266-RX-001",
+  "physical_execution": "NOT-RUN",
+  "result": "FAIL",
+  "runtime_bank": "NOT-IMPLEMENTED",
+  "runtime_heap_measurement": "NOT-RUN; static ELF map does not establish free heap",
+  "schema": "sdr8266-rawburst019-bank-layout-map/1",
+  "scope": "Compile-time geometry and linked ELF placement only. This target adds no bank command, does not alter capture/radio lifecycle, and must not be flashed."
+}

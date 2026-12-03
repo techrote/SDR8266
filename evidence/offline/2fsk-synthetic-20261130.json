@@ -1,0 +1,229 @@
+{
+  "cases": [
+    {
+      "case": "positive-cfo-low-snr",
+      "decoder": {
+        "candidate_count_crc_valid": 796,
+        "carrier_offset_ambiguity_hz": [
+          -558.0,
+          558.0
+        ],
+        "claim_class": "OFFLINE-REPLAY",
+        "clock_search_fraction": 0.03,
+        "clock_search_steps": 61,
+        "crc_valid": true,
+        "deviation_hz_user_supplied": 120.0,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_frame_match": true,
+        "frame_detected": true,
+        "guard_fraction": 0.2,
+        "nominal_samples_per_symbol": 33.48,
+        "reason": "expected fixed frame and CRC-8 recovered",
+        "result": "PASS",
+        "sample_count": 1699,
+        "sample_rate_hz_user_supplied": 1116.0,
+        "sample_rate_is_physical_measurement": false,
+        "schema": "sdr8266-2fsk-replay-v1",
+        "scope": "Finite-sample differential 2-FSK discriminator replay. Carrier offset and deviation are record-relative fits against the supplied sample-rate assumption; this result is synthetic or offline evidence only and does not calibrate RF frequency, power, bandwidth, sensitivity, spectrum, EIRP or compliance.",
+        "selected_candidate": {
+          "crc8": 245,
+          "crc_valid": true,
+          "discriminator_quality": 201.41279981416938,
+          "estimated_carrier_offset_hz_record_relative": 70.33340538290012,
+          "estimated_deviation_hz_record_relative": 120.84767988850162,
+          "expected_frame_match": true,
+          "frame_hex": "55d301a5f5",
+          "frame_start_sample": 175,
+          "frequency_contrast_hz_record_relative": 241.69535977700323,
+          "payload_byte": 165,
+          "preamble_sync_bit_errors": 0,
+          "sequence": 1,
+          "symbol_period_samples": 33.78132,
+          "symbol_rate_bps_estimate": 33.036009250082586
+        },
+        "symbol_rate_bps_nominal": 33.333333333333336
+      },
+      "expected": "PASS",
+      "qualified": true,
+      "truth": {
+        "awgn_rms": 0.12,
+        "carrier_offset_hz": 71.0,
+        "deviation_hz": 120.0,
+        "phase_rad": 2.6,
+        "seed": 8266
+      }
+    },
+    {
+      "case": "negative-cfo-low-snr",
+      "decoder": {
+        "candidate_count_crc_valid": 875,
+        "carrier_offset_ambiguity_hz": [
+          -558.0,
+          558.0
+        ],
+        "claim_class": "OFFLINE-REPLAY",
+        "clock_search_fraction": 0.03,
+        "clock_search_steps": 61,
+        "crc_valid": true,
+        "deviation_hz_user_supplied": 120.0,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_frame_match": true,
+        "frame_detected": true,
+        "guard_fraction": 0.2,
+        "nominal_samples_per_symbol": 33.48,
+        "reason": "expected fixed frame and CRC-8 recovered",
+        "result": "PASS",
+        "sample_count": 1699,
+        "sample_rate_hz_user_supplied": 1116.0,
+        "sample_rate_is_physical_measurement": false,
+        "schema": "sdr8266-2fsk-replay-v1",
+        "scope": "Finite-sample differential 2-FSK discriminator replay. Carrier offset and deviation are record-relative fits against the supplied sample-rate assumption; this result is synthetic or offline evidence only and does not calibrate RF frequency, power, bandwidth, sensitivity, spectrum, EIRP or compliance.",
+        "selected_candidate": {
+          "crc8": 245,
+          "crc_valid": true,
+          "discriminator_quality": 201.2707828482524,
+          "estimated_carrier_offset_hz_record_relative": -93.07704923451227,
+          "estimated_deviation_hz_record_relative": 120.76246970895143,
+          "expected_frame_match": true,
+          "frame_hex": "55d301a5f5",
+          "frame_start_sample": 181,
+          "frequency_contrast_hz_record_relative": 241.52493941790286,
+          "payload_byte": 165,
+          "preamble_sync_bit_errors": 0,
+          "sequence": 1,
+          "symbol_period_samples": 33.61392,
+          "symbol_rate_bps_estimate": 33.200531208499335
+        },
+        "symbol_rate_bps_nominal": 33.333333333333336
+      },
+      "expected": "PASS",
+      "qualified": true,
+      "truth": {
+        "awgn_rms": 0.12,
+        "carrier_offset_hz": -93.0,
+        "deviation_hz": 120.0,
+        "phase_rad": -1.8,
+        "seed": 1802
+      }
+    },
+    {
+      "case": "crc-valid-wrong-expected-frame",
+      "decoder": {
+        "candidate_count_crc_valid": 906,
+        "carrier_offset_ambiguity_hz": [
+          -558.0,
+          558.0
+        ],
+        "claim_class": "OFFLINE-REPLAY",
+        "clock_search_fraction": 0.03,
+        "clock_search_steps": 61,
+        "crc_valid": true,
+        "deviation_hz_user_supplied": 120.0,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_frame_match": false,
+        "frame_detected": true,
+        "guard_fraction": 0.2,
+        "nominal_samples_per_symbol": 33.48,
+        "reason": "CRC-valid 2-FSK frame recovered, but it differs from the expected frame",
+        "result": "INCONCLUSIVE",
+        "sample_count": 1699,
+        "sample_rate_hz_user_supplied": 1116.0,
+        "sample_rate_is_physical_measurement": false,
+        "schema": "sdr8266-2fsk-replay-v1",
+        "scope": "Finite-sample differential 2-FSK discriminator replay. Carrier offset and deviation are record-relative fits against the supplied sample-rate assumption; this result is synthetic or offline evidence only and does not calibrate RF frequency, power, bandwidth, sensitivity, spectrum, EIRP or compliance.",
+        "selected_candidate": {
+          "crc8": 12,
+          "crc_valid": true,
+          "discriminator_quality": 201.24105561117344,
+          "estimated_carrier_offset_hz_record_relative": 44.233864235442816,
+          "estimated_deviation_hz_record_relative": 120.74463336670405,
+          "expected_frame_match": false,
+          "frame_hex": "55d3023c0c",
+          "frame_start_sample": 176,
+          "frequency_contrast_hz_record_relative": 241.4892667334081,
+          "payload_byte": 60,
+          "preamble_sync_bit_errors": 0,
+          "sequence": 2,
+          "symbol_period_samples": 33.848279999999995,
+          "symbol_rate_bps_estimate": 32.970656116056716
+        },
+        "symbol_rate_bps_nominal": 33.333333333333336
+      },
+      "expected": "INCONCLUSIVE",
+      "qualified": true,
+      "truth": {
+        "awgn_rms": 0.08,
+        "carrier_offset_hz": 44.0,
+        "frame_hex": "55d3023c0c",
+        "seed": 2907
+      }
+    },
+    {
+      "case": "noise-only-negative-control",
+      "decoder": {
+        "candidate_count_crc_valid": 0,
+        "carrier_offset_ambiguity_hz": [
+          -558.0,
+          558.0
+        ],
+        "claim_class": "OFFLINE-REPLAY",
+        "clock_search_fraction": 0.03,
+        "clock_search_steps": 61,
+        "crc_valid": false,
+        "deviation_hz_user_supplied": 120.0,
+        "expected_frame_hex": "55d301a5f5",
+        "expected_frame_match": false,
+        "frame_detected": false,
+        "guard_fraction": 0.2,
+        "nominal_samples_per_symbol": 33.48,
+        "reason": "preamble/sync candidate found, but no CRC-valid frame",
+        "result": "INCONCLUSIVE",
+        "sample_count": 4096,
+        "sample_rate_hz_user_supplied": 1116.0,
+        "sample_rate_is_physical_measurement": false,
+        "schema": "sdr8266-2fsk-replay-v1",
+        "scope": "Finite-sample differential 2-FSK discriminator replay. Carrier offset and deviation are record-relative fits against the supplied sample-rate assumption; this result is synthetic or offline evidence only and does not calibrate RF frequency, power, bandwidth, sensitivity, spectrum, EIRP or compliance.",
+        "selected_candidate": {
+          "crc8": 230,
+          "crc_valid": false,
+          "discriminator_quality": 5.371864537128674,
+          "estimated_carrier_offset_hz_record_relative": -6.7865855480626145,
+          "estimated_deviation_hz_record_relative": 58.85563374076429,
+          "expected_frame_match": false,
+          "frame_hex": "55d34ca4e6",
+          "frame_start_sample": 473,
+          "frequency_contrast_hz_record_relative": 117.71126748152858,
+          "payload_byte": 164,
+          "preamble_sync_bit_errors": 0,
+          "sequence": 76,
+          "symbol_period_samples": 34.35048,
+          "symbol_rate_bps_estimate": 32.488628979857054
+        },
+        "symbol_rate_bps_nominal": 33.333333333333336
+      },
+      "expected": "no PASS; no CRC-valid frame",
+      "interpretation": "A plausible preamble/sync candidate without a valid CRC is reported INCONCLUSIVE. One deterministic noise record is not a false-alarm-rate measurement.",
+      "qualified": true,
+      "truth": {
+        "kind": "independent-complex-gaussian",
+        "seed": 4302
+      }
+    }
+  ],
+  "claim_class": "SIMULATED",
+  "code_sha256": {
+    "decoder": "6B3959226263ED89AE786AC2D96E3834D4E5BDEE96AE26564E1C31EBF6050843",
+    "qualification_tool": "C6812C24FA57382C474ECD63C58F00FF33C29688CE8A67119E4F3D2A776D5B01",
+    "replay_cli": "21CD1444B333C7CEA36470943F56A3A1547E6B0023C79F341342304E92A3E368"
+  },
+  "created_utc": "2026-11-30T13:48:55+00:00",
+  "deviation_hz": 120.0,
+  "expected_frame_hex": "55d301a5f5",
+  "hardware_accessed": false,
+  "result": "PASS",
+  "sample_rate_hz_assumption": 1116.0,
+  "sample_rate_is_physical_measurement": false,
+  "schema": "sdr8266-2fsk-synthetic-qualification-v1",
+  "scope": "Deterministic synthetic continuous-phase 2-FSK with AWGN, phase rotation, record-relative carrier offsets and fractional samples per symbol. Qualification does not establish performance on ESP8266 captures, an RF sample clock, RF frequency, power, sensitivity, spectrum, EIRP or compliance.",
+  "symbol_rate_bps": 33.333333333333336
+}

@@ -1,0 +1,21 @@
+{
+  "mode": "authorized-pilot",
+  "result": "FAIL",
+  "error": "PilotError: receiver did not report radio-off idle: 'I (150) esp_image: segment 4: paddr=000a553c vaddr=4037aec4 sizeSAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000'",
+  "schema": "sdr8266-cross-family-iqs-tx-pilot/1",
+  "created_utc": "2026-11-30T05:27:56.070Z",
+  "ports": {
+    "receiver": "COM16",
+    "source": "COM24"
+  },
+  "baud": {
+    "receiver": 2000000,
+    "source": 115200
+  },
+  "execute_authorized_pilot_flag": true,
+  "startup_bytes_discarded_before_commands": {
+    "receiver": 0,
+    "source": 0
+  },
+  "rf_transmission_claim": "not independently measured; fixed low-power profile name only"
+}

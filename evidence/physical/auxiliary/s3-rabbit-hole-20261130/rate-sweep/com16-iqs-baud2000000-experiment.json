@@ -1,0 +1,79 @@
+{
+  "schema": "s3-rabbit-hole-iqs-baud-experiment/1",
+  "port": "COM16",
+  "transport": "native USB Serial/JTAG; DTR/RTS held low",
+  "host_line_setting_baudrate": 2000000,
+  "iqs_decimation": 128,
+  "iqs_component_bits": 8,
+  "claim_class": "PHYSICAL-RECEIVE-AND-USB-TRANSPORT",
+  "rf_transmission": "none",
+  "firmware_version": "VERSION {\"revision\":\"3ab3b65bb62f2d9427ee33c2c3b627427e729294-dirty\",\"build_date\":\"2026-11-30\",\"build_timestamp\":\"2026-11-30T02:15:45Z\",\"profile\":\"esp32s3\"}",
+  "capabilities": "CAPS VERSION SAFEINFO FREQ RX_CAP RX_SPEC RX_IQS RX_RINGCAP",
+  "tune_reply": "OK stored",
+  "idle_checks": [
+    {
+      "stage": "before",
+      "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+      "startup_prefix_discarded": false,
+      "result": "PASS"
+    },
+    {
+      "stage": "final",
+      "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+      "startup_prefix_discarded": false,
+      "result": "PASS"
+    }
+  ],
+  "iqs_stream": {
+    "command": "RX IQS 1500 128 8 6",
+    "result": "PASS",
+    "continuity": "PASS",
+    "duration_ms": 1500,
+    "input_rate_hz": 16000000,
+    "decimation": 128,
+    "output_rate_hz": 125000,
+    "component_bits": 8,
+    "shift": 7,
+    "mode": 0,
+    "center_mhz": 2412,
+    "frames_received": 367,
+    "samples_received": 187595,
+    "first_sample_index": 0,
+    "last_sample_index": 187594,
+    "crc_errors": 0,
+    "sequence_gap_events": 0,
+    "sample_index_gap_events": 0,
+    "gap_flag_frames": 0,
+    "drop_flag_frames": 0,
+    "payload_bytes": 375190,
+    "framed_bytes": 385466,
+    "host_framed_goodput_bytes_per_second": 250516.72412821642,
+    "host_payload_goodput_bytes_per_second": 243838.2885278222,
+    "host_stream_wall_seconds": 1.538683700026013,
+    "device_report": {
+      "status": 0,
+      "detail": 0,
+      "units": 1953,
+      "pairs": 24012221,
+      "elapsed_us": 1500769,
+      "late_max": 6,
+      "work_max": 0,
+      "frames": 367,
+      "drops": 0,
+      "abandoned": 0,
+      "ffts": 0,
+      "stopped_by_host": 0,
+      "status_name": "OK"
+    },
+    "idle_verification": {
+      "stage": "after_iqs_8b_125ksps_baud2000000",
+      "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+      "startup_prefix_discarded": false,
+      "result": "PASS"
+    },
+    "artifact": "com16-iqs-8b_125ksps_baud2000000.iqs",
+    "artifact_bytes": 385466,
+    "artifact_sha256": "051E3FD1FA0FE67C1AFB02C82DFED554E9F005F8DB0187CF4125BC5E75808A3D"
+  },
+  "calibration": "none; native codes and throughput only; no signal-level claim"
+}

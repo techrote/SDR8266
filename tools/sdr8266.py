@@ -26,6 +26,7 @@ from sdr8266.apfixture import (ChannelResponseExperimentError,
 from sdr8266.compute_bench import run_compute_benchmark, write_receipt as write_compute_receipt
 from sdr8266.formats import read_cf32, write_cf32, write_wav
 from sdr8266.interoperability import import_s3_indexed_i8
+from sdr8266.longcode import capture_long_code_pilot
 from sdr8266.linkreplay import replay_link_capture
 from sdr8266.rxwire import (RX_GAIN_PROFILES, RxCaptureAttemptError, capture_rx,
                             identify_rx)
@@ -65,6 +66,22 @@ def _rx_sample_count(value: str) -> int:
     if not 64 <= count <= 4096:
         raise argparse.ArgumentTypeError("sample count must be in 64..4096")
     return count
+
+
+def _bounded_integer(label: str, minimum: int, maximum: int):
+    """Build an argparse integer type with a concise help representation."""
+    def parse(value: str) -> int:
+        try:
+            parsed = int(value)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(f"{label} must be an integer") from exc
+        if not minimum <= parsed <= maximum:
+            raise argparse.ArgumentTypeError(
+                f"{label} must be in {minimum}..{maximum}"
+            )
+        return parsed
+
+    return parse
 
 
 def _rx_channel_list(value: str) -> tuple[int, ...]:
@@ -126,7 +143,7 @@ def command_rx_info(args: argparse.Namespace) -> int:
     if args.output:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0 if receipt["result"] == "PASS" else 2
 
 
@@ -156,13 +173,13 @@ def command_bench(args: argparse.Namespace) -> int:
             "notes": "Failed or incomplete attempt retained; do not interpret as a throughput measurement.",
         }
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         _json(receipt)
         return 2
     receipt["created_utc"] = now
     receipt["software_version"] = __version__
     if receipt.get("receipt_file"):
-        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
 
@@ -203,7 +220,10 @@ def command_rx_capture(args: argparse.Namespace) -> int:
                              timeout_s=args.timeout, prepare_receiver=True,
                              decimation=args.decimation,
                              gain_profile=args.gain_profile,
-                             pll_offset_units=args.pll_offset_units)
+                             pll_offset_units=args.pll_offset_units,
+                             capture_moments=args.capture_moments,
+                             low_if_hz=args.low_if_hz,
+                             low_if_decimation=args.low_if_decimation)
     except Exception as exc:
         receipt = {
             "mission": "SDR8266-RX-001",
@@ -225,11 +245,11 @@ def command_rx_capture(args: argparse.Namespace) -> int:
             "scope": "Failed receive attempt; acquisition state is reported at the last verified protocol stage. Not a calibrated RF measurement.",
         }
         prefix.parent.mkdir(parents=True, exist_ok=True)
-        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         _json(receipt)
         return 2
     receipt["created_utc"] = now
-    append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return 0 if receipt["result"] == "PASS" else 2
 
@@ -271,7 +291,7 @@ def command_ap_fixture(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -318,7 +338,7 @@ def command_rx_fixture_capture(args: argparse.Namespace) -> int:
     output = append_suffix(prefix, ".capture.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return 0 if receipt.get("result") == "PASS" else 2
 
@@ -377,7 +397,7 @@ def command_tx_fixture(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -408,7 +428,7 @@ def command_tx_active_estop(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -431,6 +451,8 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
             receiver_window_k=args.window_k,
             receiver_pll_offset_units=args.rx_pll_offset_units,
             source_pll_offset_units=args.tx_pll_offset_units,
+            receiver_low_if_hz=args.low_if_hz,
+            receiver_low_if_decimation=args.low_if_decimation,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -462,7 +484,7 @@ def command_tx_toneburst_test(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -484,6 +506,13 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
             sample_count=args.samples,
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
+            frame_profile_id=args.frame_id,
+            receiver_decimation=args.decimation,
+            receiver_pll_offset_units=args.rx_pll_offset_units,
+            source_pll_offset_units=args.tx_pll_offset_units,
+            capture_moments=args.capture_moments,
+            receiver_low_if_hz=args.low_if_hz,
+            receiver_low_if_decimation=args.low_if_decimation,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -516,7 +545,7 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -539,6 +568,7 @@ def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
             receiver_window_k=args.window_k,
             receiver_gain_profile=args.gain_profile,
             pattern_bits=args.pattern_bits,
+            receiver_pll_offset_units=args.rx_pll_offset_units,
         )
         receipt["created_utc"] = now
         receipt["software_version"] = __version__
@@ -571,7 +601,66 @@ def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
         result_code = 2
     output.parent.mkdir(parents=True, exist_ok=True)
     receipt["receipt_file"] = _portable_path(output)
-    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    _json(receipt)
+    return result_code
+
+
+def command_tx_long_code_pilot(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = Path(args.output) if args.output else ROOT / "evidence" / "physical" / "link" / (
+        f"board-{args.source_board.lower()}-to-board-{args.board.lower()}-long-code-2412-{now}"
+    )
+    output = append_suffix(prefix, ".long-code-pilot.json")
+    if output.exists():
+        raise FileExistsError(f"refusing to overwrite existing evidence: {output}")
+    try:
+        receipt = capture_long_code_pilot(
+            source_port=args.source_port,
+            receiver_port=args.port,
+            source_alias=f"Board {args.source_board}",
+            receiver_alias=f"Board {args.board}",
+            output_prefix=prefix,
+            repeats=args.repeats,
+            sample_count=args.samples,
+            receiver_window_k=args.window_k,
+            receiver_gain_profile=args.gain_profile,
+            receiver_pll_offset_units=args.rx_pll_offset_units,
+            receiver_low_if_hz=args.low_if_hz,
+            receiver_low_if_decimation=args.low_if_decimation,
+        )
+        receipt["created_utc"] = now
+        receipt["software_version"] = __version__
+        result_code = 0 if receipt["result"] == "PASS" else 2
+    except Exception as exc:
+        receipt = {
+            "mission": "SDR8266-RX-001 / SDR8266-TX-001",
+            "claim_class": "PHYSICAL",
+            "device_alias": f"Board {args.board}",
+            "source_device_alias": f"Board {args.source_board}",
+            "result": "FAIL",
+            "created_utc": now,
+            "software_version": __version__,
+            "baseline_captures": getattr(exc, "baseline", []),
+            "source_control": getattr(exc, "source_control", None),
+            "failure": {
+                "type": type(exc).__name__,
+                "message": str(exc),
+                "capture_error": ({
+                    "type": type(exc.capture_error).__name__,
+                    "message": str(exc.capture_error),
+                    "partial_artifacts": getattr(exc.capture_error, "partial_artifacts", None),
+                } if isinstance(exc, CustomTxCaptureError) and exc.capture_error else None),
+            },
+            "scope": (
+                "The fixed long-code controller failed. If the source was armed, issue an independent "
+                "TX STATUS or ESTOP check before any further radio operation."
+            ),
+        }
+        result_code = 2
+    output.parent.mkdir(parents=True, exist_ok=True)
+    receipt["receipt_file"] = _portable_path(output)
+    output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
 
@@ -626,6 +715,10 @@ def command_analyze(args: argparse.Namespace) -> int:
         except ValueError:
             return Path(value).name
 
+    def optional_count(name: str) -> int | None:
+        value = metadata.get(name)
+        return int(value) if value is not None else None
+
     report = {
         "result": "PASS",
         "claim_class": "NATIVE-EXECUTED",
@@ -647,15 +740,15 @@ def command_analyze(args: argparse.Namespace) -> int:
         "strongest_bin_hz": float(hz[peak]),
         "strongest_bin_dbfs": float(db[peak]),
         "median_spectrum_dbfs_excluding_peak_guard": float(np.median(noise)) if noise.size else None,
-        "gap_count": int(metadata.get("gap_count", 0)),
-        "dropped_samples": int(metadata.get("dropped_samples", 0)),
+        "gap_count": optional_count("gap_count"),
+        "dropped_samples": optional_count("dropped_samples"),
         "metadata": metadata,
     }
     if args.output:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         report["receipt_file"] = portable_path(output)
-        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(report)
     return 0
 
@@ -755,7 +848,7 @@ def command_link(args: argparse.Namespace) -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         report["receipt_file"] = _portable_path(output)
-        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(report)
     return 0 if report["result"] == "PASS" else 2
 
@@ -780,7 +873,7 @@ def command_link_replay(args: argparse.Namespace) -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         report["receipt_file"] = _portable_path(output)
-        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(report)
     return 0 if report["result"] == "PASS" else 2
 
@@ -865,6 +958,14 @@ def build_parser() -> argparse.ArgumentParser:
                     help="receiver gain mode (AGC or verified minimum RF0/VGA0)")
     rx.add_argument("--pll-offset-units", type=int, choices=range(-12, 13), default=0,
                     help="bounded receive LO offset from channel center in 1/1024 MHz steps")
+    rx.add_argument("--capture-moments", action="store_true",
+                    help="also record sparse raw RX_IQ register words (uninterpreted)")
+    rx.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                    metavar="HZ",
+                    help="use the direct-IQ_EST low-IF path at this 20..400 kHz offset")
+    rx.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
+                    metavar="N", default=256,
+                    help="two-stage CIC decimation for low-IF acquisition")
     rx.add_argument("--timeout", type=float, default=60.0)
     rx.add_argument("--output", help="capture prefix; omit to use evidence/physical/rx")
     rx.set_defaults(func=command_rx_capture)
@@ -961,26 +1062,48 @@ def build_parser() -> argparse.ArgumentParser:
                          help="receiver LO offset in 1/1024 MHz steps; test separately from TX offset")
     tx_test.add_argument("--tx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
                          help="transmitter LO offset in 1/1024 MHz steps; test separately from RX offset")
+    tx_test.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                         metavar="HZ", help="capture the receiver through its direct low-IF path")
+    tx_test.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
+                         metavar="N", default=256,
+                         help="two-stage CIC decimation when --low-if-hz is set")
     tx_test.add_argument("--output", help="comparison output prefix; omit to use evidence/physical/tx")
     tx_test.set_defaults(func=command_tx_toneburst_test)
 
     tx_ask = sub.add_parser(
         "tx-ask-link",
-        help="send one fixed 1.2 s 2412 MHz OOK frame and decode the peer ESP8266 IQ_EST capture",
+        help="send one allowlisted fixed 1.2 s 2412 MHz ASK/OOK profile and decode peer ESP8266 IQ_EST",
     )
     tx_ask.add_argument("--board", choices=("A", "B"), required=True,
                         help="receiver board; it must differ from --source-board")
     tx_ask.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_ask.add_argument("--source-board", choices=("A", "B"), required=True,
-                        help="source board running fixed-waveform firmware 0.1.8")
+        help="source board running compatible fixed-waveform firmware 0.1.11 through 0.1.16")
     tx_ask.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_ask.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_ask.add_argument("--samples", type=_rx_sample_count, default=4096,
                         help="receiver IQ_EST results per capture (64..4096)")
-    tx_ask.add_argument("--window-k", type=int, choices=range(8, 13), default=10)
+    tx_ask.add_argument("--window-k", type=int, choices=range(8, 13), default=11,
+                        help="IQ_EST receiver window setting (8..12; default 11)")
+    tx_ask.add_argument("--decimation", type=int, choices=(4, 16), default=16,
+                        help="receiver IQ_EST averaging factor (4 retains more updates; 4 or 16)")
+    tx_ask.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                        help="receiver LO offset in 1/1024 MHz steps; test separately from TX offset")
+    tx_ask.add_argument("--tx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                        help="transmitter LO offset in 1/1024 MHz steps; auto-stop must confirm center restore")
     tx_ask.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
                         default="sp8esa-rf0-vga0",
                         help="receiver gain mode for matched off/on captures")
+    tx_ask.add_argument("--frame-id", type=int, choices=(0, 1, 2), default=0,
+                        help="fixed firmware profile: 0=seq1/A5, 1=seq2/3C, 2=seq3/96")
+    tx_ask.add_argument("--capture-moments", action="store_true",
+                        help="also capture sparse raw RX_IQ register words on the receiver")
+    tx_ask.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                        metavar="HZ",
+                        help="receive through direct-IQ_EST low-IF at this 20..400 kHz IF")
+    tx_ask.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
+                        metavar="N", default=256,
+                        help="two-stage CIC decimation for low-IF acquisition")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
 
@@ -992,7 +1115,7 @@ def build_parser() -> argparse.ArgumentParser:
                            help="receiver board; it must differ from --source-board")
     tx_pilot.add_argument("--port", required=True, help="receiver board's current CH340 port")
     tx_pilot.add_argument("--source-board", choices=("A", "B"), required=True,
-                          help="source board running fixed TX envelope-pilot firmware 0.1.12")
+                          help="source board running fixed TX envelope-pilot firmware 0.1.12 or 0.1.13")
     tx_pilot.add_argument("--source-port", required=True, help="source board's current CH340 port")
     tx_pilot.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
     tx_pilot.add_argument("--samples", type=_rx_sample_count, default=4096,
@@ -1004,8 +1127,39 @@ def build_parser() -> argparse.ArgumentParser:
     tx_pilot.add_argument("--pattern-bits", choices=("10101010", "11001100"),
                           default="10101010",
                           help="fixed ASK pattern selected by the transmitter")
+    tx_pilot.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=0,
+                          help="bounded receiver LO offset in 1/1024 MHz steps; transmitter remains centered")
     tx_pilot.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_pilot.set_defaults(func=command_tx_envelope_pilot)
+
+    tx_long_code = sub.add_parser(
+        "tx-long-code-pilot",
+        help="compare matched radio-off and fixed 3.1 s long-code captures on the peer ESP8266",
+    )
+    tx_long_code.add_argument("--board", choices=("A", "B"), required=True,
+                              help="receiver board; it must differ from --source-board")
+    tx_long_code.add_argument("--port", required=True, help="receiver board's current CH340 port")
+    tx_long_code.add_argument("--source-board", choices=("A", "B"), required=True,
+                              help="source board running fixed TX long-code firmware 0.1.14 or later")
+    tx_long_code.add_argument("--source-port", required=True,
+                              help="source board's current CH340 port")
+    tx_long_code.add_argument("--repeats", type=int, choices=(1, 2, 3), default=3)
+    tx_long_code.add_argument("--samples", type=int, choices=(3072, 4096), default=4096,
+                              help="finite receiver outputs; low-IF mode requires 4096")
+    tx_long_code.add_argument("--window-k", type=int, choices=range(8, 13), default=12,
+                              help="RX estimator window; the matched off baseline must fit the full code before TX")
+    tx_long_code.add_argument("--gain-profile", choices=RX_GAIN_PROFILES,
+                              default="sp8esa-rf0-vga0",
+                              help="fixed receiver gain for matched off/on captures")
+    tx_long_code.add_argument("--rx-pll-offset-units", type=int, choices=range(-12, 13), default=None,
+                              help="bounded conventional receiver LO offset; default 8, forced to 0 for low-IF")
+    tx_long_code.add_argument("--low-if-hz", type=_bounded_integer("low-IF frequency", 20000, 400000),
+                              help="use the finite direct-IQ_EST low-IF path and magnitude-envelope timing fit")
+    tx_long_code.add_argument("--low-if-decimation", type=_bounded_integer("low-IF decimation", 4, 512),
+                              default=256,
+                              help="low-IF CIC decimation; a 4096-sample capture is required")
+    tx_long_code.add_argument("--output", help="output prefix; existing evidence is never overwritten")
+    tx_long_code.set_defaults(func=command_tx_long_code_pilot)
 
     fixture = sub.add_parser("fixture", help="generate original reproducible complex I/Q")
     fixture.add_argument("--kind", choices=("am", "nfm", "usb", "lsb", "cw"), default="nfm")

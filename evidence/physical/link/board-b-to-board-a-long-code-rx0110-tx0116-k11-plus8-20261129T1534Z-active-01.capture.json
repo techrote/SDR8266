@@ -1,0 +1,550 @@
+{
+  "channel": 1,
+  "claim_class": "PHYSICAL",
+  "complex_file": "board-b-to-board-a-long-code-rx0110-tx0116-k11-plus8-20261129T1534Z-active-01.cf32",
+  "complex_sha256": "c8d088e4aada10070a0dc99a4a1de04283106cf7d4c17847d6b0f4e9d000454b",
+  "device_alias": "Board A",
+  "e4_code_integrity": "PASS",
+  "e4_long_code_pilot_analysis": {
+    "absolute_correlation": 0.708748520615735,
+    "capture_duration_s": 3.6816384,
+    "central_symbol_complex_means": [
+      {
+        "i": 12854334.05882353,
+        "q": 0.0
+      },
+      {
+        "i": 12746777.94117647,
+        "q": 0.0
+      },
+      {
+        "i": 12783372.1875,
+        "q": 0.0
+      },
+      {
+        "i": 12662264.4375,
+        "q": 0.0
+      },
+      {
+        "i": 12931557.05882353,
+        "q": 0.0
+      },
+      {
+        "i": 12942753.88235294,
+        "q": 0.0
+      },
+      {
+        "i": 12731637.294117646,
+        "q": 0.0
+      },
+      {
+        "i": 12961797.764705881,
+        "q": 0.0
+      },
+      {
+        "i": 12867455.11764706,
+        "q": 0.0
+      },
+      {
+        "i": 12905604.0,
+        "q": 0.0
+      },
+      {
+        "i": 12646882.875,
+        "q": 0.0
+      },
+      {
+        "i": 12885139.588235294,
+        "q": 0.0
+      },
+      {
+        "i": 12734438.705882352,
+        "q": 0.0
+      },
+      {
+        "i": 12893624.470588235,
+        "q": 0.0
+      },
+      {
+        "i": 12634630.411764706,
+        "q": 0.0
+      },
+      {
+        "i": 12895054.705882352,
+        "q": 0.0
+      },
+      {
+        "i": 12712459.75,
+        "q": 0.0
+      },
+      {
+        "i": 12814614.3125,
+        "q": 0.0
+      },
+      {
+        "i": 12900923.88235294,
+        "q": 0.0
+      },
+      {
+        "i": 12865575.05882353,
+        "q": 0.0
+      },
+      {
+        "i": 12964148.588235294,
+        "q": 0.0
+      },
+      {
+        "i": 12866655.411764706,
+        "q": 0.0
+      },
+      {
+        "i": 12628071.88235294,
+        "q": 0.0
+      },
+      {
+        "i": 12852617.0625,
+        "q": 0.0
+      },
+      {
+        "i": 12939736.0625,
+        "q": 0.0
+      },
+      {
+        "i": 12704618.94117647,
+        "q": 0.0
+      },
+      {
+        "i": 12808912.764705881,
+        "q": 0.0
+      },
+      {
+        "i": 12984550.94117647,
+        "q": 0.0
+      },
+      {
+        "i": 12850303.176470589,
+        "q": 0.0
+      },
+      {
+        "i": 12881343.823529411,
+        "q": 0.0
+      },
+      {
+        "i": 12911469.5,
+        "q": 0.0
+      }
+    ],
+    "code_bits": "1000110111010100001001011001111",
+    "complex_correlation_imag": 0.0,
+    "complex_correlation_real": 0.708748520615735,
+    "correlation_magnitude": 0.708748520615735,
+    "e4_register_values_unsigned": true,
+    "fitted_phase_deg": 0.0,
+    "metric_source": "e4_raw_register_known_binary_code_central_window",
+    "nominal_samples_per_symbol": 27.81370381186811,
+    "nominal_symbol_duration_s": 0.1,
+    "observed_symbol_duration_s": 0.10015,
+    "observed_symbol_rate_bps": 9.98502246630055,
+    "period_samples": 27.855424367585908,
+    "period_tolerance_fraction": 0.005,
+    "polarity_search": "positive",
+    "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+    "sample_count": 1024,
+    "sample_rate_hz": 278.13703811868106,
+    "scale": "raw 32-bit estimator register; not calibrated RF power",
+    "scope": "Positive normalized correlation of one known mark-high binary code against sparse raw E4 register values. E4 is undocumented and uncalibrated; this does not measure RF amplitude, sensitivity, spectrum, frequency accuracy, or compliance.",
+    "search_period_s": [
+      0.09950000000000002,
+      0.10049999999999999
+    ],
+    "search_score": 0.708748520615735,
+    "search_start_s": [
+      0.0,
+      0.49975365000000005
+    ],
+    "signed_correlation": 0.708748520615735,
+    "start_offset_s": 0.0,
+    "start_sample": 0,
+    "symbol_count": 31,
+    "symbol_window_fraction": 0.6
+  },
+  "e4_series": {
+    "metadata_file": "board-b-to-board-a-long-code-rx0110-tx0116-k11-plus8-20261129T1534Z-active-01.e4u32.json",
+    "metadata_sha256": "229ec71c7059ff2a9a66e8a41814bf68587620e39272db05bb39b7cedb87dbbe",
+    "raw_file": "board-b-to-board-a-long-code-rx0110-tx0116-k11-plus8-20261129T1534Z-active-01.e4u32",
+    "raw_sha256": "33b282841a27a15e4099cbbe454f6f318c630f38738b19f3ff3bb8ff0488844c",
+    "sample_count": 1024,
+    "sample_rate_hz_derived": 278.13703811868106,
+    "sample_stride": 4
+  },
+  "firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 13232,
+    "max_decimation": 16,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.10",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "frame_stats": {
+    "crc_errors": 0,
+    "dropped_e4_samples_estimate": 0,
+    "dropped_samples_estimate": 0,
+    "e4_expected": 64,
+    "e4_valid": 64,
+    "expected": 128,
+    "iq_expected": 64,
+    "iq_valid": 64,
+    "rx_iq_moment_expected": 0,
+    "rx_iq_moment_valid": 0,
+    "sequence_gaps": 0,
+    "valid": 128
+  },
+  "iq_estimator_mode": null,
+  "long_code_pilot_analysis": {
+    "absolute_correlation": 0.3119657203773676,
+    "capture_duration_s": 3.6816384,
+    "central_symbol_complex_means": [
+      {
+        "i": -0.002159812233664773,
+        "q": 0.0006783225319602273
+      },
+      {
+        "i": -0.0007372769442471591,
+        "q": -0.0010535500266335227
+      },
+      {
+        "i": -0.0018398708767361112,
+        "q": -0.0025594075520833336
+      },
+      {
+        "i": -0.0006951226128472222,
+        "q": -0.006437852647569445
+      },
+      {
+        "i": -0.004439290364583333,
+        "q": -0.0024834526909722223
+      },
+      {
+        "i": 0.0018435391512784092,
+        "q": -0.0007449063387784091
+      },
+      {
+        "i": 0.004103227095170455,
+        "q": -8.739124644886364e-05
+      },
+      {
+        "i": -0.0006159002130681819,
+        "q": -0.00104522705078125
+      },
+      {
+        "i": 0.0024566650390625,
+        "q": 0.002779873934659091
+      },
+      {
+        "i": 0.0006457242098721591,
+        "q": -0.00032875754616477275
+      },
+      {
+        "i": 0.001605224609375,
+        "q": -0.004800075954861111
+      },
+      {
+        "i": -0.008897569444444444,
+        "q": -0.0010023328993055557
+      },
+      {
+        "i": -0.0014024214311079545,
+        "q": -0.010972456498579546
+      },
+      {
+        "i": 0.0015702681107954545,
+        "q": -0.005101290616122159
+      },
+      {
+        "i": 0.0006720803000710227,
+        "q": -0.012346441095525568
+      },
+      {
+        "i": 0.006734674627130682,
+        "q": -0.004688609730113637
+      },
+      {
+        "i": 0.00014842640269886365,
+        "q": -0.0021195845170454545
+      },
+      {
+        "i": 0.022899712456597224,
+        "q": -0.010228814019097223
+      },
+      {
+        "i": -0.002365451388888889,
+        "q": -0.0008802625868055556
+      },
+      {
+        "i": -0.032225884331597225,
+        "q": -0.02415500217013889
+      },
+      {
+        "i": 0.188934326171875,
+        "q": -0.07716438987038353
+      },
+      {
+        "i": -0.017374905672940342,
+        "q": 0.012597517533735796
+      },
+      {
+        "i": -0.01414212313565341,
+        "q": 0.017802151766690342
+      },
+      {
+        "i": -0.018191250887784092,
+        "q": 0.017033663662997158
+      },
+      {
+        "i": -0.0120697021484375,
+        "q": 0.14448894153941763
+      },
+      {
+        "i": -0.007898627387152779,
+        "q": -0.0027025010850694445
+      },
+      {
+        "i": 0.008431667751736111,
+        "q": 0.0036499023437500003
+      },
+      {
+        "i": -0.004784323952414773,
+        "q": 0.06706931374289773
+      },
+      {
+        "i": 0.0014024214311079545,
+        "q": 0.017363808371803978
+      },
+      {
+        "i": 0.013549111106178978,
+        "q": 0.016055020419034092
+      },
+      {
+        "i": -0.00893887606534091,
+        "q": -0.0002573186700994318
+      }
+    ],
+    "code_bits": "1000110111010100001001011001111",
+    "complex_correlation_imag": 0.2684694164220705,
+    "complex_correlation_real": -0.15889236336766716,
+    "correlation_magnitude": 0.3119657203773676,
+    "fitted_phase_deg": 120.61896902579444,
+    "metric_source": "complex_iq_known_binary_code_central_window",
+    "nominal_samples_per_symbol": 111.25481524747244,
+    "nominal_symbol_duration_s": 0.1,
+    "observed_symbol_duration_s": 0.09965000000000002,
+    "observed_symbol_rate_bps": 10.035122930255895,
+    "period_samples": 110.86542339410629,
+    "period_tolerance_fraction": 0.005,
+    "polarity_search": "either",
+    "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+    "sample_count": 4096,
+    "sample_rate_hz": 1112.5481524747242,
+    "scope": "Phase-invariant normalized correlation against one known fixed binary code. This detects a code-shaped complex response only; it does not decode arbitrary payloads, measure calibrated RF amplitude, or prove spectrum/compliance.",
+    "search_period_s": [
+      0.09950000000000002,
+      0.10049999999999999
+    ],
+    "search_score": 0.3119657203773676,
+    "search_start_s": [
+      0.0,
+      0.019774425
+    ],
+    "signed_correlation": -0.15889236336766716,
+    "start_offset_s": 0.0008988375,
+    "start_sample": 1,
+    "symbol_count": 31,
+    "symbol_window_fraction": 0.4
+  },
+  "low_if": null,
+  "measurements": {
+    "capture_duration_s_from_cycles": 3.6846186125,
+    "cycles_per_sample_median": 71907.0,
+    "cycles_per_sample_p05": 71642.0,
+    "cycles_per_sample_p95": 72441.0,
+    "dc_i_estimator_code": -23.733154296875,
+    "dc_q_estimator_code": -9.621826171875,
+    "e4_count": 65536,
+    "e4_max_raw_u32": 13295194,
+    "e4_mean_raw_u32": 10776407,
+    "e4_min_raw_u32": 6504,
+    "e4_register": "0x600005E4",
+    "e4_scale": "raw 32-bit register values; physical-power calibration not established",
+    "e4_series_available": true,
+    "e4_series_count": 1024,
+    "e4_series_max_raw_u32": 13294908,
+    "e4_series_min_raw_u32": 7143,
+    "e4_series_p50_raw_u32": 12830449.5,
+    "e4_series_p95_raw_u32": 13294908.0,
+    "e4_series_sample_count": 1024,
+    "e4_series_scale": "raw sampled register values; not calibrated RF power",
+    "e4_series_stride": 4,
+    "estimator_code_scale": "i16 = signed window mean \u00d764; cf32 = i16/32768; not calibrated RF amplitude",
+    "interval_jitter_rms_fraction": 0.003563399623408147,
+    "intervals_invalid": 0,
+    "raw_acquisition_sample_count": 65536,
+    "raw_i_max": 7228,
+    "raw_i_min": -7293,
+    "raw_q_max": 7228,
+    "raw_q_min": -7293,
+    "sample_count": 4096,
+    "sample_decimation": 16,
+    "sample_rate_hz_observed_median": 1112.5481524747242,
+    "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
+  },
+  "metadata_file": "board-b-to-board-a-long-code-rx0110-tx0116-k11-plus8-20261129T1534Z-active-01.cf32.json",
+  "metadata_sha256": "ebdd68fde04f9283356aa1a6f28a8a608db573e83a784dc153e4785fe1d4b92d",
+  "owned_source_label": "Board B fixed 31-chip ASK code at 2412 MHz; RX PLL offset 8; bounded 2.4 GHz ISM experiment",
+  "pll_offset_unit_hz": 976.5625,
+  "raw_acquisition_sample_count": 65536,
+  "raw_wire_file": "board-b-to-board-a-long-code-rx0110-tx0116-k11-plus8-20261129T1534Z-active-01.s26wire",
+  "raw_wire_sha256": "afa7f0ca100518e0109996ba4cc9ea8c2d372c3541408e25c553272d65f52099",
+  "receipt_file": "evidence/physical/link/board-b-to-board-a-long-code-rx0110-tx0116-k11-plus8-20261129T1534Z-active-01.capture.json",
+  "received_samples": 4096,
+  "receiver_gain_profile_requested": "sp8esa-rf0-vga0",
+  "receiver_preparation": {
+    "gain_profile": "sp8esa-rf0-vga0",
+    "pll_offset_units": 8,
+    "readback_verified": true,
+    "rf_gain_code": 0,
+    "vga_gain_code": 0
+  },
+  "receiver_prepare_pll_offset_units": 8,
+  "receiver_prepared_before_capture": true,
+  "reported_pll_offset_units": 8,
+  "requested_pll_offset_units": 8,
+  "requested_samples": 4096,
+  "result": "PASS",
+  "rx_iq_moment_register_series": null,
+  "sample_decimation": 16,
+  "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
+  "transmission_control": {
+    "arm_command_sent": true,
+    "arm_response": "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed",
+    "completion_response": "TX_STOPPED reason=long-code-pilot-complete radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=1 previous_gate_active=1 tx_mode=fixed-long-code-pilot frame_profile_id=0 frame_bits_started=31 frame_symbol_updates=30 frame_max_symbol_lateness_us=22 pilot_pattern_bits=none long_code_pilot_bits=1000110111010100001001011001111 long_code_pilot_symbols=31 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+    "completion_verified": true,
+    "configuration": {
+      "absolute_rf_power_measured": false,
+      "active_duration_s": 3.1,
+      "apwr_code": 32,
+      "ask_mark": 32,
+      "ask_space": 63,
+      "band_scope": "2.4 GHz ISM only",
+      "center_frequency_hz": 2412000000,
+      "channel": 1,
+      "code_bits": "1000110111010100001001011001111",
+      "hard_gate_deadline_ms": 3300,
+      "max_symbol_lateness_us": 5000,
+      "power_codes_calibrated": false,
+      "receiver_decimation": 16,
+      "receiver_gain_profile": "sp8esa-rf0-vga0",
+      "receiver_low_if_decimation": null,
+      "receiver_low_if_hz": null,
+      "receiver_pll_offset_hz_requested": 7812.5,
+      "receiver_pll_offset_units": 8,
+      "receiver_sample_count": 4096,
+      "receiver_sampling_method": "iq-est-complex",
+      "receiver_window_k": 11,
+      "symbol_count": 31,
+      "symbol_duration_s": 0.1
+    },
+    "device_alias": "Board B",
+    "estop_command_sent": false,
+    "estop_response": null,
+    "final_info": {
+      "apwr_code": 32,
+      "ask": 63,
+      "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+      "center_mhz": 0,
+      "channel": 0,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-tx-fixed-2412",
+      "flash_bytes": 4194304,
+      "heap_free": 47000,
+      "manual_mode_off_readback": true,
+      "pbus_teardown_ok": true,
+      "protocol": 1,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "tx_clock_disable_issued": true,
+      "tx_clock_readback": false,
+      "tx_pll_offset_center_restore_issued": false,
+      "tx_pll_offset_max_units": 12,
+      "tx_pll_offset_supported": true,
+      "tx_pll_offset_unit_hz": 976.5625,
+      "tx_pll_offset_units": 0,
+      "tx_window_ms": 0,
+      "type": "info",
+      "version": "0.1.16",
+      "wifi_force_sleep_call_ok": true,
+      "wifi_off_readback": true
+    },
+    "firmware": {
+      "apwr_code": 32,
+      "ask": 63,
+      "capabilities": "fixed-toneburst,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+      "center_mhz": 0,
+      "channel": 0,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-tx-fixed-2412",
+      "flash_bytes": 4194304,
+      "heap_free": 47968,
+      "manual_mode_off_readback": true,
+      "pbus_teardown_ok": true,
+      "protocol": 1,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "tone_gate_off_readback": true,
+      "tx_clock_disable_issued": true,
+      "tx_clock_readback": false,
+      "tx_pll_offset_center_restore_issued": false,
+      "tx_pll_offset_max_units": 12,
+      "tx_pll_offset_supported": true,
+      "tx_pll_offset_unit_hz": 976.5625,
+      "tx_pll_offset_units": 0,
+      "tx_window_ms": 0,
+      "type": "info",
+      "version": "0.1.16",
+      "wifi_force_sleep_call_ok": false,
+      "wifi_off_readback": true
+    },
+    "start_ack_received_monotonic_s": 501334.593,
+    "start_command_sent": true,
+    "start_response": "TX_STARTING mode=fixed-long-code-pilot code_bits=1000110111010100001001011001111 symbols=31 symbol_ms=100 total_ms=3100 ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=5000 sdk_timer_gate_deadline_ms=3300 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 analog_scale_return_code=32 measured_rf_power=false",
+    "stop_verified": true
+  },
+  "window_k": 11
+}

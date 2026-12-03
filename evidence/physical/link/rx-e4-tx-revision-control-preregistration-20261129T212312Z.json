@@ -1,0 +1,49 @@
+{
+  "claim_class": "EXPLORATORY_PHYSICAL_CONTROL_PLAN",
+  "configuration": {
+    "channel": 1,
+    "frame_hex": "55d301a5f5",
+    "frame_profile_id": 0,
+    "nominal_center_mhz": 2412,
+    "rx_decimation": 16,
+    "rx_gain_profile": "sp8esa-rf0-vga0",
+    "rx_pll_offset_units": 0,
+    "rx_samples": 4096,
+    "rx_window_k": 11,
+    "tx_pll_offset_units": 0
+  },
+  "created_utc": "2026-11-29T21:23:12.908582+00:00",
+  "design": "Three fixed-order pairs: radio-off baseline then one explicit profile-0 ASK frame. Troubleshooting comparison only; hold Board A RX 0.1.10 and all capture parameters fixed, change only Board B TX firmware to 0.1.16. Compare with both recent 0.1.19 failures and the earlier 0.1.16 pass; do not pool runs.",
+  "experiment": "RX-E4-TXREV-CONTROL-001",
+  "limits": [
+    "This sequence is an exploratory firmware comparison, not a randomized or calibrated RF experiment.",
+    "Ambient RF, time and unmeasured carrier state may differ.",
+    "No calibrated RF power, carrier accuracy, sensitivity, bandwidth, spectrum or compliance inference.",
+    "Physical transmission remains bounded, explicit-start, short and limited to the authorized 2.4 GHz ISM channel."
+  ],
+  "mission": "SDR8266-LINK-001",
+  "planned_board_images": {
+    "receiver": {
+      "alias": "Board A",
+      "firmware": "sdr8266-rx-iqest 0.1.10",
+      "port": "COM21",
+      "sha256": "981086E380BD114D418414F664A13CD4823F0EB6E4DA7291969AFF467BFA7359"
+    },
+    "source": {
+      "alias": "Board B",
+      "firmware": "sdr8266-tx-fixed-2412 0.1.16",
+      "port": "COM24",
+      "sha256": "5EC14E3C03B3745C8FFF81F26B3EFCBF390B3797CAA23899C06C82DF83C69B34"
+    }
+  },
+  "pre_run_status_receipt": "evidence/physical/link/board-pair-e4-txrev-control-ready-20261129T212353Z.json",
+  "prepared_utc": "2026-11-29T21:23:53.828453+00:00",
+  "prior_runs": [
+    "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z.ask-link.json",
+    "evidence/physical/link/board-b-to-board-a-e4-mode0-control-k11-d16-20261129T212133Z.ask-link.json",
+    "evidence/physical/link/board-b-profile-0-to-board-a-fixed-k11-20261129T042121Z.ask-link.json"
+  ],
+  "question": "Does the previously successful TX 0.1.16 fixed frame reproduce E4 decoding on Board A RX 0.1.10 after TX 0.1.19 failed in the same receiver configuration?",
+  "readout": "Capture framing/hashes and source frame-completion/shutdown separately; exact profile-0 E4 sequence/payload/CRC decode counts are primary. Baselines must not decode. CF32 remains descriptive.",
+  "result": "NOT-RUN"
+}

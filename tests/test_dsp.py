@@ -78,6 +78,60 @@ class DSPTests(unittest.TestCase):
         amplitude = np.abs(np.fft.rfft(out * np.hanning(out.size)))
         self.assertAlmostEqual(float(hz[np.argmax(amplitude)]), 2000, delta=10)
 
+    def test_resample_lowpass_suppresses_alias_without_losing_passband(self):
+        fs_in = 192000
+        duration = 0.4
+        t = np.arange(int(fs_in * duration), dtype=np.float64) / fs_in
+        passband = 0.4 * np.sin(2 * np.pi * 2000 * t)
+        stopband = 0.4 * np.sin(2 * np.pi * 30000 * t)
+        out = dsp.resample_sinc(passband + stopband, fs_in, 48000, cutoff_hz=8000)
+        trim = 960  # 20 ms at each edge, fixed before observing the result.
+        core = out[trim:-trim]
+        sample_times = np.arange(trim, out.size - trim, dtype=np.float64) / 48000
+
+        def peak_at(samples, frequency_hz):
+            return 2.0 * abs(np.mean(
+                samples * np.exp(-2j * np.pi * frequency_hz * sample_times)))
+
+        pass_peak = peak_at(core, 2000)
+        alias_peak = peak_at(core, 18000)  # 30 kHz folds to 18 kHz at 48 kHz.
+        self.assertAlmostEqual(pass_peak, 0.4, delta=0.01)
+        self.assertLess(alias_peak / pass_peak, 0.001)  # at least 60 dB suppression
+
+    def test_large_ratio_resample_preserves_capture_duration(self):
+        fs_in = 40_000_000
+        count_in = 400_123
+        duration_in = count_in / fs_in
+        t = np.arange(count_in, dtype=np.float64) / fs_in
+        x = np.sin(2 * np.pi * 5000 * t)
+        out = dsp.resample_sinc(x, fs_in, 48000, cutoff_hz=10000)
+        expected_count = max(1, int(round(count_in * 48000 / fs_in)))
+
+        self.assertEqual(out.size, expected_count)
+        self.assertLessEqual(abs(out.size / 48000 - duration_in), 0.5 / 48000)
+
+    def test_resample_rejects_cutoffs_outside_valid_nyquist_range(self):
+        samples = np.ones(64, dtype=np.float64)
+        for cutoff_hz in (0.0, -1.0, float("nan"), 24_000.0):
+            with self.subTest(cutoff_hz=cutoff_hz):
+                with self.assertRaisesRegex(ValueError, "cutoff_hz"):
+                    dsp.resample_sinc(samples, 48_000, 48_000,
+                                      cutoff_hz=cutoff_hz)
+
+    def test_resample_rejects_cutoff_that_exceeds_kernel_limit(self):
+        samples = np.ones(64, dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "16,385-tap limit"):
+            dsp.resample_sinc(
+                samples, 40_000_000, 48_000, cutoff_hz=1e-9,
+            )
+
+    def test_resample_rejects_underflowed_cutoff_ratio(self):
+        samples = np.ones(64, dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "cutoff/rate ratio"):
+            dsp.resample_sinc(
+                samples, 40_000_000, 48_000, cutoff_hz=1e-320,
+            )
+
     def test_fir_group_delay_and_spectrum(self):
         fs = 16000
         low = dsp.complex_tone(fs, 500, 0.4)

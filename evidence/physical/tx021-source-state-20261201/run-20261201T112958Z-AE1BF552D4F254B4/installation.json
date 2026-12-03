@@ -1,0 +1,140 @@
+{
+  "attempted_target_aliases": [
+    "B",
+    "C"
+  ],
+  "created_utc": "2026-12-01T11:37:27.159477+00:00",
+  "in_progress_board": null,
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "preregistration_sha256": "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604",
+  "result": "PASS",
+  "schema": "sdr8266-tx021-source-state-installation/1",
+  "steps": [
+    {
+      "board_alias": "B",
+      "flash": {
+        "image_file": "dist/tx-armreadback-0.1.21/sdr8266-tx-fixed-2412-armreadback-0.1.21.bin",
+        "image_sha256": "21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B",
+        "readback_bytes": 290608,
+        "readback_sha256": "21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B",
+        "readback_sha256_check": "PASS",
+        "write_verify": "PASS"
+      },
+      "post_install_status": {
+        "firmware": {
+          "apwr_code": 32,
+          "ask": 63,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+          "center_mhz": 0,
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "flash_bytes": 4194304,
+          "heap_free": 47288,
+          "last_arm_tone_gate_off_readback": false,
+          "last_arm_tone_register_readback": "0x00000000",
+          "last_arm_tone_register_readback_valid": false,
+          "manual_mode_off_readback": true,
+          "pbus_teardown_ok": true,
+          "phy_xtal_selector": -1,
+          "phy_xtal_selector_known": false,
+          "protocol": 1,
+          "radio": "off",
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false,
+          "tx_clock_readback_available": false,
+          "tx_pll_offset_center_restore_issued": false,
+          "tx_pll_offset_max_units": 12,
+          "tx_pll_offset_supported": true,
+          "tx_pll_offset_unit_hz": 976.5625,
+          "tx_pll_offset_units": 0,
+          "tx_window_ms": 0,
+          "type": "hello",
+          "version": "0.1.21",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_off_readback": true
+        },
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "result": "PASS",
+      "target": {
+        "bytes": 290608,
+        "image_file": "dist/tx-armreadback-0.1.21/sdr8266-tx-fixed-2412-armreadback-0.1.21.bin",
+        "image_sha256": "21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B",
+        "receipt_file": "evidence/build/tx-fixed-2412-armreadback-0.1.21.json",
+        "receipt_sha256": "167482802F9F69DDD72FAF5A7BF592D9E8EAFAE18BDC5917BE2E859CA55730DB"
+      }
+    },
+    {
+      "board_alias": "C",
+      "flash": {
+        "image_file": "dist/rawburst-0.1.9/sdr8266-rx-rawburst-raw32-prepare-go-0.1.9.bin",
+        "image_sha256": "286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C",
+        "readback_bytes": 287216,
+        "readback_sha256": "286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C",
+        "readback_sha256_check": "PASS",
+        "write_verify": "PASS"
+      },
+      "post_install_status": {
+        "device_alias": "Board C",
+        "firmware": {
+          "bss_end": "0x3fff3708",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 33672,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "raw32_capable": true,
+          "raw32_encoding": "raw32-le-u32",
+          "raw32_prefill_echo": true,
+          "raw32_prefill_patterns": "5AA,A55",
+          "raw32_prefill_readback": true,
+          "raw32_prepare_go": true,
+          "raw32_ready_lease_ms": 1500,
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0dc0",
+          "serial_baud": 115200,
+          "serial_format": "8N1",
+          "version": "0.1.9"
+        },
+        "host_baud": 115200,
+        "port": "COM12",
+        "radio_off_verified": true,
+        "result": "PASS",
+        "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+      },
+      "result": "PASS",
+      "target": {
+        "bytes": 287216,
+        "image_file": "dist/rawburst-0.1.9/sdr8266-rx-rawburst-raw32-prepare-go-0.1.9.bin",
+        "image_sha256": "286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C",
+        "receipt_file": "evidence/build/rx-rawburst-raw32-prepare-go-0.1.9.json",
+        "receipt_sha256": "AD97D84BCEDC04B698769045A2A7E010C5B3B5BF8AF36A31E1D4BEA1E946547B"
+      }
+    }
+  ],
+  "target_profiles_verified": true,
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

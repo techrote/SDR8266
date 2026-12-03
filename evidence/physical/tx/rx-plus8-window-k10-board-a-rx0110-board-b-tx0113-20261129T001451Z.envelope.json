@@ -1,0 +1,504 @@
+{
+  "absolute_rf_measurement": false,
+  "active_captures": [
+    {
+      "capture_index": 1,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.16721919999999998,
+      "effective_block_ms": 0.9797999999999999,
+      "envelope_block_count": 170,
+      "envelope_p50_dimensionless": 0.00628895383070781,
+      "envelope_p99_dimensionless": 0.31458137988700835,
+      "high_segments": [
+        {
+          "duration_ms": 63.68699999999999,
+          "end_ms": 63.68699999999999,
+          "start_ms": 0.0
+        }
+      ],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.1895370924471078,
+      "sample_count": 4096,
+      "sample_rate_hz": 24494.79485609308,
+      "windows_above_threshold": 65
+    },
+    {
+      "capture_index": 2,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.16599039999999998,
+      "effective_block_ms": 1.013125,
+      "envelope_block_count": 163,
+      "envelope_p50_dimensionless": 0.004637663882308298,
+      "envelope_p99_dimensionless": 0.2969968880647998,
+      "high_segments": [
+        {
+          "duration_ms": 63.826875,
+          "end_ms": 63.826875,
+          "start_ms": 0.0
+        }
+      ],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.17278064912518792,
+      "sample_count": 4096,
+      "sample_rate_hz": 24676.125848241827,
+      "windows_above_threshold": 63
+    },
+    {
+      "capture_index": 3,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.16629760000000002,
+      "effective_block_ms": 1.0150000000000001,
+      "envelope_block_count": 163,
+      "envelope_p50_dimensionless": 0.0011214203043260688,
+      "envelope_p99_dimensionless": 0.3056177319261181,
+      "high_segments": [
+        {
+          "duration_ms": 62.93000000000001,
+          "end_ms": 62.93000000000001,
+          "start_ms": 0.0
+        }
+      ],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.18330525633359204,
+      "sample_count": 4096,
+      "sample_rate_hz": 24630.54187192118,
+      "windows_above_threshold": 62
+    }
+  ],
+  "analysis": "non-overlapping complex RMS envelope thresholded relative to radio-off baseline captures",
+  "baseline_captures": [
+    {
+      "capture_index": 1,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.15872,
+      "effective_block_ms": 1.0074999999999998,
+      "envelope_block_count": 157,
+      "envelope_p50_dimensionless": 0.005067982222140677,
+      "envelope_p99_dimensionless": 0.005618060231749726,
+      "high_segments": [],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.005076587768071319,
+      "sample_count": 4096,
+      "sample_rate_hz": 25806.451612903227,
+      "windows_above_threshold": 0
+    },
+    {
+      "capture_index": 2,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.1596416,
+      "effective_block_ms": 1.01335,
+      "envelope_block_count": 157,
+      "envelope_p50_dimensionless": 0.009036662258284641,
+      "envelope_p99_dimensionless": 0.009606001372714579,
+      "high_segments": [],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.00892737479480598,
+      "sample_count": 4096,
+      "sample_rate_hz": 25657.472738935216,
+      "windows_above_threshold": 0
+    },
+    {
+      "capture_index": 3,
+      "capture_mode": "physical-rx-finite-iq-estimator",
+      "claim_class": "PHYSICAL",
+      "duration_s": 0.15790079999999998,
+      "effective_block_ms": 1.0023,
+      "envelope_block_count": 157,
+      "envelope_p50_dimensionless": 0.004557627448961847,
+      "envelope_p99_dimensionless": 0.004896680322831578,
+      "high_segments": [],
+      "matches_expected_gate_pattern": false,
+      "rms_dimensionless": 0.004547253999134376,
+      "sample_count": 4096,
+      "sample_rate_hz": 25940.33722438392,
+      "windows_above_threshold": 0
+    }
+  ],
+  "baseline_p99_dimensionless": 0.009533509065349138,
+  "block_ms": 1.0,
+  "capture_configuration": {
+    "estimator_window_k": 10,
+    "sample_count": 4096,
+    "sample_decimation": 1
+  },
+  "claim_class": "NATIVE-EXECUTED",
+  "e4_envelope_analysis": {
+    "absolute_rf_measurement": false,
+    "active_captures": [
+      {
+        "capture_index": 1,
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "claim_class": "PHYSICAL",
+        "duration_s": 0.16721919999999998,
+        "effective_block_ms": 0.9797999999999999,
+        "envelope_block_count": 170,
+        "envelope_block_samples": 6,
+        "envelope_p50_uncalibrated": 104531.5,
+        "high_segments": [
+          {
+            "duration_ms": 62.70719999999999,
+            "end_ms": 62.70719999999999,
+            "start_ms": 0.0
+          },
+          {
+            "duration_ms": 0.9797999999999999,
+            "end_ms": 125.41439999999999,
+            "start_ms": 124.43459999999999
+          }
+        ],
+        "input_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-01.e4u32",
+        "input_sha256": "9b47c93e07fa1614ff70c0092aecb9dee2263a02699993e97fcac8d48b01590e",
+        "matches_expected_gate_pattern": false,
+        "raw_p50_uncalibrated": 33836.5,
+        "raw_p99_uncalibrated": 6811149.18,
+        "sample_count": 1024,
+        "sample_rate_hz_derived": 6123.69871402327,
+        "sidecar_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-01.e4u32.json",
+        "sidecar_sha256": "115370e9c829ea8fc572d657d7b3e8db1d208154de85b2d5fa1196e067271487",
+        "windows_above_baseline_p99": 65
+      },
+      {
+        "capture_index": 2,
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "claim_class": "PHYSICAL",
+        "duration_s": 0.16599039999999998,
+        "effective_block_ms": 0.9725999999999999,
+        "envelope_block_count": 170,
+        "envelope_block_samples": 6,
+        "envelope_p50_uncalibrated": 1875.4166666666667,
+        "high_segments": [
+          {
+            "duration_ms": 2.9177999999999997,
+            "end_ms": 2.9177999999999997,
+            "start_ms": 0.0
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 5.8355999999999995,
+            "start_ms": 4.8629999999999995
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 9.725999999999999,
+            "start_ms": 7.780799999999999
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 13.616399999999999,
+            "start_ms": 11.671199999999999
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 16.5342,
+            "start_ms": 15.561599999999999
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 20.424599999999998,
+            "start_ms": 18.4794
+          },
+          {
+            "duration_ms": 2.9177999999999997,
+            "end_ms": 25.287599999999998,
+            "start_ms": 22.369799999999998
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 29.177999999999997,
+            "start_ms": 27.232799999999997
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 32.0958,
+            "start_ms": 31.123199999999997
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 35.0136,
+            "start_ms": 34.041
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 37.9314,
+            "start_ms": 36.9588
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 41.821799999999996,
+            "start_ms": 39.876599999999996
+          },
+          {
+            "duration_ms": 2.9177999999999997,
+            "end_ms": 45.712199999999996,
+            "start_ms": 42.794399999999996
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 48.629999999999995,
+            "start_ms": 46.684799999999996
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 51.547799999999995,
+            "start_ms": 49.602599999999995
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 53.492999999999995,
+            "start_ms": 52.520399999999995
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 57.383399999999995,
+            "start_ms": 55.438199999999995
+          },
+          {
+            "duration_ms": 1.9451999999999998,
+            "end_ms": 60.301199999999994,
+            "start_ms": 58.355999999999995
+          },
+          {
+            "duration_ms": 0.9725999999999999,
+            "end_ms": 63.218999999999994,
+            "start_ms": 62.246399999999994
+          }
+        ],
+        "input_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-02.e4u32",
+        "input_sha256": "13560e4f15c305e94cc082e43959c798aeeb4b371a9b1a753f9c7815713b0219",
+        "matches_expected_gate_pattern": false,
+        "raw_p50_uncalibrated": 1856.5,
+        "raw_p99_uncalibrated": 6640956.0,
+        "sample_count": 1024,
+        "sample_rate_hz_derived": 6169.031462060457,
+        "sidecar_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-02.e4u32.json",
+        "sidecar_sha256": "a94572e244d531e618c395bb5e34483a8c5f0e3e8cb136d028af062b433de608",
+        "windows_above_baseline_p99": 34
+      },
+      {
+        "capture_index": 3,
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "claim_class": "PHYSICAL",
+        "duration_s": 0.16629760000000002,
+        "effective_block_ms": 0.9744,
+        "envelope_block_count": 170,
+        "envelope_block_samples": 6,
+        "envelope_p50_uncalibrated": 734454.0833333334,
+        "high_segments": [
+          {
+            "duration_ms": 61.3872,
+            "end_ms": 61.3872,
+            "start_ms": 0.0
+          }
+        ],
+        "input_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-03.e4u32",
+        "input_sha256": "aa02e2bec8f961db7a7c57eab986a1db34cbb05f925df1e0e33aa2367e505516",
+        "matches_expected_gate_pattern": false,
+        "raw_p50_uncalibrated": 3381.5,
+        "raw_p99_uncalibrated": 6864751.66,
+        "sample_count": 1024,
+        "sample_rate_hz_derived": 6157.635467980295,
+        "sidecar_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-03.e4u32.json",
+        "sidecar_sha256": "6980ea55bfa3f284505b1900b09a34bf2ed2f2d82c64d2a3c0ffdcf70c5148e9",
+        "windows_above_baseline_p99": 63
+      }
+    ],
+    "analysis": "1 ms mean of raw E4 register samples thresholded at the pooled radio-off baseline 99th percentile",
+    "baseline_captures": [
+      {
+        "capture_index": 1,
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "claim_class": "PHYSICAL",
+        "duration_s": 0.15872,
+        "effective_block_ms": 0.9299999999999999,
+        "envelope_block_count": 170,
+        "envelope_block_samples": 6,
+        "envelope_p50_uncalibrated": 2435.0,
+        "high_segments": [],
+        "input_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-01.e4u32",
+        "input_sha256": "8e86e7aded65653c7638346c927042232c1966078e38306fad1b01c4237960da",
+        "matches_expected_gate_pattern": false,
+        "raw_p50_uncalibrated": 2400.0,
+        "raw_p99_uncalibrated": 3178733.5099999704,
+        "sample_count": 1024,
+        "sample_rate_hz_derived": 6451.612903225807,
+        "sidecar_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-01.e4u32.json",
+        "sidecar_sha256": "8f17824ce9f90593a8f1ee1f8a10a22ebc4a70a971320a026131a953db6bf924",
+        "windows_above_baseline_p99": 0
+      },
+      {
+        "capture_index": 2,
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "claim_class": "PHYSICAL",
+        "duration_s": 0.1596416,
+        "effective_block_ms": 0.9354,
+        "envelope_block_count": 170,
+        "envelope_block_samples": 6,
+        "envelope_p50_uncalibrated": 29297.833333333332,
+        "high_segments": [
+          {
+            "duration_ms": 0.9354,
+            "end_ms": 17.7726,
+            "start_ms": 16.8372
+          },
+          {
+            "duration_ms": 1.8708,
+            "end_ms": 40.2222,
+            "start_ms": 38.3514
+          },
+          {
+            "duration_ms": 0.9354,
+            "end_ms": 117.8604,
+            "start_ms": 116.925
+          },
+          {
+            "duration_ms": 1.8708,
+            "end_ms": 139.37460000000002,
+            "start_ms": 137.5038
+          }
+        ],
+        "input_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-02.e4u32",
+        "input_sha256": "b44cf8b944f456ea3542ec5c589945c9054cdcb2dd8f0f67d549b608923243b9",
+        "matches_expected_gate_pattern": false,
+        "raw_p50_uncalibrated": 28767.0,
+        "raw_p99_uncalibrated": 6677482.76,
+        "sample_count": 1024,
+        "sample_rate_hz_derived": 6414.368184733804,
+        "sidecar_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-02.e4u32.json",
+        "sidecar_sha256": "5594b40e712fccf8cb3510fab03a2d8e4da4344cb8c984dfb4c1906826299e75",
+        "windows_above_baseline_p99": 6
+      },
+      {
+        "capture_index": 3,
+        "capture_mode": "physical-rx-finite-iq-estimator",
+        "claim_class": "PHYSICAL",
+        "duration_s": 0.15790079999999998,
+        "effective_block_ms": 0.9251999999999999,
+        "envelope_block_count": 170,
+        "envelope_block_samples": 6,
+        "envelope_p50_uncalibrated": 1752.4166666666665,
+        "high_segments": [],
+        "input_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-03.e4u32",
+        "input_sha256": "6cd12e836217457d1548ec0b2edcf2b138a022528841f3fac5e7325cd3b4c593",
+        "matches_expected_gate_pattern": false,
+        "raw_p50_uncalibrated": 1730.0,
+        "raw_p99_uncalibrated": 83530.46999999935,
+        "sample_count": 1024,
+        "sample_rate_hz_derived": 6485.08430609598,
+        "sidecar_file": "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-03.e4u32.json",
+        "sidecar_sha256": "d726963490656c67d4ff8b2bbcae0fe0804744fa0c40b67c2f4788263709e5de",
+        "windows_above_baseline_p99": 0
+      }
+    ],
+    "baseline_p99_raw_uncalibrated": 5255210.133333332,
+    "block_ms": 1.0,
+    "claim_class": "NATIVE-EXECUTED",
+    "effective_block_ms_range": {
+      "maximum": 0.9797999999999999,
+      "minimum": 0.9251999999999999
+    },
+    "expected_pattern": {
+      "gap_ms": 10.0,
+      "pulse_count": 4,
+      "pulse_ms": 10.0,
+      "tolerance_ms": 2.0
+    },
+    "input_claim_class": "PHYSICAL",
+    "limitations": [
+      "E4 values are raw uncalibrated register readings, not RF power.",
+      "A resolved estimator envelope does not establish physical RF gate timing."
+    ],
+    "result": "INCONCLUSIVE",
+    "sample_rate_hz_derived": {
+      "active": [
+        6123.69871402327,
+        6169.031462060457,
+        6157.635467980295
+      ],
+      "baseline": [
+        6451.612903225807,
+        6414.368184733804,
+        6485.08430609598
+      ],
+      "maximum": 6485.08430609598,
+      "minimum": 6123.69871402327
+    }
+  },
+  "e4_inputs": {
+    "active": [
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-01.e4u32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-02.e4u32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-03.e4u32"
+    ],
+    "baseline": [
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-01.e4u32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-02.e4u32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-03.e4u32"
+    ]
+  },
+  "effective_block_ms_range": {
+    "maximum": 1.0150000000000001,
+    "minimum": 0.9797999999999999
+  },
+  "expected_pattern": {
+    "gap_ms": 10.0,
+    "pulse_count": 4,
+    "pulse_ms": 10.0,
+    "tolerance_ms": 2.0
+  },
+  "experiment": "posthoc-fixed-toneburst-estimator-envelope",
+  "input_claim_class": "PHYSICAL",
+  "inputs": {
+    "active": [
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-01.cf32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-02.cf32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-active-03.cf32"
+    ],
+    "baseline": [
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-01.cf32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-02.cf32",
+      "evidence/physical/tx/rx-plus8-window-k10-board-a-rx0110-board-b-tx0113-20261129T001451Z-baseline-03.cf32"
+    ]
+  },
+  "limits": [
+    "CF32 contains uncalibrated ESP8266 IQ_EST window means, not raw ADC samples.",
+    "Estimator/AGC temporal response has not been characterized independently.",
+    "No RF power, spectrum, or physical gate waveform was measured."
+  ],
+  "mission": "SDR8266-TX-001",
+  "receiver": {
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "device_alias": "Board A",
+    "firmware": "sdr8266-rx-iqest",
+    "version": "0.1.10"
+  },
+  "result": "INCONCLUSIVE",
+  "rf_gate_timing_conclusion": "The estimator envelope does not resolve the requested pulse pattern. This is inconclusive about physical RF gate timing because IQ_EST estimator/AGC response is not independently characterized.",
+  "sample_rate_hz": null,
+  "sample_rate_hz_range": {
+    "maximum": 25940.33722438392,
+    "minimum": 24494.79485609308
+  },
+  "sample_rates_hz": {
+    "active": [
+      24494.79485609308,
+      24676.125848241827,
+      24630.54187192118
+    ],
+    "baseline": [
+      25806.451612903227,
+      25657.472738935216,
+      25940.33722438392
+    ]
+  },
+  "source_descriptions": [
+    "Board B fixed 2412 MHz gated custom toneburst; receiver channel 1, k=10, RX PLL offset 8, TX PLL offset 0; four 10 ms pulses; ASK code 63, APWR input code 32; neither is calibrated power"
+  ],
+  "threshold_dimensionless": 0.028600527196047415,
+  "threshold_multiplier": 3.0
+}

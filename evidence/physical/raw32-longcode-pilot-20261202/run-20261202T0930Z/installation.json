@@ -1,0 +1,22 @@
+{
+  "boards": {},
+  "created_utc": "2026-12-02T09:32:11.365213+00:00",
+  "current_image_readback": null,
+  "flash_attempted_any": false,
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "preregistration_file": "evidence/physical/raw32-longcode-pilot-20261202/run-20261202T0930Z/preregistration.json",
+  "preregistration_sha256": "C84E058FD06B9BA4225E176D770D14DDD424FC8DFAF447B2C699FCE1F1EA3DC3",
+  "receipt_file_path": "C:\\cyd-diviner\\SDR8266\\evidence\\physical\\raw32-longcode-pilot-20261202\\run-20261202T0930Z\\installation.json",
+  "result": "IN-PROGRESS",
+  "schema": "sdr8266-raw32-longcode-pilot-installation/1",
+  "target_flash_attempted": false,
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

@@ -1,0 +1,1977 @@
+{
+  "candidate_window_assessment": {
+    "candidate_rationale": "descriptive capture-median and nested-window envelopes remain separated for all tested sizes; 64 words is compatible with the already smoke-tested BANK32 row width and existing 31x64 compile-only SRAM layout candidate",
+    "candidate_window_size_samples": 64,
+    "descriptive_evidence_by_size": [
+      {
+        "both_control_capture_median_envelopes_disjoint": true,
+        "both_control_nested_window_envelopes_disjoint": true,
+        "positive_block_contrasts_by_control": {
+          "arm-only": 6,
+          "source-off": 6
+        },
+        "window_size_samples": 32
+      },
+      {
+        "both_control_capture_median_envelopes_disjoint": true,
+        "both_control_nested_window_envelopes_disjoint": true,
+        "positive_block_contrasts_by_control": {
+          "arm-only": 6,
+          "source-off": 6
+        },
+        "window_size_samples": 64
+      },
+      {
+        "both_control_capture_median_envelopes_disjoint": true,
+        "both_control_nested_window_envelopes_disjoint": true,
+        "positive_block_contrasts_by_control": {
+          "arm-only": 6,
+          "source-off": 6
+        },
+        "window_size_samples": 128
+      },
+      {
+        "both_control_capture_median_envelopes_disjoint": true,
+        "both_control_nested_window_envelopes_disjoint": true,
+        "positive_block_contrasts_by_control": {
+          "arm-only": 6,
+          "source-off": 6
+        },
+        "window_size_samples": 256
+      }
+    ],
+    "interpretation": "This is a bank-size lead for preregistration, not evidence of physical time resolution or long-code recovery. The next 31-chip experiment still needs its own fixed controls and held-out code-recovery gate."
+  },
+  "captures": [
+    {
+      "block": 1,
+      "condition": "source-off",
+      "full_record_q_from_integrity_reference": 0.007189594253941476,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-01-C-source-off.raw32",
+      "payload_sha256": "AF00B67C9F9097F8E41EC3F0ED4DC501AF441429A6510208EA48B274AC024C50",
+      "receiver_alias": "C",
+      "sequence": 1,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-01-C-source-off.raw32.capture.json",
+      "sidecar_sha256": "A649E311794C0C431D2D312827A3D1D0F23A6B1CE0236CA06FA21A7435DF2FEE"
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "full_record_q_from_integrity_reference": 0.6141563992863823,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-02-C-bounded-active.raw32",
+      "payload_sha256": "B57DF45E264CF1330DAE7FDCD0E170AAC4782E3DC19CB6EECB4DD94C26A533FC",
+      "receiver_alias": "C",
+      "sequence": 2,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-02-C-bounded-active.raw32.capture.json",
+      "sidecar_sha256": "E38BDF426B36B31FC6A3C346D301CE7E26C6B4AF67646A930E56CF6CD54B8CBB"
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "full_record_q_from_integrity_reference": 0.006587981073305427,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-03-C-arm-only.raw32",
+      "payload_sha256": "B5D52392E9EF83DDAE318B99524FF47087C2DD0A476D0DFF6D446FE6DF311CC4",
+      "receiver_alias": "C",
+      "sequence": 3,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-03-C-arm-only.raw32.capture.json",
+      "sidecar_sha256": "7693CDF61ED5D5F685EE6313ABED39752307D8AD977E53C671FE73A73FA88FE3"
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "full_record_q_from_integrity_reference": 0.6690325116314865,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-04-C-bounded-active.raw32",
+      "payload_sha256": "E42FB677301F473B0DFDE1DDC1F99267A7CDFBD2352B55D666B2EB09CB68D9F1",
+      "receiver_alias": "C",
+      "sequence": 4,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-04-C-bounded-active.raw32.capture.json",
+      "sidecar_sha256": "7C2ACD7BB9E669A012E27F40A7CCF82C2B66B816CF057AF48ECDF97529A1E093"
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "full_record_q_from_integrity_reference": 0.008635018701129977,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-05-C-source-off.raw32",
+      "payload_sha256": "8805219A515A562D24C9F19A8549A5B953D91E98AFCC39FDD61A98550FC6391D",
+      "receiver_alias": "C",
+      "sequence": 5,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-05-C-source-off.raw32.capture.json",
+      "sidecar_sha256": "881F3A8696D73D216BE8C0306E37D0040E0900E87686C0DC1839CDC5DCD91043"
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "full_record_q_from_integrity_reference": 0.007307032448450286,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-06-C-arm-only.raw32",
+      "payload_sha256": "FE7874EF507DE2CB3080C811B639EA9C59082BFBE570EA6121E714797E2F53EC",
+      "receiver_alias": "C",
+      "sequence": 6,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-06-C-arm-only.raw32.capture.json",
+      "sidecar_sha256": "6843C887F6C00DC003831EC6327F313C76F874ADD0722A900FC85532430FBD40"
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "full_record_q_from_integrity_reference": 0.006461372019537543,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-07-C-arm-only.raw32",
+      "payload_sha256": "EA1BF132F28F9FE27D5E2EC4D4EE065B30A19317A979DF32A13D4D9D927B0E87",
+      "receiver_alias": "C",
+      "sequence": 7,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-07-C-arm-only.raw32.capture.json",
+      "sidecar_sha256": "8ECC22E8AB72BD1DFE278684B1757B4EB79108A269A894B6F9734A785A2C7776"
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "full_record_q_from_integrity_reference": 0.007564420598061361,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-08-C-source-off.raw32",
+      "payload_sha256": "7357BF26E93C01EB21A14646CD87C02F2DC3E8D9A698A8A1363E5A3228E94257",
+      "receiver_alias": "C",
+      "sequence": 8,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-08-C-source-off.raw32.capture.json",
+      "sidecar_sha256": "C381D6D81AD0013D35FD4334661A1CAF83884A0683D1505BF56AA98A75E44C34"
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "full_record_q_from_integrity_reference": 0.5670971750554423,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-09-C-bounded-active.raw32",
+      "payload_sha256": "6DD4F186030B72855E24FBAB67A1ADD67659B9A2C5242893D9F359312E4DF867",
+      "receiver_alias": "C",
+      "sequence": 9,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-09-C-bounded-active.raw32.capture.json",
+      "sidecar_sha256": "174CFB52FD697A16DB85AF2C1BD10F5DD4FA2EA8CEE209B3C81A4DE54C06DE65"
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "full_record_q_from_integrity_reference": 0.6552770190986729,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-10-C-bounded-active.raw32",
+      "payload_sha256": "9BA76E2A2A1F96239BCDCCA88CFF84D2B62F44F7BC5E8A7DDFA54AB8DAD89516",
+      "receiver_alias": "C",
+      "sequence": 10,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-10-C-bounded-active.raw32.capture.json",
+      "sidecar_sha256": "A4E5F475A53891D2AC61FFB7FC84A9261E141F8B4F3350E35FC818E42D6C6D2B"
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "full_record_q_from_integrity_reference": 0.00663236216172174,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-11-C-arm-only.raw32",
+      "payload_sha256": "177928D273D532AB2BAD9F1A377B190C12027B28D1F198075216AAD8092BE2F1",
+      "receiver_alias": "C",
+      "sequence": 11,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-11-C-arm-only.raw32.capture.json",
+      "sidecar_sha256": "6B200F21E245DA7EF13CB8557AB6B47448D8BE9950A38EA6EAB3099A7D194050"
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "full_record_q_from_integrity_reference": 0.006901697211648977,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-12-C-source-off.raw32",
+      "payload_sha256": "975D2033FADD9A8F9551B4DDA517105FDFC6D32539A7D5AA10BC8C77DFB09440",
+      "receiver_alias": "C",
+      "sequence": 12,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-12-C-source-off.raw32.capture.json",
+      "sidecar_sha256": "A1EEA282410038DA52182FE38BCEF31585EDDD218BB24949F949A7D58ED1764F"
+    },
+    {
+      "block": 5,
+      "condition": "source-off",
+      "full_record_q_from_integrity_reference": 0.008082262392642895,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-13-C-source-off.raw32",
+      "payload_sha256": "458F0669E30719DB27CC1634E705D248D5C44E2EADB3F406A1E4E3AD01490A01",
+      "receiver_alias": "C",
+      "sequence": 13,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-13-C-source-off.raw32.capture.json",
+      "sidecar_sha256": "7F97F305ED7219A936C44B7E442D004106FF7911EC1D36AAC032C9A6E4048F3F"
+    },
+    {
+      "block": 5,
+      "condition": "arm-only",
+      "full_record_q_from_integrity_reference": 0.008592744248231478,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-14-C-arm-only.raw32",
+      "payload_sha256": "26205E841996570738B86224A1A1B44E4498FAF1471D48C6577CAD3D4F6D37E0",
+      "receiver_alias": "C",
+      "sequence": 14,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-14-C-arm-only.raw32.capture.json",
+      "sidecar_sha256": "9BDFF182DA2906236BF9589AF47BB9C08D397425786CEA6D695A4ACFB582480B"
+    },
+    {
+      "block": 5,
+      "condition": "bounded-active",
+      "full_record_q_from_integrity_reference": 0.5532945853842529,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-15-C-bounded-active.raw32",
+      "payload_sha256": "C273E8D6E2ADE43795A5EECFDB777E7185CF05EEE09FB0AC3FF7416D598BDA96",
+      "receiver_alias": "C",
+      "sequence": 15,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-15-C-bounded-active.raw32.capture.json",
+      "sidecar_sha256": "5A41F095A38B55C2896668E5D3E5E96E020D2AD6BA029F3B39FDB3CD8B2E3C3A"
+    },
+    {
+      "block": 6,
+      "condition": "arm-only",
+      "full_record_q_from_integrity_reference": 0.008167429872940953,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-16-C-arm-only.raw32",
+      "payload_sha256": "70BE29C4F48F2E6E023163EE8D4806B0BF77B9DECAF95253DE81CB740672B0B0",
+      "receiver_alias": "C",
+      "sequence": 16,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-16-C-arm-only.raw32.capture.json",
+      "sidecar_sha256": "67760677F27A913F7FC2273C0A578D6312C1512A68D67BDA4C92FCB60B19C3DF"
+    },
+    {
+      "block": 6,
+      "condition": "bounded-active",
+      "full_record_q_from_integrity_reference": 0.6359125618063448,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-17-C-bounded-active.raw32",
+      "payload_sha256": "ED171F86F9D386C4508D70014F0045A5E55FDE99CE02EFCBA2343435E56CF21D",
+      "receiver_alias": "C",
+      "sequence": 17,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-17-C-bounded-active.raw32.capture.json",
+      "sidecar_sha256": "198FB45E0EA3E45B210831ACCD0CF4950EC9AAF63C9EE9C0A90C92E3054FA3E3"
+    },
+    {
+      "block": 6,
+      "condition": "source-off",
+      "full_record_q_from_integrity_reference": 0.008053750184334602,
+      "independent_window_q_max_abs_difference_from_reference": 0.0,
+      "payload_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-18-C-source-off.raw32",
+      "payload_sha256": "8FBED5E08AC6F5D8E5BE71670A11CE1FF7BE0BEF728B28CF4986D73591100E11",
+      "receiver_alias": "C",
+      "sequence": 18,
+      "sidecar_path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-18-C-source-off.raw32.capture.json",
+      "sidecar_sha256": "EDED6F4214787FD03D20FEA4E4F405A3470A5B479B00233E176A6199DF657CAE"
+    }
+  ],
+  "claim_class": "OFFLINE-DERIVED",
+  "condition_summaries": [
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 1,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.0096304115836504,
+          "window_q_median": 0.0071969443251449095,
+          "window_q_minimum": 0.004858337095247168,
+          "window_q_population_standard_deviation": 0.0008898956086418969
+        },
+        {
+          "block": 2,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 5,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.012863222531562003,
+          "window_q_median": 0.008082408740624993,
+          "window_q_minimum": 0.005869538711021146,
+          "window_q_population_standard_deviation": 0.0016471918505098495
+        },
+        {
+          "block": 3,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 8,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.009790008620978233,
+          "window_q_median": 0.007401116308864876,
+          "window_q_minimum": 0.00537109375,
+          "window_q_population_standard_deviation": 0.000832383164947185
+        },
+        {
+          "block": 4,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 12,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.008199636535032551,
+          "window_q_median": 0.0068315416329588746,
+          "window_q_minimum": 0.00509780591255398,
+          "window_q_population_standard_deviation": 0.000689074335907793
+        },
+        {
+          "block": 5,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 13,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.009850703614175789,
+          "window_q_median": 0.007989778510141852,
+          "window_q_minimum": 0.006431611265781002,
+          "window_q_population_standard_deviation": 0.0007814306246702361
+        },
+        {
+          "block": 6,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 18,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.009941051304444498,
+          "window_q_median": 0.008052886250586384,
+          "window_q_minimum": 0.006686066375795485,
+          "window_q_population_standard_deviation": 0.000652228879697409
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008082408740624993,
+        "median": 0.007695447409503364,
+        "minimum": 0.0068315416329588746
+      },
+      "condition": "source-off",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 384,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.012863222531562003,
+        "minimum": 0.004858337095247168
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 32
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 3,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.008597078545731938,
+          "window_q_median": 0.006555400427302889,
+          "window_q_minimum": 0.004967526843109327,
+          "window_q_population_standard_deviation": 0.0007838616892436849
+        },
+        {
+          "block": 2,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 6,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.008957000160080147,
+          "window_q_median": 0.007229968249773225,
+          "window_q_minimum": 0.00540428311063932,
+          "window_q_population_standard_deviation": 0.0007575083866756184
+        },
+        {
+          "block": 3,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 7,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.008768693845736314,
+          "window_q_median": 0.006371086344630345,
+          "window_q_minimum": 0.004746636253716695,
+          "window_q_population_standard_deviation": 0.0007568702785904212
+        },
+        {
+          "block": 4,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 11,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.008257585217425666,
+          "window_q_median": 0.006591795324545492,
+          "window_q_minimum": 0.00500339392869121,
+          "window_q_population_standard_deviation": 0.0006188787210802544
+        },
+        {
+          "block": 5,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 14,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.009935053686218654,
+          "window_q_median": 0.008621293017495172,
+          "window_q_minimum": 0.007025143832977617,
+          "window_q_population_standard_deviation": 0.0006859914846452391
+        },
+        {
+          "block": 6,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 16,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.009373219638892805,
+          "window_q_median": 0.008152111400499144,
+          "window_q_minimum": 0.006800970838468808,
+          "window_q_population_standard_deviation": 0.0005752827991947629
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008621293017495172,
+        "median": 0.006910881787159359,
+        "minimum": 0.006371086344630345
+      },
+      "condition": "arm-only",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 384,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.009935053686218654,
+        "minimum": 0.004746636253716695
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 32
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 2,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.7071067811865476,
+          "window_q_median": 0.6045819844542981,
+          "window_q_minimum": 0.5000965502025945,
+          "window_q_population_standard_deviation": 0.08401127320655001
+        },
+        {
+          "block": 2,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 4,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.7071067811865476,
+          "window_q_median": 0.7071067811865476,
+          "window_q_minimum": 0.5147630828039698,
+          "window_q_population_standard_deviation": 0.06193171510865057
+        },
+        {
+          "block": 3,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 9,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.7043446453225376,
+          "window_q_median": 0.5641007967590486,
+          "window_q_minimum": 0.49818807358158984,
+          "window_q_population_standard_deviation": 0.05222701547323012
+        },
+        {
+          "block": 4,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 10,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.7057270645917341,
+          "window_q_median": 0.7057270645917341,
+          "window_q_minimum": 0.5018762908196862,
+          "window_q_population_standard_deviation": 0.07339920072256721
+        },
+        {
+          "block": 5,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 15,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.7015825944159494,
+          "window_q_median": 0.5279769802025809,
+          "window_q_minimum": 0.4987161365763011,
+          "window_q_population_standard_deviation": 0.0551592843733622
+        },
+        {
+          "block": 6,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 17,
+          "window_count_nested": 64,
+          "window_q_maximum": 0.7043446453225376,
+          "window_q_median": 0.6397707453279766,
+          "window_q_minimum": 0.4982462166175045,
+          "window_q_population_standard_deviation": 0.07034690301538958
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.7071067811865476,
+        "median": 0.6221763648911374,
+        "minimum": 0.5279769802025809
+      },
+      "condition": "bounded-active",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 384,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.7071067811865476,
+        "minimum": 0.49818807358158984
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 32
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 1,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.009177219789654542,
+          "window_q_median": 0.007031503989203101,
+          "window_q_minimum": 0.005270271763897193,
+          "window_q_population_standard_deviation": 0.0008124039436679572
+        },
+        {
+          "block": 2,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 5,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.01099446313398213,
+          "window_q_median": 0.008316781230685525,
+          "window_q_minimum": 0.006463965964293812,
+          "window_q_population_standard_deviation": 0.001162106360039096
+        },
+        {
+          "block": 3,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 8,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.009105496190904061,
+          "window_q_median": 0.007469180541156672,
+          "window_q_minimum": 0.005828777532379552,
+          "window_q_population_standard_deviation": 0.0006824965869084509
+        },
+        {
+          "block": 4,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 12,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.008023279650954581,
+          "window_q_median": 0.006866374914849505,
+          "window_q_minimum": 0.005803156408205426,
+          "window_q_population_standard_deviation": 0.0005421648466102657
+        },
+        {
+          "block": 5,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 13,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.00909567187997908,
+          "window_q_median": 0.00818132662119677,
+          "window_q_minimum": 0.00663236216172174,
+          "window_q_population_standard_deviation": 0.0005974272430178545
+        },
+        {
+          "block": 6,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 18,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.00908911643993471,
+          "window_q_median": 0.008082471823230176,
+          "window_q_minimum": 0.007188687433757547,
+          "window_q_population_standard_deviation": 0.0005151412631739563
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008316781230685525,
+        "median": 0.007775826182193424,
+        "minimum": 0.006866374914849505
+      },
+      "condition": "source-off",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 192,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.01099446313398213,
+        "minimum": 0.005270271763897193
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 64
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 3,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.007774259437544267,
+          "window_q_median": 0.006488044776596545,
+          "window_q_minimum": 0.00540428311063932,
+          "window_q_population_standard_deviation": 0.0006208345822101638
+        },
+        {
+          "block": 2,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 6,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.008492444888147503,
+          "window_q_median": 0.0072628981602460025,
+          "window_q_minimum": 0.005930155176509335,
+          "window_q_population_standard_deviation": 0.0005952996872990039
+        },
+        {
+          "block": 3,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 7,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.007869512432268652,
+          "window_q_median": 0.006312345004808996,
+          "window_q_minimum": 0.005348853100636388,
+          "window_q_population_standard_deviation": 0.0006008583342011346
+        },
+        {
+          "block": 4,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 11,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.007877082912549647,
+          "window_q_median": 0.006566873820167244,
+          "window_q_minimum": 0.005813418408100907,
+          "window_q_population_standard_deviation": 0.0004921051961952565
+        },
+        {
+          "block": 5,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 14,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.009527742334515555,
+          "window_q_median": 0.008520240211654229,
+          "window_q_minimum": 0.007360748745938152,
+          "window_q_population_standard_deviation": 0.0004951016334313258
+        },
+        {
+          "block": 6,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 16,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.008940348351367458,
+          "window_q_median": 0.00816502981720539,
+          "window_q_minimum": 0.00741721559129068,
+          "window_q_population_standard_deviation": 0.0003689985872702195
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008520240211654229,
+        "median": 0.006914885990206623,
+        "minimum": 0.006312345004808996
+      },
+      "condition": "arm-only",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 192,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.009527742334515555,
+        "minimum": 0.005348853100636388
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 64
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 2,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.7071067811865476,
+          "window_q_median": 0.6065208335549983,
+          "window_q_minimum": 0.5003314707660168,
+          "window_q_population_standard_deviation": 0.08385248820801627
+        },
+        {
+          "block": 2,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 4,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.7071067811865476,
+          "window_q_median": 0.7071067811865476,
+          "window_q_minimum": 0.5163831050608858,
+          "window_q_population_standard_deviation": 0.061733719423661716
+        },
+        {
+          "block": 3,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 9,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.7018024722337595,
+          "window_q_median": 0.5665398836149208,
+          "window_q_minimum": 0.4984148648183798,
+          "window_q_population_standard_deviation": 0.051862134681799045
+        },
+        {
+          "block": 4,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 10,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.7057270645917341,
+          "window_q_median": 0.705662997008123,
+          "window_q_minimum": 0.5021228429146383,
+          "window_q_population_standard_deviation": 0.07330362484439626
+        },
+        {
+          "block": 5,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 15,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.6961917247388895,
+          "window_q_median": 0.5275129887674248,
+          "window_q_minimum": 0.4987760105855701,
+          "window_q_population_standard_deviation": 0.05494368806644469
+        },
+        {
+          "block": 6,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 17,
+          "window_count_nested": 32,
+          "window_q_maximum": 0.7043446453225376,
+          "window_q_median": 0.6393296109130217,
+          "window_q_minimum": 0.5000505421842572,
+          "window_q_population_standard_deviation": 0.07005063797442077
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.7071067811865476,
+        "median": 0.62292522223401,
+        "minimum": 0.5275129887674248
+      },
+      "condition": "bounded-active",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 192,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.7071067811865476,
+        "minimum": 0.4984148648183798
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 64
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 1,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.008393610076987834,
+          "window_q_median": 0.00704737395952007,
+          "window_q_minimum": 0.005907496890899835,
+          "window_q_population_standard_deviation": 0.0006610800218499295
+        },
+        {
+          "block": 2,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 5,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.010696313180080429,
+          "window_q_median": 0.008340712316976834,
+          "window_q_minimum": 0.007368841930071568,
+          "window_q_population_standard_deviation": 0.0009799027204712562
+        },
+        {
+          "block": 3,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 8,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.008729521083389221,
+          "window_q_median": 0.007448101251610883,
+          "window_q_minimum": 0.0060643273185421,
+          "window_q_population_standard_deviation": 0.0006380698214031672
+        },
+        {
+          "block": 4,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 12,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.007778091954137691,
+          "window_q_median": 0.006772414626365826,
+          "window_q_minimum": 0.006195594502172617,
+          "window_q_population_standard_deviation": 0.00046763917294187973
+        },
+        {
+          "block": 5,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 13,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.008873428635442503,
+          "window_q_median": 0.00804551840292083,
+          "window_q_minimum": 0.007122046946198644,
+          "window_q_population_standard_deviation": 0.0005189707408284969
+        },
+        {
+          "block": 6,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 18,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.008732934385996056,
+          "window_q_median": 0.008024169054502053,
+          "window_q_minimum": 0.0074131965091254765,
+          "window_q_population_standard_deviation": 0.00037481972900024307
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008340712316976834,
+        "median": 0.007736135153056468,
+        "minimum": 0.006772414626365826
+      },
+      "condition": "source-off",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 96,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.010696313180080429,
+        "minimum": 0.005907496890899835
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 128
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 3,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.007459285213599702,
+          "window_q_median": 0.006446635776412485,
+          "window_q_minimum": 0.0056785660886782266,
+          "window_q_population_standard_deviation": 0.0005522289830637181
+        },
+        {
+          "block": 2,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 6,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.008030705177440686,
+          "window_q_median": 0.007343761552315283,
+          "window_q_minimum": 0.006229175206139196,
+          "window_q_population_standard_deviation": 0.0005349758682865728
+        },
+        {
+          "block": 3,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 7,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.007374905989742781,
+          "window_q_median": 0.006237417579826305,
+          "window_q_minimum": 0.005683811878331453,
+          "window_q_population_standard_deviation": 0.0005482006491171962
+        },
+        {
+          "block": 4,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 11,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.007720404443770457,
+          "window_q_median": 0.006545283299907648,
+          "window_q_minimum": 0.0061010737302733395,
+          "window_q_population_standard_deviation": 0.0004112355759153937
+        },
+        {
+          "block": 5,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 14,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.00941129651728339,
+          "window_q_median": 0.008628129779153953,
+          "window_q_minimum": 0.007895977357810658,
+          "window_q_population_standard_deviation": 0.00037375926946609054
+        },
+        {
+          "block": 6,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 16,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.0087873669154371,
+          "window_q_median": 0.008142158363404916,
+          "window_q_minimum": 0.007635007700738227,
+          "window_q_population_standard_deviation": 0.00029967146517111424
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008628129779153953,
+        "median": 0.006944522426111465,
+        "minimum": 0.006237417579826305
+      },
+      "condition": "arm-only",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 96,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.00941129651728339,
+        "minimum": 0.0056785660886782266
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 128
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 2,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.7069995936267122,
+          "window_q_median": 0.6128348587497859,
+          "window_q_minimum": 0.5004681839047987,
+          "window_q_population_standard_deviation": 0.08358637142454406
+        },
+        {
+          "block": 2,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 4,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.7071067811865476,
+          "window_q_median": 0.7063404796722177,
+          "window_q_minimum": 0.5248048771700642,
+          "window_q_population_standard_deviation": 0.06083838951768871
+        },
+        {
+          "block": 3,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 9,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.6723782185188303,
+          "window_q_median": 0.5685990997100707,
+          "window_q_minimum": 0.4985713515933536,
+          "window_q_population_standard_deviation": 0.050559033237993184
+        },
+        {
+          "block": 4,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 10,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.7057270645917341,
+          "window_q_median": 0.7050383793564805,
+          "window_q_minimum": 0.5046285730688536,
+          "window_q_population_standard_deviation": 0.07308422866666028
+        },
+        {
+          "block": 5,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 15,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.6866691510686405,
+          "window_q_median": 0.5272861740500046,
+          "window_q_minimum": 0.500427986793049,
+          "window_q_population_standard_deviation": 0.054210866417866675
+        },
+        {
+          "block": 6,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 17,
+          "window_count_nested": 16,
+          "window_q_maximum": 0.7043446453225376,
+          "window_q_median": 0.64257825553222,
+          "window_q_minimum": 0.5174528726136605,
+          "window_q_population_standard_deviation": 0.06914497775624479
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.7063404796722177,
+        "median": 0.627706557141003,
+        "minimum": 0.5272861740500046
+      },
+      "condition": "bounded-active",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 96,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.7071067811865476,
+        "minimum": 0.4985713515933536
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 128
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 1,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.008119281810701118,
+          "window_q_median": 0.00707995299101914,
+          "window_q_minimum": 0.006118146526436361,
+          "window_q_population_standard_deviation": 0.0006307922818980622
+        },
+        {
+          "block": 2,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 5,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.009245970028564013,
+          "window_q_median": 0.008742286015020723,
+          "window_q_minimum": 0.007784794318116467,
+          "window_q_population_standard_deviation": 0.000474454143043979
+        },
+        {
+          "block": 3,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 8,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.008425504847039744,
+          "window_q_median": 0.007414675306091033,
+          "window_q_minimum": 0.006566883621246467,
+          "window_q_population_standard_deviation": 0.0005767318176181911
+        },
+        {
+          "block": 4,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 12,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.007558508584185899,
+          "window_q_median": 0.006776275777265384,
+          "window_q_minimum": 0.006426975869671964,
+          "window_q_population_standard_deviation": 0.00040340133765661996
+        },
+        {
+          "block": 5,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 13,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.008783974764407237,
+          "window_q_median": 0.008034177374477227,
+          "window_q_minimum": 0.007448289946336328,
+          "window_q_population_standard_deviation": 0.0004553809114996914
+        },
+        {
+          "block": 6,
+          "condition": "source-off",
+          "receiver_alias": "C",
+          "sequence": 18,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.008671289372645528,
+          "window_q_median": 0.007971870120325533,
+          "window_q_minimum": 0.0076476831580454515,
+          "window_q_population_standard_deviation": 0.00029745632083006453
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008742286015020723,
+        "median": 0.007693272713208283,
+        "minimum": 0.006776275777265384
+      },
+      "condition": "source-off",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 48,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.009245970028564013,
+        "minimum": 0.006118146526436361
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 256
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 3,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.0073637847323514026,
+          "window_q_median": 0.006518405483848359,
+          "window_q_minimum": 0.0057825777745737356,
+          "window_q_population_standard_deviation": 0.000523557402779305
+        },
+        {
+          "block": 2,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 6,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.007902579741034919,
+          "window_q_median": 0.007420158906487111,
+          "window_q_minimum": 0.006383938898922306,
+          "window_q_population_standard_deviation": 0.00047511932150301917
+        },
+        {
+          "block": 3,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 7,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.007313020410522539,
+          "window_q_median": 0.006173797109561854,
+          "window_q_minimum": 0.005907496890899835,
+          "window_q_population_standard_deviation": 0.0005219035661998462
+        },
+        {
+          "block": 4,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 11,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.007171046456408455,
+          "window_q_median": 0.006456468858205385,
+          "window_q_minimum": 0.0061811469244004704,
+          "window_q_population_standard_deviation": 0.0003467050953421572
+        },
+        {
+          "block": 5,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 14,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.009114492506755419,
+          "window_q_median": 0.008581018750441087,
+          "window_q_minimum": 0.008290902037005337,
+          "window_q_population_standard_deviation": 0.00023698441397440072
+        },
+        {
+          "block": 6,
+          "condition": "arm-only",
+          "receiver_alias": "C",
+          "sequence": 16,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.00850647040536345,
+          "window_q_median": 0.008199077948813792,
+          "window_q_minimum": 0.007787664994012003,
+          "window_q_population_standard_deviation": 0.0002081517280944035
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.008581018750441087,
+        "median": 0.006969282195167735,
+        "minimum": 0.006173797109561854
+      },
+      "condition": "arm-only",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 48,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.009114492506755419,
+        "minimum": 0.0057825777745737356
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 256
+    },
+    {
+      "capture_count_independent": 6,
+      "capture_level_rows": [
+        {
+          "block": 1,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 2,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.705061967828396,
+          "window_q_median": 0.6126335756273882,
+          "window_q_minimum": 0.5011422401996646,
+          "window_q_population_standard_deviation": 0.08299411023413336
+        },
+        {
+          "block": 2,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 4,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.7071067811865476,
+          "window_q_median": 0.6960517393675258,
+          "window_q_minimum": 0.5376572051922518,
+          "window_q_population_standard_deviation": 0.059476185914645915
+        },
+        {
+          "block": 3,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 9,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.6482367492061482,
+          "window_q_median": 0.5686875119812915,
+          "window_q_minimum": 0.49984892410505194,
+          "window_q_population_standard_deviation": 0.04794849088764428
+        },
+        {
+          "block": 4,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 10,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.7057270645917341,
+          "window_q_median": 0.6987055492263539,
+          "window_q_minimum": 0.5163904057783083,
+          "window_q_population_standard_deviation": 0.07229695388034711
+        },
+        {
+          "block": 5,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 15,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.6672106674067113,
+          "window_q_median": 0.5279999795917841,
+          "window_q_minimum": 0.5044682495959738,
+          "window_q_population_standard_deviation": 0.052520213073862544
+        },
+        {
+          "block": 6,
+          "condition": "bounded-active",
+          "receiver_alias": "C",
+          "sequence": 17,
+          "window_count_nested": 8,
+          "window_q_maximum": 0.7043446453225376,
+          "window_q_median": 0.6440778636832001,
+          "window_q_minimum": 0.5383420774199466,
+          "window_q_population_standard_deviation": 0.06767065429121288
+        }
+      ],
+      "capture_level_window_median_q": {
+        "count": 6,
+        "maximum": 0.6987055492263539,
+        "median": 0.6283557196552941,
+        "minimum": 0.5279999795917841
+      },
+      "condition": "bounded-active",
+      "interpretation": "capture is the independent unit; nested windows are descriptive",
+      "nested_window_count_descriptive": 48,
+      "nested_window_q_envelope": {
+        "independence_claim": false,
+        "maximum": 0.7071067811865476,
+        "minimum": 0.49984892410505194
+      },
+      "receiver_alias": "C",
+      "window_size_samples": 256
+    }
+  ],
+  "disposition": "DESCRIPTIVE_ONLY",
+  "git_context": {
+    "head": "eacf37deb37153ac0745b9acfb0071d47f049210",
+    "working_tree_dirty": true
+  },
+  "independence": {
+    "condition_pooling": "none",
+    "independent_unit": "one complete scheduled capture",
+    "nested_observations": "window q values are nested within each capture",
+    "receiver_pooling": "none",
+    "window_independence_claim": false
+  },
+  "input_validation": {
+    "capture_count": 18,
+    "capture_counts_by_condition": {
+      "arm-only": 6,
+      "bounded-active": 6,
+      "source-off": 6
+    },
+    "existing_integrity_report": {
+      "path": "evidence/derived/raw32-microblocks-tx021-20261201.json",
+      "role": "independent cross-check for the new direct window replay",
+      "sha256": "EBD9A5455F1FCE9B1332A32E629DEBB2DD65F67D545F558D08855395CA19C1E4"
+    },
+    "independent_window_replay": "standard-library struct.iter_unpack('<I'), explicit signed-10 extraction, math.fsum",
+    "input_hashes": [
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json",
+        "role": "frozen_preregistration",
+        "sha256": "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/run-order.json",
+        "role": "completed_run_order",
+        "sha256": "4FB29BD023ACFB36E5851479C8B625C3763F676CBBBBF74CEB257788F9FED165"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json",
+        "role": "original_TX021_analysis",
+        "sha256": "9DC910CF23EB03B3A12C2F38BCC468A510E97C1FC956DC156D3973746163914E"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-01-C-source-off.raw32",
+        "role": "raw32_payload",
+        "sha256": "AF00B67C9F9097F8E41EC3F0ED4DC501AF441429A6510208EA48B274AC024C50"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-01-C-source-off.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "A649E311794C0C431D2D312827A3D1D0F23A6B1CE0236CA06FA21A7435DF2FEE"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-02-C-bounded-active.raw32",
+        "role": "raw32_payload",
+        "sha256": "B57DF45E264CF1330DAE7FDCD0E170AAC4782E3DC19CB6EECB4DD94C26A533FC"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-02-C-bounded-active.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "E38BDF426B36B31FC6A3C346D301CE7E26C6B4AF67646A930E56CF6CD54B8CBB"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-03-C-arm-only.raw32",
+        "role": "raw32_payload",
+        "sha256": "B5D52392E9EF83DDAE318B99524FF47087C2DD0A476D0DFF6D446FE6DF311CC4"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-03-C-arm-only.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "7693CDF61ED5D5F685EE6313ABED39752307D8AD977E53C671FE73A73FA88FE3"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-04-C-bounded-active.raw32",
+        "role": "raw32_payload",
+        "sha256": "E42FB677301F473B0DFDE1DDC1F99267A7CDFBD2352B55D666B2EB09CB68D9F1"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-04-C-bounded-active.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "7C2ACD7BB9E669A012E27F40A7CCF82C2B66B816CF057AF48ECDF97529A1E093"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-05-C-source-off.raw32",
+        "role": "raw32_payload",
+        "sha256": "8805219A515A562D24C9F19A8549A5B953D91E98AFCC39FDD61A98550FC6391D"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-05-C-source-off.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "881F3A8696D73D216BE8C0306E37D0040E0900E87686C0DC1839CDC5DCD91043"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-06-C-arm-only.raw32",
+        "role": "raw32_payload",
+        "sha256": "FE7874EF507DE2CB3080C811B639EA9C59082BFBE570EA6121E714797E2F53EC"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-06-C-arm-only.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "6843C887F6C00DC003831EC6327F313C76F874ADD0722A900FC85532430FBD40"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-07-C-arm-only.raw32",
+        "role": "raw32_payload",
+        "sha256": "EA1BF132F28F9FE27D5E2EC4D4EE065B30A19317A979DF32A13D4D9D927B0E87"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-07-C-arm-only.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "8ECC22E8AB72BD1DFE278684B1757B4EB79108A269A894B6F9734A785A2C7776"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-08-C-source-off.raw32",
+        "role": "raw32_payload",
+        "sha256": "7357BF26E93C01EB21A14646CD87C02F2DC3E8D9A698A8A1363E5A3228E94257"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-08-C-source-off.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "C381D6D81AD0013D35FD4334661A1CAF83884A0683D1505BF56AA98A75E44C34"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-09-C-bounded-active.raw32",
+        "role": "raw32_payload",
+        "sha256": "6DD4F186030B72855E24FBAB67A1ADD67659B9A2C5242893D9F359312E4DF867"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-09-C-bounded-active.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "174CFB52FD697A16DB85AF2C1BD10F5DD4FA2EA8CEE209B3C81A4DE54C06DE65"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-10-C-bounded-active.raw32",
+        "role": "raw32_payload",
+        "sha256": "9BA76E2A2A1F96239BCDCCA88CFF84D2B62F44F7BC5E8A7DDFA54AB8DAD89516"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-10-C-bounded-active.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "A4E5F475A53891D2AC61FFB7FC84A9261E141F8B4F3350E35FC818E42D6C6D2B"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-11-C-arm-only.raw32",
+        "role": "raw32_payload",
+        "sha256": "177928D273D532AB2BAD9F1A377B190C12027B28D1F198075216AAD8092BE2F1"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-11-C-arm-only.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "6B200F21E245DA7EF13CB8557AB6B47448D8BE9950A38EA6EAB3099A7D194050"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-12-C-source-off.raw32",
+        "role": "raw32_payload",
+        "sha256": "975D2033FADD9A8F9551B4DDA517105FDFC6D32539A7D5AA10BC8C77DFB09440"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-12-C-source-off.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "A1EEA282410038DA52182FE38BCEF31585EDDD218BB24949F949A7D58ED1764F"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-13-C-source-off.raw32",
+        "role": "raw32_payload",
+        "sha256": "458F0669E30719DB27CC1634E705D248D5C44E2EADB3F406A1E4E3AD01490A01"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-13-C-source-off.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "7F97F305ED7219A936C44B7E442D004106FF7911EC1D36AAC032C9A6E4048F3F"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-14-C-arm-only.raw32",
+        "role": "raw32_payload",
+        "sha256": "26205E841996570738B86224A1A1B44E4498FAF1471D48C6577CAD3D4F6D37E0"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-14-C-arm-only.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "9BDFF182DA2906236BF9589AF47BB9C08D397425786CEA6D695A4ACFB582480B"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-15-C-bounded-active.raw32",
+        "role": "raw32_payload",
+        "sha256": "C273E8D6E2ADE43795A5EECFDB777E7185CF05EEE09FB0AC3FF7416D598BDA96"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-15-C-bounded-active.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "5A41F095A38B55C2896668E5D3E5E96E020D2AD6BA029F3B39FDB3CD8B2E3C3A"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-16-C-arm-only.raw32",
+        "role": "raw32_payload",
+        "sha256": "70BE29C4F48F2E6E023163EE8D4806B0BF77B9DECAF95253DE81CB740672B0B0"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-16-C-arm-only.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "67760677F27A913F7FC2273C0A578D6312C1512A68D67BDA4C92FCB60B19C3DF"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-17-C-bounded-active.raw32",
+        "role": "raw32_payload",
+        "sha256": "ED171F86F9D386C4508D70014F0045A5E55FDE99CE02EFCBA2343435E56CF21D"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-17-C-bounded-active.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "198FB45E0EA3E45B210831ACCD0CF4950EC9AAF63C9EE9C0A90C92E3054FA3E3"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-18-C-source-off.raw32",
+        "role": "raw32_payload",
+        "sha256": "8FBED5E08AC6F5D8E5BE71670A11CE1FF7BE0BEF728B28CF4986D73591100E11"
+      },
+      {
+        "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/captures/capture-18-C-source-off.raw32.capture.json",
+        "role": "capture_sidecar",
+        "sha256": "EDED6F4214787FD03D20FEA4E4F405A3470A5B479B00233E176A6199DF657CAE"
+      }
+    ],
+    "method": "existing TX021 microblock validator checks frozen schedule, run-order, payload and sidecar hashes/CRC, firmware profile, source-state receipts, acquisition integrity and restoration",
+    "receiver_aliases": [
+      "C"
+    ],
+    "result": "PASS",
+    "source_hashes": [
+      {
+        "path": "python/sdr8266/tx021_fixed_window_study.py",
+        "sha256": "F91EA8DD62BA3E25046877D70F3BBB11DFFD90341966F6853CB41C8A8FFF2BC4"
+      },
+      {
+        "path": "tools/analyze_tx021_fixed_window_study.py",
+        "sha256": "339E21A96E120304065BE38837C1FC2B05A13E257748FEEBABD868174FCA9B1D"
+      },
+      {
+        "path": "tests/test_tx021_fixed_window_study.py",
+        "sha256": "8FA7B67B30102E67F6983785713DCD6E92D780897428F6D3B38CCC794D8554F5"
+      },
+      {
+        "path": "python/sdr8266/tx021_microblocks.py",
+        "sha256": "0C14DFD843EAF91F091C21AD96D7E99D0E5DFD67072E7FA1C9405A677687BB86"
+      },
+      {
+        "path": "python/sdr8266/tx021_reference.py",
+        "sha256": "8D20834AE3CFD772775881C080F9AF2825297C476B435E28EBF1F2D1BC07EA5B"
+      }
+    ]
+  },
+  "limitations": [
+    "TX021 contains six complete Board C captures per condition from one session.",
+    "Windows are nested within captures; counts of windows do not increase independent n.",
+    "The three conditions are source-off, PHY-prepared ARM-only gate-off, and bounded-active; ARM-only is not verified RF silence.",
+    "q is an uncalibrated signed-10 code-domain magnitude, not RF voltage or power.",
+    "The q=0.16 whole-record threshold was not applied to these subwindows.",
+    "No sample clock, window-to-time map, source/RF edge alignment, ASK symbol recovery, carrier calibration, or spectrum is inferred.",
+    "Observed separation under a 30 ms bounded tone does not prove recovery of the 31-chip long-code pilot."
+  ],
+  "matched_block_contrasts": [
+    {
+      "active_minimum_minus_control_maximum_q": 0.5198945714619558,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6990243724459225,
+        "median": 0.6145514496032717,
+        "minimum": 0.5199872016924391
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus source-off",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.5973850401291532,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6990243724459225,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5566996804501837,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6988955229587752,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5199872016924391,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6317178590773902,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 32
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5193556871850857,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6998768129367744,
+        "median": 0.6148226089772364,
+        "minimum": 0.5193556871850857
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus arm-only",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.5980265840269953,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6998768129367744,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5577297104144182,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6991352692671886,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5193556871850857,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6316186339274775,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 32
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5191962075367392,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6987966220932734,
+        "median": 0.6153682343277933,
+        "minimum": 0.5193316621462281
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus source-off",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.5994893295657953,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.698789999955862,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5590707030737642,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6987966220932734,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5193316621462281,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6312471390897915,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 64
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5189927485557706,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6998438830263015,
+        "median": 0.615598684937109,
+        "minimum": 0.5189927485557706
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus arm-only",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.6000327887784017,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6998438830263015,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5602275386101118,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6990961231879557,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5189927485557706,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6311645810958163,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 64
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5189454617330277,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6982659647301147,
+        "median": 0.620170785633992,
+        "minimum": 0.5192406556470838
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus source-off",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.6057874847902659,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6979997673552408,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5611509984584598,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6982659647301147,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5192406556470838,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6345540864777179,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 128
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5186580442708506,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6989967181199024,
+        "median": 0.6204121600710943,
+        "minimum": 0.5186580442708506
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus arm-only",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.6063882229733735,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6989967181199024,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5623616821302444,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6984930960565728,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5186580442708506,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6344360971688151,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 128
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5192576935767634,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6919292734490885,
+        "median": 0.6208298080996217,
+        "minimum": 0.5199658022173069
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus source-off",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.605553622636369,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6873094533525052,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5612728366752004,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6919292734490885,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5199658022173069,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6361059935628746,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 256
+    },
+    {
+      "active_minimum_minus_control_maximum_q": 0.5194189608413431,
+      "block_contrast_summary_q": {
+        "count": 6,
+        "maximum": 0.6922490803681485,
+        "median": 0.620996977938963,
+        "minimum": 0.5194189608413431
+      },
+      "capture_median_envelopes_overlap": false,
+      "contrast": "bounded-active minus arm-only",
+      "descriptive_only": true,
+      "matched_blocks": [
+        {
+          "block": 1,
+          "bounded_active_minus_control_capture_median_q": 0.6061151701435398,
+          "positive": true
+        },
+        {
+          "block": 2,
+          "bounded_active_minus_control_capture_median_q": 0.6886315804610388,
+          "positive": true
+        },
+        {
+          "block": 3,
+          "bounded_active_minus_control_capture_median_q": 0.5625137148717296,
+          "positive": true
+        },
+        {
+          "block": 4,
+          "bounded_active_minus_control_capture_median_q": 0.6922490803681485,
+          "positive": true
+        },
+        {
+          "block": 5,
+          "bounded_active_minus_control_capture_median_q": 0.5194189608413431,
+          "positive": true
+        },
+        {
+          "block": 6,
+          "bounded_active_minus_control_capture_median_q": 0.6358787857343863,
+          "positive": true
+        }
+      ],
+      "nested_window_envelopes_overlap": false,
+      "positive_blocks": 6,
+      "receiver_alias": "C",
+      "window_size_samples": 256
+    }
+  ],
+  "metric": {
+    "a_code": "signed low 10 bits of each little-endian RAW32 word",
+    "b_code": "signed bits 10..19 of each little-endian RAW32 word",
+    "fixed_q_threshold": "not applied",
+    "formula": "sqrt(mean((A/512)^2 + (B/512)^2))",
+    "name": "signed-10 code-domain q RMS",
+    "sample_rate": "not used to infer time; supplied sample rate is not calibrated",
+    "symbol_or_chip_recovery": "not attempted",
+    "upper_word_bits": "bits 20..31 ignored and remain opaque",
+    "window_alignment": "sample 0 origin; fixed, contiguous, non-overlapping; no remainder",
+    "window_fit_or_classifier": "none",
+    "window_sample_range_formula": "window j uses [j*window_size, (j+1)*window_size)",
+    "window_sizes_samples": [
+      32,
+      64,
+      128,
+      256
+    ]
+  },
+  "question": "How does the retained Board C TX021 signed-10 code-domain q vary within fixed 32, 64, 128 and 256-word windows of complete captures?",
+  "result": "PASS",
+  "schema": "sdr8266-tx021-fixed-window-study/1"
+}

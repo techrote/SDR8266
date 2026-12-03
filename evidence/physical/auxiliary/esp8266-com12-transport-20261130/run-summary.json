@@ -1,0 +1,117 @@
+{
+  "board_alias": "Board C",
+  "captures": [
+    {
+      "capture_counter_start_to_done_cpu_cycles": 9625,
+      "capture_index": 1,
+      "channel": 1,
+      "end_line_complete_ms": 575.083400006406,
+      "payload_bytes": 5120,
+      "payload_complete_ms": 569.2016000393778,
+      "payload_file": "capture-01.cap20",
+      "payload_sha256": "92E1A01A70D1B064836B1AFE306BDD3438106E9507164BDA6A901E8192FEC71C",
+      "radio_state_after_capture": "off",
+      "receipt_file": "capture-01.cap20.capture.json",
+      "request_to_payload_effective_kbps": 71.96044423832673,
+      "result": "PASS",
+      "sample_count": 2048
+    },
+    {
+      "capture_counter_start_to_done_cpu_cycles": 9625,
+      "capture_index": 2,
+      "channel": 1,
+      "end_line_complete_ms": 575.1365000614896,
+      "payload_bytes": 5120,
+      "payload_complete_ms": 569.2914000246674,
+      "payload_file": "capture-02.cap20",
+      "payload_sha256": "791DE2AC04526C54B10FD5564BDD751D17BD8849ED826C445B4FA654F11162FD",
+      "radio_state_after_capture": "off",
+      "receipt_file": "capture-02.cap20.capture.json",
+      "request_to_payload_effective_kbps": 71.94909320292771,
+      "result": "PASS",
+      "sample_count": 2048
+    },
+    {
+      "capture_counter_start_to_done_cpu_cycles": 9625,
+      "capture_index": 3,
+      "channel": 1,
+      "end_line_complete_ms": 575.1370000652969,
+      "payload_bytes": 5120,
+      "payload_complete_ms": 569.3057000171393,
+      "payload_file": "capture-03.cap20",
+      "payload_sha256": "9B634B52A0B9E5345146458D99B0CEBA9995E7321EC1A1CA6F1A179B7C624832",
+      "radio_state_after_capture": "off",
+      "receipt_file": "capture-03.cap20.capture.json",
+      "request_to_payload_effective_kbps": 71.94728596387999,
+      "result": "PASS",
+      "sample_count": 2048
+    }
+  ],
+  "claim_class": "PHYSICAL-FINITE-RAWBURST-TRANSPORT",
+  "configuration": {
+    "baud": 115200,
+    "channel": 1,
+    "rf_stimulus_commanded": false,
+    "sample_count_each": 2048,
+    "sample_rate_hz_user_supplied": 40000000,
+    "sample_rate_physical_measurement": false,
+    "source_label": "source-off transport check; no RF stimulus commanded",
+    "source_port_opened": false
+  },
+  "device": {
+    "chip": "ESP8266EX",
+    "cpu_mhz": 160,
+    "firmware": "sdr8266-rawburst",
+    "flash_bytes": 4194304,
+    "map_safe": true,
+    "radio": "off",
+    "version": "0.1.4"
+  },
+  "duration_ms_distribution": {
+    "END_line_complete_from_CAP20_write": {
+      "maximum": 575.1370000652969,
+      "median": 575.1365000614896,
+      "minimum": 575.083400006406
+    },
+    "payload_complete_from_CAP20_write": {
+      "maximum": 569.3057000171393,
+      "median": 569.2914000246674,
+      "minimum": 569.2016000393778
+    }
+  },
+  "effective_payload_goodput_kbps_distribution": {
+    "maximum": 71.96044423832673,
+    "median": 71.94909320292771,
+    "minimum": 71.94728596387999
+  },
+  "limitations": [
+    "No owned source was used and no RF stimulus command was issued; ambient RF conditions were not characterized.",
+    "The raw CAP20 payloads were checked for transport integrity only; no signal or communication content was analyzed.",
+    "The supplied 40 MHz value is a replay assumption, not a measured acquisition/sample rate.",
+    "Effective payload goodput includes target capture, framing, UART delivery and host scheduling; it is not pure UART baud throughput.",
+    "No calibrated RF amplitude, frequency, bandwidth, sensitivity, noise floor or regulatory conclusion follows."
+  ],
+  "port": "COM12",
+  "postflight_receipt": {
+    "file": "postflight.json",
+    "sha256": "a89af4361e6a358613350344745efac689528ad232f9a95aaa5943e9723d1381"
+  },
+  "preflight_receipt": {
+    "file": "preflight.json",
+    "sha256": "9f9eff3800020bbe74977eecbc83f013c6f879f327e8a439d8cd3fd4a5847055"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-com12-source-off-transport-check-v1",
+  "validation": {
+    "capture_count": 3,
+    "final_rx_pll_offset_units": 0,
+    "firmware_end_radio_off": "PASS in capture tool acceptance gate",
+    "note": "Per-capture END line values are validated by the existing host capture tool but are not retained verbatim in its receipt.",
+    "passed_capture_count": 3,
+    "payload_crc32": "PASS in capture tool acceptance gate for each capture",
+    "post_capture_info_radio_off": "PASS for each capture and final postflight query",
+    "reported_changed_words": "PASS in capture tool acceptance gate; equals requested count",
+    "reported_guard_words": "PASS in capture tool acceptance gate; zero",
+    "reported_outside_words": "PASS in capture tool acceptance gate; zero"
+  }
+}

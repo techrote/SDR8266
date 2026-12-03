@@ -14,8 +14,9 @@ import serial
 
 from .artifacts import append_suffix
 from .formats import read_cf32
-from .ask import (FIXED_FRAME, FRAME_DURATION_S, SYMBOL_RATE_BPS,
-                  decode_ask_envelope, decode_ask_frame)
+from .ask import (ASK_FRAME_PROFILE_NAMES, ASK_FRAME_PROFILES, FIXED_FRAME,
+                  FRAME_DURATION_S, SYMBOL_RATE_BPS, decode_ask_envelope,
+                  decode_ask_frame, get_ask_frame_profile)
 from .rxwire import (MAX_RX_PLL_OFFSET_UNITS, RX_GAIN_PROFILES, RX_GAIN_PROFILE_FIXED,
                      RX_PLL_OFFSET_UNIT_HZ, RxCaptureAttemptError, capture_rx)
 from .serialbench import DEFAULT_BAUD, _connect, validate_candidate
@@ -26,6 +27,7 @@ from .pilot import (PILOT_CORRELATION_THRESHOLD, PILOT_PATTERN_BITS, PILOT_PATTE
 _ARM_COMMAND = b"TX ARM LOW_POWER_ISM_2412\n"
 _START_COMMAND = b"TX START\n"
 _ASK_START_COMMAND = b"TX START ASK_FRAME\n"
+_ASK_LEVEL_START_COMMAND = b"TX START ASK_LEVEL_FRAME\n"
 _PILOT_START_COMMANDS = {
     "10101010": b"TX START ENVELOPE_PILOT\n",
     "11001100": b"TX START ENVELOPE_PILOT_11001100\n",
@@ -43,7 +45,14 @@ _ASK_START_PREFIX = (
     "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
     "analog_scale_return_code="
 )
+_ASK_LEVEL_START_PREFIX = (
+    "TX_STARTING mode=fixed-ask-frame frame_hex=55d301a5f5 bits=40 symbol_ms=30 "
+    "ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
+    "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
+    "analog_scale_return_code="
+)
 _FRAME_STOP_PREFIX = "TX_STOPPED reason=frame-complete radio=off shutdown_checks_passed=1 "
+_ASK_RX_START_DELAY_S = 0.250
 _PILOT_STOP_PREFIX = (
     "TX_STOPPED reason=envelope-pilot-complete radio=off shutdown_checks_passed=1 "
 )
@@ -73,12 +82,16 @@ def _shutdown_response_passed(line: str) -> bool:
     return line.startswith(_STOP_PREFIX) and _shutdown_fields_passed(line)
 
 
-def _frame_completion_passed(line: str) -> bool:
+def _frame_completion_passed(line: str, expected_mode: str = "fixed-ook-frame",
+                             expected_profile_id: int | None = None) -> bool:
     if not (line.startswith(_FRAME_STOP_PREFIX) and _shutdown_fields_passed(line)):
         return False
     fields = dict(token.split("=", 1) for token in line.split() if "=" in token)
     try:
-        return (fields.get("tx_mode") == "fixed-ook-frame"
+        profile_matches = (expected_profile_id is None
+                           or fields.get("frame_profile_id") == str(expected_profile_id))
+        return (fields.get("tx_mode") == expected_mode
+                and profile_matches
                 and fields.get("previous_active") == "1"
                 and fields.get("previous_gate_active") == "1"
                 and fields.get("frame_bits_started") == "40"
@@ -164,6 +177,13 @@ def _read_tx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
                 ("sdr8266-tx-fixed-2412", "0.1.11"),
                 ("sdr8266-tx-fixed-2412", "0.1.12"),
                 ("sdr8266-tx-fixed-2412", "0.1.13"),
+                ("sdr8266-tx-fixed-2412", "0.1.14"),
+                ("sdr8266-tx-fixed-2412", "0.1.15"),
+                ("sdr8266-tx-fixed-2412", "0.1.16"),
+                ("sdr8266-tx-fixed-2412", "0.1.17"),
+                ("sdr8266-tx-fixed-2412", "0.1.18"),
+                ("sdr8266-tx-fixed-2412", "0.1.19"),
+                ("sdr8266-tx-fixed-2412", "0.1.20"),
             }:
                 raise RuntimeError("connected firmware is not a reviewed bounded 2412 MHz TX specimen")
             if info.get("chip") != "ESP8266EX":
@@ -180,6 +200,13 @@ def _require_current_tx_profile(info: dict[str, Any]) -> None:
             ("sdr8266-tx-fixed-2412", "0.1.11"),
             ("sdr8266-tx-fixed-2412", "0.1.12"),
             ("sdr8266-tx-fixed-2412", "0.1.13"),
+            ("sdr8266-tx-fixed-2412", "0.1.14"),
+            ("sdr8266-tx-fixed-2412", "0.1.15"),
+            ("sdr8266-tx-fixed-2412", "0.1.16"),
+            ("sdr8266-tx-fixed-2412", "0.1.17"),
+            ("sdr8266-tx-fixed-2412", "0.1.18"),
+            ("sdr8266-tx-fixed-2412", "0.1.19"),
+            ("sdr8266-tx-fixed-2412", "0.1.20"),
         }
             or info.get("chip") != "ESP8266EX"
             or info.get("ask") != 63
@@ -220,12 +247,13 @@ def _capture_metrics(prefix: Path) -> dict[str, float]:
 
 
 def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
-                        prefix: Path, capture_receipt: dict[str, Any]
+                        prefix: Path, capture_receipt: dict[str, Any],
+                        expected_frame: bytes = FIXED_FRAME,
                         ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """Decode IQ magnitude and, when present, the independently stored E4 series."""
     decodes = {
         "complex_iq_magnitude": decode_ask_frame(
-            iq, float(iq_metadata["sample_rate_hz"])
+            iq, float(iq_metadata["sample_rate_hz"]), expected_frame=expected_frame,
         )
     }
     e4_receipt = capture_receipt.get("e4_series")
@@ -245,7 +273,8 @@ def _decode_ask_metrics(iq: np.ndarray, iq_metadata: dict[str, Any],
         if e4_metadata.get("raw_sha256") != e4_receipt.get("raw_sha256"):
             raise ValueError("E4 ASK sidecar raw hash does not match the capture receipt")
         decodes["e4_raw_register"] = decode_ask_envelope(
-            e4_values, float(e4_receipt["sample_rate_hz_derived"])
+            e4_values, float(e4_receipt["sample_rate_hz_derived"]),
+            expected_frame=expected_frame,
         )
 
     candidates = [
@@ -514,6 +543,8 @@ def capture_custom_toneburst_comparison(
     receiver_window_k: int = 10,
     receiver_pll_offset_units: int = 0,
     source_pll_offset_units: int = 0,
+    receiver_low_if_hz: int | None = None,
+    receiver_low_if_decimation: int = 256,
 ) -> dict[str, Any]:
     """Capture paired radio-off baselines and fixed short bursts on two boards."""
     if source_alias.casefold() == receiver_alias.casefold():
@@ -529,6 +560,17 @@ def capture_custom_toneburst_comparison(
     if (not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool)
             or not 8 <= receiver_window_k <= 12):
         raise ValueError("receiver window k must be in 8..12")
+    low_if = receiver_low_if_hz is not None
+    if low_if and (not isinstance(receiver_low_if_hz, int)
+                   or isinstance(receiver_low_if_hz, bool)
+                   or not 20_000 <= receiver_low_if_hz <= 400_000):
+        raise ValueError("receiver low-IF frequency must be an integer in 20000..400000 Hz")
+    if (not isinstance(receiver_low_if_decimation, int)
+            or isinstance(receiver_low_if_decimation, bool)
+            or not 4 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be an integer in 4..512")
+    if low_if and receiver_pll_offset_units != 0:
+        raise ValueError("low-IF supplies its own receiver LO offset; do not combine PLL offsets")
     for name, value in (("receiver", receiver_pll_offset_units), ("source", source_pll_offset_units)):
         if (not isinstance(value, int) or isinstance(value, bool)
                 or abs(value) > MAX_RX_PLL_OFFSET_UNITS):
@@ -582,15 +624,20 @@ def capture_custom_toneburst_comparison(
             try:
                 receipt = capture_rx(
                     receiver_port, receiver_alias, channel=receiver_channel, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} TX specimen verified radio-off; receiver channel "
                         f"{receiver_channel} baseline at RX PLL offset {receiver_pll_offset_units}; "
+                        + (f"direct low-IF {receiver_low_if_hz} Hz / D={receiver_low_if_decimation}; "
+                           if low_if else "") +
                         f"fixed TX source channel 1 at TX PLL offset {source_pll_offset_units}"
                     ),
-                    output_prefix=baseline_prefix, timeout_s=8.0,
+                    output_prefix=baseline_prefix, timeout_s=25.0 if low_if else 8.0,
                     prepare_receiver=True,
+                    decimation=1,
                     pll_offset_units=receiver_pll_offset_units,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -622,8 +669,15 @@ def capture_custom_toneburst_comparison(
                     "band_scope": "2.4 GHz ISM only",
                     "channel": 1,
                     "receiver_channel": receiver_channel,
-                    "receiver_window_k": receiver_window_k,
+                    "receiver_window_k": 5 if low_if else receiver_window_k,
                     "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "receiver_sampling_method": (
+                        "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean"
+                    ),
+                    "receiver_low_if_hz": receiver_low_if_hz,
+                    "receiver_low_if_cic_decimation": (
+                        receiver_low_if_decimation if low_if else None
+                    ),
                     "source_pll_offset_units": source_pll_offset_units,
                     "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
                     "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
@@ -677,17 +731,23 @@ def capture_custom_toneburst_comparison(
             try:
                 active_receipt = capture_rx(
                     receiver_port, receiver_alias, channel=receiver_channel, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz gated custom toneburst; receiver channel "
-                        f"{receiver_channel}, k={receiver_window_k}, RX PLL offset {receiver_pll_offset_units}, "
+                        f"{receiver_channel}, k={5 if low_if else receiver_window_k}, "
+                        f"RX PLL offset {receiver_pll_offset_units}, "
+                        + (f"direct low-IF {receiver_low_if_hz} Hz / D={receiver_low_if_decimation}; "
+                           if low_if else "") +
                         f"TX PLL offset {source_pll_offset_units}; four 10 ms pulses; "
                         "ASK code 63, APWR input code 32; neither is calibrated power"
                     ),
-                    output_prefix=active_prefix, timeout_s=8.0,
+                    output_prefix=active_prefix, timeout_s=25.0 if low_if else 8.0,
                     prepare_receiver=True,
                     before_capture=start_source,
+                    decimation=1,
                     pll_offset_units=receiver_pll_offset_units,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -753,22 +813,38 @@ def capture_custom_toneburst_comparison(
         )
         pair_label = "pair" if repeats == 1 else "pairs"
         comparison_design = f"{repeats} interleaved radio-off baseline/active {pair_label}"
+        output_name = "direct low-IF complex I/Q" if low_if else "IQ_EST"
         contrast_scope = (
-            "single-run IQ_EST RMS contrast only."
-            if repeats == 1 else "repeatable IQ_EST RMS contrast only."
+            f"single-run {output_name} RMS contrast only."
+            if repeats == 1 else f"repeatable {output_name} RMS contrast only."
         )
         comparison = {
             "mission": "SDR8266-TX-001",
             "claim_class": "PHYSICAL",
             "result": "PASS" if capture_integrity and source_stopped and repeatable_contrast else "INCONCLUSIVE",
             "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
-            "relative_estimator_rms_contrast": "PASS" if repeatable_contrast else "INCONCLUSIVE",
+            "relative_output_rms_contrast": "PASS" if repeatable_contrast else "INCONCLUSIVE",
+            "relative_estimator_rms_contrast": (
+                "NOT_APPLICABLE" if low_if else
+                "PASS" if repeatable_contrast else "INCONCLUSIVE"
+            ),
+            "relative_low_if_iq_rms_contrast": (
+                ("PASS" if repeatable_contrast else "INCONCLUSIVE")
+                if low_if else "NOT_RUN"
+            ),
+            "receiver_sampling_method": (
+                "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean"
+            ),
+            "receiver_low_if_hz": receiver_low_if_hz,
+            "receiver_low_if_cic_decimation": (
+                receiver_low_if_decimation if low_if else None
+            ),
             "device_alias": receiver_alias,
             "source_device_alias": source_alias,
             "receiver_channel": receiver_channel,
             "source_channel": 1,
             "receiver_sample_count": sample_count,
-            "receiver_window_k": receiver_window_k,
+            "receiver_window_k": 5 if low_if else receiver_window_k,
             "baseline_captures": [item["receipt_file"] if "receipt_file" in item else None
                                   for item in baseline_receipts],
             "active_captures": [item["receipt_file"] if "receipt_file" in item else None
@@ -781,7 +857,10 @@ def capture_custom_toneburst_comparison(
             "relative_contrast_db": contrast_db,
             "pairwise_active_to_baseline_rms_ratios": pairwise_ratios,
             "minimum_pairwise_active_to_baseline_rms_ratio": min(pairwise_ratios),
-            "criterion": "all active-capture estimator RMS values are at least 2x the largest radio-off baseline RMS",
+            "criterion": (
+                f"all active-capture {output_name} RMS values are at least 2x the largest "
+                "radio-off baseline RMS"
+            ),
             "comparison_design": comparison_design,
             "comparison_order": "radio-off baseline immediately followed by active capture for each pair",
             "receiver_agc_or_gain_change_excluded": False,
@@ -812,20 +891,61 @@ def capture_custom_ask_frame(
     sample_count: int = 4096,
     receiver_window_k: int = 10,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
+    frame_profile_id: int = 0,
+    receiver_decimation: int = 16,
+    receiver_pll_offset_units: int = 0,
+    source_pll_offset_units: int = 0,
+    capture_moments: bool = False,
+    receiver_low_if_hz: int | None = None,
+    receiver_low_if_decimation: int = 256,
 ) -> dict[str, Any]:
-    """Send only the fixed 1.2 s 2412 MHz OOK frame and decode receiver IQ_EST."""
+    """Send one fixed 1.2 s 2412 MHz frame with separately bounded RX/TX offsets."""
     if source_alias.casefold() == receiver_alias.casefold():
         raise ValueError("TX source and receiver must use distinct board aliases")
     if source_port.casefold() == receiver_port.casefold():
         raise ValueError("TX source and receiver must use distinct serial ports")
     if not 1 <= repeats <= 3:
         raise ValueError("repeat count must be in 1..3")
+    if not isinstance(capture_moments, bool):
+        raise ValueError("capture_moments must be a boolean")
     if not isinstance(sample_count, int) or isinstance(sample_count, bool) or not 64 <= sample_count <= 4096:
         raise ValueError("receiver sample count must be in 64..4096")
-    if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool) or not 8 <= receiver_window_k <= 12:
+    low_if = receiver_low_if_hz is not None
+    if not isinstance(receiver_window_k, int) or isinstance(receiver_window_k, bool):
+        raise ValueError("receiver window k must be an integer")
+    if not low_if and not 8 <= receiver_window_k <= 12:
         raise ValueError("receiver window k must be in 8..12")
+    if low_if and (not isinstance(receiver_low_if_hz, int)
+                   or isinstance(receiver_low_if_hz, bool)
+                   or not 20000 <= receiver_low_if_hz <= 400000):
+        raise ValueError("receiver low-IF must be 20 kHz..400 kHz")
+    if low_if and (not isinstance(receiver_low_if_decimation, int)
+                   or isinstance(receiver_low_if_decimation, bool)
+                   or not 4 <= receiver_low_if_decimation <= 512):
+        raise ValueError("receiver low-IF CIC decimation must be 4..512")
+    if (not isinstance(receiver_decimation, int) or isinstance(receiver_decimation, bool)
+            or receiver_decimation not in (4, 16)):
+        raise ValueError("receiver decimation must be 4 or 16")
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
+    if (not isinstance(receiver_pll_offset_units, int)
+            or isinstance(receiver_pll_offset_units, bool)
+            or abs(receiver_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"receiver PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
+    if (not isinstance(source_pll_offset_units, int)
+            or isinstance(source_pll_offset_units, bool)
+            or abs(source_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"source PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
+    if receiver_pll_offset_units and source_pll_offset_units:
+        raise ValueError("receiver and source PLL offsets must be tested separately")
+    if low_if and receiver_pll_offset_units != 0:
+        raise ValueError("low-IF supplies the receiver LO offset; do not combine center-offset tests")
+    expected_frame = get_ask_frame_profile(frame_profile_id)
+    frame_profile_name = ASK_FRAME_PROFILE_NAMES[frame_profile_id]
 
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".ask-link.json")
@@ -838,7 +958,8 @@ def capture_custom_ask_frame(
         raise FileExistsError(f"refusing to overwrite existing evidence: {comparison_path}")
     for capture_prefix in capture_prefixes:
         for suffix in (".capture.json", ".cf32", ".cf32.json", ".e4u32",
-                       ".e4u32.json", ".s26wire", ".partial.s26wire"):
+                       ".e4u32.json", ".rxmom4u32", ".rxmom4u32.json",
+                       ".s26wire", ".partial.s26wire"):
             candidate = append_suffix(capture_prefix, suffix)
             if candidate.exists():
                 raise FileExistsError(f"refusing to overwrite existing evidence: {candidate}")
@@ -854,28 +975,99 @@ def capture_custom_ask_frame(
 
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
-        if (initial_info.get("firmware"), initial_info.get("version")) not in {
+        tx_identity = (initial_info.get("firmware"), initial_info.get("version"))
+        capabilities = set(str(initial_info.get("capabilities", "")).split(","))
+        if tx_identity in {
             ("sdr8266-tx-fixed-2412", "0.1.11"),
             ("sdr8266-tx-fixed-2412", "0.1.12"),
         }:
-            raise RuntimeError("fixed OOK experiment requires TX fixed-waveform firmware 0.1.11 or 0.1.12")
+            frame_modulation = "OOK"
+            frame_tx_mode = "fixed-ook-frame"
+            start_command = _ASK_START_COMMAND
+            start_prefix = _ASK_START_PREFIX
+        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.14"):
+            if "fixed-ook-frame" not in capabilities:
+                raise RuntimeError("TX fixed-waveform firmware 0.1.14 does not advertise fixed-ook-frame")
+            frame_modulation = "OOK"
+            frame_tx_mode = "fixed-ook-frame"
+            start_command = _ASK_START_COMMAND
+            start_prefix = _ASK_START_PREFIX
+        elif tx_identity == ("sdr8266-tx-fixed-2412", "0.1.15"):
+            if frame_profile_id != 0:
+                raise RuntimeError("ASK frame profiles 1 and 2 require TX firmware 0.1.16+")
+            if "fixed-ask-frame" not in capabilities:
+                raise RuntimeError("TX fixed-waveform firmware 0.1.15 does not advertise fixed-ask-frame")
+            frame_modulation = "ASK"
+            frame_tx_mode = "fixed-ask-frame"
+            start_command = _ASK_LEVEL_START_COMMAND
+            start_prefix = _ASK_LEVEL_START_PREFIX
+            completion_profile_id = None
+        elif tx_identity in {
+            ("sdr8266-tx-fixed-2412", "0.1.16"),
+            ("sdr8266-tx-fixed-2412", "0.1.17"),
+            ("sdr8266-tx-fixed-2412", "0.1.18"),
+            ("sdr8266-tx-fixed-2412", "0.1.19"),
+            ("sdr8266-tx-fixed-2412", "0.1.20"),
+        }:
+            required_capabilities = {"fixed-ask-frame", "fixed-ask-frame-profiles-0-1-2"}
+            if not required_capabilities.issubset(capabilities):
+                raise RuntimeError("TX fixed-waveform firmware 0.1.16+ does not advertise all fixed ASK profiles")
+            frame_modulation = "ASK"
+            frame_tx_mode = "fixed-ask-frame"
+            start_command = (
+                _ASK_LEVEL_START_COMMAND if frame_profile_id == 0 else
+                f"TX START ASK_LEVEL_FRAME PROFILE {frame_profile_id}\n".encode("ascii")
+            )
+            start_prefix = (
+                f"TX_STARTING mode=fixed-ask-frame frame_profile_id={frame_profile_id} "
+                f"frame_hex={expected_frame.hex()} bits=40 symbol_ms=30 "
+                "ask_mark=32 ask_space=63 space_gate=on gate=ASK max_symbol_lateness_us=500 "
+                "sdk_timer_gate_deadline_ms=1400 channel=1 center_mhz=2412 tone_k=0 apwr_code=32 "
+                "analog_scale_return_code="
+            )
+            completion_profile_id = frame_profile_id
+        else:
+            raise RuntimeError(
+                "fixed frame experiment requires supported TX 0.1.11/0.1.12 OOK, "
+                "TX 0.1.14 fixed-ook-frame, TX 0.1.15 profile-0 ASK, or TX 0.1.16+ fixed ASK profiles"
+            )
+        if tx_identity not in {
+            ("sdr8266-tx-fixed-2412", "0.1.16"),
+            ("sdr8266-tx-fixed-2412", "0.1.17"),
+            ("sdr8266-tx-fixed-2412", "0.1.18"),
+            ("sdr8266-tx-fixed-2412", "0.1.19"),
+            ("sdr8266-tx-fixed-2412", "0.1.20"),
+        }:
+            completion_profile_id = None
+        if frame_profile_id != 0 and frame_modulation != "ASK":
+            raise RuntimeError("nonzero ASK profiles are unavailable in legacy OOK firmware")
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
             raise RuntimeError("TX specimen must report radio=off before the OOK experiment")
+        if source_pll_offset_units:
+            supported = initial_info.get("tx_pll_offset_supported") is True
+            maximum = int(initial_info.get("tx_pll_offset_max_units", 0))
+            if not supported or abs(source_pll_offset_units) > maximum:
+                raise RuntimeError("TX firmware does not support the requested bounded PLL offset")
 
         for index in range(1, repeats + 1):
             baseline_prefix = prefix.with_name(f"{prefix.name}-baseline-{index:02d}")
             try:
                 baseline = capture_rx(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} TX specimen verified radio-off; receiver channel 1 baseline; "
-                        "fixed OOK source channel 1 / 2412 MHz"
+                        f"fixed {frame_modulation} frame source channel 1 / 2412 MHz"
                     ),
-                    output_prefix=baseline_prefix, timeout_s=8.0, prepare_receiver=True,
-                    decimation=16,
+                    output_prefix=baseline_prefix, timeout_s=25.0 if low_if else 8.0,
+                    prepare_receiver=True,
+                    decimation=1 if low_if else receiver_decimation,
                     gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
+                    capture_moments=capture_moments,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -885,6 +1077,7 @@ def capture_custom_ask_frame(
             baseline_iq, baseline_meta = read_cf32(append_suffix(baseline_prefix, ".cf32"))
             baseline["ask_decode"], baseline["ask_decodes"] = _decode_ask_metrics(
                 baseline_iq, baseline_meta, baseline_prefix, baseline,
+                expected_frame=expected_frame,
             )
             baseline["receipt_file"] = _evidence_path(append_suffix(baseline_prefix, ".capture.json"))
             append_suffix(baseline_prefix, ".capture.json").write_text(
@@ -912,12 +1105,18 @@ def capture_custom_ask_frame(
                     "center_frequency_hz": 2_412_000_000,
                     "tone_code": 0,
                     "apwr_code": 32,
-                    "mode": "fixed gated OOK using the internal 2412 MHz test tone",
-                    "ask_mark": 63,
-                    "ask_space": 128,
-                    "tone_gate": "enabled for marks; disabled for spaces",
-                    "space_is_attenuated_carrier": False,
-                    "frame_hex": FIXED_FRAME.hex(),
+                    "mode": ("fixed gated OOK using the internal 2412 MHz test tone"
+                             if frame_modulation == "OOK" else
+                             "fixed two-level ASK using the internal 2412 MHz test tone"),
+                    "frame_modulation": frame_modulation,
+                    "ask_mark": 63 if frame_modulation == "OOK" else 32,
+                    "ask_space": 128 if frame_modulation == "OOK" else 63,
+                    "tone_gate": ("enabled for marks; disabled for spaces"
+                                  if frame_modulation == "OOK" else "enabled for both symbols"),
+                    "space_is_attenuated_carrier": frame_modulation == "ASK",
+                    "frame_profile_id": frame_profile_id,
+                    "frame_profile_name": frame_profile_name,
+                    "frame_hex": expected_frame.hex(),
                     "symbol_rate_bps": SYMBOL_RATE_BPS,
                     "symbol_duration_s": FRAME_DURATION_S / 40,
                     "frame_duration_s": FRAME_DURATION_S,
@@ -925,9 +1124,24 @@ def capture_custom_ask_frame(
                     "maximum_symbol_lateness_us": 500,
                     "absolute_rf_power_measured": False,
                     "receiver_sample_count": sample_count,
-                    "receiver_window_k": receiver_window_k,
-                    "receiver_decimation": 16,
+                    "receiver_window_k": 5 if low_if else receiver_window_k,
+                    "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
+                    "receiver_decimation": 1 if low_if else receiver_decimation,
+                    "receiver_low_if_hz": receiver_low_if_hz,
+                    "receiver_low_if_cic_decimation": (
+                        receiver_low_if_decimation if low_if else None
+                    ),
+                    "receiver_sampling_method": "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean",
+                    "capture_rx_iq_moment_registers": capture_moments,
                     "receiver_gain_profile": receiver_gain_profile,
+                    "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "receiver_pll_offset_hz_requested": (
+                        receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
+                    "source_pll_offset_units": source_pll_offset_units,
+                    "source_pll_offset_hz_requested": (
+                        source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
                 },
             }
             source_controls.append(source_control)
@@ -935,36 +1149,71 @@ def capture_custom_ask_frame(
             active_receipt: dict[str, Any] | None = None
             capture_error: Exception | None = None
 
-            def start_source() -> None:
+            def start_source_after_rx_request() -> None:
+                # RX_CAPTURE begins a synchronous finite acquisition on the
+                # receiver before RX_BEGIN is sent. Start the frame during that
+                # acquisition, with 250 ms headroom so its training preamble is
+                # fully inside the captured block.
+                time.sleep(_ASK_RX_START_DELAY_S)
                 source_control["firmware"] = _public_info(_read_tx_info(source_ser))
                 if not _safe_shutdown(source_control["firmware"]):
                     raise RuntimeError("TX source did not remain radio-off before arm")
                 source_ser.reset_input_buffer()
                 source_control["arm_command_sent"] = True
-                source_ser.write(_ARM_COMMAND)
+                arm_command = (
+                    _ARM_COMMAND if source_pll_offset_units == 0 else
+                    f"TX ARM LOW_POWER_ISM_2412 OFFSET {source_pll_offset_units}\n".encode("ascii")
+                )
+                source_control["arm_command"] = arm_command.decode("ascii").strip()
+                source_ser.write(arm_command)
                 source_control["arm_response"] = _read_line(source_ser, 3.0, "TX_ARMED ")
-                if source_control["arm_response"] != _ARM_ACK:
+                arm_offset = _reported_pll_offset_units(source_control["arm_response"])
+                if (not source_control["arm_response"].startswith(_ARM_ACK)
+                        or (arm_offset is not None and arm_offset != source_pll_offset_units)
+                        or (source_pll_offset_units != 0 and arm_offset != source_pll_offset_units)):
                     raise RuntimeError(f"TX arm was not verified: {source_control['arm_response']!r}")
                 source_control["start_command_sent"] = True
-                source_ser.write(_ASK_START_COMMAND)
+                source_ser.write(start_command)
                 source_control["start_response"] = _read_line(source_ser, 2.0, "TX_STARTING ")
-                if not (source_control["start_response"].startswith(_ASK_START_PREFIX)
-                        and source_control["start_response"].endswith(" measured_rf_power=false")):
-                    raise RuntimeError(f"fixed OOK frame start was not verified: {source_control['start_response']!r}")
+                start_offset = _reported_pll_offset_units(source_control["start_response"])
+                expected_start_prefix = start_prefix
+                if source_pll_offset_units != 0:
+                    expected_start_prefix = start_prefix.replace(
+                        "apwr_code=32 analog_scale_return_code=",
+                        f"apwr_code=32 pll_offset_units={source_pll_offset_units} "
+                        "analog_scale_return_code=",
+                    )
+                if not (
+                    source_control["start_response"].startswith(expected_start_prefix)
+                    and source_control["start_response"].endswith(" measured_rf_power=false")
+                    and (start_offset is None or start_offset == source_pll_offset_units)
+                    and (source_pll_offset_units == 0 or start_offset == source_pll_offset_units)
+                ):
+                    raise RuntimeError(
+                        f"fixed {frame_modulation} frame start was not verified: "
+                        f"{source_control['start_response']!r}; expected offset "
+                        f"{source_pll_offset_units} and prefix {expected_start_prefix!r}"
+                    )
                 source_control["start_verified"] = True
 
             try:
                 active_receipt = capture_rx(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
-                    window_k=receiver_window_k,
+                    window_k=5 if low_if else receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} fixed 2412 MHz OOK frame {FIXED_FRAME.hex()}; "
+                        f"{source_alias} fixed 2412 MHz {frame_modulation} frame {expected_frame.hex()}; "
                         f"40 bits at {SYMBOL_RATE_BPS:g} bit/s; 1.2 s bounded frame; "
                         "owner-authorized 2.4 GHz ISM experiment"
                     ),
-                    output_prefix=active_prefix, timeout_s=8.0, prepare_receiver=True,
-                    before_capture=start_source, decimation=16,
+                    output_prefix=active_prefix, timeout_s=25.0 if low_if else 8.0,
+                    prepare_receiver=True,
+                    after_capture_request=start_source_after_rx_request,
+                    decimation=1 if low_if else receiver_decimation,
                     gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
+                    capture_moments=capture_moments,
+                    low_if_hz=receiver_low_if_hz,
+                    low_if_decimation=receiver_low_if_decimation,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -974,20 +1223,49 @@ def capture_custom_ask_frame(
                         source_control["frame_stop_response"] = _read_line(
                             source_ser, 0.5, "TX_STOPPED ")
                         source_control["frame_complete_verified"] = _frame_completion_passed(
-                            source_control["frame_stop_response"]
+                            source_control["frame_stop_response"], frame_tx_mode,
+                            completion_profile_id,
                         )
-                        if not _shutdown_fields_passed(source_control["frame_stop_response"]):
+                        if (
+                            not _shutdown_fields_passed(source_control["frame_stop_response"])
+                            or (
+                                source_pll_offset_units != 0
+                                and "pll_offset_center_restore_issued=1"
+                                    not in source_control["frame_stop_response"]
+                            )
+                        ):
                             source_control["estop_command_sent"] = True
                             source_ser.write(_ESTOP_COMMAND)
                             source_control["estop_response"] = _read_line(
                                 source_ser, 2.0, "TX_STOPPED ")
+                        stop_responses = " ".join(filter(None, (
+                            source_control["frame_stop_response"],
+                            source_control["estop_response"],
+                        )))
+                        source_control["pll_offset_center_restore_issued"] = (
+                            "pll_offset_center_restore_issued=1" in stop_responses
+                        )
                         final_info = _read_tx_info(source_ser)
                         source_control["final_info"] = _public_info(final_info)
                         stop_line_passed = (
                             _shutdown_fields_passed(source_control["frame_stop_response"])
                             or _shutdown_response_passed(source_control["estop_response"] or "")
                         )
-                        source_control["stop_verified"] = stop_line_passed and _safe_shutdown(final_info)
+                        source_control["pll_offset_center_restore_verified"] = (
+                            source_pll_offset_units == 0 or (
+                                source_control["pll_offset_center_restore_issued"]
+                                and dict(
+                                    token.split("=", 1)
+                                    for token in stop_responses.split() if "=" in token
+                                ).get("previous_pll_offset_units") == str(source_pll_offset_units)
+                                and final_info.get("tx_pll_offset_units") == 0
+                                and final_info.get("tx_pll_offset_center_restore_issued") is True
+                            )
+                        )
+                        source_control["stop_verified"] = (
+                            stop_line_passed and _safe_shutdown(final_info)
+                            and source_control["pll_offset_center_restore_verified"] is True
+                        )
                     except Exception as stop_error:
                         source_control["stop_failure"] = {
                             "type": type(stop_error).__name__,
@@ -1001,9 +1279,24 @@ def capture_custom_ask_frame(
                 ) from capture_error
 
             assert active_receipt is not None
+            low_if_capture = active_receipt.get("low_if") or {}
+            capture_pll_offset_units = active_receipt.get("reported_pll_offset_units")
+            if capture_pll_offset_units is None:
+                capture_pll_offset_units = receiver_pll_offset_units
+            source_control["configuration"].update({
+                "receiver_capture_pll_offset_units_applied": capture_pll_offset_units,
+                "receiver_capture_pll_offset_hz_applied": (
+                    capture_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                ),
+                "receiver_low_if_hz_realized": low_if_capture.get(
+                    "realized_if_hz_from_pll_step"
+                ),
+                "receiver_low_if_pll_offset_units": low_if_capture.get("pll_offset_units"),
+            })
             active_iq, active_meta = read_cf32(append_suffix(active_prefix, ".cf32"))
             active_receipt["ask_decode"], active_receipt["ask_decodes"] = _decode_ask_metrics(
                 active_iq, active_meta, active_prefix, active_receipt,
+                expected_frame=expected_frame,
             )
             active_receipt["transmission_control"] = source_control
             active_receipt["receipt_file"] = _evidence_path(append_suffix(active_prefix, ".capture.json"))
@@ -1039,6 +1332,13 @@ def capture_custom_ask_frame(
     else:
         result = "INCONCLUSIVE"
 
+    representative_low_if = active_receipts[-1].get("low_if") or {}
+    receiver_capture_pll_offset_units = active_receipts[-1].get(
+        "reported_pll_offset_units"
+    )
+    if receiver_capture_pll_offset_units is None:
+        receiver_capture_pll_offset_units = receiver_pll_offset_units
+
     comparison = {
         "mission": "SDR8266-LINK-001",
         "claim_class": "PHYSICAL",
@@ -1050,13 +1350,39 @@ def capture_custom_ask_frame(
         "receiver_channel": 1,
         "source_channel": 1,
         "source_center_frequency_hz": 2_412_000_000,
-        "fixed_frame_hex": FIXED_FRAME.hex(),
+        "frame_profile_id": frame_profile_id,
+        "frame_profile_name": frame_profile_name,
+        "fixed_frame_hex": expected_frame.hex(),
         "symbol_rate_bps": SYMBOL_RATE_BPS,
         "frame_duration_s": FRAME_DURATION_S,
         "receiver_sample_count": sample_count,
-        "receiver_window_k": receiver_window_k,
-        "receiver_sample_decimation": 16,
+        "receiver_window_k": 5 if low_if else receiver_window_k,
+        "source_start_delay_after_rx_capture_request_s": _ASK_RX_START_DELAY_S,
+        "receiver_sample_decimation": 1 if low_if else receiver_decimation,
+        "receiver_low_if_hz": receiver_low_if_hz,
+        "receiver_low_if_hz_requested": receiver_low_if_hz,
+        "receiver_low_if_hz_realized": representative_low_if.get(
+            "realized_if_hz_from_pll_step"
+        ),
+        "receiver_low_if_pll_offset_units": representative_low_if.get("pll_offset_units"),
+        "receiver_low_if_cic_decimation": (
+            receiver_low_if_decimation if low_if else None
+        ),
+        "receiver_sampling_method": "direct-iq-est-low-if-cic" if low_if else "rom-iq-est-window-mean",
+        "capture_rx_iq_moment_registers": capture_moments,
         "receiver_gain_profile": receiver_gain_profile,
+        "receiver_pll_offset_units": receiver_pll_offset_units,
+        "receiver_pll_offset_hz_requested": (
+            receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+        ),
+        "receiver_capture_pll_offset_units_applied": receiver_capture_pll_offset_units,
+        "receiver_capture_pll_offset_hz_applied": (
+            receiver_capture_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+        ),
+        "source_pll_offset_units": source_pll_offset_units,
+        "source_pll_offset_hz_requested": (
+            source_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+        ),
         "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
         "active_captures": [item["receipt_file"] for item in active_receipts],
         "baseline_results": [item["ask_decode"]["result"] for item in baseline_receipts],
@@ -1069,19 +1395,34 @@ def capture_custom_ask_frame(
         ],
         "decoded_payload_bytes": [item["ask_decode"].get("decoded_bytes") for item in active_receipts],
         "receiver_capture_integrity": "PASS" if capture_integrity else "FAIL",
-        "fixed_ook_frame_decoding": "PASS" if all_frame_decodes else "INCONCLUSIVE",
+        "frame_modulation": frame_modulation,
+        "fixed_frame_decoding": "PASS" if all_frame_decodes else "INCONCLUSIVE",
+        "fixed_ook_frame_decoding": (
+            "PASS" if frame_modulation == "OOK" and all_frame_decodes
+            else "INCONCLUSIVE" if frame_modulation == "OOK" else "NOT-APPLICABLE"
+        ),
+        "fixed_ask_frame_decoding": (
+            "PASS" if frame_modulation == "ASK" and all_frame_decodes
+            else "INCONCLUSIVE" if frame_modulation == "ASK" else "NOT-APPLICABLE"
+        ),
         "automatic_frame_completion": "PASS" if complete_frames else "INCONCLUSIVE",
         "source_shutdown_checks": "PASS" if source_stops else "FAIL",
         "active_to_max_baseline_iq_estimator_rms_ratio": contrast,
         "source_controls": source_controls,
         "scope": (
-            "A fixed 40-bit OOK envelope was issued through the ESP8266 internal tone-slot "
-            "digital scale field and tone gate at channel 1 / 2412 MHz, then searched "
-            "in a finite IQ_EST capture using a fixed preamble, sync word, sequence, payload and CRC-8. "
-            "The host verified transport framing and "
-            "firmware shutdown reports. Estimator amplitude is uncalibrated; no RF spectrum, "
-            "carrier frequency, output power, EIRP or regulatory-compliance measurement is made. "
-            "This evidence qualifies only the two-board setup and this finite test frame."
+            (
+                "A fixed 40-bit two-level ASK frame used internal digital scale codes "
+                "ASK32 for marks and ASK63 for spaces with the tone gate enabled in both states "
+                "at channel 1 / 2412 MHz. The frame was searched in a finite IQ_EST capture "
+                "using a fixed preamble, sync word, sequence, payload and CRC-8. "
+            ) if frame_modulation == "ASK" else (
+                "A fixed 40-bit gated OOK frame used internal digital scale code ASK63 for marks "
+                "and the tone gate off for spaces at channel 1 / 2412 MHz. The frame was searched "
+                "in a finite IQ_EST capture using a fixed preamble, sync word, sequence, payload and CRC-8. "
+            )
+            + "The host verified transport framing and firmware shutdown reports. Estimator amplitude is "
+            "uncalibrated; no RF spectrum, carrier frequency, output power, EIRP or regulatory-compliance "
+            "measurement is made. This evidence qualifies only the two-board setup and this finite test frame."
         ),
     }
     comparison_path.write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -1100,6 +1441,7 @@ def capture_custom_envelope_pilot(
     receiver_window_k: int = 10,
     receiver_gain_profile: str = RX_GAIN_PROFILE_FIXED,
     pattern_bits: str = PILOT_PATTERN_BITS,
+    receiver_pll_offset_units: int = 0,
 ) -> dict[str, Any]:
     """Measure one reviewed 200 ms ASK pattern and score both candidate patterns."""
     if pattern_bits not in _PILOT_START_COMMANDS:
@@ -1116,6 +1458,12 @@ def capture_custom_envelope_pilot(
         raise ValueError("receiver window k must be in 8..12")
     if receiver_gain_profile not in RX_GAIN_PROFILES:
         raise ValueError(f"receiver gain profile must be one of {RX_GAIN_PROFILES}")
+    if (not isinstance(receiver_pll_offset_units, int)
+            or isinstance(receiver_pll_offset_units, bool)
+            or abs(receiver_pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
+        raise ValueError(
+            f"receiver PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}"
+        )
 
     prefix = Path(output_prefix)
     comparison_path = append_suffix(prefix, ".pilot-link.json")
@@ -1145,11 +1493,11 @@ def capture_custom_envelope_pilot(
     with _connect(source_port, DEFAULT_BAUD, timeout=0.25) as source_ser:
         initial_info = _read_tx_info(source_ser)
         required_capability = f"fixed-envelope-pilot-{pattern_bits}"
-        if ((initial_info.get("firmware"), initial_info.get("version")) !=
-                ("sdr8266-tx-fixed-2412", "0.1.12")
+        if ((initial_info.get("firmware") != "sdr8266-tx-fixed-2412"
+             or initial_info.get("version") not in ("0.1.12", "0.1.13"))
                 or required_capability not in str(initial_info.get("capabilities", "")).split(",")):
             raise RuntimeError(
-                f"envelope pilot {pattern_bits} requires reviewed TX 0.1.12 capability {required_capability}"
+                f"envelope pilot {pattern_bits} requires reviewed TX 0.1.12/0.1.13 capability {required_capability}"
             )
         _require_current_tx_profile(initial_info)
         if not _safe_shutdown(initial_info):
@@ -1162,12 +1510,13 @@ def capture_custom_envelope_pilot(
                     receiver_port, receiver_alias, channel=1, sample_count=sample_count,
                     window_k=receiver_window_k,
                     owned_source_label=(
-                        f"{source_alias} TX 0.1.12 verified radio-off; {pattern_bits} pilot baseline; "
-                        "receiver channel 1 / 2412 MHz"
+                        f"{source_alias} verified radio-off; {pattern_bits} pilot baseline; receiver channel 1 / "
+                        f"2412 MHz at RX PLL offset {receiver_pll_offset_units}"
                     ),
                     output_prefix=baseline_prefix, timeout_s=8.0,
                     prepare_receiver=True, decimation=16,
                     gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 raise CustomTxCaptureError(
@@ -1227,6 +1576,10 @@ def capture_custom_envelope_pilot(
                     "apwr_code": 32,
                     "power_codes_calibrated": False,
                     "absolute_rf_power_measured": False,
+                    "receiver_pll_offset_units": receiver_pll_offset_units,
+                    "receiver_pll_offset_hz_requested": (
+                        receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ
+                    ),
                     "receiver_sample_count": sample_count,
                     "receiver_window_k": receiver_window_k,
                     "receiver_decimation": 16,
@@ -1264,11 +1617,14 @@ def capture_custom_envelope_pilot(
                     window_k=receiver_window_k,
                     owned_source_label=(
                         f"{source_alias} fixed 2412 MHz ASK amplitude pilot {pattern_bits}; "
-                        "eight 200 ms states with gate held on; bounded owner-authorized 2.4 GHz ISM experiment"
+                        "eight 200 ms states with gate held on; "
+                        f"receiver RX PLL offset {receiver_pll_offset_units}; "
+                        "bounded owner-authorized 2.4 GHz ISM experiment"
                     ),
                     output_prefix=active_prefix, timeout_s=8.0,
                     prepare_receiver=True, before_capture=start_source,
                     decimation=16, gain_profile=receiver_gain_profile,
+                    pll_offset_units=receiver_pll_offset_units,
                 )
             except Exception as exc:
                 capture_error = exc
@@ -1433,6 +1789,8 @@ def capture_custom_envelope_pilot(
         "receiver_sample_count": sample_count,
         "receiver_window_k": receiver_window_k,
         "receiver_sample_decimation": 16,
+        "receiver_pll_offset_units": receiver_pll_offset_units,
+        "receiver_pll_offset_hz_requested": receiver_pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
         "receiver_gain_profile": receiver_gain_profile,
         "baseline_captures": [item["receipt_file"] for item in baseline_receipts],
         "active_captures": [item["receipt_file"] for item in active_receipts],

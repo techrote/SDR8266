@@ -1,0 +1,24 @@
+{
+  "schema": "sdr8266-analysis-compatibility-amendment/1",
+  "created_utc": "2026-11-30T10:42:16Z",
+  "result": "FROZEN BEFORE ANALYSIS",
+  "parent_preregistration": "evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/preregistration-com12-phase-slope-20261130T1039Z.json",
+  "trigger": "The first analyzer invocation rejected the valid Board C physical receipts because the existing rawburst target-version allowlist only named 0.1.0 and 0.1.1. That invocation stopped before generating any analysis output.",
+  "permitted_change": "Extend the receipt identity allowlist to include rawburst 0.1.5, the exact preflighted COM12 firmware profile. The decoder, phase-slope formula, sample selection, grouping, thresholds and ordered input set remain unchanged.",
+  "no_outcome_inspected": true,
+  "all_declared_captures_retained": true,
+  "tests": {
+    "command": "python -m unittest tests.test_rawburst_offset tests.test_com12_rawburst_content_scan -v",
+    "result": "PASS",
+    "passed": 16,
+    "failed": 0,
+    "rawburst_0_1_5_regression_test": "PASS"
+  },
+  "analyzer": {
+    "path": "python/sdr8266/rawburst_offset.py",
+    "sha256_after_amendment": "C724B8807BDF03110958B3A89B58EBA2061ED939C1D2F68C6D4075D6D15A221E",
+    "sha256_at_preregistration": "0D84883CD5B5EF90B89EC0A01257B44628D7A3AE1865B4A9F223813F274EEDAC",
+    "change_scope": "Identity allowlist only; no numeric-analysis or gate changes."
+  },
+  "status": "Analysis may now be run on the complete, preregistered 14-capture set; interpret the result under the original limits."
+}

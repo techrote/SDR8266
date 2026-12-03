@@ -1,0 +1,41 @@
+{
+  "schema": "s3-iqs-telemetry-v2-preflash-recheck/1",
+  "created_utc": "2026-11-30T11:15Z",
+  "result": "PASS",
+  "port": "COM27",
+  "device": {
+    "chip": "ESP32-S3 QFN56",
+    "revision": "v0.2",
+    "crystal_mhz": 40,
+    "embedded_flash": "4 MB XMC",
+    "embedded_psram": "2 MB",
+    "usb": "USB-Serial/JTAG",
+    "private_identifiers_recorded": false
+  },
+  "flash": {
+    "detected_capacity": "4 MB",
+    "mode": "quad",
+    "voltage_v": 3.3,
+    "identification": "esptool.py 4.12.0 read-only flash_id"
+  },
+  "installed_application": {
+    "profile": "s3-metal-snapshot",
+    "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+    "sdk": "ESP-IDF 5.5.5",
+    "radio_initialized": false,
+    "radio_started": false,
+    "rx_ready": false
+  },
+  "status_receipt": "com27-post-restore-metal-status-20261130T1051Z.json",
+  "owner_status_probe": {
+    "result": "PASS",
+    "profile": "s3-metal-snapshot",
+    "radio_off": true,
+    "wifi_initialized": false,
+    "nvs_enabled": false,
+    "rx_ready": false
+  },
+  "candidate_app_sha256": "4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D",
+  "planned_write": "verified app-only at 0x10000; keep 4 MB DIO/80 MHz boot, partition and NVS regions unchanged",
+  "authorization": "owner authorized flashing both S3 boards and RX testing; this COM27 operation is receive-only"
+}

@@ -1,0 +1,18 @@
+{
+  "capture_mode": "synthetic-fixed-ask-frame-profile",
+  "case": "truncated-before-frame-end",
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 0.06162464985994398,
+  "expected_frame_hex": "55d301a5f5",
+  "format": "complex-f32-le-interleaved-iq",
+  "frame_profile_id": 0,
+  "frame_profile_name": "sequence-1-payload-a5",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "rf_hardware_used": false,
+  "sample_count": 2200,
+  "sample_rate_hz": 35700.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "transmitted_frame_hex": "55d301a5f5"
+}

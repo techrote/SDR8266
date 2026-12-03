@@ -1,0 +1,90 @@
+[
+  {
+    "ordinal": 0,
+    "phase": "rx-active",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 17,
+    "start_ns": 572346630314500,
+    "end_ns": 572346700170800,
+    "in_waiting_before": 0,
+    "in_waiting_after": 28
+  },
+  {
+    "ordinal": 1,
+    "phase": "iqs-configuration",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 28,
+    "start_ns": 572346700191800,
+    "end_ns": 572346700472300,
+    "in_waiting_before": 28,
+    "in_waiting_after": 0
+  },
+  {
+    "ordinal": 2,
+    "phase": "iqs-frame-prefix-or-terminal",
+    "method": "read",
+    "requested_bytes": 4,
+    "returned_bytes": 4,
+    "start_ns": 572346700832500,
+    "end_ns": 572346700890800,
+    "in_waiting_before": 0,
+    "in_waiting_after": 27
+  },
+  {
+    "ordinal": 3,
+    "phase": "iqsend-terminal",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 27,
+    "start_ns": 572346700907700,
+    "end_ns": 572346701171600,
+    "in_waiting_before": 27,
+    "in_waiting_after": 0
+  },
+  {
+    "ordinal": 4,
+    "phase": "telemetry-header",
+    "method": "read",
+    "requested_bytes": 6,
+    "returned_bytes": 6,
+    "start_ns": 572346701242400,
+    "end_ns": 572346703897100,
+    "in_waiting_before": 0,
+    "in_waiting_after": 3
+  },
+  {
+    "ordinal": 5,
+    "phase": "telemetry-header",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 3,
+    "start_ns": 572346703921700,
+    "end_ns": 572346703962000,
+    "in_waiting_before": 3,
+    "in_waiting_after": 7
+  },
+  {
+    "ordinal": 6,
+    "phase": "rxidle-after-telemetry-error",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 7,
+    "start_ns": 572346703983400,
+    "end_ns": 572346704054400,
+    "in_waiting_before": 7,
+    "in_waiting_after": 0
+  },
+  {
+    "ordinal": 7,
+    "phase": "rxidle-after-telemetry-error",
+    "method": "readline",
+    "requested_bytes": null,
+    "returned_bytes": 134,
+    "start_ns": 572346704413300,
+    "end_ns": 572346706633100,
+    "in_waiting_before": 0,
+    "in_waiting_after": 0
+  }
+]

@@ -1,0 +1,263 @@
+{
+  "all_devices_radio_off_verified": true,
+  "created_utc": "2026-12-03T01:47:33.240191+00:00",
+  "enumerated_ch340_ports": [
+    "COM12",
+    "COM21",
+    "COM24",
+    "COM28"
+  ],
+  "failures": {},
+  "preflight_profiles_passed": true,
+  "preflight_safe_off": {
+    "A": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "PASS",
+          "status": {
+            "centered": true,
+            "firmware": {
+              "bss_end": "0x3fff3328",
+              "capture_storage": "0x3ffe8000",
+              "channel": 0,
+              "chip": "ESP8266EX",
+              "cpu_mhz": 80,
+              "data_start": "0x3ffe8000",
+              "encoding": "CAP20-LSB20-S10",
+              "firmware": "sdr8266-rawburst",
+              "flash_bytes": 4194304,
+              "heap_free": 34664,
+              "map_safe": true,
+              "max_samples": 2048,
+              "radio": "off",
+              "rx_pll_center_restore_issued": false,
+              "rx_pll_offset_readback_available": false,
+              "rx_pll_offset_unit_hz_nominal": 976.5625,
+              "rx_pll_offset_units": 0,
+              "saved_words": "0x3fff09e4",
+              "version": "0.1.3"
+            },
+            "off_ack": "OFF ok",
+            "radio_off_verified": true
+          }
+        }
+      ],
+      "device_alias": "Board A",
+      "port": "COM21",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "status": {
+        "centered": true,
+        "firmware": {
+          "bss_end": "0x3fff3328",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34664,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff09e4",
+          "version": "0.1.3"
+        },
+        "off_ack": "OFF ok",
+        "radio_off_verified": true
+      },
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "PASS",
+          "status": {
+            "action": "estop",
+            "claim_class": "PHYSICAL",
+            "device_alias": "Board B",
+            "firmware": {
+              "apwr_code": 32,
+              "ask": 63,
+              "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+              "center_mhz": 0,
+              "channel": 0,
+              "chip": "ESP8266EX",
+              "cpu_mhz": 80,
+              "firmware": "sdr8266-tx-fixed-2412",
+              "flash_bytes": 4194304,
+              "heap_free": 46760,
+              "manual_mode_off_readback": true,
+              "pbus_teardown_ok": true,
+              "protocol": 1,
+              "radio": "off",
+              "shutdown_checks_passed": true,
+              "tone_gate_off_readback": true,
+              "tx_clock_disable_issued": true,
+              "tx_clock_readback": false,
+              "tx_pll_offset_center_restore_issued": false,
+              "tx_pll_offset_max_units": 12,
+              "tx_pll_offset_supported": true,
+              "tx_pll_offset_unit_hz": 976.5625,
+              "tx_pll_offset_units": 0,
+              "tx_window_ms": 0,
+              "type": "info",
+              "version": "0.1.18",
+              "wifi_force_sleep_call_ok": false,
+              "wifi_off_readback": true
+            },
+            "radio_off_verified": true,
+            "response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+            "result": "PASS",
+            "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+            "shutdown_checks_passed": true,
+            "tx_clock_readback_available": false
+          }
+        }
+      ],
+      "device_alias": "Board B",
+      "port": "COM12",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "status": {
+        "action": "estop",
+        "claim_class": "PHYSICAL",
+        "device_alias": "Board B",
+        "firmware": {
+          "apwr_code": 32,
+          "ask": 63,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+          "center_mhz": 0,
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "flash_bytes": 4194304,
+          "heap_free": 46760,
+          "manual_mode_off_readback": true,
+          "pbus_teardown_ok": true,
+          "protocol": 1,
+          "radio": "off",
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false,
+          "tx_pll_offset_center_restore_issued": false,
+          "tx_pll_offset_max_units": 12,
+          "tx_pll_offset_supported": true,
+          "tx_pll_offset_unit_hz": 976.5625,
+          "tx_pll_offset_units": 0,
+          "tx_window_ms": 0,
+          "type": "info",
+          "version": "0.1.18",
+          "wifi_force_sleep_call_ok": false,
+          "wifi_off_readback": true
+        },
+        "radio_off_verified": true,
+        "response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+        "result": "PASS",
+        "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+        "shutdown_checks_passed": true,
+        "tx_clock_readback_available": false
+      },
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    },
+    "C": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "PASS",
+          "status": {
+            "centered": true,
+            "firmware": {
+              "bss_end": "0x3fff3348",
+              "capture_storage": "0x3ffe8000",
+              "channel": 0,
+              "chip": "ESP8266EX",
+              "cpu_mhz": 160,
+              "data_start": "0x3ffe8000",
+              "encoding": "CAP20-LSB20-S10",
+              "firmware": "sdr8266-rawburst",
+              "flash_bytes": 4194304,
+              "heap_free": 34632,
+              "map_safe": true,
+              "max_samples": 2048,
+              "radio": "off",
+              "rx_pll_center_restore_issued": false,
+              "rx_pll_offset_readback_available": false,
+              "rx_pll_offset_unit_hz_nominal": 976.5625,
+              "rx_pll_offset_units": 0,
+              "saved_words": "0x3fff0a04",
+              "serial_baud": 460800,
+              "serial_format": "8N1",
+              "version": "0.1.5"
+            },
+            "off_ack": "OFF ok",
+            "radio_off_verified": true
+          }
+        }
+      ],
+      "device_alias": "Board C",
+      "port": "COM24",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "status": {
+        "centered": true,
+        "firmware": {
+          "bss_end": "0x3fff3348",
+          "capture_storage": "0x3ffe8000",
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 160,
+          "data_start": "0x3ffe8000",
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "heap_free": 34632,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_center_restore_issued": false,
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_unit_hz_nominal": 976.5625,
+          "rx_pll_offset_units": 0,
+          "saved_words": "0x3fff0a04",
+          "serial_baud": 460800,
+          "serial_format": "8N1",
+          "version": "0.1.5"
+        },
+        "off_ack": "OFF ok",
+        "radio_off_verified": true
+      },
+      "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    }
+  },
+  "receipts": {
+    "A": "board-a.json",
+    "B": "board-b.json",
+    "C": "board-c.json"
+  },
+  "result": "PASS",
+  "safe_off_failures": {},
+  "safe_off_interruptions": [],
+  "schema": "sdr8266-raw32-preflight-collection/1",
+  "scope": "Status-only identity and safe-off preflight; no capture or RF stimulus.",
+  "selected_ports": {
+    "A": "COM21",
+    "B": "COM12",
+    "C": "COM24"
+  },
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+    "C": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+  }
+}

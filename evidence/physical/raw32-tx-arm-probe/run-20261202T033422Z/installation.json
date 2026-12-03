@@ -1,0 +1,121 @@
+{
+  "boards": {
+    "B": {
+      "flash": {
+        "image_bytes": 291664,
+        "image_file": "dist/tx-burst-timing-0.1.24/sdr8266-tx-fixed-2412-timing-0.1.24.bin",
+        "image_sha256": "5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F",
+        "readback": {
+          "esptool": {
+            "argv": [
+              "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+              "-m",
+              "esptool",
+              "--chip",
+              "esp8266",
+              "--port",
+              "COM24",
+              "--baud",
+              "115200",
+              "read_flash",
+              "0x0",
+              "0x47350",
+              "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-bank-smoke-readback-ehbf09fn\\app-readback.bin"
+            ],
+            "returncode": 0,
+            "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "stdout_sha256": "DE86F2641DCF9781823476DDF155D60AFB21519266161302BD781A128244CD46"
+          },
+          "readback_bytes": 291664,
+          "readback_sha256": "5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F"
+        },
+        "readback_sha256_check": "PASS",
+        "write_command": {
+          "argv": [
+            "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+            "-m",
+            "esptool",
+            "--chip",
+            "esp8266",
+            "--port",
+            "COM24",
+            "--baud",
+            "115200",
+            "write_flash",
+            "--verify",
+            "--flash_size",
+            "keep",
+            "0x0",
+            "C:\\cyd-diviner\\SDR8266\\dist\\tx-burst-timing-0.1.24\\sdr8266-tx-fixed-2412-timing-0.1.24.bin"
+          ],
+          "returncode": 0,
+          "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+          "stdout_sha256": "AE042AE0E201B224EC5496E1CC86A2D58CBEED84973B6940D94F9F4DDBC3A703"
+        },
+        "write_verify": "PASS"
+      },
+      "result": "PASS",
+      "target_artifact": "source_target",
+      "target_status": {
+        "final_info": {
+          "apwr_code": 32,
+          "ask": 63,
+          "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+          "center_mhz": 0,
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "firmware": "sdr8266-tx-fixed-2412",
+          "flash_bytes": 4194304,
+          "manual_mode_off_readback": true,
+          "pbus_teardown_ok": true,
+          "protocol": 1,
+          "radio": "off",
+          "shutdown_checks_passed": true,
+          "tone_gate_off_readback": true,
+          "tx_clock_disable_issued": true,
+          "tx_clock_readback": false,
+          "tx_clock_readback_available": false,
+          "tx_pll_offset_units": 0,
+          "tx_window_ms": 0,
+          "type": "info",
+          "version": "0.1.24",
+          "wifi_off_readback": true
+        },
+        "radio_off_verified": true,
+        "result": "PASS",
+        "stop_command_attempt_count": 1,
+        "stop_error": null,
+        "stop_fields": {
+          "frame_bits_started": "0",
+          "frame_max_symbol_lateness_us": "0",
+          "frame_profile_id": "0",
+          "frame_symbol_updates": "0",
+          "gate_off_readback": "1",
+          "long_code_pilot_bits": "none",
+          "long_code_pilot_symbols": "0",
+          "manual_mode_off_readback": "1",
+          "pbus_teardown_ok": "1",
+          "pilot_pattern_bits": "none",
+          "pll_offset_center_restore_issued": "0",
+          "previous_active": "0",
+          "previous_gate_active": "0",
+          "previous_pll_offset_units": "0",
+          "radio": "off",
+          "reason": "emergency-stop",
+          "shutdown_checks_passed": "1",
+          "tx_clock_disable_issued": "1",
+          "tx_clock_readback": "false",
+          "tx_mode": "none",
+          "wifi_off_readback": "1"
+        },
+        "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+        "trace": null
+      }
+    }
+  },
+  "created_utc": "2026-12-02T03:50:33.687503+00:00",
+  "flash_attempted": true,
+  "result": "PASS",
+  "schema": "sdr8266-raw32-tx-arm-probe-installation/1"
+}

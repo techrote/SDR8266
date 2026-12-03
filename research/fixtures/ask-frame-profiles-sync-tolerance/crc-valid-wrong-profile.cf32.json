@@ -1,0 +1,18 @@
+{
+  "capture_mode": "synthetic-fixed-ask-frame-profile",
+  "case": "crc-valid-wrong-profile",
+  "claim_class": "DERIVED/SIMULATED",
+  "dropped_samples": 0,
+  "duration_s": 1.2605042016806722,
+  "expected_frame_hex": "55d301a5f5",
+  "format": "complex-f32-le-interleaved-iq",
+  "frame_profile_id": 1,
+  "frame_profile_name": "sequence-2-payload-3c",
+  "gap_count": 0,
+  "iq_order": "I,Q",
+  "rf_hardware_used": false,
+  "sample_count": 45000,
+  "sample_rate_hz": 35700.0,
+  "scale": "dimensionless linear; not calibrated RF amplitude",
+  "transmitted_frame_hex": "55d3023c0c"
+}

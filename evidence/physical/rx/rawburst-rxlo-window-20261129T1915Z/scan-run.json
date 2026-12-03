@@ -1,0 +1,174 @@
+{
+  "captures": [
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-01-tx-minus12.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-01-tx-minus12.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "E922CA2B848DE4F152E111B09F7F200688FABFC56D4811F20C84EC02888F9685",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 1,
+      "source_pll_offset_units_requested": -12,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-02-tx-plus03.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-02-tx-plus03.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "6889D68F02909136E07769C5AD244D000FEC7D27BAF4F7F32B98C9308DE7E97D",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 2,
+      "source_pll_offset_units_requested": 3,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-03-tx-minus06.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-03-tx-minus06.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "2AF6C798D40310FD8F4788DD6DCEA4EA734C2DD858E3AAB19FA32930654CA372",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 3,
+      "source_pll_offset_units_requested": -6,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-04-tx-center00.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-04-tx-center00.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "61DCBABE5090627B8AA21CC557627D0A3A8476717091ED877228FFCEE59D7B62",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 4,
+      "source_pll_offset_units_requested": 0,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-05-tx-minus09.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-05-tx-minus09.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "C2FC639939787572D606A2C8DDAE8C6C97674D34812C2C2FDD3CE7C94A201E62",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 5,
+      "source_pll_offset_units_requested": -9,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-06-tx-plus06.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-06-tx-plus06.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "EF372629326545C01254763D08E81A9C57852096C774521C7ABAE73A044C50DF",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 6,
+      "source_pll_offset_units_requested": 6,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-07-tx-minus03.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-07-tx-minus03.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "781BDB865A6567277B637092908E4CC1FA3FD9AA275F1FF13FF6038CD637C47A",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 7,
+      "source_pll_offset_units_requested": -3,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-08-tx-plus06.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-08-tx-plus06.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "87BA498308B7EFD732B8CB5D5AD84C77486227A93766A1A8221CF34B2D702CF7",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 8,
+      "source_pll_offset_units_requested": 6,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-09-tx-minus12.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-09-tx-minus12.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "2D445C172732773F163393D0E5FC91CD7E662B0CA9A962EC9C06CACD698D0DDC",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 9,
+      "source_pll_offset_units_requested": -12,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-10-tx-center00.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-10-tx-center00.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "621569B2B40211783FEF57AF3837B03254F36A72609975D0E94D48A187A3C16C",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 10,
+      "source_pll_offset_units_requested": 0,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-11-tx-minus06.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-11-tx-minus06.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "25271862DC9644978404A1F58DE74102F0A9BF3EB28DC8E19EE2AB2BD4E90E80",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 11,
+      "source_pll_offset_units_requested": -6,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-12-tx-plus03.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-12-tx-plus03.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "BDDD9678AC53EDDFAB04F605D415C7CBA68A9A2D8136B765DBDD8E462DDE62AB",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 12,
+      "source_pll_offset_units_requested": 3,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-13-tx-minus09.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-13-tx-minus09.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "8CD4275126DAA08D1BFF16B00494705AED8ACA1B7DE24B1A7BB786337ECF7A1D",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 13,
+      "source_pll_offset_units_requested": -9,
+      "source_stop_and_rx_center_restore_checked": true
+    },
+    {
+      "capture_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-14-tx-minus03.cap20",
+      "capture_receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/rawburst-rxlo-scan-14-tx-minus03.cap20.capture.json",
+      "capture_result": "PASS",
+      "payload_sha256": "022A38B130C35BA0AD6E50E765A4B4D4D10E92A0937149BC5E8A421C48D65D90",
+      "receiver_pll_offset_units_requested": 12,
+      "sequence_index": 14,
+      "source_pll_offset_units_requested": -3,
+      "source_stop_and_rx_center_restore_checked": true
+    }
+  ],
+  "center_frequency_hz_nominal": 2412000000,
+  "channel": 1,
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-29T19:16:14.967796+00:00",
+  "mission": "SDR8266-RX-001",
+  "receipt_file": "evidence/physical/rx/rawburst-rxlo-window-20261129T1915Z/scan-run.json",
+  "receiver_pll_offset_units_requested": 12,
+  "receiver_port": "COM24",
+  "result": "CAPTURES_COMPLETE_PENDING_ANALYSIS",
+  "sample_count": 2048,
+  "sample_rate_hz_user_supplied": 40000000,
+  "sample_rate_is_physical_measurement": false,
+  "scope": "Run accounting only. A complete schedule does not pass the phase-slope gate; analyze hash-checked capture receipts separately. Requested PLL settings and replay sample rate are uncalibrated, and the TX gate has no readback at the raw capture instant.",
+  "source_pll_offset_units_sequence": [
+    -12,
+    3,
+    -6,
+    0,
+    -9,
+    6,
+    -3,
+    6,
+    -12,
+    0,
+    -6,
+    3,
+    -9,
+    -3
+  ],
+  "source_port": "COM21"
+}

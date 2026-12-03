@@ -1,0 +1,79 @@
+{
+  "arm_response": {
+    "classification": "EMPTY_TIMEOUT",
+    "complete_line": false,
+    "completion_reason": "empty-read",
+    "fields": null,
+    "raw_bytes_hex": "",
+    "raw_bytes_length": 0,
+    "terminator": null
+  },
+  "arm_response_record_matches_replay": false,
+  "arm_response_timing": {
+    "capture_completion_reason": "empty-read",
+    "capture_end_after_arm_write_ns": null,
+    "capture_total_deadline_ns": 1000000000,
+    "claim": "host serial response timing only; not an RF event or shared sample clock",
+    "complete_line": false,
+    "complete_line_after_arm_write_ns": null,
+    "first_byte_observed_after_arm_write_ns": null,
+    "first_byte_observed_elapsed_exceeds_prior_per_read_timeout": false,
+    "max_read_wait_after_arm_prefix_ns": null,
+    "max_read_wait_after_historical_partial_prefix_ns": null,
+    "prior_host_per_read_timeout_ns": 250000000,
+    "read_wait_after_historical_partial_prefix_exceeds_prior_timeout": false,
+    "timeout_comparison_interpretation": "Only a read wait after a prefix-valid partial line exceeds the old per-read timeout supports this mechanism; total elapsed time alone does not."
+  },
+  "binding": {
+    "installation_sha256": "67B66022828BE14C014C35A4262CAF56AE31B8EDC1A07D7B88417386CF3E7CB5",
+    "preregistration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/preregistration.json",
+    "preregistration_sha256": "827465747BF4B027C12CA9E6BE7647FEE43CDE1623DA4BD490609DD5A2ED9DB1",
+    "restoration_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/restoration.json",
+    "restoration_sha256": "DCD21D0B592A34C4DD93C2FEE8C96947535D8EB03C6F8E9DE87D57AEC464E058",
+    "run_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/run.json",
+    "run_sha256": "DBCA669E87FD372F0C87BA1E7B180CF3459D8B1CCAF509C9D6379E5B774FE7E2"
+  },
+  "counts": {
+    "arm_commands": 0,
+    "normal_estop_commands": 0,
+    "recovery_estop_writes": null,
+    "restore_guard_estop_writes": 1,
+    "start_commands": 0,
+    "successful_active_rf_events": 0
+  },
+  "diagnostic_outcome": "EMPTY_TIMEOUT",
+  "gates": {
+    "bounded_timeout_policy": "FAIL",
+    "command_and_response_time_order": "FAIL",
+    "command_sequence_and_full_writes": "FAIL",
+    "exact_restore_and_all_board_radio_off": "PASS",
+    "no_tx_start": "FAIL",
+    "one_exact_arm_command": "FAIL",
+    "raw_arm_response_integrity": "FAIL",
+    "serial_capture_metadata_integrity": "FAIL",
+    "stop_and_live_safe_off": "FAIL",
+    "target_installation_and_readback": "PASS"
+  },
+  "limits": {
+    "arm_response_max_bytes": 512,
+    "arm_response_timeout_s": 1.0,
+    "capture_deadline_overrun_tolerance_ns": 10000000,
+    "forbidden_tx_start": "TX START",
+    "prior_host_read_timeout_s": 0.25,
+    "prior_host_read_timeout_scope": "per readline call; the previous prefix reader had a longer outer deadline but returned as soon as a partial line matched its prefix",
+    "rf_output_measurement": "NOT-MEASURED",
+    "sample_clock_calibration": "NOT-MEASURED"
+  },
+  "result": "FAIL",
+  "schema": "sdr8266-raw32-tx-arm-probe-analysis/1",
+  "scientific_disposition": "ONE_EVENT_DIAGNOSTIC; NO RELIABILITY ESTIMATE",
+  "stop_response": {
+    "error": "stop capture receipt is invalid",
+    "fields": null,
+    "normal_estop_attempts": 0,
+    "normal_estop_write_count_from_receipt": 0,
+    "post_stop_info_safe_off": false,
+    "recovery_stop_used": false,
+    "result": "FAIL"
+  }
+}

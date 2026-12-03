@@ -1,0 +1,908 @@
+{
+  "artifacts": {
+    "restore_A": {
+      "bytes": 284304,
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62"
+    },
+    "restore_B": {
+      "bytes": 289728,
+      "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+      "receipt_sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0"
+    },
+    "restore_C": {
+      "bytes": 284288,
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4"
+    },
+    "target_A": {
+      "bytes": 287216,
+      "image_file": "dist/rawburst-0.1.9/sdr8266-rx-rawburst-raw32-prepare-go-0.1.9.bin",
+      "image_sha256": "286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C",
+      "receipt_file": "evidence/build/rx-rawburst-raw32-prepare-go-0.1.9.json",
+      "receipt_sha256": "AD97D84BCEDC04B698769045A2A7E010C5B3B5BF8AF36A31E1D4BEA1E946547B"
+    },
+    "target_B": {
+      "bytes": 290608,
+      "image_file": "dist/tx-armreadback-0.1.21/sdr8266-tx-fixed-2412-armreadback-0.1.21.bin",
+      "image_sha256": "21C74452627063A7196C37582053A726B266EC0D7051A0D337C2CAAFC0302E6B",
+      "receipt_file": "evidence/build/tx-fixed-2412-armreadback-0.1.21.json",
+      "receipt_sha256": "167482802F9F69DDD72FAF5A7BF592D9E8EAFAE18BDC5917BE2E859CA55730DB"
+    },
+    "target_C": {
+      "bytes": 287216,
+      "image_file": "dist/rawburst-0.1.9/sdr8266-rx-rawburst-raw32-prepare-go-0.1.9.bin",
+      "image_sha256": "286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C",
+      "receipt_file": "evidence/build/rx-rawburst-raw32-prepare-go-0.1.9.json",
+      "receipt_sha256": "AD97D84BCEDC04B698769045A2A7E010C5B3B5BF8AF36A31E1D4BEA1E946547B"
+    }
+  },
+  "created_utc": "2026-12-01T13:18:20.163273+00:00",
+  "design": {
+    "active_before_and_after_each_control_balanced_2_to_2_per_receiver": true,
+    "active_windows": 8,
+    "analysis_metric": "sqrt(mean((A/512)^2 + (B/512)^2)) over each complete 2,048-word record",
+    "arm_ack_to_go_max_ms": 1000,
+    "arm_lease_ms": 5000,
+    "bounded_pulse_ms": 30,
+    "channel": 1,
+    "condition_orders_by_receiver_round": {
+      "1": {
+        "A": [
+          "source-off",
+          "arm-only",
+          "bounded-active"
+        ],
+        "C": [
+          "bounded-active",
+          "arm-only",
+          "source-off"
+        ]
+      },
+      "2": {
+        "A": [
+          "source-off",
+          "bounded-active",
+          "arm-only"
+        ],
+        "C": [
+          "arm-only",
+          "bounded-active",
+          "source-off"
+        ]
+      },
+      "3": {
+        "A": [
+          "arm-only",
+          "bounded-active",
+          "source-off"
+        ],
+        "C": [
+          "source-off",
+          "bounded-active",
+          "arm-only"
+        ]
+      },
+      "4": {
+        "A": [
+          "bounded-active",
+          "source-off",
+          "arm-only"
+        ],
+        "C": [
+          "arm-only",
+          "source-off",
+          "bounded-active"
+        ]
+      }
+    },
+    "cross_receiver_rule": "PASS requires separate PASS on A and C; a valid counterexample on either receiver is FAIL; missing/invalid rows without a valid counterexample are INCONCLUSIVE",
+    "each_condition_occurs_in_each_within_block_position_at_least_once_per_receiver": true,
+    "fixed_threshold": 0.16,
+    "independent_sdk_deadline_ms": 100,
+    "maximum_commanded_active_duration_ms_total": 240,
+    "nominal_center_frequency_hz": 2412000000,
+    "paired_blocks": 4,
+    "paired_q_differences": "descriptive only; do not pool receivers or fit a board adjustment",
+    "physical_session_scope": "one A/C comparison session; Board A and Board C each receive a separate 12-row disposition",
+    "prefill": "5AA",
+    "primary_detector": "fixed q=0.16 decision independently on each receiver's 12 integrity-valid, source-control-valid rows",
+    "question": "With Board B running the same bounded TX 0.1.21 source, does each of Boards A and C, tested separately on identical RAWBURST 0.1.9 settings, obey the previously fixed q=0.16 source-off / PHY-prepared ARM-only / bounded-active rule, and do paired receiver blocks agree?",
+    "receiver_aliases": [
+      "A",
+      "C"
+    ],
+    "receiver_blocks": 8,
+    "receiver_first_order_balanced": "A first in 2 rounds and C first in 2 rounds; round order randomized",
+    "rows": 24,
+    "rows_per_condition_per_receiver": 4,
+    "rows_per_receiver": 12,
+    "sample_count": 2048,
+    "sample_rate_hz_user_supplied": 40000000,
+    "sample_rate_physically_calibrated": false,
+    "source_alias": "B",
+    "source_gate_margin_after_go_us": 10000,
+    "stop_rule": "stop at the first failed row; no retry or replacement row",
+    "threshold_rule_per_receiver": "all source-off and ARM-only rows <=0.16; all bounded-active rows >0.16"
+  },
+  "device_scope": {
+    "board_A": "RAWBURST 0.1.9 receiver at 80 MHz / 115200; exact prior 0.1.3 app-image restoration required",
+    "board_B": "same bounded TX 0.1.21 source, restored to TX 0.1.18",
+    "board_C": "RAWBURST 0.1.9 receiver at 80 MHz / 115200; exact prior 0.1.5 app-image restoration required",
+    "excluded": [
+      "all S3 endpoints",
+      "Pico/ESP8285 specimen",
+      "unmatched CH340 candidates"
+    ],
+    "selected_ports": {
+      "A": "COM21",
+      "B": "COM24",
+      "C": "COM12"
+    },
+    "usb_identity_sha256_by_alias": {
+      "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+      "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "identity_baseline": {
+    "file": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json",
+    "sha256": "073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7",
+    "usb_identity_sha256_by_alias": {
+      "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+      "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "implementation_file_sha256": {
+    "python/sdr8266/rawburst.py": "1A6C7E3D63662FF31DD8AFC904F3A88AA5D6FB1B76A41060BCCB1CBEC3617652",
+    "python/sdr8266/rawburst018.py": "22B03D7ED72A75C1841EA6D26ACB1A1E618EFC04B9BBFEA87F76294DEE92D088",
+    "python/sdr8266/rawburst019.py": "52F505108B19276FBA123C06F89782F82A7192311FF0FBCF74DF095EE9E5D3FB",
+    "python/sdr8266/rawburst_capture.py": "0F75FB4110257BE307C5DC33CAE1734226E02A47D3C60208A00764F822543AA6",
+    "python/sdr8266/rawburst_gates.py": "596BE2870D1604C14A3F6E271769D7DC171D2EA0B3EFF141C25D6FC8E197AE6A",
+    "python/sdr8266/rawburst_replay.py": "68536BF9F37A659A66C9AB2CFBA30105151EA331D1A3DB7DF41CECD6CFF0DDDA",
+    "python/sdr8266/serialbench.py": "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552",
+    "python/sdr8266/tx021_reference.py": "8D20834AE3CFD772775881C080F9AF2825297C476B435E28EBF1F2D1BC07EA5B",
+    "python/sdr8266/tx021analysis.py": "2F39A8F6AEB6C6E4436ED521B53237A5702D3B5BA6F1EAB704AD186C6371CA81",
+    "python/sdr8266/tx021capture.py": "8A0B84450B0E5BFFC42F53A8BB8EB266D076F20080474625DE3B9C43C74B2370",
+    "python/sdr8266/txcontrol.py": "2B9FBE18F4A62B4FE64D696D62117BCF529A1545595D35755262187EBE4EFA52",
+    "research/tx021-source-state-design-20261201.md": "EDC67EAFB467D61182403DED33CE33924398C317DFF0D5243778A53BA9F4A5E2",
+    "research/tx022-matched-receivers-design-20261201.md": "E8DE2A3C1D126CB06FBB211E9A302E78853CD716ABB7AD152DA63B48958EF364",
+    "research/tx022-prior-art-metastudy-20261201.md": "C20E33C760AF2EC06FB00EB4F48FF419C6175A52ACC10E2F0BBCA1F431C05A20",
+    "specimens/rawburst019/platformio.ini": "19C81B882268B3D255ABCF1CE70EE9BD1B4A1496142629152D61D8823064278F",
+    "specimens/rawburst019/src/main.cpp": "21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D",
+    "specimens/tx/platformio.ini": "0AE01E856D71914E6DF5F84B718079CD8972EFB2006F58EEED88DB4125D87061",
+    "specimens/tx/src/main.cpp": "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D",
+    "tools/analyze_tx021_source_attribution.py": "EC987C2A3F2BDE1C046E447D6068267DC37A8D9EE0F27EB7B8673807C6525C61",
+    "tools/analyze_tx022_matched_receivers.py": "157C11D90584448298660AC41040E1CB5440F0D0C4BC41B74B1EE35CBE921F38",
+    "tools/install_raw32_matched_receivers.py": "7D773E95C0C3D718AAF8C950CD719067AB9ECE6B44BDD55512C9A5813AD2C457",
+    "tools/install_rawburst019_prepare_go_receivers.py": "865C5B1AF086E16E263D3B895C24833B8CBACAE0452C5A0187BB76F89F785BD5",
+    "tools/prepare_raw32_preflight.py": "F70520AFFFBCB1708EE81B9BADCC06F8910B630CE84B6BCFC8EEE29095ACB380",
+    "tools/preregister_tx021_source_attribution.py": "081483487768A02E2AD97E9E35B31E862E573E4A78CFA312CD20B50B4387A4B7",
+    "tools/preregister_tx022_matched_receivers.py": "10B61FBF2896F79B13A1909F76F258B1B4557A53293337C9E191C7FE133E323D",
+    "tools/run_tx021_source_attribution.py": "FA6193A82AA0ECB28251B741F29083ADDA7E6C8DCC98B5252486F9128CB5965B",
+    "tools/run_tx022_matched_receivers.py": "63599DB0231163955F21E4F8DB10514070F53F7CE0998803D1A95836509A6325",
+    "tools/verify_tx021_source_attribution.py": "7B92F57EF975DA5C2F88AF6467559CB61601FE5AA1D6AE6D8AB9BE8D054F5FF0",
+    "tools/verify_tx022_matched_receivers.py": "A5A3BED54FFC188E56449FE0D1E76F0A69C9B2EFF119CCE993DC06C15213734A"
+  },
+  "installation_order": [
+    "A",
+    "C",
+    "B"
+  ],
+  "interpretation_limits": [
+    "ARM enters WIFI_STA; ARM-only is not a verified RF-off or zero-emission sham.",
+    "TX clock-disable call is reported as issued; independent TX-clock readback is unavailable.",
+    "Peer RAW32 response is a relative code-domain observation, not calibrated RF output.",
+    "The nominal sample rate is user-supplied and uncalibrated.",
+    "Condition-level threshold decisions are reported separately for Boards A and C; no receiver pooling or board-specific threshold fitting is allowed.",
+    "The prior A/C 0.1.7 active-only batch and 0.1.9 phase-slope campaign do not validate this fixed q=0.16 endpoint.",
+    "The four-round schedule balances the primary threshold controls but is not a full six-permutation or equal directed-transition study; it does not assess general carryover effects.",
+    "The preceding TX021 Board C run is prior evidence and is not included as a row in this run.",
+    "No claim of absolute frequency, power, spectrum, ambient-RF absence or compliance is supported."
+  ],
+  "mission": "SDR8266-RX-002",
+  "outputs": {
+    "analysis": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/analysis.json",
+    "installation": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/installation.json",
+    "preregistration": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/preregistration.json",
+    "restoration": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/restoration.json",
+    "root": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE",
+    "run_order": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/run-order.json",
+    "verification": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/independent-verification.json"
+  },
+  "preflight_collection": {
+    "age_seconds_at_freeze": 27.702169,
+    "board_receipts": {
+      "A": {
+        "file": "evidence/physical/tx022-matched-receivers-20261201/preflight-20261201131742Z/board-a.json",
+        "sha256": "52665090D2D2586C15EAFA4738D733D469D95F6D372843F110CA91AD25C0AB62"
+      },
+      "B": {
+        "file": "evidence/physical/tx022-matched-receivers-20261201/preflight-20261201131742Z/board-b.json",
+        "sha256": "3BF4965B9B6302282AD4352BDC0CC4F4C158DB016874C5A3DF031E6EE8913FF1"
+      },
+      "C": {
+        "file": "evidence/physical/tx022-matched-receivers-20261201/preflight-20261201131742Z/board-c.json",
+        "sha256": "07BCCE3EAD3802DC0E15DEF97CDBF34956A510286ACC64741907D0674A058A40"
+      }
+    },
+    "created_utc": "2026-12-01T13:17:52.461104+00:00",
+    "file": "evidence/physical/tx022-matched-receivers-20261201/preflight-20261201131742Z/collection.json",
+    "maximum_age_minutes_at_install": 30,
+    "sha256": "D372969BDF01440C3E5A50B538957F06AAE2A6683FD228D214D1FB420F5151AD"
+  },
+  "preflight_enumeration": {
+    "enumerated_ch340_ports": [
+      "COM12",
+      "COM21",
+      "COM24",
+      "COM28"
+    ],
+    "selected_ports_at_preflight": {
+      "A": "COM21",
+      "B": "COM24",
+      "C": "COM12"
+    },
+    "source": "status-only preflight receipt; all later opens remap fingerprints to current enumeration",
+    "unmatched_ports_at_preflight": [
+      "COM28"
+    ]
+  },
+  "prior_art": {
+    "experiment_relation": "A preregistered, same-day two-receiver session following the C-only TX021 pass. The threshold remains fixed; the TX021 records and all earlier sessions are prior art, not pooled rows.",
+    "findings": {
+      "r1_threshold_origin": "fixed 0.16 normalized RAW RMS; frozen here without refit",
+      "rawburst_0_1_8_active_off": "all 16 of 16 active/off pairs across Boards A/C exceeded the proposed fixed RAW RMS threshold; median pair ratio 82.6423x and minimum active / maximum off ratio 12.71x",
+      "rawburst_0_1_9_board_c_retrospective": "Applying q=0.16 to four prior Board C RAWBURST 0.1.9 source-off and four bounded-active records separates all 4/4 in each class retrospectively; these records are prior art, not validation or unseen classifier evidence.",
+      "upper_bit_prefill_gate": "FAIL"
+    },
+    "matched_receiver_history": [
+      {
+        "limit": "Both receivers had active source windows only; no source-off sham, so it cannot validate source attribution or fixed q=0.16.",
+        "reference": "evidence/physical/esp8266-raw32-matched-receivers-20261130/run-001; RAWBURST 0.1.7 six-capture A/C sentinel batch",
+        "result": "DESCRIPTIVE_ONLY"
+      },
+      {
+        "limit": "It used a different firmware, clock, baud, +12 setting, and phase-slope endpoint; it is not a q=0.16 validation. Board A's response remains a reason to score each board separately.",
+        "reference": "evidence/physical/esp8266-matched-rx-replication-20261130/run-001; RAWBURST 0.1.5 / 160 MHz / 460800 phase-slope campaign",
+        "result": "INCONCLUSIVE for phase-slope reproducibility"
+      },
+      {
+        "limit": "The present protocol adds Board A and tests transfer across two receivers; the earlier C rows remain prior evidence, not rows in this schedule.",
+        "reference": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json",
+        "result": "PASS on Board C; preceding same-day session"
+      },
+      {
+        "limit": "The schedule balances active-versus-control precedence and A/C first order 2:2, but does not cover every condition permutation or every directed adjacent transition equally. Carryover outside the fixed-threshold screen is not an endpoint.",
+        "reference": "research/tx022-prior-art-metastudy-20261201.md",
+        "result": "24-row four-round schedule recommended"
+      }
+    ],
+    "pinned_references": {
+      "esp8266_derived_analysis": {
+        "availability": "referenced by unmerged PR #21; absent from this checkout",
+        "file": "evidence/derived/sdr-renaissance-001/esp8266-analysis.json"
+      },
+      "next_experiments": {
+        "availability": "referenced by unmerged PR #21; absent from this checkout",
+        "file": "research/sdr-renaissance-next-experiments.json"
+      },
+      "sdr_renaissance_esp8266": {
+        "availability": "referenced by unmerged PR #21; absent from this checkout",
+        "file": "research/sdr-renaissance-esp8266.md"
+      }
+    },
+    "pr_21_head": "5de469a33e98cf71545f5971d90f3ce0a30f6c8f",
+    "pull_request": "https://github.com/techrote/SDR8266/pull/21",
+    "status": "not merged; cloud-only derived analysis, not repository implementation"
+  },
+  "randomization": {
+    "method": "seeded shuffle of four preregistered paired rounds; fixed condition orders counterbalance ACTIVE position and precedence versus each control per receiver; A/C first order is exactly two/two; fixed 5AA prefill; unique seeded 32-bit nonce per row",
+    "prefill_by_receiver_block": {
+      "A": [
+        "5AA",
+        "5AA",
+        "5AA",
+        "5AA"
+      ],
+      "C": [
+        "5AA",
+        "5AA",
+        "5AA",
+        "5AA"
+      ]
+    },
+    "receiver_first_by_pair_block": [
+      "C",
+      "A",
+      "C",
+      "A"
+    ],
+    "round_order": [
+      4,
+      1,
+      2,
+      3
+    ],
+    "seed_hex": "1C0D9C4D483F6CBE"
+  },
+  "restoration": {
+    "always_attempt_installed_targets_independently_on_exit": true,
+    "exact_application_image_readback_required": true,
+    "fresh_final_status_A_B_C_radio_off_required": true,
+    "full_flash_restore": false,
+    "install_target_aliases": [
+      "A",
+      "C",
+      "B"
+    ],
+    "restore_aliases": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "result": "NOT-RUN",
+  "schedule": [
+    {
+      "block": 1,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "2181EF46",
+      "payload": "captures/capture-01-C-arm-only.raw32",
+      "permutation": [
+        "arm-only",
+        "source-off",
+        "bounded-active"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 1,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 1,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "0E86BF6C",
+      "payload": "captures/capture-02-C-source-off.raw32",
+      "permutation": [
+        "arm-only",
+        "source-off",
+        "bounded-active"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 2,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 1,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "8830DD0A",
+      "payload": "captures/capture-03-C-bounded-active.raw32",
+      "permutation": [
+        "arm-only",
+        "source-off",
+        "bounded-active"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 3,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 1,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "BA64FDE3",
+      "payload": "captures/capture-04-A-bounded-active.raw32",
+      "permutation": [
+        "bounded-active",
+        "source-off",
+        "arm-only"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 4,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 1,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "0292020E",
+      "payload": "captures/capture-05-A-source-off.raw32",
+      "permutation": [
+        "bounded-active",
+        "source-off",
+        "arm-only"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 5,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 1,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "10292BFD",
+      "payload": "captures/capture-06-A-arm-only.raw32",
+      "permutation": [
+        "bounded-active",
+        "source-off",
+        "arm-only"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 6,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 2,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "29D0A23D",
+      "payload": "captures/capture-07-A-source-off.raw32",
+      "permutation": [
+        "source-off",
+        "arm-only",
+        "bounded-active"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 7,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 2,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "7C4D7E87",
+      "payload": "captures/capture-08-A-arm-only.raw32",
+      "permutation": [
+        "source-off",
+        "arm-only",
+        "bounded-active"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 8,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 2,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "88EA83FC",
+      "payload": "captures/capture-09-A-bounded-active.raw32",
+      "permutation": [
+        "source-off",
+        "arm-only",
+        "bounded-active"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 9,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 2,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "2206F586",
+      "payload": "captures/capture-10-C-bounded-active.raw32",
+      "permutation": [
+        "bounded-active",
+        "arm-only",
+        "source-off"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 10,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 2,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "C6E857DB",
+      "payload": "captures/capture-11-C-arm-only.raw32",
+      "permutation": [
+        "bounded-active",
+        "arm-only",
+        "source-off"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 11,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 2,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "E9627D5B",
+      "payload": "captures/capture-12-C-source-off.raw32",
+      "permutation": [
+        "bounded-active",
+        "arm-only",
+        "source-off"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 12,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 3,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "B5C995A3",
+      "payload": "captures/capture-13-C-arm-only.raw32",
+      "permutation": [
+        "arm-only",
+        "bounded-active",
+        "source-off"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 13,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 3,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "75C7719C",
+      "payload": "captures/capture-14-C-bounded-active.raw32",
+      "permutation": [
+        "arm-only",
+        "bounded-active",
+        "source-off"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 14,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 3,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "7938D76D",
+      "payload": "captures/capture-15-C-source-off.raw32",
+      "permutation": [
+        "arm-only",
+        "bounded-active",
+        "source-off"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 15,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 3,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "3205F96B",
+      "payload": "captures/capture-16-A-source-off.raw32",
+      "permutation": [
+        "source-off",
+        "bounded-active",
+        "arm-only"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 16,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 3,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "881307C8",
+      "payload": "captures/capture-17-A-bounded-active.raw32",
+      "permutation": [
+        "source-off",
+        "bounded-active",
+        "arm-only"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 17,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 3,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "6C00A9CD",
+      "payload": "captures/capture-18-A-arm-only.raw32",
+      "permutation": [
+        "source-off",
+        "bounded-active",
+        "arm-only"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 18,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 4,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "B3C7F790",
+      "payload": "captures/capture-19-A-arm-only.raw32",
+      "permutation": [
+        "arm-only",
+        "bounded-active",
+        "source-off"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 19,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 4,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "5D7805BF",
+      "payload": "captures/capture-20-A-bounded-active.raw32",
+      "permutation": [
+        "arm-only",
+        "bounded-active",
+        "source-off"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 20,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 4,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "F4DC7AC3",
+      "payload": "captures/capture-21-A-source-off.raw32",
+      "permutation": [
+        "arm-only",
+        "bounded-active",
+        "source-off"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "A",
+      "receiver_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "receiver_order_position": 1,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 21,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 4,
+      "channel": 1,
+      "condition": "source-off",
+      "condition_position_in_receiver_block": 1,
+      "nonce": "AA3E1FE9",
+      "payload": "captures/capture-22-C-source-off.raw32",
+      "permutation": [
+        "source-off",
+        "bounded-active",
+        "arm-only"
+      ],
+      "position_in_block": 1,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 22,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 4,
+      "channel": 1,
+      "condition": "bounded-active",
+      "condition_position_in_receiver_block": 2,
+      "nonce": "E031F40E",
+      "payload": "captures/capture-23-C-bounded-active.raw32",
+      "permutation": [
+        "source-off",
+        "bounded-active",
+        "arm-only"
+      ],
+      "position_in_block": 2,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 23,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    {
+      "block": 4,
+      "channel": 1,
+      "condition": "arm-only",
+      "condition_position_in_receiver_block": 3,
+      "nonce": "00985EB8",
+      "payload": "captures/capture-24-C-arm-only.raw32",
+      "permutation": [
+        "source-off",
+        "bounded-active",
+        "arm-only"
+      ],
+      "position_in_block": 3,
+      "prefill": "5AA",
+      "receiver_alias": "C",
+      "receiver_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "receiver_order_position": 2,
+      "sample_count": 2048,
+      "sample_rate_hz_user_supplied": 40000000,
+      "sequence": 24,
+      "source_alias": "B",
+      "source_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    }
+  ],
+  "schema": "sdr8266-tx022-matched-receivers-preregistration/1"
+}

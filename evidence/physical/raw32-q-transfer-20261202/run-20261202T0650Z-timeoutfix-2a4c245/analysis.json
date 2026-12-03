@@ -1,0 +1,1063 @@
+{
+  "acquisition_integrity": {
+    "independent_bank_replays": [
+      {
+        "bank_receipt_sha256": "5C133005C6AD811B3D62267A7ABCD7BD9BB0BEE3582B93669F967B4C546B64F5",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "977717B0BAB59DDB7515DE53E4FD1EB3653E5BE261EF46AC77ADCEB909388212",
+        "payload_sha256": "05AB1EC54CD6661BACF480BA6A335FEEA9D053E2D5D05F018F24CE3C0649F687",
+        "q_rms": 0.028043811226972002,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 1
+      },
+      {
+        "bank_receipt_sha256": "3C3747BB7240DC8B72A32CED2906653DAA7C42199745E84F0AEC2F8129418D9A",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "D6877A142AF7092B99E40ACB418760EDA74B4505D54CC1D75D7336F5B9C38E62",
+        "payload_sha256": "A8A77EE9C106DA5EAF76A43B6A6C1B32BF353E7720DB64173236DEEEEA312B03",
+        "q_rms": 0.2950532317525001,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 2
+      },
+      {
+        "bank_receipt_sha256": "B754CC3E333C1B2C5E39913E0897627B116505DEF08483204A0F6630D62FE7BE",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "BB0CC5A2304DC438CE9D772F1D0CF3AB8E0B6A66E8E16EBEFB5D5FCF019E852F",
+        "payload_sha256": "8228F8986C51A5029EB91317F2070D269F9A3CCCF1B633F4A246BF9AAFD7C372",
+        "q_rms": 0.005067756043615008,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 3
+      },
+      {
+        "bank_receipt_sha256": "BC5B5BB2C26BBD6FB24A8A0D18A929CC883CF629FAE4048539A7C5E121C83CCC",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "C0D90AB92535CE33414A2E999B9AB721E960495519377CC7E45BCEB3C713FA61",
+        "payload_sha256": "FC3ABEB1ADFA558EB526A2E2F53C2EB618453349A382B9A1B526DA4138E6103A",
+        "q_rms": 0.007760950727242214,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 4
+      },
+      {
+        "bank_receipt_sha256": "02AC1D9F62ED0F63C7A564F13C8102B3CC52D66476977763B2B8FB7302967499",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "2EB4544D804E64468CD8334682359FE19B7517CC7B048429CB731D1500114BBD",
+        "payload_sha256": "1C30F924D3F3DEF8D87EE68E5224F12772EA74D865F3EF84A14D8A4F12DE3A05",
+        "q_rms": 0.016988343867407798,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 5
+      },
+      {
+        "bank_receipt_sha256": "0F3B746255521E24F3354D4D346854AF335040E6EA53CC48B298C212AFAF588F",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "89F427BE548B2B1BEB3B816CF6617CA40FCA7F66241E646CEB6FBFC7CB676716",
+        "payload_sha256": "F3957DDE3FA7B49CD8B8B3DCC7883C1B5072742204EC80D4279F49B1196FF65E",
+        "q_rms": 0.45352653684146993,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 6
+      },
+      {
+        "bank_receipt_sha256": "C66C6234DA35CA8E6BCE4457702E0218B238692612611FE1B591E1CE034DC8CE",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "4A67372420A7357BB844FEEF86856E85007208669B9F7CBBAFD1B46E22A7C08F",
+        "payload_sha256": "2E06DEBE5692CF4C1E4FA5819A7D8D08D9BF550E121EB9996555A7CB171CD023",
+        "q_rms": 0.0045623524132464765,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 7
+      },
+      {
+        "bank_receipt_sha256": "4C759BBD6366E89D01FD59DB26A652FE16AF1DC7F0E40079BA32AB7F9044720A",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "E270673E72BFB8EDFCEB67F82CE441550BE0BF0504626A259F7F0B8C82F2C53A",
+        "payload_sha256": "D7C92289D04107FC8CAD76833E224A0D18E7897DBF5E4C9E89DA852866CECFD9",
+        "q_rms": 0.021321328236450388,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 8
+      },
+      {
+        "bank_receipt_sha256": "F86560CC506A1CD25CDF298F234C773743499F8114F289B33028AD48D3CE1417",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "65AE47D33C2C37C35AE24C6ACA3F51B36606099529CA40C4DCE241551476CD53",
+        "payload_sha256": "FE3B3264EBC5717EFAE28B2ECE85081C942EDA47DF038FB8BDEE2F070D39DA3B",
+        "q_rms": 0.534175056841932,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 9
+      },
+      {
+        "bank_receipt_sha256": "0FDB7086BDCA956637C6E175D9A5B87467EF08750E1377142F68A187F5B3837A",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "DF567E82D7C5FFD464AC0908627A54D4C7C838756D6E20ED24AE2FF5F45A9896",
+        "payload_sha256": "A7273C23C6F349DF5CDED19E02286CEC1A906F35F012019FF71429A0A84A891D",
+        "q_rms": 0.009664874111377926,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 10
+      },
+      {
+        "bank_receipt_sha256": "438520E34640800DDC540D86A3628C03CDBD2F5BAD9704B055694B3C9CC0AC09",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "7E903E52DDB4B034E7AB90AB99DAF6265D7224775B016F1551E8738A2B3D454E",
+        "payload_sha256": "1D7C39D23C3136D10E03688B94DA4049D73D283FBC5ABF9F59F3AC3FD3AE921F",
+        "q_rms": 0.3113474244007453,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 11
+      },
+      {
+        "bank_receipt_sha256": "12C3F144F16BC7314483DB2B66149528F725169A4D08777CDBD626A167EBF9DB",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "F5531B048FD0615A45CD242466621084BD3111B83E8745D2967A99193BA9DB5D",
+        "payload_sha256": "A8F8078277BD73EED4EBBC8E29C6793FEAA4023DA5A2105A574F4423973CC094",
+        "q_rms": 0.021143638813291385,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 12
+      },
+      {
+        "bank_receipt_sha256": "A5884BC56B49E78D82EE76C70FA68D5296B7BAD2305D8BAB69E5608E90DBCE27",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "549C9E44C10265A8549CF56425EF936374AAFCBD4A3A0DACA57F031F4692F4BF",
+        "payload_sha256": "AF99CE143FEBD53E0C2F39205FFDE1B737A86CF25FB839A465F37F81E95EBA91",
+        "q_rms": 0.02682087143566449,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 13
+      },
+      {
+        "bank_receipt_sha256": "32E2874867CA2439660EEA185F5EFDFE00EE4F5E768637D679144EB9A8EF5C96",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "63AF62AEFEF1EA0BEB030D2D0C6D23E8E8D0BA3D378EE708E45103C7F66B0677",
+        "payload_sha256": "28FE338BBEAE31F119A7CBD3EA6628ADA7D002E14ECEB3C37BFC0EC05BC42540",
+        "q_rms": 0.018737942076844635,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 14
+      },
+      {
+        "bank_receipt_sha256": "7AA09161D3D5051B05117E8F95C5ACC67116D6E4749A9D7D4D92CB7D32126339",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "C134424531265348D9295521FDD39005CF3DF113239D54D4DAE227EE9200D7BC",
+        "payload_sha256": "1067F344FDF24ECA0411CECA81E2983EF22EC9B94022799FA81C11957FA1D1BA",
+        "q_rms": 0.016560672443254414,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 15
+      },
+      {
+        "bank_receipt_sha256": "3CDB29320DB410301D0D9A04D948144E2E6FCAC2A22D50D143F31EAEDAC4FBA1",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "F54D8EFF18F2C0500EDE9631F19E88E7B0055C1BA7D3E43C2F4D9E786E2E52CA",
+        "payload_sha256": "1CE83F8E5E78D276BE135F74856938CDE4456F5ED8B7CC3CAC06B10F41516F5D",
+        "q_rms": 0.36017644188438,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 16
+      },
+      {
+        "bank_receipt_sha256": "7C88D8A380626097A28676537B4989460939CC1B76E8ED4A53D7CE3D1B26347D",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "C7B77BBBDFDA9F7E0CA876AB5E22A3519CFE79928239BF664B9C3FEEBCD41D8B",
+        "payload_sha256": "3DF676D03653C40F25D914E329E8AC8E8BAB72C7171C0053104E506D7FDBECC9",
+        "q_rms": 0.03814562985917885,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 17
+      },
+      {
+        "bank_receipt_sha256": "CCF3A582AC7841D35B4E5849C5695A6936F129140B17C75FB8A3C77270DEBE1B",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "5D070A4B1129FE13DC18E6EAD4578130F33D1EC97F8561C7283EF1DB3B176980",
+        "payload_sha256": "F9E7E0E993E831D5E9FC5B1820B5E3E4A30DCCB66ED3007B5D6D9C87049D2F4F",
+        "q_rms": 0.5288329625172606,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 18
+      },
+      {
+        "bank_receipt_sha256": "17981E7258A70391D9536A9FFE51070BEF078D8958EE7E26E6ED833BEFFFAB0B",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "111E459AFA4E982174031AB81AA34D98A1222B6B2FC5E067BE68E1AA5A9F924E",
+        "payload_sha256": "449AFD33BF7C64553FE28BBA0F5C1E07459A3AE7E948D705232220C7073961EE",
+        "q_rms": 0.018336925579115575,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 19
+      },
+      {
+        "bank_receipt_sha256": "FA9FA7E567549BBBF500CA0F24BE8D4CFCABF0FFC810F9549087E7FE5BEE2FFF",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "CDCF69106162C7BD02C7BB676E66C1BCB6C9DF5082DC67754050A176FF9BFE7B",
+        "payload_sha256": "2057001D88FAA93D8517A0B6CE0AC20131EFCB00293AC7396859267F0861FA14",
+        "q_rms": 0.01312922818334839,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 20
+      },
+      {
+        "bank_receipt_sha256": "77DDCB83AC1DDA34E2DC9D3B3F5B0F3CA22229A28BB4FA41C228D8AD4886595A",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "075124EBC044DC102E32C02196BCDEEBFB4B32A13F8B00BE9065B82937BFC000",
+        "payload_sha256": "EC2DEBC7A5C9857ECCAE0178AA326B5B615473BF6574F58CA6686DBA28404E64",
+        "q_rms": 0.03003782445888722,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 21
+      },
+      {
+        "bank_receipt_sha256": "201B106EF96F3C20A25E4AFC71324F76826E1A2F56068DAAB8D3E0055F1C6BC4",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "7912D138CEDED8B0C0DD72CDAFDC863D965D3FF5E13B780D4712D172DB247920",
+        "payload_sha256": "57479DA3E5CF3A86314426815F12D5BCA9FAA1C75E1E79582EE056AC4AD196F9",
+        "q_rms": 0.04512882247780991,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 22
+      },
+      {
+        "bank_receipt_sha256": "7E7CD882E843C2AB63D7C7EFD2D6F7333605C77116CE7A15433225D57952D1E5",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "2002712971B820A836A824162E4083E81FE27DBCEE05506F820A6FE28B7213A1",
+        "payload_sha256": "C1D284785421EF97A805783DF24BA615256D99126A989A3BC53E1CDA6539B522",
+        "q_rms": 0.5254839970177084,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 23
+      },
+      {
+        "bank_receipt_sha256": "B05A02A9C3A1749AA047781386D90AEDCB411D246E852B987494A0A15F156F39",
+        "independent_tx021_agreement": "PASS",
+        "metadata_sha256": "05DD1D99738EA04B4D606565986E50DC170C62511101A51BA6D9A875137A0424",
+        "payload_sha256": "A3738D9ACE9D30ADFFFD5D263BC56A664D9A5F7D7ADAF1939821F9D19DBE0EA3",
+        "q_rms": 0.4416236447596385,
+        "result": "PASS",
+        "sample_count": 2048,
+        "sequence": 24
+      }
+    ],
+    "result": "PASS",
+    "scope": "BANK32 sidecar, metadata, payload, marker, CRC, guard, lease, timing, and final receiver-off validation"
+  },
+  "counts": {
+    "active_start_commands": 8,
+    "attempted_banks": 24,
+    "commanded_gate_on_cap_ms": 320,
+    "commanded_gate_on_upper_bound_ms": 320,
+    "independently_validated_banks": 24,
+    "q_eligible_banks": 24,
+    "scheduled_banks": 24
+  },
+  "execution": {
+    "attempted_rows": [
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 1,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 2,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 3,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 4,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 5,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 6,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 7,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 8,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 9,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 10,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 11,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 12,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 13,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 14,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 15,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 16,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 17,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 18,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 19,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 20,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 21,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 22,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 23,
+        "source_control_result": "PASS"
+      },
+      {
+        "capture_result": "PASS",
+        "result": "PASS",
+        "sequence": 24,
+        "source_control_result": "PASS"
+      }
+    ],
+    "failed_sequences": [],
+    "first_failure_policy_passed": true
+  },
+  "gates": {
+    "acquisition_integrity": "PASS",
+    "cross_device_clock_map": "NOT-REQUIRED",
+    "execution_first_failure_policy": "PASS",
+    "restoration_and_all_board_radio_off": "PASS",
+    "source_control": "PASS",
+    "target_installation_and_readback": "PASS",
+    "whole_bank_q_transfer": "PASS"
+  },
+  "limitations": [
+    "q is the fixed TX021 signed-10 metric over each complete 2,048-word RAW32 bank only.",
+    "The q threshold is not applied to rows, windows, or pooled receivers.",
+    "A pass supports only whole-bank transfer under this bounded protocol.",
+    "The result does not establish row-to-RF timing, sample meaning, RF amplitude, or sample rate.",
+    "Firmware CPU timing and gate-register readback are not RF-edge measurements."
+  ],
+  "preregistration_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json",
+  "preregistration_sha256": "AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB",
+  "q_transfer": {
+    "limitations": [
+      "A passing screen transfers only the whole-bank code-domain q classifier to BANK32.",
+      "No row-level q threshold, row-to-RF alignment, calibrated RF amplitude, or sample-rate claim is made.",
+      "ARM-only is PHY-prepared and gate-off; it is not verified RF-off."
+    ],
+    "measurement_result": "PASS",
+    "metric": "TX021 signed-10-bit q RMS over one complete RAW32 record",
+    "metric_scope": "complete-2048-word-bank-only",
+    "missing_sequences": [],
+    "observed_bank_count": 24,
+    "per_capture_classifications": [
+      {
+        "block": 1,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 1,
+        "q_rms": 0.028043811226972002,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 1
+      },
+      {
+        "block": 1,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 2,
+        "q_rms": 0.2950532317525001,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 2
+      },
+      {
+        "block": 1,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 3,
+        "q_rms": 0.005067756043615008,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 3
+      },
+      {
+        "block": 1,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 4,
+        "q_rms": 0.007760950727242214,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 4
+      },
+      {
+        "block": 1,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 5,
+        "q_rms": 0.016988343867407798,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 5
+      },
+      {
+        "block": 1,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 6,
+        "q_rms": 0.45352653684146993,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 6
+      },
+      {
+        "block": 2,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 1,
+        "q_rms": 0.0045623524132464765,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 7
+      },
+      {
+        "block": 2,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 2,
+        "q_rms": 0.021321328236450388,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 8
+      },
+      {
+        "block": 2,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 3,
+        "q_rms": 0.534175056841932,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 9
+      },
+      {
+        "block": 2,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 4,
+        "q_rms": 0.009664874111377926,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 10
+      },
+      {
+        "block": 2,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 5,
+        "q_rms": 0.3113474244007453,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 11
+      },
+      {
+        "block": 2,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 6,
+        "q_rms": 0.021143638813291385,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 12
+      },
+      {
+        "block": 3,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 1,
+        "q_rms": 0.02682087143566449,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 13
+      },
+      {
+        "block": 3,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 2,
+        "q_rms": 0.018737942076844635,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 14
+      },
+      {
+        "block": 3,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 3,
+        "q_rms": 0.016560672443254414,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 15
+      },
+      {
+        "block": 3,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 4,
+        "q_rms": 0.36017644188438,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 16
+      },
+      {
+        "block": 3,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 5,
+        "q_rms": 0.03814562985917885,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 17
+      },
+      {
+        "block": 3,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 6,
+        "q_rms": 0.5288329625172606,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 18
+      },
+      {
+        "block": 4,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 1,
+        "q_rms": 0.018336925579115575,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 19
+      },
+      {
+        "block": 4,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 2,
+        "q_rms": 0.01312922818334839,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 20
+      },
+      {
+        "block": 4,
+        "classification": "PASS",
+        "condition": "arm-only",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 3,
+        "q_rms": 0.03003782445888722,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 21
+      },
+      {
+        "block": 4,
+        "classification": "PASS",
+        "condition": "source-off",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 4,
+        "q_rms": 0.04512882247780991,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 22
+      },
+      {
+        "block": 4,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 5,
+        "q_rms": 0.5254839970177084,
+        "receiver_alias": "C",
+        "sample_count": 2048,
+        "sequence": 23
+      },
+      {
+        "block": 4,
+        "classification": "PASS",
+        "condition": "bounded-active",
+        "metric_scope": "complete-2048-word-bank",
+        "position_in_block": 6,
+        "q_rms": 0.4416236447596385,
+        "receiver_alias": "A",
+        "sample_count": 2048,
+        "sequence": 24
+      }
+    ],
+    "q_transfer_gate": "PASS",
+    "receiver_dispositions": {
+      "A": {
+        "active_banks_above_threshold": 4,
+        "active_banks_required": 4,
+        "active_counterexamples": [],
+        "complete": true,
+        "control_banks_at_or_below_threshold": 8,
+        "control_banks_required": 8,
+        "control_counterexamples": [],
+        "receiver_alias": "A",
+        "result": "PASS"
+      },
+      "C": {
+        "active_banks_above_threshold": 4,
+        "active_banks_required": 4,
+        "active_counterexamples": [],
+        "complete": true,
+        "control_banks_at_or_below_threshold": 8,
+        "control_banks_required": 8,
+        "control_counterexamples": [],
+        "receiver_alias": "C",
+        "result": "PASS"
+      }
+    },
+    "replacement_or_pooling": "NOT-ALLOWED",
+    "result": "PASS",
+    "rules": {
+      "arm-only": "q_rms <= 0.16",
+      "bounded-active": "q_rms > 0.16",
+      "source-off": "q_rms <= 0.16"
+    },
+    "sample_count_required": 2048,
+    "scheduled_bank_count": 24,
+    "schema": "sdr8266-raw32-q-transfer-analysis/1",
+    "threshold": 0.16
+  },
+  "result": "PASS",
+  "run_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/run.json",
+  "run_result": "PASS",
+  "run_sha256": "B1AC29F2D524FF592EF870A36BB13210EC7F2B8F57507A5FA9AF97AEF532B46A",
+  "schema": "sdr8266-raw32-q-transfer-independent-analysis/1",
+  "scientific_disposition": "PASS",
+  "source_control": {
+    "cross_device_sync_sent": false,
+    "interpretation": "firmware state and CPU-side register-readback telemetry; not an RF edge, independent RF measurement, or calibrated output level",
+    "per_bank": [
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 1,
+        "source_event_passed": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.8448,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 2,
+        "start_delay_after_bankstart_ms": 2.4839,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 3,
+        "source_event_passed": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 4,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 5,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.2278,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 6,
+        "start_delay_after_bankstart_ms": 2.4992,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 7,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 8,
+        "source_event_passed": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.0876,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 9,
+        "start_delay_after_bankstart_ms": 2.1864,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 10,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.4696,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 11,
+        "start_delay_after_bankstart_ms": 2.0886,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 12,
+        "source_event_passed": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 13,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 14,
+        "source_event_passed": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 15,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.4044,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 16,
+        "start_delay_after_bankstart_ms": 2.0962,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 17,
+        "source_event_passed": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.4641,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 18,
+        "start_delay_after_bankstart_ms": 2.5208,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 19,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 20,
+        "source_event_passed": true
+      },
+      {
+        "arm_gate_off_acknowledged": true,
+        "condition": "arm-only",
+        "no_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_output_measured": false,
+        "sequence": 21,
+        "shutdown_readbacks": true,
+        "stop_previous_active_zero": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "condition": "source-off",
+        "no_arm_or_start": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "sequence": 22,
+        "source_event_passed": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.0305,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 23,
+        "start_delay_after_bankstart_ms": 2.2647,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      },
+      {
+        "ack_deadline_gate": true,
+        "arm_gate_off_acknowledged": true,
+        "complete_eight_edge_trace": true,
+        "condition": "bounded-active",
+        "gate_readback_ack_delay_after_bankstart_ms": 13.0781,
+        "pattern_complete_stop": true,
+        "radio_off_verified": true,
+        "result": "PASS",
+        "rf_edge_measured": false,
+        "rf_output_measured": false,
+        "sequence": 24,
+        "start_delay_after_bankstart_ms": 2.0771,
+        "start_delay_gate": true,
+        "stop_wire_matches_parsed_fields": true
+      }
+    ],
+    "result": "PASS"
+  },
+  "target_installation": {
+    "device_identity_map_matches_plan": true,
+    "exact_target_flash_readback_by_board": {
+      "A": true,
+      "B": true,
+      "C": true
+    },
+    "installation_ports_match_run": true,
+    "pre_run_target_status_by_board": {
+      "A": true,
+      "B": true,
+      "C": true
+    },
+    "pre_run_target_status_complete": true,
+    "receipt_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/installation.json",
+    "result": "PASS",
+    "rf_output_measured": false,
+    "target_firmware_profile_by_board": {
+      "A": true,
+      "B": true,
+      "C": true
+    }
+  }
+}

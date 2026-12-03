@@ -1,0 +1,220 @@
+{
+  "claim_class": "PREREGISTERED-PHYSICAL-METHOD",
+  "interpretation_limits": [
+    "The experiment estimates finite CAP20 counter cadence in the selected 1,024..2,048 requested-word region only.",
+    "Capture-start is sampled after the armed-register read, immediately before the pulse write; capture-start-to-DONE includes pulse writes and status polling.",
+    "The command-recognition-to-capture-start interval includes validation, RX preflight, sentinel initialization, count/arm programming and the armed read.",
+    "A prior radio-off CCOUNT calibration estimates processor counter rate, not the undocumented raw RF acquisition clock.",
+    "The user-supplied 40 MS/s replay rate is not a physical sample-rate measurement.",
+    "Live source-gate readback is before CAP20; the timing budget omits unmeasured host/USB output-queue delay and does not prove exact source overlap.",
+    "No absolute RF amplitude, carrier frequency, bandwidth, sensitivity, emission spectrum or regulatory-compliance claim is made."
+  ],
+  "method": {
+    "baud": 115200,
+    "block_count": 5,
+    "receiver_operation": "For each trial, recognize the complete CAP20 line; prepare centered channel-1 receive state and sentinel storage; sample capture-start CCOUNT immediately after the armed register read and before the pulse write; poll through first observed DONE, validate CAP20/CRC/guards, then verify receiver radio-off.",
+    "repeats_per_count": 5,
+    "sample_counts": [
+      1024,
+      1280,
+      1536,
+      1792,
+      2048
+    ],
+    "sample_rate_hz_user_supplied": 40000000,
+    "schedule": [
+      {
+        "block_index": 1,
+        "capture_index": 1,
+        "position_in_block": 1,
+        "sample_count": 1792
+      },
+      {
+        "block_index": 1,
+        "capture_index": 2,
+        "position_in_block": 2,
+        "sample_count": 1536
+      },
+      {
+        "block_index": 1,
+        "capture_index": 3,
+        "position_in_block": 3,
+        "sample_count": 2048
+      },
+      {
+        "block_index": 1,
+        "capture_index": 4,
+        "position_in_block": 4,
+        "sample_count": 1024
+      },
+      {
+        "block_index": 1,
+        "capture_index": 5,
+        "position_in_block": 5,
+        "sample_count": 1280
+      },
+      {
+        "block_index": 2,
+        "capture_index": 6,
+        "position_in_block": 1,
+        "sample_count": 1280
+      },
+      {
+        "block_index": 2,
+        "capture_index": 7,
+        "position_in_block": 2,
+        "sample_count": 1792
+      },
+      {
+        "block_index": 2,
+        "capture_index": 8,
+        "position_in_block": 3,
+        "sample_count": 2048
+      },
+      {
+        "block_index": 2,
+        "capture_index": 9,
+        "position_in_block": 4,
+        "sample_count": 1024
+      },
+      {
+        "block_index": 2,
+        "capture_index": 10,
+        "position_in_block": 5,
+        "sample_count": 1536
+      },
+      {
+        "block_index": 3,
+        "capture_index": 11,
+        "position_in_block": 1,
+        "sample_count": 1280
+      },
+      {
+        "block_index": 3,
+        "capture_index": 12,
+        "position_in_block": 2,
+        "sample_count": 1792
+      },
+      {
+        "block_index": 3,
+        "capture_index": 13,
+        "position_in_block": 3,
+        "sample_count": 2048
+      },
+      {
+        "block_index": 3,
+        "capture_index": 14,
+        "position_in_block": 4,
+        "sample_count": 1024
+      },
+      {
+        "block_index": 3,
+        "capture_index": 15,
+        "position_in_block": 5,
+        "sample_count": 1536
+      },
+      {
+        "block_index": 4,
+        "capture_index": 16,
+        "position_in_block": 1,
+        "sample_count": 2048
+      },
+      {
+        "block_index": 4,
+        "capture_index": 17,
+        "position_in_block": 2,
+        "sample_count": 1536
+      },
+      {
+        "block_index": 4,
+        "capture_index": 18,
+        "position_in_block": 3,
+        "sample_count": 1792
+      },
+      {
+        "block_index": 4,
+        "capture_index": 19,
+        "position_in_block": 4,
+        "sample_count": 1280
+      },
+      {
+        "block_index": 4,
+        "capture_index": 20,
+        "position_in_block": 5,
+        "sample_count": 1024
+      },
+      {
+        "block_index": 5,
+        "capture_index": 21,
+        "position_in_block": 1,
+        "sample_count": 1280
+      },
+      {
+        "block_index": 5,
+        "capture_index": 22,
+        "position_in_block": 2,
+        "sample_count": 1792
+      },
+      {
+        "block_index": 5,
+        "capture_index": 23,
+        "position_in_block": 3,
+        "sample_count": 2048
+      },
+      {
+        "block_index": 5,
+        "capture_index": 24,
+        "position_in_block": 4,
+        "sample_count": 1024
+      },
+      {
+        "block_index": 5,
+        "capture_index": 25,
+        "position_in_block": 5,
+        "sample_count": 1536
+      }
+    ],
+    "schedule_algorithm": "Shuffle the five fixed counts independently within each of five blocks using Python random.Random(seed), preserving block and position identifiers.",
+    "schedule_seed": 20261130,
+    "serial_format": "115200 baud, 8N1",
+    "source_capture_gate_min_remaining_lower_bound_us": 2500,
+    "source_operation": "Explicitly start one owner-controlled fixed 30 ms LOW_POWER_ISM_2412 pulse on channel 1 / nominal 2412 MHz with APWR input 32 and ASK input 63; query the live gate before CAP20; require normal TX_STOPPED and radio-off teardown after every capture."
+  },
+  "mission": "SDR8266-RX-001",
+  "predeclared_gates": {
+    "absolute_sample_rate_hz": "INCONCLUSIVE by design. Independent CCOUNT calibration measures CPU cycles per second only; the RF estimator/acquisition clock has no calibrated readback.",
+    "capture_integrity": "PASS only if all 25 scheduled CAP20 payloads pass count, CRC, exact-length, hash, changed/outside/guard checks, and every receiver reports radio off and every source completes TX_STOPPED shutdown checks.",
+    "relative_cpu_cycle_cadence": {
+      "all_block_slopes_positive": true,
+      "fit": "Ordinary least squares of capture-start-to-DONE CPU cycles versus requested sample count over all 25 captures; report 95% normal-approximation slope interval, per-count range, per-block fits and residuals.",
+      "maximum_group_median_residual_fraction_of_fitted_span": 0.1,
+      "median_cycles_strictly_increase_with_sample_count": true,
+      "minimum_overall_r_squared": 0.98,
+      "population_cv_of_block_slopes_max": 0.05,
+      "result": "PASS only if capture integrity passes, the overall R-squared and group-median residual gates pass, group medians strictly increase, every block slope is positive, and block-slope population CV is at most 0.05."
+    },
+    "source_gate_budget": {
+      "admission": "Every trial must record active TX and tone-gate readbacks with at least 2,500 us remaining lower bound at host reply.",
+      "budget": "Subtract gate-reply-to-CAP20-write host time, ideal 8N1 wire time for the complete CAP20 line, and (command-recognition-to-capture-start + capture-start-to-DONE) cycles divided by reported 80 cycles/us.",
+      "minimum_post_budget_margin_us": 1000,
+      "pass_rule": "PASS_CONDITIONAL only if all nominal-80-MHz margins through observed DONE are at least 1,000 us and all TX_STOPPED shutdown checks pass. Host/USB queue delay remains unmeasured, so this is not exact source-overlap proof."
+    }
+  },
+  "purpose": "Independent receiver-board replication of the focused finite CAP20 cycle-count cadence on Board C / COM12, with Board B / COM24 retained as the same bounded channel-1 source; new randomized schedule and unchanged preregistered thresholds. This tests between-receiver reproducibility, not source or host independence.",
+  "registered_utc": "2026-11-30T01:33:44.287440+00:00",
+  "schema": "sdr8266-rawburst-cadence-preregistration/1",
+  "specimens": {
+    "receiver": {
+      "board": "C",
+      "cpu_mhz_reported": 80,
+      "port_at_registration": "COM12",
+      "required_firmware": "sdr8266-rawburst 0.1.3"
+    },
+    "source": {
+      "board": "B",
+      "port_at_registration": "COM24",
+      "profile": "LOW_POWER_ISM_2412; channel 1 / nominal 2412 MHz; APWR input 32; ASK input 63; one 30 ms RAWBURST_WINDOW gate pulse",
+      "required_firmware": "sdr8266-tx-fixed-2412 0.1.18"
+    }
+  }
+}

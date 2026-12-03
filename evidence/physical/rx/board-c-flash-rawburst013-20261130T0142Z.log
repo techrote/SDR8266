@@ -1,0 +1,33 @@
+COMMAND: esptool --chip esp8266 --port COM12 --baud 115200 write_flash --flash_size keep --flash_mode keep --verify 0x000000 dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin
+EXIT_CODE: 0
+esptool.py v4.14.0
+Serial port COM12
+Connecting....
+Chip is ESP8266EX
+Features: WiFi
+Crystal is 26MHz
+MAC: [redacted]
+Uploading stub...
+Running stub...
+Stub running...
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00045fff...
+Compressed 284304 bytes to 203288...
+Writing at 0x00000000... (7 %)
+Writing at 0x00005880... (15 %)
+Writing at 0x0000aecd... (23 %)
+Writing at 0x00010482... (30 %)
+Writing at 0x00015d2c... (38 %)
+Writing at 0x0001ad35... (46 %)
+Writing at 0x0001fd21... (53 %)
+Writing at 0x00024fa6... (61 %)
+Writing at 0x0002a844... (69 %)
+Writing at 0x0003002c... (76 %)
+Writing at 0x000353bc... (84 %)
+Writing at 0x0003b9a6... (92 %)
+Writing at 0x00040e35... (100 %)
+Wrote 284304 bytes (203288 compressed) at 0x00000000 in 18.0 seconds (effective 126.2 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...

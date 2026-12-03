@@ -1,0 +1,517 @@
+{
+  "capture_started": false,
+  "cells": [],
+  "completed_utc": "2026-12-01T23:28:39.184405+00:00",
+  "created_utc": "2026-12-01T23:26:16.195943+00:00",
+  "failure": {
+    "message": "timed out waiting for 'INFO '; skipped=[\"sd\\x00l\ufffd\ufffd|\\x00\ufffdl\ufffd|\\x03\\x04\\x0c\\x04\ufffd\\x0c$\ufffd\\x04c<\ufffd\ufffd\\x03\ufffd\\x1b\ufffds\ufffdb\ufffd\\x04c\ufffd\ufffdgn\ufffddog\ufffd\ufffd\ufffd\\x04c\\x1cx\ufffd\ufffdl;l{lp\ufffdg\ufffd\\x10\\x03\\x0c\\x04\ufffd\\x0cd\\x0c\ufffd\ufffd\\x0c\\x04\\x04c\\x04o\ufffd<\\x03\ufffd\\x04\ufffd\\x1c\ufffd\\x04c\ufffd\ufffdg'\ufffd\\x00l\ufffd\ufffdd`\\x03\ufffd\\x1b\\x13ng\\x04$`\\x03\\x0f\\x03g{\ufffd\ufffd\ufffdo\\x0c\\x04#l\"]",
+    "type": "TimeoutError"
+  },
+  "ports_at_run": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "preregistration_file": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json",
+  "preregistration_sha256": "29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1",
+  "restoration_file": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/restoration.json",
+  "restoration_result": "PASS",
+  "result": "STOPPED_FIRST_FAILURE",
+  "rf_stimulus_used": false,
+  "schedule": [
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 1,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 2,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 3,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 4,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 5,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 6,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 7,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 8,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 9,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 10,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 11,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 12,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 13,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 14,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 15,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 16,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 17,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 18,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 19,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 20,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 21,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 22,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 23,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 24,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 25,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 26,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 27,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 28,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 29,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 30,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 31,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 32,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 33,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 34,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 35,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 36,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 37,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 38,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 39,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 40,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 41,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 42,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 43,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 44,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 45,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 46,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 47,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 48,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 49,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 50,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 51,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 52,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 53,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 54,
+      "session_index": 2
+    }
+  ],
+  "schedule_result": "STOPPED_FIRST_FAILURE",
+  "schema": "sdr8266-uart-sync-diagnostic-run/1",
+  "target_tx_commands_sent": false,
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

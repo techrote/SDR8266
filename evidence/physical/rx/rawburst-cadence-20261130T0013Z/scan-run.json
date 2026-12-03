@@ -1,0 +1,474 @@
+{
+  "baud": 115200,
+  "block_count": 4,
+  "capture_count_completed": 24,
+  "captures": [
+    {
+      "block_index": 1,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 1,
+      "capture_receipt_file": "cadence-01-block-01-n-256.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-01-block-01-n-256.cap20",
+      "payload_sha256": "7FD3B2170305A2807C08428EF098D6C9125B52B29C00FC173E6DDA6E23F94731",
+      "position_in_block": 1,
+      "result": "PASS",
+      "sample_count": 256
+    },
+    {
+      "block_index": 1,
+      "capture_counter_start_to_done_cpu_cycles": 4179,
+      "capture_index": 2,
+      "capture_receipt_file": "cadence-02-block-01-n-1536.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-02-block-01-n-1536.cap20",
+      "payload_sha256": "5A67CAA6C36A7E04BBBDA617E18BB6A5E64469DADEA49473FA13C502936B6A2E",
+      "position_in_block": 2,
+      "result": "PASS",
+      "sample_count": 1536
+    },
+    {
+      "block_index": 1,
+      "capture_counter_start_to_done_cpu_cycles": 5205,
+      "capture_index": 3,
+      "capture_receipt_file": "cadence-03-block-01-n-2048.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-03-block-01-n-2048.cap20",
+      "payload_sha256": "B44B27B783098C3D51EE202A454FE69A1CB7A57A539F6662132D9A4859D5703C",
+      "position_in_block": 3,
+      "result": "PASS",
+      "sample_count": 2048
+    },
+    {
+      "block_index": 1,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 4,
+      "capture_receipt_file": "cadence-04-block-01-n-512.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34827,
+      "payload_file": "cadence-04-block-01-n-512.cap20",
+      "payload_sha256": "944E36B9641488E43E0D45EA398A793A798926A0494F2090F56D7DA4A0533F6D",
+      "position_in_block": 4,
+      "result": "PASS",
+      "sample_count": 512
+    },
+    {
+      "block_index": 1,
+      "capture_counter_start_to_done_cpu_cycles": 3153,
+      "capture_index": 5,
+      "capture_receipt_file": "cadence-05-block-01-n-1024.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35123,
+      "payload_file": "cadence-05-block-01-n-1024.cap20",
+      "payload_sha256": "214C7F1B647AA06759D5BB2E4FE66787541699B75D86AD78DFC16F77FB5C8BB7",
+      "position_in_block": 5,
+      "result": "PASS",
+      "sample_count": 1024
+    },
+    {
+      "block_index": 1,
+      "capture_counter_start_to_done_cpu_cycles": 1824,
+      "capture_index": 6,
+      "capture_receipt_file": "cadence-06-block-01-n-128.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-06-block-01-n-128.cap20",
+      "payload_sha256": "26F070E92A195537B2CBAE657D08CE15066474F2B9BEA071A5CB560CE2687DC2",
+      "position_in_block": 6,
+      "result": "PASS",
+      "sample_count": 128
+    },
+    {
+      "block_index": 2,
+      "capture_counter_start_to_done_cpu_cycles": 5205,
+      "capture_index": 7,
+      "capture_receipt_file": "cadence-07-block-02-n-2048.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-07-block-02-n-2048.cap20",
+      "payload_sha256": "9879791A70059481B55A1360E822390DD87B9BFC2A614F21CDA0291C8DEE090D",
+      "position_in_block": 1,
+      "result": "PASS",
+      "sample_count": 2048
+    },
+    {
+      "block_index": 2,
+      "capture_counter_start_to_done_cpu_cycles": 4179,
+      "capture_index": 8,
+      "capture_receipt_file": "cadence-08-block-02-n-1536.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-08-block-02-n-1536.cap20",
+      "payload_sha256": "656577E96E6C3FBDC9CF0FAFC92B6E366457A45D3E3F27E5E3509F60CF9010F1",
+      "position_in_block": 2,
+      "result": "PASS",
+      "sample_count": 1536
+    },
+    {
+      "block_index": 2,
+      "capture_counter_start_to_done_cpu_cycles": 1824,
+      "capture_index": 9,
+      "capture_receipt_file": "cadence-09-block-02-n-128.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-09-block-02-n-128.cap20",
+      "payload_sha256": "BC1A8E12FA430BC647315AF25EED27F7370A4452CA499843F059DC04E8FF610D",
+      "position_in_block": 3,
+      "result": "PASS",
+      "sample_count": 128
+    },
+    {
+      "block_index": 2,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 10,
+      "capture_receipt_file": "cadence-10-block-02-n-256.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-10-block-02-n-256.cap20",
+      "payload_sha256": "A7265267AF2394E3F9DC7D51C74E1D94CAB9C239310746B8AB53BE826E02A8D9",
+      "position_in_block": 4,
+      "result": "PASS",
+      "sample_count": 256
+    },
+    {
+      "block_index": 2,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 11,
+      "capture_receipt_file": "cadence-11-block-02-n-512.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34827,
+      "payload_file": "cadence-11-block-02-n-512.cap20",
+      "payload_sha256": "D625BCFCF39C80B86BC8490EDAA2292D87CDD8C4160C52E02BDE3469B8F85E20",
+      "position_in_block": 5,
+      "result": "PASS",
+      "sample_count": 512
+    },
+    {
+      "block_index": 2,
+      "capture_counter_start_to_done_cpu_cycles": 3153,
+      "capture_index": 12,
+      "capture_receipt_file": "cadence-12-block-02-n-1024.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35123,
+      "payload_file": "cadence-12-block-02-n-1024.cap20",
+      "payload_sha256": "3CE9AF442CF007BD5EB613344D8DB7A2C4EF355BCB2E22CC44D4EBDB331B7170",
+      "position_in_block": 6,
+      "result": "PASS",
+      "sample_count": 1024
+    },
+    {
+      "block_index": 3,
+      "capture_counter_start_to_done_cpu_cycles": 4179,
+      "capture_index": 13,
+      "capture_receipt_file": "cadence-13-block-03-n-1536.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-13-block-03-n-1536.cap20",
+      "payload_sha256": "194AC43AE46FBE03BC9AA41D189CC182D105E67FD3452D056902A7EEED635A6F",
+      "position_in_block": 1,
+      "result": "PASS",
+      "sample_count": 1536
+    },
+    {
+      "block_index": 3,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 14,
+      "capture_receipt_file": "cadence-14-block-03-n-512.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34827,
+      "payload_file": "cadence-14-block-03-n-512.cap20",
+      "payload_sha256": "87C86831F74301B48BE609657C73608D23E0CC2D7ACC559000F06D767D5B1E17",
+      "position_in_block": 2,
+      "result": "PASS",
+      "sample_count": 512
+    },
+    {
+      "block_index": 3,
+      "capture_counter_start_to_done_cpu_cycles": 5205,
+      "capture_index": 15,
+      "capture_receipt_file": "cadence-15-block-03-n-2048.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-15-block-03-n-2048.cap20",
+      "payload_sha256": "7686332FBAFAF8FBB97E115AF940F6EB9D9E1CFE7B46CD7FAEEBDBC47A8405C5",
+      "position_in_block": 3,
+      "result": "PASS",
+      "sample_count": 2048
+    },
+    {
+      "block_index": 3,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 16,
+      "capture_receipt_file": "cadence-16-block-03-n-256.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-16-block-03-n-256.cap20",
+      "payload_sha256": "B848651838EA4E92281A80F4FACE92EA4735728C5F6D08091A2203DFF241DE48",
+      "position_in_block": 4,
+      "result": "PASS",
+      "sample_count": 256
+    },
+    {
+      "block_index": 3,
+      "capture_counter_start_to_done_cpu_cycles": 3153,
+      "capture_index": 17,
+      "capture_receipt_file": "cadence-17-block-03-n-1024.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35123,
+      "payload_file": "cadence-17-block-03-n-1024.cap20",
+      "payload_sha256": "918012F3975E3441A9723C66C130AB5D00955BD1CA53B685C57BE48D962127E3",
+      "position_in_block": 5,
+      "result": "PASS",
+      "sample_count": 1024
+    },
+    {
+      "block_index": 3,
+      "capture_counter_start_to_done_cpu_cycles": 1824,
+      "capture_index": 18,
+      "capture_receipt_file": "cadence-18-block-03-n-128.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-18-block-03-n-128.cap20",
+      "payload_sha256": "E6CDE8FE1770990DEAC48A63A124B6643F4A2747AD3593E6A311CB25C7AC92B5",
+      "position_in_block": 6,
+      "result": "PASS",
+      "sample_count": 128
+    },
+    {
+      "block_index": 4,
+      "capture_counter_start_to_done_cpu_cycles": 5205,
+      "capture_index": 19,
+      "capture_receipt_file": "cadence-19-block-04-n-2048.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-19-block-04-n-2048.cap20",
+      "payload_sha256": "4CACCA8DCEDC5515DB1E2057676CA9524FF3370B105F1A8D878B363EB4C3408A",
+      "position_in_block": 1,
+      "result": "PASS",
+      "sample_count": 2048
+    },
+    {
+      "block_index": 4,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 20,
+      "capture_receipt_file": "cadence-20-block-04-n-256.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-20-block-04-n-256.cap20",
+      "payload_sha256": "538A0CEAB3F75D4FEC9337C5C36382C95EED5B70489EDE28778CDC54747E4EB2",
+      "position_in_block": 2,
+      "result": "PASS",
+      "sample_count": 256
+    },
+    {
+      "block_index": 4,
+      "capture_counter_start_to_done_cpu_cycles": 2541,
+      "capture_index": 21,
+      "capture_receipt_file": "cadence-21-block-04-n-512.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34827,
+      "payload_file": "cadence-21-block-04-n-512.cap20",
+      "payload_sha256": "E20DE5328F3F1900028123A0559AB3887EB260C5BD6B4D2FCFA932197061E620",
+      "position_in_block": 3,
+      "result": "PASS",
+      "sample_count": 512
+    },
+    {
+      "block_index": 4,
+      "capture_counter_start_to_done_cpu_cycles": 1824,
+      "capture_index": 22,
+      "capture_receipt_file": "cadence-22-block-04-n-128.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 34828,
+      "payload_file": "cadence-22-block-04-n-128.cap20",
+      "payload_sha256": "8F15190D02531FD5EB9633D962C691909F7D2B1E304D74F9EDE69481A2F5FBA3",
+      "position_in_block": 4,
+      "result": "PASS",
+      "sample_count": 128
+    },
+    {
+      "block_index": 4,
+      "capture_counter_start_to_done_cpu_cycles": 4179,
+      "capture_index": 23,
+      "capture_receipt_file": "cadence-23-block-04-n-1536.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35124,
+      "payload_file": "cadence-23-block-04-n-1536.cap20",
+      "payload_sha256": "C39D05DE126F3BC15684D2866AE1593A8CB3A896E4E1744D1A4EE612AFA8F473",
+      "position_in_block": 5,
+      "result": "PASS",
+      "sample_count": 1536
+    },
+    {
+      "block_index": 4,
+      "capture_counter_start_to_done_cpu_cycles": 3153,
+      "capture_index": 24,
+      "capture_receipt_file": "cadence-24-block-04-n-1024.cap20.capture.json",
+      "command_recognition_to_capture_counter_start_cpu_cycles": 35123,
+      "payload_file": "cadence-24-block-04-n-1024.cap20",
+      "payload_sha256": "6FEF3AECD07B2A10B889C5500464542911BE72B13BAFC4CBB3D07DF726EA0926",
+      "position_in_block": 6,
+      "result": "PASS",
+      "sample_count": 1024
+    }
+  ],
+  "channel": 1,
+  "claim_class": "PHYSICAL-FINITE-RAWBURST-TIMING",
+  "created_utc": "2026-11-30T00:12:34.329058+00:00",
+  "ended_utc": "2026-11-30T00:13:04.722992+00:00",
+  "limitations": [
+    "CCOUNT counters are measured in CPU cycles; CPU MHz is firmware-reported and is not independently calibrated here.",
+    "counter-start-to-DONE cycles include capture-control writes and status polling; a count-sweep slope is finite capture-word cadence, not an ADC or calibrated RF sample rate.",
+    "DATA header arrives after radio shutdown and is not an acquisition-end timestamp; the firmware counter is the acquisition timing witness.",
+    "The source budget does not include measured host/USB output-queue delay and is not proof of RF-gate state at the acquisition instant.",
+    "Each source pulse is an owned finite 30 ms channel-1 transmission; requested/APWR controls are uncalibrated."
+  ],
+  "mission": "SDR8266-RX-001",
+  "nominal_center_frequency_hz": 2412000000,
+  "preregistration_file": "evidence/physical/rx/rawburst-cadence-preregistration-20261129.json",
+  "preregistration_sha256": "08C504B0CE712DCB0DD84A9CE1C7BB6B3223F2E51E8CB63F7DFC7F55DC847204",
+  "receiver_port": "COM21",
+  "result": "CAPTURES_COMPLETE_PENDING_ANALYSIS",
+  "sample_counts": [
+    128,
+    256,
+    512,
+    1024,
+    1536,
+    2048
+  ],
+  "sample_rate_hz_user_supplied": 40000000,
+  "sample_rate_is_physical_measurement": false,
+  "schedule": [
+    {
+      "block_index": 1,
+      "capture_index": 1,
+      "position_in_block": 1,
+      "sample_count": 256
+    },
+    {
+      "block_index": 1,
+      "capture_index": 2,
+      "position_in_block": 2,
+      "sample_count": 1536
+    },
+    {
+      "block_index": 1,
+      "capture_index": 3,
+      "position_in_block": 3,
+      "sample_count": 2048
+    },
+    {
+      "block_index": 1,
+      "capture_index": 4,
+      "position_in_block": 4,
+      "sample_count": 512
+    },
+    {
+      "block_index": 1,
+      "capture_index": 5,
+      "position_in_block": 5,
+      "sample_count": 1024
+    },
+    {
+      "block_index": 1,
+      "capture_index": 6,
+      "position_in_block": 6,
+      "sample_count": 128
+    },
+    {
+      "block_index": 2,
+      "capture_index": 7,
+      "position_in_block": 1,
+      "sample_count": 2048
+    },
+    {
+      "block_index": 2,
+      "capture_index": 8,
+      "position_in_block": 2,
+      "sample_count": 1536
+    },
+    {
+      "block_index": 2,
+      "capture_index": 9,
+      "position_in_block": 3,
+      "sample_count": 128
+    },
+    {
+      "block_index": 2,
+      "capture_index": 10,
+      "position_in_block": 4,
+      "sample_count": 256
+    },
+    {
+      "block_index": 2,
+      "capture_index": 11,
+      "position_in_block": 5,
+      "sample_count": 512
+    },
+    {
+      "block_index": 2,
+      "capture_index": 12,
+      "position_in_block": 6,
+      "sample_count": 1024
+    },
+    {
+      "block_index": 3,
+      "capture_index": 13,
+      "position_in_block": 1,
+      "sample_count": 1536
+    },
+    {
+      "block_index": 3,
+      "capture_index": 14,
+      "position_in_block": 2,
+      "sample_count": 512
+    },
+    {
+      "block_index": 3,
+      "capture_index": 15,
+      "position_in_block": 3,
+      "sample_count": 2048
+    },
+    {
+      "block_index": 3,
+      "capture_index": 16,
+      "position_in_block": 4,
+      "sample_count": 256
+    },
+    {
+      "block_index": 3,
+      "capture_index": 17,
+      "position_in_block": 5,
+      "sample_count": 1024
+    },
+    {
+      "block_index": 3,
+      "capture_index": 18,
+      "position_in_block": 6,
+      "sample_count": 128
+    },
+    {
+      "block_index": 4,
+      "capture_index": 19,
+      "position_in_block": 1,
+      "sample_count": 2048
+    },
+    {
+      "block_index": 4,
+      "capture_index": 20,
+      "position_in_block": 2,
+      "sample_count": 256
+    },
+    {
+      "block_index": 4,
+      "capture_index": 21,
+      "position_in_block": 3,
+      "sample_count": 512
+    },
+    {
+      "block_index": 4,
+      "capture_index": 22,
+      "position_in_block": 4,
+      "sample_count": 128
+    },
+    {
+      "block_index": 4,
+      "capture_index": 23,
+      "position_in_block": 5,
+      "sample_count": 1536
+    },
+    {
+      "block_index": 4,
+      "capture_index": 24,
+      "position_in_block": 6,
+      "sample_count": 1024
+    }
+  ],
+  "schedule_seed": 20261129,
+  "schema": "sdr8266-rawburst-cadence-run/1",
+  "source_capture_gate_policy": "live tone-gate readback requires at least 2.5 ms remaining lower bound at the host reply event; analyzer then reports a separate nominal timing budget through capture DONE",
+  "source_port": "COM24",
+  "source_profile": "TX 0.1.18 LOW_POWER_ISM_2412 / APWR32 / ASK63 / 30 ms fixed rawburst-window pulse",
+  "source_stop_policy": "firmware one-shot gate deadline; host validates TX_STOPPED and radio-off after each capture"
+}

@@ -131,6 +131,24 @@ class PllScreenTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "historical Git blob identity mismatch"):
                 analyze_pll_offset_screen(files, root, archive)
 
+    def test_pinned_archive_accepts_windows_checkout_line_endings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = self.fixture(root)
+            for capture in root.glob("*.capture.json"):
+                receipt = json.loads(capture.read_text(encoding="utf-8"))
+                receipt.pop("metadata_sha256", None)
+                capture.write_text(json.dumps(receipt), encoding="utf-8")
+            archive = {}
+            for path in root.iterdir():
+                raw = path.read_bytes()
+                canonical = raw.replace(b"\r\n", b"\n") if path.suffix == ".json" else raw
+                archive[path.name] = hashlib.sha1(
+                    f"blob {len(canonical)}\0".encode("ascii") + canonical).hexdigest()
+                if path.suffix == ".json":
+                    path.write_bytes(canonical.replace(b"\n", b"\r\n"))
+            self.assertEqual(analyze_pll_offset_screen(files, root, archive)["result"], "PASS")
+
     def test_rejects_duplicate_capture(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

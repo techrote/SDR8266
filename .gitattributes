@@ -1,2 +1,41 @@
+# Keep source checkout bytes stable for build receipts and frozen plan hashes.
+*.py text eol=lf
+*.gitattributes text eol=lf
+specimens/rawburst019bankruntime/platformio.ini text eol=lf
+specimens/rawburst019bankruntime/src/main.cpp text eol=lf
+specimens/tx-burst-timing-0.1.24/platformio.ini text eol=lf
+specimens/tx-burst-timing-0.1.24/src/main.cpp text eol=lf
+
+# This is a unified-diff artifact; blank hunk lines are data, not source edits.
+specimens/s3-rabbit-hole/patches/safe-rx-adaptation.patch whitespace=-blank-at-eol
+specimens/tx/platformio.ini text eol=lf
+specimens/tx/src/main.cpp text eol=lf
+specimens/rawburst019/platformio.ini text eol=lf
+specimens/rawburst019/src/main.cpp text eol=lf
+specimens/rawburst019snapshot_lifecycle/platformio.ini text eol=lf
+specimens/rawburst019snapshot_lifecycle/src/main.cpp text eol=lf
+specimens/rawburst019snapshot_lifecycle/qualification-*.json -text
+specimens/rawburst019snapshot_lifecycle/dist/*.bin binary
+specimens/rawburst019snapshot_lifecycle/dist/*.sha256 -text
+specimens/rawburst019snapshot_lifecycle_v2/README.md text eol=lf
+specimens/rawburst019snapshot_lifecycle_v2/platformio.ini text eol=lf
+specimens/rawburst019snapshot_lifecycle_v2/src/main.cpp text eol=lf
+specimens/rawburst019snapshot_lifecycle_v2/qualification-*.json -text
+specimens/rawburst019snapshot_lifecycle_v2/dist/*.bin binary
+specimens/rawburst019snapshot_lifecycle_v2/dist/*.sha256 -text
+specimens/rawburst019canary/README.md text eol=lf
+specimens/rawburst019canary/platformio.ini text eol=lf
+specimens/rawburst019canary/src/main.cpp text eol=lf
+specimens/rawburst019canary/qualification-*.json -text
+dist/rawburst019canary/*.sha256 -text
+specimens/rawburst019longcodebankruntime/platformio.ini text eol=lf
+specimens/rawburst019longcodebankruntime/src/main.cpp text eol=lf
+research/esp8266-crossover-rig-20261202.md text eol=lf
+research/figures/esp8266-crossover-rig.svg text eol=lf
+dist/rawburst-bank32-0.1.2/SHA256SUMS.txt text eol=lf
+
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text
+evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-v2-20261203T0229Z/independent-byte-audit.json whitespace=cr-at-eol
+specimens/rawburst019canary/runs/** -text
+specimens/rawburst019canary/runs/**/*.bin binary

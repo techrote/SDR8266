@@ -1,0 +1,2957 @@
+{
+  "acquisition_results": [
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-01.bank.json",
+          "sha256": "5C133005C6AD811B3D62267A7ABCD7BD9BB0BEE3582B93669F967B4C546B64F5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "977717B0BAB59DDB7515DE53E4FD1EB3653E5BE261EF46AC77ADCEB909388212"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "05AB1EC54CD6661BACF480BA6A335FEEA9D053E2D5D05F018F24CE3C0649F687"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-01.tx.json",
+          "sha256": "36FAA52A732E840324829E4B666EABE2F368FDBAFB1B2FFB2E99F27EE726425A"
+        }
+      },
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "q_rms": 0.028043811226972002,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 1
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14499,
+          "file": "bank-02.bank.json",
+          "sha256": "3C3747BB7240DC8B72A32CED2906653DAA7C42199745E84F0AEC2F8129418D9A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-02.metadata.bin",
+          "sha256": "D6877A142AF7092B99E40ACB418760EDA74B4505D54CC1D75D7336F5B9C38E62"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-02.raw32",
+          "sha256": "A8A77EE9C106DA5EAF76A43B6A6C1B32BF353E7720DB64173236DEEEEA312B03"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-02.tx.json",
+          "sha256": "6C0B8DDAF39E775CA656E8EE7C98B5B4CE2372C2EA0A941DED352EBEA21A8114"
+        }
+      },
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "q_rms": 0.2950532317525001,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 2
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-03.bank.json",
+          "sha256": "B754CC3E333C1B2C5E39913E0897627B116505DEF08483204A0F6630D62FE7BE"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-03.metadata.bin",
+          "sha256": "BB0CC5A2304DC438CE9D772F1D0CF3AB8E0B6A66E8E16EBEFB5D5FCF019E852F"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-03.raw32",
+          "sha256": "8228F8986C51A5029EB91317F2070D269F9A3CCCF1B633F4A246BF9AAFD7C372"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-03.tx.json",
+          "sha256": "D3186FD4B52324FF094FD4F8B0505E4267ADCC5A34E3A31BA8B65942198F5821"
+        }
+      },
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 3,
+      "q_rms": 0.005067756043615008,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 3
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14497,
+          "file": "bank-04.bank.json",
+          "sha256": "BC5B5BB2C26BBD6FB24A8A0D18A929CC883CF629FAE4048539A7C5E121C83CCC"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-04.metadata.bin",
+          "sha256": "C0D90AB92535CE33414A2E999B9AB721E960495519377CC7E45BCEB3C713FA61"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-04.raw32",
+          "sha256": "FC3ABEB1ADFA558EB526A2E2F53C2EB618453349A382B9A1B526DA4138E6103A"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-04.tx.json",
+          "sha256": "68C8543D9554DD05A2187E22C0C30CA39976732EE1EECBE5DB2CD13382186D1B"
+        }
+      },
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "q_rms": 0.007760950727242214,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 4
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-05.bank.json",
+          "sha256": "02AC1D9F62ED0F63C7A564F13C8102B3CC52D66476977763B2B8FB7302967499"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-05.metadata.bin",
+          "sha256": "2EB4544D804E64468CD8334682359FE19B7517CC7B048429CB731D1500114BBD"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-05.raw32",
+          "sha256": "1C30F924D3F3DEF8D87EE68E5224F12772EA74D865F3EF84A14D8A4F12DE3A05"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-05.tx.json",
+          "sha256": "939895BE19958D7567E7819392BB4FE462F0931145A187DDA71BA636B1EA66FE"
+        }
+      },
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "q_rms": 0.016988343867407798,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 5
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14503,
+          "file": "bank-06.bank.json",
+          "sha256": "0F3B746255521E24F3354D4D346854AF335040E6EA53CC48B298C212AFAF588F"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-06.metadata.bin",
+          "sha256": "89F427BE548B2B1BEB3B816CF6617CA40FCA7F66241E646CEB6FBFC7CB676716"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-06.raw32",
+          "sha256": "F3957DDE3FA7B49CD8B8B3DCC7883C1B5072742204EC80D4279F49B1196FF65E"
+        },
+        "source_control": {
+          "bytes": 77251,
+          "file": "bank-06.tx.json",
+          "sha256": "6BB8CB74427437A6F797238FAAE9FE90430F6B41F80C869BFB3EED31B3A0875A"
+        }
+      },
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "q_rms": 0.45352653684146993,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 6
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14502,
+          "file": "bank-07.bank.json",
+          "sha256": "C66C6234DA35CA8E6BCE4457702E0218B238692612611FE1B591E1CE034DC8CE"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-07.metadata.bin",
+          "sha256": "4A67372420A7357BB844FEEF86856E85007208669B9F7CBBAFD1B46E22A7C08F"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-07.raw32",
+          "sha256": "2E06DEBE5692CF4C1E4FA5819A7D8D08D9BF550E121EB9996555A7CB171CD023"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-07.tx.json",
+          "sha256": "7ED9AABDDBF0F05CC16C08BFC4F42E09F2E83F6DC44A8C45E8F6583108A01E8D"
+        }
+      },
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "q_rms": 0.0045623524132464765,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 7
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-08.bank.json",
+          "sha256": "4C759BBD6366E89D01FD59DB26A652FE16AF1DC7F0E40079BA32AB7F9044720A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-08.metadata.bin",
+          "sha256": "E270673E72BFB8EDFCEB67F82CE441550BE0BF0504626A259F7F0B8C82F2C53A"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-08.raw32",
+          "sha256": "D7C92289D04107FC8CAD76833E224A0D18E7897DBF5E4C9E89DA852866CECFD9"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-08.tx.json",
+          "sha256": "BE3B087D6D21B7990CEFBF472260F5CDDA0E01D0E6161EAFC5354B58AE40EDE1"
+        }
+      },
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "q_rms": 0.021321328236450388,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 8
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-09.bank.json",
+          "sha256": "F86560CC506A1CD25CDF298F234C773743499F8114F289B33028AD48D3CE1417"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-09.metadata.bin",
+          "sha256": "65AE47D33C2C37C35AE24C6ACA3F51B36606099529CA40C4DCE241551476CD53"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-09.raw32",
+          "sha256": "FE3B3264EBC5717EFAE28B2ECE85081C942EDA47DF038FB8BDEE2F070D39DA3B"
+        },
+        "source_control": {
+          "bytes": 77247,
+          "file": "bank-09.tx.json",
+          "sha256": "B9FE2C6C5AEFA3FD88E30A3B8B6B4D0BE8D4B17237828AA62A7E8C11B6599450"
+        }
+      },
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 3,
+      "q_rms": 0.534175056841932,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 9
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14501,
+          "file": "bank-10.bank.json",
+          "sha256": "0FDB7086BDCA956637C6E175D9A5B87467EF08750E1377142F68A187F5B3837A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-10.metadata.bin",
+          "sha256": "DF567E82D7C5FFD464AC0908627A54D4C7C838756D6E20ED24AE2FF5F45A9896"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-10.raw32",
+          "sha256": "A7273C23C6F349DF5CDED19E02286CEC1A906F35F012019FF71429A0A84A891D"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-10.tx.json",
+          "sha256": "203122F88343589952D33B839EF854EAB4A38AC4BC231A36366454BA2FEB6C93"
+        }
+      },
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "q_rms": 0.009664874111377926,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 10
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14506,
+          "file": "bank-11.bank.json",
+          "sha256": "438520E34640800DDC540D86A3628C03CDBD2F5BAD9704B055694B3C9CC0AC09"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-11.metadata.bin",
+          "sha256": "7E903E52DDB4B034E7AB90AB99DAF6265D7224775B016F1551E8738A2B3D454E"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-11.raw32",
+          "sha256": "1D7C39D23C3136D10E03688B94DA4049D73D283FBC5ABF9F59F3AC3FD3AE921F"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-11.tx.json",
+          "sha256": "A505F51C77B49BD37D36168FF5DAFAAD81D4A4B0D01AFB6AF3C613089E60D971"
+        }
+      },
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "q_rms": 0.3113474244007453,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 11
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-12.bank.json",
+          "sha256": "12C3F144F16BC7314483DB2B66149528F725169A4D08777CDBD626A167EBF9DB"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-12.metadata.bin",
+          "sha256": "F5531B048FD0615A45CD242466621084BD3111B83E8745D2967A99193BA9DB5D"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-12.raw32",
+          "sha256": "A8F8078277BD73EED4EBBC8E29C6793FEAA4023DA5A2105A574F4423973CC094"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-12.tx.json",
+          "sha256": "D853F736CCE4F67CF2DE6D2A7AA357D246CBB6B25A6373620BEBC90D76EB12C4"
+        }
+      },
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 6,
+      "q_rms": 0.021143638813291385,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 12
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-13.bank.json",
+          "sha256": "A5884BC56B49E78D82EE76C70FA68D5296B7BAD2305D8BAB69E5608E90DBCE27"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-13.metadata.bin",
+          "sha256": "549C9E44C10265A8549CF56425EF936374AAFCBD4A3A0DACA57F031F4692F4BF"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-13.raw32",
+          "sha256": "AF99CE143FEBD53E0C2F39205FFDE1B737A86CF25FB839A465F37F81E95EBA91"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-13.tx.json",
+          "sha256": "F9B4EDAECCDB31C357D94C799FE0A0AEDE52D49480AA636374BA51158DE61105"
+        }
+      },
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "q_rms": 0.02682087143566449,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 13
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14493,
+          "file": "bank-14.bank.json",
+          "sha256": "32E2874867CA2439660EEA185F5EFDFE00EE4F5E768637D679144EB9A8EF5C96"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-14.metadata.bin",
+          "sha256": "63AF62AEFEF1EA0BEB030D2D0C6D23E8E8D0BA3D378EE708E45103C7F66B0677"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-14.raw32",
+          "sha256": "28FE338BBEAE31F119A7CBD3EA6628ADA7D002E14ECEB3C37BFC0EC05BC42540"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-14.tx.json",
+          "sha256": "27CA948782610F125AC67596024251DFC5D9CE1E4E2ACE6EA5CE77EE70E5EFB9"
+        }
+      },
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "q_rms": 0.018737942076844635,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 14
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-15.bank.json",
+          "sha256": "7AA09161D3D5051B05117E8F95C5ACC67116D6E4749A9D7D4D92CB7D32126339"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-15.metadata.bin",
+          "sha256": "C134424531265348D9295521FDD39005CF3DF113239D54D4DAE227EE9200D7BC"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-15.raw32",
+          "sha256": "1067F344FDF24ECA0411CECA81E2983EF22EC9B94022799FA81C11957FA1D1BA"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-15.tx.json",
+          "sha256": "F4CBF09DE82DF8A50ABABEE9258CBED8532DEC90A3281DB4CE3F6718569FC1F9"
+        }
+      },
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "q_rms": 0.016560672443254414,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 15
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-16.bank.json",
+          "sha256": "3CDB29320DB410301D0D9A04D948144E2E6FCAC2A22D50D143F31EAEDAC4FBA1"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-16.metadata.bin",
+          "sha256": "F54D8EFF18F2C0500EDE9631F19E88E7B0055C1BA7D3E43C2F4D9E786E2E52CA"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-16.raw32",
+          "sha256": "1CE83F8E5E78D276BE135F74856938CDE4456F5ED8B7CC3CAC06B10F41516F5D"
+        },
+        "source_control": {
+          "bytes": 77251,
+          "file": "bank-16.tx.json",
+          "sha256": "FAA61F48CF785461A504A44B23E6C9B4EBC1D2195F195769CED98002C851208A"
+        }
+      },
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 4,
+      "q_rms": 0.36017644188438,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 16
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-17.bank.json",
+          "sha256": "7C88D8A380626097A28676537B4989460939CC1B76E8ED4A53D7CE3D1B26347D"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-17.metadata.bin",
+          "sha256": "C7B77BBBDFDA9F7E0CA876AB5E22A3519CFE79928239BF664B9C3FEEBCD41D8B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-17.raw32",
+          "sha256": "3DF676D03653C40F25D914E329E8AC8E8BAB72C7171C0053104E506D7FDBECC9"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-17.tx.json",
+          "sha256": "CA18A3C428EE2E7657C3D9EAEAF70DD0DAF9F6DE17DDEEEFB1FB0922959E2854"
+        }
+      },
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 5,
+      "q_rms": 0.03814562985917885,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 17
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14499,
+          "file": "bank-18.bank.json",
+          "sha256": "CCF3A582AC7841D35B4E5849C5695A6936F129140B17C75FB8A3C77270DEBE1B"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-18.metadata.bin",
+          "sha256": "5D070A4B1129FE13DC18E6EAD4578130F33D1EC97F8561C7283EF1DB3B176980"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-18.raw32",
+          "sha256": "F9E7E0E993E831D5E9FC5B1820B5E3E4A30DCCB66ED3007B5D6D9C87049D2F4F"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-18.tx.json",
+          "sha256": "B88D50B99AE02812557C91169EC36ED67E97E2621132F76777E335EDACFA8458"
+        }
+      },
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "q_rms": 0.5288329625172606,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 18
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14495,
+          "file": "bank-19.bank.json",
+          "sha256": "17981E7258A70391D9536A9FFE51070BEF078D8958EE7E26E6ED833BEFFFAB0B"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-19.metadata.bin",
+          "sha256": "111E459AFA4E982174031AB81AA34D98A1222B6B2FC5E067BE68E1AA5A9F924E"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-19.raw32",
+          "sha256": "449AFD33BF7C64553FE28BBA0F5C1E07459A3AE7E948D705232220C7073961EE"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-19.tx.json",
+          "sha256": "01825C5C4E654874DD32C82E6D82829A3DDD91F2B011D76BB1BC9A05E85DFC04"
+        }
+      },
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "q_rms": 0.018336925579115575,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 19
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14493,
+          "file": "bank-20.bank.json",
+          "sha256": "FA9FA7E567549BBBF500CA0F24BE8D4CFCABF0FFC810F9549087E7FE5BEE2FFF"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-20.metadata.bin",
+          "sha256": "CDCF69106162C7BD02C7BB676E66C1BCB6C9DF5082DC67754050A176FF9BFE7B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-20.raw32",
+          "sha256": "2057001D88FAA93D8517A0B6CE0AC20131EFCB00293AC7396859267F0861FA14"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-20.tx.json",
+          "sha256": "3C7F2CF0A067EB1BA6FADA5D4AD1E1732981BC3258CD68945F2656D8E7F03E58"
+        }
+      },
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "q_rms": 0.01312922818334839,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 20
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14505,
+          "file": "bank-21.bank.json",
+          "sha256": "77DDCB83AC1DDA34E2DC9D3B3F5B0F3CA22229A28BB4FA41C228D8AD4886595A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-21.metadata.bin",
+          "sha256": "075124EBC044DC102E32C02196BCDEEBFB4B32A13F8B00BE9065B82937BFC000"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-21.raw32",
+          "sha256": "EC2DEBC7A5C9857ECCAE0178AA326B5B615473BF6574F58CA6686DBA28404E64"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-21.tx.json",
+          "sha256": "9CE1FDE38ABEE95A392E837197221630B34FBB1A34B4033135F6FF63038D595C"
+        }
+      },
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "q_rms": 0.03003782445888722,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 21
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14492,
+          "file": "bank-22.bank.json",
+          "sha256": "201B106EF96F3C20A25E4AFC71324F76826E1A2F56068DAAB8D3E0055F1C6BC4"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-22.metadata.bin",
+          "sha256": "7912D138CEDED8B0C0DD72CDAFDC863D965D3FF5E13B780D4712D172DB247920"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-22.raw32",
+          "sha256": "57479DA3E5CF3A86314426815F12D5BCA9FAA1C75E1E79582EE056AC4AD196F9"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-22.tx.json",
+          "sha256": "83919B3DD929A3EE241FBA804605710BB00B17915A00EC35345DCD060B677ECA"
+        }
+      },
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 4,
+      "q_rms": 0.04512882247780991,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 22
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14502,
+          "file": "bank-23.bank.json",
+          "sha256": "7E7CD882E843C2AB63D7C7EFD2D6F7333605C77116CE7A15433225D57952D1E5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-23.metadata.bin",
+          "sha256": "2002712971B820A836A824162E4083E81FE27DBCEE05506F820A6FE28B7213A1"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-23.raw32",
+          "sha256": "C1D284785421EF97A805783DF24BA615256D99126A989A3BC53E1CDA6539B522"
+        },
+        "source_control": {
+          "bytes": 77247,
+          "file": "bank-23.tx.json",
+          "sha256": "7B16A48687280DAA3D77BAC38E944DF1284B6FBE03B79C81895C23EBA1764C65"
+        }
+      },
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "q_rms": 0.5254839970177084,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 23
+    },
+    {
+      "acquisition_integrity": "PASS",
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14497,
+          "file": "bank-24.bank.json",
+          "sha256": "B05A02A9C3A1749AA047781386D90AEDCB411D246E852B987494A0A15F156F39"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-24.metadata.bin",
+          "sha256": "05DD1D99738EA04B4D606565986E50DC170C62511101A51BA6D9A875137A0424"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-24.raw32",
+          "sha256": "A3738D9ACE9D30ADFFFD5D263BC56A664D9A5F7D7ADAF1939821F9D19DBE0EA3"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-24.tx.json",
+          "sha256": "5A9CF81E8C671148E0481B5DE78858427409FAE601891949A772E668DCB684B2"
+        }
+      },
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "q_rms": 0.4416236447596385,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 24
+    }
+  ],
+  "active_start_command_count": 8,
+  "aggregate_gate_on_cap_ms": 320,
+  "all_restored": true,
+  "all_restored_radios_off": true,
+  "bank_results": [
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-01.bank.json",
+          "sha256": "5C133005C6AD811B3D62267A7ABCD7BD9BB0BEE3582B93669F967B4C546B64F5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "977717B0BAB59DDB7515DE53E4FD1EB3653E5BE261EF46AC77ADCEB909388212"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "05AB1EC54CD6661BACF480BA6A335FEEA9D053E2D5D05F018F24CE3C0649F687"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-01.tx.json",
+          "sha256": "36FAA52A732E840324829E4B666EABE2F368FDBAFB1B2FFB2E99F27EE726425A"
+        }
+      },
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "q_rms": 0.028043811226972002,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 1
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14499,
+          "file": "bank-02.bank.json",
+          "sha256": "3C3747BB7240DC8B72A32CED2906653DAA7C42199745E84F0AEC2F8129418D9A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-02.metadata.bin",
+          "sha256": "D6877A142AF7092B99E40ACB418760EDA74B4505D54CC1D75D7336F5B9C38E62"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-02.raw32",
+          "sha256": "A8A77EE9C106DA5EAF76A43B6A6C1B32BF353E7720DB64173236DEEEEA312B03"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-02.tx.json",
+          "sha256": "6C0B8DDAF39E775CA656E8EE7C98B5B4CE2372C2EA0A941DED352EBEA21A8114"
+        }
+      },
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "q_rms": 0.2950532317525001,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 2
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-03.bank.json",
+          "sha256": "B754CC3E333C1B2C5E39913E0897627B116505DEF08483204A0F6630D62FE7BE"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-03.metadata.bin",
+          "sha256": "BB0CC5A2304DC438CE9D772F1D0CF3AB8E0B6A66E8E16EBEFB5D5FCF019E852F"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-03.raw32",
+          "sha256": "8228F8986C51A5029EB91317F2070D269F9A3CCCF1B633F4A246BF9AAFD7C372"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-03.tx.json",
+          "sha256": "D3186FD4B52324FF094FD4F8B0505E4267ADCC5A34E3A31BA8B65942198F5821"
+        }
+      },
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 3,
+      "q_rms": 0.005067756043615008,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 3
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14497,
+          "file": "bank-04.bank.json",
+          "sha256": "BC5B5BB2C26BBD6FB24A8A0D18A929CC883CF629FAE4048539A7C5E121C83CCC"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-04.metadata.bin",
+          "sha256": "C0D90AB92535CE33414A2E999B9AB721E960495519377CC7E45BCEB3C713FA61"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-04.raw32",
+          "sha256": "FC3ABEB1ADFA558EB526A2E2F53C2EB618453349A382B9A1B526DA4138E6103A"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-04.tx.json",
+          "sha256": "68C8543D9554DD05A2187E22C0C30CA39976732EE1EECBE5DB2CD13382186D1B"
+        }
+      },
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "q_rms": 0.007760950727242214,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 4
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-05.bank.json",
+          "sha256": "02AC1D9F62ED0F63C7A564F13C8102B3CC52D66476977763B2B8FB7302967499"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-05.metadata.bin",
+          "sha256": "2EB4544D804E64468CD8334682359FE19B7517CC7B048429CB731D1500114BBD"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-05.raw32",
+          "sha256": "1C30F924D3F3DEF8D87EE68E5224F12772EA74D865F3EF84A14D8A4F12DE3A05"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-05.tx.json",
+          "sha256": "939895BE19958D7567E7819392BB4FE462F0931145A187DDA71BA636B1EA66FE"
+        }
+      },
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "q_rms": 0.016988343867407798,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 5
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14503,
+          "file": "bank-06.bank.json",
+          "sha256": "0F3B746255521E24F3354D4D346854AF335040E6EA53CC48B298C212AFAF588F"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-06.metadata.bin",
+          "sha256": "89F427BE548B2B1BEB3B816CF6617CA40FCA7F66241E646CEB6FBFC7CB676716"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-06.raw32",
+          "sha256": "F3957DDE3FA7B49CD8B8B3DCC7883C1B5072742204EC80D4279F49B1196FF65E"
+        },
+        "source_control": {
+          "bytes": 77251,
+          "file": "bank-06.tx.json",
+          "sha256": "6BB8CB74427437A6F797238FAAE9FE90430F6B41F80C869BFB3EED31B3A0875A"
+        }
+      },
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "q_rms": 0.45352653684146993,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 6
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14502,
+          "file": "bank-07.bank.json",
+          "sha256": "C66C6234DA35CA8E6BCE4457702E0218B238692612611FE1B591E1CE034DC8CE"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-07.metadata.bin",
+          "sha256": "4A67372420A7357BB844FEEF86856E85007208669B9F7CBBAFD1B46E22A7C08F"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-07.raw32",
+          "sha256": "2E06DEBE5692CF4C1E4FA5819A7D8D08D9BF550E121EB9996555A7CB171CD023"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-07.tx.json",
+          "sha256": "7ED9AABDDBF0F05CC16C08BFC4F42E09F2E83F6DC44A8C45E8F6583108A01E8D"
+        }
+      },
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "q_rms": 0.0045623524132464765,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 7
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-08.bank.json",
+          "sha256": "4C759BBD6366E89D01FD59DB26A652FE16AF1DC7F0E40079BA32AB7F9044720A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-08.metadata.bin",
+          "sha256": "E270673E72BFB8EDFCEB67F82CE441550BE0BF0504626A259F7F0B8C82F2C53A"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-08.raw32",
+          "sha256": "D7C92289D04107FC8CAD76833E224A0D18E7897DBF5E4C9E89DA852866CECFD9"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-08.tx.json",
+          "sha256": "BE3B087D6D21B7990CEFBF472260F5CDDA0E01D0E6161EAFC5354B58AE40EDE1"
+        }
+      },
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "q_rms": 0.021321328236450388,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 8
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-09.bank.json",
+          "sha256": "F86560CC506A1CD25CDF298F234C773743499F8114F289B33028AD48D3CE1417"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-09.metadata.bin",
+          "sha256": "65AE47D33C2C37C35AE24C6ACA3F51B36606099529CA40C4DCE241551476CD53"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-09.raw32",
+          "sha256": "FE3B3264EBC5717EFAE28B2ECE85081C942EDA47DF038FB8BDEE2F070D39DA3B"
+        },
+        "source_control": {
+          "bytes": 77247,
+          "file": "bank-09.tx.json",
+          "sha256": "B9FE2C6C5AEFA3FD88E30A3B8B6B4D0BE8D4B17237828AA62A7E8C11B6599450"
+        }
+      },
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 3,
+      "q_rms": 0.534175056841932,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 9
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14501,
+          "file": "bank-10.bank.json",
+          "sha256": "0FDB7086BDCA956637C6E175D9A5B87467EF08750E1377142F68A187F5B3837A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-10.metadata.bin",
+          "sha256": "DF567E82D7C5FFD464AC0908627A54D4C7C838756D6E20ED24AE2FF5F45A9896"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-10.raw32",
+          "sha256": "A7273C23C6F349DF5CDED19E02286CEC1A906F35F012019FF71429A0A84A891D"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-10.tx.json",
+          "sha256": "203122F88343589952D33B839EF854EAB4A38AC4BC231A36366454BA2FEB6C93"
+        }
+      },
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "q_rms": 0.009664874111377926,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 10
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14506,
+          "file": "bank-11.bank.json",
+          "sha256": "438520E34640800DDC540D86A3628C03CDBD2F5BAD9704B055694B3C9CC0AC09"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-11.metadata.bin",
+          "sha256": "7E903E52DDB4B034E7AB90AB99DAF6265D7224775B016F1551E8738A2B3D454E"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-11.raw32",
+          "sha256": "1D7C39D23C3136D10E03688B94DA4049D73D283FBC5ABF9F59F3AC3FD3AE921F"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-11.tx.json",
+          "sha256": "A505F51C77B49BD37D36168FF5DAFAAD81D4A4B0D01AFB6AF3C613089E60D971"
+        }
+      },
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "q_rms": 0.3113474244007453,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 11
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-12.bank.json",
+          "sha256": "12C3F144F16BC7314483DB2B66149528F725169A4D08777CDBD626A167EBF9DB"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-12.metadata.bin",
+          "sha256": "F5531B048FD0615A45CD242466621084BD3111B83E8745D2967A99193BA9DB5D"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-12.raw32",
+          "sha256": "A8F8078277BD73EED4EBBC8E29C6793FEAA4023DA5A2105A574F4423973CC094"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-12.tx.json",
+          "sha256": "D853F736CCE4F67CF2DE6D2A7AA357D246CBB6B25A6373620BEBC90D76EB12C4"
+        }
+      },
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 6,
+      "q_rms": 0.021143638813291385,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 12
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-13.bank.json",
+          "sha256": "A5884BC56B49E78D82EE76C70FA68D5296B7BAD2305D8BAB69E5608E90DBCE27"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-13.metadata.bin",
+          "sha256": "549C9E44C10265A8549CF56425EF936374AAFCBD4A3A0DACA57F031F4692F4BF"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-13.raw32",
+          "sha256": "AF99CE143FEBD53E0C2F39205FFDE1B737A86CF25FB839A465F37F81E95EBA91"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-13.tx.json",
+          "sha256": "F9B4EDAECCDB31C357D94C799FE0A0AEDE52D49480AA636374BA51158DE61105"
+        }
+      },
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "q_rms": 0.02682087143566449,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 13
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14493,
+          "file": "bank-14.bank.json",
+          "sha256": "32E2874867CA2439660EEA185F5EFDFE00EE4F5E768637D679144EB9A8EF5C96"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-14.metadata.bin",
+          "sha256": "63AF62AEFEF1EA0BEB030D2D0C6D23E8E8D0BA3D378EE708E45103C7F66B0677"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-14.raw32",
+          "sha256": "28FE338BBEAE31F119A7CBD3EA6628ADA7D002E14ECEB3C37BFC0EC05BC42540"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-14.tx.json",
+          "sha256": "27CA948782610F125AC67596024251DFC5D9CE1E4E2ACE6EA5CE77EE70E5EFB9"
+        }
+      },
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "q_rms": 0.018737942076844635,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 14
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-15.bank.json",
+          "sha256": "7AA09161D3D5051B05117E8F95C5ACC67116D6E4749A9D7D4D92CB7D32126339"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-15.metadata.bin",
+          "sha256": "C134424531265348D9295521FDD39005CF3DF113239D54D4DAE227EE9200D7BC"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-15.raw32",
+          "sha256": "1067F344FDF24ECA0411CECA81E2983EF22EC9B94022799FA81C11957FA1D1BA"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-15.tx.json",
+          "sha256": "F4CBF09DE82DF8A50ABABEE9258CBED8532DEC90A3281DB4CE3F6718569FC1F9"
+        }
+      },
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "q_rms": 0.016560672443254414,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 15
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-16.bank.json",
+          "sha256": "3CDB29320DB410301D0D9A04D948144E2E6FCAC2A22D50D143F31EAEDAC4FBA1"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-16.metadata.bin",
+          "sha256": "F54D8EFF18F2C0500EDE9631F19E88E7B0055C1BA7D3E43C2F4D9E786E2E52CA"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-16.raw32",
+          "sha256": "1CE83F8E5E78D276BE135F74856938CDE4456F5ED8B7CC3CAC06B10F41516F5D"
+        },
+        "source_control": {
+          "bytes": 77251,
+          "file": "bank-16.tx.json",
+          "sha256": "FAA61F48CF785461A504A44B23E6C9B4EBC1D2195F195769CED98002C851208A"
+        }
+      },
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 4,
+      "q_rms": 0.36017644188438,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 16
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-17.bank.json",
+          "sha256": "7C88D8A380626097A28676537B4989460939CC1B76E8ED4A53D7CE3D1B26347D"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-17.metadata.bin",
+          "sha256": "C7B77BBBDFDA9F7E0CA876AB5E22A3519CFE79928239BF664B9C3FEEBCD41D8B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-17.raw32",
+          "sha256": "3DF676D03653C40F25D914E329E8AC8E8BAB72C7171C0053104E506D7FDBECC9"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-17.tx.json",
+          "sha256": "CA18A3C428EE2E7657C3D9EAEAF70DD0DAF9F6DE17DDEEEFB1FB0922959E2854"
+        }
+      },
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 5,
+      "q_rms": 0.03814562985917885,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 17
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14499,
+          "file": "bank-18.bank.json",
+          "sha256": "CCF3A582AC7841D35B4E5849C5695A6936F129140B17C75FB8A3C77270DEBE1B"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-18.metadata.bin",
+          "sha256": "5D070A4B1129FE13DC18E6EAD4578130F33D1EC97F8561C7283EF1DB3B176980"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-18.raw32",
+          "sha256": "F9E7E0E993E831D5E9FC5B1820B5E3E4A30DCCB66ED3007B5D6D9C87049D2F4F"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-18.tx.json",
+          "sha256": "B88D50B99AE02812557C91169EC36ED67E97E2621132F76777E335EDACFA8458"
+        }
+      },
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "q_rms": 0.5288329625172606,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 18
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14495,
+          "file": "bank-19.bank.json",
+          "sha256": "17981E7258A70391D9536A9FFE51070BEF078D8958EE7E26E6ED833BEFFFAB0B"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-19.metadata.bin",
+          "sha256": "111E459AFA4E982174031AB81AA34D98A1222B6B2FC5E067BE68E1AA5A9F924E"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-19.raw32",
+          "sha256": "449AFD33BF7C64553FE28BBA0F5C1E07459A3AE7E948D705232220C7073961EE"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-19.tx.json",
+          "sha256": "01825C5C4E654874DD32C82E6D82829A3DDD91F2B011D76BB1BC9A05E85DFC04"
+        }
+      },
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "q_rms": 0.018336925579115575,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 19
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14493,
+          "file": "bank-20.bank.json",
+          "sha256": "FA9FA7E567549BBBF500CA0F24BE8D4CFCABF0FFC810F9549087E7FE5BEE2FFF"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-20.metadata.bin",
+          "sha256": "CDCF69106162C7BD02C7BB676E66C1BCB6C9DF5082DC67754050A176FF9BFE7B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-20.raw32",
+          "sha256": "2057001D88FAA93D8517A0B6CE0AC20131EFCB00293AC7396859267F0861FA14"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-20.tx.json",
+          "sha256": "3C7F2CF0A067EB1BA6FADA5D4AD1E1732981BC3258CD68945F2656D8E7F03E58"
+        }
+      },
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "q_rms": 0.01312922818334839,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 20
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14505,
+          "file": "bank-21.bank.json",
+          "sha256": "77DDCB83AC1DDA34E2DC9D3B3F5B0F3CA22229A28BB4FA41C228D8AD4886595A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-21.metadata.bin",
+          "sha256": "075124EBC044DC102E32C02196BCDEEBFB4B32A13F8B00BE9065B82937BFC000"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-21.raw32",
+          "sha256": "EC2DEBC7A5C9857ECCAE0178AA326B5B615473BF6574F58CA6686DBA28404E64"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-21.tx.json",
+          "sha256": "9CE1FDE38ABEE95A392E837197221630B34FBB1A34B4033135F6FF63038D595C"
+        }
+      },
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "q_rms": 0.03003782445888722,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 21
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14492,
+          "file": "bank-22.bank.json",
+          "sha256": "201B106EF96F3C20A25E4AFC71324F76826E1A2F56068DAAB8D3E0055F1C6BC4"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-22.metadata.bin",
+          "sha256": "7912D138CEDED8B0C0DD72CDAFDC863D965D3FF5E13B780D4712D172DB247920"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-22.raw32",
+          "sha256": "57479DA3E5CF3A86314426815F12D5BCA9FAA1C75E1E79582EE056AC4AD196F9"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-22.tx.json",
+          "sha256": "83919B3DD929A3EE241FBA804605710BB00B17915A00EC35345DCD060B677ECA"
+        }
+      },
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 4,
+      "q_rms": 0.04512882247780991,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 22
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14502,
+          "file": "bank-23.bank.json",
+          "sha256": "7E7CD882E843C2AB63D7C7EFD2D6F7333605C77116CE7A15433225D57952D1E5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-23.metadata.bin",
+          "sha256": "2002712971B820A836A824162E4083E81FE27DBCEE05506F820A6FE28B7213A1"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-23.raw32",
+          "sha256": "C1D284785421EF97A805783DF24BA615256D99126A989A3BC53E1CDA6539B522"
+        },
+        "source_control": {
+          "bytes": 77247,
+          "file": "bank-23.tx.json",
+          "sha256": "7B16A48687280DAA3D77BAC38E944DF1284B6FBE03B79C81895C23EBA1764C65"
+        }
+      },
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "q_rms": 0.5254839970177084,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 23
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14497,
+          "file": "bank-24.bank.json",
+          "sha256": "B05A02A9C3A1749AA047781386D90AEDCB411D246E852B987494A0A15F156F39"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-24.metadata.bin",
+          "sha256": "05DD1D99738EA04B4D606565986E50DC170C62511101A51BA6D9A875137A0424"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-24.raw32",
+          "sha256": "A3738D9ACE9D30ADFFFD5D263BC56A664D9A5F7D7ADAF1939821F9D19DBE0EA3"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-24.tx.json",
+          "sha256": "5A9CF81E8C671148E0481B5DE78858427409FAE601891949A772E668DCB684B2"
+        }
+      },
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "q_rms": 0.4416236447596385,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 24
+    }
+  ],
+  "banks": [
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-01.bank.json",
+          "sha256": "5C133005C6AD811B3D62267A7ABCD7BD9BB0BEE3582B93669F967B4C546B64F5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-01.metadata.bin",
+          "sha256": "977717B0BAB59DDB7515DE53E4FD1EB3653E5BE261EF46AC77ADCEB909388212"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-01.raw32",
+          "sha256": "05AB1EC54CD6661BACF480BA6A335FEEA9D053E2D5D05F018F24CE3C0649F687"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-01.tx.json",
+          "sha256": "36FAA52A732E840324829E4B666EABE2F368FDBAFB1B2FFB2E99F27EE726425A"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:02:50.691163+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-01.raw32",
+      "position_in_block": 1,
+      "q_rms": 0.028043811226972002,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 1,
+      "source_control_file": "bank-01.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:02:48.868479+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14499,
+          "file": "bank-02.bank.json",
+          "sha256": "3C3747BB7240DC8B72A32CED2906653DAA7C42199745E84F0AEC2F8129418D9A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-02.metadata.bin",
+          "sha256": "D6877A142AF7092B99E40ACB418760EDA74B4505D54CC1D75D7336F5B9C38E62"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-02.raw32",
+          "sha256": "A8A77EE9C106DA5EAF76A43B6A6C1B32BF353E7720DB64173236DEEEEA312B03"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-02.tx.json",
+          "sha256": "6C0B8DDAF39E775CA656E8EE7C98B5B4CE2372C2EA0A941DED352EBEA21A8114"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:02:52.829446+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-02.raw32",
+      "position_in_block": 2,
+      "q_rms": 0.2950532317525001,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 2,
+      "source_control_file": "bank-02.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:02:50.692526+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-03.bank.json",
+          "sha256": "B754CC3E333C1B2C5E39913E0897627B116505DEF08483204A0F6630D62FE7BE"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-03.metadata.bin",
+          "sha256": "BB0CC5A2304DC438CE9D772F1D0CF3AB8E0B6A66E8E16EBEFB5D5FCF019E852F"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-03.raw32",
+          "sha256": "8228F8986C51A5029EB91317F2070D269F9A3CCCF1B633F4A246BF9AAFD7C372"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-03.tx.json",
+          "sha256": "D3186FD4B52324FF094FD4F8B0505E4267ADCC5A34E3A31BA8B65942198F5821"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:02:54.662704+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-03.raw32",
+      "position_in_block": 3,
+      "q_rms": 0.005067756043615008,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 3,
+      "source_control_file": "bank-03.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:02:52.830471+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14497,
+          "file": "bank-04.bank.json",
+          "sha256": "BC5B5BB2C26BBD6FB24A8A0D18A929CC883CF629FAE4048539A7C5E121C83CCC"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-04.metadata.bin",
+          "sha256": "C0D90AB92535CE33414A2E999B9AB721E960495519377CC7E45BCEB3C713FA61"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-04.raw32",
+          "sha256": "FC3ABEB1ADFA558EB526A2E2F53C2EB618453349A382B9A1B526DA4138E6103A"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-04.tx.json",
+          "sha256": "68C8543D9554DD05A2187E22C0C30CA39976732EE1EECBE5DB2CD13382186D1B"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:02:56.927108+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-04.raw32",
+      "position_in_block": 4,
+      "q_rms": 0.007760950727242214,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 4,
+      "source_control_file": "bank-04.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:02:54.663736+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-05.bank.json",
+          "sha256": "02AC1D9F62ED0F63C7A564F13C8102B3CC52D66476977763B2B8FB7302967499"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-05.metadata.bin",
+          "sha256": "2EB4544D804E64468CD8334682359FE19B7517CC7B048429CB731D1500114BBD"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-05.raw32",
+          "sha256": "1C30F924D3F3DEF8D87EE68E5224F12772EA74D865F3EF84A14D8A4F12DE3A05"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-05.tx.json",
+          "sha256": "939895BE19958D7567E7819392BB4FE462F0931145A187DDA71BA636B1EA66FE"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:02:59.212773+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-05.raw32",
+      "position_in_block": 5,
+      "q_rms": 0.016988343867407798,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 5,
+      "source_control_file": "bank-05.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:02:56.928431+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14503,
+          "file": "bank-06.bank.json",
+          "sha256": "0F3B746255521E24F3354D4D346854AF335040E6EA53CC48B298C212AFAF588F"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-06.metadata.bin",
+          "sha256": "89F427BE548B2B1BEB3B816CF6617CA40FCA7F66241E646CEB6FBFC7CB676716"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-06.raw32",
+          "sha256": "F3957DDE3FA7B49CD8B8B3DCC7883C1B5072742204EC80D4279F49B1196FF65E"
+        },
+        "source_control": {
+          "bytes": 77251,
+          "file": "bank-06.tx.json",
+          "sha256": "6BB8CB74427437A6F797238FAAE9FE90430F6B41F80C869BFB3EED31B3A0875A"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 1,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:01.340515+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-06.raw32",
+      "position_in_block": 6,
+      "q_rms": 0.45352653684146993,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 6,
+      "source_control_file": "bank-06.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:02:59.214079+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14502,
+          "file": "bank-07.bank.json",
+          "sha256": "C66C6234DA35CA8E6BCE4457702E0218B238692612611FE1B591E1CE034DC8CE"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-07.metadata.bin",
+          "sha256": "4A67372420A7357BB844FEEF86856E85007208669B9F7CBBAFD1B46E22A7C08F"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-07.raw32",
+          "sha256": "2E06DEBE5692CF4C1E4FA5819A7D8D08D9BF550E121EB9996555A7CB171CD023"
+        },
+        "source_control": {
+          "bytes": 74327,
+          "file": "bank-07.tx.json",
+          "sha256": "7ED9AABDDBF0F05CC16C08BFC4F42E09F2E83F6DC44A8C45E8F6583108A01E8D"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 2,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:03.636394+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-07.raw32",
+      "position_in_block": 1,
+      "q_rms": 0.0045623524132464765,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 7,
+      "source_control_file": "bank-07.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:01.342559+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-08.bank.json",
+          "sha256": "4C759BBD6366E89D01FD59DB26A652FE16AF1DC7F0E40079BA32AB7F9044720A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-08.metadata.bin",
+          "sha256": "E270673E72BFB8EDFCEB67F82CE441550BE0BF0504626A259F7F0B8C82F2C53A"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-08.raw32",
+          "sha256": "D7C92289D04107FC8CAD76833E224A0D18E7897DBF5E4C9E89DA852866CECFD9"
+        },
+        "source_control": {
+          "bytes": 3821,
+          "file": "bank-08.tx.json",
+          "sha256": "BE3B087D6D21B7990CEFBF472260F5CDDA0E01D0E6161EAFC5354B58AE40EDE1"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 2,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:05.455668+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-08.raw32",
+      "position_in_block": 2,
+      "q_rms": 0.021321328236450388,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 8,
+      "source_control_file": "bank-08.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:03.637775+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-09.bank.json",
+          "sha256": "F86560CC506A1CD25CDF298F234C773743499F8114F289B33028AD48D3CE1417"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-09.metadata.bin",
+          "sha256": "65AE47D33C2C37C35AE24C6ACA3F51B36606099529CA40C4DCE241551476CD53"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-09.raw32",
+          "sha256": "FE3B3264EBC5717EFAE28B2ECE85081C942EDA47DF038FB8BDEE2F070D39DA3B"
+        },
+        "source_control": {
+          "bytes": 77247,
+          "file": "bank-09.tx.json",
+          "sha256": "B9FE2C6C5AEFA3FD88E30A3B8B6B4D0BE8D4B17237828AA62A7E8C11B6599450"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 2,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:07.563808+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-09.raw32",
+      "position_in_block": 3,
+      "q_rms": 0.534175056841932,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 9,
+      "source_control_file": "bank-09.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:05.457218+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14501,
+          "file": "bank-10.bank.json",
+          "sha256": "0FDB7086BDCA956637C6E175D9A5B87467EF08750E1377142F68A187F5B3837A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-10.metadata.bin",
+          "sha256": "DF567E82D7C5FFD464AC0908627A54D4C7C838756D6E20ED24AE2FF5F45A9896"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-10.raw32",
+          "sha256": "A7273C23C6F349DF5CDED19E02286CEC1A906F35F012019FF71429A0A84A891D"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-10.tx.json",
+          "sha256": "203122F88343589952D33B839EF854EAB4A38AC4BC231A36366454BA2FEB6C93"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 2,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:09.825885+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-10.raw32",
+      "position_in_block": 4,
+      "q_rms": 0.009664874111377926,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 10,
+      "source_control_file": "bank-10.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:07.565264+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14506,
+          "file": "bank-11.bank.json",
+          "sha256": "438520E34640800DDC540D86A3628C03CDBD2F5BAD9704B055694B3C9CC0AC09"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-11.metadata.bin",
+          "sha256": "7E903E52DDB4B034E7AB90AB99DAF6265D7224775B016F1551E8738A2B3D454E"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-11.raw32",
+          "sha256": "1D7C39D23C3136D10E03688B94DA4049D73D283FBC5ABF9F59F3AC3FD3AE921F"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-11.tx.json",
+          "sha256": "A505F51C77B49BD37D36168FF5DAFAAD81D4A4B0D01AFB6AF3C613089E60D971"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 2,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:11.945578+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-11.raw32",
+      "position_in_block": 5,
+      "q_rms": 0.3113474244007453,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 11,
+      "source_control_file": "bank-11.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:09.827263+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-12.bank.json",
+          "sha256": "12C3F144F16BC7314483DB2B66149528F725169A4D08777CDBD626A167EBF9DB"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-12.metadata.bin",
+          "sha256": "F5531B048FD0615A45CD242466621084BD3111B83E8745D2967A99193BA9DB5D"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-12.raw32",
+          "sha256": "A8F8078277BD73EED4EBBC8E29C6793FEAA4023DA5A2105A574F4423973CC094"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-12.tx.json",
+          "sha256": "D853F736CCE4F67CF2DE6D2A7AA357D246CBB6B25A6373620BEBC90D76EB12C4"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 2,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:13.773161+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-12.raw32",
+      "position_in_block": 6,
+      "q_rms": 0.021143638813291385,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 12,
+      "source_control_file": "bank-12.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:11.946777+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-13.bank.json",
+          "sha256": "A5884BC56B49E78D82EE76C70FA68D5296B7BAD2305D8BAB69E5608E90DBCE27"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-13.metadata.bin",
+          "sha256": "549C9E44C10265A8549CF56425EF936374AAFCBD4A3A0DACA57F031F4692F4BF"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-13.raw32",
+          "sha256": "AF99CE143FEBD53E0C2F39205FFDE1B737A86CF25FB839A465F37F81E95EBA91"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-13.tx.json",
+          "sha256": "F9B4EDAECCDB31C357D94C799FE0A0AEDE52D49480AA636374BA51158DE61105"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 3,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:16.030873+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-13.raw32",
+      "position_in_block": 1,
+      "q_rms": 0.02682087143566449,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 13,
+      "source_control_file": "bank-13.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:13.774447+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14493,
+          "file": "bank-14.bank.json",
+          "sha256": "32E2874867CA2439660EEA185F5EFDFE00EE4F5E768637D679144EB9A8EF5C96"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-14.metadata.bin",
+          "sha256": "63AF62AEFEF1EA0BEB030D2D0C6D23E8E8D0BA3D378EE708E45103C7F66B0677"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-14.raw32",
+          "sha256": "28FE338BBEAE31F119A7CBD3EA6628ADA7D002E14ECEB3C37BFC0EC05BC42540"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-14.tx.json",
+          "sha256": "27CA948782610F125AC67596024251DFC5D9CE1E4E2ACE6EA5CE77EE70E5EFB9"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 3,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:17.861518+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-14.raw32",
+      "position_in_block": 2,
+      "q_rms": 0.018737942076844635,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 14,
+      "source_control_file": "bank-14.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:16.032319+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-15.bank.json",
+          "sha256": "7AA09161D3D5051B05117E8F95C5ACC67116D6E4749A9D7D4D92CB7D32126339"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-15.metadata.bin",
+          "sha256": "C134424531265348D9295521FDD39005CF3DF113239D54D4DAE227EE9200D7BC"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-15.raw32",
+          "sha256": "1067F344FDF24ECA0411CECA81E2983EF22EC9B94022799FA81C11957FA1D1BA"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-15.tx.json",
+          "sha256": "F4CBF09DE82DF8A50ABABEE9258CBED8532DEC90A3281DB4CE3F6718569FC1F9"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 3,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:20.141828+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-15.raw32",
+      "position_in_block": 3,
+      "q_rms": 0.016560672443254414,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 15,
+      "source_control_file": "bank-15.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:17.862953+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14498,
+          "file": "bank-16.bank.json",
+          "sha256": "3CDB29320DB410301D0D9A04D948144E2E6FCAC2A22D50D143F31EAEDAC4FBA1"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-16.metadata.bin",
+          "sha256": "F54D8EFF18F2C0500EDE9631F19E88E7B0055C1BA7D3E43C2F4D9E786E2E52CA"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-16.raw32",
+          "sha256": "1CE83F8E5E78D276BE135F74856938CDE4456F5ED8B7CC3CAC06B10F41516F5D"
+        },
+        "source_control": {
+          "bytes": 77251,
+          "file": "bank-16.tx.json",
+          "sha256": "FAA61F48CF785461A504A44B23E6C9B4EBC1D2195F195769CED98002C851208A"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 3,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:22.260712+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-16.raw32",
+      "position_in_block": 4,
+      "q_rms": 0.36017644188438,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 16,
+      "source_control_file": "bank-16.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:20.143607+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14494,
+          "file": "bank-17.bank.json",
+          "sha256": "7C88D8A380626097A28676537B4989460939CC1B76E8ED4A53D7CE3D1B26347D"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-17.metadata.bin",
+          "sha256": "C7B77BBBDFDA9F7E0CA876AB5E22A3519CFE79928239BF664B9C3FEEBCD41D8B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-17.raw32",
+          "sha256": "3DF676D03653C40F25D914E329E8AC8E8BAB72C7171C0053104E506D7FDBECC9"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-17.tx.json",
+          "sha256": "CA18A3C428EE2E7657C3D9EAEAF70DD0DAF9F6DE17DDEEEFB1FB0922959E2854"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 3,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:24.082590+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-17.raw32",
+      "position_in_block": 5,
+      "q_rms": 0.03814562985917885,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 17,
+      "source_control_file": "bank-17.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:22.262207+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14499,
+          "file": "bank-18.bank.json",
+          "sha256": "CCF3A582AC7841D35B4E5849C5695A6936F129140B17C75FB8A3C77270DEBE1B"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-18.metadata.bin",
+          "sha256": "5D070A4B1129FE13DC18E6EAD4578130F33D1EC97F8561C7283EF1DB3B176980"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-18.raw32",
+          "sha256": "F9E7E0E993E831D5E9FC5B1820B5E3E4A30DCCB66ED3007B5D6D9C87049D2F4F"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-18.tx.json",
+          "sha256": "B88D50B99AE02812557C91169EC36ED67E97E2621132F76777E335EDACFA8458"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 3,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:26.195332+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-18.raw32",
+      "position_in_block": 6,
+      "q_rms": 0.5288329625172606,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 18,
+      "source_control_file": "bank-18.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:24.084529+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14495,
+          "file": "bank-19.bank.json",
+          "sha256": "17981E7258A70391D9536A9FFE51070BEF078D8958EE7E26E6ED833BEFFFAB0B"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-19.metadata.bin",
+          "sha256": "111E459AFA4E982174031AB81AA34D98A1222B6B2FC5E067BE68E1AA5A9F924E"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-19.raw32",
+          "sha256": "449AFD33BF7C64553FE28BBA0F5C1E07459A3AE7E948D705232220C7073961EE"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-19.tx.json",
+          "sha256": "01825C5C4E654874DD32C82E6D82829A3DDD91F2B011D76BB1BC9A05E85DFC04"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 4,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:28.473961+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-19.raw32",
+      "position_in_block": 1,
+      "q_rms": 0.018336925579115575,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 19,
+      "source_control_file": "bank-19.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:26.196823+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14493,
+          "file": "bank-20.bank.json",
+          "sha256": "FA9FA7E567549BBBF500CA0F24BE8D4CFCABF0FFC810F9549087E7FE5BEE2FFF"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-20.metadata.bin",
+          "sha256": "CDCF69106162C7BD02C7BB676E66C1BCB6C9DF5082DC67754050A176FF9BFE7B"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-20.raw32",
+          "sha256": "2057001D88FAA93D8517A0B6CE0AC20131EFCB00293AC7396859267F0861FA14"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-20.tx.json",
+          "sha256": "3C7F2CF0A067EB1BA6FADA5D4AD1E1732981BC3258CD68945F2656D8E7F03E58"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 4,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:30.302877+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-20.raw32",
+      "position_in_block": 2,
+      "q_rms": 0.01312922818334839,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 20,
+      "source_control_file": "bank-20.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:28.475461+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14505,
+          "file": "bank-21.bank.json",
+          "sha256": "77DDCB83AC1DDA34E2DC9D3B3F5B0F3CA22229A28BB4FA41C228D8AD4886595A"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-21.metadata.bin",
+          "sha256": "075124EBC044DC102E32C02196BCDEEBFB4B32A13F8B00BE9065B82937BFC000"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-21.raw32",
+          "sha256": "EC2DEBC7A5C9857ECCAE0178AA326B5B615473BF6574F58CA6686DBA28404E64"
+        },
+        "source_control": {
+          "bytes": 74328,
+          "file": "bank-21.tx.json",
+          "sha256": "9CE1FDE38ABEE95A392E837197221630B34FBB1A34B4033135F6FF63038D595C"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 4,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:32.568589+00:00",
+      "condition": "arm-only",
+      "payload_file": "bank-21.raw32",
+      "position_in_block": 3,
+      "q_rms": 0.03003782445888722,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 21,
+      "source_control_file": "bank-21.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:30.304344+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14492,
+          "file": "bank-22.bank.json",
+          "sha256": "201B106EF96F3C20A25E4AFC71324F76826E1A2F56068DAAB8D3E0055F1C6BC4"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-22.metadata.bin",
+          "sha256": "7912D138CEDED8B0C0DD72CDAFDC863D965D3FF5E13B780D4712D172DB247920"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-22.raw32",
+          "sha256": "57479DA3E5CF3A86314426815F12D5BCA9FAA1C75E1E79582EE056AC4AD196F9"
+        },
+        "source_control": {
+          "bytes": 3822,
+          "file": "bank-22.tx.json",
+          "sha256": "83919B3DD929A3EE241FBA804605710BB00B17915A00EC35345DCD060B677ECA"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 4,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:34.384916+00:00",
+      "condition": "source-off",
+      "payload_file": "bank-22.raw32",
+      "position_in_block": 4,
+      "q_rms": 0.04512882247780991,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 22,
+      "source_control_file": "bank-22.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:32.570246+00:00",
+      "tx_start_command_sent": false
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14502,
+          "file": "bank-23.bank.json",
+          "sha256": "7E7CD882E843C2AB63D7C7EFD2D6F7333605C77116CE7A15433225D57952D1E5"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-23.metadata.bin",
+          "sha256": "2002712971B820A836A824162E4083E81FE27DBCEE05506F820A6FE28B7213A1"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-23.raw32",
+          "sha256": "C1D284785421EF97A805783DF24BA615256D99126A989A3BC53E1CDA6539B522"
+        },
+        "source_control": {
+          "bytes": 77247,
+          "file": "bank-23.tx.json",
+          "sha256": "7B16A48687280DAA3D77BAC38E944DF1284B6FBE03B79C81895C23EBA1764C65"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 4,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:36.508514+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-23.raw32",
+      "position_in_block": 5,
+      "q_rms": 0.5254839970177084,
+      "receiver_alias": "C",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 23,
+      "source_control_file": "bank-23.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:34.386409+00:00",
+      "tx_start_command_sent": true
+    },
+    {
+      "artifacts": {
+        "bank_receipt": {
+          "bytes": 14497,
+          "file": "bank-24.bank.json",
+          "sha256": "B05A02A9C3A1749AA047781386D90AEDCB411D246E852B987494A0A15F156F39"
+        },
+        "metadata": {
+          "bytes": 640,
+          "file": "bank-24.metadata.bin",
+          "sha256": "05DD1D99738EA04B4D606565986E50DC170C62511101A51BA6D9A875137A0424"
+        },
+        "payload": {
+          "bytes": 8192,
+          "file": "bank-24.raw32",
+          "sha256": "A3738D9ACE9D30ADFFFD5D263BC56A664D9A5F7D7ADAF1939821F9D19DBE0EA3"
+        },
+        "source_control": {
+          "bytes": 77252,
+          "file": "bank-24.tx.json",
+          "sha256": "5A9CF81E8C671148E0481B5DE78858427409FAE601891949A772E668DCB684B2"
+        }
+      },
+      "bank_q_result": "PASS",
+      "block": 4,
+      "capture_result": "PASS",
+      "completed_utc": "2026-12-02T07:03:38.635223+00:00",
+      "condition": "bounded-active",
+      "payload_file": "bank-24.raw32",
+      "position_in_block": 6,
+      "q_rms": 0.4416236447596385,
+      "receiver_alias": "A",
+      "result": "PASS",
+      "sample_count": 2048,
+      "sequence": 24,
+      "source_control_file": "bank-24.tx.json",
+      "source_control_result": "PASS",
+      "started_utc": "2026-12-02T07:03:36.510713+00:00",
+      "tx_start_command_sent": true
+    }
+  ],
+  "commanded_gate_on_upper_bound_ms": 320,
+  "completed_utc": "2026-12-02T07:06:35.909924+00:00",
+  "created_utc": "2026-12-02T06:59:59.307448+00:00",
+  "failure": null,
+  "gate_on_budget_gate": "PASS",
+  "installation_receipt": "installation.json",
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "postflight": {
+    "all_devices_radio_off_verified": true,
+    "collection_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/postflight/collection.json",
+    "collection_sha256": "D54FAA5036B87959D79C509249E7B93D7F3A633FB600D4B50A1E06631C2B22EB",
+    "identity_match": true,
+    "profiles_and_safe_off_passed": true,
+    "result": "PASS",
+    "selected_ports": {
+      "A": "COM21",
+      "B": "COM24",
+      "C": "COM12"
+    },
+    "usb_identity_sha256_by_alias": {
+      "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+      "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "postflight_result": "PASS",
+  "preregistration_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/preregistration.json",
+  "preregistration_sha256": "AAEA7EF7D811013E0E14F0AA9D8A023552AD353ABF6B5E89C1EE348D997167CB",
+  "protocol_scope": {
+    "arm_only_commands": "ARM before BANK GO, then ESTOP after the completed bank; no START",
+    "bounded_active_commands": "ARM before BANK GO; one TX START at least 2 ms after BANKSTART",
+    "commanded_gate_on_cap_ms": 320,
+    "cross_device_sync_used": false,
+    "maximum_active_events": 8,
+    "per_event_gate_on_ms": 40,
+    "rf_edge_calibration": false,
+    "source_off_commands": "INFO only during a normal completed source-off bank; no ARM or START",
+    "start_ack_limit_ms": 15.0
+  },
+  "restoration_file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0650Z-timeoutfix-2a4c245/restoration.json",
+  "restoration_receipt": "restoration.json",
+  "restoration_result": "PASS",
+  "restoration_sha256": "D83285F24908F8A0EB068B569459E0278EF03CA0ED306BBC91C5DE6EEBEBE93D",
+  "result": "PASS",
+  "schedule": [
+    {
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 1,
+      "receiver_alias": "C",
+      "sequence": 1
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 2
+    },
+    {
+      "block": 1,
+      "condition": "source-off",
+      "position_in_block": 3,
+      "receiver_alias": "A",
+      "sequence": 3
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 4
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "position_in_block": 5,
+      "receiver_alias": "A",
+      "sequence": 5
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 6
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 7
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "C",
+      "sequence": 8
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 3,
+      "receiver_alias": "C",
+      "sequence": 9
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 10
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "receiver_alias": "A",
+      "sequence": 11
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "position_in_block": 6,
+      "receiver_alias": "A",
+      "sequence": 12
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "C",
+      "sequence": 13
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 14
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "receiver_alias": "A",
+      "sequence": 15
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 4,
+      "receiver_alias": "A",
+      "sequence": 16
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "position_in_block": 5,
+      "receiver_alias": "C",
+      "sequence": 17
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "C",
+      "sequence": 18
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 1,
+      "receiver_alias": "A",
+      "sequence": 19
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 2,
+      "receiver_alias": "A",
+      "sequence": 20
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "position_in_block": 3,
+      "receiver_alias": "C",
+      "sequence": 21
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "position_in_block": 4,
+      "receiver_alias": "C",
+      "sequence": 22
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 5,
+      "receiver_alias": "C",
+      "sequence": 23
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "position_in_block": 6,
+      "receiver_alias": "A",
+      "sequence": 24
+    }
+  ],
+  "schedule_seed": 1013669533,
+  "schema": "sdr8266-raw32-q-transfer-run/1",
+  "target_safe_off_before_restore": {
+    "A": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    },
+    "B": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_command_attempt_count": 1,
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    },
+    "C": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    }
+  },
+  "target_status_before_run": {
+    "A": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    },
+    "B": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_command_attempt_count": 1,
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    },
+    "C": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    }
+  },
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

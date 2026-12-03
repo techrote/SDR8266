@@ -1,0 +1,109 @@
+{
+  "base_rawburst_map_result": "PASS",
+  "baseline_elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019longcodebankruntime/.pio/build/rawburst019080raw32/firmware.elf",
+  "baseline_elf_sha256": "FA3FC7E9ACD3A8B4CA98E1D8B43EFAE601E3AE5C0D50391156CD51A794888CDB",
+  "claim_class": "TARGET-LAYOUT",
+  "created_utc": "2026-12-02T08:26:55.789772+00:00",
+  "elf_file": "C:/cyd-diviner/SDR8266/specimens/rawburst019longcodebankruntime/.pio/build/rawburst019bankruntime080raw32_bank32_longcode/firmware.elf",
+  "elf_sha256": "2E1354BAF6676CA7C0301042464D0948BFD2AD654CF4D599DB69C8D42B8834F3",
+  "geometry_validation": {
+    "addresses": {
+      "_bss_end": "0x3FFF3F08",
+      "_bss_start": "0x3FFEB780",
+      "_data_start": "0x3FFE8000",
+      "_heap_start": "0x3FFF3F08",
+      "capture_start": "0x3FFE8000",
+      "guard_end_exclusive": "0x3FFEA040",
+      "guard_start": "0x3FFEA000",
+      "metadata_end_exclusive": "0x3FFF15C0",
+      "metadata_start": "0x3FFF1340",
+      "saved_end_exclusive": "0x3FFF35C0",
+      "saved_start": "0x3FFF15C0"
+    },
+    "baseline_sections": {
+      ".bss": {
+        "address": 1073656344,
+        "bytes": 34064
+      },
+      ".data": {
+        "address": 1073643520,
+        "bytes": 9736
+      },
+      ".noinit": {
+        "address": 1073653256,
+        "bytes": 56
+      },
+      ".rodata": {
+        "address": 1073653312,
+        "bytes": 3032
+      }
+    },
+    "bss_growth_bytes": 632,
+    "bss_section_delta_bytes": 632,
+    "bss_section_delta_difference_from_metadata_bytes": -8,
+    "bss_section_delta_equals_metadata_bytes": false,
+    "bss_symbol_delta_validation": {
+      "added_symbols": [
+        {
+          "bytes": 640,
+          "count": 1,
+          "name": "sdr8266_zz_bank_candidate_metadata",
+          "type": "B"
+        }
+      ],
+      "baseline_bss_symbol_count": 249,
+      "expected_only_addition": {
+        "bytes": 640,
+        "name": "sdr8266_zz_bank_candidate_metadata",
+        "type": "B"
+      },
+      "method": "nm_allocated_bss_symbol_delta",
+      "removed_symbols": [],
+      "result": "PASS",
+      "target_bss_symbol_count": 250
+    },
+    "checks": {
+      "bss_growth_is_metadata_only": true,
+      "bss_section_matches_symbols": true,
+      "capture_and_guard_exact": true,
+      "capture_data_start": true,
+      "heap_at_bss_end": true,
+      "initialized_data_unchanged": true,
+      "metadata_exact": true,
+      "metadata_inside_bss": true,
+      "saved_inside_bss": true,
+      "saved_metadata_disjoint": true,
+      "saved_words_exact": true
+    },
+    "issues": [],
+    "metadata_bytes": 640,
+    "read_only_data_growth_bytes": 1380,
+    "result": "PASS",
+    "sections": {
+      ".bss": {
+        "address": 1073657728,
+        "bytes": 34696
+      },
+      ".data": {
+        "address": 1073643520,
+        "bytes": 9736
+      },
+      ".noinit": {
+        "address": 1073653256,
+        "bytes": 56
+      },
+      ".rodata": {
+        "address": 1073653312,
+        "bytes": 4412
+      }
+    }
+  },
+  "issues": [],
+  "mission": "SDR8266-RX-001",
+  "physical_execution": "NOT-RUN",
+  "result": "PASS",
+  "runtime_heap_measurement": "NOT-RUN; target INFO heap_free is required",
+  "schema": "sdr8266-rawburst-bank-runtime-map/1",
+  "scope": "Static ELF geometry and section-size comparison against the same-source, bank-runtime-disabled target. The .rodata increase is recorded separately from the 640-byte bank metadata BSS growth.",
+  "target_execution": "NOT-RUN"
+}

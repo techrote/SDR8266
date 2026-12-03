@@ -1,0 +1,32 @@
+**********************
+PowerShell transcript start
+Start time: 20261130015440
+Username: DESKTOP-JF530LS\_
+RunAs User: DESKTOP-JF530LS\_
+Configuration Name:
+Machine: DESKTOP-JF530LS (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+Start-Transcript -Path evidence\physical\auxiliary\s3-rabbit-hole-20261130\build-transcript.txt -Force | Out-Null; .\specimens\s3-rabbit-hole\build.ps1 -IdfRoot C:\Users\_\.codex\esp-idf-v5.5.5 -IdfToolsRoot C:\Users\_\.codex\idf-tools-v5.5.5 -BuildDirectory C:\cyd-diviner\s3-rabbit-hole-build-4m; Stop-Transcript | Out-Null
+Process ID: 44336
+PSVersion: 7.6.9
+PSEdition: Core
+GitCommitId: 7.6.9
+OS: Microsoft Windows 10.0.26300
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+
+Done! You can now compile ESP-IDF projects.
+Go to the project directory and run:
+
+  idf.py build
+
+
+Built C:\cyd-diviner\SDR8266\specimens\s3-rabbit-hole\artifacts\esp-sdr-s3-safe-rx-0.1.0.bin (661808 bytes, SHA-256 071FEFBFA69E486BD905FEF16903C0813A5C7CFF265BCFDC532AC146EC4FDE8D). No serial port was opened and no device was flashed.
+**********************
+PowerShell transcript end
+End time: 20261130015510
+**********************

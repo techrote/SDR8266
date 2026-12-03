@@ -1,0 +1,18 @@
+{
+  "schema": "sdr8266-cross-family-iqs-v4-run/1",
+  "created_utc": "2026-11-30T10:16:26.337Z",
+  "result": "BLOCKED_OR_FAIL",
+  "error": "SerialException: could not open port 'COM16': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)",
+  "frozen_preregistration_sha256": "DB84D0A73B655AFDB55897E572BBA6A3B6C00B7E43E4E7B5058453FF07445A77",
+  "mock_rehearsal_receipt_sha256": "DFEA54B0D8D599A079C5E925BB2953E376624CD217CA780864D8395B39C0117E",
+  "installation_source_receipt_sha256": "A465AF971F1A1317275BE1572C3E3D5ADCB326F35B395C6B257DB7EC288CE3B3",
+  "source_off_admission_receipt_sha256": "923991BC44842608C2824695B8563499FF7CE05CF684858D1D86F0C1EFD91A29",
+  "randomization": null,
+  "execution_lock_sha256": null,
+  "receiver_port_opened": false,
+  "source_port_open_attempted": false,
+  "source_start_writes": 0,
+  "potential_source_starts": 0,
+  "source_safe_off": "unverified",
+  "rf_transmission_claim": "none by this runner; source state may be unverified if COM24 open/readback failed"
+}

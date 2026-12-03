@@ -1,0 +1,30 @@
+{
+  "schema": "sdr8266-raw32-hardware-availability/1",
+  "claim_class": "HOST-METADATA-ONLY",
+  "created_utc": "2026-11-30T17:35:10Z",
+  "result": "NOT-RUN",
+  "enumerated_serial_interfaces": [
+    {
+      "port": "COM16",
+      "friendly_name": "USB Serial Device",
+      "vid_pid": "303A:1001",
+      "scope": "Excluded ESP32-S3 endpoint; not opened"
+    },
+    {
+      "port": "COM27",
+      "friendly_name": "USB Serial Device",
+      "vid_pid": "303A:1001",
+      "scope": "Excluded ESP32-S3 endpoint; not opened"
+    }
+  ],
+  "esp8266_ch340_interfaces_found": [],
+  "operations": {
+    "serial_ports_opened": [],
+    "firmware_queries": 0,
+    "reset_or_flash": false,
+    "receiver_capture": false,
+    "custom_transmission": false,
+    "pico_or_esp8285_access": false
+  },
+  "scope": "Read-only Windows serial metadata enumeration only. The ESP8266 physical batch remains NOT-RUN pending fresh Board A/B/C identification. No inference is made from the COM numbers for device identity."
+}

@@ -1,0 +1,138 @@
+{
+  "candidate_gate": {
+    "active_minus_baseline_signed_correlation_minimum": 0.2,
+    "all_pairs_required": true,
+    "signed_correlation_minimum": 0.65
+  },
+  "correlation_polarity": "mark-high-positive",
+  "created_utc": "2026-11-29T01:33:55+00:00",
+  "fixed_code_bits": "1000110111010100001001011001111",
+  "limitations": [
+    "Scalar synthetic controls are not a calibrated model of ESP8266 IQ_EST or E4 hardware behavior.",
+    "E4 is undocumented and uncalibrated; this method cannot measure RF power, sensitivity, spectrum, or compliance.",
+    "The detector tests one known fixed code and does not decode arbitrary payloads."
+  ],
+  "negative_controls": {
+    "complemented_target_code": {
+      "active_minus_baseline_signed_correlation_quantiles": {
+        "p50": -1.112999352348068,
+        "p90": -0.9009259001999588,
+        "p95": -0.8238956574410372,
+        "p99": -0.751407924763269
+      },
+      "active_signed_correlation_quantiles": {
+        "p50": -0.9724656961392533,
+        "p90": -0.9538959694970655,
+        "p95": -0.9427552327389751,
+        "p99": -0.9222061469703143
+      },
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "trial_count": 500
+    },
+    "register_white_noise": {
+      "active_minus_baseline_signed_correlation_quantiles": {
+        "p50": -0.014207438372215477,
+        "p90": 0.3107096541903167,
+        "p95": 0.38565486863596954,
+        "p99": 0.5276726598815686
+      },
+      "active_signed_correlation_quantiles": {
+        "p50": 0.13357121875642936,
+        "p90": 0.36417221564678887,
+        "p95": 0.409428946891729,
+        "p99": 0.5190865618597765
+      },
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "trial_count": 500
+    },
+    "repeated_8_chip_pilot": {
+      "active_minus_baseline_signed_correlation_quantiles": {
+        "p50": -0.25666154105827765,
+        "p90": -0.02088896630003211,
+        "p95": 0.04100023776610916,
+        "p99": 0.16107081892032118
+      },
+      "active_signed_correlation_quantiles": {
+        "p50": -0.10699102764307972,
+        "p90": -0.030075274997487012,
+        "p95": -0.008937063398232569,
+        "p99": 0.02037610079977944
+      },
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "trial_count": 500
+    },
+    "sinusoidal_register_interference": {
+      "active_minus_baseline_signed_correlation_quantiles": {
+        "p50": 0.13737728741096,
+        "p90": 0.4180014088554989,
+        "p95": 0.4909187853023401,
+        "p99": 0.6036075894900654
+      },
+      "active_signed_correlation_quantiles": {
+        "p50": 0.2825541303556415,
+        "p90": 0.4148739273011998,
+        "p95": 0.45149534383684853,
+        "p99": 0.5108618514967548
+      },
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "trial_count": 500
+    },
+    "slow_register_drift": {
+      "active_minus_baseline_signed_correlation_quantiles": {
+        "p50": -0.1360628698680718,
+        "p90": 0.17633018415586443,
+        "p95": 0.26043064988690123,
+        "p99": 0.41585682261061785
+      },
+      "active_signed_correlation_quantiles": {
+        "p50": 0.02087671005878002,
+        "p90": 0.2637165699522448,
+        "p95": 0.3211189692053321,
+        "p99": 0.3869585036943643
+      },
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "trial_count": 500
+    },
+    "unrelated_balanced_code": {
+      "active_minus_baseline_signed_correlation_quantiles": {
+        "p50": -0.08933806544475771,
+        "p90": 0.2445726481105367,
+        "p95": 0.335422506768369,
+        "p99": 0.5048390934081894
+      },
+      "active_signed_correlation_quantiles": {
+        "p50": 0.045761582524988735,
+        "p90": 0.2781986410556785,
+        "p95": 0.3531881881846082,
+        "p99": 0.4720086767794519
+      },
+      "false_positive_count": 0,
+      "false_positive_rate": 0.0,
+      "trial_count": 500
+    }
+  },
+  "physical_claim": "NONE_SYNTHETIC_QUALIFICATION_ONLY",
+  "positive_control": {
+    "active_signed_correlation_quantiles": {
+      "p50": 0.9245022991718541,
+      "p90": 0.9463330667659227,
+      "p95": 0.9518392785418776,
+      "p99": 0.9609967186320288
+    },
+    "pass_count": 500,
+    "pass_rate": 1.0,
+    "trial_count": 500
+  },
+  "sample_count": 1024,
+  "sample_rate_hz": 145.5,
+  "schema": "SDR8266-E4-LONG-CODE-PILOT-SCREEN-v1",
+  "seed": 8266,
+  "symbol_duration_s": 0.1,
+  "symbol_window_fraction": 0.6,
+  "trials_per_case": 500
+}

@@ -1,0 +1,22 @@
+{
+  "baseline_captures": [],
+  "claim_class": "PHYSICAL",
+  "created_utc": "20261129T113519Z",
+  "device_alias": "Board A",
+  "failure": {
+    "capture_error": {
+      "message": "RX capture did not begin: b'RX_BEGIN frames=96 sample_count=2048 channel=1 k=11 cpu_mhz=80 scale=x64 decimation=16 raw_sample_count=32768 e4_count=32768 e4_mean_u32=971515 e4_min_u32=9014 e4_max_u32=11826158 e4_series_count=256 e4_series_stride=4 iq_frames=32 e4_frames=32 moment_series_count=256 moment_series_stride=8 moment_frames=32 pll_offset_units=0\\n'",
+      "partial_artifacts": null,
+      "type": "RxCaptureAttemptError"
+    },
+    "message": "ASK-link baseline 1 failed: RX capture did not begin: b'RX_BEGIN frames=96 sample_count=2048 channel=1 k=11 cpu_mhz=80 scale=x64 decimation=16 raw_sample_count=32768 e4_count=32768 e4_mean_u32=971515 e4_min_u32=9014 e4_max_u32=11826158 e4_series_count=256 e4_series_stride=4 iq_frames=32 e4_frames=32 moment_series_count=256 moment_series_stride=8 moment_frames=32 pll_offset_units=0\\n'",
+    "type": "CustomTxCaptureError"
+  },
+  "mission": "SDR8266-LINK-001",
+  "receipt_file": "evidence/physical/link/board-b-profile0-rxmom-rx0111-20261129T1135Z.ask-link.json",
+  "result": "FAIL",
+  "scope": "Fixed-frame controller failed. If a frame was armed, use an independent TX STATUS or ESTOP check before any further radio operation.",
+  "software_version": "0.1.0",
+  "source_control": null,
+  "source_device_alias": "Board B"
+}

@@ -1,0 +1,24 @@
+{
+  "analysis": {
+    "diagnostic_clock_map_gate": "NOT-RUN",
+    "integrity_gate": "INCONCLUSIVE",
+    "measurement_result": "INCOMPLETE",
+    "restoration_gate": "PASS",
+    "result": "INCOMPLETE",
+    "schema": "sdr8266-uart-sync-diagnostic-analysis/1",
+    "scope": "results characterize only the serial diagnostic image and host-visible transport; a later source/RX experiment must map clocks in its own instrumented firmware session; no RF/sample clock or RF edge calibration",
+    "serialization_model_gate": "NOT-RUN",
+    "source_association": "NOT-RUN",
+    "subsequent_source_screen_requires_own_session_clock_map": true
+  },
+  "analyzer_file": "tools/analyze_uart_sync_diagnostic.py",
+  "analyzer_sha256": "F03CC44E3F90EC68BF33934E6B06EDD612A5B3A57801144EA49DF9E909368587",
+  "claim_class": "OFFLINE-ANALYSIS",
+  "created_utc": "2026-12-01T23:31:44.379920+00:00",
+  "preregistration_file": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/preregistration.json",
+  "preregistration_sha256": "29DDC9586EA49D6336C316EDDBDF3AB4A42A094BE579E00A0D7FDE44E97439C1",
+  "result": "INCOMPLETE",
+  "run_file": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2312Z/run.json",
+  "run_sha256": "C68214DE779012B61B6771FA7FA730686E26F495D32F850DE156E9186C05CC7A",
+  "schema": "sdr8266-uart-sync-diagnostic-analysis-receipt/1"
+}

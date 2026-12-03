@@ -1,0 +1,14 @@
+{
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-29T19:19:53.457606+00:00",
+  "device_alias": "Board B",
+  "failure": {
+    "message": "RX specimen identity was not verified; no capture started",
+    "type": "TimeoutError"
+  },
+  "mission": "SDR8266-RX-001",
+  "physical_capture_started": false,
+  "result": "FAIL",
+  "rf_stimulus_used": false,
+  "scope": "Identity/startup probe failed; no RX capture or RF stimulus."
+}

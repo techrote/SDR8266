@@ -1,0 +1,82 @@
+{
+  "mission": "SDR8266-LINK-001",
+  "experiment": "SDR8266-E4-ASK-PROFILE-REPEATABILITY-001",
+  "claim_class": "PREREGISTERED",
+  "created_utc": "2026-11-29T22:10:03Z",
+  "result": "NOT-RUN",
+  "purpose": "Check whether current E4 fixed-frame reception differs across the three immutable ASK profiles after a same-firmware profile-0 non-reproduction.",
+  "hardware": {
+    "receiver": {
+      "alias": "Board A",
+      "port_at_preflight": "COM21",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "firmware": "sdr8266-rx-iqest 0.1.10",
+      "radio_preflight": "off",
+      "gain_state_preflight": "AGC restored"
+    },
+    "source": {
+      "alias": "Board B",
+      "port_at_preflight": "COM24",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "firmware": "sdr8266-tx-fixed-2412 0.1.16",
+      "radio_preflight": "off",
+      "shutdown_checks_preflight": "pass"
+    }
+  },
+  "stimulus": {
+    "source_type": "existing bounded fixed 40-bit ASK firmware profiles",
+    "band": "2.4 GHz ISM",
+    "channel": 1,
+    "nominal_center_mhz": 2412,
+    "channel_and_center_are_calibrated": false,
+    "ask_mark_code": 32,
+    "ask_space_code": 63,
+    "apwr_code": 32,
+    "codes_are_calibrated_rf_power": false,
+    "profiles": [
+      {"frame_id": 0, "sequence": 1, "payload_hex": "A5"},
+      {"frame_id": 1, "sequence": 2, "payload_hex": "3C"},
+      {"frame_id": 2, "sequence": 3, "payload_hex": "96"}
+    ],
+    "frame_duration_seconds": 1.2,
+    "startup_transmission": false
+  },
+  "receiver_configuration": {
+    "sample_count": 4096,
+    "window_k": 11,
+    "e4_decimation": 16,
+    "gain_profile": "sp8esa-rf0-vga0",
+    "pll_offsets_requested": {"receiver_units": 0, "source_units": 0}
+  },
+  "schedule": {
+    "random_seed": 82661129,
+    "block_profile_order": [[1, 2, 0], [0, 2, 1], [2, 1, 0]],
+    "pairs_per_profile": 3,
+    "pair_order": "radio-off baseline then explicitly started bounded active frame, as implemented by tx-ask-link --repeats 1",
+    "planned_total_captures": 18,
+    "command": "python tools/sdr8266.py tx-ask-link --board A --port COM21 --source-board B --source-port COM24 --repeats 1 --samples 4096 --window-k 11 --decimation 16 --gain-profile sp8esa-rf0-vga0 --frame-id FRAME_ID"
+  },
+  "primary_measure": "Per-profile counts of active exact sequence/payload/CRC E4 frame recovery and radio-off baseline exact CRC recovery; preserve CF32/IQ-magnitude as secondary.",
+  "per_profile_interpretation": {
+    "PASS": "3/3 active exact expected-profile E4 frames and 0/3 baseline CRC-valid frames, with all six capture-integrity checks and all three source shutdown checks passing.",
+    "FAIL": "0/3 active exact expected-profile E4 frames or at least one baseline CRC-valid frame, with otherwise complete capture and shutdown checks.",
+    "INCONCLUSIVE": "1/3 or 2/3 active detections, incomplete capture integrity, or missing shutdown evidence; report counts and cause without pooling profiles."
+  },
+  "stop_conditions": [
+    "Do not continue to the next source command if the preceding receipt lacks verified radio-off and TX shutdown state.",
+    "Preserve every partial or failed receipt and capture; do not retry a failed capture in place of a planned attempt.",
+    "If TX status indicates radio active or shutdown failure, use the independent status/ESTOP procedure before any further radio operation."
+  ],
+  "limitations": [
+    "This tests only three known fixed ASK profiles and the scalar E4 estimator path.",
+    "No calibrated RF power, carrier frequency, sensitivity, bandwidth, spectrum, EIRP or compliance property is measured.",
+    "No arbitrary payload or continuous-link capability is tested.",
+    "No firmware write or hardware modification is planned."
+  ],
+  "preflight_receipts": [
+    "evidence/physical/rx/board-a-recheck-20261129220743Z.json",
+    "evidence/physical/tx/board-b-recheck-20261129220743Z.json"
+  ]
+}

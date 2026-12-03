@@ -35,19 +35,59 @@ def candidates() -> list[dict[str, Any]]:
     return found
 
 
+def hardware_id_fingerprint(hardware_id: str | None) -> str:
+    """Return a stable, privacy-preserving fingerprint for a bridge hardware ID."""
+    if not isinstance(hardware_id, str) or not hardware_id.strip():
+        raise RuntimeError("CH340 candidate has no hardware ID; physical alias cannot be frozen")
+    normalized = " ".join(hardware_id.split()).casefold()
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest().upper()
+
+
+def candidate_fingerprint(port: str) -> str:
+    """Fingerprint the currently enumerated CH340 candidate at an explicit port."""
+    matches = [item for item in candidates()
+               if item["port"].casefold() == port.casefold()]
+    if len(matches) != 1:
+        raise RuntimeError(f"{port} is not one unique enumerated CH340 candidate")
+    return hardware_id_fingerprint(matches[0].get("hardware_id"))
+
+
+def validate_candidate_fingerprint(port: str, expected_sha256: str) -> None:
+    """Require an explicit port to retain its preregistered physical bridge identity."""
+    actual = candidate_fingerprint(port)
+    if actual != expected_sha256:
+        raise RuntimeError(
+            f"{port} CH340 hardware identity changed since preflight; stop and reidentify all boards"
+        )
+
+
 def validate_candidate(port: str) -> None:
     if not any(item["port"].casefold() == port.casefold() for item in candidates()):
         raise RuntimeError(f"{port} is not an enumerated CH340 candidate; reidentify the board")
 
 
-def _connect(port: str, baud: int, timeout: float = 1.0) -> serial.Serial:
+def _connect(port: str, baud: int, timeout: float = 1.0,
+             write_timeout: float | None = None) -> serial.Serial:
     validate_candidate(port)
     stop_bits = serial.STOPBITS_TWO if baud >= 921600 else serial.STOPBITS_ONE
-    ser = serial.Serial(port=port, baudrate=baud, timeout=timeout,
-                        write_timeout=timeout, stopbits=stop_bits,
+    # Open only after the USB-UART control lines are inactive. On ESP8266
+    # boards, opening with pySerial's default DTR/RTS levels can reset or
+    # change the boot strap state before the caller sends any command.
+    ser = serial.Serial(port=None, baudrate=baud, timeout=timeout,
+                        write_timeout=(timeout if write_timeout is None else write_timeout),
+                        stopbits=stop_bits,
                         rtscts=False, dsrdtr=False)
     ser.dtr = False
     ser.rts = False
+    ser.port = port
+    try:
+        ser.open()
+    except BaseException:
+        try:
+            ser.close()
+        except Exception:
+            pass
+        raise
     return ser
 
 

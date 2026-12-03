@@ -1,0 +1,167 @@
+{
+  "acquisition_integrity": "FAIL",
+  "all_devices_radio_off_verified": true,
+  "analysis_eligible_metrics": [],
+  "analysis_eligible_row_count": 0,
+  "calibrated_interpretation": "NOT-CALIBRATED",
+  "calibration_scope": "code-domain relative screen only; no absolute RF interpretation, RF sample-clock calibration, power, frequency or ambient-RF determination",
+  "complete_block_count": 0,
+  "created_from_run_order": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/run-order.json",
+  "descriptive_metrics": {
+    "mean_complex_magnitude_by_condition": {
+      "arm-only": [],
+      "bounded-active": [],
+      "source-off": []
+    },
+    "paired_deltas": [],
+    "q_by_condition": {
+      "arm-only": [],
+      "bounded-active": [],
+      "source-off": []
+    },
+    "role": "descriptive only; no paired delta determines the primary result"
+  },
+  "integrity_invalid_rows": [
+    {
+      "condition": "source-off",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-01-C-source-off.raw32",
+      "sequence": 1
+    },
+    {
+      "condition": "bounded-active",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-02-C-bounded-active.raw32",
+      "sequence": 2
+    },
+    {
+      "condition": "arm-only",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-03-C-arm-only.raw32",
+      "sequence": 3
+    },
+    {
+      "condition": "bounded-active",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-04-C-bounded-active.raw32",
+      "sequence": 4
+    },
+    {
+      "condition": "source-off",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-05-C-source-off.raw32",
+      "sequence": 5
+    },
+    {
+      "condition": "arm-only",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-06-C-arm-only.raw32",
+      "sequence": 6
+    },
+    {
+      "condition": "arm-only",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-07-C-arm-only.raw32",
+      "sequence": 7
+    },
+    {
+      "condition": "source-off",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-08-C-source-off.raw32",
+      "sequence": 8
+    },
+    {
+      "condition": "bounded-active",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-09-C-bounded-active.raw32",
+      "sequence": 9
+    },
+    {
+      "condition": "bounded-active",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-10-C-bounded-active.raw32",
+      "sequence": 10
+    },
+    {
+      "condition": "arm-only",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-11-C-arm-only.raw32",
+      "sequence": 11
+    },
+    {
+      "condition": "source-off",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-12-C-source-off.raw32",
+      "sequence": 12
+    },
+    {
+      "condition": "source-off",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-13-C-source-off.raw32",
+      "sequence": 13
+    },
+    {
+      "condition": "arm-only",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-14-C-arm-only.raw32",
+      "sequence": 14
+    },
+    {
+      "condition": "bounded-active",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-15-C-bounded-active.raw32",
+      "sequence": 15
+    },
+    {
+      "condition": "arm-only",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-16-C-arm-only.raw32",
+      "sequence": 16
+    },
+    {
+      "condition": "bounded-active",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-17-C-bounded-active.raw32",
+      "sequence": 17
+    },
+    {
+      "condition": "source-off",
+      "error": "ValueError: NumPy q differs from independent standard-library RAW32 reference",
+      "payload": "captures/capture-18-C-source-off.raw32",
+      "sequence": 18
+    }
+  ],
+  "integrity_not_run_rows": [],
+  "integrity_valid_row_count": 0,
+  "metrics": [],
+  "paired_blocks_descriptive": [],
+  "preregistration_file": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json",
+  "preregistration_sha256": "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604",
+  "primary_detector": {
+    "classification_counts": {
+      "arm-only": 0,
+      "bounded-active": 0,
+      "source-off": 0
+    },
+    "counterexamples": [],
+    "metric": "q=sqrt(mean((A/512)^2+(B/512)^2)) over all 2,048 decoded words",
+    "result": "INCONCLUSIVE",
+    "rule": "each valid source-off and ARM-only q <= 0.16; each valid bounded-active q > 0.16",
+    "threshold": 0.16
+  },
+  "prior_art_interpretation": "The fixed 0.16 threshold was proposed from PR #21 0.1.8 data and its retrospective application to four existing Board C 0.1.9 OFF/ACTIVE pairs. Those data are prior art, not validation or a fully unseen classifier test.",
+  "research_disposition": "INCONCLUSIVE",
+  "restoration_result": "PASS",
+  "restoration_validation": {
+    "receipt_sha256": "46DCFC0EC447F1BCA1532F986F07D4DB681F4B9458A499C7EFD9D93D2A25725F",
+    "result": "PASS"
+  },
+  "result": "INCONCLUSIVE",
+  "run_execution_result": "PASS",
+  "run_order_sha256": "4FB29BD023ACFB36E5851479C8B625C3763F676CBBBBF74CEB257788F9FED165",
+  "sample_domain_disposition": "INCONCLUSIVE",
+  "schema": "sdr8266-tx021-source-state-analysis/2",
+  "source_state_failed_rows": [],
+  "source_state_not_run_rows": [],
+  "source_state_validation": "PASS"
+}

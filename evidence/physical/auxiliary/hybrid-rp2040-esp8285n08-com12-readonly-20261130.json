@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "observed_date_utc": "2026-11-30",
+  "scope": [
+    "FNR-002 hybrid RP2040 plus ESP8285N08 specimen",
+    "ESP8266 Board C on COM12"
+  ],
+  "disposition": "Temporary RAM-only RP bridge; read-only ESP ROM chip_id/flash_id; no flash writes, app boot, read_flash, RF, RX, or TX",
+  "hybrid_rp2040": {
+    "final_usb_mode": "RPI-RP2 BOOTSEL (USB VID:PID 2e8a:0003)",
+    "chip": "RP2040 B2",
+    "reported_flash_bytes": 2097152,
+    "private_uid_match_to_existing_fnr002_board_a": true,
+    "original_usb_topology_matches_private_mapping": false,
+    "session_mapping_reconciled_after_private_uid_match": true,
+    "session_mapping_guard_validation": "PASS; no bypass; original private mapping untouched",
+    "rp_application_executing": false,
+    "stored_rp_application_metadata": "fnr_rp2040_hid (not executing)",
+    "esp8285_live_identity_queried": true,
+    "esp8285_live_image_queried": false,
+    "esp8285_mode_last_confirmed": "ROM immediately before the documented RP-only BOOTSEL return; no power cycle or ESP reset afterward",
+    "esp8285_rf_output_measured": false,
+    "actions": {
+      "flash_read_or_write": false,
+      "rp_sram_load": true,
+      "rp_sram_bridge_unloaded": true,
+      "user_button_power_reconnect": true,
+      "documented_rp_only_bootsel_return": true,
+      "radio_rx_or_tx": false
+    }
+  },
+  "observer_candidate": {
+    "source_repository": "techrote/faikeow-now-reciever",
+    "source_commit": "24d490f3e7692c17a3fd5d0ed1e631e3c6ace1d9",
+    "working_tree_clean": true,
+    "artifact": "build/observer/fnr_observer.uf2",
+    "artifact_sha256": "a1ab31c4627d8582e73dd428bbf9891e56daef36a143126f857e244c0bdbc0ed",
+    "static_sram_uf2_validation": "PASS: 346 SRAM blocks",
+    "physical_load": "NOT-RUN",
+    "reason": "Not needed for the ROM identity check; the bridge provided the already documented transparent UART path.",
+    "gpio_behavior": "GPIO0-29 configured as SIO inputs with pulls disabled; no output drivers. GP0/GP1 UART peripheral muxing is changed to input/SIO. USB CDC only; optional pin capture is input-only.",
+    "rf_commands": false,
+    "flash_program_or_erase_commands": false
+  },
+  "uart_bridge_candidate": {
+    "source_repository": "techrote/faikeow-now-reciever",
+    "source_commit": "24d490f3e7692c17a3fd5d0ed1e631e3c6ace1d9",
+    "artifact": "build/candidate-bridge/fnr_candidate_bridge.uf2",
+    "artifact_sha256": "1e19bc4de2b110df8023e77009e87440c62444e2d67ade33a20fccae209d3346",
+    "static_sram_uf2_validation": "PASS: 125 SRAM blocks",
+    "physical_load": "PASS: verified guarded SRAM load; bridge later unloaded by documented 1200-baud CDC request",
+    "function": "USB CDC to verified UART0 GP0/GP1 only; no reset/download GPIO or flash operation",
+    "cdc_topology_guard": "PASS: exactly one endpoint matched the reconciled Board A topology",
+    "loader_result": "PASS: PICO_NO_FLASH=1 image loaded through guarded load_ram.py",
+    "esptool_version": "4.8.1",
+    "rom_commands": {
+      "chip_id": {
+        "options": "--no-stub --before no_reset --after no_reset",
+        "exit_code": 0,
+        "result": "ESP8285N08",
+        "private_board_a_identity_match": true,
+        "unique_identity_suppressed": true
+      },
+      "flash_id": {
+        "options": "--no-stub --before no_reset --after no_reset",
+        "exit_code": 0,
+        "manufacturer_device_match": "5e 32 14",
+        "detected_flash_size": "1 MiB"
+      }
+    },
+    "other_commands_sent": false,
+    "read_flash_or_write_flash": false,
+    "rf_or_application_commands": false,
+    "raw_outputs_private": true
+  },
+  "recovery_gate": {
+    "runbook_dual_button_sequence_documented": true,
+    "explicit_successful_example_board": "B",
+    "board_a_current_rp_image_is_nonblank": true,
+    "parent_authorized_documented_recovery_sequence_for_this_specimen": true,
+    "owner_performed_documented_dual_button_power_reconnection": true,
+    "rp_bootsel_identity_guard_after_reconnection": "PASS",
+    "esp_rom_confirmed_by_chip_id": true,
+    "rp_return_method": "Documented 1200-baud CDC line-coding request; DTR/RTS false; zero payload bytes",
+    "rp_return_serial_open_result": "SerialException while USB endpoint disappeared during expected re-enumeration",
+    "rp_bootsel_post_return_inventory": "PASS: exactly one RP2040 BOOTSEL target; zero FNR CDC endpoints",
+    "rp_private_uid_post_return_picotool_info": "PASS",
+    "bridge_unloaded": true,
+    "final_disposition": "PASS for ESP8285N08 ROM identity and RP BOOTSEL recovery; ESP was last confirmed in ROM immediately before RP-only return and was not re-probed afterward"
+  },
+  "com12": {
+    "port_at_observation": "COM12",
+    "usb_uart_bridge": "CH340",
+    "chip": "ESP8266EX",
+    "firmware": "sdr8266-rawburst",
+    "firmware_version": "0.1.4",
+    "cpu_mhz": 160,
+    "flash_bytes": 4194304,
+    "radio": "off",
+    "pll_offset_units": 0,
+    "capture_map_safe": true,
+    "max_samples": 2048,
+    "query": "INFO? only",
+    "capture_or_tune_performed": false
+  },
+  "next_gate": "Identity/recovery objective complete. No further hardware operation in this subtask; any SDR transport/DSP experiment requires a separately scoped plan and authorization if it changes firmware or RF state."
+}

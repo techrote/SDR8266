@@ -1,0 +1,720 @@
+{
+  "analysis_plan": {
+    "baud_order_by_board": {
+      "A": [
+        115200,
+        460800
+      ],
+      "B": [
+        460800,
+        115200
+      ],
+      "C": [
+        115200,
+        460800
+      ]
+    },
+    "clock_map": "existing DeviceClockMap.fit, separately per board/baud/reply-length using all 18 exchanges",
+    "command": "SYNC\\n; identical for every response length",
+    "device_reply_prefix": "R + uint32_le command_receive_micros + uint32_le response_start_micros",
+    "diagnostic_clock_budget": "for 9-byte/460800 diagnostic maps, each A/B/C uncertainty <=1.25 ms and B+A and B+C combined uncertainties <=2.5 ms",
+    "interpretation": "results characterize only the serial diagnostic image and host-visible transport; a later source/RX experiment must map clocks in its own instrumented firmware session; no RF/sample clock or RF edge calibration",
+    "padding": "byte i is 0xA0 | ((i - 9) & 0x1F), for i >= 9",
+    "radio_scope": "serial-only target; no Wi-Fi, PHY, capture, ARM, TX, or RF stimulus",
+    "replication": "three blocks; six exchanges per board/baud/length/block cell; cells are acquisition units, exchanges are nested measurements",
+    "reply_lengths_bytes": [
+      9,
+      41,
+      73
+    ],
+    "serialization_model": "10 serial bits per response byte (8N1); expected full non-device RTT slope is 10/baud seconds per byte",
+    "serialization_slope_tolerance_fraction": 0.2
+  },
+  "artifacts": {
+    "diagnostic_by_baud": {
+      "115200": {
+        "baud": 115200,
+        "environment": "uart_sync_diag_0_1_0_115200",
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+        "image_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+        "platformio_file": "specimens/uart-sync-diagnostic-0.1.0/platformio.ini",
+        "platformio_sha256": "4B3805EB5062B8828F565CA64D8F67D86B1AFEEAB7338D99B7E906DEC0A5E453",
+        "receipt_file": "evidence/build/uart-sync-diagnostic-0.1.0-115200.json",
+        "receipt_sha256": "1D50CEA569EBB4752F2ED5E03D5FF237B17BAC9AD38D0EE8887E589B09C9044F",
+        "serial_format": "8N1",
+        "source_file": "specimens/uart-sync-diagnostic-0.1.0/src/main.cpp",
+        "source_sha256": "5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D"
+      },
+      "460800": {
+        "baud": 460800,
+        "environment": "uart_sync_diag_0_1_0_460800",
+        "image_bytes": 270832,
+        "image_file": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-460800.bin",
+        "image_sha256": "C42DA8A58CC492191B918E6533B665C59C14C18F170958978F56DCD43FF1755C",
+        "platformio_file": "specimens/uart-sync-diagnostic-0.1.0/platformio.ini",
+        "platformio_sha256": "4B3805EB5062B8828F565CA64D8F67D86B1AFEEAB7338D99B7E906DEC0A5E453",
+        "receipt_file": "evidence/build/uart-sync-diagnostic-0.1.0-460800.json",
+        "receipt_sha256": "ECB4491D23B6BCA6702F521C198C42CA97FDB884008CF0C3059C9EECD43F65AE",
+        "serial_format": "8N1",
+        "source_file": "specimens/uart-sync-diagnostic-0.1.0/src/main.cpp",
+        "source_sha256": "5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D"
+      }
+    },
+    "restore_by_board": {
+      "A": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "image_bytes": 284304,
+        "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+        "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+        "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+        "specimen": "rx-rawburst-0.1.3",
+        "version": "0.1.3"
+      },
+      "B": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "image_bytes": 289728,
+        "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+        "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+        "receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+        "receipt_sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0",
+        "specimen": "tx-fixed-2412-0.1.18",
+        "version": "0.1.18"
+      },
+      "C": {
+        "baud": 460800,
+        "cpu_mhz": 160,
+        "firmware": "sdr8266-rawburst",
+        "image_bytes": 284288,
+        "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+        "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+        "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+        "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+        "specimen": "rx-rawburst-460800-0.1.5",
+        "version": "0.1.5"
+      }
+    }
+  },
+  "boards": {
+    "A": {
+      "port_at_preflight": "COM21",
+      "restore_profile": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+        "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+        "specimen": "rx-rawburst-0.1.3",
+        "version": "0.1.3"
+      },
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "port_at_preflight": "COM24",
+      "restore_profile": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+        "receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+        "specimen": "tx-fixed-2412-0.1.18",
+        "version": "0.1.18"
+      },
+      "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    "C": {
+      "port_at_preflight": "COM12",
+      "restore_profile": {
+        "baud": 460800,
+        "cpu_mhz": 160,
+        "firmware": "sdr8266-rawburst",
+        "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+        "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+        "specimen": "rx-rawburst-460800-0.1.5",
+        "version": "0.1.5"
+      },
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "claim_class": "PHYSICAL-EXPERIMENT-PLAN",
+  "created_utc": "2026-12-01T23:50:18.149194+00:00",
+  "gates": {
+    "acquisition_integrity": "all planned cells and six exchanges/cell must be retained; binary reply marker, exact length, deterministic padding, monotonic host times, and nonnegative device-subtracted RTT must pass",
+    "diagnostic_clock_map": "for 9-byte/460800 only, each A/B/C diagnostic-image DeviceClockMap uncertainty <=1.25 ms and B+A and B+C sums <=2.5 ms; this does not qualify a later firmware session",
+    "restoration": "all three exact original application images must read back at their frozen SHA-256, followed by fresh identity/profile and radio-off checks",
+    "serialization_model": "for each board/baud/block, medians across 9/41/73 bytes must be strictly increasing and OLS slope must be within +/-20% of 10/baud ns per byte",
+    "source_association": "NOT-RUN; no RF source command or acquisition is part of this diagnostic"
+  },
+  "implementation_file_sha256": {
+    "python/sdr8266/duplex_clock_alignment.py": "DBF27657FA4B3A1BF43FA5A41C10C57159EC2DC37D64556875FE8AD88A886B6F",
+    "python/sdr8266/rawburst_capture.py": "0F75FB4110257BE307C5DC33CAE1734226E02A47D3C60208A00764F822543AA6",
+    "python/sdr8266/serialbench.py": "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552",
+    "python/sdr8266/txcontrol.py": "2B9FBE18F4A62B4FE64D696D62117BCF529A1545595D35755262187EBE4EFA52",
+    "python/sdr8266/uart_sync_diagnostic.py": "7C8F7327D77C21FA5BB68BEA2AD7F75A2A4B6B045687809A6311CD40FDC3CE9D",
+    "specimens/uart-sync-diagnostic-0.1.0/README.md": "63D6BA92AF5B7805594F303EDA42C46DFBE4CB8F9B941D4E829168A32306D780",
+    "specimens/uart-sync-diagnostic-0.1.0/platformio.ini": "4B3805EB5062B8828F565CA64D8F67D86B1AFEEAB7338D99B7E906DEC0A5E453",
+    "specimens/uart-sync-diagnostic-0.1.0/src/main.cpp": "5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D",
+    "tests/test_preregister_uart_sync_diagnostic.py": "32B9BFF459863F33A8E8DD268B1BB09826C0CE04A0B7E7AF300EE582EE1CBE03",
+    "tests/test_uart_sync_diagnostic.py": "DA003829496EB2699A96CCBB30FD2CBCA7965271F0CBB277EC2DE859DAF4BCDF",
+    "tests/test_uart_sync_diagnostic_analysis.py": "2669D9A1E484ABAACE50C8F6C7314358DF6265964FFB1BF4AF06FFB5FD00DACC",
+    "tests/test_uart_sync_diagnostic_runner.py": "D39EAFE41E197B8744BC2C099D714850F08C93E2A29DE6DCE24F94C3DCBC9AF9",
+    "tools/analyze_uart_sync_diagnostic.py": "F03CC44E3F90EC68BF33934E6B06EDD612A5B3A57801144EA49DF9E909368587",
+    "tools/build_uart_sync_diagnostic.py": "2202DB2D4AF7D2D077103EC98C919C8E6EADCDB0326B8ABD67D3B52CB521002D",
+    "tools/prepare_raw32_preflight.py": "F70520AFFFBCB1708EE81B9BADCC06F8910B630CE84B6BCFC8EEE29095ACB380",
+    "tools/preregister_uart_sync_diagnostic.py": "CB9ACF4A807A9A610DF33F41736D468ABE64668B2EA0B364C02880B0A894BAA9",
+    "tools/run_uart_sync_diagnostic.py": "E56C1669A90F0A38CE0117486BFA7F78EB49F659FA3CDCD496DF7A9013CCC58C"
+  },
+  "notes": [
+    "The target source has no Wi-Fi, PHY, receiver, transmitter, or RF calls.",
+    "The pinned Arduino core disables Wi-Fi at boot; target INFO does not read back radio state.",
+    "Port names are transient locators; revalidate each saved USB fingerprint before every flash/open.",
+    "No Pico or ESP32-S3 endpoint is in this plan.",
+    "A slope matching nominal UART serialization does not separate USB/driver latency or path asymmetry from the total intercept.",
+    "A diagnostic-image clock map does not survive the reset/restoration into another firmware session; any later source/RX experiment must map clocks in its own instrumented session."
+  ],
+  "outputs": {
+    "analysis": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/analysis.json",
+    "installation": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/installation.json",
+    "postflight_dir": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/postflight",
+    "restoration": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/restoration.json",
+    "run": "evidence/physical/uart-sync-diagnostic-20261201/run-20261201T2350Z/run.json"
+  },
+  "preflight": {
+    "age_seconds_at_freeze": 22.733735,
+    "board_receipts": {
+      "A": {
+        "file": "evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/board-a.json",
+        "sha256": "2600F2577DFA5D00F00405DCC49328E2D7F990636B3D26C7D1307DA5C3A49F45"
+      },
+      "B": {
+        "file": "evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/board-b.json",
+        "sha256": "F1C8904A88B13D47B7E8B5E2962D90FE5165DEEA06150BC466DFFBA5B27D6222"
+      },
+      "C": {
+        "file": "evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/board-c.json",
+        "sha256": "E361B91983F73D57A8B26951790CB5C2B5C3CF840E022ECFD6A5B7FF250E0AC4"
+      }
+    },
+    "collection": {
+      "file": "evidence/physical/uart-sync-diagnostic-preflight-20261201T2349Z/collection.json",
+      "sha256": "D7C9426191C9F5FC81065F416C812FBB9FB15DC93A27BA834EBC48CAF6AF26D1"
+    },
+    "max_age_seconds_at_run": 1800
+  },
+  "question": "Does host-visible non-device RTT increase with exact SYNC reply length at the nominal 8N1 serialization slope, and what software clock-map uncertainty does this serial-only diagnostic image achieve under the selected numerical budget?",
+  "repository_head": "54ac9008fcc201f3fa8b591f3f64de12c960b84e",
+  "result": "NOT-RUN",
+  "schedule": [
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 1,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 2,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 3,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 4,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 5,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 6,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 7,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 8,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 9,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 10,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 11,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 12,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 13,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 14,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 15,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 16,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 17,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "A",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 18,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 19,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 20,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 21,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 22,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 23,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 24,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 25,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 26,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 27,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 28,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 29,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 30,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 31,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 32,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 33,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 34,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 35,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "B",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 36,
+      "session_index": 2
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 37,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 38,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 39,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 40,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 41,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 42,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 43,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 44,
+      "session_index": 1
+    },
+    {
+      "baud": 115200,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 45,
+      "session_index": 1
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 46,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 47,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 1,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 48,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 49,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 50,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 2,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 51,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 73,
+      "schedule_index": 52,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 41,
+      "schedule_index": 53,
+      "session_index": 2
+    },
+    {
+      "baud": 460800,
+      "block": 3,
+      "board": "C",
+      "exchange_count": 6,
+      "reply_bytes": 9,
+      "schedule_index": 54,
+      "session_index": 2
+    }
+  ],
+  "schedule_seed": 3820491170,
+  "schema": "sdr8266-uart-sync-diagnostic-preregistration/1",
+  "scope": {
+    "capture_started": false,
+    "exact_application_restoration_required": true,
+    "excluded_endpoints_opened": [],
+    "final_original_firmware_radio_off_required": true,
+    "participants": [
+      "A",
+      "B",
+      "C"
+    ],
+    "ports_are_transient_locators": true,
+    "radio_free_firmware": true,
+    "rf_stimulus": false,
+    "source_alias": null,
+    "source_commands": [],
+    "target_tx_commands_sent": false,
+    "temporary_application_flash": true
+  }
+}

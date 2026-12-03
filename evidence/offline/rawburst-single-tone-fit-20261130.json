@@ -1,0 +1,165 @@
+{
+  "cases": [
+    {
+      "case": "complex-tone-plus-dc-and-awgn",
+      "fit": {
+        "dc_sample_mean": {
+          "i": 0.3096624606820706,
+          "q": -0.19989264592696732
+        },
+        "fit": {
+          "centered_sample_power": 0.014495089000540393,
+          "explained_centered_power": 0.014396650102023135,
+          "explained_fraction_of_centered_power": 0.9932088103416551,
+          "residual_centered_power": 9.843889851725816e-05,
+          "residual_fraction_of_centered_power": 0.006791189658344854
+        },
+        "interpretation": "Descriptive complex single-tone regression of finite sample codes after fitting DC. The frequency is record-relative and converted to Hz only under the supplied rate assumption. Selecting the strongest tone over many frequencies introduces a search bias; explained power is not a significance test, source attribution, or RF power.",
+        "sample_count": 2048,
+        "sample_rate_hz_assumption": 40000000.0,
+        "sample_rate_is_physical_measurement": false,
+        "search": {
+          "coarse_fft_length": 32768,
+          "coarse_grid_spacing_cycles_per_sample": 3.0517578125e-05,
+          "frequency_range_cycles_per_sample": "[-0.5, 0.5)",
+          "global_frequency_search": true,
+          "minimum_search_frequency_basis": "one cycle across the finite record",
+          "minimum_search_frequency_cycles_per_sample": 0.00048828125,
+          "refinement": "48-iteration golden-section least-squares search near strongest coarse bin"
+        },
+        "single_tone_model": {
+          "amplitude_code_rms": 0.11998607593023884,
+          "coefficient": {
+            "i": 0.07468888251908251,
+            "q": 0.0939054271338336
+          },
+          "fitted_constant": {
+            "i": 0.3097489491845574,
+            "q": -0.19986375210679524
+          },
+          "frequency_cycles_per_sample": 0.07123424719776761,
+          "frequency_hz_under_rate_assumption": 2849369.887910704,
+          "phase_rad": 0.8988893546816863
+        }
+      },
+      "qualified": true,
+      "truth": {
+        "complex_noise_rms": 0.01,
+        "frequency_cycles_per_sample": 0.071234,
+        "seed": 8266,
+        "tone_amplitude": 0.12
+      }
+    },
+    {
+      "case": "two-orthogonal-tones-select-strongest",
+      "expected_explained_centered_power_fraction": 0.8,
+      "fit": {
+        "dc_sample_mean": {
+          "i": 0.1500000000000002,
+          "q": 0.20000000000000023
+        },
+        "fit": {
+          "centered_sample_power": 0.6124999999999999,
+          "explained_centered_power": 0.4900000876205807,
+          "explained_fraction_of_centered_power": 0.8000001430540095,
+          "residual_centered_power": 0.1224999123794192,
+          "residual_fraction_of_centered_power": 0.19999985694599057
+        },
+        "interpretation": "Descriptive complex single-tone regression of finite sample codes after fitting DC. The frequency is record-relative and converted to Hz only under the supplied rate assumption. Selecting the strongest tone over many frequencies introduces a search bias; explained power is not a significance test, source attribution, or RF power.",
+        "sample_count": 2048,
+        "sample_rate_hz_assumption": 40000000.0,
+        "sample_rate_is_physical_measurement": false,
+        "search": {
+          "coarse_fft_length": 32768,
+          "coarse_grid_spacing_cycles_per_sample": 3.0517578125e-05,
+          "frequency_range_cycles_per_sample": "[-0.5, 0.5)",
+          "global_frequency_search": true,
+          "minimum_search_frequency_basis": "one cycle across the finite record",
+          "minimum_search_frequency_cycles_per_sample": 0.00048828125,
+          "refinement": "48-iteration golden-section least-squares search near strongest coarse bin"
+        },
+        "single_tone_model": {
+          "amplitude_code_rms": 0.7000000625873025,
+          "coefficient": {
+            "i": 0.6999998751059097,
+            "q": 0.0005123221041009813
+          },
+          "fitted_constant": {
+            "i": 0.15000125860187102,
+            "q": 0.19999974964824885
+          },
+          "frequency_cycles_per_sample": 0.062499886158270845,
+          "frequency_hz_under_rate_assumption": 2499995.4463308337,
+          "phase_rad": 0.0007318887200464955
+        }
+      },
+      "qualified": true,
+      "truth": {
+        "dominant_amplitude": 0.7,
+        "dominant_frequency_cycles_per_sample": 0.0625,
+        "secondary_amplitude": 0.35,
+        "secondary_frequency_cycles_per_sample": -0.16259765625
+      }
+    },
+    {
+      "case": "single-seed-complex-noise-control",
+      "fit": {
+        "dc_sample_mean": {
+          "i": 0.008806114430292602,
+          "q": 0.015720506189033617
+        },
+        "fit": {
+          "centered_sample_power": 1.9536884217700483,
+          "explained_centered_power": 0.008475647668614627,
+          "explained_fraction_of_centered_power": 0.00433828013421693,
+          "residual_centered_power": 1.9452127741014338,
+          "residual_fraction_of_centered_power": 0.9956617198657831
+        },
+        "interpretation": "Descriptive complex single-tone regression of finite sample codes after fitting DC. The frequency is record-relative and converted to Hz only under the supplied rate assumption. Selecting the strongest tone over many frequencies introduces a search bias; explained power is not a significance test, source attribution, or RF power.",
+        "sample_count": 2048,
+        "sample_rate_hz_assumption": 40000000.0,
+        "sample_rate_is_physical_measurement": false,
+        "search": {
+          "coarse_fft_length": 32768,
+          "coarse_grid_spacing_cycles_per_sample": 3.0517578125e-05,
+          "frequency_range_cycles_per_sample": "[-0.5, 0.5)",
+          "global_frequency_search": true,
+          "minimum_search_frequency_basis": "one cycle across the finite record",
+          "minimum_search_frequency_cycles_per_sample": 0.00048828125,
+          "refinement": "48-iteration golden-section least-squares search near strongest coarse bin"
+        },
+        "single_tone_model": {
+          "amplitude_code_rms": 0.09206331806922431,
+          "coefficient": {
+            "i": 0.016351148823816098,
+            "q": 0.09059963833292373
+          },
+          "fitted_constant": {
+            "i": 0.00884550195549092,
+            "q": 0.01564760952657248
+          },
+          "frequency_cycles_per_sample": 0.16913264311630216,
+          "frequency_hz_under_rate_assumption": 6765305.724652086,
+          "phase_rad": 1.3922414192836365
+        }
+      },
+      "interpretation": "One seeded noise record exercises numerical bounds only; it is not a significance threshold or a false-positive-rate measurement.",
+      "qualified": true,
+      "truth": {
+        "kind": "independent complex Gaussian noise",
+        "seed": 4302
+      }
+    }
+  ],
+  "claim_class": "SIMULATED",
+  "code_sha256": {
+    "analysis_module": "BC90C3D2341D95CC383F785E12F46C519867480F5225A851A494975CC89CE413",
+    "capture_cli": "2CC27E39334E27E84D01F866EACB70843DBC0508166CC22AFBEDA147D3DDB008",
+    "qualification_tool": "ECD2DBE038869AB1537695DB7BC9D45AEA8BD36FFB8A8D6DDE44A0CE1A455CBC"
+  },
+  "created_utc": "2026-11-30T15:14:31+00:00",
+  "hardware_accessed": false,
+  "result": "PASS",
+  "schema": "sdr8266-rawburst-tonefit-synthetic-qualification/1",
+  "scope": "Synthetic DSP checks of the fitted DC-plus-one-complex-tone model, including AWGN, a stronger/secondary tone mixture, and one noise-only record. A fitted component is descriptive; this qualification does not establish physical performance, source association, calibrated RF frequency or sample rate, amplitude or power."
+}

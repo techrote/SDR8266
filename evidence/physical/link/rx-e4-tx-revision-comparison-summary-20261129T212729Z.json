@@ -1,0 +1,175 @@
+{
+  "claim_class": "PHYSICAL_COMPARISON",
+  "control_gate_disposition": {
+    "RX_radio_off_after_capture": "PASS per RX firmware and post-run status",
+    "TX_fixed_frame_completion": "PASS in all current trials",
+    "TX_shutdown": "PASS in all current trials",
+    "exact_E4_frame_reproduction": "INCONCLUSIVE (0/3 CRC-valid in each current trial, versus 3/3 in earlier identical RX0.1.10/TX0.1.16 configuration)",
+    "finite_capture_integrity": "PASS in all current trials"
+  },
+  "created_utc": "2026-11-29T21:27:29.837521+00:00",
+  "current_trials": [
+    {
+      "active_decode_results": [
+        "INCONCLUSIVE",
+        "INCONCLUSIVE",
+        "FAIL"
+      ],
+      "active_decoder_results": [
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "INCONCLUSIVE"
+        },
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "INCONCLUSIVE"
+        },
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "FAIL"
+        }
+      ],
+      "all_tx_stops_verified": true,
+      "analysis": "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z.offline-analysis.json",
+      "analysis_disposition": {
+        "cf32_after_paired_off_dc_removal_crc_valid_frames": "0/3",
+        "cf32_magnitude_crc_valid_frames": "0/3",
+        "e4_crc_valid_frames": "0/3",
+        "meaning_of_result": "PASS means inputs were hash-checked and analysis completed; it does not denote CF32 frame recovery."
+      },
+      "automatic_frame_completion": "PASS",
+      "baseline_results": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "iq_estimator_mode": 1,
+      "receipt": "evidence/physical/link/board-b-to-board-a-e4-reversed-k11-d16-20261129T211722Z.ask-link.json",
+      "receiver_capture_integrity": "PASS",
+      "receiver_decimation": 16,
+      "receiver_firmware": "0.1.16",
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 11,
+      "result": "INCONCLUSIVE",
+      "source_firmware": "0.1.19",
+      "source_shutdown_checks": "PASS"
+    },
+    {
+      "active_decode_results": [
+        "FAIL",
+        "FAIL",
+        "INCONCLUSIVE"
+      ],
+      "active_decoder_results": [
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "FAIL"
+        },
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "FAIL"
+        },
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "INCONCLUSIVE"
+        }
+      ],
+      "all_tx_stops_verified": true,
+      "analysis": "evidence/physical/link/board-b-to-board-a-e4-mode0-control-k11-d16-20261129T212133Z.offline-analysis.json",
+      "analysis_disposition": {
+        "cf32_after_paired_off_dc_removal_crc_valid_frames": "0/3",
+        "cf32_magnitude_crc_valid_frames": "0/3",
+        "e4_crc_valid_frames": "0/3",
+        "meaning_of_result": "PASS means inputs were hash-checked and analysis completed; it does not denote CF32 frame recovery."
+      },
+      "automatic_frame_completion": "PASS",
+      "baseline_results": [
+        "FAIL",
+        "FAIL",
+        "INCONCLUSIVE"
+      ],
+      "iq_estimator_mode": null,
+      "receipt": "evidence/physical/link/board-b-to-board-a-e4-mode0-control-k11-d16-20261129T212133Z.ask-link.json",
+      "receiver_capture_integrity": "PASS",
+      "receiver_decimation": 16,
+      "receiver_firmware": "0.1.10",
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 11,
+      "result": "INCONCLUSIVE",
+      "source_firmware": "0.1.19",
+      "source_shutdown_checks": "PASS"
+    },
+    {
+      "active_decode_results": [
+        "FAIL",
+        "FAIL",
+        "INCONCLUSIVE"
+      ],
+      "active_decoder_results": [
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "FAIL"
+        },
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "FAIL"
+        },
+        {
+          "complex_iq_magnitude": "FAIL",
+          "e4_raw_register": "INCONCLUSIVE"
+        }
+      ],
+      "all_tx_stops_verified": true,
+      "analysis": "evidence/physical/link/board-b-to-board-a-e4-tx016-control-k11-d16-20261129T212353Z.offline-analysis.json",
+      "analysis_disposition": {
+        "cf32_after_paired_off_dc_removal_crc_valid_frames": "0/3",
+        "cf32_magnitude_crc_valid_frames": "0/3",
+        "e4_crc_valid_frames": "0/3",
+        "meaning_of_result": "PASS means inputs were hash-checked and analysis completed; it does not denote CF32 frame recovery."
+      },
+      "automatic_frame_completion": "PASS",
+      "baseline_results": [
+        "INCONCLUSIVE",
+        "FAIL",
+        "FAIL"
+      ],
+      "iq_estimator_mode": null,
+      "receipt": "evidence/physical/link/board-b-to-board-a-e4-tx016-control-k11-d16-20261129T212353Z.ask-link.json",
+      "receiver_capture_integrity": "PASS",
+      "receiver_decimation": 16,
+      "receiver_firmware": "0.1.10",
+      "receiver_sample_count": 4096,
+      "receiver_window_k": 11,
+      "result": "INCONCLUSIVE",
+      "source_firmware": "0.1.16",
+      "source_shutdown_checks": "PASS"
+    }
+  ],
+  "experiment": "RX-E4-TXREV-CONTROL-001",
+  "historical_exact_configuration_reference": {
+    "active_e4_crc_valid_frames": "3/3",
+    "analysis": "evidence/physical/link/board-b-profile-0-to-board-a-fixed-k11-20261129T042121Z.offline-analysis.json",
+    "baseline_results": [
+      "FAIL",
+      "FAIL",
+      "FAIL"
+    ],
+    "receipt": "evidence/physical/link/board-b-profile-0-to-board-a-fixed-k11-20261129T042121Z.ask-link.json",
+    "receiver_decimation": 16,
+    "receiver_firmware": "0.1.10",
+    "receiver_sample_count": 4096,
+    "receiver_window_k": 11,
+    "result": "PASS",
+    "source_firmware": "0.1.16"
+  },
+  "limits": [
+    "Transmission was an explicit 1.2 s fixed ASK frame on channel 1 / nominal 2412 MHz with APWR 32 and ASK codes 32/63; all such values are uncalibrated.",
+    "No absolute power, carrier accuracy, bandwidth, sensitivity, spectrum, EIRP or compliance result.",
+    "The RX estimator outputs and requested settings are not calibrated RF measurements.",
+    "Current and historical trials were separated by many hours; uncontrolled ambient RF and physical setup prevent causal firmware attribution."
+  ],
+  "mission": "SDR8266-LINK-001",
+  "postrun_status_receipt": "evidence/physical/link/board-pair-e4-txrev-control-postrun-20261129T212650Z.json",
+  "result": "INCONCLUSIVE",
+  "scope": "The E4 fixed-frame path passed earlier, then failed to reproduce in three current, bounded 3-pair checks. This is evidence of poor repeatability under the current setup; it does not identify whether ambient RF, board placement, timing, source coupling or another factor caused the difference."
+}

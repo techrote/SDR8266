@@ -1,0 +1,447 @@
+{
+  "channel": 1,
+  "claim_class": "PHYSICAL",
+  "complex_file": "board-b-to-board-a-long-code-markhigh-rx-plus8-k12-20261129T0133Z-baseline-03.cf32",
+  "complex_sha256": "be2df969e62479571505a72f0dc8ebeb777d8ecdae8e906896a89bec8667d154",
+  "device_alias": "Board A",
+  "e4_code_integrity": "PASS",
+  "e4_long_code_pilot_analysis": {
+    "absolute_correlation": 0.005866513251080012,
+    "capture_duration_s": 7.024179200000001,
+    "central_symbol_complex_means": [
+      {
+        "i": 41964.22222222222,
+        "q": 0.0
+      },
+      {
+        "i": 57108.666666666664,
+        "q": 0.0
+      },
+      {
+        "i": 56484.125,
+        "q": 0.0
+      },
+      {
+        "i": 72567.66666666666,
+        "q": 0.0
+      },
+      {
+        "i": 37087.88888888888,
+        "q": 0.0
+      },
+      {
+        "i": 47612.75,
+        "q": 0.0
+      },
+      {
+        "i": 39600.33333333333,
+        "q": 0.0
+      },
+      {
+        "i": 29053.22222222222,
+        "q": 0.0
+      },
+      {
+        "i": 28863.777777777777,
+        "q": 0.0
+      },
+      {
+        "i": 35212.555555555555,
+        "q": 0.0
+      },
+      {
+        "i": 40896.25,
+        "q": 0.0
+      },
+      {
+        "i": 34565.33333333333,
+        "q": 0.0
+      },
+      {
+        "i": 34225.444444444445,
+        "q": 0.0
+      },
+      {
+        "i": 58255.0,
+        "q": 0.0
+      },
+      {
+        "i": 34376.11111111111,
+        "q": 0.0
+      },
+      {
+        "i": 29362.44444444444,
+        "q": 0.0
+      },
+      {
+        "i": 29326.777777777777,
+        "q": 0.0
+      },
+      {
+        "i": 26883.22222222222,
+        "q": 0.0
+      },
+      {
+        "i": 30511.555555555555,
+        "q": 0.0
+      },
+      {
+        "i": 25212.555555555555,
+        "q": 0.0
+      },
+      {
+        "i": 26825.666666666664,
+        "q": 0.0
+      },
+      {
+        "i": 28888.625,
+        "q": 0.0
+      },
+      {
+        "i": 23761.888888888887,
+        "q": 0.0
+      },
+      {
+        "i": 32281.555555555555,
+        "q": 0.0
+      },
+      {
+        "i": 23307.75,
+        "q": 0.0
+      },
+      {
+        "i": 24223.333333333332,
+        "q": 0.0
+      },
+      {
+        "i": 18721.44444444444,
+        "q": 0.0
+      },
+      {
+        "i": 40575.22222222222,
+        "q": 0.0
+      },
+      {
+        "i": 35405.777777777774,
+        "q": 0.0
+      },
+      {
+        "i": 33527.125,
+        "q": 0.0
+      },
+      {
+        "i": 36234.555555555555,
+        "q": 0.0
+      }
+    ],
+    "code_bits": "1000110111010100001001011001111",
+    "complex_correlation_imag": 0.0,
+    "complex_correlation_real": -0.005866513251080012,
+    "correlation_magnitude": 0.005866513251080012,
+    "e4_register_values_unsigned": true,
+    "fitted_phase_deg": 180.0,
+    "metric_source": "e4_raw_register_known_binary_code_central_window",
+    "nominal_samples_per_symbol": 14.578215772171644,
+    "nominal_symbol_duration_s": 0.1,
+    "observed_symbol_duration_s": 0.10035,
+    "observed_symbol_rate_bps": 9.965122072745393,
+    "period_samples": 14.629239527374242,
+    "period_tolerance_fraction": 0.005,
+    "polarity_search": "positive",
+    "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+    "sample_count": 1024,
+    "sample_rate_hz": 145.78215772171643,
+    "scale": "raw 32-bit estimator register; not calibrated RF power",
+    "scope": "Positive normalized correlation of one known mark-high binary code against sparse raw E4 register values. E4 is undocumented and uncalibrated; this does not measure RF amplitude, sensitivity, spectrum, frequency accuracy, or compliance.",
+    "search_period_s": [
+      0.0995,
+      0.10049999999999999
+    ],
+    "search_score": -0.005866513251080012,
+    "search_start_s": [
+      0.0,
+      0.013719100000000001
+    ],
+    "signed_correlation": -0.005866513251080012,
+    "start_offset_s": 0.013719100000000001,
+    "start_sample": 2,
+    "symbol_count": 31,
+    "symbol_window_fraction": 0.6
+  },
+  "e4_series": {
+    "metadata_file": "board-b-to-board-a-long-code-markhigh-rx-plus8-k12-20261129T0133Z-baseline-03.e4u32.json",
+    "metadata_sha256": "48bec951c9db98b96971d3686deae905b3f9f4664e29ab59b47126bfdc714010",
+    "raw_file": "board-b-to-board-a-long-code-markhigh-rx-plus8-k12-20261129T0133Z-baseline-03.e4u32",
+    "raw_sha256": "aac5b6ac8437f53c584d19b01d03ff2fdaaccced5b638a6c50efc37ed96b50ba",
+    "sample_count": 1024,
+    "sample_rate_hz_derived": 145.78215772171643,
+    "sample_stride": 4
+  },
+  "firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 13232,
+    "max_decimation": 16,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.10",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "frame_stats": {
+    "crc_errors": 0,
+    "dropped_e4_samples_estimate": 0,
+    "dropped_samples_estimate": 0,
+    "e4_expected": 64,
+    "e4_valid": 64,
+    "expected": 128,
+    "iq_expected": 64,
+    "iq_valid": 64,
+    "sequence_gaps": 0,
+    "valid": 128
+  },
+  "long_code_pilot_analysis": {
+    "absolute_correlation": 0.23419123369070877,
+    "capture_duration_s": 7.024179200000001,
+    "central_symbol_complex_means": [
+      {
+        "i": -0.0005678923233695652,
+        "q": 0.00025077488111413044
+      },
+      {
+        "i": -0.0005771802819293478,
+        "q": -2.3883322010869563e-05
+      },
+      {
+        "i": -0.0007390561311141304,
+        "q": 0.00021760360054347825
+      },
+      {
+        "i": -0.0004405146059782609,
+        "q": -0.0003184442934782609
+      },
+      {
+        "i": -0.0008757218070652174,
+        "q": 0.000518798828125
+      },
+      {
+        "i": -0.0008438773777173913,
+        "q": 0.00039009425951086956
+      },
+      {
+        "i": -0.0004657247792119565,
+        "q": 0.0007337487262228261
+      },
+      {
+        "i": -0.0005851413892663044,
+        "q": -0.00046439792798913044
+      },
+      {
+        "i": -0.0006766941236413044,
+        "q": -0.00010747494904891305
+      },
+      {
+        "i": -0.0002720045006793478,
+        "q": -0.0003224248471467391
+      },
+      {
+        "i": -0.0004179581351902174,
+        "q": -0.00027067764945652175
+      },
+      {
+        "i": -0.0006528108016304348,
+        "q": -7.961107336956522e-05
+      },
+      {
+        "i": -0.0005532969599184783,
+        "q": -9.686013926630434e-05
+      },
+      {
+        "i": -0.0006846552309782609,
+        "q": -0.0001313582710597826
+      },
+      {
+        "i": -0.0008359162703804348,
+        "q": -0.0002534285835597826
+      },
+      {
+        "i": -0.0006475033967391304,
+        "q": -0.0002547554347826087
+      },
+      {
+        "i": -0.0006063710088315217,
+        "q": -0.0004099970278532609
+      },
+      {
+        "i": -0.000534721042798913,
+        "q": -0.0003662109375
+      },
+      {
+        "i": 2.2556470788043477e-05,
+        "q": -7.563051970108695e-05
+      },
+      {
+        "i": -0.00025177001953125,
+        "q": -8.265177408854166e-05
+      },
+      {
+        "i": -0.0004628499348958333,
+        "q": -8.900960286458332e-06
+      },
+      {
+        "i": -0.00029246012369791663,
+        "q": 0.00036875406901041663
+      },
+      {
+        "i": -3.178914388020833e-05,
+        "q": 2.4159749348958332e-05
+      },
+      {
+        "i": -0.00035730997721354163,
+        "q": 0.0003662109375
+      },
+      {
+        "i": -0.0004425048828125,
+        "q": 0.0005518595377604166
+      },
+      {
+        "i": -0.00035858154296875,
+        "q": 0.00011316935221354166
+      },
+      {
+        "i": -0.0005060831705729166,
+        "q": 0.00025812784830729163
+      },
+      {
+        "i": -0.0005429585774739583,
+        "q": 7.375081380208333e-05
+      },
+      {
+        "i": -0.0006647524626358695,
+        "q": 7.961107336956522e-05
+      },
+      {
+        "i": -0.0004564368206521739,
+        "q": 0.0003489618716032609
+      },
+      {
+        "i": -0.0004657247792119565,
+        "q": 0.00014462678328804347
+      }
+    ],
+    "code_bits": "1000110111010100001001011001111",
+    "complex_correlation_imag": 0.2312278013324191,
+    "complex_correlation_real": -0.03713809134233338,
+    "correlation_magnitude": 0.23419123369070877,
+    "fitted_phase_deg": 99.12449522875652,
+    "metric_source": "complex_iq_known_binary_code_central_window",
+    "nominal_samples_per_symbol": 58.312863088686576,
+    "nominal_symbol_duration_s": 0.1,
+    "observed_symbol_duration_s": 0.0995,
+    "observed_symbol_rate_bps": 10.050251256281406,
+    "period_samples": 58.021298773243146,
+    "period_tolerance_fraction": 0.005,
+    "polarity_search": "either",
+    "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+    "sample_count": 4096,
+    "sample_rate_hz": 583.1286308868657,
+    "scope": "Phase-invariant normalized correlation against one known fixed binary code. This detects a code-shaped complex response only; it does not decode arbitrary payloads, measure calibrated RF amplitude, or prove spectrum/compliance.",
+    "search_period_s": [
+      0.0995,
+      0.10049999999999999
+    ],
+    "search_score": 0.2341912336907088,
+    "search_start_s": [
+      0.0,
+      0.018863762500000002
+    ],
+    "signed_correlation": -0.03713809134233338,
+    "start_offset_s": 0.0,
+    "start_sample": 0,
+    "symbol_count": 31,
+    "symbol_window_fraction": 0.4
+  },
+  "measurements": {
+    "capture_duration_s_from_cycles": 7.02683745,
+    "cycles_per_sample_median": 137191.0,
+    "cycles_per_sample_p05": 137126.0,
+    "cycles_per_sample_p95": 137606.0,
+    "dc_i_estimator_code": -19.26025390625,
+    "dc_q_estimator_code": 6.807861328125,
+    "e4_count": 65536,
+    "e4_max_raw_u32": 23880159,
+    "e4_mean_raw_u32": 40898,
+    "e4_min_raw_u32": 13638,
+    "e4_register": "0x600005E4",
+    "e4_scale": "raw 32-bit register values; physical-power calibration not established",
+    "e4_series_available": true,
+    "e4_series_count": 1024,
+    "e4_series_max_raw_u32": 2677216,
+    "e4_series_min_raw_u32": 14596,
+    "e4_series_p50_raw_u32": 25699.0,
+    "e4_series_p95_raw_u32": 99773.19999999991,
+    "e4_series_sample_count": 1024,
+    "e4_series_scale": "raw sampled register values; not calibrated RF power",
+    "e4_series_stride": 4,
+    "estimator_code_scale": "i16 = signed window mean \u00d764; cf32 = i16/32768; not calibrated RF amplitude",
+    "interval_jitter_rms_fraction": 0.0014672678320444127,
+    "intervals_invalid": 0,
+    "raw_acquisition_sample_count": 65536,
+    "raw_i_max": 21,
+    "raw_i_min": -52,
+    "raw_q_max": 72,
+    "raw_q_min": -36,
+    "sample_count": 4096,
+    "sample_decimation": 16,
+    "sample_rate_hz_observed_median": 583.1286308868657,
+    "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
+  },
+  "metadata_file": "board-b-to-board-a-long-code-markhigh-rx-plus8-k12-20261129T0133Z-baseline-03.cf32.json",
+  "metadata_sha256": "7d1a6beef97c86eb6a53f7e73282565f98755c4427668ba38faa572668884803",
+  "owned_source_label": "Board B verified radio-off; fixed 31-chip code baseline; receiver channel 1 / 2412 MHz at RX PLL offset 8",
+  "pll_offset_unit_hz": 976.5625,
+  "raw_acquisition_sample_count": 65536,
+  "raw_wire_file": "board-b-to-board-a-long-code-markhigh-rx-plus8-k12-20261129T0133Z-baseline-03.s26wire",
+  "raw_wire_sha256": "8714007d7a3123f41b0564aac3a34293b6cae8c97d2e6b666f2e08d9cc5dd871",
+  "receipt_file": "evidence/physical/link/board-b-to-board-a-long-code-markhigh-rx-plus8-k12-20261129T0133Z-baseline-03.capture.json",
+  "received_samples": 4096,
+  "receiver_gain_profile_requested": "sp8esa-rf0-vga0",
+  "receiver_preparation": {
+    "gain_profile": "sp8esa-rf0-vga0",
+    "pll_offset_units": 8,
+    "readback_verified": true,
+    "rf_gain_code": 0,
+    "vga_gain_code": 0
+  },
+  "receiver_prepared_before_capture": true,
+  "reported_pll_offset_units": 8,
+  "requested_pll_offset_units": 8,
+  "requested_samples": 4096,
+  "result": "PASS",
+  "sample_decimation": 16,
+  "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
+  "transmitter_state_verified_off": true,
+  "window_k": 12
+}

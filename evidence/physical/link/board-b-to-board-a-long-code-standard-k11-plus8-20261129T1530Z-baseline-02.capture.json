@@ -1,0 +1,471 @@
+{
+  "channel": 1,
+  "claim_class": "PHYSICAL",
+  "complex_file": "board-b-to-board-a-long-code-standard-k11-plus8-20261129T1530Z-baseline-02.cf32",
+  "complex_sha256": "66988ebdc82839bda67c6a0cf36e59aa0c1e3d66cca1d808ee624eabaa8060bb",
+  "device_alias": "Board A",
+  "e4_code_integrity": "PASS",
+  "e4_long_code_pilot_analysis": {
+    "absolute_correlation": 0.4532762057445325,
+    "capture_duration_s": 3.6780031999999996,
+    "central_symbol_complex_means": [
+      {
+        "i": 910675.5882352941,
+        "q": 0.0
+      },
+      {
+        "i": 261522.6875,
+        "q": 0.0
+      },
+      {
+        "i": 565032.7647058823,
+        "q": 0.0
+      },
+      {
+        "i": 346925.64705882355,
+        "q": 0.0
+      },
+      {
+        "i": 667139.3125,
+        "q": 0.0
+      },
+      {
+        "i": 485271.3125,
+        "q": 0.0
+      },
+      {
+        "i": 504980.35294117645,
+        "q": 0.0
+      },
+      {
+        "i": 511227.0588235294,
+        "q": 0.0
+      },
+      {
+        "i": 264325.0625,
+        "q": 0.0
+      },
+      {
+        "i": 955173.8235294118,
+        "q": 0.0
+      },
+      {
+        "i": 908160.7058823529,
+        "q": 0.0
+      },
+      {
+        "i": 794284.8125,
+        "q": 0.0
+      },
+      {
+        "i": 513058.76470588235,
+        "q": 0.0
+      },
+      {
+        "i": 829576.3529411765,
+        "q": 0.0
+      },
+      {
+        "i": 419841.375,
+        "q": 0.0
+      },
+      {
+        "i": 163653.625,
+        "q": 0.0
+      },
+      {
+        "i": 369665.64705882355,
+        "q": 0.0
+      },
+      {
+        "i": 76338.17647058824,
+        "q": 0.0
+      },
+      {
+        "i": 688279.4375,
+        "q": 0.0
+      },
+      {
+        "i": 64152.58823529412,
+        "q": 0.0
+      },
+      {
+        "i": 739365.4705882353,
+        "q": 0.0
+      },
+      {
+        "i": 563243.6875,
+        "q": 0.0
+      },
+      {
+        "i": 339374.82352941175,
+        "q": 0.0
+      },
+      {
+        "i": 221655.82352941175,
+        "q": 0.0
+      },
+      {
+        "i": 344847.4117647059,
+        "q": 0.0
+      },
+      {
+        "i": 281599.125,
+        "q": 0.0
+      },
+      {
+        "i": 359144.64705882355,
+        "q": 0.0
+      },
+      {
+        "i": 2518357.058823529,
+        "q": 0.0
+      },
+      {
+        "i": 2161047.875,
+        "q": 0.0
+      },
+      {
+        "i": 820058.2352941176,
+        "q": 0.0
+      },
+      {
+        "i": 1160603.0,
+        "q": 0.0
+      }
+    ],
+    "code_bits": "1000110111010100001001011001111",
+    "complex_correlation_imag": 0.0,
+    "complex_correlation_real": 0.4532762057445325,
+    "correlation_magnitude": 0.4532762057445325,
+    "e4_register_values_unsigned": true,
+    "fitted_phase_deg": 0.0,
+    "metric_source": "e4_raw_register_known_binary_code_central_window",
+    "nominal_samples_per_symbol": 27.84119383039145,
+    "nominal_symbol_duration_s": 0.1,
+    "observed_symbol_duration_s": 0.0995,
+    "observed_symbol_rate_bps": 10.050251256281406,
+    "period_samples": 27.701987861239495,
+    "period_tolerance_fraction": 0.005,
+    "polarity_search": "positive",
+    "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+    "sample_count": 1024,
+    "sample_rate_hz": 278.4119383039145,
+    "scale": "raw 32-bit estimator register; not calibrated RF power",
+    "scope": "Positive normalized correlation of one known mark-high binary code against sparse raw E4 register values. E4 is undocumented and uncalibrated; this does not measure RF amplitude, sensitivity, spectrum, frequency accuracy, or compliance.",
+    "search_period_s": [
+      0.0995,
+      0.10049999999999999
+    ],
+    "search_score": 0.4532762057445325,
+    "search_start_s": [
+      0.0,
+      0.49926019999999993
+    ],
+    "signed_correlation": 0.4532762057445325,
+    "start_offset_s": 0.1185294,
+    "start_sample": 33,
+    "symbol_count": 31,
+    "symbol_window_fraction": 0.6
+  },
+  "e4_series": {
+    "metadata_file": "board-b-to-board-a-long-code-standard-k11-plus8-20261129T1530Z-baseline-02.e4u32.json",
+    "metadata_sha256": "8c2d9b50d0c1e535fbdb347b14024e4c58e9dd4d26bd4f35e8373ea38601eec9",
+    "raw_file": "board-b-to-board-a-long-code-standard-k11-plus8-20261129T1530Z-baseline-02.e4u32",
+    "raw_sha256": "3585c24902be8fd0f6331b3c021618f40117d4ec7022d4681cc40c55c9840484",
+    "sample_count": 1024,
+    "sample_rate_hz_derived": 278.4119383039145,
+    "sample_stride": 4
+  },
+  "firmware": {
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "e4_register": "0x600005E4",
+    "firmware": "sdr8266-rx-iqest",
+    "flash_bytes": 4194304,
+    "heap_free": 5952,
+    "iq_estimator_mode": 1,
+    "low_if_capture_supported": true,
+    "low_if_decimation_range": [
+      32,
+      512
+    ],
+    "low_if_estimator_mode": 0,
+    "low_if_offset_max_units": 410,
+    "low_if_window_k": 5,
+    "max_decimation": 16,
+    "max_rx_iq_moment_samples": 2048,
+    "max_samples": 4096,
+    "protocol": 1,
+    "radio": "off",
+    "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+    "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+    "rx_gain_capture_rf": 0,
+    "rx_gain_capture_vga": 0,
+    "rx_gain_restore_ok": true,
+    "rx_gain_state": "agc",
+    "rx_gain_supported_profiles": [
+      "agc",
+      "sp8esa-rf0-vga0"
+    ],
+    "rx_iq_moment_register_semantics_verified": false,
+    "rx_iq_moment_registers": [
+      "0x60000580",
+      "0x60000584",
+      "0x60000588",
+      "0x6000058C"
+    ],
+    "rx_iq_moment_registers_supported": true,
+    "rx_pll_offset_max_units": 12,
+    "rx_pll_offset_supported": true,
+    "rx_pll_offset_unit_hz": 976.5625,
+    "rx_pll_offset_units": 0,
+    "sdk_mode_off_readback": true,
+    "sdk_opmode": 0,
+    "type": "info",
+    "version": "0.1.15",
+    "wifi_force_sleep_call_ok": false,
+    "wifi_mode_call_ok": true
+  },
+  "frame_stats": {
+    "crc_errors": 0,
+    "dropped_e4_samples_estimate": 0,
+    "dropped_samples_estimate": 0,
+    "e4_expected": 64,
+    "e4_valid": 64,
+    "expected": 128,
+    "iq_expected": 64,
+    "iq_valid": 64,
+    "rx_iq_moment_expected": 0,
+    "rx_iq_moment_valid": 0,
+    "sequence_gaps": 0,
+    "valid": 128
+  },
+  "iq_estimator_mode": 1,
+  "long_code_pilot_analysis": {
+    "absolute_correlation": 0.11282519921970054,
+    "capture_duration_s": 3.6780031999999996,
+    "central_symbol_complex_means": [
+      {
+        "i": -0.0010036121715198865,
+        "q": 0.0004327947443181818
+      },
+      {
+        "i": -0.001065340909090909,
+        "q": 0.0008364590731534091
+      },
+      {
+        "i": -0.0006186745383522727,
+        "q": 0.0004369562322443182
+      },
+      {
+        "i": -0.0008198131214488636,
+        "q": 0.0005222667347301136
+      },
+      {
+        "i": -0.0010965983072916668,
+        "q": 0.0006679958767361111
+      },
+      {
+        "i": -0.0010396321614583334,
+        "q": 0.0007968478732638889
+      },
+      {
+        "i": -0.001052517361111111,
+        "q": 0.0013393825954861112
+      },
+      {
+        "i": -0.0009541829427083334,
+        "q": 0.001211886935763889
+      },
+      {
+        "i": -0.0012442848899147727,
+        "q": 0.0012123801491477273
+      },
+      {
+        "i": -0.0016285289417613637,
+        "q": 0.0007518421519886364
+      },
+      {
+        "i": -0.0009703202681107955,
+        "q": 0.0005056207830255682
+      },
+      {
+        "i": -0.0010084672407670455,
+        "q": 0.0005631880326704546
+      },
+      {
+        "i": -0.00127410888671875,
+        "q": 0.0005853826349431819
+      },
+      {
+        "i": -0.0010875355113636365,
+        "q": 0.0006540471857244319
+      },
+      {
+        "i": -0.0012089122425426137,
+        "q": 0.0009453513405539773
+      },
+      {
+        "i": -0.0011485706676136365,
+        "q": 0.0008121837269176136
+      },
+      {
+        "i": -0.0010925292968750001,
+        "q": 0.0009351942274305556
+      },
+      {
+        "i": -0.0014302571614583333,
+        "q": 0.0006435818142361111
+      },
+      {
+        "i": -0.0015997992621527778,
+        "q": 0.0009684244791666667
+      },
+      {
+        "i": -0.0016574435763888889,
+        "q": 0.0008138020833333334
+      },
+      {
+        "i": -0.0008741590711805556,
+        "q": 0.0009026421440972223
+      },
+      {
+        "i": -0.0011915727095170455,
+        "q": 0.0009092851118607955
+      },
+      {
+        "i": -0.0010362104936079545,
+        "q": 0.0007969249378551136
+      },
+      {
+        "i": -0.0007768110795454546,
+        "q": 0.0009293989701704546
+      },
+      {
+        "i": -0.0012186223810369318,
+        "q": 0.0010618730024857955
+      },
+      {
+        "i": -0.0010105479847301137,
+        "q": 0.0011992021040482955
+      },
+      {
+        "i": -0.0012526078657670455,
+        "q": 0.0010341297496448865
+      },
+      {
+        "i": -0.0006880326704545455,
+        "q": 0.0009113658558238636
+      },
+      {
+        "i": -0.0007920698686079546,
+        "q": 0.00074005126953125
+      },
+      {
+        "i": -0.0006991916232638889,
+        "q": 0.0007622612847222222
+      },
+      {
+        "i": -0.0003553602430555556,
+        "q": 0.0010640462239583333
+      }
+    ],
+    "code_bits": "1000110111010100001001011001111",
+    "complex_correlation_imag": 0.04311382150114885,
+    "complex_correlation_real": 0.10426276408446206,
+    "correlation_magnitude": 0.11282519921970054,
+    "fitted_phase_deg": 22.465642815454988,
+    "metric_source": "complex_iq_known_binary_code_central_window",
+    "nominal_samples_per_symbol": 111.3647753215658,
+    "nominal_symbol_duration_s": 0.1,
+    "observed_symbol_duration_s": 0.09960000000000001,
+    "observed_symbol_rate_bps": 10.04016064257028,
+    "period_samples": 110.91931622027954,
+    "period_tolerance_fraction": 0.005,
+    "polarity_search": "either",
+    "qualification": "SYNTHETIC_SCREEN_REQUIRED",
+    "sample_count": 4096,
+    "sample_rate_hz": 1113.647753215658,
+    "scope": "Phase-invariant normalized correlation against one known fixed binary code. This detects a code-shaped complex response only; it does not decode arbitrary payloads, measure calibrated RF amplitude, or prove spectrum/compliance.",
+    "search_period_s": [
+      0.0995,
+      0.10049999999999999
+    ],
+    "search_score": 0.11282519921970055,
+    "search_start_s": [
+      0.0,
+      0.0197549
+    ],
+    "signed_correlation": 0.10426276408446206,
+    "start_offset_s": 0.0,
+    "start_sample": 0,
+    "symbol_count": 31,
+    "symbol_window_fraction": 0.4
+  },
+  "low_if": null,
+  "measurements": {
+    "capture_duration_s_from_cycles": 3.6818726,
+    "cycles_per_sample_median": 71836.0,
+    "cycles_per_sample_p05": 71789.0,
+    "cycles_per_sample_p95": 72259.3,
+    "dc_i_estimator_code": -34.04345703125,
+    "dc_q_estimator_code": 29.559814453125,
+    "e4_count": 65536,
+    "e4_max_raw_u32": 14236775,
+    "e4_mean_raw_u32": 543109,
+    "e4_min_raw_u32": 6104,
+    "e4_register": "0x600005E4",
+    "e4_scale": "raw 32-bit register values; physical-power calibration not established",
+    "e4_series_available": true,
+    "e4_series_count": 1024,
+    "e4_series_max_raw_u32": 10294706,
+    "e4_series_min_raw_u32": 6829,
+    "e4_series_p50_raw_u32": 28608.0,
+    "e4_series_p95_raw_u32": 5060654.949999997,
+    "e4_series_sample_count": 1024,
+    "e4_series_scale": "raw sampled register values; not calibrated RF power",
+    "e4_series_stride": 4,
+    "estimator_code_scale": "i16 = signed window mean \u00d764; cf32 = i16/32768; not calibrated RF amplitude",
+    "interval_jitter_rms_fraction": 0.0029069697320562252,
+    "intervals_invalid": 0,
+    "raw_acquisition_sample_count": 65536,
+    "raw_i_max": 31,
+    "raw_i_min": -124,
+    "raw_q_max": 72,
+    "raw_q_min": -54,
+    "sample_count": 4096,
+    "sample_decimation": 16,
+    "sample_rate_hz_observed_median": 1113.647753215658,
+    "series_value_processing": "arithmetic mean of 16 raw E4 register reads"
+  },
+  "metadata_file": "board-b-to-board-a-long-code-standard-k11-plus8-20261129T1530Z-baseline-02.cf32.json",
+  "metadata_sha256": "ed72142ec6bdcee3e2e6f3137f23c82ba7f11dbdb999376c7622c868a169a2a2",
+  "owned_source_label": "Board B verified radio-off; fixed 31-chip code baseline; receiver channel 1 / 2412 MHz at RX PLL offset 8",
+  "pll_offset_unit_hz": 976.5625,
+  "raw_acquisition_sample_count": 65536,
+  "raw_wire_file": "board-b-to-board-a-long-code-standard-k11-plus8-20261129T1530Z-baseline-02.s26wire",
+  "raw_wire_sha256": "620ce06dc6780231be36354b8100c7d5c11f6130b5431c5ec57a8a52de1cc89a",
+  "receipt_file": "evidence/physical/link/board-b-to-board-a-long-code-standard-k11-plus8-20261129T1530Z-baseline-02.capture.json",
+  "received_samples": 4096,
+  "receiver_gain_profile_requested": "sp8esa-rf0-vga0",
+  "receiver_preparation": {
+    "gain_profile": "sp8esa-rf0-vga0",
+    "pll_offset_units": 8,
+    "readback_verified": true,
+    "rf_gain_code": 0,
+    "vga_gain_code": 0
+  },
+  "receiver_prepare_pll_offset_units": 8,
+  "receiver_prepared_before_capture": true,
+  "reported_pll_offset_units": 8,
+  "requested_pll_offset_units": 8,
+  "requested_samples": 4096,
+  "result": "PASS",
+  "rx_iq_moment_register_series": null,
+  "sample_decimation": 16,
+  "scope": "Finite physical receive capture only; estimator values are not calibrated RF amplitude.",
+  "transmitter_state_verified_off": true,
+  "window_k": 11
+}

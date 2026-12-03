@@ -1,0 +1,65 @@
+{
+  "capture": {
+    "all_payload_rows_differ_from_sequence_prefill": true,
+    "all_rows_exact_status_and_64_changed_words": true,
+    "firmware_reported_guard_damage_words": 0,
+    "firmware_reported_outside_words": 0,
+    "max_cpu_local_start_lateness_us": 34,
+    "max_firmware_wait_release_lateness_us": 18,
+    "max_row_capture_cycles": 1101,
+    "metadata_bytes": 640,
+    "metadata_crc32": "0EFF229E",
+    "metadata_sha256": "CF37462034A54B3A995E95768382228E8780066BDC2D9A6D4CD2E9F66B77931A",
+    "payload_bytes": 8192,
+    "payload_crc32": "230D79A1",
+    "payload_sha256": "59D6E47F3F3AABB1C0E021A2B669A279E232A374904A7DD749F87048A69724DE",
+    "prefill_crc32": "F3540FBA",
+    "receiver_radio_off_verified": true,
+    "rows_verified": 32,
+    "sample_clock_or_rf_calibration": "NOT-CLAIMED",
+    "samples_per_row": 64
+  },
+  "device_identifiers_included": false,
+  "gates": {
+    "bank_wire_line_schema_and_consistency": "PASS",
+    "binary_metadata_crc_rows_and_cpu_local_timing": "PASS",
+    "exact_board_c_restore_and_readback": "PASS",
+    "final_board_a_b_c_radio_off": "PASS",
+    "firmware_reported_outside_guard_lease_and_radio_off": "PASS",
+    "frozen_plan_and_artifact_identity": "PASS",
+    "installation_and_target_image_readback": "PASS",
+    "payload_sha_crc_marker_and_counts": "PASS",
+    "source_off_no_arm_or_start": "PASS"
+  },
+  "input_sha256": {
+    "capture_metadata": "CF37462034A54B3A995E95768382228E8780066BDC2D9A6D4CD2E9F66B77931A",
+    "capture_payload": "59D6E47F3F3AABB1C0E021A2B669A279E232A374904A7DD749F87048A69724DE",
+    "capture_receipt": "01087BD2436544F5FFF214F5C942F0DF02FE76753E937F5EF8847B19F385F8F9",
+    "installation": "EDE44943E17C8354BC7525DC85ED561926C5E43DE19A4B667F8B3652AB91892B",
+    "preregistration": "4E9E805E406B58B9724FFFA58106CB3BFA565829E200581F3B9990693CD6C816",
+    "restoration": "6D66BE396F1564CC2E5C483C0411D39C27CFE7E7A65890003DDAE1644168913C",
+    "run": "D713749EFA5DAC2BA80B2EF22273A387B38FA993C35ABE289E2852E9090C112D"
+  },
+  "interpretation": "One finite source-off BANK32-0.1.2 acquisition and exact Board C restoration passed independent host verification. Timestamps describe ESP8266 CPU-local scheduling only; this result does not establish RF sample rate, sample meaning, source association, or RF calibration.",
+  "plan": {
+    "file": "evidence/physical/raw32-longcode-bank-smoke-20261202/run-20261202T0857Z/preregistration.json",
+    "sha256": "4E9E805E406B58B9724FFFA58106CB3BFA565829E200581F3B9990693CD6C816"
+  },
+  "restoration": {
+    "all_boards_radio_off": "PASS",
+    "application_readback": "PASS",
+    "exact_board_c_image_bytes": 284288,
+    "exact_board_c_image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+    "restored_profile": "rawburst 0.1.5 / 160 MHz / 460800 baud / centered / radio off",
+    "write_verify": "PASS"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-raw32-longcode-bank-smoke-independent-verification/1",
+  "verification_class": "INDEPENDENT-STDLIB-SOURCE-OFF-ACQUISITION-AND-RESTORATION",
+  "verification_method": "Direct standard-library parsing of plan/receipts, exact saved wire lines, binary 20-byte row records, payload bytes, SHA-256, CRC-32, marker, status, timing, restore readback, and final off states. No acquisition runner or primary bank parser imported.",
+  "verifier_source": {
+    "file": "tools/verify_raw32_longcode_bank_smoke.py",
+    "hash_scope": "exact source file bytes at verification time",
+    "sha256": "4C83740C0EAEF1891F3B0532107215A90CF4EFD872557CE6C8E2D461B494488D"
+  }
+}

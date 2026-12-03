@@ -1,0 +1,136 @@
+{
+  "arm_response": {
+    "chunks": [
+      {
+        "observed_bytes": 1,
+        "read_source": "serial",
+        "requested_bytes": 1
+      },
+      {
+        "observed_bytes": 63,
+        "read_source": "serial",
+        "requested_bytes": 63
+      },
+      {
+        "observed_bytes": 64,
+        "read_source": "serial",
+        "requested_bytes": 64
+      },
+      {
+        "observed_bytes": 32,
+        "read_source": "serial",
+        "requested_bytes": 32
+      },
+      {
+        "observed_bytes": 64,
+        "read_source": "serial",
+        "requested_bytes": 64
+      },
+      {
+        "observed_bytes": 57,
+        "read_source": "serial",
+        "requested_bytes": 57
+      }
+    ],
+    "expected_fields": {
+      "apwr_code": "32",
+      "arm_ms": "5000",
+      "arm_tone_gate_off_readback": "1",
+      "arm_tone_register_readback": "0x00030400",
+      "ask": "63",
+      "center_mhz": "2412",
+      "channel": "1",
+      "phy_xtal_selector_sampled": "1",
+      "radio": "armed",
+      "requested_offset_helper_called": "false",
+      "tone_k": "0",
+      "tx_clock_disable_issued": "1",
+      "tx_clock_readback_available": "false"
+    },
+    "fields": {
+      "apwr_code": "32",
+      "arm_ms": "5000",
+      "arm_tone_gate_off_readback": "1",
+      "arm_tone_register_readback": "0x00030400",
+      "ask": "63",
+      "center_mhz": "2412",
+      "channel": "1",
+      "phy_xtal_selector_sampled": "1",
+      "radio": "armed",
+      "requested_offset_helper_called": "false",
+      "tone_k": "0",
+      "tx_clock_disable_issued": "1",
+      "tx_clock_readback_available": "false"
+    },
+    "raw_bytes_length": 281,
+    "terminator": "CRLF"
+  },
+  "binding": {
+    "analysis_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/analysis.json",
+    "analysis_sha256": "D612F7EBE35865149574845894D0B1F35EE6B0975BDC6E2E83845D384E9310EA",
+    "installation_sha256": "4AA7D098D14A04B86E2FA6F3591C44AD9A4DF91216B720FF5AD80D20133D1AB2",
+    "plan_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/preregistration.json",
+    "plan_sha256": "C9F63FA6255D4727D6599BDCD22BE0B2976DA076D5CEE6FC54C25A48038FA05A",
+    "postflight_collection_sha256": "EBC15190F9541CEBFF3A939E79C322472AAD0F6BCA6087772DFC357734FBAA9E",
+    "restoration_sha256": "3512D8085C0A4384B5AD6BBBFDAC0B83342FFB0A3B74E211CCB27DA687558129",
+    "run_file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/run.json",
+    "run_sha256": "3645DC645568A3D43F21D784275E7D6611612814710D69632DBA492281EBD5AC",
+    "verifier_file": "tools/verify_raw32_tx_arm_probe.py",
+    "verifier_sha256": "AFA5B71F6B9D1586FFE510BEF6A3F57229DF100280285D247934CBD8D7EEBD3E"
+  },
+  "claim_class": "NATIVE-EXECUTED / PHYSICAL-TRANSPORT-REPLAY",
+  "commands": {
+    "arm_count": 1,
+    "commanded_rf_burst": false,
+    "sequence": [
+      "INFO+ LF",
+      "TX ARM LOW_POWER_ISM_2412+ LF",
+      "TX ESTOP+ LF",
+      "INFO+ LF"
+    ],
+    "start_count": 0
+  },
+  "diagnostic_outcome": "COMPLETE_EXPECTED_ACK",
+  "gates": {
+    "estop_and_live_safe_off": "PASS",
+    "exact_plan_and_run_binding": "PASS",
+    "exact_tx_0_1_18_restore_readback": "PASS",
+    "expected_fixed_profile_fields": "PASS",
+    "fresh_a_b_c_identity_and_radio_off_postflight": "PASS",
+    "one_arm_zero_start_exact_command_sequence": "PASS",
+    "primary_arm_timing_matches_raw_chunk_replay": "PASS",
+    "primary_independent_analysis": "PASS",
+    "raw_arm_chunks_reconstruct_ack": "PASS",
+    "tx_0_1_24_installation_readback": "PASS"
+  },
+  "host_timing_context": {
+    "first_chunk_total_elapsed_exceeded_prior_timeout": true,
+    "first_nonempty_read_call_wait_ns": 246195000,
+    "first_nonempty_read_completion_after_arm_write_ns": 255929300,
+    "first_post_prefix_nonempty_serial_read_wait_ns": 22000,
+    "first_post_prefix_serial_read_wait_ns": 22000,
+    "first_read_call_exceeded_prior_per_read_timeout": false,
+    "historical_prefix_completion_and_remainder_shared_one_chunk": true,
+    "historical_prefix_started_in_prior_chunk": true,
+    "inter_byte_wait_after_historical_prefix_measured": false,
+    "primary_analysis_elapsed_flag": true,
+    "primary_elapsed_flag_scope_note": "The primary field compares total time since ARM write completion with a per-read timeout. It includes time before the read call began; the actual first read-call duration is reported separately above.",
+    "primary_post_prefix_timeout_flag": false,
+    "prior_per_read_timeout_ns": 250000000,
+    "time_from_arm_write_complete_to_first_read_start_ns": 9734300,
+    "timing_claim": "host serial call brackets only; no per-byte arrival or RF timing"
+  },
+  "limits": [
+    "The prior malformed acknowledgment had no retained raw UART bytes, so this run cannot prove its cause.",
+    "One complete response is not a reliability estimate.",
+    "ARM gate-off readback is not a verified zero-RF measurement.",
+    "No RF output, spectrum, carrier, or sample-clock calibration was performed."
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-raw32-tx-arm-probe-independent-verification/3",
+  "scientific_disposition": "ONE_EVENT_DIAGNOSTIC; NO RELIABILITY ESTIMATE",
+  "supersedes": {
+    "file": "evidence/physical/raw32-tx-arm-probe/run-20261202T045030Z/independent-verification-v2.json",
+    "reason": "Version 3 adds independent agreement checks for the primary timing fields and validates every off/readback field and queue-guard scope. Frozen physical evidence is unchanged."
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "sdr8266-tx022-geometry-transfer-setup/1",
+  "created_utc": "2026-12-03T02:51:10Z",
+  "status": "CONFIRMED_LAYOUT_WITH_UNKNOWN_CABLE_DETAILS",
+  "provenance": {
+    "layout": "Operator-confirmed in conversation on 2026-12-02; not re-estimated from photographs.",
+    "curtain_rail": "Operator-reported as steel tube about 20 cm below the row.",
+    "cables": "Operator previously reported one close, parallel lead supplying a couple of amps; exact current route, load, distance and endpoints have not been independently verified.",
+    "measurement_by_agent": false
+  },
+  "layout": {
+    "position_map": {
+      "left": "A",
+      "middle": "B",
+      "right": "C"
+    },
+    "antenna_center_spacing_cm": 31,
+    "pcb_edge_gap_cm": 29,
+    "antenna_traces_same_direction": true,
+    "boards_face_down": true,
+    "ceiling": "artexed gypsum board",
+    "curtain_rail": {
+      "material": "steel tube",
+      "distance_cm": 20,
+      "distance_reference": "below board row"
+    }
+  },
+  "identity_assignment": {
+    "method": "operator unplugged and reconnected the boards left-to-right, then assigned A/B/C by position",
+    "aliases_by_position": {
+      "left": "A",
+      "middle": "B",
+      "right": "C"
+    },
+    "usb_endpoint_hash_scope": "host USB endpoint path, not a unique bridge or ESP8266 board"
+  },
+  "cable_handling": {
+    "high_current_cable": {
+      "reported_description": "close and parallel to the boards; supplies a couple of amps",
+      "provenance": "user report",
+      "exact_route": "unknown",
+      "closest_antenna_distance_cm": null,
+      "parallel_length_cm": null,
+      "endpoints_or_load": "unknown",
+      "load_state_at_recording": "not independently verified"
+    },
+    "usb_cables": {
+      "reported_description": "long leads connected to the boards",
+      "exact_routes": "unknown",
+      "lengths_cm": null,
+      "hub_pc_power_topology": "unknown",
+      "closest_antenna_distance_cm": null
+    },
+    "hold_as_found": true,
+    "stop_if_route_or_load_changes": true,
+    "rule": "Do not move boards, cables or nearby loads during the run. If a route or load state changes after freeze, stop; do not attribute any q change to a particular cable."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "s3-rabbit-hole-iqs-telemetry-host-failure/1",
+  "result": "FAIL",
+  "port": "COM27",
+  "capture_started_utc": "2026-11-30T11:17:11.804217+00:00",
+  "command": "RX IQSTEL",
+  "duration_ms": 4500,
+  "input_rate_hz": 16000000,
+  "decimation": 128,
+  "output_rate_hz": 125000,
+  "component_bits": 8,
+  "shift": 7,
+  "mode": 0,
+  "center_mhz": 2412,
+  "firmware_image_sha256_supplied": "4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D",
+  "device_report": {
+    "status": 1,
+    "detail": 4,
+    "units": 0,
+    "pairs": 0,
+    "elapsed_us": 0,
+    "late_max": 0,
+    "work_max": 0,
+    "frames": 0,
+    "drops": 0,
+    "abandoned": 0,
+    "ffts": 0,
+    "stopped_by_host": 0,
+    "status_name": "STATUS_1"
+  },
+  "frames_received": 0,
+  "samples_received": 0,
+  "crc_errors": 0,
+  "sequence_gap_events": 0,
+  "sample_index_gap_events": 0,
+  "gap_flag_frames": 0,
+  "drop_flag_frames": 0,
+  "iqs_artifact": "com27-iqs-telemetry_8b_125ksps_4500ms.iqs",
+  "iqs_artifact_bytes": 0,
+  "iqs_artifact_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "telemetry_error": {
+    "code": "IQTELERR",
+    "message": "firmware completed the command without an exportable telemetry block",
+    "response_hex": "495154454c4552520a"
+  },
+  "marker_bytes_hex": "495154454c45",
+  "tail_bytes_hex": "52520a",
+  "rxidle_reply": "RXIDLE",
+  "idle_verification": {
+    "stage": "after_iqs_telemetry_error",
+    "reply": "SAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+    "startup_prefix_discarded": false,
+    "result": "PASS"
+  },
+  "idle_verification_error": null,
+  "host_read_trace": {
+    "artifact": "com27-iqs-telemetry-host-reads.json",
+    "artifact_bytes": 2181,
+    "artifact_sha256": "DFF387C766B1A0B523F9D49B45B0D2893CF255C9A5AF83ED8EC1289D679D27DB",
+    "read_calls": 8
+  }
+}

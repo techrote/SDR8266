@@ -1,0 +1,83 @@
+{
+  "build_command": "py -m platformio run -d specimens/tx-burst-timing-0.1.23 -e fixed2412timing0123",
+  "build_environment": "fixed2412timing0123",
+  "bytes": 291168,
+  "claim_class": "TARGET-BUILD",
+  "command_ack": {
+    "calculation": "38 bytes * 10 UART bits / 115200 bit/s",
+    "emitted_before_first_gate_enable": true,
+    "estimated_uart_serialization_ms": 3.298611111111111,
+    "format": "115200 baud 8N1",
+    "scope": "UART serialization estimate only; excludes USB, host scheduling, command-reply handling, and gate register execution.",
+    "target_max_wire_bytes": 48,
+    "wire_bytes_including_terminator": 38,
+    "wire_line_body": "TX_BURST_ACK profile=4x10ms gate=off",
+    "wire_terminator": "CRLF"
+  },
+  "created_utc": "2026-12-01T17:22:20.278799+00:00",
+  "distribution": {
+    "artifact_directory": "dist/tx-burst-timing-0.1.23",
+    "checksum_manifest": "dist/tx-burst-timing-0.1.23/SHA256SUMS.txt"
+  },
+  "esptool_image_validator": "esptool.py v4.14.0",
+  "execution_scope": "Built and ESP8266 image-validated; not flashed or run on hardware",
+  "firmware_file": "dist/tx-burst-timing-0.1.23/sdr8266-tx-fixed-2412-timing-0.1.23.bin",
+  "framework": "framework-arduinoespressif8266 @ 3.30102.0 (Arduino core 3.1.2)",
+  "image_header_and_checksum": "PASS",
+  "image_info_summary": "esptool.py v4.14.0\nFile size: 291168 (bytes)\nImage version: 1\nEntry point: 4010f480\n2 segments\n\nSegment 1: len 0x00d60 load 0x4010f000 file_offs 0x00000008 []\nSegment 2: len 0x00028 load 0x3fff20b8 file_offs 0x00000d70 [DRAM]\nChecksum: 2b (valid)",
+  "memory_report": {
+    "flash_program_limit_bytes": 1044464,
+    "flash_used_bytes": 287015,
+    "ram_total_bytes": 81920,
+    "ram_used_bytes": 33384
+  },
+  "platform": "espressif8266@4.2.1",
+  "platformio_core": "6.2.0",
+  "result": "PASS",
+  "schema": "sdr8266-firmware-build-receipt/1",
+  "settings": {
+    "board_profile": "esp12e",
+    "cpu_hz": 80000000,
+    "flash_hz": 40000000,
+    "flash_mode": "dout",
+    "runtime_serial_baud": 115200,
+    "runtime_serial_format": "8N1",
+    "upload_speed": 115200
+  },
+  "sha256": "565E4EB8F75AFAA2AEDE5C7281C1CC9036A0ECB39BEE76F5C6D7716D9949EEC8",
+  "source_base_commit": "58e2e0938caf99a5c125db1407b45862bfbc9a1d",
+  "source_sha256": {
+    "specimens/tx-burst-timing-0.1.23/platformio.ini": "B6D7FEA2E77875A74EBB7F22F2B2EF057409D19EC570CED3DC47087C0756E5DE",
+    "specimens/tx-burst-timing-0.1.23/src/main.cpp": "D0B8A6169A24E9945DDE8284F37D2B3921C15014BBC2E8B8E42ECCD9DD2BF199"
+  },
+  "source_sha256_raw_worktree_bytes": {
+    "specimens/tx-burst-timing-0.1.23/platformio.ini": "480FE83D2A0D8BA7A7D1C28E06FCF3FFDCAAA08927C446A914677EDFD66D5260",
+    "specimens/tx-burst-timing-0.1.23/src/main.cpp": "7C232157E38244DF20EEC36B2D566AFCFF239DB9B8401F7D796634709853DB1A"
+  },
+  "source_sha256_semantics": "SHA-256 after CRLF and CR newline normalization to LF",
+  "specimen": "tx-fixed-2412-timing-0.1.23",
+  "timing_profile": {
+    "clock_scope": "ESP8266 micros() gate-readback timing only; not RF edge or shared sample clock",
+    "epoch": "first successful gate-on register readback",
+    "estop_retained": true,
+    "expected_gate_edge_offsets_us": [
+      0,
+      10000,
+      20000,
+      30000,
+      40000,
+      50000,
+      60000,
+      70000
+    ],
+    "max_schedule_lateness_us": 2000,
+    "operator_start_required": true,
+    "overrun_action": "Do not start a late ON edge; for a late OFF edge, close the gate immediately; then stop and emit the incomplete/observed trace after shutdown.",
+    "pattern": "four 10 ms on pulses with three 10 ms off gaps",
+    "rf_frequency_or_power_calibrated": false,
+    "schedule": "absolute micros() targets from one epoch; deadlines do not chain from loop wakeups",
+    "sdk_hard_gate_ms": 100,
+    "trace_schema": "TX_BURST_TIMING schema unchanged from 0.1.22"
+  },
+  "xtensa_toolchain": "toolchain-xtensa@2.100300.220621 (10.3.0)"
+}

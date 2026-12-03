@@ -1,0 +1,318 @@
+{
+  "schema": "sdr8266-raw32-gain-step-selector-smoke-manifest/1",
+  "mission": "SDR8266-RX-RAW32-GAIN-STEP-SELECTOR-SMOKE",
+  "claim_class": "SOURCE-OFF-FIRMWARE-RUNTIME-SMOKE",
+  "result": "PASS",
+  "created_utc": "2026-12-02T15:19:06.294714+00:00",
+  "completed_utc": "2026-12-02T15:22:26.110893+00:00",
+  "repository_head_at_start": "e6f35425bf49c53f31b9a214774b796a6720bb89",
+  "preflight": {
+    "created_utc": "2026-12-02T15:18:30.739633+00:00",
+    "collection_sha256": "65FB81B67148592B35E631F6CB664BBD7340ED16F5C3ED7EA25A1F8EDA360B2E",
+    "ports": {
+      "A": "COM21",
+      "B": "COM24",
+      "C": "COM12"
+    },
+    "usb_identity_sha256_by_alias": {
+      "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+      "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "boards": {
+    "A": {
+      "firmware": "sdr8266-rawburst",
+      "version": "0.1.3",
+      "initial_application_readback": "PASS",
+      "target_flashed": true,
+      "exact_restore_verified": true,
+      "final_radio_off": true
+    },
+    "B": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "flashed": false,
+      "tx_started": false,
+      "final_radio_off": true
+    },
+    "C": {
+      "firmware": "sdr8266-rawburst",
+      "version": "0.1.5",
+      "flashed": false,
+      "capture_started": false,
+      "final_radio_off": true
+    }
+  },
+  "target": {
+    "specimen": "rawburst-bank32-gain-0.1.0",
+    "firmware_version": "BANK32-GAIN-0.1.0",
+    "sha256": "34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6",
+    "bytes": 292224,
+    "flash_result": "PASS"
+  },
+  "selector_profiles": [
+    {
+      "gain_index": 0,
+      "result": "PASS",
+      "init": "INIT ok channel=1 lease_ms=8000 gain_profile_index=0 gain_profile_readback_verified=true gain_pbus_b2_a1=454 gain_pbus_b3_a1=0 gain_pbus_b3_a2=6 gain_layout=50462976 rx_pll_offset_units=0 pll_offset_readback=false",
+      "readback": {
+        "gain_pbus_b2_a1": 454,
+        "gain_pbus_b3_a1": 0,
+        "gain_pbus_b3_a2": 6,
+        "gain_layout": 50462976,
+        "gain_profile_readback_verified": true
+      },
+      "final_radio": "off",
+      "off_ack": "OFF ok"
+    },
+    {
+      "gain_index": 1,
+      "result": "PASS",
+      "init": "INIT ok channel=1 lease_ms=8000 gain_profile_index=1 gain_profile_readback_verified=true gain_pbus_b2_a1=454 gain_pbus_b3_a1=0 gain_pbus_b3_a2=14 gain_layout=50462976 rx_pll_offset_units=0 pll_offset_readback=false",
+      "readback": {
+        "gain_pbus_b2_a1": 454,
+        "gain_pbus_b3_a1": 0,
+        "gain_pbus_b3_a2": 14,
+        "gain_layout": 50462976,
+        "gain_profile_readback_verified": true
+      },
+      "final_radio": "off",
+      "off_ack": "OFF ok"
+    },
+    {
+      "gain_index": 2,
+      "result": "PASS",
+      "init": "INIT ok channel=1 lease_ms=8000 gain_profile_index=2 gain_profile_readback_verified=true gain_pbus_b2_a1=454 gain_pbus_b3_a1=0 gain_pbus_b3_a2=22 gain_layout=50462976 rx_pll_offset_units=0 pll_offset_readback=false",
+      "readback": {
+        "gain_pbus_b2_a1": 454,
+        "gain_pbus_b3_a1": 0,
+        "gain_pbus_b3_a2": 22,
+        "gain_layout": 50462976,
+        "gain_profile_readback_verified": true
+      },
+      "final_radio": "off",
+      "off_ack": "OFF ok"
+    }
+  ],
+  "scope": {
+    "capture_started": false,
+    "tx_started": false,
+    "tx_arm_or_start_command_issued": false,
+    "absolute_rf_output_measured": false,
+    "finding": "Firmware profile selection and reported PBUS/layout readbacks only; no sample or RF-output comparison."
+  },
+  "restoration": {
+    "receipt_file": "evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/restoration.json",
+    "receipt_sha256": "4821D10CC48A99EB62F241FD6534FF21EDC55F3E0CD5F6572B595CB21DDEE26F",
+    "result": "PASS",
+    "exact_A_image_readback": true,
+    "readback_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+    "all_devices_radio_off_verified": true,
+    "final_safe_off": {
+      "A": {
+        "candidate_off_error": "RuntimeError: INFO does not identify the opt-in BANK32 gain-step image",
+        "radio_off_verified": true,
+        "result": "PASS",
+        "status": {
+          "centered": true,
+          "firmware": {
+            "bss_end": "0x3fff3328",
+            "capture_storage": "0x3ffe8000",
+            "channel": 0,
+            "chip": "ESP8266EX",
+            "cpu_mhz": 80,
+            "data_start": "0x3ffe8000",
+            "encoding": "CAP20-LSB20-S10",
+            "firmware": "sdr8266-rawburst",
+            "flash_bytes": 4194304,
+            "heap_free": 34664,
+            "map_safe": true,
+            "max_samples": 2048,
+            "radio": "off",
+            "rx_pll_center_restore_issued": false,
+            "rx_pll_offset_readback_available": false,
+            "rx_pll_offset_unit_hz_nominal": 976.5625,
+            "rx_pll_offset_units": 0,
+            "saved_words": "0x3fff09e4",
+            "version": "0.1.3"
+          },
+          "off_ack": "OFF ok",
+          "radio_off_verified": true
+        }
+      },
+      "B": {
+        "firmware_version": "0.1.18",
+        "prior_tx021_path_error": "RuntimeError: Board B INFO is not the exact TX 0.1.21 ESP8266 profile",
+        "radio_off_verified": true,
+        "result": "PASS",
+        "status": {
+          "action": "status",
+          "claim_class": "PHYSICAL",
+          "device_alias": "Board B",
+          "firmware": {
+            "apwr_code": 32,
+            "ask": 63,
+            "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+            "center_mhz": 0,
+            "channel": 0,
+            "chip": "ESP8266EX",
+            "cpu_mhz": 80,
+            "firmware": "sdr8266-tx-fixed-2412",
+            "flash_bytes": 4194304,
+            "heap_free": 47728,
+            "manual_mode_off_readback": true,
+            "pbus_teardown_ok": true,
+            "protocol": 1,
+            "radio": "off",
+            "shutdown_checks_passed": true,
+            "tone_gate_off_readback": true,
+            "tx_clock_disable_issued": true,
+            "tx_clock_readback": false,
+            "tx_pll_offset_center_restore_issued": false,
+            "tx_pll_offset_max_units": 12,
+            "tx_pll_offset_supported": true,
+            "tx_pll_offset_unit_hz": 976.5625,
+            "tx_pll_offset_units": 0,
+            "tx_window_ms": 0,
+            "type": "hello",
+            "version": "0.1.18",
+            "wifi_force_sleep_call_ok": false,
+            "wifi_off_readback": true
+          },
+          "radio_off_verified": true,
+          "response": null,
+          "result": "PASS",
+          "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+          "shutdown_checks_passed": true,
+          "tx_clock_readback_available": false
+        },
+        "stop": {
+          "action": "estop",
+          "claim_class": "PHYSICAL",
+          "device_alias": "Board B",
+          "firmware": {
+            "apwr_code": 32,
+            "ask": 63,
+            "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+            "center_mhz": 0,
+            "channel": 0,
+            "chip": "ESP8266EX",
+            "cpu_mhz": 80,
+            "firmware": "sdr8266-tx-fixed-2412",
+            "flash_bytes": 4194304,
+            "heap_free": 47728,
+            "manual_mode_off_readback": true,
+            "pbus_teardown_ok": true,
+            "protocol": 1,
+            "radio": "off",
+            "shutdown_checks_passed": true,
+            "tone_gate_off_readback": true,
+            "tx_clock_disable_issued": true,
+            "tx_clock_readback": false,
+            "tx_pll_offset_center_restore_issued": false,
+            "tx_pll_offset_max_units": 12,
+            "tx_pll_offset_supported": true,
+            "tx_pll_offset_unit_hz": 976.5625,
+            "tx_pll_offset_units": 0,
+            "tx_window_ms": 0,
+            "type": "info",
+            "version": "0.1.18",
+            "wifi_force_sleep_call_ok": false,
+            "wifi_off_readback": true
+          },
+          "radio_off_verified": true,
+          "response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+          "result": "PASS",
+          "scope": "Status/ESTOP only. This host operation cannot start the custom transmitter.",
+          "shutdown_checks_passed": true,
+          "tx_clock_readback_available": false
+        }
+      },
+      "C": {
+        "radio_off_verified": true,
+        "result": "PASS",
+        "status": {
+          "centered": true,
+          "firmware": {
+            "bss_end": "0x3fff3348",
+            "capture_storage": "0x3ffe8000",
+            "channel": 0,
+            "chip": "ESP8266EX",
+            "cpu_mhz": 160,
+            "data_start": "0x3ffe8000",
+            "encoding": "CAP20-LSB20-S10",
+            "firmware": "sdr8266-rawburst",
+            "flash_bytes": 4194304,
+            "heap_free": 34632,
+            "map_safe": true,
+            "max_samples": 2048,
+            "radio": "off",
+            "rx_pll_center_restore_issued": false,
+            "rx_pll_offset_readback_available": false,
+            "rx_pll_offset_unit_hz_nominal": 976.5625,
+            "rx_pll_offset_units": 0,
+            "saved_words": "0x3fff0a04",
+            "serial_baud": 460800,
+            "serial_format": "8N1",
+            "version": "0.1.5"
+          },
+          "off_ack": "OFF ok",
+          "radio_off_verified": true
+        }
+      },
+      "all_off": true
+    }
+  },
+  "files": [
+    {
+      "role": "fresh_identity_and_off_preflight",
+      "path": "evidence/physical/raw32-gain-step-selector-smoke-20261202/preflight-20261202T151820Z/collection.json",
+      "bytes": 9962,
+      "sha256": "65FB81B67148592B35E631F6CB664BBD7340ED16F5C3ED7EA25A1F8EDA360B2E"
+    },
+    {
+      "role": "selector_smoke_receipt",
+      "path": "evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/selector-smoke.json",
+      "bytes": 32799,
+      "sha256": "E9D2BB6361A85B453176FBC9FCF6597309B7FDB9E200414AB49992BC87F0DAF3"
+    },
+    {
+      "role": "exact_restoration_receipt",
+      "path": "evidence/physical/raw32-gain-step-selector-smoke-20261202/selector-smoke-20261202T151905Z/restoration.json",
+      "bytes": 26391,
+      "sha256": "4821D10CC48A99EB62F241FD6534FF21EDC55F3E0CD5F6572B595CB21DDEE26F"
+    },
+    {
+      "role": "target_image",
+      "path": "dist/rawburst-bank32-gain-0.1.0/sdr8266-rawburst-bank32-gain-0.1.0.bin",
+      "bytes": 292224,
+      "sha256": "34E9A48AF9775C2921A40073F4C7BE5E847E55C0EE2AB10B5565B231741E24F6"
+    },
+    {
+      "role": "target_build_receipt",
+      "path": "evidence/build/rawburst-bank32-gain-0.1.0-20261202.json",
+      "bytes": 6102,
+      "sha256": "521F408C20BCDBDAFF785B424FEB8B5F8572BBEB3016161A54B409899374F67B"
+    },
+    {
+      "role": "target_map_receipt",
+      "path": "evidence/build/rawburst-bank32-gain-0.1.0-20261202-map.json",
+      "bytes": 3739,
+      "sha256": "D17B195110990445F4AEC4FFFABE729205AF6B5DD73D277D5C3C2914D3E9E180"
+    },
+    {
+      "role": "restored_image",
+      "path": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "bytes": 284304,
+      "sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE"
+    },
+    {
+      "role": "restore_build_receipt",
+      "path": "evidence/build/rx-rawburst-0.1.3.json",
+      "bytes": 695,
+      "sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62"
+    }
+  ],
+  "receipt_note": "The source smoke receipt has no self-referential file hash field. This manifest supplies its repository path and SHA-256; the smoke receipt itself binds the restoration JSON by path and hash."
+}

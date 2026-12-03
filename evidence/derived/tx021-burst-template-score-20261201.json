@@ -1,0 +1,2131 @@
+{
+  "candidate_bank": {
+    "contrast_q_reported": true,
+    "first_snapshot_offset_us": 1000,
+    "fixed_score": "maximum Pearson r between q64 rows and the 4x10ms on/off template across the fixed offset grid",
+    "fixed_score_gate_r": 0.65,
+    "fixed_start_offset_search_us": {
+      "candidate_count": 41,
+      "maximum": 5000,
+      "minimum": -5000,
+      "step": 250
+    },
+    "last_snapshot_time_us_by_row_count": {
+      "31": 67000,
+      "32": 69200
+    },
+    "no_q_0_16_short_window_rule": true,
+    "q_units": "dimensionless signed-10 code-domain norm; not calibrated RF amplitude or power",
+    "row_counts_compared": [
+      31,
+      32
+    ],
+    "row_period_us": 2200,
+    "snapshot_words": 64,
+    "source_template": {
+      "bank_storage_options": {
+        "31_rows_with_64_word_scratch": {
+          "metadata_bytes_at_16_per_row": 496,
+          "payload_words": 1984,
+          "scratch_words": 64,
+          "total_saved_words": 2048
+        },
+        "32_rows_direct_to_final_destination": {
+          "metadata_bytes_at_16_per_row": 512,
+          "payload_words": 2048,
+          "scratch_words": 0,
+          "total_saved_words": 2048
+        }
+      },
+      "cpu_gate_edge_offsets_us": [
+        0,
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000
+      ],
+      "edge_lateness_scenarios_us": {
+        "edges_on_time": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "monotone_drift_to_2ms": [
+          0,
+          286,
+          571,
+          857,
+          1143,
+          1429,
+          1714,
+          2000
+        ],
+        "off_edges_2ms_late": [
+          0,
+          2000,
+          0,
+          2000,
+          0,
+          2000,
+          0,
+          2000
+        ],
+        "on_edges_2ms_late": [
+          0,
+          0,
+          2000,
+          0,
+          2000,
+          0,
+          2000,
+          0
+        ]
+      },
+      "on_intervals_relative_to_source_start_us": [
+        [
+          0,
+          10000
+        ],
+        [
+          20000,
+          30000
+        ],
+        [
+          40000,
+          50000
+        ],
+        [
+          60000,
+          70000
+        ]
+      ],
+      "pattern": "four 10 ms on pulses separated by three 10 ms gaps",
+      "planned_post_start_gate_edge_lateness_budget_us": 2000,
+      "total_duration_us": 70000
+    }
+  },
+  "claim_class": "OFFLINE-DERIVED-SYNTHETIC",
+  "disposition": {
+    "physical_confirmatory_gate": "NOT_JUSTIFIED_FROM_TX021: active rows used one 30 ms window, so they provide no pulse-labeled positives; simulated operating characteristics are conditional model checks only",
+    "recommended_next_action": "Use 32x64 direct-destination storage if the compile/map review verifies it. The added row samples the final pulse and improves \u00b15 ms edge coverage without exceeding 2,048 saved words. Freeze this score as exploratory before physical acquisition; do not call a bank PASS from this synthetic study alone.",
+    "score_choice": "max one-sided Pearson r over offsets -5 to +5 ms in 0.25 ms steps",
+    "screen_gate": "score_r_max >= 0.65; report paired controls and contrast_q; no q=0.16 threshold"
+  },
+  "hardware_accessed": false,
+  "interpretation_limits": [
+    "TX021 active rows are one 30 ms RAWBURST_WINDOW, not the 4x10 ms toneburst; their q64 values are activity distributions only.",
+    "TX021 64-word windows are nested within six captures per condition and are not independent trials.",
+    "The fixed phase grid accounts only for host/scheduler offset; it does not create a shared RF/sample clock.",
+    "The 2 ms edge-lateness stress is relative CPU-side gate-register timing after the first gate edge; it does not observe or bound RF transitions.",
+    "With-replacement q64 resampling makes synthetic rows conditionally independent; temporal autocorrelation and drift may make real score distributions wider.",
+    "The short bank receives 32 sparse 64-word snapshots, not continuous coverage of the 70 ms source interval.",
+    "ARM-only remains PHY-prepared gate-off and is not verified RF-off.",
+    "No absolute sample clock, carrier, amplitude, power, spectrum, ambient RF or compliance claim is supported."
+  ],
+  "offset_coverage": {
+    "31": [
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          2,
+          4,
+          4,
+          5
+        ],
+        "tx_start_offset_us": -5000
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          2,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4750
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4500
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4250
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4000
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          3,
+          5,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3750
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          3,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3500
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          3,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3250
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          3,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3000
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          3,
+          4,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2750
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2500
+      },
+      {
+        "off_rows": 12,
+        "on_rows": 19,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2250
+      },
+      {
+        "off_rows": 12,
+        "on_rows": 19,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2000
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": -1750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          4,
+          5,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -1500
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -1250
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -1000
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          4,
+          4,
+          5,
+          4
+        ],
+        "tx_start_offset_us": -500
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": -250
+      },
+      {
+        "off_rows": 12,
+        "on_rows": 19,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 0
+      },
+      {
+        "off_rows": 12,
+        "on_rows": 19,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 250
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          5,
+          4,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 1000
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 1250
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 1500
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 1750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 2000
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 2250
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 2500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          2
+        ],
+        "tx_start_offset_us": 2750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          5,
+          5,
+          4,
+          2
+        ],
+        "tx_start_offset_us": 3000
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 14,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          2
+        ],
+        "tx_start_offset_us": 3250
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 14,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          2
+        ],
+        "tx_start_offset_us": 3500
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 14,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          2
+        ],
+        "tx_start_offset_us": 3750
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 15,
+        "pulse_rows": [
+          4,
+          4,
+          5,
+          2
+        ],
+        "tx_start_offset_us": 4000
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          2
+        ],
+        "tx_start_offset_us": 4250
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          2
+        ],
+        "tx_start_offset_us": 4500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          2
+        ],
+        "tx_start_offset_us": 4750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 16,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          1
+        ],
+        "tx_start_offset_us": 5000
+      }
+    ],
+    "32": [
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          2,
+          4,
+          4,
+          5
+        ],
+        "tx_start_offset_us": -5000
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          2,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4250
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -4000
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 16,
+        "pulse_rows": [
+          3,
+          5,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3750
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          3,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3500
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          3,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3250
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          3,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -3000
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          3,
+          4,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2500
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 19,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2250
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 19,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -2000
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": -1750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          4,
+          5,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -1500
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -1250
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": -1000
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          5
+        ],
+        "tx_start_offset_us": -750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          4,
+          4,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -500
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 19,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": -250
+      },
+      {
+        "off_rows": 12,
+        "on_rows": 20,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": 0
+      },
+      {
+        "off_rows": 12,
+        "on_rows": 20,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "tx_start_offset_us": 250
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 19,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          4,
+          4
+        ],
+        "tx_start_offset_us": 750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": 1000
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": 1250
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "tx_start_offset_us": 1500
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          4,
+          4,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 1750
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          4,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 2000
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 19,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 2250
+      },
+      {
+        "off_rows": 13,
+        "on_rows": 19,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          4
+        ],
+        "tx_start_offset_us": 2500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 2750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 3000
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 3250
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 3500
+      },
+      {
+        "off_rows": 17,
+        "on_rows": 15,
+        "pulse_rows": [
+          4,
+          4,
+          4,
+          3
+        ],
+        "tx_start_offset_us": 3750
+      },
+      {
+        "off_rows": 16,
+        "on_rows": 16,
+        "pulse_rows": [
+          4,
+          4,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 4000
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 4250
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 4500
+      },
+      {
+        "off_rows": 14,
+        "on_rows": 18,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "tx_start_offset_us": 4750
+      },
+      {
+        "off_rows": 15,
+        "on_rows": 17,
+        "pulse_rows": [
+          5,
+          5,
+          5,
+          2
+        ],
+        "tx_start_offset_us": 5000
+      }
+    ]
+  },
+  "result": "PASS_FOR_SCORE_IMPLEMENTATION_ONLY",
+  "schema": "sdr8266-rawburst-burst-template-score-study/1",
+  "serial_accessed": false,
+  "simulation_results": {
+    "31": {
+      "combined_null_99th_percentile_score": 0.5406867944054056,
+      "fixed_score_gate_r": 0.65,
+      "interpretation": "Synthetic banks resample observed 64-word q distributions with replacement inside one selected capture per active/control condition. Rows are therefore conditionally independent in this model; real snapshots may have temporal autocorrelation, drift, or phase-dependent structure that the model does not represent. Rates are conditional model checks, not empirical physical detection or false-alarm probabilities. The bank, not a row, is the scored unit; no row-level test count or confidence interval is reported.",
+      "null": {
+        "arm-only": {
+          "hit_count_at_fixed_gate": 5,
+          "hit_rate_at_fixed_gate": 0.00125,
+          "score_quantiles": {
+            "maximum": 0.6688558813550534,
+            "minimum": 0.0001505315759176936,
+            "p50": 0.2454938622648945,
+            "p90": 0.40661908819250725,
+            "p95": 0.44986978541033773,
+            "p99": 0.5369609311314335
+          }
+        },
+        "bounded-active-stationary": {
+          "hit_count_at_fixed_gate": 5,
+          "hit_rate_at_fixed_gate": 0.00125,
+          "score_quantiles": {
+            "maximum": 0.7655618828402695,
+            "minimum": 6.212823388531525e-05,
+            "p50": 0.24282475910744092,
+            "p90": 0.41417633091403394,
+            "p95": 0.458691041222943,
+            "p99": 0.5408881013678506
+          }
+        },
+        "source-off": {
+          "hit_count_at_fixed_gate": 1,
+          "hit_rate_at_fixed_gate": 0.00025,
+          "score_quantiles": {
+            "maximum": 0.6750211091304146,
+            "minimum": 0.0007287165729605958,
+            "p50": 0.24350977476373167,
+            "p90": 0.4115896504842238,
+            "p95": 0.4631647308096844,
+            "p99": 0.543017150273938
+          }
+        }
+      },
+      "positive": {
+        "hit_count_at_fixed_gate": 4000,
+        "hit_rate_at_fixed_gate": 1.0,
+        "score_quantiles": {
+          "maximum": 0.9998048156156701,
+          "minimum": 0.9681130744680995,
+          "p50": 0.9882600698392128,
+          "p90": 0.9938476116484549,
+          "p95": 0.9951657051124465,
+          "p99": 0.9974227824947286
+        }
+      },
+      "positive_edge_lateness_sensitivity": {
+        "actual_first_edge_phase_search_us": [
+          -5000,
+          5000
+        ],
+        "interpretation": "Each scenario uses the same seeded phase, capture pair, and sampled active/control q values as its nominal positive bank. The phase search stays fixed at +/-5 ms; the score gate remains r>=0.65. This is a CPU gate-readback schedule sensitivity model, not an RF-edge measurement.",
+        "scenarios": {
+          "edges_on_time": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9998048156156701,
+              "minimum": 0.9681130744680995,
+              "p50": 0.9882600698392128,
+              "p90": 0.9938476116484549,
+              "p95": 0.9951657051124465,
+              "p99": 0.9974227824947286
+            }
+          },
+          "monotone_drift_to_2ms": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9990733639384107,
+              "minimum": 0.7654230014595665,
+              "p50": 0.9292678675919626,
+              "p90": 0.9895599572506975,
+              "p95": 0.9920611020664925,
+              "p99": 0.9952027229431533
+            }
+          },
+          "off_edges_2ms_late": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9994829998203988,
+              "minimum": 0.7304353728485588,
+              "p50": 0.9137799529515984,
+              "p90": 0.9905634456227395,
+              "p95": 0.9925521322083529,
+              "p99": 0.9952365522569008
+            }
+          },
+          "on_edges_2ms_late": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9992539510441183,
+              "minimum": 0.8017569247387994,
+              "p50": 0.8723985789293174,
+              "p90": 0.9894795749777269,
+              "p95": 0.992420349422223,
+              "p99": 0.9957539526649971
+            }
+          }
+        },
+        "subsequent_edge_delay_budget_us": 2000
+      },
+      "score_gate_source": "engineering screen fixed before active bank data; not fit to physical captures",
+      "seed": 82661201,
+      "synthetic_bank_count_per_class": 4000
+    },
+    "32": {
+      "combined_null_99th_percentile_score": 0.5376788547373608,
+      "fixed_score_gate_r": 0.65,
+      "interpretation": "Synthetic banks resample observed 64-word q distributions with replacement inside one selected capture per active/control condition. Rows are therefore conditionally independent in this model; real snapshots may have temporal autocorrelation, drift, or phase-dependent structure that the model does not represent. Rates are conditional model checks, not empirical physical detection or false-alarm probabilities. The bank, not a row, is the scored unit; no row-level test count or confidence interval is reported.",
+      "null": {
+        "arm-only": {
+          "hit_count_at_fixed_gate": 1,
+          "hit_rate_at_fixed_gate": 0.00025,
+          "score_quantiles": {
+            "maximum": 0.6869761306289776,
+            "minimum": 0.0018609233157549704,
+            "p50": 0.24191740382775503,
+            "p90": 0.39842304934640055,
+            "p95": 0.4412936887172071,
+            "p99": 0.5311415375905594
+          }
+        },
+        "bounded-active-stationary": {
+          "hit_count_at_fixed_gate": 1,
+          "hit_rate_at_fixed_gate": 0.00025,
+          "score_quantiles": {
+            "maximum": 0.660827387116912,
+            "minimum": 0.0008846019635362359,
+            "p50": 0.24578968851076377,
+            "p90": 0.4102865754387102,
+            "p95": 0.4573463455710762,
+            "p99": 0.5386973062671904
+          }
+        },
+        "source-off": {
+          "hit_count_at_fixed_gate": 0,
+          "hit_rate_at_fixed_gate": 0.0,
+          "score_quantiles": {
+            "maximum": 0.6424530763721187,
+            "minimum": 0.0007203741860970236,
+            "p50": 0.24324171560814054,
+            "p90": 0.40618629788360133,
+            "p95": 0.451210375975703,
+            "p99": 0.5403893110975326
+          }
+        }
+      },
+      "positive": {
+        "hit_count_at_fixed_gate": 4000,
+        "hit_rate_at_fixed_gate": 1.0,
+        "score_quantiles": {
+          "maximum": 0.9996425715877548,
+          "minimum": 0.9698768548825337,
+          "p50": 0.9882778777660205,
+          "p90": 0.9936510246152562,
+          "p95": 0.9949452838901198,
+          "p99": 0.9969019839612637
+        }
+      },
+      "positive_edge_lateness_sensitivity": {
+        "actual_first_edge_phase_search_us": [
+          -5000,
+          5000
+        ],
+        "interpretation": "Each scenario uses the same seeded phase, capture pair, and sampled active/control q values as its nominal positive bank. The phase search stays fixed at +/-5 ms; the score gate remains r>=0.65. This is a CPU gate-readback schedule sensitivity model, not an RF-edge measurement.",
+        "scenarios": {
+          "edges_on_time": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9996425715877548,
+              "minimum": 0.9698768548825337,
+              "p50": 0.9882778777660205,
+              "p90": 0.9936510246152562,
+              "p95": 0.9949452838901198,
+              "p99": 0.9969019839612637
+            }
+          },
+          "monotone_drift_to_2ms": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9992593019011536,
+              "minimum": 0.7721941431028869,
+              "p50": 0.930661135737613,
+              "p90": 0.9887747891650657,
+              "p95": 0.9914168985719399,
+              "p99": 0.9948774988154904
+            }
+          },
+          "off_edges_2ms_late": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9991135261344104,
+              "minimum": 0.7244769591609619,
+              "p50": 0.902112906354898,
+              "p90": 0.9896943441014578,
+              "p95": 0.9920257217712853,
+              "p99": 0.9948724884130256
+            }
+          },
+          "on_edges_2ms_late": {
+            "hit_count_at_same_fixed_gate": 4000,
+            "hit_rate_at_same_fixed_gate": 1.0,
+            "score_quantiles": {
+              "maximum": 0.9996273201965461,
+              "minimum": 0.8065706168465386,
+              "p50": 0.8766570008022357,
+              "p90": 0.9900174184384775,
+              "p95": 0.9926158452587612,
+              "p99": 0.9956830482392821
+            }
+          }
+        },
+        "subsequent_edge_delay_budget_us": 2000
+      },
+      "score_gate_source": "engineering screen fixed before active bank data; not fit to physical captures",
+      "seed": 82661201,
+      "synthetic_bank_count_per_class": 4000
+    }
+  },
+  "source_corpus": {
+    "analysis": {
+      "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/analysis.json",
+      "sha256": "9DC910CF23EB03B3A12C2F38BCC468A510E97C1FC956DC156D3973746163914E"
+    },
+    "capture_count": 18,
+    "capture_level_q64_distributions": {
+      "arm-only": {
+        "capture_count": 6,
+        "capture_q64_mean_range": [
+          0.0064333737367794595,
+          0.008578468866184033
+        ],
+        "capture_q64_median_range": [
+          0.006312345004808996,
+          0.008520240211654229
+        ],
+        "captures": [
+          {
+            "block": 1,
+            "payload_sha256": "B5D52392E9EF83DDAE318B99524FF47087C2DD0A476D0DFF6D446FE6DF311CC4",
+            "q64_mean": 0.006558662900604243,
+            "q64_median": 0.006488044776596545,
+            "q64_population_sd": 0.0006208345822101638,
+            "q64_values_nested_in_capture": [
+              0.007666171127005655,
+              0.006195594502172617,
+              0.006840295764707959,
+              0.007372885190694092,
+              0.00713041106763195,
+              0.007774259437544267,
+              0.00752095791052215,
+              0.007003900531143092,
+              0.007201113869019836,
+              0.007201113869019836,
+              0.0068359375,
+              0.0070968954364007,
+              0.006849003974172626,
+              0.006049566256525325,
+              0.005540432479448348,
+              0.005813418408100907,
+              0.006849003974172626,
+              0.006853353929501074,
+              0.006205207532782634,
+              0.006650311753845818,
+              0.006342959500374307,
+              0.006361725693747745,
+              0.006614363859445345,
+              0.006243511646750206,
+              0.005464606759179539,
+              0.006118146526436361,
+              0.00540428311063932,
+              0.006103515625,
+              0.005935178604073837,
+              0.006156992291464107,
+              0.006272086220051333,
+              0.00621000846776216
+            ],
+            "sequence": 3
+          },
+          {
+            "block": 2,
+            "payload_sha256": "FE7874EF507DE2CB3080C811B639EA9C59082BFBE570EA6121E714797E2F53EC",
+            "q64_mean": 0.007282742717205318,
+            "q64_median": 0.0072628981602460025,
+            "q64_population_sd": 0.0005952996872990039,
+            "q64_values_nested_in_capture": [
+              0.008492444888147503,
+              0.0075407447321682135,
+              0.007516994296064772,
+              0.008019564309402755,
+              0.007307924583542854,
+              0.00804923902433327,
+              0.00824675085647194,
+              0.007457287279932258,
+              0.00748919025887596,
+              0.007986048454002014,
+              0.00690965414945552,
+              0.007122046946198644,
+              0.007242381335054358,
+              0.007899750823907929,
+              0.007473255793463851,
+              0.00761937819058947,
+              0.007283414985437646,
+              0.006995385147409376,
+              0.006879395900197935,
+              0.0068620455676539046,
+              0.006918275056301149,
+              0.007042092334890604,
+              0.00770494816311499,
+              0.008082492850218188,
+              0.007020900314720901,
+              0.007238265175963669,
+              0.006814104363746515,
+              0.0063382592703843605,
+              0.005930155176509335,
+              0.006514484406311687,
+              0.006171496415900654,
+              0.006879395900197935
+            ],
+            "sequence": 6
+          },
+          {
+            "block": 3,
+            "payload_sha256": "EA1BF132F28F9FE27D5E2EC4D4EE065B30A19317A979DF32A13D4D9D927B0E87",
+            "q64_mean": 0.0064333737367794595,
+            "q64_median": 0.006312345004808996,
+            "q64_population_sd": 0.0006008583342011346,
+            "q64_values_nested_in_capture": [
+              0.007008154342972326,
+              0.006783419916723537,
+              0.007307924583542854,
+              0.006961219447941041,
+              0.007088491768045886,
+              0.007409175246823007,
+              0.007869512432268652,
+              0.006844651254334076,
+              0.007307924583542854,
+              0.006849003974172626,
+              0.00670387217663378,
+              0.006905339660024878,
+              0.00642233712791304,
+              0.005854286527481347,
+              0.005777421663183219,
+              0.006739342647383916,
+              0.006098630857810936,
+              0.006108396485935939,
+              0.006309984366855511,
+              0.0060248841207290365,
+              0.006079052538080436,
+              0.006314705642762482,
+              0.006000100452853764,
+              0.005348853100636388,
+              0.0061811469244004704,
+              0.006532757890751783,
+              0.005709968536878174,
+              0.005715185503281067,
+              0.005910018768022561,
+              0.005818542621002434,
+              0.005625839170802204,
+              0.0062578152431524885
+            ],
+            "sequence": 7
+          },
+          {
+            "block": 4,
+            "payload_sha256": "177928D273D532AB2BAD9F1A377B190C12027B28D1F198075216AAD8092BE2F1",
+            "q64_mean": 0.006614080459150456,
+            "q64_median": 0.006566873820167244,
+            "q64_population_sd": 0.0004921051961952565,
+            "q64_values_nested_in_capture": [
+              0.007877082912549647,
+              0.006726063141580034,
+              0.006818476583871553,
+              0.007188687433757547,
+              0.006541875491686651,
+              0.006609856626309025,
+              0.00761937819058947,
+              0.007820125672874495,
+              0.006982592600622603,
+              0.005960232234244972,
+              0.005813418408100907,
+              0.006752596038056314,
+              0.006431611265781002,
+              0.006761417199280385,
+              0.006281582192513968,
+              0.006352349526981293,
+              0.005985180992251593,
+              0.00621480569402239,
+              0.005869538711021146,
+              0.006627867168212025,
+              0.006965499325042532,
+              0.00655552811625857,
+              0.006578219524075918,
+              0.006896702583899187,
+              0.00637108806186518,
+              0.006734919054752794,
+              0.0063382592703843605,
+              0.006361725693747745,
+              0.0066413430218434785,
+              0.006426975869671964,
+              0.00641769503324947,
+              0.006127881053716373
+            ],
+            "sequence": 11
+          },
+          {
+            "block": 5,
+            "payload_sha256": "26205E841996570738B86224A1A1B44E4498FAF1471D48C6577CAD3D4F6D37E0",
+            "q64_mean": 0.008578468866184033,
+            "q64_median": 0.008520240211654229,
+            "q64_population_sd": 0.0004951016334313258,
+            "q64_values_nested_in_capture": [
+              0.009404961076297961,
+              0.008166859708827016,
+              0.009293391753258926,
+              0.009527742334515555,
+              0.008264800234282596,
+              0.008610933636986522,
+              0.008976941558032341,
+              0.008731227901488118,
+              0.008217789394388103,
+              0.00874146181150789,
+              0.008052940675034493,
+              0.00826119351351984,
+              0.008393610076987834,
+              0.00845727933383241,
+              0.00834375365753665,
+              0.009052976668817948,
+              0.007360748745938152,
+              0.008397159922812421,
+              0.008583201089476048,
+              0.008751683754362754,
+              0.008235902242887207,
+              0.00813028603776695,
+              0.009334987448391192,
+              0.008329454154898427,
+              0.009115309913376207,
+              0.008307958753502712,
+              0.008799229145966845,
+              0.008372279394278441,
+              0.009072707117217796,
+              0.009036501720371947,
+              0.008621310343266395,
+              0.007564420598061361
+            ],
+            "sequence": 14
+          },
+          {
+            "block": 6,
+            "payload_sha256": "70BE29C4F48F2E6E023163EE8D4806B0BF77B9DECAF95253DE81CB740672B0B0",
+            "q64_mean": 0.008159090070099781,
+            "q64_median": 0.00816502981720539,
+            "q64_population_sd": 0.0003689985872702195,
+            "q64_values_nested_in_capture": [
+              0.008940348351367458,
+              0.008631674575031098,
+              0.008108262649128718,
+              0.008322295189970366,
+              0.00794864286918931,
+              0.007556536885030352,
+              0.008372279394278441,
+              0.007858143036831583,
+              0.00815590482836429,
+              0.008174154806046488,
+              0.0078086843709567755,
+              0.008333031330994146,
+              0.008516974385992387,
+              0.00781631376639752,
+              0.008250363890974513,
+              0.008443172102436808,
+              0.00873805183992836,
+              0.008253975343934065,
+              0.008239520034514749,
+              0.007697208384001194,
+              0.008520472835261302,
+              0.008859984038878933,
+              0.00813028603776695,
+              0.007662282630114851,
+              0.008067730293876125,
+              0.008354462222787438,
+              0.00841488668926469,
+              0.007778091954137691,
+              0.007823935722149447,
+              0.00804923902433327,
+              0.007846757167962987,
+              0.00741721559129068
+            ],
+            "sequence": 16
+          }
+        ],
+        "independence_unit": "one complete scheduled TX021 capture; its 32 q64 windows are nested"
+      },
+      "bounded-active": {
+        "capture_count": 6,
+        "capture_q64_mean_range": [
+          0.5505597963502143,
+          0.6661782415435494
+        ],
+        "capture_q64_median_range": [
+          0.5275129887674248,
+          0.7071067811865476
+        ],
+        "captures": [
+          {
+            "block": 1,
+            "payload_sha256": "B57DF45E264CF1330DAE7FDCD0E170AAC4782E3DC19CB6EECB4DD94C26A533FC",
+            "q64_mean": 0.608405163526526,
+            "q64_median": 0.6065208335549983,
+            "q64_population_sd": 0.08385248820801627,
+            "q64_values_nested_in_capture": [
+              0.7071067811865476,
+              0.706892389813805,
+              0.6959465650457123,
+              0.6997529871264582,
+              0.7056110090789562,
+              0.6781926433384722,
+              0.684665036688291,
+              0.7071067811865476,
+              0.7060567557699003,
+              0.7047301302785126,
+              0.7071067811865476,
+              0.7023452249581504,
+              0.6651999213211187,
+              0.659779412874797,
+              0.6480159998201813,
+              0.6166405487543801,
+              0.5898746709739833,
+              0.5964011183556165,
+              0.5700731166992342,
+              0.5529798090837521,
+              0.5307088788777897,
+              0.5272025590429295,
+              0.5108657599897642,
+              0.5032082980369326,
+              0.502132339249169,
+              0.5014982425966972,
+              0.5003314707660168,
+              0.5006048597077832,
+              0.504831101150758,
+              0.5162292177021275,
+              0.5278493647239211,
+              0.5390254574639778
+            ],
+            "sequence": 2
+          },
+          {
+            "block": 2,
+            "payload_sha256": "E42FB677301F473B0DFDE1DDC1F99267A7CDFBD2352B55D666B2EB09CB68D9F1",
+            "q64_mean": 0.6661782415435494,
+            "q64_median": 0.7071067811865476,
+            "q64_population_sd": 0.061733719423661716,
+            "q64_values_nested_in_capture": [
+              0.6268292361105862,
+              0.6986890523326652,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7040382388523776,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7071067811865476,
+              0.7065077893528994,
+              0.6927410108464205,
+              0.6716773607413947,
+              0.6524595055127355,
+              0.6278193778861797,
+              0.6024507182689801,
+              0.582839762686674,
+              0.5810235536072045,
+              0.5569125398084062,
+              0.5434235787870734,
+              0.5330936193677904,
+              0.5163831050608858
+            ],
+            "sequence": 4
+          },
+          {
+            "block": 3,
+            "payload_sha256": "6DD4F186030B72855E24FBAB67A1ADD67659B9A2C5242893D9F359312E4DF867",
+            "q64_mean": 0.5647207495232577,
+            "q64_median": 0.5665398836149208,
+            "q64_population_sd": 0.051862134681799045,
+            "q64_values_nested_in_capture": [
+              0.7018024722337595,
+              0.6416059752244325,
+              0.601639086319259,
+              0.6439635117157136,
+              0.6088139323006337,
+              0.5776623085783554,
+              0.572943328468236,
+              0.6036079607699608,
+              0.5791316675913475,
+              0.5882765811567718,
+              0.6306258203295088,
+              0.6366890274318618,
+              0.60147282315929,
+              0.5762625929972826,
+              0.5601364387616056,
+              0.5467347646473497,
+              0.538958553298927,
+              0.5288610036138925,
+              0.5120506084136432,
+              0.5036754819025775,
+              0.5018889389857715,
+              0.500356368381978,
+              0.4984148648183798,
+              0.49872778926717426,
+              0.5023737825757169,
+              0.5095313692253602,
+              0.5182585076950883,
+              0.5248803138545685,
+              0.5320650468082208,
+              0.5596201077286382,
+              0.581043711326214,
+              0.5889892451627265
+            ],
+            "sequence": 9
+          },
+          {
+            "block": 4,
+            "payload_sha256": "9BA76E2A2A1F96239BCDCCA88CFF84D2B62F44F7BC5E8A7DDFA54AB8DAD89516",
+            "q64_mean": 0.651163996504348,
+            "q64_median": 0.705662997008123,
+            "q64_population_sd": 0.07330362484439626,
+            "q64_values_nested_in_capture": [
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7055989294245117,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7057270645917341,
+              0.7030979999020607,
+              0.6931504055557766,
+              0.6641005112483913,
+              0.655845562878613,
+              0.632289481957907,
+              0.6124295194129048,
+              0.5985271117842549,
+              0.5748777176572328,
+              0.5590288295169938,
+              0.5448750027969196,
+              0.5367958957361719,
+              0.5316768502163981,
+              0.5240762713083836,
+              0.507121922360231,
+              0.5021228429146383
+            ],
+            "sequence": 10
+          },
+          {
+            "block": 5,
+            "payload_sha256": "C273E8D6E2ADE43795A5EECFDB777E7185CF05EEE09FB0AC3FF7416D598BDA96",
+            "q64_mean": 0.5505597963502143,
+            "q64_median": 0.5275129887674248,
+            "q64_population_sd": 0.05494368806644469,
+            "q64_values_nested_in_capture": [
+              0.6096489608370349,
+              0.5547240876501958,
+              0.5302163896029803,
+              0.5278483484447414,
+              0.5217250882769385,
+              0.5074403426147933,
+              0.5141820658392798,
+              0.5175252059658225,
+              0.5087379239497877,
+              0.51904664347829,
+              0.5271776290901081,
+              0.5324276045716965,
+              0.5202386958384926,
+              0.5147028682524319,
+              0.502074527531353,
+              0.4987760105855701,
+              0.4994540213844326,
+              0.5015056708634237,
+              0.50514435772713,
+              0.5116832808221257,
+              0.5210214910779007,
+              0.5300173202419612,
+              0.5391285620858504,
+              0.5458082967456772,
+              0.5718151311335402,
+              0.5962715313780522,
+              0.6102363660821651,
+              0.6121599187474713,
+              0.6316380846943255,
+              0.6623326828039412,
+              0.677012650150457,
+              0.6961917247388895
+            ],
+            "sequence": 15
+          },
+          {
+            "block": 6,
+            "payload_sha256": "ED171F86F9D386C4508D70014F0045A5E55FDE99CE02EFCBA2343435E56CF21D",
+            "q64_mean": 0.6320424783054418,
+            "q64_median": 0.6393296109130217,
+            "q64_population_sd": 0.07005063797442077,
+            "q64_values_nested_in_capture": [
+              0.5000505421842572,
+              0.5342886916391631,
+              0.5671162857452293,
+              0.5496480118890378,
+              0.5417709861461285,
+              0.5862091960412127,
+              0.5916585729161814,
+              0.5543549306305301,
+              0.575109970937757,
+              0.5646579463214825,
+              0.5350226353821362,
+              0.5469070970107928,
+              0.5739909647984784,
+              0.5990853769215599,
+              0.6170922700834559,
+              0.6337554875725017,
+              0.6449037342535416,
+              0.6741268656722695,
+              0.7022687148428192,
+              0.7040657108401294,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.7043446453225376,
+              0.6814842153975608
+            ],
+            "sequence": 17
+          }
+        ],
+        "independence_unit": "one complete scheduled TX021 capture; its 32 q64 windows are nested"
+      },
+      "source-off": {
+        "capture_count": 6,
+        "capture_q64_mean_range": [
+          0.006880369298255968,
+          0.008556462865975702
+        ],
+        "capture_q64_median_range": [
+          0.006866374914849505,
+          0.008316781230685525
+        ],
+        "captures": [
+          {
+            "block": 1,
+            "payload_sha256": "AF00B67C9F9097F8E41EC3F0ED4DC501AF441429A6510208EA48B274AC024C50",
+            "q64_mean": 0.007143547113907841,
+            "q64_median": 0.007031503989203101,
+            "q64_population_sd": 0.0008124039436679572,
+            "q64_values_nested_in_capture": [
+              0.009177219789654542,
+              0.007528878879447888,
+              0.007262927138986092,
+              0.008368718994630181,
+              0.008152249930207031,
+              0.008250363890974513,
+              0.00863512655460322,
+              0.007084286195579545,
+              0.007572296103159582,
+              0.007429259792335419,
+              0.007481227268576447,
+              0.006853353929501074,
+              0.007012405574387242,
+              0.007063220772211637,
+              0.007595873626027366,
+              0.006431611265781002,
+              0.007029384789496078,
+              0.005524271728019903,
+              0.005270271763897193,
+              0.006482381859058473,
+              0.007911060422861157,
+              0.006591796875,
+              0.006926885233940971,
+              0.006991123566052907,
+              0.006528194315000458,
+              0.006541875491686651,
+              0.0073526466535037095,
+              0.006748181133342409,
+              0.006800970838468808,
+              0.007033623188910124,
+              0.006761417199280385,
+              0.006200402880468894
+            ],
+            "sequence": 1
+          },
+          {
+            "block": 2,
+            "payload_sha256": "8805219A515A562D24C9F19A8549A5B953D91E98AFCC39FDD61A98550FC6391D",
+            "q64_mean": 0.008556462865975702,
+            "q64_median": 0.008316781230685525,
+            "q64_population_sd": 0.001162106360039096,
+            "q64_values_nested_in_capture": [
+              0.01099446313398213,
+              0.007820125672874495,
+              0.0075407447321682135,
+              0.008268405381775439,
+              0.008365157079595613,
+              0.008159558089388869,
+              0.010204377218753108,
+              0.00912184652942842,
+              0.01073941281636854,
+              0.01065303917444894,
+              0.006463965964293812,
+              0.008446701119143649,
+              0.00971360657425672,
+              0.008192364128692635,
+              0.006800970838468808,
+              0.007895977357810658,
+              0.008826282950451767,
+              0.009016692047177435,
+              0.007360748745938152,
+              0.007409175246823007,
+              0.008576253940551903,
+              0.0072259026303460655,
+              0.008751683754362754,
+              0.010089833163951087,
+              0.007584094026859896,
+              0.007217649169479728,
+              0.008170508071621832,
+              0.008126619617721308,
+              0.00794489262464501,
+              0.00886670888541742,
+              0.010265525410951484,
+              0.008993525613473566
+            ],
+            "sequence": 5
+          },
+          {
+            "block": 3,
+            "payload_sha256": "7357BF26E93C01EB21A14646CD87C02F2DC3E8D9A698A8A1363E5A3228E94257",
+            "q64_mean": 0.007533568702363662,
+            "q64_median": 0.007469180541156672,
+            "q64_population_sd": 0.0006824965869084509,
+            "q64_values_nested_in_capture": [
+              0.008443172102436808,
+              0.008015847245791994,
+              0.008093547096802137,
+              0.009105496190904061,
+              0.008583201089476048,
+              0.008873428635442503,
+              0.008325875441884734,
+              0.007532836240498785,
+              0.007287505642870752,
+              0.00677022686712014,
+              0.005828777532379552,
+              0.006291063831408753,
+              0.007134589451270731,
+              0.007433270189276528,
+              0.007611551400449168,
+              0.007389036108604276,
+              0.007505090893036815,
+              0.0075407447321682135,
+              0.007873298582322802,
+              0.00800468569861084,
+              0.007385001690553796,
+              0.0074051518008315925,
+              0.007364796449706229,
+              0.00698685938537802,
+              0.007271129204997769,
+              0.006636854110873138,
+              0.00770494816311499,
+              0.006952651789989327,
+              0.007755068444467085,
+              0.007544695869317599,
+              0.007364796449706229,
+              0.007059000143945782
+            ],
+            "sequence": 8
+          },
+          {
+            "block": 4,
+            "payload_sha256": "975D2033FADD9A8F9551B4DDA517105FDFC6D32539A7D5AA10BC8C77DFB09440",
+            "q64_mean": 0.006880369298255968,
+            "q64_median": 0.006866374914849505,
+            "q64_population_sd": 0.0005421648466102657,
+            "q64_values_nested_in_capture": [
+              0.0075130285905415616,
+              0.007147109945461156,
+              0.007524919437217989,
+              0.008023279650954581,
+              0.007425247229367944,
+              0.007877082912549647,
+              0.0071928319641876145,
+              0.0075130285905415616,
+              0.006366408598830712,
+              0.0062957992960095835,
+              0.006528194315000458,
+              0.006514484406311687,
+              0.005803156408205426,
+              0.006564614091674195,
+              0.006879395900197935,
+              0.006482381859058473,
+              0.0063757640904299785,
+              0.006853353929501074,
+              0.006333555552281663,
+              0.00720938625987959,
+              0.006999644134195044,
+              0.006509908020494816,
+              0.00677902508638419,
+              0.007393068325061875,
+              0.007151278572205474,
+              0.007389036108604276,
+              0.00664582890078916,
+              0.005828777532379552,
+              0.007221777078979023,
+              0.006486977663860558,
+              0.006352349526981293,
+              0.006991123566052907
+            ],
+            "sequence": 12
+          },
+          {
+            "block": 5,
+            "payload_sha256": "458F0669E30719DB27CC1634E705D248D5C44E2EADB3F406A1E4E3AD01490A01",
+            "q64_mean": 0.008060151740062327,
+            "q64_median": 0.00818132662119677,
+            "q64_population_sd": 0.0005974272430178545,
+            "q64_values_nested_in_capture": [
+              0.008873428635442503,
+              0.00869017174343637,
+              0.008400708268596315,
+              0.008421966948564619,
+              0.008268405381775439,
+              0.008133950805155119,
+              0.00878227819756101,
+              0.00822503932027491,
+              0.007320148608674292,
+              0.007685584100926364,
+              0.00799350856628169,
+              0.007142938885902243,
+              0.00794114060902861,
+              0.007576230785733838,
+              0.007126230234046105,
+              0.00711786119976233,
+              0.008257585217425666,
+              0.007861934662160458,
+              0.008137613922118632,
+              0.007429259792335419,
+              0.008586672556186023,
+              0.008614393927918629,
+              0.007528878879447888,
+              0.007774259437544267,
+              0.008232282861370784,
+              0.00663236216172174,
+              0.008379395655141852,
+              0.007662282630114851,
+              0.008686741638016209,
+              0.008700453945901104,
+              0.008645474223450085,
+              0.00909567187997908
+            ],
+            "sequence": 13
+          },
+          {
+            "block": 6,
+            "payload_sha256": "8FBED5E08AC6F5D8E5BE71670A11CE1FF7BE0BEF728B28CF4986D73591100E11",
+            "q64_mean": 0.008037258332954414,
+            "q64_median": 0.008082471823230176,
+            "q64_population_sd": 0.0005151412631739563,
+            "q64_values_nested_in_capture": [
+              0.00855537864645275,
+              0.008239520034514749,
+              0.008038123844313638,
+              0.008499460539809186,
+              0.008775488650200893,
+              0.00869017174343637,
+              0.00908911643993471,
+              0.008100908214373563,
+              0.007258822630526614,
+              0.007712680175259431,
+              0.008669570754181984,
+              0.007785751327686511,
+              0.008530959575027416,
+              0.008257585217425666,
+              0.007580163425908215,
+              0.007242381335054358,
+              0.007299763861194362,
+              0.008133950805155119,
+              0.007689460814464659,
+              0.007441284499086021,
+              0.007258822630526614,
+              0.008768693845736314,
+              0.008400708268596315,
+              0.007576230785733838,
+              0.008358028695617036,
+              0.007188687433757547,
+              0.008064035432086789,
+              0.007858143036831583,
+              0.008235902242887207,
+              0.007685584100926364,
+              0.008239520034514749,
+              0.007967367613320665
+            ],
+            "sequence": 18
+          }
+        ],
+        "independence_unit": "one complete scheduled TX021 capture; its 32 q64 windows are nested"
+      }
+    },
+    "condition_capture_counts": {
+      "arm-only": 6,
+      "bounded-active": 6,
+      "source-off": 6
+    },
+    "observed_pattern": {
+      "bounded_active_mode": "single RAWBURST_WINDOW",
+      "candidate_toneburst_constants_from_pinned_source": {
+        "gap_ms": 10,
+        "hard_deadline_ms": 100,
+        "mode": "TONEBURST",
+        "on_ms": 10,
+        "pulse_count": 4
+      },
+      "commanded_pulse_ms": 30,
+      "firmware": "TX 0.1.21",
+      "four_pulse_toneburst_labeled_in_TX021": false,
+      "sdk_gate_deadline_ms": 100,
+      "tx_source_path": "specimens/tx/src/main.cpp",
+      "tx_source_sha256": "BE83A2E346AD8CDC0FF60BE468AB2F25112734C94D1007613469E60E21D25C8D"
+    },
+    "plan": {
+      "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/preregistration.json",
+      "sha256": "C15479C9AA25B4BDC5A74A118D3FBE25C4953C7105B249108AC06D6459C2D604"
+    },
+    "run_order": {
+      "path": "evidence/physical/tx021-source-state-20261201/run-20261201T112958Z-AE1BF552D4F254B4/run-order.json",
+      "sha256": "4FB29BD023ACFB36E5851479C8B625C3763F676CBBBBF74CEB257788F9FED165"
+    },
+    "short_template_is_not_TX021_ground_truth": true
+  },
+  "synthetic_model": {
+    "bank_is_unit": true,
+    "banks_per_class_per_row_count": 4000,
+    "conditional_row_independence_is_a_model_assumption": true,
+    "future_physical_threshold_fit": false,
+    "null_models": [
+      "one selected source-off capture q distribution for all rows",
+      "one selected ARM-only capture q distribution for all rows",
+      "one selected bounded-active capture q distribution for all rows (stationary active, no pulse labels)"
+    ],
+    "physical_detection_or_false_alarm_probability_claim": false,
+    "positive_model": "within each synthetic bank, rows assigned on/off are sampled from one selected bounded-active or one selected control capture's 64-word q distribution; phase is uniformly selected from the fixed search offsets",
+    "q_values_sampled_with_replacement_within_each_capture": true,
+    "rows_are_independent_trials": false,
+    "seed": 82661201
+  }
+}

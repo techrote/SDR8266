@@ -1,0 +1,17 @@
+{
+  "capture_count_completed": 24,
+  "capture_count_planned": 24,
+  "created_utc": "2026-11-30T14:15:33.430877+00:00",
+  "ended_utc": "2026-11-30T14:16:44.549730+00:00",
+  "failure": null,
+  "final_safe_off_verified": true,
+  "hardware_accessed": true,
+  "postflight": "evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/postflight.json",
+  "result": "CAPTURES_COMPLETE_PENDING_ANALYSIS",
+  "rf_scope": "Board B explicit 30 ms nominal 2412 MHz RAWBURST_WINDOW events only.",
+  "run_order": "evidence/physical/esp8266-rx-offset-bracket-20261130/run-001/run-order.json",
+  "schema": "sdr8266-fixedtx-rxlo-source-control-run/1",
+  "scope": "Board A fixed-TX sample-domain RX-LO screen; not an RF calibration.",
+  "source_on_events_completed": 12,
+  "source_on_events_planned": 12
+}

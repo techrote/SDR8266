@@ -12,6 +12,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
@@ -23,16 +25,30 @@ jobs:
         run: |
           python -m compileall -q python tools tests
           python -m unittest discover -v
+      - name: Qualify workbench layout and CAP20 replay
+        run: python tools/qualify_workbench_layout.py dist/workbench-layout-cap20-replay.json
       - name: Run offline link and transmitter model
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           python tools/qualify_offline.py "dist\transmission-link.json"
       - name: Run multi-frame synthetic link campaign
         run: python tools/qualify_link_campaign.py --output-dir dist --receipt dist/link-campaign.json
-      - name: Run fixed OOK frame and CRC qualification
+      - name: Run fixed ASK frame-profile and CRC qualification
         run: python tools/qualify_ask_frame.py --output-dir dist/ask-frame --receipt dist/ask-frame-qualification.json
       - name: Run independent DSP impairment qualification
         run: python tools/qualify_dsp_impairments.py --output-dir "dist\dsp-independent" --receipt "dist\dsp-impairment-qualification.json"
+      - name: Run complex pilot-vector synthetic null screen
+        run: python tools/qualify_pilot_vector_nulls.py --trials 150 --output "dist\pilot-vector-null-screen.json"
+      - name: Run fixed long-code pilot synthetic controls
+        run: python tools/qualify_long_code_pilot.py --trials 100 --output "dist\long-code-pilot-screen.json"
+      - name: Run fixed long-code E4 synthetic controls
+        run: python tools/qualify_e4_long_code_pilot.py --trials 100 --output "dist\long-code-e4-screen.json"
+      - name: Run synthetic low-IF model and capture replay
+        run: python tools/simulate_lowif.py --if-hz 100000 --decimation 256 --output "dist\lowif-synthetic\profile0-100k-d256.cf32" --receipt "dist\lowif-synthetic\profile0-100k-d256.simulation.json"
+      - name: Compare low-IF model and archived physical spectra
+        run: python tools/compare_lowif_model_spectra.py --output "dist/lowif-synthetic/model-physical-spectra.json"
+      - name: Qualify SP8ESA IQLIF host arithmetic reference
+        run: python tools/qualify_sp8esa_iqlif.py --output "dist/sp8esa-iqlif-reference.json"
       - name: Verify archived PLL screen offline
         run: python tools/analyze_pll_offset_screen.py --manifest evidence/physical/tx/pll-offset-foundation-archive.json --output dist/pll-offset-screen-closure-v2.json
       - uses: actions/upload-artifact@v4
@@ -59,12 +75,58 @@ jobs:
       - name: Build receive-only IQ_EST candidate
         working-directory: specimens/rx
         run: pio run
+      - name: Build 160 MHz receive-only comparison specimen
+        working-directory: specimens/rx
+        run: pio run -e rx160
+      - name: Build finite raw-I/Q burst receiver
+        working-directory: specimens/rawburst
+        run: pio run
+      - name: Build raw-I/Q receiver with PHY selector telemetry
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst080selector
+      - name: Qualify selector receiver SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst080selector/firmware.elf --output dist/rawburst-memory-map-selector-0.1.6.json
+      - name: Qualify raw-burst SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst/firmware.elf --output dist/rawburst-memory-map.json
+      - name: Build 160 MHz raw-I/Q cadence specimen
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst160
+      - name: Qualify 160 MHz raw-burst SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst160/firmware.elf --output dist/rawburst-memory-map-160mhz.json
+      - name: Build 460800-baud raw-I/Q transport specimen
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst460800
+      - name: Qualify 460800-baud raw-burst SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst460800/firmware.elf --output dist/rawburst-memory-map-460800baud.json
+      - name: Build matched rawburst 0.1.5 at 115200 baud
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst015115200
+      - name: Qualify matched 115200-baud raw-burst SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst015115200/firmware.elf --output dist/rawburst-memory-map-0.1.5-115200baud.json
+      - name: Build 80 MHz RAW32 diagnostic receiver
+        working-directory: specimens/rawburst
+        run: pio run -e rawburst080raw32
+      - name: Qualify RAW32 diagnostic receiver SRAM placement
+        run: python tools/qualify_rawburst_map.py --elf specimens/rawburst/.pio/build/rawburst080raw32/firmware.elf --output dist/rawburst-memory-map-0.1.7-raw32.json
       - name: Build bounded owned-source fixture
         working-directory: specimens/ap-fixture
         run: pio run
       - name: Build fail-closed native TX fixed-waveform candidate
         working-directory: specimens/tx
         run: pio run
+      - name: Build bounded TX source with PHY selector telemetry
+        working-directory: specimens/tx
+        run: pio run -e fixed2412selector
+      - name: Build isolated TX burst timing telemetry target
+        run: pio run -d specimens/tx-burst-timing -e fixed2412timing
+      - name: Build isolated TX 0.1.23 timing telemetry target
+        run: python -m platformio run -d specimens/tx-burst-timing-0.1.23 -e fixed2412timing0123
+      - name: Build bounded TX 0.1.24 timing target with bracketed readback edges
+        run: python -m platformio run -d specimens/tx-burst-timing-0.1.24 -e fixed2412timing0124
+      - name: Build and statically qualify bounded RAW32 snapshot bank
+        run: python tools/build_rawburst_bank_runtime.py
+      - name: Build radio-off UART SYNC diagnostic at both baud rates
+        run: python tools/build_uart_sync_diagnostic.py
       - name: Validate images and create receipts
         run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
       - uses: actions/upload-artifact@v4

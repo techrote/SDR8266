@@ -1,0 +1,70 @@
+{
+  "schema": "sdr8266-com12-rawburst-content-replication-preregistration/1",
+  "created_utc": "2026-11-30T10:39:18Z",
+  "result": "FROZEN; NOT EXECUTED",
+  "purpose": "Independently test whether the existing finite rawburst sample-domain response to requested TX PLL settings appears on auxiliary ESP8266 Board C.",
+  "specimens": {
+    "receiver": {
+      "alias": "Board C",
+      "port": "COM12",
+      "expected_identity": "ESP8266EX / 4 MiB / 160 MHz / rawburst 0.1.5 / 460800 baud 8N1",
+      "firmware_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF"
+    },
+    "source": {
+      "alias": "Board B",
+      "port": "COM24",
+      "expected_identity": "ESP8266EX / 4 MiB / 80 MHz / fixed TX 0.1.18",
+      "firmware_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C"
+    },
+    "untouched_control": {
+      "alias": "Board A",
+      "port": "COM21",
+      "use": "No serial open, firmware change, radio change, or capture in this experiment."
+    }
+  },
+  "firmware_hash_scope": "The listed SHA-256 values identify repository build artifacts; serial identity queries verify reported specimen/version/configuration but do not read back the complete application image from flash.",
+  "method": {
+    "channel": 1,
+    "center_frequency_hz_nominal": 2412000000,
+    "receiver_pll_offset_units_requested": 12,
+    "source_pll_offset_units_sequence": [-12, 3, -6, 0, -9, 6, -3, 6, -12, 0, -6, 3, -9, -3],
+    "repetitions_per_source_setting": 2,
+    "sample_count_per_capture": 2048,
+    "sample_rate_hz_replay_assumption": 40000000,
+    "receiver_transport": "460800 baud, 8N1",
+    "source_transport": "115200 baud, 8N1",
+    "source_duration_ms_per_capture": 30,
+    "source_control": "Existing operator-started RAWBURST_WINDOW controller, live gate query, one fixed bounded pulse, explicit stop, TX center restore, and radio-off readbacks on every capture.",
+    "capture_integrity": "Existing controller verifies CAP20 framing/CRC, sample count, payload hash, guards, no overrun/unwritten records, RX center-restore command, and receiver radio-off state.",
+    "analysis": "Reuse qualify_rawburst_rxlo_scan.py without pooling with prior scans.",
+    "decision_gate": {
+      "complete": "At least two hash-valid captures at each of seven declared source settings; otherwise INCONCLUSIVE.",
+      "minimum_lag_one_coherence_each_capture": 0.8,
+      "group_median_order": "Strictly monotonic in either orientation over the seven requested source offsets.",
+      "minimum_group_median_linear_fit_r_squared": 0.95,
+      "minimum_requested_absolute_tx_rx_separation_units": 6
+    }
+  },
+  "analysis_contract": {
+    "runner": "tools/run_com12_rawburst_content_scan.py",
+    "runner_sha256": "33283ADF4EE3481E3026579FD91AB8FAD4435889CC36304D1C36F498ADDBE35B",
+    "shared_capture_runner": "tools/run_rawburst_rxlo_scan.py",
+    "shared_capture_runner_sha256": "8704CF6A85BD32A1F89A870F84649B0E59E5A9210C4E0C5A123B38C9EC5EFB00",
+    "analyzer": "tools/qualify_rawburst_rxlo_scan.py",
+    "analyzer_sha256": "C8EB00F915369B5C59F2A43116329CC1160333083AF88A0952D95CAF5E15EFD5",
+    "phase_estimator": "python/sdr8266/rawburst_offset.py",
+    "phase_estimator_sha256": "0D84883CD5B5EF90B89EC0A01257B44628D7A3AE1865B4A9F223813F274EEDAC",
+    "capture_protocol": "python/sdr8266/rawburst_capture.py",
+    "capture_protocol_sha256": "367D2852FDC9FC1642449861CE327FB1455AFFC2C453F06BDAD15704A2021A54"
+  },
+  "limits": [
+    "Requested RX/TX PLL offsets have no capture-time hardware readback and are not calibrated.",
+    "The 40 MS/s value is an analysis assumption, not a measured sample clock.",
+    "A PASS establishes only a repeated sample-domain response correlated with requested settings on this bounded setup; it is not an absolute RF frequency, power, sensitivity, bandwidth, or compliance measurement.",
+    "Board C uses a different firmware version, CPU clock, and UART rate from the historical Board A result; this is an independent pairing replication, not a fully matched same-image comparison.",
+    "No third-party traffic is received or decoded. No user payload or arbitrary waveform is transmitted."
+  ],
+  "prior_comparator": "Historical Board A / COM21 RX +12, Board B / COM24 TX 0.1.18 14-capture scan passed with minimum coherence 0.99397, monotonic medians, and R-squared 0.95366. This prior result is not part of the new pass/fail denominator.",
+  "rf_transmission": "No TX before explicit capture-run operator command; each capture has one bounded 30 ms low-power channel-1 ISM-band source pulse.",
+  "expected_output_directory": "evidence/physical/auxiliary/esp8266-com12-rawburst-content-replication-20261130/runs/com12-vs-com24-20261130T1039Z"
+}

@@ -1,0 +1,476 @@
+{
+  "artifacts": {
+    "raw32_map_receipt": {
+      "elf_sha256": "3B59FA63FAA8F78D8B69853E7A2B5D9BBFBF311D00E955171140AD197D4C0CAB",
+      "file": "evidence/build/rawburst-memory-map-0.1.9-raw32.json",
+      "sha256": "B453431D6011A3CBACA7BA9800FE4E7FBDABFF72189CF22AB754B7D85B6657E9"
+    },
+    "rawburst019_target": {
+      "build_settings": {
+        "board_profile": "esp12e",
+        "cpu_hz": "80000000L",
+        "flash_hz": "40000000L",
+        "flash_mode": "dout",
+        "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+        "go_policy": "sequence+nonce token consumed before one capture; malformed/replay/expired requests force radio-off",
+        "max_samples": 2048,
+        "platform": "espressif8266@4.2.1",
+        "prefill_patterns": [
+          "5AA",
+          "A55"
+        ],
+        "prefill_readback_words": 2048,
+        "raw32_encoding": "raw32-le-u32",
+        "raw32_prepare_go": true,
+        "ready_lease_ms": 1500,
+        "runtime_serial_baud": "115200",
+        "runtime_serial_format": "8N1"
+      },
+      "elf_file": "specimens/rawburst019/.pio/build/rawburst019080raw32/firmware.elf",
+      "elf_sha256": "3B59FA63FAA8F78D8B69853E7A2B5D9BBFBF311D00E955171140AD197D4C0CAB",
+      "image_bytes": 287216,
+      "image_file": "dist/rawburst-0.1.9/sdr8266-rx-rawburst-raw32-prepare-go-0.1.9.bin",
+      "image_sha256": "286BE1F0B2B2C865514E197F9D57E08699F5DAEA68B14DEE5FB4E1A645D1F39C",
+      "platformio_file": "specimens/rawburst019/platformio.ini",
+      "platformio_sha256": "19C81B882268B3D255ABCF1CE70EE9BD1B4A1496142629152D61D8823064278F",
+      "receipt_file": "evidence/build/rx-rawburst-raw32-prepare-go-0.1.9.json",
+      "receipt_sha256": "AD97D84BCEDC04B698769045A2A7E010C5B3B5BF8AF36A31E1D4BEA1E946547B",
+      "source_file": "specimens/rawburst019/src/main.cpp",
+      "source_sha256": "21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D"
+    },
+    "restore_A": {
+      "image_bytes": 284304,
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62"
+    },
+    "restore_C": {
+      "image_bytes": 284288,
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4"
+    }
+  },
+  "capture_profile": {
+    "radio_off_after_each_capture": true,
+    "ready_lease_ms": 1500,
+    "same_binary_and_settings_on_A_and_C": true,
+    "sample_rate_hz_user_supplied": 40000000,
+    "sample_rate_is_physical_measurement": false,
+    "source_pll_offset_units": 0
+  },
+  "controls": {
+    "matched_pair": "two adjacent captures on one receiver with the same firmware/settings; one bounded-active source state and one verified source-off state",
+    "pair_order": "A-P1 active-first, C-P1 off-first, C-P2 active-first, A-P2 off-first",
+    "receiver_order": "A then C, followed by C then A across the four pair blocks",
+    "source_off": "Board B must report radio off before each control; ambient RF is not measured",
+    "timing_limit": "host GO-admission timing is a safety margin only; it is not a shared RF/sample clock and does not prove exact source/capture overlap"
+  },
+  "created_utc": "2026-12-01T06:24:15.248372+00:00",
+  "device_scope": {
+    "boards": "A/B/C are the three baseline-fingerprinted ESP8266EX boards with 4 MiB flash",
+    "esp32_s3_operation": false,
+    "pico_or_esp8285_operation": false,
+    "ports_are_locators": true,
+    "selected_ports": {
+      "A": "COM21",
+      "B": "COM24",
+      "C": "COM12"
+    },
+    "unassigned_enumerated_ports": [
+      "COM28"
+    ],
+    "unassigned_ports_opened": false
+  },
+  "fixed_analysis": {
+    "acquisition_integrity": {
+      "per_capture_checks": [
+        "strict RAW32 replay and encoding",
+        "payload SHA-256 and CRC",
+        "exact received and target sample counts",
+        "prefill/token/lease and source condition binding",
+        "guard and outside-buffer checks",
+        "unwritten-word and overrun checks",
+        "receiver radio-off after each capture"
+      ],
+      "required_capture_count": 8,
+      "required_sample_count_each": 2048,
+      "result_field": "separate acquisition_integrity result; does not imply source association"
+    },
+    "content": {
+      "control_rms_floor": 0.001,
+      "metric": "mean-removed signed lower-20 complex A/B code RMS in normalized code units",
+      "minimum_active_to_off_rms_ratio": 3.0,
+      "no_cross_receiver_averaging": true,
+      "overall_pass": "Board A and Board C each pass their own two-pair screen",
+      "per_pair_rule": "both source-off controls for a receiver must be strictly above the floor; each of its two active/off pair ratios must be at least the fixed minimum",
+      "per_receiver_fail": "valid controls but either matched-pair ratio is below the minimum",
+      "per_receiver_inconclusive": "either source-off control is at or below the floor",
+      "per_receiver_pass": "both matched pairs pass after valid controls",
+      "replicate_unit": "capture pair; words within each capture are not independent replicates"
+    },
+    "interpretation": {
+      "generic_iq_semantics_established": false,
+      "rf_capture_overlap_measured": false,
+      "rf_output_calibrated": false,
+      "sample_clock_calibrated": false,
+      "scope": "commanded-source-state code-domain screen only",
+      "statistical_significance_claimed": false
+    },
+    "source_state_validation": {
+      "active_event_requires": [
+        "TX_STARTING acknowledgement reports the commanded 30 ms pulse and 100 ms SDK timer callback deadline",
+        "TX gate and active readback",
+        "PREPARE/READY/GO token and lease checks",
+        "normal stop acknowledgement and shutdown checks",
+        "source radio-off status before the next capture"
+      ],
+      "commanded_gate_pulse_ms": 30,
+      "duration_scope": "firmware commands a 30 ms tone-gate pulse and advertises a 100 ms ESP8266 SDK timer callback as a software fallback; it is not a hardware-timed guarantee or an RF-duration measurement",
+      "maximum_explicit_tx_events": 4,
+      "minimum_host_estimated_go_admission_margin_us": 10000,
+      "result_field": "separate source_state_validation result; host timing is not an RF/sample clock",
+      "sdk_timer_gate_deadline_ms": 100,
+      "source_off_control_requires": [
+        "Board B status confirms radio off before capture",
+        "source status does not characterize ambient RF"
+      ]
+    }
+  },
+  "identity_baseline_plan": {
+    "file": "evidence/physical/rawburst-0.1.8-prefill-screen-20261130/preregistration-20261130T2237Z.json",
+    "sha256": "073320FF3D1B1A7C8411C9937F15ABAEADC3BA1973DB83E19C868CBD71FDFAF7"
+  },
+  "implementation_file_sha256": {
+    "python/sdr8266/rawburst019.py": "52F505108B19276FBA123C06F89782F82A7192311FF0FBCF74DF095EE9E5D3FB",
+    "python/sdr8266/rawburst019_acqdiag_v2.py": "E2D03A1E4FE5DDB72A68363AD95EFA8F4211B13B0ED0A709FD6434A1D995D5C2",
+    "python/sdr8266/rawburst_capture.py": "0F75FB4110257BE307C5DC33CAE1734226E02A47D3C60208A00764F822543AA6",
+    "python/sdr8266/rawburst_gates.py": "596BE2870D1604C14A3F6E271769D7DC171D2EA0B3EFF141C25D6FC8E197AE6A",
+    "python/sdr8266/rawburst_replay.py": "68536BF9F37A659A66C9AB2CFBA30105151EA331D1A3DB7DF41CECD6CFF0DDDA",
+    "specimens/rawburst019/platformio.ini": "19C81B882268B3D255ABCF1CE70EE9BD1B4A1496142629152D61D8823064278F",
+    "specimens/rawburst019/src/main.cpp": "21322F5E3D8EA9BA1E36B378981650F8010DCF50A585F50D766E0593FFFB8D8D",
+    "tools/analyze_rawburst019_acqdiag_v2.py": "6C3481C52752E77273230B5D0CCB974B62B137DA1D89D61394B9A7D2096DC628",
+    "tools/build_rawburst019_receipt.py": "4E555990DBEE177E833A36AA829E0A31A6DF2AB9C925C8A262552B50CCC38FD1",
+    "tools/install_rawburst019_acqdiag_v2.py": "C2678AE21F8EC73814A3BF8ED4F3E53D57403DF78A632D772F29C8DEABE84020",
+    "tools/prepare_raw32_preflight.py": "F70520AFFFBCB1708EE81B9BADCC06F8910B630CE84B6BCFC8EEE29095ACB380",
+    "tools/preregister_rawburst019_acqdiag_v2.py": "1BDE002CF258444A71F6A155EBB42E2E61FE10898FE3139DFAC1D6EF9F7AE634",
+    "tools/qualify_rawburst_map.py": "FCC17593382489649F65C21F598B3D20E9253F0EB93F28A58A48267E5D400A72",
+    "tools/rawburst019_acqdiag_v2_common.py": "807DA104ACE90600C168913B8F774E5341009A568C90219692DF6079D41F806C",
+    "tools/restore_rawburst019_acqdiag_v2.py": "E24AFC74B6635FBF32E9999FE189B85CE0AECA65C13FB600CF90BC7E400FBBE6",
+    "tools/run_rawburst019_acqdiag_v2.py": "C54EB25D74ED86E051A67836DB8A1A43F89FCBB7F8AEBEC4E4EF940FBDA73229",
+    "tools/verify_rawburst019_acqdiag_v2.py": "7B41BF1CF31299913172279EF5AB24B1478E8EC07F92BA7B3A79ECF90FEC87DD"
+  },
+  "installation_order": [
+    "A",
+    "C"
+  ],
+  "interpretation_boundary": "PASS supports only separate repeatable differences in finite decoded code statistics on both receiver specimens under the requested settings. It does not establish source RF output, exact RF/capture overlap, ambient-RF absence, calibrated carrier/sample rate, generic complex-I/Q semantics, sensitivity, spectrum, power, or compliance.",
+  "mission": "SDR8266-RX-001",
+  "outputs": {
+    "analysis": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/analysis.json",
+    "independent_verification": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/independent-verification.json",
+    "installation_checkpoint": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/installation.json",
+    "preregistration": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/preregistration.json",
+    "restoration_checkpoint": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/restoration.json",
+    "root": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB",
+    "run_order": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/run-20261201T061813Z-A0F0EC92CB/run/run-order.json"
+  },
+  "preflight_collection_receipt": {
+    "age_at_freeze_seconds": 361.704198,
+    "created_utc": "2026-12-01T06:18:13.544174+00:00",
+    "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/collection.json",
+    "maximum_age_minutes": 30,
+    "sha256": "A0F0EC92CB996AFE1D87397D4A716444D657763EB3BCCEEA08A481E5430BD284"
+  },
+  "preflight_receipts": {
+    "A": {
+      "created_utc": "2026-12-01T06:18:06.118635+00:00",
+      "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/board-a.json",
+      "sha256": "060DA43255AE188510EFB5A894F926D8A44FF19F168139AA65E07AF2E7EA3B66"
+    },
+    "B": {
+      "created_utc": "2026-12-01T06:18:06.367386+00:00",
+      "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/board-b.json",
+      "sha256": "917AE8AD91A2B65E3C8A093DE63C8ABFA397730B914527B017D1360C0E6CD249"
+    },
+    "C": {
+      "created_utc": "2026-12-01T06:18:08.425372+00:00",
+      "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/board-c.json",
+      "sha256": "7C869EFDE60B748187035CB63E3C058D33AC894001E1CE728CB2FD62C386D9C1"
+    }
+  },
+  "randomization": {
+    "bounded_active_events": 4,
+    "captures": 8,
+    "matched_pairs": 4,
+    "method": "fixed receiver crossover A-P1, C-P1, C-P2, A-P2; one active-first and one off-first pair per receiver",
+    "schedule_is_fixed": true
+  },
+  "receiver_profiles_during_run": {
+    "A": {
+      "capture_encoding": "raw32-le-u32",
+      "channel": 1,
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-rawburst",
+      "port_at_preflight": "COM21",
+      "prefill": "0x5AA",
+      "preflight_receipt": {
+        "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/board-a.json",
+        "sha256": "060DA43255AE188510EFB5A894F926D8A44FF19F168139AA65E07AF2E7EA3B66"
+      },
+      "preflight_serial_baud": 115200,
+      "profile_before_install": {
+        "bss_end": "0x3fff3328",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34664,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff09e4",
+        "version": "0.1.3"
+      },
+      "receiver_pll_offset_units": 0,
+      "sample_count": 2048,
+      "serial_baud": 115200,
+      "serial_format": "8N1",
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+      "version": "0.1.9"
+    },
+    "C": {
+      "capture_encoding": "raw32-le-u32",
+      "channel": 1,
+      "cpu_mhz": 80,
+      "firmware": "sdr8266-rawburst",
+      "port_at_preflight": "COM12",
+      "prefill": "0x5AA",
+      "preflight_receipt": {
+        "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/board-c.json",
+        "sha256": "7C869EFDE60B748187035CB63E3C058D33AC894001E1CE728CB2FD62C386D9C1"
+      },
+      "preflight_serial_baud": 460800,
+      "profile_before_install": {
+        "bss_end": "0x3fff3348",
+        "capture_storage": "0x3ffe8000",
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "data_start": "0x3ffe8000",
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "heap_free": 34632,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_center_restore_issued": false,
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_unit_hz_nominal": 976.5625,
+        "rx_pll_offset_units": 0,
+        "saved_words": "0x3fff0a04",
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "receiver_pll_offset_units": 0,
+      "sample_count": 2048,
+      "serial_baud": 115200,
+      "serial_format": "8N1",
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D",
+      "version": "0.1.9"
+    }
+  },
+  "restoration": {
+    "A": {
+      "artifact": {
+        "image_bytes": 284304,
+        "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+        "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+        "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62"
+      },
+      "restore_to": "rawburst 0.1.3 / 80 MHz / 115200 baud",
+      "verification": "exact app-image write verification/readback and profile check"
+    },
+    "B": {
+      "action": "do not flash; ESTOP/status, gate-off and radio-off checks",
+      "profile": "TX 0.1.18 retained centered/stopped"
+    },
+    "C": {
+      "artifact": {
+        "image_bytes": 284288,
+        "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+        "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+        "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+        "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4"
+      },
+      "restore_to": "rawburst 0.1.5 / 160 MHz / 460800 baud",
+      "verification": "exact app-image write verification/readback and profile check"
+    },
+    "all_board_final_state": "A/B/C status verified radio-off; receivers centered",
+    "scope": "app-image restoration only; not a full-flash backup or restore"
+  },
+  "result": "NOT-RUN",
+  "schedule": [
+    {
+      "channel": 1,
+      "pair_id": "A-P1",
+      "pair_order": "active-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "receiver_pll_offset_units": 0,
+      "replicate": 1,
+      "sample_count": 2048,
+      "sequence": 1,
+      "source_mode": "bounded-active",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "A-P1",
+      "pair_order": "active-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "receiver_pll_offset_units": 0,
+      "replicate": 1,
+      "sample_count": 2048,
+      "sequence": 2,
+      "source_mode": "source-off",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "C-P1",
+      "pair_order": "off-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "receiver_pll_offset_units": 0,
+      "replicate": 1,
+      "sample_count": 2048,
+      "sequence": 3,
+      "source_mode": "source-off",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "C-P1",
+      "pair_order": "off-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "receiver_pll_offset_units": 0,
+      "replicate": 1,
+      "sample_count": 2048,
+      "sequence": 4,
+      "source_mode": "bounded-active",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "C-P2",
+      "pair_order": "active-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "receiver_pll_offset_units": 0,
+      "replicate": 2,
+      "sample_count": 2048,
+      "sequence": 5,
+      "source_mode": "bounded-active",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "C-P2",
+      "pair_order": "active-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "C",
+      "receiver_pll_offset_units": 0,
+      "replicate": 2,
+      "sample_count": 2048,
+      "sequence": 6,
+      "source_mode": "source-off",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "A-P2",
+      "pair_order": "off-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "receiver_pll_offset_units": 0,
+      "replicate": 2,
+      "sample_count": 2048,
+      "sequence": 7,
+      "source_mode": "source-off",
+      "source_pll_offset_units": 0
+    },
+    {
+      "channel": 1,
+      "pair_id": "A-P2",
+      "pair_order": "off-first",
+      "prefill": "0x5AA",
+      "receiver_alias": "A",
+      "receiver_pll_offset_units": 0,
+      "replicate": 2,
+      "sample_count": 2048,
+      "sequence": 8,
+      "source_mode": "bounded-active",
+      "source_pll_offset_units": 0
+    }
+  ],
+  "schema": "sdr8266-rawburst019-acqdiag-v2-preregistration/1",
+  "scientific_question": "With identical centered RAW32 0.1.9 receiver images and profiles on Boards A and C, does each receiver independently reproduce the registered paired difference in mean-removed lower-20 code RMS between Board B bounded-active and source-off states?",
+  "scope": "Eight finite captures forming four adjacent source-state pairs across two receiver specimens. This is a small commanded-source-state code-domain replication screen; it does not establish calibrated RF detection or sample-clock behavior.",
+  "source_profile": {
+    "absolute_rf_output_calibrated": false,
+    "apwr_code": 32,
+    "ask_code": 63,
+    "board_alias": "B",
+    "bounded_event": "one operator-commanded RAWBURST_WINDOW per active capture",
+    "channel": 1,
+    "commanded_gate_pulse_ms": 30,
+    "cpu_mhz": 80,
+    "duration_scope": "firmware commands a 30 ms tone-gate pulse and advertises a 100 ms ESP8266 SDK timer callback as a software fallback; it is not a hardware-timed guarantee or an RF-duration measurement",
+    "firmware": "sdr8266-tx-fixed-2412",
+    "maximum_bounded_events": 4,
+    "nominal_channel_center_mhz": 2412,
+    "pll_offset_units": 0,
+    "port_at_preflight": "COM24",
+    "preflight_receipt": {
+      "file": "evidence/physical/rawburst-0.1.9-acqdiag-v2-20261201/preflight-20261201T0618Z/board-b.json",
+      "sha256": "917AE8AD91A2B65E3C8A093DE63C8ABFA397730B914527B017D1360C0E6CD249"
+    },
+    "preflight_state": "stopped, centered, radio off, gate off",
+    "sdk_timer_gate_deadline_ms": 100,
+    "serial_baud": 115200,
+    "start_disabled": true,
+    "tone_k": 0,
+    "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "version": "0.1.18"
+  },
+  "stop_criteria": [
+    "before any flash, stop if plan, fresh preflight, source manifest, image, build receipt, linked map, or restoration artifact differs",
+    "stop before any device command if a port-to-fingerprint mapping changes or any board identity/profile differs",
+    "stop on any RAW32 READY/token/lease, prefill, count, CRC/hash, guard/outside, unwritten, overrun, or radio-off failure",
+    "stop on any TX gate/admission/active readback failure, admission margin below 10000 us, stop/shutdown failure, or source-off status failure",
+    "stop on the first failed capture; do not retry, replace, or reorder a row",
+    "after any runner outcome or interruption, attempt exact A and C app-image restoration and verify A/B/C radio-off",
+    "keep all S3, Pico/ESP8285, and unassigned endpoints unopened"
+  ],
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

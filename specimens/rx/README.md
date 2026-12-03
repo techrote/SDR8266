@@ -1,4 +1,4 @@
-# RX IQ_EST specimen (candidate, 0.1.10)
+# RX IQ_EST specimen (candidate, 0.1.12)
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed
@@ -14,7 +14,22 @@ qualification.
 - Serial `115200 8N1`, protocol v1, maximum finite capture 4096 samples
 - Sample window `2^k` internal ADC conversions, with `k=8..12`
 - Optional 4:1 or 16:1 box-average decimation before storing finite output samples
-- Build receipt: [`evidence/build/rx-iqest-0.1.10.json`](../../evidence/build/rx-iqest-0.1.10.json)
+- Build receipt: [`evidence/build/rx-iqest-0.1.12.json`](../../evidence/build/rx-iqest-0.1.12.json)
+- Image: 285,312 bytes, SHA-256 `392F86DA7E6B07542AD13E6AF99C0FD4D34EEE2A29601D8B4D6D1C7DFBC115FB` ([download](../../dist/sdr8266-rx-iqest-0.1.12.bin)).
+
+RX 0.1.12 selects ROM IQ_EST mode 1 through `rom_iq_est_enable(1, n)` and
+reports `iq_estimator_mode=1` in `INFO` and capture metadata. The preceding
+0.1.11 specimen used mode 0 and remains available as a comparison image.
+Upstream reports a small SNR improvement in one mode but does not establish
+what the mode bit selects; this candidate tests that claim on the supplied
+boards without treating it as a guaranteed improvement.
+
+Five matched profile-0 ASK captures per mode produced 5/5 E4 frame decodes and
+0/5 CF32-magnitude decodes in both modes. Mode 1's post-hoc known-bit statistic
+was closer to separation on average, but remained near chance and was not an
+independent decode; the comparative result is INCONCLUSIVE for a mode-1
+receiver benefit. Board A was returned to the mode-0 RX 0.1.11 build after the
+test. See the [RX physical report](../../docs/RX-PHYSICAL-TEST.md).
 
 Build with `pio run` from this directory. This specimen remains independent
 from the foundation diagnostic. Flashing/executing its RX command requires the
@@ -75,6 +90,19 @@ sequence gaps. Signal-specific channel response remains inconclusive; see the
 pair receipts and limitations in [`RX-PHYSICAL-TEST.md`](../../docs/RX-PHYSICAL-TEST.md).
 
 ## Sample meaning and wire format
+
+RX 0.1.11 adds an opt-in fourth frame kind with four raw words read from
+`0x60000580..0x6000058C` once per eight output IQ_EST records. The capture
+command is `RX CAPTURE_MOMENTS <channel> <samples> <k> [pll_offset_units]`
+or its `RX CAPTURE_MOMENTS_DECIMATED ... <4|16>` form. Host tooling requests
+this only when explicitly enabled with `--capture-moments`; normal IQ/E4
+captures keep their prior wire layout. The raw sidecar is `.rxmom4u32`, has a
+SHA-256 receipt and records its alignment with the paired IQ stream. Register
+field meaning and units are **not verified** on this board, so these words
+must be treated as uninterpreted. They are not calibrated power, voltage or
+complex samples. The bounded sidecar buffer supports up to 2,048 IQ_EST output
+records to preserve ESP8266 runtime heap; ordinary IQ/E4 captures still allow
+4,096 results.
 
 The implementation binds ROM `rom_iq_est_enable/disable` and reads the I/Q sum
 registers. It sign-extends and right-shifts each sum by `k`, yielding signed

@@ -1,0 +1,22 @@
+{
+  "alias": "Board A",
+  "chip_family": "ESP8266EX",
+  "chip_id_command_exit_code": 0,
+  "chip_id_field_present": true,
+  "claim_class": "PHYSICAL-READ-ONLY-ROM-IDENTITY",
+  "commands": [
+    "chip_id",
+    "flash_id"
+  ],
+  "created_utc": "2026-11-30T12:35:35.195297+00:00",
+  "current_port_locator": "COM21",
+  "detected_flash_size": "4MB",
+  "flash_device_code": "4016",
+  "flash_id_command_exit_code": 0,
+  "flash_manufacturer_code": "68",
+  "flash_write_performed": false,
+  "result": "PASS",
+  "rf_stimulus_used": false,
+  "tool": "esptool 4.14.0",
+  "unique_chip_identifier_value_omitted": true
+}

@@ -1,0 +1,62 @@
+{
+  "boards": [
+    {
+      "info": {
+        "backend_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+        "chip_revision": 2,
+        "continuous_capture": false,
+        "cpu_mhz": 240,
+        "direct_rx_enabled": false,
+        "init_mode": "none",
+        "initialization_attempted": false,
+        "initialized": false,
+        "nvs_enabled": false,
+        "profile": "s3-metal-snapshot",
+        "rx_ready": false,
+        "sdk": "v5.5.5",
+        "sdk_sha": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+        "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+        "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+        "transfer_failures": 0,
+        "wifi_driver_initialized": false
+      },
+      "port": "COM16",
+      "result": "PASS"
+    },
+    {
+      "info": {
+        "backend_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+        "chip_revision": 2,
+        "continuous_capture": false,
+        "cpu_mhz": 240,
+        "direct_rx_enabled": false,
+        "init_mode": "none",
+        "initialization_attempted": false,
+        "initialized": false,
+        "nvs_enabled": false,
+        "profile": "s3-metal-snapshot",
+        "rx_ready": false,
+        "sdk": "v5.5.5",
+        "sdk_sha": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+        "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+        "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+        "transfer_failures": 0,
+        "wifi_driver_initialized": false
+      },
+      "port": "COM27",
+      "result": "PASS"
+    }
+  ],
+  "claim_class": "PHYSICAL-STATUS-ONLY",
+  "created_utc": "2026-11-30T01:24:32.890976+00:00",
+  "mission": "SDR8266-COMPARE-001",
+  "rf_activity": "none; no PHY initialization, capture or transmission",
+  "schema": "sdr8266-s3-rabbit-hole-status/1",
+  "transport": {
+    "command": "flush boot log; metal info",
+    "dtr": false,
+    "interface": "USB Serial/JTAG",
+    "read_only": true,
+    "rts": false
+  }
+}

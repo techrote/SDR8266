@@ -47,12 +47,25 @@ def _archive_bytes(root: Path, path: Path, archive: dict[str, str] | None) -> by
     if archive is not None:
         relative = path.relative_to(root).as_posix()
         expected = archive.get(relative)
-        # Git blob hashes bind exact historical bytes, including line endings.
-        observed = hashlib.sha1(
-            f"blob {len(data)}\0".encode("ascii") + data
-        ).hexdigest()
-        if not expected or observed != expected:
+        candidates = [data]
+        if path.suffix.lower() == ".json":
+            # Windows autocrlf can change checked-out JSON line endings even
+            # for older worktrees created before the evidence attributes landed.
+            for converted in (data.replace(b"\r\n", b"\n"),
+                              data.replace(b"\n", b"\r\n")):
+                if converted not in candidates:
+                    candidates.append(converted)
+        matched = None
+        for candidate in candidates:
+            observed = hashlib.sha1(
+                f"blob {len(candidate)}\0".encode("ascii") + candidate
+            ).hexdigest()
+            if expected and observed == expected:
+                matched = candidate
+                break
+        if matched is None:
             raise ValueError(f"{relative}: historical Git blob identity mismatch")
+        data = matched
     return data
 
 

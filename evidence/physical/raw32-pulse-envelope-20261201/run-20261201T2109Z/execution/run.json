@@ -1,0 +1,473 @@
+{
+  "all_restored": true,
+  "all_restored_radios_off": true,
+  "all_target_radios_off": true,
+  "banks": [
+    {
+      "bank_index": 1,
+      "block": 1,
+      "completed_utc": "2026-12-01T21:13:33.333333+00:00",
+      "condition": "source-off",
+      "duplex_file": "bank-01.duplex.json",
+      "error": {
+        "message": "capture: empirical software clock-map uncertainty exceeded the frozen limit",
+        "type": "PulseEnvelopeBankError"
+      },
+      "payload_file": "bank-01.raw32",
+      "receiver": "C",
+      "replicate": 1,
+      "result": "FAIL",
+      "start_utc": "2026-12-01T21:13:31.337349+00:00"
+    }
+  ],
+  "closeout_safe_off": {
+    "A": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    },
+    "B": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    },
+    "C": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    }
+  },
+  "completed_utc": "2026-12-01T21:16:22.350961+00:00",
+  "created_utc": "2026-12-01T21:10:41.240230+00:00",
+  "failure": "bank 1 failed: PulseEnvelopeBankError: capture: empirical software clock-map uncertainty exceeded the frozen limit",
+  "installation_receipt": "installation.json",
+  "ports": {
+    "A": "COM21",
+    "B": "COM24",
+    "C": "COM12"
+  },
+  "preregistration_file": "evidence/physical/raw32-pulse-envelope-20261201/run-20261201T2109Z/preregistration.json",
+  "preregistration_sha256": "BF37194F038B5D93C4F57BCC6EC0781762E1005F16D2A66B4B26C8B7C02A34CF",
+  "restoration_receipt": "restoration.json",
+  "restoration_result": "PASS",
+  "restoration_summary": {
+    "A": {
+      "final_safe_off": "PASS",
+      "result": "PASS"
+    },
+    "B": {
+      "final_safe_off": "PASS",
+      "result": "PASS"
+    },
+    "C": {
+      "final_safe_off": "PASS",
+      "result": "PASS"
+    }
+  },
+  "result": "STOPPED_FIRST_FAILURE",
+  "schedule": [
+    {
+      "bank_index": 1,
+      "block": 1,
+      "condition": "source-off",
+      "receiver": "C",
+      "replicate": 1
+    },
+    {
+      "bank_index": 2,
+      "block": 1,
+      "condition": "bounded-active",
+      "receiver": "A",
+      "replicate": 1
+    },
+    {
+      "bank_index": 3,
+      "block": 1,
+      "condition": "source-off",
+      "receiver": "A",
+      "replicate": 1
+    },
+    {
+      "bank_index": 4,
+      "block": 1,
+      "condition": "arm-only",
+      "receiver": "C",
+      "replicate": 1
+    },
+    {
+      "bank_index": 5,
+      "block": 1,
+      "condition": "bounded-active",
+      "receiver": "C",
+      "replicate": 1
+    },
+    {
+      "bank_index": 6,
+      "block": 1,
+      "condition": "arm-only",
+      "receiver": "A",
+      "replicate": 1
+    },
+    {
+      "bank_index": 7,
+      "block": 2,
+      "condition": "bounded-active",
+      "receiver": "C",
+      "replicate": 2
+    },
+    {
+      "bank_index": 8,
+      "block": 2,
+      "condition": "bounded-active",
+      "receiver": "A",
+      "replicate": 2
+    },
+    {
+      "bank_index": 9,
+      "block": 2,
+      "condition": "source-off",
+      "receiver": "C",
+      "replicate": 2
+    },
+    {
+      "bank_index": 10,
+      "block": 2,
+      "condition": "arm-only",
+      "receiver": "C",
+      "replicate": 2
+    },
+    {
+      "bank_index": 11,
+      "block": 2,
+      "condition": "source-off",
+      "receiver": "A",
+      "replicate": 2
+    },
+    {
+      "bank_index": 12,
+      "block": 2,
+      "condition": "arm-only",
+      "receiver": "A",
+      "replicate": 2
+    },
+    {
+      "bank_index": 13,
+      "block": 3,
+      "condition": "bounded-active",
+      "receiver": "C",
+      "replicate": 3
+    },
+    {
+      "bank_index": 14,
+      "block": 3,
+      "condition": "arm-only",
+      "receiver": "A",
+      "replicate": 3
+    },
+    {
+      "bank_index": 15,
+      "block": 3,
+      "condition": "arm-only",
+      "receiver": "C",
+      "replicate": 3
+    },
+    {
+      "bank_index": 16,
+      "block": 3,
+      "condition": "source-off",
+      "receiver": "C",
+      "replicate": 3
+    },
+    {
+      "bank_index": 17,
+      "block": 3,
+      "condition": "source-off",
+      "receiver": "A",
+      "replicate": 3
+    },
+    {
+      "bank_index": 18,
+      "block": 3,
+      "condition": "bounded-active",
+      "receiver": "A",
+      "replicate": 3
+    },
+    {
+      "bank_index": 19,
+      "block": 4,
+      "condition": "arm-only",
+      "receiver": "C",
+      "replicate": 4
+    },
+    {
+      "bank_index": 20,
+      "block": 4,
+      "condition": "source-off",
+      "receiver": "A",
+      "replicate": 4
+    },
+    {
+      "bank_index": 21,
+      "block": 4,
+      "condition": "source-off",
+      "receiver": "C",
+      "replicate": 4
+    },
+    {
+      "bank_index": 22,
+      "block": 4,
+      "condition": "bounded-active",
+      "receiver": "C",
+      "replicate": 4
+    },
+    {
+      "bank_index": 23,
+      "block": 4,
+      "condition": "arm-only",
+      "receiver": "A",
+      "replicate": 4
+    },
+    {
+      "bank_index": 24,
+      "block": 4,
+      "condition": "bounded-active",
+      "receiver": "A",
+      "replicate": 4
+    }
+  ],
+  "schema": "sdr8266-raw32-pulse-envelope-run/2",
+  "target_status_before_run": {
+    "A": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    },
+    "B": {
+      "final_info": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_clock_readback_available": false,
+        "tx_pll_offset_units": 0,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.24",
+        "wifi_off_readback": true
+      },
+      "radio_off_verified": true,
+      "result": "PASS",
+      "stop_error": null,
+      "stop_fields": {
+        "frame_bits_started": "0",
+        "frame_max_symbol_lateness_us": "0",
+        "frame_profile_id": "0",
+        "frame_symbol_updates": "0",
+        "gate_off_readback": "1",
+        "long_code_pilot_bits": "none",
+        "long_code_pilot_symbols": "0",
+        "manual_mode_off_readback": "1",
+        "pbus_teardown_ok": "1",
+        "pilot_pattern_bits": "none",
+        "pll_offset_center_restore_issued": "0",
+        "previous_active": "0",
+        "previous_gate_active": "0",
+        "previous_pll_offset_units": "0",
+        "radio": "off",
+        "reason": "emergency-stop",
+        "shutdown_checks_passed": "1",
+        "tx_clock_disable_issued": "1",
+        "tx_clock_readback": "false",
+        "tx_mode": "none",
+        "wifi_off_readback": "1"
+      },
+      "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+      "trace": null
+    },
+    "C": {
+      "before": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "final": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "heap_free": 31656,
+        "radio": "off",
+        "raw32_bank_capable": true,
+        "raw32_bank_rows": 32,
+        "raw32_bank_samples_per_row": 64,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 115200,
+        "version": "BANK32-0.1.1"
+      },
+      "off_ack": "OFF ok",
+      "radio_off_verified": true,
+      "result": "PASS"
+    }
+  },
+  "usb_identity_sha256_by_alias": {
+    "A": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+    "B": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+    "C": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+  }
+}

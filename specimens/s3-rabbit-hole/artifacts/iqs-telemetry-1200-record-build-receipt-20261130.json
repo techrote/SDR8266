@@ -1,0 +1,30 @@
+{
+  "schema": "s3-rabbit-hole-build/1",
+  "upstream_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+  "source_patch_sha256": "8ED720F0CE4F6110C63B9197045004EB73CA95B87F03B170A02D362B682EBB4A",
+  "esp_dsp_commit": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+  "esp_idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "esp_idf_version": "5.5.5 (local compatibility build; upstream profile pins 25fe69f946311abdaf9ad56591f25fedbc20ac98)",
+  "target": "esp32s3",
+  "flash_size": "4MB",
+  "flash_mode": "DIO",
+  "flash_frequency": "80MHz",
+  "application_offset": "0x10000",
+  "probes_enabled": [
+    "S3_IQS_TELEMETRY"
+  ],
+  "features": [
+    "S3_IQS_TELEMETRY"
+  ],
+  "telemetry_profile": {
+    "capture_ms": 4500,
+    "expected_sample_rate_complex_hz": 125000,
+    "max_records": 1200,
+    "record_bytes": 16,
+    "buffer_bytes": 19336
+  },
+  "diagnostic_command": "RX IQSTEL",
+  "artifact": "esp-sdr-s3-iqs-telemetry-1200-record-candidate-20261130.bin",
+  "bytes": 664000,
+  "sha256": "3DF43E3195E7DA02A5C24BB5447FF00A833D8E2771D511744CE92B11F72999EC"
+}

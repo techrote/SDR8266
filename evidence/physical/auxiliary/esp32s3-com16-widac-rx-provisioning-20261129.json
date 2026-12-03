@@ -1,0 +1,87 @@
+{
+  "schema": "sdr8266-auxiliary-board-provisioning/1",
+  "claim_class": "PHYSICAL",
+  "device_alias": "ESP32-S3 COM16",
+  "created_utc": "2026-11-29T22:50:41Z",
+  "usb": {
+    "vid_pid": "303A:1001",
+    "interface": "Espressif USB-Serial/JTAG CDC + WinUSB JTAG"
+  },
+  "hardware": {
+    "chip": "ESP32-S3 QFN56",
+    "revision": "0.2",
+    "crystal_mhz": 40,
+    "flash": {
+      "capacity_bytes": 4194304,
+      "embedded_type": "XMC",
+      "jedec": "46:4016"
+    },
+    "psram": {
+      "capacity_bytes": 2097152
+    }
+  },
+  "source": {
+    "repository": "https://github.com/techrote/WiDAC-ESP32S3-SDR",
+    "commit": "b1b1337317b077f31752557f1318417774e07873",
+    "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+    "sdk": "ESP-IDF v5.5.5",
+    "sdk_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "profile": "s3-metal-snapshot"
+  },
+  "flash": {
+    "mode": "DIO",
+    "frequency": "80 MHz",
+    "capacity": "4 MB",
+    "regions": [
+      {
+        "offset": "0x00000000",
+        "file": "bootloader/bootloader.bin",
+        "size_bytes": 20848,
+        "sha256": "B12B573BE4147D061CFD366C79E82DCAC5B83D39A83B453EFC87E80489913724",
+        "verification": "PASS"
+      },
+      {
+        "offset": "0x00008000",
+        "file": "partition_table/partition-table.bin",
+        "size_bytes": 3072,
+        "sha256": "64B0450EB90AB040CF6BA74F734A47DAD4A5B792DF61EB6633565EAAD7480A8C",
+        "verification": "PASS"
+      },
+      {
+        "offset": "0x00010000",
+        "file": "s3_metal_snapshot.bin",
+        "size_bytes": 584560,
+        "sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+        "verification": "PASS"
+      }
+    ],
+    "result": "PASS"
+  },
+  "postflight": {
+    "recovery": "ROM-only esptool watchdog_reset returned the app after initial hard-reset paths left the chip in ROM",
+    "query": "metal info",
+    "transport": "COM16, DTR=false, RTS=false",
+    "profile": "s3-metal-snapshot",
+    "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+    "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+    "sdk": "v5.5.5",
+    "init_mode": "none",
+    "initialization_attempted": false,
+    "initialized": false,
+    "direct_rx_enabled": false,
+    "wifi_driver_initialized": false,
+    "nvs_enabled": false,
+    "rx_ready": false,
+    "transfer_failures": 0,
+    "continuous_capture": false,
+    "radio_state": "idle; no PHY/RF initialization",
+    "result": "PASS"
+  },
+  "scope": {
+    "radio_transmission": "NOT RUN",
+    "receiver_initialization_or_capture": "NOT RUN",
+    "source_repository_modified": false,
+    "unique_hardware_identifiers_published": false,
+    "note": "The first metal info query returned no bytes because the chip remained in ROM after --before no_reset/--after hard_reset. A ROM-only watchdog reset then returned the app. Exact GPIO0 strap state was not measured. No init/tune/capture command was sent."
+  }
+}

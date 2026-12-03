@@ -1,0 +1,2194 @@
+{
+  "aggregate_commanded_gate_on_cap_ms": 320,
+  "arm_command": "TX ARM LOW_POWER_ISM_2412",
+  "arm_command_sent": true,
+  "arm_command_write_complete_monotonic_ns": 729893097606900,
+  "arm_command_write_start_monotonic_ns": 729893097506300,
+  "arm_only_no_start_gate": "PASS",
+  "arm_response": "TX_ARMED channel=1 center_mhz=2412 tone_k=0 ask=63 apwr_code=32 arm_ms=5000 radio=armed tx_clock_disable_issued=1 tx_clock_readback_available=false arm_tone_register_readback=0x00030400 arm_tone_gate_off_readback=1 phy_xtal_selector_sampled=1 requested_offset_helper_called=false",
+  "arm_response_capture": {
+    "completed_monotonic_ns": 729893380568000,
+    "deadline_monotonic_ns": 729896097607700,
+    "expected_prefix": "TX_ARMED ",
+    "lines": [
+      {
+        "complete_line": true,
+        "completed_monotonic_ns": 729893380526600,
+        "completion_reason": "terminator",
+        "deadline_monotonic_ns": 729896097607700,
+        "empty_read_observed": true,
+        "max_bytes": 512,
+        "raw_bytes_hex": "54585F41524D4544206368616E6E656C3D312063656E7465725F6D687A3D3234313220746F6E655F6B3D302061736B3D363320617077725F636F64653D33322061726D5F6D733D3530303020726164696F3D61726D65642074785F636C6F636B5F64697361626C655F6973737565643D312074785F636C6F636B5F726561646261636B5F617661696C61626C653D66616C73652061726D5F746F6E655F72656769737465725F726561646261636B3D307830303033303430302061726D5F746F6E655F676174655F6F66665F726561646261636B3D31207068795F7874616C5F73656C6563746F725F73616D706C65643D31207265717565737465645F6F66667365745F68656C7065725F63616C6C65643D66616C73650D0A",
+        "raw_bytes_length": 281,
+        "read_timeout_overrun_tolerance_s": 0.025,
+        "reads": [
+          {
+            "complete_monotonic_ns": 729893163176300,
+            "data_hex": "",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893101541700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893215154500,
+            "data_hex": "",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893163198300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893265903800,
+            "data_hex": "",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893215175500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893330493800,
+            "data_hex": "",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893265923800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353633700,
+            "data_hex": "54",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893330509500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353694800,
+            "data_hex": "58",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353650300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353711300,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353698100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353724600,
+            "data_hex": "41",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353713500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353736700,
+            "data_hex": "52",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353726000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353748700,
+            "data_hex": "4D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353738400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353760500,
+            "data_hex": "45",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353750300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353771900,
+            "data_hex": "44",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353761900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353783300,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353773400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353794600,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353784700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353805800,
+            "data_hex": "68",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353795900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353816800,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353807100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353828000,
+            "data_hex": "6E",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353818100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353839500,
+            "data_hex": "6E",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353829700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353850700,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353840900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353862100,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353852100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353873600,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353863700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353884800,
+            "data_hex": "31",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353874900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353895900,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353886100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353906900,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353897300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353918000,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353908200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353929400,
+            "data_hex": "6E",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353919500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353940500,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353930700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353951700,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353941900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353963100,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353952900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353974200,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353964400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353985300,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353975400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893353996400,
+            "data_hex": "68",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353986500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893354007400,
+            "data_hex": "7A",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893353997600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893354018700,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893354009000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893354029700,
+            "data_hex": "32",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893354020000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893354040800,
+            "data_hex": "34",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893354031000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356370500,
+            "data_hex": "31",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893354042100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356404500,
+            "data_hex": "32",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356377800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356421100,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356407600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356434700,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356423300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356447100,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356436400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356460000,
+            "data_hex": "6E",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356449500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356471900,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356461800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356483500,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356473400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356494900,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356484900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356506900,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356496400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356518500,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356508300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356529800,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356519900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356541000,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356531100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356552400,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356542600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356564000,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356553900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356575400,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356565300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356586900,
+            "data_hex": "36",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356576700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356598400,
+            "data_hex": "33",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356588600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356609400,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356599700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356620700,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356611000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356632000,
+            "data_hex": "70",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356622100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356643200,
+            "data_hex": "77",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356633200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356654400,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356644600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356665500,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356655700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356676500,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356666700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356687900,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356678000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356699000,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356689200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356710000,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356700200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356721200,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356711400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356734200,
+            "data_hex": "33",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356724300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356745600,
+            "data_hex": "32",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356735800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893356756700,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356746900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359142600,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893356757900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359160900,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359146000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359173400,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359162400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359185000,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359174700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359196600,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359186500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359207800,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359197800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359219500,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359209500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359230900,
+            "data_hex": "35",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359221100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359242200,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359232200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359256100,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359246300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359267200,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359257400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359278200,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359268500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359290100,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359279800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359301800,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359291700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359313300,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359303200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359324300,
+            "data_hex": "69",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359314500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359335300,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359325500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359346400,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359336700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359357700,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359347700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359368900,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359359000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359380200,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359370300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359391300,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359381500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359402300,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359392500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359413200,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359403400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359424500,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359414800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359436600,
+            "data_hex": "78",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359426800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359448000,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359438100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359459300,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359449200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359470400,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359460600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359481400,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359471600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359492500,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359482700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893359503600,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359493700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893361919000,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893359505000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893361945400,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893361924400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893361960600,
+            "data_hex": "69",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893361948200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893361973300,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893361962600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893361985600,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893361975300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893361997000,
+            "data_hex": "62",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893361987100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362008300,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893361998400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362019400,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362009500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362030800,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362020700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362043700,
+            "data_hex": "69",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362033800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362054900,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362045000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362066300,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362056200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362077500,
+            "data_hex": "75",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362067600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362088600,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362078700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362099900,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362089900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362111000,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362101100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362122100,
+            "data_hex": "31",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362112300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362133200,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362123300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362144200,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362134300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362155500,
+            "data_hex": "78",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362145600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362167800,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362157400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362180000,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362169700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362191700,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362181800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362203000,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362193100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362214200,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362204300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362225300,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362215400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362236700,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362226700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362247900,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362238000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362259300,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362249200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362272400,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362262400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362283700,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362273800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893362294800,
+            "data_hex": "62",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362285000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364806700,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893362296000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364844300,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364816800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364864500,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364847900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364882500,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364867200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364900800,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364884800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364919100,
+            "data_hex": "76",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364903100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364931500,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364920700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364942800,
+            "data_hex": "69",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364932800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364954100,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364944200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364965100,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364955400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364976600,
+            "data_hex": "62",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364966800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364988000,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364977900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893364999200,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893364989300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365010300,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365000400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365021200,
+            "data_hex": "66",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365011500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365032500,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365022400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365043700,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365033800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365057500,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365047500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365068700,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365058900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365079800,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365070000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365090800,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365081100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365101900,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365092100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365113000,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365103100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365124300,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365114300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365136000,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365126100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365147400,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365137500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365158400,
+            "data_hex": "6E",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365148700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365181000,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365159600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365193700,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365182600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365204900,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365194900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365215900,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365206100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893365227000,
+            "data_hex": "67",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365217100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367545000,
+            "data_hex": "69",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893365228200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367595500,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367557200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367615700,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367599200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367632300,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367618300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367648600,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367634500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367664300,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367650700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367680000,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367666700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367695800,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367681900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367711800,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367697700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367731900,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367717900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367748200,
+            "data_hex": "62",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367734100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367764300,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367750200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367780100,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367766400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367795700,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367782400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367811200,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367797700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367828300,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367813200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367844200,
+            "data_hex": "78",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367830400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367860100,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367846500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367875400,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367862300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367890000,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367877200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367906600,
+            "data_hex": "33",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367892100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367922600,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367908900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367937100,
+            "data_hex": "34",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367924600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367950700,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367939000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367966100,
+            "data_hex": "30",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367952300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367980800,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367967800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893367995700,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367982800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893368010700,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893367998300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893368024300,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893368012400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893368038500,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893368026000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893368052100,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893368040400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893368067400,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893368054100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370260200,
+            "data_hex": "6E",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893368069600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370290900,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370266600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370304600,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370293600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370315500,
+            "data_hex": "67",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370306400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370326000,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370317100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370338000,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370329500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370347300,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370339200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370356700,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370348500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370366500,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370358200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370375900,
+            "data_hex": "66",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370367700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370385300,
+            "data_hex": "66",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370377200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370394500,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370386500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370403300,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370395400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370412500,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370404500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370421700,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370413600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370430700,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370422800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370439700,
+            "data_hex": "62",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370431700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370449300,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370440700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370458300,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370450200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370467500,
+            "data_hex": "6B",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370459500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370476600,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370468600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370486300,
+            "data_hex": "31",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370477900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370495900,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370487700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370505200,
+            "data_hex": "70",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370497200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370514700,
+            "data_hex": "68",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370506700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370523800,
+            "data_hex": "79",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370515800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370533000,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370524900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370542100,
+            "data_hex": "78",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370534000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370551100,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370543200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370560500,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370552200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370569500,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370561600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893370578600,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370570500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373035100,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893370579500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373065100,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373041300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373080800,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373068000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373111800,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373082800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373125000,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373113600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373139500,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373128800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373151100,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373141000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373162500,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373152500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373173700,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373163900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373185000,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373175100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373196100,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373186300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373207300,
+            "data_hex": "6D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373197400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373218400,
+            "data_hex": "70",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373208700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373229800,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373220000,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373241000,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373231200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373252300,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373242300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373263400,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373253700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373274600,
+            "data_hex": "31",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373264700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373286200,
+            "data_hex": "20",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373275900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373298900,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373287900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373310600,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373300400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373322200,
+            "data_hex": "71",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373312200,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373333900,
+            "data_hex": "75",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373323700,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373345500,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373335600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373357100,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373346900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373368600,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373358800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373380000,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373369900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373391300,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373381400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373402900,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373392600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373414300,
+            "data_hex": "6F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373404300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373425900,
+            "data_hex": "66",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373415900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893373437100,
+            "data_hex": "66",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373427400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376461200,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893373438400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376487400,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376466500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376500900,
+            "data_hex": "74",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376490100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376512000,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376502800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376521800,
+            "data_hex": "68",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376513500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376531300,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376522900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376540600,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376532400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376549800,
+            "data_hex": "70",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376541800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376559000,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376550900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376570500,
+            "data_hex": "72",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376562400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376579700,
+            "data_hex": "5F",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376571600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376589000,
+            "data_hex": "63",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376580900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376598200,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376590100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376607300,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376599300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376616400,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376608400,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376625700,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376617600,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376634700,
+            "data_hex": "64",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376626900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376643700,
+            "data_hex": "3D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376635900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376652900,
+            "data_hex": "66",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376644900,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376662700,
+            "data_hex": "61",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376654100,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376672000,
+            "data_hex": "6C",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376663800,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376681300,
+            "data_hex": "73",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376673300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376690400,
+            "data_hex": "65",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376682500,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376699200,
+            "data_hex": "0D",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376691300,
+            "timeout_s_applied": 0.05
+          },
+          {
+            "complete_monotonic_ns": 729893376708600,
+            "data_hex": "0A",
+            "requested_bytes": 1,
+            "start_monotonic_ns": 729893376700500,
+            "timeout_s_applied": 0.05
+          }
+        ],
+        "schema": "sdr8266-tx-arm-line-capture/1",
+        "started_monotonic_ns": 729893097616400,
+        "terminator": "CRLF",
+        "timing_scope": "host serial read-call brackets; not individual byte arrival or RF timing"
+      }
+    ],
+    "max_bytes_per_line": 512,
+    "max_lines": 8,
+    "response_complete_monotonic_ns": 729893380526600,
+    "response_fields": {
+      "apwr_code": "32",
+      "arm_ms": "5000",
+      "arm_tone_gate_off_readback": "1",
+      "arm_tone_register_readback": "0x00030400",
+      "ask": "63",
+      "center_mhz": "2412",
+      "channel": "1",
+      "phy_xtal_selector_sampled": "1",
+      "radio": "armed",
+      "requested_offset_helper_called": "false",
+      "tone_k": "0",
+      "tx_clock_disable_issued": "1",
+      "tx_clock_readback_available": "false"
+    },
+    "response_line_index": 0,
+    "result": "PASS",
+    "schema": "sdr8266-tx-arm-response-receipt/1",
+    "skipped_lines": [],
+    "started_monotonic_ns": 729893097607700,
+    "timing_scope": "host serial read-call brackets; not individual byte arrival or RF timing"
+  },
+  "arm_response_received_monotonic_ns": 729893380526600,
+  "arm_verified": true,
+  "block": 2,
+  "condition": "arm-only",
+  "cross_device_sync_sent": false,
+  "final_info": {
+    "apwr_code": 32,
+    "ask": 63,
+    "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+    "center_mhz": 0,
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-tx-fixed-2412",
+    "flash_bytes": 4194304,
+    "manual_mode_off_readback": true,
+    "pbus_teardown_ok": true,
+    "protocol": 1,
+    "radio": "off",
+    "shutdown_checks_passed": true,
+    "tone_gate_off_readback": true,
+    "tx_clock_disable_issued": true,
+    "tx_clock_readback": false,
+    "tx_clock_readback_available": false,
+    "tx_pll_offset_units": 0,
+    "tx_window_ms": 0,
+    "type": "info",
+    "version": "0.1.24",
+    "wifi_off_readback": true
+  },
+  "gate_on_budget_ms_per_active_event": 40,
+  "initial_info": {
+    "apwr_code": 32,
+    "ask": 63,
+    "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+    "center_mhz": 0,
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-tx-fixed-2412",
+    "flash_bytes": 4194304,
+    "manual_mode_off_readback": true,
+    "pbus_teardown_ok": true,
+    "protocol": 1,
+    "radio": "off",
+    "shutdown_checks_passed": true,
+    "tone_gate_off_readback": true,
+    "tx_clock_disable_issued": true,
+    "tx_clock_readback": false,
+    "tx_clock_readback_available": false,
+    "tx_pll_offset_units": 0,
+    "tx_window_ms": 0,
+    "type": "hello",
+    "version": "0.1.24",
+    "wifi_off_readback": true
+  },
+  "initial_radio_off_verified": true,
+  "operator_enabled_tx": true,
+  "position_in_block": 1,
+  "radio_off_verified": true,
+  "receiver_alias": "A",
+  "receiver_bankstart_line_received_monotonic_ns": 729893392506000,
+  "receiver_before_go_hook_start_monotonic_ns": 729893097499800,
+  "receiver_capture_result": "PASS",
+  "receiver_first_row_offset_us": 1000,
+  "receiver_ready_nonce": "EFC1F8D1",
+  "receiver_row_period_us": 3000,
+  "receiver_usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B",
+  "result": "PASS",
+  "schema": "sdr8266-raw32-q-transfer-source-control/2",
+  "sequence": 7,
+  "shutdown_checks_passed": true,
+  "source_alias": "B",
+  "source_event_passed": true,
+  "source_final_info": {
+    "apwr_code": 32,
+    "ask": 63,
+    "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+    "center_mhz": 0,
+    "channel": 0,
+    "chip": "ESP8266EX",
+    "cpu_mhz": 80,
+    "firmware": "sdr8266-tx-fixed-2412",
+    "flash_bytes": 4194304,
+    "manual_mode_off_readback": true,
+    "pbus_teardown_ok": true,
+    "protocol": 1,
+    "radio": "off",
+    "shutdown_checks_passed": true,
+    "tone_gate_off_readback": true,
+    "tx_clock_disable_issued": true,
+    "tx_clock_readback": false,
+    "tx_clock_readback_available": false,
+    "tx_pll_offset_units": 0,
+    "tx_window_ms": 0,
+    "type": "info",
+    "version": "0.1.24",
+    "wifi_off_readback": true
+  },
+  "source_usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C",
+  "start_command_sent": false,
+  "start_not_before_delay_ms": 2.0,
+  "start_not_before_host_monotonic_ns": 729893394506000,
+  "start_skipped_for_control": true,
+  "stop_command": "TX ESTOP",
+  "stop_command_attempts": [
+    {
+      "attempt": 1,
+      "result": "PASS",
+      "write_complete_monotonic_ns": 729894495986000,
+      "write_start_monotonic_ns": 729894495892600
+    }
+  ],
+  "stop_command_sent": true,
+  "stop_command_write_scope": "host write and serial flush completed; not a firmware acknowledgment",
+  "stop_fields": {
+    "frame_bits_started": "0",
+    "frame_max_symbol_lateness_us": "0",
+    "frame_profile_id": "0",
+    "frame_symbol_updates": "0",
+    "gate_off_readback": "1",
+    "long_code_pilot_bits": "none",
+    "long_code_pilot_symbols": "0",
+    "manual_mode_off_readback": "1",
+    "pbus_teardown_ok": "1",
+    "pilot_pattern_bits": "none",
+    "pll_offset_center_restore_issued": "0",
+    "previous_active": "0",
+    "previous_gate_active": "0",
+    "previous_pll_offset_units": "0",
+    "radio": "off",
+    "reason": "emergency-stop",
+    "shutdown_checks_passed": "1",
+    "tx_clock_disable_issued": "1",
+    "tx_clock_readback": "false",
+    "tx_mode": "none",
+    "wifi_off_readback": "1"
+  },
+  "stop_response": "TX_STOPPED reason=emergency-stop radio=off shutdown_checks_passed=1 gate_off_readback=1 pbus_teardown_ok=1 manual_mode_off_readback=1 wifi_off_readback=1 tx_clock_disable_issued=1 tx_clock_readback=false previous_active=0 previous_gate_active=0 tx_mode=none frame_profile_id=0 frame_bits_started=0 frame_symbol_updates=0 frame_max_symbol_lateness_us=0 pilot_pattern_bits=none long_code_pilot_bits=none long_code_pilot_symbols=0 previous_pll_offset_units=0 pll_offset_center_restore_issued=0",
+  "stop_response_received_monotonic_ns": 729894656394000,
+  "timing_trace": null,
+  "timing_trace_passed": null
+}

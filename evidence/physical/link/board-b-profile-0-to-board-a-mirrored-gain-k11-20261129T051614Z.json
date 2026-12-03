@@ -1,0 +1,79 @@
+{
+  "mission": "SDR8266-RX-001",
+  "created_utc": "2026-11-29T05:17:42.8192612Z",
+  "result": "PASS",
+  "claim_class": "PHYSICAL",
+  "rf_scope": "Owner-authorized low-power 2.4 GHz ISM; fixed channel 1 / 2412 MHz frame and profiles",
+  "configuration": "Profile 0 55d301a5f5, k=11, 4096 IQ_EST results, decimation 16, 0 PLL offsets",
+  "starting_profile": "fixed",
+  "order": [
+    "sp8esa-rf0-vga0",
+    "agc",
+    "agc",
+    "sp8esa-rf0-vga0"
+  ],
+  "comparisons": [
+    {
+      "label": "fixed-01",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "result": "PASS",
+      "e4_decode": "PASS",
+      "cf32_magnitude_decode": "FAIL",
+      "baseline_result": "FAIL",
+      "relative_iq_estimator_ratio": 0.6558283402811688,
+      "capture_integrity": "PASS",
+      "tx_completion": "PASS",
+      "tx_shutdown": "PASS",
+      "receipt_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-fixed-01-k11-20261129T051614Z.ask-link.json"
+    },
+    {
+      "label": "agc-02",
+      "gain_profile": "agc",
+      "result": "INCONCLUSIVE",
+      "e4_decode": "INCONCLUSIVE",
+      "cf32_magnitude_decode": "INCONCLUSIVE",
+      "baseline_result": "INCONCLUSIVE",
+      "relative_iq_estimator_ratio": 1.0633814943566338,
+      "capture_integrity": "PASS",
+      "tx_completion": "PASS",
+      "tx_shutdown": "PASS",
+      "receipt_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-agc-02-k11-20261129T051614Z.ask-link.json"
+    },
+    {
+      "label": "agc-03",
+      "gain_profile": "agc",
+      "result": "INCONCLUSIVE",
+      "e4_decode": "FAIL",
+      "cf32_magnitude_decode": "FAIL",
+      "baseline_result": "INCONCLUSIVE",
+      "relative_iq_estimator_ratio": 1.0703874804412756,
+      "capture_integrity": "PASS",
+      "tx_completion": "PASS",
+      "tx_shutdown": "PASS",
+      "receipt_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-agc-03-k11-20261129T051614Z.ask-link.json"
+    },
+    {
+      "label": "fixed-04",
+      "gain_profile": "sp8esa-rf0-vga0",
+      "result": "PASS",
+      "e4_decode": "PASS",
+      "cf32_magnitude_decode": "FAIL",
+      "baseline_result": "FAIL",
+      "relative_iq_estimator_ratio": 0.7462833738907843,
+      "capture_integrity": "PASS",
+      "tx_completion": "PASS",
+      "tx_shutdown": "PASS",
+      "receipt_file": "evidence/physical/link/board-b-profile-0-to-board-a-mirrored-fixed-04-k11-20261129T051614Z.ask-link.json"
+    }
+  ],
+  "receiver_preflight": "evidence\\physical\\link\\board-a-mirrored-gain-preflight-20261129T051614Z.json",
+  "source_preflight": "evidence\\physical\\link\\board-b-mirrored-gain-preflight-20261129T051614Z.json",
+  "receiver_postflight": "evidence\\physical\\link\\board-a-mirrored-gain-postflight-20261129T051739Z.json",
+  "source_postflight": "evidence\\physical\\link\\board-b-mirrored-gain-postflight-20261129T051739Z.json",
+  "postflight": "PASS",
+  "failure": null,
+  "scope_limits": [
+    "One fixed 40-bit ASK profile only; not arbitrary payload or continuous link qualification.",
+    "E4, IQ_EST and ASK/APWR controls are uncalibrated; no absolute RF frequency or power claim."
+  ]
+}

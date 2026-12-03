@@ -1,0 +1,78 @@
+{
+  "analysis_file": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/analysis.json",
+  "analysis_sha256": "0C711073247DCCBBDA9E3DA6C1A39623F4027407BA44E73E293C10FA2B247043",
+  "campaign_result": "PASS",
+  "execution_claim_validation": {
+    "claim_sha256": "9462A9290E05F5CCC00D1D78095662E04444F4573C81BE1E5F831A8041F828FC",
+    "result": "PASS"
+  },
+  "hardware_io": false,
+  "independent_q_reference": "stdlib struct.iter_unpack('<I'), signed-10 extraction, integer squares and math.fsum",
+  "independently_recomputed_sample_domain_disposition": "PASS",
+  "preregistration_file": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/preregistration.json",
+  "preregistration_sha256": "F39319F88AA351F6CED395411E9E63D987A46CF7601AE15B5F76C4F29FC380B0",
+  "production_vs_reference_tolerance": {
+    "abs_tol": 1e-15,
+    "rel_tol": 1e-12
+  },
+  "receiver_classification_comparison": {
+    "matched_condition_rows": 12,
+    "mismatches": [],
+    "result": "PASS"
+  },
+  "receiver_results": {
+    "A": {
+      "acquisition_integrity": "PASS",
+      "classification_counts": {
+        "arm-only": 4,
+        "bounded-active": 4,
+        "source-off": 4
+      },
+      "result": "PASS",
+      "source_control_valid_rows": 12,
+      "source_state_validation": "PASS",
+      "valid_threshold_counterexamples": [],
+      "verified_integrity_rows": 12
+    },
+    "C": {
+      "acquisition_integrity": "PASS",
+      "classification_counts": {
+        "arm-only": 4,
+        "bounded-active": 4,
+        "source-off": 4
+      },
+      "result": "PASS",
+      "source_control_valid_rows": 12,
+      "source_state_validation": "PASS",
+      "valid_threshold_counterexamples": [],
+      "verified_integrity_rows": 12
+    }
+  },
+  "recomputed_receiver_gate_dispositions": {
+    "A": {
+      "acquisition_integrity": "PASS",
+      "source_state_validation": "PASS"
+    },
+    "C": {
+      "acquisition_integrity": "PASS",
+      "source_state_validation": "PASS"
+    }
+  },
+  "report_dispositions_match_independent_reference": true,
+  "restoration_validation": {
+    "receipt_sha256": "B63369557CCDF6544152865FA71334242A6D7794DB2FFAB2F35FB06C09F2D5B8",
+    "result": "PASS"
+  },
+  "result": "PASS",
+  "row_failures": [],
+  "run_order_file": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/run-order.json",
+  "run_order_sha256": "B1B5627A5AC7FDFD451D9732012D10469D350C43D774E58F4C25C784F25E2894",
+  "schema": "sdr8266-tx022-independent-verification/1",
+  "validator_provenance": {
+    "campaign_binding_and_restoration": "reuses the TX021 campaign-binding, failure-receipt, identity, and restoration validators",
+    "raw32_metric_reference": "independent standard-library signed-10 extraction, integer squares, and math.fsum",
+    "source_state_validation": "reuses TX021 _validate_source_condition and _control_evidence_missing; not an independent source-gate implementation"
+  },
+  "verification_file": "evidence/physical/tx022-matched-receivers-20261201/run-20261201T131820Z-1C0D9C4D483F6CBE/independent-verification.json",
+  "verified_integrity_capture_count": 24
+}

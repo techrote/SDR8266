@@ -1,0 +1,247 @@
+{
+  "analysis_result": "PASS",
+  "capture_count": 8,
+  "captures": [
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.5585500679525919,
+        "normalized_complex_mean": {
+          "imag": -0.2176351547241211,
+          "real": 0.3156156539916992
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "A-P1",
+      "receiver_alias": "A",
+      "sequence": 1,
+      "source_mode": "bounded-active"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.15197700217690294,
+        "normalized_complex_mean": {
+          "imag": 0.0032558441162109375,
+          "real": -0.006072998046875
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "A-P1",
+      "receiver_alias": "A",
+      "sequence": 2,
+      "source_mode": "source-off"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.0035530864198467624,
+        "normalized_complex_mean": {
+          "imag": -0.0089569091796875,
+          "real": 0.0003376007080078125
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "C-P1",
+      "receiver_alias": "C",
+      "sequence": 3,
+      "source_mode": "source-off"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.07517910670850604,
+        "normalized_complex_mean": {
+          "imag": -0.3552742004394531,
+          "real": 0.498046875
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "C-P1",
+      "receiver_alias": "C",
+      "sequence": 4,
+      "source_mode": "bounded-active"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": true,
+        "mean_removed_rms_normalized_code_units": 0.0,
+        "normalized_complex_mean": {
+          "imag": -0.498046875,
+          "real": -0.5
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "C-P2",
+      "receiver_alias": "C",
+      "sequence": 5,
+      "source_mode": "bounded-active"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.004783173190177176,
+        "normalized_complex_mean": {
+          "imag": -0.006741523742675781,
+          "real": 0.00075531005859375
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "C-P2",
+      "receiver_alias": "C",
+      "sequence": 6,
+      "source_mode": "source-off"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.004157493606107293,
+        "normalized_complex_mean": {
+          "imag": 0.0006084442138671875,
+          "real": -0.0017671585083007812
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "A-P2",
+      "receiver_alias": "A",
+      "sequence": 7,
+      "source_mode": "source-off"
+    },
+    {
+      "metrics": {
+        "low_ac_content_at_control_floor": false,
+        "mean_removed_rms_normalized_code_units": 0.4361138497693968,
+        "normalized_complex_mean": {
+          "imag": 0.0192413330078125,
+          "real": 0.4970836639404297
+        },
+        "sample_count": 2048
+      },
+      "pair_id": "A-P2",
+      "receiver_alias": "A",
+      "sequence": 8,
+      "source_mode": "bounded-active"
+    }
+  ],
+  "gates": {
+    "acquisition_integrity": "PASS",
+    "overall_replication": "FAIL",
+    "per_receiver_code_domain_screen": "FAIL",
+    "source_state": "REQUIRES_RUN_RECEIPT_VALIDATION",
+    "source_state_validation": "PASS"
+  },
+  "installation_checkpoint_sha256": "937BD8E6556FE22540642F8A3ADE47BE99AD4A039FCE72ED6D16BF2EB87AF8BB",
+  "interpretation_boundary": "PASS supports only paired code-domain RMS response on both registered receivers; it does not establish RF detection/output, absolute frequency or sample rate, exact RF/capture overlap, or generic complex-I/Q semantics.",
+  "no_cross_receiver_averaging": true,
+  "pair_results": [
+    {
+      "active_rms_normalized_code_units": 0.5585500679525919,
+      "active_to_off_rms_ratio": 3.675227567013286,
+      "control_rms_floor_normalized_code_units": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "A-P1",
+      "receiver_alias": "A",
+      "result": "PASS",
+      "scope": "paired commanded-source-state code-domain AC RMS screen",
+      "source_off_rms_normalized_code_units": 0.15197700217690294
+    },
+    {
+      "active_rms_normalized_code_units": 0.07517910670850604,
+      "active_to_off_rms_ratio": 21.158817384393473,
+      "control_rms_floor_normalized_code_units": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "C-P1",
+      "receiver_alias": "C",
+      "result": "PASS",
+      "scope": "paired commanded-source-state code-domain AC RMS screen",
+      "source_off_rms_normalized_code_units": 0.0035530864198467624
+    },
+    {
+      "active_rms_normalized_code_units": 0.0,
+      "active_to_off_rms_ratio": 0.0,
+      "control_rms_floor_normalized_code_units": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "C-P2",
+      "receiver_alias": "C",
+      "result": "FAIL",
+      "scope": "paired commanded-source-state code-domain AC RMS screen",
+      "source_off_rms_normalized_code_units": 0.004783173190177176
+    },
+    {
+      "active_rms_normalized_code_units": 0.4361138497693968,
+      "active_to_off_rms_ratio": 104.89826108902547,
+      "control_rms_floor_normalized_code_units": 0.001,
+      "minimum_ratio": 3.0,
+      "pair_id": "A-P2",
+      "receiver_alias": "A",
+      "result": "PASS",
+      "scope": "paired commanded-source-state code-domain AC RMS screen",
+      "source_off_rms_normalized_code_units": 0.004157493606107293
+    }
+  ],
+  "preregistration_sha256": "DC6E05794B18708EDEA7EBD7271C190C46FAA756A0417BE7F5B89DE1E0F7B12C",
+  "receiver_results": {
+    "A": {
+      "pair_count": 2,
+      "pair_results": [
+        {
+          "active_rms_normalized_code_units": 0.5585500679525919,
+          "active_to_off_rms_ratio": 3.675227567013286,
+          "control_rms_floor_normalized_code_units": 0.001,
+          "minimum_ratio": 3.0,
+          "pair_id": "A-P1",
+          "receiver_alias": "A",
+          "result": "PASS",
+          "scope": "paired commanded-source-state code-domain AC RMS screen",
+          "source_off_rms_normalized_code_units": 0.15197700217690294
+        },
+        {
+          "active_rms_normalized_code_units": 0.4361138497693968,
+          "active_to_off_rms_ratio": 104.89826108902547,
+          "control_rms_floor_normalized_code_units": 0.001,
+          "minimum_ratio": 3.0,
+          "pair_id": "A-P2",
+          "receiver_alias": "A",
+          "result": "PASS",
+          "scope": "paired commanded-source-state code-domain AC RMS screen",
+          "source_off_rms_normalized_code_units": 0.004157493606107293
+        }
+      ],
+      "receiver_alias": "A",
+      "result": "PASS"
+    },
+    "C": {
+      "pair_count": 2,
+      "pair_results": [
+        {
+          "active_rms_normalized_code_units": 0.07517910670850604,
+          "active_to_off_rms_ratio": 21.158817384393473,
+          "control_rms_floor_normalized_code_units": 0.001,
+          "minimum_ratio": 3.0,
+          "pair_id": "C-P1",
+          "receiver_alias": "C",
+          "result": "PASS",
+          "scope": "paired commanded-source-state code-domain AC RMS screen",
+          "source_off_rms_normalized_code_units": 0.0035530864198467624
+        },
+        {
+          "active_rms_normalized_code_units": 0.0,
+          "active_to_off_rms_ratio": 0.0,
+          "control_rms_floor_normalized_code_units": 0.001,
+          "minimum_ratio": 3.0,
+          "pair_id": "C-P2",
+          "receiver_alias": "C",
+          "result": "FAIL",
+          "scope": "paired commanded-source-state code-domain AC RMS screen",
+          "source_off_rms_normalized_code_units": 0.004783173190177176
+        }
+      ],
+      "receiver_alias": "C",
+      "result": "FAIL"
+    }
+  },
+  "restoration_sha256": "E3CABF3161B82C934C938A02951AA62A23C094E607A0530F5B0FAECAECD5CC3E",
+  "run_order_sha256": "95D890F10D1BA5BB39F59CED6166291D26497B167D2C52A4061456CF199DB5FA",
+  "schema": "sdr8266-rawburst019-acqdiag-v2-analysis/1",
+  "scientific_disposition": "FAIL"
+}

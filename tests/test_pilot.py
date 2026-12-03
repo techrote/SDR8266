@@ -134,6 +134,24 @@ class PilotAnalysisTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite"):
             analyze_fixed_complex_envelope_pilot(bad, 1000.0)
 
+    def test_complex_vector_fit_accepts_a_source_bounded_period_search(self):
+        result = analyze_fixed_complex_envelope_pilot(
+            make_complex_pilot(period_samples=200.0),
+            1000.0,
+            period_tolerance=0.0,
+            start_search_s=0.020,
+        )
+        self.assertGreater(result["absolute_correlation"], 0.99)
+        self.assertEqual(result["period_tolerance_fraction"], 0.0)
+        self.assertEqual(result["period_samples"], 200.0)
+
+    def test_complex_vector_fit_rejects_invalid_search_bounds(self):
+        values = make_complex_pilot()
+        with self.assertRaisesRegex(ValueError, "start_search_s"):
+            analyze_fixed_complex_envelope_pilot(values, 1000.0, start_search_s=-0.001)
+        with self.assertRaisesRegex(ValueError, "period_tolerance"):
+            analyze_fixed_complex_envelope_pilot(values, 1000.0, period_tolerance=0.11)
+
 
 if __name__ == "__main__":
     unittest.main()

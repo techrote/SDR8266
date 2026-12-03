@@ -1,0 +1,27 @@
+{
+  "schema": "s3-rabbit-hole-build/1",
+  "upstream_commit": "3ab3b65bb62f2d9427ee33c2c3b627427e729294",
+  "source_patch_sha256": "8F4812B4379C719EAFF0769D3D2CDE8AEA479FD16157D0B7B15706CE1D468A1C",
+  "esp_dsp_commit": "a53a0756833c045311ea1d79a2badf495cdfde4c",
+  "esp_idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "esp_idf_version": "5.5.5 (local compatibility build; upstream profile pins 25fe69f946311abdaf9ad56591f25fedbc20ac98)",
+  "target": "esp32s3",
+  "flash_size": "4MB",
+  "flash_mode": "DIO",
+  "flash_frequency": "80MHz",
+  "application_offset": "0x10000",
+  "probes_enabled": [],
+  "features": [],
+  "diagnostic_command": null,
+  "artifact": "esp-sdr-s3-safe-rx-disabled-candidate-20261130.bin",
+  "bytes": 662000,
+  "sha256": "F0F7605CD1BD533C31F2A6E684C526DDDA891C60C31BF1EF26E6CD7CECE926C2",
+  "comparison_reference": {
+    "artifact": "esp-sdr-s3-safe-rx-0.1.0.bin",
+    "bytes": 661968,
+    "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+    "byte_identical": false,
+    "first_differing_offset": 113,
+    "length_difference_bytes": 32
+  }
+}

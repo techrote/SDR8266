@@ -1,0 +1,37 @@
+{
+  "schema": "cross-family-source-off-cap20-trial/1",
+  "created_utc": "2026-11-30T03:13:32.274Z",
+  "condition": "OFF",
+  "ports": {
+    "receiver": "COM16",
+    "source": "COM24"
+  },
+  "rf_transmission": "none",
+  "sample_pairs_requested": 4096,
+  "rate_code": 6,
+  "nominal_input_rate_hz": 16000000,
+  "nominal_sample_horizon_us": 256,
+  "tune_mhz": 2412,
+  "trial_count": 0,
+  "error": "TimeoutError: no response to 'INFO'; received ['\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00']",
+  "receiver_after_error": {
+    "command": "SAFEINFO?",
+    "response_host_mono_ns": 543336682167400,
+    "elapsed_ms": 3.9816,
+    "reply": "I (150) esp_image: segment 4: paddr=000a553c vaddr=4037aec4 sizeSAFEINFO radio=off wifi_initialized=0 wifi_started=0 rx_ready=0 nvs=driver-disabled rx=operator-command tx=not-exposed max_rx_ms=5000",
+    "preceding_lines": [],
+    "stage": "after_error",
+    "result": "PASS"
+  },
+  "source_after_error": {
+    "result": "FAIL",
+    "error": "no response to 'INFO'; received ['\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00']"
+  },
+  "trial_result": "NOT_RUN",
+  "source_on_admitted": false,
+  "trial_started": false,
+  "receiver_command_sent": false,
+  "capture_started": false,
+  "failure_scope": "Host setup only: the first runner opened COM24 at 2,000,000 baud instead of its firmware line setting 115,200. The INFO command returned no valid line; no source state was changed and no RX command was sent.",
+  "setup_result": "FAIL"
+}

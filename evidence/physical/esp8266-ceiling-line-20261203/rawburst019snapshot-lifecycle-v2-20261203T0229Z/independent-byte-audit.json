@@ -1,0 +1,408 @@
+{
+  "byte_check_result": "PASS",
+  "byte_checks": {
+    "frame": {
+      "bytes": 5948,
+      "sha256": "5E78998CE2DD23BADA78A4A809593BBDF9CF41ADB0F14B7CEB2C5D951C2A9D16"
+    },
+    "header": {
+      "capture_cycles": 2452,
+      "command_to_start_cycles": 7961,
+      "count": 1024,
+      "crc32": "02CEDA5E"
+    },
+    "payload": {
+      "bytes": 4096,
+      "crc32": "02CEDA5E",
+      "saved_file_equals_frame_payload": true,
+      "sha256": "7A06309BA7311F40D9249C8D849C8CB5F6DD9496F71192573FC739013ADB9C9E"
+    },
+    "ready": {
+      "nonce": "D3B8A03E",
+      "sequence": "1",
+      "sha256": "7E5E96F3415A56DD23C12C6DCB1DA14D2AA0991C933449BE36993CC0CB8E5544"
+    },
+    "trailer": {
+      "nonce": "D3B8A03E",
+      "payload_crc_fields_checked": [
+        "source_pre_crc32",
+        "source_post_crc32",
+        "saved_crc_before_off",
+        "saved_crc_after_off"
+      ],
+      "sequence": "1"
+    }
+  },
+  "lifecycle_check": {
+    "failures": [],
+    "firmware_gate_result": "PASS",
+    "points": {
+      "life10": {
+        "duration_from_target_us": 1719,
+        "end_us": 11719,
+        "failures": [],
+        "lateness_us": 6,
+        "result": "PASS",
+        "scans": {
+          "guard": {
+            "crc32": "D3D9B78E",
+            "duration_us": 39,
+            "end_us": 11714,
+            "expected_crc32": "D3D9B78E",
+            "expected_words": 16,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 11675,
+            "timing_result": "PASS",
+            "words": 16
+          },
+          "prefix": {
+            "crc32": "02CEDA5E",
+            "duration_us": 838,
+            "end_us": 10844,
+            "expected_crc32": "02CEDA5E",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 10006,
+            "timing_result": "PASS",
+            "words": 1024
+          },
+          "tail": {
+            "crc32": "731E31E7",
+            "duration_us": 829,
+            "end_us": 11674,
+            "expected_crc32": "731E31E7",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 10845,
+            "timing_result": "PASS",
+            "words": 1024
+          }
+        },
+        "start_us": 10006,
+        "target_us": 10000
+      },
+      "life100": {
+        "duration_from_target_us": 1633,
+        "end_us": 101633,
+        "failures": [],
+        "lateness_us": 2,
+        "result": "PASS",
+        "scans": {
+          "guard": {
+            "crc32": "D3D9B78E",
+            "duration_us": 13,
+            "end_us": 101632,
+            "expected_crc32": "D3D9B78E",
+            "expected_words": 16,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 101619,
+            "timing_result": "PASS",
+            "words": 16
+          },
+          "prefix": {
+            "crc32": "02CEDA5E",
+            "duration_us": 820,
+            "end_us": 100823,
+            "expected_crc32": "02CEDA5E",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 100003,
+            "timing_result": "PASS",
+            "words": 1024
+          },
+          "tail": {
+            "crc32": "731E31E7",
+            "duration_us": 794,
+            "end_us": 101618,
+            "expected_crc32": "731E31E7",
+            "expected_words": 1024,
+            "first_mismatch": "FFFFFFFF",
+            "mismatches": 0,
+            "result": "PASS",
+            "start_us": 100824,
+            "timing_result": "PASS",
+            "words": 1024
+          }
+        },
+        "start_us": 100002,
+        "target_us": 100000
+      }
+    },
+    "result": "PASS",
+    "thresholds": {
+      "point_duration_max_us": 10000,
+      "scan_duration_max_us": 5000,
+      "start_lateness_max_us": 2500
+    },
+    "value_integrity": {
+      "failures": [],
+      "result": "PASS",
+      "scope": "Opaque byte CRC, expected prefill tail, and guard values; payload words were not unpacked."
+    }
+  },
+  "payload_interpretation": "none; payload words were not unpacked or interpreted",
+  "receipt_assertions": {
+    "assertions": {
+      "acquisition_integrity_receipt": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "all_devices_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "count_matches_receipt": {
+        "expected": 1024,
+        "observed": 1024,
+        "result": "PASS"
+      },
+      "final_A_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_A_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_A_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "final_B_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_B_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_B_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "final_C_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "final_C_radio_off_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "final_C_status": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "frame_sha256_matches_receipt": {
+        "expected": "5E78998CE2DD23BADA78A4A809593BBDF9CF41ADB0F14B7CEB2C5D951C2A9D16",
+        "observed": "5E78998CE2DD23BADA78A4A809593BBDF9CF41ADB0F14B7CEB2C5D951C2A9D16",
+        "result": "PASS"
+      },
+      "go_capture_command_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "go_capture_started": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "go_write_not_pending": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "lifecycle_failure_codes_match_independent_frame_check": {
+        "expected": [],
+        "observed": [],
+        "result": "PASS"
+      },
+      "lifecycle_gate_matches_independent_frame_check": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "nonce_matches_receipt": {
+        "expected": "D3B8A03E",
+        "observed": "D3B8A03E",
+        "result": "PASS"
+      },
+      "payload_bytes_match_receipt": {
+        "expected": 4096,
+        "observed": 4096,
+        "result": "PASS"
+      },
+      "payload_crc32_matches_receipt": {
+        "expected": "02CEDA5E",
+        "observed": "02CEDA5E",
+        "result": "PASS"
+      },
+      "payload_sha256_matches_receipt": {
+        "expected": "7A06309BA7311F40D9249C8D849C8CB5F6DD9496F71192573FC739013ADB9C9E",
+        "observed": "7A06309BA7311F40D9249C8D849C8CB5F6DD9496F71192573FC739013ADB9C9E",
+        "result": "PASS"
+      },
+      "pre_install_image_bytes_match_pinned_board_a": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "pre_install_image_sha256_matches_pinned_board_a": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "result": "PASS"
+      },
+      "ready_sha256_matches_receipt": {
+        "expected": "7E5E96F3415A56DD23C12C6DCB1DA14D2AA0991C933449BE36993CC0CB8E5544",
+        "observed": "7E5E96F3415A56DD23C12C6DCB1DA14D2AA0991C933449BE36993CC0CB8E5544",
+        "result": "PASS"
+      },
+      "restoration_hash_check": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "restoration_write_verify": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "restore_not_required": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "restored_image_bytes_match_pinned_board_a": {
+        "expected": 284304,
+        "observed": 284304,
+        "result": "PASS"
+      },
+      "restored_image_sha256_matches_pinned_board_a": {
+        "expected": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "observed": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+        "result": "PASS"
+      },
+      "restored_profile_verified": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "runner_result": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "sequence_matches_receipt": {
+        "expected": "1",
+        "observed": "1",
+        "result": "PASS"
+      },
+      "snapshot_stability_receipt_matches_independent_frame_check": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "source_control_gate": {
+        "expected": "PASS",
+        "observed": "PASS",
+        "result": "PASS"
+      },
+      "source_final_firmware_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "source_natural_stop_method": {
+        "expected": "fixed-window-natural-completion",
+        "observed": "fixed-window-natural-completion",
+        "result": "PASS"
+      },
+      "source_recovery_not_required": {
+        "expected": false,
+        "observed": false,
+        "result": "PASS"
+      },
+      "source_start_acknowledged": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_start_attempted": {
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      "source_start_command_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "source_start_sequence_attempt_count": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "source_stop_ack_reports_natural_completion": {
+        "expected": "rawburst-window-complete",
+        "observed": "rawburst-window-complete",
+        "result": "PASS"
+      },
+      "source_stop_ack_reports_radio_off": {
+        "expected": "off",
+        "observed": "off",
+        "result": "PASS"
+      },
+      "valid_go_commands_max": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      },
+      "valid_tx_start_commands_max": {
+        "expected": 1,
+        "observed": 1,
+        "result": "PASS"
+      }
+    },
+    "basis": "Runner receipt assertions only; fields are reported by run-receipt.json and are not independently measured device or RF facts.",
+    "result": "PASS"
+  },
+  "snapshot_check": {
+    "checks": {
+      "guard": "PASS",
+      "prefill": "PASS",
+      "radio_off": "PASS",
+      "saved_copy": "PASS",
+      "source_post": "PASS",
+      "source_pre": "PASS",
+      "unused_tail": "PASS"
+    },
+    "expected_crc32": {
+      "guard": "D3D9B78E",
+      "prefill": "F3540FBA",
+      "tail": "731E31E7"
+    },
+    "result": "PASS",
+    "scope": "Independent recomputation of the original prefill, saved-copy, source-prefix, unused-tail, and guard checks; payload words were not unpacked."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "capture": {
+    "cap20_request_sent": false,
+    "payload_created": false
+  },
+  "claim_class": "PHYSICAL-SOURCE-GATE-ADMISSION",
+  "created_utc": "2026-11-29T19:14:42.413732+00:00",
+  "gate_readback": {
+    "conservative_remaining_us_at_host_reply": 2239,
+    "pulse_index": 0,
+    "query_round_trip_us": 4461,
+    "remaining_us_at_firmware_readback": 6700,
+    "required_margin_us": 2500,
+    "tone_gate_register": true,
+    "tx_active": true
+  },
+  "mission": "SDR8266-RX-001",
+  "receiver": {
+    "device_alias": "Board B",
+    "firmware": "sdr8266-rawburst 0.1.1",
+    "port": "COM24",
+    "requested_rx_pll_offset_units": 12
+  },
+  "recovery": {
+    "receiver": {
+      "center_restore_issued": true,
+      "off_ack": "OFF ok",
+      "pll_center_verified": true,
+      "radio_off_verified": true
+    },
+    "source": {
+      "pll_offset_center_restore_verified": true,
+      "radio_off_verified": true,
+      "shutdown_checks_passed": true,
+      "tx_stop_reason": "pattern-complete"
+    }
+  },
+  "result": "FAIL",
+  "scope": "Admission guard rejected the 10 ms source pulse because measured Windows serial query latency left 2.239 ms, below the 2.5 ms policy margin. No receiver capture was requested. This is not an RX failure or signal measurement.",
+  "source": {
+    "device_alias": "Board A",
+    "firmware": "sdr8266-tx-fixed-2412 0.1.17",
+    "port": "COM21",
+    "profile": "four 10 ms on / 10 ms off channel-1 toneburst",
+    "requested_tx_pll_offset_units": -12
+  }
+}

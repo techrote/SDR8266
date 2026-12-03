@@ -1,0 +1,207 @@
+{
+  "artifacts": {
+    "restore_A": {
+      "image_bytes": 284304,
+      "image_file": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "image_sha256": "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE",
+      "receipt_file": "evidence/build/rx-rawburst-0.1.3.json",
+      "receipt_sha256": "56CCCD258D2ABBC46B7F40CE4E2794106E0291991F7B41485FBBA891D16E6F62",
+      "specimen": "rx-rawburst-0.1.3"
+    },
+    "restore_B": {
+      "image_bytes": 289728,
+      "image_file": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "receipt_file": "evidence/build/tx-fixed-2412-0.1.18.json",
+      "receipt_sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0",
+      "specimen": "tx-fixed-2412-0.1.18"
+    },
+    "restore_C": {
+      "image_bytes": 284288,
+      "image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+      "receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+      "specimen": "rx-rawburst-460800-0.1.5"
+    },
+    "source_target": {
+      "build_source_sha256": {
+        "specimens/tx-burst-timing-0.1.24/platformio.ini": "ECA66100EA44702A6DD7195C830544238D361FF1D88754DC0556092025433614",
+        "specimens/tx-burst-timing-0.1.24/src/main.cpp": "CC6F97225F009E8FA5DADF8CDA00200509F635E0203A5B214BBAD20EE8D0E280"
+      },
+      "image_bytes": 291664,
+      "image_file": "dist/tx-burst-timing-0.1.24/sdr8266-tx-fixed-2412-timing-0.1.24.bin",
+      "image_sha256": "5768271EC72EF8C480143101326C64ED1D5AE28D65EBD26BDFCE670C4F8A737F",
+      "receipt_file": "evidence/build/tx-fixed-2412-timing-0.1.24.json",
+      "receipt_sha256": "78909D5A6BFCEF5793DD127688D0D219F71C60544D1352970767EF99DBFA89E8",
+      "specimen": "tx-fixed-2412-timing-0.1.24"
+    }
+  },
+  "boards": {
+    "A": {
+      "port_at_preflight": "COM21",
+      "restore_profile": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "version": "0.1.3"
+      },
+      "usb_identity_sha256": "64F19812727B13451AFEA3A153BDFF68B5DD5FD8DDE95246BEA713982943A41B"
+    },
+    "B": {
+      "port_at_preflight": "COM24",
+      "restore_profile": {
+        "baud": 115200,
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "version": "0.1.18"
+      },
+      "usb_identity_sha256": "2DE88969BBEB697B970E99C186195489AB4BA6BFCF7492D9BEA002A9698F218C"
+    },
+    "C": {
+      "port_at_preflight": "COM12",
+      "restore_profile": {
+        "baud": 460800,
+        "cpu_mhz": 160,
+        "firmware": "sdr8266-rawburst",
+        "version": "0.1.5"
+      },
+      "usb_identity_sha256": "2E685839169842F360DE9B40AECABEB4A6B542CA24BD30066A0CEF881D7B572D"
+    }
+  },
+  "claim_class": "PHYSICAL-ONE-EVENT-SERIAL-DIAGNOSTIC",
+  "created_utc": "2026-12-02T03:45:04.117180+00:00",
+  "immutability": {
+    "exclusive_create": true,
+    "filesystem_read_only_after_freeze": true,
+    "mutating_plan_invalidates_experiment": true
+  },
+  "implementation_file_sha256": {
+    "python/sdr8266/__init__.py": "FB0CDF584991105A43EA3A44DFF9713141E4B9DD309FB7C6F8F54EE0CDABA6E8",
+    "python/sdr8266/artifacts.py": "498189598E456A3E33251B9FA1D0CEAABEA7A02C75F7E2A1B14FEAD453877D9B",
+    "python/sdr8266/ask.py": "84BF3D8A8718FC0EA33065D4BCBFDFA1477813ADBBBBC495FC6DC0F22A658B71",
+    "python/sdr8266/build_provenance.py": "17629A550AB408E82A4A08D6D14D8DE560E7445095B67D03363CA9F3AECA6F33",
+    "python/sdr8266/duplex_clock_alignment.py": "DBF27657FA4B3A1BF43FA5A41C10C57159EC2DC37D64556875FE8AD88A886B6F",
+    "python/sdr8266/formats.py": "25FD8DEECAA73931D5A805E5E42D927FC8780E18475C83B4CA756400122CDD31",
+    "python/sdr8266/pilot.py": "B02DABA12338BCD34FA92E5AD60AEE10EB1697CA2823C128D38512E8E9686EF4",
+    "python/sdr8266/protocol.py": "1F82064B3C08D22728717D40CD73CA6A971F4BDFFF97F2A524CD09B8A03DCD23",
+    "python/sdr8266/raw32_pulse_envelope.py": "7073298545950718D60405A36C3905DD2F4D8104F291BFF4E39B3D2820047DB2",
+    "python/sdr8266/raw32_tx_arm_probe.py": "3926C5608D724FD69A0A6A0AFABC177A2379C6AB09EA977841DA16614427BE75",
+    "python/sdr8266/rawburst.py": "1A6C7E3D63662FF31DD8AFC904F3A88AA5D6FB1B76A41060BCCB1CBEC3617652",
+    "python/sdr8266/rawburst018.py": "22B03D7ED72A75C1841EA6D26ACB1A1E618EFC04B9BBFEA87F76294DEE92D088",
+    "python/sdr8266/rawburst_bank.py": "362D14BB8C850C9FA404F659EF4FBD497CD89EE948BEFB3130F8103A614B3CB8",
+    "python/sdr8266/rawburst_capture.py": "0F75FB4110257BE307C5DC33CAE1734226E02A47D3C60208A00764F822543AA6",
+    "python/sdr8266/rawburst_gates.py": "596BE2870D1604C14A3F6E271769D7DC171D2EA0B3EFF141C25D6FC8E197AE6A",
+    "python/sdr8266/rxwire.py": "A22DBBC81AFEC7EFBA44B594B84F2E71E870C9048660D8D49463C1801954DA1D",
+    "python/sdr8266/serial_byte_capture.py": "359E6B3B237E3FC45AD61FA1BC56F62B62D96886F82A5C4CE0FB7AF1355082BE",
+    "python/sdr8266/serialbench.py": "55AF284FCAF017CE318F1016DA55A9C09ADAD4F0AABD6B7E3D689C7507042552",
+    "python/sdr8266/tx_burst_timing.py": "86CEEDECC376C9BB7A611D171210C9408E3B1BC51015CD98ACCFE2855F49BA6E",
+    "python/sdr8266/txcontrol.py": "2B9FBE18F4A62B4FE64D696D62117BCF529A1545595D35755262187EBE4EFA52",
+    "tests/test_raw32_tx_arm_probe.py": "9744975E5F8D83930E81A389EA7EBBBA2C4C4DB3C89415970C81B03C1D6B79FC",
+    "tests/test_serial_byte_capture.py": "CFCAD62B83D36D70144F5389B6F545152FE4485F41EBE7576907BB2004CE42C2",
+    "tools/analyze_raw32_tx_arm_probe.py": "A0349F74CEB1718D2257C0BF729720EBBDE3F914428003A3788048CAC3FC0D6E",
+    "tools/freeze_raw32_bank_smoke.py": "118FB15A52B46936B7DB251EF405DFDD5044552D3E2EA0E047154BE041C604DA",
+    "tools/prepare_raw32_preflight.py": "F70520AFFFBCB1708EE81B9BADCC06F8910B630CE84B6BCFC8EEE29095ACB380",
+    "tools/preregister_raw32_tx_arm_probe.py": "9F10B07282FB1F9172F3C40DA79AEE7AE020F6906F40CA1FFF14A9AAC79F15CB",
+    "tools/run_raw32_bank_smoke.py": "706E50E7F05499DE93809F74881BB745BA95BA5C0BCF3B0A00CA832AD6C4AEA7",
+    "tools/run_raw32_tx_arm_probe.py": "5B9DE0ECD2908F0FF68428CD7767745E5DBF448BA004EC36F8B60E57F6CBA0AD"
+  },
+  "implementation_file_sha256_semantics": "normalized UTF-8 text with LF line endings",
+  "interpretation": {
+    "complete_profile_mismatch": "COMPLETE_PROFILE_MISMATCH",
+    "expected_complete_line": "COMPLETE_EXPECTED_ACK",
+    "no_rf_edge_or_output_measurement": true,
+    "one_event_cannot_estimate_response_reliability": true,
+    "timeout_without_terminator": "TRUNCATED or EMPTY_TIMEOUT; retain exact bytes and read timing"
+  },
+  "outputs": {
+    "analysis": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/analysis.json",
+    "installation": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/installation.json",
+    "postflight_dir": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/postflight",
+    "preregistration": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/preregistration.json",
+    "restoration": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/restoration.json",
+    "root": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z",
+    "run": "evidence/physical/raw32-tx-arm-probe/run-20261202T033422Z/run.json"
+  },
+  "preflight": {
+    "age_seconds_at_freeze": 653.291711,
+    "boards": {
+      "A": {
+        "file": "evidence/physical/raw32-tx-arm-probe/preflight-20261202T033352Z/board-a.json",
+        "sha256": "AE7CB739905DB48E63ACFB2A722D745DFC66712679233D448644981BC498EE39"
+      },
+      "B": {
+        "file": "evidence/physical/raw32-tx-arm-probe/preflight-20261202T033352Z/board-b.json",
+        "sha256": "3BD92B4FD23E863DE7676C0313BECC3A9A8A9ECEDA93F8E8F5B764D557B50EC5"
+      },
+      "C": {
+        "file": "evidence/physical/raw32-tx-arm-probe/preflight-20261202T033352Z/board-c.json",
+        "sha256": "2B3D53DAFE9888A6577772A5DFCA408530F035A3DAB70888C47508F0C852B923"
+      }
+    },
+    "collection": {
+      "file": "evidence/physical/raw32-tx-arm-probe/preflight-20261202T033352Z/collection.json",
+      "sha256": "127225526A394947CAF690003CD52C1628DE61681379944126999D56151BC509"
+    }
+  },
+  "procedure": {
+    "arm_ack_extra_fields_policy": "The required fixed-profile fields must all match. Additional unique key=value diagnostic fields are retained in the exact raw line and do not change the classification; duplicate keys or malformed tokens are rejected.",
+    "arm_capture_port_timeout_s": 1.0,
+    "arm_command_ascii": "TX ARM LOW_POWER_ISM_2412\n",
+    "arm_command_max_count": 1,
+    "arm_condition_rf_interpretation": "ARM prepares the PHY with the tone gate reported off; this is not a radio-off or verified-zero-RF condition, and incidental behavior is not measured",
+    "arm_probe_retries_or_replacements": "NOT-ALLOWED; at most one ARM in the initial run",
+    "arm_response_max_bytes": 512,
+    "arm_response_timeout_s": 1.0,
+    "capture_deadline_overrun_tolerance_ns": 10000000,
+    "forbidden_command_ascii": "TX START\n",
+    "historical_partial_arm_prefix_hex": "54585F41524D4544206368616E6E656C3D312063656E7465725F6D687A3D3234",
+    "info_capture_port_timeout_s": 2.0,
+    "info_response_max_bytes": 2048,
+    "info_response_timeout_s": 2.0,
+    "initial_run_board_b_estop_write_max_count": 9,
+    "manual_recovery_attempt_board_b_estop_write_max_count": 4,
+    "manual_recovery_attempts": "Append-only explicit restore invocations are permitted after a failed or interrupted restore. Each attempt is independently bounded by the guard and postflight ESTOP caps; no ARM or START is sent by restore.",
+    "normal_stop_command_ascii": "TX ESTOP\n",
+    "normal_stop_max_count": 1,
+    "post_stop_info_command_ascii": "INFO\n",
+    "post_stop_info_command_max_count": 1,
+    "pre_arm_info_command_ascii": "INFO\n",
+    "pre_arm_info_command_max_count": 1,
+    "prior_host_read_timeout_s": 0.25,
+    "prior_host_timeout_scope": "per readline call; the previous prefix reader had a longer outer deadline but returned as soon as a partial line matched its prefix",
+    "safe_off_estop_write_caps": {
+      "all_board_postflight_board_b": 2,
+      "optional_post_probe_recovery": 2,
+      "post_install_target_check": 2,
+      "pre_restore_guard": 2
+    },
+    "safe_off_helper_call_maxima": {
+      "all_board_postflight": 1,
+      "optional_post_probe_recovery": 1,
+      "post_install_target_check": 1,
+      "pre_restore_guard": 1
+    },
+    "serial_connect_timeout_s": 0.25,
+    "source_alias": "B",
+    "start_command_max_count": 0,
+    "stop_capture_port_timeout_s": 2.0,
+    "stop_response_max_bytes": 1024,
+    "stop_response_timeout_s": 2.0,
+    "target_firmware": "sdr8266-tx-fixed-2412",
+    "target_version": "0.1.24",
+    "tx_start_or_rf_burst": "NOT-ALLOWED"
+  },
+  "question": "Does one TX 0.1.24 ARM response arrive as a complete expected line, a complete malformed line, or a partial/empty host timeout read?",
+  "reference_q_transfer_plan": {
+    "file": "evidence/physical/raw32-q-transfer-20261202/run-20261202T0138Z/preregistration.json",
+    "sha256": "623083BF8F1BD7D3319ED5CA8507F6A0761A77E60FDEC29DF6644D3AC5CB48F5"
+  },
+  "restore_policy": {
+    "Board_B": "Restore the exact TX 0.1.18 application image and verify full image-length readback SHA-256.",
+    "Boards_A_C": "Do not flash; status-only verify original centered/off profiles after Board B restoration.",
+    "all_board_postflight": "Fresh A/B/C identity, expected restore profile, and radio-off collection required."
+  },
+  "result": "NOT-RUN",
+  "schema": "sdr8266-raw32-tx-arm-probe-plan/1"
+}

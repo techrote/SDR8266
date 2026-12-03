@@ -1,0 +1,724 @@
+// Finite, receive-only ESP8266 raw-I/Q snapshot experiment.
+// Radio setup and capture require explicit serial commands; startup is radio-off.
+
+#include <Arduino.h>
+#include <ESP8266WiFi.h>
+#include <user_interface.h>
+#include <string.h>
+
+#ifndef SDR_FIRMWARE_VERSION
+#define SDR_FIRMWARE_VERSION "dev"
+#endif
+#ifndef SDR_SERIAL_BAUD
+#define SDR_SERIAL_BAUD 115200
+#endif
+#ifndef SDR_REPORT_PHY_XTAL_SELECTOR
+#define SDR_REPORT_PHY_XTAL_SELECTOR 0
+#endif
+#ifndef SDR_RAWBURST_CPU_MHZ
+#define SDR_RAWBURST_CPU_MHZ 80
+#endif
+#ifndef SDR_RAWBURST_ENABLE_RAW32
+#define SDR_RAWBURST_ENABLE_RAW32 0
+#endif
+
+extern "C" {
+extern char _data_start;
+extern char _bss_start;
+extern char _bss_end;
+extern uint8_t chip6_phy_init_ctrl[];
+void set_rf_freq_offset(int xtal, int mhz, int off);
+void ram_pbus_debugmode(void);
+void rom_pbus_force_test(uint32_t bank, uint32_t address, uint32_t value);
+uint32_t rom_pbus_rd(uint32_t bank, uint32_t address);
+}
+
+namespace {
+constexpr uintptr_t kCaptureBase = 0x3ffe8000u;
+constexpr uintptr_t kControl = 0x3ff20e20u;
+constexpr uintptr_t kStatus = 0x3ff20e24u;
+constexpr uintptr_t kLayout = 0x3ff20e4cu;
+constexpr uintptr_t kCpuClock = 0x3ff00014u;
+constexpr uint32_t kExpectedCpuMHz = SDR_RAWBURST_CPU_MHZ;
+constexpr uint32_t kArm = 1u << 31;
+constexpr uint32_t kDone = 1u << 18;
+constexpr uint32_t kPulse = 1u << 19;
+constexpr uint32_t kCaptureTimeoutCycles = 80000u;
+constexpr uint32_t kMaxSamples = 2048u;
+constexpr uint32_t kGuardWords = 16u;
+constexpr uint32_t kGuardBytes = kGuardWords * sizeof(uint32_t);
+constexpr uint32_t kStorageBytes = kMaxSamples * sizeof(uint32_t) + kGuardBytes;
+constexpr uint32_t kRxLeaseMs = 8000u;
+constexpr uint32_t kMinHeapBytes = 2500u;
+constexpr int32_t kMaxRxPllOffsetUnits = 12;
+
+struct CaptureStorage {
+  volatile uint32_t samples[kMaxSamples];
+  volatile uint32_t guard[kGuardWords];
+};
+static_assert(sizeof(CaptureStorage) == 0x2040u, "capture storage size changed");
+static_assert(kExpectedCpuMHz == 80u || kExpectedCpuMHz == 160u,
+              "rawburst CPU clock must be 80 or 160 MHz");
+static_assert(SDR_SERIAL_BAUD == 115200 || SDR_SERIAL_BAUD == 460800,
+              "rawburst serial baud must be one of the pinned 115200/460800 profiles");
+
+// The core linker script begins .data at 0x3FFE8000. Keep this initialized
+// object first in this translation unit; the map gate rejects any other layout.
+}  // namespace
+
+extern "C" {
+__attribute__((used, section(".data"), aligned(4)))
+CaptureStorage sdr8266_raw_capture_storage = {{0x52584951u}, {0x47554152u}};
+__attribute__((used, aligned(4)))
+uint32_t sdr8266_raw_saved_words[kMaxSamples];
+}
+
+namespace {
+using PbusWorkModeFn = void (*)(void);
+constexpr uint32_t kPbusCommand = 0x60000594u;
+constexpr uint32_t kExpectedLayout = 0x03020100u;
+
+enum class CaptureError : uint8_t {
+  None = 0,
+  Layout,
+  Clock,
+  Radio,
+  Gain,
+  Busy,
+  Size,
+  Timeout,
+  StaleDone,
+  Count,
+  Unwritten,
+  Overrun,
+  Disarm,
+  Heap,
+};
+
+struct CaptureResult {
+  CaptureError error;
+  uint32_t requested;
+  uint32_t sequence;
+  uint32_t commandRecognitionToCaptureStartCycles;
+  uint32_t captureCounterStartToDoneCycles;
+  uint32_t statusWord;
+  uint32_t changed;
+  uint32_t outside;
+  uint32_t guardDamage;
+  uint32_t radioOff;
+};
+
+CaptureResult lastCapture = {};
+uint32_t captureSequence = 0;
+uint32_t rxDeadline = 0;
+uint8_t rxChannel = 0;
+int32_t rxPllOffsetUnits = 0;
+bool rxPllCenterRestoreIssued = false;
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+uint8_t rxPllXtalSelector = 0;
+bool rxPllXtalSelectorKnown = false;
+#endif
+bool rxReady = false;
+bool operationBusy = false;
+
+inline volatile uint32_t &reg(uintptr_t address) {
+  return *reinterpret_cast<volatile uint32_t *>(address);
+}
+
+inline uint32_t readReg(uintptr_t address) {
+  __asm__ volatile("memw" ::: "memory");
+  return reg(address);
+}
+
+inline void writeReg(uintptr_t address, uint32_t value) {
+  reg(address) = value;
+  __asm__ volatile("memw" ::: "memory");
+}
+
+inline uint32_t cycleCounter() {
+  uint32_t count;
+  __asm__ volatile("rsr.ccount %0" : "=a"(count));
+  return count;
+}
+
+bool memoryMapSafe() {
+  const uintptr_t bssStart = reinterpret_cast<uintptr_t>(&_bss_start);
+  const uintptr_t bssEnd = reinterpret_cast<uintptr_t>(&_bss_end);
+  const uintptr_t savedStart = reinterpret_cast<uintptr_t>(sdr8266_raw_saved_words);
+  const uintptr_t savedEnd = savedStart + sizeof(sdr8266_raw_saved_words);
+  return reinterpret_cast<uintptr_t>(&_data_start) == kCaptureBase &&
+         reinterpret_cast<uintptr_t>(&sdr8266_raw_capture_storage) == kCaptureBase &&
+         reinterpret_cast<uintptr_t>(&sdr8266_raw_capture_storage.guard[0]) ==
+             kCaptureBase + kMaxSamples * sizeof(uint32_t) &&
+         bssStart >= kCaptureBase + kStorageBytes &&
+         savedStart >= bssStart && savedEnd <= bssEnd;
+}
+
+bool radioOff() {
+  writeReg(kControl, readReg(kControl) & ~kArm);
+  if ((readReg(kControl) & kArm) != 0) return false;
+  bool pllRestored = true;
+  if (rxReady && rxPllOffsetUnits != 0) {
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+    if (!rxPllXtalSelectorKnown || rxChannel < 1u || rxChannel > 13u ||
+        rxPllXtalSelector > 2u) {
+      pllRestored = false;
+    } else {
+      set_rf_freq_offset(rxPllXtalSelector,
+                         static_cast<int>(2412u + 5u * (rxChannel - 1u)), 0);
+      delay(20);
+      rxPllOffsetUnits = 0;
+      rxPllCenterRestoreIssued = true;
+    }
+#else
+    if (rxChannel < 1u || rxChannel > 13u || chip6_phy_init_ctrl[1] > 2u) {
+      pllRestored = false;
+    } else {
+      set_rf_freq_offset(chip6_phy_init_ctrl[1],
+                         static_cast<int>(2412u + 5u * (rxChannel - 1u)), 0);
+      delay(20);
+      rxPllOffsetUnits = 0;
+      rxPllCenterRestoreIssued = true;
+    }
+#endif
+  }
+  if ((readReg(kPbusCommand) & 1u) != 0) {
+    reinterpret_cast<PbusWorkModeFn>(0x40007648u)();
+  }
+  const bool wifiCall = WiFi.mode(WIFI_OFF);
+  const bool sleepCall = WiFi.forceSleepBegin();
+  delay(3);
+  rxReady = false;
+  rxChannel = 0;
+  rxDeadline = 0;
+  const bool offReadback = wifi_get_opmode() == NULL_MODE;
+  // SDK helpers can report a failed request even when opmode is already NULL.
+  (void)wifiCall;
+  (void)sleepCall;
+  return offReadback && pllRestored && (readReg(kControl) & kArm) == 0 &&
+         (readReg(kPbusCommand) & 1u) == 0;
+}
+
+bool initializeReceiver(uint8_t channel, int32_t pllOffsetUnits) {
+  if (channel < 1u || channel > 13u ||
+      pllOffsetUnits < -kMaxRxPllOffsetUnits ||
+      pllOffsetUnits > kMaxRxPllOffsetUnits || !memoryMapSafe()) return false;
+  if (rxReady || wifi_get_opmode() != NULL_MODE) {
+    if (!radioOff()) return false;
+  }
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  rxPllXtalSelectorKnown = false;
+#endif
+#if SDR_RAWBURST_CPU_MHZ == 160
+  if (ESP.getCpuFreqMHz() != kExpectedCpuMHz) {
+    system_update_cpu_freq(static_cast<uint8_t>(kExpectedCpuMHz));
+  }
+  if (ESP.getCpuFreqMHz() != kExpectedCpuMHz ||
+      (readReg(kCpuClock) & 1u) == 0u || chip6_phy_init_ctrl[1] > 2u) return false;
+#else
+  if ((readReg(kCpuClock) & 1u) != 0u) system_update_cpu_freq(80u);
+  if ((readReg(kCpuClock) & 1u) != 0u || chip6_phy_init_ctrl[1] > 2u) return false;
+#endif
+
+  WiFi.persistent(false);
+  wifi_station_set_auto_connect(0);
+  if (!WiFi.mode(WIFI_STA)) return false;
+  wifi_station_disconnect();
+  if (!wifi_set_sleep_type(NONE_SLEEP_T)) return false;
+  delay(50);
+  if (!wifi_set_channel(channel) || wifi_get_channel() != channel) return false;
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+  rxPllXtalSelector = chip6_phy_init_ctrl[1];
+  if (rxPllXtalSelector > 2u) return false;
+  rxPllXtalSelectorKnown = true;
+#endif
+
+  // Configure the private receive estimator path and fixed minimum-gain profile.
+  ram_pbus_debugmode();
+  rom_pbus_force_test(2u, 1u, 0x1c6u);
+  rom_pbus_force_test(3u, 1u, 0u);
+  rom_pbus_force_test(3u, 2u, 6u);
+  writeReg(kLayout, kExpectedLayout);
+  writeReg(kControl, readReg(kControl) & ~kArm);
+  delay(2);
+  const bool initialized =
+      (readReg(kPbusCommand) & 1u) != 0u &&
+      rom_pbus_rd(2u, 1u) == 0x1c6u &&
+      rom_pbus_rd(3u, 1u) == 0u &&
+      rom_pbus_rd(3u, 2u) == 6u &&
+      readReg(kLayout) == kExpectedLayout &&
+      (readReg(kControl) & kArm) == 0u;
+  if (!initialized) {
+    radioOff();
+    return false;
+  }
+  if (pllOffsetUnits != 0) {
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+    set_rf_freq_offset(rxPllXtalSelector,
+                       static_cast<int>(2412u + 5u * (channel - 1u)),
+                       static_cast<int>(pllOffsetUnits));
+#else
+    set_rf_freq_offset(chip6_phy_init_ctrl[1],
+                       static_cast<int>(2412u + 5u * (channel - 1u)),
+                       static_cast<int>(pllOffsetUnits));
+#endif
+    delay(20);
+    rxPllOffsetUnits = pllOffsetUnits;
+    rxPllCenterRestoreIssued = false;
+  }
+  rxReady = true;
+  rxChannel = channel;
+  rxDeadline = millis() + kRxLeaseMs;
+  return true;
+}
+
+bool capture(uint16_t count, uint32_t commandReceivedCycles) {
+  lastCapture = {};
+  lastCapture.requested = count;
+  if (operationBusy) {
+    lastCapture.error = CaptureError::Busy;
+    return false;
+  }
+  operationBusy = true;
+  if (!rxReady || count < 2u || count > kMaxSamples) {
+    lastCapture.error = count < 2u || count > kMaxSamples
+                            ? CaptureError::Size : CaptureError::Radio;
+    operationBusy = false;
+    return false;
+  }
+  if (ESP.getFreeHeap() < kMinHeapBytes) {
+    lastCapture.error = CaptureError::Heap;
+    operationBusy = false;
+    radioOff();
+    return false;
+  }
+  if (!memoryMapSafe()) {
+    lastCapture.error = CaptureError::Layout;
+    operationBusy = false;
+    radioOff();
+    return false;
+  }
+#if SDR_RAWBURST_CPU_MHZ == 160
+  if (ESP.getCpuFreqMHz() != kExpectedCpuMHz ||
+      (readReg(kCpuClock) & 1u) == 0u) {
+#else
+  if ((readReg(kCpuClock) & 1u) != 0u) {
+#endif
+    lastCapture.error = CaptureError::Clock;
+    operationBusy = false;
+    radioOff();
+    return false;
+  }
+
+  if ((readReg(kControl) & kArm) != 0u) {
+    writeReg(kControl, readReg(kControl) & ~kArm);
+    if ((readReg(kControl) & kArm) != 0u) {
+      lastCapture.error = CaptureError::Disarm;
+      operationBusy = false;
+      radioOff();
+      return false;
+    }
+  }
+
+  const uint32_t sequence = ++captureSequence;
+  const uint32_t marker = 0x5aa50000u ^ ((sequence & 0xfffu) << 4);
+  for (uint32_t i = 0; i < kMaxSamples; ++i) {
+    writeReg(kCaptureBase + i * sizeof(uint32_t), marker ^ i);
+  }
+  for (uint32_t i = 0; i < kGuardWords; ++i) {
+    sdr8266_raw_capture_storage.guard[i] = 0xcafe0000u ^ sequence ^ i;
+  }
+
+  uint32_t previousStatus;
+  __asm__ volatile("rsil %0, 15\n\trsync" : "=a"(previousStatus) :: "memory");
+  writeReg(kControl, (uint32_t(count) + 1u) | 0x8000u);
+  writeReg(kControl, readReg(kControl) | kArm);
+  const uint32_t armed = readReg(kControl);
+  const uint32_t started = cycleCounter();
+  lastCapture.commandRecognitionToCaptureStartCycles =
+      started - commandReceivedCycles;
+  writeReg(kControl, readReg(kControl) | kPulse);
+  writeReg(kControl, readReg(kControl) & ~kPulse);
+  uint32_t completed = readReg(kControl);
+  bool observedLow = (armed & kDone) == 0u || (completed & kDone) == 0u;
+  while ((completed & kDone) == 0u &&
+         uint32_t(cycleCounter() - started) < kCaptureTimeoutCycles) {
+    observedLow = true;
+    completed = readReg(kControl);
+  }
+  const uint32_t elapsedCycles = cycleCounter() - started;
+  const uint32_t statusWord = readReg(kStatus);
+  writeReg(kControl, readReg(kControl) & ~kArm);
+  const uint32_t stopped = readReg(kControl);
+  for (uint32_t i = 0; i < count; ++i) {
+    sdr8266_raw_saved_words[i] =
+        readReg(kCaptureBase + i * sizeof(uint32_t));
+  }
+  __asm__ volatile("wsr.ps %0\n\trsync" :: "a"(previousStatus) : "memory");
+
+  lastCapture.sequence = sequence;
+  lastCapture.captureCounterStartToDoneCycles = elapsedCycles;
+  lastCapture.statusWord = statusWord;
+  for (uint32_t i = 0; i < count; ++i) {
+    lastCapture.changed += sdr8266_raw_saved_words[i] != (marker ^ i);
+  }
+  for (uint32_t i = count; i < kMaxSamples; ++i) {
+    lastCapture.outside +=
+        readReg(kCaptureBase + i * sizeof(uint32_t)) != (marker ^ i);
+  }
+  for (uint32_t i = 0; i < kGuardWords; ++i) {
+    lastCapture.guardDamage += sdr8266_raw_capture_storage.guard[i] !=
+                               (0xcafe0000u ^ sequence ^ i);
+  }
+
+  if ((stopped & kArm) != 0u) lastCapture.error = CaptureError::Disarm;
+  else if ((completed & kDone) == 0u) lastCapture.error = CaptureError::Timeout;
+  else if (!observedLow) lastCapture.error = CaptureError::StaleDone;
+  else if (((statusWord >> 16) & 0x3fffu) != uint32_t(count) + 1u ||
+           (statusWord & 0x3fffu) != uint32_t(count)) {
+    lastCapture.error = CaptureError::Count;
+  } else if (lastCapture.outside != 0u || lastCapture.guardDamage != 0u) {
+    lastCapture.error = CaptureError::Overrun;
+  } else if (lastCapture.changed != count) {
+    lastCapture.error = CaptureError::Unwritten;
+  }
+
+  lastCapture.radioOff = radioOff() ? 1u : 0u;
+  operationBusy = false;
+  return lastCapture.error == CaptureError::None && lastCapture.radioOff == 1u;
+}
+
+uint32_t crc32Byte(uint32_t crc, uint8_t byte) {
+  crc ^= byte;
+  for (unsigned i = 0; i < 8; ++i) {
+    crc = (crc >> 1) ^ (0xedb88320u & (0u - (crc & 1u)));
+  }
+  return crc;
+}
+
+uint32_t cap20Crc(uint16_t count) {
+  uint8_t block[128];
+  uint32_t crc = 0xffffffffu;
+  uint16_t first = 0;
+  // Small bounded staging blocks preserve the payload stream's exact packing.
+  while (first < count) {
+    const uint16_t remaining = static_cast<uint16_t>(count - first);
+    const uint16_t portion = remaining > 48u ? 48u : remaining;
+    uint32_t accumulator = 0;
+    unsigned held = 0;
+    size_t used = 0;
+    for (uint16_t i = 0; i < portion; ++i) {
+      accumulator |= (sdr8266_raw_saved_words[first + i] & 0xfffffu) << held;
+      held += 20u;
+      while (held >= 8u) {
+        block[used++] = static_cast<uint8_t>(accumulator);
+        accumulator >>= 8;
+        held -= 8u;
+      }
+    }
+    if (held != 0u) block[used++] = static_cast<uint8_t>(accumulator);
+    // A 48-sample boundary is byte aligned, so each block is independent.
+    for (size_t i = 0; i < used; ++i) crc = crc32Byte(crc, block[i]);
+    first = static_cast<uint16_t>(first + portion);
+  }
+  return crc ^ 0xffffffffu;
+}
+
+bool sendCap20(uint16_t count) {
+  uint8_t block[64];
+  Serial.printf("DATA %u %08lx %lu %lu\n", count,
+                static_cast<unsigned long>(cap20Crc(count)),
+                static_cast<unsigned long>(lastCapture.captureCounterStartToDoneCycles),
+                static_cast<unsigned long>(lastCapture.commandRecognitionToCaptureStartCycles));
+  Serial.flush();
+  uint32_t accumulator = 0;
+  unsigned held = 0;
+  size_t used = 0;
+  for (uint16_t i = 0; i < count; ++i) {
+    accumulator |= (sdr8266_raw_saved_words[i] & 0xfffffu) << held;
+    held += 20u;
+    while (held >= 8u) {
+      block[used++] = static_cast<uint8_t>(accumulator);
+      accumulator >>= 8;
+      held -= 8u;
+      if (used == sizeof(block)) {
+        if (Serial.write(block, used) != used) return false;
+        Serial.flush();
+        used = 0;
+        yield();
+      }
+    }
+  }
+  if (held != 0u) block[used++] = static_cast<uint8_t>(accumulator);
+  if (used != 0u && Serial.write(block, used) != used) return false;
+  Serial.flush();
+  return true;
+}
+
+#if SDR_RAWBURST_ENABLE_RAW32
+uint32_t raw32Crc(uint16_t count) {
+  uint32_t crc = 0xffffffffu;
+  for (uint16_t i = 0; i < count; ++i) {
+    const uint32_t word = sdr8266_raw_saved_words[i];
+    crc = crc32Byte(crc, static_cast<uint8_t>(word));
+    crc = crc32Byte(crc, static_cast<uint8_t>(word >> 8));
+    crc = crc32Byte(crc, static_cast<uint8_t>(word >> 16));
+    crc = crc32Byte(crc, static_cast<uint8_t>(word >> 24));
+  }
+  return crc ^ 0xffffffffu;
+}
+
+bool sendRaw32(uint16_t count) {
+  uint8_t block[64];
+  Serial.printf("RAW32DATA %u %08lx %lu %lu\n", count,
+                static_cast<unsigned long>(raw32Crc(count)),
+                static_cast<unsigned long>(lastCapture.captureCounterStartToDoneCycles),
+                static_cast<unsigned long>(lastCapture.commandRecognitionToCaptureStartCycles));
+  Serial.flush();
+  size_t used = 0;
+  for (uint16_t i = 0; i < count; ++i) {
+    const uint32_t word = sdr8266_raw_saved_words[i];
+    block[used++] = static_cast<uint8_t>(word);
+    block[used++] = static_cast<uint8_t>(word >> 8);
+    block[used++] = static_cast<uint8_t>(word >> 16);
+    block[used++] = static_cast<uint8_t>(word >> 24);
+    if (used == sizeof(block)) {
+      if (Serial.write(block, used) != used) return false;
+      Serial.flush();
+      used = 0;
+      yield();
+    }
+  }
+  if (used != 0u && Serial.write(block, used) != used) return false;
+  Serial.flush();
+  return true;
+}
+#endif
+
+const char *errorName(CaptureError error) {
+  switch (error) {
+    case CaptureError::None: return "ok";
+    case CaptureError::Layout: return "layout";
+    case CaptureError::Clock: return "clock";
+    case CaptureError::Radio: return "radio";
+    case CaptureError::Gain: return "gain";
+    case CaptureError::Busy: return "busy";
+    case CaptureError::Size: return "size";
+    case CaptureError::Timeout: return "timeout";
+    case CaptureError::StaleDone: return "stale-done";
+    case CaptureError::Count: return "count";
+    case CaptureError::Unwritten: return "unwritten";
+    case CaptureError::Overrun: return "overrun";
+    case CaptureError::Disarm: return "disarm";
+    case CaptureError::Heap: return "heap";
+  }
+  return "unknown";
+}
+
+void reportIdentity() {
+  Serial.printf(
+      "INFO {\"firmware\":\"sdr8266-rawburst\",\"version\":\"%s\","
+      "\"chip\":\"ESP8266EX\",\"cpu_mhz\":%u,"
+      "\"serial_baud\":%u,\"serial_format\":\"8N1\","
+      "\"flash_bytes\":%u,\"radio\":\"%s\",\"channel\":%u,"
+      "\"rx_pll_offset_units\":%ld,\"rx_pll_offset_unit_hz_nominal\":976.5625,"
+      "\"rx_pll_offset_readback_available\":false,"
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+      "\"phy_xtal_selector\":%d,\"phy_xtal_selector_known\":%s,"
+#endif
+      "\"rx_pll_center_restore_issued\":%s,"
+      "\"max_samples\":%lu,\"encoding\":\"CAP20-LSB20-S10\","
+#if SDR_RAWBURST_ENABLE_RAW32
+      "\"raw32_capable\":true,\"raw32_encoding\":\"raw32-le-u32\","
+#endif
+      "\"data_start\":\"0x%08lx\",\"capture_storage\":\"0x%08lx\","
+      "\"saved_words\":\"0x%08lx\",\"bss_end\":\"0x%08lx\","
+      "\"map_safe\":%s,\"heap_free\":%u}\n",
+      SDR_FIRMWARE_VERSION, ESP.getCpuFreqMHz(),
+      static_cast<unsigned>(SDR_SERIAL_BAUD), ESP.getFlashChipSize(),
+      rxReady ? "rx-idle" : "off",
+      rxChannel, static_cast<long>(rxPllOffsetUnits),
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+      rxPllXtalSelectorKnown ? static_cast<int>(rxPllXtalSelector) : -1,
+      rxPllXtalSelectorKnown ? "true" : "false",
+#endif
+      rxPllCenterRestoreIssued ? "true" : "false",
+      static_cast<unsigned long>(kMaxSamples),
+      static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&_data_start)),
+      static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&sdr8266_raw_capture_storage)),
+      static_cast<unsigned long>(reinterpret_cast<uintptr_t>(sdr8266_raw_saved_words)),
+      static_cast<unsigned long>(reinterpret_cast<uintptr_t>(&_bss_end)),
+      memoryMapSafe() ? "true" : "false", ESP.getFreeHeap());
+}
+
+bool parseUnsigned(const char *s, uint32_t &value) {
+  if (!s || !*s) return false;
+  uint32_t parsed = 0;
+  for (; *s; ++s) {
+    if (*s < '0' || *s > '9') return false;
+    const uint32_t digit = static_cast<uint32_t>(*s - '0');
+    if (parsed > (0xffffffffu - digit) / 10u) return false;
+    parsed = parsed * 10u + digit;
+  }
+  value = parsed;
+  return true;
+}
+
+bool parsePllOffset(const char *s, int32_t &value) {
+  if (!s || !*s) return false;
+  int32_t sign = 1;
+  if (*s == '-') {
+    sign = -1;
+    ++s;
+  }
+  if (!*s) return false;
+  uint32_t parsed = 0;
+  for (; *s; ++s) {
+    if (*s < '0' || *s > '9') return false;
+    const uint32_t digit = static_cast<uint32_t>(*s - '0');
+    if (parsed > (static_cast<uint32_t>(kMaxRxPllOffsetUnits) - digit) / 10u) return false;
+    parsed = parsed * 10u + digit;
+  }
+  value = sign * static_cast<int32_t>(parsed);
+  return true;
+}
+
+void handleCommand(char *line) {
+  char *space = strchr(line, ' ');
+  if (space) *space++ = '\0';
+  if (strcmp(line, "INFO?") == 0 && !space) {
+    reportIdentity();
+    return;
+  }
+  if (strcmp(line, "CCOUNT?") == 0 && space && !strchr(space, ' ')) {
+    if (operationBusy || rxReady) {
+      Serial.print("ERR CCOUNT requires radio off\n");
+      return;
+    }
+    uint32_t sequence = 0;
+    if (!parseUnsigned(space, sequence)) {
+      Serial.print("ERR CCOUNT sequence\n");
+      return;
+    }
+    Serial.printf("CCOUNT %lu %lu\n",
+                  static_cast<unsigned long>(sequence),
+                  static_cast<unsigned long>(cycleCounter()));
+    return;
+  }
+  if (strcmp(line, "OFF") == 0 && !space) {
+    Serial.printf("OFF %s\n", radioOff() ? "ok" : "failed");
+    return;
+  }
+  if (strcmp(line, "INIT") == 0 && space) {
+    char *offsetText = strchr(space, ' ');
+    if (offsetText) {
+      *offsetText++ = '\0';
+      if (strchr(offsetText, ' ')) {
+        Serial.print("ERR INIT syntax\n");
+        return;
+      }
+    }
+    uint32_t channel = 0;
+    int32_t pllOffsetUnits = 0;
+    if (!parseUnsigned(space, channel) || channel < 1u || channel > 13u ||
+        (offsetText && !parsePllOffset(offsetText, pllOffsetUnits))) {
+      Serial.print("ERR INIT channel 1..13 offset -12..12\n");
+      return;
+    }
+    const bool ok = initializeReceiver(static_cast<uint8_t>(channel), pllOffsetUnits);
+    if (!ok) radioOff();
+    Serial.printf("INIT %s channel=%u lease_ms=%lu gain=RF0/VGA0 "
+                  "rx_pll_offset_units=%ld pll_offset_readback=false"
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+                  " phy_xtal_selector_sampled=%d requested_offset_helper_called=%s"
+#endif
+                  "\n",
+                  ok ? "ok" : "failed", wifi_get_channel(),
+                  static_cast<unsigned long>(kRxLeaseMs),
+                  static_cast<long>(ok ? rxPllOffsetUnits : 0)
+#if SDR_REPORT_PHY_XTAL_SELECTOR
+                  , ok && rxPllXtalSelectorKnown
+                        ? static_cast<int>(rxPllXtalSelector) : -1,
+                  ok && rxPllOffsetUnits != 0 ? "true" : "false"
+#endif
+                  );
+    return;
+  }
+  const bool cap20Command = strcmp(line, "CAP20") == 0;
+#if SDR_RAWBURST_ENABLE_RAW32
+  const bool raw32Command = strcmp(line, "RAW32") == 0;
+#else
+  const bool raw32Command = false;
+#endif
+  if ((cap20Command || raw32Command) && space && !strchr(space, ' ')) {
+    const uint32_t commandReceivedCycles = cycleCounter();
+    uint32_t count = 0;
+    if (!parseUnsigned(space, count) || count < 2u || count > kMaxSamples) {
+      Serial.printf("ERR %s samples 2..2048\n", raw32Command ? "RAW32" : "CAP20");
+      return;
+    }
+    if (!capture(static_cast<uint16_t>(count), commandReceivedCycles)) {
+      Serial.printf("ERR capture=%s radio_off=%lu\n", errorName(lastCapture.error),
+                    static_cast<unsigned long>(lastCapture.radioOff));
+      return;
+    }
+#if SDR_RAWBURST_ENABLE_RAW32
+    const bool sent = raw32Command
+                          ? sendRaw32(static_cast<uint16_t>(count))
+                          : sendCap20(static_cast<uint16_t>(count));
+#else
+    const bool sent = sendCap20(static_cast<uint16_t>(count));
+#endif
+    if (!sent) {
+      radioOff();
+      return;
+    }
+#if SDR_RAWBURST_ENABLE_RAW32
+    Serial.printf("%s seq=%lu changed=%lu outside=%lu guard=%lu radio_off=%lu\n",
+                  raw32Command ? "RAW32END" : "END",
+#else
+    Serial.printf("END seq=%lu changed=%lu outside=%lu guard=%lu radio_off=%lu\n",
+#endif
+                  static_cast<unsigned long>(lastCapture.sequence),
+                  static_cast<unsigned long>(lastCapture.changed),
+                  static_cast<unsigned long>(lastCapture.outside),
+                  static_cast<unsigned long>(lastCapture.guardDamage),
+                  static_cast<unsigned long>(lastCapture.radioOff));
+    return;
+  }
+  Serial.print("ERR command\n");
+}
+
+}  // namespace
+
+void setup() {
+  Serial.begin(SDR_SERIAL_BAUD, SERIAL_8N1);
+  Serial.setDebugOutput(false);
+  delay(100);
+  const bool off = radioOff();
+  Serial.printf("READY sdr8266-rawburst %s radio_off=%u map_safe=%u cpu=%u flash=%u\n",
+                SDR_FIRMWARE_VERSION, off ? 1u : 0u, memoryMapSafe() ? 1u : 0u,
+                ESP.getCpuFreqMHz(), ESP.getFlashChipSize());
+}
+
+void loop() {
+  static char line[48];
+  static uint8_t used = 0;
+  while (Serial.available()) {
+    const int c = Serial.read();
+    if (c == '\n') {
+      line[used] = '\0';
+      while (used > 0u && line[used - 1u] == '\r') line[--used] = '\0';
+      if (used != 0u) handleCommand(line);
+      used = 0;
+      yield();
+    } else if (c >= 32 && c <= 126) {
+      if (used + 1u < sizeof(line)) line[used++] = static_cast<char>(c);
+      else used = 0;
+    } else if (c != '\r') {
+      used = 0;
+    }
+  }
+  if (rxReady && static_cast<int32_t>(millis() - rxDeadline) >= 0) radioOff();
+  delay(1);
+}

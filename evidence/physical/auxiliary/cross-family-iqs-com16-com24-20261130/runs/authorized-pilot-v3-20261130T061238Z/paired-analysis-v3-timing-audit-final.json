@@ -1,0 +1,1555 @@
+{
+  "schema": "sdr8266-cross-family-iqs-timing-audit/1",
+  "created_utc": "2026-11-30T07:01:50.075Z",
+  "overall_disposition": "INCONCLUSIVE",
+  "registered_source_attribution": "INCONCLUSIVE_TIMING_MODEL_PHYSICALLY_INCONSISTENT",
+  "reason": "The preregistered per-frame host-receipt model produces overlapping inferred sample intervals; a single common lag cannot correct the measured USB delivery burstiness.",
+  "inputs": {
+    "run_receipt": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/run-receipt.json",
+    "run_receipt_sha256": "8310CC4A8225867429D62B4A647DE677D298ED9E48EECCF4B01A3B6A067047AF",
+    "raw_iqs": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/com16-iqs.iqs",
+    "raw_iqs_sha256": "3A40305702C627AD8F194431D941FF04DEC796E333759E5D149F9276EDEA12D2",
+    "preregistration_analysis_lock": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/preregistration-v3-analysis-lock.json",
+    "preregistration_sha256": "B18970F9BC7770A2BBABE9D9D5FD4AEF749CC00968807DCD6E6041BAC9CD77C9",
+    "preliminary_host_timestamp_analysis": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-v3-20261130T061238Z/paired-analysis-v3-initial-unreviewed.json",
+    "preliminary_analysis_sha256": "D7255BDEFB68D086DBE6F162AE36DDD44EA7F117B11C26C47EB7638CBDCC4DAB",
+    "independent_com27_timing_replication": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-timing-receipt.json"
+  },
+  "registered_host_receipt_model": {
+    "status": "INVALID_FOR_SOURCE_ATTRIBUTION",
+    "registered_host_model_failure_detected": true,
+    "preliminary_arithmetic": {
+      "selected_lag_ms": 12.288,
+      "mean_delta_db": 19.340939042669152,
+      "median_delta_db": 19.505986780671098,
+      "positive_pairs": 5,
+      "lag_adjusted_exact_p": 0.1
+    },
+    "physical_timing_audit": {
+      "frame_count": 1099,
+      "adjacent_frame_pairs": 1098,
+      "nominal_frame_span_ms_median": 4.096,
+      "host_completion_gap_ms": {
+        "minimum": 0.3221,
+        "median": 0.46935,
+        "p75": 14.211275,
+        "p95": 15.09162,
+        "maximum": 43.2735
+      },
+      "shorter_than_next_frame_sample_span": 818,
+      "longer_than_next_frame_sample_span": 280,
+      "implied_adjacent_interval_overlap_ms": 2980.3489,
+      "implied_adjacent_interval_gap_ms": 3029.3361,
+      "host_completion_span_ms": 4545.6192,
+      "contiguous_sample_index_span_ms": 4496.632,
+      "naive_sample_rate_if_host_span_were_sample_time_hz": 123652.90079732152,
+      "host_minus_nominal_sample_end_residual_ms": {
+        "median": 554100211.3709,
+        "minimum": 554100179.8429,
+        "maximum": 554100244.8461,
+        "range": 65.0032,
+        "median_absolute_deviation": 11.8551
+      },
+      "constant_lag_can_remove_relative_overlaps": false,
+      "interpretation": "Host frame completion times are bursty USB delivery times, not a per-frame sample clock. A shared lag shifts every inferred interval equally and cannot resolve overlap or variable gaps."
+    },
+    "selected_condition_window_audit": [
+      {
+        "pair": 1,
+        "condition": "OFF",
+        "frame_sequences": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "frame_count": 8,
+        "nominal_sample_duration_ms": 32.768,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 10.972,
+        "host_inferred_overlap_ms": 21.796,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 1,
+        "condition": "ON",
+        "frame_sequences": [
+          101,
+          102,
+          103,
+          104
+        ],
+        "frame_count": 4,
+        "nominal_sample_duration_ms": 16.384,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 5.6133,
+        "host_inferred_overlap_ms": 10.770700000000001,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 2,
+        "condition": "OFF",
+        "frame_sequences": [
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170
+        ],
+        "frame_count": 8,
+        "nominal_sample_duration_ms": 32.768,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 10.7782,
+        "host_inferred_overlap_ms": 21.989800000000002,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 2,
+        "condition": "ON",
+        "frame_sequences": [
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248
+        ],
+        "frame_count": 8,
+        "nominal_sample_duration_ms": 32.768,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 11.1137,
+        "host_inferred_overlap_ms": 21.6543,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 3,
+        "condition": "OFF",
+        "frame_sequences": [
+          435,
+          436,
+          437,
+          438
+        ],
+        "frame_count": 4,
+        "nominal_sample_duration_ms": 16.384,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 9.0434,
+        "host_inferred_overlap_ms": 7.3406,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 3,
+        "condition": "ON",
+        "frame_sequences": [
+          373,
+          374,
+          375,
+          376,
+          377,
+          378,
+          379,
+          380
+        ],
+        "frame_count": 8,
+        "nominal_sample_duration_ms": 32.768,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 10.7099,
+        "host_inferred_overlap_ms": 22.058100000000003,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 4,
+        "condition": "OFF",
+        "frame_sequences": [
+          576,
+          577,
+          578,
+          579
+        ],
+        "frame_count": 4,
+        "nominal_sample_duration_ms": 16.384,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 5.36,
+        "host_inferred_overlap_ms": 11.024000000000001,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 4,
+        "condition": "ON",
+        "frame_sequences": [
+          517,
+          518,
+          519,
+          520
+        ],
+        "frame_count": 4,
+        "nominal_sample_duration_ms": 16.384,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 5.369,
+        "host_inferred_overlap_ms": 11.015,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 5,
+        "condition": "OFF",
+        "frame_sequences": [
+          587,
+          588,
+          589,
+          590,
+          591,
+          592,
+          593,
+          594
+        ],
+        "frame_count": 8,
+        "nominal_sample_duration_ms": 32.768,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 10.7606,
+        "host_inferred_overlap_ms": 22.0074,
+        "physically_possible_nonoverlap": false
+      },
+      {
+        "pair": 5,
+        "condition": "ON",
+        "frame_sequences": [
+          665,
+          666,
+          667,
+          668,
+          669,
+          670,
+          671,
+          672
+        ],
+        "frame_count": 8,
+        "nominal_sample_duration_ms": 32.768,
+        "registered_window_ms": 30.0,
+        "host_inferred_interval_union_ms": 10.6897,
+        "host_inferred_overlap_ms": 22.0783,
+        "physically_possible_nonoverlap": false
+      }
+    ],
+    "inference": "The preliminary +19.34 dB/p=0.10 calculation is preserved as diagnostic arithmetic only. Because inferred frames overlap in host time and some windows contain more nominal sample duration than the entire 30 ms condition, its lag-adjusted test is not physically valid."
+  },
+  "sample_index_sensitivity": {
+    "status": "POSTHOC_SENSITIVITY_ONLY_NOT_CONFIRMATORY",
+    "origin_mode": "receipt_residual",
+    "timing_model": "Use one shared capture origin per lag, estimated from the median of host_complete_ns minus nominal sample-end time. Frame intervals advance by sample_index/count at 125 kcomplex pairs/s; per-frame host completion timestamps are not used as sample-time coordinates.",
+    "lag_interpretation": "Post-hoc shared capture-origin offset subtracted from a host-receipt residual anchor. Its range/grid reuse the preregistered 0..98.304 ms points, but its meaning differs from the registered per-frame receive-to-sample lag.",
+    "receipt_anchor_median_ns": 554100211370900,
+    "configuration_line_receipt_ns": 554100163493100,
+    "selected_lag_ms": 32.768,
+    "sample_origin_ns": 554100178602900,
+    "eligible_lag_count": 25,
+    "full_lag_grid_evaluable": true,
+    "pair_results": [
+      {
+        "pair": 1,
+        "order": [
+          "OFF",
+          "ON"
+        ],
+        "delta_db": 20.546749811616984,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "sample_indices": [
+            11264,
+            11776,
+            12288,
+            12800,
+            13312,
+            13824
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 5.25390625,
+          "mean_frame_power_code2": 5.986328125
+        },
+        "on_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106
+          ],
+          "sample_indices": [
+            51712,
+            52224,
+            52736,
+            53248,
+            53760,
+            54272
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 595.8779296875,
+          "mean_frame_power_code2": 609.494140625
+        }
+      },
+      {
+        "pair": 2,
+        "order": [
+          "OFF",
+          "ON"
+        ],
+        "delta_db": 21.47878082497939,
+        "off_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171
+          ],
+          "sample_indices": [
+            84480,
+            84992,
+            85504,
+            86016,
+            86528,
+            87040,
+            87552
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 3.06640625,
+          "mean_frame_power_code2": 3.6875
+        },
+        "on_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            244,
+            245,
+            246,
+            247,
+            248,
+            249
+          ],
+          "sample_indices": [
+            124928,
+            125440,
+            125952,
+            126464,
+            126976,
+            127488
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 431.0302734375,
+          "mean_frame_power_code2": 395.6634114583333
+        }
+      },
+      {
+        "pair": 3,
+        "order": [
+          "ON",
+          "OFF"
+        ],
+        "delta_db": 20.451697377342782,
+        "off_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            437,
+            438,
+            439,
+            440,
+            441,
+            442,
+            443
+          ],
+          "sample_indices": [
+            223744,
+            224256,
+            224768,
+            225280,
+            225792,
+            226304,
+            226816
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 4.08984375,
+          "mean_frame_power_code2": 4.404854910714286
+        },
+        "on_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            377,
+            378,
+            379,
+            380,
+            381,
+            382,
+            383
+          ],
+          "sample_indices": [
+            193024,
+            193536,
+            194048,
+            194560,
+            195072,
+            195584,
+            196096
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 453.8125,
+          "mean_frame_power_code2": 432.18359375
+        }
+      },
+      {
+        "pair": 4,
+        "order": [
+          "ON",
+          "OFF"
+        ],
+        "delta_db": 17.31099146992593,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            580,
+            581,
+            582,
+            583,
+            584,
+            585
+          ],
+          "sample_indices": [
+            296960,
+            297472,
+            297984,
+            298496,
+            299008,
+            299520
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 7.8984375,
+          "mean_frame_power_code2": 7.377604166666667
+        },
+        "on_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            520,
+            521,
+            522,
+            523,
+            524,
+            525,
+            526
+          ],
+          "sample_indices": [
+            266240,
+            266752,
+            267264,
+            267776,
+            268288,
+            268800,
+            269312
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 425.24609375,
+          "mean_frame_power_code2": 415.07393973214283
+        }
+      },
+      {
+        "pair": 5,
+        "order": [
+          "OFF",
+          "ON"
+        ],
+        "delta_db": 21.088973371256927,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            594,
+            595,
+            596,
+            597,
+            598,
+            599
+          ],
+          "sample_indices": [
+            304128,
+            304640,
+            305152,
+            305664,
+            306176,
+            306688
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 3.419921875,
+          "mean_frame_power_code2": 4.747395833333333
+        },
+        "on_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            672,
+            673,
+            674,
+            675,
+            676,
+            677
+          ],
+          "sample_indices": [
+            344064,
+            344576,
+            345088,
+            345600,
+            346112,
+            346624
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 439.4541015625,
+          "mean_frame_power_code2": 420.7262369791667
+        }
+      }
+    ],
+    "mean_delta_db": 20.1754385710244,
+    "median_paired_effect_db": 20.546749811616984,
+    "positive_pairs": 5,
+    "lag_adjusted_exact_p_sensitivity_only": 0.1,
+    "permutation_maxima": [
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          1
+        ],
+        "maximum_mean_delta_db": 0.39057815443904753,
+        "best_lag_ms": [
+          98.304
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          2
+        ],
+        "maximum_mean_delta_db": 8.351420828165459,
+        "best_lag_ms": [
+          12.288
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          3
+        ],
+        "maximum_mean_delta_db": 7.712400316347246,
+        "best_lag_ms": [
+          4.096
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          4
+        ],
+        "maximum_mean_delta_db": 2.3178899086980733,
+        "best_lag_ms": [
+          69.632
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          2
+        ],
+        "maximum_mean_delta_db": 4.7156990790418964,
+        "best_lag_ms": [
+          24.576
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          3
+        ],
+        "maximum_mean_delta_db": 4.43128026395211,
+        "best_lag_ms": [
+          45.056
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          4
+        ],
+        "maximum_mean_delta_db": 0.05680959737055446,
+        "best_lag_ms": [
+          69.632
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          2,
+          3
+        ],
+        "maximum_mean_delta_db": 20.1754385710244,
+        "best_lag_ms": [
+          32.768
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          2,
+          4
+        ],
+        "maximum_mean_delta_db": 5.229085919832065,
+        "best_lag_ms": [
+          36.864
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          3,
+          4
+        ],
+        "maximum_mean_delta_db": 4.007106306098591,
+        "best_lag_ms": [
+          36.864
+        ],
+        "eligible_lag_count": 25
+      }
+    ],
+    "interpretation": "The numerical response remains strong under a physically contiguous sample-index mapping, but this alignment was specified after observing V3 and cannot replace the failed registered analysis. Do not treat its p-value as confirmatory."
+  },
+  "sample_index_config_anchor_sensitivity": {
+    "status": "POSTHOC_SENSITIVITY_ONLY_NOT_CONFIRMATORY",
+    "origin_mode": "config_anchor",
+    "timing_model": "Use one shared sample-index origin per lag at iqs_config_ns + lag. Frame intervals advance by sample_index/count at 125 kcomplex pairs/s; per-frame host completion timestamps are not used as sample-time coordinates.",
+    "lag_interpretation": "Post-hoc stream-start delay after host receipt of the IQS configuration line. Its range/grid reuse the preregistered 0..98.304 ms points, but its meaning differs from the registered per-frame receive-to-sample lag.",
+    "receipt_anchor_median_ns": 554100211370900,
+    "configuration_line_receipt_ns": 554100163493100,
+    "selected_lag_ms": 16.384,
+    "sample_origin_ns": 554100179877100,
+    "eligible_lag_count": 25,
+    "full_lag_grid_evaluable": true,
+    "pair_results": [
+      {
+        "pair": 1,
+        "order": [
+          "OFF",
+          "ON"
+        ],
+        "delta_db": 20.504329459446993,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "sample_indices": [
+            11264,
+            11776,
+            12288,
+            12800,
+            13312,
+            13824
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 5.25390625,
+          "mean_frame_power_code2": 5.986328125
+        },
+        "on_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106
+          ],
+          "sample_indices": [
+            51200,
+            51712,
+            52224,
+            52736,
+            53248,
+            53760,
+            54272
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 590.0859375,
+          "mean_frame_power_code2": 538.7667410714286
+        }
+      },
+      {
+        "pair": 2,
+        "order": [
+          "OFF",
+          "ON"
+        ],
+        "delta_db": 21.635449787211126,
+        "off_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171
+          ],
+          "sample_indices": [
+            84480,
+            84992,
+            85504,
+            86016,
+            86528,
+            87040,
+            87552
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 3.06640625,
+          "mean_frame_power_code2": 3.6875
+        },
+        "on_window": {
+          "frame_count": 7,
+          "frame_sequences": [
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249
+          ],
+          "sample_indices": [
+            124416,
+            124928,
+            125440,
+            125952,
+            126464,
+            126976,
+            127488
+          ],
+          "sample_count": 3584,
+          "median_frame_power_code2": 446.86328125,
+          "mean_frame_power_code2": 406.56612723214283
+        }
+      },
+      {
+        "pair": 3,
+        "order": [
+          "ON",
+          "OFF"
+        ],
+        "delta_db": 20.67162429216115,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            437,
+            438,
+            439,
+            440,
+            441,
+            442
+          ],
+          "sample_indices": [
+            223744,
+            224256,
+            224768,
+            225280,
+            225792,
+            226304
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 4.0,
+          "mean_frame_power_code2": 4.383138020833333
+        },
+        "on_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            377,
+            378,
+            379,
+            380,
+            381,
+            382
+          ],
+          "sample_indices": [
+            193024,
+            193536,
+            194048,
+            194560,
+            195072,
+            195584
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 466.8984375,
+          "mean_frame_power_code2": 475.068359375
+        }
+      },
+      {
+        "pair": 4,
+        "order": [
+          "ON",
+          "OFF"
+        ],
+        "delta_db": 17.239211275254558,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            580,
+            581,
+            582,
+            583,
+            584,
+            585
+          ],
+          "sample_indices": [
+            296960,
+            297472,
+            297984,
+            298496,
+            299008,
+            299520
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 7.8984375,
+          "mean_frame_power_code2": 7.377604166666667
+        },
+        "on_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            520,
+            521,
+            522,
+            523,
+            524,
+            525
+          ],
+          "sample_indices": [
+            266240,
+            266752,
+            267264,
+            267776,
+            268288,
+            268800
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 418.275390625,
+          "mean_frame_power_code2": 411.9651692708333
+        }
+      },
+      {
+        "pair": 5,
+        "order": [
+          "OFF",
+          "ON"
+        ],
+        "delta_db": 21.088973371256927,
+        "off_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            594,
+            595,
+            596,
+            597,
+            598,
+            599
+          ],
+          "sample_indices": [
+            304128,
+            304640,
+            305152,
+            305664,
+            306176,
+            306688
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 3.419921875,
+          "mean_frame_power_code2": 4.747395833333333
+        },
+        "on_window": {
+          "frame_count": 6,
+          "frame_sequences": [
+            672,
+            673,
+            674,
+            675,
+            676,
+            677
+          ],
+          "sample_indices": [
+            344064,
+            344576,
+            345088,
+            345600,
+            346112,
+            346624
+          ],
+          "sample_count": 3072,
+          "median_frame_power_code2": 439.4541015625,
+          "mean_frame_power_code2": 420.7262369791667
+        }
+      }
+    ],
+    "mean_delta_db": 20.227917637066152,
+    "median_paired_effect_db": 20.67162429216115,
+    "positive_pairs": 5,
+    "lag_adjusted_exact_p_sensitivity_only": 0.1,
+    "permutation_maxima": [
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          1
+        ],
+        "maximum_mean_delta_db": 1.6295701453079967,
+        "best_lag_ms": [
+          90.112
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          2
+        ],
+        "maximum_mean_delta_db": 8.371560738808155,
+        "best_lag_ms": [
+          32.768
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          3
+        ],
+        "maximum_mean_delta_db": 7.659049758478274,
+        "best_lag_ms": [
+          40.96
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          0,
+          4
+        ],
+        "maximum_mean_delta_db": 0.8907008542398596,
+        "best_lag_ms": [
+          81.92
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          2
+        ],
+        "maximum_mean_delta_db": 4.678053212079878,
+        "best_lag_ms": [
+          16.384
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          3
+        ],
+        "maximum_mean_delta_db": 4.1828496800331445,
+        "best_lag_ms": [
+          0.0
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          1,
+          4
+        ],
+        "maximum_mean_delta_db": 1.0820171589926257,
+        "best_lag_ms": [
+          65.536
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          2,
+          3
+        ],
+        "maximum_mean_delta_db": 20.227917637066152,
+        "best_lag_ms": [
+          16.384
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          2,
+          4
+        ],
+        "maximum_mean_delta_db": 5.297759663209577,
+        "best_lag_ms": [
+          12.288
+        ],
+        "eligible_lag_count": 25
+      },
+      {
+        "pair_order": [
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "OFF",
+            "ON"
+          ],
+          [
+            "ON",
+            "OFF"
+          ],
+          [
+            "ON",
+            "OFF"
+          ]
+        ],
+        "on_off_pair_positions_zero_based": [
+          3,
+          4
+        ],
+        "maximum_mean_delta_db": 4.004725635975314,
+        "best_lag_ms": [
+          4.096
+        ],
+        "eligible_lag_count": 25
+      }
+    ],
+    "interpretation": "The numerical response remains strong under a physically contiguous sample-index mapping, but this alignment was specified after observing V3 and cannot replace the failed registered analysis. Do not treat its p-value as confirmatory."
+  },
+  "independent_host_timing_replication": {
+    "port": "COM27",
+    "result": "PASS",
+    "receipt": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-timing-receipt.json",
+    "receipt_sha256": "C284AC8992AA1FC089750F2B0CDAE560A9FBDE068EDFF233B307A3E49265C00D",
+    "raw_iqs": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-iqs.iqs",
+    "raw_iqs_sha256": "18212ED8592D2BD58D275E2DA9E6FDD4350A8CBC1EBFD5F00098F6195C823D3E",
+    "frame_timing_csv": "evidence/physical/auxiliary/s3-rabbit-hole-20261130/com27-iqs-timestamp-replication/com27-frame-timing.csv",
+    "frame_timing_csv_sha256": "774809461300CFAEC0AB499461367EBAE265634249F541734A5C3E38D286B838",
+    "integrity": {
+      "raw_stream_bytes": 1155960,
+      "raw_stream_sha256": "18212ED8592D2BD58D275E2DA9E6FDD4350A8CBC1EBFD5F00098F6195C823D3E",
+      "independent_frame_count": 1099,
+      "crc_failures": 0,
+      "sequence_gap_events": 0,
+      "sample_index_gap_events": 0,
+      "nonzero_flag_frames": 0,
+      "frame_configuration_errors": 0,
+      "first_sample_index": 0,
+      "last_sample_index_exclusive": 562594,
+      "unique_integrity_issues": []
+    },
+    "host_timing": {
+      "timestamp_semantics": "host perf_counter_ns sampled after the complete frame CRC bytes were read; this is a USB/host delivery completion time, not a per-frame RF sample timestamp",
+      "interval_count": 1098,
+      "intervals_shorter_than_current_frame_duration": 815,
+      "fraction_shorter": 0.7422586520947176,
+      "host_gap_ms": {
+        "min": 0.4284,
+        "median": 0.7184,
+        "p90": 14.26595,
+        "p99": 14.953368,
+        "max": 19.1145
+      },
+      "nominal_frame_duration_ms": {
+        "min": 3.344,
+        "median": 4.096,
+        "max": 4.096
+      },
+      "implied_interval_overlap_ms": {
+        "max": 3.6676,
+        "sum": 2778.6704
+      },
+      "sample_index_timeline": "all frame extents are continuous/nonoverlapping"
+    },
+    "interpretation": "A second S3 specimen independently reproduces bursty host frame delivery during a continuous sample-index capture; this corroborates the timestamp-model failure but does not locate the buffering stage."
+  },
+  "hardware_and_capture_disposition": {
+    "source_off_4500ms_gate": "PASS",
+    "source_on_pilot": "PASS",
+    "source_start_writes": 5,
+    "potential_source_starts": 5,
+    "source_final_off": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "chip": "ESP8266EX",
+      "cpu_mhz": 80,
+      "flash_bytes": 4194304,
+      "ask": 63,
+      "apwr_code": 32,
+      "radio": "off",
+      "gate": {
+        "active": 0,
+        "gate": 0,
+        "index": 0,
+        "remaining_us": 0
+      }
+    },
+    "iqs_result": "PASS",
+    "iqs_frames": 1099,
+    "iqs_complex_pairs": 562591,
+    "iqs_device_drops": 0,
+    "final_hardware_safe_off_receipt": "runs/authorized-pilot-v3-20261130T061238Z/final-hardware-status.json"
+  },
+  "next_valid_experiment": "Create a new preregistration with a contiguous sample-index timeline and one shared capture-origin uncertainty parameter. Require a clean source-off capture and full mock schedule rehearsal before one fresh bounded source-on replication. The V3 pulse authorization does not authorize retries or added pulses under V3."
+}

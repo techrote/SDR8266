@@ -1,0 +1,34 @@
+{
+  "analysis_sha256": "1AC233832268394E230F31374205F1116F84651F5404F510ED929A09CDCC02A9",
+  "compatibility_bridge": {
+    "frozen_verifier_source": "tools/verify_tx022_matched_receivers.py",
+    "helpers": {
+      "_failed_capture_attempt": "python/sdr8266/tx021analysis.py",
+      "_validate_campaign_binding": "python/sdr8266/tx021analysis.py"
+    },
+    "mode": "in-memory module aliases; no frozen source or plan was modified"
+  },
+  "created_utc": "2026-12-03T03:30:22.158280+00:00",
+  "frozen_preregistration_sha256": "EB65019DC487A21647C222F85CEB97D5C8558E3BB68B918C675E232D5E65BBB9",
+  "frozen_verifier_sha256": "6B2E75307BF250CA5782B9C823041D4CF7DC943AD8321B3D581010FE5B52028A",
+  "hardware_io": false,
+  "original_frozen_verifier_attempt": {
+    "callsite": "tools/verify_tx022_matched_receivers.py:158",
+    "cause": "The frozen verifier looked up TX021 row helpers on the CLI analyzer module; their pinned definitions are in python/sdr8266/tx021analysis.py.",
+    "command": "py tools/verify_tx022_matched_receivers.py --run-order <run-order> --analysis <analysis> --output <independent-verification>",
+    "exception": "AttributeError: module 'analyze_tx021_source_attribution' has no attribute '_validate_campaign_binding'",
+    "result": "FAIL"
+  },
+  "postrun_driver_sha256": "9E821E8854CA87C950D9C9C4ECB117C4D602A3D90C9E67C182E923BF1E664E5C",
+  "result": "PASS",
+  "run_order_sha256": "3334F67D1B9CD0127B39D9BA381761B1C6BE8F4868EF027EAC61EC5C915F81D9",
+  "schema": "sdr8266-tx022-verification-context/1",
+  "tx021_helper_source_sha256": "2F39A8F6AEB6C6E4436ED521B53237A5702D3B5BA6F1EAB704AD186C6371CA81",
+  "validator_scope": {
+    "campaign_binding_and_restoration": "reuses the TX021 campaign-binding, failure-receipt, identity, and restoration validators",
+    "raw32_metric_reference": "independent standard-library signed-10 extraction, integer squares, and math.fsum",
+    "source_state_validation": "reuses TX021 _validate_source_condition and _control_evidence_missing; not an independent source-gate implementation"
+  },
+  "verification_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/independent-verification.json",
+  "verification_sha256": "02B5D487932E9BFA674D3A415CC2B306ECA7B7B97108789A2358F65E0FAB6A26"
+}

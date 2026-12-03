@@ -14,12 +14,18 @@ import serial
 
 from .artifacts import append_suffix
 from .formats import write_cf32
-from .protocol import Frame, FrameParser, KIND_IQ_CF32, KIND_IQ_E4_U32
+from .protocol import (Frame, FrameParser, KIND_IQ_CF32, KIND_IQ_E4_U32,
+                       KIND_IQ_MOMENT_U32X4)
 from .serialbench import _connect, validate_candidate
 
 RX_RECORD_DTYPE = np.dtype([("cycles", "<u4"), ("i", "<i2"), ("q", "<i2")])
 E4_RECORD_DTYPE = np.dtype("<u4")
+IQ_MOMENT_RECORD_DTYPE = np.dtype([
+    ("word_580", "<u4"), ("word_584", "<u4"),
+    ("word_588", "<u4"), ("word_58c", "<u4"),
+])
 MAX_RX_SAMPLES = 4096
+RX_IQ_MOMENT_SAMPLE_STRIDE = 8
 MAX_RX_PLL_OFFSET_UNITS = 12
 RX_PLL_OFFSET_UNIT_HZ = 1_000_000 / 1024
 RX_GAIN_PROFILE_FIXED = "sp8esa-rf0-vga0"
@@ -27,6 +33,13 @@ RX_GAIN_PROFILE_AGC = "agc"
 RX_GAIN_PROFILES = (RX_GAIN_PROFILE_FIXED, RX_GAIN_PROFILE_AGC)
 _RX_BEGIN_V1 = re.compile(
     rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64\r?\n"
+)
+_RX_BEGIN_LOWIF = re.compile(
+    rb"RX_BEGIN_LOWIF frames=(\d+) sample_count=(\d+) channel=(\d+) "
+    rb"if_requested_hz=(\d+) if_realized_hz=(-?\d+) pll_offset_units=(-?\d+) "
+    rb"decimation=(\d+) cpu_mhz=(\d+) scale=relative-i16 "
+    rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+) "
+    rb"e4_series_count=(\d+) e4_series_stride=(\d+) iq_frames=(\d+) e4_frames=(\d+)\r?\n"
 )
 _RX_BEGIN_E4 = re.compile(
     rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64 "
@@ -42,6 +55,19 @@ _RX_BEGIN_DECIMATED_E4_SERIES = re.compile(
     rb"decimation=(\d+) raw_sample_count=(\d+) "
     rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+) "
     rb"e4_series_count=(\d+) e4_series_stride=(\d+) iq_frames=(\d+) e4_frames=(\d+)\r?\n"
+)
+_RX_BEGIN_MOMENT_SERIES = re.compile(
+    rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64 "
+    rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+) "
+    rb"e4_series_count=(\d+) e4_series_stride=(\d+) iq_frames=(\d+) e4_frames=(\d+) "
+    rb"moment_series_count=(\d+) moment_series_stride=(\d+) moment_frames=(\d+)\r?\n"
+)
+_RX_BEGIN_DECIMATED_MOMENT_SERIES = re.compile(
+    rb"RX_BEGIN frames=(\d+) sample_count=(\d+) channel=(\d+) k=(\d+) cpu_mhz=(\d+) scale=x64 "
+    rb"decimation=(\d+) raw_sample_count=(\d+) "
+    rb"e4_count=(\d+) e4_mean_u32=(\d+) e4_min_u32=(\d+) e4_max_u32=(\d+) "
+    rb"e4_series_count=(\d+) e4_series_stride=(\d+) iq_frames=(\d+) e4_frames=(\d+) "
+    rb"moment_series_count=(\d+) moment_series_stride=(\d+) moment_frames=(\d+)\r?\n"
 )
 
 
@@ -61,7 +87,7 @@ def decode_iq_estimator_frames(frames: list[Frame], cpu_mhz: float,
         raise ValueError("CPU clock must be positive")
     chunks = []
     for frame in frames:
-        if frame.kind == KIND_IQ_E4_U32:
+        if frame.kind in {KIND_IQ_E4_U32, KIND_IQ_MOMENT_U32X4}:
             continue
         if frame.kind != KIND_IQ_CF32:
             raise ValueError(f"unexpected frame type {frame.kind}; expected IQ_EST samples")
@@ -119,7 +145,7 @@ def decode_e4_energy_frames(frames: list[Frame],
         raise ValueError("IQ and E4 paired frame counts do not match")
     chunks: list[np.ndarray] = []
     for block, (iq_frame, e4_frame) in enumerate(zip(iq_frames, e4_frames)):
-        if (iq_frame.sequence & 1) != 0 or e4_frame.sequence != ((iq_frame.sequence + 1) & 0xFFFFFFFF):
+        if e4_frame.sequence != ((iq_frame.sequence + 1) & 0xFFFFFFFF):
             raise ValueError("IQ/E4 sequence pairing is inconsistent")
         if iq_frame.device_us != e4_frame.device_us:
             raise ValueError("IQ/E4 paired frame timestamps do not match")
@@ -139,18 +165,56 @@ def decode_e4_energy_frames(frames: list[Frame],
     return energy
 
 
+def decode_rx_iq_moment_frames(frames: list[Frame],
+                               expected_samples: int | None = None,
+                               sample_stride: int = RX_IQ_MOMENT_SAMPLE_STRIDE) -> np.ndarray | None:
+    """Decode uninterpreted raw words from 0x60000580..0x6000058C snapshots."""
+    if sample_stride < 1:
+        raise ValueError("RX_IQ snapshot stride must be positive")
+    iq_frames = [frame for frame in frames if frame.kind == KIND_IQ_CF32]
+    moment_frames = [frame for frame in frames if frame.kind == KIND_IQ_MOMENT_U32X4]
+    if not moment_frames:
+        return None
+    if len(iq_frames) != len(moment_frames):
+        raise ValueError("IQ and RX_IQ snapshot frame counts do not match")
+    chunks: list[np.ndarray] = []
+    for block, (iq_frame, moment_frame) in enumerate(zip(iq_frames, moment_frames)):
+        if moment_frame.sequence != ((iq_frame.sequence + 2) & 0xFFFFFFFF):
+            raise ValueError("IQ/RX_IQ snapshot sequence pairing is inconsistent")
+        if iq_frame.device_us != moment_frame.device_us:
+            raise ValueError("IQ/RX_IQ snapshot frame timestamps do not match")
+        if len(iq_frame.payload) == 0 or len(iq_frame.payload) % RX_RECORD_DTYPE.itemsize:
+            raise ValueError("IQ paired frame has an invalid record count")
+        if (len(moment_frame.payload) == 0
+                or len(moment_frame.payload) % IQ_MOMENT_RECORD_DTYPE.itemsize):
+            raise ValueError("RX_IQ snapshot payload has an invalid record count")
+        iq_records = len(iq_frame.payload) // RX_RECORD_DTYPE.itemsize
+        moment_records = len(moment_frame.payload) // IQ_MOMENT_RECORD_DTYPE.itemsize
+        expected_records = (iq_records + sample_stride - 1) // sample_stride
+        if expected_records != moment_records:
+            raise ValueError(f"IQ/RX_IQ snapshot record counts differ in block {block}")
+        chunks.append(np.frombuffer(moment_frame.payload, dtype=IQ_MOMENT_RECORD_DTYPE))
+    values = np.concatenate(chunks)
+    if expected_samples is not None and values.size != expected_samples:
+        raise ValueError(f"received {values.size} RX_IQ snapshots; expected {expected_samples}")
+    return values
+
+
 def parse_rx_begin(line: bytes) -> dict[str, Any]:
-    """Parse both legacy and E4-augmented finite-capture headers."""
+    """Parse legacy, E4-paired, and raw RX_IQ snapshot capture headers."""
     pll_offset_units: int | None = None
     offset_suffix = re.fullmatch(rb"(.*) pll_offset_units=(-?\d+)\r?\n", line)
     if offset_suffix is not None:
         line = offset_suffix.group(1) + b"\n"
         pll_offset_units = int(offset_suffix.group(2))
+    match_decimated_moments = _RX_BEGIN_DECIMATED_MOMENT_SERIES.fullmatch(line)
+    match_moments = _RX_BEGIN_MOMENT_SERIES.fullmatch(line)
     match_decimated = _RX_BEGIN_DECIMATED_E4_SERIES.fullmatch(line)
     match_series = _RX_BEGIN_E4_SERIES.fullmatch(line)
     match_e4 = _RX_BEGIN_E4.fullmatch(line)
     match_v1 = _RX_BEGIN_V1.fullmatch(line)
-    match = match_decimated or match_series or match_e4 or match_v1
+    match = (match_decimated_moments or match_moments or match_decimated
+             or match_series or match_e4 or match_v1)
     if match is None:
         raise ValueError(f"invalid RX_BEGIN line: {line!r}")
     fields = list(map(int, match.groups()))
@@ -164,9 +228,26 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
         "raw_sample_count": fields[1],
         "records_per_frame": 64,
         "e4_metrics": None,
+        "moment_series_available": False,
+        "moment_series_count": 0,
+        "moment_series_stride": None,
+        "moment_frames": 0,
         "pll_offset_units": pll_offset_units,
     }
-    if match_decimated is not None:
+    moment_fields = None
+    if match_decimated_moments is not None:
+        decimation, raw_sample_count = fields[5:7]
+        if (decimation not in (4, 16)
+                or raw_sample_count != result["sample_count"] * decimation):
+            raise ValueError("RX_BEGIN decimation fields are inconsistent")
+        result["decimation"] = decimation
+        result["raw_sample_count"] = raw_sample_count
+        series_fields = fields[7:15]
+        moment_fields = fields[15:18]
+    elif match_moments is not None:
+        series_fields = fields[5:13]
+        moment_fields = fields[13:16]
+    elif match_decimated is not None:
         decimation, raw_sample_count = fields[5:7]
         if (decimation not in (4, 16)
                 or raw_sample_count != result["sample_count"] * decimation):
@@ -188,17 +269,34 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
         )
         expected_e4_count = (result["raw_sample_count"] if result["decimation"] > 1
                              else result["sample_count"])
+        expected_total_frames = iq_frames + e4_frames
+        if moment_fields is not None:
+            moment_count, moment_stride, moment_frames = moment_fields
+            expected_moment_count = (
+                (result["sample_count"] + moment_stride - 1) // moment_stride
+                if moment_stride > 0 else -1
+            )
+            expected_total_frames += moment_frames
+            if (moment_count != expected_moment_count
+                    or moment_stride != RX_IQ_MOMENT_SAMPLE_STRIDE
+                    or moment_frames != expected_frames_per_kind):
+                raise ValueError("RX_BEGIN RX_IQ moment series counts are inconsistent")
         if (e4_count != expected_e4_count or e4_min > e4_mean
                 or e4_mean > e4_max or e4_series_stride != 4
                 or e4_series_count != expected_series_count
                 or iq_frames != expected_frames_per_kind
                 or e4_frames != expected_frames_per_kind
-                or iq_frames + e4_frames != result["frames"]):
+                or expected_total_frames != result["frames"]):
             raise ValueError("RX_BEGIN E4 series counts are inconsistent")
         result["iq_frames"] = iq_frames
         result["e4_frames"] = e4_frames
         result["e4_series_count"] = e4_series_count
         result["e4_series_stride"] = e4_series_stride
+        if moment_fields is not None:
+            result["moment_series_available"] = True
+            result["moment_series_count"] = moment_count
+            result["moment_series_stride"] = moment_stride
+            result["moment_frames"] = moment_frames
         result["e4_metrics"] = {
             "e4_register": "0x600005E4",
             "e4_count": e4_count,
@@ -240,6 +338,66 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
         result["e4_series_count"] = 0
         result["e4_series_stride"] = None
     return result
+
+
+def parse_rx_lowif_begin(line: bytes) -> dict[str, Any]:
+    """Parse the finite direct-IQ_EST low-IF capture header."""
+    match = _RX_BEGIN_LOWIF.fullmatch(line)
+    if match is None:
+        raise ValueError(f"invalid RX_BEGIN_LOWIF line: {line!r}")
+    fields = list(map(int, match.groups()))
+    (frames, samples, channel, requested_if, realized_if, pll_offset_units,
+     cic_decimation, cpu_mhz, e4_count, e4_mean, e4_min, e4_max,
+     e4_series_count, e4_stride, iq_frames, e4_frames) = fields
+    expected_frames = (samples + 63) // 64
+    expected_e4 = (samples + 3) // 4
+    expected_realized_if = (-pll_offset_units * 1000000) // 1024
+    if (samples < 64 or samples > MAX_RX_SAMPLES or channel < 1 or channel > 13
+            or not 20000 <= requested_if <= 400000
+            or not -410 <= pll_offset_units <= -20
+            or realized_if != expected_realized_if
+            or not 4 <= cic_decimation <= 512 or cpu_mhz <= 0
+            or e4_count != samples or e4_min > e4_mean or e4_mean > e4_max
+            or e4_series_count != expected_e4 or e4_stride != 4
+            or iq_frames != expected_frames or e4_frames != expected_frames
+            or frames != iq_frames + e4_frames):
+        raise ValueError("RX_BEGIN_LOWIF fields are inconsistent")
+    return {
+        "frames": frames,
+        "sample_count": samples,
+        "channel": channel,
+        "window_k": 5,
+        "cpu_mhz": cpu_mhz,
+        "decimation": 1,
+        "raw_sample_count": samples,
+        "records_per_frame": 64,
+        "e4_metrics": {
+            "e4_register": "0x600005E4",
+            "e4_count": e4_count,
+            "e4_mean_raw_u32": e4_mean,
+            "e4_min_raw_u32": e4_min,
+            "e4_max_raw_u32": e4_max,
+            "e4_series_available": True,
+            "e4_series_count": e4_series_count,
+            "e4_series_stride": e4_stride,
+            "sample_decimation": 1,
+            "series_value_processing": "single raw E4 register read at each CIC output",
+            "e4_scale": "raw 32-bit register values; physical-power calibration not established",
+        },
+        "e4_series_count": e4_series_count,
+        "e4_series_stride": e4_stride,
+        "iq_frames": iq_frames,
+        "e4_frames": e4_frames,
+        "moment_series_available": False,
+        "moment_series_count": 0,
+        "moment_series_stride": None,
+        "moment_frames": 0,
+        "pll_offset_units": pll_offset_units,
+        "low_if_requested_hz": requested_if,
+        "low_if_realized_hz": realized_if,
+        "low_if_cic_decimation": cic_decimation,
+        "low_if_raw_estimator_calls": samples * cic_decimation + 1,
+    }
 
 
 def parse_rx_prepared(line: str, channel: int, firmware: dict[str, Any],
@@ -403,7 +561,7 @@ def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: flo
         "scale": "raw 32-bit register values; not calibrated RF power",
     }
     sidecar_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-                            encoding="utf-8")
+                            encoding="utf-8", newline="\n")
     metadata_digest = hashlib.sha256(sidecar_path.read_bytes()).hexdigest()
     return {
         "raw_file": data_path.name,
@@ -413,6 +571,63 @@ def _write_e4_series(prefix: str | Path, values: np.ndarray, sample_rate_hz: flo
         "sample_count": int(little_endian.size),
         "sample_stride": int(sample_stride),
         "sample_rate_hz_derived": float(sample_rate_hz / sample_stride),
+    }
+
+
+def _write_rx_iq_moment_series(
+    prefix: str | Path, values: np.ndarray, sample_rate_hz: float,
+    sample_stride: int, device_alias: str, channel: int, window_k: int,
+    output_sample_count: int, decimation: int, pll_offset_units: int,
+) -> dict[str, Any]:
+    """Write raw register snapshots without asserting their undocumented scale."""
+    prefix_path = Path(prefix)
+    data_path = append_suffix(prefix_path, ".rxmom4u32")
+    sidecar_path = append_suffix(prefix_path, ".rxmom4u32.json")
+    records = np.ascontiguousarray(values, dtype=IQ_MOMENT_RECORD_DTYPE)
+    raw = records.tobytes()
+    data_path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    metadata = {
+        "format": "SDR8266-RX-IQ-RAW-U32X4-v1",
+        "claim_class": "PHYSICAL",
+        "device_alias": device_alias,
+        "register_addresses": ["0x60000580", "0x60000584", "0x60000588", "0x6000058C"],
+        "field_semantics_verified": False,
+        "endianness": "little",
+        "raw_file": data_path.name,
+        "raw_sha256": digest,
+        "sample_count": int(records.size),
+        "record_size_bytes": IQ_MOMENT_RECORD_DTYPE.itemsize,
+        "iq_sample_stride": int(sample_stride),
+        "iq_sample_indices": "0, stride, 2*stride, ...",
+        "iq_sample_rate_hz_observed": float(sample_rate_hz),
+        "snapshot_rate_hz_derived": float(sample_rate_hz / sample_stride),
+        "sample_decimation": int(decimation),
+        "raw_acquisition_sample_count": int(output_sample_count * decimation),
+        "snapshot_alignment": (
+            "four raw register words read after the final IQ_EST window represented by "
+            "the selected decimated IQ output record"
+        ),
+        "estimator_channel": int(channel),
+        "estimator_window_k": int(window_k),
+        "requested_pll_offset_units": int(pll_offset_units),
+        "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
+        "paired_iq_file": append_suffix(prefix_path, ".cf32").name,
+        "scale": "uninterpreted raw register words; not calibrated power or voltage",
+    }
+    sidecar_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+                            encoding="utf-8", newline="\n")
+    metadata_digest = hashlib.sha256(sidecar_path.read_bytes()).hexdigest()
+    return {
+        "raw_file": data_path.name,
+        "metadata_file": sidecar_path.name,
+        "raw_sha256": digest,
+        "metadata_sha256": metadata_digest,
+        "sample_count": int(records.size),
+        "sample_stride": int(sample_stride),
+        "sample_rate_hz_derived": float(sample_rate_hz / sample_stride),
+        "register_addresses": metadata["register_addresses"],
+        "field_semantics_verified": False,
     }
 
 
@@ -451,31 +666,50 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
                before_capture: Callable[[], None] | None = None,
+               after_capture_request: Callable[[], None] | None = None,
                decimation: int = 1,
                gain_profile: str = RX_GAIN_PROFILE_FIXED,
-               pll_offset_units: int = 0) -> dict[str, Any]:
+               pll_offset_units: int = 0,
+               capture_moments: bool = False,
+               low_if_hz: int | None = None,
+               low_if_decimation: int = 256) -> dict[str, Any]:
     """Capture finite IQ_EST samples after explicit source label and firmware arm."""
     stage = "host-validation"
     capture_started: bool | None = False
     try:
         if not 1 <= channel <= 13 or not 64 <= sample_count <= MAX_RX_SAMPLES:
             raise ValueError("channel must be 1..13 and sample count 64..4096")
-        if not 8 <= window_k <= 12:
+        low_if = low_if_hz is not None
+        if not low_if and not 8 <= window_k <= 12:
             raise ValueError("window k must be 8..12")
+        if low_if and (not isinstance(low_if_hz, int) or isinstance(low_if_hz, bool)
+                       or not 20000 <= low_if_hz <= 400000):
+            raise ValueError("low-IF frequency must be an integer from 20 kHz to 400 kHz")
+        if low_if and (not isinstance(low_if_decimation, int)
+                       or isinstance(low_if_decimation, bool)
+                       or not 4 <= low_if_decimation <= 512):
+            raise ValueError("low-IF CIC decimation must be 4..512")
         if decimation not in (1, 4, 16):
             raise ValueError("sample decimation must be 1, 4, or 16")
+        if not isinstance(capture_moments, bool):
+            raise ValueError("capture_moments must be a boolean")
+        if low_if and (capture_moments or decimation != 1):
+            raise ValueError("low-IF uses CIC decimation and does not support RX_IQ moment capture")
         if gain_profile not in RX_GAIN_PROFILES:
             raise ValueError(f"gain profile must be one of {RX_GAIN_PROFILES}")
         if (not isinstance(pll_offset_units, int) or isinstance(pll_offset_units, bool)
                 or abs(pll_offset_units) > MAX_RX_PLL_OFFSET_UNITS):
             raise ValueError(f"PLL offset units must be an integer in -{MAX_RX_PLL_OFFSET_UNITS}..{MAX_RX_PLL_OFFSET_UNITS}")
+        if low_if and pll_offset_units != 0:
+            raise ValueError("low-IF supplies its own LO offset; do not combine it with a center-offset request")
         label = owned_source_label.strip()
         if not label:
             raise ValueError("an owned, authorized RF source label is required")
         prefix = Path(output_prefix)
         stage = "artifact-preflight"
         for suffix in (".partial.s26wire", ".s26wire", ".cf32", ".cf32.json",
-                       ".e4u32", ".e4u32.json", ".capture.json"):
+                       ".e4u32", ".e4u32.json", ".rxmom4u32",
+                       ".rxmom4u32.json", ".capture.json"):
             artifact = append_suffix(prefix, suffix)
             if artifact.exists():
                 raise FileExistsError(
@@ -493,7 +727,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     frame_delivery_end: float | None = None
     receiver_preparation: dict[str, Any] | None = None
     receiver_prepared = (
-        prepare_receiver or gain_profile == RX_GAIN_PROFILE_AGC or pll_offset_units != 0
+        prepare_receiver or gain_profile == RX_GAIN_PROFILE_AGC or pll_offset_units != 0 or low_if
     )
     try:
         stage = "device-identity"
@@ -509,6 +743,27 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 raise ValueError(
                     f"receiver firmware does not support gain profile {gain_profile!r}"
                 )
+            if (capture_moments
+                    and info.get("rx_iq_moment_registers_supported") is not True):
+                raise ValueError(
+                    "receiver firmware does not advertise raw RX_IQ moment register capture"
+                )
+            if capture_moments:
+                moment_sample_limit = int(info.get("max_rx_iq_moment_samples", 0))
+                if sample_count > moment_sample_limit:
+                    raise ValueError(
+                        "requested sample count exceeds the advertised raw RX_IQ moment buffer bound"
+                    )
+            if low_if:
+                if info.get("low_if_capture_supported") is not True:
+                    raise ValueError("receiver firmware does not support direct-IQ_EST low-IF capture")
+                low_if_offset = -((low_if_hz * 1024 + 500000) // 1000000)
+                if abs(low_if_offset) > int(info.get("low_if_offset_max_units", 0)):
+                    raise ValueError("requested low-IF exceeds the advertised fractional-PLL range")
+                low_if_range = info.get("low_if_decimation_range", [])
+                if (not isinstance(low_if_range, list) or len(low_if_range) != 2
+                        or not int(low_if_range[0]) <= low_if_decimation <= int(low_if_range[1])):
+                    raise ValueError("requested low-IF CIC decimation is outside the advertised range")
             device_max_samples = int(info.get("max_samples", MAX_RX_SAMPLES))
             if sample_count > device_max_samples:
                 raise ValueError(
@@ -557,16 +812,29 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             # host write/response fails, so the state is unknown until RX_BEGIN
             # or an explicit device rejection resolves it.
             capture_started = None
-            command_name = "RX CAPTURE_DECIMATED" if decimation > 1 else "RX CAPTURE"
-            suffix = f" {decimation}" if decimation > 1 else ""
-            if pll_offset_units != 0:
-                suffix += f" {pll_offset_units}"
-            ser.write(f"{command_name} {channel} {sample_count} {window_k}{suffix}\n".encode("ascii"))
+            if low_if:
+                command = (f"RX CAPTURE_LOWIF {channel} {sample_count} "
+                           f"{low_if_hz} {low_if_decimation}\n")
+            else:
+                command_name = (
+                    "RX CAPTURE_MOMENTS_DECIMATED" if capture_moments and decimation > 1 else
+                    "RX CAPTURE_MOMENTS" if capture_moments else
+                    "RX CAPTURE_DECIMATED" if decimation > 1 else "RX CAPTURE"
+                )
+                suffix = f" {decimation}" if decimation > 1 else ""
+                if pll_offset_units != 0:
+                    suffix += f" {pll_offset_units}"
+                command = f"{command_name} {channel} {sample_count} {window_k}{suffix}\n"
+            ser.write(command.encode("ascii"))
+            if after_capture_request is not None:
+                stage = "post-capture-request-control"
+                after_capture_request()
             deadline = time.monotonic() + 10.0
             line = b""
             while time.monotonic() < deadline:
                 line = ser.readline()
-                if line.startswith(b"RX_BEGIN ") or line.startswith(b"ERR "):
+                if (line.startswith(b"RX_BEGIN ") or line.startswith(b"RX_BEGIN_LOWIF ")
+                        or line.startswith(b"ERR ")):
                     break
             if line.startswith(b"ERR "):
                 capture_started = False
@@ -575,7 +843,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 capture_started = True
                 stage = "capture-transfer"
             try:
-                begin = parse_rx_begin(line)
+                begin = parse_rx_lowif_begin(line) if low_if else parse_rx_begin(line)
             except ValueError as exc:
                 raise RuntimeError(f"RX capture did not begin: {line!r}") from exc
             expected_frames = begin["frames"]
@@ -586,21 +854,38 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             e4_metrics = begin["e4_metrics"]
             expected_iq_frames = begin["iq_frames"]
             expected_e4_frames = begin["e4_frames"]
-            if (announced_samples != sample_count or ch != channel or k != window_k
-                    or begin["decimation"] != decimation
-                    or begin["raw_sample_count"] != sample_count * decimation):
+            expected_moment_frames = begin["moment_frames"]
+            expected_window_k = 5 if low_if else window_k
+            expected_decimation = 1 if low_if else decimation
+            expected_raw_count = sample_count if low_if else sample_count * decimation
+            expected_capture_offset = (
+                -((low_if_hz * 1024 + 500000) // 1000000)
+                if low_if else pll_offset_units
+            )
+            if (announced_samples != sample_count or ch != channel or k != expected_window_k
+                    or begin["decimation"] != expected_decimation
+                    or begin["raw_sample_count"] != expected_raw_count):
                 raise RuntimeError("RX_BEGIN settings did not match the request")
+            if begin["moment_series_available"] != capture_moments:
+                raise RuntimeError("RX_BEGIN raw RX_IQ moment series did not match the request")
             applied_offset = begin["pll_offset_units"]
             if applied_offset is None:
                 applied_offset = 0
-            if applied_offset != pll_offset_units:
+            if applied_offset != expected_capture_offset:
                 raise RuntimeError(
-                    f"RX_BEGIN PLL offset {applied_offset} did not match requested {pll_offset_units} units"
+                    f"RX_BEGIN PLL offset {applied_offset} did not match requested {expected_capture_offset} units"
                 )
+            if low_if and (begin["low_if_requested_hz"] != low_if_hz
+                           or begin["low_if_cic_decimation"] != low_if_decimation):
+                raise RuntimeError("RX_BEGIN_LOWIF settings did not match the request")
             expected_iq_bytes = sample_count * RX_RECORD_DTYPE.itemsize
             expected_e4_bytes = begin["e4_series_count"] * E4_RECORD_DTYPE.itemsize
+            expected_moment_bytes = (
+                begin["moment_series_count"] * IQ_MOMENT_RECORD_DTYPE.itemsize
+            )
             got_iq_bytes = 0
             got_e4_bytes = 0
+            got_moment_bytes = 0
             deadline = time.monotonic() + timeout_s
             while parser.stats.frames_ok < expected_frames and time.monotonic() < deadline:
                 chunk = ser.read(max(1, min(4096, ser.in_waiting or 1)))
@@ -610,13 +895,18 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                     frame_delivery_start = time.perf_counter()
                 wire.extend(chunk)
                 for frame in parser.feed(chunk):
-                    if frame.kind not in {KIND_IQ_CF32, KIND_IQ_E4_U32}:
+                    if frame.kind not in {KIND_IQ_CF32, KIND_IQ_E4_U32,
+                                          KIND_IQ_MOMENT_U32X4}:
                         raise RuntimeError(f"unexpected RX frame type {frame.kind}")
+                    if frame.kind == KIND_IQ_MOMENT_U32X4 and not capture_moments:
+                        raise RuntimeError("unexpected raw RX_IQ moment frame")
                     frames.append(frame)
                     if frame.kind == KIND_IQ_CF32:
                         got_iq_bytes += len(frame.payload)
-                    else:
+                    elif frame.kind == KIND_IQ_E4_U32:
                         got_e4_bytes += len(frame.payload)
+                    else:
+                        got_moment_bytes += len(frame.payload)
                 if parser.stats.frames_ok >= expected_frames:
                     frame_delivery_end = time.perf_counter()
             stage = "safe-stop-acknowledgment"
@@ -633,14 +923,19 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         raise failure from exc
     iq_frames = [frame for frame in frames if frame.kind == KIND_IQ_CF32]
     e4_frames = [frame for frame in frames if frame.kind == KIND_IQ_E4_U32]
+    moment_frames = [frame for frame in frames if frame.kind == KIND_IQ_MOMENT_U32X4]
     if (got_iq_bytes != expected_iq_bytes or got_e4_bytes != expected_e4_bytes
+            or got_moment_bytes != expected_moment_bytes
             or len(iq_frames) != expected_iq_frames
             or len(e4_frames) != expected_e4_frames
+            or len(moment_frames) != expected_moment_frames
             or len(frames) != expected_frames):
         failure = RxCaptureAttemptError(
             "RX transfer incomplete: "
             f"IQ {got_iq_bytes}/{expected_iq_bytes} bytes in {len(iq_frames)}/{expected_iq_frames} frames; "
-            f"E4 {got_e4_bytes}/{expected_e4_bytes} bytes in {len(e4_frames)}/{expected_e4_frames} frames",
+            f"E4 {got_e4_bytes}/{expected_e4_bytes} bytes in {len(e4_frames)}/{expected_e4_frames} frames; "
+            f"RX_IQ moments {got_moment_bytes}/{expected_moment_bytes} bytes in "
+            f"{len(moment_frames)}/{expected_moment_frames} frames",
             "capture-validation", True)
         setattr(failure, "partial_sample_count", got_iq_bytes // RX_RECORD_DTYPE.itemsize)
         _retain_partial_wire(output_prefix, wire, parser, failure)
@@ -652,6 +947,17 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             frames,
             expected_samples=begin["e4_series_count"] if expected_e4_frames else None,
             sample_stride=begin["e4_series_stride"] or 1,
+        )
+        if low_if:
+            metrics["estimator_code_scale"] = (
+                "signed relative i16 CIC output; cf32 = i16/32768; "
+                "not calibrated RF amplitude"
+            )
+        moment_series = decode_rx_iq_moment_frames(
+            frames,
+            expected_samples=(begin["moment_series_count"]
+                              if capture_moments else None),
+            sample_stride=begin["moment_series_stride"] or 1,
         )
     except Exception as exc:
         failure = RxCaptureAttemptError(str(exc), "capture-validation", True)
@@ -680,7 +986,16 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             "e4_series_max_raw_u32": int(np.max(e4_series)),
             "e4_series_scale": "raw sampled register values; not calibrated RF power",
         })
-    expected_bytes = expected_iq_bytes + expected_e4_bytes
+    if moment_series is not None:
+        metrics.update({
+            "rx_iq_moment_series_sample_count": int(moment_series.size),
+            "rx_iq_moment_series_stride": int(begin["moment_series_stride"]),
+            "rx_iq_moment_register_addresses": [
+                "0x60000580", "0x60000584", "0x60000588", "0x6000058C",
+            ],
+            "rx_iq_moment_field_semantics_verified": False,
+        })
+    expected_bytes = expected_iq_bytes + expected_e4_bytes + expected_moment_bytes
     frame_bytes_expected = expected_bytes + expected_frames * 20
     frame_delivery_elapsed_s = (
         frame_delivery_end - frame_delivery_start
@@ -696,30 +1011,70 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         try:
             e4_file_metadata = _write_e4_series(
                 prefix, e4_series, metrics["sample_rate_hz_observed_median"],
-                begin["e4_series_stride"], device_alias, channel, window_k,
-                sample_count, decimation, pll_offset_units,
+                begin["e4_series_stride"], device_alias, channel, begin["window_k"],
+                sample_count, begin["decimation"],
+                begin["pll_offset_units"] if begin["pll_offset_units"] is not None else 0,
             )
         except Exception as exc:
             raise RxCaptureAttemptError(str(exc), "artifact-write", True) from exc
+    moment_file_metadata = None
+    if moment_series is not None:
+        try:
+            moment_file_metadata = _write_rx_iq_moment_series(
+                prefix, moment_series, metrics["sample_rate_hz_observed_median"],
+                begin["moment_series_stride"], device_alias, channel, begin["window_k"],
+                sample_count, begin["decimation"],
+                begin["pll_offset_units"] if begin["pll_offset_units"] is not None else 0,
+            )
+        except Exception as exc:
+            raise RxCaptureAttemptError(str(exc), "artifact-write", True) from exc
+    low_if_metadata = ({
+        "requested_if_hz": begin["low_if_requested_hz"],
+        "realized_if_hz_from_pll_step": begin["low_if_realized_hz"],
+        "pll_offset_units": begin["pll_offset_units"],
+        "cic_decimation": begin["low_if_cic_decimation"],
+        "raw_estimator_calls": begin["low_if_raw_estimator_calls"],
+        "estimator_window_samples": 32,
+        "estimator_hardware_mode": 0,
+        "digital_mixer_phase_source": "ESP8266 cycle counter",
+        "dc_correction": "first-order IIR, Q8 state, shift 11",
+        "decimator": "two-stage CIC, differential delay 1",
+    } if low_if else None)
     metadata: dict[str, Any] = {
-        "capture_mode": "physical-rx-finite-iq-estimator",
+        "capture_mode": ("physical-rx-finite-lowif-iq-est" if low_if else
+                         "physical-rx-finite-iq-estimator"),
         "claim_class": "PHYSICAL",
         "device_alias": device_alias,
         "firmware": {key: value for key, value in info.items()
                      if key not in {"chip_id", "flash_chip_id"}},
-        "receiver_method": "ESP8266 IQ_EST windowed complex mean; not a raw ADC FIFO",
+        "iq_estimator_mode": 0 if low_if else info.get("iq_estimator_mode"),
+        "receiver_method": (
+            "ESP8266 direct 32-conversion IQ_EST; cycle-counter NCO; DC IIR; two-stage CIC; "
+            "not a raw ADC FIFO"
+            if low_if else "ESP8266 IQ_EST windowed complex mean; not a raw ADC FIFO"
+        ),
         "estimator_channel": channel,
-        "estimator_window_k": window_k,
-        "estimator_window_samples": 1 << window_k,
-        "requested_pll_offset_units": pll_offset_units,
+        "estimator_window_k": begin["window_k"],
+        "estimator_window_samples": 1 << begin["window_k"],
+        "requested_pll_offset_units": expected_capture_offset,
         "reported_pll_offset_units": begin["pll_offset_units"],
         "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
-        "requested_pll_offset_hz": pll_offset_units * RX_PLL_OFFSET_UNIT_HZ,
-        "sample_decimation": decimation,
-        "raw_acquisition_sample_count": sample_count * decimation,
-        "estimator_code_scale": "signed estimator i16 = window mean ×64; cf32 = i16/32768; not calibrated RF amplitude",
+        "requested_pll_offset_hz": expected_capture_offset * RX_PLL_OFFSET_UNIT_HZ,
+        "receiver_prepare_pll_offset_units": pll_offset_units,
+        "sample_decimation": begin["decimation"],
+        "raw_acquisition_sample_count": (
+            begin["low_if_raw_estimator_calls"] if low_if
+            else sample_count * decimation
+        ),
+        "estimator_code_scale": (
+            "signed relative i16 CIC output; cf32 = i16/32768; not calibrated RF amplitude"
+            if low_if else
+            "signed estimator i16 = window mean ×64; cf32 = i16/32768; not calibrated RF amplitude"
+        ),
+        "low_if": low_if_metadata,
         "estimator_energy_metric": e4_metrics,
         "estimator_energy_series": e4_file_metadata,
+        "rx_iq_moment_register_series": moment_file_metadata,
         "owned_source_label": label,
         "receiver_prepared_before_capture": receiver_prepared,
         "receiver_gain_profile_requested": gain_profile,
@@ -756,6 +1111,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             parser.stats.crc_errors == 0 and gaps == 0 and end_acknowledged
             and len(iq_frames) == expected_iq_frames
             and len(e4_frames) == expected_e4_frames
+            and len(moment_frames) == expected_moment_frames
         ) else "INCONCLUSIVE",
         "claim_class": "PHYSICAL",
         "device_alias": device_alias,
@@ -763,14 +1119,20 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             key: value for key, value in info.items()
             if key not in {"chip_id", "flash_chip_id"}
         },
+        "iq_estimator_mode": 0 if low_if else info.get("iq_estimator_mode"),
         "channel": channel,
-        "window_k": window_k,
-        "requested_pll_offset_units": pll_offset_units,
+        "window_k": begin["window_k"],
+        "requested_pll_offset_units": expected_capture_offset,
         "reported_pll_offset_units": begin["pll_offset_units"],
+        "receiver_prepare_pll_offset_units": pll_offset_units,
         "pll_offset_unit_hz": RX_PLL_OFFSET_UNIT_HZ,
         "requested_samples": sample_count,
-        "sample_decimation": decimation,
-        "raw_acquisition_sample_count": sample_count * decimation,
+        "sample_decimation": begin["decimation"],
+        "raw_acquisition_sample_count": (
+            begin["low_if_raw_estimator_calls"] if low_if
+            else sample_count * decimation
+        ),
+        "low_if": low_if_metadata,
         "received_samples": int(iq.size),
         "raw_wire_file": wire_path.name,
         "raw_wire_sha256": wire_sha,
@@ -781,12 +1143,15 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "frame_stats": {"expected": expected_frames, "valid": parser.stats.frames_ok,
                          "iq_expected": expected_iq_frames, "iq_valid": len(iq_frames),
                          "e4_expected": expected_e4_frames, "e4_valid": len(e4_frames),
+                         "rx_iq_moment_expected": expected_moment_frames,
+                         "rx_iq_moment_valid": len(moment_frames),
                          "crc_errors": parser.stats.crc_errors,
                          "sequence_gaps": gaps,
                          "dropped_samples_estimate": dropped_estimate,
                          "dropped_e4_samples_estimate": dropped_e4_estimate},
         "measurements": metrics,
         "e4_series": e4_file_metadata,
+        "rx_iq_moment_register_series": moment_file_metadata,
         "owned_source_label": label,
         "receiver_prepared_before_capture": receiver_prepared,
         "receiver_gain_profile_requested": gain_profile,
@@ -796,7 +1161,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     if not end_acknowledged:
         receipt["scope"] += " All sample frames were received, but the RX_END protocol line was not verified."
     try:
-        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        append_suffix(prefix, ".capture.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     except Exception as exc:
         raise RxCaptureAttemptError(str(exc), "receipt-write", True) from exc
     return receipt

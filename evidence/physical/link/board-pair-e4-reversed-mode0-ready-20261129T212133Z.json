@@ -1,0 +1,49 @@
+{
+  "boards": {
+    "A": {
+      "image_sha256": "981086E380BD114D418414F664A13CD4823F0EB6E4DA7291969AFF467BFA7359",
+      "port": "COM21",
+      "status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rx-iqest",
+        "flash_bytes": 4194304,
+        "radio": "off",
+        "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+        "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+        "rx_gain_state": "agc",
+        "rx_pll_offset_units": 0,
+        "sdk_mode_off_readback": true,
+        "sdk_opmode": 0,
+        "version": "0.1.10"
+      }
+    },
+    "B": {
+      "image_sha256": "D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101",
+      "port": "COM24",
+      "status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_pll_offset_units": 0,
+        "version": "0.1.19",
+        "wifi_off_readback": true
+      }
+    }
+  },
+  "claim_class": "PHYSICAL_STATUS",
+  "experiment": "RX-E4-ASKLINK-REVERSE-001-MODE0-CONTROL",
+  "mission": "SDR8266-LINK-001",
+  "observed_utc": "2026-11-29T21:21:33.298476+00:00",
+  "scope": "Pre-run identity and radio-off state after flashing the mode-0 RX comparison image; no RX capture or source start occurred."
+}

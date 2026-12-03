@@ -1,0 +1,66 @@
+{
+  "boards": [
+    {
+      "info": {
+        "continuous_capture": false,
+        "direct_rx_enabled": false,
+        "init_mode": "none",
+        "initialization_attempted": false,
+        "initialized": false,
+        "nvs_enabled": false,
+        "profile": "s3-metal-snapshot",
+        "rx_ready": false,
+        "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+        "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+        "transfer_failures": 0,
+        "wifi_driver_initialized": false
+      },
+      "port": "COM16",
+      "problems": {},
+      "status": "PASS"
+    },
+    {
+      "info": {
+        "continuous_capture": false,
+        "direct_rx_enabled": false,
+        "init_mode": "none",
+        "initialization_attempted": false,
+        "initialized": false,
+        "nvs_enabled": false,
+        "profile": "s3-metal-snapshot",
+        "rx_ready": false,
+        "source_digest": "95940fe8ab260e3d4820f4bbea0d1f66ba5c00e463c01994a80572e381e17bb1",
+        "source_sha": "b1b1337317b077f31752557f1318417774e07873",
+        "transfer_failures": 0,
+        "wifi_driver_initialized": false
+      },
+      "port": "COM27",
+      "problems": {},
+      "status": "PASS"
+    }
+  ],
+  "claim_class": "PHYSICAL",
+  "created_utc": "2026-11-30T00:42:41.875257+00:00",
+  "experiment": "S3 DSP specimen restore verification",
+  "image_restored": {
+    "app_offset": "0x10000",
+    "app_sha256": "9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D",
+    "app_size_bytes": 584560,
+    "bootloader_and_partition_written": false,
+    "method": "esptool 4.14.0 app-only write_flash --verify; DIO/80 MHz/4 MB; hard reset",
+    "profile": "s3-metal-snapshot",
+    "source": "private verified full-flash dump app region",
+    "source_sha": "b1b1337317b077f31752557f1318417774e07873"
+  },
+  "radio_activity": "none; no PHY initialization or capture; only read-only status queries after restore",
+  "schema": 1,
+  "status": "PASS",
+  "transport": {
+    "baud_setting": 115200,
+    "command": "metal info",
+    "dtr": false,
+    "interface": "USB Serial/JTAG",
+    "read_only": true,
+    "rts": false
+  }
+}

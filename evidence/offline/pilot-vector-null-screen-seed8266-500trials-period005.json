@@ -1,0 +1,159 @@
+{
+  "candidate_gate": {
+    "absolute_correlation_minimum": 0.8,
+    "active_minus_alternative_pattern_correlation_minimum": 0.2,
+    "active_minus_baseline_correlation_minimum": 0.2,
+    "all_conditions_required": true,
+    "period_tolerance_fraction": 0.005,
+    "timing_search_start_s": [
+      0.0,
+      0.02
+    ]
+  },
+  "created_utc": "2026-11-29T00:46:24+00:00",
+  "model_limitations": [
+    "These NumPy-generated fixtures are not calibrated models of the ESP8266 PHY or estimator.",
+    "The negative classes are stress cases, not a probability model of the 2.4 GHz band.",
+    "Synthetic hit rates cannot establish physical sensitivity, selectivity, spectrum, or compliance.",
+    "The physical fixed-gain 11001100 result is retained separately in the cited raw capture receipts."
+  ],
+  "negative_controls": {
+    "complex_white_noise": {
+      "by_expected_pattern": {
+        "10101010": {
+          "active_score_quantiles": {
+            "p50": 0.49991094898992605,
+            "p90": 0.6844220412986892,
+            "p95": 0.7278197455227667,
+            "p99": 0.8134130019524111
+          },
+          "false_positive_count": 5,
+          "false_positive_rate": 0.01,
+          "trial_count": 500
+        },
+        "11001100": {
+          "active_score_quantiles": {
+            "p50": 0.5045497952966684,
+            "p90": 0.6931148650134736,
+            "p95": 0.7515365368815936,
+            "p99": 0.8358333784309729
+          },
+          "false_positive_count": 11,
+          "false_positive_rate": 0.022,
+          "trial_count": 500
+        }
+      },
+      "false_any_pattern_count": 16,
+      "false_any_pattern_rate": 0.032,
+      "trial_count": 500
+    },
+    "slow_complex_drift": {
+      "by_expected_pattern": {
+        "10101010": {
+          "active_score_quantiles": {
+            "p50": 0.4008008349614218,
+            "p90": 0.623552058303434,
+            "p95": 0.6884038889156492,
+            "p99": 0.7789059452815096
+          },
+          "false_positive_count": 4,
+          "false_positive_rate": 0.008,
+          "trial_count": 500
+        },
+        "11001100": {
+          "active_score_quantiles": {
+            "p50": 0.37355897305771146,
+            "p90": 0.6012934026737811,
+            "p95": 0.6570939050951129,
+            "p99": 0.7458324885564553
+          },
+          "false_positive_count": 0,
+          "false_positive_rate": 0.0,
+          "trial_count": 500
+        }
+      },
+      "false_any_pattern_count": 4,
+      "false_any_pattern_rate": 0.008,
+      "trial_count": 500
+    },
+    "tone_plus_noise": {
+      "by_expected_pattern": {
+        "10101010": {
+          "active_score_quantiles": {
+            "p50": 0.5905219519438618,
+            "p90": 0.7602192102353708,
+            "p95": 0.7940769154512362,
+            "p99": 0.8577548858521644
+          },
+          "false_positive_count": 16,
+          "false_positive_rate": 0.032,
+          "trial_count": 500
+        },
+        "11001100": {
+          "active_score_quantiles": {
+            "p50": 0.5417124411055355,
+            "p90": 0.733460254525428,
+            "p95": 0.7691566874430633,
+            "p99": 0.8400920192130377
+          },
+          "false_positive_count": 8,
+          "false_positive_rate": 0.016,
+          "trial_count": 500
+        }
+      },
+      "false_any_pattern_count": 24,
+      "false_any_pattern_rate": 0.048,
+      "trial_count": 500
+    },
+    "unrelated_eight_state_ask": {
+      "by_expected_pattern": {
+        "10101010": {
+          "active_score_quantiles": {
+            "p50": 0.27098150910346686,
+            "p90": 0.5872446997210663,
+            "p95": 0.7754645275453832,
+            "p99": 0.7836279021199485
+          },
+          "false_positive_count": 0,
+          "false_positive_rate": 0.0,
+          "trial_count": 500
+        },
+        "11001100": {
+          "active_score_quantiles": {
+            "p50": 0.26722203568931685,
+            "p90": 0.5848218691471664,
+            "p95": 0.7738053655887681,
+            "p99": 0.7832192624861993
+          },
+          "false_positive_count": 0,
+          "false_positive_rate": 0.0,
+          "trial_count": 500
+        }
+      },
+      "false_any_pattern_count": 0,
+      "false_any_pattern_rate": 0.0,
+      "trial_count": 500
+    }
+  },
+  "physical_claim": "NONE_SYNTHETIC_QUALIFICATION_ONLY",
+  "positive_controls": {
+    "by_pattern": {
+      "10101010": {
+        "pass_count": 490,
+        "pass_rate": 0.98,
+        "trial_count": 500
+      },
+      "11001100": {
+        "pass_count": 494,
+        "pass_rate": 0.988,
+        "trial_count": 500
+      }
+    },
+    "disposition": "IDEAL_SYNTHETIC_ONLY"
+  },
+  "sample_count": 4096,
+  "sample_rate_hz": 583.0,
+  "schema": "SDR8266-PILOT-VECTOR-NULL-SCREEN-v1",
+  "seed": 8266,
+  "trials_per_case": 500
+}

@@ -1,0 +1,81 @@
+{
+  "device_alias": "Auxiliary ESP8266 Board C",
+  "firmware_build_association": {
+    "association_basis": "firmware-reported name/version, 160 MHz CPU and 4 MiB flash match the pinned target-build receipt; INFO does not attest installed image bytes",
+    "build_receipt": "evidence/build/rx-rawburst-160-0.1.4.json",
+    "build_receipt_sha256": "f3c0ab1d93366e04378ec28cd6b22619b27ea9db56856b23b7c6573c05be9ece",
+    "device_flash_image_hash_verified": false,
+    "firmware_image": "dist/rawburst-0.1.4/sdr8266-rx-rawburst-160-0.1.4.bin",
+    "firmware_image_sha256_from_build_receipt": "7A8016EDDB0E6FB816AB89FC4864B5596740545744EBCEBFDEE15F937FDAA3A1",
+    "local_build_image_hash_verified": true
+  },
+  "identity_scope": "USB bridge and live firmware-reported chip/configuration only; carrier-board make/revision is not reported by INFO",
+  "observed_utc": "2026-11-30T06:54:33.248601+00:00",
+  "port_mapping": {
+    "bridge": "WCH CH340 USB-to-UART",
+    "com_port": "COM12",
+    "friendly_name": "USB-SERIAL CH340 (COM12)",
+    "mapping_scope": "current Windows enumeration and physical USB root-hub path; recheck after reconnect or port change",
+    "port_status": "present",
+    "unique_chip_and_device_instance_ids": "omitted",
+    "usb_location_path": "PCIROOT(0)#PCI(0801)#PCI(0003)#USBROOT(0)#USB(1)",
+    "usb_vid_pid": "1A86:7523"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-aux-com12-identity-v1",
+  "serial_query": {
+    "baud": 115200,
+    "control_lines_set_before_open": {
+      "DTR": false,
+      "RTS": false
+    },
+    "format": "115200 8N1",
+    "hardware_flow_control": false,
+    "info": {
+      "bss_end": "0x3fff3328",
+      "capture_storage": "0x3ffe8000",
+      "channel": 0,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 160,
+      "data_start": "0x3ffe8000",
+      "encoding": "CAP20-LSB20-S10",
+      "firmware": "sdr8266-rawburst",
+      "flash_bytes": 4194304,
+      "heap_free": 34664,
+      "map_safe": true,
+      "max_samples": 2048,
+      "radio": "off",
+      "rx_pll_center_restore_issued": false,
+      "rx_pll_offset_readback_available": false,
+      "rx_pll_offset_unit_hz_nominal": 976.5625,
+      "rx_pll_offset_units": 0,
+      "saved_words": "0x3fff09e4",
+      "version": "0.1.4"
+    },
+    "input_buffer_purged": false,
+    "radio_or_tx_command_sent": false,
+    "redacted_info_canonical_sha256": "8f2ff4a37da8786f80b36ba6df1d939379ec8b156fcb2299d06a04fd18c975ab",
+    "request_history": [
+      {
+        "command": "INFO",
+        "disposition": "unsupported on rawburst command surface; no device state changed",
+        "line_ending": "LF",
+        "request_bytes_hex": "494e464f0a",
+        "response_redacted": [
+          "ERR command"
+        ]
+      },
+      {
+        "command": "INFO?",
+        "disposition": "read-only firmware identity query",
+        "line_ending": "LF",
+        "request_bytes_hex": "494e464f3f0a",
+        "response_redacted": [
+          "INFO {\"firmware\":\"sdr8266-rawburst\",\"version\":\"0.1.4\",\"chip\":\"ESP8266EX\",\"cpu_mhz\":160,\"flash_bytes\":4194304,\"radio\":\"off\",\"channel\":0,\"rx_pll_offset_units\":0,\"rx_pll_offset_unit_hz_nominal\":976.5625,\"rx_pll_offset_readback_available\":false,\"rx_pll_center_restore_issued\":false,\"max_samples\":2048,\"encoding\":\"CAP20-LSB20-S10\",\"data_start\":\"0x3ffe8000\",\"capture_storage\":\"0x3ffe8000\",\"saved_words\":\"0x3fff09e4\",\"bss_end\":\"0x3fff3328\",\"map_safe\":true,\"heap_free\":34664}"
+        ]
+      }
+    ],
+    "reset_command_sent": false,
+    "startup_or_reset_banner_observed": false
+  }
+}

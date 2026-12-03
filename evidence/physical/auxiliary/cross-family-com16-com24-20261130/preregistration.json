@@ -1,0 +1,121 @@
+{
+  "schema": "sdr8266-cross-family-rx-observation-preregistration/1",
+  "created_utc": "2026-11-30",
+  "status": "PREREGISTERED_WAITING_FOR_PARENT_REVIEW",
+  "purpose": "Measure paired relative changes in ESP32-S3 ESP-SDR CAP20 sample codes with an existing fixed-profile ESP8266 source pulse present in a bounded channel-1 window. This is exploratory comparative evidence, not calibrated RF measurement.",
+  "scope": {
+    "receiver": "COM16 only",
+    "source": "COM24 only",
+    "untouched_ports": ["COM27", "COM21", "COM12"],
+    "receiver_firmware": {
+      "name": "ESP-SDR S3 safe RX 0.1.0",
+      "sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+      "write_scope": "app region only, offset 0x10000, after parent review; restore owner-held WiDAC image app-only after experiment"
+    },
+    "source_firmware": {
+      "name": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+      "profile": "fixed channel 1 / 2412 MHz / LOW_POWER_ISM_2412; no offset; no profile or mode changes"
+    }
+  },
+  "authorization_and_safety": {
+    "authorized_operation": "Receive-only COM16 plus the already-installed bounded COM24 30 ms RAWBURST_WINDOW in the 2.4 GHz ISM band, under the parent-authorized low-power source restriction.",
+    "s3_transmission": "not present in firmware; prohibited",
+    "startup": "S3 must verify radio-off before tuning or capture; source must verify radio and gate off before and after every trial.",
+    "automatic_stop": "COM24 RAWBURST_WINDOW pulse is 30 ms and has a 100 ms SDK hard-stop deadline; this is software timer control, not an independent hardware interlock.",
+    "recovery": "On any anomaly, immediately issue TX STOP, verify TX_STOPPED and INFO radio=off plus TG 0 0 0 0; verify S3 RXIDLE and SAFEINFO radio=off. Abort the run if these checks fail.",
+    "no_rf_until_review": true
+  },
+  "preflight_observations": {
+    "evidence": "evidence/physical/auxiliary/cross-family-com16-com24-20261130-preflight.json",
+    "com16": "Read-only metal info identified s3-metal-snapshot, ESP-IDF 5.5.5, ESP32-S3 revision 2, radio uninitialized/off, RX not ready, Wi-Fi driver off, NVS off.",
+    "com24": "Read-only INFO identified ESP8266EX TX firmware 0.1.18, 4 MiB flash, radio off, shutdown checks passed, gate off, Wi-Fi off; TX GATE? returned TG 0 0 0 0.",
+    "physical_trial_performed": false
+  },
+  "receiver_capture": {
+    "command": "RX CAP20 4096 6",
+    "sample_pairs": 4096,
+    "rate_code": 6,
+    "nominal_internal_rate_hz": 16000000,
+    "nominal_sample_horizon_us": 256,
+    "tuning_command": "FREQ 2412",
+    "capture_protocol": "RX CAP20 first initializes Wi-Fi/PHY and prepares RX; firmware then emits RXACTIVE bounded immediately before dispatching the finite CAP20 operation. A 4,096-pair packed 20-bit I/Q block is then returned with DATA count/CRC/elapsed_us, raw payload, RXIDLE and SAFEINFO.",
+    "expected_payload_bytes": 10240,
+    "integrity_gates": [
+      "RXACTIVE bounded received",
+      "DATA count exactly 4096",
+      "payload exactly 10240 bytes",
+      "device CRC32 equals independently computed payload CRC32",
+      "record payload SHA-256",
+      "RXIDLE received",
+      "SAFEINFO confirms radio off, Wi-Fi uninitialized/stopped and rx_ready=0"
+    ]
+  },
+  "overlap_admission": {
+    "current_status": "NOT_YET_MEASURED; no RF-active trial is admitted until parent reviews this preregistration and a source-off timing trial establishes command-to-RXACTIVE latency.",
+    "protocol_risk": "S3 RX CAP20 initializes and starts the Wi-Fi driver before RXACTIVE. That initialization may consume the 30 ms source pulse. The finite capture is only nominally 256 us and begins after RXACTIVE, but current cross-device scheduling has no trigger wire or shared clock.",
+    "source_off_gate": "After parent review, run at most one source-off CAP20 timing trial. Require valid RXACTIVE and a bounded command-to-RXACTIVE duration no greater than 20 ms; otherwise stop the experiment with no TX.",
+    "source_on_admission_per_trial": [
+      "After explicit TX ARM LOW_POWER_ISM_2412 and TX START RAWBURST_WINDOW, receive TX_STARTING mode=rawburst-window pulse_ms=30 sdk_timer_gate_deadline_ms=100 channel=1 center_mhz=2412.",
+      "Immediately query TX GATE? before sending the receiver command; record send and reply monotonic timestamps. Require TG active=1, gate=1, and remaining_us > 0.",
+      "After receiving RXACTIVE, compute conservative_remaining_at_rxactive_us = reported_remaining_us - (rxactive_host_monotonic - gate_query_send_host_monotonic) * 1e6. Require this lower bound >= 2000 us. This is an admission estimate, not a shared-clock timestamp.",
+      "If any overlap condition fails, issue TX STOP, verify safe-off, discard the trial from paired analysis, and stop all further source-on trials. Do not retry or change scheduling in this preregistered run."
+    ],
+    "capture_trigger_caveat": "RXACTIVE is emitted immediately before firmware calls the finite capture handler; no GPIO trigger or common hardware clock exists. The 2 ms lower bound is intended to cover serial response and dispatch uncertainty around the 256 us nominal sample horizon, but cannot prove sample-edge timing.",
+    "minimum_useful_overlap_us": 2000
+  },
+  "paired_design": {
+    "pairs": 12,
+    "conditions": ["OFF", "ON"],
+    "randomization": {
+      "method": "Six OFF_FIRST and six ON_FIRST pair orders shuffled with Python random.Random.",
+      "seed": 826624122,
+      "pair_order": [
+        {"pair": 1, "order": ["OFF", "ON"]},
+        {"pair": 2, "order": ["ON", "OFF"]},
+        {"pair": 3, "order": ["OFF", "ON"]},
+        {"pair": 4, "order": ["ON", "OFF"]},
+        {"pair": 5, "order": ["OFF", "ON"]},
+        {"pair": 6, "order": ["OFF", "ON"]},
+        {"pair": 7, "order": ["OFF", "ON"]},
+        {"pair": 8, "order": ["ON", "OFF"]},
+        {"pair": 9, "order": ["OFF", "ON"]},
+        {"pair": 10, "order": ["ON", "OFF"]},
+        {"pair": 11, "order": ["ON", "OFF"]},
+        {"pair": 12, "order": ["ON", "OFF"]}
+      ]
+    },
+    "off_condition": "Require COM24 INFO radio=off and TX GATE? TG 0 0 0 0 immediately before CAP20; run the same COM16 capture; then require TX STOPPED and radio/gate-off readbacks.",
+    "on_condition": "Use only fixed channel-1 profile. Arm explicitly, start exactly one 30 ms RAWBURST_WINDOW, query gate immediately before CAP20 and enforce per-trial overlap admission; after capture issue TX STOP and require TX_STOPPED plus radio/gate-off readbacks.",
+    "inter_trial": "No variable tune, gain, bandwidth, sample-rate or firmware changes. Keep COM16 FREQ 2412 and identical CAP20 request. Require safe-off between every condition. Record wall-clock UTC and host monotonic send/receive times for source and receiver commands."
+  },
+  "analysis_plan": {
+    "primary_metric": "For each raw CAP20 block, unpack the packed signed 10-bit I and negated-Q component codes according to the ESP-SDR CAP20 representation, compute mean(I^2 + Q^2) over exactly 4096 complex pairs, and compare ON versus OFF within each randomized pair as 10*log10(P_on/P_off). Report each pair, median, interquartile range and number of positive deltas.",
+    "secondary_metric": "Per-capture centered complex-code RMS and component-code means, reported as relative native codes only.",
+    "interpretation_limit": "Paired relative sample-code changes only. No absolute RF amplitude, sensitivity, calibrated power, emission compliance, or causal attribution beyond this bench configuration.",
+    "exclusions": "Exclude no captures based on metric values. If integrity, overlap admission, tuning, or safe-off checks fail, mark the affected pair invalid and stop on any source-on admission or shutdown failure. Preserve raw frames and report all invalid/failed trials.",
+    "summary_threshold": "Exploratory evidence of a consistent change requires at least 10 valid pairs and at least 9/12 positive pair deltas; otherwise report inconclusive. Statistical summaries do not imply calibrated or generalizable RF performance."
+  },
+  "artifacts": {
+    "planned_directory": "evidence/physical/auxiliary/cross-family-com16-com24-20261130/",
+    "planned_raw_capture_names": "pair-NN-condition-cap20.bin",
+    "planned_receipt": "run-receipt.json",
+    "planned_analysis": "paired-analysis.json",
+    "git_commit": "none; working tree only"
+  },
+  "stop_conditions": [
+    "Device identity or current firmware differs from read-only preflight.",
+    "COM24 is not initially radio-off with gate-off readback.",
+    "COM16 is not initially radio-off and RX not ready.",
+    "Source-off command-to-RXACTIVE exceeds 20 ms or returns an error.",
+    "Any source-on gate query or 2 ms overlap admission check fails.",
+    "Any CAP20 framing/count/CRC or RXIDLE/SAFEINFO check fails.",
+    "Any TX STOPPED, INFO, gate-off or radio-off check fails.",
+    "Any need to change TX mode, power profile, tune, capture size or schedule arises."
+  ],
+  "restore_plan": {
+    "receiver": "After experiment or any abort, verify COM24 safe-off, then restore COM16 app-only at offset 0x10000 from owner-held WiDAC s3-metal-snapshot.bin; verify source file SHA-256 equals 9E1BB61D6FB107BDC756C5140B5EF43FB833DEF62D39EFC3917B736C8442C39D before flashing; afterwards verify COM16 metal info reports radio uninitialized/off and app-region readback hash equals that identity.",
+    "source": "End COM24 with TX STOP, TX_STOPPED shutdown_checks_passed=1, gate_off_readback=1, wifi_off_readback=1, INFO radio=off and TX GATE? TG 0 0 0 0."
+  }
+}

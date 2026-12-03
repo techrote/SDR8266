@@ -1,0 +1,1380 @@
+{
+  "analysis_disposition": {
+    "cf32_after_paired_off_dc_removal_crc_valid_frames": "0/2",
+    "cf32_magnitude_crc_valid_frames": "0/2",
+    "e4_crc_valid_frames": "0/2",
+    "meaning_of_result": "PASS means inputs were hash-checked and analysis completed; it does not denote CF32 frame recovery."
+  },
+  "capture_integrity": "PASS",
+  "claim_class": "OFFLINE-ANALYSIS",
+  "created_utc": "2026-11-29T13:55:18+00:00",
+  "hardware_accessed": false,
+  "link_receipt": "evidence/physical/link/board-b-to-board-a-lowif-50k-d256-profile0-rx0113-rep2-20261129T1354Z.ask-link.json",
+  "link_receipt_sha256": "34aa33dc47be3ff1580584efd63e6f1818b41f357b803bf0f59022117f8d2037",
+  "pair_count": 2,
+  "pairs": [
+    {
+      "active_cf32_statistics": {
+        "i": {
+          "mean": 5.367398262023926e-05,
+          "median": 0.0,
+          "p95": 0.00506591796875,
+          "standard_deviation": 0.003659155198097633
+        },
+        "magnitude": {
+          "mean": 0.002907812755217403,
+          "median": 0.000833526628646708,
+          "p95": 0.010853366072807027,
+          "standard_deviation": 0.004169754473338246
+        },
+        "q": {
+          "mean": 0.0003697723150253296,
+          "median": -6.103515625e-05,
+          "p95": 0.006103515625,
+          "standard_deviation": 0.003509016694487915
+        },
+        "quantization": {
+          "i_code_max": 950,
+          "i_code_min": -958,
+          "i_unique_codes": 617,
+          "max_fractional_code_error": 0.0,
+          "q_code_max": 962,
+          "q_code_min": -929,
+          "q_unique_codes": 609,
+          "source_scale": "signed i16 estimator code divided by 32768"
+        }
+      },
+      "active_e4_statistics": {
+        "mean": 71293.529296875,
+        "median": 598.5,
+        "p95": 194940.0,
+        "standard_deviation": 89053.39734773159
+      },
+      "active_replay": {
+        "capture_integrity": "PASS",
+        "cf32_magnitude_result": "INCONCLUSIVE",
+        "e4_result": "FAIL",
+        "frame_decoding": "INCONCLUSIVE",
+        "selected_metric": "complex_iq_magnitude"
+      },
+      "cf32_decoder_after_paired_off_dc_removal": {
+        "paired_off_mean_removed": {
+          "crc_valid": false,
+          "decoded_bytes": null,
+          "frame_detected": false,
+          "reason": "no bounded sync candidate found",
+          "result": "FAIL"
+        },
+        "paired_off_median_removed": {
+          "crc_valid": false,
+          "decoded_bytes": null,
+          "frame_detected": false,
+          "reason": "no bounded sync candidate found",
+          "result": "FAIL"
+        }
+      },
+      "channel": 1,
+      "claim_class": "OFFLINE-ANALYSIS",
+      "comparison_label": "capture-pair-1",
+      "dc_estimate_from_paired_radio_off_capture": {
+        "mean_i": 6.794929504394531e-06,
+        "mean_q": -0.00011274963617324829,
+        "median_i": -3.0517578125e-05,
+        "median_q": -0.0001220703125,
+        "scale": "dimensionless CF32 estimator coordinates, not RF volts"
+      },
+      "e4_timing_reference": null,
+      "expected_frame_hex": "55d301a5f5",
+      "expected_profile_id": 0,
+      "gain_profile": "sp8esa-rf0-vga0",
+      "hardware_accessed": false,
+      "inputs": {
+        "active_capture": "evidence/physical/link/board-b-to-board-a-lowif-50k-d256-profile0-rx0113-rep2-20261129T1354Z-active-01.capture.json",
+        "radio_off_capture": "evidence/physical/link/board-b-to-board-a-lowif-50k-d256-profile0-rx0113-rep2-20261129T1354Z-baseline-01.capture.json",
+        "sha256": {
+          "active": {
+            "capture_receipt_sha256": "3452b3c24030c1f3898288bbdf516e34a0253a0c27ee493c820876ed65f932d1",
+            "cf32_metadata_sha256": "5218b47cb2ed404ce655f58836ea0c2ce67ccbbf0f2133dedf8fb5b888d5ce3f",
+            "cf32_sha256": "2b4bfb2f7142409b573288776855d7260db11aefd4ed69617b00715155414408",
+            "e4_metadata_sha256": "e05e7738cf6a7c08600712bfefde3a7aeaf1484c1cf12b6560e2060e6663c92e",
+            "e4_sha256": "79f73b6cd98948f26321bfe02b46ba6cb9271dfb615fa3ef410fcf14bdad174f",
+            "raw_wire_sha256": "197c3debb5c6308e7e34036ea556496efdb56a56df33dbe3a2ba981573125061"
+          },
+          "radio_off": {
+            "capture_receipt_sha256": "b6e21fa8700ce4a3763652056986e702828e33553427c3c2090a41fea0371bf0",
+            "cf32_metadata_sha256": "933d71bb02245cdd02914c3a292cab7043dade6180a488159f9ec02c138f1d28",
+            "cf32_sha256": "cbdabcb32b170d5e6462526ea9115a4f22af5dfff8c02e964c25a38b9bb7ff12",
+            "e4_metadata_sha256": "6d620725b3f5ed6ed066b67610f5bfcc61177d9980fe6a49e99aa6d1dcea8b1d",
+            "e4_sha256": "84c7a7f67b89274270a3fe8eef5a0529fb64abb46fc389ba223bae306ccc79d6",
+            "raw_wire_sha256": "86e6900a9f3363638e6edeaab5744b2b1acae459e58720f6cd1786c2097ab3a3"
+          }
+        }
+      },
+      "iq_estimator_mode": 0,
+      "known_symbol_level_separation": null,
+      "limitations": [
+        "CF32 contains windowed complex IQ_EST means, not raw ADC FIFO samples.",
+        "E4 is a separate raw estimator register statistic and is not calibrated RF power.",
+        "Symbol-level values use the independent E4 timing estimate and known test bits; they are in-sample descriptive statistics, not a decoder or held-out validation.",
+        "Paired radio-off mean/median subtraction is a simple exploratory DC estimate, not a complete receiver calibration.",
+        "No absolute carrier, RF amplitude, sensitivity, occupied bandwidth, EIRP or compliance claim is made."
+      ],
+      "radio_off_iq_e4_pearson": {
+        "magnitude": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.48336804402639477,
+            "zero_lag_pearson": 0.48336804402639477
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.5381658703723827,
+            "zero_lag_pearson": 0.5381658703723827
+          }
+        },
+        "magnitude_after_baseline_mean_removal": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.48655845696119154,
+            "zero_lag_pearson": 0.48655845696119154
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.5379213664732503,
+            "zero_lag_pearson": 0.5379213664732503
+          }
+        },
+        "magnitude_after_baseline_median_removal": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.48706403745299215,
+            "zero_lag_pearson": 0.48706403745299215
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.5378002065138241,
+            "zero_lag_pearson": 0.5378002065138241
+          }
+        },
+        "power_after_baseline_mean_removal": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.21375105197625982,
+            "zero_lag_pearson": 0.21375105197625982
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.4123648599169723,
+            "zero_lag_pearson": 0.4123648599169723
+          }
+        }
+      },
+      "radio_off_replay": {
+        "capture_integrity": "PASS",
+        "cf32_magnitude_result": "FAIL",
+        "e4_result": "FAIL",
+        "frame_decoding": "FAIL",
+        "selected_metric": "e4_raw_register"
+      },
+      "result": "PASS",
+      "sample_counts": {
+        "cf32": 4096,
+        "e4": 1024,
+        "e4_stride": 4
+      },
+      "sample_decimation": 1,
+      "sample_rates_hz": {
+        "active_cf32_to_e4_ratio": 4.0,
+        "cf32_active": 1126.3639563533966,
+        "cf32_radio_off": 1131.8138732085508,
+        "e4_active": 281.59098908834915,
+        "e4_radio_off": 282.9534683021377,
+        "radio_off_cf32_to_e4_ratio": 4.0
+      },
+      "schema": "sdr8266-ask-iq-e4-pair-analysis-v1",
+      "spectral_characterization": {
+        "active": {
+          "cf32_complex_iqest": {
+            "frequency_resolution_hz": 0.27499120028159096,
+            "mean_power_including_dc": 2.584222738732933e-05,
+            "mean_removed_power": 2.570261492595982e-05,
+            "peak_non_dc_frequency_hz": -0.27499120028159096,
+            "peak_non_dc_psd_per_hz": 4.973518401409496e-07,
+            "periodogram_integrated_power": 2.1757521104240984e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": {
+              "i": 5.367398262023926e-05,
+              "q": 0.0003697723150253296
+            },
+            "sample_rate_hz": 1126.3639563533966,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_after_baseline_mean_removal": {
+            "frequency_resolution_hz": 0.27499120028159096,
+            "mean_power_including_dc": 2.5937640004969342e-05,
+            "mean_removed_power": 1.747783624851909e-05,
+            "peak_non_dc_frequency_hz": -0.27499120028159096,
+            "peak_non_dc_psd_per_hz": 2.3779588935923113e-06,
+            "periodogram_integrated_power": 1.295971907942618e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.0029085741792930523,
+            "sample_rate_hz": 1126.3639563533966,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_envelope": {
+            "frequency_resolution_hz": 0.27499120028159096,
+            "mean_power_including_dc": 2.584222738732933e-05,
+            "mean_removed_power": 1.738685236792431e-05,
+            "peak_non_dc_frequency_hz": -0.27499120028159096,
+            "peak_non_dc_psd_per_hz": 2.3224470631873465e-06,
+            "periodogram_integrated_power": 1.2862792196445858e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.002907812755217403,
+            "sample_rate_hz": 1126.3639563533966,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          },
+          "e4_raw_statistic": {
+            "frequency_resolution_hz": 0.27499120028159096,
+            "mean_power_including_dc": 13013274898.777344,
+            "mean_removed_power": 7930507579.172968,
+            "peak_non_dc_frequency_hz": -0.27499120028159096,
+            "peak_non_dc_psd_per_hz": 7117029037.876359,
+            "periodogram_integrated_power": 8740853216.0717,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 1024,
+            "sample_mean": 71293.529296875,
+            "sample_rate_hz": 281.59098908834915,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          }
+        },
+        "active_to_radio_off_power_ratios": {
+          "cf32_complex_iqest": {
+            "periodogram_integrated_power": 1.108465129391912
+          },
+          "cf32_magnitude_after_baseline_mean_removal": {
+            "periodogram_integrated_power": 0.7853831084925793
+          },
+          "cf32_magnitude_envelope": {
+            "periodogram_integrated_power": 0.781865481689407
+          },
+          "e4_raw_statistic": {
+            "periodogram_integrated_power": 10.680892824875345
+          }
+        },
+        "frequency_axis_basis": "Measured estimator-output cadence. CF32 spectral offsets describe the windowed IQ_EST sequence, not RF carrier offset, raw ADC spectrum or receiver bandwidth. E4 is a separate raw-register statistic stream.",
+        "radio_off_same_capture_length": {
+          "cf32_complex_iqest": {
+            "frequency_resolution_hz": 0.27632174638880636,
+            "mean_power_including_dc": 1.9349320837136474e-05,
+            "mean_removed_power": 1.9336562185612305e-05,
+            "peak_non_dc_frequency_hz": -144.51627336134572,
+            "peak_non_dc_psd_per_hz": 1.8016002811803083e-07,
+            "periodogram_integrated_power": 1.9628512009373578e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": {
+              "i": 6.794929504394531e-06,
+              "q": -0.00011274963617324829
+            },
+            "sample_rate_hz": 1131.8138732085508,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_after_baseline_mean_removal": {
+            "frequency_resolution_hz": 0.27632174638880636,
+            "mean_power_including_dc": 1.9336562185612305e-05,
+            "mean_removed_power": 1.6286195837791574e-05,
+            "peak_non_dc_frequency_hz": -29.290105117213475,
+            "peak_non_dc_psd_per_hz": 1.2844710782123627e-06,
+            "periodogram_integrated_power": 1.6501143122749793e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.001746529801583909,
+            "sample_rate_hz": 1131.8138732085508,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_envelope": {
+            "frequency_resolution_hz": 0.27632174638880636,
+            "mean_power_including_dc": 1.9349320837136474e-05,
+            "mean_removed_power": 1.623774338861619e-05,
+            "peak_non_dc_frequency_hz": 29.290105117213475,
+            "peak_non_dc_psd_per_hz": 1.2674054647200475e-06,
+            "periodogram_integrated_power": 1.6451413315565135e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.0017639663966528053,
+            "sample_rate_hz": 1131.8138732085508,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          },
+          "e4_raw_statistic": {
+            "frequency_resolution_hz": 0.27632174638880636,
+            "mean_power_including_dc": 790786077.1650391,
+            "mean_removed_power": 720528464.2154758,
+            "peak_non_dc_frequency_hz": -29.290105117213475,
+            "peak_non_dc_psd_per_hz": 52064889.625344165,
+            "periodogram_integrated_power": 818363535.6507486,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 1024,
+            "sample_mean": 8381.9814453125,
+            "sample_rate_hz": 282.9534683021377,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {},
+            "symbol_rate_reference_hz": null,
+            "window": "symmetric Hann"
+          }
+        },
+        "scope": "Finite capture sequence description only; no calibrated RF PSD, occupied bandwidth, sensitivity or emissions claim.",
+        "symbol_rate_reference_hz": null,
+        "window_and_estimator": "Full-capture symmetric-Hann two-sided periodogram with sample mean removed."
+      },
+      "window_k": 5
+    },
+    {
+      "active_cf32_statistics": {
+        "i": {
+          "mean": 7.487088441848755e-05,
+          "median": 0.0,
+          "p95": 0.004852294921875,
+          "standard_deviation": 0.0032593402005637625
+        },
+        "magnitude": {
+          "mean": 0.0026405113860255344,
+          "median": 0.0005446325322687252,
+          "p95": 0.009524662695289026,
+          "standard_deviation": 0.0038441215415183417
+        },
+        "q": {
+          "mean": 0.00021029263734817505,
+          "median": -9.1552734375e-05,
+          "p95": 0.00586700439453125,
+          "standard_deviation": 0.003328129147137826
+        },
+        "quantization": {
+          "i_code_max": 934,
+          "i_code_min": -794,
+          "i_unique_codes": 588,
+          "max_fractional_code_error": 0.0,
+          "q_code_max": 1004,
+          "q_code_min": -845,
+          "q_unique_codes": 601,
+          "source_scale": "signed i16 estimator code divided by 32768"
+        }
+      },
+      "active_e4_statistics": {
+        "mean": 67185.6494140625,
+        "median": 196.0,
+        "p95": 194940.0,
+        "standard_deviation": 88086.26368228487
+      },
+      "active_replay": {
+        "capture_integrity": "PASS",
+        "cf32_magnitude_result": "INCONCLUSIVE",
+        "e4_result": "INCONCLUSIVE",
+        "frame_decoding": "INCONCLUSIVE",
+        "selected_metric": "e4_raw_register"
+      },
+      "cf32_decoder_after_paired_off_dc_removal": {
+        "paired_off_mean_removed": {
+          "crc_valid": false,
+          "decoded_bytes": null,
+          "frame_detected": true,
+          "reason": "sync candidate found, but no CRC-valid complete frame",
+          "result": "INCONCLUSIVE"
+        },
+        "paired_off_median_removed": {
+          "crc_valid": false,
+          "decoded_bytes": null,
+          "frame_detected": true,
+          "reason": "sync candidate found, but no CRC-valid complete frame",
+          "result": "INCONCLUSIVE"
+        }
+      },
+      "channel": 1,
+      "claim_class": "OFFLINE-ANALYSIS",
+      "comparison_label": "capture-pair-2",
+      "dc_estimate_from_paired_radio_off_capture": {
+        "mean_i": 1.5154480934143066e-05,
+        "mean_q": -0.00019144266843795776,
+        "median_i": -3.0517578125e-05,
+        "median_q": -0.0001220703125,
+        "scale": "dimensionless CF32 estimator coordinates, not RF volts"
+      },
+      "e4_timing_reference": {
+        "frame_start_s": 2.0858292,
+        "period_samples_cf32": 34.79145473041709,
+        "period_samples_e4": 8.697863682604272,
+        "reference_decode_result": "INCONCLUSIVE",
+        "reference_metric": "independent E4 replay timing search",
+        "symbol_duration_s": 0.030779999999999995,
+        "symbol_rate_bps": 32.488628979857054,
+        "timing_is_crc_valid": false
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "expected_profile_id": 0,
+      "gain_profile": "sp8esa-rf0-vga0",
+      "hardware_accessed": false,
+      "inputs": {
+        "active_capture": "evidence/physical/link/board-b-to-board-a-lowif-50k-d256-profile0-rx0113-rep2-20261129T1354Z-active-02.capture.json",
+        "radio_off_capture": "evidence/physical/link/board-b-to-board-a-lowif-50k-d256-profile0-rx0113-rep2-20261129T1354Z-baseline-02.capture.json",
+        "sha256": {
+          "active": {
+            "capture_receipt_sha256": "e1bb8a7a7ad072fd61ac59ba9504abf94f2d3a1237b16784f2ce3e0cdc18ea7f",
+            "cf32_metadata_sha256": "11ec0088de3d998820c10e3b6bb94b77f4f111fe3e19c11492854e59afb9caa0",
+            "cf32_sha256": "ebbac8e93c5a0456eac9af2bf960e3ddd91f33d857251d05475d379b5e57d182",
+            "e4_metadata_sha256": "4f6787ab1c443e669bff0c9b8daff9392b2b3fcd51185b924d03545410aa6dcb",
+            "e4_sha256": "c9e69404192f5756175bcbd9a364f7a5e2de3456fa7c02a3f42a5f49d43d229d",
+            "raw_wire_sha256": "0119ec3a37e477aae95faf0aab4a8632de25e097310b3b7ed77ea2691769f2ba"
+          },
+          "radio_off": {
+            "capture_receipt_sha256": "49a3edf14f5e91d273de6fcf8a10e309eec319ed49daaa5791e162acc74b7eca",
+            "cf32_metadata_sha256": "6481b3e87f27fca611f03b8e905d60ea0929fa3bedde51e62c92d7b45ca9f39f",
+            "cf32_sha256": "6c9b9d23267e7da12832f6be26a1699de2489451ddc146f72d6720221929be0b",
+            "e4_metadata_sha256": "42a1e6a9623f7ce399114d905879de851bd4a3b76a7df41be7b14a9607a6fff1",
+            "e4_sha256": "6dbe311dcc6218818f5d87b2a00f14e3780a03c6b31d4c5edbbe78a89ea3cea3",
+            "raw_wire_sha256": "751c3750c5964554ec6c487110b70a779f4090ddf0408e2964f7848ae787745c"
+          }
+        }
+      },
+      "iq_estimator_mode": 0,
+      "known_symbol_level_separation": {
+        "cf32_magnitude": {
+          "active": {
+            "aperture_fraction": 0.5,
+            "classification_accuracy_in_sample": 0.625,
+            "d_prime_in_sample": 0.5214807886106304,
+            "mark_mean": 0.00036962393498301253,
+            "mark_median": 0.0003322990186996977,
+            "mark_minus_space_median": 4.72319350014941e-05,
+            "mark_symbol_count": 20,
+            "mark_to_space_median_ratio": 1.1656870880662527,
+            "pooled_standard_deviation": 0.00010835830608280099,
+            "sampled_symbol_levels": [
+              0.000274658203125,
+              0.00022442938129424087,
+              0.00028951516664139215,
+              0.0003662109375,
+              0.00028870871143435277,
+              0.0004042362801739351,
+              0.0003529114836239904,
+              0.000274658203125,
+              0.0002813581682523464,
+              0.0004191706466864358,
+              0.0002814254559620544,
+              0.00033038876405489464,
+              0.00030517578125,
+              0.0004071552753944804,
+              0.0004526719714354092,
+              0.0008020654189402122,
+              0.0002452250337503887,
+              0.00026252213339363485,
+              0.00027634842340507255,
+              0.0003973631985289351,
+              0.00035010895968109925,
+              0.00023241495074047573,
+              0.0005051558031386367,
+              0.0002601586034838945,
+              0.0003342092733445007,
+              0.0003577171147122753,
+              0.00038842535587639944,
+              0.00026074230179802034,
+              0.0003743719778053195,
+              0.0003265453403778634,
+              0.0002760186500175135,
+              0.0002813581682523464,
+              0.0003411968959808029,
+              0.0002950054331767009,
+              0.0006506679957034673,
+              0.00036748030330787035,
+              0.0002729575167846423,
+              0.00030056328740832837,
+              0.00025184706030154536,
+              0.00029167827128560213
+            ],
+            "scope": "Post-hoc known-bit window statistic; it is not an independent frame decode.",
+            "space_mean": 0.0003131171600744414,
+            "space_median": 0.0002850670836982036,
+            "space_symbol_count": 20,
+            "threshold_in_sample": 0.00030868305119895065
+          },
+          "radio_off_same_capture_time": {
+            "aperture_fraction": 0.5,
+            "classification_accuracy_in_sample": 0.625,
+            "d_prime_in_sample": -0.054203797137275724,
+            "mark_mean": 0.0005279413001265073,
+            "mark_median": 0.0005734402832043852,
+            "mark_minus_space_median": 7.544211298607557e-05,
+            "mark_symbol_count": 20,
+            "mark_to_space_median_ratio": 1.1514907433354697,
+            "pooled_standard_deviation": 0.00014643058889474164,
+            "sampled_symbol_levels": [
+              0.00045088756217962904,
+              0.0005925441845381958,
+              0.0004239637447952211,
+              0.0005956465276968992,
+              0.00044758189984735956,
+              0.00042833462059381716,
+              0.0005407575823148464,
+              0.00046308960884334946,
+              0.0006612037164076844,
+              0.0005627163365046928,
+              0.00047753230383842693,
+              0.0006360822050735929,
+              0.0006415953381844677,
+              0.001008927933033236,
+              0.0006830217425403521,
+              0.000428822433710389,
+              0.00046181475678776717,
+              0.0003895563367636363,
+              0.0005202182842988718,
+              0.0005184640365981923,
+              0.0006261683510950681,
+              0.0009143786620766236,
+              0.0006540546525492887,
+              0.0006291359902370697,
+              0.0006224389054678693,
+              0.0003356571623594855,
+              0.00045462969156233947,
+              0.0003823841579022726,
+              0.0005338395899821747,
+              0.0006024755980375356,
+              0.00058853218985694,
+              0.000579833984375,
+              0.0004138804555990913,
+              0.0005670465820337706,
+              0.00043585724984110885,
+              0.0006011265748166567,
+              0.00041282798089308404,
+              0.0002823267251161057,
+              0.00038842535587639944,
+              0.00031861286953462374
+            ],
+            "scope": "Post-hoc known-bit window statistic; it is not an independent frame decode.",
+            "space_mean": 0.0005358783940616497,
+            "space_median": 0.0004979981702183096,
+            "space_symbol_count": 20,
+            "threshold_in_sample": 0.0005357192267113474
+          }
+        },
+        "cf32_magnitude_after_baseline_mean_removal": {
+          "active": {
+            "aperture_fraction": 0.5,
+            "classification_accuracy_in_sample": 0.5,
+            "d_prime_in_sample": 0.40165035069274796,
+            "mark_mean": 0.0003330081657845896,
+            "mark_median": 0.0002923851736053777,
+            "mark_minus_space_median": 1.5135451584976875e-05,
+            "mark_symbol_count": 20,
+            "mark_to_space_median_ratio": 1.0545914040045932,
+            "pooled_standard_deviation": 0.00010513086039408472,
+            "sampled_symbol_levels": [
+              0.00020612372116634038,
+              0.0002498682120528436,
+              0.00021520826396741972,
+              0.00040534909894359144,
+              0.00044261609593220625,
+              0.0002768952334622594,
+              0.00040671268082908397,
+              0.0001795529361364853,
+              0.0001794287926583855,
+              0.0002662171339971015,
+              0.0003149222111954326,
+              0.0002683046433494263,
+              0.00026523539236614674,
+              0.0003309626898673205,
+              0.0004912165413686362,
+              0.0006905971552024228,
+              0.0002969485321159443,
+              0.0002496340444682281,
+              0.00019204154131601095,
+              0.00031864862044853244,
+              0.000289264051674655,
+              0.0002224769861056921,
+              0.00043585413876382287,
+              0.0002761583535547724,
+              0.00040524574686969265,
+              0.000314071793819591,
+              0.00034132140720395416,
+              0.00023467256309279183,
+              0.0003407006606830947,
+              0.00025453802499085054,
+              0.00022249129378378995,
+              0.00031387903324208767,
+              0.0003602610450889604,
+              0.00030787511374849607,
+              0.0005770749158738263,
+              0.0002649518756716349,
+              0.0002553505283742185,
+              0.0003290804344253702,
+              0.00026171056680318177,
+              0.00022234761785099367
+            ],
+            "scope": "Post-hoc known-bit window statistic; it is not an independent frame decode.",
+            "space_mean": 0.00029078231883867514,
+            "space_median": 0.00027724972202040085,
+            "space_symbol_count": 20,
+            "threshold_in_sample": 0.0002848174478128893
+          },
+          "radio_off_same_capture_time": {
+            "aperture_fraction": 0.5,
+            "classification_accuracy_in_sample": 0.6,
+            "d_prime_in_sample": -0.19856063190747883,
+            "mark_mean": 0.0004991912068750125,
+            "mark_median": 0.0005182240903459067,
+            "mark_minus_space_median": 4.4811320591328836e-05,
+            "mark_symbol_count": 20,
+            "mark_to_space_median_ratio": 1.0946559185857185,
+            "pooled_standard_deviation": 0.0001506309182045843,
+            "sampled_symbol_levels": [
+              0.0004332522375597764,
+              0.0006049779719743916,
+              0.0003731779363381598,
+              0.0006203509155002552,
+              0.0004629437594289416,
+              0.0004423984426344737,
+              0.000543487949061551,
+              0.00037452384645342534,
+              0.0005295292941984648,
+              0.0005463180051460395,
+              0.0004002181620346609,
+              0.0005533065337773823,
+              0.0005125007425217049,
+              0.0011980546411555545,
+              0.000559097636076212,
+              0.00040949163053867824,
+              0.00047021505522611005,
+              0.00041262974781990027,
+              0.00042643922800409805,
+              0.0006102074241356901,
+              0.0006774316862602626,
+              0.000803249682207189,
+              0.00047661048428304577,
+              0.0005514026947082582,
+              0.0005034474065543184,
+              0.00034561186747814044,
+              0.0004327455893375885,
+              0.00036390322235964253,
+              0.0005429037105336438,
+              0.0005938522874731559,
+              0.000673604041523373,
+              0.0005069188864933486,
+              0.0004917815881449518,
+              0.0005473072912447335,
+              0.00038791476017408557,
+              0.0005373160869757042,
+              0.0004865498352307167,
+              0.00039396975985550397,
+              0.0003690201304082098,
+              0.0003971735102392801
+            ],
+            "scope": "Post-hoc known-bit window statistic; it is not an independent frame decode.",
+            "space_mean": 0.0005291005771785185,
+            "space_median": 0.0004734127697545779,
+            "space_symbol_count": 20,
+            "threshold_in_sample": 0.0004958184300502422
+          }
+        },
+        "complex_vector_in_sample": {
+          "active_projection": {
+            "classification_accuracy_in_sample": 0.55,
+            "d_prime_in_sample": 0.11257188904377602,
+            "mark_mean": 2.930241168096724e-05,
+            "mark_median": 2.777127292145539e-05,
+            "mark_minus_space_median": 1.6445564454015954e-05,
+            "pooled_standard_deviation": 9.11799620687921e-05,
+            "sampled_symbol_levels": [
+              -4.765148819523859e-05,
+              5.669278282334558e-05,
+              1.926494647972298e-05,
+              9.638897288476349e-05,
+              5.1021898528857294e-05,
+              -0.0001780818269684688,
+              0.00014175604724066962,
+              8.27788505779916e-05,
+              -3.0638835311773764e-05,
+              1.2459885326337085e-05,
+              -6.579831793760102e-05,
+              3.62775993631878e-05,
+              -6.920084851429401e-05,
+              0.00011907251006271655,
+              0.00016557376127752035,
+              -2.4967951017285515e-05,
+              0.00011680415634492125,
+              -1.0223651851615988e-05,
+              1.4728239044132382e-05,
+              -0.0001553982897905157,
+              -1.1357828710513635e-05,
+              3.741177622208545e-05,
+              0.00013495098608728363,
+              -5.1054018771931535e-05,
+              0.0002086724819156312,
+              3.514342250429016e-05,
+              -0.0001644717046616969,
+              -3.0638835311773764e-05,
+              -3.6309719606262003e-05,
+              1.926494647972298e-05,
+              5.6548241729511465e-06,
+              0.00014856110839405552,
+              0.00014402440095846492,
+              9.638897288476349e-05,
+              4.988772166995964e-05,
+              -1.362618242830898e-05,
+              0.00012360921749830715,
+              3.3864704551558873e-06,
+              7.923177890746489e-06,
+              -7.146920223208931e-05
+            ],
+            "space_mean": 1.903811110794347e-05,
+            "space_median": 1.1325708467439436e-05,
+            "threshold": 1.9548490694447413e-05
+          },
+          "direction_source": "known active-frame bit labels; in-sample phase fit",
+          "mark_centroid_after_off_mean_removal": {
+            "i": -1.1339783668518066e-05,
+            "q": 5.640238523483277e-05
+          },
+          "mark_minus_space_vector": {
+            "i": 7.62939453125e-06,
+            "magnitude": 1.0264300573023766e-05,
+            "phase_degrees": 41.98721249581667,
+            "q": 6.866455078125003e-06
+          },
+          "radio_off_mean_removed": {
+            "i": 1.5154480934143066e-05,
+            "q": -0.00019144266843795776
+          },
+          "radio_off_projection_same_frame_timing": {
+            "classification_accuracy_in_sample": 0.525,
+            "d_prime_in_sample": -0.25585657272900586,
+            "mark_mean": -2.0374534738749993e-05,
+            "mark_median": 2.2667477056415948e-05,
+            "mark_minus_space_median": 1.9281006601260104e-05,
+            "pooled_standard_deviation": 0.00013852693508128737,
+            "sampled_symbol_levels": [
+              -7.714008652657755e-05,
+              0.00012134086378051185,
+              -0.00022344890132437492,
+              -0.00037656277727555814,
+              0.00010432821089704707,
+              0.00021207501249232414,
+              6.916872827121982e-05,
+              -0.00012817804517697198,
+              0.00010092568032035403,
+              7.14370819890151e-05,
+              -1.0223651851616032e-05,
+              3.287506878649481e-05,
+              9.18522654491729e-05,
+              0.0003413711744066568,
+              0.00017011046871311095,
+              -0.00011797045344689311,
+              0.00015082946211185082,
+              -4.311478075964795e-05,
+              0.00010432821089704697,
+              0.00010999909519153532,
+              -0.0001553982897905157,
+              -3.0638835311773845e-05,
+              -0.00015993499722610636,
+              -0.00019622865671083126,
+              1.2459885326337085e-05,
+              9.071808859027519e-05,
+              4.3082660516573753e-05,
+              1.0191531608541784e-05,
+              -3.0638835311773764e-05,
+              -0.00016900841209728753,
+              -6.693249479649871e-05,
+              -9.415273941004238e-05,
+              -6.693249479649867e-05,
+              4.520647314053542e-06,
+              0.00011453580262712591,
+              -0.0002347906699133515,
+              2.947253820980191e-05,
+              6.0095313400038566e-05,
+              -3.4185906982300924e-06,
+              3.287506878649486e-05
+            ],
+            "space_mean": 1.5068492101801681e-05,
+            "space_median": 3.3864704551558454e-06,
+            "threshold": 1.9548490694447413e-05
+          },
+          "result": "EXPLORATORY",
+          "scope": "The phase and threshold are fitted from these known active bits; this is not a receiver or held-out decoder result.",
+          "space_centroid_after_off_mean_removal": {
+            "i": -1.8969178199768066e-05,
+            "q": 4.9535930156707766e-05
+          },
+          "timing_source": "independent E4 timing estimate"
+        },
+        "e4_raw_u32": {
+          "active": {
+            "aperture_fraction": 0.5,
+            "classification_accuracy_in_sample": 0.6,
+            "d_prime_in_sample": 0.6916307090271269,
+            "mark_mean": 133.575,
+            "mark_median": 95.5,
+            "mark_minus_space_median": 8.0,
+            "mark_symbol_count": 20,
+            "mark_to_space_median_ratio": 1.0914285714285714,
+            "pooled_standard_deviation": 52.37621685560406,
+            "sampled_symbol_levels": [
+              66.0,
+              80.0,
+              105.5,
+              289.0,
+              59.0,
+              77.0,
+              112.5,
+              94.0,
+              174.0,
+              137.5,
+              67.0,
+              85.0,
+              116.5,
+              92.5,
+              87.0,
+              239.0,
+              83.5,
+              78.0,
+              75.0,
+              208.0,
+              86.0,
+              88.0,
+              156.0,
+              69.0,
+              75.0,
+              89.0,
+              169.0,
+              75.0,
+              106.0,
+              79.0,
+              82.0,
+              97.0,
+              179.5,
+              142.0,
+              177.0,
+              87.0,
+              114.5,
+              242.0,
+              87.0,
+              92.5
+            ],
+            "scope": "Post-hoc known-bit window statistic; it is not an independent frame decode.",
+            "space_mean": 97.35,
+            "space_median": 87.5,
+            "space_symbol_count": 20,
+            "threshold_in_sample": 91.5
+          },
+          "radio_off_same_capture_time": {
+            "aperture_fraction": 0.5,
+            "classification_accuracy_in_sample": 0.4,
+            "d_prime_in_sample": -0.08108940116437474,
+            "mark_mean": 267.325,
+            "mark_median": 201.75,
+            "mark_minus_space_median": -37.0,
+            "mark_symbol_count": 20,
+            "mark_to_space_median_ratio": 0.8450261780104712,
+            "pooled_standard_deviation": 208.10364557746598,
+            "sampled_symbol_levels": [
+              267.0,
+              255.0,
+              229.5,
+              266.0,
+              265.0,
+              104.0,
+              365.0,
+              136.0,
+              199.0,
+              147.5,
+              393.0,
+              425.0,
+              112.0,
+              484.0,
+              257.0,
+              161.0,
+              221.0,
+              106.0,
+              146.5,
+              248.0,
+              108.0,
+              963.5,
+              103.0,
+              424.0,
+              1098.0,
+              395.0,
+              275.0,
+              157.0,
+              452.5,
+              190.0,
+              279.0,
+              204.5,
+              213.0,
+              168.0,
+              391.5,
+              179.0,
+              201.0,
+              119.0,
+              188.0,
+              134.0
+            ],
+            "scope": "Post-hoc known-bit window statistic; it is not an independent frame decode.",
+            "space_mean": 284.2,
+            "space_median": 238.75,
+            "space_symbol_count": 20,
+            "threshold_in_sample": 220.25
+          }
+        }
+      },
+      "limitations": [
+        "CF32 contains windowed complex IQ_EST means, not raw ADC FIFO samples.",
+        "E4 is a separate raw estimator register statistic and is not calibrated RF power.",
+        "Symbol-level values use the independent E4 timing estimate and known test bits; they are in-sample descriptive statistics, not a decoder or held-out validation.",
+        "Paired radio-off mean/median subtraction is a simple exploratory DC estimate, not a complete receiver calibration.",
+        "No absolute carrier, RF amplitude, sensitivity, occupied bandwidth, EIRP or compliance claim is made."
+      ],
+      "radio_off_iq_e4_pearson": {
+        "magnitude": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.514321163336697,
+            "zero_lag_pearson": 0.514321163336697
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.6291677231352539,
+            "zero_lag_pearson": 0.6291677231352539
+          }
+        },
+        "magnitude_after_baseline_mean_removal": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.5184318029911662,
+            "zero_lag_pearson": 0.5184318029911662
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.6310431523260701,
+            "zero_lag_pearson": 0.6310431523260701
+          }
+        },
+        "magnitude_after_baseline_median_removal": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.5175950256375743,
+            "zero_lag_pearson": 0.5175950256375743
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.6305254436557133,
+            "zero_lag_pearson": 0.6305254436557133
+          }
+        },
+        "power_after_baseline_mean_removal": {
+          "active": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.20407784980963034,
+            "zero_lag_pearson": 0.20407784980963034
+          },
+          "alignment": "E4 index n is paired with IQ_EST output index n*4 by the firmware capture format",
+          "radio_off": {
+            "best_lag_samples": 0,
+            "best_pearson": 0.523398180570694,
+            "zero_lag_pearson": 0.523398180570694
+          }
+        }
+      },
+      "radio_off_replay": {
+        "capture_integrity": "PASS",
+        "cf32_magnitude_result": "FAIL",
+        "e4_result": "FAIL",
+        "frame_decoding": "FAIL",
+        "selected_metric": "e4_raw_register"
+      },
+      "result": "PASS",
+      "sample_counts": {
+        "cf32": 4096,
+        "e4": 1024,
+        "e4_stride": 4
+      },
+      "sample_decimation": 1,
+      "sample_rates_hz": {
+        "active_cf32_to_e4_ratio": 4.0,
+        "cf32_active": 1130.3266644060134,
+        "cf32_radio_off": 1128.3338739933147,
+        "e4_active": 282.58166610150334,
+        "e4_radio_off": 282.08346849832867,
+        "radio_off_cf32_to_e4_ratio": 4.0
+      },
+      "schema": "sdr8266-ask-iq-e4-pair-analysis-v1",
+      "spectral_characterization": {
+        "active": {
+          "cf32_complex_iqest": {
+            "frequency_resolution_hz": 0.27595865830224936,
+            "mean_power_including_dc": 2.174957080569584e-05,
+            "mean_removed_power": 2.169974216303938e-05,
+            "peak_non_dc_frequency_hz": 0.27595865830224936,
+            "peak_non_dc_psd_per_hz": 2.8808456058400015e-07,
+            "periodogram_integrated_power": 2.1516750598477922e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": {
+              "i": 7.487088441848755e-05,
+              "q": 0.00021029263734817505
+            },
+            "sample_rate_hz": 1130.3266644060134,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.2390257257041654,
+                "integrated_power": 5.14305692659672e-06,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.669720432700509,
+                "integrated_power": 1.441020752112157e-05,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 565.1633322030067
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.09125384159532558,
+                "integrated_power": 1.9634861507596313e-06,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_after_baseline_mean_removal": {
+            "frequency_resolution_hz": 0.27595865830224936,
+            "mean_power_including_dc": 2.1864699467799564e-05,
+            "mean_removed_power": 1.49028333528439e-05,
+            "peak_non_dc_frequency_hz": -0.27595865830224936,
+            "peak_non_dc_psd_per_hz": 2.8092179689564227e-06,
+            "periodogram_integrated_power": 1.3189735802206708e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.0026385348424752065,
+            "sample_rate_hz": 1130.3266644060134,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.2608395840318757,
+                "integrated_power": 3.440405200137936e-06,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.4174103335773356,
+                "integrated_power": 5.5055320209960275e-06,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 565.1633322030067
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.3217500823907888,
+                "integrated_power": 4.243798581072745e-06,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_envelope": {
+            "frequency_resolution_hz": 0.27595865830224936,
+            "mean_power_including_dc": 2.174957080569584e-05,
+            "mean_removed_power": 1.477727042596535e-05,
+            "peak_non_dc_frequency_hz": -0.27595865830224936,
+            "peak_non_dc_psd_per_hz": 2.7292686953664518e-06,
+            "periodogram_integrated_power": 1.3005333231769073e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.0026405113860255344,
+            "sample_rate_hz": 1130.3266644060134,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.2615002548047231,
+                "integrated_power": 3.4008979539279458e-06,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.41939803300997874,
+                "integrated_power": 5.454411176043259e-06,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 565.1633322030067
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.31910171218529826,
+                "integrated_power": 4.15002410179787e-06,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          },
+          "e4_raw_statistic": {
+            "frequency_resolution_hz": 0.27595865830224936,
+            "mean_power_including_dc": 12273101336.694336,
+            "mean_removed_power": 7759189849.50502,
+            "peak_non_dc_frequency_hz": -0.27595865830224936,
+            "peak_non_dc_psd_per_hz": 7469374926.881161,
+            "periodogram_integrated_power": 8581226323.968524,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 1024,
+            "sample_mean": 67185.6494140625,
+            "sample_rate_hz": 282.58166610150334,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.03510747600304263,
+                "integrated_power": 301265197.24540263,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.004057774992594917,
+                "integrated_power": 34820685.583196685,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 141.29083305075167
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.9608347490043625,
+                "integrated_power": 8245140441.139925,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          }
+        },
+        "active_to_radio_off_power_ratios": {
+          "cf32_complex_iqest": {
+            "1_to_4_symbol_rates": 1.420413158016572,
+            "4_symbol_rates_to_nyquist": 1.1597483742823946,
+            "below_1_symbol_rate": 1.549018113261528,
+            "periodogram_integrated_power": 1.2427605416336998
+          },
+          "cf32_magnitude_after_baseline_mean_removal": {
+            "1_to_4_symbol_rates": 0.6020762877695255,
+            "4_symbol_rates_to_nyquist": 0.9502244282458768,
+            "below_1_symbol_rate": 1.4246863120263031,
+            "periodogram_integrated_power": 0.9104580741109959
+          },
+          "cf32_magnitude_envelope": {
+            "1_to_4_symbol_rates": 0.5948897909103087,
+            "4_symbol_rates_to_nyquist": 0.9416245445413808,
+            "below_1_symbol_rate": 1.3914080796896906,
+            "periodogram_integrated_power": 0.8974137050028863
+          },
+          "e4_raw_statistic": {
+            "1_to_4_symbol_rates": 0.4023843940955537,
+            "4_symbol_rates_to_nyquist": 0.34931700858630854,
+            "below_1_symbol_rate": 25.34292938636473,
+            "periodogram_integrated_power": 7.3111044809013075
+          }
+        },
+        "frequency_axis_basis": "Measured estimator-output cadence. CF32 spectral offsets describe the windowed IQ_EST sequence, not RF carrier offset, raw ADC spectrum or receiver bandwidth. E4 is a separate raw-register statistic stream.",
+        "radio_off_same_capture_length": {
+          "cf32_complex_iqest": {
+            "frequency_resolution_hz": 0.2754721372053991,
+            "mean_power_including_dc": 2.086989820782037e-05,
+            "mean_removed_power": 2.083301825422934e-05,
+            "peak_non_dc_frequency_hz": -136.90965219108335,
+            "peak_non_dc_psd_per_hz": 1.3759593529207042e-07,
+            "periodogram_integrated_power": 1.7313673775152677e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": {
+              "i": 1.5154480934143066e-05,
+              "q": -0.00019144266843795776
+            },
+            "sample_rate_hz": 1128.3338739933147,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.20913051858467152,
+                "integrated_power": 3.620817575203507e-06,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.7176575075615305,
+                "integrated_power": 1.2425287968209503e-05,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 564.1669369966573
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.0732119738537981,
+                "integrated_power": 1.2675682317396677e-06,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_after_baseline_mean_removal": {
+            "frequency_resolution_hz": 0.2754721372053991,
+            "mean_power_including_dc": 2.083301825422934e-05,
+            "mean_removed_power": 1.7458573396350964e-05,
+            "peak_non_dc_frequency_hz": -58.67556522475001,
+            "peak_non_dc_psd_per_hz": 1.8484175039428366e-06,
+            "periodogram_integrated_power": 1.4486922766966113e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.0018369662103257032,
+            "sample_rate_hz": 1128.3338739933147,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.3944408875648719,
+                "integrated_power": 5.714234674285863e-06,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.39994194752959233,
+                "integrated_power": 5.793928105131218e-06,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 564.1669369966573
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.20561716490553567,
+                "integrated_power": 2.9787599875490302e-06,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          },
+          "cf32_magnitude_envelope": {
+            "frequency_resolution_hz": 0.2754721372053991,
+            "mean_power_including_dc": 2.086989820782037e-05,
+            "mean_removed_power": 1.7457009894372504e-05,
+            "peak_non_dc_frequency_hz": -58.67556522475001,
+            "peak_non_dc_psd_per_hz": 1.8491185172501402e-06,
+            "periodogram_integrated_power": 1.4492015398547144e-05,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 4096,
+            "sample_mean": 0.0018474004204416185,
+            "sample_rate_hz": 1128.3338739933147,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.3944830052712858,
+                "integrated_power": 5.716853786856628e-06,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.3997065973441899,
+                "integrated_power": 5.792554163612883e-06,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 564.1669369966573
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.2058103973845244,
+                "integrated_power": 2.9826074480776343e-06,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          },
+          "e4_raw_statistic": {
+            "frequency_resolution_hz": 0.2754721372053991,
+            "mean_power_including_dc": 1338490420.203125,
+            "mean_removed_power": 1217189365.9886322,
+            "peak_non_dc_frequency_hz": -58.67556522475001,
+            "peak_non_dc_psd_per_hz": 157684018.69132334,
+            "periodogram_integrated_power": 1173725029.697652,
+            "power_units": "input sample units squared",
+            "psd_units": "input sample units squared per estimator-output hertz",
+            "sample_count": 1024,
+            "sample_mean": 11013.67578125,
+            "sample_rate_hz": 282.08346849832867,
+            "spectrum_type": "two-sided periodogram; sample mean removed",
+            "symbol_rate_bands": {
+              "1_to_4_symbol_rates": {
+                "fraction_of_ac_periodogram_power": 0.6378836477888551,
+                "integrated_power": 748700003.4446206,
+                "lower_hz": 32.488628979857054,
+                "upper_hz": 129.95451591942822
+              },
+              "4_symbol_rates_to_nyquist": {
+                "fraction_of_ac_periodogram_power": 0.08492806305341971,
+                "integrated_power": 99682193.32953912,
+                "lower_hz": 129.95451591942822,
+                "upper_hz": 141.04173424916434
+              },
+              "below_1_symbol_rate": {
+                "fraction_of_ac_periodogram_power": 0.2771882891577252,
+                "integrated_power": 325342832.9234924,
+                "lower_hz": 0.0,
+                "upper_hz": 32.488628979857054
+              }
+            },
+            "symbol_rate_reference_hz": 32.488628979857054,
+            "window": "symmetric Hann"
+          }
+        },
+        "scope": "Finite capture sequence description only; no calibrated RF PSD, occupied bandwidth, sensitivity or emissions claim.",
+        "symbol_rate_reference_hz": 32.488628979857054,
+        "window_and_estimator": "Full-capture symmetric-Hann two-sided periodogram with sample mean removed."
+      },
+      "window_k": 5
+    }
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-ask-iq-e4-link-analysis-v1",
+  "scope": "Hash-checked offline analysis of paired ESP8266 windowed CF32/IQ_EST and E4 estimator captures."
+}

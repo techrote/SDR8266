@@ -18,21 +18,32 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = (
     ("foundation", "diag", "foundation"),
     ("rx", "rx", "rx-iqest"),
+    ("rx", "rx160", "rx-iqest"),
+    ("rawburst", "rawburst", "rx-rawburst"),
+    ("rawburst", "rawburst080selector", "rx-rawburst-selector"),
+    ("rawburst", "rawburst160", "rx-rawburst-160"),
+    ("rawburst", "rawburst460800", "rx-rawburst-460800"),
+    ("rawburst", "rawburst015115200", "rx-rawburst-160-115200"),
+    ("rawburst", "rawburst080raw32", "rx-rawburst-raw32"),
     ("ap-fixture", "apfixture", "ap-fixture"),
     ("tx", "fixed2412", "tx-fixed-2412"),
+    ("tx", "fixed2412selector", "tx-fixed-2412-selector"),
+    ("tx-burst-timing", "fixed2412timing", "tx-fixed-2412-timing"),
+    ("tx-burst-timing-0.1.23", "fixed2412timing0123", "tx-fixed-2412-timing"),
+    ("tx-burst-timing-0.1.24", "fixed2412timing0124", "tx-fixed-2412-timing"),
 )
 
 
 def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[str, str]]:
     ini_path = ROOT / "specimens" / specimen / "platformio.ini"
-    text = ini_path.read_text(encoding="utf-8")
-    match = re.search(r'SDR_FIRMWARE_VERSION=\\?"([0-9.]+)\\?"', text)
-    if not match:
-        raise ValueError(f"cannot find SDR_FIRMWARE_VERSION in {ini_path}")
     config = configparser.ConfigParser(interpolation=None)
     config.read(ini_path, encoding="utf-8")
     section = f"env:{environment}"
     values = config[section]
+    match = re.search(r'SDR_FIRMWARE_VERSION=\\?"([0-9.]+)\\?"',
+                      values.get("build_flags", ""))
+    if not match:
+        raise ValueError(f"cannot find SDR_FIRMWARE_VERSION for [{section}] in {ini_path}")
     platform = values.get("platform", "")
     framework = ""
     platform_packages = values.get("platform_packages", "")
@@ -41,7 +52,7 @@ def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[st
         if line.startswith("framework-arduinoespressif8266"):
             framework = line
             break
-    return match.group(1), {
+    settings = {
         "platform": platform,
         "framework": framework,
         "board_profile": values.get("board", ""),
@@ -49,10 +60,16 @@ def _version_and_settings(specimen: str, environment: str) -> tuple[str, dict[st
         "flash_hz": values.get("board_build.f_flash", ""),
         "flash_mode": values.get("board_build.flash_mode", ""),
     }
+    serial_baud = re.search(r"SDR_SERIAL_BAUD=(\d+)", values.get("build_flags", ""))
+    if serial_baud:
+        settings["runtime_serial_baud"] = serial_baud.group(1)
+        settings["runtime_serial_format"] = "8N1"
+    return match.group(1), settings
 
 
 def collect(output_dir: Path, binary_dir: Path | None,
-            selected: list[str] | None = None) -> list[dict[str, object]]:
+            selected: list[str] | None = None,
+            environment: str | None = None) -> list[dict[str, object]]:
     output_dir.mkdir(parents=True, exist_ok=True)
     if binary_dir is not None:
         binary_dir.mkdir(parents=True, exist_ok=True)
@@ -70,6 +87,10 @@ def collect(output_dir: Path, binary_dir: Path | None,
     targets = TARGETS if selected is None else tuple(
         target for target in TARGETS if target[0] in set(selected)
     )
+    if environment is not None:
+        targets = tuple(target for target in targets if target[1] == environment)
+        if not targets:
+            raise ValueError(f"no selected firmware receipt target uses environment {environment!r}")
     for specimen, environment, specimen_id in targets:
         version, settings = _version_and_settings(specimen, environment)
         source = ROOT / "specimens" / specimen / ".pio" / "build" / environment / "firmware.bin"
@@ -101,12 +122,16 @@ def collect(output_dir: Path, binary_dir: Path | None,
             "settings": settings,
         }
         receipt = output_dir / f"{specimen_id}-{version}.json"
-        receipt.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        receipt.write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         manifest["receipt_file"] = receipt.name
         results.append(manifest)
     if binary_dir is not None:
         sums = "".join(f"{item['sha256']}  {item['firmware_file']}\n" for item in results)
-        (binary_dir / "SHA256SUMS.txt").write_text(sums, encoding="ascii")
+        (binary_dir / "SHA256SUMS.txt").write_text(sums, encoding="ascii", newline="\n")
     return results
 
 
@@ -117,8 +142,10 @@ def main() -> int:
                         help="copy firmware images here; omit to validate in place without copying")
     parser.add_argument("--specimen", choices=sorted({item[0] for item in TARGETS}),
                         action="append", help="collect only this specimen; may be repeated")
+    parser.add_argument("--environment", choices=sorted({item[1] for item in TARGETS}),
+                        help="collect only this PlatformIO environment, useful for variants")
     args = parser.parse_args()
-    results = collect(args.output_dir, args.binary_dir, args.specimen)
+    results = collect(args.output_dir, args.binary_dir, args.specimen, args.environment)
     print(json.dumps(results, indent=2, sort_keys=True))
     return 0
 

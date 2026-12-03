@@ -1,0 +1,28 @@
+{
+  "schema": "sdr8266-host-suite-receipt/1",
+  "created_utc": "2026-11-30T11:30:31Z",
+  "tested_commit": "ecab1a808825c03e7f0c9a58cc33c005f2c951bf",
+  "working_tree_dirty": true,
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.16",
+    "runner": "unittest"
+  },
+  "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+  "result": "PASS",
+  "tests_run": 470,
+  "duration_seconds": 62.213,
+  "exit_code": 0,
+  "additional_checks": {
+    "targeted_compileall": "PASS",
+    "git_diff_check": "PASS",
+    "pytest_module": "NOT-AVAILABLE; no dependency installed"
+  },
+  "firmware_artifact_check": {
+    "artifact": "specimens/s3-rabbit-hole/artifacts/esp-sdr-s3-iqs-telemetry-v2-0.1.0.bin",
+    "bytes": 663968,
+    "sha256": "4444BD0F9136B5EF912DFA135AB1E9073193EAD896627DFF5A84BE49D5E2683D",
+    "matches_build_receipt": true
+  },
+  "hardware_or_rf_activity": "none during this software-suite run"
+}

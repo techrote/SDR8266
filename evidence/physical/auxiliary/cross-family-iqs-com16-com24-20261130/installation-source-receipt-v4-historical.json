@@ -1,0 +1,51 @@
+{
+  "schema": "sdr8266-v4-installation-source-receipt/1",
+  "result": "PASS",
+  "receiver_port": "COM16",
+  "source_port": "COM24",
+  "receiver_artifact_sha256": "89BB302C13A34E5AE9E382CF5232A20CF1691AF2E3D9CF2458D49311F3D4FBA7",
+  "source_artifact_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+  "receiver_provenance": {
+    "image_write_verified": true,
+    "image_write_bytes": 661968,
+    "records": [
+      {
+        "role": "safe_rx_install_log",
+        "path": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/runs/authorized-pilot-safe-rx-install.log",
+        "sha256": "25DAC7087A4F1EA78E5FD3059BA1C065CB324BC7D29F40FC03B15A1F38FC4CD3"
+      }
+    ]
+  },
+  "source_provenance": {
+    "flash_bytes": 289728,
+    "flash_verification": "Hash of data verified.",
+    "records": [
+      {
+        "role": "tx_build_receipt",
+        "path": "evidence/build/tx-fixed-2412-0.1.18.json",
+        "sha256": "0BB27A138082DC381950167B8D4E6A4E800F238F7C17B79056F38FC13497AAD0"
+      },
+      {
+        "role": "tx_flash_log",
+        "path": "evidence/physical/tx/board-b-flash-tx0118-cadence-20261130T0010Z.log",
+        "sha256": "F8981F0D21ECA2C94E79799830AABCCCE9F8E48DDB8B3806B4B5AC6F5EB49F8B"
+      },
+      {
+        "role": "tx_postflash_status",
+        "path": "evidence/physical/tx/board-b-tx0118-pre-cadence-final-20261130T0012Z.json",
+        "sha256": "28FD67A6C4E539FF024B7574C60F21EA7211212AAC7A8BA683176C8727489DEB"
+      },
+      {
+        "role": "tx_pre_source_status",
+        "path": "evidence/physical/auxiliary/cross-family-iqs-com16-com24-20261130/pre-source-on-status.json",
+        "sha256": "099A96227C2803BD23B1A2D684F85C9BFCDBC14259B1A7E587D697D89FBB1E8C"
+      },
+      {
+        "role": "tx_safeoff_status",
+        "path": "evidence/physical/auxiliary/esp8266-com12-460800-transport-20261130/com24-source-postflight.json",
+        "sha256": "F6D222073940A350F42CBB8653C3EF0BB9A358BB7A162772F531BFCE917B4387"
+      }
+    ]
+  },
+  "limits": "Historical installation and readback evidence; COM16 was subsequently restored to the owner WiDAC app. The live V4 run must reinstall/verify the safe-RX app, recheck its firmware identity, and independently verify COM24 firmware identity with radio/gate off before any source start. COM24 status reports do not attest the exact current flash image; the TX build artifact, esptool write-verification log, post-flash status, and later radio/gate-off status are the available provenance chain. TX output power and carrier frequency are uncalibrated."
+}

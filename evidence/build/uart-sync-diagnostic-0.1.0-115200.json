@@ -1,0 +1,45 @@
+{
+  "artifact_bytes": 270832,
+  "artifact_file": "sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+  "artifact_path": "dist/uart-sync-diagnostic-0.1.0/sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+  "artifact_sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+  "bytes": 270832,
+  "claim_class": "TARGET-BUILD",
+  "created_utc": "2026-12-01T22:12:28.719616+00:00",
+  "environment": "uart_sync_diag_0_1_0_115200",
+  "execution_scope": "Built and ESP8266 image-validated; not flashed or run on hardware",
+  "firmware_file": "sdr8266-uart-sync-diagnostic-0.1.0-115200.bin",
+  "image_header_and_checksum": "PASS",
+  "platformio_file": "specimens/uart-sync-diagnostic-0.1.0/platformio.ini",
+  "platformio_sha256": "4B3805EB5062B8828F565CA64D8F67D86B1AFEEAB7338D99B7E906DEC0A5E453",
+  "result": "PASS",
+  "settings": {
+    "board_profile": "esp12e",
+    "cpu_hz": "80000000L",
+    "flash_hz": "40000000L",
+    "flash_mode": "dout",
+    "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+    "platform": "espressif8266@4.2.1",
+    "runtime_serial_baud": "115200",
+    "runtime_serial_format": "8N1"
+  },
+  "sha256": "21BF6FAADB272CD6838D01573F0E48990F4715ACA6FA3822FCF43F9447D3632E",
+  "source_file": "specimens/uart-sync-diagnostic-0.1.0/src/main.cpp",
+  "source_sha256": "5653BA027F60E86AE0FC4F4D525CD2647B4FFAC4866D8E4F799A78F3FF3CBA9D",
+  "specimen": "uart-sync-diagnostic-0.1.0-115200",
+  "target": {
+    "board": "esp12e",
+    "cpu_hz": 80000000,
+    "framework": "arduino-esp8266 3.30102.0",
+    "platform": "espressif8266@4.2.1",
+    "radio_initialization": "NONE_IN_TARGET_SOURCE",
+    "runtime_baud": 115200,
+    "serial_format": "8N1",
+    "sync_response_lengths": [
+      9,
+      41,
+      73
+    ],
+    "transmitter_api": "NONE_IN_TARGET_SOURCE"
+  }
+}

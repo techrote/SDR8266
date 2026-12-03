@@ -1,0 +1,23 @@
+{
+  "bytes": 284576,
+  "claim_class": "TARGET-BUILD",
+  "created_utc": "2026-11-30T15:33:29.476521+00:00",
+  "firmware_file": "sdr8266-rx-rawburst-selector-0.1.6.bin",
+  "image_header_and_checksum": "PASS",
+  "platformio_core": "6.2.0",
+  "result": "PASS",
+  "settings": {
+    "board_profile": "esp12e",
+    "cpu_hz": "80000000L",
+    "flash_hz": "40000000L",
+    "flash_mode": "dout",
+    "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+    "platform": "espressif8266@4.2.1",
+    "runtime_serial_baud": "115200",
+    "runtime_serial_format": "8N1"
+  },
+  "sha256": "DC19697D4419EBFED8648EF3891793BFF3AC6757F62F28627403C1E439C82996",
+  "specimen": "rx-rawburst-selector-0.1.6",
+  "standalone_esptool": "4.14.0",
+  "xtensa_toolchain_pin": "toolchain-xtensa@2.100300.220621"
+}
