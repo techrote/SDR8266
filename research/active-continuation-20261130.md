@@ -1,4 +1,27 @@
-# Active continuation — SDR8266 — updated 2026-12-02 22:47 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 01:17 UTC
+
+## Current checkpoint — 2026-12-03 01:17 UTC
+
+The delayed-readout lifecycle candidate is still **TARGET-BUILD / NOT-RUN**.
+Exact-head CI for `227a21cbba03d9b61087b56b6a21552daaffe8c1` passed the four
+specialized RAWBURST/long-code workflows and failed both broad Windows host
+jobs, before any device action. Each Windows run completed 1,570 tests with
+the same three lifecycle runner errors: artifact validation rejected the
+raw-byte-pinned `qualification-build-receipt.json` after Windows checkout
+newline translation. The previously added checksum-only LF normalization did
+not cover other pinned text assets.
+
+`.gitattributes` now pins LF for this candidate's `platformio.ini` and
+firmware source, preserves exact bytes for its qualification JSON and
+checksum sidecar, and marks the firmware image binary. The tracked lifecycle
+paths report the intended checkout attributes. Focused lifecycle runner tests
+pass **9/9** locally and `git diff --check` passes. No board, port or RF action
+occurred. This correction is uncommitted at this checkpoint; commit and push
+it, require all seven workflows to pass on the new exact head, then make a
+fresh A/B/C identity/status/off preflight before the single bounded run.
+
+The operator has already confirmed 31 cm antenna-centre spacing, 29 cm PCB
+edge gap and common trace direction. Do not ask for those values again.
 
 ## Current checkpoint — 2026-12-02 22:47 UTC
 

@@ -12,6 +12,11 @@ specimens/tx/platformio.ini text eol=lf
 specimens/tx/src/main.cpp text eol=lf
 specimens/rawburst019/platformio.ini text eol=lf
 specimens/rawburst019/src/main.cpp text eol=lf
+specimens/rawburst019snapshot_lifecycle/platformio.ini text eol=lf
+specimens/rawburst019snapshot_lifecycle/src/main.cpp text eol=lf
+specimens/rawburst019snapshot_lifecycle/qualification-*.json -text
+specimens/rawburst019snapshot_lifecycle/dist/*.bin binary
+specimens/rawburst019snapshot_lifecycle/dist/*.sha256 -text
 specimens/rawburst019canary/README.md text eol=lf
 specimens/rawburst019canary/platformio.ini text eol=lf
 specimens/rawburst019canary/src/main.cpp text eol=lf
