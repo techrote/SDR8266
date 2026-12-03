@@ -281,6 +281,29 @@ clearance, parallel length and current spectrum were not measured and remain
 fixed covariates. This single session cannot isolate board identity from
 left-side path effects.
 
+### Post-hoc profile/block decomposition — descriptive only
+
+The separate [decomposition artifact](../../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json)
+is hash-bound to the frozen Node report and replay invocation. It adds no new
+p-values and does not change the primary result.
+
+| Profile | Active exact frames | Active own-minus-best-wrong margin, mean / median | Negative active margins |
+|---:|---:|---:|---:|
+| 0 | 3/6 | +0.312 / +0.852 | 2/6 |
+| 1 | 1/6 | -0.321 / -0.326 | 6/6 |
+| 2 | 5/6 | +0.090 / +0.114 | 3/6 |
+
+Active exact-frame recoveries by block were 1, 1, 1, 1, 3, and 2; every
+matched-off block remained 0/3. The full active-margin mean was +0.02722.
+Leave-one-block-out means for omitted blocks 1–6 were +0.12543, +0.01363,
++0.00680, +0.10091, -0.03983, and -0.04363. Omitting block 5 or 6 changes
+the sign of this post-hoc mean. The narrow primary shape PASS is therefore
+block-sensitive in this one session. This decomposition is
+**POST_HOC_DESCRIPTIVE_ONLY**: it cannot revise the frozen PASS, establish a
+second session, or support pooling with other captures. Six focused tests
+cover the report values, the profile/block grouping, and rejection of invalid
+gates and labels.
+
 Restoration PASS: Board A rawburst 0.1.3 and Board B TX 0.1.18 original app
 images were restored and exactly read back; Board C stayed on its original
 rawburst 0.1.5 image. The post-run receipt verifies all three radios off and

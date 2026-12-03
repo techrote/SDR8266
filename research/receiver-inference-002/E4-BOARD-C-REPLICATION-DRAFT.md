@@ -1,0 +1,198 @@
+# E4 Board-C/right-side replication — DRAFT method
+
+**Status: DRAFT, NOT EXECUTABLE.** This method and its companion plan define a
+candidate replication only. Do not use them to open serial ports, flash, reset,
+capture, or transmit. The role-aware v2 prepare/restore controller, capture
+controller, finalizer, Node replay, independent Python oracle, and fail-closed
+tests have not been implemented or qualified. Freeze a new method and plan
+only after those components pass hosted qualification. The companion
+[draft plan](e4-board-c-replication-draft-plan.json) is explicitly marked
+DRAFT_NOT_EXECUTABLE.
+
+## Question and scope
+
+Does the frozen E4 profile-shape result repeat when the receiver is Board C at
+the right-hand station, with Board B still the source? Report exact-frame
+recovery, scalar response, profile-specific shape, and source-state association
+as separate gates.
+
+The first 36-row Board-A/left session passed the primary shape gate narrowly:
+9/18 active rows and 0/18 off controls recovered the expected frame plus CRC;
+active-specificity p=0.04028 and active-minus-off p=0.04722 across 720
+assignments. Its source-state association was p=0.000125 over 8,000
+assignments. These results motivate an independent session; they do not supply
+calibration or establish generic I/Q demodulation.
+
+The new comparison changes receiver identity and side together. Board C/right
+versus Board A/left is therefore a **combined board-and-path replication**,
+not an isolated receiver-board effect or a left/right path effect. Do not pool
+the two sessions to rescue a failed Board-C gate.
+
+The fixed room layout is the operator-confirmed **31 cm antenna-centre
+spacing** and **29 cm PCB edge gap**, with all three PCB antenna traces in the
+same direction and all boards facing down on the artexed gypsum ceiling. The
+steel curtain rail is about 20 cm below. The close, parallel high-current
+cable supplies about 2 A; its clearance, parallel length, and current spectrum
+are unmeasured. Keep the cable, load, boards, and surrounding objects as found
+and record them as covariates. Do not attribute a result to geometry or cable
+coupling.
+
+## Explicit role map and firmware
+
+| Board alias | Station | Role | Original app | Session app |
+|---|---|---|---|---|
+| Board A | left | idle, radio off | rawburst 0.1.3, 80 MHz, 115200 baud | same original app; no write |
+| Board B | middle | source | fixed TX 0.1.18, 80 MHz, 115200 baud | fixed TX 0.1.16 |
+| Board C | right | receiver | rawburst 0.1.5, 160 MHz, 460800 baud | RX IQ_EST 0.1.10 |
+
+The draft plan binds the observed original-app and session-app SHA-256
+identities. A role-aware implementation must verify each board's live INFO,
+chip, baud profile, radio-off state, and exact original app readback before any
+write. It may install the RX image only on C and the TX image only on B. A must
+remain on its original idle image. Port locators are supplied by the operator
+after enumeration and are never evidence of board identity.
+
+## Fixed acquisition and controls
+
+- Capture exactly six blocks, each containing all three profiles in one
+  randomized order. Use one adjacent active/off pair per profile per block.
+  Every distinct order of profiles 0, 1, and 2 occurs once across the six
+  blocks. For each profile, exactly three pairs are active-first and three
+  off-first.
+- The draft plan uses the same xorshift32/rejection-sampled Fisher-Yates
+  randomization and a separately selected seed, 20261204. It contains 18
+  matched pairs and 36 rows: six active and six off rows per profile. Make one
+  attempt per row; no retries, replacements, or result-dependent schedule
+  changes.
+- Keep receiver settings fixed: channel 1, 4096 IQ_EST samples, decimation 16,
+  window k=11, sp8esa-rf0-vga0 with RF/VGA 0/0 readback, PLL offset 0, and
+  E4 1024 values at stride 4.
+- Each active row sends one existing fixed ASK profile frame at 2412 MHz in
+  the authorized 2.4 GHz ISM band: 33.3333 bit/s, mark/space 32/63, tone code
+  0, 1.2 s frame, APWR 32 and firmware hard gate 1400 ms. Require explicit
+  operator arming, checked start, all 40 bits, completion, explicit stop, and
+  final source-off readback. The firmware reports a TX-clock-disable command
+  but has no TX-clock readback; record that limitation without calling the
+  clock independently verified off.
+- Off rows use the same receiver preparation/capture path. They must never
+  arm or start TX. Save a separate, hash-bound Board B TX INFO source-state
+  receipt showing radio off, zero TX window, gate off, and clock-disable
+  command issued.
+- Before and after every row, verify the selected receiver and idle board are
+  radio off when not actively capturing, and record Board B status. On active
+  rows retain pre-arm, start, completion, stop, and final INFO evidence. Each
+  capture binding covers its ID, sequence, pair/profile/role, times, raw E4,
+  sidecar, metadata, and source-state receipt.
+
+## Stop and restoration gates
+
+Stop the entire run on a board/profile/baud/image mismatch, duplicated or
+ambiguous role-to-port map, failed source stop or off check, missing source
+state, incomplete/corrupt capture, unexpected TX command on an off row, or any
+uncertainty about recovery. Do not continue with later rows and do not repair
+the schedule in place.
+
+After capture, restore Board B's original TX 0.1.18 app and Board C's original
+rawburst 0.1.5 app. Board A should still have its untouched rawburst 0.1.3
+app. Read back and hash-check all three original app images and positively
+verify every radio off. Do not finalize or analyze a physical result unless
+the plan-bound post-run receipt proves these conditions and brackets all
+capture times. Preserve raw E4 data, metadata, sidecars, per-row source states,
+the original finalized manifest, and the distinct derived replay manifest.
+
+## Frozen references and analysis
+
+Reuse the existing old-session reference templates without refitting:
+[e4-prospective-templates.json](e4-prospective-templates.json), SHA-256
+2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778. The
+template corpus contains only the nine earlier active matrix records, and its
+exclusion ledger covers all 18 old matrix records. Also exclude the first
+Board-A physical session and its derived copies by raw, metadata, and sidecar
+hash. Do not reuse capture IDs across sessions.
+
+Use the same header-only fitting and scoring contract as the first session:
+one fit per record, 61 cadence candidates across ±3%, 60% central aperture,
+integer starts, known 16-bit 55 D3 header only; apply the fit to all 40
+symbols. Normalize payload symbols 16–39 only from that record's header
+threshold and signed mark-minus-space span. Neither profile, source role,
+expected payload, CRC, nor outcome may affect fit selection. Do not search
+tail offsets or refit templates. The exact receiver options are
+aperture=0.6, minimumScore=0.65, clockRange=0.03, and clockSteps=61.
+
+Report these independently:
+
+1. **Integrity:** all 36 scheduled identities, hashes, counts, sidecars,
+   bindings, role fields, row order, capture chronology, and the all-original /
+   all-off restoration receipt pass.
+2. **Source state:** active TX evidence matches the scheduled profile and
+   proves successful start/completion/stop/final radio-off; off rows prove no
+   START and have their own Board B radio-off receipts.
+3. **Exact information recovery:** expected-frame and CRC results for active
+   and off captures, overall and by profile × block. This is not inferred
+   from any scalar or shape score.
+4. **Scalar response:** raw E4 mean/RMS per record and matched pair, with no
+   RF-power or gain-calibration claim.
+5. **Primary profile-shape gate:** calculate each record's correlations to all
+   three frozen templates. Per pair, compute active and off correct-template
+   minus best-wrong-template margins. Enumerate the same **720** assignments
+   of six distinct profile orders to six blocks and report exact one-sided
+   p_active and p_difference, counting ties. PASS requires positive active
+   mean margin and positive active-minus-off mean margin, with both p-values
+   <=0.05. Keep the same conjunctive gate unchanged.
+6. **Secondary source-state association:** per pair, compute active minus off
+   correlation to the assigned template; enumerate the same **8,000** allowed
+   within-pair order assignments (20 choices per profile across three
+   profiles). Report its one-sided p-value and statistic separately. This
+   does not substitute for frame recovery or the primary gate.
+7. **Secondary profile × block table:** for every profile/block cell, report
+   active exact-frame-plus-CRC as 0/1 and the active correct-minus-best-wrong
+   margin. Also show profile totals and per-profile margin direction. This is
+   descriptive and does not change the primary test.
+8. **Secondary leave-one-block-out sensitivity:** recompute the descriptive
+   active-specificity mean using the 15 active rows left after dropping each
+   block in turn. Report every value and sign. This exposes block sensitivity;
+   it is not another primary test and cannot alter the preregistered decision.
+
+Use these fixed descriptive layouts in the eventual v2 report. A cell contains
+active exact-frame-plus-CRC (0/1) followed by the active
+correct-minus-best-wrong margin; it does not represent a significance test.
+
+| Profile | Block 1 | Block 2 | Block 3 | Block 4 | Block 5 | Block 6 | Exact active frames |
+|---|---|---|---|---|---|---|---|
+| 0 | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | …/6 |
+| 1 | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | …/6 |
+| 2 | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | 0/1; margin=… | …/6 |
+
+| Omitted block | Active-specificity mean on 15 retained active rows | Sign |
+|---|---:|---|
+| 1 | … | positive / zero / negative |
+| 2 | … | positive / zero / negative |
+| 3 | … | positive / zero / negative |
+| 4 | … | positive / zero / negative |
+| 5 | … | positive / zero / negative |
+| 6 | … | positive / zero / negative |
+
+The Board-A session motivates the last two reports: active exact recovery was
+3/6, 1/6, and 5/6 for profiles 0, 1, and 2; profile 1's active shape margin
+was negative in all six pairs; blocks 5 and 6 account for five of nine exact
+active recoveries; omitting either block makes the aggregate active-specificity
+mean negative. These are exploratory observations. They do not justify a new
+profile-specific threshold, removal of rows, a changed primary gate, or pooling
+the sessions.
+
+## Required v2 implementation before a physical run
+
+The existing v1 controller and readers hardcode A as receiver and C as idle.
+Keep the frozen v1 method, plan, source, receipts, and reports unchanged.
+Before any physical work, implement a separate v2 path that validates this
+explicit A-idle/B-source/C-receiver map through plan loading, fresh identity
+and baud checks, provisioning, row captures, bindings, restoration, finalizer,
+Node replay, and an independent Python oracle. Add no-serial dry-run checks
+and positive/negative tests for swapped, duplicated, missing, and mismatched
+role, port, firmware, image-hash, and sidecar declarations. Verify the new
+schedule and both exact randomization enumerations independently. Freeze the
+final v2 method and plan hashes only when all local and hosted checks pass.
+
+This draft is not evidence that v2 code exists or that any physical action has
+occurred. The campaign's existing ESP8266 authorization does not make this
+draft plan executable by itself.
