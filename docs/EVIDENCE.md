@@ -2783,6 +2783,10 @@ evidence; physical timing remains **NOT-RUN**. After candidate source commit
 SHA-256 `5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F`,
 and image SHA-256
 `DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982` (290,256
-bytes). The initial untracked-source receipt is superseded. Next integrate/pin
-this clean candidate in the one-shot runner and qualify exact-head CI before
-considering a new one-shot physical run.
+bytes). The initial untracked-source receipt is superseded. Commit
+`133402ef8bea2b6fd85aa0f5079146546c1b75d6` integrates it as the explicit
+`lifecycle-v2` profile with separate artifact, gate and recovery pins; the
+snapshot default and lifecycle v1 remain unchanged. The lifecycle runner suite
+passes 13/13 and the full suite passes 1,575 tests. Physical timing remains
+**NOT-RUN** pending exact-head hosted CI, a fresh identity/status/off preflight,
+and one new bounded run.

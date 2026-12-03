@@ -1,6 +1,6 @@
-# Active continuation — SDR8266 — updated 2026-12-03 01:48 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 02:20 UTC
 
-## Current checkpoint — 2026-12-03 01:47 UTC
+## Current checkpoint — 2026-12-03 02:20 UTC
 
 The exact-head `.gitattributes` repair is at `676ab3f02457c13b63e1296b172d8c1a589ccfaf`; all eight applicable push/PR workflows passed. The current checkout is still on `campaign/initial-implementation`. PR #16 remains open Draft/HOLD and is not merged.
 
@@ -18,11 +18,13 @@ Board A was restored/read back to its exact prior 284,304-byte RAWBURST 0.1.3 im
 
 ### Next executable action
 
-An isolated lifecycle v2 candidate now exists under `specimens/rawburst019snapshot_lifecycle_v2/`. Its 11 focused tests, PlatformIO target build and linked map pass; the 290,256-byte image SHA-256 is `DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`. It keeps every original timing limit and comparison, performs the 10 ms checkpoint before redundant baseline scans, and replaces per-word memory fences/CRC calls with one scan-entry fence and inline CRC. Source/ELF audit supports this timing hypothesis, but physical timing is NOT-RUN. Integrate and pin v2 in the existing one-shot runner, add restoration/failure tests, then require exact-head hosted CI and a new identity/status/off preflight before one new bounded physical run. V1 remains a preserved timing FAIL; do not change its thresholds or retry its consumed run.
+An isolated lifecycle v2 candidate now exists under `specimens/rawburst019snapshot_lifecycle_v2/`. It preserves all v1 comparisons and fixed timing limits, moves the 10 ms checkpoint ahead of redundant baseline scans, and uses one scan-entry fence with inline CRC. Source/ELF evidence supports this timing hypothesis but does not establish runtime improvement. The clean-source build/map receipt passes with image SHA-256 `DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`.
 
-Commit `3345ca381de76231f5a19c0905b3163c51eb13c9` now tracks the v2 candidate source. The qualifier was rerun from that committed source: 11 focused tests, target build and map all PASS; `source_worktree_clean=true`, empty source status, image SHA-256 remains `DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`, build-receipt SHA-256 is `E54A5AE50A8235C15BD027BA5EC9E5069FE25C1CB617618D1A26DAE9CA2E35F0`, and map SHA-256 is `5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F`. The initial untracked-source receipt remains in Git history but is superseded. The clean candidate is ready for runner integration; no physical timing claim follows.
+Commits `3345ca381de76231f5a19c0905b3163c51eb13c9` and `5b7e582` track the candidate source and clean-source qualification. Commit `133402ef8bea2b6fd85aa0f5079146546c1b75d6` adds explicit `--profile lifecycle-v2` support, exact image/build/map/source/config/gate/test pins, per-profile host-gate loading, v2 safe-off admission and strict restore-only receipt binding. Snapshot remains the default and lifecycle v1 is unchanged. The lifecycle runner suite passes 13/13; the full repository suite passes **1,575 tests in 186.096 s**. CLI help lists all three profiles. Hosted CI for this head is not yet run; the latest physical preflight remains 01:47 UTC with A/B/C identified and radio-off. After exact-head CI, take a fresh identity/status/off preflight before one new v2 run. V1 remains a preserved timing FAIL; do not change its thresholds or retry its consumed run.
 
-An independent offline E4 profile-label randomization audit is in progress on the separate local `research/receiver-inference-002` ref; it has no hardware ownership. Preserve the unrelated untracked synthetic fixture `evidence/physical/tmpe80tztu4/` and do not stage it.
+The user-provided RECEIVER-INFERENCE-002 report names checkpoint `5e7845b3cc0f2794f10a08ac6f9078cdbc079208`, while GitHub currently reports PR #22 at `cdd5f1e7fee2823b6e36a2f79f7af5c9345a2b35`; the latest issue #1 comment confirms that remote head and its final-head workflows. Treat the pasted checkpoint as unintegrated continuation evidence until its files are reconciled. A separate retrospective E4 profile-label randomization replay reproduced all 216 assignments with an independent Python oracle. Its maximum observed active-minus-off profile-margin rank was 211–216/216 (exploratory rank, not a p-value). The method, replay, oracle and receipt remain in a detached audit worktree pending review/integration into PR #22. A bounded one-pole scalar response replay on the 18 retained evening E4 records is underway in that branch. Neither offline effort owns or operates hardware.
+
+Preserve the unrelated untracked synthetic fixture `evidence/physical/tmpe80tztu4/` and do not stage it.
 
 ## Superseded checkpoint — 2026-12-03 01:17 UTC
 

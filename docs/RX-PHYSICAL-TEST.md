@@ -1984,6 +1984,11 @@ Eleven focused tests, the target build and linked map pass; image size is
 clean-source receipt SHA-256 is
 `E54A5AE50A8235C15BD027BA5EC9E5069FE25C1CB617618D1A26DAE9CA2E35F0`; map
 SHA-256 is `5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F`.
-The earlier untracked-source receipt is superseded. Its runtime timing remains
-**NOT-RUN** until the runner is integrated, exact-head CI passes, and a new
-fresh preflight is collected.
+The earlier untracked-source receipt is superseded. Commit
+`133402ef8bea2b6fd85aa0f5079146546c1b75d6` integrates it as the explicit
+`lifecycle-v2` runner profile, with exact artifact/build pins, a profile-
+specific host gate and restore-only binding. Snapshot remains the default;
+lifecycle v1 is preserved. The focused runner suite passes 13/13 and the full
+local suite passes 1,575 tests. Runtime timing remains **NOT-RUN** until
+exact-head hosted CI passes and a fresh identity/status/off preflight is
+collected; then one new bounded run may test v2 under the unchanged gates.

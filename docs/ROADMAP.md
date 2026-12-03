@@ -2614,8 +2614,12 @@ the clean-source receipt (`source_worktree_clean=true`) has SHA-256
 `E54A5AE50A8235C15BD027BA5EC9E5069FE25C1CB617618D1A26DAE9CA2E35F0` and the
 map SHA-256 is
 `5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F`. The
-initial untracked-source receipt is superseded. Physical timing is **NOT-RUN**.
-Next integrate and pin v2 in the existing
-one-shot runner, qualify exact-head CI, and only then use a new fresh
+initial untracked-source receipt is superseded. Commit
+`133402ef8bea2b6fd85aa0f5079146546c1b75d6` adds the exact-pinned
+`lifecycle-v2` runner profile, separate host gate, v2 safe-off admission and
+profile-bound restore-only recovery. Snapshot remains the default and
+lifecycle v1 retains its historical result and behavior. The focused runner
+suite passes 13/13 and the full local suite passes 1,575 tests. Physical timing
+remains **NOT-RUN**; require exact-head hosted CI and a fresh A/B/C
 identity/status/off preflight before one new bounded run. Do not retry v1 or
 widen its gates.
