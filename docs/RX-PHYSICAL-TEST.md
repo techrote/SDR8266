@@ -32,6 +32,14 @@ follows. ARM-only is gate-off, not a verified RF-off sham.
 See the [dated report](../research/tx022-geometry-transfer-results-20261203.md)
 for run hashes, restoration, verifier provenance and the full evidence links.
 
+The post-hoc [RAW32 shape analysis](../research/tx022-raw32-shape-20261203.md)
+validated the frozen run again, then found active peaks at normalized FFT bin
++1 on A and -1 on C in all four rows per receiver. The exploratory -2..+2
+power share medians were 0.9283 and 0.9888; controls ranged from 0.0045 to
+0.0487. It reports mean-removed and DC-retaining lag-one coherence separately.
+This is **DESCRIPTIVE ONLY** from the same 24 captures: no new gate, RF
+calibration, exact RF/sample overlap or generic complex-I/Q result follows.
+
 ## Setup and method
 
 On 2026-11-28, both identified ESP8266EX boards were run with RX IQ_EST firmware 0.1.1 and the same bounded owned-source fixture firmware 0.1.1. The source was a hidden, clientless standard 802.11 SoftAP beacon on channel 13 (2,472 MHz), configured with a 0 dBm SDK output-power setting and a 10-second automatic stop. It carried no user payload. The SDK setting is not an EIRP measurement. No custom-PHY transmission or third-party traffic decoding was involved.

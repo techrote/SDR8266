@@ -1,13 +1,14 @@
-# Active continuation — SDR8266 — updated 2026-12-03 03:34 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 04:01 UTC
 
-## Current checkpoint — 2026-12-03 03:34 UTC
+## Current checkpoint — 2026-12-03 04:01 UTC
 
 The active scope remains ESP8266 Boards A/B/C only. Source code at
-`bd456b4` passed all seven exact-head hosted workflows; the pre-run
-preflight/plan commit `e8dc964` was pushed before physical activity. PR #16 is
-still open Draft/HOLD and unmerged. The new physical result and docs update are
-being finalized; preserve unrelated untracked
-`evidence/physical/tmpe80tztu4/` and do not stage it.
+`bd456b4` passed all seven exact-head hosted workflows; the pre-run plan was
+frozen at `e8dc964`. The completed physical result is committed and pushed at
+`ad335cf`; Issue #1 and PR #16 each have a dated result comment. PR #16 remains
+open Draft/HOLD and unmerged. A second offline implementation batch is in
+progress; preserve unrelated untracked `evidence/physical/tmpe80tztu4/` and do
+not stage it.
 
 The fresh 03:20:01 UTC [status-only
 preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postci-20261203T0320Z/collection.json)
@@ -38,14 +39,35 @@ interpretation is **NOT-CALIBRATED**. This does not show absolute RF output,
 exact RF/sample overlap, sample-rate calibration, or generic complex-I/Q
 semantics. The separate A/C position crossover remains **NOT-RUN**.
 
-Full result and hashes are in
+Full transfer result and hashes are in
 [`tx022-geometry-transfer-results-20261203.md`](tx022-geometry-transfer-results-20261203.md)
 and the run directory
 [`run-20261203T032053Z-6707EBEBC0A0CFC1`](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/).
-Next: commit/push the evidence and docs, then do a bounded offline temporal /
-normalized-frequency shape check on the saved RAW32 records, with no calibrated
-Hz claims. Use that descriptive result to select the next executable test;
-do not change the fixed q threshold or rerun the claimed plan.
+The post-hoc [RAW32 shape report](tx022-raw32-shape-20261203.md) and
+[machine-readable analysis](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/shape-analysis.json)
+show active FFT peaks at +1/-1 bins (A/C), strong normalized near-DC
+concentration, and high active lag-one coherence under both stated DC
+definitions. The -2..+2 region is exploratory; no gate was added. The tool
+revalidated the frozen TX022 source closure and all 24 acquisition/source /
+restoration gates before shape analysis. The focused shape tests (3), TX022
+regressions (14), generic RAW32 spectrum tests (8), and rawburst tests (7)
+pass; repository compileall and diff check pass. The source tool and derived
+report are not yet committed.
+
+The supplied RECEIVER-INFERENCE-002 report is stale relative to the separate
+PR #22 branch. Its current head is
+`b981087cb13572b37cffd222b63dd1d1a2ac2a3e`; all eight hosted check rows pass.
+That continuation already includes fixed/affine/one-pole E4 checks, randomized
+repeat-shape and retrospective label-allocation audits. Evening exact-frame
+recovery remains 0/9 for all three timing/response models; the broader cause
+is INCONCLUSIVE. Do not expand those same-corpus retrospective models. The E4
+review here was read-only and did not use any device.
+
+Next offline action: prepare the prospective held-out E4 manifest/reader and
+scoring boundary on the existing PR #22 branch before any new records arrive.
+Keep E4 separate from this RAW32 result and do not use the 31 cm geometry as
+an E4 result. The last physical state remains all three ESP8266 radios
+verified off after exact application-image restore.
 
 ## Superseded checkpoint — 2026-12-03 03:22 UTC
 

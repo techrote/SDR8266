@@ -2856,3 +2856,29 @@ See the [dated result report](../research/tx022-geometry-transfer-results-202612
 [restoration](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/restoration.json),
 [analysis](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/analysis.json),
 and [independent verification](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/independent-verification.json).
+
+## TX022 RAW32 shape analysis — descriptive-only — 2026-12-03
+
+A separate post-run tool reran the frozen TX022 plan, row, integrity,
+source-state, receiver and restoration checks before analyzing any sample
+shape. All 24 records passed those existing checks. The new machine-readable
+[shape report](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/shape-analysis.json)
+has SHA-256 `53BEED24E560CA37F98D049E68C90AB41F85AC96DF9BF5F246E14B15E6EB5396`
+and includes source hashes, every row metric and receiver/condition medians.
+
+All eight bounded-active records had a mean-removed Hann-spectrum maximum at
+bin +1 on A or -1 on C. The exploratory power share in bins -2..+2 had medians
+of 0.9283 on A and 0.9888 on C, versus 0.0193/0.0212 for A source-off/ARM-only
+and 0.0127/0.0116 for C. Active median mean-removed phase slopes were
+`+0.0000938` and `-0.0002144` cycles/sample. Mean-removed lag-one coherence
+medians were 0.999513 on A and 0.999909 on C; retaining DC instead gave
+0.999908/0.999943 and also raised C source-off coherence to 0.9135. Both
+definitions are reported separately because DC handling materially changes
+the statistic.
+
+This is a post-hoc **DESCRIPTIVE ONLY** shape result from the same captures as
+the fixed-q test. The +/-2-bin region was selected after seeing the active
+peaks; it is not a new gate. Cycles/sample remain uncalibrated, upper RAW32
+bits stay opaque, and this does not establish RF output, exact RF/sample
+overlap or generic complex-I/Q semantics. See the [analysis report](../research/tx022-raw32-shape-20261203.md)
+and [`analyze_tx022_raw32_shape.py`](../tools/analyze_tx022_raw32_shape.py).

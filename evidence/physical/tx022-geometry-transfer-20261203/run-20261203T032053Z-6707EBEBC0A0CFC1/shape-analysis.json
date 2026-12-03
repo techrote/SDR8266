@@ -1,0 +1,1365 @@
+{
+  "created_from_run_order": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/run-order.json",
+  "group_summaries_by_receiver_and_condition": {
+    "A": {
+      "arm-only": {
+        "metrics": {
+          "dc_magnitude_normalized_code": {
+            "maximum": 0.01907721006283645,
+            "median": 0.0022401204260509852,
+            "minimum": 0.0017169978453864926
+          },
+          "dc_power_fraction_of_record": {
+            "maximum": 0.958502264095061,
+            "median": 0.21219501203209312,
+            "minimum": 0.17278812858215065
+          },
+          "full_rms_normalized_code": {
+            "maximum": 0.01948580222573431,
+            "median": 0.004871661075852775,
+            "minimum": 0.00413059675675992
+          },
+          "lag1_coherence_including_dc": {
+            "maximum": 0.9779814830701627,
+            "median": 0.6565699251657489,
+            "minimum": 0.5607084819713769
+          },
+          "lag1_coherence_mean_removed": {
+            "maximum": 0.6195333064457424,
+            "median": 0.49623479895381567,
+            "minimum": 0.4693781112363345
+          },
+          "mean_removed_ac_rms_normalized_code": {
+            "maximum": 0.004705353211686993,
+            "median": 0.003957853096693003,
+            "minimum": 0.003756826848005336
+          },
+          "phase_slope_cycles_per_sample": {
+            "maximum": -0.0006014803260878533,
+            "median": -0.022282795473273498,
+            "minimum": -0.05635172010580032
+          },
+          "spectrum": {
+            "near_dc_pm2_power_fraction_maximum": 0.027530419901335125,
+            "near_dc_pm2_power_fraction_median": 0.02119031332378237,
+            "near_dc_pm2_power_fraction_minimum": 0.004463589672282162,
+            "peak_fft_bin_counts": {
+              "-201": 1,
+              "-257": 1,
+              "2": 1,
+              "227": 1
+            }
+          }
+        },
+        "row_count": 4
+      },
+      "bounded-active": {
+        "metrics": {
+          "dc_magnitude_normalized_code": {
+            "maximum": 0.4653543566567415,
+            "median": 0.45695132591375864,
+            "minimum": 0.4545165901626753
+          },
+          "dc_power_fraction_of_record": {
+            "maximum": 0.8199984471922045,
+            "median": 0.7992222510599933,
+            "minimum": 0.7945246195728128
+          },
+          "full_rms_normalized_code": {
+            "maximum": 0.5138984042885472,
+            "median": 0.51134681878427,
+            "minimum": 0.5094891269647192
+          },
+          "lag1_coherence_including_dc": {
+            "maximum": 0.9999202587101481,
+            "median": 0.9999081412586899,
+            "minimum": 0.9993614200640449
+          },
+          "lag1_coherence_mean_removed": {
+            "maximum": 0.9996107840963617,
+            "median": 0.9995132598943655,
+            "minimum": 0.9968364547198458
+          },
+          "mean_removed_ac_rms_normalized_code": {
+            "maximum": 0.2311404513368607,
+            "median": 0.22902865312200726,
+            "minimum": 0.21802956834086798
+          },
+          "phase_slope_cycles_per_sample": {
+            "maximum": 0.0001242599045609073,
+            "median": 9.375071080988932e-05,
+            "minimum": -0.000576606008717614
+          },
+          "spectrum": {
+            "near_dc_pm2_power_fraction_maximum": 0.9711250887850001,
+            "near_dc_pm2_power_fraction_median": 0.9282590784968753,
+            "near_dc_pm2_power_fraction_minimum": 0.8835758084304814,
+            "peak_fft_bin_counts": {
+              "1": 4
+            }
+          }
+        },
+        "row_count": 4
+      },
+      "source-off": {
+        "metrics": {
+          "dc_magnitude_normalized_code": {
+            "maximum": 0.00946209055944395,
+            "median": 0.0022924573242164236,
+            "minimum": 0.0016049417910167407
+          },
+          "dc_power_fraction_of_record": {
+            "maximum": 0.871072911263048,
+            "median": 0.27285619537287464,
+            "minimum": 0.15499804731282224
+          },
+          "full_rms_normalized_code": {
+            "maximum": 0.01013817646224968,
+            "median": 0.004423196284858123,
+            "minimum": 0.0040765819041739615
+          },
+          "lag1_coherence_including_dc": {
+            "maximum": 0.9323600221915636,
+            "median": 0.6184866497363148,
+            "minimum": 0.5613200416947243
+          },
+          "lag1_coherence_mean_removed": {
+            "maximum": 0.4839733176034678,
+            "median": 0.4786175072363836,
+            "minimum": 0.46924030119056603
+          },
+          "mean_removed_ac_rms_normalized_code": {
+            "maximum": 0.003762198400750556,
+            "median": 0.003730518098254273,
+            "minimum": 0.0036402560658001944
+          },
+          "phase_slope_cycles_per_sample": {
+            "maximum": -0.011792807205402553,
+            "median": -0.015919270333004578,
+            "minimum": -0.024461335532155376
+          },
+          "spectrum": {
+            "near_dc_pm2_power_fraction_maximum": 0.048677426876768945,
+            "near_dc_pm2_power_fraction_median": 0.01933585186241333,
+            "near_dc_pm2_power_fraction_minimum": 0.013668550316912782,
+            "peak_fft_bin_counts": {
+              "-2": 1,
+              "-3": 2,
+              "2": 1
+            }
+          }
+        },
+        "row_count": 4
+      }
+    },
+    "C": {
+      "arm-only": {
+        "metrics": {
+          "dc_magnitude_normalized_code": {
+            "maximum": 0.00842696549189527,
+            "median": 0.00700809412956371,
+            "minimum": 0.006450432912384411
+          },
+          "dc_power_fraction_of_record": {
+            "maximum": 0.8675271425132829,
+            "median": 0.8088394802472917,
+            "minimum": 0.7904239202489739
+          },
+          "full_rms_normalized_code": {
+            "maximum": 0.009047522664975913,
+            "median": 0.007792084475688139,
+            "minimum": 0.007255357645382899
+          },
+          "lag1_coherence_including_dc": {
+            "maximum": 0.9356780157139644,
+            "median": 0.9043615838164694,
+            "minimum": 0.8976134632474952
+          },
+          "lag1_coherence_mean_removed": {
+            "maximum": 0.5148907486308723,
+            "median": 0.5097001421853,
+            "minimum": 0.5039856453968182
+          },
+          "mean_removed_ac_rms_normalized_code": {
+            "maximum": 0.003411217177573935,
+            "median": 0.0033611629607935446,
+            "minimum": 0.0032930106242857996
+          },
+          "phase_slope_cycles_per_sample": {
+            "maximum": 0.034632678066413354,
+            "median": 0.010759946676052966,
+            "minimum": 0.0021649597494730545
+          },
+          "spectrum": {
+            "near_dc_pm2_power_fraction_maximum": 0.021342074068962647,
+            "near_dc_pm2_power_fraction_median": 0.011618361290436635,
+            "near_dc_pm2_power_fraction_minimum": 0.006054408413466923,
+            "peak_fft_bin_counts": {
+              "-1": 1,
+              "-241": 1,
+              "347": 1,
+              "8": 1
+            }
+          }
+        },
+        "row_count": 4
+      },
+      "bounded-active": {
+        "metrics": {
+          "dc_magnitude_normalized_code": {
+            "maximum": 0.384885371766429,
+            "median": 0.3669512632383456,
+            "minimum": 0.35165801360184223
+          },
+          "dc_power_fraction_of_record": {
+            "maximum": 0.40057455125539343,
+            "median": 0.36986533142105493,
+            "minimum": 0.3388872045388448
+          },
+          "full_rms_normalized_code": {
+            "maximum": 0.6081206175713859,
+            "median": 0.605259189641612,
+            "minimum": 0.6003990270166952
+          },
+          "lag1_coherence_including_dc": {
+            "maximum": 0.9999456016149673,
+            "median": 0.9999432411425122,
+            "minimum": 0.9999417289514084
+          },
+          "lag1_coherence_mean_removed": {
+            "maximum": 0.9999169937863552,
+            "median": 0.999909195169022,
+            "minimum": 0.9999021700376082
+          },
+          "mean_removed_ac_rms_normalized_code": {
+            "maximum": 0.4911687349820173,
+            "median": 0.4790067735374042,
+            "minimum": 0.4708226164019964
+          },
+          "phase_slope_cycles_per_sample": {
+            "maximum": -0.00017860173949483648,
+            "median": -0.0002144041496230237,
+            "minimum": -0.0002259379560769592
+          },
+          "spectrum": {
+            "near_dc_pm2_power_fraction_maximum": 0.9938020478784431,
+            "near_dc_pm2_power_fraction_median": 0.98884773998276,
+            "near_dc_pm2_power_fraction_minimum": 0.9682572836666434,
+            "peak_fft_bin_counts": {
+              "-1": 4
+            }
+          }
+        },
+        "row_count": 4
+      },
+      "source-off": {
+        "metrics": {
+          "dc_magnitude_normalized_code": {
+            "maximum": 0.007972971556227311,
+            "median": 0.007235428907201454,
+            "minimum": 0.006339436950048291
+          },
+          "dc_power_fraction_of_record": {
+            "maximum": 0.852687337792637,
+            "median": 0.8286743562925312,
+            "minimum": 0.7971630689795314
+          },
+          "full_rms_normalized_code": {
+            "maximum": 0.008634263689094736,
+            "median": 0.007946353938293996,
+            "minimum": 0.007100306585569744
+          },
+          "lag1_coherence_including_dc": {
+            "maximum": 0.9259195278567803,
+            "median": 0.913452414250485,
+            "minimum": 0.8964385038429976
+          },
+          "lag1_coherence_mean_removed": {
+            "maximum": 0.49728702893557153,
+            "median": 0.4961650529304682,
+            "minimum": 0.49080437383063535
+          },
+          "mean_removed_ac_rms_normalized_code": {
+            "maximum": 0.003334983539845055,
+            "median": 0.0032731731834086094,
+            "minimum": 0.00319779498489936
+          },
+          "phase_slope_cycles_per_sample": {
+            "maximum": 0.013591172548691416,
+            "median": 0.010458155459763092,
+            "minimum": 0.0022275201140694784
+          },
+          "spectrum": {
+            "near_dc_pm2_power_fraction_maximum": 0.036657891352274596,
+            "near_dc_pm2_power_fraction_median": 0.012716798908788164,
+            "near_dc_pm2_power_fraction_minimum": 0.005079625268067269,
+            "peak_fft_bin_counts": {
+              "-1": 1,
+              "-118": 1,
+              "1": 1,
+              "486": 1
+            }
+          }
+        },
+        "row_count": 4
+      }
+    }
+  },
+  "implementation": {
+    "numpy_version": "2.5.5",
+    "python_version": "3.13.16",
+    "source_files": [
+      {
+        "path": "tools/analyze_tx022_raw32_shape.py",
+        "sha256": "7F0C30DB6DB0444E64B6E52AFB63D13114159E0BC79EB05B8509816D044721A8"
+      },
+      {
+        "path": "python/sdr8266/tx022_shape.py",
+        "sha256": "5AC0A90476F72F0B3A6B05D5434C57658869C750E847CA21C5777F73DEC6E54A"
+      },
+      {
+        "path": "python/sdr8266/rawburst.py",
+        "sha256": "1A6C7E3D63662FF31DD8AFC904F3A88AA5D6FB1B76A41060BCCB1CBEC3617652"
+      },
+      {
+        "path": "python/sdr8266/rawburst_offset.py",
+        "sha256": "B780584B01351506EF144EFDFC77CA44098D44FDC758E4D0673316FF829DEDCC"
+      },
+      {
+        "path": "tools/analyze_tx022_matched_receivers.py",
+        "sha256": "F6DBB2D31E8C09A9E770A92F3E6C04058C0114898F6FF26B16D8FEC082B488D5"
+      }
+    ]
+  },
+  "interpretation_limits": [
+    "Shape analysis was selected after the fixed-q transfer completed and is descriptive, not a preregistered gate.",
+    "The bins -2..+2 summary is exploratory; active peak bins at +/-1 were observed before selecting this region.",
+    "Cycles/sample are not calibrated frequency; the nominal sample rate and carrier are uncalibrated.",
+    "This does not establish exact RF/sample overlap, RF output power, source causation, or generic complex-I/Q semantics.",
+    "A high near-DC share describes these finite decoded lower-20-bit code records only.",
+    "The raw word's upper 12 bits remain opaque and are not interpreted as sample extension."
+  ],
+  "preregistration_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/preregistration.json",
+  "preregistration_sha256": "EB65019DC487A21647C222F85CEB97D5C8558E3BB68B918C675E232D5E65BBB9",
+  "record_count": 24,
+  "records": [
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "dc_i_normalized_code": -0.008497238159179688,
+      "dc_magnitude_normalized_code": 0.01907721006283645,
+      "dc_power_fraction_of_record": 0.958502264095061,
+      "dc_q_normalized_code": 0.017080307006835938,
+      "full_rms_normalized_code": 0.01948580222573431,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9779814830701627,
+      "lag1_coherence_mean_removed": 0.4693781112363345,
+      "mean_removed_ac_rms_normalized_code": 0.003969451422910212,
+      "payload_crc32": "B611CE26",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-01-A-arm-only.raw32",
+      "payload_sha256": "9785D5D7A346DA0315CB8874E34388002A99CE93610F375AF3CC6F3D303EE5DB",
+      "phase_slope_cycles_per_sample": -0.0006014803260878533,
+      "q_rms_from_fixed_analysis": 0.01948580222573431,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 1,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.027530419901335125,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.11083984375,
+        "peak_fft_bin": 227,
+        "peak_power_fraction": 0.022119072883823514
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": -0.4568662643432617,
+      "dc_magnitude_normalized_code": 0.4586439655768338,
+      "dc_power_fraction_of_record": 0.7999964948655925,
+      "dc_q_normalized_code": 0.04034233093261719,
+      "full_rms_normalized_code": 0.512780665604389,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999099675034551,
+      "lag1_coherence_mean_removed": 0.9995487331631986,
+      "mean_removed_ac_rms_normalized_code": 0.22932449467432883,
+      "payload_crc32": "C4A4E0E9",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-02-A-bounded-active.raw32",
+      "payload_sha256": "1179E3C9CACDD363DF788AC231335E1F394A5049C1010104A2717B37FCBBF317",
+      "phase_slope_cycles_per_sample": 9.526433048428678e-05,
+      "q_rms_from_fixed_analysis": 0.512780665604389,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 2,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.9711250887850001,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.00048828125,
+        "peak_fft_bin": 1,
+        "peak_power_fraction": 0.6551578804438906
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 1,
+      "condition": "source-off",
+      "dc_i_normalized_code": -0.0014657974243164062,
+      "dc_magnitude_normalized_code": 0.0016280809960661214,
+      "dc_power_fraction_of_record": 0.15773172955691642,
+      "dc_q_normalized_code": -0.0007085800170898438,
+      "full_rms_normalized_code": 0.004099363918507564,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.5613200416947243,
+      "lag1_coherence_mean_removed": 0.4796167628945553,
+      "mean_removed_ac_rms_normalized_code": 0.003762198400750556,
+      "payload_crc32": "64F10B38",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-03-A-source-off.raw32",
+      "payload_sha256": "ACA78252B7368FB183761095D1A0B947595E2E785F40E271CBEC676BCC0E960A",
+      "phase_slope_cycles_per_sample": -0.014378474099019134,
+      "q_rms_from_fixed_analysis": 0.004099363918507564,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 3,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.014946178163051906,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.0009765625,
+        "peak_fft_bin": 2,
+        "peak_power_fraction": 0.0078448249191005
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": 0.4395484924316406,
+      "dc_magnitude_normalized_code": 0.4653543566567415,
+      "dc_power_fraction_of_record": 0.8199984471922045,
+      "dc_q_normalized_code": 0.15281295776367188,
+      "full_rms_normalized_code": 0.5138984042885472,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999063150139248,
+      "lag1_coherence_mean_removed": 0.9994777866255324,
+      "mean_removed_ac_rms_normalized_code": 0.21802956834086798,
+      "payload_crc32": "2AE621F3",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-10-A-bounded-active.raw32",
+      "payload_sha256": "517E69C92AEE8D0B639C528DB0875B0DE4915C61C1EF34AAEC8C0EBED67E9A22",
+      "phase_slope_cycles_per_sample": 0.0001242599045609073,
+      "q_rms_from_fixed_analysis": 0.5138984042885472,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 10,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.8910001291693559,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.00048828125,
+        "peak_fft_bin": 1,
+        "peak_power_fraction": 0.6047242718308661
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "dc_i_normalized_code": -0.0027952194213867188,
+      "dc_magnitude_normalized_code": 0.0029568336523667256,
+      "dc_power_fraction_of_record": 0.38798066118883284,
+      "dc_q_normalized_code": -0.0009641647338867188,
+      "full_rms_normalized_code": 0.004747028651208682,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.6733248222454523,
+      "lag1_coherence_mean_removed": 0.46924030119056603,
+      "mean_removed_ac_rms_normalized_code": 0.003713679545629613,
+      "payload_crc32": "E70BEFC0",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-11-A-source-off.raw32",
+      "payload_sha256": "B3A724577687E760767522B09B49216085D59774A6E767B93FDFDC83FEAAE4DB",
+      "phase_slope_cycles_per_sample": -0.024461335532155376,
+      "q_rms_from_fixed_analysis": 0.004747028651208682,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 11,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.013668550316912782,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00146484375,
+        "peak_fft_bin": -3,
+        "peak_power_fraction": 0.008070874611640052
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "dc_i_normalized_code": -0.0014963150024414062,
+      "dc_magnitude_normalized_code": 0.0017169978453864926,
+      "dc_power_fraction_of_record": 0.17278812858215065,
+      "dc_q_normalized_code": -0.0008420944213867188,
+      "full_rms_normalized_code": 0.00413059675675992,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.5607084819713769,
+      "lag1_coherence_mean_removed": 0.4694053888625298,
+      "mean_removed_ac_rms_normalized_code": 0.003756826848005336,
+      "payload_crc32": "2A2CA4E7",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-12-A-arm-only.raw32",
+      "payload_sha256": "8228299618658C5BC308D248A924901F1C54B419D4EB6F59D381D8A6D8DD91CA",
+      "phase_slope_cycles_per_sample": -0.010670644588292985,
+      "q_rms_from_fixed_analysis": 0.00413059675675992,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 12,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.024470371715794016,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.0009765625,
+        "peak_fft_bin": 2,
+        "peak_power_fraction": 0.00891662257613744
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "dc_i_normalized_code": -0.0033426284790039062,
+      "dc_magnitude_normalized_code": 0.00946209055944395,
+      "dc_power_fraction_of_record": 0.871072911263048,
+      "dc_q_normalized_code": 0.008852005004882812,
+      "full_rms_normalized_code": 0.01013817646224968,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9323600221915636,
+      "lag1_coherence_mean_removed": 0.47761825157821186,
+      "mean_removed_ac_rms_normalized_code": 0.0036402560658001944,
+      "payload_crc32": "E7D4C038",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-16-A-source-off.raw32",
+      "payload_sha256": "3D5BAEB5D65312C96C17F7383F4B1D16A1CC736C22F82D01C09115001EA0F6E4",
+      "phase_slope_cycles_per_sample": -0.017460066566990024,
+      "q_rms_from_fixed_analysis": 0.01013817646224968,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 16,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.023725525561774752,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00146484375,
+        "peak_fft_bin": -3,
+        "peak_power_fraction": 0.012690881081854647
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": 0.44683170318603516,
+      "dc_magnitude_normalized_code": 0.4545165901626753,
+      "dc_power_fraction_of_record": 0.7945246195728128,
+      "dc_q_normalized_code": -0.08322715759277344,
+      "full_rms_normalized_code": 0.509912971964151,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999202587101481,
+      "lag1_coherence_mean_removed": 0.9996107840963617,
+      "mean_removed_ac_rms_normalized_code": 0.2311404513368607,
+      "payload_crc32": "B21BA128",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-17-A-bounded-active.raw32",
+      "payload_sha256": "A480E09D10AC986ED8D2BEBF85FF08353154744D6EEC100466DE00F17042565B",
+      "phase_slope_cycles_per_sample": 9.223709113549186e-05,
+      "q_rms_from_fixed_analysis": 0.509912971964151,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 17,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.9655180278243947,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.00048828125,
+        "peak_fft_bin": 1,
+        "peak_power_fraction": 0.6604201415380623
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "dc_i_normalized_code": -0.0023622512817382812,
+      "dc_magnitude_normalized_code": 0.002382127445526955,
+      "dc_power_fraction_of_record": 0.2040106289865566,
+      "dc_q_normalized_code": -0.0003070831298828125,
+      "full_rms_normalized_code": 0.005273981419522246,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.6881965731534488,
+      "lag1_coherence_mean_removed": 0.6195333064457424,
+      "mean_removed_ac_rms_normalized_code": 0.004705353211686993,
+      "payload_crc32": "26DCAB15",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-18-A-arm-only.raw32",
+      "payload_sha256": "45B766FB84B62FF68723F84F696144383074CFD10137B944EFFCB53AAB699511",
+      "phase_slope_cycles_per_sample": -0.05635172010580032,
+      "q_rms_from_fixed_analysis": 0.005273981419522246,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 18,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.004463589672282162,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.12548828125,
+        "peak_fft_bin": -257,
+        "peak_power_fraction": 0.042895992199021384
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "dc_i_normalized_code": -0.0015926361083984375,
+      "dc_magnitude_normalized_code": 0.0016049417910167407,
+      "dc_power_fraction_of_record": 0.15499804731282224,
+      "dc_q_normalized_code": 0.0001983642578125,
+      "full_rms_normalized_code": 0.0040765819041739615,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.5636484772271775,
+      "lag1_coherence_mean_removed": 0.4839733176034678,
+      "mean_removed_ac_rms_normalized_code": 0.003747356650878933,
+      "payload_crc32": "F9B39363",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-19-A-source-off.raw32",
+      "payload_sha256": "DD0427E258287AAFEBFB65A151C728F9384D261DBD33E8BD8D411F690C76E66B",
+      "phase_slope_cycles_per_sample": -0.011792807205402553,
+      "q_rms_from_fixed_analysis": 0.0040765819041739615,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 19,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.048677426876768945,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.0009765625,
+        "peak_fft_bin": -2,
+        "peak_power_fraction": 0.0178802905709495
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "dc_i_normalized_code": -0.0020093917846679688,
+      "dc_magnitude_normalized_code": 0.002098113406575016,
+      "dc_power_fraction_of_record": 0.2203793950776296,
+      "dc_q_normalized_code": -0.0006036758422851562,
+      "full_rms_normalized_code": 0.004469340732183303,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.6249432771780488,
+      "lag1_coherence_mean_removed": 0.5230642090451015,
+      "mean_removed_ac_rms_normalized_code": 0.003946254770475795,
+      "payload_crc32": "C9EFFE63",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-20-A-arm-only.raw32",
+      "payload_sha256": "34FCCAA3A8A9F46FDE7B0ECD64FD862A66FA38CA2769BA6DB2F830FFEF4718F6",
+      "phase_slope_cycles_per_sample": -0.03389494635825401,
+      "q_rms_from_fixed_analysis": 0.004469340732183303,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 20,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.017910254931770724,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.09814453125,
+        "peak_fft_bin": -201,
+        "peak_power_fraction": 0.03414920185547972
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": -0.40345096588134766,
+      "dc_magnitude_normalized_code": 0.45525868625068355,
+      "dc_power_fraction_of_record": 0.7984480072543942,
+      "dc_q_normalized_code": -0.2109212875366211,
+      "full_rms_normalized_code": 0.5094891269647192,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9993614200640449,
+      "lag1_coherence_mean_removed": 0.9968364547198458,
+      "mean_removed_ac_rms_normalized_code": 0.2287328115696857,
+      "payload_crc32": "A4A8136B",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-21-A-bounded-active.raw32",
+      "payload_sha256": "FA02FC336445EEFC74C8BDAC6F584C052375482EA692B29AAC456DC758CEDBFE",
+      "phase_slope_cycles_per_sample": -0.000576606008717614,
+      "q_rms_from_fixed_analysis": 0.5094891269647192,
+      "receiver_alias": "A",
+      "sample_count": 2048,
+      "sequence": 21,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.8835758084304814,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.00048828125,
+        "peak_fft_bin": 1,
+        "peak_power_fraction": 0.6332813663932098
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 1,
+      "condition": "source-off",
+      "dc_i_normalized_code": 0.0009822845458984375,
+      "dc_magnitude_normalized_code": 0.006875001370419865,
+      "dc_power_fraction_of_record": 0.818962379099766,
+      "dc_q_normalized_code": -0.006804466247558594,
+      "full_rms_normalized_code": 0.00759697702701023,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9083559383747078,
+      "lag1_coherence_mean_removed": 0.4955590800010013,
+      "mean_removed_ac_rms_normalized_code": 0.0032324009815686812,
+      "payload_crc32": "90E31471",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-04-C-source-off.raw32",
+      "payload_sha256": "A4050B2DBF06CE6C28534D69135FDB06D079E79C0F83CC9692515303FC616B3F",
+      "phase_slope_cycles_per_sample": 0.013591172548691416,
+      "q_rms_from_fixed_analysis": 0.00759697702701023,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 4,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.01818548470013724,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.00048828125,
+        "peak_fft_bin": 1,
+        "peak_power_fraction": 0.007456879555369297
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 1,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": -0.37429332733154297,
+      "dc_magnitude_normalized_code": 0.384885371766429,
+      "dc_power_fraction_of_record": 0.40057455125539343,
+      "dc_q_normalized_code": -0.08967304229736328,
+      "full_rms_normalized_code": 0.6081206175713859,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999417289514084,
+      "lag1_coherence_mean_removed": 0.9999021700376082,
+      "mean_removed_ac_rms_normalized_code": 0.4708226164019964,
+      "payload_crc32": "F158004D",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-05-C-bounded-active.raw32",
+      "payload_sha256": "84A0139D60B62D8D97E6CCE1270446AA809C9D518717F5656973E809C9FC992A",
+      "phase_slope_cycles_per_sample": -0.00022314326295357946,
+      "q_rms_from_fixed_analysis": 0.6081206175713859,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 5,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.9938020478784431,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00048828125,
+        "peak_fft_bin": -1,
+        "peak_power_fraction": 0.5934567279251062
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 1,
+      "condition": "arm-only",
+      "dc_i_normalized_code": 0.0001430511474609375,
+      "dc_magnitude_normalized_code": 0.006892735204943004,
+      "dc_power_fraction_of_record": 0.8042196022906419,
+      "dc_q_normalized_code": -0.0068912506103515625,
+      "full_rms_normalized_code": 0.007686068797051522,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9032517312511396,
+      "lag1_coherence_mean_removed": 0.5078448507054256,
+      "mean_removed_ac_rms_normalized_code": 0.0034008609127025996,
+      "payload_crc32": "699C6CEA",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-06-C-arm-only.raw32",
+      "payload_sha256": "17AEA7E65CD9951D1150E2E28A5CEB23763B01EA702D563008690FDD6CAA5B78",
+      "phase_slope_cycles_per_sample": 0.014819849238668303,
+      "q_rms_from_fixed_analysis": 0.007686068797051522,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 6,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.006875478610945045,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.11767578125,
+        "peak_fft_bin": -241,
+        "peak_power_fraction": 0.007718053502737446
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 2,
+      "condition": "arm-only",
+      "dc_i_normalized_code": 9.72747802734375e-05,
+      "dc_magnitude_normalized_code": 0.006450432912384411,
+      "dc_power_fraction_of_record": 0.7904239202489739,
+      "dc_q_normalized_code": -0.006449699401855469,
+      "full_rms_normalized_code": 0.007255357645382899,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.8976134632474952,
+      "lag1_coherence_mean_removed": 0.5115554336651744,
+      "mean_removed_ac_rms_normalized_code": 0.003321465008884489,
+      "payload_crc32": "74B6CA62",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-07-C-arm-only.raw32",
+      "payload_sha256": "F17F965F9187079359AC80C636A9F9DCB9345E0E430AA9D5BCB3644CB7B5955E",
+      "phase_slope_cycles_per_sample": 0.0021649597494730545,
+      "q_rms_from_fixed_analysis": 0.007255357645382899,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 7,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.021342074068962647,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00048828125,
+        "peak_fft_bin": -1,
+        "peak_power_fraction": 0.007914620306495689
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 2,
+      "condition": "source-off",
+      "dc_i_normalized_code": 0.0019998550415039062,
+      "dc_magnitude_normalized_code": 0.007972971556227311,
+      "dc_power_fraction_of_record": 0.852687337792637,
+      "dc_q_normalized_code": -0.007718086242675781,
+      "full_rms_normalized_code": 0.008634263689094736,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9259195278567803,
+      "lag1_coherence_mean_removed": 0.49728702893557153,
+      "mean_removed_ac_rms_normalized_code": 0.003313945385248537,
+      "payload_crc32": "A0C63DD0",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-08-C-source-off.raw32",
+      "payload_sha256": "089D371B1D391C4B63C1E1A22B6F06F3BB438F6B3ABA386F87BE043AE20004BE",
+      "phase_slope_cycles_per_sample": 0.0022275201140694784,
+      "q_rms_from_fixed_analysis": 0.008634263689094736,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 8,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.005079625268067269,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.2373046875,
+        "peak_fft_bin": 486,
+        "peak_power_fraction": 0.008453098225289456
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 2,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": 0.3274993896484375,
+      "dc_magnitude_normalized_code": 0.3681569732253054,
+      "dc_power_fraction_of_record": 0.375998491109857,
+      "dc_q_normalized_code": 0.16817760467529297,
+      "full_rms_normalized_code": 0.6003990270166952,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999422966418661,
+      "lag1_coherence_mean_removed": 0.999906710709588,
+      "mean_removed_ac_rms_normalized_code": 0.4742778033053794,
+      "payload_crc32": "4013690E",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-09-C-bounded-active.raw32",
+      "payload_sha256": "F7F612D15A84D3D303D67187BA4B0693C4A6E88947F4B08D7F65A2C6FCC605C0",
+      "phase_slope_cycles_per_sample": -0.00020566503629246795,
+      "q_rms_from_fixed_analysis": 0.6003990270166952,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 9,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.9868525726939579,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00048828125,
+        "peak_fft_bin": -1,
+        "peak_power_fraction": 0.6534817200875952
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 3,
+      "condition": "arm-only",
+      "dc_i_normalized_code": 0.0013628005981445312,
+      "dc_magnitude_normalized_code": 0.00842696549189527,
+      "dc_power_fraction_of_record": 0.8675271425132829,
+      "dc_q_normalized_code": -0.0083160400390625,
+      "full_rms_normalized_code": 0.009047522664975913,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9356780157139644,
+      "lag1_coherence_mean_removed": 0.5148907486308723,
+      "mean_removed_ac_rms_normalized_code": 0.0032930106242857996,
+      "payload_crc32": "ABDC0B54",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-13-C-arm-only.raw32",
+      "payload_sha256": "66EE6B90FAA3F466A571362C460B9D8E9A32665BA2816CD748DB0B8E57B047AB",
+      "phase_slope_cycles_per_sample": 0.00670004411343763,
+      "q_rms_from_fixed_analysis": 0.009047522664975913,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 13,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.016361243969928226,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.00390625,
+        "peak_fft_bin": 8,
+        "peak_power_fraction": 0.00663112711734409
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 3,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": -0.32410335540771484,
+      "dc_magnitude_normalized_code": 0.35165801360184223,
+      "dc_power_fraction_of_record": 0.3388872045388448,
+      "dc_q_normalized_code": 0.13645648956298828,
+      "full_rms_normalized_code": 0.6040778797094201,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999456016149673,
+      "lag1_coherence_mean_removed": 0.9999169937863552,
+      "mean_removed_ac_rms_normalized_code": 0.4911687349820173,
+      "payload_crc32": "00E3ABC8",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-14-C-bounded-active.raw32",
+      "payload_sha256": "EAD411FD9392B43D1E4A20EBFCD48235451BA8E2FCD2E7F570B1468F2A2E7420",
+      "phase_slope_cycles_per_sample": -0.00017860173949483648,
+      "q_rms_from_fixed_analysis": 0.6040778797094201,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 14,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.9682572836666434,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00048828125,
+        "peak_fft_bin": -1,
+        "peak_power_fraction": 0.657480532351676
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 3,
+      "condition": "source-off",
+      "dc_i_normalized_code": 0.00035762786865234375,
+      "dc_magnitude_normalized_code": 0.007595856443983043,
+      "dc_power_fraction_of_record": 0.8383863334852965,
+      "dc_q_normalized_code": -0.007587432861328125,
+      "full_rms_normalized_code": 0.008295730849577762,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.918548890126262,
+      "lag1_coherence_mean_removed": 0.4967710258599351,
+      "mean_removed_ac_rms_normalized_code": 0.003334983539845055,
+      "payload_crc32": "18BA0B09",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-15-C-source-off.raw32",
+      "payload_sha256": "C4D530BB5E7316E5E44C3C622D9347EEC7FE0A0B2E22E42E13213F7DC5A89348",
+      "phase_slope_cycles_per_sample": 0.007888099948918351,
+      "q_rms_from_fixed_analysis": 0.008295730849577762,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 15,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.036657891352274596,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00048828125,
+        "peak_fft_bin": -1,
+        "peak_power_fraction": 0.012682790347090953
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 4,
+      "condition": "bounded-active",
+      "dc_i_normalized_code": 0.06976699829101562,
+      "dc_magnitude_normalized_code": 0.36574555325138586,
+      "dc_power_fraction_of_record": 0.36373217173225286,
+      "dc_q_normalized_code": 0.35902976989746094,
+      "full_rms_normalized_code": 0.606440499573804,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9999441856431585,
+      "lag1_coherence_mean_removed": 0.999911679628456,
+      "mean_removed_ac_rms_normalized_code": 0.48373574376942896,
+      "payload_crc32": "227A3284",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-22-C-bounded-active.raw32",
+      "payload_sha256": "924F158A8FDF2B86533C0B896CA268EE544FD58727907AD27ADA53FEE69CE02B",
+      "phase_slope_cycles_per_sample": -0.0002259379560769592,
+      "q_rms_from_fixed_analysis": 0.606440499573804,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 22,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.990842907271562,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.00048828125,
+        "peak_fft_bin": -1,
+        "peak_power_fraction": 0.624019694185379
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 4,
+      "condition": "arm-only",
+      "dc_i_normalized_code": 0.0003948211669921875,
+      "dc_magnitude_normalized_code": 0.007123453054184415,
+      "dc_power_fraction_of_record": 0.8134593582039414,
+      "dc_q_normalized_code": -0.0071125030517578125,
+      "full_rms_normalized_code": 0.007898100154324758,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.9054714363817993,
+      "lag1_coherence_mean_removed": 0.5039856453968182,
+      "mean_removed_ac_rms_normalized_code": 0.003411217177573935,
+      "payload_crc32": "07D92BAD",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-23-C-arm-only.raw32",
+      "payload_sha256": "9C001BE5E1F062148A08FE6FA8F9DEF6CD8A75FB91C87BCBB92E39B63F33D767",
+      "phase_slope_cycles_per_sample": 0.034632678066413354,
+      "q_rms_from_fixed_analysis": 0.007898100154324758,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 23,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.006054408413466923,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": 0.16943359375,
+        "peak_fft_bin": 347,
+        "peak_power_fraction": 0.005809060071614656
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    },
+    {
+      "block": 4,
+      "condition": "source-off",
+      "dc_i_normalized_code": 0.000202178955078125,
+      "dc_magnitude_normalized_code": 0.006339436950048291,
+      "dc_power_fraction_of_record": 0.7971630689795314,
+      "dc_q_normalized_code": -0.006336212158203125,
+      "full_rms_normalized_code": 0.007100306585569744,
+      "integrity_result": "PASS",
+      "lag1_coherence_including_dc": 0.8964385038429976,
+      "lag1_coherence_mean_removed": 0.49080437383063535,
+      "mean_removed_ac_rms_normalized_code": 0.00319779498489936,
+      "payload_crc32": "F6F8CD6F",
+      "payload_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/captures/capture-24-C-source-off.raw32",
+      "payload_sha256": "4E3AFFFA03A97F51EF310A3C75882851F900B1626E94D17848A7DE1FC345A7B3",
+      "phase_slope_cycles_per_sample": 0.013028210970607832,
+      "q_rms_from_fixed_analysis": 0.007100306585569744,
+      "receiver_alias": "C",
+      "sample_count": 2048,
+      "sequence": 24,
+      "source_state_result": "PASS",
+      "spectrum": {
+        "bin_count": 2048,
+        "bin_spacing_cycles_per_sample": 0.00048828125,
+        "method": "mean-removed complex FFT with symmetric Hann window",
+        "near_dc_pm2_power_fraction": 0.007248113117439086,
+        "near_dc_roi_fft_bins": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "near_dc_roi_selection": "exploratory, selected after observing active peaks at +/-1; no gate",
+        "peak_cycles_per_sample": -0.0576171875,
+        "peak_fft_bin": -118,
+        "peak_power_fraction": 0.007508720267840613
+      },
+      "units": "normalized signed-10-bit code-domain values; not calibrated voltage or RF power",
+      "upper_word_bits_interpretation": "opaque bits 20..31; not sample extension or calibrated amplitude"
+    }
+  ],
+  "result": "PASS",
+  "run_order_sha256": "3334F67D1B9CD0127B39D9BA381761B1C6BE8F4868EF027EAC61EC5C915F81D9",
+  "schema": "sdr8266-tx022-raw32-shape-analysis/1",
+  "scientific_disposition": "DESCRIPTIVE_ONLY",
+  "transform": {
+    "complex_convention": "A - jB host convention; generic physical I/Q semantics unproven",
+    "frequency_axis": "cycles/sample only; no Hz scaling",
+    "lag1_coherence_including_dc": "normalized lag-one correlation on raw decoded complex codes, with DC retained",
+    "lag1_coherence_mean_removed": "normalized lag-one correlation after arithmetic-mean removal",
+    "near_dc_region": "FFT bins -2 through +2; exploratory post-hoc summary, no detector threshold",
+    "normalization": "signed 10-bit lanes divided by 512; dimensionless code-domain values",
+    "sample_count_per_capture": 2048,
+    "sample_encoding": "little-endian RAW32; only documented signed 10-bit A/B lanes decoded",
+    "spectrum": "mean-removed complex FFT with symmetric Hann window",
+    "upper_word_bits": "bits 20..31 retained as opaque; excluded from metrics"
+  },
+  "tx022_validation": {
+    "acquisition_integrity_by_receiver": {
+      "A": "PASS",
+      "C": "PASS"
+    },
+    "all_devices_radio_off_verified": true,
+    "receiver_dispositions": {
+      "A": "PASS",
+      "C": "PASS"
+    },
+    "restoration_result": "PASS",
+    "result": "PASS",
+    "source_state_validation_by_receiver": {
+      "A": "PASS",
+      "C": "PASS"
+    }
+  },
+  "validated_tx022_analysis_sha256": "1AC233832268394E230F31374205F1116F84651F5404F510ED929A09CDCC02A9"
+}

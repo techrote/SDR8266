@@ -22,11 +22,33 @@ provenance and restoration are in the [dated result report](../research/tx022-ge
 and [evidence entry](EVIDENCE.md#tx022-ceiling-geometry-transfer--completed-2026-12-03).
 
 Keep the separate A/C position crossover **NOT-RUN**; this experiment did not
-move or swap positions. The next research step is an offline, normalized
-time/frequency-shape comparison of these saved RAW32 records, with no claim of
-absolute Hz or generic complex-I/Q semantics, to see whether the large
-bounded-active q response has a reproducible temporal signature worth a new
-physical test.
+move or swap positions. A follow-on descriptive analysis reran all TX022
+integrity/source/restoration gates and found that every active record peaked
+at mean-removed FFT bin +1 on A or -1 on C. The post-hoc bins -2..+2 power
+share medians were 0.9283/0.9888 on A/C, compared with 0.0045–0.0487 across
+the four control cells. Mean-removed lag-one coherence and the alternate
+DC-retaining value are both published, since a DC offset changes the latter.
+This is a same-run descriptive shape, not a new gate or calibrated frequency
+result. See the [report](../research/tx022-raw32-shape-20261203.md) and
+[24-row machine report](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/shape-analysis.json).
+
+The supplied RECEIVER-INFERENCE-002 checkpoint predates the current PR #22
+head. The current [continuation at `b981087`](https://github.com/techrote/SDR8266/blob/b981087cb13572b37cffd222b63dd1d1a2ac2a3e/research/receiver-inference-002/CONTINUATION.md)
+already includes the affine-timing, scalar one-pole, repeat-shape and
+retrospective profile-allocation audits. Fixed, affine and one-pole analysis
+still recover 0/9 evening exact frames; the broader mechanism remains
+INCONCLUSIVE. Repeat-shape and label-allocation findings are descriptive and
+retrospective, not prospective validation. All eight current PR #22 hosted
+check rows pass ([run 47023242515](https://github.com/techrote/SDR8266/actions/runs/47023242515),
+[run 47023250239](https://github.com/techrote/SDR8266/actions/runs/47023250239)).
+
+Do not expand retrospective models on the same E4 corpus. The next high-value
+information is a separately captured, prospectively held-out ESP8266 session
+with randomized profiles and matched source-off controls. For offline work,
+freeze its acquisition manifest, reader and scoring boundary before any new
+records arrive. Keep that branch's E4 inference separate from today's RAW32
+shape result; calibrated interpretation and generic complex-I/Q semantics
+remain **NOT-ESTABLISHED**.
 
 ## Superseded continuation — RAW32 word analysis / A-C position crossover priority — 2026-12-02
 
