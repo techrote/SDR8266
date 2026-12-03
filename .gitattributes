@@ -27,6 +27,11 @@ research/receiver-inference-002/e4_observation_identifiability_oracle.py text eo
 research/receiver-inference-002/e4-observation-identifiability-freeze.json text eol=lf
 research/receiver-inference-002/e4-observation-identifiability-result.json text eol=lf
 tests/test_e4_observation_identifiability.py text eol=lf
+# Keep the active continuation and result catalogue stable across Windows and Linux.
+docs/ROADMAP.md text eol=lf
+research/receiver-inference-002/CONTINUATION.md text eol=lf
+research/receiver-inference-002/README.md text eol=lf
+research/receiver-inference-002/RESULTS.md text eol=lf
 # Freeze exact bytes for the retrospective holdout history-model analysis.
 research/receiver-inference-002/E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md text eol=lf
 research/receiver-inference-002/e4-holdout-symbol-history-freeze.json text eol=lf

@@ -78,3 +78,42 @@ python tests/e4_symbol_history_oracle.py . . dist/receiver-inference/e4-symbol-h
 
 The Node output path is exclusive-create. The normal replay workflow already
 creates `dist/receiver-inference`; use a fresh output name for another run.
+
+## Synthetic observation-identifiability stress assay
+
+The frozen [method](E4-OBSERVATION-IDENTIFIABILITY-METHOD.md) asks what the
+existing header-only tail-order score can distinguish under explicit synthetic
+conditions. The six model families include a source-state-only level change
+with a real header but constant tail, smooth state drift, direct and filtered
+ASK, a mixed response, and a mark-count-preserving wrong-order tail. The
+[machine result](e4-observation-identifiability-result.json) reports separate
+E4-like scalar and synthetic CF32 log-power features at three noise levels.
+
+At medium noise, state-only cases keep a median E4 RMS ratio of 3.257 while
+their median exact-order score is -0.0335. The calibrated synthetic threshold
+is exceeded in 5.2% of state-only E4 cases versus 36.1% for direct ASK,
+61.8% for filtered ASK, and 50.0% for the mixed family. The synthetic CF32
+log-power fractions are 7.6%, 39.6%, 61.8%, and 50.0%, respectively. The
+deliberate ±2% uncorrected period mismatch limits the score even for the
+bit-following models. These results measure the registered synthetic models
+only; they do not estimate physical reception error, sensitivity, or E4
+semantics.
+
+The full E4 output path is not simulated here: the generator creates samples
+at the scalar analysis index, not 16 raw reads per IQ_EST output followed by
+the physical 1:4 E4 storage cadence. The next offline increment is to emulate
+that pinned aggregation and cadence before testing aperture sensitivity. The
+source review of `specimens/rx/src/main.cpp` establishes the operations, not
+the physical quantity represented by `0x600005E4`.
+
+The final Node run and independent Python oracle match 1,488 numeric fields.
+The focused assay and previous order-specificity regression pass six tests.
+No hardware, serial ports, physical recordings, firmware, seed draw, or RF were
+used. Reproduce with:
+
+```powershell
+node research/receiver-inference-002/e4_observation_identifiability.mjs self-test
+node research/receiver-inference-002/e4_observation_identifiability.mjs run dist/e4-observation-identifiability.json
+python research/receiver-inference-002/e4_observation_identifiability_oracle.py --node-report dist/e4-observation-identifiability.json
+python -m unittest tests.test_e4_observation_identifiability tests.test_e4_order_specificity -v
+```

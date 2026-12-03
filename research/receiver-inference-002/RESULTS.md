@@ -638,3 +638,74 @@ software-only implementation batch is to qualify the Board C/right
 transaction/restoration/receipt path with synthetic devices and independent
 replay; the pinned TX 0.1.16 versus current 0.1.18 identity must be resolved
 before any future physical plan is executable.
+
+## E4 synthetic observation-identifiability stress assay — 2026-12-03
+
+The frozen [method](E4-OBSERVATION-IDENTIFIABILITY-METHOD.md) tests the current
+header-only tail-order score against six synthetic observation families. Every
+family shares a known header; the state-only model has a constant tail and a
+large source-state level offset, while the other cases add smooth drift,
+scheduled payload bits, a one-pole response, both, or a mark-count-preserving
+permutation. The generators use fixed profiles, three noise levels, a fixed
+synthetic LCG, start jitter of ±1 sample, and an uncorrected symbol-period
+offset of ±2%. The analysis retains the registered 60% aperture, static header
+fit on symbols 1–14, and 24 tail rotations.
+
+The null threshold is the nearest-rank 95th percentile of the two
+payload-independent models across 144 calibration records for each feature
+domain/noise setting. It is applied unchanged to 288 held-out records in each
+model/domain/noise condition. Six blocks are reported separately; no p-values
+or physical error rates are calculated.
+
+| Synthetic model | E4 0.10 | E4 0.25 | E4 0.50 | CF32 log-power 0.10 | CF32 log-power 0.25 | CF32 log-power 0.50 |
+|---|---:|---:|---:|---:|---:|---:|
+| State-only, constant tail | 4.5% | 5.2% | 5.6% | 7.3% | 7.6% | 8.7% |
+| State plus smooth drift | 5.9% | 5.2% | 6.6% | 6.2% | 8.0% | 8.3% |
+| Direct ASK | 36.1% | 36.1% | 39.6% | 38.9% | 39.6% | 44.1% |
+| Filtered ASK | 62.2% | 61.8% | 60.4% | 61.5% | 61.8% | 61.5% |
+| Filtered ASK plus drift | 49.7% | 50.0% | 49.3% | 49.7% | 50.0% | 49.3% |
+| Wrong-order permutation | 4.9% | 4.5% | 5.6% | 6.2% | 7.6% | 9.4% |
+
+Entries are held-out fractions whose exact-order score exceeds that feature
+domain's synthetic null threshold at the indicated noise ratio. They are not
+confidence levels or physical performance. At the medium setting, the E4
+threshold is `-0.0063961846` and the CF32-log-power threshold is
+`-0.0132423749`; both come from 144 calibration null scores. The state-only
+median source-level RMS ratios are 3.257 (E4) and 2.224 (CF32 log-power),
+while median exact-order scores are `-0.0335` and `-0.0527`. This synthetic
+counterexample shows that a strong scalar level contrast can coexist with no
+tail payload dependence. The low direct-ASK detection fractions also show
+that this fixed order score is sensitive to the registered residual timing
+mismatch; the filtered model's higher fraction does not identify a physical
+filter.
+
+**Interpretation:** the assay distinguishes the registered constant-tail
+null from bit-following models only incompletely under the chosen synthetic
+timing/noise envelope. Smooth drift and wrong-order controls mostly remain
+below threshold, but that does not rule out other state processes. The result
+cannot identify the physical cause of E4 contrast, analog response, receiver
+state, or register semantics. The real E4 corpus was not read by this assay.
+
+The current generator produces one value per scalar analysis index. It does
+not simulate the pinned source's 16 raw reads per IQ_EST output or the 1:4
+E4/CF32 storage cadence. The exact RX 0.1.10 source review records those
+operations but not the physical meaning of `0x600005E4`. A useful next offline
+increment is to implement that source-bound aggregation/cadence, then stress
+residual aperture and timing under the same frozen metric.
+
+Two cross-language parity checks caught median implementation defects before
+the final result: 23 nonzero rotations require selecting their single middle
+SSE value, not averaging adjacent values. The Node implementation and Python
+oracle were corrected and the source freeze refreshed; the method, model
+families, thresholds, noise and jitter were unchanged. The final
+[freeze](e4-observation-identifiability-freeze.json) SHA-256 is
+`e3b2c7fa849358a80c79d2666c59a820d5262b5089d755bf833f51a6db59db72`; the
+[result](e4-observation-identifiability-result.json) SHA-256 is
+`8d9f66351f3c1b2a9f4ed20eeb4f02a484cd0f0512a0f8f53f986c4c607a247e`. The
+independent Python replay matches 1,488 numeric fields. The new assay and
+existing order-specificity regression pass **6 focused tests**. No hardware,
+ports, physical recordings, CSPRNG draw, firmware, capture, or RF was used.
+
+The user-confirmed setup carried in historical metadata remains **31 cm
+antenna-centre to antenna-centre and 29 cm PCB edge gap**. This offline branch
+does not own physical acquisition or active firmware.

@@ -1,32 +1,47 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · Pinned firmware source-to-image provenance passes five clean local historical rebuilds; full review inventory is rehashed before any seed draw; exact-head hosted checks pending · no seed or physical operation in this batch · PR #22 Draft/HOLD**
+**As of 2026-12-03 · Synthetic observation-identifiability assay complete; independent Node/Python replay and six focused tests pass · hosted qualification pending for the result commit · PR #22 remains Draft/HOLD · no physical operation**
 
-## Latest completed offline batch — pinned firmware provenance
+## Latest completed batch — synthetic observation identifiability
 
-All five Board C v2 firmware images now have clean rebuild parity against their
-exact historical source commits: rawburst 0.1.3, TX 0.1.16, TX 0.1.18, RX
-IQ_EST 0.1.10, and rawburst 0.1.5 at 460800 baud. Every rebuilt SHA-256 and
-ESP8266 image checksum passes. The new [machine receipt](../../evidence/build/pinned-firmware-provenance.json)
-records source/tree/config/build-receipt identities and the actual execution
-environment; the [method](PINNED-FIRMWARE-PROVENANCE.md) explains the gate and
-its limits. Historical build receipts alone did not bind source commits.
+The [frozen method](E4-OBSERVATION-IDENTIFIABILITY-METHOD.md),
+[source freeze](e4-observation-identifiability-freeze.json), Node generator,
+independent Python oracle, and [machine result](e4-observation-identifiability-result.json)
+compare six synthetic tail-observation families over three noise levels,
+three fixed profiles, two scalar feature domains, 24 calibration seeds and 96
+held-out seeds. The 95th-percentile threshold is learned only from the two
+payload-independent null families. The final independent replay matches 1,488
+numeric fields across 36 held-out summaries and six thresholds.
 
-The freezer now checks every registered physical source, test, firmware image,
-build receipt and provenance file against the review receipt immediately
-before asking for seed bytes. New build receipts bind a clean Git commit/tree
-and canonical Git-blob input hashes. The full local suite passed **860 tests
-with 3 expected platform-dependent skips** on the final implementation; the
-focused freeze/receipt/provenance suite passed 23 tests. No device,
-serial port, seed, flash, capture or RF was used. The fixture remains exactly
-**31 cm antenna-centre to antenna-centre, 29 cm PCB edge gap**, with aligned
-traces and boards facing down.
+At the medium noise setting, a payload-independent active state has an E4
+scalar RMS ratio of 3.257 and median exact-order score -0.0335; the paired
+CF32-log-power feature ratio is 2.224 with median score -0.0527. Synthetic
+threshold exceedance is 5.2%/7.6% for state-only and 5.2%/8.0% for smooth
+state drift (E4 / CF32-log-power), compared with 36.1%/39.6% for direct ASK,
+61.8%/61.8% for filtered ASK, and 50.0%/50.0% for mixed ASK plus drift.
+The registered uncorrected ±2% symbol-period mismatch limits even the
+bit-following synthetic families. These are generated-case fractions, not
+physical error rates or sensitivity estimates.
 
-Next: push and require exact-head hosted Windows/Linux and historical firmware
-qualification. If green, do a fresh selected ESP8266 identity/radio-off
-preflight, produce a new complete source-review receipt and CSPRNG seed receipt,
-then run only the frozen Board C/right 36-capture replication. Do not change
-the measured geometry. See the latest detailed entry at the end of this file.
+Development parity checks caught and corrected two median-index defects
+before the final frozen result: the Python oracle initially used the wrong
+adjacent values, then the Node implementation was corrected to use the single
+middle value among 23 nonzero rotations. The method, model families, jitter,
+noise grid and threshold rule did not change. Final focused verification ran
+**6 tests**, including the prior order-specificity regression; all passed.
+
+No physical recordings were read for this assay. No hardware, serial port,
+CSPRNG seed, firmware, capture, or RF was used. The pinned firmware source
+review confirms the read/aggregation path for `0x600005E4`, but not the
+register's physical semantics; E4 and CF32 originate in the same IQ_EST loop.
+The confirmed geometry remains **31 cm antenna-centre to antenna-centre** and
+**29 cm PCB edge gap**. The attached continuation assigns physical acquisition
+and active firmware exclusively to Luna; this branch remains offline.
+
+Next offline implementation: model the pinned D=16 register averaging and
+1:4 E4/CF32 output cadence explicitly, then quantify residual aperture/timing
+sensitivity. Do not interpret that software stress as an E4 semantics result.
+The separate physical plan is not part of this continuation.
 
 ## Current scope and fresh device identity — 2026-12-03
 

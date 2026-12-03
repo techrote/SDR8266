@@ -17,6 +17,23 @@ layout remains **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**, with
 all antenna traces aligned. The detailed receipt and continuation are linked
 from `research/receiver-inference-002/CONTINUATION.md`.
 
+### Latest offline result — synthetic E4 observation identifiability
+
+The Draft/HOLD receiver-inference branch now has a frozen synthetic stress
+assay for the fixed E4 tail-order score. It compares payload-independent
+source-state and smooth-drift models with direct/filtered ASK, a mixed model,
+and a mark-count-preserving wrong order. At the medium noise setting, a
+state-only model has median E4 RMS ratio 3.257 but exact-order score -0.0335;
+the synthetic threshold exceedance is 5.2% for state-only, 36.1% for direct
+ASK, and 61.8% for filtered ASK. The ±2% uncorrected period mismatch is a
+synthetic stress condition, not a measured receiver error. Independent Python
+replay matches 1,488 numeric fields and six focused tests pass. The assay did
+not read physical recordings or access hardware. It does not emulate D=16
+register averaging or the 1:4 E4/CF32 storage cadence; that is the next offline
+implementation increment. See the [method](../research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md),
+[machine result](../research/receiver-inference-002/e4-observation-identifiability-result.json),
+and [analysis](../research/receiver-inference-002/RESULTS.md#e4-synthetic-observation-identifiability-stress-assay--2026-12-03).
+
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
 | Stage | Issue | Mandatory outcome | Dependency / gate |
