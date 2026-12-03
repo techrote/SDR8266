@@ -27,6 +27,14 @@ research/receiver-inference-002/e4_observation_identifiability_oracle.py text eo
 research/receiver-inference-002/e4-observation-identifiability-freeze.json text eol=lf
 research/receiver-inference-002/e4-observation-identifiability-result.json text eol=lf
 tests/test_e4_observation_identifiability.py text eol=lf
+# Preserve exact bytes for the source-bound D=16/stride-four replay freeze.
+research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md text eol=lf
+research/receiver-inference-002/e4_register_decimation.mjs text eol=lf
+research/receiver-inference-002/e4_register_decimation_oracle.py text eol=lf
+research/receiver-inference-002/e4-register-decimation-freeze.json text eol=lf
+research/receiver-inference-002/e4-register-decimation-result.json text eol=lf
+research/receiver-inference-002/e4-register-decimation-result.holdout.jsonl text eol=lf
+tests/test_e4_register_decimation.py text eol=lf
 # Keep the active continuation and result catalogue stable across Windows and Linux.
 docs/ROADMAP.md text eol=lf
 research/receiver-inference-002/CONTINUATION.md text eol=lf

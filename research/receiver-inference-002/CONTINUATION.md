@@ -1,47 +1,58 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · Synthetic observation-identifiability assay complete; independent Node/Python replay and six focused tests pass · hosted qualification pending for the result commit · PR #22 remains Draft/HOLD · no physical operation**
+**As of 2026-12-03 · D=16/stride-four synthetic observation replay complete; independent Node/Python replay matches 39,377 numeric fields and two focused tests pass · hosted qualification pending for this commit · PR #22 remains Draft/HOLD · no physical operation**
 
-## Latest completed batch — synthetic observation identifiability
+## Latest completed batch — source-bound D=16 and stride-four observation replay
 
-The [frozen method](E4-OBSERVATION-IDENTIFIABILITY-METHOD.md),
-[source freeze](e4-observation-identifiability-freeze.json), Node generator,
-independent Python oracle, and [machine result](e4-observation-identifiability-result.json)
-compare six synthetic tail-observation families over three noise levels,
-three fixed profiles, two scalar feature domains, 24 calibration seeds and 96
-held-out seeds. The 95th-percentile threshold is learned only from the two
-payload-independent null families. The final independent replay matches 1,488
-numeric fields across 36 held-out summaries and six thresholds.
+The [frozen method](E4-REGISTER-DECIMATION-METHOD.md),
+[source freeze](e4-register-decimation-freeze.json), Node generator,
+independent Python oracle, compact [machine result](e4-register-decimation-result.json),
+and hash-bound holdout table
+[e4-register-decimation-result.holdout.jsonl](e4-register-decimation-result.holdout.jsonl)
+model the pinned receiver path: `E4[n] = floor(sum(raw[64*n:64*n+16])/16)`.
+This is a D=16 integer register mean at phase-zero output indices `0,4,8,…`;
+the 48 intervening register reads do not enter E4 but advance the synthetic
+filtered state. The 1,024 retained values map to 65,536 synthetic raw ticks;
+they do not establish elapsed time or RF sample rate. CF32-like synthetic
+values average the 16 real/imaginary estimator codes before float32
+`log1p(re²+im²)` conversion.
 
-At the medium noise setting, a payload-independent active state has an E4
-scalar RMS ratio of 3.257 and median exact-order score -0.0335; the paired
-CF32-log-power feature ratio is 2.224 with median score -0.0527. Synthetic
-threshold exceedance is 5.2%/7.6% for state-only and 5.2%/8.0% for smooth
-state drift (E4 / CF32-log-power), compared with 36.1%/39.6% for direct ASK,
-61.8%/61.8% for filtered ASK, and 50.0%/50.0% for mixed ASK plus drift.
-The registered uncorrected ±2% symbol-period mismatch limits even the
-bit-following synthetic families. These are generated-case fractions, not
-physical error rates or sensitivity estimates.
+At retained noise 0.25, the new held-out exact-order threshold exceedance rates
+for E4 / CF32-log-power are 4.5% / 6.9% for state-only, 5.2% / 8.0% for
+state plus drift, 36.1% / 40.3% for direct ASK, 63.5% / 63.5% for filtered
+ASK, 50.0% / 50.3% for mixed ASK plus drift, and 4.5% / 7.6% for wrong-order
+permutation. The earlier scalar-grid assay gives a similar qualitative
+pattern. These are generated-case fractions, not physical error rates,
+sensitivity, p-values, or register-semantic evidence. Residual timing remains
+±1 retained sample with uncorrected ±2% symbol-period mismatch.
 
-Development parity checks caught and corrected two median-index defects
-before the final frozen result: the Python oracle initially used the wrong
-adjacent values, then the Node implementation was corrected to use the single
-middle value among 23 nonzero rotations. The method, model families, jitter,
-noise grid and threshold rule did not change. Final focused verification ran
-**6 tests**, including the prior order-specificity regression; all passed.
+The final independent replay matches **39,377 numeric fields** over 3,456
+held-out trials, 288 calibration scores, and 12 model/domain summaries. The
+focused regression ran **2 tests** and passed in 90 seconds. E4's source-level
+RMS ratio remains about 3.257 for the synthetic state-only model while its
+median order score stays below zero; scalar contrast still does not require
+payload following in this generated example.
 
-No physical recordings were read for this assay. No hardware, serial port,
-CSPRNG seed, firmware, capture, or RF was used. The pinned firmware source
-review confirms the read/aggregation path for `0x600005E4`, but not the
-register's physical semantics; E4 and CF32 originate in the same IQ_EST loop.
-The confirmed geometry remains **31 cm antenna-centre to antenna-centre** and
-**29 cm PCB edge gap**. The attached continuation assigns physical acquisition
-and active firmware exclusively to Luna; this branch remains offline.
+Final freeze SHA-256:
+`7dbf3e19dd11a07ca1caf589021b6a52d0741be6aee7e7d7083f20ddd8b1df95`;
+result SHA-256:
+`92db20409679170eb51409fa7a013db33082cef12052ed0d0eada81a45d06da6`;
+holdout JSONL SHA-256:
+`588fd4fbc4b8e2347ee65eaae2bc4eafbec66835b828198949be53ef7284d603`.
 
-Next offline implementation: model the pinned D=16 register averaging and
-1:4 E4/CF32 output cadence explicitly, then quantify residual aperture/timing
-sensitivity. Do not interpret that software stress as an E4 semantics result.
-The separate physical plan is not part of this continuation.
+No physical recording was read and no board, serial port, firmware, seed draw,
+capture, or RF was used. The source pins establish the digital aggregation
+path, not the physical quantity represented by `0x600005E4`; E4 and CF32 are
+still outputs of one IQ_EST loop. Geometry remains **31 cm antenna-centre to
+antenna-centre** and **29 cm PCB edge gap**. The attached continuation assigns
+physical acquisition and active firmware exclusively to Luna; this branch
+remains offline.
+
+Next offline action: freeze a small residual timing/aperture grid around the
+source-bound observation chain, including exact window-phase controls and
+fixed 40%/60%/80% analysis apertures with null thresholds calibrated separately
+for each aperture. Do not select an aperture on holdout values or interpret
+this software stress as an E4 semantics result.
 
 ## Current scope and fresh device identity — 2026-12-03
 

@@ -686,12 +686,11 @@ below threshold, but that does not rule out other state processes. The result
 cannot identify the physical cause of E4 contrast, analog response, receiver
 state, or register semantics. The real E4 corpus was not read by this assay.
 
-The current generator produces one value per scalar analysis index. It does
-not simulate the pinned source's 16 raw reads per IQ_EST output or the 1:4
-E4/CF32 storage cadence. The exact RX 0.1.10 source review records those
-operations but not the physical meaning of `0x600005E4`. A useful next offline
-increment is to implement that source-bound aggregation/cadence, then stress
-residual aperture and timing under the same frozen metric.
+The generator for this first assay produces one value per scalar analysis
+index. It does not simulate the pinned source's 16 raw reads per IQ_EST output
+or the 1:4 E4/CF32 storage cadence. The follow-up assay below implements that
+source-bound aggregation/cadence; neither analysis identifies the physical
+meaning of `0x600005E4`.
 
 Two cross-language parity checks caught median implementation defects before
 the final result: 23 nonzero rotations require selecting their single middle
@@ -709,3 +708,70 @@ ports, physical recordings, CSPRNG draw, firmware, capture, or RF was used.
 The user-confirmed setup carried in historical metadata remains **31 cm
 antenna-centre to antenna-centre and 29 cm PCB edge gap**. This offline branch
 does not own physical acquisition or active firmware.
+
+## E4 D=16 register averaging and stride-four observation replay — 2026-12-03
+
+The new frozen [method](E4-REGISTER-DECIMATION-METHOD.md) emulates the pinned
+receiver source's exact digital mapping while retaining the prior 1,024-point
+stored E4 analysis axis. The source is pinned at commit
+`32cffdfc6fc8f6b584fb8d4da0b845b380837404` and its file hash is part of the
+freeze. For retained E4 index `n`, the input is `raw[64*n:64*n+16]`: 16
+register reads are averaged with unsigned integer division, and the capture
+loop stores only phase-zero IQ_EST output indices 0, 4, 8, … . The 48 raw
+register reads between selected averaging groups are omitted from E4 but
+advance the filtered synthetic state. Thus the 1,024 retained samples map to
+65,536 synthetic raw ticks; the count ratio is not a calibrated time or sample
+clock.
+
+Six families and three fixed frame profiles use the prior sample-domain
+schedule, header-only training at symbols 1–14, fixed 60% aperture, and exact
+tail rotations. The D=16 output is scored at the original stored-sample
+coordinates. CF32-like values average synthetic signed I/Q codes first,
+truncate/saturate like the pinned digital path, then convert to float32 and
+apply `log1p(re²+im²)`. To match the prior assay's output noise at 0.25 of
+mark-space gain, the generated raw-read residual has standard deviation four
+times that level, whose mean over 16 reads returns the same retained standard
+deviation. This is an analytic Gaussian model, not measured noise.
+
+| Synthetic model | E4 above null | CF32 log-power above null | Prior E4 | Prior CF32 log-power |
+|---|---:|---:|---:|---:|
+| State-only, constant tail | 4.5% | 6.9% | 5.2% | 7.6% |
+| State plus smooth drift | 5.2% | 8.0% | 5.2% | 8.0% |
+| Direct ASK | 36.1% | 40.3% | 36.1% | 39.6% |
+| Filtered ASK | 63.5% | 63.5% | 61.8% | 61.8% |
+| Filtered ASK plus drift | 50.0% | 50.3% | 50.0% | 50.0% |
+| Wrong-order permutation | 4.5% | 7.6% | 4.5% | 7.6% |
+
+The null thresholds are `-0.005370` for E4 and `-0.012403` for CF32 log-power,
+each from 144 calibration scores. At the medium noise setting, state-only
+median exact-order scores are `-0.0329` and `-0.0519`, with active/off RMS
+ratios `3.257` and `2.223`, respectively. The state-only and wrong-order
+fractions remain close to their thresholds while bit-following synthetic
+families cross more often. The cadence-aware output therefore preserves the
+earlier qualitative identifiability limit: scalar level contrast alone does
+not require payload following. Small differences from the prior score table
+are generated-model changes, not a physical performance shift.
+
+The compact Node report retains 288 calibration scores and 12 domain/model
+summaries; all 3,456 holdout rows are in the report's SHA-256-bound JSONL
+sidecar. The independent standard-library Python oracle
+recomputes and matches 39,377 numeric fields. Two focused tests pass, covering
+constant-input preservation, phase-zero counts, selected/omitted impulse
+controls, direct ASK and null/wrong-order controls, deterministic replay, full
+holdout parity, and source identities. This assay used no hardware, serial
+port, physical recording, CSPRNG seed draw, flash, capture, or RF. It does not
+calibrate noise, timing, aperture, or register semantics; E4 and CF32 remain
+outputs of the same physical IQ_EST loop.
+
+Final artifacts: [freeze](e4-register-decimation-freeze.json), [Node
+generator](e4_register_decimation.mjs), [Python oracle](e4_register_decimation_oracle.py),
+[result](e4-register-decimation-result.json), [holdout rows](e4-register-decimation-result.holdout.jsonl), and
+[tests](../../tests/test_e4_register_decimation.py). Freeze SHA-256 is
+`7dbf3e19dd11a07ca1caf589021b6a52d0741be6aee7e7d7083f20ddd8b1df95`; result
+SHA-256 is
+`92db20409679170eb51409fa7a013db33082cef12052ed0d0eada81a45d06da6`; the
+holdout JSONL SHA-256 is
+`588fd4fbc4b8e2347ee65eaae2bc4eafbec66835b828198949be53ef7284d603`. The next offline action
+is a preregistered residual timing/aperture grid with fixed 40%, 60%, and 80%
+apertures and separately calibrated null thresholds. Do not select the best
+aperture using holdout scores.

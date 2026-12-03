@@ -17,22 +17,25 @@ layout remains **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**, with
 all antenna traces aligned. The detailed receipt and continuation are linked
 from `research/receiver-inference-002/CONTINUATION.md`.
 
-### Latest offline result — synthetic E4 observation identifiability
+### Latest offline result — source-bound E4 cadence identifiability replay
 
-The Draft/HOLD receiver-inference branch now has a frozen synthetic stress
-assay for the fixed E4 tail-order score. It compares payload-independent
-source-state and smooth-drift models with direct/filtered ASK, a mixed model,
-and a mark-count-preserving wrong order. At the medium noise setting, a
-state-only model has median E4 RMS ratio 3.257 but exact-order score -0.0335;
-the synthetic threshold exceedance is 5.2% for state-only, 36.1% for direct
-ASK, and 61.8% for filtered ASK. The ±2% uncorrected period mismatch is a
-synthetic stress condition, not a measured receiver error. Independent Python
-replay matches 1,488 numeric fields and six focused tests pass. The assay did
-not read physical recordings or access hardware. It does not emulate D=16
-register averaging or the 1:4 E4/CF32 storage cadence; that is the next offline
-implementation increment. See the [method](../research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md),
-[machine result](../research/receiver-inference-002/e4-observation-identifiability-result.json),
-and [analysis](../research/receiver-inference-002/RESULTS.md#e4-synthetic-observation-identifiability-stress-assay--2026-12-03).
+The frozen follow-up assay now applies the pinned D=16 register mean and
+phase-zero stride-four E4 storage to the six synthetic observation families.
+At retained noise 0.25, the E4 / CF32-log-power threshold exceedance is 4.5% /
+6.9% for state-only, 36.1% / 40.3% for direct ASK, 63.5% / 63.5% for filtered
+ASK, and 50.0% / 50.3% for mixed ASK plus drift. The result closely preserves
+the earlier scalar-grid assay's qualitative pattern. These are generated-case
+fractions only; they do not identify register semantics, receiver sensitivity,
+or physical sample rate. Independent Python replay matches 39,377 numeric
+fields over 3,456 holdout rows, and two focused tests pass. No hardware or
+physical recording was used. See the [method](../research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md),
+[machine result](../research/receiver-inference-002/e4-register-decimation-result.json),
+and [analysis](../research/receiver-inference-002/RESULTS.md#e4-d16-register-averaging-and-stride-four-observation-replay--2026-12-03).
+
+Next offline action: preregister a fixed residual timing/aperture grid with
+40%, 60%, and 80% windows, source-phase controls, and separate null thresholds
+per aperture. The calibrated interpretation remains **NOT AVAILABLE**; this
+continuation uses the stored-sample coordinate only.
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 

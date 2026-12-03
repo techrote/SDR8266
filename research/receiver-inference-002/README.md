@@ -117,3 +117,32 @@ node research/receiver-inference-002/e4_observation_identifiability.mjs run dist
 python research/receiver-inference-002/e4_observation_identifiability_oracle.py --node-report dist/e4-observation-identifiability.json
 python -m unittest tests.test_e4_observation_identifiability tests.test_e4_order_specificity -v
 ```
+
+## Source-bound E4 cadence emulation
+
+The follow-up [method](E4-REGISTER-DECIMATION-METHOD.md) applies the pinned
+D=16 integer mean and stride-four storage phase to the same synthetic model
+families. For retained E4 index `n`, the selected group is the mean of raw
+register reads `[64n, 64n+16)`; the 48 intervening reads advance filtered
+synthetic state but are omitted from E4. The 1,024 retained outputs represent
+65,536 model ticks, not calibrated time. CF32-like output averages synthetic
+I/Q codes before `log1p(re²+im²)`.
+
+The [frozen replay](e4-register-decimation-freeze.json) retains 3,456
+per-record held-out scores in the hash-bound
+[JSONL table](e4-register-decimation-result.holdout.jsonl), 288 calibration
+scores and 12 summary rows. At
+retained noise 0.25, the new E4 / CF32-log-power threshold-exceedance fractions
+are 4.5% / 6.9% for state-only, 36.1% / 40.3% for direct ASK, 63.5% / 63.5%
+for filtered ASK, and 50.0% / 50.3% for mixed ASK plus drift. The matched-noise
+prior assay gives a similar qualitative pattern. These are synthetic
+generated-case fractions only. The independent Python replay matches 39,377
+numeric fields, and the two focused tests pass. No device, serial, physical
+recording, seed draw, flash, or RF was used.
+
+```powershell
+node research/receiver-inference-002/e4_register_decimation.mjs self-test
+node research/receiver-inference-002/e4_register_decimation.mjs run dist/e4-register-decimation.json
+python research/receiver-inference-002/e4_register_decimation_oracle.py --node-report dist/e4-register-decimation.json
+python -m unittest tests.test_e4_register_decimation -v
+```
