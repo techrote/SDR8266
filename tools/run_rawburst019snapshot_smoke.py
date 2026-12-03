@@ -2,10 +2,11 @@
 """Run one controlled-source RAWBURST snapshot capture and restore A.
 
 The default ``snapshot`` profile writes the pinned snapshot.1 image to Board A;
-``--profile lifecycle`` selects the separately pinned lifecycle candidate.
-Both profiles start at most one bounded Board B capture-window event, request
-one 1024-word RAW32 record with prefill 5AA, and restore Board A's exact 0.1.3
-app image after any candidate install attempt. Use ``--restore-only`` to resume
+``--profile lifecycle`` and ``--profile lifecycle-v2`` select separately pinned
+lifecycle candidates. All profiles start at most one bounded Board B capture-
+window event, request one 1024-word RAW32 record with prefill 5AA, and restore
+Board A's exact 0.1.3 app image after any candidate install attempt. Use
+``--restore-only`` to resume
 a receipt whose durable ``restore_required`` flag is still true. The required
 command-line opt-in makes the custom source action explicit.
 
@@ -118,6 +119,39 @@ LIFECYCLE_QUALIFIER_SHA256 = "44732F035A1FA1EFC6064B48826D48D79E2C6E54DDD527191A
 LIFECYCLE_MAP_TOOL_SHA256 = "FCC17593382489649F65C21F598B3D20E9253F0EB93F28A58A48267E5D400A72"
 LIFECYCLE_BASE_SOURCE_SHA256 = TARGET_SOURCE_SHA256
 
+LIFECYCLE_V2_SCHEMA = "sdr8266-rawburst019snapshot-lifecycle-smoke/2"
+LIFECYCLE_V2_VERSION = "0.1.9-snapshot-lifecycle.2"
+LIFECYCLE_V2_IMAGE_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle_v2/dist/"
+    "sdr8266-rx-rawburst-0.1.9-snapshot-lifecycle.2.bin"
+)
+LIFECYCLE_V2_IMAGE_SHA256 = "DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982"
+LIFECYCLE_V2_IMAGE_BYTES = 290_256
+LIFECYCLE_V2_CHECKSUM_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle_v2/dist/"
+    "sdr8266-rx-rawburst-0.1.9-snapshot-lifecycle.2.bin.sha256"
+)
+LIFECYCLE_V2_CHECKSUM_SHA256 = "3E9A0C7278170F5504C92EAED5B709652720CD694995974F31ACB82C2224A5A2"
+LIFECYCLE_V2_BUILD_RECEIPT_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle_v2/qualification-build-receipt.json"
+)
+LIFECYCLE_V2_BUILD_RECEIPT_SHA256 = "E54A5AE50A8235C15BD027BA5EC9E5069FE25C1CB617618D1A26DAE9CA2E35F0"
+LIFECYCLE_V2_MAP_REL = Path("specimens/rawburst019snapshot_lifecycle_v2/qualification-map.json")
+LIFECYCLE_V2_MAP_SHA256 = "5456A786646ABC86727A3BB5D4E0A71D96B7C1E5DE14C4D46DBC0FB110EC477F"
+LIFECYCLE_V2_ELF_SHA256 = "8DBA91B90BAF2C97B6262B960FC548B14E1699B41C0461AD18BC8A5F2739B78A"
+LIFECYCLE_V2_SOURCE_REL = Path("specimens/rawburst019snapshot_lifecycle_v2/src/main.cpp")
+LIFECYCLE_V2_SOURCE_SHA256 = "96B7EF469B60047F0F5276CD98093B8BF8ADB116827F9D4A6FD5A90E5BDCBFB9"
+LIFECYCLE_V2_PLATFORMIO_REL = Path("specimens/rawburst019snapshot_lifecycle_v2/platformio.ini")
+LIFECYCLE_V2_PLATFORMIO_SHA256 = "CAE90538D1ABA72D162C11C0EBE8EE6317B7F5F442A91F170841ACDB25FA628F"
+LIFECYCLE_V2_GATE_REL = Path("specimens/rawburst019snapshot_lifecycle_v2/lifecycle_gate.py")
+LIFECYCLE_V2_GATE_SHA256 = "F7E5CB3E45E85B433BE2616FECD2BE4B5EF780964D27F6C2C609FE90DB2E0ED1"
+LIFECYCLE_V2_TEST_REL = Path(
+    "specimens/rawburst019snapshot_lifecycle_v2/tests/test_lifecycle_diagnostic.py"
+)
+LIFECYCLE_V2_TEST_SHA256 = "B846F0D48AE538C0FF067106AD8AD208AAF85948B2AB7971407581B5A791F93C"
+LIFECYCLE_V2_QUALIFIER_REL = Path("specimens/rawburst019snapshot_lifecycle_v2/qualify.py")
+LIFECYCLE_V2_QUALIFIER_SHA256 = "F4630ABF9984BB51F46C74736BAEB0FE45ABD02E2CFF504F2A8EAB27C4E630F1"
+
 RESTORE_IMAGE_REL = Path("dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin")
 RESTORE_IMAGE_SHA256 = "9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE"
 RESTORE_IMAGE_BYTES = 284_304
@@ -164,6 +198,16 @@ class TargetProfile:
     platformio_rel: Path
     platformio_sha256: str
     lifecycle: bool = False
+    candidate_id: str | None = None
+    build_schema: str | None = None
+    lifecycle_gate_rel: Path | None = None
+    lifecycle_gate_sha256: str | None = None
+    lifecycle_test_rel: Path | None = None
+    lifecycle_test_sha256: str | None = None
+    qualifier_rel: Path | None = None
+    qualifier_sha256: str | None = None
+    baseline_source_sha256: str | None = None
+    timing_physical_status: str | None = None
 
 
 SNAPSHOT_PROFILE = TargetProfile(
@@ -194,8 +238,50 @@ LIFECYCLE_PROFILE = TargetProfile(
     platformio_rel=LIFECYCLE_PLATFORMIO_REL,
     platformio_sha256=LIFECYCLE_PLATFORMIO_SHA256,
     lifecycle=True,
+    candidate_id="rawburst019snapshot-lifecycle.1",
+    build_schema="sdr8266-rawburst019snapshot-lifecycle-build/1",
+    lifecycle_gate_rel=LIFECYCLE_GATE_REL,
+    lifecycle_gate_sha256=LIFECYCLE_GATE_SHA256,
+    lifecycle_test_rel=LIFECYCLE_TEST_REL,
+    lifecycle_test_sha256=LIFECYCLE_TEST_SHA256,
+    qualifier_rel=LIFECYCLE_QUALIFIER_REL,
+    qualifier_sha256=LIFECYCLE_QUALIFIER_SHA256,
+    baseline_source_sha256=LIFECYCLE_BASE_SOURCE_SHA256,
 )
-TARGET_PROFILES = {profile.name: profile for profile in (SNAPSHOT_PROFILE, LIFECYCLE_PROFILE)}
+LIFECYCLE_V2_PROFILE = TargetProfile(
+    name="lifecycle-v2", version=LIFECYCLE_V2_VERSION,
+    schema=LIFECYCLE_V2_SCHEMA,
+    claim_class="PHYSICAL-CONTROLLED-SOURCE-SNAPSHOT-LIFECYCLE-SMOKE",
+    image_rel=LIFECYCLE_V2_IMAGE_REL,
+    image_sha256=LIFECYCLE_V2_IMAGE_SHA256,
+    image_bytes=LIFECYCLE_V2_IMAGE_BYTES,
+    checksum_rel=LIFECYCLE_V2_CHECKSUM_REL,
+    checksum_sha256=LIFECYCLE_V2_CHECKSUM_SHA256,
+    build_receipt_rel=LIFECYCLE_V2_BUILD_RECEIPT_REL,
+    build_receipt_sha256=LIFECYCLE_V2_BUILD_RECEIPT_SHA256,
+    map_rel=LIFECYCLE_V2_MAP_REL,
+    map_sha256=LIFECYCLE_V2_MAP_SHA256,
+    elf_sha256=LIFECYCLE_V2_ELF_SHA256,
+    source_rel=LIFECYCLE_V2_SOURCE_REL,
+    source_sha256=LIFECYCLE_V2_SOURCE_SHA256,
+    platformio_rel=LIFECYCLE_V2_PLATFORMIO_REL,
+    platformio_sha256=LIFECYCLE_V2_PLATFORMIO_SHA256,
+    lifecycle=True,
+    candidate_id="rawburst019snapshot-lifecycle.2",
+    build_schema="sdr8266-rawburst019snapshot-lifecycle-build/2",
+    lifecycle_gate_rel=LIFECYCLE_V2_GATE_REL,
+    lifecycle_gate_sha256=LIFECYCLE_V2_GATE_SHA256,
+    lifecycle_test_rel=LIFECYCLE_V2_TEST_REL,
+    lifecycle_test_sha256=LIFECYCLE_V2_TEST_SHA256,
+    qualifier_rel=LIFECYCLE_V2_QUALIFIER_REL,
+    qualifier_sha256=LIFECYCLE_V2_QUALIFIER_SHA256,
+    baseline_source_sha256=TARGET_SOURCE_SHA256,
+    timing_physical_status="PHYSICAL-NOT-RUN",
+)
+TARGET_PROFILES = {
+    profile.name: profile
+    for profile in (SNAPSHOT_PROFILE, LIFECYCLE_PROFILE, LIFECYCLE_V2_PROFILE)
+}
 
 
 def _source_abort_passes(value: Mapping[str, Any]) -> bool:
@@ -302,29 +388,38 @@ def _load_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def _validate_lifecycle_artifacts() -> dict[str, Any]:
-    image = _repo_path(LIFECYCLE_IMAGE_REL)
-    checksum = _repo_path(LIFECYCLE_CHECKSUM_REL)
-    build_path = _repo_path(LIFECYCLE_BUILD_RECEIPT_REL)
-    map_path = _repo_path(LIFECYCLE_MAP_REL)
-    source = _repo_path(LIFECYCLE_SOURCE_REL)
-    platformio = _repo_path(LIFECYCLE_PLATFORMIO_REL)
-    gate = _repo_path(LIFECYCLE_GATE_REL)
-    test = _repo_path(LIFECYCLE_TEST_REL)
-    qualifier = _repo_path(LIFECYCLE_QUALIFIER_REL)
+def _validate_lifecycle_artifacts(
+        profile: TargetProfile = LIFECYCLE_PROFILE) -> dict[str, Any]:
+    if (not profile.lifecycle or profile.lifecycle_gate_rel is None or
+            profile.lifecycle_gate_sha256 is None or
+            profile.lifecycle_test_rel is None or
+            profile.lifecycle_test_sha256 is None or
+            profile.qualifier_rel is None or profile.qualifier_sha256 is None or
+            profile.candidate_id is None or profile.build_schema is None or
+            profile.baseline_source_sha256 is None):
+        raise ValueError("lifecycle profile is missing pinned candidate metadata")
+    image = _repo_path(profile.image_rel)
+    checksum = _repo_path(profile.checksum_rel)
+    build_path = _repo_path(profile.build_receipt_rel)
+    map_path = _repo_path(profile.map_rel)
+    source = _repo_path(profile.source_rel)
+    platformio = _repo_path(profile.platformio_rel)
+    gate = _repo_path(profile.lifecycle_gate_rel)
+    test = _repo_path(profile.lifecycle_test_rel)
+    qualifier = _repo_path(profile.qualifier_rel)
     map_tool = _repo_path(Path("tools/qualify_rawburst_map.py"))
     restore_image = _repo_path(RESTORE_IMAGE_REL)
     restore_receipt = _repo_path(RESTORE_BUILD_RECEIPT_REL)
 
     for path, expected, label in (
-        (image, LIFECYCLE_IMAGE_SHA256, "lifecycle candidate image"),
-        (build_path, LIFECYCLE_BUILD_RECEIPT_SHA256, "lifecycle build receipt"),
-        (map_path, LIFECYCLE_MAP_SHA256, "lifecycle map receipt"),
-        (source, LIFECYCLE_SOURCE_SHA256, "lifecycle firmware source"),
-        (platformio, LIFECYCLE_PLATFORMIO_SHA256, "lifecycle build configuration"),
-        (gate, LIFECYCLE_GATE_SHA256, "lifecycle host gate"),
-        (test, LIFECYCLE_TEST_SHA256, "lifecycle focused test"),
-        (qualifier, LIFECYCLE_QUALIFIER_SHA256, "lifecycle qualifier"),
+        (image, profile.image_sha256, "lifecycle candidate image"),
+        (build_path, profile.build_receipt_sha256, "lifecycle build receipt"),
+        (map_path, profile.map_sha256, "lifecycle map receipt"),
+        (source, profile.source_sha256, "lifecycle firmware source"),
+        (platformio, profile.platformio_sha256, "lifecycle build configuration"),
+        (gate, profile.lifecycle_gate_sha256, "lifecycle host gate"),
+        (test, profile.lifecycle_test_sha256, "lifecycle focused test"),
+        (qualifier, profile.qualifier_sha256, "lifecycle qualifier"),
         (map_tool, LIFECYCLE_MAP_TOOL_SHA256, "lifecycle map tool"),
         (restore_image, RESTORE_IMAGE_SHA256, "Board A restore image"),
         (restore_receipt, RESTORE_BUILD_RECEIPT_SHA256, "restore build receipt"),
@@ -332,20 +427,20 @@ def _validate_lifecycle_artifacts() -> dict[str, Any]:
         if not path.is_file() or _sha256(path) != expected:
             raise SmokeError(f"pinned {label} is missing or its SHA-256 changed")
     if (not checksum.is_file() or
-            _sha256_lf_text(checksum) != LIFECYCLE_CHECKSUM_SHA256):
+            _sha256_lf_text(checksum) != profile.checksum_sha256):
         raise SmokeError("pinned lifecycle checksum sidecar is missing or its SHA-256 changed")
-    if image.stat().st_size != LIFECYCLE_IMAGE_BYTES:
+    if image.stat().st_size != profile.image_bytes:
         raise SmokeError("pinned lifecycle image length changed")
     if restore_image.stat().st_size != RESTORE_IMAGE_BYTES:
         raise SmokeError("pinned Board A restore image length changed")
-    expected_checksum_text = f"{LIFECYCLE_IMAGE_SHA256}  {LIFECYCLE_IMAGE_REL.name}\n"
+    expected_checksum_text = f"{profile.image_sha256}  {profile.image_rel.name}\n"
     if checksum.read_text(encoding="ascii") != expected_checksum_text:
         raise SmokeError("pinned lifecycle checksum sidecar content changed")
 
     map_receipt = _load_json(map_path)
     if (map_receipt.get("result") != "PASS" or
             map_receipt.get("claim_class") != "TARGET-LAYOUT" or
-            map_receipt.get("elf_sha256") != LIFECYCLE_ELF_SHA256 or
+            map_receipt.get("elf_sha256") != profile.elf_sha256 or
             not map_receipt.get("checks") or
             not all(map_receipt["checks"].values()) or
             map_receipt.get("scope") != (
@@ -355,33 +450,35 @@ def _validate_lifecycle_artifacts() -> dict[str, Any]:
 
     build = _load_json(build_path)
     focused_tests = build.get("focused_tests")
-    if (build.get("schema") != "sdr8266-rawburst019snapshot-lifecycle-build/1" or
+    if (build.get("schema") != profile.build_schema or
             build.get("result") != "PASS" or
             build.get("claim_class") != "TARGET-BUILD" or
-            build.get("candidate") != "rawburst019snapshot-lifecycle.1" or
+            build.get("candidate") != profile.candidate_id or
             build.get("physical_status") != "NOT-RUN" or
+            (profile.timing_physical_status is not None and
+             build.get("timing_physical_status") != profile.timing_physical_status) or
             build.get("source_worktree_clean") is not True or
             build.get("source_worktree_status") != "" or
-            build.get("snapshot1_baseline_source_sha256") != LIFECYCLE_BASE_SOURCE_SHA256 or
-            build.get("candidate_source_file") != LIFECYCLE_SOURCE_REL.as_posix() or
-            build.get("candidate_source_sha256") != LIFECYCLE_SOURCE_SHA256 or
-            build.get("platformio_config_file") != LIFECYCLE_PLATFORMIO_REL.as_posix() or
-            build.get("platformio_config_sha256") != LIFECYCLE_PLATFORMIO_SHA256 or
-            build.get("host_gate_file") != LIFECYCLE_GATE_REL.as_posix() or
-            build.get("host_gate_sha256") != LIFECYCLE_GATE_SHA256 or
-            build.get("focused_test_file") != LIFECYCLE_TEST_REL.as_posix() or
-            build.get("focused_test_sha256") != LIFECYCLE_TEST_SHA256 or
-            build.get("qualifier_file") != LIFECYCLE_QUALIFIER_REL.as_posix() or
-            build.get("qualifier_sha256") != LIFECYCLE_QUALIFIER_SHA256 or
+            build.get("snapshot1_baseline_source_sha256") != profile.baseline_source_sha256 or
+            build.get("candidate_source_file") != profile.source_rel.as_posix() or
+            build.get("candidate_source_sha256") != profile.source_sha256 or
+            build.get("platformio_config_file") != profile.platformio_rel.as_posix() or
+            build.get("platformio_config_sha256") != profile.platformio_sha256 or
+            build.get("host_gate_file") != profile.lifecycle_gate_rel.as_posix() or
+            build.get("host_gate_sha256") != profile.lifecycle_gate_sha256 or
+            build.get("focused_test_file") != profile.lifecycle_test_rel.as_posix() or
+            build.get("focused_test_sha256") != profile.lifecycle_test_sha256 or
+            build.get("qualifier_file") != profile.qualifier_rel.as_posix() or
+            build.get("qualifier_sha256") != profile.qualifier_sha256 or
             build.get("map_tool_file") != Path("tools/qualify_rawburst_map.py").as_posix() or
             build.get("map_tool_sha256") != LIFECYCLE_MAP_TOOL_SHA256 or
-            build.get("image_file") != LIFECYCLE_IMAGE_REL.as_posix() or
-            build.get("image_sha256") != LIFECYCLE_IMAGE_SHA256 or
-            build.get("image_bytes") != LIFECYCLE_IMAGE_BYTES or
-            build.get("checksum_file_sha256") != LIFECYCLE_CHECKSUM_SHA256 or
-            build.get("map_file") != LIFECYCLE_MAP_REL.as_posix() or
-            build.get("map_sha256") != LIFECYCLE_MAP_SHA256 or
-            build.get("elf_sha256") != LIFECYCLE_ELF_SHA256 or
+            build.get("image_file") != profile.image_rel.as_posix() or
+            build.get("image_sha256") != profile.image_sha256 or
+            build.get("image_bytes") != profile.image_bytes or
+            build.get("checksum_file_sha256") != profile.checksum_sha256 or
+            build.get("map_file") != profile.map_rel.as_posix() or
+            build.get("map_sha256") != profile.map_sha256 or
+            build.get("elf_sha256") != profile.elf_sha256 or
             build.get("map_result") != "PASS" or
             not isinstance(focused_tests, dict) or
             focused_tests.get("result") != "PASS" or
@@ -397,27 +494,27 @@ def _validate_lifecycle_artifacts() -> dict[str, Any]:
         raise SmokeError("Board A restoration build receipt differs from its pinned image")
 
     return {
-        "target_profile": LIFECYCLE_PROFILE.name,
-        "target_version": LIFECYCLE_VERSION,
-        "target_image_file": LIFECYCLE_IMAGE_REL.as_posix(),
-        "target_image_sha256": LIFECYCLE_IMAGE_SHA256,
-        "target_image_bytes": LIFECYCLE_IMAGE_BYTES,
-        "target_checksum_file": LIFECYCLE_CHECKSUM_REL.as_posix(),
-        "target_checksum_sha256": LIFECYCLE_CHECKSUM_SHA256,
-        "target_build_receipt_file": LIFECYCLE_BUILD_RECEIPT_REL.as_posix(),
-        "target_build_receipt_sha256": LIFECYCLE_BUILD_RECEIPT_SHA256,
-        "target_source_file": LIFECYCLE_SOURCE_REL.as_posix(),
-        "target_source_sha256": LIFECYCLE_SOURCE_SHA256,
-        "target_platformio_file": LIFECYCLE_PLATFORMIO_REL.as_posix(),
-        "target_platformio_sha256": LIFECYCLE_PLATFORMIO_SHA256,
-        "target_lifecycle_gate_file": LIFECYCLE_GATE_REL.as_posix(),
-        "target_lifecycle_gate_sha256": LIFECYCLE_GATE_SHA256,
-        "target_lifecycle_test_file": LIFECYCLE_TEST_REL.as_posix(),
-        "target_lifecycle_test_sha256": LIFECYCLE_TEST_SHA256,
-        "target_qualifier_sha256": LIFECYCLE_QUALIFIER_SHA256,
-        "target_map_file": LIFECYCLE_MAP_REL.as_posix(),
-        "target_map_sha256": LIFECYCLE_MAP_SHA256,
-        "target_elf_sha256": LIFECYCLE_ELF_SHA256,
+        "target_profile": profile.name,
+        "target_version": profile.version,
+        "target_image_file": profile.image_rel.as_posix(),
+        "target_image_sha256": profile.image_sha256,
+        "target_image_bytes": profile.image_bytes,
+        "target_checksum_file": profile.checksum_rel.as_posix(),
+        "target_checksum_sha256": profile.checksum_sha256,
+        "target_build_receipt_file": profile.build_receipt_rel.as_posix(),
+        "target_build_receipt_sha256": profile.build_receipt_sha256,
+        "target_source_file": profile.source_rel.as_posix(),
+        "target_source_sha256": profile.source_sha256,
+        "target_platformio_file": profile.platformio_rel.as_posix(),
+        "target_platformio_sha256": profile.platformio_sha256,
+        "target_lifecycle_gate_file": profile.lifecycle_gate_rel.as_posix(),
+        "target_lifecycle_gate_sha256": profile.lifecycle_gate_sha256,
+        "target_lifecycle_test_file": profile.lifecycle_test_rel.as_posix(),
+        "target_lifecycle_test_sha256": profile.lifecycle_test_sha256,
+        "target_qualifier_sha256": profile.qualifier_sha256,
+        "target_map_file": profile.map_rel.as_posix(),
+        "target_map_sha256": profile.map_sha256,
+        "target_elf_sha256": profile.elf_sha256,
         "target_map_result": map_receipt["result"],
         "restore_image_file": RESTORE_IMAGE_REL.as_posix(),
         "restore_image_sha256": RESTORE_IMAGE_SHA256,
@@ -429,9 +526,9 @@ def _validate_lifecycle_artifacts() -> dict[str, Any]:
 
 def _validate_artifacts(profile: TargetProfile | None = None) -> dict[str, Any]:
     if profile is not None:
-        if profile.name != "lifecycle" or not profile.lifecycle:
+        if not profile.lifecycle:
             raise ValueError("only the explicit lifecycle profile may use profile-specific artifacts")
-        return _validate_lifecycle_artifacts()
+        return _validate_lifecycle_artifacts(profile)
     target_image = _repo_path(TARGET_IMAGE_REL)
     target_map = _repo_path(TARGET_MAP_REL)
     target_source = _repo_path(TARGET_SOURCE_REL)
@@ -594,6 +691,7 @@ def _receiver_off_identity_problem(info: Mapping[str, Any], *, alias: str,
         "0.1.5": (160, 460800),
         TARGET_VERSION: (80, BAUD),
         LIFECYCLE_VERSION: (80, BAUD),
+        LIFECYCLE_V2_VERSION: (80, BAUD),
     }
     cpu_mhz, expected_baud = expected_profile[version]
     if host_baud != expected_baud:
@@ -967,7 +1065,8 @@ class HardwareOps:
                      stop_source: bool = False) -> dict[str, Any]:
         states: dict[str, Any] = {}
         receiver_profiles = {
-            "A": (BAUD, ("0.1.3", TARGET_VERSION, LIFECYCLE_VERSION)),
+            "A": (BAUD, ("0.1.3", TARGET_VERSION, LIFECYCLE_VERSION,
+                          LIFECYCLE_V2_VERSION)),
             "C": (460800, ("0.1.5",)),
         }
         for alias in ("A", "C"):
@@ -1193,18 +1292,23 @@ def _select_target_profile(name: str) -> TargetProfile:
         raise ValueError(f"unknown target profile {name!r}") from exc
 
 
-_lifecycle_gate_module: ModuleType | None = None
+_lifecycle_gate_modules: dict[tuple[str, str], ModuleType] = {}
 
 
-def _load_lifecycle_gate_module() -> ModuleType:
-    global _lifecycle_gate_module
-    if _lifecycle_gate_module is not None:
-        return _lifecycle_gate_module
-    path = _repo_path(LIFECYCLE_GATE_REL)
-    if not path.is_file() or _sha256(path) != LIFECYCLE_GATE_SHA256:
+def _load_lifecycle_gate_module(
+        profile: TargetProfile = LIFECYCLE_PROFILE) -> ModuleType:
+    if not profile.lifecycle or profile.lifecycle_gate_rel is None or \
+            profile.lifecycle_gate_sha256 is None:
+        raise SmokeError("selected profile has no pinned lifecycle host gate")
+    key = (profile.lifecycle_gate_rel.as_posix(), profile.lifecycle_gate_sha256)
+    cached = _lifecycle_gate_modules.get(key)
+    if cached is not None:
+        return cached
+    path = _repo_path(profile.lifecycle_gate_rel)
+    if not path.is_file() or _sha256(path) != profile.lifecycle_gate_sha256:
         raise SmokeError("pinned lifecycle host gate changed after artifact preflight")
     spec = importlib.util.spec_from_file_location(
-        "sdr8266_rawburst019snapshot_lifecycle_gate", path)
+        "sdr8266_rawburst019snapshot_lifecycle_gate_" + profile.name.replace("-", "_"), path)
     if spec is None or spec.loader is None:
         raise SmokeError("could not load the pinned lifecycle host gate")
     module = importlib.util.module_from_spec(spec)
@@ -1214,7 +1318,7 @@ def _load_lifecycle_gate_module() -> ModuleType:
     except Exception:
         sys.modules.pop(spec.name, None)
         raise
-    _lifecycle_gate_module = module
+    _lifecycle_gate_modules[key] = module
     return module
 
 
@@ -1228,9 +1332,11 @@ def _lifecycle_trailer_line(frame: bytes, count: int) -> bytes:
     return frame[start:]
 
 
-def _evaluate_lifecycle_gate(frame: bytes, parsed: SnapshotCapture) -> dict[str, Any]:
+def _evaluate_lifecycle_gate(
+        frame: bytes, parsed: SnapshotCapture,
+        profile: TargetProfile = LIFECYCLE_PROFILE) -> dict[str, Any]:
     try:
-        lifecycle_gate = _load_lifecycle_gate_module()
+        lifecycle_gate = _load_lifecycle_gate_module(profile)
         fields = lifecycle_gate.parse_lifecycle_trailer(
             _lifecycle_trailer_line(frame, parsed.data_header.count))
         result = lifecycle_gate.evaluate_lifecycle_gate(
@@ -1418,7 +1524,7 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
                 }
                 _checkpoint(receipt_path, receipt)
             raise
-        lifecycle_gate = (_evaluate_lifecycle_gate(exchange.frame, parsed)
+        lifecycle_gate = (_evaluate_lifecycle_gate(exchange.frame, parsed, target_profile)
                           if target_profile.lifecycle else None)
         payload_path = output_dir / "rawburst019snapshot-payload.raw32"
         if extracted_payload is None:
@@ -1556,11 +1662,12 @@ def run_smoke(output_dir: Path, ports: Mapping[str, str],
 def _receipt_target_profile(receipt: Mapping[str, Any],
                            expected_profile: str | None = None) -> TargetProfile:
     schema = receipt.get("schema")
-    if schema == SCHEMA:
-        profile = SNAPSHOT_PROFILE
-    elif schema == LIFECYCLE_SCHEMA:
-        profile = LIFECYCLE_PROFILE
-    else:
+    profile = next(
+        (candidate for candidate in TARGET_PROFILES.values()
+         if candidate.schema == schema),
+        None,
+    )
+    if profile is None:
         raise SmokeError("restore-only receipt has an unknown target profile schema")
 
     selected_name = receipt.get("target_profile")
@@ -1592,8 +1699,21 @@ def _receipt_target_profile(receipt: Mapping[str, Any],
         }
         if profile.lifecycle:
             expected_artifacts.update({
-                "target_lifecycle_gate_file": LIFECYCLE_GATE_REL.as_posix(),
-                "target_lifecycle_gate_sha256": LIFECYCLE_GATE_SHA256,
+                "target_profile": profile.name,
+                "target_version": profile.version,
+                "target_image_bytes": profile.image_bytes,
+                "target_lifecycle_gate_file": profile.lifecycle_gate_rel.as_posix(),
+                "target_lifecycle_gate_sha256": profile.lifecycle_gate_sha256,
+                "target_lifecycle_test_file": profile.lifecycle_test_rel.as_posix(),
+                "target_lifecycle_test_sha256": profile.lifecycle_test_sha256,
+                "target_qualifier_sha256": profile.qualifier_sha256,
+                "target_elf_sha256": profile.elf_sha256,
+                "target_map_result": "PASS",
+                "restore_image_file": RESTORE_IMAGE_REL.as_posix(),
+                "restore_image_sha256": RESTORE_IMAGE_SHA256,
+                "restore_image_bytes": RESTORE_IMAGE_BYTES,
+                "restore_build_receipt_file": RESTORE_BUILD_RECEIPT_REL.as_posix(),
+                "restore_build_receipt_sha256": RESTORE_BUILD_RECEIPT_SHA256,
             })
         if profile.lifecycle and any(
                 artifacts.get(key) != value for key, value in expected_artifacts.items()):

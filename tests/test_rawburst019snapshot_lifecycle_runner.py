@@ -185,7 +185,8 @@ def receiver_info(version: str, *, radio: str = "off") -> dict[str, object]:
         "rx_pll_offset_readback_available": False, "map_safe": True,
         "encoding": "CAP20-LSB20-S10",
     }
-    if version in {smoke.TARGET_VERSION, smoke.LIFECYCLE_VERSION}:
+    if version in {smoke.TARGET_VERSION, smoke.LIFECYCLE_VERSION,
+                   smoke.LIFECYCLE_V2_VERSION}:
         info.update({
             "raw32_capable": True, "raw32_encoding": "raw32-le-u32",
             "raw32_prepare_go": True,
@@ -261,8 +262,12 @@ class FakeHardwareOps(smoke.HardwareOps):
 
     @property
     def target_image_sha256(self) -> str:
-        return (smoke.LIFECYCLE_IMAGE_SHA256 if self.target_version == smoke.LIFECYCLE_VERSION
-                else smoke.TARGET_IMAGE_SHA256)
+        lifecycle_versions = {smoke.LIFECYCLE_VERSION, smoke.LIFECYCLE_V2_VERSION}
+        if self.target_version == smoke.LIFECYCLE_V2_VERSION:
+            return smoke.LIFECYCLE_V2_IMAGE_SHA256
+        if self.target_version in lifecycle_versions:
+            return smoke.LIFECYCLE_IMAGE_SHA256
+        return smoke.TARGET_IMAGE_SHA256
 
     def capture_one(self, port: str, identity_sha256: str, *,
                     source_port: str, source_identity_sha256: str,
@@ -272,7 +277,8 @@ class FakeHardwareOps(smoke.HardwareOps):
         self.events.append(("capture", count, prefill, source_port))
         exchange = self.exchange or (
             lifecycle_exchange(fail_lifecycle=self.fail_lifecycle, nonce=nonce)
-            if self.target_version == smoke.LIFECYCLE_VERSION
+            if self.target_version in {smoke.LIFECYCLE_VERSION,
+                                      smoke.LIFECYCLE_V2_VERSION}
             else snapshot_exchange(nonce=nonce))
         on_go_pending()
         on_source_attempt()
@@ -293,6 +299,10 @@ class FakeHardwareOps(smoke.HardwareOps):
 
 def lifecycle_info() -> dict[str, object]:
     return receiver_info(smoke.LIFECYCLE_VERSION)
+
+
+def lifecycle_v2_info() -> dict[str, object]:
+    return receiver_info(smoke.LIFECYCLE_V2_VERSION)
 
 
 class LifecycleRunnerTests(unittest.TestCase):
@@ -342,6 +352,47 @@ class LifecycleRunnerTests(unittest.TestCase):
         self.assertEqual(states["A"]["result"], "PASS")
         allowed = ops.off_receiver.call_args_list[0].args[4]
         self.assertIn(smoke.LIFECYCLE_VERSION, allowed)
+
+        v2_info = lifecycle_v2_info()
+        self.assertIsNone(smoke._target_profile_problem(
+            v2_info, target_version=smoke.LIFECYCLE_V2_VERSION))
+        self.assertIsNone(smoke._receiver_off_identity_problem(
+            v2_info, alias="A", version=smoke.LIFECYCLE_V2_VERSION,
+            host_baud=smoke.BAUD))
+        ops.off_receiver.reset_mock()
+        ops.safe_off_all(PORTS, IDENTITIES)
+        allowed_v2 = ops.off_receiver.call_args_list[0].args[4]
+        self.assertIn(smoke.LIFECYCLE_V2_VERSION, allowed_v2)
+
+    def test_lifecycle_v2_artifact_receipt_is_exactly_pinned(self) -> None:
+        artifacts = smoke._validate_artifacts(smoke.LIFECYCLE_V2_PROFILE)
+        self.assertEqual(artifacts["target_profile"], "lifecycle-v2")
+        self.assertEqual(artifacts["target_version"], smoke.LIFECYCLE_V2_VERSION)
+        self.assertEqual(artifacts["target_image_sha256"], smoke.LIFECYCLE_V2_IMAGE_SHA256)
+        self.assertEqual(artifacts["target_build_receipt_sha256"],
+                         smoke.LIFECYCLE_V2_BUILD_RECEIPT_SHA256)
+        self.assertEqual(artifacts["target_lifecycle_gate_sha256"],
+                         smoke.LIFECYCLE_V2_GATE_SHA256)
+        self.assertEqual(artifacts["target_lifecycle_test_sha256"],
+                         smoke.LIFECYCLE_V2_TEST_SHA256)
+
+    def test_lifecycle_v2_pin_failure_happens_before_device_io(self) -> None:
+        ops = FakeHardwareOps()
+        original_sha256 = smoke._sha256
+
+        def mismatch_candidate_image(path: Path) -> str:
+            if Path(path).resolve() == smoke._repo_path(smoke.LIFECYCLE_V2_IMAGE_REL).resolve():
+                return "0" * 64
+            return original_sha256(path)
+
+        with mock.patch.object(smoke, "_sha256", side_effect=mismatch_candidate_image):
+            with self.assertRaisesRegex(smoke.SmokeError,
+                                        "pinned lifecycle candidate image"):
+                smoke.run_smoke(
+                    self.output_path("v2-pin-failure"), PORTS, IDENTITIES,
+                    ops=ops, nonce=NONCE, authorize_bounded_tx=True,
+                    profile="lifecycle-v2")
+        self.assertEqual(ops.events, [])
 
     def test_artifact_pin_failure_happens_before_any_device_io(self) -> None:
         ops = FakeHardwareOps()
@@ -514,6 +565,30 @@ class LifecycleRunnerTests(unittest.TestCase):
         self.assertEqual(sum(event[0] == "install-restore" for event in ops.events), 1)
         self.assertEqual(sum(event[0] == "final-off" for event in ops.events), 1)
 
+    def test_lifecycle_v2_profile_uses_its_pinned_gate_and_restores(self) -> None:
+        ops = FakeHardwareOps()
+        with mock.patch.object(
+                smoke, "_validate_artifacts",
+                side_effect=lambda profile: smoke._validate_lifecycle_artifacts(profile)):
+            receipt = smoke.run_smoke(
+                self.output_path("lifecycle-v2"), PORTS, IDENTITIES,
+                ops=ops, nonce=NONCE, authorize_bounded_tx=True,
+                profile="lifecycle-v2")
+
+        self.assertEqual(receipt["schema"], smoke.LIFECYCLE_V2_SCHEMA)
+        self.assertEqual(receipt["target_profile"], "lifecycle-v2")
+        self.assertEqual(receipt["target_profile_version"], smoke.LIFECYCLE_V2_VERSION)
+        self.assertEqual(receipt["artifacts"]["target_image_sha256"],
+                         smoke.LIFECYCLE_V2_IMAGE_SHA256)
+        self.assertEqual(receipt["lifecycle_gate"]["result"], "PASS")
+        self.assertEqual(receipt["acquisition_integrity"]["result"], "PASS")
+        self.assertEqual(receipt["snapshot_stability"]["result"], "PASS")
+        self.assertEqual(receipt["capture_command_count"], 1)
+        self.assertEqual(receipt["source_start_command_count"], 1)
+        self.assertEqual(receipt["result"], "PASS")
+        self.assertFalse(receipt["restore_required"])
+        self.assertTrue(receipt["all_devices_radio_off_verified"])
+
     def test_invalid_extended_trailer_is_not_run_and_still_restores(self) -> None:
         ops = FakeHardwareOps()
         exchange = lifecycle_exchange()
@@ -577,6 +652,30 @@ class LifecycleRunnerTests(unittest.TestCase):
             self.output_path("pending-lifecycle-restore"), ops=ops,
             expected_profile="lifecycle")
         self.assertEqual(recovered["restore_only_result"], "PASS")
+        self.assertFalse(recovered["restore_required"])
+
+    def test_lifecycle_v2_restore_only_checks_profile_before_recovery_io(self) -> None:
+        ops = FakeHardwareOps(fail_restore=True)
+        with mock.patch.object(
+                smoke, "_validate_artifacts",
+                side_effect=lambda profile: smoke._validate_lifecycle_artifacts(profile)):
+            receipt = smoke.run_smoke(
+                self.output_path("pending-v2-restore"), PORTS, IDENTITIES,
+                ops=ops, nonce=NONCE, authorize_bounded_tx=True,
+                profile="lifecycle-v2")
+        self.assertTrue(receipt["restore_required"])
+        ops.events.clear()
+        with self.assertRaisesRegex(smoke.SmokeError, "requested profile differs"):
+            smoke.restore_only(self.output_path("pending-v2-restore"), ops=ops,
+                               expected_profile="lifecycle")
+        self.assertEqual(ops.events, [])
+
+        ops.fail_restore = False
+        recovered = smoke.restore_only(
+            self.output_path("pending-v2-restore"), ops=ops,
+            expected_profile="lifecycle-v2")
+        self.assertEqual(recovered["restore_only_result"], "PASS")
+        self.assertEqual(recovered["schema"], smoke.LIFECYCLE_V2_SCHEMA)
         self.assertFalse(recovered["restore_required"])
 
 
