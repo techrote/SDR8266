@@ -620,15 +620,28 @@ independently measured.
 
 The full local suite passes **729 tests with 2 expected Windows
 symlink-privilege skips**; the combined new and existing E4/CF32 focused set
-passes 19 tests. The receiver-inference workflow now runs both new test suites
-and uploads the hash-bound innovation report. Hosted checks for the current
-code head are the remaining qualification. Its first Windows runs found that
+passes 19 tests. The receiver-inference workflow runs both new test suites and
+uploads the hash-bound innovation report. Initial Windows runs found that
 `core.autocrlf` changed raw bytes for the two receipt-pinned analysis scripts;
-the scripts now have explicit LF checkout rules in `.gitattributes`, and the
-focused test rejects CRLF source bytes before checking receipt hashes. No board
-was opened, flashed or captured and no seed or TX was used in this offline
-batch. The next physical
-candidate remains a Board-C/right-side replication with Board B as source and
-A idle, testing the combined receiver-and-path condition. First complete the
-independently reviewed physical prepare/restore/capture/receipt toolchain; do
-not draw a seed or execute the draft before exact-head qualification.
+explicit LF checkout rules in `.gitattributes` and an LF-only regression fixed
+the mismatch. All four exact-head workflows pass for code head
+[`3fd59ff`](https://github.com/techrote/SDR8266/commit/3fd59ffb5bbf53fc82c6079520aad7d16ff7e2fc):
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47129327567),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129327509),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129348207),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47129347670).
+No board was opened, flashed or captured and no seed or TX was used in this
+offline batch.
+
+The next physical candidate remains a Board-C/right-side replication with
+Board B as source and A idle, testing the combined receiver-and-path condition.
+The draft pins TX 0.1.16 because the prior Board-A holdout used that exact
+source image; Board B currently holds its original TX 0.1.18 image. Source
+review found the fixed ASK profile table, start/stop logic and source commands
+unchanged through 0.1.18, but the image hashes differ and 0.1.18 adds another
+main-loop path. Keep 0.1.16 for an exact transmitter-image replication; using
+0.1.18 would require a reviewed plan/hash revision and would be a close
+behavioral replication. First implement and independently qualify the separate
+v2 physical prepare/restore/capture/receipt path. Keep the v1 A-receiver /
+C-idle controller unchanged, and do not draw a seed or execute the draft
+before exact-head qualification.

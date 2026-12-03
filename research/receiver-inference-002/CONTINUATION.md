@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · E4 36-row physical holdout retained; Board C v2 offline finalizer and independent replay implemented; E4/CF32 innovation audit complete · current code CI pending · PR #22 Draft/HOLD**
+**As of 2026-12-03 · E4 36-row physical holdout retained; Board C v2 offline finalizer and independent replay implemented; E4/CF32 innovation audit complete · exact-head CI passed at 3fd59ff · PR #22 Draft/HOLD**
 
 ## Objective and active result
 
@@ -637,17 +637,26 @@ and Node/Python numeric parity pass.
 Current local verification: the full suite passes 729 tests with two expected
 Windows symlink-privilege skips; the combined new and existing E4/CF32 focused
 set passes 19 tests. The receiver-inference workflow now includes both new
-test suites and the innovation report artifact; exact-head hosted checks for
-this new code are pending. Initial exact-head Windows jobs found that Git's
-CRLF checkout changed the raw bytes of the two source-hashed analysis scripts,
-so the checked-in receipt failed its source-hash comparison. Both scripts now
-have explicit LF checkout rules in `.gitattributes`, and the focused replay
-test requires LF-only bytes before verifying their receipt hashes. The latest positively identified physical state
-remains the sanitized 12:57Z receipt above; this code batch only enumerated
-port presence and opened no serial port. No new seed draw, flash, capture or
-TX occurred. The geometry remains **31 cm antenna-centre spacing / 29 cm PCB
-edge gap**, with traces aligned. Next after CI is the separately reviewed
+test suites and the innovation report artifact. The initial code head exposed
+a Windows CRLF checkout mismatch for the two source-hashed scripts; explicit
+LF attributes and an LF-only regression fixed it in commit
+[`3fd59ff`](https://github.com/techrote/SDR8266/commit/3fd59ffb5bbf53fc82c6079520aad7d16ff7e2fc).
+All four exact-head workflows now pass: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47129327567),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129327509),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129348207),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47129347670).
+The latest positively identified physical state remains the sanitized 12:57Z
+receipt above; this code batch only enumerated port presence and opened no
+serial port. No new seed draw, flash, capture or TX occurred. The geometry
+remains **31 cm antenna-centre spacing / 29 cm PCB
+edge gap**, with traces aligned. Next is the separately reviewed
 physical prepare/restore/capture/receipt path for a Board-C/right-side
 replication with Board B as source and A idle. That tests a combined
-receiver-and-path condition, not a pure board effect. Do not draw a seed or
-execute the draft until that complete toolchain is reviewed and qualified.
+receiver-and-path condition, not a pure board effect. The draft pins TX 0.1.16
+because the prior Board-A session used that exact source image; Board B's
+current/restoration image is TX 0.1.18. Source review found the fixed ASK
+profile table and start/stop semantics unchanged, but the binary hashes differ
+and 0.1.18 adds another main-loop path. Do not substitute 0.1.18 without a
+reviewed plan/hash revision. Keep the v1 A-receiver/C-idle path unchanged. Do
+not draw a seed or execute the draft until the v2 toolchain is reviewed and
+qualified.
