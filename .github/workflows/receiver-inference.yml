@@ -7,6 +7,7 @@ on:
     paths:
       - 'research/receiver-inference-002/**'
       - '.github/workflows/receiver-inference.yml'
+      - '.gitattributes'
       - 'tests/e4_prospective_*'
       - 'tests/test_e4_prospective_holdout.py'
       - 'tests/test_e4_holdout_controller.py'
