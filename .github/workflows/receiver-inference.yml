@@ -41,6 +41,15 @@ jobs:
       - name: Replay frozen evening E4 affine sensitivity
         working-directory: lab
         run: node research/receiver-inference-002/e4_affine_replay.mjs dist/receiver-inference/e4-affine.json ../synthesis ../esp8266 --verify research/receiver-inference-002/e4-affine-receipt.json
+      - name: Replay frozen randomized E4 repeated-shape comparison
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_repeat_shape_replay.mjs dist/receiver-inference/e4-repeat-shape.json ../synthesis --verify research/receiver-inference-002/e4-repeat-shape-receipt.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Independently verify repeated-shape receipt in Python
+        working-directory: lab
+        run: python tests/e4_repeat_shape_oracle.py ../synthesis . research/receiver-inference-002/e4-repeat-shape-receipt.json
       - uses: actions/upload-artifact@v4
         with:
           name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
@@ -48,5 +57,6 @@ jobs:
             lab/research/receiver-inference-002/workbench.html
             lab/research/receiver-inference-002/README.md
             lab/dist/receiver-inference/e4-affine.json
+            lab/dist/receiver-inference/e4-repeat-shape.json
             lab/dist/receiver-inference/receipt.json
           if-no-files-found: error

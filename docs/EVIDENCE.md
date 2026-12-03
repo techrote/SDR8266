@@ -994,3 +994,7 @@ The next discriminator requires visibility below `esp_async_memcpy`: count RX
 normal/abnormal EOF, RX descriptor error, TX EOF/descriptor error, `gdma_start`
 results and driver state transitions in a reproducible pinned-IDF copy or
 direct-GDMA diagnostic. The public wrapper does not expose those events.
+
+## Randomized-matrix E4 repeated-shape diagnostic — 2026-12-03
+
+The offline [RECEIVER-INFERENCE-002 result](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-repeat-shape-diagnostic--2026-12-03) uses leave-one-block-out profile templates and header-only alignment on nine active/off pairs. Own-profile active shape scores beat matched-off in 9/9 folds and wrong-profile templates in 8/9; the best-header search also accepted 2/9 off fits. The [frozen method](../research/receiver-inference-002/E4-REPEAT-SHAPE-METHOD.md), [source-linked receipt](../research/receiver-inference-002/e4-repeat-shape-receipt.json) and independent Python oracle retain the descriptive result. No physical operation occurred.
