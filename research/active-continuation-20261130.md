@@ -1,6 +1,52 @@
-# Active continuation — SDR8266 — updated 2026-12-03 03:13 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 03:22 UTC
 
-## Current checkpoint — 2026-12-03 03:13 UTC
+## Current checkpoint — 2026-12-03 03:22 UTC
+
+The active scope remains Boards A/B/C (ESP8266EX). Branch
+`campaign/initial-implementation` is at `bd456b4`; all seven hosted push/PR
+workflows passed on that exact head. PR #16 remains Draft/HOLD and unmerged.
+The TX021 replay hash correction and its 1,578-test local suite are recorded
+in the superseded checkpoint below.
+
+The fresh status-only preflight at
+[`preflight-postci-20261203T0320Z`](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postci-20261203T0320Z/)
+passed all board identity/profile and radio-off gates. L=A/COM21 is RAWBURST
+0.1.3/80 MHz; M=B/COM12 is stopped TX 0.1.18/80 MHz; R=C/COM24 is RAWBURST
+0.1.5/160 MHz. The current endpoint mapping is A unchanged and the documented
+B/C hash exchange following the user's left-to-right unplug/replug. COM28
+remains unmatched and was not opened. All three boards are verified off.
+
+The user-confirmed geometry remains **31 cm antenna-centre to antenna-centre**,
+**29 cm PCB edge gap**, same antenna direction, all boards face-down on artexed
+gypsum, with the steel curtain rail about 20 cm below. The power and USB cable
+routes/load remain as-found and partly unknown; hold fixed during the run and
+make no causal cable claim. The setup receipt hash is
+`1EB58CE49A38AEB469F56C2079A3FC1B7F441C1A2A7A3C28C7BF6711355935D9`.
+
+A new geometry-transfer preregistration is frozen at
+[`run-20261203T032053Z-6707EBEBC0A0CFC1/preregistration.json`](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/preregistration.json),
+SHA-256 `EB65019DC487A21647C222F85CEB97D5C8558E3BB68B918C675E232D5E65BBB9`,
+seed `6707EBEBC0A0CFC1`. It binds the fresh preflight (52 seconds old at
+freeze) and setup hash; a read-only plan validation and independent gate audit
+passed. This is a transfer replication of the existing fixed sample-domain
+rule, not a spacing, rail or cable causality test. It fixes 24 captures (12
+per receiver), q=0.16, four rows per condition per receiver, and no more than
+eight operator-started 30 ms channel-1 source windows. The separate per-board
+OFF/ARM/ACTIVE gates remain unchanged; stop at the first failed/invalid row,
+with no retries or replacements. Independent runner review found safe-off on
+all boards, exact app-image restore for every board with attempted install,
+and fresh identity/profile/off verification in the `finally` path. One old
+shared-engine help string still says six windows; the TX022 wrapper, frozen
+plan and execution gates say eight, which governs this run.
+
+The preregistration and preflight are being committed before physical activity.
+Next execute the single frozen plan with `tools/run_tx022_matched_receivers.py`
+and its explicit `--allow-bounded-active` flag, then run the fixed analyzer and
+independent postrun verifier. Restore exact original app images and verify all
+three radios off before closing the physical batch. Keep unrelated
+`evidence/physical/tmpe80tztu4/` untracked and untouched.
+
+## Superseded checkpoint — 2026-12-03 03:13 UTC
 
 The active scope remains Boards A/B/C (ESP8266EX); PR #16 is Draft/HOLD and
 unmerged. The confirmed ceiling layout remains 31 cm antenna-centre spacing,
