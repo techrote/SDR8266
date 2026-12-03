@@ -2,7 +2,33 @@
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
-## Current continuation — RAW32 word analysis / A-C position crossover priority — 2026-12-02
+## Completed TX022 ceiling geometry transfer — 2026-12-03
+
+The one-shot transfer of the frozen TX022 `q=0.16` source-state screen to the
+user's recorded ceiling layout passed on Boards A and C. All 24 captures
+passed integrity and source-state checks, each receiver passed its own
+unchanged fixed threshold, independent raw-data replay passed, and exact app
+image restoration/final radio-off checks passed on A/B/C. There were no failed
+rows or retries. This confirms the sample-domain commanded-source-state rule
+under this setup; it does not attribute the response to spacing, the rail,
+cables or radiated RF alone.
+
+The setup record binds 31 cm antenna-centre spacing, 29 cm PCB edge gap, same
+antenna direction, face-down boards, artexed gypsum and a steel rail about
+20 cm below. The user's close parallel power lead and USB paths remain
+as-found with route/load details unknown. Do not infer calibration or cable
+causality. Per-board q ranges, exact hashes, all raw files, verification
+provenance and restoration are in the [dated result report](../research/tx022-geometry-transfer-results-20261203.md)
+and [evidence entry](EVIDENCE.md#tx022-ceiling-geometry-transfer--completed-2026-12-03).
+
+Keep the separate A/C position crossover **NOT-RUN**; this experiment did not
+move or swap positions. The next research step is an offline, normalized
+time/frequency-shape comparison of these saved RAW32 records, with no claim of
+absolute Hz or generic complex-I/Q semantics, to see whether the large
+bounded-active q response has a reproducible temporal signature worth a new
+physical test.
+
+## Superseded continuation — RAW32 word analysis / A-C position crossover priority — 2026-12-02
 
 ### Fresh ceiling-line identity and setup — 2026-12-02 20:39 UTC
 

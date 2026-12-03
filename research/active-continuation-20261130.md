@@ -1,6 +1,53 @@
-# Active continuation — SDR8266 — updated 2026-12-03 03:22 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 03:34 UTC
 
-## Current checkpoint — 2026-12-03 03:22 UTC
+## Current checkpoint — 2026-12-03 03:34 UTC
+
+The active scope remains ESP8266 Boards A/B/C only. Source code at
+`bd456b4` passed all seven exact-head hosted workflows; the pre-run
+preflight/plan commit `e8dc964` was pushed before physical activity. PR #16 is
+still open Draft/HOLD and unmerged. The new physical result and docs update are
+being finalized; preserve unrelated untracked
+`evidence/physical/tmpe80tztu4/` and do not stage it.
+
+The fresh 03:20:01 UTC [status-only
+preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postci-20261203T0320Z/collection.json)
+passed all A/B/C profile and radio-off gates. L=A/COM21 is RAWBURST
+0.1.3/80 MHz; M=B/COM12 is stopped TX 0.1.18/80 MHz; R=C/COM24 is RAWBURST
+0.1.5/160 MHz. Endpoint mapping is A unchanged with B/C paths swapped after
+the user's left-to-right reconnect; hashes identify host USB paths, not unique
+boards. COM28 was unmatched and remained unopened. The runner rechecked
+fingerprints, profiles and final status/off after the run; no board has been
+operated since its final all-off PASS.
+
+The confirmed ceiling geometry is **31 cm antenna centre to antenna centre**,
+**29 cm PCB edge gap**, same antenna direction, all boards face-down on artexed
+gypsum, steel rail about 20 cm below. Cable routes/load details remain unknown
+and as-found. No causal cable or geometry claim is supported.
+
+The geometry-bound TX022 plan is seed `6707EBEBC0A0CFC1`, SHA-256
+`EB65019DC487A21647C222F85CEB97D5C8558E3BB68B918C675E232D5E65BBB9`. Its
+one-shot run completed 24/24 captures, eight bounded-active 30 ms windows,
+zero retries and zero failed rows. Acquisition integrity and source-state
+validation passed on both receivers. The fixed `q=0.16` gate passed
+independently on A and C, with 12/12 matched classifications. Independent
+standard-library replay recomputed all 24 payload hashes, CRCs and q values
+without mismatch. Exact original app images were read back on A/B/C, and all
+three radios were verified off. This is a **PASS** for transfer of the
+sample-domain commanded-source-state rule under the recorded setup; calibrated
+interpretation is **NOT-CALIBRATED**. This does not show absolute RF output,
+exact RF/sample overlap, sample-rate calibration, or generic complex-I/Q
+semantics. The separate A/C position crossover remains **NOT-RUN**.
+
+Full result and hashes are in
+[`tx022-geometry-transfer-results-20261203.md`](tx022-geometry-transfer-results-20261203.md)
+and the run directory
+[`run-20261203T032053Z-6707EBEBC0A0CFC1`](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/).
+Next: commit/push the evidence and docs, then do a bounded offline temporal /
+normalized-frequency shape check on the saved RAW32 records, with no calibrated
+Hz claims. Use that descriptive result to select the next executable test;
+do not change the fixed q threshold or rerun the claimed plan.
+
+## Superseded checkpoint — 2026-12-03 03:22 UTC
 
 The active scope remains Boards A/B/C (ESP8266EX). Branch
 `campaign/initial-implementation` is at `bd456b4`; all seven hosted push/PR

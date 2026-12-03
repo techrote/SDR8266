@@ -2820,3 +2820,39 @@ passed radio-off checks for all three. This establishes a successful bounded
 run under the tested setup, not calibrated RF output, exact RF/sample overlap,
 generic RAW32 sample semantics or a causal active/off source-attribution
 result.
+
+## TX022 ceiling geometry transfer — completed 2026-12-03
+
+The preregistered 24-capture transfer replicated the fixed `q=0.16`
+sample-domain commanded-source-state rule independently on receivers A and C
+in the recorded ceiling layout. All 24 captures passed integrity and source-
+state validation; there were zero retries, failed rows, or classification
+mismatches. The fixed per-board gate and independent raw-data verification
+passed. Exact application-image restoration and final radio-off readback
+passed on A/B/C. This transfers the earlier TX022 result to this setup; it
+does not show that board spacing, the steel rail, or a cable caused the
+response.
+
+| Receiver | Source-off q | ARM-only q | Bounded-active q | Gate |
+| --- | ---: | ---: | ---: | --- |
+| A / left | 0.00408–0.01014 | 0.00413–0.01949 | 0.50949–0.51390 | PASS |
+| C / right | 0.00710–0.00863 | 0.00726–0.00905 | 0.60040–0.60812 | PASS |
+
+The fixed `q` threshold stayed 0.16, with four rows per condition per
+receiver. The source made eight 30 ms channel-1 windows; ARM-only was a gate-
+off control, not a verified RF-off sham. The user's recorded station has
+31 cm antenna-centre spacing, 29 cm PCB edge gap, common antenna direction,
+face-down boards, artexed gypsum and a steel rail about 20 cm below. Cable
+routes and load details remain unknown and were held as found. Calibrated
+interpretation is **NOT-CALIBRATED**: this does not measure RF output, exact
+RF/sample overlap, carrier frequency or sample rate, and upper RAW32 word bits
+remain opaque.
+
+See the [dated result report](../research/tx022-geometry-transfer-results-20261203.md),
+[fresh status-only preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postci-20261203T0320Z/collection.json),
+[frozen plan](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/preregistration.json),
+[24-row run order and captures](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/run-order.json),
+[installation](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/installation.json),
+[restoration](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/restoration.json),
+[analysis](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/analysis.json),
+and [independent verification](../evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/independent-verification.json).

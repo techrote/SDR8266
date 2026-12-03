@@ -1,8 +1,36 @@
 # Physical RX replication
 
-**Current disposition (2026-12-01 13:33 UTC):** The TX022 matched A/C RAWBURST 0.1.9 screen passed acquisition integrity, source-state validation, and the unchanged `q=0.16` rule independently on Boards A and C. Each receiver classified all four 30 ms bounded-active rows above threshold and all eight controls at or below threshold; paired classifications agreed 12/12. Exact A/B/C application-image readback and final radio-off checks passed. This is relative code-domain evidence, not calibrated RF or sample-clock measurement. See the [TX022 result](../research/tx022-matched-receivers-results-20261201.md) for raw captures, fixed analysis, verifier failure/recovery and interpretation limits.
+**Current disposition (2026-12-03 03:29 UTC):** The TX022 ceiling-layout transfer passed acquisition integrity, source-state validation, and the unchanged `q=0.16` gate independently on Boards A and C. Each receiver classified all four bounded-active rows above threshold and all eight controls at or below threshold; the 12 matched classifications agreed. All 24 captures passed independent payload/hash/CRC/q replay. Exact application-image restoration and final radio-off checks passed on A/B/C. The result is a relative code-domain commanded-source-state association under this recorded layout, not calibrated RF or sample-clock measurement and not a causal test of spacing, rail, or cabling. See the [2026-12-03 result](../research/tx022-geometry-transfer-results-20261203.md) and the [2026-12-01 TX022 result](../research/tx022-matched-receivers-results-20261201.md).
 
 **Historical disposition (2026-11-29 21:07 UTC):** PASS for bounded IQ_EST acquisition and serial integrity, finite RX 0.1.16 D=15 capture/cadence plus relative direct-I/Q source contrast, 20 integrity-checked raw-I/Q snapshots, and the 48-capture TX 0.1.19 ASK/OOK rawburst protocol. The new ASK-level code-energy comparison is scientifically INCONCLUSIVE: 9/12 paired directions agree, and its median ASK-code difference is only 0.143× the paired OOK gate-off variation. Earlier ±12 TX-offset contrast passed, while the preregistered nine-level monotonicity/R² gate failed; low-IF trials did not decode a frame. Absolute sample-clock/carrier calibration, selectivity, sensitivity, bandwidth and RF levels remain INCONCLUSIVE or NOT-RUN. Fresh probes report both boards radio off.
+
+## TX022 fixed-q screen transferred to the ceiling line — 2026-12-03
+
+The frozen transfer used the same 24-row, per-receiver design: four
+source-off, four PHY-prepared ARM-only, and four bounded-active captures on
+each of A and C. Board B supplied eight operator-started 30 ms channel-1
+windows. All 24 captures passed integrity and source-state checks, with no
+retry or failed row. Both receivers passed the fixed `q=0.16` threshold
+independently, with 12/12 matched A/C classifications. A standard-library
+signed-10 RAW32 replay independently reproduced each payload hash, CRC and q.
+
+| Receiver | Source-off q (n=4) | ARM-only q (n=4) | Bounded-active q (n=4) | Gate |
+|---|---:|---:|---:|---|
+| A / left | 0.00408–0.01014 | 0.00413–0.01949 | 0.50949–0.51390 | PASS |
+| C / right | 0.00710–0.00863 | 0.00726–0.00905 | 0.60040–0.60812 | PASS |
+
+The recorded layout is 31 cm antenna-centre spacing and 29 cm PCB edge gap;
+antenna traces point the same way and boards face down on artexed gypsum. The
+steel tube rail is about 20 cm below. Cable routes and load details remain
+unknown and were held as found. These setup details were not manipulated, so
+the result does not isolate their effects. The fixed `q` metric is
+dimensionless lower-20-bit signed-10 code-domain energy; upper bits remain
+opaque. The user-supplied 40 MS/s scale is not calibrated. No calibrated RF,
+exact RF/sample overlap, carrier/sample-rate or generic complex-I/Q claim
+follows. ARM-only is gate-off, not a verified RF-off sham.
+
+See the [dated report](../research/tx022-geometry-transfer-results-20261203.md)
+for run hashes, restoration, verifier provenance and the full evidence links.
 
 ## Setup and method
 

@@ -1,0 +1,8 @@
+{
+  "claimed_utc": "2026-12-03T03:23:47.472641+00:00",
+  "mission": "SDR8266-RX-002",
+  "preregistration_file": "evidence/physical/tx022-geometry-transfer-20261203/run-20261203T032053Z-6707EBEBC0A0CFC1/preregistration.json",
+  "preregistration_sha256": "EB65019DC487A21647C222F85CEB97D5C8558E3BB68B918C675E232D5E65BBB9",
+  "replay_policy": "persistent claim; inspect evidence and freeze a new plan to retry",
+  "schema": "sdr8266-physical-campaign-exclusive-claim/1"
+}
