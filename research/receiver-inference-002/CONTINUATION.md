@@ -101,25 +101,41 @@ build receipt pins the binary image but does not record its source commit, so
 the source review is supporting mechanism evidence rather than an exact
 source-to-image proof.
 
-The full Board-C draft SHA-256 is
-`fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa`. Plan
+The current Board-C draft SHA-256 is
+`89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb`. Plan
 validation now rejects an alternate structurally valid schedule even if its
 schedule digest is recomputed under the registered seed. The offline
-provision/restore decision code pins local image hashes and exact firmware,
-version, CPU, baud, image and all-radio-off evidence; Board A is never assigned
-a write, and B/C support per-board partial-restore decisions. It binds the
-canonical plan, current port map, and recomputed provision preview. It exposes
-decisions only and has no serial or flash implementation.
+provision/restore decision code pins local image hashes, ESP8266EX family,
+4 MiB flash capacity, and exact firmware, version, CPU, baud, image and
+all-radio-off evidence; Board A is never assigned a write, and B/C support
+per-board partial-restore decisions. It binds the canonical plan, current port
+map, and recomputed provision preview. It exposes decisions only and has no
+serial or flash implementation.
 
 ## Ownership and physical state
 
-The latest verified post-run state is from `2026-12-03T07:49:45Z`: A and B
-were restored to their original app images, C remained unflashed, and all three
-radios reported off. The last observed locators were A/left COM21, B/middle
-COM12 and C/right COM24; reidentify after any enumeration change. The three
-ESP32-S3 devices remain out of scope. The Pico/ESP8285 specimen was not used.
-The current batch was offline-only and performed no fresh hardware or radio-
-state check; the timestamp above is the last verified state, not a new claim.
+The capture-session restoration receipt at `2026-12-03T07:49:45Z` confirmed
+the exact original A/B app images, left C unflashed, and all three radios off.
+A new read-only identity/status refresh ran in the `2026-12-03T11:15Z` minute;
+the [sanitized receipt](device-state-refresh-20261203T1115Z.json) records its
+source hashes and observations (SHA-256
+`a6a9a7d92da2e91ff8f65431facdc23aa60c66006d211b3b3017d9bb00b610a`):
+
+| Alias / position | Port locator | Verified runtime profile | Radio |
+|---|---|---|---|
+| A / left | COM21 | rawburst 0.1.3, 80 MHz, queried at 115200 | off |
+| B / middle | COM12 | TX fixed 0.1.18, 80 MHz, 115200 | off |
+| C / right | COM24 | rawburst 0.1.5, 160 MHz, 460800 | off |
+
+All three positively reported ESP8266EX and 4 MiB flash. Board B passed its
+firmware shutdown checks; TX-clock disable was issued but has no clock
+readback. COM28 was another active CH340 candidate and remains unmatched and
+unopened. COM16/COM27 and all other non-CH340 or unknown serial endpoints were
+left unopened; no S3 endpoint was accessed. Opening these INFO ports can
+automatically reset an ESP8266, so a reset may have occurred during this
+read-only refresh; no manual reset, flash, capture, or TX operation was issued.
+The fixed setup remains 31 cm antenna-centre spacing / 29 cm PCB edge gap with
+all traces in the same direction. No Pico/ESP8285 operation occurred.
 
 ## Reproducibility identity
 
@@ -158,6 +174,22 @@ state check; the timestamp above is the last verified state, not a new claim.
   and [receipt](e4-iq-energy-coupling-receipt.json). This post-hoc Board-A
   result uses only E4[n] to CF32[4n], includes all 36 rows, and is not
   confirmatory.
+- Fixed-lag E4/CF32 temporal-specificity diagnostic:
+  [method](E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md), Node implementation
+  [e4_iq_energy_fixed_lag_diagnostic.mjs](e4_iq_energy_fixed_lag_diagnostic.mjs),
+  independent standard-library [Python oracle](e4_iq_energy_fixed_lag_oracle.py),
+  [receipt](e4-iq-energy-fixed-lag-diagnostic-receipt.json), and focused
+  synthetic/replay tests. It rechecks every raw E4/CF32 stream and independently
+  recomputes per-capture correlations, paired Fisher-z differences, and every
+  descriptive summary at fixed offsets `[0,1,2,3,4,16,64,256]`, without lag
+  selection or p-values. Active correlation remains high at neighboring
+  offsets and declines only gradually, compatible with a shared smooth envelope
+  or changing acquisition state; this does not isolate direct estimator
+  coupling. The checked-in receipt SHA-256 is
+  `0c14476d2a6ab5a80e8ae363f9e388924cb9f617e6568a73c4a24575446b17a8`. The
+  independent calculation compares 2,800 numeric fields; it reuses the frozen
+  base Python oracle for evidence-structure, metadata, and sidecar semantics,
+  so the statistics are independent but the entire validator chain is not.
 - Pinned capture code explains the gain fields: startup INFO is recorded before
   RX PREPARE, while all 18 sidecars record the fixed profile and successful
   RF/VGA 0/0 readback before capture. This is programmed/read-back state, not
@@ -181,24 +213,33 @@ retrospective result as a physical validation.
 
 The current offline v2 slice includes strict Board C plan loading, no-serial
 plan and provision/restore decision CLIs, exact local image binding, exact
-firmware/version/CPU/baud/image state classification, Board-A no-write and
-B/C partial-restore decisions. The checked-in draft plan is pinned at
-`fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa`; tests
+firmware/version/CPU/baud/image state classification, chip-family and 4 MiB
+flash-capacity checks, Board-A no-write and B/C partial-restore decisions.
+The checked-in draft plan is pinned at
+`89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb`; tests
 reject a structurally valid, rehashed alternate schedule. These helpers have
-no serial, flash, or RF operations. Local v2 validation ran 21 tests: 20 passed
-and one expected Windows symlink-privilege skip. The complete local suite then
-ran 647 tests successfully with two skips, including the new offline v2 and
-E4/CF32 replay tests. Exact-head hosted checks for this batch remain the next
-gate; PR #22 remains Draft/HOLD.
+no serial, flash, or RF operations. The draft also now fixes the secondary
+E4/CF32 lag-offset list and requires a CSPRNG draw and regenerated executable
+plan before any prospective physical use. The Board-A lag diagnostic is
+strictly retrospective and descriptive. The independent Python oracle now
+recomputes the full fixed-lag report, including pair Fisher-z results and all
+group summaries and compared 2,800 numeric fields against the Node output.
+Node's two synthetic controls pass. The final local suite ran 652 tests with
+two expected skips; the focused v2/fixed-lag group ran 26 with one expected
+Windows symlink-privilege skip. Exact-head hosted checks for this batch remain
+the next gate; PR #22 remains Draft/HOLD. This batch did not touch hardware,
+serial ports, firmware, or RF.
 
-The next research action is finish exact-head hosted qualification and record
-the E4/CF32 replay in the active issue/PR handover. The Board-C/right
-replication remains a future physical batch: its physical v2 prepare/restore,
-capture, finalizer, and independent receipt replay still need implementation
-and qualification. Its result is a combined board-and-path comparison, not a
-pure receiver-board effect. Preserve the registered 31 cm antenna-centre
-spacing and 29 cm PCB gap, fixed cable route and load, report Board C
-separately, and keep the new energy metric secondary to the existing gates.
+The next implementation is the v2 transaction state machine with a
+dependency-injected fake-device interface and failure-injection tests, after
+exact-head hosted qualification. Keep it isolated from real serial adapters.
+Physical prepare/restore, capture, finalization and physical-receipt replay
+follow only after a separate method and CSPRNG-seeded executable plan are
+reviewed and frozen. A future Board-C/right replication is a combined
+board-and-path comparison, not a pure receiver-board effect. Preserve the
+registered **31 cm antenna-centre spacing / 29 cm PCB edge gap**, cable route
+and load, report Board C separately, and keep both E4/CF32 outcomes secondary
+to the existing gates.
 
 ## Continuation update — E4 prospective holdout frozen — 2026-12-03
 

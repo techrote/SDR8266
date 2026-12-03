@@ -406,3 +406,48 @@ SHA-256: `b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.
 The Board-C/right-side draft now records this fixed calculation as a secondary
 outcome before any Board-C captures exist. The Board-A number remains
 discovery-only; it does not alter the primary shape gate or justify pooling.
+
+## E4/CF32 fixed-lag specificity — retrospective descriptive diagnostic
+
+The separate [method](E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md) and
+[hash-bound receipt](e4-iq-energy-fixed-lag-diagnostic-receipt.json) test a
+fixed set of CF32 output offsets, without selecting the best lag. They recheck
+all 36 E4/CF32 raw-stream hashes and counts and report all captures, 18 matched
+pairs, and profile/block/profile-by-block summaries. The no-wrap pair counts
+are 1,024 at offsets 0–3; 1,023 at 4; 1,020 at 16; 1,008 at 64; and 960 at 256.
+The checked-in Node receipt SHA-256 is
+`0c14476d2a6ab5a80e8ae363f9e388924cb9f617e6568a73c4a24575446b17a8`.
+
+| CF32 output offset δ | Pairs per capture | Active median r | Off median r | Mean paired Fisher-z difference |
+|---:|---:|---:|---:|---:|
+| 0 | 1,024 | 0.71360 | -0.08950 | 0.94732 |
+| 1 | 1,024 | 0.71341 | -0.04127 | 0.87783 |
+| 2 | 1,024 | 0.70722 | -0.00762 | 0.83386 |
+| 3 | 1,024 | 0.69878 | 0.01137 | 0.80371 |
+| 4 | 1,023 | 0.71239 | 0.02331 | 0.79560 |
+| 16 | 1,020 | 0.70072 | 0.01270 | 0.78300 |
+| 64 | 1,008 | 0.66190 | 0.03789 | 0.70809 |
+| 256 | 960 | 0.54851 | -0.03463 | 0.58661 |
+
+The active association persists at neighboring and distant fixed offsets,
+rather than forming a unique zero-offset peak. This is compatible with a
+shared slow ASK envelope or acquisition-state variation and does not isolate
+direct estimator coupling. No p-values or confidence intervals are computed;
+these offsets were selected after examining the Board A data. The result is
+**RETROSPECTIVE_DESCRIPTIVE_ONLY** and cannot change a gate, establish E4
+physical semantics, calibrated RF output, coherence, or message recovery.
+
+The executable [Node diagnostic](e4_iq_energy_fixed_lag_diagnostic.mjs)
+passes a synthetic shared-smooth-envelope control (near offsets remain high,
+far offset lower) and an independent-innovation control (maximum absolute
+correlation 0.0712 across the fixed offsets). These are arithmetic sanity
+checks, not an RF model. The fixed offsets are now listed in the
+non-gating Board C draft outcome before any future Board C captures; that
+prospective use is a separate replication of an exploratory Board A pattern.
+The separate [Python oracle](e4_iq_energy_fixed_lag_oracle.py) independently
+re-decodes the raw streams, recomputes each fixed-offset correlation and paired
+Fisher-z value, and matches 2,800 numeric fields across capture, pair, overall,
+profile, block, and profile-by-block outputs. For the manifest, metadata, and
+sidecar evidence semantics, it reuses the already frozen base Python oracle;
+its statistics are independent, while the whole evidence-validation chain is
+not wholly independent.

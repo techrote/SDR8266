@@ -183,6 +183,18 @@ Report these independently:
    based. Do no lag, timing or feature search. The Board A result is
    `EXPLORATORY_POSTHOC`; for Board C this is a predeclared secondary
    estimator-output association only and does not alter any other gate.
+10. **Secondary fixed-lag specificity diagnostic:** for each record, compute
+    `Pearson r(log1p(E4[n]), log1p(|CF32[4n+δ]|^2))` at the fixed IQ-output
+    offsets `δ = [0, 1, 2, 3, 4, 16, 64, 256]`. Use every in-range pair with
+    count `floor((4095−δ)/4)+1`; discard overflow pairs and never wrap. Report
+    all capture values, matched-pair Fisher-z(active minus off) differences,
+    valid counts, and descriptive profile/block summaries at every offset.
+    Compute no p-values and select no offset. This fixed-offset diagnostic is
+    **RETROSPECTIVE_DESCRIPTIVE_ONLY** for the existing Board A records and a
+    non-gating future Board C outcome. Neighboring offsets are dependent and
+    may share slow-envelope or acquisition-state variation; the result cannot
+    identify direct estimator coupling or E4 physical semantics and cannot
+    change a primary gate.
 
 Use these fixed descriptive layouts in the eventual v2 report. A cell contains
 active exact-frame-plus-CRC (0/1) followed by the active

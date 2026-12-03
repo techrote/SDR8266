@@ -17,7 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PLAN = ROOT / "research/receiver-inference-002/e4-board-c-replication-draft-plan.json"
-PINNED_PLAN_FILE_SHA256 = "fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa"
+PINNED_PLAN_FILE_SHA256 = "89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb"
 SCHEMA = "sdr8266-e4-board-c-replication-plan-v2-draft"
 EXPECTED_ROLES = {
     "receiver_board": "Board C",
@@ -80,6 +80,14 @@ EXPECTED_ALIGNED_COUPLING = {
     "aggregate": "report all 36 records and 18 matched pairs; show overall, profile, and block summaries",
     "randomization": "all 8000 balanced within-profile assignments; choose 3 active-first pairs of 6 for each of 3 profiles; one-sided upper tail; count ties within 1e-12; design-based inference requires recorded pre-capture randomized seed provenance",
     "interpretation": "Board A values are post-hoc discovery only; a future Board C result is a separate predeclared secondary sample-domain estimator-output association, not E4 register semantics, calibrated RF power, coherence, message recovery, or a replacement for any primary gate",
+}
+EXPECTED_FIXED_LAG_SPECIFICITY = {
+    "status": "RETROSPECTIVE_DESCRIPTIVE_ONLY for Board A; fixed non-gating diagnostic for a future Board C session",
+    "iq_output_offsets": [0, 1, 2, 3, 4, 16, 64, 256],
+    "pairing": "E4[n] with CF32[4n+delta] only where the fixed index is in range; discard overflow pairs; no wrap, lag maximization, timing fit, or feature search",
+    "per_capture_statistic": "Pearson r(log1p(E4[n]), log1p(|CF32[4n+delta]|^2)) over every valid pair for each fixed delta",
+    "summary": "report valid pair counts, per-capture correlations, paired Fisher-z(active minus matched-off) differences, and descriptive profile/block summaries at every delta; compute no p-values",
+    "interpretation": "lag persistence is temporal-specificity evidence only; adjacent offsets are dependent and may reflect a shared slow envelope or changing acquisition state; this diagnostic cannot establish direct estimator coupling, E4 physical meaning, calibrated RF output, or modify any primary gate",
 }
 EXPECTED_SEED_PROVENANCE = {
     "status": "FIXED_DETERMINISTIC_DRAFT_FIXTURE_NOT_RANDOM_DRAW",
@@ -342,6 +350,9 @@ def audit_plan(plan: Any) -> dict[str, Any]:
     _require(isinstance(secondary, dict)
              and secondary.get("aligned_e4_cf32_energy_coupling") == EXPECTED_ALIGNED_COUPLING,
              "aligned E4/CF32 secondary statistic differs from the registered definition")
+    _require(isinstance(secondary, dict)
+             and secondary.get("fixed_lag_specificity") == EXPECTED_FIXED_LAG_SPECIFICITY,
+             "fixed-lag E4/CF32 secondary definition differs from the registered offsets")
 
     _require(plan.get("seed") == 20261204, "draft seed differs from the fixed 20261204 fixture seed")
     _require(_is_sha256(plan.get("reference_template_sha256")),

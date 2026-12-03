@@ -18,6 +18,7 @@ on:
       - 'tests/test_e4_board_c_v2_provision.py'
       - 'tests/test_e4_board_c_v2_cli.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
+      - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
       - 'tests/test_txcontrol.py'
       - 'python/sdr8266/txcontrol.py'
       - 'python/sdr8266/e4_holdout_provision.py'
@@ -84,6 +85,15 @@ jobs:
       - name: Compare E4-CF32 receipt and independent replay
         working-directory: lab
         run: python -m unittest tests.test_e4_iq_energy_coupling -v
+      - name: Replay fixed-lag E4-CF32 specificity diagnostic
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_iq_energy_fixed_lag_diagnostic.mjs --output dist/receiver-inference/e4-iq-energy-fixed-lag.json
+      - name: Independently audit fixed-lag E4-CF32 results in Python
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_iq_energy_fixed_lag_oracle.py --node-report dist/receiver-inference/e4-iq-energy-fixed-lag.json --output dist/receiver-inference/e4-iq-energy-fixed-lag-python-oracle.json
+      - name: Verify fixed-lag receipt and independent Python recomputation
+        working-directory: lab
+        run: python -m unittest tests.test_e4_iq_energy_fixed_lag_diagnostic -v
       - name: Regenerate and verify frozen prospective E4 templates
         working-directory: lab
         run: node research/receiver-inference-002/e4_prospective_holdout.mjs templates dist/receiver-inference/e4-prospective-templates.json ../synthesis --verify research/receiver-inference-002/e4-prospective-templates.json
@@ -144,6 +154,8 @@ jobs:
             lab/dist/receiver-inference/e4-state-response.json
             lab/dist/receiver-inference/e4-iq-energy-coupling.json
             lab/dist/receiver-inference/e4-iq-energy-coupling-python.json
+            lab/dist/receiver-inference/e4-iq-energy-fixed-lag.json
+            lab/dist/receiver-inference/e4-iq-energy-fixed-lag-python-oracle.json
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json

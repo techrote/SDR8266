@@ -27,7 +27,15 @@ DEFAULT_PLAN = Path(__file__).resolve().parents[2] / (
 DEFAULT_TEMPLATES = Path(__file__).resolve().parents[2] / (
     "research/receiver-inference-002/e4-prospective-templates.json"
 )
-PINNED_DRAFT_PLAN_SHA256 = "fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa"
+PINNED_DRAFT_PLAN_SHA256 = "89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb"
+EXPECTED_FIXED_LAG_SPECIFICITY = {
+    "status": "RETROSPECTIVE_DESCRIPTIVE_ONLY for Board A; fixed non-gating diagnostic for a future Board C session",
+    "iq_output_offsets": [0, 1, 2, 3, 4, 16, 64, 256],
+    "pairing": "E4[n] with CF32[4n+delta] only where the fixed index is in range; discard overflow pairs; no wrap, lag maximization, timing fit, or feature search",
+    "per_capture_statistic": "Pearson r(log1p(E4[n]), log1p(|CF32[4n+delta]|^2)) over every valid pair for each fixed delta",
+    "summary": "report valid pair counts, per-capture correlations, paired Fisher-z(active minus matched-off) differences, and descriptive profile/block summaries at every delta; compute no p-values",
+    "interpretation": "lag persistence is temporal-specificity evidence only; adjacent offsets are dependent and may reflect a shared slow envelope or changing acquisition state; this diagnostic cannot establish direct estimator coupling, E4 physical meaning, calibrated RF output, or modify any primary gate",
+}
 SEED_PROVENANCE_POLICY = {
     "status": "FIXED_DETERMINISTIC_DRAFT_FIXTURE_NOT_RANDOM_DRAW",
     "purpose": "reproduce only this DRAFT_NOT_EXECUTABLE offline schedule",
@@ -402,6 +410,10 @@ def load_board_c_v2_draft_plan(
         raise E4BoardCPlanError("draft plan does not match the current frozen template artifact")
     _validate_roles_and_profiles(plan)
     _validate_schedule(plan)
+    secondary = plan.get("secondary_reporting")
+    if (not isinstance(secondary, dict)
+            or secondary.get("fixed_lag_specificity") != EXPECTED_FIXED_LAG_SPECIFICITY):
+        raise E4BoardCPlanError("fixed-lag specificity definition differs from the preregistered diagnostic")
     plan_hash = _canonical_text_sha256(raw)
     if plan_hash != PINNED_DRAFT_PLAN_SHA256:
         raise E4BoardCPlanError(

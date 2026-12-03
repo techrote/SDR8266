@@ -26,6 +26,8 @@ from .e4_board_c_v2_plan import (
 
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
+_EXPECTED_CHIP = "ESP8266EX"
+_EXPECTED_FLASH_BYTES = 4 * 1024 * 1024
 _IMAGE_PATHS = {
     "Board A": {
         "original": _REPO_ROOT / "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
@@ -157,7 +159,7 @@ def e4_board_c_v2_provision_dry_run(
         "geometry": dict(plan["fixed_protocol"]["geometry"]),
         "image_bindings": images,
         "planned_provision_steps": [
-            "verify all three original firmware identities and radio-off states",
+            "verify all three ESP8266EX firmware identities, 4 MiB flash capacity, and radio-off states",
             "verify all three full application-image readbacks before any write",
             "write Board B source image; verify exact readback and radio-off runtime",
             "write Board C receiver image; verify exact readback and radio-off runtime",
@@ -209,8 +211,10 @@ def e4_board_c_v2_restore_decision(
     does not query a board.  Board A must be the exact untouched original.
     Boards B/C may each be either the exact session image or exact original,
     allowing a future restore implementation to retry after a partial restore.
-    Every supplied board must positively report ``radio='off'`` and exact
-    plan-pinned CPU clock, serial baud, firmware, version, and app-image hash.
+    Every supplied board must report ESP8266EX identity, a 4 MiB flash,
+    ``radio='off'``, and exact plan-pinned CPU clock, serial baud, firmware,
+    version, and app-image hash. These remain caller-supplied,
+    unauthenticated inputs; this decision does not probe a board.
     """
     plan, plan_hash, base = _load_draft_preview(
         synthesis_root=synthesis_root,
@@ -267,6 +271,12 @@ def e4_board_c_v2_restore_decision(
         observed = observed_profiles[alias]
         if not isinstance(observed, Mapping):
             raise E4BoardCV2ProvisionError(f"{alias} observed profile must be an object")
+        if (observed.get("chip") != _EXPECTED_CHIP
+                or type(observed.get("flash_bytes")) is not int
+                or observed.get("flash_bytes") != _EXPECTED_FLASH_BYTES):
+            raise E4BoardCV2ProvisionError(
+                f"{alias} chip identity and 4 MiB flash capacity must match the ESP8266 specimen"
+            )
         if observed.get("radio") != "off":
             raise E4BoardCV2ProvisionError(f"{alias} must positively report radio off before restore")
         if type(observed.get("cpu_mhz")) is not int or type(observed.get("serial_baud")) is not int:
@@ -305,6 +315,8 @@ def e4_board_c_v2_restore_decision(
         decisions[alias] = {
             "observed_profile": phase,
             "decision": action,
+            "chip": observed["chip"],
+            "flash_bytes": observed["flash_bytes"],
             "radio_off_evidence": True,
             "cpu_mhz": observed["cpu_mhz"],
             "serial_baud": observed["serial_baud"],
@@ -355,6 +367,8 @@ def original_profile_state(plan_path: str | Path = DEFAULT_PLAN) -> dict[str, di
     plan, _plan_hash = load_board_c_v2_draft_plan(plan_path, DEFAULT_TEMPLATES)
     return {
         alias: {
+            "chip": _EXPECTED_CHIP,
+            "flash_bytes": _EXPECTED_FLASH_BYTES,
             "firmware": plan["role_profiles"][alias]["original"]["firmware"],
             "version": plan["role_profiles"][alias]["original"]["version"],
             "cpu_mhz": plan["role_profiles"][alias]["original"]["cpu_mhz"],

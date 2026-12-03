@@ -439,23 +439,20 @@ The post-hoc profile/block decomposition shows the narrow primary shape result i
 
 The offline-only implementation validates the DRAFT_NOT_EXECUTABLE Board-C
 plan, pins its whole-document identity at
-`fb8fb96a4dc28ecb3beb179cda0454c8b85eff0a6c885e56634a7485dc1e40fa`, and
+`89eeb33cb16791ed8c17fe81a4adba253bd254042ef8e1fdd97d2c12abc58adb`, and
 provides plan, provision and restore-decision CLIs. It binds the A-idle/
 B-source/C-receiver map, exact app images and CPU/baud profiles, fixed
 protocol, 36-row schedule, geometry and current port map. A valid reschedule
 with a recomputed schedule digest is rejected. The state-decision path matches
-exact firmware/version/CPU/baud/image profiles, requires radio off, prohibits
-Board A writes, supports B/C partial-restore decisions, and recomputes the
-entire current preview before accepting it. No serial, flash or RF operation
-is available; caller-supplied states are explicitly unauthenticated decision
-inputs, not physical receipts. Local v2 plan/provision/CLI validation ran 21
-tests: 20 pass and one expected Windows symlink-privilege skip. The independent
-standard-library plan oracle passes. The complete local suite passes 647 tests
-with two skips. The fixed 20261204 seed is a deterministic offline fixture, not
-a random draw; future design-based inference requires recorded pre-capture
-host-CSPRNG provenance and a regenerated executable plan. Physical
-prepare/restore, capture, finalizer and physical-receipt replay remain
-unimplemented.
+ESP8266EX family, 4 MiB flash, exact firmware/version/CPU/baud/image profiles,
+requires radio off, prohibits Board A writes, supports B/C partial-restore
+decisions, and recomputes the entire current preview before accepting it. No
+serial, flash or RF operation is available; caller-supplied states are
+explicitly unauthenticated decision inputs, not physical receipts. The fixed
+20261204 seed is a deterministic offline fixture, not a random draw; future
+design-based inference requires recorded pre-capture host-CSPRNG provenance
+and a regenerated executable plan. Physical prepare/restore, capture,
+finalizer and physical-receipt replay remain unimplemented.
 
 Exact-head Windows/Linux receiver replay and push/PR repository qualification
 pass for the earlier plan-only implementation commit
@@ -482,3 +479,21 @@ power, coherence or message recovery. The [method](../research/receiver-inferenc
 Node replay and independent standard-library oracle preserve all input and
 source hashes. Receipt SHA-256:
 `b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.
+
+### Fixed-lag E4/CF32 specificity — retrospective descriptive
+
+The [fixed-lag method](../research/receiver-inference-002/E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md)
+rechecks all 36 E4/CF32 raw hashes and counts at offsets
+`[0,1,2,3,4,16,64,256]` CF32 outputs, with no wrap, lag search or p-values.
+The active median r and paired Fisher-z difference decrease gradually across
+the set (0.71360 / 0.94732 at δ=0; 0.54851 / 0.58661 at δ=256), not as a unique
+zero-offset peak. This is compatible with shared envelope or acquisition-
+state variation and does not isolate direct estimator coupling. The separate
+[receipt](../research/receiver-inference-002/e4-iq-energy-fixed-lag-diagnostic-receipt.json)
+is retrospective descriptive only (SHA-256
+`0c14476d2a6ab5a80e8ae363f9e388924cb9f617e6568a73c4a24575446b17a8`); the
+fixed offsets are now a non-gating future Board C outcome. An independent
+Python calculation compares 2,800 numeric fields across all descriptive
+levels. It reuses the frozen base Python oracle for evidence structure,
+metadata, and sidecar checks. The synthetic smooth-envelope and independent-
+innovation controls are arithmetic checks, not an RF model.

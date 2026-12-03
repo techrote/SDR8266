@@ -646,6 +646,23 @@
       "aggregate": "report all 36 records and 18 matched pairs; show overall, profile, and block summaries",
       "randomization": "all 8000 balanced within-profile assignments; choose 3 active-first pairs of 6 for each of 3 profiles; one-sided upper tail; count ties within 1e-12; design-based inference requires recorded pre-capture randomized seed provenance",
       "interpretation": "Board A values are post-hoc discovery only; a future Board C result is a separate predeclared secondary sample-domain estimator-output association, not E4 register semantics, calibrated RF power, coherence, message recovery, or a replacement for any primary gate"
+    },
+    "fixed_lag_specificity": {
+      "status": "RETROSPECTIVE_DESCRIPTIVE_ONLY for Board A; fixed non-gating diagnostic for a future Board C session",
+      "iq_output_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        16,
+        64,
+        256
+      ],
+      "pairing": "E4[n] with CF32[4n+delta] only where the fixed index is in range; discard overflow pairs; no wrap, lag maximization, timing fit, or feature search",
+      "per_capture_statistic": "Pearson r(log1p(E4[n]), log1p(|CF32[4n+delta]|^2)) over every valid pair for each fixed delta",
+      "summary": "report valid pair counts, per-capture correlations, paired Fisher-z(active minus matched-off) differences, and descriptive profile/block summaries at every delta; compute no p-values",
+      "interpretation": "lag persistence is temporal-specificity evidence only; adjacent offsets are dependent and may reflect a shared slow envelope or changing acquisition state; this diagnostic cannot establish direct estimator coupling, E4 physical meaning, calibrated RF output, or modify any primary gate"
     }
   }
 }

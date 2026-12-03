@@ -64,6 +64,9 @@ class E4BoardCV2PlanTests(unittest.TestCase):
         self.assertEqual(aligned["status"],
                          "secondary outcome; Board A discovery is EXPLORATORY_POSTHOC")
         self.assertIn("CF32[4n]", aligned["observable_pairing"])
+        lag = plan["secondary_reporting"]["fixed_lag_specificity"]
+        self.assertEqual(lag["iq_output_offsets"], [0, 1, 2, 3, 4, 16, 64, 256])
+        self.assertIn("compute no p-values", lag["summary"])
 
     def test_rehashed_but_rescheduled_draft_cannot_change_registered_order(self) -> None:
         def swap_profile_zero_order(value: dict) -> None:

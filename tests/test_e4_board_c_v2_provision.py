@@ -126,6 +126,9 @@ class E4BoardCV2RestoreDecisionTests(unittest.TestCase):
         self.assertEqual(result["board_decisions"]["Board A"]["decision"], "verify-only")
         for alias in ("Board B", "Board C"):
             self.assertEqual(result["board_decisions"][alias]["decision"], "verify-original-readback-only")
+        for alias in ("Board A", "Board B", "Board C"):
+            self.assertEqual(result["board_decisions"][alias]["chip"], "ESP8266EX")
+            self.assertEqual(result["board_decisions"][alias]["flash_bytes"], 4 * 1024 * 1024)
         self.assertFalse(result["physical_execution_available"])
         self.assertFalse(result["serial_accessed"])
         self.assertFalse(result["flash_write"])
@@ -199,6 +202,26 @@ class E4BoardCV2RestoreDecisionTests(unittest.TestCase):
         observed["Board C"]["radio"] = "unknown"
         with self.assertRaisesRegex(provision.E4BoardCV2ProvisionError, "radio off"):
             self._decide(observed)
+
+    def test_restore_requires_esp8266_family_and_exact_flash_capacity(self) -> None:
+        cases = []
+        wrong_chip = copy.deepcopy(self.original)
+        wrong_chip["Board C"]["chip"] = "ESP32"
+        cases.append((wrong_chip, "chip identity and 4 MiB flash capacity"))
+
+        wrong_capacity = copy.deepcopy(self.original)
+        wrong_capacity["Board B"]["flash_bytes"] = 2 * 1024 * 1024
+        cases.append((wrong_capacity, "chip identity and 4 MiB flash capacity"))
+
+        bool_capacity = copy.deepcopy(self.original)
+        bool_capacity["Board A"]["flash_bytes"] = True
+        cases.append((bool_capacity, "chip identity and 4 MiB flash capacity"))
+
+        for observed, message in cases:
+            with self.subTest(message=message, observed=observed):
+                with self.assertRaisesRegex(provision.E4BoardCV2ProvisionError, message):
+                    self._decide(observed)
+                self.assertFalse((self.root / "restore-decision").exists())
 
     def test_restore_requires_matching_plan_and_current_port_binding(self) -> None:
         with self.assertRaisesRegex(provision.E4BoardCV2ProvisionError, "port map differs"):
