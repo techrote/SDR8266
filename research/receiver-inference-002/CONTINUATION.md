@@ -66,9 +66,10 @@ belongs to that randomized capture series. The E4 scale and RF/sample timing
 remain uncalibrated. Firmware, IQ-estimator-mode and transmitter strata differ
 across the evening groups, so keep them separate.
 
-First finish the final-head Windows/Linux workflow, including the independent
-Python receipt check. Keep this branch offline. The next high-value validation
-is a prospectively held-out, separately captured ESP8266 session with randomized
-profiles and matched source-off controls, after the physical continuation's
-identity, radio-off, position and cable-route preflight. Do not reinterpret the
-current retrospective scores as that holdout.
+At `90e4bd3f4026663864fd1a5aebad6f94f7b25e52`, final-head Windows/Linux receiver
+replay and repository qualification PASS; the receiver workflow includes the
+independent Python receipt check. Keep this branch offline. The next high-value
+validation is a prospectively held-out, separately captured ESP8266 session
+with randomized profiles and matched source-off controls, after the physical
+continuation's identity, radio-off, position and cable-route preflight. Do not
+reinterpret the current retrospective scores as that holdout.
