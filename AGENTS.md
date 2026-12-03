@@ -11,13 +11,16 @@ The active continuation scope is three ESP8266EX/CH340 boards only: Board A (ini
 The historical initial locator mapping above is retained. After the operator
 reconnected the mounted boards left-to-right, fresh firmware identification
 confirms L=Board A on COM21, M=Board B on COM12, and R=Board C on COM24. The
-2026-12-03 01:47 UTC identity/status/safe-off preflight passed for all three;
-their current profiles are A RAWBURST 0.1.3 at 80 MHz, B stopped TX 0.1.18,
-and C RAWBURST 0.1.5 at 160 MHz. COM28 remains an unmatched CH340 and must not
-be opened until positively identified. COM16/COM27 and all S3 endpoints remain
-outside scope. The user has confirmed 31 cm antenna-centre spacing, 29 cm PCB
-edge gap, common trace direction and face-down boards; preserve these values
-without re-estimating them from photos.
+2026-12-03 01:47 UTC and post-run 02:31 UTC identity/status/safe-off
+preflights passed for all three. The lifecycle v2 experiment restored A's
+exact prior image. Current profiles remain A RAWBURST 0.1.3 at 80 MHz, B
+stopped TX 0.1.18, and C RAWBURST 0.1.5 at 160 MHz, all radio-off. The
+post-run collection is
+`evidence/physical/esp8266-ceiling-line-20261203/preflight-postrun-20261203T0231Z/`.
+COM28 remains an unmatched CH340 and was not opened. COM16/COM27 and all S3
+endpoints remain outside scope; the Pico was untouched. The user has confirmed
+31 cm antenna-centre spacing, 29 cm PCB edge gap, common trace direction and
+face-down boards; preserve these values without re-estimating them from photos.
 
 ## RF boundaries
 Default to radio-disabled diagnostic firmware, synthetic fixtures, recorded replay, and offline DSP. RX experiments use authorized owned test sources and do not intercept or decode third-party communications. Check SDK initialization/calibration for unintended emission. The owner has explicitly authorized receiver capture and bounded custom transmission research on the three ESP8266 boards under issue #5's low-power, 2.4 GHz ISM-only scope. Reidentify each target and use only firmware paths already admitted for that specimen. Custom TX must start disabled, require an explicit operator action, enforce short duration limits, and pass tested stop/recovery behavior. Do not run automatic startup TX, uncontrolled sweeps, continuous unverified radiation, interference or transmissions outside that band/scope. A peer board may provide functional relative detection and comparative observations; it does not establish calibrated EIRP, spectral mask or regulatory compliance. End physical sessions with verified source-off and receiver-off states. Require independent calibrated RF measurement before making compliance or absolute-output claims. A successful two-board decode is not proof of lawful emissions.

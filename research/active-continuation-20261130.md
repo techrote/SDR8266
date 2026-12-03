@@ -1,6 +1,79 @@
-# Active continuation — SDR8266 — updated 2026-12-03 02:20 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 02:39 UTC
 
-## Current checkpoint — 2026-12-03 02:20 UTC
+## Current checkpoint — 2026-12-03 02:39 UTC
+
+The active scope remains the three ESP8266EX boards only. The current branch is
+`campaign/initial-implementation` at
+`70db1698542843d0ff528a65de238950057a6941`; PR #16 is still open Draft/HOLD.
+All eight hosted push/PR workflows passed on that exact head. The main
+checkout has a documentation/evidence closeout in progress; preserve the
+unrelated untracked synthetic fixture `evidence/physical/tmpe80tztu4/` and do
+not stage it.
+
+### Completed lifecycle v2 physical batch
+
+The one-shot v2 run at
+[`rawburst019snapshot-lifecycle-v2-20261203T0229Z`](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-v2-20261203T0229Z/)
+completed 02:28–02:30 UTC. Using candidate image SHA-256
+`DFB331E3FD66B225CE7ADD019C8338CC2B2CA516B518A33B56C003C1F1599982`, Board B
+made exactly one fixed 30 ms channel-1 / nominal 2412 MHz source-window start
+and Board A made exactly one 1,024-word RAW32 capture. The source-control
+operation gate passed, including its pre-GO gate readback and natural stop; it
+does not establish causal source attribution or exact RF/sample overlap.
+
+Acquisition integrity, snapshot stability and independent byte/lifecycle
+replay passed. The fixed v1 timing limits also passed without modification:
+the 10 ms point started at 10,006 µs and ended at 11,719 µs; the 100 ms point
+started at 100,002 µs and ended at 101,633 µs. Prefix, tail and guard
+comparisons had zero mismatches and matching CRC. The opaque 4,096-byte payload
+CRC32 is `02CEDA5E`, SHA-256
+`7A06309BA7311F40D9249C8D849C8CB5F6DD9496F71192573FC739013ADB9C9E`; its
+5,948-byte frame SHA-256 is
+`5E78998CE2DD23BADA78A4A809593BBDF9CF41ADB0F14B7CEB2C5D951C2A9D16`. No
+sample words were unpacked.
+
+Board A's exact prior RAWBURST 0.1.3 image was read back and matched at 284,304
+bytes / SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`; the
+runner recorded `restore_required=false`. The fresh [02:31 UTC post-run
+preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postrun-20261203T0231Z/collection.json)
+passed identity, profile and radio-off checks for L=A/COM21, M=B/COM12 and
+R=C/COM24. Current recorded firmware is A RAWBURST 0.1.3/80 MHz, B stopped TX
+0.1.18/80 MHz, and C RAWBURST 0.1.5/160 MHz, all off. COM28 was not opened;
+S3 endpoints and the Pico were untouched.
+
+Operator-confirmed geometry is **31 cm antenna-centre to antenna-centre**,
+**29 cm PCB edge gap**, common PCB antenna-trace direction, all boards
+face-down, on an artexed gypsum ceiling; the steel curtain rail is about 20 cm
+below the row. Do not re-estimate those values from photos. The user's
+previously reported close parallel couple-amp power lead and the USB cable
+routes are setup conditions to record; no causal interference claim is
+established.
+
+### Next experiment and parallel offline work
+
+Prior-art review found the generic matched receiver source-state question was
+already answered by TX022 (A and C each passed frozen `q=0.16` under source-off,
+ARM-only and bounded-active conditions). The best physical follow-up is a
+single bounded geometry-transfer replication of that frozen protocol in the
+current fixed ceiling line, preserving per-board gates, condition balance,
+source and capture firmware/settings, stop rules and restoration. The
+read-only preregistration audit is complete: preserve the four existing
+balanced order templates, use a new seed, and bind a new setup-observation
+receipt covering the user-confirmed geometry plus the as-found cable routes and
+load state (unknown details stay explicitly unknown and fixed during the run).
+Do not treat this as an RF calibration or a radiated-only mechanism test. The
+separate PR #22 worktree is integrating the
+offline E4 scalar-response result (0/9 active exact-frame rescues, 0/9 matched-
+off CRC accepts; frozen sensitivity FAIL) and profile-label randomization
+audit; no hardware is assigned to that work.
+
+Before a new physical run, fresh-fingerprint A/B/C and check firmware/radio-off
+state, then use the identity-bound pinned TX022/RAWBURST artifacts, preserve
+all per-row evidence, stop at the first failed/invalid row, restore exact
+original images and verify all radios off. No source or receiver retry.
+
+## Superseded checkpoint — 2026-12-03 02:20 UTC
 
 The exact-head `.gitattributes` repair is at `676ab3f02457c13b63e1296b172d8c1a589ccfaf`; all eight applicable push/PR workflows passed. The current checkout is still on `campaign/initial-implementation`. PR #16 remains open Draft/HOLD and is not merged.
 

@@ -2619,7 +2619,18 @@ initial untracked-source receipt is superseded. Commit
 `lifecycle-v2` runner profile, separate host gate, v2 safe-off admission and
 profile-bound restore-only recovery. Snapshot remains the default and
 lifecycle v1 retains its historical result and behavior. The focused runner
-suite passes 13/13 and the full local suite passes 1,575 tests. Physical timing
-remains **NOT-RUN**; require exact-head hosted CI and a fresh A/B/C
-identity/status/off preflight before one new bounded run. Do not retry v1 or
-widen its gates.
+suite passes 13/13 and the full local suite passes 1,575 tests. All eight
+push/PR hosted checks passed on exact head
+`70db1698542843d0ff528a65de238950057a6941`. The one v2 physical run then
+passed the unchanged lifecycle timing limits: at 10 ms, start lateness was
+6 µs and total duration from target was 1,719 µs; at 100 ms, lateness was
+2 µs and duration was 1,633 µs. Prefix, tail and guard scans had zero
+mismatches and matching CRCs. Acquisition integrity, snapshot stability,
+source-control shutdown and independent byte/lifecycle replay also passed.
+Board A's exact RAWBURST 0.1.3 image was restored/read back and fresh post-run
+identity/radio-off checks passed for A/B/C. This single controlled-source
+capture is not a causal source-attribution test and does not establish sample
+semantics, exact RF/sample overlap, calibrated RF output or sample rate. Keep
+the v1 timing FAIL and its limits unchanged; do not repeat either consumed
+run. Full evidence and qualifications are in [EVIDENCE.md](EVIDENCE.md) and
+[RX-PHYSICAL-TEST.md](RX-PHYSICAL-TEST.md).

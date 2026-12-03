@@ -2767,7 +2767,7 @@ fresh [01:47 UTC status/off preflight](../evidence/physical/esp8266-ceiling-line
 again identified L=A/COM21, M=B/COM12 and R=C/COM24 and passed all three
 radio-off checks. COM28 remained unopened and S3/Pico hardware was not used.
 
-## Delayed-readout lifecycle v2 — target build/map PASS; physical NOT-RUN — 2026-12-03
+## Delayed-readout lifecycle v2 — build/map and one physical run PASS — 2026-12-03
 
 The isolated candidate is in
 [`rawburst019snapshot_lifecycle_v2`](../specimens/rawburst019snapshot_lifecycle_v2/).
@@ -2787,6 +2787,36 @@ bytes). The initial untracked-source receipt is superseded. Commit
 `133402ef8bea2b6fd85aa0f5079146546c1b75d6` integrates it as the explicit
 `lifecycle-v2` profile with separate artifact, gate and recovery pins; the
 snapshot default and lifecycle v1 remain unchanged. The lifecycle runner suite
-passes 13/13 and the full suite passes 1,575 tests. Physical timing remains
-**NOT-RUN** pending exact-head hosted CI, a fresh identity/status/off preflight,
-and one new bounded run.
+passes 13/13 and the full suite passes 1,575 tests. All eight push/PR hosted
+checks passed on exact head `70db1698542843d0ff528a65de238950057a6941` before
+physical use.
+
+After the 02:28 UTC identity/status/off preflight, one run used the v2 image,
+one fixed 30 ms Board B channel-1/nominal 2412 MHz source window and one 1,024-
+word Board A RAW32 capture. Acquisition integrity, snapshot stability,
+source-control shutdown, and independent byte/lifecycle replay **PASS**. The
+v2 lifecycle gate **PASS** with the unchanged v1 limits:
+
+| Point | Start / lateness | End / duration from target | Prefix / tail / guard scan duration |
+| --- | ---: | ---: | ---: |
+| 10 ms | 10,006 µs / 6 µs | 11,719 µs / 1,719 µs | 838 / 829 / 39 µs |
+| 100 ms | 100,002 µs / 2 µs | 101,633 µs / 1,633 µs | 820 / 794 / 13 µs |
+
+Every prefix, unused-tail and guard comparison had zero mismatches and matching
+CRC. The [run receipt, raw frame, payload and independent audit](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-v2-20261203T0229Z/)
+preserve the result. The 4,096-byte opaque payload CRC32 is `02CEDA5E`, SHA-256
+`7A06309BA7311F40D9249C8D849C8CB5F6DD9496F71192573FC739013ADB9C9E`; the
+5,948-byte frame SHA-256 is
+`5E78998CE2DD23BADA78A4A809593BBDF9CF41ADB0F14B7CEB2C5D951C2A9D16`. No
+payload words were unpacked.
+
+Board A was restored and read back to its exact previous 284,304-byte RAWBURST
+0.1.3 image, SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`;
+`restore_required=false` and all three runner final radio-off checks passed.
+The independent [02:31 UTC post-run preflight](../evidence/physical/esp8266-ceiling-line-20261203/preflight-postrun-20261203T0231Z/collection.json)
+reidentified A/B/C, verified the expected restored/stopped profiles, and
+passed radio-off checks for all three. This establishes a successful bounded
+run under the tested setup, not calibrated RF output, exact RF/sample overlap,
+generic RAW32 sample semantics or a causal active/off source-attribution
+result.

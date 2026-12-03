@@ -36,5 +36,6 @@ dist/rawburst-bank32-0.1.2/SHA256SUMS.txt text eol=lf
 
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text
+evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-v2-20261203T0229Z/independent-byte-audit.json whitespace=cr-at-eol
 specimens/rawburst019canary/runs/** -text
 specimens/rawburst019canary/runs/**/*.bin binary

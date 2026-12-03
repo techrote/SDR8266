@@ -1972,7 +1972,7 @@ final checks passed all three radios off. The fresh [01:47 UTC preflight](../evi
 again confirmed L=A/COM21, M=B/COM12, R=C/COM24 and radio-off state. This is
 not a source-association, RF calibration or sample-rate result.
 
-## Delayed-readout lifecycle v2 — TARGET-BUILD / physical NOT-RUN — 2026-12-03
+## Delayed-readout lifecycle v2 — completed / physical PASS — 2026-12-03
 
 An isolated v2 is under
 [`specimens/rawburst019snapshot_lifecycle_v2`](../specimens/rawburst019snapshot_lifecycle_v2/).
@@ -1989,6 +1989,35 @@ The earlier untracked-source receipt is superseded. Commit
 `lifecycle-v2` runner profile, with exact artifact/build pins, a profile-
 specific host gate and restore-only binding. Snapshot remains the default;
 lifecycle v1 is preserved. The focused runner suite passes 13/13 and the full
-local suite passes 1,575 tests. Runtime timing remains **NOT-RUN** until
-exact-head hosted CI passes and a fresh identity/status/off preflight is
-collected; then one new bounded run may test v2 under the unchanged gates.
+local suite passes 1,575 tests. All eight push/PR hosted workflows passed on
+exact head `70db1698542843d0ff528a65de238950057a6941` before the physical run.
+
+After the fresh 02:28 UTC identity/status/off preflight, one run used the pinned
+v2 image, exactly one Board B fixed 30 ms channel-1 / nominal 2412 MHz source
+window and one Board A 1,024-word RAW32 capture. No retry was attempted.
+Acquisition integrity, snapshot stability, source-control shutdown, and
+independent byte/lifecycle replay **PASS**. The lifecycle gate **PASS** under
+the unchanged v1 limits:
+
+| Point | Start / lateness | End / duration from target | Prefix / tail / guard scan duration |
+| --- | ---: | ---: | ---: |
+| 10 ms | 10,006 µs / 6 µs | 11,719 µs / 1,719 µs | 838 / 829 / 39 µs |
+| 100 ms | 100,002 µs / 2 µs | 101,633 µs / 1,633 µs | 820 / 794 / 13 µs |
+
+Every prefix, unused-tail and guard comparison had zero mismatches and matching
+CRC. The [run directory](../evidence/physical/esp8266-ceiling-line-20261203/rawburst019snapshot-lifecycle-v2-20261203T0229Z/)
+contains the receipt, raw frame, opaque payload, READY line and independent
+byte/lifecycle audit. Payload length is 4,096 bytes, CRC32 `02CEDA5E`, SHA-256
+`7A06309BA7311F40D9249C8D849C8CB5F6DD9496F71192573FC739013ADB9C9E`; frame
+SHA-256 is `5E78998CE2DD23BADA78A4A809593BBDF9CF41ADB0F14B7CEB2C5D951C2A9D16`.
+No payload words were unpacked.
+
+Board A was restored and read back to its exact prior 284,304-byte RAWBURST
+0.1.3 image, SHA-256
+`9C34A60DD57009AAA8C948D1094D5523EC91188379C26B9F72530B59F8816FDE`;
+`restore_required=false`. Runner final checks and the independent 02:31 UTC
+post-run preflight passed radio-off for A, B and C. The one source-control PASS
+reports one bounded source event, a live gate readback before GO and source
+shutdown; it does not test causal source attribution or prove exact RF/sample
+overlap. This run does not establish generic RAW32 sample semantics, calibrated
+RF output or sample rate.
