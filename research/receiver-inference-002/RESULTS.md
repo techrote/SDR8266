@@ -612,9 +612,11 @@ new model rows ran: the Windows workbench check rejected an otherwise identical
 embedded core solely because one checkout used CRLF, and the Ubuntu replay
 reported `frozen input identities changed` for `core.mjs` and
 `research_estimator_dsp.mjs`, whose hashes had been taken from CRLF working
-copies. The workbench guard now compares normalized line endings; the imported
-source closure is pinned to canonical LF and the final freeze records the LF
-hashes. The replay and independent oracle were rerun; `summary`, `pairs`,
+copies. The workbench checker source has been restored unchanged, and Git is
+instructed to preserve both that receipt-checked checker and its embedded
+workbench as raw LF bytes. The imported holdout source closure is also pinned
+to canonical LF and the final freeze records the LF hashes. The replay and
+independent oracle were rerun; `summary`, `pairs`,
 profile/block decompositions and all 36 row results are identical to the
 preserved preliminary report. No model, evidence, or scientific decision
 changed during this portability correction.

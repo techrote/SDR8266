@@ -22,6 +22,9 @@ tests/test_e4_holdout_symbol_history.py text eol=lf
 research/receiver-inference-002/e4_prospective_holdout.mjs text eol=lf
 research/receiver-inference-002/core.mjs text eol=lf
 research/receiver-inference-002/repeat_shape.mjs text eol=lf
+research/receiver-inference-002/check.mjs -text
+# The workbench embeds core.mjs; preserve its LF bytes for the exact text check.
+research/receiver-inference-002/workbench.html -text
 tools/research_estimator_dsp.mjs text eol=lf
 tools/e4_holdout_replay_adapter.py text eol=lf
 # Preserve exact source bytes named by the E4 symbol-history freeze.

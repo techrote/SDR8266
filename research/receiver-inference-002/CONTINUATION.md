@@ -807,7 +807,8 @@ Exact-head hosted validation then caught two cross-platform pre-replay checks:
 the Windows workbench self-check compared CRLF and LF text literally, and the
 Linux holdout replay rejected the Windows-CRLF hashes of imported `core.mjs`
 and `research_estimator_dsp.mjs` (`frozen input identities changed`). The
-workbench comparison now normalizes line endings and the imported source
+receipt-checked workbench checker is restored unchanged, and Git is instructed
+to preserve it and its embedded workbench as raw LF bytes; the imported source
 closure is pinned to LF. The final freeze was refreshed with only those
 canonical source-byte identities and the replay was rerun. The independent
 NumPy oracle again matches 2,218 fields, and all 36 row values plus all summary
