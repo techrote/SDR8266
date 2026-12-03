@@ -232,7 +232,8 @@ def score_order(levels: list[float], bits: list[int], config: dict[str, Any]) ->
     denominator = config["tail_symbol_count"] * gain * gain
     alternatives = sorted(sse[1:])
     min_alternative = alternatives[0]
-    median_alternative = (alternatives[11] + alternatives[12]) / 2.0
+    # There are 23 nonzero rotations, so the median is the single 12th value.
+    median_alternative = alternatives[11]
     best_rotation = min(range(len(sse)), key=lambda index: sse[index])
     tolerance = config["rank_tolerance"] * max(1.0, *[abs(value) for value in sse])
     return {
