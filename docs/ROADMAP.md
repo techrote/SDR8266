@@ -474,10 +474,23 @@ qualification all pass at `9eebe05432554f6b9bd7ab4febeccb879f4125e8`:
 [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47099645491).
 The human-readable Board C primary and E4/CF32 aligned-energy method drafts
 now match the four-byte big-endian nonzero CSPRNG rule and full provenance
-protocol above. This documentation correction still needs exact-head hosted
-checks. The next implementation is a CSPRNG-provenance plan generator plus an
-independent schedule/receipt verifier; physical preparation and capture remain
-gated on a frozen method/toolchain and a separately reviewed hardware adapter.
+protocol above. All four exact-head push/PR receiver-lab and repository
+qualification workflows pass at documentation head
+`7a1a2eebf5865be045c10b613348c42d9da480f6`: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47100964375),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47100964429),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47100975555),
+and [PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47100975595).
+An offline-only Board C v2 candidate generator and independent standard-library
+schedule/receipt oracle are now implemented. The deterministic 20261204 test
+vector reproduces all 36 rows of the draft; the oracle binds the pinned draft,
+method, analysis sources, generator, template, seed bytes, schedule and full
+candidate serialization, and explicitly reports that CSPRNG origin is not
+proven. Fifteen focused candidate tests and the full 686-test suite (two
+skips) pass locally; hosted exact-head checks remain pending for this commit.
+No seed was drawn and no physical operation occurred. The next implementation
+is a distinct fail-closed B-source/C-receiver prepare/restore adapter; capture,
+finalization and physical-receipt replay still need implementation and review
+before this method/toolchain can be frozen or any physical seed drawn.
 
 Exact-head Windows/Linux receiver replay and push/PR repository qualification
 pass for the earlier plan-only implementation commit

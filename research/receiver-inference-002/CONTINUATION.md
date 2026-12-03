@@ -249,14 +249,30 @@ receipt. Do not draw until the method/toolchain are frozen, hosted-qualified
 and the physical session is ready. The human-readable primary and aligned-
 energy method drafts now specify the same four-byte, big-endian, nonzero seed
 rule and provenance as the plan. This correction is documentation-only
-relative to the hosted code head above; commit it and run exact-head checks
-before implementing and independently verifying the executable-plan generator
-and provenance receipt.
+relative to the hosted code head above. The documentation closeout head
+`7a1a2eebf5865be045c10b613348c42d9da480f6` also passes all four exact-head
+checks: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47100964375),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47100964429),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47100975555),
+and [PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47100975595).
+The offline-only candidate generator and independent standard-library
+schedule/receipt oracle are now implemented. With the deterministic test
+vector `20261204`, the candidate reproduces the draft's complete 36-row
+schedule. The receipt binds the pinned draft, current method and analysis
+sources, generator, template, supplied seed bytes, schedule and full serialized
+candidate. Its claims explicitly state that caller-supplied bytes do not prove
+OS-CSPRNG origin and physical execution is prohibited. The CLI rejects
+duplicate JSON keys and invalid UTC dates. Fifteen focused candidate tests
+and the full local suite (686 passed, 2 skipped) pass. Exact-head hosted
+checks remain pending; no actual seed draw, serial operation, flash, capture or
+RF operation occurred.
 The method remains DRAFT: the physical controller, capture, finalizer and
 replay have not qualified, so the method/toolchain are not frozen enough for a
 real seed draw. Physical
 prepare/restore, capture, finalization and physical-receipt replay require
-separate review and a dedicated hardware adapter. A future Board-C/right
+separate review and a dedicated hardware adapter. The next implementation is
+a separate fail-closed B-source/C-receiver prepare/restore adapter, with no TX
+START in either path. A future Board-C/right
 replication is a combined board-and-path comparison, not a pure receiver-board
 effect. Preserve the registered **31 cm antenna-centre spacing / 29 cm PCB
 edge gap**, cable route and load, report Board C separately, and keep both

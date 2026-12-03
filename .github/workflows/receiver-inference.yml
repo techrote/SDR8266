@@ -19,6 +19,8 @@ on:
       - 'tests/test_e4_board_c_v2_cli.py'
       - 'tests/test_e4_board_c_v2_transaction.py'
       - 'tests/e4_board_c_v2_plan_oracle.py'
+      - 'tests/e4_board_c_v2_executable_plan_oracle.py'
+      - 'tests/test_e4_board_c_v2_executable_plan.py'
       - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
       - 'tests/test_txcontrol.py'
       - 'python/sdr8266/txcontrol.py'
@@ -26,6 +28,7 @@ on:
       - 'python/sdr8266/e4_board_c_v2_plan.py'
       - 'python/sdr8266/e4_board_c_v2_provision.py'
       - 'python/sdr8266/e4_board_c_v2_transaction.py'
+      - 'python/sdr8266/e4_board_c_v2_executable_plan.py'
       - 'python/sdr8266/receipt_redaction.py'
       - 'tools/e4_holdout_replay_adapter.py'
       - 'tools/e4_holdout_replay_receipt.py'
@@ -147,6 +150,9 @@ jobs:
       - name: Independently audit Board C v2 schedule and role map
         working-directory: lab
         run: python tests/e4_board_c_v2_plan_oracle.py
+      - name: Verify synthetic seeded Board C v2 candidate and detached receipt
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_executable_plan -v
       - uses: actions/upload-artifact@v4
         with:
           name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
