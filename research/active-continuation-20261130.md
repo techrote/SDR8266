@@ -1,12 +1,14 @@
-# Active continuation — SDR8266 — updated 2026-12-03 02:39 UTC
+# Active continuation — SDR8266 — updated 2026-12-03 03:01 UTC
 
-## Current checkpoint — 2026-12-03 02:39 UTC
+## Current checkpoint — 2026-12-03 03:01 UTC
 
 The active scope remains the three ESP8266EX boards only. The current branch is
-`campaign/initial-implementation` at
-`70db1698542843d0ff528a65de238950057a6941`; PR #16 is still open Draft/HOLD.
-All eight hosted push/PR workflows passed on that exact head. The main
-checkout has a documentation/evidence closeout in progress; preserve the
+`campaign/initial-implementation` at `1485b4a7e5afbeb83dd9e8fbedca78f3f71e3822`;
+PR #16 is still open Draft/HOLD. All seven available hosted push/PR workflows
+passed on that exact head. Lifecycle v2 closeout was recorded in `95bfec8`;
+TX022 geometry-transfer design and optional hash-bound `--station-observation`
+plan mode were added in `1485b4a`. The current checkout has a positional
+identity-remap correction and its focused tests in progress. Preserve the
 unrelated untracked synthetic fixture `evidence/physical/tmpe80tztu4/` and do
 not stage it.
 
@@ -59,11 +61,27 @@ single bounded geometry-transfer replication of that frozen protocol in the
 current fixed ceiling line, preserving per-board gates, condition balance,
 source and capture firmware/settings, stop rules and restoration. The
 read-only preregistration audit is complete: preserve the four existing
-balanced order templates, use a new seed, and bind a new setup-observation
-receipt covering the user-confirmed geometry plus the as-found cable routes and
-load state (unknown details stay explicitly unknown and fixed during the run).
-Do not treat this as an RF calibration or a radiated-only mechanism test. The
-separate PR #22 worktree is integrating the
+balanced order templates, use a new seed, and bind the
+[`setup-observation.json`](../evidence/physical/tx022-geometry-transfer-20261203/setup-observation.json)
+receipt. The user-confirmed left-to-right replug assigned L=A, M=B and R=C;
+the current B/C endpoint hashes are reversed relative to the old TX022 plan.
+Since these hashes are host USB paths rather than unique board IDs, the new
+geometry-only mode records this explicit positional remap and still requires
+fresh profile checks. The override accepts only the documented B/C exchange
+with A unchanged; any other permutation fails closed. Normal plan mode remains
+strict. The focused TX022 suite passes 14/14; a dry-run using the 02:31
+preflight passed the geometry builder and retained q=0.16, 24 rows and eight
+30 ms source windows. That preflight is now stale for execution; collect a
+fresh status-only preflight after exact-head CI and bind it into the actual
+plan. Setup receipt SHA-256 is
+`1EB58CE49A38AEB469F56C2079A3FC1B7F441C1A2A7A3C28C7BF6711355935D9`. It
+records the high-current lead only as user-reported and leaves path/load
+details unknown. Hold all cables and loads fixed during any run and make no
+causal cable claim. Do not treat this as RF calibration or a radiated-only
+mechanism test. PR #22 commit `b981087cb13572b37cffd222b63dd1d1a2ac2a3e`
+passed both push and PR workflows; its one-pole sensitivity gate remains FAIL
+at 0/9 rescues, and the label-randomization rank is exploratory, not a p-value.
+No hardware is assigned to that work.
 offline E4 scalar-response result (0/9 active exact-frame rescues, 0/9 matched-
 off CRC accepts; frozen sensitivity FAIL) and profile-label randomization
 audit; no hardware is assigned to that work.

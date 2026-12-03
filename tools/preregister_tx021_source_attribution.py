@@ -149,7 +149,9 @@ def expected_schedule(seed_hex: str,
     return rows
 
 
-def _collection_inputs(preflight_dir: Path, root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+def _collection_inputs(preflight_dir: Path, root: Path, *,
+                      allow_operator_reassignment: bool = False
+                      ) -> tuple[dict[str, Any], dict[str, Any]]:
     directory = Path(preflight_dir).resolve()
     try:
         directory.relative_to(root.resolve())
@@ -218,20 +220,23 @@ def _collection_inputs(preflight_dir: Path, root: Path) -> tuple[dict[str, Any],
         "B": base_profiles.get("usb_identity_sha256"),
         "C": base_receivers.get("C", {}).get("usb_identity_sha256"),
     }
-    if (expected_identities != identities or
+    if ((expected_identities != identities and not allow_operator_reassignment) or
             not set(ports.values()).issubset(set(collection.get("enumerated_ch340_ports", [])))):
         raise ValueError("fresh A/B/C fingerprints do not match the archived identity baseline")
     return collection, receipts
 
 
 def build_plan(preflight_dir: Path, *, seed_hex: str,
-               now_utc: datetime | None = None, repo_root: Path = ROOT) -> dict[str, Any]:
+               now_utc: datetime | None = None, repo_root: Path = ROOT,
+               allow_operator_reassignment: bool = False) -> dict[str, Any]:
     root = Path(repo_root).resolve()
     created = datetime.now(timezone.utc) if now_utc is None else now_utc
     if created.tzinfo is None or created.utcoffset() is None:
         raise ValueError("now_utc must be timezone-aware")
     created = created.astimezone(timezone.utc)
-    collection, board_receipts = _collection_inputs(preflight_dir, root)
+    collection, board_receipts = _collection_inputs(
+        preflight_dir, root,
+        allow_operator_reassignment=allow_operator_reassignment)
     collection_path = Path(preflight_dir).resolve() / "collection.json"
     stamp = created.strftime("%Y%m%dT%H%M%SZ")
     run_root = EVIDENCE_PARENT / f"run-{stamp}-{seed_hex}"
@@ -276,6 +281,13 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
     }
     identities = dict(collection["usb_identity_sha256_by_alias"])
     schedule = expected_schedule(seed_hex, identities)
+    identity_baseline = {
+        "file": IDENTITY_BASELINE.as_posix(),
+        "sha256": _sha256(_repo_file(IDENTITY_BASELINE.as_posix(), root)),
+        "usb_identity_sha256_by_alias": dict(collection["usb_identity_sha256_by_alias"]),
+    }
+    if allow_operator_reassignment:
+        identity_baseline["reassignment_override"] = "operator-position-replug"
     return {
         "schema": SCHEMA,
         "result": "NOT-RUN",
@@ -288,11 +300,7 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
             "maximum_age_minutes_at_install": 30,
             "board_receipts": board_receipts,
         },
-        "identity_baseline": {
-            "file": IDENTITY_BASELINE.as_posix(),
-            "sha256": _sha256(_repo_file(IDENTITY_BASELINE.as_posix(), root)),
-            "usb_identity_sha256_by_alias": dict(collection["usb_identity_sha256_by_alias"]),
-        },
+        "identity_baseline": identity_baseline,
         "preflight_enumeration": {
             "enumerated_ch340_ports": list(collection.get("enumerated_ch340_ports", [])),
             "selected_ports_at_preflight": dict(collection["selected_ports"]),

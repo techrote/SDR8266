@@ -194,6 +194,16 @@ class TX022MatchedReceiverTests(unittest.TestCase):
                         after += 1
                 self.assertEqual((before, after), (2, 2))
 
+    def test_geometry_identity_override_allows_only_documented_b_c_exchange(self) -> None:
+        archived = {"A": "A" * 64, "B": "B" * 64, "C": "C" * 64}
+        self.assertEqual(
+            prereg._geometry_identity_reassignment_policy(
+                {"A": archived["A"], "B": archived["C"], "C": archived["B"]}, archived),
+            "operator-position-replug-b-c-endpoint-exchange")
+        with self.assertRaisesRegex(ValueError, "only allows the documented B/C endpoint exchange"):
+            prereg._geometry_identity_reassignment_policy(
+                {"A": archived["B"], "B": archived["A"], "C": archived["C"]}, archived)
+
     def test_plan_pins_all_six_images_and_full_source_closure(self) -> None:
         plan = prereg.build_plan(
             PREFLIGHT, seed_hex="1234ABCDEF567890",
@@ -217,6 +227,18 @@ class TX022MatchedReceiverTests(unittest.TestCase):
     def test_geometry_transfer_plan_binds_confirmed_layout_and_setup_hash(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:
             setup_path = Path(temp) / "setup-observation.json"
+            preflight_copy = Path(temp) / "preflight-replugged"
+            shutil.copytree(PREFLIGHT, preflight_copy)
+            collection_path = preflight_copy / "collection.json"
+            collection = json.loads(collection_path.read_text(encoding="utf-8"))
+            identities = collection["usb_identity_sha256_by_alias"]
+            identities["B"], identities["C"] = identities["C"], identities["B"]
+            for alias in "ABC":
+                receipt_path = preflight_copy / collection["receipts"][alias]
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+                receipt["usb_identity_sha256"] = identities[alias]
+                receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+            collection_path.write_text(json.dumps(collection), encoding="utf-8")
             layout = {
                 "position_map": {"left": "A", "middle": "B", "right": "C"},
                 "antenna_center_spacing_cm": 31,
@@ -234,6 +256,11 @@ class TX022MatchedReceiverTests(unittest.TestCase):
                 "schema": prereg.GEOMETRY_SETUP_SCHEMA,
                 "status": "CONFIRMED_LAYOUT_WITH_UNKNOWN_CABLE_DETAILS",
                 "layout": layout,
+                "identity_assignment": {
+                    "method": "operator unplugged and reconnected the boards left-to-right, then assigned A/B/C by position",
+                    "aliases_by_position": {"left": "A", "middle": "B", "right": "C"},
+                    "usb_endpoint_hash_scope": "host USB endpoint path, not a unique bridge or ESP8266 board",
+                },
                 "cable_handling": {
                     "high_current_cable": "user-reported close and parallel; exact path unknown",
                     "usb_cables": "long leads; exact paths unknown",
@@ -242,8 +269,12 @@ class TX022MatchedReceiverTests(unittest.TestCase):
                 },
             }
             setup_path.write_text(json.dumps(setup), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fingerprints do not match"):
+                prereg.tx021.build_plan(
+                    preflight_copy, seed_hex="1234ABCDEF567891",
+                    now_utc=datetime(2026, 12, 1, 11, 25, tzinfo=timezone.utc))
             plan = prereg.build_plan(
-                PREFLIGHT, seed_hex="1234ABCDEF567891",
+                preflight_copy, seed_hex="1234ABCDEF567891",
                 now_utc=datetime(2026, 12, 1, 11, 25, tzinfo=timezone.utc),
                 station_observation_path=setup_path)
             self.assertEqual(plan["geometry_transfer"]["layout"], layout)
@@ -253,6 +284,10 @@ class TX022MatchedReceiverTests(unittest.TestCase):
             self.assertEqual(plan["design"]["fixed_threshold"], 0.16)
             self.assertEqual(plan["design"]["rows"], 24)
             self.assertEqual(plan["design"]["active_windows"], 8)
+            self.assertEqual(plan["identity_baseline"]["reassignment_override"],
+                             "operator-position-replug-b-c-endpoint-exchange")
+            self.assertEqual(plan["geometry_transfer"]["current_preflight_usb_endpoint_hashes"],
+                             identities)
             plan_path = ROOT / plan["outputs"]["preregistration"]
             output_root = ROOT / plan["outputs"]["root"]
             try:

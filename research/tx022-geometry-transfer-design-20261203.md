@@ -26,6 +26,14 @@ Use the mounted line without moving boards or cables:
   20 cm below the row.
 - Define the analysis/setup axis as left-to-right; do not infer a compass
   bearing from the photos.
+- The operator unplugged and reconnected the boards left-to-right and assigned
+  the new aliases by position. The current L/M/R preflight endpoint hashes for
+  B and C are opposite their aliases in the consumed 2026-12-01 TX022 plan.
+  These hashes identify host USB paths, not unique board hardware. The new
+  geometry-transfer plan binds the positional mapping and fresh firmware
+  profiles; only this explicit station-observation mode can opt into the
+  documented B/C endpoint exchange. Any other fingerprint permutation fails
+  closed. All existing non-geometry plans keep the archived identity check.
 - The user previously reported a close, parallel lead supplying a couple of
   amps. Its exact route, distance, parallel length, endpoints and live load
   state are not established in prior evidence. Keep it as found and mark

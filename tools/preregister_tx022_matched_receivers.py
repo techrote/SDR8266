@@ -219,6 +219,14 @@ def _geometry_observation_record(path: Path, root: Path) -> dict[str, Any]:
     }
     if layout != expected_layout:
         raise ValueError("station observation does not match the operator-confirmed layout")
+    identity_assignment = observation.get("identity_assignment")
+    expected_assignment = {
+        "method": "operator unplugged and reconnected the boards left-to-right, then assigned A/B/C by position",
+        "aliases_by_position": {"left": "A", "middle": "B", "right": "C"},
+        "usb_endpoint_hash_scope": "host USB endpoint path, not a unique bridge or ESP8266 board",
+    }
+    if identity_assignment != expected_assignment:
+        raise ValueError("station observation does not bind the operator-confirmed positional aliases")
     cable_handling = observation.get("cable_handling")
     if not isinstance(cable_handling, dict) or cable_handling.get("hold_as_found") is not True:
         raise ValueError("station observation must freeze cable routes and load state as found")
@@ -231,8 +239,24 @@ def _geometry_observation_record(path: Path, root: Path) -> dict[str, Any]:
         "schema": GEOMETRY_SETUP_SCHEMA,
         "status": observation["status"],
         "layout": layout,
+        "identity_assignment": identity_assignment,
         "cable_handling": cable_handling,
     }
+
+
+def _geometry_identity_reassignment_policy(
+        current: dict[str, str], archived: dict[str, str]) -> str:
+    if current == archived:
+        return "archived-endpoint-map-unchanged"
+    reviewed_position_replug = {
+        "A": archived["A"],
+        "B": archived["C"],
+        "C": archived["B"],
+    }
+    if current == reviewed_position_replug:
+        return "operator-position-replug-b-c-endpoint-exchange"
+    raise ValueError(
+        "geometry plan only allows the documented B/C endpoint exchange from the operator's position replug")
 
 
 def build_plan(preflight_dir: Path, *, seed_hex: str,
@@ -246,10 +270,16 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
         raise ValueError("now_utc must be timezone-aware")
     created = created.astimezone(timezone.utc)
 
-    # Reuse TX021's strict status-only A/B/C preflight and identity-baseline
-    # validation, then create a separately versioned multi-receiver protocol.
+    root = Path(repo_root).resolve()
+    observation = (_geometry_observation_record(station_observation_path, root)
+                   if station_observation_path is not None else None)
+
+    # Reuse TX021's strict status-only A/B/C profile checks. A fingerprint
+    # reassignment is enabled only when a hash-bound station observation
+    # records the operator's position-based unplug/replug alias assignment.
     plan = tx021.build_plan(preflight_dir, seed_hex=seed_hex,
-                            now_utc=created, repo_root=root)
+                            now_utc=created, repo_root=root,
+                            allow_operator_reassignment=observation is not None)
     preflight_created = datetime.fromisoformat(
         str(plan["preflight_collection"]["created_utc"]).replace("Z", "+00:00"))
     preflight_age = (created - preflight_created.astimezone(timezone.utc)).total_seconds()
@@ -386,8 +416,20 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
         "The preceding TX021 Board C run is prior evidence and is not included as a row in this run.",
         "No claim of absolute frequency, power, spectrum, ambient-RF absence or compliance is supported.",
     ]
-    if station_observation_path is not None:
-        observation = _geometry_observation_record(station_observation_path, root)
+    if observation is not None:
+        archived_baseline = tx021._read_json(
+            tx021._repo_file(tx021.IDENTITY_BASELINE.as_posix(), root))
+        archived_identities = {
+            "A": archived_baseline["receivers"]["A"]["usb_identity_sha256"],
+            "B": archived_baseline["source_profile"]["usb_identity_sha256"],
+            "C": archived_baseline["receivers"]["C"]["usb_identity_sha256"],
+        }
+        identity_policy = _geometry_identity_reassignment_policy(
+            plan["device_scope"]["usb_identity_sha256_by_alias"], archived_identities)
+        if identity_policy == "archived-endpoint-map-unchanged":
+            plan["identity_baseline"].pop("reassignment_override", None)
+        else:
+            plan["identity_baseline"]["reassignment_override"] = identity_policy
         plan["outputs"] = {
             "root": run_root.as_posix(),
             "preregistration": (run_root / "preregistration.json").as_posix(),
@@ -406,6 +448,11 @@ def build_plan(preflight_dir: Path, *, seed_hex: str,
             "station_observation_schema": observation["schema"],
             "station_observation_status": observation["status"],
             "layout": observation["layout"],
+            "identity_assignment": observation["identity_assignment"],
+            "archived_usb_endpoint_hashes": archived_identities,
+            "identity_reassignment_policy": identity_policy,
+            "current_preflight_usb_endpoint_hashes": dict(
+                plan["device_scope"]["usb_identity_sha256_by_alias"]),
             "cable_handling": observation["cable_handling"],
             "scientific_scope": (
                 "Transfer of the existing sample-domain source-state association to this recorded setup; "
