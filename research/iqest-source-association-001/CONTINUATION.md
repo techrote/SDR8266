@@ -1,6 +1,6 @@
 # Active continuation — IQ_EST source association 001
 
-**As of 2026-12-04 20:58Z.** Objective: test whether one bounded Board B ASK frame is
+**As of 2026-12-04 21:28Z.** Objective: test whether one bounded Board B ASK frame is
 associated with a repeatable increase in Board C raw IQ_EST signed-code power,
 using randomized bracketed-off controls and source-off shams. The current
 pre-data method is revision 5 in [`METHOD.md`](METHOD.md); the exact frozen
@@ -53,9 +53,11 @@ CCOUNT telemetry. Candidate image: 294,128 bytes, SHA-256
 `6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`.
 The clean-source build receipt is PASS at
 [`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json),
-SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
-bound to source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Target
-execution and physical flash remain **NOT-RUN**.
+SHA-256 `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`,
+bound to source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`. The host-clock
+fix changed `rxwire.py`, an input in this source-bound receipt, so the candidate
+was rebuilt cleanly at `a78eb855`; its image SHA and ELF SHA remained byte-for-
+byte identical. Target execution and physical flash remain **NOT-RUN**.
 
 The schedule is 12 randomized `off/on/off` source blocks plus 12 source-off
 center-slot sham blocks. Keep the fixed 10/12-positive and 3× control-magnitude

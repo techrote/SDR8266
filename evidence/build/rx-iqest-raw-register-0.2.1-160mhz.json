@@ -1,7 +1,7 @@
 {
   "claim_class": "TARGET-BUILD",
   "cpu_mhz": 160,
-  "created_utc": "2026-12-04T18:10:55.171282+00:00",
+  "created_utc": "2026-12-04T21:27:39.495084+00:00",
   "elf": {
     "path": "specimens/rx/.pio/build/rxrawreg160timing/firmware.elf",
     "sha256": "2E29DE1E6CCCFE871C80D0BBF05114D1330085C90A0DBAFD7959CF93BB2DE32B"
@@ -23,12 +23,12 @@
   "schema": "sdr8266-iqest-raw-register-build-v1",
   "scope": "Pinned candidate image build and linked layout only. No flash, target execution, physical capture, or RF output is established.",
   "serial_baud": 115200,
-  "source_commit_at_build": "0ad3f4e0cb25e7de1465d818804857468f434d0b",
+  "source_commit_at_build": "a78eb85588fbcb0e783fcce5bf88004ecba6a337",
   "source_hash_method": "SHA-256 of committed Git blob bytes at source_commit_at_build",
   "source_sha256": {
     "python/sdr8266/iqest_raw_replay.py": "BAE6B73E17FEBE33E0C57E771C95504BB595A3C3D4F54CB811725440BC2B3959",
     "python/sdr8266/iqest_register_model.py": "3113FBBC9C875E9AE49477E12E86CC5B6F39D04416FEF56E5298A05755B98446",
-    "python/sdr8266/rxwire.py": "53ECC944C6AFC56FB1F8C31F1CA02B34B53EC8DD00BF32EDC4B3C99C1B5C8712",
+    "python/sdr8266/rxwire.py": "645E3CA38A342355842069B04E207F83CE87F3D13AEC33F557117CF520A055C6",
     "specimens/rx/platformio.ini": "7279AFD6254D56514CF3E2F4BD9DF39F829B355A22545311FDFF5D0C740A125A",
     "specimens/rx/src/rawreg_main.cpp": "CEFDE2FBB378A26DEEEA7B04CA22AD200397DCD81581158A0A4880FC46AABE51",
     "tools/capture_iqest_raw_registers.py": "517ED780FFA6A80262FF9ED8DC9A1368464BDEB14F164A047260310E0DCA20EF",

@@ -144,21 +144,33 @@ source-frame remainder after stale-index, full query-RTT and 500 us allowances,
 are firmware/application timing controls, not RF sample-clock calibration or
 aperture timestamps; natural-stop response read time is observational only.
 
-Current status: the clean `.2.1` build and linked-memory receipts pass for
-source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`; the build receipt is
-SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`.
+Current status: the clean `.2.1` image and linked-memory receipts pass for
+source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`. After the host-clock
+change updated `rxwire.py` in its source inventory, the candidate was rebuilt
+cleanly and received a new source-bound build receipt with SHA-256
+`660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`. The
+image, ELF and linked-memory values remain identical to the pinned candidate.
 The previous full local discovery passed 945 tests in 918.846 s with 3
-host/environment skips. The latest focused local run passes 103
+host/environment skips. A pre-clock-correction focused run passed 103
 source-association, orchestration, ROM-recovery, raw-register build/map/replay,
 flash/restore and RX-wire tests; seven distinct source-freeze integration/edge
-tests also pass in targeted runs (110 unique targeted tests total; full
-discovery was not rerun).
+tests also passed in targeted runs (110 unique tests). After the host-clock
+correction, the focused source-association, orchestration, and RX-wire tests
+pass 48/48 on Python 3.12.10 and 48/48 on Python 3.13 with one intended
+platform skip. A broader current Windows discovery attempt was interrupted
+before its summary after an error marker and has no retained traceback, so its
+result is INCONCLUSIVE.
 At pre-recovery head `8060787e`, both exact-head qualification workflows passed
 firmware builds but the Windows full host suite failed three plan-hash tests;
 the Windows/Ubuntu offline lab passed. Pinning the frozen plan to LF reproduces
 its exact hash under simulated `core.autocrlf=true` checkout. Corrected-head
-hosted requalification remains NOT-RUN. The latest 19:32:39Z INFO-only baseline
-verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off.
+hosted requalification remains pending; the later `3fbcff8` hosted Windows
+full-host jobs failed two timing-orchestration tests, whose local root cause is
+corrected but not yet hosted-qualified. The 20:33:20Z INFO-only baseline
+verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off; the
+20:51:48Z passive inventory lists CH340 candidates COM12/21/24 and unmatched
+COM28, with S3-class COM16/27 unopened. Refresh identity and off-state before
+physical work.
 Board B and Board C ROM-matched restore fallbacks are implemented and
 mock-tested; neither has been used on a board. The candidate-role preflight
 and physical 72-row session are **NOT-RUN**. The

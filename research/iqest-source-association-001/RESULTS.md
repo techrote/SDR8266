@@ -4,7 +4,7 @@
 capture has been collected for this method. This record must be updated only
 from a preserved session and independent finalizer output.
 
-**Operational status as of 2026-12-04 21:23Z:** physical work is held pending
+**Operational status as of 2026-12-04 21:28Z:** physical work is held pending
 commit, regeneration of the source freeze, and exact-head hosted qualification
 of the high-resolution host-clock correction described below.
 
@@ -32,7 +32,8 @@ the superseded plan.
 | Latest positive baseline A/B/C INFO and radio-off | PASS | [`device-state-refresh-20261204T203301Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json): A left/COM21 rawburst .13, B middle/COM12 TX .18, C right/COM24 rawburst .15; all ESP8266EX/4 MiB and radio-off. Board B TX-clock readback is unavailable. This receipt is older than the 15-minute runtime-preflight limit as of this record; refresh before any physical step. |
 | Candidate-role preflight for A=.13, B=.18, C=rawreg .2.1 | NOT-RUN | The 17:52Z attempt was INCONCLUSIVE because C was still rawburst .15; no flash, capture, arm, or TX occurred |
 | Board C ROM identity preparation | NOT-RUN | Recovery tooling is implemented; create its receipt only from a newly refreshed .13/.18/.15 baseline immediately before flashing |
-| Source-bound candidate build receipts | PASS | RX [`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json), SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`, source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`; TX .19 source-bound receipt [`tx-fixed-2412-0.1.19.json`](../../evidence/build/tx-fixed-2412-0.1.19.json) binds the pinned `D71C...AD101` image. Target execution remains NOT-RUN. |
+| Source-bound candidate build receipts | PASS | RX [`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json), SHA-256 `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`, source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`; TX .19 source-bound receipt [`tx-fixed-2412-0.1.19.json`](../../evidence/build/tx-fixed-2412-0.1.19.json) binds the pinned `D71C...AD101` image. Target execution remains NOT-RUN. |
+| RX .2.1 build requalification after host-clock correction | PASS | The first `--create` rejected the old source-bound receipt because `python/sdr8266/rxwire.py` no longer matched. `pio run -e rxrawreg160timing`, linked-memory map inspection and receipt generation then passed at `a78eb855`; the new receipt hashes the changed `rxwire.py`. Image SHA `6939276B...8DACC624` (294,128 bytes) and ELF SHA `2E29DE1E...2DE32B` match the prior candidate exactly. Build-only; no flash or target execution. |
 | Focused host-clock and orchestration suites after correction | PASS-LOCAL | Python 3.12.10: 48/48 passed. Python 3.13: 48/48 passed with one intended platform skip. These are focused checks, not full repository discovery or hosted qualification. |
 | Full local Windows discovery after clock correction | INCONCLUSIVE | `py -3.12 -m unittest discover -s tests` was interrupted before its summary while a CPU-heavy offline test continued; output had shown one error marker, but no traceback or completed result was retained. Do not count this attempt as a full-suite PASS or attribute the error without reproduction. Exact-head hosted qualification remains required. |
 | Full local unittest discovery at pre-recovery head `8060787` | PASS | 945 tests in 918.846 s; 3 skipped by host/environment conditions |

@@ -46,10 +46,14 @@ ESP8266EX / 4 MiB and radio-off. Board B TX-clock readback remains unavailable.
 Candidate-role preflight, ROM identity preparation and physical capture have
 not run. The clean `.2.1` source-bound build receipt is **PASS** at
 [`rx-iqest-raw-register-0.2.1-160mhz.json`](../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json),
-SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
-for source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Its linked-memory
-receipt is **PASS** with a 12 KiB raw-register BSS buffer and 34,424 bytes
-static headroom. Board B and Board C recovery helpers now add ROM-matched
+SHA-256 `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`,
+for source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`. Updating the
+source-bound hash after the host-clock correction required a clean rebuild.
+PlatformIO reproduced the same 294,128-byte image SHA
+`6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`, ELF SHA,
+and linked-memory receipt. This is build and layout evidence; no target
+execution is established. The linked-memory receipt remains **PASS** with a
+12 KiB raw-register BSS buffer and 34,424 bytes static headroom. Board B and Board C recovery helpers now add ROM-matched
 exact-image restoration paths.
 
 At exact head `3fbcff8acc4bb38b11dffdc9ebcdeaf62fedb457`, both qualification
