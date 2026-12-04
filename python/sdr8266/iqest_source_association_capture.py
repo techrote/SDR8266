@@ -39,6 +39,7 @@ _SOURCE_ALIAS = "Board B/middle Wemos D1 mini"
 _IDLE_ALIAS = "Board A/left Wemos D1 mini"
 _RX_IMAGE_SHA256 = "6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624"
 _RX_BUILD_SHA256 = "660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770"
+_RX_BUILD_RECEIPT_PATH = "evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json"
 _TX_IMAGE_SHA256 = "D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101"
 
 
@@ -230,9 +231,16 @@ def _load_rx_flash(flash_path: Path, output_dir: Path, port: str) -> dict[str, A
             or flash.get("build_receipt_sha256") != _RX_BUILD_SHA256):
         raise ValueError("receiver flash receipt does not bind the pinned Board C rawreg readback")
     build_relative = flash.get("build_receipt_path")
-    if not isinstance(build_relative, str) or ".." in Path(build_relative).parts:
+    if build_relative is None:
+        # The first qualified raw-register flash tool predates the explicit
+        # path field. Its receipt still binds the unique pinned filename and
+        # full build-receipt hash; resolve only that known repository path.
+        build_relative = _RX_BUILD_RECEIPT_PATH
+    if (flash.get("build_receipt_file") != Path(_RX_BUILD_RECEIPT_PATH).name
+            or not isinstance(build_relative, str)
+            or Path(build_relative).as_posix() != _RX_BUILD_RECEIPT_PATH):
         raise ValueError("receiver build receipt path is invalid")
-    build_path = (_ROOT / build_relative).resolve()
+    build_path = (_ROOT / _RX_BUILD_RECEIPT_PATH).resolve()
     build_bytes = build_path.read_bytes()
     if _hash(build_bytes) != _RX_BUILD_SHA256:
         raise ValueError("receiver source-bound build receipt hash differs from its pinned value")

@@ -1,49 +1,64 @@
 # Active continuation — IQ_EST source association 001
 
-**As of 2026-12-04 21:46Z.** Objective: test whether one bounded Board B ASK frame is
+**As of 2026-12-04 22:36Z.** Objective: test whether one bounded Board B ASK frame is
 associated with a repeatable increase in Board C raw IQ_EST signed-code power,
-using randomized bracketed-off controls and source-off shams. The current
-pre-data method is revision 5 in [`METHOD.md`](METHOD.md); the exact frozen
-plan is [`plan.json`](plan.json), SHA-256
-`D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD`.
-Physical association data remain **NOT-RUN** and execution is held until the
-host-clock and build-receipt pin corrections are committed, re-frozen, and pass
-exact-head CI.
+using randomized bracketed-off controls and source-off shams. Method revision 5
+and plan SHA-256 `D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD`
+remain frozen. The physical 72-capture association result is **NOT-RUN**. Both
+candidate apps are installed and radio-off, but a pre-serial receipt validator
+found two packaging gaps. Their fixes pass focused local checks and still need
+a clean source commit, regenerated freeze, and exact-head hosted qualification
+before physical capture resumes.
 
 ## Hardware map and last verified state
 
 | Role | Physical alias | Current locator | Last verified firmware / radio |
 |---|---|---|---|
 | Board A | left, idle control | COM21 | rawburst 0.1.3, 80 MHz / 115200, off |
-| Board B | middle, bounded source | COM12 | TX fixed 0.1.18, 80 MHz / 115200, off |
-| Board C | right, receiver | COM24 | rawburst 0.1.5, 160 MHz / 460800, off |
+| Board B | middle, bounded source | COM12 | TX fixed 0.1.19, 80 MHz / 115200, off |
+| Board C | right, receiver | COM24 | rawreg 0.2.1, 160 MHz / 115200, off |
 
-Latest positive INFO/off receipt:
-[`device-state-refresh-20261204T203301Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json),
-PASS at 20:33:20.796Z. It confirms A/COM21 rawburst .13, B/COM12 TX .18,
-and C/COM24 rawburst .15; all three are ESP8266EX/4 MiB and radio-off. Board
-B's TX-clock readback is unavailable. This receipt is older than the 15-minute
-runtime-preflight limit as of this record and is not valid as the preflight for
-execution. Positively reidentify and verify off state immediately before any
-flash, capture, or transmission.
+Latest candidate-role all-board INFO/off preflight:
+[`preflight-execution-20261204T222315Z.json`](../../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json),
+PASS at 22:23:25Z. It verifies A/COM21 rawburst .13, B/COM12 TX .19, and
+C/COM24 rawreg .2.1, all ESP8266EX/4 MiB and radio-off; B's manual gate is
+off. This is no longer fresh enough for a later operation. The exact B and C
+flash receipts separately pass full image readback and post-install off-state
+checks. Board B TX-clock readback remains unavailable.
 
-Latest passive enumeration:
-[`host-port-inventory-20261204T214134Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json),
-at 21:41:34Z. It saw CH340 bridge candidates COM12/21/24/28; COM28 remains
-unmatched. The owner reports all three Wemos data cables connected to this PC.
-No serial endpoint was opened, no MCU identity or board role was inferred, and
-no radio state was observed. The 20:51Z inventory remains historical. The
-20:33Z identity/off receipt above is still the latest positive firmware state
-and is too old for the operation-time preflight.
+The fresh passive PySerial inventory at 22:16Z lists CH340 candidates COM12,
+COM21, COM24 and unmatched COM28; selected-device identity is established only
+by the INFO receipts. COM28, COM16, COM27, and all S3 endpoints remained
+unopened. The user's left-to-right map remains A/B/C; 31 cm antenna-centre
+spacing and 29 cm board-edge gap are fixed fixture metadata, not a tested
+geometry effect.
 
-The source-association candidate preflight attempt at 17:52Z is preserved at
-[`preflight-baseline-20261204T1753Z.json`](../../evidence/physical/iqest-source-association-001/preflight-baseline-20261204T1753Z.json)
-and is **INCONCLUSIVE** because that tool expects Board C rawreg .2.1 while it
-was still rawburst .15. It performed no capture, flash, arm, seed draw, or TX.
-Use the separate baseline identity receipt above for the current .13/.18/.15
-state; do not misread the candidate preflight failure as evidence of a radio
-state change. Board B's TX-clock readback is unavailable and provides no
-independent RF-output evidence.
+The 22:17Z candidate-role preflight against the old .13/.18/.15 apps is retained
+as **INCONCLUSIVE**: the selected R5 tool correctly rejected C's rawburst .15
+profile. A matched INFO-only baseline then passed at 22:18Z. ROM identity
+preparation for C passed at 22:20Z (esptool 4.14.0 `chip_id`; the board reset
+into ROM and back, no flash write). C's pinned .2.1 image passed write verify
+and full readback at 22:21:53Z. Candidate-role preflight passed at 22:22:05Z;
+B's pinned TX .19 image passed write verify, full readback, safe-off and gate
+checks at 22:23:15Z; the final candidate-role all-board preflight passed at
+22:23:25Z. Receipts are listed in [`RESULTS.md`](RESULTS.md).
+
+The first frozen-runner invocation stopped **before serial access, session
+directory creation, capture, arm or TX** with `ValueError: receiver build
+receipt path is invalid`. C's valid PASS flash receipt stored the pinned build
+receipt filename/hash but omitted its path. Offline inspection also found its
+preflash identity receipt was in `receiver-inference-002` instead of beside
+the R5 flash receipt. The identity receipt was copied byte-for-byte into this
+evidence directory, and offline validation of both flash receipts then passed.
+The runner now accepts only the unique pinned RX build path for the legacy
+receipt; the exact build hash, candidate image and source identity remain
+required. The matching preflash INFO receipt is retained as a byte-identical
+sidecar, without rewriting the physical flash receipt or build inputs. Focused
+receipt and orchestration regressions pass 17/17. A trial flash-utility edit
+was removed after the source-freeze generator correctly rejected its changed
+fingerprint in the existing RX build receipt; the firmware artifact remains
+unchanged. The runner fix is committed, but its successor freeze and exact-head
+hosted qualification are still required before another physical run.
 
 ## Frozen physical method
 
@@ -130,8 +145,9 @@ The earlier plan revisions are preserved byte-for-byte:
   source-association, orchestration, ROM-recovery, raw-register build/map/replay,
   flash/restore and RX-wire tests; seven distinct source-freeze integration/edge
   tests also pass in targeted runs (110 unique targeted tests total; full
-  discovery was not rerun). No candidate image has been flashed; exact-head
-  hosted checks remain required.
+  discovery was not rerun). Those were pre-R5 physical checkpoints. Candidate
+  images were subsequently installed and read back as recorded in the 22:36Z
+  update above; exact-head checks after the receipt-contract fix remain required.
 - R5 host provenance has an executable source-freeze generator/verifier at
   `tools/freeze_iqest_source_association_host.py`. It binds the exact plan,
   method, runner/finalizer/replay, all local SDR8266 Python and tools sources,
@@ -183,38 +199,35 @@ The earlier plan revisions are preserved byte-for-byte:
   passed 56/56 on Python 3.12.10 in 280.109 s; Python 3.13 clock-focused
   results remain historical. These are local results only. Exact-head hosted
   qualification is pending.
-- The 21:41:34Z passive enumeration lists CH340 bridge candidates COM12/21/24/28;
-  COM28 is unmatched and the owner reports all three Wemos cables connected.
-  No endpoint was opened and no identity or radio state was observed. The
-  latest positive identity/off receipt is 20:33:20.796Z and identifies A/COM21
-  `.13`, B/COM12 `.18`, C/COM24 `.15`, all radio-off; it must be refreshed
-  immediately before any physical operation. No flash, capture, TX arm/start,
-  or RF measurement has occurred.
+- The source-association runner's 22:25Z invocation checked the committed
+  freeze and inputs, then stopped before serial validation because the RX
+  flash receipt lacked `build_receipt_path`. It created no session directory
+  and performed no capture, arm or TX. The current candidate-role preflight
+  and both exact readback receipts remain the latest positive off evidence.
+  Local offline replay of both flash receipts now passes after retaining the
+  exact preflash identity sidecar.
 
 ## Next executable actions
 
-1. Commit the two corrected RX build-receipt pins and these operational
-   records. Regenerate and commit the source freeze after that clean source
-   commit; verify that it binds both updated host sources and selected tests.
-2. Push the final frozen head to PR #31 and require exact-head PASS for both
-   qualification firmware jobs, the Windows full host suite, and the
-   receiver-inference offline Windows/Ubuntu matrix. The `3fbcff8` checks and
-   older `8060787` checks do not qualify the new head. Keep PR #31 Draft/HOLD.
-3. After CI passes, freshly enumerate and INFO-check A=.13, B=.18, C=.15 and
-   all radio-off; prepare the sanitized Board C ROM identity receipt from that
-   same fresh baseline. Flash the pinned `.2.1` image only on positively
-   identified Board C and verify exact readback. If its app cannot answer, use
-   the pinned ROM-matched .15 recovery tool.
-4. Produce a fresh candidate-role preflight for A=.13 / B=.18 / C=.2.1. Install
-   Board B TX .19 only with that PASS receipt and exact readback; then obtain a
-   second fresh all-board preflight for the frozen runner. Execute the fixed
-   72-row session with the committed source freeze and exact passing-head SHA.
-   Do not retry or replace a failed row; preserve partial artifacts and stop.
-5. Independently finalize the session, restore Board B TX .18 and Board C
-   rawburst .15 using the pinned images and procedures, verify exact readbacks,
-   and finish with a separate fresh A/B/C radio-off identity receipt.
-6. Record physical and scientific gates in `RESULTS.md`, `docs/ROADMAP.md`,
-   `docs/EVIDENCE.md`, issue #1 and PR #31. Do not merge PR #31, PR #30, PR #29,
+1. Verify the committed pinned-path fallback and byte-identical preflight
+   sidecar against the installed physical receipts; keep those receipts
+   immutable. No firmware rebuild or reflashing is needed for this host-only
+   runner correction.
+2. Regenerate the committed host freeze from that clean checkpoint, verify it
+   against the full source scope, commit the freeze, and push the exact branch.
+   Require exact-head PASS for both qualification firmware jobs, the Windows
+   full host suite, and the receiver-inference offline Windows/Ubuntu matrix.
+   Keep PR #31 Draft/HOLD.
+3. After those checks pass, re-enumerate and INFO-check A=.13/off, B=.19/off,
+   C=.2.1/off. Run the already-frozen 72-capture schedule with the new exact
+   head and current preflight; never retry/replace a failed row. Preserve
+   partial artifacts and stop at the first failure.
+4. Independently finalize all 72 rows and fixed gates. Restore Board B TX .18
+   with exact readback, take the fresh candidate-role preflight, restore Board
+   C rawburst .15 with exact readback, then perform a separate final A/B/C
+   identity/off check.
+5. Update the physical/scientific gates in `RESULTS.md`, `docs/ROADMAP.md`,
+   `docs/EVIDENCE.md`, issue #1, and PR #31. Do not merge PR #31, PR #30, PR #29,
    or a parent branch without separate authorization.
 
 ## Restoration images

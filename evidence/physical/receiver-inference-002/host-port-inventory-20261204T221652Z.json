@@ -1,0 +1,18 @@
+{
+  "schema": "sdr8266-host-port-inventory-v1",
+  "result": "PASS",
+  "created_utc": "2026-12-04T22:16:52Z",
+  "method": "PySerial list_ports enumeration only",
+  "usb_bridge_candidates": [
+    {"port_locator": "COM12", "bridge_vid_pid": "1A86:7523"},
+    {"port_locator": "COM21", "bridge_vid_pid": "1A86:7523"},
+    {"port_locator": "COM24", "bridge_vid_pid": "1A86:7523"},
+    {"port_locator": "COM28", "bridge_vid_pid": "1A86:7523"}
+  ],
+  "unmatched_candidate_port": "COM28",
+  "serial_endpoints_opened": [],
+  "radio_state_observed": false,
+  "mcu_identity_inferred": false,
+  "board_role_inferred_from_com_number": false,
+  "scope_note": "The three mapped CH340 locators are selected for INFO-only identity/off preflight; COM28 remains unmatched and unopened."
+}

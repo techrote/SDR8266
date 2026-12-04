@@ -33,29 +33,28 @@ estimator-code². The fixed scientific gate is at least 10/12 positive active
 contrasts and median active contrast ≥3× max(median bracket drift, median
 absolute sham contrast, 1 code²); it computes no p-value.
 
-Current physical association data are **NOT-RUN**. The latest passive
-PnP/PySerial inventory at 21:41:34Z is
-[`host-port-inventory-20261204T214134Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json):
-CH340 bridge candidates COM12/21/24 and unmatched COM28. The owner reports all
-three Wemos data cables connected to this PC. It records endpoint enumeration
-only, opened no endpoint, and does not infer MCU identity, board role, or radio
-state. The fresh
-20:33:20Z INFO-only baseline receipt
-[`device-state-refresh-20261204T203301Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json)
-verifies A/COM21 `.13`, B/COM12 TX `.18` and C/COM24 rawburst `.15`, all
-ESP8266EX / 4 MiB and radio-off. Board B TX-clock readback remains unavailable.
-Candidate-role preflight, ROM identity preparation and physical capture have
-not run. The clean `.2.1` source-bound build receipt is **PASS** at
+Current physical association data are **NOT-RUN**. The 22:16:52Z passive
+PnP/PySerial inventory is
+[`host-port-inventory-20261204T221652Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T221652Z.json):
+CH340 candidates COM12/21/24 and unmatched COM28. It opened no endpoint and
+observed no identity or radio state. The 22:23:25Z candidate-role preflight
+[`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json)
+verifies A/COM21 `.13`, B/COM12 TX `.19`, and C/COM24 rawreg `.2.1`, all
+ESP8266EX/4 MiB and radio-off; B's TX-clock readback remains unavailable.
+Board C's sanitized ROM identity receipt and exact `.2.1` image readback PASS;
+Board B's exact TX `.19` readback and postflash off/gate checks PASS. The
+candidate build receipt is **PASS** at
 [`rx-iqest-raw-register-0.2.1-160mhz.json`](../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json),
 SHA-256 `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`,
 for source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`. Updating the
 source-bound hash after the host-clock correction required a clean rebuild.
 PlatformIO reproduced the same 294,128-byte image SHA
 `6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`, ELF SHA,
-and linked-memory receipt. This is build and layout evidence; no target
-execution is established. The linked-memory receipt remains **PASS** with a
+and linked-memory receipt. This is build and layout evidence. The linked-memory receipt remains **PASS** with a
 12 KiB raw-register BSS buffer and 34,424 bytes static headroom. Board B and Board C recovery helpers now add ROM-matched
-exact-image restoration paths.
+exact-image restoration paths. The candidate apps have been written and read
+back, but no association capture, source-on row, seed draw, or RF observation
+has occurred.
 
 At exact head `3fbcff8acc4bb38b11dffdc9ebcdeaf62fedb457`, both qualification
 firmware jobs passed, but the Windows full-host job failed two orchestration
@@ -84,17 +83,25 @@ clock-focused runs predated the receipt rebuild and did not cover that mismatch.
 An optional broader local Windows discovery attempt was interrupted before its
 summary while a CPU-heavy offline test continued; it had emitted one error
 marker without a retained traceback. That attempt is inconclusive, not a full
-suite pass or an attributed regression. Exact-head hosted qualification is
-still required.
+suite pass or an attributed regression. At exact head
+`f1662c33e39fc3fff3494c5a2cc0ee8dd3fb1338`, push qualification
+[`47432773116`](https://github.com/techrote/SDR8266/actions/runs/47432773116),
+PR qualification
+[`47432786344`](https://github.com/techrote/SDR8266/actions/runs/47432786344),
+and the receiver-inference offline matrix
+[`47432781507`](https://github.com/techrote/SDR8266/actions/runs/47432781507)
+all passed. This was exact-head qualification of `f166`, not of the receipt
+contract changes currently in the working tree.
 The existing `*_monotonic_ns` receipt keys remain for compatibility, but the
 updated runner stores `perf_counter_ns()` values in them. Only compare
 endpoints from the same run; their absolute epochs are not comparable with
 older receipts or another process.
 The source-freeze receipt committed at `3fbcff8` was superseded after these
-source changes. Its successor at `b19452c` then became stale after the two
-runtime pins were corrected, so a new freeze must be generated after the
-current source/documentation commit. No target execution or
-physical flash is established. See the
+source changes. Its successor at `b19452c` became stale after two runtime pins
+were corrected; `f1662c3` then passed exact-head hosted checks and was used for
+the recorded candidate installs. The current receipt-contract edits change
+frozen source, so a new freeze and exact-head hosted qualification are required
+before any further physical operation. See the
 [Python 3.12 time documentation](https://docs.python.org/3.12/library/time.html#time.perf_counter)
 for the runtime clock contract. The
 [result record](../research/iqest-source-association-001/RESULTS.md)
@@ -124,14 +131,37 @@ build receipt at
 with output image SHA-256
 `D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101`.
 The source-freeze receipt was committed at `3fbcff8` and binds that artifact;
-it was superseded by `b19452c` after the host-timing correction. A later audit
-updated two runtime constants to the refreshed RX receipt SHA, making `b19452c`
-stale as well. Generate and commit a new freeze after the current
-source/documentation update, then require exact-head hosted qualification on
-the final frozen commit.
+it was superseded by `b19452c` after the host-timing correction. The `f1662c3`
+freeze passed exact-head CI but is stale after the new receipt-contract edits.
+Generate and commit a successor freeze, then require exact-head hosted
+qualification on that final source before resuming the experiment.
 TX `.18` and rawburst `.15`
 restoration images remain pinned by their legacy receipts, which are explicitly
 not source-bound.
+
+### Candidate installation and pre-serial receipt guard — 2026-12-04 22:36Z
+
+Board C ROM identity preparation passed at 22:20Z using esptool 4.14.0; it
+retained only the normalized ID hash and performed a ROM-mode reset without
+flash write. Board C `.2.1` and Board B TX `.19` installations both passed
+write verification and exact full-image readback. Postflash INFO and the
+22:23:25Z three-board preflight report A `.13/off`, B `.19/off`, and C
+`.2.1/off`. No source-on, source-off sham, receiver capture, seed draw, RF
+measurement or association score has occurred.
+
+The first runner invocation stopped before creating a session directory or
+opening serial because the Board C PASS flash receipt lacked the path to its
+build receipt. The receipt still binds the exact pinned build filename/hash.
+Offline validation also required its preflash INFO receipt beside the flash
+receipt; a byte-identical copy is now retained in the R5 evidence directory.
+The runner accepts only the unique pinned RX build path for this legacy
+receipt while requiring the exact build-receipt hash and candidate identity.
+The preflash INFO receipt is retained beside it as a byte-identical copy; the
+physical flash receipt and firmware build inputs remain unchanged. Focused
+receipt/orchestration tests pass on Windows Python 3.12.10, and both actual
+candidate flash receipts pass offline runtime input validation. The successor
+source freeze and exact-head hosted qualification are required before another
+physical operation.
 
 ## IQ_EST register-to-output arithmetic — 2026-12-04
 

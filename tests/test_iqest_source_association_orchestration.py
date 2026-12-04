@@ -131,6 +131,82 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
     def setUp(self) -> None:
         EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
 
+    def _make_rx_flash_receipt(self, directory: Path, *, include_path: bool,
+                               build_path: str | None = None,
+                               build_sha256: str | None = None) -> tuple[Path, Path, Path]:
+        input_dir = directory / "inputs"
+        output_dir = directory / "output"
+        input_dir.mkdir()
+        output_dir.mkdir()
+        preflight_path = input_dir / "preflight.json"
+        preflight_path.write_text(json.dumps({
+            "schema": "sdr8266-e4-board-c-v2-identity-preflight-v1",
+            "result": "PASS",
+            "devices_by_board": {
+                "Board C": {
+                    "radio_off_verified": True,
+                    "firmware_status": {
+                        "firmware": "sdr8266-rawburst",
+                        "version": "0.1.5",
+                        "radio": "off",
+                    },
+                },
+            },
+        }), encoding="utf-8")
+        flash = {
+            "schema": "sdr8266-iqest-rawreg-flash-v1",
+            "result": "PASS",
+            "board": runner._RX_ALIAS,
+            "port": "COM24",
+            "chip": "ESP8266EX",
+            "firmware_version": "0.2.1-rawreg",
+            "cpu_mhz": 160,
+            "flash_bytes": 4 * 1024 * 1024,
+            "image_sha256": runner._RX_IMAGE_SHA256,
+            "readback_sha256": runner._RX_IMAGE_SHA256,
+            "readback_result": "PASS",
+            "build_receipt_file": Path(runner._RX_BUILD_RECEIPT_PATH).name,
+            "build_receipt_sha256": build_sha256 or runner._RX_BUILD_SHA256,
+            "identity_preflight_file": preflight_path.name,
+            "identity_preflight_sha256": hashlib.sha256(
+                preflight_path.read_bytes()).hexdigest().upper(),
+        }
+        if include_path:
+            flash["build_receipt_path"] = (
+                build_path or runner._RX_BUILD_RECEIPT_PATH)
+        flash_path = input_dir / "rx-flash.json"
+        flash_path.write_text(json.dumps(flash), encoding="utf-8")
+        return flash_path, output_dir, preflight_path
+
+    def test_rx_flash_receipt_without_path_uses_only_the_pinned_build_path(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            flash_path, output_dir, _preflight_path = self._make_rx_flash_receipt(
+                Path(temp), include_path=False)
+            provenance = runner._load_rx_flash(flash_path, output_dir, "COM24")
+
+            self.assertEqual(provenance["build_receipt_path"], runner._RX_BUILD_RECEIPT_PATH)
+            self.assertEqual(provenance["build_receipt_file"],
+                             Path(runner._RX_BUILD_RECEIPT_PATH).name)
+            self.assertTrue((output_dir / flash_path.name).is_file())
+            self.assertTrue((output_dir / "preflight.json").is_file())
+
+    def test_rx_flash_receipt_rejects_a_conflicting_build_path(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            flash_path, output_dir, _preflight_path = self._make_rx_flash_receipt(
+                Path(temp), include_path=True,
+                build_path="evidence/build/tx-fixed-2412-0.1.19.json")
+
+            with self.assertRaisesRegex(ValueError, "receiver build receipt path is invalid"):
+                runner._load_rx_flash(flash_path, output_dir, "COM24")
+
+    def test_rx_flash_receipt_rejects_a_build_hash_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            flash_path, output_dir, _preflight_path = self._make_rx_flash_receipt(
+                Path(temp), include_path=False, build_sha256="0" * 64)
+
+            with self.assertRaisesRegex(ValueError, "does not bind the pinned Board C rawreg readback"):
+                runner._load_rx_flash(flash_path, output_dir, "COM24")
+
     @unittest.skipUnless(
         sys.platform == "win32" and sys.version_info[:2] == (3, 12),
         "guards the pinned Windows Python 3.12 timing clock",

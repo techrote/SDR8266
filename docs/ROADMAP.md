@@ -18,24 +18,18 @@ The current ESP8266 R5 continuation is on
 and based on PR #30. The #22 authorization does not apply to #31.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The latest INFO-only identity receipt is
-[`device-state-refresh-20261204T203301Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json):
-at 20:33:20Z, A/COM21 rawburst 0.1.3 / 80 MHz / 115200, B/COM12 TX fixed 0.1.18
-/ 80 MHz / 115200, and C/COM24 rawburst 0.1.5 / 160 MHz / 460800; all reported
-ESP8266EX / 4 MiB and radio off. It is a preparation receipt, not an
-operation-time state check. The latest passive PnP/PySerial snapshot is
-[`host-port-inventory-20261204T214134Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json):
-CH340 bridge candidates COM12/21/24/28, with COM28 unmatched. The owner reports
-all three Wemos data cables connected to this PC. The enumeration opened no
-endpoint and observed no radio state; neither a COM number nor bridge VID/PID
-establishes MCU identity or board role. Reidentify the selected ESP8266 boards
-immediately before any physical action. Earlier dated passive receipts remain
-historical. A fresh 13:54Z passive refresh is
-[`host-port-inventory-20261204T135416Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T135416Z.json)
-and confirms the same candidates without opening any endpoint. The fresh
-14:20Z passive refresh is
-[`host-port-inventory-20261204T142013Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T142013Z.json)
-and confirms the same locators; COM28 remains unmatched. The
+transient. The latest candidate-role all-board INFO/off preflight is
+[`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
+at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;
+all identify ESP8266EX/4 MiB and report radio-off. B's TX-clock readback is
+unavailable. Both candidate flash receipts report exact full-image readback.
+The preflight is historical preparation evidence, not a fresh state check for
+a later operation. The 22:16Z passive inventory lists mapped CH340 candidates
+COM12/21/24 plus unmatched COM28; no S3 endpoint or COM28 was opened. The owner
+reports all three Wemos data cables connected. Neither a COM number nor bridge
+VID/PID alone establishes MCU identity or board role. Reidentify the selected
+ESP8266s immediately before any further physical action. Earlier dated
+inventories remain historical. The
 physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The active software batch and next action are tracked in
@@ -144,46 +138,44 @@ source-frame remainder after stale-index, full query-RTT and 500 us allowances,
 are firmware/application timing controls, not RF sample-clock calibration or
 aperture timestamps; natural-stop response read time is observational only.
 
-Current status: the clean `.2.1` image and linked-memory receipts pass for
-source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`. After the host-clock
-change updated `rxwire.py` in its source inventory, the candidate was rebuilt
-cleanly and received a new source-bound build receipt with SHA-256
-`660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`. The
-image, ELF and linked-memory values remain identical to the pinned candidate.
-The previous full local discovery passed 945 tests in 918.846 s with 3
-host/environment skips. A pre-clock-correction focused run passed 103
-source-association, orchestration, ROM-recovery, raw-register build/map/replay,
-flash/restore and RX-wire tests; seven distinct source-freeze integration/edge
-tests also passed in targeted runs (110 unique tests). After the host-clock
-correction, the two runtime constants in the capture loader and scorer were
-found to retain the previous receipt hash `8E9BAC...53F9DFA`. Both now match
-the rebuilt receipt above, while the candidate image remains unchanged. The
-exact regression passed 1/1 and the freeze/orchestration/scorer/RX-wire set
-passed 56/56 on Windows Python 3.12.10 in 280.109 s. Earlier 48/48 runs
-predated the receipt rebuild and did not catch this mismatch. A broader current
-Windows discovery attempt was interrupted before its summary after an error
-marker and has no retained traceback, so its result is INCONCLUSIVE.
-At pre-recovery head `8060787e`, both exact-head qualification workflows passed
-firmware builds but the Windows full host suite failed three plan-hash tests;
-the Windows/Ubuntu offline lab passed. Pinning the frozen plan to LF reproduces
-its exact hash under simulated `core.autocrlf=true` checkout. Corrected-head
-hosted requalification remains pending; the later `3fbcff8` hosted Windows
-full-host jobs failed two timing-orchestration tests, whose local root cause is
-corrected but not yet hosted-qualified. The 20:33:20Z INFO-only baseline
-verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off. The
-21:41:34Z passive inventory lists CH340 bridge candidates COM12/21/24 and
-unmatched COM28; all three Wemos cables are reported connected, but no MCU
-identity or radio state was observed. Refresh identity and off-state before
-physical work.
-Board B and Board C ROM-matched restore fallbacks are implemented and
-mock-tested; neither has been used on a board. The candidate-role preflight
-and physical 72-row session are **NOT-RUN**. The
-[result scaffold](../research/iqest-source-association-001/RESULTS.md) and
+The source-bound `.2.1` image and linked-memory receipts pass for source commit
+`a78eb85588fbcb0e783fcce5bf88004ecba6a337`; the RX image is 294,128 bytes,
+SHA-256 `6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`,
+with 34,424 bytes of linked static headroom. The source-bound TX .19 image is
+289,824 bytes, SHA-256
+`D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101`.
+
+Exact-head hosted qualification passed at
+`f1662c33e39fc3fff3494c5a2cc0ee8dd3fb1338`: push qualification `47432773116`,
+PR qualification `47432786344`, and the Windows/Ubuntu receiver-inference
+offline lab `47432781507`. The prior `3fbcff8` timing failure is historical;
+the runner and `rxwire` now use `perf_counter_ns()` for serialized endpoints,
+and the scorer/capture loader bind the refreshed RX build receipt.
+
+Physical provisioning has advanced. At 22:20Z, the ROM identity query for C
+passed without flash write. Board C .2.1 and Board B TX .19 then passed exact
+full-image readbacks; postflash state and the 22:23:25Z all-board preflight
+report both radios off. The frozen 72-capture runner stopped before serial
+access because the Board C flash receipt lacked its pinned build path; offline
+inspection also found its referenced preflash identity sidecar in the separate
+receiver-inference folder. The exact sidecar has been copied byte-for-byte,
+and the runtime validator now passes offline. New source code records the
+build path in future receipts, preserves the preflight sidecar, and accepts
+only the exact pinned path/hash for the already-created receipt. The two
+focused modules pass 17/17 locally. This source fix makes the committed `f166`
+freeze stale; commit it, regenerate the freeze, and requalify the resulting
+exact head before any further physical operation. No source-on, sham, capture,
+seed draw, RF measurement or physical session has yet occurred. Board B/C are
+still on candidate firmware and must be restored after the session or if the
+experiment is abandoned.
+
+The [result record](../research/iqest-source-association-001/RESULTS.md) and
 [active continuation](../research/iqest-source-association-001/CONTINUATION.md)
-are the current operational records. Any result is limited to source
-association in uncalibrated estimator codes at this combined receiver/station
-fixture; it cannot distinguish conducted from radiated coupling or calibrate
-RF output, sample timing, PLL scale, E4 meaning or payload recovery.
+are the operational records. Any eventual positive result is limited to
+source association in uncalibrated estimator codes at this combined
+receiver/station fixture; it cannot distinguish conducted from radiated
+coupling or calibrate RF output, sample rate, PLL scale, E4 meaning or payload
+recovery.
 
 R5 has a host-source freeze tool for committed operational code, the fixed
 plan/method, dependencies, workflow, tests, firmware sources/configuration, and
@@ -198,14 +190,15 @@ a fresh Python bytecode-cache namespace after the source gate, so ignored stale
 `__pycache__` files cannot replace verified source. The freeze JSON is pinned
 to LF and a fresh Windows checkout with `core.autocrlf=true` is covered. Its
 working-tree hashes describe the checkout used to create it; create and qualify
-a new freeze if switching OS/checkouts. TX .19 now has a clean source-bound
-receipt and exact pinned-image parity, while the older TX .18 and rawburst .15
+a new freeze if switching OS/checkouts. TX .19 has a clean source-bound receipt
+and exact pinned-image parity, while the older TX .18 and rawburst .15
 restoration receipts remain explicitly not source-bound. The freeze committed
-at exact head `3fbcff8` was superseded after the host-clock correction below.
-Its successor at `b19452c` then became stale when a receipt-pin audit found two
-host constants still bound to the previous RX receipt hash. Generate and
-commit a new freeze after the current source/documentation commit; do not use
-`b19452c` for physical operation.
+at `3fbcff8` was superseded after the host-clock correction; its successor at
+`b19452c` became stale when two runtime pins were corrected. The `f1662c3`
+freeze passed exact-head qualification and was used for candidate provisioning,
+but the new receipt-contract code changes frozen host sources. Generate and
+commit a new freeze after the current source/documentation commit before
+resuming physical work.
 
 At exact head `3fbcff8`, both qualification firmware jobs passed, but the push
 and PR Windows full-host jobs failed the two frozen-session orchestration tests
