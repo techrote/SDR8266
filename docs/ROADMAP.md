@@ -18,7 +18,7 @@ The current ESP8266 R5 continuation is on
 and based on PR #30. The #22 authorization does not apply to #31.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The latest candidate-role all-board INFO/off preflight is
+transient. The candidate-role all-board INFO/off preflight before the R5 run was
 [`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
 at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;
 all identify ESP8266EX/4 MiB and report radio-off. B's TX-clock readback is
@@ -34,6 +34,35 @@ physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The active software batch and next action are tracked in
 [`research/iqest-source-association-001/CONTINUATION.md`](../research/iqest-source-association-001/CONTINUATION.md).
+
+### R5 physical session and closeout — 2026-12-04 23:32Z
+
+R5 exact-head qualification passed before execution at
+`6765908d74fb8fb4a9ad4c14d566c899ae9651d3`; the exact-head push, PR, Windows
+host, and Windows/Ubuntu offline workflows are recorded in
+[`research/iqest-source-association-001/RESULTS.md`](../research/iqest-source-association-001/RESULTS.md).
+The frozen 24-block/72-capture physical session stopped at its first failed
+operational gate after 5/72 captures. All five captures passed integrity and
+independent replay, but `a10-on` exceeded the fixed 200 ms CAPTURE-write to
+complete-`RX_BEGIN_RAWREG` interval by 18.787 ms (measured 218.787 ms). No retry,
+finalizer or scientific scoring occurred; association result is **NOT RUN**.
+
+The audit found that this endpoint is timestamped after the receiver finishes
+acquisition and radio shutdown, so it combines command, acquisition, shutdown,
+and complete-line host/serial delivery. It cannot identify a single cause.
+Keep R5's threshold frozen and unchanged. The bounded source frame completed
+naturally and all source/idle/radio-off checks passed. Boards A/B/C have since
+been restored to rawburst .13 / TX fixed .18 / rawburst .15 with exact image
+readbacks and separate INFO-only A/B/C off-state PASS. Board B TX-clock
+readback remains unavailable; firmware off-state is not independent RF-output
+evidence. The current board state and recovery receipts are in the R5 results
+and continuation records.
+
+Next implement an early receiver `RX_ACCEPT` event before acquisition and keep
+post-acquisition completion metadata separate; build a source-off timing
+qualification with a frozen bounded acceptance rule before another source
+association study. Add a versioned Board C restore utility and tests against
+the actual R5 preflight schema without editing the old source-bound utility.
 
 ### IQ_EST register-to-output arithmetic — 2026-12-04
 
@@ -152,22 +181,15 @@ offline lab `47432781507`. The prior `3fbcff8` timing failure is historical;
 the runner and `rxwire` now use `perf_counter_ns()` for serialized endpoints,
 and the scorer/capture loader bind the refreshed RX build receipt.
 
-Physical provisioning has advanced. At 22:20Z, the ROM identity query for C
-passed without flash write. Board C .2.1 and Board B TX .19 then passed exact
-full-image readbacks; postflash state and the 22:23:25Z all-board preflight
-report both radios off. The frozen 72-capture runner stopped before serial
-access because the Board C flash receipt lacked its pinned build path; offline
-inspection also found its referenced preflash identity sidecar in the separate
-receiver-inference folder. The exact sidecar has been copied byte-for-byte,
-and the runtime validator now passes offline. New source code records the
-build path in future receipts, preserves the preflight sidecar, and accepts
-only the exact pinned path/hash for the already-created receipt. The two
-focused modules pass 17/17 locally. This source fix makes the committed `f166`
-freeze stale; commit it, regenerate the freeze, and requalify the resulting
-exact head before any further physical operation. No source-on, sham, capture,
-seed draw, RF measurement or physical session has yet occurred. Board B/C are
-still on candidate firmware and must be restored after the session or if the
-experiment is abandoned.
+At the 22:36Z candidate-provisioning checkpoint, the ROM identity query for C
+had passed without flash write and Board C .2.1 / Board B TX .19 had passed
+exact full-image readback. The first runner attempt then stopped before serial
+access because the Board C flash receipt lacked its pinned build path. Offline
+inspection also found its preflash identity sidecar in a separate evidence
+folder. The sidecar was retained byte-for-byte, the runner was fixed to accept
+only the pinned path/hash for that legacy receipt, and a new freeze was
+qualified. That checkpoint preceded the 23:14Z physical session and is
+superseded by the 23:32Z incomplete-session and restoration record above.
 
 The [result record](../research/iqest-source-association-001/RESULTS.md) and
 [active continuation](../research/iqest-source-association-001/CONTINUATION.md)

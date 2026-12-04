@@ -1,20 +1,21 @@
 # IQ_EST bounded-source association — results
 
-**Physical result: NOT-RUN.** No source-on, source-off sham, or receiver
-capture has been collected for this method. This record must be updated only
-from a preserved session and independent finalizer output.
+**Latest physical status — 2026-12-04 23:32Z:** R5 is **INCOMPLETE (5/72
+captures)**. All five completed captures passed integrity and independent
+saved-wire replay. The first active row `a10-on` failed the frozen operational
+gate at 218.787 ms from CAPTURE write to the complete `RX_BEGIN_RAWREG` line,
+18.787 ms above the unchanged 200 ms bound. The first-failure stop worked;
+there was no retry or finalizer run. **Scientific association result: NOT
+RUN.** Boards A/B/C have since been restored to their recorded baseline
+firmware and a separate INFO-only postflight verified all three radio-off.
 
-**Operational status as of 2026-12-04 22:36Z:** the candidate firmware has
-been installed on Boards B/C and exact readbacks pass. The first experiment
-runner attempt stopped before serial access because a valid Board C flash
-receipt omitted its pinned build path; the same validator also required the
-preflash identity sidecar beside the R5 receipt. The runner now accepts only
-the fixed pinned build path for that legacy receipt, still checks its exact
-hash and image identity, and rejects conflicting supplied paths. The matching
-identity receipt was copied byte-for-byte beside the immutable flash receipt.
-The capture result stays NOT-RUN until a new clean freeze passes exact-head
-hosted checks and the runner is retried with a fresh all-board preflight. The
-plan and scientific threshold have not changed.
+The earlier candidate-receipt packaging issue is resolved and remains
+historical. The exact host head used for R5 was
+`6765908d74fb8fb4a9ad4c14d566c899ae9651d3`, with source-freeze SHA-256
+`B01B7E2DFE360EFD11421033E561BAFDB68379E38CB91384C6C523621102650D`. Exact-head
+push qualification, PR qualification, Windows host qualification, and Windows
+and Ubuntu offline workflows all passed before physical execution. Details and
+machine evidence are below.
 
 The active frozen method is revision 5: [`METHOD.md`](METHOD.md), plan
 [`plan.json`](plan.json), SHA-256
@@ -32,7 +33,7 @@ source-frame and acquisition-completion gates, CCOUNT checks, and scientific
 threshold are unchanged. Revision 4 has no physical data and is retained as
 the superseded plan.
 
-## Candidate provisioning and runner input gate — 2026-12-04
+## Candidate provisioning and runner input gate — 2026-12-04 22:36Z (historical)
 
 Passive PySerial inventory at 22:16:52Z found the three mapped CH340 endpoints
 COM12/21/24 and unmatched COM28. COM28 and all ESP32-S3 endpoints remained
@@ -77,7 +78,19 @@ existing build receipt. That edit was dropped; the firmware image and its
 source provenance remain unchanged. The runner fix still needs a successor
 freeze and exact-head hosted qualification before another physical session.
 
-## Current device evidence
+## Current physical gate status
+
+| Gate | Status | Evidence |
+|---|---|---|
+| R5 execution | INCOMPLETE, 5/72 | [`r5-session-20261204T231356Z`](../../evidence/physical/iqest-source-association-001/r5-session-20261204T231356Z/): stopped at first failed operational gate; no retry |
+| Five completed capture/replay pairs | PASS | All five rows passed acquisition integrity and independent saved-wire replay |
+| `a10-on` CAPTURE-write to complete `RX_BEGIN_RAWREG` | FAIL | 218,787 µs against frozen 200,000 µs; exact gate and surrounding measurements are in the session receipts |
+| Scientific source-association score | NOT RUN | No independent finalizer; partial rows are not scored or interpreted |
+| Board B restoration | PASS | TX .18 exact full readback: [`restore receipt`](../../evidence/physical/iqest-source-association-001/board-b-tx-0.1.18-restore-20261204T231934Z.json) |
+| Board C restoration | PASS | Rawburst .15 exact full readback: [`esptool recovery receipt`](../../evidence/physical/iqest-source-association-001/board-c-rawburst-0.1.5-esptool-restore-20261204T233118Z.json) |
+| Final A/B/C identity and radio-off | PASS | [`device-state-after-c-restore-20261204T233118Z.json`](../../evidence/physical/receiver-inference-002/device-state-after-c-restore-20261204T233118Z.json): A .13, B .18, C .15; all ESP8266EX/4 MiB/off |
+
+### Candidate-install and qualification history before the session
 
 | Gate | Status | Evidence |
 |---|---|---|
@@ -220,3 +233,106 @@ receiver/station setup. The experiment does not distinguish radiated from
 conducted coupling, establish payload recovery or ROM IQ_EST physical meaning,
 or calibrate ADC interpretation, sample rate, PLL scale, RF amplitude, EIRP,
 spectral mask, or regulatory compliance.
+
+## R5 physical execution and restoration — 2026-12-04 23:32Z
+
+### Qualification and session integrity
+
+The coordinator ran from exact qualified source head
+`6765908d74fb8fb4a9ad4c14d566c899ae9651d3`. Its committed host-source freeze
+passed against plan SHA-256
+`D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD`; freeze
+SHA-256 was
+`B01B7E2DFE360EFD11421033E561BAFDB68379E38CB91384C6C523621102650D`. Six
+exact-head hosted checks passed before the physical session:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Push firmware qualification | [47441862100](https://github.com/techrote/SDR8266/actions/runs/47441862100) | PASS |
+| Push Windows host qualification | [47441862100](https://github.com/techrote/SDR8266/actions/runs/47441862100) | PASS |
+| PR firmware qualification | [47441871552](https://github.com/techrote/SDR8266/actions/runs/47441871552) | PASS |
+| PR Windows host qualification | [47441871552](https://github.com/techrote/SDR8266/actions/runs/47441871552) | PASS |
+| Offline laboratory, Ubuntu | [47441871511](https://github.com/techrote/SDR8266/actions/runs/47441871511) | PASS |
+| Offline laboratory, Windows | [47441871511](https://github.com/techrote/SDR8266/actions/runs/47441871511) | PASS |
+
+The fresh operation-time preflight
+[`preflight-post-ci-20261204T231356Z.json`](../../evidence/physical/iqest-source-association-001/preflight-post-ci-20261204T231356Z.json)
+passed: Board A/COM21 rawburst 0.1.3/off, Board B/COM12 TX 0.1.19/off, and
+Board C/COM24 rawreg 0.2.1/off. Only those positively identified ESP8266
+endpoints were opened. COM28 remained unmatched and unopened; COM16/COM27 and
+all S3 endpoints remained unopened. The source-freeze, plan, image, preflight,
+and partial session records are retained under
+[`evidence/physical/iqest-source-association-001`](../../evidence/physical/iqest-source-association-001/).
+
+### Operational stop and acquisition gates
+
+Session
+[`r5-session-20261204T231356Z`](../../evidence/physical/iqest-source-association-001/r5-session-20261204T231356Z/)
+ended **CAPTURE_INCOMPLETE** after five of 72 scheduled captures. Rows
+`s11-off-before`, `s11-sham-center`, `s11-off-after`, `a10-off-before`, and
+`a10-on` each passed capture integrity, independent saved-wire replay, and
+their source/off checks. The first four were source-off controls. The bounded
+Board B source was reported active during `a10-on`, naturally completed its
+single fixed 40-bit frame, and reported stopped/off afterward. Board A remained
+idle/off.
+
+The `a10-on` capture itself passed its independent gates: 27/27 valid frames,
+1,024/1,024 raw-register records, 12,288/12,288 raw-register bytes, zero CRC
+errors and sequence gaps, exact independent transform replay, 63/63 valid
+receiver CCOUNT intervals, command-accept to first IQ of 157,942 cycles
+(0.987 ms at the firmware-reported 160 MHz), capture span 54.6203 ms from
+receiver-local CCOUNT, and radio-off before transfer. This is application
+capture/replay conformance; the CCOUNT values do not share an RF sample clock
+with the host or source.
+
+The source-control gate failed only because CAPTURE write to receipt of the
+complete `RX_BEGIN_RAWREG` line measured 218,787 µs against the frozen 200,000
+µs maximum. The value exceeds that bound by 18,787 µs. Other recorded timing
+checks passed: source gate query to CAPTURE write was 116 µs; the source frame
+remaining lower bound was 1,163,054 µs; the source status showed the gate
+active; and natural source stop and all-off checks passed. The coordinator
+stopped at the first failed row, preserved all artifacts, and did not retry,
+draw another seed, continue the schedule, invoke the independent finalizer, or
+score the partial rows. Therefore the active capture is not an association
+result and the 72-row scientific gate is **NOT RUN**.
+
+An independent timing audit traced the measured endpoint to the complete
+header receipt: firmware emits `RX_BEGIN_RAWREG` after acquisition and radio
+shutdown, and the host timestamps it after the full line arrives. Thus the
+218.787 ms combines command acceptance, acquisition, shutdown, and host/serial
+delivery. The receipt cannot localize the excess to Windows scheduling,
+USB/serial delivery, or device execution. Do not change R5's frozen 200 ms
+threshold or attribute a cause retrospectively. A prospective firmware/host
+revision should expose an explicit pre-acquisition command-accept event and
+retain a separately named post-acquisition result event; a bounded source-off
+qualification can then characterize host and device-local intervals before a
+new association method is registered.
+
+### Restoration and final state
+
+Board B was restored first to TX fixed 0.1.18 using the pinned image; exact
+289,728-byte readback matched SHA-256
+`B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C` and its
+postflash checks reported radio off, zero TX window, and shutdown predicates
+passed. Receipt:
+[`board-b-tx-0.1.18-restore-20261204T231934Z.json`](../../evidence/physical/iqest-source-association-001/board-b-tx-0.1.18-restore-20261204T231934Z.json).
+
+The checked-in Board C restore wrapper rejected the actual fresh R5 preflight
+before flash write. It incorrectly requires `firmware_status.serial_baud`,
+which the preflight v1 schema omits, and the response `TG 0 0 0 0 0` instead of
+the valid TX 0.1.18 response `TG 0 0 0 0`. Existing tests synthesized both
+incorrect expectations. This validator failure did not mean the device was
+unsafe; the wrapper stopped before write. The candidate was then restored
+through the pinned esptool 4.14.0 path after a matching ROM identity hash,
+`image_info`, `write_flash --verify`, and an independent exact 284,288-byte
+readback. Restored image SHA-256 is
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`. Receipt:
+[`board-c-rawburst-0.1.5-esptool-restore-20261204T233118Z.json`](../../evidence/physical/iqest-source-association-001/board-c-rawburst-0.1.5-esptool-restore-20261204T233118Z.json).
+
+The separate INFO-only postflight
+[`device-state-after-c-restore-20261204T233118Z.json`](../../evidence/physical/receiver-inference-002/device-state-after-c-restore-20261204T233118Z.json)
+passed on all three boards: A rawburst 0.1.3/off, B TX fixed 0.1.18/off, and
+C rawburst 0.1.5/off. Board B's TX-clock readback remains unavailable; the
+firmware off-state checks are not independent RF-output evidence. No source
+transmission remains active. The historical R5 session preflight, failed
+partial run, and both restoration receipts are immutable evidence.

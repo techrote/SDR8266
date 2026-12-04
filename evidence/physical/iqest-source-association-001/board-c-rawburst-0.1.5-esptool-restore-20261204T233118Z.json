@@ -1,0 +1,139 @@
+{
+  "board": "Board C/right Wemos D1 mini",
+  "candidate_build_receipt_file": "evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json",
+  "candidate_build_receipt_sha256": "660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770",
+  "candidate_flash_receipt_file": "evidence/physical/iqest-source-association-001/board-c-rxrawreg-0.2.1-flash-20261204T222055Z.json",
+  "candidate_flash_receipt_sha256": "559442227111D1A100453CAC646E21FEBBB1B3D85D08E2A42BC001DB68295FD2",
+  "candidate_preflight_file": "evidence/physical/iqest-source-association-001/preflight-before-c-restore-20261204T232145Z.json",
+  "candidate_preflight_sha256": "F206120C171F7AA923D13C3CD4C3177DEA1F5FF59DD9C6D29C61973A2DDBBE17",
+  "candidate_rom_identity_receipt_file": "evidence/physical/iqest-source-association-001/board-c-rom-identity-20261204T222103Z.json",
+  "candidate_rom_identity_receipt_sha256": "43D14E4B40AE2C9CF9B126E41641447108F69F0E5E90B7D6A52CFC17E78BD349",
+  "chip_family": "ESP8266EX",
+  "claim_class": "PHYSICAL-FLASH-READBACK-AND-STATUS",
+  "commands": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "--port",
+        "COM24",
+        "--baud",
+        "115200",
+        "chip_id"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 237,
+      "stdout_sha256": "C53F5F51990BD5CD1CE856D8E7BC13C631C7478C3BDE77C69A5695F777E0C432",
+      "step": "chip_id"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "image_info",
+        "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 256,
+      "stdout_sha256": "17E1A20DEF89DE77912E643A0E02705336B780C00A21B297F9122D24ED74AEBB",
+      "step": "image_info"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "--port",
+        "COM24",
+        "--baud",
+        "115200",
+        "write_flash",
+        "--verify",
+        "0x0",
+        "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 901,
+      "stdout_sha256": "7C2D6DE29D79E151E366D268CFEB744DE91C776784822BD10BF980F09BDC5906",
+      "step": "write_flash_verify"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "--port",
+        "COM24",
+        "--baud",
+        "115200",
+        "read_flash",
+        "0x0",
+        "284288",
+        "<temporary-readback>"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 2071,
+      "stdout_sha256": "8F1818DB41694741004588471EE3DF864C2F81CB81E12A344D1B1B12B17BF6DB",
+      "step": "read_flash"
+    }
+  ],
+  "completed_utc": "2026-12-04T23:32:11.831Z",
+  "created_utc": "2026-12-04T23:31:18.832Z",
+  "esptool_version": "4.14.0",
+  "failure": null,
+  "method": "Pinned esptool 4.14.0 chip_id identity match, image_info, write_flash --verify, exact read_flash, then independent INFO-only A/B/C identity/off preflight. Existing restore wrapper was not used because its validator rejects the actual valid R5 preflight schema; no wrapper or firmware build source was modified.",
+  "port": "COM24",
+  "postflight_file": "evidence/physical/receiver-inference-002/device-state-after-c-restore-20261204T233118Z.json",
+  "postflight_result": "PASS",
+  "postflight_sha256": "18926247AB307070A0D7C3FE3C19585316307F3BF478C2D84EA1732DFD513E23",
+  "radio_off_verified": true,
+  "readback_bytes": 284288,
+  "readback_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+  "restore_build_receipt_file": "evidence/build/rx-rawburst-460800-0.1.5.json",
+  "restore_build_receipt_sha256": "2FFEAC0E323FCBF1115B799DAF853CFC264245F0827F2A09061ED0BD8D6492D4",
+  "restore_image_bytes": 284288,
+  "restore_image_file": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+  "restore_image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+  "result": "PASS",
+  "rom_chip_id_sha256_expected": "9957CC59375027E6A790297D03A2985A3041E8D31FF3D3EC6132C179D5B925E8",
+  "rom_chip_id_sha256_observed": "9957CC59375027E6A790297D03A2985A3041E8D31FF3D3EC6132C179D5B925E8",
+  "schema": "sdr8266-iqest-rawreg-manual-restoration-v1",
+  "states_by_board": {
+    "Board A": {
+      "firmware": "sdr8266-rawburst",
+      "radio": "off",
+      "radio_off_verified": true,
+      "version": "0.1.3"
+    },
+    "Board B": {
+      "firmware": "sdr8266-tx-fixed-2412",
+      "radio": "off",
+      "radio_off_verified": true,
+      "version": "0.1.18"
+    },
+    "Board C": {
+      "firmware": "sdr8266-rawburst",
+      "radio": "off",
+      "radio_off_verified": true,
+      "version": "0.1.5"
+    }
+  }
+}

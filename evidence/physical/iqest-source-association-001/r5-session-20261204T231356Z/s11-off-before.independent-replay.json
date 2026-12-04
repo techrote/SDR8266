@@ -1,0 +1,41 @@
+{
+  "capture_receipt_file": "s11-off-before.capture.json",
+  "capture_receipt_sha256": "1997d78d88a63ebd111d81229d1eec9cee95bfcb9aaef85a28d15f3eb93a7c6b",
+  "capture_time_offline_agreement": true,
+  "capture_time_transform_result": "PASS",
+  "claim_class": "OFFLINE-REPLAY-OF-PHYSICAL-REGISTER-WORDS",
+  "crc_errors": 0,
+  "cycle_timing": {
+    "capture_duration_s_from_cycles": 0.05460745,
+    "command_accept_cycle_counter_u32": 385808208,
+    "command_accept_to_first_iq_cycles": 157298,
+    "command_accept_to_first_iq_s_from_cycles": 0.0009831125,
+    "cycle_counter_cpu_mhz": 160,
+    "cycle_counter_u32": [
+      385965506,
+      394702698
+    ],
+    "cycle_interval_count": 63,
+    "cycle_intervals_invalid": 0,
+    "first_iq_cycle_counter_u32": 385965506,
+    "wire_sha256": "59147b067c9ff82acb6c3bdc4d495220eb0f37df3f6d861c235a3e1902b4b2a0"
+  },
+  "e4_stride_outputs_exact": 16,
+  "e4_stride_transform_exact": true,
+  "e4_summary_exact": true,
+  "frames_valid": 27,
+  "input_capture_receipt_result": "PASS",
+  "iq_outputs_exact": 64,
+  "iq_transform_exact": true,
+  "mismatches": [],
+  "offline_transform_result": "PASS",
+  "output_count": 64,
+  "raw_register_bytes": 12288,
+  "raw_register_count": 1024,
+  "raw_register_payload_sha256": "6c7cd14ee68298c0012e7cda5a9d333529f21293067537b5204459d6b38bfa91",
+  "raw_wire_file": "s11-off-before.s26wire",
+  "result": "PASS",
+  "scope": "Exact replay of application arithmetic from recorded register words. Does not establish ROM producer semantics, ADC sample interpretation, RF calibration, or absolute sample timing.",
+  "sequence_gaps": 0,
+  "wire_sha256": "59147b067c9ff82acb6c3bdc4d495220eb0f37df3f6d861c235a3e1902b4b2a0"
+}

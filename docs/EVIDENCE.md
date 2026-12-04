@@ -2,6 +2,28 @@
 
 ## IQ_EST bounded-source association — 2026-12-04
 
+### Latest physical outcome — 2026-12-04 23:32Z
+
+R5 executed once on its qualified exact head and stopped at its first failed
+operational gate after **5/72 captures**. Acquisition integrity and independent
+saved-wire replay passed for all five. The active row `a10-on` measured
+218.787 ms from CAPTURE write to complete `RX_BEGIN_RAWREG`, exceeding the
+predeclared 200 ms limit by 18.787 ms. The receiver's local command-accept to
+first-IQ CCOUNT was 0.987 ms and the capture/replay/shutdown gates passed, but
+the full-header host interval could not be decomposed by this firmware. The
+scientific source-association gate is **NOT RUN**: no finalizer, score, retry,
+or further scheduled row was run. See the complete
+[`R5 result record`](../research/iqest-source-association-001/RESULTS.md#r5-physical-execution-and-restoration--2026-12-04-2332z),
+[`partial session`](../evidence/physical/iqest-source-association-001/r5-session-20261204T231356Z/),
+and [`active continuation`](../research/iqest-source-association-001/CONTINUATION.md).
+
+Board B was restored to TX .18 and Board C to rawburst .15 with exact full
+readbacks. A separate INFO-only postflight
+[`device-state-after-c-restore-20261204T233118Z.json`](../evidence/physical/receiver-inference-002/device-state-after-c-restore-20261204T233118Z.json)
+passed for A/.13, B/.18, C/.15 and reported all three radios off. Board B TX
+clock readback remains unavailable. The restored firmware reports are not an
+independent RF-output measurement.
+
 The next ESP8266 physical method is frozen at revision 5 in
 [`research/iqest-source-association-001/METHOD.md`](../research/iqest-source-association-001/METHOD.md)
 and [`plan.json`](../research/iqest-source-association-001/plan.json), SHA-256
@@ -33,7 +55,8 @@ estimator-code². The fixed scientific gate is at least 10/12 positive active
 contrasts and median active contrast ≥3× max(median bracket drift, median
 absolute sham contrast, 1 code²); it computes no p-value.
 
-Current physical association data are **NOT-RUN**. The 22:16:52Z passive
+The scientific association result is **NOT-RUN**, although the later R5
+partial-session captures are preserved above. The 22:16:52Z passive
 PnP/PySerial inventory is
 [`host-port-inventory-20261204T221652Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T221652Z.json):
 CH340 candidates COM12/21/24 and unmatched COM28. It opened no endpoint and
@@ -51,10 +74,10 @@ source-bound hash after the host-clock correction required a clean rebuild.
 PlatformIO reproduced the same 294,128-byte image SHA
 `6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`, ELF SHA,
 and linked-memory receipt. This is build and layout evidence. The linked-memory receipt remains **PASS** with a
-12 KiB raw-register BSS buffer and 34,424 bytes static headroom. Board B and Board C recovery helpers now add ROM-matched
-exact-image restoration paths. The candidate apps have been written and read
-back, but no association capture, source-on row, seed draw, or RF observation
-has occurred.
+12 KiB raw-register BSS buffer and 34,424 bytes static headroom. Board B and
+Board C recovery helpers add ROM-matched exact-image restoration paths. This
+22:23Z candidate-install checkpoint preceded the later 23:14Z R5 session; it
+is not the current operational status.
 
 At exact head `3fbcff8acc4bb38b11dffdc9ebcdeaf62fedb457`, both qualification
 firmware jobs passed, but the Windows full-host job failed two orchestration
@@ -145,9 +168,10 @@ Board C ROM identity preparation passed at 22:20Z using esptool 4.14.0; it
 retained only the normalized ID hash and performed a ROM-mode reset without
 flash write. Board C `.2.1` and Board B TX `.19` installations both passed
 write verification and exact full-image readback. Postflash INFO and the
-22:23:25Z three-board preflight report A `.13/off`, B `.19/off`, and C
-`.2.1/off`. No source-on, source-off sham, receiver capture, seed draw, RF
-measurement or association score has occurred.
+22:23:25Z three-board preflight reported A `.13/off`, B `.19/off`, and C
+`.2.1/off`. **As of this 22:36Z checkpoint**, no source-on, source-off sham,
+receiver capture, seed draw, RF measurement or association score had occurred;
+the later 23:14Z partial session and its outcome are recorded above.
 
 The first runner invocation stopped before creating a session directory or
 opening serial because the Board C PASS flash receipt lacked the path to its
