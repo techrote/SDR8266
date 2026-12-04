@@ -43,8 +43,11 @@ Board A stays idle, Board B runs fixed TX .19 profile 0 at requested channel
 as 1,024 raw 12-byte IQ_EST register records and emits command-accept/first-IQ
 CCOUNT telemetry. Candidate image: 294,128 bytes, SHA-256
 `6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`.
-This image is locally compiled but is not yet bound to a clean committed
-build receipt or authorized flash receipt.
+The clean-source build receipt is PASS at
+[`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json),
+SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
+bound to source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Target
+execution and physical flash remain **NOT-RUN**.
 
 The schedule is 12 randomized `off/on/off` source blocks plus 12 source-off
 center-slot sham blocks. Keep the fixed 10/12-positive and 3× control-magnitude
@@ -91,21 +94,18 @@ The earlier plan revisions are preserved byte-for-byte:
   linked-memory receipt is PASS at
   [`rx-iqest-raw-register-0.2.1-160mhz-map.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz-map.json):
   exact ELF SHA, 12 KiB BSS capture buffer, and 34,424 bytes static headroom.
-  A clean committed source-bound build receipt is still pending.
-- The build-image parity and restore-preflight hardening suites pass 22/22.
-  R5 deadline-boundary and source-association tests are present. Full local
-  discovery, a clean post-hardening target build, source-bound receipt, and
-  exact-head hosted qualification remain to be completed on this branch.
+  The source-bound receipt hash and commit are given above.
+- Focused implementation suites pass 83/83, including build-image parity,
+  raw-wire replay, timing boundaries, full schedule orchestration and fresh
+  restore-preflight gates. Full local discovery and exact-head hosted
+  qualification remain.
 
 ## Next executable actions
 
-1. Finish the audited provenance and restoration-gate changes, preserve the
-   `.2.1` linked-memory receipt, commit cleanly, rebuild and issue the
-   source-bound build receipt, then pin that receipt hash in capture/scorer
-   validation.
-2. Run focused and full local checks plus exact-head hosted qualification.
-   Keep the existing PR #30 branch and PR unchanged; create a Draft/HOLD child
-   PR only after the qualified branch is pushed.
+1. Commit the source-bound build receipt and its hash pins, then rerun the
+   focused suite and full local test discovery.
+2. Run exact-head hosted qualification. Keep PR #30 unchanged and create a
+   separate Draft/HOLD child PR under #30 after CI passes.
 3. Re-enumerate and freshly INFO-check A=.13 / B=.18 / C=.15. Flash the
    pinned `.2.1` receiver only on the positively identified Board C, with
    exact readback. Recheck A/B/C roles and radio-off before installing Board

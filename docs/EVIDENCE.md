@@ -39,9 +39,14 @@ and unopened. The fresh 17:53Z baseline identity receipt
 [`device-state-refresh-20261204T1753Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1753Z.json)
 verifies Board A .13, Board B TX .18 and Board C rawburst .15, all ESP8266EX /
 4 MiB and radio-off. Candidate-role preflight and physical capture have not
-run. The `.2.1` target compile and linked-memory map pass locally; a clean
-source-bound build receipt, current focused/full test results, and exact-head
-hosted workflows remain outstanding. The
+run. The clean `.2.1` source-bound build receipt is **PASS** at
+[`rx-iqest-raw-register-0.2.1-160mhz.json`](../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json),
+SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
+for source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Its linked-memory
+receipt is **PASS** with a 12 KiB raw-register BSS buffer and 34,424 bytes
+static headroom. The 83 focused tests pass; full local discovery and exact-head
+hosted workflows remain outstanding. No target execution or physical flash is
+established. The
 [result record](../research/iqest-source-association-001/RESULTS.md)
 is the source of truth after execution. A positive outcome would establish only
 a source-associated code response at the combined receiver/station setup; it
