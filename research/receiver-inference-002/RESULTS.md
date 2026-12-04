@@ -854,7 +854,7 @@ and holdout JSONL SHA-256
 
 The planned paired-phase follow-up is now complete in [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head `da51a00dc3ff68b5121f7d1fa669edcd70a33927`. It uses shared synthetic seeds/noise across phases, retaining the 60% primary aperture and 40%/80% diagnostics. The independent replay matches 369,294 numeric fields and all 46,656 holdout rows. At 60%, phase 0→48 threshold exceedance rises 7.10 percentage points for E4 and 9.26 for CF32-like log-power, while raw-score means slightly decrease; this is a threshold/score interaction, not a physical RF phase response. Off scores are exactly invariant. Exact-head push qualification [47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638), and offline-lab replay [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635) pass. PR #27 remains open Draft/HOLD and is not merged.
 
-## Board C/right session-builder orchestration — local qualification complete; hosted gates pending
+## Board C/right session-builder orchestration — local qualification and source review pass; hosted gates running
 
 The bounded physical candidate tests whether the E4 profile-shape result
 repeats with Board C/right as receiver, Board B/middle as source, and Board
@@ -863,7 +863,9 @@ effect. The primary method, 60% aperture, fixed 40%/80% diagnostics, timing
 candidate set, 720-assignment test, 36-row schedule, thresholds, frame, stop
 limit, and exact session/restoration images are unchanged.
 
-The offline `e4_board_c_v2_session.py` builder snapshots the plan, capture
+Commit `9a95de098c9a6413c1842bb690428f90c988f8ee` is published as Draft/HOLD
+[PR #28](https://github.com/techrote/SDR8266/pull/28), targeting PR #21's
+`091a2c5` checkpoint. The offline `e4_board_c_v2_session.py` builder snapshots the plan, capture
 manifest, templates, seed and device-state receipts, prepare/restore terminals
 and journals, and capture evidence files. It invokes finalization and the
 independent replay against the same byte snapshot, then publishes an
@@ -894,12 +896,13 @@ enumeration and positive identity. Its canonical hash is
 by both independent plan oracles.
 
 The final local Board C v2 regression family passed **231 tests, 2 skipped, in
-25.337 s**. Python compilation passed for 32 implementation/test files; plan
+25.758 s**. Python compilation passed for 32 implementation/test files; plan
 JSON parsing and `git diff --check` passed. The required source inventory now
 includes the receiver-inference workflow that invokes this test module on
 Windows and Ubuntu. The independent source re-review of the current inventory
-and session method found no remaining source-level blocker. Exact-head hosted
-workflows remain pending. No whole-repository test-suite result is claimed.
+and session method found no remaining source-level blocker. Exact-head push/PR
+qualification and offline-laboratory workflows are running. No whole-
+repository test-suite result is claimed.
 
 The checked-in plan remains `DRAFT_NOT_EXECUTABLE`. No production CSPRNG seed,
 executable plan, Board C v2 capture, flash, TX, or RF measurement was produced.
@@ -911,8 +914,8 @@ These are not operation-time preflight receipts; repeat WMI and identity/off-
 excluded endpoints; port names are transient locators, and no S3 endpoint is
 within scope.
 
-Next action: commit and qualify the exact head on Windows and Ubuntu. Only
-after hosted qualification
+Next action: await exact-head push/PR qualification and Windows/Ubuntu offline
+laboratory results. Only after hosted qualification
 and reviewed-source freeze may a production CSPRNG seed produce a new
 executable plan. Repeat WMI discovery and positive ESP8266 identity/radio-off
 checks immediately before any physical operation; the saved 05:55 identity and

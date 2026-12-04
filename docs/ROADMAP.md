@@ -55,8 +55,10 @@ The Board C v2 local regression family now passes 231 tests with two skipped.
 It covers source-hash cross-links, archive publication integrity, and an
 extracted ZIP replay. Python compilation, plan JSON parsing, and diff checks
 pass. Independent source re-review of the current registered inventory and
-session method found no remaining source-level blocker; exact-head hosted
-qualification remains pending. The port checklist now uses freshly enumerated,
+session method found no remaining source-level blocker. Commit
+`9a95de098c9a6413c1842bb690428f90c988f8ee` is in Draft/HOLD [PR #28](https://github.com/techrote/SDR8266/pull/28),
+targeting PR #21's `091a2c5` checkpoint; exact-head push/PR qualification and
+the offline laboratory are running. The port checklist now uses freshly enumerated,
 positively identified endpoints instead of stale COM names. No production
 seed/executable plan or physical Board C run exists. After those gates pass,
 the authorized next steps are a new

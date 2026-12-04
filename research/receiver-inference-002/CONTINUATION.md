@@ -26,9 +26,13 @@ threshold-exceedance change at 60% aperture is a score/threshold interaction,
 not a physical RF phase result. PR #27 remains open Draft/HOLD and has not been
 merged.
 
-The new session-builder implementation is in the local child worktree
-`C:\cyd-diviner\SDR8266-e4-board-c-session-001`, branch
-`research/e4-board-c-session-builder-001`, based on `091a2c5`. It snapshots the
+The new session-builder implementation is committed at
+`9a95de098c9a6413c1842bb690428f90c988f8ee` and published as Draft/HOLD
+[PR #28](https://github.com/techrote/SDR8266/pull/28). It is in the child
+worktree `C:\cyd-diviner\SDR8266-e4-board-c-session-001`, branch
+`research/e4-board-c-session-builder-001`, based on `091a2c5`. Exact-head push
+qualification, PR qualification, and the receiver-inference offline lab are
+running. It snapshots the
 plan, manifest, templates, seed/state receipts, prepare/restore terminals and
 journals, and row capture files; it runs the finalizer and independent replay
 against the same byte snapshots and writes an overwrite-protected evidence
@@ -67,8 +71,9 @@ IQ_EST 0.1.10 and restores rawburst 0.1.5. No production CSPRNG seed, executable
 plan, physical capture, or TX has been created for this run. Do not use the
 checked-in deterministic draft plan for hardware.
 
-Next executable gates: commit the coherent builder batch, then qualify its
-exact pushed head on Windows and Ubuntu. The receiver-inference workflow runs the session-builder test module
+Next executable gates: wait for exact-head hosted qualification to pass, then
+produce the reviewed-source freeze and recorded OS-CSPRNG executable plan. The
+receiver-inference workflow runs the session-builder test module
 explicitly in both offline-laboratory jobs; repository qualification also
 discovers the full host test suite. Only after those hosted gates and the
 independent source review pass may the OS-CSPRNG seed and executable plan be

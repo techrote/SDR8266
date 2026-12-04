@@ -8,10 +8,11 @@ inputs before finalization. The builder does not access devices, draw a seed,
 or transmit. It cannot authenticate physical actions or independently prove
 the host CSPRNG origin. The current Board C v2 regression family passes 231
 tests with two skipped, including archive extraction and independent replay;
-Python compilation, draft-plan JSON parsing, and `git diff --check` pass. This
-branch's builder changes are still uncommitted; the independent source
-re-review of the current inventory found no remaining source-level blocker,
-and exact-head hosted qualification is pending. No
+Python compilation, draft-plan JSON parsing, and `git diff --check` pass. Commit
+`9a95de098c9a6413c1842bb690428f90c988f8ee` records the builder in Draft/HOLD
+[PR #28](https://github.com/techrote/SDR8266/pull/28), based on the PR #21
+checkpoint. Independent source review found no source-level blocker. Exact-
+head hosted qualification is required before drawing a production seed. No
 production seed, physical prepare/capture/restore, or TX has been run
 for this Board C v2 plan. The companion
 [draft plan](e4-board-c-replication-draft-plan.json) remains explicitly
