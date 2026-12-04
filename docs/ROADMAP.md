@@ -2,53 +2,76 @@
 
 ## Active continuation scope — 2026-12-04
 
-The current campaign operates only the three positively identified ESP8266
-boards. The ESP32-S3 specimens and their dated work below remain historical,
-read-only context; do not open, reset, flash, or operate any S3 endpoint. The
-Pico W / ESP8285 hybrid is optional and is not part of the current batch; its
-separate narrow authorization remains in `AGENTS.md`.
+This campaign operates only the three positively identified ESP8266 boards.
+The ESP32-S3 specimens and their dated work below remain historical, read-only
+context; do not open, reset, flash, or operate any S3 endpoint. The Pico W /
+ESP8285 hybrid is optional and is not part of the current batch; its separate
+narrow authorization remains in `AGENTS.md`.
 
-The repository's stacked-PR readiness and deliberate-mergedown procedure is
-recorded in [PR completion and mergedown](PR-COMPLETION-AND-MERGEDOWN.md) and
-tracked by [epic #26](https://github.com/techrote/SDR8266/issues/26). Its
-conditional owner authorization applies to PR #22 only after exact-head tests,
-scope review and base-branch verification; no unrelated PR is authorized.
+PR #22 was manually merged into PR #21 only after its four exact-head workflows
+passed. Closeout epic #26 is completed and closed. PR #21 is still open
+Draft/HOLD at head `091a2c5d335e352c4fa32676c0b267786b6e235e`, based on
+`campaign/s3-spool-preparation` at `c3bc9bcd3965abac5e473c1eeee44645ece54b03`;
+no further mergedown is authorized. PR #27 is an open Draft/HOLD child at
+`da51a00dc3ff68b5121f7d1fa669edcd70a33927`, based on PR #21's head. Its push
+qualification, PR qualification, and Windows/Linux receiver-inference
+offline-laboratory workflows all pass at that exact head. The paired synthetic
+phase result remains a score/threshold interaction and establishes no physical
+RF phase response.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The latest sanitized endpoint receipt remains
-`device-state-refresh-20261203T182410Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
-115200, B/COM12 TX fixed 0.1.18 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5
-/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This offline
-batch did not refresh device identity. The physical layout remains **31 cm
-antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
-aligned. The detailed receipt and continuation are linked from
-`research/receiver-inference-002/CONTINUATION.md`.
+transient. The latest sanitized identity receipt is
+[`device-state-refresh-20261204T055501Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json)
+(SHA-256 `8ecbd9e41482022aa1c0aa8b1790562fb32e073a0df9621c2e6d70e542642de0`):
+A/COM21 rawburst 0.1.3 / 80 MHz / 115200, B/COM12 TX fixed 0.1.18 / 80 MHz /
+115200, and C/COM24 rawburst 0.1.5 / 160 MHz / 460800; all reported ESP8266EX /
+4 MiB and radio off. Board B's shutdown predicates pass but TX-clock readback
+is unavailable. The Windows inventory
+[`host-port-inventory-20261204061320Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204061320Z.json)
+records COM28 unmatched and unopened, and excluded COM16/COM27 unopened. The
+physical layout is **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**,
+with antenna traces aligned. Re-enumerate and positively identify all selected
+boards immediately before any physical work.
 
-### Latest offline result — E4 residual timing/aperture phase grid
+### Active physical candidate — Board C/right E4 replication
 
-The fixed D=16/stride-four source model now has four generated signal-start
-phases `[0,16,32,48]` raw ticks and 40%/60%/80% analysis apertures, with a
-separate null threshold for every domain/aperture/phase cell. At 60%, direct
-ASK exceedance rises from 34.7% to 45.4% in E4 and 35.6% to 44.4% in CF32
-log-power across raw phases 0→48; filtered ASK stays around 64–67%. The
-state-only holdout reaches 11.6% in one cell, and phase strata are not paired
-by seed, so report this as a synthetic sensitivity pattern only. It does not
-establish RF response, physical false-positive rate, E4 meaning, or calibrated
-sample timing. The independent Python replay matches 436,833 numeric fields
-over 31,104 holdout rows and 5,184 calibration scores. See the [frozen
-method](../research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md),
-[result](../research/receiver-inference-002/e4-timing-aperture-phase-result.json),
-and [full analysis](../research/receiver-inference-002/RESULTS.md#e4-residual-timing-aperture-and-raw-window-phase-grid--2026-12-04).
-Both focused unittest controls and both Node self-tests pass; Python
-compilation and `git diff --check` pass. Exact-head hosted qualification is
-pending.
+The preregistered question is whether the E4 profile-shape result repeats with
+Board C as the right-side receiver, Board B as the fixed source, and Board A
+idle. This changes receiver identity and station together. It cannot isolate
+board from propagation path. The exact 0.1.16 TX session image and 0.1.18
+restore image remain pinned; Board C uses RX IQ_EST 0.1.10 and restores
+rawburst 0.1.5; Board A remains rawburst 0.1.3 and idle. The ceiling, steel
+rail and close parallel current-carrying cable are fixed environmental
+covariates; do not claim their effects.
 
-Next offline action: preregister a paired phase replay with new synthetic seed
-ranges and identical noise streams across all four phases. Keep 60% as the
-primary aperture and report 40%/80% as fixed diagnostics; do not reuse or tune
-on the completed holdout. Physical acquisition and active firmware remain
-assigned to the separate owner. Calibrated interpretation remains **NOT
-AVAILABLE**; the model uses stored-sample coordinates only.
+The offline session builder now connects plan/seed admission, the 36-row
+capture manifest, raw prepare/restore journals and terminals, device-state
+receipts, finalization, and independent replay. Its output archives exact
+evidence input bytes and output hashes; replay requires a separately obtained
+checkout whose registered source hashes match the archived seed manifest.
+Text-source hashes normalize CRLF to LF while firmware `.bin` hashes remain
+byte-exact, and the builder rejects source drift before and after validation.
+The Board C v2 local regression family now passes 231 tests with two skipped.
+It covers source-hash cross-links, archive publication integrity, and an
+extracted ZIP replay. Python compilation, plan JSON parsing, and diff checks
+pass. Independent source re-review of the current registered inventory and
+session method found no remaining source-level blocker; exact-head hosted
+qualification remains pending. The port checklist now uses freshly enumerated,
+positively identified endpoints instead of stale COM names. No production
+seed/executable plan or physical Board C run exists. After those gates pass,
+the authorized next steps are a new
+recorded OS-CSPRNG seed, a fresh A/B/C preflight, the fixed 36-row session, and
+verified restoration/off-state plus archive replay. The checked-in plan remains
+`DRAFT_NOT_EXECUTABLE` until that process is complete.
+
+The D=16 residual phase/aperture grid and paired synthetic follow-up are
+completed offline results. The paired replay uses phases `[0,16,32,48]`, a
+60% primary aperture and fixed 40%/80% diagnostics. It reports no physical RF
+response, calibrated false-positive rate, E4 meaning, or sample clock. See the
+[paired result on PR #27](https://github.com/techrote/SDR8266/pull/27) and the
+[earlier residual-grid analysis](../research/receiver-inference-002/RESULTS.md#e4-residual-timing-aperture-and-raw-window-phase-grid--2026-12-04).
+Calibrated interpretation remains **NOT AVAILABLE**; models use stored-sample
+coordinates only.
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
@@ -718,17 +741,19 @@ now includes capture/state/replay code, runtime dependencies, focused tests,
 five exact app images and build receipts. Hosted CI runs the newly added suites
 and the order-specificity replay.
 
-**Physical execution remains HOLD.** An independent audit found there is no
-production session builder/finalizer seam that replays and binds the seed,
-prepare terminal/journal, capture manifest, restore terminal/journal, ports,
-and preflight/runtime/postrun receipts together. No production seed draw or
-physical operation occurred in this offline batch. The next software change
-must close this end-to-end chain before the Board C/right-side replication.
-For the follow-on experiment, consider using the middle source and balancing
-left/right receivers in one session so both observe the same bounded
-transmissions; keep integrity, source association and interpretation as
-separate gates. The user-confirmed fixture geometry remains 31 cm antenna
-centre-to-centre and 29 cm PCB gap, with aligned traces and boards facing down.
+**Physical execution remains HOLD.** At the time this 2026-12-03 entry was
+written, an independent audit found there was no production session
+builder/finalizer seam that replayed and bound the seed, prepare
+terminal/journal, capture manifest, restore terminal/journal, ports, and
+preflight/runtime/postrun receipts together. No production seed draw or
+physical operation occurred in that offline batch. The session-builder work
+that addresses that seam, and its current source-integrity and qualification
+gates, are recorded in the active continuation at the top of this roadmap.
+The then-suggested balanced left/right alternative is not the selected
+experiment: the current preregistration is the combined Board-C/right-side
+replication with Board B as source and A idle. The user-confirmed fixture
+geometry remains 31 cm antenna centre-to-centre and 29 cm PCB gap, with aligned
+traces and boards facing down.
 
 ## RECEIVER-INFERENCE-002 E4 one-symbol-history comparison — 2026-12-03
 

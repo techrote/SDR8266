@@ -1,5 +1,17 @@
 # Evidence and qualification contract
 
+## Active Board C replication and current device state — 2026-12-04
+
+The paired synthetic four-phase replay is recorded in [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head `da51a00dc3ff68b5121f7d1fa669edcd70a33927`, based on PR #21 checkpoint `091a2c5d335e352c4fa32676c0b267786b6e235e`. Push qualification [47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638), and receiver-inference offline lab [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635) all passed. Node and independent Python replay match 369,294 numeric fields and 46,656 holdout rows. The result is synthetic score/threshold behavior; it establishes no physical RF phase response. PR #27 remains open Draft/HOLD.
+
+The offline Board C v2 session-builder implementation is in a child worktree based on PR #21's `091a2c5` checkpoint. It snapshots the session evidence inputs, checks current validator sources against the seed-bound source inventory before and after both validators, and creates a hash-bearing evidence archive only after finalization and independent replay pass. Text-source hashes normalize CRLF to LF; firmware `.bin` hashes remain byte-exact. The archive records that replay requires a separately obtained matching checkout and includes the seed-bound source manifest plus POSIX and PowerShell replay commands. A final local Board C v2 regression run passed 231 tests with two skipped, including source-link negatives, archive publication mutation checks, and an extracted ZIP replay. Python compilation, draft-plan JSON parsing, and `git diff --check` pass. The receiver-inference workflow itself is included in the reviewed source inventory. Independent source re-review of the current inventory and session method found no remaining source-level blocker; exact-head hosted qualification remains pending. The Board C plan remains `DRAFT_NOT_EXECUTABLE`; no production seed, physical capture, flash, or TX has occurred for this candidate.
+
+The fresh sanitized [INFO-only device-state receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json) has SHA-256 `8ecbd9e41482022aa1c0aa8b1790562fb32e073a0df9621c2e6d70e542642de0`. It positively identified Board A/COM21 as rawburst 0.1.3 at 80 MHz/115200, Board B/COM12 as TX 0.1.18 at 80 MHz/115200, and Board C/COM24 as rawburst 0.1.5 at 160 MHz/460800. All three reported ESP8266EX / 4 MiB / radio off. Board B's available shutdown predicates passed; TX-clock disable was issued but no clock readback exists. Only the three selected boards were opened for INFO/INFO? status. No reset command, flash read/write, capture, seed draw, TX, or RF measurement occurred. Opening a selected INFO port may induce an unobserved reset.
+
+The read-only [Windows port inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204061320Z.json) has SHA-256 `8001a2bc778f3331807b1ca0951e38e8185fedcbc503493a3207d313c3144edb`; it recorded COM21/COM12/COM24 as the selected aliases, COM28 as an unmatched CH340, and COM16/COM27 as excluded endpoints. The inventory opened no serial ports. COM28 and the excluded endpoints remained unopened. These port names are locators and must be rechecked immediately before physical work.
+
+The next physical candidate is a combined Board C/right-side receiver and station replication with Board B/source and Board A/idle. The operator-confirmed spacing is 31 cm antenna-centre-to-centre and 29 cm PCB edge gap; the close power cable and steel rail remain unisolated covariates. Do not infer a cable, rail, ceiling, board-only, or path-only effect from this run. See the [active continuation](../research/receiver-inference-002/CONTINUATION.md) and [frozen draft method](../research/receiver-inference-002/E4-BOARD-C-REPLICATION-DRAFT.md).
+
 ## PR completion and mergedown — 2026-12-04
 
 The repository's current stacked-PR topology, exact-head qualification gates,
@@ -1045,21 +1057,21 @@ The original [finalized manifest](../evidence/physical/receiver-inference-002/e4
 
 The transient incomplete capture accumulator embeds a startup INFO transcript with an unnecessary per-chip identifier. The original remains local and is excluded from Git. Its [byte-preserving redacted mirror](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.incomplete.redacted.json) and [redaction ledger](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.source-redaction.json) are committed; the ledger links the original hash to the mirror after replacing exactly one `chip_id` value, with all other bytes unchanged. The replay verifies the finalized manifest's row-level raw, metadata, capture-sidecar, binding and source-state evidence without opening the original accumulator.
 
-Geometry was fixed at 31 cm antenna-centre spacing and 29 cm board-edge gap; all traces were aligned and boards faced down. The steel rail was approximately 20 cm below. The close parallel cable supplying about 2 A remained an unmeasured covariate; clearance, parallel length and current spectrum were not measured. A follow-up Board-C/right-side replication is recommended, but it requires an explicit role-aware controller/provisioner path and can test only the combined board-and-path condition.
+Geometry was fixed at 31 cm antenna-centre spacing and 29 cm board-edge gap; all traces were aligned and boards faced down. The steel rail was approximately 20 cm below. The close parallel cable supplying about 2 A remained an unmeasured covariate; clearance, parallel length and current spectrum were not measured. A Board-C/right-side replication was recommended as a combined board-and-path condition. The role-aware controller, capture, finalizer and physical-receipt replay were added in later dated work; the current session-builder implementation and its remaining qualification gates are summarized at the top of this index.
 
 The source-bound [post-hoc profile/block decomposition](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json) reports profile recovery of 3/6, 1/6, and 5/6, with all six profile-1 active margins below zero. Omitting block 5 or 6 makes the overall active margin negative. This is marked **POST_HOC_DESCRIPTIVE_ONLY**: it adds no p-values, changes no frozen gate, and shows the narrow one-session PASS is block-sensitive. The offline [replay tool](../tools/e4_holdout_descriptive_decomposition.py) checks the invocation-bound Node report hash before calculating these summaries.
 
-The separate Board-C/right-side replication remains a draft. Offline plan and
-provision/restore-decision code ([plan module](../python/sdr8266/e4_board_c_v2_plan.py),
-[decision module](../python/sdr8266/e4_board_c_v2_provision.py),
-[CLI](../tools/sdr8266.py), focused tests, and the independent schedule oracle)
-bind the exact draft hash, role/profile map, schedule, local firmware images,
-ports and caller-supplied radio-off runtime profiles. They have no serial,
-flash, or RF path and do not constitute a physical preparation or restoration
-receipt. The physical controller, capture, finalizer, and independent physical
-receipt replay are still unimplemented. The draft now also specifies the
-aligned E4/CF32 secondary metric described in the result below; the Board-A
-value remains post-hoc discovery only.
+At the 2026-12-03 checkpoint, the separate Board-C/right-side replication was
+still a draft supported only by offline plan and provision/restore-decision
+code ([plan module](../python/sdr8266/e4_board_c_v2_plan.py), [decision
+module](../python/sdr8266/e4_board_c_v2_provision.py), [CLI](../tools/sdr8266.py),
+focused tests, and the independent schedule oracle). Those components bound
+the draft hash, roles, schedule, images, ports, and caller-supplied radio-off
+profiles, but had no serial, flash, or RF path. The v2 physical controller,
+capture, finalizer, and independent receipt replay were added later. The new
+session builder and its source-integrity qualification remain the current open
+gate as summarized above. The aligned E4/CF32 secondary metric remains a fixed
+non-gating diagnostic; its Board-A value was post-hoc discovery only.
 
 ### E4/CF32 aligned-energy association — exploratory post-hoc replay
 

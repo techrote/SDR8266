@@ -93,7 +93,7 @@ def _verified_physical_replay(
     ports_by_board: Mapping[str, str],
     transaction_evidence_files: Mapping[str, bytes],
     prepare_terminal_path: str, restore_terminal_path: str,
-) -> tuple[dict[str, Any], dict[str, bytes], datetime, datetime, datetime]:
+) -> tuple[dict[str, Any], dict[str, bytes], datetime, datetime, datetime, datetime]:
     """Replay the exact caller-supplied transaction bytes in a private temp root."""
     from . import e4_board_c_v2_physical_replay as physical_replay
 
@@ -154,13 +154,13 @@ def _verified_physical_replay(
     if replay.get("final_board_results") != {alias: "PASS" for alias in ("Board A", "Board B", "Board C")}:
         raise E4BoardCV2BundleError("restore replay did not verify all original images and radio-off states")
 
-    _prepare_started, prepare_completed = _journal_time_bounds(
+    prepare_started, prepare_completed = _journal_time_bounds(
         files[prepare_journal_path], "prepare journal",
     )
     restore_started, restore_completed = _journal_time_bounds(
         files[restore_journal_path], "restore journal",
     )
-    return replay, files, prepare_completed, restore_started, restore_completed
+    return replay, files, prepare_started, prepare_completed, restore_started, restore_completed
 
 
 def _state_receipts(
@@ -192,16 +192,31 @@ def _state_receipts(
 def _binding(
     *, replay: Mapping[str, Any], files: Mapping[str, bytes],
     prepare_terminal_path: str, restore_terminal_path: str,
+    capture_manifest_bytes: bytes,
     preflight_receipt_bytes: bytes, runtime_preflight_receipt_bytes: bytes,
     postrun_receipt_bytes: bytes,
 ) -> dict[str, Any]:
     prepare_journal_path = f"{_strict_object(files[prepare_terminal_path], 'prepare terminal')['journal_relative_dir']}/events.jsonl"
     restore_journal_path = f"{_strict_object(files[restore_terminal_path], 'restore terminal')['journal_relative_dir']}/events.jsonl"
+    capture_doc = _strict_object(capture_manifest_bytes, "capture manifest")
+    capture_records = capture_doc.get("records")
+    if not isinstance(capture_records, list) or len(capture_records) != 36:
+        raise E4BoardCV2BundleError("capture manifest must bind exactly 36 ordered records")
+    if (capture_doc.get("plan_sha256") != replay["plan_sha256"]
+            or capture_doc.get("schedule_sha256") != replay["schedule_sha256"]):
+        raise E4BoardCV2BundleError("capture manifest plan/schedule differs from seed-bound transaction replay")
     runtime_doc = _strict_object(runtime_preflight_receipt_bytes, "runtime preflight receipt")
     return {
         "schema": BINDING_SCHEMA,
+        "plan_sha256": replay["plan_sha256"],
+        "schedule_sha256": replay["schedule_sha256"],
         "seed_receipt_sha256": replay["seed_receipt_sha256"],
         "ports_by_board": replay["ports_by_board"],
+        "capture_manifest": {
+            "sha256": _sha256(capture_manifest_bytes),
+            "records_sha256": _compact_sha256(capture_records),
+            "record_count": len(capture_records),
+        },
         "prepare": {
             "terminal_path": prepare_terminal_path,
             "terminal_sha256": replay["prepare_terminal_sha256"],
@@ -228,6 +243,7 @@ def build_session_physical_evidence_binding(
     ports_by_board: Mapping[str, str],
     transaction_evidence_files: Mapping[str, bytes],
     prepare_terminal_path: str, restore_terminal_path: str,
+    capture_manifest_bytes: bytes,
     preflight_receipt_bytes: bytes,
     runtime_preflight_receipt_bytes: bytes,
     postrun_receipt_bytes: bytes,
@@ -237,7 +253,7 @@ def build_session_physical_evidence_binding(
     This helper returns identities only. Finalization replays the supplied
     files again and never trusts this returned object as a replay result.
     """
-    replay, files, _prepare_time, _restore_started, _restore_time = _verified_physical_replay(
+    replay, files, _prepare_started, _prepare_time, _restore_started, _restore_time = _verified_physical_replay(
         plan_bytes=plan_bytes, seed_receipt_bytes=seed_receipt_bytes,
         ports_by_board=ports_by_board,
         transaction_evidence_files=transaction_evidence_files,
@@ -254,6 +270,87 @@ def build_session_physical_evidence_binding(
         replay=replay, files=files,
         prepare_terminal_path=prepare_terminal_path,
         restore_terminal_path=restore_terminal_path,
+        capture_manifest_bytes=capture_manifest_bytes,
+        preflight_receipt_bytes=preflight_receipt_bytes,
+        runtime_preflight_receipt_bytes=runtime_preflight_receipt_bytes,
+        postrun_receipt_bytes=postrun_receipt_bytes,
+    )
+
+
+def build_session_physical_evidence_claim(
+    *, plan_bytes: bytes, seed_receipt_bytes: bytes,
+    ports_by_board: Mapping[str, str],
+    transaction_evidence_files: Mapping[str, bytes],
+    prepare_terminal_path: str, restore_terminal_path: str,
+    capture_manifest_bytes: bytes,
+    preflight_receipt_bytes: bytes,
+    runtime_preflight_receipt_bytes: bytes,
+    postrun_receipt_bytes: bytes,
+) -> dict[str, Any]:
+    """Construct expected hash claims without replaying the transaction.
+
+    The completed-session finalizer must still replay these exact bytes before
+    it accepts the returned claim.  This helper lets a session builder form
+    the session document first, so the finalizer is the single transaction
+    replay gate in the end-to-end path.
+    """
+    from . import e4_board_c_v2_finalizer as finalizer
+
+    _plan, plan_hash, schedule_hash = finalizer._validate_executable_plan(plan_bytes)
+    if type(seed_receipt_bytes) is not bytes or not seed_receipt_bytes:
+        raise E4BoardCV2BundleError("seed receipt must be nonempty immutable bytes")
+    if not isinstance(ports_by_board, Mapping):
+        raise E4BoardCV2BundleError("port map must identify all three boards")
+    if not isinstance(transaction_evidence_files, Mapping):
+        raise E4BoardCV2BundleError("transaction evidence must map relative paths to bytes")
+
+    prepare_path = _safe_relative_path(prepare_terminal_path, "prepare terminal path")
+    restore_path = _safe_relative_path(restore_terminal_path, "restore terminal path")
+    if prepare_path == restore_path:
+        raise E4BoardCV2BundleError("prepare and restore terminal paths must be distinct")
+    files: dict[str, bytes] = {}
+    for raw_path, payload in transaction_evidence_files.items():
+        path = _safe_relative_path(raw_path, "transaction evidence path")
+        if path in files or type(payload) is not bytes:
+            raise E4BoardCV2BundleError("transaction evidence paths must be unique and values must be bytes")
+        files[path] = payload
+    if prepare_path not in files or restore_path not in files:
+        raise E4BoardCV2BundleError("both prepare and restore terminal bytes are required")
+    prepare_doc = _strict_object(files[prepare_path], "prepare terminal")
+    restore_doc = _strict_object(files[restore_path], "restore terminal")
+    prepare_dir = prepare_doc.get("journal_relative_dir")
+    restore_dir = restore_doc.get("journal_relative_dir")
+    if not isinstance(prepare_dir, str) or not isinstance(restore_dir, str):
+        raise E4BoardCV2BundleError("both terminal receipts must name their journals")
+    prepare_journal_path = _safe_relative_path(f"{prepare_dir}/events.jsonl", "prepare journal path")
+    restore_journal_path = _safe_relative_path(f"{restore_dir}/events.jsonl", "restore journal path")
+    expected_paths = {prepare_path, restore_path, prepare_journal_path, restore_journal_path}
+    if len(expected_paths) != 4 or set(files) != expected_paths:
+        raise E4BoardCV2BundleError("transaction evidence must contain exactly both terminals and both journals")
+    capture_doc = _strict_object(capture_manifest_bytes, "capture manifest")
+    records = capture_doc.get("records")
+    if not isinstance(records, list) or len(records) != 36:
+        raise E4BoardCV2BundleError("capture manifest must bind exactly 36 ordered records")
+    if (capture_doc.get("plan_sha256") != plan_hash
+            or capture_doc.get("schedule_sha256") != schedule_hash):
+        raise E4BoardCV2BundleError("capture manifest plan/schedule differs from the candidate")
+
+    claim = {
+        "plan_sha256": plan_hash,
+        "schedule_sha256": schedule_hash,
+        "seed_receipt_sha256": _sha256(seed_receipt_bytes),
+        "ports_by_board": dict(ports_by_board),
+        "prepare_terminal_sha256": _sha256(files[prepare_path]),
+        "prepare_journal_sha256": _sha256(files[prepare_journal_path]),
+        "restore_terminal_sha256": _sha256(files[restore_path]),
+        "restore_journal_sha256": _sha256(files[restore_journal_path]),
+    }
+    return _binding(
+        replay=claim,
+        files=files,
+        prepare_terminal_path=prepare_path,
+        restore_terminal_path=restore_path,
+        capture_manifest_bytes=capture_manifest_bytes,
         preflight_receipt_bytes=preflight_receipt_bytes,
         runtime_preflight_receipt_bytes=runtime_preflight_receipt_bytes,
         postrun_receipt_bytes=postrun_receipt_bytes,
@@ -261,7 +358,7 @@ def build_session_physical_evidence_binding(
 
 
 def validate_completed_session_bundle(
-    *, plan_bytes: bytes, capture_manifest: Mapping[str, Any],
+    *, plan_bytes: bytes, capture_manifest_bytes: bytes,
     session: Mapping[str, Any], seed_receipt_bytes: bytes,
     ports_by_board: Mapping[str, str],
     transaction_evidence_files: Mapping[str, bytes],
@@ -271,7 +368,7 @@ def validate_completed_session_bundle(
     postrun_receipt_bytes: bytes,
 ) -> dict[str, Any]:
     """Replay and bind physical transaction, capture, and three state receipts."""
-    replay, files, prepare_completed, restore_started, restore_completed = _verified_physical_replay(
+    replay, files, prepare_started, prepare_completed, restore_started, restore_completed = _verified_physical_replay(
         plan_bytes=plan_bytes, seed_receipt_bytes=seed_receipt_bytes,
         ports_by_board=ports_by_board,
         transaction_evidence_files=transaction_evidence_files,
@@ -285,6 +382,7 @@ def validate_completed_session_bundle(
         postrun_receipt_bytes=postrun_receipt_bytes,
     )
     from . import e4_board_c_v2_finalizer as finalizer
+    capture_manifest = _strict_object(capture_manifest_bytes, "capture manifest")
 
     for phase, raw in (
         ("preflight", preflight_receipt_bytes),
@@ -298,6 +396,7 @@ def validate_completed_session_bundle(
         replay=replay, files=files,
         prepare_terminal_path=prepare_terminal_path,
         restore_terminal_path=restore_terminal_path,
+        capture_manifest_bytes=capture_manifest_bytes,
         preflight_receipt_bytes=preflight_receipt_bytes,
         runtime_preflight_receipt_bytes=runtime_preflight_receipt_bytes,
         postrun_receipt_bytes=postrun_receipt_bytes,
@@ -319,7 +418,8 @@ def validate_completed_session_bundle(
 
     capture_started = finalizer._utc(capture_manifest.get("capture_started_utc"), "capture_started_utc")
     capture_completed = finalizer._utc(capture_manifest.get("capture_completed_utc"), "capture_completed_utc")
-    if not (prepare_completed < state_times["runtime_preflight"] < capture_started <= capture_completed):
+    if not (state_times["preflight"] < prepare_started < prepare_completed
+            < state_times["runtime_preflight"] < capture_started <= capture_completed):
         raise E4BoardCV2BundleError("prepare/runtime state does not precede the exact capture interval")
     if not (capture_completed < restore_started <= restore_completed <= state_times["postrun"]):
         raise E4BoardCV2BundleError("restore journal and postrun readback must follow capture completion")

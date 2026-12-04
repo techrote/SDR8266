@@ -11,6 +11,7 @@ import copy
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -63,7 +64,7 @@ def _review_receipt() -> dict[str, Any]:
                 # review cannot use this fixture digest; the adapter will
                 # rehash every path before any physical operation.
                 raw = ("unit-test-only:" + path).encode("utf-8")
-        identities.append({"path": path, "sha256": hashlib.sha256(raw).hexdigest()})
+        identities.append({"path": path, "sha256": freeze._source_sha256(path, raw)})
     return {
         "schema": freeze.TOOLCHAIN_REVIEW_SCHEMA,
         "status": "PASS",
@@ -105,6 +106,48 @@ def _relink_plan_and_receipt(
 
 
 class FreezeGateTests(unittest.TestCase):
+    def test_receiver_inference_workflow_is_in_the_review_inventory(self) -> None:
+        self.assertEqual(
+            freeze.REVIEW_QUALIFICATION_PATHS,
+            (".github/workflows/receiver-inference.yml",),
+        )
+        self.assertIn(
+            ".github/workflows/receiver-inference.yml",
+            freeze.REQUIRED_REVIEW_SOURCE_PATHS,
+        )
+
+    def test_canonical_text_hash_normalizes_crlf_to_lf(self) -> None:
+        lf = b"alpha\nbeta\n"
+        crlf = b"alpha\r\nbeta\r\n"
+        expected = hashlib.sha256(lf).hexdigest()
+        self.assertEqual(freeze._canonical_text_sha256(lf), expected)
+        self.assertEqual(freeze._canonical_text_sha256(crlf), expected)
+
+    def test_registered_inventory_canonicalizes_every_text_path_but_not_firmware(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in freeze.REQUIRED_REVIEW_SOURCE_PATHS:
+                target = root.joinpath(*relative.split("/"))
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if relative in freeze.BINARY_REVIEW_SOURCE_PATHS:
+                    target.write_bytes(b"firmware\r\nbytes")
+                else:
+                    target.write_bytes(b"text\r\nsource\r\n")
+            crlf_map = freeze._current_required_source_identity_map(root)
+            for relative in freeze.REQUIRED_REVIEW_SOURCE_PATHS:
+                target = root.joinpath(*relative.split("/"))
+                if relative not in freeze.BINARY_REVIEW_SOURCE_PATHS:
+                    target.write_bytes(b"text\nsource\n")
+            lf_map = freeze._current_required_source_identity_map(root)
+            self.assertEqual(lf_map, crlf_map)
+
+            binary = next(iter(sorted(freeze.BINARY_REVIEW_SOURCE_PATHS)))
+            target = root.joinpath(*binary.split("/"))
+            target.write_bytes(b"firmware\nbytes")
+            changed_map = freeze._current_required_source_identity_map(root)
+            self.assertNotEqual(changed_map[binary], crlf_map[binary])
+            self.assertNotEqual(changed_map, crlf_map)
+
     def test_review_inventory_closes_over_capture_state_runtime_and_pinned_images(self) -> None:
         from sdr8266 import e4_board_c_v2_live as live
 

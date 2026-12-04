@@ -597,13 +597,13 @@
   "draft_enforcement": {
     "physical_execution_permitted_from_this_artifact": false,
     "state": "NOT_ENFORCED",
-    "reason": "Only offline plan/provision/restore decision checks exist; no serial/flash controller, capture/finalizer, or physical receipt replay exists.",
-    "required_before_freeze": [
-      "Replace the deterministic draft fixture seed with a uniform host-OS-CSPRNG draw after method/analysis freeze and before provisioning or capture; archive its pre-capture provenance and regenerate the executable plan, or report enumerated assignment fractions as conditional/model-based rather than design-based p-values.",
-      "Implement and test v2 role-aware prepare/install/restore with exact per-board image readback and baud selection.",
-      "Implement and test v2 capture, finalization, Node replay, and independent Python oracle using the explicit A-idle/B-source/C-receiver role map.",
-      "Add no-serial dry-run and fail-closed negative tests for swapped, duplicated, missing, or inconsistent board roles and ports.",
-      "Freeze the final method and plan hashes only after the complete v2 toolchain passes hosted qualification."
+    "reason": "The v2 prepare/restore, capture, physical-receipt replay, finalizer, independent replay, and offline session-builder paths now exist. This artifact remains non-executable: exact-head qualification and reviewed-source freeze, a production CSPRNG seed and generated executable plan, an operation-time identity/off-state preflight, the physical session, restoration, and final archive replay are still pending.",
+    "required_before_physical_execution": [
+      "Pass the focused local tests and all exact-head Windows/Linux firmware and offline-analysis workflows for the completed session-builder source; do not claim full-suite success unless full discovery completes.",
+      "Independently review and record exact identities for the method, plan, adapter, capture writer, session builder, physical-receipt replay, finalizer, independent oracle, runtime dependencies, focused tests, exact firmware images, and build receipts.",
+      "After the reviewed method/source freeze, draw exactly four bytes from the host OS CSPRNG as a big-endian uint32, reject and record each zero draw, preserve all raw draws and provenance, regenerate the executable plan, and independently verify both registered randomization enumerations.",
+      "Immediately before preparation, re-enumerate endpoints and select only positively identified Boards A/B/C; verify their current locators, exact original image identities, role-specific baud profiles, and radio-off state. Do not open unmatched or excluded endpoints.",
+      "Execute the single frozen 36-row schedule without retries or replacements; enforce explicit bounded TX and stop behavior; restore all three original images; verify image readback and source/receiver radio-off states; then run the session finalizer and independent replay on the archived bytes."
     ]
   },
   "secondary_reporting": {

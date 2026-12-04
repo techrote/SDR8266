@@ -27,7 +27,7 @@ DEFAULT_PLAN = Path(__file__).resolve().parents[2] / (
 DEFAULT_TEMPLATES = Path(__file__).resolve().parents[2] / (
     "research/receiver-inference-002/e4-prospective-templates.json"
 )
-PINNED_DRAFT_PLAN_SHA256 = "5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e"
+PINNED_DRAFT_PLAN_SHA256 = "de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01"
 EXPECTED_FIXED_LAG_SPECIFICITY = {
     "status": "RETROSPECTIVE_DESCRIPTIVE_ONLY for Board A; fixed non-gating diagnostic for a future Board C session",
     "iq_output_offsets": [0, 1, 2, 3, 4, 16, 64, 256],

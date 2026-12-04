@@ -263,6 +263,21 @@ def _synthetic_image_path_map(root: Path) -> dict[str, dict[str, Path]]:
 
 
 class E4BoardCV2LiveTests(unittest.TestCase):
+    def test_reviewed_text_source_identity_is_crlf_independent(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "sample.py"
+            source.write_bytes(b"alpha\r\nbeta\r\n")
+            expected = freeze._source_sha256("sample.py", source.read_bytes())
+            live._verify_reviewed_source_bytes({"sample.py": expected}, root)
+
+            source.write_bytes(b"alpha\nbeta\n")
+            live._verify_reviewed_source_bytes({"sample.py": expected}, root)
+
+            source.write_bytes(b"alpha\r\nbeta\r\nchanged\r\n")
+            with self.assertRaisesRegex(live.E4BoardCV2LiveError, "reviewed toolchain source changed"):
+                live._verify_reviewed_source_bytes({"sample.py": expected}, root)
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / "evidence-root"

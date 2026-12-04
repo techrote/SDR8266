@@ -28,7 +28,7 @@ ANALYSIS_PATHS = (
     ROOT / "tests/e4_prospective_holdout_oracle.py",
 )
 GENERATOR_PATH = ROOT / "python/sdr8266/e4_board_c_v2_executable_plan.py"
-PINNED_DRAFT_CANONICAL_SHA256 = "5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e"
+PINNED_DRAFT_CANONICAL_SHA256 = "de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01"
 PINNED_TEMPLATE_SHA256 = "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778"
 GENERATOR_VERSION = "sdr8266-e4-board-c-v2-candidate-generator/1"
 CANDIDATE_SCHEMA = "sdr8266-e4-board-c-replication-plan-v2-seeded-candidate"

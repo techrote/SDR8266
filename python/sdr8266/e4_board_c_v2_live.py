@@ -188,7 +188,7 @@ def _verify_reviewed_source_bytes(identities: Mapping[str, str], repo_root: Path
         except ValueError as exc:
             raise E4BoardCV2LiveError("reviewed source path escapes the current repository") from exc
         try:
-            actual = _sha256(path.read_bytes())
+            actual = freeze._source_sha256(relative, path.read_bytes())
         except OSError as exc:
             raise E4BoardCV2LiveError("reviewed source file is unavailable") from exc
         if actual != expected:

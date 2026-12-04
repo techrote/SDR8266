@@ -852,8 +852,73 @@ SHA-256 `1a670d5a8c1831d3b8beed175cfb9496d7fcf39814b66df6202c73c1c166e2f4`,
 and holdout JSONL SHA-256
 `83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b`.
 
-The next offline experiment should pair all four phase conditions within the
-same fresh synthetic seeds and noise streams, using new calibration and
-holdout ranges. This will separate phase changes from between-seed variation
-without reusing or tuning on this holdout. It should keep the 60% aperture as
-the registered primary and report 40%/80% as fixed diagnostics.
+The planned paired-phase follow-up is now complete in [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head `da51a00dc3ff68b5121f7d1fa669edcd70a33927`. It uses shared synthetic seeds/noise across phases, retaining the 60% primary aperture and 40%/80% diagnostics. The independent replay matches 369,294 numeric fields and all 46,656 holdout rows. At 60%, phase 0→48 threshold exceedance rises 7.10 percentage points for E4 and 9.26 for CF32-like log-power, while raw-score means slightly decrease; this is a threshold/score interaction, not a physical RF phase response. Off scores are exactly invariant. Exact-head push qualification [47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638), and offline-lab replay [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635) pass. PR #27 remains open Draft/HOLD and is not merged.
+
+## Board C/right session-builder orchestration — local qualification complete; hosted gates pending
+
+The bounded physical candidate tests whether the E4 profile-shape result
+repeats with Board C/right as receiver, Board B/middle as source, and Board
+A/left idle. It changes board and station together and cannot isolate either
+effect. The primary method, 60% aperture, fixed 40%/80% diagnostics, timing
+candidate set, 720-assignment test, 36-row schedule, thresholds, frame, stop
+limit, and exact session/restoration images are unchanged.
+
+The offline `e4_board_c_v2_session.py` builder snapshots the plan, capture
+manifest, templates, seed and device-state receipts, prepare/restore terminals
+and journals, and capture evidence files. It invokes finalization and the
+independent replay against the same byte snapshot, then publishes an
+overwrite-protected ZIP with input/output hashes only after both validations
+pass. Independent review of the first 87-test prototype found a no-op CRLF
+normalization, incomplete cross-platform coverage for reviewed source files,
+and no check that current validator sources still matched the frozen seed
+receipt. The implementation now normalizes CRLF to LF for registered text
+sources, hashes firmware `.bin` inputs byte-for-byte, rejects any source
+inventory drift before and after both validators and before ZIP publication,
+and records the exact input snapshot, source manifest, and replay commands in
+the archive. Replay requires a separately obtained matching checkout; the ZIP
+is not a standalone executable validator bundle.
+
+At the prior draft-plan hash `f7507c1649ff63490208ad624562e67d435f5253307d8218440f7db828183f05`,
+the first full Board C v2 regression-family run exposed four stale
+expected-plan-hash failures across two independent test oracles. Updating both
+pins produced a 225-test pass. Final independent review then found source-link
+checks missing from physical receipt replay, unchecked mutable archive
+publication claims, and no ZIP extraction/replay test. Those gaps are now
+closed: receipt and session replay cross-link the frozen draft/method/generator/
+template and analysis hashes to the registered inventory; publishing replays
+the evidence and verifies every receipt digest against exact archive-member
+bytes; and the test suite extracts a ZIP and runs its documented replay
+command. The plan's stale COM checklist was generalized to current endpoint
+enumeration and positive identity. Its canonical hash is
+`de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01`, pinned
+by both independent plan oracles.
+
+The final local Board C v2 regression family passed **231 tests, 2 skipped, in
+25.337 s**. Python compilation passed for 32 implementation/test files; plan
+JSON parsing and `git diff --check` passed. The required source inventory now
+includes the receiver-inference workflow that invokes this test module on
+Windows and Ubuntu. The independent source re-review of the current inventory
+and session method found no remaining source-level blocker. Exact-head hosted
+workflows remain pending. No whole-repository test-suite result is claimed.
+
+The checked-in plan remains `DRAFT_NOT_EXECUTABLE`. No production CSPRNG seed,
+executable plan, Board C v2 capture, flash, TX, or RF measurement was produced.
+The latest read-only physical identity state is recorded in
+[`device-state-refresh-20261204T055501Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json)
+and the 06:13 Windows locator snapshot in
+[`host-port-inventory-20261204061320Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204061320Z.json).
+These are not operation-time preflight receipts; repeat WMI and identity/off-
+excluded endpoints; port names are transient locators, and no S3 endpoint is
+within scope.
+
+Next action: commit and qualify the exact head on Windows and Ubuntu. Only
+after hosted qualification
+and reviewed-source freeze may a production CSPRNG seed produce a new
+executable plan. Repeat WMI discovery and positive ESP8266 identity/radio-off
+checks immediately before any physical operation; the saved 05:55 identity and
+06:13 port-locator receipts are historical and are not operation-time
+preflight. Preserve Board A/left on rawburst 0.1.3, use the pinned TX 0.1.16
+source image and IQ_EST 0.1.10 receiver image only if the frozen executable
+plan admits them, then restore Board B to TX 0.1.18 and Board C to rawburst
+0.1.5. Do not probe unmatched or excluded endpoints, and do not operate any
+S3 endpoint.

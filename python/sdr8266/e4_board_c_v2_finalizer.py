@@ -898,7 +898,7 @@ def finalize_e4_board_c_v2(
         try:
             physical_replay = bundle.validate_completed_session_bundle(
                 plan_bytes=plan_bytes,
-                capture_manifest=capture_doc,
+                capture_manifest_bytes=capture_manifest_bytes,
                 session=session_doc_for_bundle,
                 **dict(physical_evidence_bundle),
             )

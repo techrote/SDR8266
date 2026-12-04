@@ -865,6 +865,21 @@ def replay_e4_board_c_v2(
         _fail("capture manifest is partial or does not contain all 36 scheduled rows")
     if capture.get("failure") not in (None, {}):
         _fail("capture manifest records a failure")
+    physical_binding = session.get("physical_evidence")
+    if not isinstance(physical_binding, dict):
+        _fail("session lacks the completed physical-evidence binding")
+    capture_binding = physical_binding.get("capture_manifest")
+    expected_capture_binding = {
+        "sha256": _sha256(capture_manifest_bytes),
+        "records_sha256": _compact_json_sha256(records),
+        "record_count": 36,
+    }
+    for field, wanted in {
+        "plan_sha256": plan_hash,
+        "schedule_sha256": schedule_hash,
+    }.items():
+        _same(physical_binding.get(field), wanted, f"session.physical_evidence.{field}")
+    _same(capture_binding, expected_capture_binding, "session.physical_evidence.capture_manifest")
     capture_created = _utc(capture.get("created_utc"), "capture manifest.created_utc")
     capture_started_claim = _utc(capture.get("capture_started_utc"), "capture manifest.capture_started_utc")
     capture_completed_claim = _utc(capture.get("capture_completed_utc"), "capture manifest.capture_completed_utc")

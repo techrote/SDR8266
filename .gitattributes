@@ -75,5 +75,16 @@ research/receiver-inference-002/e4-repeat-shape-receipt.json text eol=lf
 # Independent validators pin these plan files by their raw bytes.
 research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
 research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
+# Keep builder review sources LF-normalized across Windows and Linux checkouts.
+python/sdr8266/e4_board_c_v2_bundle.py text eol=lf
+python/sdr8266/e4_board_c_v2_finalizer.py text eol=lf
+python/sdr8266/e4_board_c_v2_freeze.py text eol=lf
+python/sdr8266/e4_board_c_v2_replay_oracle.py text eol=lf
+python/sdr8266/e4_board_c_v2_session.py text eol=lf
+tests/test_e4_board_c_v2_finalizer.py text eol=lf
+tests/test_e4_board_c_v2_freeze.py text eol=lf
+tests/test_e4_board_c_v2_physical_replay.py text eol=lf
+tests/test_e4_board_c_v2_replay_oracle.py text eol=lf
+tests/test_e4_board_c_v2_session.py text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol

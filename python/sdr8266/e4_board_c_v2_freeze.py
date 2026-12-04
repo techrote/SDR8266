@@ -54,6 +54,7 @@ PLAN_VALIDATOR_PATH = "python/sdr8266/e4_board_c_v2_plan.py"
 FREEZER_PATH = "python/sdr8266/e4_board_c_v2_freeze.py"
 FINALIZER_PATH = "python/sdr8266/e4_board_c_v2_finalizer.py"
 BUNDLE_FINALIZER_PATH = "python/sdr8266/e4_board_c_v2_bundle.py"
+SESSION_BUILDER_PATH = "python/sdr8266/e4_board_c_v2_session.py"
 PHYSICAL_REPLAY_PATH = "python/sdr8266/e4_board_c_v2_physical_replay.py"
 CAPTURE_REPLAY_ORACLE_PATH = "python/sdr8266/e4_board_c_v2_replay_oracle.py"
 CAPTURE_PATH = "python/sdr8266/e4_board_c_v2_capture.py"
@@ -93,6 +94,7 @@ REVIEW_TEST_PATHS = (
     "tests/test_e4_board_c_v2_plan.py",
     "tests/test_e4_board_c_v2_provision.py",
     "tests/test_e4_board_c_v2_replay_oracle.py",
+    "tests/test_e4_board_c_v2_session.py",
     "tests/test_e4_board_c_v2_state.py",
     "tests/test_e4_board_c_v2_transaction.py",
 )
@@ -123,6 +125,10 @@ REVIEW_FIRMWARE_PROVENANCE_PATHS = (
     "tests/test_firmware_receipts.py",
     "tests/test_pinned_firmware_provenance.py",
     "tests/test_txcontrol.py",
+)
+
+REVIEW_QUALIFICATION_PATHS = (
+    ".github/workflows/receiver-inference.yml",
 )
 
 PRIMARY_NODE_ANALYSIS_PATH = "research/receiver-inference-002/e4_prospective_holdout.mjs"
@@ -157,6 +163,7 @@ REQUIRED_REVIEW_SOURCE_PATHS = tuple(sorted({
     FREEZER_PATH,
     FINALIZER_PATH,
     BUNDLE_FINALIZER_PATH,
+    SESSION_BUILDER_PATH,
     PHYSICAL_REPLAY_PATH,
     CAPTURE_REPLAY_ORACLE_PATH,
     CAPTURE_PATH,
@@ -173,8 +180,17 @@ REQUIRED_REVIEW_SOURCE_PATHS = tuple(sorted({
     *REVIEW_TEST_PATHS,
     *REVIEW_FIRMWARE_PATHS,
     *REVIEW_FIRMWARE_PROVENANCE_PATHS,
+    *REVIEW_QUALIFICATION_PATHS,
     *ANALYSIS_SOURCE_PATHS,
 }))
+
+# Firmware images are the only binary entries in the reviewed source
+# inventory. Hash them byte-for-byte; normalize CRLF to LF for every other
+# registered source path so Windows checkout settings cannot change source
+# identities.
+BINARY_REVIEW_SOURCE_PATHS = frozenset(
+    path for path in REQUIRED_REVIEW_SOURCE_PATHS if path.lower().endswith(".bin")
+)
 
 BYTE_VALIDATED_SOURCE_PATHS = tuple(sorted({
     DRAFT_PATH,
@@ -366,7 +382,45 @@ def _context(value: Mapping[str, Any]) -> dict[str, Any]:
 def _source_identity(path: str, data: bytes) -> dict[str, str]:
     if type(data) is not bytes:
         raise E4BoardCV2FreezeError(f"source bytes for {path} must be immutable bytes")
-    return {"path": path, "sha256": _sha256(data)}
+    return {"path": path, "sha256": _source_sha256(path, data)}
+
+
+def _source_sha256(path: str, data: bytes) -> str:
+    """Hash one registered source using stable text or exact binary semantics."""
+    if type(path) is not str or type(data) is not bytes:
+        raise E4BoardCV2FreezeError("source path and bytes have invalid types")
+    if path in BINARY_REVIEW_SOURCE_PATHS:
+        return _sha256(data)
+    if b"\x00" in data:
+        raise E4BoardCV2FreezeError(f"non-binary reviewed source contains a NUL byte: {path}")
+    return _canonical_text_sha256(data)
+
+
+def _current_required_source_identity_map(
+    repo_root: str | Path = REPO_ROOT,
+) -> dict[str, str]:
+    """Read the exact registered inventory and return normalized identities."""
+    try:
+        root = Path(repo_root).resolve(strict=True)
+    except OSError as exc:
+        raise E4BoardCV2FreezeError("review source root is unavailable") from exc
+    identities: dict[str, str] = {}
+    for relative in REQUIRED_REVIEW_SOURCE_PATHS:
+        candidate = root
+        for part in Path(relative).parts:
+            candidate = candidate / part
+            if candidate.is_symlink():
+                raise E4BoardCV2FreezeError(f"reviewed source path may not contain a symlink: {relative}")
+        try:
+            resolved = candidate.resolve(strict=True)
+            resolved.relative_to(root)
+            if not resolved.is_file():
+                raise OSError("not a regular file")
+            raw = resolved.read_bytes()
+        except (OSError, ValueError) as exc:
+            raise E4BoardCV2FreezeError(f"reviewed source is unavailable: {relative}") from exc
+        identities[relative] = _source_sha256(relative, raw)
+    return identities
 
 
 def _source_inputs(
@@ -440,7 +494,7 @@ def _validate_review_receipt(
     # firmware identity; the later live gate would reject it, but too late.
     for row in normalized_rows:
         current_bytes = _read_path_bytes(row["path"])
-        if _sha256(current_bytes) != row["sha256"]:
+        if _source_sha256(row["path"], current_bytes) != row["sha256"]:
             raise E4BoardCV2FreezeError(
                 f"review receipt hash does not match current source bytes: {row['path']}"
             )
