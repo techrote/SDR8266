@@ -191,6 +191,15 @@ synthetic-only and used no board, serial port, seed draw, capture, or RF. The
 changed evidence JSON/JSONL contains no chip-ID, MAC, serial-number, USB-serial,
 or hardware-ID fields.
 
+The physical tool paths require explicit operator commands, exact role/plan
+inputs, and selected endpoint/profile checks; their capture and restoration
+commands are separate. However, a wrongly mapped compatible CH340 endpoint can
+be opened for INFO before the ESP8266 firmware identity check rejects it, and
+opening may reset that target. Physical use therefore requires a freshly
+verified ESP8266 port map established before invoking these tools. Never pass
+COM16, COM27, or an unverified endpoint; no device tool was invoked for this
+closeout.
+
 At head `880be7c03f738a4d52cd75e35c72ae405d1e5c36`, Linux CI exposed a
 source-identity failure because `specimens/rx/src/main.cpp` lacked an
 explicit LF checkout rule. The working-tree bytes differed between Windows

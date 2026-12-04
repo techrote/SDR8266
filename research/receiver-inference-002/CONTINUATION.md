@@ -132,6 +132,13 @@ but `tx_clock_readback=false`; this is not independent RF output evidence.
 Opening each selected CH340 may have reset that ESP8266. No reset command,
 flash read/write, seed draw, capture, or TX occurred.
 
+The host operation tools require explicit port and role selection, then check
+the selected USB descriptor and firmware identity. A wrongly mapped compatible
+CH340 can still be opened for INFO before the firmware mismatch is rejected;
+opening may reset it. Before any future physical command, establish a fresh
+owner-verified port map independently, and never pass COM16, COM27, or an
+unverified endpoint. No device tool was invoked for this offline closeout.
+
 The first attempt is retained as a sanitized
 [FAIL receipt](../../evidence/physical/receiver-inference-002/device-state-refresh-20261203T182237Z.json):
 Board A returned its expected rawburst 0.1.3 INFO fields and radio-off state,
