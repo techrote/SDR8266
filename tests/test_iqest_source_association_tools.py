@@ -96,6 +96,25 @@ class IqestSourceAssociationToolTests(unittest.TestCase):
         self.assertFalse(_gate_off("TG 0 0 0 0", expected_version="0.1.19"))
         self.assertFalse(_gate_off("TG 1 0 0 0", expected_version="0.1.18"))
 
+    def test_candidate_role_preflight_accepts_only_known_raw_register_profiles(self) -> None:
+        base = {
+            "chip": "ESP8266EX", "firmware": "sdr8266-rx-iqest",
+            "version": "0.2.0-rawreg", "cpu_mhz": 160,
+            "flash_bytes": 4 * 1024 * 1024, "radio": "off",
+            "raw_register_capture_supported": True,
+            "raw_register_output_limit": 64, "raw_register_record_bytes": 12,
+        }
+        self.assertTrue(preflight_tool._raw_register_receiver_profile(base))
+        timing = {**base, "version": "0.2.1-rawreg",
+                  "rawreg_accept_ccount_supported": True}
+        self.assertTrue(preflight_tool._raw_register_receiver_profile(timing))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**base, "version": "0.2.1-rawreg"}
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**base, "version": "0.2.0-rawreg", "rawreg_accept_ccount_supported": True}
+        ))
+
     def test_incomplete_flash_receipt_binds_rom_recovery_to_original_preflight(self) -> None:
         with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
             directory = Path(temp)

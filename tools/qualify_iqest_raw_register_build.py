@@ -45,6 +45,19 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
+def _validate_binary_matches_build(environment: str, binary_path: Path) -> None:
+    spec = EXPECTED[environment]
+    built_binary = (ROOT / "specimens/rx" / spec["binary"]).resolve()
+    if not built_binary.is_file():
+        raise ValueError(
+            f"PlatformIO binary for {environment} does not exist: {built_binary}"
+        )
+    if _sha256(binary_path) != _sha256(built_binary):
+        raise ValueError(
+            f"candidate image does not match the PlatformIO {environment} binary"
+        )
+
+
 def _committed_source_sha256(relative_path: str) -> str:
     """Hash committed blob bytes so Windows checkout EOL conversion is irrelevant."""
     blob = subprocess.check_output(
@@ -93,6 +106,7 @@ def qualify_build(environment: str, elf_path: Path, binary_path: Path,
         )
     if not elf_path.is_file() or not binary_path.is_file():
         raise ValueError("candidate ELF or firmware image does not exist")
+    _validate_binary_matches_build(environment, binary_path)
     map_receipt = json.loads(map_receipt_path.read_text(encoding="utf-8"))
     elf_sha = _sha256(elf_path)
     if map_receipt.get("result") != "PASS" or map_receipt.get("elf_sha256") != elf_sha:

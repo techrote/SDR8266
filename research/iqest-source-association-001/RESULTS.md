@@ -63,6 +63,9 @@ provenance, all 72 capture/replay pairs, independent finalizer output, exact
 restoration readbacks, and final A/B/C identity/off receipt. Abort on the
 first failed row, preserve partial evidence, stop the source safely, and do
 not replace or retry a frozen row.
+The finalizer's `result` covers acquisition, source-state and scientific gates
+only. Keep `experiment_closeout` pending until both exact restoration receipts
+and a separate final all-board radio-off preflight pass.
 
 ## Claim boundary
 

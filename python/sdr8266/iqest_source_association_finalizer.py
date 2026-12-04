@@ -303,7 +303,11 @@ def finalize_session(session_path: Path, plan_path: Path) -> dict[str, Any]:
         "claim_class": "CONTROLLED-SOURCE-ASSOCIATION-IN-ESTIMATOR-CODE",
         "created_utc": _utc(),
         "result": "INCONCLUSIVE",
+        "result_scope": "SCIENTIFIC_GATES_ONLY",
         "scientific_result": "NOT-RUN",
+        "experiment_closeout": "PENDING_RESTORATION_AND_FINAL_RADIO_OFF",
+        "restoration_integrity": "NOT-RUN",
+        "final_radio_off": "NOT-RUN",
         "plan_sha256": plan_sha256,
         "session_file": session_path.name,
         "session_sha256": _hash(session_path.read_bytes()),
@@ -346,6 +350,12 @@ def finalize_session(session_path: Path, plan_path: Path) -> dict[str, Any]:
         source_state_integrity="PASS",
     )
     result_receipt.update(score)
+    result_receipt.update({
+        "result_scope": "SCIENTIFIC_GATES_ONLY",
+        "experiment_closeout": "PENDING_RESTORATION_AND_FINAL_RADIO_OFF",
+        "restoration_integrity": "NOT-RUN",
+        "final_radio_off": "NOT-RUN",
+    })
     result_receipt["capture_rows"] = [bound[row["capture_id"]] for row in expected_rows]
     result_receipt["active_blocks"] = active_blocks
     result_receipt["sham_blocks"] = sham_blocks

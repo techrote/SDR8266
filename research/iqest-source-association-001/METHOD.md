@@ -177,8 +177,12 @@ is **FAIL**. Preserve all outputs and do not tune the rule after observing data.
 - On receiver error or interruption, send `RX DISARM` and verify fresh
   Board C INFO/off. End the source, receiver and idle-board states off.
 - Restore Board B TX 0.1.18 and Board C rawburst 0.1.5 with exact full-image
-  readback; leave Board A rawburst 0.1.3 unchanged. Run a fresh final A/B/C
-  preflight and require radio-off on all three.
+  readback. Restore Board B first; then save a fresh candidate-role A/B/C
+  radio-off preflight (A=.13, B=.18 with gate off, C=.2.1) and pass it to
+  `restore_iqest_raw_candidate.py --candidate-role-preflight` before the Board C
+  restore write. Leave Board A rawburst 0.1.3 unchanged. Run a separate fresh
+  final A/B/C preflight after both restoration readbacks and require radio-off
+  on all three.
 - If a Board B write is interrupted before the app reports INFO, use the
   pinned ROM recovery action in `tools/flash_iqest_source_association_tx.py`
   with the incomplete flash receipt. Recovery probes the ESP8266 ROM chip ID,

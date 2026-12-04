@@ -65,6 +65,11 @@ failure, restore Board C with
 That helper verifies the exact pinned 284,288-byte restoration image, performs
 write verification and full-length readback, then records a status-only
 rawburst 0.1.5 / 160 MHz / radio-off check in a durable receipt.
+It now also requires a fresh candidate-role all-board radio-off preflight
+captured immediately before the restore, with Board B back on TX 0.1.18 and
+Board C still on the exact candidate profile. Save the preflight receipt and
+pass it with `--candidate-role-preflight`; run a separate all-board preflight
+after restoration to establish final state.
 
 This is an application-transform conformance check. It does not reveal what
 the ROM produced, establish E4 meaning or ADC sample interpretation, or

@@ -87,18 +87,22 @@ The earlier plan revisions are preserved byte-for-byte:
   applies the fixed active/off/sham rule. The independent finalizer binds
   image provenance, plan/order, hashes, saved wire, replay, and source-control
   receipts before scoring.
-- The candidate target build and linked-memory check passed locally before
-  this source revision; the clean committed source-bound build receipt and
-  tracked candidate image are still pending.
-- R5 deadline-boundary tests have been added. Focused and full repository
-  tests, fresh clean target build, source-bound receipt, and exact-head hosted
-  qualification remain to be completed on this branch.
+- The `.2.1` candidate image is tracked at `dist/rxrawreg/` and its preserved
+  linked-memory receipt is PASS at
+  [`rx-iqest-raw-register-0.2.1-160mhz-map.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz-map.json):
+  exact ELF SHA, 12 KiB BSS capture buffer, and 34,424 bytes static headroom.
+  A clean committed source-bound build receipt is still pending.
+- The build-image parity and restore-preflight hardening suites pass 22/22.
+  R5 deadline-boundary and source-association tests are present. Full local
+  discovery, a clean post-hardening target build, source-bound receipt, and
+  exact-head hosted qualification remain to be completed on this branch.
 
 ## Next executable actions
 
-1. Finish test and code audit, create the tracked `.2.1` image, commit its
-   source/artifact batch cleanly, rebuild and issue the source-bound build
-   receipt, then pin that receipt hash in capture/scorer validation.
+1. Finish the audited provenance and restoration-gate changes, preserve the
+   `.2.1` linked-memory receipt, commit cleanly, rebuild and issue the
+   source-bound build receipt, then pin that receipt hash in capture/scorer
+   validation.
 2. Run focused and full local checks plus exact-head hosted qualification.
    Keep the existing PR #30 branch and PR unchanged; create a Draft/HOLD child
    PR only after the qualified branch is pushed.
@@ -108,8 +112,10 @@ The earlier plan revisions are preserved byte-for-byte:
    B TX .19.
 4. Run the frozen 72-row session only with passing fresh preflight receipts.
    On any failed row preserve the partial artifacts and stop. Finalize
-   offline; restore Board B TX .18 and Board C rawburst .15 by exact readback,
-   then verify all three boards radio-off.
+   offline (its `result` covers scientific gates only); restore Board B TX .18,
+   then save a fresh candidate-role A/B/C radio-off preflight and pass it to the
+   Board C restore tool before restoring rawburst .15. Verify exact readback
+   for both images and finish with a separate all-board radio-off preflight.
 5. Record physical and scientific gates in `RESULTS.md`, `docs/ROADMAP.md`,
    `docs/EVIDENCE.md`, issue #1, and the stacked Draft/HOLD PR. Do not merge
    PR #30 or any parent PR without separate authorization.

@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266.rawburst_capture import identify_rawburst_port  # noqa: E402
 
 PREFLIGHT_SCHEMA = "sdr8266-e4-board-c-v2-identity-preflight-v1"
+ROLE_PREFLIGHT_SCHEMA = "sdr8266-iqest-source-association-preflight-v1"
 FLASH_SCHEMA = "sdr8266-iqest-rawreg-flash-v1"
 RESTORE_SCHEMA = "sdr8266-iqest-rawreg-restoration-v1"
 RESTORE_SHA256 = "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF"
@@ -35,6 +36,7 @@ _SENSITIVE_LINE_RE = re.compile(
     r"(?im)^.*\b(?:mac(?: address)?|chip id|efuse id|serial number)\b.*$"
 )
 _WINDOWS_PATH_RE = re.compile(r"(?i)\b[A-Z]:\\(?:[^\s\"']+)")
+ROLE_PREFLIGHT_MAX_AGE = timedelta(minutes=10)
 
 
 def _safe_diagnostic(text: str) -> str:
@@ -75,10 +77,65 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def _validate_candidate_role_preflight(path: Path, port: str, receiver_version: str,
+                                       now: datetime | None = None) -> dict[str, Any]:
+    preflight = _read_json(path)
+    if (preflight.get("schema") != ROLE_PREFLIGHT_SCHEMA
+            or preflight.get("result") != "PASS"):
+        raise ValueError("fresh candidate-role all-board preflight is not PASS")
+    timestamp = preflight.get("completed_utc")
+    if not isinstance(timestamp, str):
+        raise ValueError("candidate-role preflight lacks completed_utc")
+    completed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    if completed.tzinfo is None:
+        raise ValueError("candidate-role preflight timestamp has no timezone")
+    age = (now or datetime.now(timezone.utc)) - completed.astimezone(timezone.utc)
+    if age < timedelta(seconds=-60) or age > ROLE_PREFLIGHT_MAX_AGE:
+        raise ValueError("candidate-role preflight is older than ten minutes or has a future timestamp")
+    ports = preflight.get("ports_by_board")
+    devices = preflight.get("devices_by_board")
+    if (not isinstance(ports, dict) or not isinstance(devices, dict)
+            or set(ports) != {"Board A", "Board B", "Board C"}
+            or set(devices) != {"Board A", "Board B", "Board C"}
+            or ports.get("Board C") != port
+            or len(set(ports.values())) != 3
+            or preflight.get("serial_ports_opened") != [
+                ports.get("Board A"), ports.get("Board B"), ports.get("Board C")
+            ]
+            or preflight.get("s3_endpoints_opened") is not False):
+        raise ValueError("candidate-role preflight does not bind the distinct Board A/B/C port map")
+    expected = {
+        "Board A": ("sdr8266-rawburst", "0.1.3", 80, 115200),
+        "Board B": ("sdr8266-tx-fixed-2412", "0.1.18", 80, 115200),
+        "Board C": ("sdr8266-rx-iqest", receiver_version, 160, 115200),
+    }
+    for board, (firmware, version, cpu_mhz, baud) in expected.items():
+        device = devices[board]
+        status = device.get("firmware_status") if isinstance(device, dict) else None
+        if (not isinstance(status, dict)
+                or device.get("radio_off_verified") is not True
+                or status.get("chip") != "ESP8266EX"
+                or status.get("flash_bytes") != 4 * 1024 * 1024
+                or status.get("firmware") != firmware
+                or status.get("version") != version
+                or status.get("cpu_mhz") != cpu_mhz
+                or status.get("serial_baud") != baud
+                or status.get("radio") != "off"):
+            raise ValueError(f"{board} lacks the expected candidate-session identity and radio-off status")
+    board_b = devices["Board B"]
+    tx_status = board_b["firmware_status"]
+    if (tx_status.get("tx_window_ms") != 0
+            or board_b.get("gate_response") != "TG 0 0 0 0 0"):
+        raise ValueError("Board B must be restored to fixed TX 0.1.18 with its gate off")
+    return preflight
+
+
 def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Path,
                     candidate_build_receipt_path: Path,
                     identity_receipt_path: Path, flash_receipt_path: Path,
-                    output_path: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+                    output_path: Path, candidate_role_preflight_path: Path,
+                    now: datetime | None = None
+                    ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     normalized_port = port.strip().upper()
     if _PORT_RE.fullmatch(normalized_port) is None:
         raise ValueError("port must be an explicit COM locator")
@@ -92,6 +149,7 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
     candidate_build_receipt_path = candidate_build_receipt_path.resolve()
     identity_receipt_path = identity_receipt_path.resolve()
     flash_receipt_path = flash_receipt_path.resolve()
+    candidate_role_preflight_path = candidate_role_preflight_path.resolve()
     if not image_path.is_file():
         raise FileNotFoundError(image_path)
 
@@ -133,6 +191,10 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             or c_status.get("serial_baud") != 460800):
         raise ValueError("Board C did not start the session on the pinned rawburst 0.1.5 profile")
 
+    current_preflight = _validate_candidate_role_preflight(
+        candidate_role_preflight_path, normalized_port, candidate_version, now
+    )
+
     flashed = _read_json(flash_receipt_path)
     if (flashed.get("schema") != FLASH_SCHEMA
             or flashed.get("result") not in {"PASS", "FAIL", "INCONCLUSIVE"}
@@ -152,18 +214,18 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             flashed.get("readback_result") != "PASS"
             or flashed.get("image_sha256") != flashed.get("readback_sha256")):
         raise ValueError("PASS candidate flash receipt lacks matching exact readback")
-    return restore_build, candidate_build, preflight, flashed
+    return restore_build, candidate_build, preflight, flashed, current_preflight
 
 
 def restore_candidate(port: str, image_path: Path, build_receipt_path: Path,
                       candidate_build_receipt_path: Path, identity_receipt_path: Path,
-                      flash_receipt_path: Path,
+                      flash_receipt_path: Path, candidate_role_preflight_path: Path,
                       output_path: Path, runner: Callable[..., Any] = subprocess.run,
                       status_reader: Callable[[str, int], dict[str, Any]] = identify_rawburst_port,
                       esptool_version: str | None = None) -> dict[str, Any]:
-    restore_build, _candidate_build, preflight, flashed = validate_inputs(
+    restore_build, _candidate_build, preflight, flashed, current_preflight = validate_inputs(
         port, image_path, build_receipt_path, candidate_build_receipt_path, identity_receipt_path,
-        flash_receipt_path, output_path,
+        flash_receipt_path, output_path, candidate_role_preflight_path,
     )
     normalized_port = port.strip().upper()
     image_path = image_path.resolve()
@@ -171,6 +233,7 @@ def restore_candidate(port: str, image_path: Path, build_receipt_path: Path,
     candidate_build_receipt_path = candidate_build_receipt_path.resolve()
     identity_receipt_path = identity_receipt_path.resolve()
     flash_receipt_path = flash_receipt_path.resolve()
+    candidate_role_preflight_path = candidate_role_preflight_path.resolve()
     actual_esptool = esptool_version or importlib.metadata.version("esptool")
     if actual_esptool != "4.14.0":
         raise ValueError(f"esptool 4.14.0 is required; found {actual_esptool}")
@@ -184,6 +247,9 @@ def restore_candidate(port: str, image_path: Path, build_receipt_path: Path,
         "port": normalized_port,
         "preflight_file": identity_receipt_path.name,
         "preflight_sha256": _sha256(identity_receipt_path),
+        "candidate_role_preflight_file": candidate_role_preflight_path.name,
+        "candidate_role_preflight_sha256": _sha256(candidate_role_preflight_path),
+        "candidate_role_preflight_completed_utc": current_preflight["completed_utc"],
         "candidate_flash_receipt_file": flash_receipt_path.name,
         "candidate_flash_receipt_sha256": _sha256(flash_receipt_path),
         "candidate_image_sha256": flashed["image_sha256"],
@@ -293,13 +359,15 @@ def main() -> int:
     parser.add_argument("--identity-preflight", type=Path, required=True)
     parser.add_argument("--flash-receipt", type=Path, required=True,
                         help="verified candidate flash receipt linking this Board C session")
+    parser.add_argument("--candidate-role-preflight", type=Path, required=True,
+                        help="fresh all-off A/B/C preflight after restoring Board B to TX 0.1.18")
     parser.add_argument("--output", type=Path, required=True,
                         help="new restoration receipt under evidence/physical/receiver-inference-002")
     args = parser.parse_args()
     try:
         receipt = restore_candidate(args.port, args.image, args.restore_build_receipt,
                                     args.candidate_build_receipt, args.identity_preflight,
-                                    args.flash_receipt, args.output)
+                                    args.flash_receipt, args.candidate_role_preflight, args.output)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         output_path = args.output.resolve()
         if (EVIDENCE_DIR.resolve() in output_path.parents and not output_path.exists()):

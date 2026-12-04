@@ -46,6 +46,24 @@ def _gate_off(line: str, expected_version: str | None = None) -> bool:
                 and all(value.isdecimal() for value in fields[3:])))
 
 
+def _raw_register_receiver_profile(info: dict | None) -> bool:
+    if (not isinstance(info, dict)
+            or info.get("chip") != "ESP8266EX"
+            or info.get("firmware") != "sdr8266-rx-iqest"
+            or info.get("version") not in {"0.2.0-rawreg", "0.2.1-rawreg"}
+            or info.get("cpu_mhz") != 160
+            or info.get("flash_bytes") != 4 * 1024 * 1024
+            or info.get("radio") != "off"
+            or info.get("raw_register_capture_supported") is not True
+            or info.get("raw_register_output_limit") != 64
+            or info.get("raw_register_record_bytes") != 12):
+        return False
+    return (info.get("rawreg_accept_ccount_supported") is True
+            if info.get("version") == "0.2.1-rawreg"
+            else (info.get("rawreg_accept_ccount_supported") is None
+                  or info.get("rawreg_accept_ccount_supported") is False))
+
+
 def _validate_output_path(path: Path) -> Path:
     path = path.resolve()
     if not path.is_relative_to(ROOT / "evidence" / "physical"):
@@ -147,18 +165,8 @@ def run_preflight(port_a: str, port_b: str, port_c: str, output: Path) -> dict:
             or not _safe_shutdown(tx_info)
             or not _gate_off(tx_gate or "", str(tx_info.get("version")))):
         failures.append("Board B must be TX fixed 0.1.18/0.1.19 / 80 MHz / safe radio off and gate off")
-    if (not isinstance(rx_info, dict)
-            or rx_info.get("chip") != "ESP8266EX"
-            or rx_info.get("firmware") != "sdr8266-rx-iqest"
-            or rx_info.get("version") != "0.2.1-rawreg"
-            or rx_info.get("cpu_mhz") != 160
-            or rx_info.get("flash_bytes") != 4 * 1024 * 1024
-            or rx_info.get("radio") != "off"
-            or rx_info.get("raw_register_capture_supported") is not True
-            or rx_info.get("rawreg_accept_ccount_supported") is not True
-            or rx_info.get("raw_register_output_limit") != 64
-            or rx_info.get("raw_register_record_bytes") != 12):
-        failures.append("Board C must be rxrawreg timing 0.2.1 / 160 MHz / 4 MiB / radio off")
+    if not _raw_register_receiver_profile(rx_info):
+        failures.append("Board C must be rxrawreg 0.2.0 or timing 0.2.1 / 160 MHz / 4 MiB / radio off")
 
     receipt.update({
         "result": "INCONCLUSIVE" if query_errors else "PASS" if not failures else "FAIL",
