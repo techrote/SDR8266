@@ -1,0 +1,35 @@
+{
+  "schema": "sdr8266-e4-board-c-v2-plan-independent-replay-v1",
+  "result": "PASS",
+  "validator": "python/sdr8266/e4_board_c_v2_physical_replay.py::_validate_plan_and_seed",
+  "inputs": {
+    "plan": {
+      "path": "evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z/executable-plan.json",
+      "sha256": "140953d1d6c2a824cf5db3f38b257bd3a1a40fbaa222fca579e12fe06cd87f22"
+    },
+    "seed_receipt": {
+      "path": "evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z/seed-draw-receipt.json",
+      "sha256": "1734a44d0cbed7c0e075c98c510a171cb78258512efe5f2681bbf1154856f4e2"
+    }
+  },
+  "plan": {
+    "schedule_sha256": "b39716e547ec4edf77bc7501aab2cce6b4221f91543e35d78476c42f5561ed15",
+    "row_count": 36,
+    "method_sha256": "70480010a9516bdb8b201e200b30738d1701bc863560689dc51eeba06f9856ea",
+    "draft_sha256": "de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01",
+    "required_source_identities_sha256": "dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214"
+  },
+  "seed_receipt": {
+    "raw_draw_count": 1,
+    "rejected_zero_draw_indexes": [],
+    "accepted_draw_index": 0,
+    "qualification_receipt_sha256": "0fcc834472ece5b1593b02ceb57baadc7ffac558c51de478cdd8e16748d873e0"
+  },
+  "scope": {
+    "physical_operations": "NOT_RUN",
+    "hardware_accessed": false,
+    "radio_emission": false,
+    "os_csprng_origin_proven_by_replay": false
+  },
+  "created_at_utc": "2026-12-04T08:04:45Z"
+}

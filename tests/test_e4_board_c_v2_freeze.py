@@ -65,6 +65,10 @@ def _review_receipt() -> dict[str, Any]:
                 # rehash every path before any physical operation.
                 raw = ("unit-test-only:" + path).encode("utf-8")
         identities.append({"path": path, "sha256": freeze._source_sha256(path, raw)})
+    identities.sort(key=lambda row: row["path"])
+    source_map = {row["path"]: row["sha256"] for row in identities}
+    pr_head = "a" * 40
+    pr_base = "b" * 40
     return {
         "schema": freeze.TOOLCHAIN_REVIEW_SCHEMA,
         "status": "PASS",
@@ -74,6 +78,54 @@ def _review_receipt() -> dict[str, Any]:
         "reviewer": "unit-test fixture",
         "reviewed_at_utc": "2026-12-03T17:59:00Z",
         "required_source_identities": identities,
+        "source_review": {
+            "decision": "PASS",
+            "reviewed_paths": len(identities),
+            "manifest_sha256": freeze._compact_json_sha256(identities),
+            "method_sha256": source_map[freeze.METHOD_PATH],
+            "draft_sha256": source_map[freeze.DRAFT_PATH],
+            "reviewed_head": pr_head,
+            "reviewed_base_head": pr_base,
+            "independent_reviewers": ["unit-test source reviewer"],
+            "decision_summary": "Synthetic fixture exercises the pre-seed review contract.",
+        },
+        "qualification_checks": {
+            "repository": freeze.QUALIFIED_REPOSITORY,
+            "pr_number": freeze.QUALIFIED_PR_NUMBER,
+            "pr_head": pr_head,
+            "pr_base_head": pr_base,
+            "checked_at_utc": "2026-12-03T17:58:30Z",
+            "push_qualification": {
+                "run_id": 1,
+                "conclusion": "success",
+                "workflow_file": ".github/workflows/qualification.yml",
+                "event": "push",
+                "head_sha": pr_head,
+                "base_sha": None,
+                "completed_at_utc": "2026-12-03T17:56:00Z",
+                "jobs": {"host-windows": "success", "firmware": "success"},
+            },
+            "pr_qualification": {
+                "run_id": 2,
+                "conclusion": "success",
+                "workflow_file": ".github/workflows/qualification.yml",
+                "event": "pull_request",
+                "head_sha": pr_head,
+                "base_sha": pr_base,
+                "completed_at_utc": "2026-12-03T17:57:00Z",
+                "jobs": {"host-windows": "success", "firmware": "success"},
+            },
+            "receiver_inference_offline_lab": {
+                "run_id": 3,
+                "conclusion": "success",
+                "workflow_file": ".github/workflows/receiver-inference.yml",
+                "event": "pull_request",
+                "head_sha": pr_head,
+                "base_sha": pr_base,
+                "completed_at_utc": "2026-12-03T17:58:00Z",
+                "jobs": {"ubuntu-24.04": "success", "windows-latest": "success"},
+            },
+        },
         "fixture_only": True,
     }
 
@@ -194,6 +246,10 @@ class FreezeGateTests(unittest.TestCase):
         review = _review_receipt()
         next(item for item in review["required_source_identities"]
              if item["path"] == freeze.METHOD_PATH)["sha256"] = "0" * 64
+        review["source_review"]["method_sha256"] = "0" * 64
+        review["source_review"]["manifest_sha256"] = freeze._compact_json_sha256(
+            review["required_source_identities"]
+        )
         calls: list[int] = []
 
         def drawer(size: int) -> bytes:
@@ -212,6 +268,9 @@ class FreezeGateTests(unittest.TestCase):
         review = _review_receipt()
         next(item for item in review["required_source_identities"]
              if item["path"] == freeze.LIVE_CONTROLLER_PATH)["sha256"] = "0" * 64
+        review["source_review"]["manifest_sha256"] = freeze._compact_json_sha256(
+            review["required_source_identities"]
+        )
         calls: list[int] = []
 
         def drawer(size: int) -> bytes:
@@ -252,6 +311,47 @@ class FreezeGateTests(unittest.TestCase):
                 seed_bytes_drawer=lambda size: calls.append(size) or bytes.fromhex("01020304"),
             )
         self.assertEqual(calls, [])
+
+    def test_exact_pr_qualification_and_source_review_are_required_before_seed_draw(self) -> None:
+        invalid_reviews = []
+        missing_source_review = _review_receipt()
+        missing_source_review.pop("source_review")
+        invalid_reviews.append((missing_source_review, "PASS source_review"))
+
+        failed_run = _review_receipt()
+        failed_run["qualification_checks"]["receiver_inference_offline_lab"]["conclusion"] = "failure"
+        invalid_reviews.append((failed_run, "receiver_inference_offline_lab"))
+
+        wrong_head = _review_receipt()
+        wrong_head["qualification_checks"]["pr_head"] = "not-a-commit"
+        invalid_reviews.append((wrong_head, "exact PR head and base"))
+
+        mismatched_run_head = _review_receipt()
+        mismatched_run_head["qualification_checks"]["pr_qualification"]["head_sha"] = "c" * 40
+        invalid_reviews.append((mismatched_run_head, "not bound to its required event, head/base"))
+
+        duplicate_run = _review_receipt()
+        duplicate_run["qualification_checks"]["pr_qualification"]["run_id"] = 1
+        invalid_reviews.append((duplicate_run, "run IDs must be distinct"))
+
+        missing_matrix_job = _review_receipt()
+        missing_matrix_job["qualification_checks"]["receiver_inference_offline_lab"]["jobs"].pop("windows-latest")
+        invalid_reviews.append((missing_matrix_job, "not bound to its required event, head/base"))
+
+        check_after_seed = _review_receipt()
+        check_after_seed["qualification_checks"]["checked_at_utc"] = "2026-12-03T18:01:00Z"
+        invalid_reviews.append((check_after_seed, "timestamps are out of order"))
+
+        for review, message in invalid_reviews:
+            calls: list[int] = []
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(freeze.E4BoardCV2FreezeError, message):
+                    freeze.freeze_board_c_v2_plan(
+                        qualification_receipt=review,
+                        draw_context=copy.deepcopy(DRAW_CONTEXT),
+                        seed_bytes_drawer=lambda size: calls.append(size) or bytes.fromhex("01020304"),
+                    )
+                self.assertEqual(calls, [])
 
 
 class SeedDrawTests(unittest.TestCase):
@@ -351,6 +451,56 @@ class FrozenBundleValidationTests(unittest.TestCase):
         self.assertEqual(replayed.schedule_sha256, result.schedule_sha256)
         self.assertEqual(replayed.seed, result.seed)
         self.assertEqual(len(replayed.required_source_identities), len(freeze.REQUIRED_REVIEW_SOURCE_PATHS))
+
+    def test_frozen_enforcement_reports_completed_freeze_gates_and_open_physical_gates(self) -> None:
+        result = _validated_bundle()
+        enforcement = result.plan["draft_enforcement"]
+        self.assertEqual(enforcement["state"], freeze.FROZEN_PLAN_STATUS)
+        self.assertIs(enforcement["physical_execution_permitted_from_this_artifact"], True)
+        self.assertEqual(
+            enforcement["completed_before_physical_execution"],
+            list(freeze.FROZEN_COMPLETED_BEFORE_PHYSICAL_EXECUTION),
+        )
+        self.assertEqual(
+            enforcement["required_before_physical_execution"],
+            list(freeze.FROZEN_REQUIRED_BEFORE_PHYSICAL_EXECUTION),
+        )
+        self.assertNotIn("pending", enforcement["reason"].lower())
+        self.assertNotIn(
+            "production CSPRNG seed",
+            " ".join(enforcement["required_before_physical_execution"]),
+        )
+        open_gates = " ".join(enforcement["required_before_physical_execution"])
+        self.assertIn("READY prepare terminal and journal", open_gates)
+        self.assertIn("runtime_preflight", open_gates)
+        self.assertIn("plan and selected ports", open_gates)
+        self.assertIn("postrun state receipt", open_gates)
+
+    def test_frozen_validator_rejects_stale_draft_only_enforcement_text(self) -> None:
+        result = _validated_bundle()
+        draft, method, generator, template, analysis = _source_bytes()
+        mutations = (
+            lambda enforcement: enforcement.update(reason="review and seed creation are still pending"),
+            lambda enforcement: enforcement["required_before_physical_execution"].append(
+                "Draw the production CSPRNG seed before physical execution."
+            ),
+        )
+        for mutate in mutations:
+            plan = copy.deepcopy(dict(result.plan))
+            receipt = copy.deepcopy(dict(result.seed_receipt))
+            mutate(plan["draft_enforcement"])
+            plan_bytes, receipt_bytes = _relink_plan_and_receipt(plan, receipt)
+            with self.subTest(mutation=mutate):
+                with self.assertRaisesRegex(freeze.E4BoardCV2FreezeError, "stale or mutated execution-enforcement status"):
+                    freeze.validate_frozen_plan_bundle(
+                        plan_bytes,
+                        receipt_bytes,
+                        draft_bytes=draft,
+                        method_bytes=method,
+                        generator_bytes=generator,
+                        template_bytes=template,
+                        analysis_source_bytes=analysis,
+                    )
 
     def test_validator_rejects_any_immutable_protocol_mutation(self) -> None:
         result = _validated_bundle()

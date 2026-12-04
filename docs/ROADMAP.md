@@ -44,27 +44,42 @@ rawburst 0.1.5; Board A remains rawburst 0.1.3 and idle. The ceiling, steel
 rail and close parallel current-carrying cable are fixed environmental
 covariates; do not claim their effects.
 
-The offline session builder now connects plan/seed admission, the 36-row
-capture manifest, raw prepare/restore journals and terminals, device-state
-receipts, finalization, and independent replay. Its output archives exact
-evidence input bytes and output hashes; replay requires a separately obtained
-checkout whose registered source hashes match the archived seed manifest.
-Text-source hashes normalize CRLF to LF while firmware `.bin` hashes remain
-byte-exact, and the builder rejects source drift before and after validation.
-The Board C v2 local regression family now passes 231 tests with two skipped.
-It covers source-hash cross-links, archive publication integrity, and an
-extracted ZIP replay. Python compilation, plan JSON parsing, and diff checks
-pass. Independent source re-review of the current registered inventory and
-session method found no remaining source-level blocker. Commit
-`9a95de098c9a6413c1842bb690428f90c988f8ee` is in Draft/HOLD [PR #28](https://github.com/techrote/SDR8266/pull/28),
-targeting PR #21's `091a2c5` checkpoint; exact-head push/PR qualification and
-the offline laboratory are running. The port checklist now uses freshly enumerated,
-positively identified endpoints instead of stale COM names. No production
-seed/executable plan or physical Board C run exists. After those gates pass,
-the authorized next steps are a new
-recorded OS-CSPRNG seed, a fresh A/B/C preflight, the fixed 36-row session, and
-verified restoration/off-state plus archive replay. The checked-in plan remains
-`DRAFT_NOT_EXECUTABLE` until that process is complete.
+The offline session builder connects plan/seed admission, the 36-row capture
+manifest, raw prepare/restore journals and terminals, device-state receipts,
+finalization, and independent replay. Its output archives exact evidence input
+bytes and output hashes; replay requires a separately obtained checkout whose
+registered source hashes match the archived seed manifest. Text-source hashes
+normalize CRLF to LF while firmware `.bin` hashes remain byte-exact, and the
+builder rejects source drift before and after validation. PR #28's last
+qualified head, `5706c926adbb8afcdb4aa9d5c9472335acd526e4`, passed push
+qualification [47291283131](https://github.com/techrote/SDR8266/actions/runs/47291283131),
+PR qualification [47291291531](https://github.com/techrote/SDR8266/actions/runs/47291291531),
+and Windows/Ubuntu offline lab [47291291610](https://github.com/techrote/SDR8266/actions/runs/47291291610).
+
+A freeze attempt at that head generated a plan whose state said
+`FROZEN_EXECUTABLE` while copied reason/open-gate text still said source review,
+qualification, seed and plan generation were pending. Independent admission
+review marked that package **NOT ADMITTED FOR PHYSICAL EXECUTION**; preserve its
+five files unchanged and never use its seed. The corrective freezer derives
+separate completed-freeze and operation-time gate lists, rejects stale text,
+and requires hash-linked source-review plus exact-head workflow attestations
+before drawing any seed. The active continuation records the old package and
+audit hashes. Current local Board C v2 discovery passes 234 tests with two
+skipped, including 21/21 freeze-specific tests. These are local results for an
+uncommitted correction; its hosted qualification and fresh independent source
+review remain pending. Qualification/reviewer fields are caller attestations,
+not authenticated GitHub queries.
+
+The last passive WMI snapshot saw only excluded COM16/COM27 S3-class endpoints;
+both were left unopened and no ESP8266 CH340 port was present. Re-enumerate,
+positively identify A/B/C and verify exact original images, roles, baud and
+radio-off state immediately before any physical work. After the correction is
+committed and passes exact-head CI and independent source review, draw a
+replacement OS-CSPRNG seed, create and qualify its preregistration artifact,
+then run the single frozen 36-row session. The checked-in plan remains
+`DRAFT_NOT_EXECUTABLE`; physical execution must still pass original-state,
+READY prepare, runtime-preflight, one-pass capture, restoration/off-state,
+archive finalization and independent replay gates.
 
 The D=16 residual phase/aperture grid and paired synthetic follow-up are
 completed offline results. The paired replay uses phases `[0,16,32,48]`, a

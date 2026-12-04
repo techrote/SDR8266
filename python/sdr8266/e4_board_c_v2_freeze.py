@@ -8,9 +8,11 @@ function returns canonical plan and receipt bytes; it never writes files,
 opens hardware, or performs serial operations.
 
 The review receipt is an attestation supplied by the caller, not a digital
-signature or proof of physical state.  The downstream live adapter must
-rehash every identity in ``required_source_identities`` and verify exact
-firmware images before it constructs a physical contract. The registered
+signature or proof of physical state. Its source-review and exact-PR
+qualification fields are schema-checked and hash-bound, but this offline
+module cannot query GitHub or authenticate the reviewer. The downstream live
+adapter must rehash every identity in ``required_source_identities`` and
+verify exact firmware images before it constructs a physical contract. The registered
 source inventory includes the physical capture/state/replay modules, their
 runtime dependencies, focused test files, exact board images and build
 receipts. Any code, test, image or receipt change requires a fresh review
@@ -40,10 +42,47 @@ SEED_RECEIPT_SCHEMA = "sdr8266-e4-board-c-v2-seed-draw-receipt-v1"
 FROZEN_PLAN_SCHEMA = finalizer.PLAN_SCHEMA
 FROZEN_PLAN_STATUS = "FROZEN_EXECUTABLE"
 FROZEN_PLAN_CLAIM_CLASS = "FROZEN_EXECUTABLE_PLAN"
+FROZEN_PLAN_REASON = (
+    "The bound source-review and exact-PR qualification attestations, complete reviewed-source inventory, and "
+    "production host-OS CSPRNG seed are recorded in this frozen artifact. This plan is eligible only for the bounded operation described "
+    "here after fresh operation-time A/B/C identity and radio-off checks. Physical execution remains NOT-RUN; "
+    "capture integrity, source association, information recovery, and calibrated RF interpretation remain separate "
+    "gates. The plan makes no calibrated RF claim."
+)
+FROZEN_COMPLETED_BEFORE_PHYSICAL_EXECUTION = (
+    "The qualification attestation records successful required host, firmware, and Windows/Linux offline-lab jobs for one exact PR head/base before this seed was drawn.",
+    "An independent review recorded exact hashes for the complete registered 75-path source, test, firmware, and build inventory.",
+    "The host OS CSPRNG seed, canonical 36-row plan, schedule digest, and detached receipt were generated and accepted by the frozen-plan validator, capture-finalizer admission, and independent replay admission.",
+)
+FROZEN_REQUIRED_BEFORE_PHYSICAL_EXECUTION = (
+    "Immediately before preparation, re-enumerate endpoints and positively identify only Boards A/B/C; verify current locators, exact original image identities, role-specific baud profiles, and radio-off state. Record the original-state receipt bound to the plan and selected ports. Do not open unmatched or excluded endpoints.",
+    "Prepare only the pinned Board B/Board C session images and require an anchored READY prepare terminal and journal. Before capture, require the plan/port-bound original-state receipt and a fresh plan/port-bound runtime_preflight receipt with all boards identified and radio-off.",
+    "Only after those receipts pass, execute the single frozen 36-row schedule without retries or replacements, enforcing the plan's bounded TX and stop behavior.",
+    "Restore all original images, verify exact image readback and all source/receiver radio-off states, record the plan/port-bound postrun state receipt, then finalize the archived bytes and run independent replay.",
+)
 SEED_STATUS = "HOST_CSPRNG_SEED_RECORDED"
 SEED_DOMAIN = "unsigned big-endian uint32 in 1..2^32-1; zero draws are rejected"
 SEED_ENCODING = "unsigned big-endian uint32"
 MAX_SEED_DRAW_ATTEMPTS = 64
+QUALIFIED_REPOSITORY = "techrote/SDR8266"
+QUALIFIED_PR_NUMBER = 28
+REQUIRED_QUALIFICATION_RUNS = {
+    "push_qualification": {
+        "workflow_file": ".github/workflows/qualification.yml",
+        "event": "push",
+        "jobs": {"host-windows": "success", "firmware": "success"},
+    },
+    "pr_qualification": {
+        "workflow_file": ".github/workflows/qualification.yml",
+        "event": "pull_request",
+        "jobs": {"host-windows": "success", "firmware": "success"},
+    },
+    "receiver_inference_offline_lab": {
+        "workflow_file": ".github/workflows/receiver-inference.yml",
+        "event": "pull_request",
+        "jobs": {"ubuntu-24.04": "success", "windows-latest": "success"},
+    },
+}
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DRAFT_PATH = "research/receiver-inference-002/e4-board-c-replication-draft-plan.json"
@@ -448,9 +487,87 @@ def _source_inputs(
     return sources, identities
 
 
+def _validate_review_attestations(
+    review: Mapping[str, Any],
+    normalized_rows: Sequence[Mapping[str, str]],
+    seed_timestamp_utc: str,
+) -> None:
+    """Require explicit source-review and exact-PR qualification evidence before a seed draw."""
+    source_review = review.get("source_review")
+    if not isinstance(source_review, Mapping) or source_review.get("decision") != "PASS":
+        raise E4BoardCV2FreezeError("review receipt lacks a PASS source_review attestation")
+    source_map = {row["path"]: row["sha256"] for row in normalized_rows}
+    if (source_review.get("reviewed_paths") != len(REQUIRED_REVIEW_SOURCE_PATHS)
+            or source_review.get("manifest_sha256") != _compact_json_sha256(list(normalized_rows))
+            or source_review.get("method_sha256") != source_map.get(METHOD_PATH)
+            or source_review.get("draft_sha256") != source_map.get(DRAFT_PATH)):
+        raise E4BoardCV2FreezeError("source_review attestation does not match the current registered inventory")
+    reviewers = source_review.get("independent_reviewers")
+    if (not isinstance(reviewers, list) or not reviewers
+            or any(not isinstance(item, str) or not item.strip() for item in reviewers)
+            or len(set(reviewers)) != len(reviewers)
+            or not isinstance(source_review.get("decision_summary"), str)
+            or not source_review["decision_summary"].strip()):
+        raise E4BoardCV2FreezeError("source_review attestation lacks independent reviewer details")
+
+    checks = review.get("qualification_checks")
+    if (not isinstance(checks, Mapping)
+            or checks.get("repository") != QUALIFIED_REPOSITORY
+            or checks.get("pr_number") != QUALIFIED_PR_NUMBER):
+        raise E4BoardCV2FreezeError("review receipt lacks exact PR #28 qualification evidence")
+    head = checks.get("pr_head")
+    base = checks.get("pr_base_head")
+    if (not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head)
+            or not isinstance(base, str) or not re.fullmatch(r"[0-9a-f]{40}", base)
+            or head == base):
+        raise E4BoardCV2FreezeError("qualification evidence must bind exact PR head and base commits")
+    if (source_review.get("reviewed_head") != head
+            or source_review.get("reviewed_base_head") != base):
+        raise E4BoardCV2FreezeError("source review is not bound to the qualified PR head and base")
+
+    checked_at = checks.get("checked_at_utc")
+    _utc_timestamp(checked_at, "qualification_checks.checked_at_utc")
+    reviewed_at = review.get("reviewed_at_utc")
+    _utc_timestamp(reviewed_at, "reviewed_at_utc")
+    seed_at = _utc_timestamp(seed_timestamp_utc, "seed timestamp_utc")
+    checked_dt = datetime.fromisoformat(checked_at[:-1] + "+00:00")
+    reviewed_dt = datetime.fromisoformat(reviewed_at[:-1] + "+00:00")
+    seed_dt = datetime.fromisoformat(seed_at[:-1] + "+00:00")
+    if checked_dt > reviewed_dt or reviewed_dt > seed_dt:
+        raise E4BoardCV2FreezeError("qualification, source review, and seed timestamps are out of order")
+
+    run_ids: set[int] = set()
+    for run_name, expectation in REQUIRED_QUALIFICATION_RUNS.items():
+        run = checks.get(run_name)
+        if (not isinstance(run, Mapping)
+                or type(run.get("run_id")) is not int or run["run_id"] <= 0
+                or run.get("conclusion") != "success"):
+            raise E4BoardCV2FreezeError(
+                f"exact-head qualification is not PASS for required workflow: {run_name}"
+            )
+        if run["run_id"] in run_ids:
+            raise E4BoardCV2FreezeError("qualification run IDs must be distinct")
+        run_ids.add(run["run_id"])
+        if (run.get("workflow_file") != expectation["workflow_file"]
+                or run.get("event") != expectation["event"]
+                or run.get("head_sha") != head
+                or run.get("base_sha") != (base if expectation["event"] == "pull_request" else None)
+                or run.get("jobs") != expectation["jobs"]):
+            raise E4BoardCV2FreezeError(
+                f"qualification run {run_name} is not bound to its required event, head/base, workflow, and jobs"
+            )
+        completed_at = run.get("completed_at_utc")
+        _utc_timestamp(completed_at, f"qualification_checks.{run_name}.completed_at_utc")
+        completed_dt = datetime.fromisoformat(completed_at[:-1] + "+00:00")
+        if completed_dt > checked_dt:
+            raise E4BoardCV2FreezeError("qualification run completed after its recorded verification time")
+
+
 def _validate_review_receipt(
     value: Mapping[str, Any] | bytes,
     source_identities: Sequence[Mapping[str, str]],
+    *,
+    seed_timestamp_utc: str,
 ) -> tuple[dict[str, Any], bytes, str, tuple[dict[str, str], ...]]:
     review, review_bytes = _review_receipt_bytes(value)
     if (review.get("schema") != TOOLCHAIN_REVIEW_SCHEMA
@@ -485,6 +602,8 @@ def _validate_review_receipt(
     if observed_paths != expected_paths:
         raise E4BoardCV2FreezeError("review receipt source paths differ from the exact registered inventory")
     normalized_rows.sort(key=lambda row: row["path"])
+
+    _validate_review_attestations(review, normalized_rows, seed_timestamp_utc)
 
     # A PASS review is useful only while every reviewed source is unchanged.
     # The seed drawer is the boundary before which the full operational,
@@ -593,6 +712,9 @@ def _assert_frozen_plan_only_changes_draft_fields(
         normalized["design"]["profile_order_by_block"] = copy.deepcopy(
             draft["design"]["profile_order_by_block"]
         )
+        expected_enforcement = _frozen_draft_enforcement(draft["draft_enforcement"])
+        if plan.get("draft_enforcement") != expected_enforcement:
+            raise E4BoardCV2FreezeError("frozen plan has stale or mutated execution-enforcement status")
         normalized["draft_enforcement"] = copy.deepcopy(draft["draft_enforcement"])
         normalized.pop("execution_seed_provenance")
         normalized.pop("frozen_inputs")
@@ -600,6 +722,19 @@ def _assert_frozen_plan_only_changes_draft_fields(
         raise E4BoardCV2FreezeError("frozen plan is missing a registered schedule/provenance field") from exc
     if normalized != dict(draft):
         raise E4BoardCV2FreezeError("frozen plan mutates an immutable draft field")
+
+
+def _frozen_draft_enforcement(draft_enforcement: Mapping[str, Any]) -> dict[str, Any]:
+    """Replace draft-only pending text with the gates actually left after freeze."""
+    if not isinstance(draft_enforcement, Mapping):
+        raise E4BoardCV2FreezeError("draft enforcement is unavailable for executable-plan status")
+    result = copy.deepcopy(dict(draft_enforcement))
+    result["state"] = FROZEN_PLAN_STATUS
+    result["physical_execution_permitted_from_this_artifact"] = True
+    result["reason"] = FROZEN_PLAN_REASON
+    result["completed_before_physical_execution"] = list(FROZEN_COMPLETED_BEFORE_PHYSICAL_EXECUTION)
+    result["required_before_physical_execution"] = list(FROZEN_REQUIRED_BEFORE_PHYSICAL_EXECUTION)
+    return result
 
 
 def _seed_draw_links(
@@ -667,12 +802,18 @@ def validate_frozen_plan_bundle(
     )
     analysis_identities = _analysis_identities(analysis_source_bytes)
     analysis_manifest_sha256 = _compact_json_sha256(analysis_identities)
+    context = {
+        "draw_tool": receipt.get("draw_tool"),
+        "timestamp_utc": receipt.get("timestamp_utc"),
+        "host_runtime": receipt.get("host_runtime"),
+    }
+    normalized_context = _context(context)
 
     review_value = receipt.get("qualification_receipt")
     if not isinstance(review_value, Mapping):
         raise E4BoardCV2FreezeError("seed receipt does not embed its reviewed toolchain receipt")
     reviewed, _review_bytes, review_sha256, required_sources = _validate_review_receipt(
-        review_value, input_identities,
+        review_value, input_identities, seed_timestamp_utc=normalized_context["timestamp_utc"],
     )
     required_source_manifest_sha256 = _compact_json_sha256(list(required_sources))
     input_by_path = {item["path"]: item["sha256"] for item in input_identities}
@@ -704,12 +845,6 @@ def validate_frozen_plan_bundle(
     if receipt.get("analysis_source_manifest_sha256") != analysis_manifest_sha256:
         raise E4BoardCV2FreezeError("seed receipt analysis manifest digest is invalid")
 
-    context = {
-        "draw_tool": receipt.get("draw_tool"),
-        "timestamp_utc": receipt.get("timestamp_utc"),
-        "host_runtime": receipt.get("host_runtime"),
-    }
-    normalized_context = _context(context)
     if receipt.get("draw_api") != "os.urandom(4)":
         raise E4BoardCV2FreezeError("accepted plan must identify the host OS CSPRNG API")
     if receipt.get("plan_relative_path") != DEFAULT_PLAN_OUTPUT_PATH:
@@ -864,10 +999,10 @@ def freeze_board_c_v2_plan(
     )
     # The review receipt's exact path set and every supplied input hash are
     # checked before acquiring seed bytes.
-    review, _review_bytes, review_sha256, required_sources = _validate_review_receipt(
-        qualification_receipt, input_identities,
-    )
     context = _context(draw_context)
+    review, _review_bytes, review_sha256, required_sources = _validate_review_receipt(
+        qualification_receipt, input_identities, seed_timestamp_utc=context["timestamp_utc"],
+    )
 
     injected = seed_bytes_drawer is not None
     drawer = seed_bytes_drawer if injected else os.urandom
@@ -924,8 +1059,7 @@ def freeze_board_c_v2_plan(
     plan["schedule"] = schedule
     plan["schedule_sha256"] = schedule_sha256
     plan["design"]["profile_order_by_block"] = order_rows
-    plan["draft_enforcement"]["state"] = FROZEN_PLAN_STATUS
-    plan["draft_enforcement"]["physical_execution_permitted_from_this_artifact"] = True
+    plan["draft_enforcement"] = _frozen_draft_enforcement(draft["draft_enforcement"])
     plan["execution_seed_provenance"] = copy.deepcopy(provenance)
     plan["frozen_inputs"] = frozen_inputs
     plan_bytes = _serialize_json(plan)

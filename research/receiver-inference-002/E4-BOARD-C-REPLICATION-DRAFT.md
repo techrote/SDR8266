@@ -6,22 +6,26 @@ capture controller, physical-receipt replay, CF32-aware finalizer, independent
 sample replay, and a session builder that snapshots and hashes its exact
 inputs before finalization. The builder does not access devices, draw a seed,
 or transmit. It cannot authenticate physical actions or independently prove
-the host CSPRNG origin. The current Board C v2 regression family passes 231
-tests with two skipped, including archive extraction and independent replay;
-Python compilation, draft-plan JSON parsing, and `git diff --check` pass. Commit
-`9a95de098c9a6413c1842bb690428f90c988f8ee` records the builder in Draft/HOLD
-[PR #28](https://github.com/techrote/SDR8266/pull/28), based on the PR #21
-checkpoint. Independent source review found no source-level blocker. Exact-
-head hosted qualification is required before drawing a production seed. No
-production seed, physical prepare/capture/restore, or TX has been run
-for this Board C v2 plan. The companion
+the host CSPRNG origin. At the last qualified PR #28 head the Board C v2
+regression family passed 231 tests with two skipped, including archive
+extraction and independent replay. The current uncommitted freeze correction
+passes 234 Board C tests with two skipped, including 21/21 freeze tests; its
+exact-head hosted qualification remains pending. Python compilation, draft-plan
+JSON parsing, and `git diff --check` pass. Commit
+`5706c926adbb8afcdb4aa9d5c9472335acd526e4` records the qualified offline
+session builder in Draft/HOLD [PR #28](https://github.com/techrote/SDR8266/pull/28),
+based on the PR #21 checkpoint. A production freeze attempt was generated at
+that exact head, but the resulting executable plan copied draft-only prose
+that still said source review and seed generation were pending. Independent
+review therefore marked it **NOT ADMITTED FOR PHYSICAL EXECUTION**. Preserve
+its hashes and seed receipt as a superseded attempt; do not edit or use that
+plan. The freeze implementation now derives completed freeze gates and open
+operation-time gates separately when it creates an executable plan. This
+source correction requires new exact-head hosted qualification and a new
+independent source review before a replacement production seed may be drawn.
+No physical prepare/capture/restore or TX has been run. The companion
 [draft plan](e4-board-c-replication-draft-plan.json) remains explicitly
-`DRAFT_NOT_EXECUTABLE`. Do not use it for hardware work until the changed
-toolchain passes exact-head qualification, its complete source inventory is
-reviewed and frozen, and a production seed receipt produces a new executable
-plan. The final independent review found and the local tests now cover source-
-link and archive-publication fixes; exact-head hosted qualification remains
-required.
+`DRAFT_NOT_EXECUTABLE` and must never be passed to hardware tooling.
 
 ## Question and scope
 
@@ -106,8 +110,10 @@ application-image SHA so a port alias alone cannot authorize a write.
   verify the receipt's hash links and deterministic schedule but cannot prove
   that the recorded bytes actually came from an OS CSPRNG. If provenance is
   absent, report assignment enumeration only as a conditional/model-based
-  fraction, not an exact design-based p-value. No physical seed has been drawn
-  for this draft. The draft contains 18 matched pairs and 36 rows: six active
+  fraction, not an exact design-based p-value. The deterministic seed in this
+  checked-in draft is a fixture only. A separate production seed was drawn for
+  the superseded executable-plan attempt described above; that plan is not
+  admitted for physical execution. The draft contains 18 matched pairs and 36 rows: six active
   and six off rows per profile. Make one attempt
   per row; no retries, replacements, or result-dependent schedule changes.
 - Keep receiver settings fixed: channel 1, 4096 IQ_EST samples, decimation 16,
@@ -271,18 +277,18 @@ with input and output hashes only after both validations pass. This is an
 offline evidence-processing guarantee, not proof that the captured physical
 events occurred.
 
-The implementation and method remain frozen only as a **draft**. The focused
-Board C v2 regression family passes 231 tests with two skipped, and the
-independent review of the complete 75-path source inventory found no
-source-level blocker. Exact-head hosted qualification remains a required gate
-before creating a production seed/executable plan. No production seed was
-drawn, no Board C v2 physical operation has occurred, and the current plan
-must remain `DRAFT_NOT_EXECUTABLE`.
+The implementation and method remain frozen only as a **draft**. A production
+seed was drawn for the superseded executable-plan attempt described at the
+top of this document; its plan is not admitted because it copied stale
+draft-only enforcement prose. No Board C v2 physical operation has occurred.
+The corrected freezer and draft identities require new exact-head hosted
+qualification and independent source review before drawing a replacement
+production seed. The checked-in plan must remain `DRAFT_NOT_EXECUTABLE`.
 
 Before physical execution: (1) finish focused local and exact-head hosted
 qualification without claiming an incomplete full-suite run; (2) independently
 review and record the exact source inventory, firmware images and build
-receipts; (3) after that method/source freeze, draw the registered host
+receipts; (3) after that method/source freeze, draw a replacement host
 OS-CSPRNG seed, preserve every raw draw and regenerate the executable plan;
 (4) independently re-enumerate and identify A/B/C, confirm exact original
 images, roles, baud and radio-off state; and (5) run the single frozen 36-row

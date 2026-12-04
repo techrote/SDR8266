@@ -1,0 +1,31 @@
+{
+  "schema": "sdr8266-e4-board-c-v2-freeze-admission-audit-v1",
+  "status": "NOT_ADMITTED_FOR_PHYSICAL_EXECUTION",
+  "audit_at_utc": "2026-12-04T08:31:55Z",
+  "review_type": "independent read-only source and admission review",
+  "pr_number": 28,
+  "reviewed_head": "5706c926adbb8afcdb4aa9d5c9472335acd526e4",
+  "base_head": "091a2c5d335e352c4fa32676c0b267786b6e235e",
+  "package_path": "evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z",
+  "package_file_sha256": {
+    "executable-plan.json": "140953d1d6c2a824cf5db3f38b257bd3a1a40fbaa222fca579e12fe06cd87f22",
+    "freeze-summary.json": "7f3b902f14f7f841cb1b12e09c9ba9741904af6d48b665d43c83495e8bdfc47c",
+    "plan-independent-replay.json": "ae51f910aee00ed8de0213b61711cc56fc81a394ae0718c5ac6763f545cf3152",
+    "seed-draw-receipt.json": "1734a44d0cbed7c0e075c98c510a171cb78258512efe5f2681bbf1154856f4e2",
+    "toolchain-review.json": "c4d84ffd52aaf0928879abd79848852ecbc56ef02c7c7261dede105efd518bbc"
+  },
+  "review_manifest_sha256": "dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214",
+  "current_registered_source_manifest_sha256": "8fc92372200f7b9b0307b78cb6d04cfdef3e0c278fcbffcedf95331e4fbea907",
+  "current_registered_source_path_count": 75,
+  "finding": {
+    "code": "FROZEN_DRAFT_ENFORCEMENT_COPY_STALE",
+    "plan_state": "FROZEN_EXECUTABLE",
+    "execution_permitted_marker": true,
+    "contradiction": "The frozen plan still says exact-head qualification, source review, production seed and plan generation are pending, and repeats those items in required_before_physical_execution, although the same package records them complete.",
+    "result": "Plan, detached seed receipt, source review and schedule hash links are internally consistent; the human-facing execution gate is contradictory, so the artifact is not admitted for physical use."
+  },
+  "disposition": "Preserve the five package files byte-for-byte. Do not edit or reuse this plan or seed. The corrected source requires exact-head qualification, a refreshed source review and a replacement production seed/plan.",
+  "physical_operations": "NOT_RUN",
+  "hardware_accessed": false,
+  "radio_emission": false
+}

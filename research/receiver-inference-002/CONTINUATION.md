@@ -1,106 +1,103 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · PR #27 paired synthetic phase result is complete and all three exact-head workflows pass · Board C session-builder fix and independent source review pass locally; hosted checks for the final branch head remain a required gate · fresh INFO-only A/B/C identity and radio-off refresh recorded · PR #21 remains Draft/HOLD · no production seed or Board C v2 physical run**
+**Active as of 2026-12-04 · PR #27 synthetic phase batch is complete and qualified · PR #28 session builder is qualified at 5706c92 · production seed attempt at that head is NOT ADMITTED because its frozen enforcement prose is stale · corrective freeze-gate code passes local Board C tests; exact-head qualification and a replacement seed are pending · latest passive host scan sees no ESP8266 endpoints · PR #21 remains Draft/HOLD**
 
-## Active batch — Board C/right replication readiness
+## Active batch — Board C/right E4 replication
 
-The next physical candidate asks whether the frozen E4 profile-shape result
-repeats with Board C at the right-hand station, Board B as the fixed source,
-and Board A idle. It changes receiver and station together, so it is a
-combined receiver-and-path replication. The primary 60% aperture, fixed
-40%/80% diagnostics, 61 header-only timing candidates, 720 profile-order
-assignments, thresholds, 36-row schedule, stop conditions and restore images
-remain unchanged. Do not attribute a result to the steel rail, ceiling, cable,
-board identity alone, or propagation path alone.
+The scientific question is whether the frozen E4 profile-shape result repeats
+with Board C/right as receiver, Board B/middle as the fixed source, and Board
+A/left idle. This changes receiver and station together; it cannot isolate a
+board-only or path-only effect. Preserve the registered 60% aperture primary,
+fixed 40%/80% diagnostics, 61 header-only timing candidates, 720 profile-order
+assignments, thresholds, 36-row schedule, stop conditions, TX 0.1.16 session
+image, TX 0.1.18 restoration image, and the confirmed 31 cm antenna-centre
+spacing / 29 cm PCB edge gap. The steel rail and nearby parallel high-current
+cable remain unisolated covariates.
 
 The paired four-phase synthetic replay is complete on [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head
-`da51a00dc3ff68b5121f7d1fa669edcd70a33927`, based on PR #21's checkpoint
-`091a2c5d335e352c4fa32676c0b267786b6e235e`. The push qualification
-([run 47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343)),
-PR qualification ([run 47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638)),
-and receiver-inference offline laboratory
-([run 47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635))
-all passed at that head. Node and independent Python replay agree on 369,294
-numeric fields and all 46,656 holdout rows. The synthetic direct-ASK
-threshold-exceedance change at 60% aperture is a score/threshold interaction,
-not a physical RF phase result. PR #27 remains open Draft/HOLD and has not been
-merged.
+`da51a00dc3ff68b5121f7d1fa669edcd70a33927`, based on PR #21 checkpoint
+`091a2c5d335e352c4fa32676c0b267786b6e235e`. Push qualification
+[47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR
+qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638),
+and offline lab [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635)
+passed. Node and independent Python replay match 369,294 numeric fields across
+46,656 holdout rows. This remains synthetic score/threshold behavior, not a
+physical phase result. PR #27 remains open Draft/HOLD.
 
-The new session-builder implementation is published as Draft/HOLD
-[PR #28](https://github.com/techrote/SDR8266/pull/28), based on PR #21's
-`091a2c5` head. The child worktree is
-`C:\cyd-diviner\SDR8266-e4-board-c-session-001`, branch
-`research/e4-board-c-session-builder-001`, at
-`80998e4a22cc7760d97479aa3be66363adbd549d`. On the preceding exact head,
-Windows qualification run 47288176730 ran all 889 host tests and failed one
-path-spelling assertion; Windows offline-lab run 47288176734 failed the same
-assertion, while Ubuntu offline replay and the firmware builds passed. The
-publisher resolves its destination parent, while Windows can spell the same
-temporary directory with a long profile name or an 8.3 alias. The regression
-assertion now checks filesystem identity with `os.path.samefile`; two
-independent read-only reviews agreed this matches the publisher's contract and
-requires no product-code change. The full focused family passes 231 tests with two skipped;
-compilation and `git diff --check` pass. The latest 75-path review manifest is
-`dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214`;
-the method hash `70480010a9516bdb8b201e200b30738d1701bc863560689dc51eeba06f9856ea`
-and draft hash
-`de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01` remain
-unchanged. Push qualification run 47289854232, PR qualification 47289860823,
-and receiver-inference offline-lab run 47289861069 were running on
-`80998e4a22cc7760d97479aa3be66363adbd549d`; none had passed at the last
-query. This continuation and the scope corrections in `AGENTS.md` are being
-included in the current branch update, so verify the new PR head's checks
-before any production seed draw.
+## PR #28 session-builder and freeze correction
 
-The builder snapshots the
-plan, manifest, templates, seed/state receipts, prepare/restore terminals and
-journals, and row capture files; it runs the finalizer and independent replay
-against the same byte snapshots and writes an overwrite-protected evidence
-archive with hashes. The builder checks the current registered source hashes
-against the frozen seed inventory before and after both validators and before
-publishing. Text-source hashes normalize CRLF to LF; firmware `.bin` hashes
-remain byte-exact. The archive explicitly requires a matching separate source
-checkout and supplies the source manifest and replay commands. Final local
-Board C v2 regression discovery passes 231 tests with two skipped, including
-the new source-link negatives, archive publication mutation checks, and an
-extracted ZIP replay using its documented command. Python compilation, draft
-JSON parsing and `git diff --check` pass. The draft plan hash is pinned by both
-independent plan oracles, and the receiver-inference workflow itself is part of
-the frozen source inventory. Independent source re-review of the current
-inventory and session method found no remaining source-level blocker. Exact-
-head hosted qualification remains pending. No production seed or device
-operation has occurred.
+The last fully qualified PR #28 head is `5706c926adbb8afcdb4aa9d5c9472335acd526e4`,
+based on PR #21 at `091a2c5d335e352c4fa32676c0b267786b6e235e`. Its push
+qualification [47291283131](https://github.com/techrote/SDR8266/actions/runs/47291283131),
+PR qualification [47291291531](https://github.com/techrote/SDR8266/actions/runs/47291291531),
+and Windows/Ubuntu offline lab [47291291610](https://github.com/techrote/SDR8266/actions/runs/47291291610)
+passed. Windows host tests ran 889 tests and passed; firmware and offline-lab
+jobs passed. The Board C v2 focused suite previously passed 231 tests with two
+skipped. PR #28 remains open Draft/HOLD.
 
-The latest read-only device receipt is
+After those checks passed, a production freeze package was recorded at
+[`board-c-v2-session-20261204T080036Z`](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z/).
+Its plan SHA is `140953d1d6c2a824cf5db3f38b257bd3a1a40fbaa222fca579e12fe06cd87f22`,
+seed-receipt SHA `1734a44d0cbed7c0e075c98c510a171cb78258512efe5f2681bbf1154856f4e2`,
+schedule SHA `b39716e547ec4edf77bc7501aab2cce6b4221f91543e35d78476c42f5561ed15`,
+and reviewed-source manifest `dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214`.
+The source, plan, seed, and independent replay hashes link, and the 36-row
+schedule revalidates. However, the plan's state says `FROZEN_EXECUTABLE` while
+its copied reason and required-gate list still say exact-head checks, review,
+seed, and plan generation are pending. Independent audit therefore classified
+it **NOT_ADMITTED_FOR_PHYSICAL_EXECUTION**. Preserve the five freeze files
+unchanged; do not edit or use that plan or seed. The separate
+[admission audit](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z-admission-audit.json)
+records the contradiction and no-operation status.
+
+The current uncommitted correction derives a truthful frozen-plan gate summary,
+rejects stale enforcement text, requires a hash-matched 75-path source-review
+attestation plus explicit successful PR #28 push/PR/offline-lab run attestations
+with exact head/base SHAs before any seed draw, and records the required READY
+prepare journal plus plan/port-bound runtime preflight before capture. The
+current registered manifest is `4d70694ba68f072a46e8c17a12cc820fc02ebfcfeded28ae78134e760ca88b8a`;
+the draft SHA is `463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f`.
+Local Board C v2 discovery passes 234 tests with two skipped; the final freeze
+module passes 21/21 after its last negative-case expansion. Compilation,
+draft JSON validation, and `git diff --check` pass. This correction has not
+yet been committed or hosted-qualified. Review and qualification fields remain
+caller attestations: code checks their schema and hash links but cannot query
+GitHub or authenticate a reviewer.
+
+## Device state and next executable gates
+
+The latest INFO-only identity receipt is
 [`device-state-refresh-20261204T055501Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json),
 SHA-256 `8ecbd9e41482022aa1c0aa8b1790562fb32e073a0df9621c2e6d70e542642de0`.
-It reports Board A/left/COM21 on rawburst 0.1.3 at 80 MHz/115200, Board
-B/middle/COM12 on TX 0.1.18 at 80 MHz/115200, and Board C/right/COM24 on
-rawburst 0.1.5 at 160 MHz/460800. All positively identified as ESP8266EX,
-4 MiB, radio off. Board B's firmware shutdown predicates pass, but TX-clock
-readback is unavailable. The accompanying
-[`host-port-inventory-20261204061320Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204061320Z.json),
-SHA-256 `8001a2bc778f3331807b1ca0951e38e8185fedcbc503493a3207d313c3144edb`,
-records COM28 as an unmatched unopened CH340 and COM16/COM27 as excluded
-unopened endpoints. COM locators can change; repeat WMI and selected-device
-identity/off-state checks immediately before any future physical preparation.
+At that time A/COM21 was rawburst 0.1.3, B/COM12 TX 0.1.18, and C/COM24
+rawburst 0.1.5; all reported ESP8266EX, 4 MiB and radio off. Board B's TX
+clock readback is unavailable. A later passive WMI snapshot
+[`host-port-inventory-20261204T081321Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T081321Z.json),
+SHA-256 `edb0a1ffafba596a63b61c675470cc73a6ebb7cbab24405d65caefabd695104f`,
+saw only excluded COM16/COM27 `303A:1001`; both stayed unopened and no ESP8266
+CH340 endpoint was present. No board was operated in this batch. The owner
+subsequently reported all three ESP8266 boards connected and asked for a later
+recheck; the fresh passive scan and INFO identity preflight remain pending.
+Until that scan establishes selected endpoints, no serial port is opened.
 
-Current role images are exact: A remains idle on original rawburst 0.1.3; B
-uses TX 0.1.16 for the bounded session and restores TX 0.1.18; C uses RX
-IQ_EST 0.1.10 and restores rawburst 0.1.5. No production CSPRNG seed, executable
-plan, physical capture, or TX has been created for this run. Do not use the
-checked-in deterministic draft plan for hardware.
+Next sequence:
 
-Next executable gates: wait for exact-head hosted qualification to pass, then
-produce the reviewed-source freeze and recorded OS-CSPRNG executable plan. The
-receiver-inference workflow runs the session-builder test module
-explicitly in both offline-laboratory jobs; repository qualification also
-discovers the full host test suite. Only after those hosted gates and the
-independent source review pass may the OS-CSPRNG seed and executable plan be
-created; follow those with fresh device preflight, the fixed 36-row run,
-verified restoration, and archive replay.
-PR #21 stays open Draft/HOLD; PR #22 was merged into #21 only. No merge is
-requested or authorized by this continuation.
+1. Finish local checks, independent source review, and a coherent correction
+   commit. Push it and require all exact-head PR #28 workflows on the unchanged
+   #21 base.
+2. After CI and review pass, create a new reviewed-source receipt and a new
+   production CSPRNG plan. Keep the superseded seed unused. Commit the new
+   preregistration package and requalify that exact PR head before hardware.
+3. Re-enumerate and positively identify A/B/C; verify exact originals, baud,
+   role and radio-off state. Prepare B/C only, require a READY terminal+journal,
+   then collect the fresh plan/port-bound runtime preflight before capture.
+4. Execute the 36 rows once with no retries and the pinned bounded TX/stop
+   behavior. Restore exact originals, verify readback and all boards off, then
+   finalize the archive and run independent replay. Keep integrity, source
+   association, information recovery and calibrated interpretation separate.
+
+PR #21 stays open Draft/HOLD; no merge is authorized. The Pico/ESP8285 hybrid
+is optional, and COM16/COM27 plus all other S3 endpoints remain excluded.
 
 ## Previous completed offline batch — residual timing, aperture and raw-window phase grid
 
