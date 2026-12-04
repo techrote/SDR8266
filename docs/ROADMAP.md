@@ -24,6 +24,21 @@ antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The detailed receipt and continuation are linked from
 `research/receiver-inference-002/CONTINUATION.md`.
 
+### IQ_EST register-to-output arithmetic — 2026-12-04
+
+An independent host reference now reproduces the application-visible I/Q and
+E4 integer transform from raw 32-bit word inputs, including signed shift,
+truncation, saturation, D=1/4/16 averaging and the phase-zero stride-four E4
+series. Fixed-vector checks cover every supported `k=8..12` window. This is
+application arithmetic only: the pinned ROM map gives IQ_EST entry addresses,
+but no matching ROM implementation, prototype, ADC conversion count, or E4
+meaning. Retained physical captures have already discarded the raw register
+words, so they cannot validate the arithmetic against producer inputs. The
+source-audit result and proposed bounded raw-register follow-up are in
+[`research/iqest-register-model-001/RESULTS.md`](../research/iqest-register-model-001/RESULTS.md).
+The new host model does not change the physical interpretation of historical
+captures or the current Board C receipt-replay blocker.
+
 ### Latest offline result — E4 residual timing/aperture phase grid
 
 The fixed D=16/stride-four source model now has four generated signal-start
