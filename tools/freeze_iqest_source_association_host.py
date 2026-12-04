@@ -13,6 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "sdr8266-iqest-source-association-host-freeze-v1"
+CLAIM_CLASS = "SOURCE-PROVENANCE-FREEZE"
 PLAN_PATH = "research/iqest-source-association-001/plan.json"
 PLAN_SHA256 = "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD"
 FREEZE_PATH = "research/iqest-source-association-001/host-source-freeze.json"
@@ -53,6 +54,13 @@ TEST_NAMES = {
     "test_capture_iqest_raw_registers.py",
     "test_replay_iqest_raw_register_capture.py",
 }
+SCOPE_DESCRIPTION = (
+    "Exact committed and Windows working-tree bytes for the R5 runner, offline analysis, "
+    "dependencies, tests, firmware sources/configuration, candidate images with source-bound "
+    "receipts, exact TX 0.1.18 and rawburst 0.1.5 restoration images with legacy receipts, "
+    "and method. The restoration receipts are not source-bound. This is source provenance "
+    "only; it does not establish target execution or RF behavior."
+)
 RX_IMAGE_SHA256 = "6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624"
 TX_IMAGE_SHA256 = "D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101"
 RX_BUILD_RECEIPT = "evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json"
@@ -386,7 +394,7 @@ def _validate_restoration_artifacts(repo: Path, revision: str) -> list[dict[str,
     return frozen
 
 
-def _validate_plan_and_builds(repo: Path, revision: str) -> None:
+def _validate_plan_and_builds(repo: Path, revision: str) -> list[dict[str, Any]]:
     _plan_blob, plan_bytes = _blob(repo, revision, PLAN_PATH)
     if _sha256(plan_bytes) != PLAN_SHA256:
         raise ValueError("frozen R5 plan bytes do not match the preregistered SHA-256")
@@ -397,7 +405,7 @@ def _validate_plan_and_builds(repo: Path, revision: str) -> None:
             raise ValueError(f"pinned firmware image hash mismatch: {path}")
     _check_build_sources(repo, revision, RX_BUILD_RECEIPT, RX_IMAGE_SHA256, receiver=True)
     _check_build_sources(repo, revision, TX_BUILD_RECEIPT, TX_IMAGE_SHA256, receiver=False)
-    _validate_restoration_artifacts(repo, revision)
+    return _validate_restoration_artifacts(repo, revision)
 
 
 def create_freeze(repo: Path = ROOT, output: Path | None = None) -> dict[str, Any]:
@@ -406,7 +414,7 @@ def create_freeze(repo: Path = ROOT, output: Path | None = None) -> dict[str, An
     _check_source_worktree(repo)
     commit = str(_git(repo, "rev-parse", "HEAD"))
     tree = str(_git(repo, "rev-parse", "HEAD^{tree}"))
-    _validate_plan_and_builds(repo, commit)
+    restoration_artifacts = _validate_plan_and_builds(repo, commit)
     records = []
     for path in _scope_paths(repo, commit):
         blob_id, blob = _blob(repo, commit, path)
@@ -425,7 +433,7 @@ def create_freeze(repo: Path = ROOT, output: Path | None = None) -> dict[str, An
     receipt = {
         "schema": SCHEMA,
         "result": "PASS",
-        "claim_class": "SOURCE-PROVENANCE-FREEZE",
+        "claim_class": CLAIM_CLASS,
         "source_commit": commit,
         "source_tree": tree,
         "source_worktree_clean": True,
@@ -433,11 +441,11 @@ def create_freeze(repo: Path = ROOT, output: Path | None = None) -> dict[str, An
         "plan_sha256": PLAN_SHA256,
         "rx_build_receipt_file": RX_BUILD_RECEIPT,
         "tx_build_receipt_file": TX_BUILD_RECEIPT,
-        "restoration_artifacts": _validate_restoration_artifacts(repo, commit),
+        "restoration_artifacts": restoration_artifacts,
         "scope_prefixes": list(SCOPE_PREFIXES),
         "source_file_count": len(records),
         "files": records,
-        "scope": "Exact committed and Windows working-tree bytes for the R5 runner, offline analysis, dependencies, tests, firmware sources/configuration, candidate images with source-bound receipts, exact TX 0.1.18 and rawburst 0.1.5 restoration images with legacy receipts, and method. The restoration receipts are not source-bound. This is source provenance only; it does not establish target execution or RF behavior.",
+        "scope": SCOPE_DESCRIPTION,
     }
     destination = output or (repo / FREEZE_PATH)
     destination = destination.resolve()
@@ -463,6 +471,19 @@ def verify_freeze(repo: Path, freeze_path: Path,
     receipt = json.loads(receipt_bytes)
     if not isinstance(receipt, dict) or receipt.get("schema") != SCHEMA or receipt.get("result") != "PASS":
         raise ValueError("source-freeze receipt schema/result is invalid")
+    fixed_metadata = {
+        "claim_class": CLAIM_CLASS,
+        "source_worktree_clean": True,
+        "plan_file": PLAN_PATH,
+        "plan_sha256": PLAN_SHA256,
+        "rx_build_receipt_file": RX_BUILD_RECEIPT,
+        "tx_build_receipt_file": TX_BUILD_RECEIPT,
+        "scope_prefixes": list(SCOPE_PREFIXES),
+        "scope": SCOPE_DESCRIPTION,
+    }
+    for field, expected in fixed_metadata.items():
+        if receipt.get(field) != expected:
+            raise ValueError(f"source-freeze fixed metadata is invalid: {field}")
     head = str(_git(repo, "rev-parse", "HEAD"))
     tree = str(_git(repo, "rev-parse", "HEAD^{tree}"))
     if qualified_head is not None:
@@ -480,7 +501,9 @@ def verify_freeze(repo: Path, freeze_path: Path,
         raise ValueError("source-freeze source tree ID does not match Git")
     if receipt.get("plan_file") != PLAN_PATH or receipt.get("plan_sha256") != PLAN_SHA256:
         raise ValueError("source-freeze plan identity is invalid")
-    _validate_plan_and_builds(repo, head)
+    restoration_artifacts = _validate_plan_and_builds(repo, head)
+    if receipt.get("restoration_artifacts") != restoration_artifacts:
+        raise ValueError("source-freeze restoration artifact summary does not match pinned artifacts")
 
     records = receipt.get("files")
     if not isinstance(records, list) or receipt.get("source_file_count") != len(records):

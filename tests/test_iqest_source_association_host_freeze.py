@@ -47,12 +47,8 @@ def _fixture_repo(repo: Path) -> None:
         path = repo / Path(name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"fixture\n")
-    (repo / ".gitattributes").write_text(
-        "* text eol=lf\nevidence/** -text\n*.bin -text\n"
-        "research/iqest-source-association-001/plan.json text eol=lf\n"
-        "research/iqest-source-association-001/host-source-freeze.json text eol=lf\n",
-        encoding="utf-8", newline="\n",
-    )
+    attributes = (ROOT / ".gitattributes").read_bytes().replace(b"\r\n", b"\n")
+    (repo / ".gitattributes").write_bytes(attributes)
 
     plan_path = ROOT / freeze.PLAN_PATH
     (repo / Path(freeze.PLAN_PATH)).write_bytes(plan_path.read_bytes())
@@ -72,6 +68,7 @@ def _fixture_repo(repo: Path) -> None:
     map_path = repo / Path(freeze.RX_MAP_RECEIPT)
     map_bytes = b'{"result":"PASS"}\n'
     map_path.write_bytes(map_bytes)
+    test_source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
     for name, data in {
         "python/sdr8266/core.py": b"# fixture module\n",
         "python/sdr8266/iqest_source_association.py": b"# fixture scorer\n",
@@ -79,7 +76,7 @@ def _fixture_repo(repo: Path) -> None:
         "python/sdr8266/iqest_register_model.py": b"# fixture model\n",
         "python/sdr8266/rxwire.py": b"# fixture wire\n",
         "tools/run_iqest_source_association.py": b"# fixture runner\n",
-        "tools/freeze_iqest_source_association_host.py": Path(__file__).read_bytes(),
+        "tools/freeze_iqest_source_association_host.py": test_source,
         "tools/capture_iqest_raw_registers.py": b"# fixture capture\n",
         "tools/flash_iqest_raw_candidate.py": b"# fixture flash\n",
         "tools/qualify_iqest_raw_register_build.py": b"# fixture build\n",
@@ -92,7 +89,7 @@ def _fixture_repo(repo: Path) -> None:
         "specimens/tx/platformio.ini": b"[env:fixture]\n",
         "specimens/tx/src/main.cpp": b"// fixture TX\n",
         "tests/test_iqest_source_association.py": b"# fixture scorer test\n",
-        "tests/test_iqest_source_association_host_freeze.py": Path(__file__).read_bytes(),
+        "tests/test_iqest_source_association_host_freeze.py": test_source,
     }.items():
         path = repo / Path(name)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -310,6 +307,42 @@ class IqestSourceAssociationHostFreezeTests(unittest.TestCase):
             _commit(repo, "Add an unbound tool source")
             with self.assertRaisesRegex(ValueError, "source scope contains files"):
                 freeze.verify_freeze(repo, freeze_path)
+
+    def test_freeze_rejects_rewritten_claim_and_restoration_summaries(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary) / "repo"
+            _fixture_repo(repo)
+            freeze_path = repo / Path(freeze.FREEZE_PATH)
+            freeze.create_freeze(repo)
+            _commit(repo, "Commit source freeze")
+            valid_bytes = freeze_path.read_bytes()
+
+            tamper_cases = (
+                ("claim_class", "fixed metadata is invalid: claim_class"),
+                ("tx_build_receipt_file", "fixed metadata is invalid: tx_build_receipt_file"),
+                ("scope_prefixes", "fixed metadata is invalid: scope_prefixes"),
+                ("restoration_artifacts",
+                 "restoration artifact summary does not match pinned artifacts"),
+            )
+            for field, expected_error in tamper_cases:
+                damaged = json.loads(valid_bytes)
+                if field == "claim_class":
+                    damaged[field] = "PHYSICAL-QUALIFICATION"
+                elif field == "tx_build_receipt_file":
+                    damaged[field] = "evidence/build/unrelated.json"
+                elif field == "scope_prefixes":
+                    damaged[field] = []
+                else:
+                    damaged[field][0]["source_provenance"] = "SOURCE-BOUND"
+                freeze_path.write_text(json.dumps(damaged, indent=2, sort_keys=True) + "\n",
+                                       encoding="utf-8", newline="\n")
+                _commit(repo, f"Tamper frozen {field} summary")
+                with self.assertRaisesRegex(ValueError, expected_error):
+                    freeze.verify_freeze(repo, freeze_path)
+
+                freeze_path.write_bytes(valid_bytes)
+                _commit(repo, f"Restore frozen {field} summary")
+                self.assertEqual(freeze.verify_freeze(repo, freeze_path)["result"], "PASS")
 
     def test_cli_source_freeze_gate_runs_before_importing_session_coordinator(self) -> None:
         commands: list[list[str]] = []

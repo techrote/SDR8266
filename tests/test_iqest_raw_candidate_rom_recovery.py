@@ -416,48 +416,49 @@ class IqestRawCandidateRomRecoveryTests(unittest.TestCase):
             self.assertEqual(calls, [])
 
     def test_invalid_baseline_creation_time_blocks_before_selected_port_access(self) -> None:
-        with tempfile.TemporaryDirectory(dir=prepare_tool.EVIDENCE_ROOT) as temp:
-            directory = Path(temp)
-            calls: list[str] = []
+        cases = (
+            ("missing", lambda _now, data: data.pop("created_utc"),
+             "lacks created_utc"),
+            ("invalid", lambda _now, data: data.update(created_utc="not-a-timestamp"),
+             "created_utc is invalid"),
+            ("timezone-free", lambda _now, data: data.update(
+                created_utc="2026-12-04T18:00:00"), "created_utc has no timezone"),
+            ("future", lambda now, data: data.update(
+                created_utc=(now + timedelta(minutes=5)).isoformat().replace(
+                    "+00:00", "Z")), "created_utc is future-dated"),
+            ("after-completion", lambda now, data: (
+                data.update(created_utc=(now - timedelta(minutes=5)).isoformat().replace(
+                    "+00:00", "Z")),
+                data.update(completed_utc=(now - timedelta(minutes=10)).isoformat().replace(
+                    "+00:00", "Z"))), "completed before it was created"),
+        )
+        for label, mutate, expected_message in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory(
+                    dir=prepare_tool.EVIDENCE_ROOT) as temp:
+                directory = Path(temp)
+                calls: list[str] = []
+                now = datetime.now(timezone.utc)
+                baseline = _baseline(directory / "baseline.json", completed=now)
+                data = json.loads(baseline.read_text(encoding="utf-8"))
+                mutate(now, data)
+                baseline.write_text(json.dumps(data), encoding="utf-8")
 
-            def should_not_run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
-                calls.append("rom")
-                return subprocess.CompletedProcess(command, 0, _chip_output(), "")
+                def should_not_run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+                    calls.append("rom")
+                    return subprocess.CompletedProcess(command, 0, _chip_output(), "")
 
-            def should_not_validate_port(_port: str) -> None:
-                calls.append("port")
+                def should_not_validate_port(_port: str) -> None:
+                    calls.append("port")
 
-            now = datetime.now(timezone.utc)
-            future_created = _baseline(directory / "future-created.json", completed=now)
-            future_data = json.loads(future_created.read_text(encoding="utf-8"))
-            future_data["created_utc"] = (now + timedelta(minutes=5)).isoformat().replace(
-                "+00:00", "Z")
-            future_created.write_text(json.dumps(future_data), encoding="utf-8")
-            future_result = prepare_tool.prepare_rom_identity(
-                "COM24", future_created, directory / "future-created-rom.json",
-                runner=should_not_run, port_validator=should_not_validate_port,
-                status_reader=lambda _port, _baud: calls.append("status") or _rawburst_status(),
-                esptool_version="4.14.0",
-            )
-            self.assertEqual(future_result["result"], "BLOCKED")
-            self.assertIn("created_utc is future-dated", str(future_result["failure"]))
-
-            inverted = _baseline(directory / "inverted-time.json", completed=now)
-            inverted_data = json.loads(inverted.read_text(encoding="utf-8"))
-            inverted_data["created_utc"] = (now - timedelta(minutes=5)).isoformat().replace(
-                "+00:00", "Z")
-            inverted_data["completed_utc"] = (now - timedelta(minutes=10)).isoformat().replace(
-                "+00:00", "Z")
-            inverted.write_text(json.dumps(inverted_data), encoding="utf-8")
-            inverted_result = prepare_tool.prepare_rom_identity(
-                "COM24", inverted, directory / "inverted-time-rom.json",
-                runner=should_not_run, port_validator=should_not_validate_port,
-                status_reader=lambda _port, _baud: calls.append("status") or _rawburst_status(),
-                esptool_version="4.14.0",
-            )
-            self.assertEqual(inverted_result["result"], "BLOCKED")
-            self.assertIn("completed before it was created", str(inverted_result["failure"]))
-            self.assertEqual(calls, [])
+                result = prepare_tool.prepare_rom_identity(
+                    "COM24", baseline, directory / "rom-identity.json",
+                    runner=should_not_run, port_validator=should_not_validate_port,
+                    status_reader=lambda _port, _baud: calls.append("status") or _rawburst_status(),
+                    esptool_version="4.14.0",
+                )
+                self.assertEqual(result["result"], "BLOCKED")
+                self.assertIn(expected_message, str(result["failure"]))
+                self.assertEqual(calls, [])
 
     def test_stale_but_valid_identity_still_recovers_and_changed_source_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory(dir=prepare_tool.EVIDENCE_ROOT) as temp:
