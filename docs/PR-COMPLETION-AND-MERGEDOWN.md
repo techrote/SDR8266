@@ -191,6 +191,12 @@ synthetic-only and used no board, serial port, seed draw, capture, or RF. The
 changed evidence JSON/JSONL contains no chip-ID, MAC, serial-number, USB-serial,
 or hardware-ID fields.
 
+That identifier scan covered structured JSON/JSONL fields, not every byte of
+the retained raw capture payloads. The diff includes prior ESP8266 E4 sample
+payloads; the structured-field scan does not prove that all sample content is
+free of unintended ambient signals. This is a retained-evidence review limit,
+not a new physical operation in this closeout.
+
 A fresh review of the corrected candidate found 460 changed paths: the same
 312 evidence, 77 research, 38 tests, 17 Python, 8 tools, and 2 workflow paths,
 now with 3 documentation paths plus root metadata. The delta from the earlier
