@@ -67,32 +67,46 @@ GitHub or authenticate a reviewer.
 ## Device state and next executable gates
 
 The latest INFO-only identity receipt is
-[`device-state-refresh-20261204T055501Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json),
-SHA-256 `8ecbd9e41482022aa1c0aa8b1790562fb32e073a0df9621c2e6d70e542642de0`.
-At that time A/COM21 was rawburst 0.1.3, B/COM12 TX 0.1.18, and C/COM24
-rawburst 0.1.5; all reported ESP8266EX, 4 MiB and radio off. Board B's TX
-clock readback is unavailable. A passive WMI snapshot
+[`device-state-refresh-20261204T0854Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T0854Z.json),
+SHA-256 `49abd33a2fdd693855dc19638cb9a44f20e535f39296e8a1e96fa776d85436e4`.
+It reidentified A/COM21 as rawburst 0.1.3 at 80 MHz/115200, B/COM12 as TX
+0.1.18 at 80 MHz/115200, and C/COM24 as rawburst 0.1.5 at 160 MHz/460800.
+All reported ESP8266EX, 4 MiB and radio off. Board B's shutdown predicates
+passed but TX-clock readback remains unavailable. Only the three selected
+CH340 endpoints were opened for INFO/INFO?; no reset command, flash, capture,
+seed draw, TX or RF measurement occurred. An open-induced reset was not
+independently observed. This is a baseline, not the final operation-time
+preflight.
+
+An earlier passive `Win32_SerialPort` inventory
 [`host-port-inventory-20261204T081321Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T081321Z.json),
 SHA-256 `edb0a1ffafba596a63b61c675470cc73a6ebb7cbab24405d65caefabd695104f`,
-saw only excluded COM16/COM27 `303A:1001`; both stayed unopened and no ESP8266
-CH340 endpoint was present. After the owner reported all boards connected, a
-new passive WMI snapshot
+saw only excluded COM16/COM27 `303A:1001`; both stayed unopened and omitted the
+CH340 endpoints. The owner confirmed the three USB data cables were connected
+to this PC. A present-only `Get-PnpDevice -Class Ports` snapshot
+[`host-port-inventory-20261204T085309Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T085309Z.json),
+SHA-256 `7cf66ac3c557ba01e9b865c2c642fa4a9388b8ac8ad688c2ec9e8670df8369f8`,
+found CH340 candidates COM21/COM12/COM24/COM28 and excluded COM16/COM27. A/B/C
+passed the selected-endpoint INFO preflight; COM28 remains unmatched and
+unopened. Earlier 05:55 identity details remain in its
+[`historical receipt`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json).
+No port-map inference is made from a COM number alone.
+
+The 08:46 passive WMI snapshot
 [`host-port-inventory-20261204T084608Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T084608Z.json),
 SHA-256 `f30fe79e04f9cfc455d4d5200eef883910c9fe9ac3c77b76d9012f2b08e93db8`,
-again saw only excluded COM16/COM27; no supported CH340 candidate was
-enumerated. This is host visibility, not proof of physical disconnection. Both
-S3-class ports remained unopened. No ESP8266 port was opened and no board was
-operated. Repeat passive enumeration later; selected INFO identity and radio-
-off preflight remain pending.
+reported only the S3-class devices because its Win32 serial class omitted the
+CH340 candidates; the later present-only Ports-class inventory supersedes that
+endpoint-presence result. All S3 ports remained unopened.
 
 Next sequence:
 
-1. Finish local checks, independent source review, and a coherent correction
-   commit. Push it and require all exact-head PR #28 workflows on the unchanged
-   #21 base.
-2. After CI and review pass, create a new reviewed-source receipt and a new
-   production CSPRNG plan. Keep the superseded seed unused. Commit the new
-   preregistration package and requalify that exact PR head before hardware.
+1. Confirm all required PR #28 workflows pass on the final pushed head, keep
+   the source review bound to the unchanged #21 base and current 75-path
+   manifest, then build a new qualification-bound toolchain receipt.
+2. Draw a replacement production CSPRNG seed and create a fresh executable
+   plan. Preserve but never use the superseded seed. Commit the preregistration
+   package and requalify that exact PR head before physical preparation.
 3. Re-enumerate and positively identify A/B/C; verify exact originals, baud,
    role and radio-off state. Prepare B/C only, require a READY terminal+journal,
    then collect the fresh plan/port-bound runtime preflight before capture.

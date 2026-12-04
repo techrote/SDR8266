@@ -20,18 +20,21 @@ phase result remains a score/threshold interaction and establishes no physical
 RF phase response.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The latest sanitized identity receipt is
-[`device-state-refresh-20261204T055501Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json)
-(SHA-256 `8ecbd9e41482022aa1c0aa8b1790562fb32e073a0df9621c2e6d70e542642de0`):
-A/COM21 rawburst 0.1.3 / 80 MHz / 115200, B/COM12 TX fixed 0.1.18 / 80 MHz /
-115200, and C/COM24 rawburst 0.1.5 / 160 MHz / 460800; all reported ESP8266EX /
-4 MiB and radio off. Board B's shutdown predicates pass but TX-clock readback
-is unavailable. The Windows inventory
-[`host-port-inventory-20261204061320Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204061320Z.json)
-records COM28 unmatched and unopened, and excluded COM16/COM27 unopened. The
+transient. The 08:54Z sanitized INFO-only [identity receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T0854Z.json)
+(SHA-256 `49abd33a2fdd693855dc19638cb9a44f20e535f39296e8a1e96fa776d85436e4`)
+reidentified A/COM21 as rawburst 0.1.3 / 80 MHz / 115200, B/COM12 as TX fixed
+0.1.18 / 80 MHz / 115200, and C/COM24 as rawburst 0.1.5 / 160 MHz / 460800.
+All reported ESP8266EX / 4 MiB / radio off. Board B's shutdown predicates
+passed, while TX-clock readback remains unavailable. The 08:53Z present-only
+[Ports-class inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T085309Z.json)
+(SHA-256 `7cf66ac3c557ba01e9b865c2c642fa4a9388b8ac8ad688c2ec9e8670df8369f8`)
+found CH340 candidates COM21/COM12/COM24 and unmatched COM28; COM16/COM27 are
+excluded S3-class endpoints and were not opened. An earlier `Win32_SerialPort`
+query missed the CH340 devices, so use the present-only Ports-class inventory
+and the selected-device INFO preflight rather than that earlier result. The
 physical layout is **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**,
-with antenna traces aligned. Re-enumerate and positively identify all selected
-boards immediately before any physical work.
+with antenna traces aligned. Repeat the identity/off-state preflight
+immediately before the physical session.
 
 ### Active physical candidate — Board C/right E4 replication
 
