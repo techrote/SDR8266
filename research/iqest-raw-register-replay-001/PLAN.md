@@ -152,13 +152,13 @@ replay its saved wire:
 $prefix = "evidence\physical\receiver-inference-002\rawreg-capture-1-$stamp"
 python tools\capture_iqest_raw_registers.py --port COM24 --output-prefix $prefix `
   --build-receipt $buildReceipt --flash-receipt $flash
-$capture = Get-Content "$($prefix).json" -Raw | ConvertFrom-Json
+$capture = Get-Content "$($prefix).capture.json" -Raw | ConvertFrom-Json
 if ($capture.acquisition_integrity -ne "PASS" -or
     $capture.terminal_acknowledgment_received -ne $true -or
     $capture.radio_off_before_serial_transfer -ne $true) {
   throw "capture incomplete or shutdown unverified; stop and restore Board C"
 }
-python tools\replay_iqest_raw_register_capture.py "$($prefix).json" `
+python tools\replay_iqest_raw_register_capture.py "$($prefix).capture.json" `
   --output "$($prefix)-independent-replay.json"
 ```
 

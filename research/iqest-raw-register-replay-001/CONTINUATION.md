@@ -1,125 +1,86 @@
-# Active continuation — IQ_EST raw-register replay
+# Active continuation — ESP8266 raw-register acquisition
 
-**As of 2026-12-04.** Current batch: implement and physically qualify a
-bounded receive-only conformance capture comparing each application IQ/E4
-output with its exact raw IQ_EST register inputs. The plan is frozen before
-capture; there is no controlled TX source and no decoded ambient traffic.
+**Updated 2026-12-04 after physical batch completion.** The current batch
+implemented and physically qualified a bounded receive-only capture that
+retains the IQ_EST register words feeding each application IQ/E4 output. The
+three-repeat application-transform conformance result is **PASS**. ROM
+producer semantics, controlled-source association and calibrated physical
+interpretation remain unresolved.
 
 ## Repository and integration state
 
-- Active worktree: `C:\cyd-diviner\SDR8266-rx-raw-register-replay-001`.
-- Branch: `research/rx-raw-register-replay-001`, currently a child of the
-  IQ_EST model branch at `36177c43196d0a21457512048abd310090e00d0b`.
-- Parent PR #29 is open Draft/HOLD at that head. Its push qualification,
-  PR qualification and Windows/Ubuntu offline lab workflows passed. No
-  further merge is authorized. The current child is not yet pushed or opened
-  as a PR.
-- The programme base PR #21 remains open Draft/HOLD. Do not merge or enable
-  auto-merge for either PR.
+- Worktree: `C:\cyd-diviner\SDR8266-rx-raw-register-replay-001`.
+- Branch: `research/rx-raw-register-replay-001`, stacked on
+  `research/iqest-register-model-001` at
+  `36177c43196d0a21457512048abd310090e00d0b`.
+- PR #30 is open Draft/HOLD and targets PR #29's branch. PR #29 and programme
+  PR #21 also remain Draft/HOLD. Do not merge or enable auto-merge.
+- Raw-register implementation head before the present evidence closeout is
+  `c6182c7c534581724fcfc8031f3bd53171379122`. Its push, PR, and Windows/Ubuntu
+  offline-lab workflows passed as runs `47360874544`, `47360887661`, and
+  `47360888270`. The evidence/documentation closeout commit must receive fresh
+  exact-head qualification before delivery is complete.
 
-## Question and frozen method
+## Completed physical batch
 
-For each `rom_iq_est_enable` call, do the emitted signed I/Q records, sparse
-stride-four E4 series, and RX_BEGIN E4 aggregate exactly match the independent
-application transform of raw words read at `0x600005DC`, `0x600005E0`, and
-`0x600005E4`? Existing physical captures did not retain these raw words.
+The frozen method is in [`PLAN.md`](PLAN.md); the full result, artifacts and
+claim limits are in [`RESULTS.md`](RESULTS.md). On 2026-12-04 15:28–15:33 UTC,
+fresh INFO-only identity/off preflight passed on A/COM21, B/COM12 and C/COM24.
+Only Board C was flashed. The exact `rxrawreg160` image passed full readback;
+exactly three captures ran at channel 1, fixed RF0/VGA0 gain, centered PLL,
+`k=11`, D=16 and 64 output records. All three captures and saved-wire replays
+passed: 27/27 frames, 1,024 triplets / 12,288 bytes, zero CRC errors/gaps, and
+exact I/Q, stride-four E4 and RX_BEGIN summary arithmetic. Each receiver
+reported radio off before transfer. Board C was restored by exact 284,288-byte
+readback of rawburst 0.1.5 / 160 MHz / 460800 baud. Final A/B/C INFO/off
+identity passed. No controlled TX or ambient traffic decoding occurred.
 
-See [`PLAN.md`](PLAN.md) for the exact channel, gain, PLL, k, decimation,
-output count, repeats, controls, gates and restoration rules. It requires
-three captures on Board C/right at channel 1, RF0/VGA0, centered PLL, k=11,
-D=16, 64 output records, with explicit RX PREPARE before every capture. The
-Board C image is the exact `rxrawreg160` build; restoration is pinned to
-rawburst 0.1.5 / 160 MHz / 460800 baud, 284,288 bytes, SHA-256
-`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
+Receipt set (all under `evidence/physical/receiver-inference-002/`):
 
-## Implementation status
+- Passive map: `host-port-inventory-20261204T152713Z.json`.
+- Identity/off preflight: `rawreg-preflight-20261204T152855Z.json`.
+- Candidate flash/readback: `rawreg-flash-20261204T152913Z.json`.
+- Repeats: `rawreg-capture-{1,2,3}-*.capture.json`, `.s26wire`, `.cf32`,
+  `.e4u32`, adjacent metadata and `-independent-replay.json`.
+- Restoration: `rawreg-restore-20261204T153142Z.json`.
+- Final three-board status: `rawreg-final-identity-20261204T153248Z.json`.
 
-- Firmware exposes the opt-in `RX CAPTURE_RAWREG` command only in separate
-  80/160 MHz `0.2.0-rawreg` environments. Each raw record stores the three
-  uint32 words; output and capture size are capped at 64.
-- Host validation checks capability, fixed gain, centered PLL, record size,
-  heap admission, frame totals, CRC/sequence, exact counts and the independent
-  model. A complete application-transform mismatch is recorded as a durable
-  `FAIL` and can be replayed independently. Partial/invalid attempts retain
-  RX_BEGIN, device INFO, receiver preparation and partial-wire hash in an
-  `.attempt.json` receipt. One-output requests are rejected before arming.
-- The fixed-profile command is
-  [`tools/capture_iqest_raw_registers.py`](../../tools/capture_iqest_raw_registers.py).
-  It requests explicit RX PREPARE, then issues only the frozen receive
-  capture. Each repeat must use a new output prefix.
-- Candidate flashing is gated by a fresh Board A/B/C identity/off receipt and
-  full exact-image readback using `tools/flash_iqest_raw_candidate.py`. The
-  capture CLI requires that flash receipt and matching source-bound build
-  receipt; live INFO must report 0.2.0-rawreg, 160 MHz, ESP8266EX and 4 MiB.
-- The 12 KiB heap gate now runs in host INFO admission before preparation, in
-  firmware before enabling RX, and again immediately before acquisition.
-  `tools/restore_iqest_raw_candidate.py` performs a receipt-bound write
-  verification, exact-length readback and post-restore radio-off status check.
-- The first candidate build with the normal 4096-output buffers overflowed
-  ESP8266 DRAM by `0x1608` bytes. The dedicated candidate profile reduces its
-  unrelated output buffers to 64. Both candidate builds and SRAM-map gates
-  have passed from clean commit `b1214de`. The 160 MHz image is 293,888 bytes,
-  SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
-  and its tracked source-bound receipt is
-  [`evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json).
-  The 80 MHz image is 293,872 bytes, SHA-256
-  `2CABCCC60DC2C1E62AD5874D75723E89D6B0B6E1064AAD7F55DC81375BE27330`.
+The candidate image SHA-256 is
+`0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`; the
+restored image SHA-256 is
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`. Last
+observed devices: A rawburst 0.1.3 / 80 MHz / 115200 / off; B TX-fixed 0.1.18
+/ 80 MHz / 115200 / off; C rawburst 0.1.5 / 160 MHz / 460800 / off. Board B
+TX-clock readback remains unavailable. These are dated observations, not
+permanent state guarantees.
 
-## Device ownership and last observed state
+## Scope and interpretation
 
-- Current owner aliases: A/left/COM21, B/middle/COM12, C/right/COM24.
-- Latest passive PnP receipt is
-[`host-port-inventory-20261204T142013Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T142013Z.json).
-  It lists COM12/21/24/28 as CH340s and COM16/27 as S3-class; all three Wemos
-  data cables are reported connected. No endpoint was opened; current firmware
-  identities and radio states are **NOT OBSERVED**. COM28 remains unmatched.
-- COM16/27 and every other S3-class endpoint are outside scope. Do not open,
-  reset, flash or operate them. Do not open unmatched COM28.
-- Immediately before physical work, refresh and positively verify only the
-  three expected ESP8266 aliases on COM21/12/24. Abort on any role, firmware,
-  flash-size or radio-state mismatch. Board B and Board A stay off; only Board
-  C may be flashed for this method.
-- No serial port has been opened and no capture, flash, reset or RF operation
-  has occurred in the current implementation batch.
+- Use only the three positively identified ESP8266 boards. Current owner map:
+  A/left/COM21, B/middle/COM12, C/right/COM24; locators must be reverified
+  before later physical work.
+- COM28 remains unmatched and unopened. COM16/COM27 and all other S3-class
+  endpoints remain out of scope and unopened. Do not use the optional Pico /
+  ESP8285 hybrid in this batch.
+- Keep the fixed geometry at 31 cm antenna-centre spacing and 29 cm PCB edge
+  gap; do not infer a geometry effect.
+- Keep acquisition integrity, application arithmetic, source association,
+  information recovery and calibrated physical interpretation as separate
+  gates. This result passes only the first two for these three captures.
+- Do not claim that raw E4 is power, that the IQ_EST words are ADC samples, or
+  that any cadence is a calibrated RF sample rate. ROM implementation and
+  declarations remain unavailable in the inspected local SDK/PHY archives.
 
-## Verification checkpoint
+## Next executable batch
 
-- Focused raw-register/build/model/map/replay suite: 15/15 PASS.
-- RX-wire suite: 25/25 PASS, including complete mismatch-to-FAIL replay and
-  incomplete attempt receipt retention.
-- Exact flash/preflight helper tests: 3/3 PASS.
-- Historical source-bound E4 register-decimation tests: 4/4 PASS after the
-  raw-register implementation was isolated in `rawreg_main.cpp` and original
-  `main.cpp` restored byte-for-byte.
-- Fresh builds of `rx`, `rx160`, `rxrawreg`, and `rxrawreg160` pass. The two
-  raw-register map receipts pass with 34,616 bytes of linked static DRAM
-  headroom at 80 MHz and 34,552 bytes at 160 MHz. The pinned rawburst restore
-  image rebuild is 284,288 bytes and matches SHA-256
-  `85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
-- Focused tests pass: 15 raw-register/build/map/replay, 25 RX-wire, 3
-  flash/preflight, 8 restoration, and 4 historical source-freeze. Full
-  repository discovery passes: 909 tests, 3 skipped in 1,036.947 s; all skips
-  are Windows symlink-permission cases (WinError 1314). `compileall` and
-  `git diff --check` pass. The clean 160 MHz source-bound candidate receipt is
-  recorded at `evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`;
-  exact-head hosted qualification remains pending. The receiver-inference
-  offline-lab workflow now accepts this stacked PR base and explicitly runs
-  the raw replay, flash, restore and RX-wire suites on Windows and Ubuntu.
-- Physical conformance result: **NOT-RUN**.
-
-## Next executable actions
-
-1. Push the offline-lab trigger/test commit to Draft/HOLD PR #30. Require
-   exact-head push qualification, PR qualification, and Windows/Ubuntu
-   offline-lab results to pass before opening an ESP8266 serial endpoint.
-2. Re-enumerate and INFO-check only the known COM21/12/24 Wemos ports; leave
-   COM28/16/27 unopened. Verify all three identities, their expected roles
-   and radio-off states, with Board B serving only as the off-state control.
-3. Flash only Board C with the admitted 160 MHz candidate through the exact
-   readback helper. Run the three fixed captures from `PLAN.md`, preserve every
-   wire and receipt, independently replay each capture (including a possible
-   scientific FAIL), then restore through the executable restoration helper
-   and verify the final radio-off state.
-4. Record PASS/FAIL/INCONCLUSIVE without retries or changed gates. Update
-   `RESULTS.md`, `docs/EVIDENCE.md`, `docs/ROADMAP.md`, the Draft/HOLD PR, and
-   issue #1 with exact evidence and restoration status. Do not merge.
+Following the read-only ROM audit and raw-register result, the highest-value
+next question is whether the captured register domain responds to a controlled
+owned source. First inspect the exact bounded TX image/profile and existing
+negative source-association results. Then implement an offline scorer with
+synthetic positive, null, drift and wrong-order controls and freeze one
+response metric before any new physical capture. If the metric survives that
+gate, preregister randomized source-off/source-on/source-off blocks using
+Board B as source, Board C as receiver, and Board A off. Separate TX start/stop
+readback, RX integrity/replay and response analysis. The scorer must report a
+code-domain association only; it cannot establish message recovery, ROM
+semantics or RF calibration.

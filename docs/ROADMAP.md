@@ -63,10 +63,8 @@ initial build with the full 4,096-output buffers overflowed ESP8266 DRAM by
 `0x1608` bytes. Reducing only the diagnostic image to its fixed 64-output
 capacity produces 34,616 bytes of linked static DRAM headroom at 80 MHz and
 34,552 bytes at 160 MHz. This result is target compilation and layout
-evidence, not target execution or physical capture. The three-capture source-off plan is
-frozen in [`PLAN.md`](../research/iqest-raw-register-replay-001/PLAN.md);
-physical execution remains NOT-RUN until current device identity, exact-head
-hosted qualification, runtime heap, shutdown, and restoration gates pass.
+evidence, not live heap measurement. The three-capture source-off plan is
+frozen in [`PLAN.md`](../research/iqest-raw-register-replay-001/PLAN.md).
 
 Independent protocol and method reviews found execution gaps before any
 hardware use: complete transform mismatches were not durably replayable, the
@@ -89,11 +87,28 @@ skipped in 1,036.947 seconds; the skips are Windows symlink-permission cases
 (WinError 1314). The clean committed 160 MHz candidate is 293,888 bytes,
 SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
 with its source-bound build receipt in `evidence/build/`. Exact-head hosted
-qualification remains pending. No serial endpoint was opened.
+qualification passed on code head `c6182c7c534581724fcfc8031f3bd53171379122`
+(push `47360874544`, PR `47360887661`, Windows/Ubuntu offline lab
+`47360888270`). The later physical evidence/documentation closeout commit
+requires its own exact-head hosted checks.
 
-The batch does not repeat the completed Board A/C matched RAW32 comparison
-and makes no source-association, geometry, E4 meaning, ADC sample-clock, RF
-amplitude, or PLL calibration claim.
+The preregistered source-off Board C/right run completed 2026-12-04 15:28–15:33
+UTC. Fresh A/B/C INFO/off identity passed; only C was flashed, and full
+readback matched the candidate image. Exactly three captures ran at channel 1,
+RF0/VGA0 fixed gain, centered PLL, `k=11`, D=16, 64 outputs. Each had 27/27
+valid frames, 12,288/12,288 raw-register bytes, zero CRC errors/gaps, exact
+capture-time application replay, independent saved-wire replay PASS, and
+verified receiver-off before transfer. The 284,288-byte Board C rawburst 0.1.5
+image was restored by exact readback; its radio-off status and final A/B/C
+radio-off identity passed. Receipts and hashes are indexed in
+[`docs/EVIDENCE.md`](EVIDENCE.md) and detailed in
+[`research/iqest-raw-register-replay-001/RESULTS.md`](../research/iqest-raw-register-replay-001/RESULTS.md).
+
+This is application-transform conformance only. No controlled source was
+used; source association, ROM producer semantics, geometry effects, E4 physical
+meaning, ADC sample-clock interpretation, calibrated RF amplitude/frequency,
+and absolute PLL scale remain untested or blocked. The batch does not repeat
+the completed Board A/C matched RAW32 comparison.
 
 ### Latest offline result — E4 residual timing/aperture phase grid
 

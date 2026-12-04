@@ -54,18 +54,42 @@ and `git diff --check` pass. The clean committed 160 MHz image is 293,888 bytes,
 SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
 with a source-bound receipt at
 [`evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`](../evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json).
-Exact-head hosted qualification remains pending. The experiment plan in
+Exact-head hosted qualification passed on code head `c6182c7c534581724fcfc8031f3bd53171379122`
+(push `47360874544`, PR `47360887661`, Windows/Ubuntu offline lab
+`47360888270`). The later evidence/documentation closeout commit requires its
+own exact-head hosted checks. The experiment plan in
 [`research/iqest-raw-register-replay-001/PLAN.md`](../research/iqest-raw-register-replay-001/PLAN.md)
 requires three exact fixed-profile, source-off captures and exact restoration
 through `tools/restore_iqest_raw_candidate.py`. The firmware checks its 12 KiB
 heap admission before RX preparation and again before collection. Fresh
 passive inventory is
-[`host-port-inventory-20261204T142013Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T142013Z.json).
-No serial endpoint was opened in this implementation batch; current live
-identity and radio state are NOT OBSERVED.
-Physical result: NOT-RUN. Any later PASS validates the application arithmetic
-from recorded register words only, not ROM semantics, E4 meaning, calibrated
-RF, signal attribution, or sample timing.
+[`host-port-inventory-20261204T152713Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T152713Z.json).
+The INFO-only preflight and post-restore identity receipts are
+[`rawreg-preflight-20261204T152855Z.json`](../evidence/physical/receiver-inference-002/rawreg-preflight-20261204T152855Z.json)
+and [`rawreg-final-identity-20261204T153248Z.json`](../evidence/physical/receiver-inference-002/rawreg-final-identity-20261204T153248Z.json).
+They positively identify A/COM21 rawburst 0.1.3, B/COM12 TX-fixed 0.1.18,
+and C/COM24 rawburst 0.1.5; all are ESP8266EX / 4 MiB and report radio off.
+COM28 remains unmatched and unopened; COM16/27 remain outside scope and
+unopened.
+
+Physical application-transform conformance is **PASS** for all three frozen
+repeats. Candidate flashing and full image readback are recorded in
+[`rawreg-flash-20261204T152913Z.json`](../evidence/physical/receiver-inference-002/rawreg-flash-20261204T152913Z.json).
+The three `.capture.json` receipts, `.s26wire` streams, compact IQ/E4 artifacts
+and independent replay receipts are retained alongside it under
+`evidence/physical/receiver-inference-002/`, with exact files and hashes listed
+in [`RESULTS.md`](../research/iqest-raw-register-replay-001/RESULTS.md).
+Every capture reports 27 valid frames, 12,288 raw-register bytes, zero CRC
+errors/sequence gaps, exact IQ/E4/summary replay and radio-off before transfer.
+The 1,024 raw register values are the input to the application transform;
+they do not establish the physical meaning of E4 or the ROM producer.
+
+Board C was restored to the exact rawburst 0.1.5 image and status at
+[`rawreg-restore-20261204T153142Z.json`](../evidence/physical/receiver-inference-002/rawreg-restore-20261204T153142Z.json);
+full 284,288-byte readback SHA-256 matches the pinned image and radio-off
+verification passes. No controlled source/TX was used and no ambient traffic
+was decoded. Source association, calibrated RF interpretation, and absolute
+sample/PLL scale remain untested or blocked.
 
 ## PR completion and mergedown — 2026-12-04
 
