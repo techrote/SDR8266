@@ -29,6 +29,7 @@ research/receiver-inference-002/e4-observation-identifiability-result.json text 
 tests/test_e4_observation_identifiability.py text eol=lf
 # Preserve exact bytes for the source-bound D=16/stride-four replay freeze.
 specimens/rx/src/main.cpp text eol=lf
+specimens/rx/src/rawreg_main.cpp text eol=lf
 research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md text eol=lf
 research/receiver-inference-002/e4_register_decimation.mjs text eol=lf
 research/receiver-inference-002/e4_register_decimation_oracle.py text eol=lf

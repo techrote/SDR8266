@@ -1,0 +1,63 @@
+{
+  "schema": "sdr8266-host-port-inventory-v1",
+  "claim_class": "PASSIVE-HOST-INVENTORY",
+  "created_utc": "2026-12-04T13:31:26Z",
+  "method": "Windows PnP Ports class enumeration; no serial endpoint opened",
+  "owner_report": "All three Wemos data cables are connected to this Windows PC.",
+  "devices": [
+    {
+      "port": "COM12",
+      "friendly_name": "USB-SERIAL CH340",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "known ESP8266 board locator; current firmware and radio state not observed"
+    },
+    {
+      "port": "COM16",
+      "friendly_name": "USB Serial Device",
+      "vid_pid": "303A:1001",
+      "status": "OK",
+      "classification": "ESP32-S3-class scope-excluded candidate; unopened"
+    },
+    {
+      "port": "COM21",
+      "friendly_name": "USB-SERIAL CH340",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "known ESP8266 board locator; current firmware and radio state not observed"
+    },
+    {
+      "port": "COM24",
+      "friendly_name": "USB-SERIAL CH340",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "known ESP8266 board locator; current firmware and radio state not observed"
+    },
+    {
+      "port": "COM27",
+      "friendly_name": "USB Serial Device",
+      "vid_pid": "303A:1001",
+      "status": "OK",
+      "classification": "ESP32-S3-class scope-excluded candidate; unopened"
+    },
+    {
+      "port": "COM28",
+      "friendly_name": "USB-SERIAL CH340",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "unmatched candidate; unopened"
+    }
+  ],
+  "physical_aliases_from_owner_reconnect": {
+    "Board A": "left / COM21 locator",
+    "Board B": "middle / COM12 locator",
+    "Board C": "right / COM24 locator"
+  },
+  "excluded_endpoints_opened": [],
+  "unmatched_endpoints_opened": [],
+  "radio_state_observed": false,
+  "limitations": [
+    "COM numbers and VID/PID classify transport candidates, not MCU identity.",
+    "The host inventory does not establish that any firmware is currently installed."
+  ]
+}

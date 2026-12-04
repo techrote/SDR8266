@@ -1,0 +1,139 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.flash_iqest_raw_candidate import flash_candidate
+
+
+def _status(firmware: str, version: str, cpu_mhz: int) -> dict[str, object]:
+    return {
+        "status_result": "PASS",
+        "radio_off_verified": True,
+        "firmware_status": {
+            "firmware": firmware,
+            "version": version,
+            "cpu_mhz": cpu_mhz,
+            "chip": "ESP8266EX",
+            "flash_bytes": 4 * 1024 * 1024,
+            "radio": "off",
+        },
+    }
+
+
+class FlashIqestRawCandidateTests(unittest.TestCase):
+    def make_inputs(self, directory: Path) -> tuple[Path, Path, Path, Path, bytes]:
+        image = directory / "candidate.bin"
+        raw_image = b"ESP8266 bounded candidate fixture"
+        image.write_bytes(raw_image)
+        image_sha = hashlib.sha256(raw_image).hexdigest().upper()
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+        agent_source = subprocess.check_output(
+            ["git", "show", "HEAD:AGENTS.md"], cwd=ROOT
+        )
+        build = directory / "build.json"
+        build.write_text(json.dumps({
+            "schema": "sdr8266-iqest-raw-register-build-v1",
+            "result": "PASS",
+            "source_commit_at_build": commit,
+            "environment": "rxrawreg160",
+            "cpu_mhz": 160,
+            "firmware_version": "0.2.0-rawreg",
+            "image": {"bytes": len(raw_image), "sha256": image_sha},
+            "source_sha256": {
+                "AGENTS.md": hashlib.sha256(agent_source).hexdigest().upper(),
+            },
+        }), encoding="utf-8")
+        identity = directory / "identity.json"
+        identity.write_text(json.dumps({
+            "schema": "sdr8266-e4-board-c-v2-identity-preflight-v1",
+            "result": "PASS",
+            "completed_utc": datetime.now(timezone.utc).isoformat(),
+            "ports_by_board": {"Board A": "COM21", "Board B": "COM12", "Board C": "COM24"},
+            "devices_by_board": {
+                "Board A": _status("sdr8266-rawburst", "0.1.3", 80),
+                "Board B": _status("sdr8266-tx-fixed-2412", "0.1.18", 80),
+                "Board C": _status("sdr8266-rawburst", "0.1.5", 160),
+            },
+        }), encoding="utf-8")
+        return image, build, identity, directory / "flash.json", raw_image
+
+    def test_flash_readback_receipt_binds_exact_candidate_and_three_board_preflight(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, raw_image = self.make_inputs(directory)
+            commands: list[list[str]] = []
+
+            def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                commands.append(command)
+                if "read_flash" in command:
+                    Path(command[-1]).write_bytes(raw_image)
+                return subprocess.CompletedProcess(command, 0, "ok", "")
+
+            receipt = flash_candidate(
+                "COM24", image, build, identity, output,
+                runner=fake_runner, esptool_version="4.14.0",
+            )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["readback_sha256"], receipt["image_sha256"])
+            self.assertEqual([command[command.index("image_info")]
+                              if "image_info" in command else
+                              command[command.index("write_flash")]
+                              if "write_flash" in command else "read_flash"
+                              for command in commands],
+                             ["image_info", "write_flash", "read_flash"])
+            saved = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(saved["identity_preflight_sha256"],
+                             hashlib.sha256(identity.read_bytes()).hexdigest().upper())
+
+    def test_stale_identity_preflight_fails_before_any_esptool_command(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, _raw_image = self.make_inputs(directory)
+            stale = json.loads(identity.read_text(encoding="utf-8"))
+            stale["completed_utc"] = "2020-01-01T00:00:00Z"
+            identity.write_text(json.dumps(stale), encoding="utf-8")
+            calls: list[list[str]] = []
+
+            def should_not_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, "", "")
+
+            with self.assertRaisesRegex(ValueError, "older than one hour"):
+                flash_candidate("COM24", image, build, identity, output,
+                                runner=should_not_run, esptool_version="4.14.0")
+            self.assertEqual(calls, [])
+            self.assertFalse(output.exists())
+
+    def test_readback_mismatch_is_persisted_as_fail(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, _raw_image = self.make_inputs(directory)
+
+            def bad_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                if "read_flash" in command:
+                    Path(command[-1]).write_bytes(b"different image")
+                return subprocess.CompletedProcess(command, 0, "ok", "")
+
+            receipt = flash_candidate(
+                "COM24", image, build, identity, output,
+                runner=bad_runner, esptool_version="4.14.0",
+            )
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertEqual(receipt["readback_result"], "FAIL")
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["result"], "FAIL")
+
+
+if __name__ == "__main__":
+    unittest.main()

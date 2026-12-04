@@ -19,6 +19,51 @@ No ADC sample-count, E4 meaning, RF amplitude, calibrated frequency or
 sample-rate claim follows. It does not repair the later Board C physical
 session's receipt-replay failure recorded in PR #28.
 
+## IQ_EST raw-register replay candidate — 2026-12-04
+
+The follow-on diagnostic is implemented in the build-isolated
+[`specimens/rx/src/rawreg_main.cpp`](../specimens/rx/src/rawreg_main.cpp), with 80/160 MHz
+profiles in [`specimens/rx/platformio.ini`](../specimens/rx/platformio.ini),
+an independent replay path in
+[`python/sdr8266/iqest_raw_replay.py`](../python/sdr8266/iqest_raw_replay.py),
+the fixed-profile physical capture command
+[`tools/capture_iqest_raw_registers.py`](../tools/capture_iqest_raw_registers.py),
+and the persisted-wire CLI
+[`tools/replay_iqest_raw_register_capture.py`](../tools/replay_iqest_raw_register_capture.py).
+The 64-output cap stores 1,024 × 12-byte raw words at D=16; the receiver shuts
+down before transfer and the host checks CRC, contiguous sequence, exact byte
+counts, IQ/E4 outputs, and the raw E4 aggregate. A first linked build using
+the ordinary 4,096-output buffers failed because `.bss` extended to
+`0x3FFFD608`, outside the linker DRAM region. The separate diagnostic profiles
+reduce inactive output buffers to 64 records; the rebuilt images pass the
+16 KiB static-headroom map gate with 34,616 bytes at 80 MHz and 34,552 bytes
+at 160 MHz between heap start and DRAM end. Runtime admission requires at
+least 12 KiB free heap before RX preparation and again before capture.
+
+Focused host checks pass 15/15 raw-register/build/map/replay tests, 25/25
+RX-wire tests, 3/3 candidate flash/preflight tests, and 8/8 executable
+restoration/readback tests. The four source-bound historical E4
+register-decimation tests also pass with `main.cpp` restored byte for byte.
+Fresh local builds of `rx`, `rx160`, `rxrawreg`, and `rxrawreg160` all pass;
+both raw-register map gates pass: 34,616 bytes at 80 MHz and 34,552 bytes at
+160 MHz of linked static DRAM headroom. The pinned rawburst 0.1.5 restoration
+image rebuilds to 284,288 bytes and the exact recorded SHA-256. Full
+repository discovery passes: **909 tests, 3 skipped** in 1,036.947 s; the
+skips are Windows symlink-permission cases (WinError 1314). Python compilation
+and `git diff --check` pass. A clean committed source-bound candidate receipt
+and exact-head hosted qualification remain pending. The experiment plan in
+[`research/iqest-raw-register-replay-001/PLAN.md`](../research/iqest-raw-register-replay-001/PLAN.md)
+requires three exact fixed-profile, source-off captures and exact restoration
+through `tools/restore_iqest_raw_candidate.py`. The firmware checks its 12 KiB
+heap admission before RX preparation and again before collection. Fresh
+passive inventory is
+[`host-port-inventory-20261204T142013Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T142013Z.json).
+No serial endpoint was opened in this implementation batch; current live
+identity and radio state are NOT OBSERVED.
+Physical result: NOT-RUN. Any later PASS validates the application arithmetic
+from recorded register words only, not ROM semantics, E4 meaning, calibrated
+RF, signal attribution, or sample timing.
+
 ## PR completion and mergedown — 2026-12-04
 
 The repository's current stacked-PR topology, exact-head qualification gates,

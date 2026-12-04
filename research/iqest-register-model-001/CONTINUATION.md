@@ -1,4 +1,11 @@
-# Active continuation — IQ_EST register model
+# Completed continuation — IQ_EST register model
+
+**Superseded as the active task on 2026-12-04.** The source-bound model and
+compiler-semantics batch is complete at PR #29's head. The active experimental
+continuation is now
+[`research/iqest-raw-register-replay-001/CONTINUATION.md`](../iqest-raw-register-replay-001/CONTINUATION.md).
+This record remains the durable history for the model batch and its limits.
+
 
 **Current batch:** exact application-level register-to-output arithmetic for
 the receive-only ESP8266 IQ_EST specimen. This is an offline software model;

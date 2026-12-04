@@ -1,5 +1,6 @@
 import hashlib
 import json
+import struct
 import unittest
 import sys
 import tempfile
@@ -14,7 +15,9 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.protocol import (Frame, FrameParser, KIND_IQ_CF32,
                               KIND_IQ_E4_U32, KIND_IQ_MOMENT_U32X4,
-                              KIND_TRANSPORT, encode_frame)
+                              KIND_IQ_RAW_REGISTER_U32X3, KIND_TRANSPORT,
+                              encode_frame)
+from sdr8266.iqest_register_model import model_register_words
 from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             IQ_MOMENT_RECORD_DTYPE,
@@ -23,9 +26,335 @@ from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             parse_rx_prepared,
                             decode_e4_energy_frames, decode_iq_estimator_frames,
                             decode_rx_iq_moment_frames)
+from sdr8266.rxwire import RAW_REGISTER_RECORD_DTYPE
+from tools.replay_iqest_raw_register_capture import replay_capture
+
+FLASH_PROVENANCE = {
+    "schema": "sdr8266-iqest-rawreg-flash-v1",
+    "result": "PASS",
+    "board": "Board C/right Wemos D1 mini",
+    "port": "COM24",
+    "chip": "ESP8266EX",
+    "firmware_version": "0.2.0-rawreg",
+    "cpu_mhz": 160,
+    "flash_bytes": 4 * 1024 * 1024,
+    "image_sha256": "A" * 64,
+    "readback_sha256": "A" * 64,
+    "readback_result": "PASS",
+    "preflight_result": "PASS",
+    "preflight_radio_off": True,
+}
 
 
 class RxWireTests(unittest.TestCase):
+    def test_raw_register_capture_rejects_one_output_before_device_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp, patch(
+            "sdr8266.rxwire.validate_candidate"
+        ) as validate:
+            with self.assertRaisesRegex(RxCaptureAttemptError, "sample count 2..64") as caught:
+                capture_rx(
+                    "COM24", "Board C", channel=1, sample_count=1, window_k=11,
+                    owned_source_label="offline edge validation",
+                    output_prefix=Path(temp) / "one-output",
+                    capture_raw_registers=True,
+                    expected_firmware_version="0.2.0-rawreg",
+                    expected_cpu_mhz=160,
+                    expected_flash_bytes=4 * 1024 * 1024,
+                    expected_firmware_sha256="A" * 64,
+                    firmware_readback_provenance=FLASH_PROVENANCE,
+                )
+            self.assertEqual(caught.exception.stage, "host-validation")
+            self.assertIs(caught.exception.capture_started, False)
+            validate.assert_not_called()
+
+    def test_capture_rx_raw_registers_command_and_independent_replay(self) -> None:
+        raw_i = [((index * 7919) - 200_000) & 0xFFFFFFFF for index in range(64)]
+        raw_q = [((100_000 - index * 104729)) & 0xFFFFFFFF for index in range(64)]
+        raw_e4 = [((index * 104729) + 17) & 0xFFFFFFFF for index in range(64)]
+        modeled = model_register_words(raw_i, raw_q, raw_e4, 11, 1)
+        cycles = np.arange(64, dtype=np.uint32) * np.uint32(2240)
+        iq_records = np.empty(64, dtype=RX_RECORD_DTYPE)
+        iq_records["cycles"] = cycles
+        iq_records["i"] = np.asarray([pair[0] for pair in modeled.iq_i16], dtype=np.int16)
+        iq_records["q"] = np.asarray([pair[1] for pair in modeled.iq_i16], dtype=np.int16)
+        iq_payload = iq_records.tobytes()
+        e4_payload = np.asarray(modeled.e4_series_u32, dtype="<u4").tobytes()
+        raw_records = np.empty(64, dtype=RAW_REGISTER_RECORD_DTYPE)
+        raw_records["i_word"] = raw_i
+        raw_records["q_word"] = raw_q
+        raw_records["e4_word"] = raw_e4
+        raw_bytes = raw_records.tobytes()
+        timestamp = int(cycles[0] // 80)
+        frames = (
+            encode_frame(KIND_IQ_CF32, 0, timestamp, iq_payload),
+            encode_frame(KIND_IQ_E4_U32, 1, timestamp, e4_payload),
+            encode_frame(KIND_IQ_RAW_REGISTER_U32X3, 2, timestamp, raw_bytes[:42 * 12]),
+            encode_frame(KIND_IQ_RAW_REGISTER_U32X3, 3, timestamp, raw_bytes[42 * 12:]),
+        )
+        begin = (
+            f"RX_BEGIN_RAWREG frames=4 sample_count=64 channel=1 k=11 cpu_mhz=160 scale=x64 "
+            f"decimation=1 raw_sample_count=64 e4_count=64 "
+            f"e4_mean_u32={modeled.e4_raw_mean_u32} e4_min_u32={modeled.e4_raw_min_u32} "
+            f"e4_max_u32={modeled.e4_raw_max_u32} e4_series_count=16 e4_series_stride=4 "
+            "iq_frames=1 e4_frames=1 rawreg_count=64 rawreg_frames=2 "
+            "rawreg_record_bytes=12 rawreg_records_per_frame=42 "
+            "rawreg_admission_heap=20000 pll_offset_units=0\r\n"
+        ).encode("ascii")
+        info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.2.0-rawreg",
+            "cpu_mhz": 160, "flash_bytes": 4 * 1024 * 1024,
+            "iq_estimator_mode": 1, "protocol": 1, "radio": "off", "channel": 0,
+            "max_samples": 64, "max_decimation": 16, "heap_free": 20000,
+            "raw_register_capture_supported": True, "raw_register_output_limit": 64,
+            "raw_register_record_bytes": 12, "raw_register_min_free_heap": 12288,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_supported_profiles": ["sp8esa-rf0-vga0", "agc"],
+            "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
+            "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
+            "chip": "ESP8266EX",
+        }
+
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.lines: list[bytes] = []
+                self.binary = bytearray()
+                self.commands: list[str] = []
+                self.capture_wire = b"".join(frames) + b"RX_END radio=off\r\n"
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(info).encode("ascii") + b"\r\n")
+                elif command == "RX PREPARE 1":
+                    self.lines.append(
+                        b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
+                        b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 "
+                        b"pll_offset_units=0\r\n"
+                    )
+                elif command == "RX ARM OWNED_FIXTURE":
+                    self.lines.append(b"RX_ARMED window_ms=15000 fixture_ack=required\r\n")
+                elif command == "RX CAPTURE_RAWREG 1 64 11 1":
+                    self.lines.append(begin)
+                    self.binary.extend(self.capture_wire)
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.binary)
+
+            def read(self, size: int) -> bytes:
+                count = min(size, len(self.binary))
+                result = bytes(self.binary[:count])
+                del self.binary[:count]
+                return result
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        fake = FakeSerial()
+
+        @contextmanager
+        def fake_connect(*_args, **_kwargs):
+            yield fake
+
+        build_temp = tempfile.TemporaryDirectory(dir=ROOT)
+        self.addCleanup(build_temp.cleanup)
+        build_receipt_path = Path(build_temp.name) / "build.json"
+        build_receipt = {
+            "schema": "sdr8266-iqest-raw-register-build-v1",
+            "result": "PASS", "environment": "rxrawreg160", "cpu_mhz": 160,
+            "firmware_version": "0.2.0-rawreg",
+            "image": {"sha256": "A" * 64, "bytes": 284288},
+        }
+        build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as temp:
+            flash_path = Path(temp) / "candidate.flash.json"
+            flash_receipt = {
+                **FLASH_PROVENANCE,
+                "image_bytes": 284288,
+                "build_receipt_sha256": hashlib.sha256(
+                    build_receipt_path.read_bytes()).hexdigest().upper(),
+            }
+            flash_bytes = (json.dumps(flash_receipt, sort_keys=True, indent=2) + "\n").encode()
+            flash_path.write_bytes(flash_bytes)
+            flash_provenance = {
+                **flash_receipt,
+                "flash_receipt_file": flash_path.name,
+                "flash_receipt_sha256": hashlib.sha256(flash_bytes).hexdigest().upper(),
+                "build_receipt_path": build_receipt_path.relative_to(ROOT).as_posix(),
+            }
+            prefix = Path(temp) / "rx-raw-registers"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rx(
+                    "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                    owned_source_label="no controlled TX source; raw transform validation",
+                    output_prefix=prefix, prepare_receiver=True,
+                    capture_raw_registers=True,
+                    expected_firmware_version="0.2.0-rawreg",
+                    expected_cpu_mhz=160,
+                    expected_flash_bytes=4 * 1024 * 1024,
+                    expected_firmware_sha256="A" * 64,
+                    firmware_readback_provenance=flash_provenance,
+                )
+            self.assertIn("RX CAPTURE_RAWREG 1 64 11 1", fake.commands)
+            self.assertIn("RX PREPARE 1", fake.commands)
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["raw_register_replay"]["result"], "PASS")
+            self.assertTrue(receipt["receiver_preparation"]["readback_verified"])
+            self.assertEqual(receipt["frame_stats"]["raw_register_bytes_received"], 768)
+            replay_path = Path(temp) / "rx-raw-registers.replay.json"
+            replay = replay_capture(Path(str(prefix) + ".capture.json"), replay_path)
+            self.assertEqual(replay["result"], "PASS")
+
+            decoded = FrameParser()
+            decoded_frames = decoded.feed(b"".join(frames))
+            bad_iq = bytearray(decoded_frames[0].payload)
+            cycle, i_code, q_code = struct.unpack_from("<Ihh", bad_iq, 0)
+            struct.pack_into("<Ihh", bad_iq, 0, cycle, i_code ^ 1, q_code)
+            decoded_frames[0] = Frame(
+                decoded_frames[0].kind, decoded_frames[0].sequence,
+                decoded_frames[0].device_us, bytes(bad_iq),
+            )
+            bad_wire = b"".join(encode_frame(
+                frame.kind, frame.sequence, frame.device_us, frame.payload
+            ) for frame in decoded_frames) + b"RX_END radio=off\r\n"
+            fake.capture_wire = bad_wire
+            bad_prefix = Path(temp) / "rx-raw-registers-mismatch"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                bad_receipt = capture_rx(
+                    "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                    owned_source_label="no controlled TX; transform mismatch fixture",
+                    output_prefix=bad_prefix, prepare_receiver=True,
+                    capture_raw_registers=True,
+                    expected_firmware_version="0.2.0-rawreg",
+                    expected_cpu_mhz=160,
+                    expected_flash_bytes=4 * 1024 * 1024,
+                    expected_firmware_sha256="A" * 64,
+                    firmware_readback_provenance=flash_provenance,
+                )
+            self.assertEqual(bad_receipt["result"], "FAIL")
+            self.assertEqual(bad_receipt["acquisition_integrity"], "PASS")
+            self.assertTrue(Path(str(bad_prefix) + ".s26wire").is_file())
+            self.assertTrue(Path(str(bad_prefix) + ".capture.json").is_file())
+            bad_replay = replay_capture(
+                Path(str(bad_prefix) + ".capture.json"),
+                Path(temp) / "rx-raw-registers-mismatch.replay.json",
+            )
+            self.assertEqual(bad_replay["result"], "FAIL")
+
+            fake.capture_wire = b"".join(frames[:-1])
+            incomplete_prefix = Path(temp) / "rx-raw-registers-incomplete"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ):
+                with self.assertRaisesRegex(RxCaptureAttemptError, "RX transfer incomplete"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; incomplete transport fixture",
+                        output_prefix=incomplete_prefix, timeout_s=0.01,
+                        prepare_receiver=True, capture_raw_registers=True,
+                        expected_firmware_version="0.2.0-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance,
+                    )
+            attempt = json.loads(Path(str(incomplete_prefix) + ".attempt.json").read_text())
+            self.assertEqual(attempt["result"], "INCONCLUSIVE")
+            self.assertEqual(attempt["rx_begin_line"], begin.decode("ascii").strip())
+            self.assertEqual(attempt["device_info"]["version"], "0.2.0-rawreg")
+            self.assertTrue(attempt["receiver_preparation"]["readback_verified"])
+            self.assertFalse(attempt["terminal_acknowledgment_received"])
+
+    def test_raw_register_capture_preflight_rejects_bad_capability_heap_and_record_size(self) -> None:
+        base_info = {
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.2.0-rawreg",
+            "protocol": 1, "radio": "off", "channel": 0, "max_samples": 64,
+            "cpu_mhz": 160, "flash_bytes": 4 * 1024 * 1024,
+            "max_decimation": 16, "iq_estimator_mode": 1, "heap_free": 16_000,
+            "raw_register_capture_supported": True, "raw_register_output_limit": 64,
+            "raw_register_record_bytes": 12, "raw_register_min_free_heap": 12_288,
+            "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+            "rx_gain_supported_profiles": ["sp8esa-rf0-vga0", "agc"],
+            "rx_pll_offset_supported": True, "rx_pll_offset_max_units": 12,
+            "chip": "ESP8266EX",
+        }
+        invalid_fields = (
+            ("unsupported", "raw_register_capture_supported", False, "does not advertise"),
+            ("low-heap", "heap_free", 12_287, "free heap is below"),
+            ("wrong-record-size", "raw_register_record_bytes", 8, "record size"),
+        )
+
+        class FakeSerial:
+            def __init__(self, info: dict[str, object]) -> None:
+                self.info = info
+                self.lines: list[bytes] = []
+                self.commands: list[str] = []
+
+            def reset_input_buffer(self) -> None:
+                pass
+
+            def write(self, data: bytes) -> int:
+                command = data.decode("ascii").strip()
+                self.commands.append(command)
+                if command == "INFO":
+                    self.lines.append(json.dumps(self.info).encode("ascii") + b"\r\n")
+                return len(data)
+
+            def readline(self) -> bytes:
+                return self.lines.pop(0) if self.lines else b""
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        for label, field, value, error_text in invalid_fields:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
+                info = dict(base_info)
+                info[field] = value
+                fake = FakeSerial(info)
+
+                @contextmanager
+                def fake_connect(*_args, **_kwargs):
+                    yield fake
+
+                with patch("sdr8266.rxwire.validate_candidate"), patch(
+                    "sdr8266.rxwire._connect", side_effect=fake_connect
+                ):
+                    with self.assertRaisesRegex(RxCaptureAttemptError, error_text) as caught:
+                        capture_rx(
+                            "COM24", "Board C", channel=1, sample_count=64,
+                            window_k=11, decimation=16,
+                            owned_source_label="no controlled TX; ambient RF unclassified",
+                            output_prefix=Path(temp) / "rejected",
+                            prepare_receiver=True, capture_raw_registers=True,
+                            expected_firmware_version="0.2.0-rawreg",
+                            expected_cpu_mhz=160,
+                            expected_flash_bytes=4 * 1024 * 1024,
+                            expected_firmware_sha256="A" * 64,
+                            firmware_readback_provenance=FLASH_PROVENANCE,
+                        )
+                self.assertEqual(caught.exception.stage, "device-identity")
+                self.assertIs(caught.exception.capture_started, False)
+                self.assertEqual(fake.commands, ["INFO"])
+
     def test_prepare_acknowledgment_verifies_fixed_gain_and_legacy_mode(self) -> None:
         firmware = {
             "rx_gain_capture_profile": "sp8esa-rf0-vga0",

@@ -1,0 +1,57 @@
+{
+  "schema": "sdr8266-host-port-inventory-v1",
+  "claim_class": "PASSIVE-HOST-INVENTORY",
+  "created_utc": "2026-12-04T14:20:13Z",
+  "method": "serial.tools.list_ports.comports; no serial endpoint opened",
+  "owner_report": "Owner reports all three Wemos data cables are connected to this Windows PC.",
+  "devices": [
+    {
+      "port": "COM12",
+      "friendly_name": "USB-SERIAL CH340 (COM12)",
+      "vid_pid": "1A86:7523",
+      "classification": "known ESP8266 board locator; current firmware and radio state not observed"
+    },
+    {
+      "port": "COM16",
+      "friendly_name": "USB Serial Device (COM16)",
+      "vid_pid": "303A:1001",
+      "classification": "ESP32-S3-class scope-excluded candidate; unopened"
+    },
+    {
+      "port": "COM21",
+      "friendly_name": "USB-SERIAL CH340 (COM21)",
+      "vid_pid": "1A86:7523",
+      "classification": "known ESP8266 board locator; current firmware and radio state not observed"
+    },
+    {
+      "port": "COM24",
+      "friendly_name": "USB-SERIAL CH340 (COM24)",
+      "vid_pid": "1A86:7523",
+      "classification": "known ESP8266 board locator; current firmware and radio state not observed"
+    },
+    {
+      "port": "COM27",
+      "friendly_name": "USB Serial Device (COM27)",
+      "vid_pid": "303A:1001",
+      "classification": "ESP32-S3-class scope-excluded candidate; unopened"
+    },
+    {
+      "port": "COM28",
+      "friendly_name": "USB-SERIAL CH340 (COM28)",
+      "vid_pid": "1A86:7523",
+      "classification": "unmatched CH340 candidate; unopened"
+    }
+  ],
+  "physical_aliases_from_owner_reconnect": {
+    "Board A": "left / COM21 locator",
+    "Board B": "middle / COM12 locator",
+    "Board C": "right / COM24 locator"
+  },
+  "excluded_endpoints_opened": [],
+  "unmatched_endpoints_opened": [],
+  "radio_state_observed": false,
+  "limitations": [
+    "COM numbers and VID/PID classify transport candidates, not MCU identity.",
+    "The host inventory does not establish current firmware or radio state."
+  ]
+}
