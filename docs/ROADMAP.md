@@ -21,13 +21,19 @@ transient. The latest INFO-only identity receipt is
 / 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This is a
 historical preflight, not an operation-time state check. The latest passive
 Ports-class snapshot is
-[`host-port-inventory-20261204T130844Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T130844Z.json):
-CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; no endpoint
-was opened and no radio state was observed. COM28 remains unmatched. The
+[`host-port-inventory-20261204T133126Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T133126Z.json):
+CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; the owner
+reports all three Wemos data cables on this PC. No endpoint was opened and no
+radio state was observed. A fresh 13:54Z passive refresh is
+[`host-port-inventory-20261204T135416Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T135416Z.json)
+and confirms the same candidates without opening any endpoint. The fresh
+14:20Z passive refresh is
+[`host-port-inventory-20261204T142013Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T142013Z.json)
+and confirms the same locators; COM28 remains unmatched. The
 physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The active software batch and next action are tracked in
-`research/iqest-register-model-001/CONTINUATION.md`.
+`research/iqest-raw-register-replay-001/CONTINUATION.md`.
 
 ### IQ_EST register-to-output arithmetic — 2026-12-04
 
@@ -43,6 +49,66 @@ source-audit result and proposed bounded raw-register follow-up are in
 [`research/iqest-register-model-001/RESULTS.md`](../research/iqest-register-model-001/RESULTS.md).
 The new host model does not change the physical interpretation of historical
 captures or the current Board C receipt-replay blocker.
+
+### IQ_EST raw-register capture and independent replay — 2026-12-04
+
+The implementation branch adds an opt-in ESP8266 candidate capped at 64
+outputs. At D=16 it retains the three raw register words from 1,024 IQ_EST
+calls, then emits the unchanged IQ/E4 outputs plus a CRC-protected kind-5 raw
+sidecar. Host replay requires byte/count/sequence integrity and exact model
+agreement for every IQ output, sparse E4 record, and the RX_BEGIN summary. The
+candidate image checks its 12 KiB free-heap gate before RX preparation and
+again before acquisition, alongside a separate map gate; an
+initial build with the full 4,096-output buffers overflowed ESP8266 DRAM by
+`0x1608` bytes. Reducing only the diagnostic image to its fixed 64-output
+capacity produces 34,616 bytes of linked static DRAM headroom at 80 MHz and
+34,552 bytes at 160 MHz. This result is target compilation and layout
+evidence, not live heap measurement. The three-capture source-off plan is
+frozen in [`PLAN.md`](../research/iqest-raw-register-replay-001/PLAN.md).
+
+Independent protocol and method reviews found execution gaps before any
+hardware use: complete transform mismatches were not durably replayable, the
+capture path did not bind live INFO to the exact flashed candidate, and a
+one-output request could not satisfy the cycle timestamp decoder. These are
+now handled as a reproducible `FAIL`, an exact readback plus live-identity
+gate, and a pre-arm rejection. A later method review found that restoration
+was not a durable executable receipt path; `restore_iqest_raw_candidate.py`
+now verifies the write, full-length readback and post-restore radio-off INFO,
+with positive, wrong-port and readback-failure tests. Partial/invalid transport
+attempts retain their begin line, device INFO, receiver preparation and
+partial-wire hash in an `INCONCLUSIVE` receipt. Focused raw-register tests pass
+15/15, RX-wire tests 25/25, candidate flash/preflight tests 3/3, restoration
+tests 8/8, and the source-bound historical freeze tests pass 4/4 with the
+original `main.cpp` bytes restored. Four local RX target builds and both raw
+map gates pass with 34,616 bytes (80 MHz) and 34,552 bytes (160 MHz) of linked
+static DRAM headroom. The pinned 284,288-byte restore image rebuild matches
+its exact recorded SHA-256. Full repository discovery passes: 909 tests, 3
+skipped in 1,036.947 seconds; the skips are Windows symlink-permission cases
+(WinError 1314). The clean committed 160 MHz candidate is 293,888 bytes,
+SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
+with its source-bound build receipt in `evidence/build/`. Exact-head hosted
+qualification passed on code head `c6182c7c534581724fcfc8031f3bd53171379122`
+(push `47360874544`, PR `47360887661`, Windows/Ubuntu offline lab
+`47360888270`). The later physical evidence/documentation closeout commit
+requires its own exact-head hosted checks.
+
+The preregistered source-off Board C/right run completed 2026-12-04 15:28–15:33
+UTC. Fresh A/B/C INFO/off identity passed; only C was flashed, and full
+readback matched the candidate image. Exactly three captures ran at channel 1,
+RF0/VGA0 fixed gain, centered PLL, `k=11`, D=16, 64 outputs. Each had 27/27
+valid frames, 12,288/12,288 raw-register bytes, zero CRC errors/gaps, exact
+capture-time application replay, independent saved-wire replay PASS, and
+verified receiver-off before transfer. The 284,288-byte Board C rawburst 0.1.5
+image was restored by exact readback; its radio-off status and final A/B/C
+radio-off identity passed. Receipts and hashes are indexed in
+[`docs/EVIDENCE.md`](EVIDENCE.md) and detailed in
+[`research/iqest-raw-register-replay-001/RESULTS.md`](../research/iqest-raw-register-replay-001/RESULTS.md).
+
+This is application-transform conformance only. No controlled source was
+used; source association, ROM producer semantics, geometry effects, E4 physical
+meaning, ADC sample-clock interpretation, calibrated RF amplitude/frequency,
+and absolute PLL scale remain untested or blocked. The batch does not repeat
+the completed Board A/C matched RAW32 comparison.
 
 ### Latest offline result — E4 residual timing/aperture phase grid
 

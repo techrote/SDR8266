@@ -12,6 +12,68 @@ complex mean near the selected Wi-Fi channel's LO. It does not claim wideband
 40 MS/s output, calibrated amplitude, continuous acquisition or physical RX
 qualification.
 
+## Bounded raw-register transform candidate — 0.2.0-rawreg
+
+The separate `rxrawreg` and `rxrawreg160` PlatformIO environments compile an
+opt-in diagnostic command, `RX CAPTURE_RAWREG`. This image is deliberately
+limited to 64 output records and 1,024 raw IQ_EST calls at D=16. Host INFO
+admission checks at least 12 KiB free heap before receiver preparation, the
+firmware checks again before enabling RX and immediately before acquisition.
+Its 12,288-byte raw register buffer is placed and size-checked by
+[`qualify_iqest_raw_register_map.py`](../../tools/qualify_iqest_raw_register_map.py);
+the candidate does not retain the full 4,096-output buffers from the ordinary
+RX images. The normal `rx` and `rx160` environments remain their own profiles.
+
+Each kind-5 S26B record stores the raw uint32 words read from
+`0x600005DC`, `0x600005E0`, and `0x600005E4`, in little-endian order. At 42
+records per 504-byte payload, groups of 16 cross some frame boundaries; the
+host reassembles the sequenced raw stream before checking output alignment.
+The capture includes normal IQ/E4 frames and raw words, verifies the exact
+I/Q result, E4 stride-four series and RX_BEGIN E4 summary against the
+independent application model, and stores the receiver-off acknowledgment.
+
+One-output requests are rejected before arming because the existing
+cycle-derived cadence decoder needs at least two records. The fixed physical
+entry point also requires a clean source-bound build receipt and a Board C
+flash/readback receipt. The capture checks live INFO against the pinned
+firmware version, clock, chip and flash size, then embeds the flash receipt
+identity in each result.
+
+The physical capture command requires the tracked source-bound build receipt
+and a same-session flash/readback receipt. Run it only after exact-head hosted
+qualification and fresh three-board identity/off checks. The example uses a
+new prefix in the established evidence directory:
+
+```powershell
+$stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+$prefix = "evidence\physical\receiver-inference-002\rawreg-capture-1-$stamp"
+python tools\capture_iqest_raw_registers.py --port COM24 --output-prefix $prefix `
+  --build-receipt evidence\build\rx-iqest-raw-register-0.2.0-160mhz.json `
+  --flash-receipt "evidence\physical\receiver-inference-002\rawreg-flash-$stamp.json"
+python tools\replay_iqest_raw_register_capture.py `
+  "$($prefix).json" --output "$($prefix)-independent-replay.json"
+```
+
+The fixed capture profile performs explicit receiver preparation before
+capture. Use a new prefix for each of the three predeclared repeats. A complete,
+integrity-valid transform mismatch produces a durable `FAIL` receipt and
+remains independently replayable. A framing, shutdown or identity problem
+produces an `INCONCLUSIVE` attempt receipt with its partial wire and
+preparation context. After the captures, or immediately after a post-flash
+failure, restore Board C with
+[`restore_iqest_raw_candidate.py`](../../tools/restore_iqest_raw_candidate.py).
+That helper verifies the exact pinned 284,288-byte restoration image, performs
+write verification and full-length readback, then records a status-only
+rawburst 0.1.5 / 160 MHz / radio-off check in a durable receipt.
+
+This is an application-transform conformance check. It does not reveal what
+the ROM produced, establish E4 meaning or ADC sample interpretation, or
+calibrate RF amplitude, sample rate or PLL offset. Use the frozen physical
+method in
+[`research/iqest-raw-register-replay-001/PLAN.md`](../../research/iqest-raw-register-replay-001/PLAN.md);
+the first physical capture remains NOT-RUN until exact-head qualification and
+fresh device identity/off-state gates pass.
+
 ## Pinned build
 
 - PlatformIO Espressif 8266 `4.2.1`

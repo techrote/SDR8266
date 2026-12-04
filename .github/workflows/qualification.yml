@@ -84,8 +84,23 @@ jobs:
         run: pio run -e rx160
       - name: Qualify pinned Xtensa IQ_EST integer semantics
         run: python tools/qualify_iqest_compiler_semantics.py --output dist/iqest-compiler-semantics.json
-      - name: Qualify pinned Xtensa IQ_EST integer semantics
-        run: python tools/qualify_iqest_compiler_semantics.py --output dist/iqest-compiler-semantics.json
+      - name: Build bounded 80 MHz raw-register replay candidate
+        working-directory: specimens/rx
+        run: pio run -e rxrawreg
+      - name: Qualify 80 MHz raw-register SRAM layout
+        run: python tools/qualify_iqest_raw_register_map.py --elf specimens/rx/.pio/build/rxrawreg/firmware.elf --output dist/rxrawreg-memory-map.json
+      - name: Build bounded 160 MHz raw-register replay candidate
+        working-directory: specimens/rx
+        run: pio run -e rxrawreg160
+      - name: Qualify 160 MHz raw-register SRAM layout
+        run: python tools/qualify_iqest_raw_register_map.py --elf specimens/rx/.pio/build/rxrawreg160/firmware.elf --output dist/rxrawreg-memory-map-160mhz.json
+      - name: Package bounded raw-register images and build receipts
+        run: |
+          mkdir -p dist/rxrawreg
+          cp specimens/rx/.pio/build/rxrawreg/firmware.bin dist/rxrawreg/rx-iqest-raw-register-0.2.0-80mhz.bin
+          cp specimens/rx/.pio/build/rxrawreg160/firmware.bin dist/rxrawreg/rx-iqest-raw-register-0.2.0-160mhz.bin
+          python tools/qualify_iqest_raw_register_build.py --environment rxrawreg --elf specimens/rx/.pio/build/rxrawreg/firmware.elf --binary dist/rxrawreg/rx-iqest-raw-register-0.2.0-80mhz.bin --map-receipt dist/rxrawreg-memory-map.json --output dist/rxrawreg/build-80mhz.json
+          python tools/qualify_iqest_raw_register_build.py --environment rxrawreg160 --elf specimens/rx/.pio/build/rxrawreg160/firmware.elf --binary dist/rxrawreg/rx-iqest-raw-register-0.2.0-160mhz.bin --map-receipt dist/rxrawreg-memory-map-160mhz.json --output dist/rxrawreg/build-160mhz.json
       - name: Build finite raw-I/Q burst receiver
         working-directory: specimens/rawburst
         run: pio run

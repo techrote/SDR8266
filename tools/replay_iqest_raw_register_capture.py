@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Independently replay a saved IQ_EST raw-register S26B capture."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+
+from sdr8266.iqest_raw_replay import replay_raw_register_wire
+
+
+def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
+    capture_path = capture_path.resolve()
+    output_path = output_path.resolve()
+    capture = json.loads(capture_path.read_text(encoding="utf-8"))
+    if not isinstance(capture, dict) or capture.get("result") not in {"PASS", "FAIL"}:
+        raise ValueError("capture receipt is missing or is not a complete PASS/FAIL capture")
+    if capture.get("acquisition_integrity") != "PASS":
+        raise ValueError("capture receipt does not pass acquisition integrity")
+    expected_identity = capture.get("firmware_identity_expected")
+    readback = capture.get("firmware_readback_provenance")
+    if not isinstance(expected_identity, dict) or not isinstance(readback, dict):
+        raise ValueError("capture receipt lacks pinned candidate identity and flash readback provenance")
+    if (expected_identity.get("version") != "0.2.0-rawreg"
+            or expected_identity.get("cpu_mhz") != 160
+            or expected_identity.get("flash_bytes") != 4 * 1024 * 1024
+            or expected_identity.get("chip") != "ESP8266EX"
+            or readback.get("schema") != "sdr8266-iqest-rawreg-flash-v1"
+            or readback.get("result") != "PASS"
+            or readback.get("readback_result") != "PASS"
+            or readback.get("image_sha256") != expected_identity.get("image_sha256")
+            or readback.get("readback_sha256") != expected_identity.get("image_sha256")
+            or readback.get("port") != capture.get("port")):
+        raise ValueError("capture firmware identity is inconsistent with exact flash readback")
+    flash_name = readback.get("flash_receipt_file")
+    flash_digest = readback.get("flash_receipt_sha256")
+    build_relative = readback.get("build_receipt_path")
+    if (not isinstance(flash_name, str) or Path(flash_name).name != flash_name
+            or not isinstance(flash_digest, str) or len(flash_digest) != 64
+            or not isinstance(build_relative, str)):
+        raise ValueError("capture receipt lacks safe paths and hashes for its flash/build evidence")
+    flash_path = capture_path.parent / flash_name
+    if not flash_path.is_file() or hashlib.sha256(flash_path.read_bytes()).hexdigest().upper() != flash_digest:
+        raise ValueError("flash readback receipt is missing or its SHA-256 differs")
+    flash_file_receipt = json.loads(flash_path.read_text(encoding="utf-8"))
+    if any(flash_file_receipt.get(key) != readback.get(key) for key in (
+            "schema", "result", "board", "port", "chip", "firmware_version",
+            "cpu_mhz", "flash_bytes", "image_sha256", "readback_sha256",
+            "readback_result", "preflight_result", "preflight_radio_off",
+            "build_receipt_sha256")):
+        raise ValueError("embedded flash provenance differs from the saved flash receipt")
+    from pathlib import PurePosixPath
+
+    build_path_part = PurePosixPath(build_relative)
+    if build_path_part.is_absolute() or ".." in build_path_part.parts:
+        raise ValueError("build receipt path escapes the repository")
+    build_path = ROOT / Path(*build_path_part.parts)
+    if (not build_path.is_file()
+            or hashlib.sha256(build_path.read_bytes()).hexdigest().upper()
+            != flash_file_receipt.get("build_receipt_sha256")):
+        raise ValueError("source-bound build receipt is missing or its SHA-256 differs")
+    build_file_receipt = json.loads(build_path.read_text(encoding="utf-8"))
+    if (build_file_receipt.get("result") != "PASS"
+            or build_file_receipt.get("environment") != "rxrawreg160"
+            or build_file_receipt.get("image", {}).get("sha256")
+            != expected_identity.get("image_sha256")):
+        raise ValueError("saved build receipt does not identify the candidate image")
+    capture_time_result = capture.get("raw_register_replay", {}).get("result")
+    if capture_time_result not in {"PASS", "FAIL"}:
+        raise ValueError("capture-time raw-register replay lacks a PASS/FAIL disposition")
+    if capture.get("result") != capture_time_result:
+        raise ValueError("capture summary disagrees with its application-transform disposition")
+    if capture.get("terminal_acknowledgment_received") is not True:
+        raise ValueError("capture receipt lacks the verified RX_END radio-off acknowledgment")
+    if capture.get("radio_off_before_serial_transfer") is not True:
+        raise ValueError("capture receipt does not establish radio-off before serial transfer")
+    wire_name = capture.get("raw_wire_file")
+    if not isinstance(wire_name, str) or Path(wire_name).name != wire_name:
+        raise ValueError("capture receipt raw wire path is invalid")
+    wire_path = capture_path.parent / wire_name
+    wire = wire_path.read_bytes()
+    begin_line = capture.get("rx_begin_line")
+    if not isinstance(begin_line, str) or not begin_line.startswith("RX_BEGIN_RAWREG "):
+        raise ValueError("capture receipt does not preserve RX_BEGIN_RAWREG")
+    result = replay_raw_register_wire(
+        wire, begin_line.encode("ascii"), capture.get("raw_wire_sha256")
+    )
+    offline_result = result["result"]
+    result["result"] = (
+        offline_result if offline_result == capture_time_result else "INCONCLUSIVE"
+    )
+    result.update({
+        "capture_receipt_file": capture_path.name,
+        "capture_receipt_sha256": hashlib.sha256(capture_path.read_bytes()).hexdigest(),
+        "raw_wire_file": wire_path.name,
+        "claim_class": "OFFLINE-REPLAY-OF-PHYSICAL-REGISTER-WORDS",
+        "input_capture_receipt_result": capture["result"],
+        "capture_time_transform_result": capture_time_result,
+        "offline_transform_result": offline_result,
+        "capture_time_offline_agreement": offline_result == capture_time_result,
+    })
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
+                           encoding="utf-8", newline="\n")
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path, help="physical capture.json receipt")
+    parser.add_argument("--output", type=Path, required=True,
+                        help="new JSON replay receipt path")
+    args = parser.parse_args()
+    try:
+        result = replay_capture(args.capture, args.output)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result.get("result") == "PASS" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
