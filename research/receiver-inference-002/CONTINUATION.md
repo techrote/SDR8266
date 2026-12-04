@@ -1,4 +1,15 @@
-# Active continuation — RECEIVER-INFERENCE-002
+# Historical handover — superseded 2026-12-04
+
+The active continuation now lives at
+[`research/iqest-register-model-001/CONTINUATION.md`](../iqest-register-model-001/CONTINUATION.md).
+This file preserves RECEIVER-INFERENCE-002 history and its completed Board
+C/right attempt. Do not execute its earlier proposed Board C plan: that plan
+was run once, retained 36/36 integrity-passing rows, then failed independent
+receipt replay and remains blocked. The current path is the offline
+IQ_EST-register arithmetic model and a separately designed raw-register
+diagnostic.
+
+# RECEIVER-INFERENCE-002 historical continuation
 
 **As of 2026-12-04 · fixed D=16/stride-four residual phase/aperture grid complete; independent Node/Python replay matches 436,833 numeric fields · focused tests, Node self-tests, Python compilation and diff checks PASS · first exact-head run exposed a Linux source-identity failure, now corrected locally; corrected-head hosted workflows pending · PR #22 remains Draft/HOLD · no physical operation**
 

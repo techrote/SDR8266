@@ -1,4 +1,10 @@
-# RX IQ_EST specimen (candidate, 0.1.12)
+# RX IQ_EST specimen (profiles 0.1.16 at 80 MHz, 0.1.17 at 160 MHz)
+
+`platformio.ini` and the matching build receipts identify the current build
+profiles. The version-specific notes below preserve historical experiments
+and may describe earlier candidate versions; use the exact image and receipt
+admitted by each physical plan rather than this narrative as firmware
+provenance.
 
 This independent, receive-only candidate reconstructs the documented ESP8266
 IQ estimator path. It is not a raw ADC FIFO. The capture represents a windowed

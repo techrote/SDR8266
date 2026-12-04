@@ -1,0 +1,28 @@
+{
+  "assertions_passed": [
+    "uint32-to-int32 two's-complement sign mapping",
+    "uint32 0x80000000 maps to INT32_MIN",
+    "negative int32 right shift is arithmetic",
+    "negative shift rounds toward negative infinity",
+    "negative signed division truncates toward zero"
+  ],
+  "claim_class": "PINNED_COMPILER_COMPILE_TIME_SEMANTICS",
+  "compiler": {
+    "package_name": "toolchain-xtensa",
+    "package_version": "2.100300.220621",
+    "path_basename": "xtensa-lx106-elf-g++.exe",
+    "sha256": "ac810fe7a99f54f29db711d2da8f9effe10afb6485a33eb255cce84a02edeaec",
+    "version": "xtensa-lx106-elf-g++.exe (GCC) 10.3.0"
+  },
+  "created_utc": "2026-12-04T13:07:26.639360+00:00",
+  "language_mode": "gnu++17",
+  "probe_path": "tools/iqest_target_semantics_probe.cpp",
+  "probe_sha256": "2c4eb2e689385d5535a3fc15276fd75fbeb903c66d6f0863d6c2a57d46e22459",
+  "result": "PASS",
+  "rf_or_hardware_activity": "NONE",
+  "schema": "sdr8266.iqest-compiler-semantics.v1",
+  "source_commit": "94aec64a77e2544a6ca48e2f0b786dfb70776060",
+  "source_tree": "5bb3b9c9b97ecd9722b469df082f6f412dc850a7",
+  "target_execution": "NOT-RUN; compile-time assertions only",
+  "working_tree_clean": true
+}

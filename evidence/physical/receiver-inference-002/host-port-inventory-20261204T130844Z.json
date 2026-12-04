@@ -1,0 +1,63 @@
+{
+  "schema": "sdr8266-present-port-inventory-v3",
+  "observed_at_utc": "2026-12-04T13:08:44.824Z",
+  "inventory_scope": "Present Windows Ports-class devices",
+  "method": "Read-only PowerShell Get-PnpDevice -Class Ports -PresentOnly enumeration; PnP identifiers reduced to VID/PID; friendly names discarded after COM-locator extraction; no serial endpoint opened and no device command sent.",
+  "ch340_candidate_ports": [
+    "COM12",
+    "COM21",
+    "COM24",
+    "COM28"
+  ],
+  "excluded_s3_ports": [
+    "COM16",
+    "COM27"
+  ],
+  "ports": [
+    {
+      "port": "COM12",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "serial_endpoint_opened": false
+    },
+    {
+      "port": "COM16",
+      "vid_pid": "303A:1001",
+      "status": "OK",
+      "classification": "EXCLUDED_ESP32_S3_CLASS",
+      "serial_endpoint_opened": false
+    },
+    {
+      "port": "COM21",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "serial_endpoint_opened": false
+    },
+    {
+      "port": "COM24",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "serial_endpoint_opened": false
+    },
+    {
+      "port": "COM27",
+      "vid_pid": "303A:1001",
+      "status": "OK",
+      "classification": "EXCLUDED_ESP32_S3_CLASS",
+      "serial_endpoint_opened": false
+    },
+    {
+      "port": "COM28",
+      "vid_pid": "1A86:7523",
+      "status": "OK",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "serial_endpoint_opened": false
+    }
+  ],
+  "serial_endpoints_opened": false,
+  "radio_state_observed": false,
+  "rf_command_sent": false
+}

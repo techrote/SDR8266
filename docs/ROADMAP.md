@@ -15,14 +15,34 @@ conditional owner authorization applies to PR #22 only after exact-head tests,
 scope review and base-branch verification; no unrelated PR is authorized.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The latest sanitized endpoint receipt remains
-`device-state-refresh-20261203T182410Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
+transient. The latest INFO-only identity receipt is
+`device-state-refresh-20261204T114424Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
 115200, B/COM12 TX fixed 0.1.18 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5
-/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This offline
-batch did not refresh device identity. The physical layout remains **31 cm
+/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This is a
+historical preflight, not an operation-time state check. The latest passive
+Ports-class snapshot is
+[`host-port-inventory-20261204T130844Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T130844Z.json):
+CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; no endpoint
+was opened and no radio state was observed. COM28 remains unmatched. The
+physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
-aligned. The detailed receipt and continuation are linked from
-`research/receiver-inference-002/CONTINUATION.md`.
+aligned. The active software batch and next action are tracked in
+`research/iqest-register-model-001/CONTINUATION.md`.
+
+### IQ_EST register-to-output arithmetic — 2026-12-04
+
+An independent host reference now reproduces the application-visible I/Q and
+E4 integer transform from raw 32-bit word inputs, including signed shift,
+truncation, saturation, D=1/4/16 averaging and the phase-zero stride-four E4
+series. Fixed-vector checks cover every supported `k=8..12` window. This is
+application arithmetic only: the pinned ROM map gives IQ_EST entry addresses,
+but no matching ROM implementation, prototype, ADC conversion count, or E4
+meaning. Retained physical captures have already discarded the raw register
+words, so they cannot validate the arithmetic against producer inputs. The
+source-audit result and proposed bounded raw-register follow-up are in
+[`research/iqest-register-model-001/RESULTS.md`](../research/iqest-register-model-001/RESULTS.md).
+The new host model does not change the physical interpretation of historical
+captures or the current Board C receipt-replay blocker.
 
 ### Latest offline result — E4 residual timing/aperture phase grid
 
