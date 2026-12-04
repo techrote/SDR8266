@@ -33,12 +33,14 @@ estimator-code². The fixed scientific gate is at least 10/12 positive active
 contrasts and median active contrast ≥3× max(median bracket drift, median
 absolute sham contrast, 1 code²); it computes no p-value.
 
-Current physical association data are **NOT-RUN**. The latest passive PySerial
-inventory at 19:33Z is
-[`host-port-inventory-20261204T1933Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T1933Z.json):
-CH340 COM12/21/24 plus unmatched COM28; ESP32-S3-class COM16/27 remain
-outside scope and unopened. The fresh 19:32:39Z INFO-only baseline receipt
-[`device-state-refresh-20261204T1933Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1933Z.json)
+Current physical association data are **NOT-RUN**. The latest passive
+PnP/PySerial inventory at 20:51:48Z is
+[`host-port-inventory-20261204T205148Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T205148Z.json):
+CH340 candidates COM12/21/24 and unmatched COM28; S3-class COM16/27 remain
+outside scope and were not opened. It records endpoint enumeration only and
+does not infer MCU identity from COM numbers or bridge VID/PID. The fresh
+20:33:20Z INFO-only baseline receipt
+[`device-state-refresh-20261204T203301Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json)
 verifies A/COM21 `.13`, B/COM12 TX `.18` and C/COM24 rawburst `.15`, all
 ESP8266EX / 4 MiB and radio-off. Board B TX-clock readback remains unavailable.
 Candidate-role preflight, ROM identity preparation and physical capture have
@@ -47,23 +49,45 @@ not run. The clean `.2.1` source-bound build receipt is **PASS** at
 SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
 for source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Its linked-memory
 receipt is **PASS** with a 12 KiB raw-register BSS buffer and 34,424 bytes
-static headroom. The original implementation batch passed 83 focused tests.
-Full local discovery at pre-recovery head `8060787` passed 945 tests in
-918.846 s with 3 host/environment skips. Pre-recovery hosted head
-`8060787e` passed firmware builds and the Ubuntu/Windows offline lab, but both
-qualification Windows host jobs failed three orchestration tests because
-`plan.json` lacked a canonical LF checkout rule. The `.gitattributes` fix
-preserves the frozen SHA under a simulated Windows checkout, and those seven
-orchestration tests pass locally. Board B and Board C recovery helpers now add
-ROM-matched exact-image restoration paths. The current focused local run passes
-103 tests across source-association, orchestration, ROM recovery, raw-register
-build/map/replay, flash/restore and RX-wire modules; seven distinct
-source-freeze integration/edge tests also pass in targeted runs (110 unique
-targeted tests total; full discovery was not rerun). Coverage includes fresh
-Windows checkout line endings, stale bytecode and source changes after
-qualification. Exact-head hosted
-qualification of the corrected head is still **NOT-RUN**. No target execution
-or physical flash is established. The
+static headroom. Board B and Board C recovery helpers now add ROM-matched
+exact-image restoration paths.
+
+At exact head `3fbcff8acc4bb38b11dffdc9ebcdeaf62fedb457`, both qualification
+firmware jobs passed, but the Windows full-host job failed two orchestration
+tests after five of 72 captures; the first active row was reached and stopped.
+The [push run](https://github.com/techrote/SDR8266/actions/runs/47419458202)
+and [PR run](https://github.com/techrote/SDR8266/actions/runs/47419467140)
+share that outcome. The [offline laboratory run](https://github.com/techrote/SDR8266/actions/runs/47419467240)
+passed on Windows and Ubuntu. The cause was reproduced on Windows Python
+3.12.10: `time.monotonic_ns()` used `GetTickCount64()` at 15.625 ms resolution,
+so several sub-15-ms source/request/RX_BEGIN endpoints could carry identical
+timestamps and fail strict ordering or the 200 ms receipt gate. The runner and
+`rxwire` now record every endpoint in this path using `time.perf_counter_ns()`;
+the sanitized [local clock-info receipt](../evidence/host/python312-clock-info-20261204T211700Z.json)
+records `QueryPerformanceCounter()` at 100 ns resolution for `perf_counter`
+and `GetTickCount64()` at 15.625 ms for `monotonic`. Python describes
+`perf_counter()` as the highest-resolution short-duration clock, while the
+[pinned CPython 3.12.10 source](https://github.com/python/cpython/blob/v3.12.10/Python/pytime.c)
+shows its Windows QueryPerformanceCounter implementation. Wait and timeout
+deadlines still use `time.monotonic()` seconds. Scientific and
+operational thresholds did not change. Focused orchestration,
+source-association, and RX-wire tests pass 48/48 on Windows Python 3.12.10;
+the same 48 pass on Python 3.13 with one platform-specific clock check skipped.
+An optional broader local Windows discovery attempt was interrupted before its
+summary while a CPU-heavy offline test continued; it had emitted one error
+marker without a retained traceback. That attempt is inconclusive, not a full
+suite pass or an attributed regression. Exact-head hosted qualification is
+still required.
+The existing `*_monotonic_ns` receipt keys remain for compatibility, but the
+updated runner stores `perf_counter_ns()` values in them. Only compare
+endpoints from the same run; their absolute epochs are not comparable with
+older receipts or another process.
+The source-freeze receipt committed at `3fbcff8` was superseded after these
+source changes; its replacement was generated in the immediately following
+commit from this clean source and documentation update. No target execution or
+physical flash is established. See the
+[Python 3.12 time documentation](https://docs.python.org/3.12/library/time.html#time.perf_counter)
+for the runtime clock contract. The
 [result record](../research/iqest-source-association-001/RESULTS.md)
 is the source of truth after execution. A positive outcome would establish only
 a source-associated code response at the combined receiver/station setup; it
@@ -85,9 +109,18 @@ JSON has a fixed LF attribute and a fresh Windows `core.autocrlf=true` checkout
 is tested. Working-tree hashes remain specific to the checkout that generated
 the freeze. The verifier permits untracked outputs under the physical ESP8266
 evidence roots only. The runner stores the freeze and its pre-serial
-verification record for the finalizer. The legacy TX `.19` receipt still lacks source hashes, so the
-production freeze receipt is **NOT-CREATED** until a clean rebuild matches the
-pinned `D71C33AE...AAD101` image and the new source-bound receipt is committed.
+verification record for the finalizer. TX `.19` now has a clean source-bound
+build receipt at
+[`tx-fixed-2412-0.1.19.json`](../evidence/build/tx-fixed-2412-0.1.19.json),
+with output image SHA-256
+`D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101`.
+The source-freeze receipt was committed at `3fbcff8` and binds that artifact;
+it was superseded by the replacement generated in the immediately following
+commit after the high-resolution host-timing correction. Exact-head hosted
+qualification is required on the final commit containing the replacement.
+TX `.18` and rawburst `.15`
+restoration images remain pinned by their legacy receipts, which are explicitly
+not source-bound.
 
 ## IQ_EST register-to-output arithmetic — 2026-12-04
 

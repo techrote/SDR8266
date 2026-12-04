@@ -48,6 +48,7 @@ TEST_NAMES = {
     "test_iqest_source_association_tools.py",
     "test_iqest_source_association.py",
     "test_iqest_source_association_host_freeze.py",
+    "test_rxwire.py",
     "test_iqest_raw_candidate_rom_recovery.py",
     "test_flash_iqest_raw_candidate.py",
     "test_restore_iqest_raw_candidate.py",

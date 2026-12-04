@@ -1072,7 +1072,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                         or line.startswith(b"RX_BEGIN_LOWIF ")
                         or line.startswith(b"ERR ")):
                     if line.startswith((b"RX_BEGIN ", b"RX_BEGIN_RAWREG ", b"RX_BEGIN_LOWIF ")):
-                        capture_begin_received_monotonic_ns = time.monotonic_ns()
+                        # Keep this in the same high-resolution host clock domain
+                        # as source-association request and return timestamps.
+                        capture_begin_received_monotonic_ns = time.perf_counter_ns()
                     break
             if line.startswith(b"ERR "):
                 capture_started = False

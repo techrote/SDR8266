@@ -114,9 +114,51 @@ class _FakeSource:
         self.is_open = False
 
 
+class _DeterministicHostClock:
+    def __init__(self) -> None:
+        self._now_ns = 10_000_000_000
+
+    def perf_counter_ns(self) -> int:
+        self._now_ns += 1_000_000
+        return self._now_ns
+
+    def monotonic(self) -> float:
+        self._now_ns += 1_000_000
+        return self._now_ns / 1_000_000_000
+
+
 class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
     def setUp(self) -> None:
         EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
+
+    @unittest.skipUnless(
+        sys.platform == "win32" and sys.version_info[:2] == (3, 12),
+        "guards the pinned Windows Python 3.12 timing clock",
+    )
+    def test_python312_windows_perf_counter_resolution_supports_capture_gates(self) -> None:
+        self.assertLess(time.get_clock_info("perf_counter").resolution, 0.001)
+
+    @staticmethod
+    def _session_diagnostic(manifest: dict) -> str:
+        rows = manifest.get("rows")
+        last_row = rows[-1] if isinstance(rows, list) and rows else None
+        if isinstance(last_row, dict):
+            last_row = {
+                key: last_row.get(key)
+                for key in (
+                    "capture_id", "block_id", "block_kind", "slot", "capture_result",
+                    "independent_replay_result", "capture_failure", "cleanup_errors",
+                    "source_control_validation", "source_off_after_row",
+                    "idle_board_off_after_row",
+                )
+            }
+        else:
+            last_row = None
+        return json.dumps({
+            "completed_captures": manifest.get("completed_captures"),
+            "failure": manifest.get("failure"),
+            "last_row": last_row,
+        }, sort_keys=True, default=str)
 
     def _run_session(self, *, interrupt_active: bool = False,
                      fail_final_receiver_off: bool = False) -> tuple[dict, _FakeSource, list[bool], list[str]]:
@@ -165,8 +207,7 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
                 after_request = kwargs.get("after_capture_request")
                 if after_request is not None:
                     after_request()
-                time.sleep(0.001)
-                begin_received_ns = time.monotonic_ns()
+                begin_received_ns = runner.time.perf_counter_ns()
                 slot = "on" if "slot=on" in kwargs["owned_source_label"] else "off"
                 capture = {
                     "result": "PASS", "measurements": {
@@ -222,6 +263,9 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
                 return {"radio": "off", "version": "0.1.3"}
 
             with ExitStack() as stack:
+                # Keep the synthetic schedule independent of Windows runner
+                # preemption; the production timing gates remain unchanged.
+                stack.enter_context(patch.object(runner, "time", _DeterministicHostClock()))
                 stack.enter_context(patch.dict(sys.modules, {
                     "replay_iqest_raw_register_capture": replay_module,
                 }))
@@ -283,7 +327,9 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
 
     def test_full_schedule_starts_exactly_twelve_frames_and_keeps_source_open_through_postrun(self) -> None:
         manifest, source, open_states, disarm_calls = self._run_session()
-        self.assertEqual(manifest["completed_captures"], 72)
+        self.assertEqual(manifest["completed_captures"], 72,
+                         self._session_diagnostic(manifest))
+        self.assertIsNone(manifest["failure"], self._session_diagnostic(manifest))
         self.assertEqual(manifest["result"], "CAPTURE_COMPLETE_REQUIRES_OFFLINE_FINALIZATION_AND_RESTORATION")
         self.assertEqual(sum(write.startswith(b"TX START") for write in source.writes), 12)
         self.assertEqual(sum(write.startswith(b"TX ARM") for write in source.writes), 12)
@@ -302,7 +348,9 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
         manifest, _source, _open_states, _disarm_calls = self._run_session(
             fail_final_receiver_off=True,
         )
-        self.assertEqual(manifest["completed_captures"], 72)
+        self.assertEqual(manifest["completed_captures"], 72,
+                         self._session_diagnostic(manifest))
+        self.assertIsNone(manifest["failure"], self._session_diagnostic(manifest))
         self.assertEqual(manifest["runtime_postrun"]["Board C_radio_off"], False)
         self.assertEqual(manifest["result"], "CAPTURE_INCOMPLETE")
 

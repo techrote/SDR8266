@@ -1,0 +1,24 @@
+{
+  "clocks": {
+    "monotonic": {
+      "adjustable": false,
+      "implementation": "GetTickCount64()",
+      "monotonic": true,
+      "resolution_s": 0.015625
+    },
+    "perf_counter": {
+      "adjustable": false,
+      "implementation": "QueryPerformanceCounter()",
+      "monotonic": true,
+      "resolution_s": 1e-07
+    }
+  },
+  "method": "time.get_clock_info",
+  "observed_at_utc": "2026-12-04T21:17:00Z",
+  "platform": "Windows",
+  "python_implementation": "CPython",
+  "python_version": "3.12.10",
+  "result": "PASS",
+  "schema": "sdr8266-host-clock-info-v1",
+  "scope": "Runtime-reported clock implementation and resolution on this host; this does not establish absolute timing accuracy."
+}

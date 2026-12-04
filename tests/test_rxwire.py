@@ -201,7 +201,7 @@ class RxWireTests(unittest.TestCase):
             prefix = Path(temp) / "rx-raw-registers"
             with patch("sdr8266.rxwire.validate_candidate"), patch(
                 "sdr8266.rxwire._connect", side_effect=fake_connect
-            ):
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", return_value=123456789):
                 receipt = capture_rx(
                     "COM24", "Board C", channel=1, sample_count=64, window_k=11,
                     owned_source_label="no controlled TX source; raw transform validation",
@@ -217,6 +217,10 @@ class RxWireTests(unittest.TestCase):
             self.assertIn("RX PREPARE 1", fake.commands)
             self.assertEqual(receipt["result"], "PASS")
             self.assertEqual(receipt["raw_register_replay"]["result"], "PASS")
+            self.assertEqual(
+                receipt["measurements"]["capture_begin_received_monotonic_ns"],
+                123456789,
+            )
             self.assertTrue(receipt["receiver_preparation"]["readback_verified"])
             self.assertEqual(receipt["frame_stats"]["raw_register_bytes_received"], 768)
             replay_path = Path(temp) / "rx-raw-registers.replay.json"

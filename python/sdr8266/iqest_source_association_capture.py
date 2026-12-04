@@ -559,10 +559,12 @@ def run_session(
                                 or not str(control["start_response"]).endswith(" measured_rf_power=false")):
                             raise RuntimeError(f"Board B fixed ASK start acknowledgment differed: {control['start_response']!r}")
                         start_ack_monotonic = time.monotonic()
-                        control["start_ack_received_monotonic_ns"] = time.monotonic_ns()
-                        gate_query_start_ns = time.monotonic_ns()
+                        # Serialized endpoint timestamps use the high-resolution
+                        # performance counter; monotonic() seconds remain for waits.
+                        control["start_ack_received_monotonic_ns"] = time.perf_counter_ns()
+                        gate_query_start_ns = time.perf_counter_ns()
                         active_gate = _query_gate(source_ser)
-                        gate_query_end_ns = time.monotonic_ns()
+                        gate_query_end_ns = time.perf_counter_ns()
                         gate_query_rtt_us = max(0, int(round(
                             (gate_query_end_ns - gate_query_start_ns) / 1000,
                         )))
@@ -601,7 +603,7 @@ def run_session(
                         gate_received_ns = control.get("active_gate_query_received_monotonic_ns")
                         if not isinstance(gate_received_ns, int):
                             raise RuntimeError("active source gate was not verified before RX CAPTURE")
-                        request_ns = time.monotonic_ns()
+                        request_ns = time.perf_counter_ns()
                         control["receiver_capture_request_monotonic_ns"] = request_ns
                         delay_us = max(0, int(round(
                             (request_ns - gate_received_ns) / 1000,
@@ -638,7 +640,7 @@ def run_session(
                             ),
                         )
                         capture_return_monotonic = time.monotonic()
-                        capture_return_ns = time.monotonic_ns()
+                        capture_return_ns = time.perf_counter_ns()
                         control["capture_return_monotonic_ns"] = capture_return_ns
                         measurements = capture_receipt.get("measurements")
                         if isinstance(measurements, dict):
@@ -677,7 +679,7 @@ def run_session(
                     except Exception as exc:
                         capture_exception = exc
                         capture_return_monotonic = time.monotonic()
-                        control["capture_return_monotonic_ns"] = time.monotonic_ns()
+                        control["capture_return_monotonic_ns"] = time.perf_counter_ns()
 
                     cleanup_errors: list[str] = []
                     try:
@@ -697,7 +699,7 @@ def run_session(
                                 tx_start_verified_monotonic_s=start_ack_monotonic,
                                 tx_start_command_sent_monotonic_s=start_command_monotonic,
                             )
-                            control["natural_stop_response_read_monotonic_ns"] = time.monotonic_ns()
+                            control["natural_stop_response_read_monotonic_ns"] = time.perf_counter_ns()
                             control["frame_stop_response"] = stop
                             control["natural_stop_wait_timeout_s"] = wait_timeout
                             control["natural_stop_wait_elapsed_s"] = wait_elapsed
