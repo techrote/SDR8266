@@ -370,7 +370,10 @@ class BoardCV2SessionBuilderTests(unittest.TestCase):
             with patch.object(session_builder.freeze, "_current_required_source_identity_map",
                               return_value=source_map):
                 published = session_builder.write_session_bundle_archive(target, result)
-            self.assertEqual(published, target)
+            # Windows may spell the same temp directory through a long user
+            # profile path or its 8.3 alias. The publisher resolves the parent;
+            # assert that both names identify the published file.
+            self.assertTrue(os.path.samefile(published, target))
             with zipfile.ZipFile(target) as archive:
                 expected_names = {
                     "build-receipt.json", "archive-replay.json", "capture-finalizer.json",
