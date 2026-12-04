@@ -1,0 +1,125 @@
+{
+  "claim_class": "PHYSICAL_READ_ONLY_IDENTITY_AND_STATUS",
+  "created_utc": "2026-12-03T12:57:44Z",
+  "devices": {
+    "Board A": {
+      "expected_profile_match": true,
+      "firmware": {
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "map_safe": true,
+        "radio": "off",
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_units": 0,
+        "version": "0.1.3"
+      },
+      "method": "identify_rawburst_port",
+      "port_locator": "COM21",
+      "position": "left",
+      "query_baud": 115200,
+      "query_finished_utc": "2026-12-03T12:57:41Z",
+      "query_started_utc": "2026-12-03T12:57:39Z",
+      "result": "PASS"
+    },
+    "Board B": {
+      "action": "status",
+      "expected_profile_match": true,
+      "firmware": {
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "version": "0.1.18",
+        "wifi_off_readback": true
+      },
+      "method": "operate_tx_fixture(status)",
+      "port_locator": "COM12",
+      "position": "middle",
+      "query_baud": 115200,
+      "query_finished_utc": "2026-12-03T12:57:41Z",
+      "query_started_utc": "2026-12-03T12:57:41Z",
+      "radio_off_verified": true,
+      "result": "PASS",
+      "shutdown_checks_passed": true,
+      "tx_clock_readback_available": false
+    },
+    "Board C": {
+      "expected_profile_match": true,
+      "firmware": {
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "map_safe": true,
+        "radio": "off",
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "method": "identify_rawburst_port",
+      "port_locator": "COM24",
+      "position": "right",
+      "query_baud": 460800,
+      "query_finished_utc": "2026-12-03T12:57:44Z",
+      "query_started_utc": "2026-12-03T12:57:41Z",
+      "result": "PASS"
+    }
+  },
+  "enumeration": {
+    "ch340_candidates": [
+      "COM12",
+      "COM21",
+      "COM24",
+      "COM28"
+    ],
+    "excluded_303a_1001_endpoints_left_unopened": [
+      "COM16",
+      "COM27"
+    ],
+    "queried_in_scope_ports": [
+      "COM21",
+      "COM12",
+      "COM24"
+    ],
+    "unmatched_ch340_left_unopened": [
+      "COM28"
+    ]
+  },
+  "geometry_reference": {
+    "antenna_centres_cm": 31,
+    "antenna_traces_same_direction": true,
+    "pcb_edge_gap_cm": 29,
+    "source": "user-confirmed fixed setup"
+  },
+  "limitations": [
+    "COM names are transient locators; chip family and profile came from firmware INFO.",
+    "The unmatched CH340 candidate was not opened.",
+    "ESP32-S3 VID/PID endpoints were not opened.",
+    "Firmware radio-off readback is not an independent RF measurement.",
+    "Board B does not provide TX-clock readback."
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-device-state-refresh-v2",
+  "scope": "Fresh sequential runtime identity and radio-off status for the three positively enumerated in-scope ESP8266 CH340 boards; no capture, flash, TX arm/start or RF measurement.",
+  "serial_open_note": "Each INFO/status helper opens the CH340 and may automatically reset an ESP8266; any such reset was not independently observed. No reset command was issued.",
+  "source_identity": {
+    "branch": "research/receiver-inference-002",
+    "python/sdr8266/rawburst_capture.py": "0f92e37a4807684014c3ae4e0d3de3aede5095b211e7da0b5d640f5f38c27189",
+    "python/sdr8266/txcontrol.py": "565f3ecb03224ad4e1fba5f5debfa72c73503ed1e16f71e063f5da497f86ec15",
+    "repository_head": "afaaca9bccc31b7cef1ede57883cb9de35c1ac17",
+    "tools/sdr8266.py": "980ca54fe37662fcfaa1ebbae2ea45cc5b714181ce3d9ff94ee5b57d83c6a397"
+  }
+}

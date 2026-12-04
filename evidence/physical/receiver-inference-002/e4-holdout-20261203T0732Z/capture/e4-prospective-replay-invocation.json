@@ -1,0 +1,75 @@
+{
+  "adapter_source_sha256": "a7e4acc25e6dfe56addd25cd2d2b93448504a2eb22b80d19067024293885cfa7",
+  "artifacts": {
+    "adapted_replay_manifest": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json",
+      "sha256": "ae70da3ee04090bfc233ecaf38fbd0da6efe91071392ea9e1ddb3cb333325ebf"
+    },
+    "adapter_source": {
+      "path": "tools/e4_holdout_replay_adapter.py",
+      "sha256": "a7e4acc25e6dfe56addd25cd2d2b93448504a2eb22b80d19067024293885cfa7"
+    },
+    "node_analyzer": {
+      "path": "research/receiver-inference-002/e4_prospective_holdout.mjs",
+      "sha256": "834a2615f750dec4046ad23adb3e06a4d87c573e2558a70b78efe11a06f96913"
+    },
+    "node_replay_report": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json",
+      "sha256": "55574f545a192bebc4a28ee5918326f16a6e7113fcfc454e9cd67f849c34643e"
+    },
+    "original_capture_manifest": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json",
+      "sha256": "e45d227f3123916faf10b226dce028572fe9acd8696717a6edebcbc3c56660b5"
+    },
+    "plan": {
+      "path": "research/receiver-inference-002/e4-prospective-holdout-plan.json",
+      "sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf"
+    },
+    "python_oracle": {
+      "path": "tests/e4_prospective_replay_oracle.py",
+      "sha256": "d6bea18d6a932083bd192966e55c364c5beb429a502cb1f37731ffaf2750c00d"
+    },
+    "python_oracle_report": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-python-oracle.json",
+      "sha256": "d27b99e789fe20b3f2e5923daf808b9e910fb6989897007983a0e056f74d0426"
+    },
+    "templates": {
+      "path": "research/receiver-inference-002/e4-prospective-templates.json",
+      "sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778"
+    }
+  },
+  "created_utc": "2026-12-03T08:03:06.026964+00:00",
+  "exact_frame_recovery": {
+    "active_exact_frame_and_crc": 9,
+    "active_records": 18,
+    "off_exact_expected_frame_and_crc": 0,
+    "off_records": 18
+  },
+  "input_counts": {
+    "active": 18,
+    "off": 18,
+    "records": 36
+  },
+  "physical_operations": "NONE",
+  "profile_difference_randomization": {
+    "assignments": 720,
+    "p_value_one_sided": 0.04722222222222222,
+    "statistic_mean_active_minus_off_profile_margin": 0.1477370005546428
+  },
+  "profile_specificity_randomization": {
+    "assignments": 720,
+    "p_value_active_profile_margin_one_sided": 0.04027777777777778,
+    "statistic_mean_active_profile_margin": 0.027216408294623764
+  },
+  "python_oracle_input": "adapted manifest; adapter is independently checked against original manifest and each hash-bound source-state receipt",
+  "receipt_tool_sha256": "080faabf44ac1f1de912005132d6ea9c756985c142a71abd1e4b20a0a45fff74",
+  "result": "PASS",
+  "schema": "sdr8266-e4-prospective-replay-invocation-v1",
+  "scientific_gate_status": "PASS",
+  "serial_accessed": false,
+  "source_state_randomization": {
+    "assignments": 8000,
+    "p_value_one_sided": 0.000125,
+    "statistic_mean_active_minus_off": 0.6516258570903488
+  }
+}

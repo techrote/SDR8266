@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import hashlib
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
-from tools.firmware_receipts import TARGETS, _version_and_settings
+from tools.firmware_receipts import TARGETS, _source_provenance, _version_and_settings
 
 
 class FirmwareReceiptConfigTests(unittest.TestCase):
@@ -52,6 +56,43 @@ class FirmwareReceiptConfigTests(unittest.TestCase):
         for key in ("platform", "framework", "board_profile", "cpu_hz", "flash_hz", "flash_mode"):
             with self.subTest(setting=key):
                 self.assertEqual(settings_low[key], settings_high[key])
+
+    def test_source_provenance_binds_clean_revision_and_tracked_inputs(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            specimen = root / "specimens" / "rx"
+            (specimen / "src").mkdir(parents=True)
+            (specimen / "src" / "main.cpp").write_text("int main() {}\n", encoding="utf-8")
+            (specimen / "platformio.ini").write_text("[env:rx]\n", encoding="utf-8")
+            (root / "requirements-build.txt").write_text("platformio==6.2.0\n", encoding="utf-8")
+            (root / "requirements.txt").write_text("pyserial==3.5\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run([
+                "git", "-c", "user.name=Receipt Test", "-c", "user.email=receipt@example.invalid",
+                "commit", "-qm", "fixture",
+            ], cwd=root, check=True)
+
+            receipt = _source_provenance(root, "rx", "rx")
+            self.assertRegex(receipt["source_commit"], r"^[0-9a-f]{40}$")
+            self.assertRegex(receipt["source_tree"], r"^[0-9a-f]{40}$")
+            self.assertIs(receipt["working_tree_clean"], True)
+            self.assertEqual(receipt["build_command"], ["pio", "run", "-e", "rx"])
+            self.assertIn("specimens/rx/src/main.cpp", receipt["source_input_sha256"])
+            self.assertIn("specimens/rx/platformio.ini", receipt["source_input_sha256"])
+            self.assertIn("requirements-build.txt", receipt["source_input_sha256"])
+            self.assertIn("requirements.txt", receipt["source_input_sha256"])
+            source_blob = subprocess.check_output(
+                ["git", "show", "HEAD:specimens/rx/src/main.cpp"], cwd=root
+            )
+            self.assertEqual(
+                receipt["source_input_sha256"]["specimens/rx/src/main.cpp"],
+                hashlib.sha256(source_blob).hexdigest(),
+            )
+
+            (specimen / "src" / "main.cpp").write_text("int main() { return 1; }\n", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "clean Git worktree"):
+                _source_provenance(root, "rx", "rx")
 
 
 if __name__ == "__main__":

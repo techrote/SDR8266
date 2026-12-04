@@ -1,0 +1,34 @@
+{
+  "active_first": false,
+  "block": 2,
+  "capture_id": "e4h-b02-p2-off",
+  "claim_class": "PHYSICAL",
+  "completed_utc": "2026-12-03T07:41:00.313351+00:00",
+  "expected_frame_hex": null,
+  "metadata": {
+    "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.e4u32.json",
+    "sha256": "abc7170fb9cfa362cf2387120201d282c56a329cdfbedcc674d12bcd78e6577c"
+  },
+  "pair_id": "b02-p2",
+  "pair_index_in_block": 3,
+  "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+  "profile": 2,
+  "raw": {
+    "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.e4u32",
+    "sha256": "c925bd0ebb08f97ba35ddf0b8cead68ffccc3b48cb52085b190d74ad6886b837"
+  },
+  "receiver_alias": "Board A",
+  "role": "off",
+  "schema": "sdr8266-e4-prospective-capture-binding-v1",
+  "sequence": 11,
+  "sidecar": {
+    "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.capture.json",
+    "sha256": "e52124aac695a0d7c3ebdd830754cc06964bfb1e4b2fa8845622ca300d1ab808"
+  },
+  "source_alias": "Board B",
+  "source_state": {
+    "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4h-b02-p2-off.source-state.json",
+    "sha256": "fd22ab27a04063823c12c47e1cd435d298f4f8d0a4468d2fd061232ac2446771"
+  },
+  "started_utc": "2026-12-03T07:40:50.272283+00:00"
+}

@@ -1,0 +1,18 @@
+{
+  "active_exact_frame_and_crc": 9,
+  "claim_scope": "prospective one-session owned-source comparison only",
+  "maximum_fit_or_scalar_error": 1.4901161193847656e-08,
+  "maximum_shape_error": 2.220446049250313e-16,
+  "off_exact_expected_frame_and_crc": 0,
+  "pairs": 18,
+  "profile_active_specificity_p_value": 0.04027777777777778,
+  "profile_active_specificity_statistic": 0.027216408294623802,
+  "profile_randomization_assignments": 720,
+  "profile_randomization_p_value": 0.04722222222222222,
+  "profile_randomization_statistic": 0.14773700055464284,
+  "records": 36,
+  "source_state_randomization_assignments": 8000,
+  "source_state_randomization_p_value": 0.000125,
+  "source_state_randomization_statistic": 0.6516258570903489,
+  "status": "PASS"
+}

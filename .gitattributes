@@ -1,4 +1,79 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
-evidence/** -text
+evidence/** -text whitespace=cr-at-eol
+# This manifest's bytes are named by the source-to-image qualification receipt.
+tools/pinned_firmware_provenance_candidates.json text eol=lf
+# These source files are byte-pinned by the cross-language coupling receipt.
+research/receiver-inference-002/e4_iq_energy_coupling_replay.mjs text eol=lf
+research/receiver-inference-002/e4_iq_energy_coupling_oracle.py text eol=lf
+research/receiver-inference-002/e4_iq_energy_fixed_lag_diagnostic.mjs text eol=lf
+research/receiver-inference-002/e4_iq_energy_fixed_lag_oracle.py text eol=lf
+research/receiver-inference-002/E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md text eol=lf
+research/receiver-inference-002/e4-iq-energy-fixed-lag-diagnostic-receipt.json text eol=lf
+research/receiver-inference-002/e4_iq_innovation_specificity.mjs text eol=lf
+research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py text eol=lf
+research/receiver-inference-002/device-state-refresh-20261203T1115Z.json text eol=lf
+tests/test_e4_iq_energy_fixed_lag_diagnostic.py text eol=lf
+# Freeze exact assay source, method, test and result bytes for the E4 order-specificity receipt.
+research/receiver-inference-002/E4-ORDER-SPECIFICITY-METHOD.md text eol=lf
+research/receiver-inference-002/e4_order_specificity.mjs text eol=lf
+research/receiver-inference-002/e4_order_specificity_oracle.py text eol=lf
+research/receiver-inference-002/e4_order_specificity_freeze.json -text whitespace=cr-at-eol
+research/receiver-inference-002/e4_order_specificity_result.json -text
+tests/test_e4_order_specificity.py text eol=lf
+# Freeze exact source bytes for the synthetic observation-identifiability assay.
+research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md text eol=lf
+research/receiver-inference-002/e4_observation_identifiability.mjs text eol=lf
+research/receiver-inference-002/e4_observation_identifiability_oracle.py text eol=lf
+research/receiver-inference-002/e4-observation-identifiability-freeze.json text eol=lf
+research/receiver-inference-002/e4-observation-identifiability-result.json text eol=lf
+tests/test_e4_observation_identifiability.py text eol=lf
+# Preserve exact bytes for the source-bound D=16/stride-four replay freeze.
+specimens/rx/src/main.cpp text eol=lf
+research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md text eol=lf
+research/receiver-inference-002/e4_register_decimation.mjs text eol=lf
+research/receiver-inference-002/e4_register_decimation_oracle.py text eol=lf
+research/receiver-inference-002/e4-register-decimation-freeze.json text eol=lf
+research/receiver-inference-002/e4-register-decimation-result.json text eol=lf
+research/receiver-inference-002/e4-register-decimation-result.holdout.jsonl text eol=lf
+tests/test_e4_register_decimation.py text eol=lf
+# Freeze exact source bytes and keep the raw-window phase assay cross-platform.
+research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md text eol=lf
+research/receiver-inference-002/e4-timing-aperture-phase-freeze.json text eol=lf
+research/receiver-inference-002/e4-timing-aperture-phase-result.json text eol=lf
+research/receiver-inference-002/e4-timing-aperture-phase-result.holdout.jsonl text eol=lf
+# Keep the active continuation and result catalogue stable across Windows and Linux.
+docs/ROADMAP.md text eol=lf
+research/receiver-inference-002/CONTINUATION.md text eol=lf
+research/receiver-inference-002/README.md text eol=lf
+research/receiver-inference-002/RESULTS.md text eol=lf
+# Freeze exact bytes for the retrospective holdout history-model analysis.
+research/receiver-inference-002/E4-HOLDOUT-SYMBOL-HISTORY-METHOD.md text eol=lf
+research/receiver-inference-002/e4-holdout-symbol-history-freeze.json text eol=lf
+research/receiver-inference-002/e4-holdout-symbol-history-result.json text eol=lf
+research/receiver-inference-002/e4-holdout-symbol-history-*.json text eol=lf
+research/receiver-inference-002/e4-prospective-templates.json text eol=lf
+research/receiver-inference-002/e4-symbol-history-result.json text eol=lf
+research/receiver-inference-002/e4_holdout_symbol_history.mjs text eol=lf
+research/receiver-inference-002/e4_holdout_symbol_history_oracle.py text eol=lf
+tests/test_e4_holdout_symbol_history.py text eol=lf
+research/receiver-inference-002/e4_prospective_holdout.mjs text eol=lf
+research/receiver-inference-002/core.mjs text eol=lf
+research/receiver-inference-002/repeat_shape.mjs text eol=lf
+research/receiver-inference-002/check.mjs -text
+# The workbench embeds core.mjs; preserve its LF bytes for the exact text check.
+research/receiver-inference-002/workbench.html -text
+tools/research_estimator_dsp.mjs text eol=lf
+tools/e4_holdout_replay_adapter.py text eol=lf
+# Preserve exact source bytes named by the E4 symbol-history freeze.
+research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md text eol=lf
+research/receiver-inference-002/e4-symbol-history-freeze.json text eol=lf
+research/receiver-inference-002/e4_symbol_history_model.mjs text eol=lf
+tests/e4_symbol_history_oracle.py text eol=lf
+tests/test_e4_symbol_history_model.py text eol=lf
+# This frozen receipt is raw-hashed by the symbol-history model.
+research/receiver-inference-002/e4-repeat-shape-receipt.json text eol=lf
+# Independent validators pin these plan files by their raw bytes.
+research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
+research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol

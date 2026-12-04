@@ -62,6 +62,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
@@ -106,6 +108,11 @@ jobs:
         run: pio run
       - name: Validate images and create receipts
         run: python tools/firmware_receipts.py --output-dir dist --binary-dir dist
+      - name: Prove pinned historical firmware source-to-image provenance
+        run: >-
+          python tools/qualify_pinned_firmware_provenance.py
+          --expected evidence/build/pinned-firmware-provenance.json
+          --output dist/pinned-firmware-provenance.json
       - uses: actions/upload-artifact@v4
         with:
           name: sdr8266-firmware-${{ github.sha }}

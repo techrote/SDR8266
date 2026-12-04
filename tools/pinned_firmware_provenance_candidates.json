@@ -1,0 +1,94 @@
+{
+  "schema": "sdr8266-pinned-firmware-provenance-candidates-v1",
+  "qualification_tools": {
+    "platformio_core": "6.2.0",
+    "standalone_esptool": "4.14.0"
+  },
+  "build_requirements": {
+    "requirements-build.txt": "cf76f007b884bacd5960f07c6713e8ff486134893daa418b7f8c8922b499158d",
+    "requirements.txt": "f199d585d9506cb61bde54dbbc832e2f8b48ab889d61beeb473903c7e9c0c562"
+  },
+  "target_toolchain": {
+    "xtensa": "toolchain-xtensa@2.100300.220621",
+    "platform": "espressif8266@4.2.1",
+    "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+    "board_profile": "esp12e"
+  },
+  "rows": [
+    {
+      "firmware_id": "rx-rawburst-0.1.3",
+      "source_commit": "b4ee35a02623f8df353af1c91264a20be7aec798",
+      "source_tree": "bc6f43d490f110930395f0d40434e9543fdda412",
+      "specimen": "rawburst",
+      "environment": "rawburst",
+      "source_path": "specimens/rawburst/src/main.cpp",
+      "source_sha256": "d2e5eff43c87f9afcdd9c5ead4514836b277e949f0b32dab34bfbc303227a3c7",
+      "config_path": "specimens/rawburst/platformio.ini",
+      "config_sha256": "cc981c0dbbffbff42e73dddba8639b5edc229fbbf076da6ba72409d62057e095",
+      "build_receipt_path": "evidence/build/rx-rawburst-0.1.3.json",
+      "build_receipt_sha256": "89297de1277ce242e24650e4183f9581160384b584b26f3bb92132ca3b14092e",
+      "artifact_path": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "artifact_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde"
+    },
+    {
+      "firmware_id": "tx-fixed-2412-0.1.16",
+      "source_commit": "1f3d0385b001c4ca8f94d339dec1140329bf2390",
+      "source_tree": "7b0b1757e2a0f4603de4e8c51e27ffe083b47abc",
+      "specimen": "tx",
+      "environment": "fixed2412",
+      "source_path": "specimens/tx/src/main.cpp",
+      "source_sha256": "7b91fc076943b71b34a1d39ed4efa788484917a1d66f9bfb693fff965ac597e5",
+      "config_path": "specimens/tx/platformio.ini",
+      "config_sha256": "285545a7243f35985c9aba41845f86da67ccd3e40e94fda5c2f11ff480ee82d8",
+      "build_receipt_path": "evidence/build/tx-fixed-2412-0.1.16.json",
+      "build_receipt_sha256": "d5e7e2fac086d1888809de8e528754ff03afa1e0e8c3c1d9b0d92f506df6654b",
+      "artifact_path": "dist/tx-0.1.16/sdr8266-tx-fixed-2412-0.1.16.bin",
+      "artifact_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34"
+    },
+    {
+      "firmware_id": "tx-fixed-2412-0.1.18",
+      "source_commit": "950ade37d992d943d8e8b8e66c29164a57739e96",
+      "source_tree": "a8198625aeba37a8890d98b7cb0da6132de7558f",
+      "specimen": "tx",
+      "environment": "fixed2412",
+      "source_path": "specimens/tx/src/main.cpp",
+      "source_sha256": "4df5e35ad5e4bb9ea74e51c19c69b88c37a55f09bed6499aba82cf56d80ca54e",
+      "config_path": "specimens/tx/platformio.ini",
+      "config_sha256": "a00a01649356ed89c09aaf2d56f4645136dd572b5db419fda542e29598060c8a",
+      "build_receipt_path": "evidence/build/tx-fixed-2412-0.1.18.json",
+      "build_receipt_sha256": "0bb27a138082dc381950167b8d4e6a4e800f238f7c17b79056f38fc13497aad0",
+      "artifact_path": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "artifact_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c"
+    },
+    {
+      "firmware_id": "rx-iqest-0.1.10",
+      "source_commit": "eadfcbfe652a4939699e505fc0f00941d4509d1a",
+      "source_tree": "31649faf260871c3b2be5b8054d7425032406d6a",
+      "specimen": "rx",
+      "environment": "rx",
+      "source_path": "specimens/rx/src/main.cpp",
+      "source_sha256": "da2f9c5a30aa7331b1b2fe47348b9ee1b5d393745810345cf2b3e9fd6b462f4a",
+      "config_path": "specimens/rx/platformio.ini",
+      "config_sha256": "75cd29e33c62a297aed3a930d9db20b7a1e2fd0cf28b2652bf94951c0ed2893e",
+      "build_receipt_path": "evidence/build/rx-iqest-0.1.10.json",
+      "build_receipt_sha256": "fa00cd00a9f065c8aacc7faa003477e425de2dc924fbef68037152acb63200b2",
+      "artifact_path": "dist/rx-0.1.10/sdr8266-rx-iqest-0.1.10.bin",
+      "artifact_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359"
+    },
+    {
+      "firmware_id": "rx-rawburst-460800-0.1.5",
+      "source_commit": "c07e4baca1cb194b1f5dcec84aaed6b9f6b8a307",
+      "source_tree": "1a492572107ea19d1eee87c6abdd371c87678744",
+      "specimen": "rawburst",
+      "environment": "rawburst460800",
+      "source_path": "specimens/rawburst/src/main.cpp",
+      "source_sha256": "f0bab9e47210e2c5a194fff33a7741dae688ad378b2262da5dabbdeb7b77a6f7",
+      "config_path": "specimens/rawburst/platformio.ini",
+      "config_sha256": "082fd2e3755cc9cb85510ee4be1d4f01fc63597b0b5438dd1ad936f3764bb903",
+      "build_receipt_path": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "build_receipt_sha256": "2ffeac0e323fcbf1115b799daf853cfc264245f0827f2a09061ed0bd8d6492d4",
+      "artifact_path": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "artifact_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf"
+    }
+  ]
+}

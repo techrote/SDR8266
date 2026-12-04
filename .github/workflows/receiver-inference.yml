@@ -1,0 +1,290 @@
+name: Receiver inference offline laboratory
+on:
+  push:
+    branches: [research/receiver-inference-002]
+  pull_request:
+    branches: [research/sdr-renaissance-synthesis-001]
+    paths:
+      - 'research/receiver-inference-002/**'
+      - '.github/workflows/receiver-inference.yml'
+      - '.gitattributes'
+      - 'tests/e4_prospective_*'
+      - 'tests/test_e4_prospective_holdout.py'
+      - 'tests/test_e4_holdout_controller.py'
+      - 'tests/test_e4_holdout_provision.py'
+      - 'tests/test_e4_holdout_replay_adapter.py'
+      - 'tests/test_e4_holdout_replay_receipt.py'
+      - 'tests/test_e4_holdout_descriptive_decomposition.py'
+      - 'tests/test_e4_holdout_symbol_history.py'
+      - 'tests/test_e4_board_c_v2_plan.py'
+      - 'tests/test_e4_board_c_v2_provision.py'
+      - 'tests/test_e4_board_c_v2_cli.py'
+      - 'tests/test_e4_board_c_v2_transaction.py'
+      - 'tests/test_e4_board_c_v2_finalizer.py'
+      - 'tests/test_e4_board_c_v2_*.py'
+      - 'tests/test_e4_board_c_v2_replay_oracle.py'
+      - 'tests/test_e4_board_c_v2_identity.py'
+      - 'tests/e4_board_c_v2_plan_oracle.py'
+      - 'tests/e4_board_c_v2_executable_plan_oracle.py'
+      - 'tests/test_e4_board_c_v2_executable_plan.py'
+      - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
+      - 'tests/test_e4_iq_innovation_specificity.py'
+      - 'tests/test_e4_order_specificity.py'
+      - 'tests/test_e4_register_decimation.py'
+      - 'tests/e4_symbol_history_oracle.py'
+      - 'tests/test_e4_symbol_history_model.py'
+      - 'tests/test_txcontrol.py'
+      - 'python/sdr8266/txcontrol.py'
+      - 'python/sdr8266/e4_holdout_provision.py'
+      - 'python/sdr8266/e4_board_c_v2_plan.py'
+      - 'python/sdr8266/e4_board_c_v2_provision.py'
+      - 'python/sdr8266/e4_board_c_v2_transaction.py'
+      - 'python/sdr8266/e4_board_c_v2_finalizer.py'
+      - 'python/sdr8266/e4_board_c_v2_bundle.py'
+      - 'python/sdr8266/e4_board_c_v2_*.py'
+      - 'python/sdr8266/rawburst.py'
+      - 'python/sdr8266/rawburst_capture.py'
+      - 'python/sdr8266/rxwire.py'
+      - 'python/sdr8266/serialbench.py'
+      - 'python/sdr8266/ask.py'
+      - 'python/sdr8266/artifacts.py'
+      - 'python/sdr8266/formats.py'
+      - 'python/sdr8266/protocol.py'
+      - 'python/sdr8266/pilot.py'
+      - 'python/sdr8266/receipt_redaction.py'
+      - 'python/sdr8266/e4_board_c_v2_replay_oracle.py'
+      - 'python/sdr8266/e4_board_c_v2_identity.py'
+      - 'python/sdr8266/e4_board_c_v2_executable_plan.py'
+      - 'python/sdr8266/receipt_redaction.py'
+      - 'tools/e4_holdout_replay_adapter.py'
+      - 'tools/e4_holdout_replay_receipt.py'
+      - 'tools/e4_holdout_descriptive_decomposition.py'
+      - 'tools/e4_board_c_v2_identity.py'
+      - 'tools/sdr8266.py'
+      - 'dist/rawburst-0.1.3/**'
+      - 'dist/tx-0.1.16/**'
+      - 'dist/tx-0.1.18/**'
+      - 'dist/rx-0.1.10/**'
+      - 'dist/rawburst-0.1.5/**'
+      - 'evidence/build/rx-rawburst-0.1.3.json'
+      - 'evidence/build/tx-fixed-2412-0.1.16.json'
+      - 'evidence/build/tx-fixed-2412-0.1.18.json'
+      - 'evidence/build/rx-iqest-0.1.10.json'
+      - 'evidence/build/rx-rawburst-460800-0.1.5.json'
+      - 'evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/**'
+      - 'tools/research_estimator_dsp.mjs'
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lab
+      - uses: actions/checkout@v4
+        with:
+          ref: c3bc9bcd3965abac5e473c1eeee44645ece54b03
+          path: synthesis
+      - uses: actions/checkout@v4
+        with:
+          ref: ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0
+          path: esp8266
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate embedded workbench and numerical tests
+        working-directory: lab
+        run: node research/receiver-inference-002/check.mjs
+      - name: Run prospective E4 self-checks
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_prospective_holdout.mjs self-test
+      - name: Replay synthetic and pinned archives
+        working-directory: lab
+        run: node research/receiver-inference-002/replay.mjs dist/receiver-inference/receipt.json ../synthesis ../esp8266
+      - name: Replay frozen evening E4 affine sensitivity
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_affine_replay.mjs dist/receiver-inference/e4-affine.json ../synthesis ../esp8266 --verify research/receiver-inference-002/e4-affine-receipt.json
+      - name: Replay frozen randomized E4 repeated-shape comparison
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_repeat_shape_replay.mjs dist/receiver-inference/e4-repeat-shape.json ../synthesis --verify research/receiver-inference-002/e4-repeat-shape-receipt.json
+      - name: Replay frozen retrospective E4 profile-label allocation audit
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_randomization_replay.mjs dist/receiver-inference/e4-profile-label-randomization.json ../synthesis --verify research/receiver-inference-002/e4-profile-label-randomization-receipt.json
+      - name: Replay frozen E4 scalar one-pole response model
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_state_response_replay.mjs dist/receiver-inference/e4-state-response.json ../synthesis --verify research/receiver-inference-002/e4-state-response-receipt.json
+      - name: Replay exploratory E4-CF32 aligned-energy association
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_iq_energy_coupling_replay.mjs --output dist/receiver-inference/e4-iq-energy-coupling.json
+      - name: Independently replay E4-CF32 aligned-energy association
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_iq_energy_coupling_oracle.py --output dist/receiver-inference/e4-iq-energy-coupling-python.json
+      - name: Compare E4-CF32 receipt and independent replay
+        working-directory: lab
+        run: python -m unittest tests.test_e4_iq_energy_coupling -v
+      - name: Replay fixed-lag E4-CF32 specificity diagnostic
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_iq_energy_fixed_lag_diagnostic.mjs --output dist/receiver-inference/e4-iq-energy-fixed-lag.json
+      - name: Independently audit fixed-lag E4-CF32 results in Python
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_iq_energy_fixed_lag_oracle.py --node-report dist/receiver-inference/e4-iq-energy-fixed-lag.json --output dist/receiver-inference/e4-iq-energy-fixed-lag-python-oracle.json
+      - name: Verify fixed-lag receipt and independent Python recomputation
+        working-directory: lab
+        run: python -m unittest tests.test_e4_iq_energy_fixed_lag_diagnostic -v
+      - name: Replay retrospective E4-CF32 innovation specificity
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_iq_innovation_specificity.mjs --output dist/receiver-inference/e4-iq-innovation-specificity.json
+      - name: Independently verify E4-CF32 innovation specificity in Python
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py --node-report dist/receiver-inference/e4-iq-innovation-specificity.json
+      - name: Verify innovation-specificity receipt, parity and synthetic controls
+        working-directory: lab
+        run: python -m unittest tests.test_e4_iq_innovation_specificity -v
+      - name: Replay frozen E4 one-symbol-history model
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_symbol_history_model.mjs run ../synthesis dist/receiver-inference/e4-symbol-history.json
+      - name: Regenerate and verify frozen prospective E4 templates
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_prospective_holdout.mjs templates dist/receiver-inference/e4-prospective-templates.json ../synthesis --verify research/receiver-inference-002/e4-prospective-templates.json
+      - name: Regenerate and verify prospective E4 schedule
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_prospective_holdout.mjs plan dist/receiver-inference/e4-prospective-plan.json 20261203 --verify research/receiver-inference-002/e4-prospective-holdout-plan.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned host test dependencies
+        working-directory: lab
+        run: python -m pip install -r requirements.txt
+      - name: Independently replay E4 one-symbol-history with NumPy
+        working-directory: lab
+        run: python tests/e4_symbol_history_oracle.py ../synthesis . dist/receiver-inference/e4-symbol-history.json
+      - name: Verify E4 one-symbol-history synthetic controls
+        working-directory: lab
+        run: python -m unittest tests.test_e4_symbol_history_model -v
+      - name: Check retrospective holdout history-model synthetic controls
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_holdout_symbol_history.mjs self-test
+      - name: Replay frozen one-symbol model on the retrospective E4 holdout
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_holdout_symbol_history.mjs run dist/receiver-inference/e4-holdout-symbol-history.json
+      - name: Independently verify retrospective holdout replay with NumPy
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_holdout_symbol_history_oracle.py --node-report dist/receiver-inference/e4-holdout-symbol-history.json
+      - name: Verify retrospective holdout replay, placebo assignment and parity
+        working-directory: lab
+        run: python -m unittest tests.test_e4_holdout_symbol_history -v
+      - name: Run focused E4 state-response oracle tests
+        working-directory: lab
+        run: python -m unittest tests.test_e4_state_response_replay -v
+      - name: Replay frozen E4 and CF32 bit-order specificity assay
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_order_specificity.mjs run dist/receiver-inference/e4-order-specificity.json
+      - name: Independently verify E4 and CF32 bit-order specificity
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_order_specificity_oracle.py --node-report dist/receiver-inference/e4-order-specificity.json
+      - name: Verify frozen order-specificity controls and parity
+        working-directory: lab
+        run: python -m unittest tests.test_e4_order_specificity -v
+      - name: Check source-bound D=16/stride-four arithmetic
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs self-test
+      - name: Replay frozen source-bound D=16/stride-four model
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs run dist/receiver-inference/e4-register-decimation.json
+      - name: Independently verify source-bound D=16/stride-four model
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_register_decimation_oracle.py --node-report dist/receiver-inference/e4-register-decimation.json
+      - name: Check fixed aperture and raw-window phase controls
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs timing-aperture-self-test
+      - name: Replay frozen residual timing, aperture and phase grid
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs timing-aperture-run dist/receiver-inference/e4-timing-aperture-phase.json
+      - name: Independently verify residual timing, aperture and phase grid
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_register_decimation_oracle.py --timing-aperture-grid --node-report dist/receiver-inference/e4-timing-aperture-phase.json
+      - name: Verify fixed aperture/phase regression assertions
+        working-directory: lab
+        run: python -m unittest tests.test_e4_register_decimation.E4RegisterDecimationTests.test_timing_aperture_phase_controls -v
+      - name: Independently verify repeated-shape receipt in Python
+        working-directory: lab
+        run: python tests/e4_repeat_shape_oracle.py ../synthesis . research/receiver-inference-002/e4-repeat-shape-receipt.json
+      - name: Independently verify retrospective profile-label audit in Python
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_randomization_oracle.py ../synthesis research/receiver-inference-002/e4-profile-label-randomization-receipt.json
+      - name: Independently verify state-response receipt in Python
+        working-directory: lab
+        run: python tests/e4_state_response_oracle.py ../synthesis . research/receiver-inference-002/e4-state-response-receipt.json
+      - name: Independently verify prospective E4 schedule and templates
+        working-directory: lab
+        run: python tests/e4_prospective_holdout_oracle.py ../synthesis . research/receiver-inference-002/e4-prospective-holdout-plan.json research/receiver-inference-002/e4-prospective-templates.json
+      - name: Exercise prospective replay and independent synthetic oracle
+        working-directory: lab
+        run: python -m unittest tests.test_e4_prospective_holdout -v
+      - name: Exercise bounded E4 capture controller and TX control regressions
+        working-directory: lab
+        run: python -m unittest tests.test_txcontrol tests.test_e4_holdout_controller tests.test_e4_holdout_provision -v
+      - name: Exercise hash-bound E4 replay compatibility and invocation receipts
+        working-directory: lab
+        run: python -m unittest tests.test_e4_holdout_replay_adapter tests.test_e4_holdout_replay_receipt -v
+      - name: Generate post-hoc descriptive E4 profile and block breakdown
+        working-directory: lab
+        run: python tools/e4_holdout_descriptive_decomposition.py --invocation evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-invocation.json --output dist/receiver-inference/e4-holdout-descriptive-decomposition.json
+      - name: Verify post-hoc E4 descriptive breakdown
+        working-directory: lab
+        run: python -m unittest tests.test_e4_holdout_descriptive_decomposition -v
+      - name: Validate Board C v2 draft and offline provision/restore decisions
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_plan tests.test_e4_board_c_v2_provision tests.test_e4_board_c_v2_cli -v
+      - name: Exercise Board C v2 fake-device transaction state machine
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_transaction -v
+      - name: Validate Board C v2 freeze, capture and restoration gates offline
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_freeze tests.test_e4_board_c_v2_live tests.test_e4_board_c_v2_journal tests.test_e4_board_c_v2_physical_replay tests.test_e4_board_c_v2_capture tests.test_e4_board_c_v2_state tests.test_e4_board_c_v2_finalizer -v
+      - name: Independently replay Board C v2 evidence bytes and registered gates
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_replay_oracle -v
+      - name: Verify read-only Board C v2 identity preflight
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_identity -v
+      - name: Independently audit Board C v2 schedule and role map
+        working-directory: lab
+        run: python tests/e4_board_c_v2_plan_oracle.py
+      - name: Verify synthetic seeded Board C v2 candidate and detached receipt
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_executable_plan -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receiver-inference-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            lab/research/receiver-inference-002/workbench.html
+            lab/research/receiver-inference-002/README.md
+            lab/dist/receiver-inference/e4-affine.json
+            lab/dist/receiver-inference/e4-repeat-shape.json
+            lab/dist/receiver-inference/e4-profile-label-randomization.json
+            lab/dist/receiver-inference/e4-state-response.json
+            lab/dist/receiver-inference/e4-iq-energy-coupling.json
+            lab/dist/receiver-inference/e4-iq-energy-coupling-python.json
+            lab/dist/receiver-inference/e4-iq-energy-fixed-lag.json
+            lab/dist/receiver-inference/e4-iq-energy-fixed-lag-python-oracle.json
+            lab/dist/receiver-inference/e4-iq-innovation-specificity.json
+            lab/research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json
+            lab/dist/receiver-inference/e4-symbol-history.json
+            lab/dist/receiver-inference/e4-holdout-symbol-history.json
+            lab/dist/receiver-inference/e4-order-specificity.json
+            lab/dist/receiver-inference/e4-register-decimation.json
+            lab/dist/receiver-inference/e4-register-decimation.holdout.jsonl
+            lab/dist/receiver-inference/e4-timing-aperture-phase.json
+            lab/dist/receiver-inference/e4-timing-aperture-phase.holdout.jsonl
+            lab/dist/receiver-inference/e4-prospective-plan.json
+            lab/dist/receiver-inference/e4-prospective-templates.json
+            lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json
+            lab/dist/receiver-inference/receipt.json
+          if-no-files-found: error

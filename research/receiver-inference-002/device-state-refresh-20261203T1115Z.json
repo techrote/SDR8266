@@ -1,0 +1,82 @@
+{
+  "schema": "sdr8266-device-state-refresh-v1",
+  "observation_window_utc": {
+    "start": "2026-12-03T11:15:00Z",
+    "end": "2026-12-03T11:16:00Z",
+    "precision": "minute-level window for rawburst INFO calls; Board B's status receipt has its own timestamp"
+  },
+  "claim_class": "PHYSICAL_READ_ONLY_IDENTITY_AND_STATUS",
+  "result": "PASS",
+  "scope": "Fresh runtime identity and radio-off status for the three in-scope ESP8266 boards. No capture, firmware write, TX arm/start, or RF measurement was performed.",
+  "serial_open_note": "The identity helpers open CH340 serial ports. Repository source notes that opening a CH340 can automatically reset an ESP8266; an automatic reset may have occurred and was not independently observed. No manual reset command was issued.",
+  "enumeration": {
+    "active_ch340_candidates": ["COM12", "COM21", "COM24", "COM28"],
+    "positively_identified_in_scope_ports": ["COM12", "COM21", "COM24"],
+    "unmatched_active_ch340_left_unopened": ["COM28"],
+    "excluded_or_unknown_usb_serial_endpoints_left_unopened": ["COM16", "COM27", "all other non-CH340 or unrecognized endpoints"]
+  },
+  "devices": {
+    "Board A": {
+      "physical_position": "left",
+      "port_locator": "COM21",
+      "query_baud": 115200,
+      "firmware": "sdr8266-rawburst",
+      "version": "0.1.3",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "cpu_mhz": 80,
+      "radio": "off",
+      "identity_method": "identify_rawburst_port",
+      "status": "PASS"
+    },
+    "Board B": {
+      "physical_position": "middle",
+      "port_locator": "COM12",
+      "query_baud": 115200,
+      "query_timestamp_utc": "2026-12-03T11:15:46Z",
+      "firmware": "sdr8266-tx-fixed-2412",
+      "version": "0.1.18",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "cpu_mhz": 80,
+      "radio": "off",
+      "shutdown_checks_passed": true,
+      "tx_clock_disable_issued": true,
+      "tx_clock_readback_available": false,
+      "identity_method": "tools/sdr8266.py tx-fixture --action status",
+      "status": "PASS"
+    },
+    "Board C": {
+      "physical_position": "right",
+      "port_locator": "COM24",
+      "query_baud": 460800,
+      "firmware": "sdr8266-rawburst",
+      "version": "0.1.5",
+      "chip": "ESP8266EX",
+      "flash_bytes": 4194304,
+      "cpu_mhz": 160,
+      "radio": "off",
+      "identity_method": "identify_rawburst_port",
+      "status": "PASS"
+    }
+  },
+  "geometry_reference": {
+    "antenna_centres_cm": 31,
+    "pcb_edge_gap_cm": 29,
+    "antenna_traces_same_direction": true,
+    "source": "user-confirmed fixed setup; no geometry change during this read-only check"
+  },
+  "source_identity": {
+    "repository_head": "8abb3ac4c2507d4305e9e760bf4882ef284b9eff",
+    "tools/sdr8266.py": "980ca54fe37662fcfaa1ebbae2ea45cc5b714181ce3d9ff94ee5b57d83c6a397",
+    "python/sdr8266/rawburst_capture.py": "0f92e37a4807684014c3ae4e0d3de3aede5095b211e7da0b5d640f5f38c27189",
+    "python/sdr8266/txcontrol.py": "565f3ecb03224ad4e1fba5f5debfa72c73503ed1e16f71e063f5da497f86ec15"
+  },
+  "limitations": [
+    "Port names are locators, not chip identity; each in-scope board was checked by firmware INFO.",
+    "COM28 was visible as an active CH340 but was not matched to an in-scope ESP8266 and was not opened.",
+    "COM16 and COM27 and all other non-CH340 or unknown serial endpoints were not opened.",
+    "Board B reports that TX clock disable was issued but provides no TX clock readback.",
+    "Radio-off status is firmware readback, not an independent RF measurement."
+  ]
+}

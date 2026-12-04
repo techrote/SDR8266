@@ -30,10 +30,20 @@ from sdr8266.longcode import capture_long_code_pilot
 from sdr8266.linkreplay import replay_link_capture
 from sdr8266.rxwire import (RX_GAIN_PROFILES, RxCaptureAttemptError, capture_rx,
                             identify_rx)
+from sdr8266.receipt_redaction import redact_device_error
 from sdr8266.serialbench import TransportSetupError, benchmark, candidates, identify
-from sdr8266.txcontrol import (CustomTxCaptureError, capture_custom_ask_frame,
-                               capture_custom_envelope_pilot,
+from sdr8266.e4_holdout_provision import (
+    E4HoldoutProvisioningError, prepare_e4_holdout, restore_e4_holdout,
+)
+from sdr8266.e4_board_c_v2_plan import e4_board_c_v2_dry_run
+from sdr8266.e4_board_c_v2_provision import (
+    e4_board_c_v2_provision_dry_run, e4_board_c_v2_restore_decision,
+)
+from sdr8266.txcontrol import (CustomTxCaptureError, E4HoldoutCaptureError,
+                               build_e4_holdout_final_manifest,
+                               capture_custom_ask_frame, capture_custom_envelope_pilot,
                                capture_custom_toneburst_comparison,
+                               capture_e4_holdout_schedule, e4_holdout_dry_run,
                                operate_tx_fixture, test_active_estop)
 
 
@@ -548,6 +558,278 @@ def command_tx_ask_link(args: argparse.Namespace) -> int:
     output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     _json(receipt)
     return result_code
+
+
+def command_tx_e4_holdout(args: argparse.Namespace) -> int:
+    plan_path = Path(args.plan) if args.plan else ROOT / "research" / "receiver-inference-002" / "e4-prospective-holdout-plan.json"
+    synthesis_root = Path(args.synthesis_root)
+    if args.dry_run:
+        try:
+            preview = e4_holdout_dry_run(plan_path, synthesis_root, args.output_dir)
+            _json(preview)
+            return 2 if preview["output_collisions"] else 0
+        except Exception as exc:
+            _json({"result": "FAIL", "physical_operations": "NOT_RUN", "serial_accessed": False,
+                   "failure": {"type": type(exc).__name__, "message": str(exc)}})
+            return 2
+    try:
+        receipt = capture_e4_holdout_schedule(
+            plan_path=plan_path,
+            synthesis_root=synthesis_root,
+            output_dir=args.output_dir,
+            receiver_port=args.receiver_port,
+            source_port=args.source_port,
+            idle_port=args.idle_port,
+            session_path=args.session,
+            idle_baud=args.idle_baud,
+        )
+        _json(receipt)
+        return 0
+    except E4HoldoutCaptureError as exc:
+        _json({
+            "result": "FAIL",
+            "physical_operations": "CAPTURE_ATTEMPTED",
+            "manifest_file": _portable_path(exc.manifest_path),
+            "completed_rows": exc.manifest.get("completed_rows"),
+            "planned_rows": exc.manifest.get("planned_rows"),
+            "runtime_postrun": exc.manifest.get("runtime_postrun"),
+            "failure": {"type": type(exc).__name__, "message": redact_device_error(
+                exc, (args.receiver_port, args.source_port, args.idle_port),
+            )},
+        })
+        return 2
+    except Exception as exc:
+        _json({"result": "FAIL", "physical_operations": "NOT_RUN",
+               "failure": {"type": type(exc).__name__, "message": redact_device_error(
+                   exc, (args.receiver_port, args.source_port, args.idle_port),
+               )}})
+        return 2
+
+
+def command_tx_e4_holdout_finalize(args: argparse.Namespace) -> int:
+    plan_path = Path(args.plan) if args.plan else ROOT / "research" / "receiver-inference-002" / "e4-prospective-holdout-plan.json"
+    templates_path = (Path(args.templates) if args.templates else
+                      ROOT / "research" / "receiver-inference-002" / "e4-prospective-templates.json")
+    root = Path(args.synthesis_root).resolve()
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = root / output
+    output = output.resolve()
+    try:
+        output.relative_to(root)
+        if output.exists():
+            raise FileExistsError(f"refusing to overwrite final E4 manifest: {output}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        manifest = build_e4_holdout_final_manifest(
+            capture_manifest_path=args.capture_manifest,
+            session_path=args.session,
+            plan_path=plan_path,
+            templates_path=templates_path,
+            synthesis_root=root,
+        )
+        digest = hashlib.sha256(
+            (json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+        ).hexdigest()
+        with output.open("xb") as stream:
+            stream.write((json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
+        _json({"result": "PASS", "manifest_file": _portable_path(output), "sha256": digest,
+               "records": len(manifest["records"]), "serial_accessed": False})
+        return 0
+    except Exception as exc:
+        _json({"result": "FAIL", "serial_accessed": False,
+               "failure": {"type": type(exc).__name__, "message": str(exc)}})
+        return 2
+
+
+def command_tx_e4_holdout_prepare(args: argparse.Namespace) -> int:
+    plan_path = Path(args.plan) if args.plan else ROOT / "research" / "receiver-inference-002" / "e4-prospective-holdout-plan.json"
+    synthesis_root = Path(args.synthesis_root).resolve()
+    ports = {
+        "Board A": args.receiver_port,
+        "Board B": args.source_port,
+        "Board C": args.idle_port,
+    }
+    if args.dry_run:
+        try:
+            preview = e4_holdout_dry_run(plan_path, synthesis_root, args.output_dir)
+            preview["physical_operations"] = "NONE; no serial access, flash or RF"
+            preview["install_flag_required"] = "--install-pinned-images"
+            _json(preview)
+            return 2 if preview["output_collisions"] else 0
+        except Exception as exc:
+            _json({"result": "FAIL", "physical_operations": "NOT_RUN",
+                   "serial_accessed": False,
+                   "failure": {"type": type(exc).__name__, "message": str(exc)}})
+            return 2
+    if not args.install_pinned_images:
+        _json({"result": "NOT_RUN", "physical_operations": "NONE",
+               "serial_accessed": False,
+               "failure": {"type": "ExplicitActionRequired",
+                           "message": "rerun with --install-pinned-images to verify originals and install the pinned A/B images"}})
+        return 2
+    try:
+        receipt = prepare_e4_holdout(
+            synthesis_root=synthesis_root,
+            output_dir=args.output_dir,
+            ports=ports,
+            cable_route=args.cable_route,
+            plan_path=plan_path,
+        )
+        receipt["physical_operations"] = "Original app readback plus two pinned radio-off firmware writes; no TX START"
+        _json(receipt)
+        return 0
+    except E4HoldoutProvisioningError as exc:
+        _json({"result": "FAIL", "physical_operations": "PROVISIONING_ATTEMPTED",
+               "failure_receipt": _portable_path(exc.receipt_path),
+               "failure": {"type": type(exc).__name__, "message": redact_device_error(
+                   exc, ports.values(),
+               )}})
+        return 2
+    except Exception as exc:
+        _json({"result": "FAIL", "physical_operations": "PREFLIGHT_OR_PROVISIONING_MAY_HAVE_BEEN_ATTEMPTED",
+               "failure": {"type": type(exc).__name__, "message": redact_device_error(
+                   exc, ports.values(),
+               )}})
+        return 2
+
+
+def command_tx_e4_holdout_restore(args: argparse.Namespace) -> int:
+    if not args.restore_original_images:
+        _json({"result": "NOT_RUN", "physical_operations": "NONE",
+               "serial_accessed": False,
+               "failure": {"type": "ExplicitActionRequired",
+                           "message": "rerun with --restore-original-images to restore and read back the original app images"}})
+        return 2
+    ports = {
+        "Board A": args.receiver_port,
+        "Board B": args.source_port,
+        "Board C": args.idle_port,
+    }
+    try:
+        receipt = restore_e4_holdout(
+            synthesis_root=args.synthesis_root,
+            preflight_session=args.session,
+            output_dir=args.output_dir,
+            ports=ports,
+            plan_path=args.plan,
+        )
+        receipt["physical_operations"] = "Original app readback/restore and all-board radio-off checks; no TX START"
+        _json(receipt)
+        return 0
+    except E4HoldoutProvisioningError as exc:
+        _json({"result": "FAIL", "physical_operations": "RESTORATION_ATTEMPTED",
+               "failure_receipt": _portable_path(exc.receipt_path),
+               "failure": {"type": type(exc).__name__, "message": redact_device_error(
+                   exc, ports.values(),
+               )}})
+        return 2
+    except Exception as exc:
+        _json({"result": "FAIL", "physical_operations": "RESTORATION_OR_POSTRUN_CHECK_MAY_HAVE_BEEN_ATTEMPTED",
+               "failure": {"type": type(exc).__name__, "message": redact_device_error(
+                   exc, ports.values(),
+               )}})
+        return 2
+
+
+def command_tx_e4_board_c_v2_dry_run(args: argparse.Namespace) -> int:
+    """Show the role-aware Board C v2 plan without serial or filesystem writes."""
+    try:
+        result = e4_board_c_v2_dry_run(
+            synthesis_root=args.synthesis_root,
+            output_dir=args.output_dir,
+            ports_by_board={
+                "Board A": args.board_a_port,
+                "Board B": args.board_b_port,
+                "Board C": args.board_c_port,
+            },
+            plan_path=args.plan,
+            templates_path=args.templates,
+        )
+        _json(result)
+        return 2 if result["output_collisions"] else 0
+    except Exception as exc:
+        _json({
+            "result": "FAIL",
+            "draft_status": "DRAFT_NOT_EXECUTABLE",
+            "physical_execution_permitted": False,
+            "physical_operations": "NONE",
+            "serial_accessed": False,
+            "hardware_accessed": False,
+            "radio_emission": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+        })
+        return 2
+
+
+def _e4_board_c_v2_ports(args: argparse.Namespace) -> dict[str, str]:
+    return {
+        "Board A": args.board_a_port,
+        "Board B": args.board_b_port,
+        "Board C": args.board_c_port,
+    }
+
+
+def command_tx_e4_board_c_v2_provision_dry_run(args: argparse.Namespace) -> int:
+    """Bind the v2 provisioning order to pinned images without hardware access."""
+    try:
+        result = e4_board_c_v2_provision_dry_run(
+            synthesis_root=args.synthesis_root,
+            output_dir=args.output_dir,
+            ports_by_board=_e4_board_c_v2_ports(args),
+            plan_path=args.plan,
+            templates_path=args.templates,
+        )
+        _json(result)
+        return 0
+    except Exception as exc:
+        _json({
+            "result": "FAIL",
+            "draft_status": "DRAFT_NOT_EXECUTABLE",
+            "physical_execution_permitted": False,
+            "physical_execution_available": False,
+            "physical_operations": "NOT_RUN",
+            "serial_accessed": False,
+            "hardware_accessed": False,
+            "flash_write": False,
+            "radio_emission": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+        })
+        return 2
+
+
+def command_tx_e4_board_c_v2_restore_decision(args: argparse.Namespace) -> int:
+    """Evaluate supplied state JSON as an offline restore decision only."""
+    try:
+        provision_preview = json.loads(args.provision_preview.read_text(encoding="utf-8"))
+        observed_profiles = json.loads(args.observed_profiles.read_text(encoding="utf-8"))
+        if not isinstance(provision_preview, dict) or not isinstance(observed_profiles, dict):
+            raise ValueError("preview and observed profiles must both contain JSON objects")
+        result = e4_board_c_v2_restore_decision(
+            synthesis_root=args.synthesis_root,
+            output_dir=args.output_dir,
+            provision_output_dir=args.provision_output_dir,
+            ports_by_board=_e4_board_c_v2_ports(args),
+            provision_preview=provision_preview,
+            observed_profiles=observed_profiles,
+            plan_path=args.plan,
+            templates_path=args.templates,
+        )
+        _json(result)
+        return 0
+    except Exception as exc:
+        _json({
+            "result": "FAIL",
+            "draft_status": "DRAFT_NOT_EXECUTABLE",
+            "physical_execution_permitted": False,
+            "physical_execution_available": False,
+            "physical_operations": "NOT_RUN",
+            "serial_accessed": False,
+            "hardware_accessed": False,
+            "flash_write": False,
+            "radio_emission": False,
+            "failure": {"type": type(exc).__name__, "message": str(exc)},
+        })
+        return 2
 
 
 def command_tx_envelope_pilot(args: argparse.Namespace) -> int:
@@ -1106,6 +1388,146 @@ def build_parser() -> argparse.ArgumentParser:
                         help="two-stage CIC decimation for low-IF acquisition")
     tx_ask.add_argument("--output", help="output prefix; existing evidence is never overwritten")
     tx_ask.set_defaults(func=command_tx_ask_link)
+
+    e4_prepare = sub.add_parser(
+        "tx-e4-holdout-prepare",
+        help="verify original ESP8266 profiles and install the pinned E4 RX/TX apps",
+    )
+    e4_prepare.add_argument("--synthesis-root", required=True,
+                             help="root where plan-bound preflight/install receipts are stored")
+    e4_prepare.add_argument("--receiver-port", required=True, help="current Board A CH340 port")
+    e4_prepare.add_argument("--source-port", required=True, help="current Board B CH340 port")
+    e4_prepare.add_argument("--idle-port", required=True, help="current Board C CH340 port")
+    e4_prepare.add_argument("--output-dir", required=True,
+                             help="new directory beneath --synthesis-root for receipts/readbacks")
+    e4_prepare.add_argument("--cable-route", required=True,
+                             help="as-found cable route; state when course/clearance is unmeasured")
+    e4_prepare.add_argument("--plan", help="frozen plan path; defaults to the checked-in 20261203 plan")
+    e4_prepare.add_argument("--install-pinned-images", action="store_true",
+                             help="explicitly permit pinned A/B firmware writes after all identity/off/readback checks")
+    e4_prepare.add_argument("--dry-run", action="store_true",
+                             help="verify plan/output paths only; no serial access, flash or RF")
+    e4_prepare.set_defaults(func=command_tx_e4_holdout_prepare)
+
+    e4_holdout = sub.add_parser(
+        "tx-e4-holdout",
+        help="capture the frozen 36-row E4 schedule with bounded ASK source control",
+    )
+    e4_holdout.add_argument("--synthesis-root", required=True,
+                            help="root where capture evidence will be stored, such as the main SDR8266 repo")
+    e4_holdout.add_argument("--receiver-port", required=True, help="current Board A CH340 port")
+    e4_holdout.add_argument("--source-port", required=True, help="current Board B CH340 port")
+    e4_holdout.add_argument("--idle-port", required=True, help="current Board C CH340 port (read-only INFO? checks)")
+    e4_holdout.add_argument("--idle-baud", type=int, choices=(460800,), default=460800,
+                            help="pinned Board C rawburst 0.1.5 application baud")
+    e4_holdout.add_argument("--output-dir", required=True,
+                            help="new empty directory beneath --synthesis-root for all row artifacts")
+    e4_holdout.add_argument("--session",
+                            help="PASS plan-bound preflight/install JSON; mandatory for capture, ignored by --dry-run")
+    e4_holdout.add_argument("--plan", help="frozen plan path; defaults to the checked-in 20261203 plan")
+    e4_holdout.add_argument("--dry-run", action="store_true",
+                            help="validate the plan and row order without serial access or file writes")
+    e4_holdout.set_defaults(func=command_tx_e4_holdout)
+
+    e4_finalize = sub.add_parser(
+        "tx-e4-holdout-finalize",
+        help="validate external preflight/install/restoration receipts and finalize an E4 capture manifest",
+    )
+    e4_finalize.add_argument("--synthesis-root", required=True,
+                             help="root used by the capture manifest's relative evidence paths")
+    e4_finalize.add_argument("--capture-manifest", required=True,
+                             help="complete-but-incomplete capture manifest from tx-e4-holdout")
+    e4_finalize.add_argument("--session", required=True,
+                             help="completed session JSON based on session-scaffold.json")
+    e4_finalize.add_argument("--output", required=True,
+                             help="new final manifest path beneath --synthesis-root; never overwritten")
+    e4_finalize.add_argument("--plan", help="frozen plan path; defaults to the checked-in 20261203 plan")
+    e4_finalize.add_argument("--templates", help="frozen template artifact; defaults to the checked-in artifact")
+    e4_finalize.set_defaults(func=command_tx_e4_holdout_finalize)
+
+    e4_restore = sub.add_parser(
+        "tx-e4-holdout-restore",
+        help="restore pinned original Board A/B application images and verify all radios off",
+    )
+    e4_restore.add_argument("--synthesis-root", required=True,
+                            help="root used by plan-bound provisioning and postrun receipts")
+    e4_restore.add_argument("--session", required=True,
+                            help="capture-ready preflight/install session JSON")
+    e4_restore.add_argument("--receiver-port", required=True, help="current Board A CH340 port")
+    e4_restore.add_argument("--source-port", required=True, help="current Board B CH340 port")
+    e4_restore.add_argument("--idle-port", required=True, help="current Board C CH340 port")
+    e4_restore.add_argument("--output-dir", required=True,
+                             help="new directory beneath --synthesis-root for restoration receipts/readbacks")
+    e4_restore.add_argument("--plan", help="frozen plan path; defaults to the checked-in 20261203 plan")
+    e4_restore.add_argument("--restore-original-images", action="store_true",
+                            help="explicitly restore A/B originals and verify C without flashing it")
+    e4_restore.set_defaults(func=command_tx_e4_holdout_restore)
+
+    e4_board_c_v2_preview = sub.add_parser(
+        "tx-e4-board-c-v2-dry-run",
+        help="validate and preview the non-executable Board C receiver replication plan",
+    )
+    e4_board_c_v2_preview.add_argument("--synthesis-root", required=True,
+                                       help="root for the future evidence directory; it is not created")
+    e4_board_c_v2_preview.add_argument("--output-dir", required=True,
+                                       help="proposed future evidence directory beneath the synthesis root")
+    e4_board_c_v2_preview.add_argument("--board-a-port", required=True,
+                                       help="current locator for left idle Board A")
+    e4_board_c_v2_preview.add_argument("--board-b-port", required=True,
+                                       help="current locator for middle source Board B")
+    e4_board_c_v2_preview.add_argument("--board-c-port", required=True,
+                                       help="current locator for right receiver Board C")
+    e4_board_c_v2_preview.add_argument("--plan", type=Path,
+                                       help="draft plan path; defaults to the checked-in Board C plan")
+    e4_board_c_v2_preview.add_argument("--templates", type=Path,
+                                       help="template artifact; defaults to the checked-in frozen templates")
+    e4_board_c_v2_preview.set_defaults(func=command_tx_e4_board_c_v2_dry_run)
+
+    e4_board_c_v2_provision = sub.add_parser(
+        "tx-e4-board-c-v2-provision-dry-run",
+        help="bind the Board C v2 provision/restore order to local pinned images offline",
+    )
+    e4_board_c_v2_provision.add_argument("--synthesis-root", required=True,
+                                         help="root for the future evidence directory; it is not created")
+    e4_board_c_v2_provision.add_argument("--output-dir", required=True,
+                                         help="proposed future evidence directory beneath the synthesis root")
+    e4_board_c_v2_provision.add_argument("--board-a-port", required=True,
+                                         help="current locator for left idle Board A")
+    e4_board_c_v2_provision.add_argument("--board-b-port", required=True,
+                                         help="current locator for middle source Board B")
+    e4_board_c_v2_provision.add_argument("--board-c-port", required=True,
+                                         help="current locator for right receiver Board C")
+    e4_board_c_v2_provision.add_argument("--plan", type=Path,
+                                         help="draft plan path; defaults to the checked-in Board C plan")
+    e4_board_c_v2_provision.add_argument("--templates", type=Path,
+                                         help="template artifact; defaults to the checked-in frozen templates")
+    e4_board_c_v2_provision.set_defaults(func=command_tx_e4_board_c_v2_provision_dry_run)
+
+    e4_board_c_v2_restore = sub.add_parser(
+        "tx-e4-board-c-v2-restore-decision",
+        help="classify caller-supplied Board C v2 states without querying or writing hardware",
+    )
+    e4_board_c_v2_restore.add_argument("--synthesis-root", required=True,
+                                       help="root for the future evidence directory; it is not created")
+    e4_board_c_v2_restore.add_argument("--output-dir", required=True,
+                                       help="proposed restore-decision evidence path; it is not created")
+    e4_board_c_v2_restore.add_argument("--provision-output-dir", required=True,
+                                       help="same proposed evidence path used by the provision preview")
+    e4_board_c_v2_restore.add_argument("--board-a-port", required=True,
+                                       help="current locator for left idle Board A")
+    e4_board_c_v2_restore.add_argument("--board-b-port", required=True,
+                                       help="current locator for middle source Board B")
+    e4_board_c_v2_restore.add_argument("--board-c-port", required=True,
+                                       help="current locator for right receiver Board C")
+    e4_board_c_v2_restore.add_argument("--provision-preview", type=Path, required=True,
+                                       help="JSON produced by tx-e4-board-c-v2-provision-dry-run")
+    e4_board_c_v2_restore.add_argument("--observed-profiles", type=Path, required=True,
+                                       help="caller-supplied state JSON; no device query is performed")
+    e4_board_c_v2_restore.add_argument("--plan", type=Path,
+                                       help="draft plan path; defaults to the checked-in Board C plan")
+    e4_board_c_v2_restore.add_argument("--templates", type=Path,
+                                       help="template artifact; defaults to the checked-in frozen templates")
+    e4_board_c_v2_restore.set_defaults(func=command_tx_e4_board_c_v2_restore_decision)
 
     tx_pilot = sub.add_parser(
         "tx-envelope-pilot",
