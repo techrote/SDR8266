@@ -1,5 +1,51 @@
 # Evidence and qualification contract
 
+## PR completion and mergedown — 2026-12-04
+
+The repository's current stacked-PR topology, exact-head qualification gates,
+manual merge procedure and conditional PR #22 authorization are recorded in
+[PR-COMPLETION-AND-MERGEDOWN.md](PR-COMPLETION-AND-MERGEDOWN.md) and tracked by
+[epic #26](https://github.com/techrote/SDR8266/issues/26).
+
+PR #22 was manually merged into PR #21 after all four exact-head workflows
+passed at `243ec2fb11ffddeb3aef35c1d952f0fd446a570f`, against base
+`5de469a33e98cf71545f5971d90f3ce0a30f6c8f`. The normal merge commit is
+[`c8022ae`](https://github.com/techrote/SDR8266/commit/c8022aead3783624d559095f778fd9c2a45dd526);
+its first parent is that base and its second parent is the qualified head.
+[Push qualification](https://github.com/techrote/SDR8266/actions/runs/47249009034),
+[push offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249008928),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47249015995),
+and [PR offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249015677)
+all passed their firmware/host and Ubuntu/Windows jobs. PR #21 remains open and
+Draft/HOLD; this child merge does not authorize its mergedown or any other PR.
+
+The 55-commit, 460-path diff received two independent read-only reviews. No
+new hardware operation occurred in this closeout. The structured identifier
+scan covered JSON/JSONL fields, not every byte of retained raw sample
+payloads; see the mergedown procedure for that review limit and the physical
+tool port-map caveat. The full local repository test discovery was incomplete;
+the exact-head hosted qualification and replay workflows passed.
+
+## Cross-branch synthesis, 2026-12-01
+
+[SDR-RENAISSANCE-SYNTHESIS-001](../research/SDR-RENAISSANCE-SYNTHESIS-001.md) freezes the complete six-branch intake, separates inventory from targeted independent replay, and records derived RF, DSP, queue, memory and clock findings. Its [source snapshot](../evidence/derived/sdr-renaissance-001/source-snapshot.json), [execution record](../evidence/derived/sdr-renaissance-001/execution-validation.json) and [future protocols](../research/sdr-renaissance-next-experiments.json) preserve provenance and uncertainty. Original evidence and historical gates are unchanged. OBSERVED/DERIVED/MODEL/HYPOTHESIS/SPECULATION/REFUTED/INCONCLUSIVE are interpretation labels and do not elevate PHYSICAL, NATIVE-EXECUTED or TARGET-BUILD scope.
+
+## Evening E4 affine-clock sensitivity — 2026-12-02
+
+The offline [RECEIVER-INFERENCE-002 result](../research/receiver-inference-002/RESULTS.md#e4-affine-clock-sensitivity--2026-12-02) compares the frozen PR #21 header-only fixed-clock decoder with one bounded affine within-frame drift model on 18 source-pinned E4 records. The 9 active captures produced 0/9 exact expected tails under both methods; the 9 matched off controls produced 0/9 CRC-valid candidates under the affine search. The [method](../research/receiver-inference-002/E4-AFFINE-METHOD.md) and [hash/count-linked receipt](../research/receiver-inference-002/e4-affine-receipt.json) are retained. The result weakens this timing-rescue model only; E4 remains an uncalibrated scalar statistic and the three firmware/configuration strata remain separate. No physical operation occurred.
+
+## E4/CF32 observation-domain follow-up — 2026-12-03
+
+The retrospective [innovation-specificity receipt](../research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json) replays all 36 E4/CF32 captures with first differences and fixed E4 lags `{0,1,4,16,64}`. Active zero-lag r mean/median is `-0.024/+0.005`; active specificity score mean/median is `-0.033/+0.004`, compared with `-0.245/-0.188` off. Mean paired active-minus-off specificity is `+0.212`, primarily because off scores are more negative. It shows no positive exact-lag fast component in active captures; it does not identify the remaining slow level association as RF envelope or receiver state. The Node [analysis](../research/receiver-inference-002/e4_iq_innovation_specificity.mjs), [independent Python replay](../research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py), and [tests](../tests/test_e4_iq_innovation_specificity.py) are retrospective and compute no p-values. Receipt SHA-256: `7989f56633c799d64c09168c164304825ee3864a577bf5b07f468ed81ce67e93`.
+
+The separate pure-byte [Board C v2 replay oracle](../python/sdr8266/e4_board_c_v2_replay_oracle.py) rechecks an executable-shaped capture bundle and recomputes the frozen fit/decode and assignment summaries without importing the finalizer or trusting its readiness flag. Its eight tests use synthetic evidence; this is not a physical Board C capture or proof of hardware execution. Both additions are offline work; no new seed, flash, capture or RF operation occurred, and no absolute RF/sample-clock claim is made.
+
+The complete offline batch is committed at [`3fd59ff`](https://github.com/techrote/SDR8266/commit/3fd59ffb5bbf53fc82c6079520aad7d16ff7e2fc). All four exact-head workflows passed: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47129327567), [push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129327509), [PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129348207), and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47129347670). Windows checkout initially changed the raw bytes of the source-hashed scripts under `core.autocrlf`; `.gitattributes` now pins both to LF and the focused test rejects CRLF bytes. No physical operation occurred in the correction.
+
+## ESP8266 identity and radio-off refresh — 2026-12-03 12:57 UTC
+
+Sequential read-only INFO/status checks reidentified Board A/left on COM21 as rawburst 0.1.3 at 80 MHz, Board B/middle on COM12 as TX fixed 0.1.18 at 80 MHz, and Board C/right on COM24 as rawburst 0.1.5 at 160 MHz. All three reported ESP8266EX, 4 MiB flash and radio off; Board B passed its firmware shutdown checks, while TX-clock readback remains unavailable. The unmatched CH340 candidate COM28 and the excluded S3 VID/PID endpoints COM16/COM27 were left unopened. Opening INFO ports may auto-reset a board. No firmware write, capture, or TX start occurred. The user-confirmed antenna-centre spacing remains 31 cm, PCB edge gap 29 cm, with antenna traces in the same direction. See the [sanitized refresh receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261203T125744Z.json) (SHA-256 `66f1ad49b3c46e144cbab750dfb4ac7c9ed9ad1320cbec0f2973290d39ee32b3`). Firmware radio-off fields are readback, not independent RF measurement.
+
 ## Claim classes
 
 - EXTERNAL: reported by upstream; cite pinned source and assumptions.
@@ -986,3 +1032,65 @@ The next discriminator requires visibility below `esp_async_memcpy`: count RX
 normal/abnormal EOF, RX descriptor error, TX EOF/descriptor error, `gdma_start`
 results and driver state transitions in a reproducible pinned-IDF copy or
 direct-GDMA diagnostic. The public wrapper does not expose those events.
+
+## Randomized-matrix E4 repeated-shape diagnostic — 2026-12-03
+
+The offline [RECEIVER-INFERENCE-002 result](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-repeat-shape-diagnostic--2026-12-03) uses leave-one-block-out profile templates and header-only alignment on nine active/off pairs. Own-profile active shape scores beat matched-off in 9/9 folds and wrong-profile templates in 8/9; the best-header search also accepted 2/9 off fits. The [frozen method](../research/receiver-inference-002/E4-REPEAT-SHAPE-METHOD.md), [source-linked receipt](../research/receiver-inference-002/e4-repeat-shape-receipt.json) and independent Python oracle retain the descriptive result. No physical operation occurred.
+
+## RECEIVER-INFERENCE-002 prospective E4 physical holdout — 2026-12-03
+
+The frozen 36-row Board-A/left receiver, Board-B source holdout completed once. Integrity and hash-bound source-state checks PASS; the expected frame plus CRC appears in 9/18 active captures and 0/18 off controls. The preregistered profile-shape gate PASSes narrowly in this single session (720 assignments: active-specificity p=0.04028, active-minus-off p=0.04722); source-state association is p=0.000125 over 8,000 assignments. These are separate sample-domain gates, not calibrated power, sample rate, generic I/Q, or cross-session replication. The date-like plan seed has no separate random-draw receipt, so the reported p-values are nominal conditional on the registered assignment model, not independently verified exact design-based probabilities; see the [retrospective qualification](../research/receiver-inference-002/RESULTS.md#retrospective-randomization-provenance-qualification). Original A/B application images were restored and read back, C remained unflashed, and all three radios were verified off.
+
+The original [finalized manifest](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.final.json), separate [replay adapter manifest](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.replay-adapter.json), [Node report](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay.json), [Python oracle report](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-python-oracle.json), [invocation receipt](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-prospective-replay-invocation.json), and [completed restoration receipt](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/restore/completed-session.json) preserve the result. The compatibility adapter verifies the original manifest and all 36 hash-bound source-state receipts, then adds only duplicated phase/alias fields expected by both pinned readers to a derived copy. The original manifest remains unchanged, and the invocation receipt binds the original and derived inputs, source/tools and both reports.
+
+The transient incomplete capture accumulator embeds a startup INFO transcript with an unnecessary per-chip identifier. The original remains local and is excluded from Git. Its [byte-preserving redacted mirror](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.incomplete.redacted.json) and [redaction ledger](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/capture-manifest.source-redaction.json) are committed; the ledger links the original hash to the mirror after replacing exactly one `chip_id` value, with all other bytes unchanged. The replay verifies the finalized manifest's row-level raw, metadata, capture-sidecar, binding and source-state evidence without opening the original accumulator.
+
+Geometry was fixed at 31 cm antenna-centre spacing and 29 cm board-edge gap; all traces were aligned and boards faced down. The steel rail was approximately 20 cm below. The close parallel cable supplying about 2 A remained an unmeasured covariate; clearance, parallel length and current spectrum were not measured. A follow-up Board-C/right-side replication is recommended, but it requires an explicit role-aware controller/provisioner path and can test only the combined board-and-path condition.
+
+The source-bound [post-hoc profile/block decomposition](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json) reports profile recovery of 3/6, 1/6, and 5/6, with all six profile-1 active margins below zero. Omitting block 5 or 6 makes the overall active margin negative. This is marked **POST_HOC_DESCRIPTIVE_ONLY**: it adds no p-values, changes no frozen gate, and shows the narrow one-session PASS is block-sensitive. The offline [replay tool](../tools/e4_holdout_descriptive_decomposition.py) checks the invocation-bound Node report hash before calculating these summaries.
+
+The separate Board-C/right-side replication remains a draft. Offline plan and
+provision/restore-decision code ([plan module](../python/sdr8266/e4_board_c_v2_plan.py),
+[decision module](../python/sdr8266/e4_board_c_v2_provision.py),
+[CLI](../tools/sdr8266.py), focused tests, and the independent schedule oracle)
+bind the exact draft hash, role/profile map, schedule, local firmware images,
+ports and caller-supplied radio-off runtime profiles. They have no serial,
+flash, or RF path and do not constitute a physical preparation or restoration
+receipt. The physical controller, capture, finalizer, and independent physical
+receipt replay are still unimplemented. The draft now also specifies the
+aligned E4/CF32 secondary metric described in the result below; the Board-A
+value remains post-hoc discovery only.
+
+### E4/CF32 aligned-energy association — exploratory post-hoc replay
+
+The hash-bound [receipt](../research/receiver-inference-002/e4-iq-energy-coupling-receipt.json)
+and [method](../research/receiver-inference-002/E4-IQ-ALIGNED-ENERGY-METHOD.md)
+compare `log1p(E4[n])` with `log1p(|CF32[4n]|^2)` at the metadata-fixed stride
+of four, with no timing or lag search. All 36 capture bindings, sidecars,
+metadata and E4/CF32 streams pass SHA/count checks. A Node replay and independent
+standard-library Python oracle match the receipt and each other. Active median
+correlation is 0.7136010792, off median -0.0894950151; mean paired Fisher-z
+difference is 0.9473198530. All 8,000 balanced assignments give rank 1 with
+one tie at the maximum. The nominal assignment fraction is 0.000125, but the
+statistic was chosen after the Board-A outcome was observed and is explicitly
+**EXPLORATORY_POSTHOC**, not confirmatory. It describes association between
+estimator outputs; it does not identify E4 register meaning or calibrated RF
+power. Receipt SHA-256 is
+`b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.
+
+## E4 one-symbol-history model — 2026-12-03
+
+The frozen [method](../research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md)
+fits static and one-symbol neighbor models on known header symbols, then scores
+fixed held-out tails in 18 existing randomized-matrix E4 records. All 18 raw
+hash/count checks and sidecar hashes pass; a direct Git-tree check matches the
+input bytes at the declared synthesis revision. The independent NumPy oracle
+matches 923 numeric fields from the Node [report](../research/receiver-inference-002/e4-symbol-history-result.json)
+(maximum relative difference `1.50e-10`). Active median relative-SSE gain is
+`+0.18%` for predecessor and `-0.76%` for successor; for both, active gain
+exceeds matched off in only 5/9 pairs. Positive paired means are mainly due to
+negative off-control gains, and the predecessor difference reverses by block
+3. This is **INCONCLUSIVE** for repeatable sample-domain history and does not
+identify RF or estimator memory. No p-values/gates were used, and the E4 sample
+clock remains uncalibrated. No hardware operation occurred. See the detailed
+[result and limits](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).

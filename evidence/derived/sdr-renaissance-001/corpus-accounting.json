@@ -1,0 +1,166 @@
+{
+  "schema": "sdr8266-pinned-corpus-accounting-v1",
+  "evidence_class": "DERIVED_FROM_GIT_TREE_METADATA",
+  "scope": "Tracked blobs in six pinned branch snapshots; duplicate content deduplicated by Git blob identity. Tree accounting is not independent byte-hash, parser, or scientific validation of every capture.",
+  "source_snapshot_count": 6,
+  "snapshots": [
+    {
+      "name": "campaign/initial-implementation",
+      "commit": "ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0",
+      "tracked_files": 7752,
+      "tracked_bytes": 123369844,
+      "physical_files": 7116,
+      "physical_bytes": 96064947,
+      "physical_raw_or_trace_counts": {
+        "binary_unspecified": 15,
+        "iqs": 18,
+        "cap20": 636,
+        "native32le": 8,
+        "spec": 1,
+        "raw32": 38,
+        "cf32": 713,
+        "e4u32": 638,
+        "s26wire": 722,
+        "rxmom4u32": 20
+      },
+      "physical_raw_or_trace_bytes": {
+        "binary_unspecified": 3166032,
+        "iqs": 10469078,
+        "cap20": 3028480,
+        "native32le": 524160,
+        "spec": 108160,
+        "raw32": 311296,
+        "cf32": 20744992,
+        "e4u32": 2321800,
+        "s26wire": 28326771,
+        "rxmom4u32": 81920
+      }
+    },
+    {
+      "name": "campaign/s3-psram",
+      "commit": "b084fa202c9b4eb78e685ced9aa7dde5862e4213",
+      "tracked_files": 7196,
+      "tracked_bytes": 121159544,
+      "physical_files": 6645,
+      "physical_bytes": 96832751,
+      "physical_raw_or_trace_counts": {
+        "binary_unspecified": 18,
+        "iqs": 21,
+        "cap20": 556,
+        "native32le": 8,
+        "compressed_trace": 3,
+        "spec": 1,
+        "cf32": 713,
+        "e4u32": 638,
+        "s26wire": 722,
+        "rxmom4u32": 20
+      },
+      "physical_raw_or_trace_bytes": {
+        "binary_unspecified": 3206004,
+        "iqs": 13937020,
+        "cap20": 2618880,
+        "native32le": 524160,
+        "compressed_trace": 198265,
+        "spec": 108160,
+        "cf32": 20744992,
+        "e4u32": 2321800,
+        "s26wire": 28326771,
+        "rxmom4u32": 81920
+      }
+    },
+    {
+      "name": "campaign/s3-spool-preparation",
+      "commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+      "tracked_files": 7527,
+      "tracked_bytes": 186284755,
+      "physical_files": 6905,
+      "physical_bytes": 151689957,
+      "physical_raw_or_trace_counts": {
+        "binary_unspecified": 59,
+        "iqs": 58,
+        "cap20": 556,
+        "native32le": 8,
+        "compressed_trace": 33,
+        "spec": 1,
+        "sph1": 4,
+        "cf32": 713,
+        "e4u32": 638,
+        "s26wire": 722,
+        "rxmom4u32": 20
+      },
+      "physical_raw_or_trace_bytes": {
+        "binary_unspecified": 5362372,
+        "iqs": 55542280,
+        "cap20": 2618880,
+        "native32le": 524160,
+        "compressed_trace": 2529233,
+        "spec": 108160,
+        "sph1": 4624580,
+        "cf32": 20744992,
+        "e4u32": 2321800,
+        "s26wire": 28326771,
+        "rxmom4u32": 81920
+      }
+    },
+    {
+      "name": "main",
+      "commit": "68e1828040d6ef8cc1f1a9f97846ff01b981a980",
+      "tracked_files": 3085,
+      "tracked_bytes": 48864488,
+      "physical_files": 2841,
+      "physical_bytes": 39911200,
+      "physical_raw_or_trace_counts": {
+        "cf32": 408,
+        "e4u32": 337,
+        "s26wire": 421,
+        "binary_unspecified": 13
+      },
+      "physical_raw_or_trace_bytes": {
+        "cf32": 11709216,
+        "e4u32": 1200520,
+        "s26wire": 17434570,
+        "binary_unspecified": 3145552
+      }
+    },
+    {
+      "name": "mission/bytebang-tv-001",
+      "commit": "11ac0b9acb970e007fe509bbe5299e4f4d5d3c8c",
+      "tracked_files": 78,
+      "tracked_bytes": 545603,
+      "physical_files": 0,
+      "physical_bytes": 0,
+      "physical_raw_or_trace_counts": {},
+      "physical_raw_or_trace_bytes": {}
+    },
+    {
+      "name": "research/c2-dual-xtal-rx-001",
+      "commit": "b1725e4bf328a440b2637cf69948eee2343ad0c0",
+      "tracked_files": 3086,
+      "tracked_bytes": 48875311,
+      "physical_files": 2841,
+      "physical_bytes": 39911200,
+      "physical_raw_or_trace_counts": {
+        "cf32": 408,
+        "e4u32": 337,
+        "s26wire": 421,
+        "binary_unspecified": 13
+      },
+      "physical_raw_or_trace_bytes": {
+        "cf32": 11709216,
+        "e4u32": 1200520,
+        "s26wire": 17434570,
+        "binary_unspecified": 3145552
+      }
+    }
+  ],
+  "unique_physical_raw_or_trace_blobs": 2857,
+  "unique_physical_raw_or_trace_bytes": 120405548,
+  "physical_raw_or_trace_paths": 2930,
+  "physical_raw_or_trace_paths_with_multiple_versions": [],
+  "limitations": [
+    "Binary-unspecified is a filename category, not an inferred sample format.",
+    "Compressed traces are counted as compressed bytes, not reconstructed payload volume.",
+    "Identical raw blobs may appear in multiple experiments; deduplication does not count independent trials.",
+    "Only sampled retained captures are independently recomputed elsewhere in this mission."
+  ]
+}

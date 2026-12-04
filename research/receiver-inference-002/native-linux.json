@@ -1,0 +1,15 @@
+{
+  "schema": "receiver-inference-native-oracle-v1",
+  "status": "PASS",
+  "sampleComparisons": 43950,
+  "maxBoxAbsError": 2.9802322387695312e-8,
+  "q15Exact": true,
+  "boundaryChecks": 4,
+  "hostBenchmark": {
+    "samples": 4096,
+    "repeats": 1000,
+    "box32Ms": 0.008915340999976706,
+    "fir32Q15Ms": 0.02709666800001287
+  },
+  "scope": "Native Linux container, cc -std=c11 -Wall -Wextra -Werror -O3 -shared -fPIC; timings include ctypes overhead; no embedded timing claim."
+}

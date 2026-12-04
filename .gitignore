@@ -110,6 +110,8 @@ private/
 backups/
 captures-local/
 *.flashdump
+evidence/physical/receiver-inference-002/**/readbacks/*.bin
+evidence/physical/receiver-inference-002/**/capture/capture-manifest.incomplete.json
 *.pcap
 *.pcapng
 # Auxiliary S3 build inputs and board-specific recovery image

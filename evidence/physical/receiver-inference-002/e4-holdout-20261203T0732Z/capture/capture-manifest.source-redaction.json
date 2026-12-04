@@ -1,0 +1,19 @@
+{
+  "schema": "sdr8266-private-source-redaction-v1",
+  "original": {
+    "path": "capture-manifest.incomplete.json",
+    "sha256": "5d48e0302ef5ad7a1144990013131a1ba377b376b4000badcb6f2ce7ab8cd0ea"
+  },
+  "sanitized": {
+    "path": "capture-manifest.incomplete.redacted.json",
+    "sha256": "477f94c9f7eb3ce1fd8693417c751a8ecba1dd0a758bd4b91889412f5f1ca4bf"
+  },
+  "redactions": [
+    {
+      "field": "embedded startup INFO chip_id value",
+      "occurrences": 1,
+      "replacement": "[REDACTED]"
+    }
+  ],
+  "method": "Exact byte replacement of the single escaped chip_id value; JSON remains valid; every other byte is identical."
+}

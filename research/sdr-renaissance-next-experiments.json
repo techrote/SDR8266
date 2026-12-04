@@ -1,0 +1,864 @@
+{
+  "schema": "sdr8266-renaissance-future-experiments-v1",
+  "mission": "SDR-RENAISSANCE-SYNTHESIS-001",
+  "claim_class": "PLANNED / NOT-RUN",
+  "created_date": "2026-12-01",
+  "hardware_accessed": false,
+  "authorization": "Design only. This cloud mission authorizes no hardware or RF operation.",
+  "scope": "Discrimination screens, not population reliability or RF calibration.",
+  "ranking": "Qualitative expected scientific discrimination per effort. Experiment 3 favors RF understanding over the cheaper DMA extension.",
+  "randomization": {
+    "generator": "32-bit LCG state=(1664525*state+1013904223) modulo 2^32; u=state/2^32; descending Fisher-Yates with floor(u*(i+1)).",
+    "raw32_seeds": [
+      826601,
+      826602
+    ],
+    "e4_seeds": [
+      826621,
+      826622
+    ],
+    "rule": "Generated before new data. Qualify source/control feasibility before execution. Preserve protocol revisions before acquisition."
+  },
+  "experiments": [
+    {
+      "id": "R1-raw32-independent-session",
+      "rank": 1,
+      "question": "Does frozen source-state classification generalize and remain gate-specific?",
+      "source_commit": "ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0",
+      "frozen": {
+        "receiver_version": "0.1.8",
+        "cpu_mhz": 80,
+        "baud": 115200,
+        "words": 2048,
+        "channel": 1,
+        "rx_offset": 0,
+        "tx_offset": 0,
+        "prefill": "0x5AA",
+        "coordinates": "A and B are raw signed-10 integers in [-512, 511], extracted from bits 0..9 and 10..19.",
+        "metric": "sqrt(mean((A/512)^2+(B/512)^2))",
+        "threshold": 0.16,
+        "positive": "> 0.16",
+        "negative": "<= 0.16",
+        "normalization": "Divide each raw coordinate by 512 exactly once; no centering, fitted normalization or per-session rescaling.",
+        "gain": "Initialization acknowledgement RF0/VGA0; uncalibrated firmware setting.",
+        "source": "Freeze exact image, settings and geometry; qualify sham first.",
+        "receiver_image_sha256": "D2CDC9E538B642EFA1B1C656F73BEB8CFE763E126E8391B85FF80BC0F6A533B0",
+        "source_settings": {
+          "tone_code": 0,
+          "ask_code": 63,
+          "apwr_code": 32,
+          "window_ms": 30,
+          "scope": "Firmware codes only, not calibrated RF levels."
+        }
+      },
+      "planned": {
+        "sessions": 2,
+        "receivers": [
+          "A",
+          "C"
+        ],
+        "blocks_per_receiver_session": 4,
+        "conditions_per_block": 3,
+        "records": 48
+      },
+      "preparation": [
+        "Reidentify specimens and verify images/gain/source controls.",
+        "Fresh sessions require complete declared restart, preferably different time/day.",
+        "Verify bounded initialized/gate-off sham and readback; TX0.1.18 cannot be assumed to implement TX0.1.19 controls.",
+        "If source implementation changes, qualify and freeze the same image in every arm.",
+        "Without valid sham, declare 32-record on/off replication; gate specificity remains INCONCLUSIVE."
+      ],
+      "integrity": "Count/length/CRC/hash/schedule/identity/prefill/guard/stopped-state checks; distinguish global schedule from firmware capture sequence.",
+      "decisions": {
+        "acquisition": "All planned records valid for PASS; concrete integrity failure FAIL; missing records incomplete.",
+        "detector": "Strict PASS only every on positive and off negative in each board/session cell. Any valid counterexample fails this operating-point screen.",
+        "attribution": "Requires detector pass and all valid shams negative; sham positives or unverified overlap prevent gate-specific claim.",
+        "replacement": "No selective replacement, threshold refit or session normalization."
+      },
+      "predictions": [
+        "On high, off/sham low: finite source-state sensing under frozen conditions.",
+        "On/sham high, off low: initialization/leakage/apparatus state remains.",
+        "One receiver fails: local reference/gain/geometry dependence.",
+        "Both change between sessions: shared source/environment/state.",
+        "Integrity passes but response disappears: study state/time/reference before flexible classification."
+      ],
+      "schedule": [
+        {
+          "session": 1,
+          "block": 1,
+          "receiver": "A",
+          "conditions": [
+            "source_radio_off",
+            "verified_gate_off_sham",
+            "source_on"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 1,
+          "receiver": "C",
+          "conditions": [
+            "verified_gate_off_sham",
+            "source_on",
+            "source_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 2,
+          "receiver": "C",
+          "conditions": [
+            "source_on",
+            "source_radio_off",
+            "verified_gate_off_sham"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 2,
+          "receiver": "A",
+          "conditions": [
+            "source_on",
+            "source_radio_off",
+            "verified_gate_off_sham"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 3,
+          "receiver": "A",
+          "conditions": [
+            "source_radio_off",
+            "verified_gate_off_sham",
+            "source_on"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 3,
+          "receiver": "C",
+          "conditions": [
+            "source_radio_off",
+            "verified_gate_off_sham",
+            "source_on"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 4,
+          "receiver": "C",
+          "conditions": [
+            "verified_gate_off_sham",
+            "source_radio_off",
+            "source_on"
+          ]
+        },
+        {
+          "session": 1,
+          "block": 4,
+          "receiver": "A",
+          "conditions": [
+            "verified_gate_off_sham",
+            "source_on",
+            "source_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 1,
+          "receiver": "A",
+          "conditions": [
+            "source_radio_off",
+            "verified_gate_off_sham",
+            "source_on"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 1,
+          "receiver": "C",
+          "conditions": [
+            "source_on",
+            "verified_gate_off_sham",
+            "source_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 2,
+          "receiver": "A",
+          "conditions": [
+            "source_on",
+            "verified_gate_off_sham",
+            "source_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 2,
+          "receiver": "C",
+          "conditions": [
+            "source_on",
+            "verified_gate_off_sham",
+            "source_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 3,
+          "receiver": "C",
+          "conditions": [
+            "source_radio_off",
+            "source_on",
+            "verified_gate_off_sham"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 3,
+          "receiver": "A",
+          "conditions": [
+            "source_radio_off",
+            "verified_gate_off_sham",
+            "source_on"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 4,
+          "receiver": "A",
+          "conditions": [
+            "verified_gate_off_sham",
+            "source_radio_off",
+            "source_on"
+          ]
+        },
+        {
+          "session": 2,
+          "block": 4,
+          "receiver": "C",
+          "conditions": [
+            "source_radio_off",
+            "source_on",
+            "verified_gate_off_sham"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2-s3-service-crossover",
+      "rank": 2,
+      "question": "Firmware package versus shared host/session cause of queue drift.",
+      "specimen": "Same S3-B, host, port, cable and collector/read policy.",
+      "image_A_sha256": "E8AF2A277E2A02588D61F408B1F7C1A8FBCF6913C144A2ECDEC36173888C46EA",
+      "image_B_sha256": "DB13D575B9EFCDFBF3C26731C5F5E77564C2D6198EECE43676200021014046BC",
+      "image_A": "Early quad-PSRAM IQTEL2 with 16 KiB internal queue.",
+      "image_B": "Later spool-capable r5 with 16 KiB internal queue.",
+      "blocks": [
+        "ABBA",
+        "BAAB",
+        "ABBA",
+        "BAAB",
+        "ABBA"
+      ],
+      "attempted_captures": 20,
+      "fixed": {
+        "duration_s": 4.5,
+        "input_rate_configured_hz": 16000000,
+        "decimation": 128,
+        "output_pairs_configured_hz": 125000,
+        "component_bits": 8,
+        "queue_bytes": 16384,
+        "startup": "Same reset/admission, radio-off idle, empty queue, cleared counters, host input drained, identical predeclared settling interval.",
+        "tuning_hz_configured": 2412000000,
+        "shift": 7,
+        "mode": 0
+      },
+      "metrics": [
+        "IQS CRC, frame/sample indices, flags and counts",
+        "All IQTEL events and accepted/rejected bytes",
+        "Offered/admitted/rejected/removed bytes",
+        "High-water, final occupancy and drain",
+        "Post-one-second occupancy slope",
+        "Post-one-second B(t)=Q(t)+cumulative rejected bytes slope",
+        "Host framed goodput and read timing",
+        "Internal/PSRAM free and largest blocks"
+      ],
+      "decision": {
+        "A_median_imbalance_bps_less_than": 500,
+        "B_median_imbalance_bps_greater_than": 2000,
+        "expected_direction_blocks_at_least": 4,
+        "total_blocks": 5,
+        "scope": "Effect-size-based engineering rule, not significance or reliability.",
+        "units": "B/s",
+        "limits": "Compare blocks. Loss-adjusted balance is not a prediction of unchanged service under a counterfactual queue."
+      },
+      "capacity_followup": {
+        "status": "Separate future source-complete candidate.",
+        "physical_hybrid_bytes": 32768,
+        "logical_limits_bytes": [
+          16384,
+          32768
+        ],
+        "fixed": "Same allocation, ring arithmetic, segment placement, copy and instrumentation; logical limit changes only whole-frame admission.",
+        "limit": "Logical 16 KiB on a hybrid ring is not all-internal 16 KiB."
+      }
+    },
+    {
+      "id": "R3-e4-state-timing",
+      "rank": 3,
+      "question": "Stable headers with timing-limited tails versus state-dependent disappearance.",
+      "frozen_decoders": [
+        "Original known-profile reference",
+        "research_estimator_dsp.mjs header-only period search",
+        "research_estimator_clock_ablation.mjs fixed period"
+      ],
+      "planned": {
+        "sessions": 2,
+        "profiles": 3,
+        "initialization_states": 2,
+        "repeats_per_cell": 3,
+        "paired_conditions": 2,
+        "records": 72
+      },
+      "preparation": "Freeze identical images, gain, geometry and explicit warm/fresh state implementation.",
+      "blinding": "Profile labels withheld from blind decoder until decisions recorded; known-profile reference labeled separately.",
+      "primary": "Per-session/state exact tail+CRC and off false accepts; header separation reported separately.",
+      "selection": "One timing lock, one tail decision; no CRC/expected-tail reselection or between-session tuning.",
+      "predictions": [
+        "Stable headers but differing tail recovery favors timing work.",
+        "Header separation lost with state/session favors source-coupling/state study.",
+        "Three immutable profiles do not qualify arbitrary payloads."
+      ],
+      "schedule": [
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 1,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 2,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 1,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 1,
+          "repeat": 3,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 0,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 1,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 2,
+          "repeat": 3,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 0,
+          "repeat": 3,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 2,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 1,
+          "repeat": 1,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 2,
+          "repeat": 3,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 2,
+          "repeat": 2,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 0,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 1,
+          "repeat": 3,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 0,
+          "repeat": 3,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "fresh",
+          "profile": 0,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 2,
+          "repeat": 1,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 1,
+          "initialization": "warm",
+          "profile": 0,
+          "repeat": 2,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 1,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 0,
+          "repeat": 3,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 1,
+          "repeat": 1,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 1,
+          "repeat": 3,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 0,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 2,
+          "repeat": 3,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 2,
+          "repeat": 2,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 1,
+          "repeat": 3,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 2,
+          "repeat": 3,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 2,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 0,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 1,
+          "repeat": 2,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 2,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 2,
+          "repeat": 2,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 1,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 0,
+          "repeat": 3,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "fresh",
+          "profile": 0,
+          "repeat": 1,
+          "conditions": [
+            "active",
+            "matched_radio_off"
+          ]
+        },
+        {
+          "session": 2,
+          "initialization": "warm",
+          "profile": 0,
+          "repeat": 2,
+          "conditions": [
+            "matched_radio_off",
+            "active"
+          ]
+        }
+      ],
+      "historical_corpus_commit": "c3bc9bcd3965abac5e473c1eeee44645ece54b03",
+      "decoder_revision": "3891fb1ed911bbcdeb769b997cf69d3b2ae8b4e4",
+      "decoder_blobs": {
+        "header_period_search": "7a147f84698f86333ef3a6f5166bc769389792d1",
+        "fixed_period_ablation": "e904df5592d4e2b00eb7e6f8cc13b40d334b98cf",
+        "original_reference": "a9df0ea58bdcc09ea135b35e0663f56006211d8b"
+      },
+      "state_preparation": "Fresh/warm intervention applies independently to EACH active/off record, not once per pair. Before execution freeze which boards reset, initialization/readback sequence, settling duration and warm-conditioning history; explicitly condition the first warm record exactly as later warm records. Retain conditioning events separately from scored records.",
+      "decoder_configuration": "Retain full settings for all decoders. Header search: 16 bits 55D3, 61 factors 0.97..1.03, nominal 30 ms, central 60% aperture, correlation >=0.65, <=1 header error, one tail/CRC; fixed ablation changes only clockSteps=1. Original reference retains its own search and known-profile semantics."
+    }
+  ],
+  "engineering_extension": {
+    "id": "E1-dma16",
+    "claim_class": "PLANNED / RADIO-DISABLED",
+    "source": "New complete source/configuration/image hashes required; exact historical 0.2 source absent.",
+    "batch_spools": 16,
+    "cpu_control_spools": 16,
+    "dma_requests_per_spool": 137,
+    "dma_bytes_per_request": 8416,
+    "cpu_tail_bytes_per_spool": 3012,
+    "total_bytes_per_spool": 1156004,
+    "expected_dma_requests": 2192,
+    "expected_dma_bytes": 18447872,
+    "expected_cpu_tail_bytes": 48192,
+    "lifecycle": "One verified persistent handle/channel installed before all trials. CPU controls never submit DMA/reset/reinstall. Preserve monotonic generation/counters; release after command.",
+    "bounds": {
+      "per_request_timeout_s": 5,
+      "whole_command_ceiling_after_admission_s": 30,
+      "host_watchdog": "Longer fixed bound declared before execution.",
+      "failure": "Stop without retry; preserve DMA-owned memory until documented reset."
+    },
+    "observations": [
+      "Submission acceptance/start code",
+      "Raw normal/abnormal EOF and descriptor errors",
+      "Driver states",
+      "Application callbacks/semaphore outcomes",
+      "Cumulative requests/bytes/time",
+      "Per-spool CRC/content/guards",
+      "Heap",
+      "Handle/channel identity and install count"
+    ],
+    "hypotheses": [
+      "Shared request-age issue",
+      "Per-frame alignment/descriptor-specific issue",
+      "Hardware completion with lost application notification",
+      "Start/descriptor/hardware error"
+    ],
+    "limits": "Raw-event expectations follow pinned descriptor contract. Burst/byte/time differences prevent a universal failure-count prediction. No live-RX qualification.",
+    "specimen": "S3-B",
+    "cpu_mhz": 240,
+    "psram_mode": "quad",
+    "psram_clock_mhz": 40,
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "trial_order": [
+      {
+        "trial_index_zero_based": 0,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 1,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 2,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 3,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 4,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 5,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 6,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 7,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 8,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 9,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 10,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 11,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 12,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 13,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      },
+      {
+        "trial_index_zero_based": 14,
+        "order": [
+          "CPU",
+          "DMA"
+        ]
+      },
+      {
+        "trial_index_zero_based": 15,
+        "order": [
+          "DMA",
+          "CPU"
+        ]
+      }
+    ],
+    "success_interpretation": "Sixteen passes weaken a simple request-count-only failure shared by batch and per-frame paths. Per-frame alignment, descriptor, timing or driver-state explanations remain viable. Different bytes and elapsed time prevent a universal lifetime conclusion."
+  }
+}

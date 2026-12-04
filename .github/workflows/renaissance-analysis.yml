@@ -1,0 +1,77 @@
+name: SDR renaissance retained-evidence analysis
+on:
+  push:
+    branches: [research/sdr-renaissance-synthesis-001]
+permissions:
+  contents: read
+jobs:
+  retained-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: synthesis
+      - uses: actions/checkout@v4
+        with:
+          ref: ae9ae88c70c4dde9742d1bc1c844c86d6961c4b0
+          fetch-depth: 1
+          path: esp8266-corpus
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned host numerical dependencies
+        working-directory: synthesis
+        run: python -m pip install -r requirements.txt
+      - name: Test scientific parsers and calculations
+        working-directory: synthesis
+        run: |
+          node --test tests/test_research_corpus_accounting.mjs
+          node tests/test_renaissance_dsp.mjs
+          node tests/test_renaissance_dsp_clock_ablation.mjs
+          node tests/test_research_observability_models.mjs
+          python -m unittest discover -s tests -p 'test_research_*.py' -v
+      - name: Recompute six-branch accounting
+        working-directory: synthesis
+        run: node tools/research_corpus_accounting.mjs . dist/renaissance/corpus-accounting.json
+      - name: Recompute DSP receiver and equal-window spectra
+        if: ${{ !cancelled() }}
+        working-directory: synthesis
+        run: node tools/research_estimator_dsp.mjs --verify evidence/derived/sdr-renaissance-001/dsp-analysis.json --output dist/renaissance/dsp-analysis.json
+      - name: Recompute timing ablation and analytical observability models
+        if: ${{ !cancelled() }}
+        working-directory: synthesis
+        run: |
+          node tools/research_observability_models.mjs dist/renaissance/observability-models.json
+          node tools/research_estimator_clock_ablation.mjs --verify evidence/derived/sdr-renaissance-001/dsp-clock-ablation.json
+          node tools/research_estimator_clock_ablation.mjs --output dist/renaissance/dsp-clock-ablation.json
+      - name: Recompute ESP8266 source-bound measurements
+        if: ${{ !cancelled() }}
+        working-directory: synthesis
+        run: python tools/research_esp8266_rf.py --latest-repository ../esp8266-corpus --output dist/renaissance/esp8266-analysis.json
+      - name: Recompute complete S3 wire and telemetry evidence
+        if: ${{ !cancelled() }}
+        working-directory: synthesis
+        run: python tools/research_s3_architecture.py --output dist/renaissance/s3-architecture.json
+      - name: Publish compact replay receipts in job log
+        if: always()
+        working-directory: synthesis
+        run: |
+          python - <<'PY'
+          import pathlib
+          for p in sorted(pathlib.Path("dist/renaissance").glob("*.json")):
+              print("RENAISSANCE_RECEIPT_BEGIN " + p.name)
+              print(p.read_text())
+              print("RENAISSANCE_RECEIPT_END " + p.name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdr-renaissance-derived-${{ github.sha }}
+          path: synthesis/dist/renaissance/
+          if-no-files-found: warn
+          retention-days: 30

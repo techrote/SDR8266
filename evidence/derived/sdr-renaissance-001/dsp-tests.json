@@ -1,0 +1,22 @@
+{
+  "schema": "sdr-renaissance-dsp-tests-v1",
+  "execution": "dependency-free JavaScript",
+  "tests_passed": 14,
+  "tests": [
+    "SHA256 published empty and abc vectors",
+    "base64 and u32 little endian",
+    "CF32 signs and finite rejection",
+    "CRC8 all original profiles",
+    "FFT complex sign and amplitude",
+    "non-power-of-two DFT Parseval",
+    "spectral low/high bands and scaling",
+    "zero AC and invalid spectral rates",
+    "centered lag coherence on exact tone",
+    "blind receiver decodes original profiles",
+    "blind receiver decodes unknown payload",
+    "CRC-corrupt tail rejected",
+    "flat, truncated, nonfinite and invalid inputs",
+    "tail corruption does not select a rescue clock"
+  ],
+  "result": "PASS"
+}

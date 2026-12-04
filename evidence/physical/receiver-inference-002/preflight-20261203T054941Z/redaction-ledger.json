@@ -1,0 +1,32 @@
+{
+  "created_utc": "2026-12-03T06:03:15.739911+00:00",
+  "files": [
+    {
+      "file": "collection.json",
+      "original_sha256": "7bf8804258259ac9d2c015281944d6a1c9d5d171802d0fa7a341d2bf7573c5b3",
+      "redacted_sha256": "00a90af1dd5916e017c2372baeb53959a57e948cb4153119ee264bf38b6eecc5",
+      "usb_identity_fields_removed": 4
+    },
+    {
+      "file": "board-a.json",
+      "original_sha256": "090a103145476ac1c8d3e43e04e32e2c6444155d17668d21b207cd1534d44280",
+      "redacted_sha256": "726950192abc353fbb89a691d53ebbe8a34063953607617f9aac616e437bcb57",
+      "usb_identity_fields_removed": 2
+    },
+    {
+      "file": "board-b.json",
+      "original_sha256": "3cc133a296c595e8a769f928241612cfae01063d1117aa55cbfa35d7c7781448",
+      "redacted_sha256": "1fe75de75c6fed0b704af4839d953fb818378eff1d690ca4adb862aa1b595cb1",
+      "usb_identity_fields_removed": 2
+    },
+    {
+      "file": "board-c.json",
+      "original_sha256": "e5542f1e092f7ba81dae9b7afb2d71cf4dce153d89cbaf7e388c2e7f33986a25",
+      "redacted_sha256": "e055bab06942ae68c1a7f5052354c8ff9992fe642a449c96bb5c695fc49e63c7",
+      "usb_identity_fields_removed": 2
+    }
+  ],
+  "purpose": "Remove stable USB location identity fingerprints before repository publication. The status, firmware identity, port locator, OFF/ESTOP response, and PASS outcome are retained.",
+  "redaction": "Deleted keys named usb_identity_sha256 and usb_identity_sha256_by_alias recursively; no other JSON fields were changed.",
+  "schema": "sdr8266-e4-preflight-redaction-ledger-v1"
+}

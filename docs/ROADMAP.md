@@ -1,5 +1,55 @@
 # SDR8266 implementation roadmap
 
+## Active continuation scope — 2026-12-04
+
+The current campaign operates only the three positively identified ESP8266
+boards. The ESP32-S3 specimens and their dated work below remain historical,
+read-only context; do not open, reset, flash, or operate any S3 endpoint. The
+Pico W / ESP8285 hybrid is optional and is not part of the current batch; its
+separate narrow authorization remains in `AGENTS.md`.
+
+The repository's stacked-PR readiness and deliberate-mergedown procedure is
+recorded in [PR completion and mergedown](PR-COMPLETION-AND-MERGEDOWN.md) and
+tracked by [epic #26](https://github.com/techrote/SDR8266/issues/26). Its
+conditional owner authorization applies to PR #22 only after exact-head tests,
+scope review and base-branch verification; no unrelated PR is authorized.
+
+The owner's left-to-right board names are A, B and C; COM locators are
+transient. The latest sanitized endpoint receipt remains
+`device-state-refresh-20261203T182410Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
+115200, B/COM12 TX fixed 0.1.18 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5
+/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This offline
+batch did not refresh device identity. The physical layout remains **31 cm
+antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
+aligned. The detailed receipt and continuation are linked from
+`research/receiver-inference-002/CONTINUATION.md`.
+
+### Latest offline result — E4 residual timing/aperture phase grid
+
+The fixed D=16/stride-four source model now has four generated signal-start
+phases `[0,16,32,48]` raw ticks and 40%/60%/80% analysis apertures, with a
+separate null threshold for every domain/aperture/phase cell. At 60%, direct
+ASK exceedance rises from 34.7% to 45.4% in E4 and 35.6% to 44.4% in CF32
+log-power across raw phases 0→48; filtered ASK stays around 64–67%. The
+state-only holdout reaches 11.6% in one cell, and phase strata are not paired
+by seed, so report this as a synthetic sensitivity pattern only. It does not
+establish RF response, physical false-positive rate, E4 meaning, or calibrated
+sample timing. The independent Python replay matches 436,833 numeric fields
+over 31,104 holdout rows and 5,184 calibration scores. See the [frozen
+method](../research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md),
+[result](../research/receiver-inference-002/e4-timing-aperture-phase-result.json),
+and [full analysis](../research/receiver-inference-002/RESULTS.md#e4-residual-timing-aperture-and-raw-window-phase-grid--2026-12-04).
+Both focused unittest controls and both Node self-tests pass; Python
+compilation and `git diff --check` pass. Exact-head hosted qualification is
+pending.
+
+Next offline action: preregister a paired phase replay with new synthetic seed
+ranges and identical noise streams across all four phases. Keep 60% as the
+primary aperture and report 40%/80% as fixed diagnostics; do not reuse or tune
+on the completed holdout. Physical acquisition and active firmware remain
+assigned to the separate owner. Calibrated interpretation remains **NOT
+AVAILABLE**; the model uses stored-sample coordinates only.
+
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 
 | Stage | Issue | Mandatory outcome | Dependency / gate |
@@ -404,3 +454,402 @@ characterized. COM12 finished on rawburst 0.1.5 / 460800 with radio off.
 See the [hash-linked analysis](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-analysis.json),
 [run-order receipt](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/matched-run-order.json),
 and the [raw captures and sidecars](../evidence/physical/auxiliary/esp8266-com12-matched-0.1.5-source-off-20261130/).
+
+## RECEIVER-INFERENCE-002 E4 timing sensitivity — 2026-12-02
+
+The new offline affine-clock sensitivity compared the PR #21 single-lock,
+header-only fixed-clock receiver against a frozen 21-point within-frame drift
+grid across three previously unsuccessful evening E4 groups. The method was
+selected before replay, all 18 E4 samples and capture sidecars passed pinned
+hash/count checks, and matched source-off captures received the same search.
+Exact tail recovery remained 0/9 for active captures under both receivers;
+matched off CRC-valid candidates remained 0/9. The predeclared timing-rescue
+criterion FAILS; the broader timing cause is INCONCLUSIVE. The affine fit often selected
+its ±0.5-symbol frame-boundary limit for both active and off records, so its
+fitted drift is not a physical clock estimate. E4 remains an uncalibrated
+unsigned statistic, and the three receiver-firmware/IQ-mode strata are not
+pooled. Startup AGC status is separate from the fixed-profile readback recorded
+before each capture. See the [method](../research/receiver-inference-002/E4-AFFINE-METHOD.md),
+[receipt](../research/receiver-inference-002/e4-affine-receipt.json) and
+[results](../research/receiver-inference-002/RESULTS.md#e4-affine-clock-sensitivity--2026-12-02).
+No physical operation occurred. PR #22 remains Draft/HOLD, stacked on PR #21;
+final-head Windows/Linux qualification is pending.
+
+## RECEIVER-INFERENCE-002 randomized E4 repeat-shape diagnostic — 2026-12-03
+
+A frozen leave-one-block-out comparison evaluated the 24 header-aligned, header-normalized payload-symbol aperture means for three randomized ASK profiles across three blocks. All 18 samples and capture sidecars passed source-pinned hash/count, profile, pairing and preparation checks. Median active correlation with the held-out profile template was 0.908, 0.858 and 0.990 for profiles 0, 1 and 2; own-template scores exceeded matched-off controls in 9/9 folds and the strongest wrong-profile template in 8/9. The same best-header search accepted 2/9 off controls, so report this only as descriptive temporal-shape evidence, not a new decoder success or receiver model. The independent standard-library Python oracle matched every fold and profile median with zero displayed local difference (fit/score tolerances 1e-7/1e-10). See the [frozen method](../research/receiver-inference-002/E4-REPEAT-SHAPE-METHOD.md), [receipt](../research/receiver-inference-002/e4-repeat-shape-receipt.json) and [results](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-repeat-shape-diagnostic--2026-12-03). Exact-head [Windows/Linux replay](https://github.com/techrote/SDR8266/actions/runs/47003745451) and [repository qualification](https://github.com/techrote/SDR8266/actions/runs/47003745422) PASS at `90e4bd3`. No hardware was operated.
+
+## RECEIVER-INFERENCE-002 prospective E4 holdout — 2026-12-03
+
+The 36-row frozen physical holdout ran once with Board A receiving, Board B as the bounded source, and C idle/off. Integrity and hash-bound source-state checks PASS; 9/18 active captures recover the expected frame plus CRC and 0/18 off controls do. The conjunctive profile-shape gate narrowly PASSes (active-specificity p=0.04028; active-minus-off p=0.04722 over 720 assignments); source-state association is p=0.000125 over 8,000 assignments. The independent Python oracle reproduces the Node replay through an explicit hash-verifying compatibility adapter; the original finalized manifest is unchanged. The fixed date-like seed has no separate random-draw receipt, so p-values are nominal conditional on the registered assignment model, not independently verified exact design-based probabilities; see the [qualification](../research/receiver-inference-002/RESULTS.md#retrospective-randomization-provenance-qualification). This is a single-session sample-domain result, not calibrated RF output, sample rate, generic I/Q or cross-session replication. A/B original application images were restored and read back, C was not flashed, and all three radios were verified off. See [physical results and limitations](../research/receiver-inference-002/RESULTS.md#e4-prospective-physical-holdout--2026-12-03) and the [active continuation](../research/receiver-inference-002/CONTINUATION.md#active-continuation--receiver-inference-002). A future Board-C/right-side replication remains a separate combined board-and-path experiment after its physical controller and independent replay qualify.
+
+The post-hoc profile/block decomposition shows the narrow primary shape result is block-sensitive: profile 1 recovered 1/6 frames with negative margins in 6/6 rows, and omitting either block 5 or 6 makes the descriptive active margin negative. The source-bound [report](../evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/capture/e4-holdout-descriptive-decomposition.json) changes no preregistered gate and computes no new p-values. The user-confirmed layout remains 31 cm antenna-centre spacing and 29 cm PCB edge gap. The Board-C/right-side replication method and 36-row plan are now drafted but explicitly not executable; implement and qualify the role-aware v2 controller and independent replay before freezing them.
+
+### Board C v2 offline plan and state-decision path — 2026-12-03
+
+The offline-only implementation validates the DRAFT_NOT_EXECUTABLE Board-C
+plan, pins its whole-document identity at
+`5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e`, and
+provides plan, provision and restore-decision CLIs. It binds the A-idle/
+B-source/C-receiver map, exact app images and CPU/baud profiles, fixed
+protocol, 36-row schedule, geometry and current port map. A valid reschedule
+with a recomputed schedule digest is rejected. The state-decision path matches
+ESP8266EX family, 4 MiB flash, exact firmware/version/CPU/baud/image profiles,
+requires radio off, prohibits Board A writes, supports B/C partial-restore
+decisions, and recomputes the entire current preview before accepting it. No
+serial, flash or RF operation is available; caller-supplied states are
+explicitly unauthenticated decision inputs, not physical receipts. The fixed
+20261204 seed is a deterministic offline fixture, not a random draw. The
+physical seed protocol specifies four raw OS-CSPRNG bytes decoded as unsigned
+big-endian, recording/rejecting zero and accepting the first nonzero uint32
+without modulo reduction; provenance binds raw draws, host/runtime,
+method/generator/template/schedule and full-plan hashes. No seed has been drawn.
+
+A synthetic-only transaction model now tests provision/rollback/restore with
+marked fake device and receipt doubles. It verifies all boards before writes,
+writes B then C only, restores attempted boards in reverse on provision
+failure, permits safe partial-restore retries, and checks radio-off after each
+final full-image readback. A regression models a readback-triggered reset and
+prevents false `READY`. The fixture requires
+`physical_execution_permitted=false`; no serial/esptool adapter, CLI,
+persistent physical receipt writer or TX START operation exists. These markers
+are misuse guardrails, not physical authorization; keep the simulator isolated.
+Focused transaction, draft-plan, decision-helper and CLI checks pass 41 tests
+(one expected Windows symlink-privilege skip); the full local suite passes 671
+tests with two expected skips. Exact-head push/PR receiver-lab and repository
+qualification all pass at `9eebe05432554f6b9bd7ab4febeccb879f4125e8`:
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47099636474),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47099636559),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47099645544),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47099645491).
+The human-readable Board C primary and E4/CF32 aligned-energy method drafts
+now match the four-byte big-endian nonzero CSPRNG rule and full provenance
+protocol above. All four exact-head push/PR receiver-lab and repository
+qualification workflows pass at documentation head
+`7a1a2eebf5865be045c10b613348c42d9da480f6`: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47100964375),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47100964429),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47100975555),
+and [PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47100975595).
+An offline-only Board C v2 candidate generator and independent standard-library
+schedule/receipt oracle are now implemented. The deterministic 20261204 test
+vector reproduces all 36 rows of the draft; the oracle binds the pinned draft,
+method, analysis sources, generator, template, seed bytes, schedule and full
+candidate serialization, and explicitly reports that CSPRNG origin is not
+proven. Fifteen focused candidate tests and the full 686-test suite (two
+skips) pass locally. All four exact-head hosted checks pass at
+`f4759cf5a2bc82d3496e9bfb859817f3a7bf30c6`: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47105552611),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105552703),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47105562332),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47105562235).
+No seed was drawn and no physical operation occurred.
+
+The separate [TX022 ceiling transfer](https://github.com/techrote/SDR8266/blob/ad335cfc75a633c9e25490a42f52994df64807ee/research/tx022-geometry-transfer-results-20261203.md)
+already used the recorded 31 cm antenna-centre spacing / 29 cm PCB gap and
+passed its fixed Board A/C RAW32 `q=0.16` source-state gate on all 24 captures,
+with 12/12 matched condition classifications. Do not repeat that q comparison.
+It does not establish E4 frame recovery or profile-shape reproducibility; the
+current Board C/right E4 replication remains a separate cross-session
+board-and-path question. The next implementation is a distinct fail-closed
+B-source/C-receiver prepare/restore adapter; capture, finalization and
+physical-receipt replay still need implementation and review before this
+method/toolchain can be frozen or any physical seed drawn.
+
+Exact-head Windows/Linux receiver replay and push/PR repository qualification
+pass for the earlier plan-only implementation commit
+[`a305c48`](https://github.com/techrote/SDR8266/commit/a305c48e2462786f3db62359b8581b6add8b1d1a):
+[push receiver](https://github.com/techrote/SDR8266/actions/runs/47075670601),
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47075670619),
+[PR receiver](https://github.com/techrote/SDR8266/actions/runs/47075680936),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47075680863).
+
+### E4/CF32 aligned-energy association — exploratory post-hoc replay
+
+The fixed metadata relation `E4[n]` ↔ `CF32[4n]` was evaluated over all 36
+hash-verified holdout captures, without lag or timing search. The active median
+per-capture correlation is 0.7136010792; off median is -0.0894950151; mean
+paired Fisher-z(active minus off) is 0.9473198530. All 8,000 balanced
+assignments put the observed statistic at rank 1; the observed assignment is
+the sole value within tie tolerance at the maximum (nominal upper-tail fraction
+0.000125). Because this statistic was selected
+after the Board-A result was known, it is **EXPLORATORY_POSTHOC**, not
+confirmatory evidence. It supports aligned association between two estimator
+outputs only; it does not establish E4 register semantics, calibrated RF
+power, coherence or message recovery. The [method](../research/receiver-inference-002/E4-IQ-ALIGNED-ENERGY-METHOD.md),
+[receipt](../research/receiver-inference-002/e4-iq-energy-coupling-receipt.json),
+Node replay and independent standard-library oracle preserve all input and
+source hashes. Receipt SHA-256:
+`b130527deffef50132773187c043b2335ee9674bc6a1fbb4caaba0ea74012e7c`.
+
+### Fixed-lag E4/CF32 specificity — retrospective descriptive
+
+The [fixed-lag method](../research/receiver-inference-002/E4-IQ-FIXED-LAG-DIAGNOSTIC-METHOD.md)
+rechecks all 36 E4/CF32 raw hashes and counts at offsets
+`[0,1,2,3,4,16,64,256]` CF32 outputs, with no wrap, lag search or p-values.
+The active median r and paired Fisher-z difference decrease gradually across
+the set (0.71360 / 0.94732 at δ=0; 0.54851 / 0.58661 at δ=256), not as a unique
+zero-offset peak. This is compatible with shared envelope or acquisition-
+state variation and does not isolate direct estimator coupling. The separate
+[receipt](../research/receiver-inference-002/e4-iq-energy-fixed-lag-diagnostic-receipt.json)
+is retrospective descriptive only (SHA-256
+`0c14476d2a6ab5a80e8ae363f9e388924cb9f617e6568a73c4a24575446b17a8`); the
+fixed offsets are now a non-gating future Board C outcome. An independent
+Python calculation compares 2,800 numeric fields across all descriptive
+levels. It reuses the frozen base Python oracle for evidence structure,
+metadata, and sidecar checks. The synthetic smooth-envelope and independent-
+innovation controls are arithmetic checks, not an RF model.
+
+### RECEIVER-INFERENCE-002 Board C v2 offline transaction and finalizer — 2026-12-03
+
+The synthetic transaction seam now binds the candidate receipt, regenerated
+36-row schedule, registered source bytes, image hashes, and three distinct
+board locators before simulating provision or restoration. Board A remains
+verify-only; B/C writes are journaled, provision failures roll back known
+attempts in reverse order, unknown partial images fail closed, and partial
+restoration can be retried only for boards still on session images. This stays
+fake-only, with no serial/esptool adapter or TX START path.
+
+The pure offline [Board C v2 finalizer](../python/sdr8266/e4_board_c_v2_finalizer.py)
+cross-binds a 36-row schedule to raw E4, receiver settings, sidecars,
+source-state records, row bindings, idle-board status, and exact original-image
+and all-radio-off restoration receipts. It parses the repository TX firmware's
+unique response fields and checks the 40-bit frame, 39 symbol updates, natural
+stop and 500 us lateness bound. It validates supplied bytes only: it does not
+authenticate their physical origin, prove CSPRNG origin, capture or decode
+samples, write a physical receipt, or authorize hardware. The exact-trace and
+response-schema adversarial tests are included in
+[`test_e4_board_c_v2_finalizer.py`](../tests/test_e4_board_c_v2_finalizer.py).
+
+Local verification: 717 Python unittest cases pass with two expected Windows
+symlink-privilege skips; the focused finalizer/transaction suite passes 50
+cases. Python compilation, `git diff --check`, the independent Board C plan
+oracle, and the offline workbench numerical check pass. All four exact-head
+hosted workflows passed: [push qualification](https://github.com/techrote/SDR8266/actions/runs/47118568295),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47118568328),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47118580605),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47118580495).
+The only physical activity in this batch was the separately recorded
+read-only ESP8266 identity/status refresh; no seed draw, firmware write,
+capture, or TX occurred. The physical setup remains the user's confirmed
+31 cm antenna-centre-to-centre spacing and 29 cm PCB edge gap, with antenna
+traces aligned. The independent byte-replay oracle and retrospective
+innovation-specificity audit are recorded in the following section. Continue
+the separately reviewed physical capture and receipt path only after its full
+toolchain is qualified; do not draw a physical seed or execute the draft before
+then.
+
+### RECEIVER-INFERENCE-002 independent replay and observation audit — 2026-12-03
+
+The new pure-byte [Board C v2 replay oracle](../python/sdr8266/e4_board_c_v2_replay_oracle.py)
+independently validates an executable-shaped plan, 36-row session/capture
+bundle, evidence references, bindings, state checks, E4 metadata and raw bytes,
+then recomputes fixed header-only fits, frame/CRC outcomes, and the registered
+720/8,000 assignment summaries. Header acceptance is reported but does not gate
+a complete fit, as defined by the frozen method. It does not import the
+finalizer or trust the capture manifest's `replay_ready` claim. Adversarial
+review found and fixed two false-accept paths: noncanonical UTC timestamps and
+missing cross-binding between the template artifact and both frozen plan
+hashes. Eight focused
+synthetic tests now cover those cases, mutated raw bytes, rehashed metadata,
+off-row TX activity, forged readiness, and geometry. The positive gates are
+software-conformance evidence only; there is no physical Board C bundle and
+the oracle cannot authenticate hardware activity or a CSPRNG draw.
+
+The [E4/CF32 innovation-specificity receipt](../research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json)
+applies first differences at fixed E4 lags `{0,1,4,16,64}` to the existing 36
+Board-A captures. Active zero-lag r has mean/median `-0.024/+0.005`; active
+specificity S has mean/median `-0.033/+0.004`, versus `-0.245/-0.188` for
+matched-off. Mean paired active-minus-off S is `+0.212`, mainly because the
+off scores are more negative; the result does not show positive exact-lag fast
+co-variation in active rows. This is **RETROSPECTIVE_EXPLORATORY**, with no
+p-values. Differencing can erase a smoothed response, and E4/CF32 share
+receiver acquisition machinery. The dual-language [analysis](../research/receiver-inference-002/e4_iq_innovation_specificity.mjs),
+[Python replay](../research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py),
+synthetic slow/fast/independent/delayed controls and tests bind the 31 cm
+antenna-centre / 29 cm PCB-gap record without claiming physical placement was
+independently measured.
+
+The full local suite passes **729 tests with 2 expected Windows
+symlink-privilege skips**; the combined new and existing E4/CF32 focused set
+passes 19 tests. The receiver-inference workflow runs both new test suites and
+uploads the hash-bound innovation report. Initial Windows runs found that
+`core.autocrlf` changed raw bytes for the two receipt-pinned analysis scripts;
+explicit LF checkout rules in `.gitattributes` and an LF-only regression fixed
+the mismatch. All four exact-head workflows pass for code head
+[`3fd59ff`](https://github.com/techrote/SDR8266/commit/3fd59ffb5bbf53fc82c6079520aad7d16ff7e2fc):
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47129327567),
+[push receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129327509),
+[PR receiver lab](https://github.com/techrote/SDR8266/actions/runs/47129348207),
+and [PR qualification](https://github.com/techrote/SDR8266/actions/runs/47129347670).
+No board was opened, flashed or captured and no seed or TX was used in this
+offline batch.
+
+The next physical candidate remains a Board-C/right-side replication with
+Board B as source and A idle, testing the combined receiver-and-path condition.
+The draft pins TX 0.1.16 because the prior Board-A holdout used that exact
+source image; Board B currently holds its original TX 0.1.18 image. Source
+review found the fixed ASK profile table, start/stop logic and source commands
+unchanged through 0.1.18, but the image hashes differ and 0.1.18 adds another
+main-loop path. Keep 0.1.16 for an exact transmitter-image replication; using
+0.1.18 would require a reviewed plan/hash revision and would be a close
+behavioral replication. First implement and independently qualify the separate
+v2 physical prepare/restore/capture/receipt path. Keep the v1 A-receiver /
+C-idle controller unchanged, and do not draw a seed or execute the draft
+before exact-head qualification.
+
+## RECEIVER-INFERENCE-002 order-specificity and v2 evidence gate — 2026-12-03
+
+The frozen retrospective E4/CF32 bit-order assay found positive exact-order
+advantage in 13/18 active E4 records (median `+0.169`), versus median `-0.359`
+for matched-off placebo rows. The paired active-minus-off median was `+0.501`
+and positive in 16/18 pairs. All 9 active records previously decoded exactly
+scored positive; among 9 exact-decode failures, 4 scored positive and the
+median was `-0.089`. CF32 magnitude did not reproduce the pattern. These are
+descriptive sample-domain scores from one receiver/session, not p-values,
+calibrated RF, E4 semantics, or a generic payload decoder. The pinned method,
+Node replay, independent Python oracle, freeze, result and four focused tests
+are in the continuation entry below; independent implementations matched
+9,577 numeric fields.
+
+The offline Board C v2 capture path now binds E4 and CF32 artifacts, metadata,
+schedule rows and receiver/source state, with finite-float and four-to-one
+cadence checks in both finalizer and independent oracle. Failed capture rows
+retain source-state evidence but do not count complete. The review inventory
+now includes capture/state/replay code, runtime dependencies, focused tests,
+five exact app images and build receipts. Hosted CI runs the newly added suites
+and the order-specificity replay.
+
+**Physical execution remains HOLD.** An independent audit found there is no
+production session builder/finalizer seam that replays and binds the seed,
+prepare terminal/journal, capture manifest, restore terminal/journal, ports,
+and preflight/runtime/postrun receipts together. No production seed draw or
+physical operation occurred in this offline batch. The next software change
+must close this end-to-end chain before the Board C/right-side replication.
+For the follow-on experiment, consider using the middle source and balancing
+left/right receivers in one session so both observe the same bounded
+transmissions; keep integrity, source association and interpretation as
+separate gates. The user-confirmed fixture geometry remains 31 cm antenna
+centre-to-centre and 29 cm PCB gap, with aligned traces and boards facing down.
+
+## RECEIVER-INFERENCE-002 E4 one-symbol-history comparison — 2026-12-03
+
+The frozen [method](../research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md)
+compares static, predecessor and successor scalar predictors on the existing
+18-row randomized-matrix archive. All raw and sidecar hashes pass, and direct
+Git-tree checks confirm the 18 sample/sidecar pairs are byte-identical to the
+manifest-declared synthesis revision. The independent NumPy oracle matches
+923 numeric fields from the Node report. Active median gain is only `+0.18%`
+for the predecessor and `-0.76%` for the successor; active gain exceeds matched
+off in 5/9 pairs for either model. The positive paired means are mostly driven
+by more-negative source-off prediction, and predecessor contrast reverses in
+block 3. This is **INCONCLUSIVE** for repeatable sample-domain history, with no
+p-values or gates. It does not establish estimator/RF memory or sample-clock
+calibration. See the [receipt](../research/receiver-inference-002/e4-symbol-history-result.json)
+and detailed [interpretation](../research/receiver-inference-002/RESULTS.md#e4-randomized-matrix-one-symbol-history-model--2026-12-03).
+That unchanged out-of-cohort replay on the separate 36-capture holdout is now
+complete. See the new [Board A holdout result](../research/receiver-inference-002/RESULTS.md#e4-board-a-holdout-one-symbol-history-replay--2026-12-03): active predecessor gain is small, active successor mean is negative, and paired contrasts are driven mostly by poor source-off predictions. This is **INCONCLUSIVE** for active-specific history and does not identify an estimator/RF mechanism. Node and independent NumPy replay agree over 2,218 numeric fields; no physical operation occurred. The next batch is software-only qualification of the drafted Board-C/right transaction, restoration and receipt path using synthetic devices/evidence and the independent replay oracle. Resolve the pinned TX 0.1.16 versus current TX 0.1.18 image identity before any future physical plan is executable.
+
+## RECEIVER-INFERENCE-002 completed-session receipt gate — local qualification — 2026-12-03
+
+The Board C v2 finalizer now fails closed if only a schema-shaped session with
+self-asserted restoration flags is supplied. A passing result requires raw
+seed receipt, explicit ports, actual prepare and restore terminal/journal
+bytes, and raw preflight/runtime/postrun state receipts. The finalizer replays
+the receipt chain in a fresh temporary root, binds the prepare identity to the
+capture manifest, binds restore/state identities into the session, and checks
+prepare < runtime < capture < restore < postrun ordering. The new bundle
+validator is included in the freeze/live reviewed-source inventory. The
+independent replay still cannot authenticate serialized physical actions or
+the operating system's CSPRNG origin.
+
+Synthetic coverage rejects a missing bundle, missing/tampered restore
+evidence, a restore journal linked to another prepare, capture hash mismatch,
+postrun identity/hash/time mismatch, and a complete bundle without source
+authenticity claims. Local checks pass: **844 tests with 3 expected
+platform-dependent skips**, plus Python compilation and `git diff --check`.
+The E4/CF32 order-specificity receipt replays all 36 rows/18 pairs; the
+independent Python implementation agrees across 9,577 numeric fields (maximum
+relative difference `4.86e-13`). A clean Windows-style checkout with
+`core.autocrlf=true` preserves pinned hashes and passes both replays and the
+four focused assay tests. Exact-head Windows/Linux hosted qualification is
+pending.
+
+No production seed, serial access, flash, capture or transmission occurred in
+this offline batch. The user-confirmed fixture remains **31 cm antenna-centre
+spacing / 29 cm PCB edge gap**, aligned antenna traces, boards facing down;
+the nearby parallel high-current cable remains an unmeasured covariate. Keep
+PR #22 Draft/HOLD until exact-head hosted checks pass. A later physical batch
+must use a fresh review/seed receipt and the pinned TX 0.1.16 session image,
+restoring Board B's original TX 0.1.18 image. Do not repeat the prior RAWBURST
+q=0.16 classification sweep.
+
+## RECEIVER-INFERENCE-002 Board B pre-write safety gate — 2026-12-03
+
+The live prepare, restore and rollback paths now re-identify Board B's exact TX
+profile and verify its off predicates immediately before an application-image
+write. An active source receives only the bounded ESTOP recovery and a fresh
+off readback. The durable pre-write proof is adjacent to the write intent, and
+physical receipt replay rejects missing or reordered proof. Synthetic tests
+cover re-armed Board B and ESTOP success/failure. The focused safety/finalizer
+set passes 84 tests; the complete local suite passes **854 tests with 3
+expected platform-dependent skips**. No hardware or seed was used. Exact-head
+hosted checks passed for implementation commit `162acb43a025e5cb3cff79861325ff4a21935d05`:
+[qualification push run #630](https://github.com/techrote/SDR8266/actions/runs/47200947548),
+[qualification PR run #631](https://github.com/techrote/SDR8266/actions/runs/47200961852),
+[offline lab push run #73](https://github.com/techrote/SDR8266/actions/runs/47200947564),
+and [offline lab PR run #74](https://github.com/techrote/SDR8266/actions/runs/47200961965)
+all passed their Windows/Linux jobs. PR #22 stays Draft/HOLD.
+
+R&D source inspection found E4 and CF32 are generated from the same IQ_EST
+decimation loop. The best next experiment is therefore the already-frozen
+Board C/right, Board B-source replication of the narrow E4 profile-shape
+result, interpreted as a combined board-and-station test. The recorded setup
+remains **31 cm antenna-centre spacing / 29 cm PCB edge gap**, aligned antenna
+traces, all boards facing down. Keep the steel rail and nearby current-carrying
+cable as unmeasured environmental covariates. Physical execution requires a
+fresh reviewed-source receipt and a fresh seed receipt.
+
+## RECEIVER-INFERENCE-002 pinned firmware provenance — 2026-12-03
+
+The source-to-image gate for the planned Board C v2 session is now implemented.
+Five clean historical rebuilds passed locally with exact binary parity and
+valid ESP8266 image checksums: rawburst 0.1.3, TX 0.1.16, TX 0.1.18, RX
+IQ_EST 0.1.10, and rawburst 0.1.5 at 460800 baud. The machine result and
+method are in the [provenance receipt](../evidence/build/pinned-firmware-provenance.json)
+and [qualification note](../research/receiver-inference-002/PINNED-FIRMWARE-PROVENANCE.md).
+The firmware receipt generator now binds a clean commit/tree, build command,
+and source/config hashes from canonical Git blobs. The pre-seed freezer
+rehashes its entire registered operational and firmware inventory before
+requesting random bytes.
+
+The complete local suite passes **860 tests with 3 expected
+platform-dependent skips**; the focused freeze/provenance suite passes **23**.
+Exact-head hosted qualification is pending. No seed or hardware action
+occurred. Keep PR #22 Draft/HOLD until hosted jobs pass; then refresh selected
+ESP8266 identities and radio-off state, issue a new review and seed receipt,
+and run only the frozen 36-capture Board C/right replication. Keep the fixture
+at **31 cm antenna-centre to antenna-centre and 29 cm PCB edge gap**. This
+replicates the combined board-and-station path and does not calibrate RF output.
+
+## RECEIVER-INFERENCE-002 child mergedown — 2026-12-04
+
+PR #22 is complete and merged only into its parent PR #21. The exact candidate
+`243ec2fb11ffddeb3aef35c1d952f0fd446a570f` passed all four hosted workflows:
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47249009034),
+[push offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249008928),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47249015995),
+and [PR offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249015677).
+The [normal merge commit](https://github.com/techrote/SDR8266/commit/c8022aead3783624d559095f778fd9c2a45dd526)
+has first parent `5de469a33e98cf71545f5971d90f3ce0a30f6c8f` (the reviewed PR #21
+base) and second parent `243ec2fb11ffddeb3aef35c1d952f0fd446a570f` (the
+qualified PR #22 head).
+
+PR #21 remains open and Draft/HOLD. Its new head must be re-reviewed and
+requalified against its own base before any later merge; no parent, sibling,
+ancestor, or mainline PR was included in this action. The full local repository
+test discovery was incomplete, while focused local checks, full-base
+`git diff --check`, and the exact-head hosted qualification/replay workflows
+passed. No hardware or serial port was operated in this closeout. The full
+diff retains prior Board-A/Board-B ESP8266 evidence and guarded physical tools;
+structured identifier scans do not establish that retained raw sample bytes
+are free of unintended ambient content. See the
+[mergedown review and procedure](PR-COMPLETION-AND-MERGEDOWN.md) and [epic #26](https://github.com/techrote/SDR8266/issues/26).

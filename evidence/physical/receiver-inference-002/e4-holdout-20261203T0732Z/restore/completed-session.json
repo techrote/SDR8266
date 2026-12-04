@@ -1,0 +1,78 @@
+{
+  "claim_class": "PHYSICAL",
+  "plan_sha256": "b99b5ad9bb196fb96f7b4df80e744ae4b48f4ea8ea9fd833818963a8502c3acf",
+  "provisioning": {
+    "esptool": "4.14.0",
+    "physical_operations": "original app readback plus two radio-off firmware writes",
+    "port_locators": {
+      "Board A": "COM21",
+      "Board B": "COM12",
+      "Board C": "COM24"
+    },
+    "rf_output_measured": false,
+    "tx_start_commands_sent": 0
+  },
+  "restoration": {
+    "all_original_application_images_verified": true,
+    "all_radios_off_verified": true,
+    "board_c_flashed": false,
+    "created_utc": "2026-12-03T07:49:45.494808+00:00",
+    "rf_output_measured": false,
+    "runtime_loss_recovery_receipts": {},
+    "tx_start_commands_sent": 0
+  },
+  "result": "PASS",
+  "schema": "sdr8266-e4-holdout-session-v1",
+  "session": {
+    "firmware": {
+      "idle_board_radio_off": true,
+      "idle_image_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf",
+      "idle_original_image_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf",
+      "receiver": "sdr8266-rx-iqest 0.1.10",
+      "receiver_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359",
+      "receiver_original_image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
+      "source": "sdr8266-tx-fixed-2412 0.1.16",
+      "source_image_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34",
+      "source_original_image_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c"
+    },
+    "geometry": {
+      "antenna_center_spacing_cm": 31,
+      "antenna_traces_same_direction": true,
+      "boards_face": "down",
+      "cable_route": "as photographed; close and parallel to the antenna line, supplying about 2 A; clearance and parallel length not measured",
+      "nearby_power_cable": "operator reports close and parallel to the antenna line, supplying a couple of amps; clearance and parallel length not measured",
+      "pcb_edge_gap_cm": 29,
+      "receiver_position": "left of middle source by one antenna-centre interval",
+      "station_aliases": {
+        "left": "Board A",
+        "middle": "Board B",
+        "right": "Board C"
+      },
+      "steel_rail_below_cm_approximately": 20,
+      "surface": "artexed gypsum board ceiling"
+    },
+    "identities_verified": true,
+    "idle_board": "Board C",
+    "original_images_restored_and_read_back": true,
+    "postrun_all_radios_off": true,
+    "postrun_receipt": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/restore/postrun-device-state.json",
+      "sha256": "64fe22f3558fce2b4b405c591c41f4c5eb028e702c7fec9dbad14fa538151806"
+    },
+    "preflight_all_radios_off": true,
+    "preflight_receipt": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/prepare/preflight-device-state.json",
+      "sha256": "d967bda10468e977cb564c65115dc81c9be5386d1e1ee01956fa155727105596"
+    },
+    "receiver_board": "Board A",
+    "receiver_install_receipt": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/prepare/board-a-install.json",
+      "sha256": "2e6913d7300494c6fc14590fae6e8b2cec7958cfcd94aadd87d349438176ea3e"
+    },
+    "source_board": "Board B",
+    "source_install_receipt": {
+      "path": "evidence/physical/receiver-inference-002/e4-holdout-20261203T0732Z/prepare/board-b-install.json",
+      "sha256": "36618a2142ce2cc4bca8353501a32b6c6fa647a89dcb9392984fa7378c2530de"
+    }
+  }
+}

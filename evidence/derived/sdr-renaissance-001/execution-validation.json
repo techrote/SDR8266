@@ -1,0 +1,469 @@
+{
+  "schema": "sdr8266-renaissance-execution-validation-v1",
+  "mission": "SDR-RENAISSANCE-SYNTHESIS-001",
+  "status": "PASS",
+  "hardware_operations": "NOT-RUN",
+  "merge": "NOT-PERFORMED",
+  "source_snapshot": "source-snapshot.json",
+  "execution_history": [
+    {
+      "commit": "6f522f44474f2aeb04f46f4e0f051ed99a3e9149",
+      "analysis_run": 46544671136,
+      "result": "FAIL",
+      "cause": "New analyzer incorrectly equated global schedule and firmware capture sequence; fixed with regression."
+    },
+    {
+      "commit": "a1f1f502fa6dee27052a33a8ce4293da1f92623c",
+      "analysis_run": 46545141445,
+      "result": "PASS",
+      "qualification_runs": [
+        46545141466,
+        46545147384
+      ],
+      "qualification_result": "PASS",
+      "scope": "Baseline corpus,DSP,ESP8266 PLL/RAW32,S3 complete streams/spools."
+    },
+    {
+      "commit": "f6644e431a7e1ea2bc29ad1e364a69492c73b67e",
+      "analysis_run": 46546555206,
+      "result": "FAIL",
+      "qualification_runs": [
+        46546555302,
+        46546565807
+      ],
+      "qualification_result": "PASS",
+      "passed": [
+        "all unit tests",
+        "corpus",
+        "DSP baseline",
+        "clock ablation",
+        "observability models",
+        "S3 full replay"
+      ],
+      "cause": "Expanded channel replay discovered recorded CRLF hashes versus retained LF comparison JSONs. Narrow digest reconstruction now audited; raw checks unchanged."
+    },
+    {
+      "commit": "3891fb1ed911bbcdeb769b997cf69d3b2ae8b4e4",
+      "analysis_run": 46548190217,
+      "result": "PASS",
+      "qualification_runs": [
+        46548198122
+      ],
+      "qualification_result": "PASS",
+      "scope": "All six analyses, both receiver policies, 138 ESP8266 raw inputs with audited channel provenance, complete S3 IQS/gzip/31 telemetry/four spools."
+    }
+  ],
+  "execution_boundary": "V8 independently exercised scientific cores after local executor loss. Hosted Python/Node supplies full entrypoint and binary/gzip replay. No target execution is inferred from builds.",
+  "analysis_source_commit": "3891fb1ed911bbcdeb769b997cf69d3b2ae8b4e4",
+  "analysis_run": {
+    "id": 46548190217,
+    "url": "https://github.com/techrote/SDR8266/actions/runs/46548190217",
+    "job_id": 142304376008,
+    "result": "PASS"
+  },
+  "qualification_run": {
+    "id": 46548198122,
+    "url": "https://github.com/techrote/SDR8266/actions/runs/46548198122",
+    "result": "PASS",
+    "jobs": [
+      {
+        "name": "host-windows",
+        "id": 142304403516,
+        "host_tests": 576,
+        "result": "PASS"
+      },
+      {
+        "name": "firmware",
+        "id": 142304403033,
+        "result": "PASS",
+        "scope": "Target builds and memory placement; no target operation."
+      }
+    ]
+  },
+  "focused_checks": {
+    "corpus_node_tests": 3,
+    "dsp_javascript_checks": 14,
+    "clock_ablation_javascript_checks": 4,
+    "analytical_model_checks": 14,
+    "python_tests": 32,
+    "total": 67,
+    "scope": "Counts from hosted output; repeated replay calls are not counted again. Windows 576 includes Python research tests, so do not add these as disjoint test populations."
+  },
+  "cross_implementation": {
+    "status": "PASS",
+    "count": 51,
+    "comparison": "Independent V8 and hosted Python; relative tolerance1e-9 with scale=max(1,abs(a),abs(b)), integer counts exact.",
+    "checks": [
+      {
+        "label": "RAW32 A raw_ratio_median",
+        "v8": 118.76562933376562,
+        "hosted": 118.76562933376562,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 A centered_ratio_median",
+        "v8": 103.85766321747502,
+        "hosted": 103.85766321747502,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 A global gap",
+        "v8": 45.79061898578557,
+        "hosted": 45.79061898578557,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 C raw_ratio_median",
+        "v8": 75.90200510003984,
+        "hosted": 75.90200510003984,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 C centered_ratio_median",
+        "v8": 42.75564804369883,
+        "hosted": 42.75564804369883,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 C global gap",
+        "v8": 12.711960195244693,
+        "hosted": 12.711960195244693,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 all raw_ratio_median",
+        "v8": 82.64226677339855,
+        "hosted": 82.64226677339855,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 all centered_ratio_median",
+        "v8": 75.85114437283583,
+        "hosted": 75.85114437283583,
+        "absolute_difference": 0
+      },
+      {
+        "label": "RAW32 all global gap",
+        "v8": 12.711960195244693,
+        "hosted": 12.711960195244693,
+        "absolute_difference": 0
+      },
+      {
+        "label": "PLL TX endpoint slope",
+        "v8": 1007.1994022930844,
+        "hosted": 1007.1994022930844,
+        "absolute_difference": 0
+      },
+      {
+        "label": "PLL RX endpoint slope",
+        "v8": -1033.8850083893437,
+        "hosted": -1033.8850083893437,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 runs",
+        "v8": 3,
+        "hosted": 3,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 frames",
+        "v8": 3297,
+        "hosted": 3297,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 complex_pairs",
+        "v8": 1687813,
+        "hosted": 1687813,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 dropped_frames",
+        "v8": 0,
+        "hosted": 0,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 zero_drop_runs",
+        "v8": 3,
+        "hosted": 3,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 queue_high_water_bytes",
+        "v8": 1292,
+        "hosted": 1292,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 early_iqtel2 occupancy_slope_after_first_second_bytes_per_second",
+        "v8": -2.080548646345557,
+        "hosted": -2.080548646345554,
+        "absolute_difference": 3.1086244689504383e-15
+      },
+      {
+        "label": "S3 early_iqtel2 removed_bytes_per_device_second_to_last_event",
+        "v8": 256542.56722953788,
+        "hosted": 256542.56722953788,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k runs",
+        "v8": 10,
+        "hosted": 10,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k frames",
+        "v8": 10990,
+        "hosted": 10990,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k complex_pairs",
+        "v8": 5626290,
+        "hosted": 5626290,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k dropped_frames",
+        "v8": 0,
+        "hosted": 0,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k zero_drop_runs",
+        "v8": 10,
+        "hosted": 10,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k queue_high_water_bytes",
+        "v8": 17096,
+        "hosted": 17096,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 hybrid_32k occupancy_slope_after_first_second_bytes_per_second",
+        "v8": 3493.8412744889533,
+        "hosted": 3493.8412744889506,
+        "absolute_difference": 2.7284841053187847e-12
+      },
+      {
+        "label": "S3 hybrid_32k removed_bytes_per_device_second_to_last_event",
+        "v8": 253008.73517945257,
+        "hosted": 253008.73517945257,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k runs",
+        "v8": 10,
+        "hosted": 10,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k frames",
+        "v8": 10981,
+        "hosted": 10981,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k complex_pairs",
+        "v8": 5621625,
+        "hosted": 5621625,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k dropped_frames",
+        "v8": 9,
+        "hosted": 9,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k zero_drop_runs",
+        "v8": 4,
+        "hosted": 4,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k queue_high_water_bytes",
+        "v8": 16354,
+        "hosted": 16354,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 internal_16k occupancy_slope_after_first_second_bytes_per_second",
+        "v8": 3368.922867031303,
+        "hosted": 3368.922867031305,
+        "absolute_difference": 1.8189894035458565e-12
+      },
+      {
+        "label": "S3 internal_16k removed_bytes_per_device_second_to_last_event",
+        "v8": 253035.7935921325,
+        "hosted": 253035.7935921325,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 runs",
+        "v8": 4,
+        "hosted": 4,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 frames",
+        "v8": 4396,
+        "hosted": 4396,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 complex_pairs",
+        "v8": 2250514,
+        "hosted": 2250514,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 dropped_frames",
+        "v8": 0,
+        "hosted": 0,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 zero_drop_runs",
+        "v8": 4,
+        "hosted": 4,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 queue_high_water_bytes",
+        "v8": 16874,
+        "hosted": 16874,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r6 occupancy_slope_after_first_second_bytes_per_second",
+        "v8": 3279.451818084116,
+        "hosted": 3279.4518180841133,
+        "absolute_difference": 2.7284841053187847e-12
+      },
+      {
+        "label": "S3 timing_r6 removed_bytes_per_device_second_to_last_event",
+        "v8": 253061.5855970982,
+        "hosted": 253061.5855970982,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 runs",
+        "v8": 4,
+        "hosted": 4,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 frames",
+        "v8": 4396,
+        "hosted": 4396,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 complex_pairs",
+        "v8": 2250517,
+        "hosted": 2250517,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 dropped_frames",
+        "v8": 0,
+        "hosted": 0,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 zero_drop_runs",
+        "v8": 4,
+        "hosted": 4,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 queue_high_water_bytes",
+        "v8": 18046,
+        "hosted": 18046,
+        "absolute_difference": 0
+      },
+      {
+        "label": "S3 timing_r8 occupancy_slope_after_first_second_bytes_per_second",
+        "v8": 3766.6412310073542,
+        "hosted": 3766.6412310073565,
+        "absolute_difference": 2.2737367544323206e-12
+      },
+      {
+        "label": "S3 timing_r8 removed_bytes_per_device_second_to_last_event",
+        "v8": 252798.37552053068,
+        "hosted": 252798.37552053068,
+        "absolute_difference": 0
+      }
+    ]
+  },
+  "source_code_blobs": {
+    "tools/research_corpus_accounting.mjs": "be32c896005a26ce457b50af5856fd3aa0e3eaa4",
+    "tools/research_esp8266_rf.py": "3a5c03d0009115075124028b1e7ec9243978236f",
+    "tools/research_estimator_dsp.mjs": "7a147f84698f86333ef3a6f5166bc769389792d1",
+    "tools/research_estimator_clock_ablation.mjs": "e904df5592d4e2b00eb7e6f8cc13b40d334b98cf",
+    "tools/research_observability_models.mjs": "eab09981d7002bfe4d385318a4179f5d9d54efa0",
+    "tools/research_s3_architecture.py": "8f101f61e1e5f502e43530fdf7282dcae6742631"
+  },
+  "review": {
+    "independent_lanes": 3,
+    "completed": true,
+    "corrections": [
+      "RAW32 coordinates explicitly raw signed integers and normalized once.",
+      "Channel introduction-history claim restricted to the checked representative file.",
+      "S3 tuning/shift/mode and DMA CPU/PSRAM/IDF/order pinned.",
+      "E4 state conditioning applied independently to each record; decoder revision separated from corpus lineage."
+    ]
+  },
+  "provenance_limits": [
+    "32 channel comparison JSON hashes match exact CRLF reconstruction, not retained LF byte identity; raw binary validation unchanged.",
+    "24 focused channel CF32 files have pinned Git identity and new hashes but no original per-file raw hashes in the inspected summaries.",
+    "Historical memory medians lack individual 31 repetitions.",
+    "Exact historical copybench0.2 source text absent; aggregate1644 requests verified, historical per-handle attribution also relies on recorded design.",
+    "Inventory is not numerical replay of every raw/trace blob."
+  ],
+  "delivery_scope": "This record identifies actual executed source and workflow runs. Subsequent receipt/documentation commit leaves these six analysis implementations and tests unchanged. PR checks record subsequent head qualification.",
+  "retained_hosted_receipts": [
+    {
+      "path": "evidence/derived/sdr-renaissance-001/corpus-accounting.json",
+      "git_blob": "d0d5d3e7bb9508453312ee4bc0dc03739992de94",
+      "source_run": 46548190217,
+      "serialization": "Parsed from delimited successful hosted log, JSON.stringify indentation2 plus final newline."
+    },
+    {
+      "path": "evidence/derived/sdr-renaissance-001/dsp-analysis.json",
+      "git_blob": "e925d9ba7114dade833b0897976e12497b845ebf",
+      "source_run": 46548190217,
+      "serialization": "Parsed from delimited successful hosted log, JSON.stringify indentation2 plus final newline."
+    },
+    {
+      "path": "evidence/derived/sdr-renaissance-001/dsp-clock-ablation.json",
+      "git_blob": "4552dd005ce0fe46771c77dee913234e61694711",
+      "source_run": 46548190217,
+      "serialization": "Parsed from delimited successful hosted log, JSON.stringify indentation2 plus final newline."
+    },
+    {
+      "path": "evidence/derived/sdr-renaissance-001/esp8266-analysis.json",
+      "git_blob": "f6eb7b3a9968a7bfa6c96af99a6be95edd17bd26",
+      "source_run": 46548190217,
+      "serialization": "Parsed from delimited successful hosted log, JSON.stringify indentation2 plus final newline."
+    },
+    {
+      "path": "evidence/derived/sdr-renaissance-001/observability-models.json",
+      "git_blob": "c63e9d2cfff335d2eb6cff6661a7c51849752a48",
+      "source_run": 46548190217,
+      "serialization": "Parsed from delimited successful hosted log, JSON.stringify indentation2 plus final newline."
+    },
+    {
+      "path": "evidence/derived/sdr-renaissance-001/s3-architecture.json",
+      "git_blob": "6ca687c7aba34368af7f7a8b1c728b3f6c01e6bf",
+      "source_run": 46548190217,
+      "serialization": "Parsed from delimited successful hosted log, JSON.stringify indentation2 plus final newline."
+    }
+  ]
+}

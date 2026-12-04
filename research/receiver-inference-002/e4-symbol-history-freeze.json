@@ -1,0 +1,66 @@
+{
+  "schema": "sdr8266-e4-symbol-history-freeze-v1",
+  "status": "FROZEN_BEFORE_REPLAY",
+  "freeze_date": "2026-12-03",
+  "claim_class": "RETROSPECTIVE_DESCRIPTIVE_ONLY",
+  "analysis_performed_at_freeze": false,
+  "physical_operations": "NONE",
+  "question": "Does a one-symbol predecessor or successor term, trained only on header aperture values, improve held-out E4 aperture prediction over a static current-bit model, and how does descriptive gain compare between matched active and source-off captures?",
+  "dataset": {
+    "group": "randomized_matrix",
+    "records": 18,
+    "active": 9,
+    "matched_off": 9,
+    "blocks": 3,
+    "profiles": 3,
+    "base_receipt_path": "research/receiver-inference-002/e4-repeat-shape-receipt.json",
+    "base_receipt_sha256": "1a0f07aa6d18d6151dd46f7099e6053fdd1c25d865a8273c450886d74de9a91e"
+  },
+  "archive_manifest_sha256": "cb67f9a2b9359741f4b96e444f620e729443bbc264f4f95dcd6ed9c173f27464",
+  "dsp_input_manifest_sha256": "9e5fb26852bf0c69894a33800a045dd8b8b1138e6de9b4be06a1a9cd7d7a1889",
+  "base_receipt_sha256": "1a0f07aa6d18d6151dd46f7099e6053fdd1c25d865a8273c450886d74de9a91e",
+  "model_specification": {
+    "bit_order": "MSB first per byte",
+    "training_indices": "k=1..14 for every model",
+    "M0": "a + g*b[k]",
+    "M1_predecessor": "a + g*b[k] + h*b[k-1]",
+    "M1_successor": "a + g*b[k] + h*b[k+1]",
+    "predecessor_evaluation_indices": "k=16..39",
+    "successor_evaluation_indices": "k=16..38",
+    "metric": "G = 1 - SSE(M1)/SSE(M0), undefined if M0 SSE is non-finite or <= 1e-18 raw-units-squared",
+    "node_solver": "direct normal equations with partial pivoting",
+    "independent_python_solver": "numpy.linalg.lstsq with rcond=None (SVD-backed path)",
+    "numpy_version": "2.5.5",
+    "inference": "descriptive summaries by overall/profile/block/profile-by-block and paired active-minus-off; no p-values, confidence intervals, or gate"
+  },
+  "analysis_sources": [
+    {
+      "path": "research/receiver-inference-002/E4-SYMBOL-HISTORY-METHOD.md",
+      "sha256": "ee8b437218056cef9f6ebaa568aceca877fa617287b20803213c88e3a5408e9e"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_symbol_history_model.mjs",
+      "sha256": "c64f76925d3cad84e6a6359edae3d831277c6d211550687124f7b3619d0509e5"
+    },
+    {
+      "path": "tests/e4_symbol_history_oracle.py",
+      "sha256": "a0bab5e12ef50fe3b4cf4e90e86df6ba2e8993b9f2f4cbe18b5b896acc05f95b"
+    }
+  ],
+  "qualification_sources": [
+    {
+      "path": "tests/test_e4_symbol_history_model.py",
+      "sha256": "00ec5ab8d490a97452edfe87f009cbcd1e6b651f4fded4e9f87276f2dfa12738"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-repeat-shape-receipt.json",
+      "sha256": "1a0f07aa6d18d6151dd46f7099e6053fdd1c25d865a8273c450886d74de9a91e"
+    }
+  ],
+  "interpretation_limits": [
+    "The old capture corpus and header-only fits are already described in earlier analyses; this is a post-hoc model comparison.",
+    "Best-header selection in matched off records is a bias; off results are only a descriptive placebo.",
+    "Any gain is sample-domain prediction and cannot separate estimator memory from aperture phase, timing, receiver state, or another observation mechanism.",
+    "The reported E4 cadence is derived, not an independent calibrated RF sample clock."
+  ]
+}
