@@ -5,10 +5,26 @@
 The repository's current stacked-PR topology, exact-head qualification gates,
 manual merge procedure and conditional PR #22 authorization are recorded in
 [PR-COMPLETION-AND-MERGEDOWN.md](PR-COMPLETION-AND-MERGEDOWN.md) and tracked by
-[epic #26](https://github.com/techrote/SDR8266/issues/26). PR #22 remains
-Draft/HOLD until its exact head passes the applicable workflows and its full
-diff, base, evidence class and merge target have been reviewed. This procedure
-does not authorize unrelated PRs or operations on excluded hardware.
+[epic #26](https://github.com/techrote/SDR8266/issues/26).
+
+PR #22 was manually merged into PR #21 after all four exact-head workflows
+passed at `243ec2fb11ffddeb3aef35c1d952f0fd446a570f`, against base
+`5de469a33e98cf71545f5971d90f3ce0a30f6c8f`. The normal merge commit is
+[`c8022ae`](https://github.com/techrote/SDR8266/commit/c8022aead3783624d559095f778fd9c2a45dd526);
+its first parent is that base and its second parent is the qualified head.
+[Push qualification](https://github.com/techrote/SDR8266/actions/runs/47249009034),
+[push offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249008928),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47249015995),
+and [PR offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249015677)
+all passed their firmware/host and Ubuntu/Windows jobs. PR #21 remains open and
+Draft/HOLD; this child merge does not authorize its mergedown or any other PR.
+
+The 55-commit, 460-path diff received two independent read-only reviews. No
+new hardware operation occurred in this closeout. The structured identifier
+scan covered JSON/JSONL fields, not every byte of retained raw sample
+payloads; see the mergedown procedure for that review limit and the physical
+tool port-map caveat. The full local repository test discovery was incomplete;
+the exact-head hosted qualification and replay workflows passed.
 
 ## Cross-branch synthesis, 2026-12-01
 

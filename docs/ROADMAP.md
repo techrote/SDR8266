@@ -829,3 +829,27 @@ ESP8266 identities and radio-off state, issue a new review and seed receipt,
 and run only the frozen 36-capture Board C/right replication. Keep the fixture
 at **31 cm antenna-centre to antenna-centre and 29 cm PCB edge gap**. This
 replicates the combined board-and-station path and does not calibrate RF output.
+
+## RECEIVER-INFERENCE-002 child mergedown — 2026-12-04
+
+PR #22 is complete and merged only into its parent PR #21. The exact candidate
+`243ec2fb11ffddeb3aef35c1d952f0fd446a570f` passed all four hosted workflows:
+[push qualification](https://github.com/techrote/SDR8266/actions/runs/47249009034),
+[push offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249008928),
+[PR qualification](https://github.com/techrote/SDR8266/actions/runs/47249015995),
+and [PR offline laboratory](https://github.com/techrote/SDR8266/actions/runs/47249015677).
+The [normal merge commit](https://github.com/techrote/SDR8266/commit/c8022aead3783624d559095f778fd9c2a45dd526)
+has first parent `5de469a33e98cf71545f5971d90f3ce0a30f6c8f` (the reviewed PR #21
+base) and second parent `243ec2fb11ffddeb3aef35c1d952f0fd446a570f` (the
+qualified PR #22 head).
+
+PR #21 remains open and Draft/HOLD. Its new head must be re-reviewed and
+requalified against its own base before any later merge; no parent, sibling,
+ancestor, or mainline PR was included in this action. The full local repository
+test discovery was incomplete, while focused local checks, full-base
+`git diff --check`, and the exact-head hosted qualification/replay workflows
+passed. No hardware or serial port was operated in this closeout. The full
+diff retains prior Board-A/Board-B ESP8266 evidence and guarded physical tools;
+structured identifier scans do not establish that retained raw sample bytes
+are free of unintended ambient content. See the
+[mergedown review and procedure](PR-COMPLETION-AND-MERGEDOWN.md) and [epic #26](https://github.com/techrote/SDR8266/issues/26).
