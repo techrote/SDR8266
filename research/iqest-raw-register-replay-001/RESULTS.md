@@ -4,9 +4,9 @@
 the two raw-register map gates, the focused host tests and the executable
 restoration helper pass. Full repository discovery passes: **909 tests, 3
 skipped** in 1,036.947 seconds; the skips are Windows symlink-permission cases
-(WinError 1314). A clean committed source-bound candidate receipt, exact-head
-hosted qualification and fresh live identity/off checks remain required before
-flashing.
+(WinError 1314). A clean committed source-bound candidate receipt now pins the
+160 MHz image. Exact-head hosted qualification and fresh live identity/off
+checks remain required before flashing.
 
 ## Question and claim boundary
 
@@ -33,17 +33,20 @@ meaning, calibrated RF units, source attribution, or sample/PLL calibration.
 - Fresh local builds of `rx`, `rx160`, `rxrawreg`, and `rxrawreg160` all pass.
   Both raw-register map gates pass; the aligned 12,288-byte buffer resides in
   BSS, with 34,616 bytes static headroom at 80 MHz and 34,552 bytes at 160 MHz.
-  This is linked-layout evidence, not a live heap measurement.
+  This is linked-layout evidence, not a live heap measurement. The clean
+  `b1214de` 160 MHz candidate image is 293,888 bytes, SHA-256
+  `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`; its
+  source-bound build receipt is
+  `evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`. The 80 MHz image
+  is 293,872 bytes, SHA-256
+  `2CABCCC60DC2C1E62AD5874D75723E89D6B0B6E1064AAD7F55DC81375BE27330`.
 - The exact local restoration profile, rawburst 0.1.5 / 160 MHz / 460800 baud,
   rebuilds to 284,288 bytes and SHA-256
   `85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`, matching
   the committed restoration build receipt. `esptool` 4.14.0 validates its
   image header/checksum.
 - Candidate hashes recorded before the heap-before-PREPARE firmware guard are
-  superseded: 80 MHz `A77AC3A9F52FD1B1F27D3FDC0D1A3B14FD6E2D913D2CB41586AA9084CF91B385`;
-  160 MHz `BC08D06DB1FC9FD6757011E0B387240395ADB2540AB04988AABD237F69B66B50`.
-  Final hashes will be emitted from a clean committed build and placed in a
-  tracked source-bound receipt.
+  superseded by the clean committed builds above.
 
 ## Host verification
 

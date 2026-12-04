@@ -1,0 +1,42 @@
+{
+  "claim_class": "TARGET-BUILD",
+  "cpu_mhz": 160,
+  "created_utc": "2026-12-04T14:59:10.313485+00:00",
+  "elf": {
+    "path": "specimens/rx/.pio/build/rxrawreg160/firmware.elf",
+    "sha256": "CDA895BF5E7987250B5FA59B30661F7C3F294300CAC242D731C1FFD21E725CBC"
+  },
+  "environment": "rxrawreg160",
+  "firmware_version": "0.2.0-rawreg",
+  "image": {
+    "bytes": 293888,
+    "path": "specimens/rx/.pio/build/rxrawreg160/firmware.bin",
+    "sha256": "0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843"
+  },
+  "memory_map_receipt": {
+    "linked_static_headroom_bytes": 34552,
+    "path": "specimens/rx/.pio/build/rxrawreg160/rawreg-map-receipt.json",
+    "result": "PASS",
+    "sha256": "C638AC1FCD548018B1740C6A638A2069FAE0E9E2E3289D3AAA07180FE5D957B3"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-iqest-raw-register-build-v1",
+  "scope": "Pinned candidate image build and linked layout only. No flash, target execution, physical capture, or RF output is established.",
+  "serial_baud": 115200,
+  "source_commit_at_build": "b1214de7a345d9dd492cce03e39f4e86950567e4",
+  "source_hash_method": "SHA-256 of committed Git blob bytes at source_commit_at_build",
+  "source_sha256": {
+    "python/sdr8266/iqest_raw_replay.py": "376A71945505C400A2A3C0FEC067520B5FFB2C2B218899AC3C197910E820C615",
+    "python/sdr8266/iqest_register_model.py": "3113FBBC9C875E9AE49477E12E86CC5B6F39D04416FEF56E5298A05755B98446",
+    "python/sdr8266/rxwire.py": "2D1A1CF9DC31FDFA3D36D9B650166EE1AF6AC16D32805608A39A1BDDEA49D2FD",
+    "specimens/rx/platformio.ini": "FA912AFB12AB6B82FECE5B9D9C9F52D43E64CD849D03338E1183E670D0A53307",
+    "specimens/rx/src/rawreg_main.cpp": "9E0FA1417CD77C095718704F265D0AC7176F43404C49D8EABC1DF325C47F7259",
+    "tools/capture_iqest_raw_registers.py": "0426A1B57C9556D1EDBE22050D1064E435E52663C4F407A9E83C9CFBDB8E6123",
+    "tools/flash_iqest_raw_candidate.py": "D26A06C52E5014EBC4359F29E01E3C088421DFDED42CB3459D0A8500B9236499",
+    "tools/qualify_iqest_raw_register_build.py": "93E7303A70C104667C7B49CA1BAA8B02A246DAAE9C6E577FA4A60045AF24366D",
+    "tools/qualify_iqest_raw_register_map.py": "7D1CA89BBEB11B90680C793D97F8FB5B2EF41D21F595F55B32D835FA86943E21",
+    "tools/replay_iqest_raw_register_capture.py": "67DDB9B71BD49C6B13B9D3BF4861A064335796D2395E09BD409E3FCC7FDEC2E0",
+    "tools/restore_iqest_raw_candidate.py": "C73AC8AB5CD3E4F17991DA49ABF90501C265655374E89BEBCCC41E1A622B7ABD"
+  },
+  "target_execution": "NOT_RUN"
+}

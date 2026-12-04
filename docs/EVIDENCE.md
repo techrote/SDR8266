@@ -50,8 +50,11 @@ both raw-register map gates pass: 34,616 bytes at 80 MHz and 34,552 bytes at
 image rebuilds to 284,288 bytes and the exact recorded SHA-256. Full
 repository discovery passes: **909 tests, 3 skipped** in 1,036.947 s; the
 skips are Windows symlink-permission cases (WinError 1314). Python compilation
-and `git diff --check` pass. A clean committed source-bound candidate receipt
-and exact-head hosted qualification remain pending. The experiment plan in
+and `git diff --check` pass. The clean committed 160 MHz image is 293,888 bytes,
+SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
+with a source-bound receipt at
+[`evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`](../evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json).
+Exact-head hosted qualification remains pending. The experiment plan in
 [`research/iqest-raw-register-replay-001/PLAN.md`](../research/iqest-raw-register-replay-001/PLAN.md)
 requires three exact fixed-profile, source-off captures and exact restoration
 through `tools/restore_iqest_raw_candidate.py`. The firmware checks its 12 KiB

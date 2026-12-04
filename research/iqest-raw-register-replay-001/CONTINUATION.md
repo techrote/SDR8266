@@ -58,7 +58,12 @@ rawburst 0.1.5 / 160 MHz / 460800 baud, 284,288 bytes, SHA-256
 - The first candidate build with the normal 4096-output buffers overflowed
   ESP8266 DRAM by `0x1608` bytes. The dedicated candidate profile reduces its
   unrelated output buffers to 64. Both candidate builds and SRAM-map gates
-  have passed; exact hashes are recorded after a clean committed build.
+  have passed from clean commit `b1214de`. The 160 MHz image is 293,888 bytes,
+  SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
+  and its tracked source-bound receipt is
+  [`evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json).
+  The 80 MHz image is 293,872 bytes, SHA-256
+  `2CABCCC60DC2C1E62AD5874D75723E89D6B0B6E1064AAD7F55DC81375BE27330`.
 
 ## Device ownership and last observed state
 
@@ -95,25 +100,25 @@ rawburst 0.1.5 / 160 MHz / 460800 baud, 284,288 bytes, SHA-256
   flash/preflight, 8 restoration, and 4 historical source-freeze. Full
   repository discovery passes: 909 tests, 3 skipped in 1,036.947 s; all skips
   are Windows symlink-permission cases (WinError 1314). `compileall` and
-  `git diff --check` pass. A clean committed source-bound candidate receipt
-  and exact-head hosted qualification remain pending.
+  `git diff --check` pass. The clean 160 MHz source-bound candidate receipt is
+  recorded at `evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`;
+  exact-head hosted qualification remains pending.
 - Physical conformance result: **NOT-RUN**.
 
 ## Next executable actions
 
-1. Commit the implementation after the completed independent review.
-2. Clean-build both raw-register profiles and store the source-bound build
-   receipt and exact image hash, push the child branch, and open a Draft/HOLD
-   PR against PR #29. Require exact-head push, PR and offline-lab workflows to
-   pass before opening an ESP8266 serial endpoint.
-3. Re-enumerate and INFO-check only the known COM21/12/24 Wemos ports; leave
+1. Push this branch and open a Draft/HOLD PR against PR #29's
+   `research/iqest-register-model-001` head at
+   `36177c43196d0a21457512048abd310090e00d0b`. Require exact-head push, PR and
+   offline-lab workflows to pass before opening an ESP8266 serial endpoint.
+2. Re-enumerate and INFO-check only the known COM21/12/24 Wemos ports; leave
    COM28/16/27 unopened. Verify all three identities, their expected roles
    and radio-off states, with Board B serving only as the off-state control.
-4. Flash only Board C with the admitted 160 MHz candidate through the exact
+3. Flash only Board C with the admitted 160 MHz candidate through the exact
    readback helper. Run the three fixed captures from `PLAN.md`, preserve every
    wire and receipt, independently replay each capture (including a possible
    scientific FAIL), then restore through the executable restoration helper
    and verify the final radio-off state.
-5. Record PASS/FAIL/INCONCLUSIVE without retries or changed gates. Update
+4. Record PASS/FAIL/INCONCLUSIVE without retries or changed gates. Update
    `RESULTS.md`, `docs/EVIDENCE.md`, `docs/ROADMAP.md`, the Draft/HOLD PR, and
    issue #1 with exact evidence and restoration status. Do not merge.

@@ -86,8 +86,10 @@ map gates pass with 34,616 bytes (80 MHz) and 34,552 bytes (160 MHz) of linked
 static DRAM headroom. The pinned 284,288-byte restore image rebuild matches
 its exact recorded SHA-256. Full repository discovery passes: 909 tests, 3
 skipped in 1,036.947 seconds; the skips are Windows symlink-permission cases
-(WinError 1314). Exact-head hosted qualification remains pending. No serial
-endpoint was opened.
+(WinError 1314). The clean committed 160 MHz candidate is 293,888 bytes,
+SHA-256 `0348628D4CCD377A9EAE1846A40E997671A89BFAA9D993ADBF12F22C13B29843`,
+with its source-bound build receipt in `evidence/build/`. Exact-head hosted
+qualification remains pending. No serial endpoint was opened.
 
 The batch does not repeat the completed Board A/C matched RAW32 comparison
 and makes no source-association, geometry, E4 meaning, ADC sample-clock, RF
