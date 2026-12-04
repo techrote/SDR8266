@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · PR #27 paired synthetic phase result is complete and all three exact-head workflows pass · Board C session-builder implementation and independent source review pass locally; exact-head hosted qualification is pending · fresh INFO-only A/B/C identity and radio-off refresh recorded · PR #21 remains Draft/HOLD · no production seed or Board C v2 physical run**
+**Active as of 2026-12-04 · PR #27 paired synthetic phase result is complete and all three exact-head workflows pass · Board C session-builder fix and independent source review pass locally; hosted checks for the final branch head remain a required gate · fresh INFO-only A/B/C identity and radio-off refresh recorded · PR #21 remains Draft/HOLD · no production seed or Board C v2 physical run**
 
 ## Active batch — Board C/right replication readiness
 
@@ -26,13 +26,33 @@ threshold-exceedance change at 60% aperture is a score/threshold interaction,
 not a physical RF phase result. PR #27 remains open Draft/HOLD and has not been
 merged.
 
-The new session-builder implementation is committed at
-`9a95de098c9a6413c1842bb690428f90c988f8ee` and published as Draft/HOLD
-[PR #28](https://github.com/techrote/SDR8266/pull/28). It is in the child
-worktree `C:\cyd-diviner\SDR8266-e4-board-c-session-001`, branch
-`research/e4-board-c-session-builder-001`, based on `091a2c5`. Exact-head push
-qualification, PR qualification, and the receiver-inference offline lab are
-running. It snapshots the
+The new session-builder implementation is published as Draft/HOLD
+[PR #28](https://github.com/techrote/SDR8266/pull/28), based on PR #21's
+`091a2c5` head. The child worktree is
+`C:\cyd-diviner\SDR8266-e4-board-c-session-001`, branch
+`research/e4-board-c-session-builder-001`, at
+`80998e4a22cc7760d97479aa3be66363adbd549d`. On the preceding exact head,
+Windows qualification run 47288176730 ran all 889 host tests and failed one
+path-spelling assertion; Windows offline-lab run 47288176734 failed the same
+assertion, while Ubuntu offline replay and the firmware builds passed. The
+publisher resolves its destination parent, while Windows can spell the same
+temporary directory with a long profile name or an 8.3 alias. The regression
+assertion now checks filesystem identity with `os.path.samefile`; two
+independent read-only reviews agreed this matches the publisher's contract and
+requires no product-code change. The full focused family passes 231 tests with two skipped;
+compilation and `git diff --check` pass. The latest 75-path review manifest is
+`dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214`;
+the method hash `70480010a9516bdb8b201e200b30738d1701bc863560689dc51eeba06f9856ea`
+and draft hash
+`de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01` remain
+unchanged. Push qualification run 47289854232, PR qualification 47289860823,
+and receiver-inference offline-lab run 47289861069 were running on
+`80998e4a22cc7760d97479aa3be66363adbd549d`; none had passed at the last
+query. This continuation and the scope corrections in `AGENTS.md` are being
+included in the current branch update, so verify the new PR head's checks
+before any production seed draw.
+
+The builder snapshots the
 plan, manifest, templates, seed/state receipts, prepare/restore terminals and
 journals, and row capture files; it runs the finalizer and independent replay
 against the same byte snapshots and writes an overwrite-protected evidence
