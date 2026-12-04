@@ -15,6 +15,15 @@ firmware windows `k=8..12` and decimation factors `D=1,4,16`. The model is in
 tests in [`test_iqest_register_model.py`](../../tests/test_iqest_register_model.py),
 and the clean-checkout receipt generator is
 [`qualify_iqest_register_model.py`](../../tools/qualify_iqest_register_model.py).
+The [conformance receipt](conformance.json) records 9/9 fixed vector groups
+as PASS and binds source commit `94aec64a77e2544a6ca48e2f0b786dfb70776060`,
+the RX source/config, model, tests, qualifiers and historical build receipts
+(SHA-256 `93221b942dec746cb93c4bb8f7bfc67a6a5e7da4d17bef17c5d70e7f93da0ca6`).
+The separate [Xtensa compiler receipt](compiler-semantics.json) records 5/5
+compile-time assertions as PASS for the same source commit and pinned
+toolchain `2.100300.220621` / GCC `10.3.0` (SHA-256
+`0474e22769152633ee2fb97a909ff63de8ffbbd3e55591fc94f986c210bd8cb5`). Both
+receipts explicitly say target execution was NOT RUN.
 
 **Physical register interpretation: BLOCKED / unresolved.** The installed
 Arduino ESP8266 core `3.1.2` / framework `3.30102.0` selects
@@ -52,10 +61,11 @@ uses every raw E4 read. For `N` output records the E4 series count is
 `ceil(N/4)`.
 
 The target source uses `static_cast<int32_t>(uint32_word)` and right-shifts
-negative values. For the pinned Xtensa GCC target these operations are expected
-to yield two's-complement reinterpretation and arithmetic shift; the C++
-standard/toolchain mode does not make both choices portable. The reference
-states that target behavior explicitly. It does not hide the distinction
+negative values. Five compile-time assertions using the pinned Xtensa GCC
+`gnu++17` mode confirm two's-complement reinterpretation, arithmetic negative
+right shift, and signed division truncation for the exact target toolchain.
+The C++ choices are not portable across arbitrary implementations, so the
+reference states the checked target behavior explicitly. It does not hide the distinction
 between arithmetic shift (rounding negative values down by powers of two) and
 the later signed division (truncating toward zero).
 
@@ -81,7 +91,8 @@ is still required. The pinned PlatformIO Xtensa toolchain
 `2.100300.220621` / GCC `10.3.0` also passed five compile-time `gnu++17`
 assertions for uint32-to-int32 conversion, negative right shift and signed
 division. This compiles but does not execute target code; the probe is added to
-the firmware qualification job.
+the firmware qualification job. The source commit for the current code and
+receipts is `94aec64a77e2544a6ca48e2f0b786dfb70776060`.
 
 The saved `.s26wire`, `.cf32`, and `.e4u32` captures contain already
 postprocessed records. They can check framing, signed record decoding, and
@@ -102,9 +113,13 @@ notes.
 
 No serial ports were opened, no board was reset/flashed, no seed was drawn, and
 no RF or capture command was used for this offline batch. The latest passive
-Windows inventory at 2026-12-04 12:52Z sees CH340 candidates COM12/21/24/28 and
-excluded S3-class COM16/27. COM28 remains unmatched. A passive port snapshot
-does not establish radio state or device identity.
+Windows inventory receipt at 2026-12-04 13:08:44Z
+([machine receipt](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T130844Z.json),
+SHA-256 `a97d81b103d0d2dd9062490ef2548df4ce3e7ce72fb5d027a9701034d6c93c33`)
+sees CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27. COM28
+remains unmatched. No serial endpoint was opened; radio state was not observed.
+The snapshot does not positively identify any board or map COM locators to
+Board A/B/C.
 
 ## Next experiment
 

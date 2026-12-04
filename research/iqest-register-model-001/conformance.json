@@ -1,0 +1,111 @@
+{
+  "check_count": 9,
+  "checks_passed": [
+    "source-arithmetic-fragments",
+    "int32-word-reinterpretation",
+    "arithmetic-right-shift-k8-through-k12",
+    "int16-saturation-edges",
+    "signed-decimation-D1-D4-D16",
+    "window-k8-through-k12-by-decimation-D1-D4-D16-cross-product",
+    "unsigned-E4-wide-average-and-RX_BEGIN-summary",
+    "phase-zero-E4-stride-four-and-ceiling-count",
+    "host-complex-code-normalization"
+  ],
+  "claim_class": "OFFLINE_APPLICATION_ARITHMETIC_MODEL",
+  "created_utc": "2026-12-04T13:07:26.317748+00:00",
+  "decimation_values": [
+    1,
+    4,
+    16
+  ],
+  "e4_output_stride": 4,
+  "limitations": [
+    "This receipt tests an offline Python reference against fixed integer vectors and source-fragment checks; it is not target execution.",
+    "Pinned Xtensa GCC compile-time assertions verify two's-complement int32 conversion, arithmetic right shift, and truncating signed division; the probe is compile-only, not target execution.",
+    "Retained captures do not contain the raw I, Q, and E4 register words needed to replay this transform against observed producer inputs.",
+    "The pinned ROM map identifies entry addresses but does not reveal IQ_EST producer implementation or E4 meaning.",
+    "No ADC sample count, RF amplitude, calibrated frequency, power, or sample-rate claim follows."
+  ],
+  "provenance": {
+    "historical_firmware_receipts": {
+      "0.1.16": {
+        "firmware_file": "sdr8266-rx-iqest-0.1.16.bin",
+        "image_sha256": "6E1545D297E1911E2AC2C41EBE7F65A5B29B29D0F604F9B03929F6A1C11623C8",
+        "receipt_lacks_source_commit_binding": true,
+        "receipt_path": "evidence/build/rx-iqest-0.1.16.json",
+        "settings": {
+          "board_profile": "esp12e",
+          "cpu_hz": "80000000L",
+          "flash_hz": "40000000L",
+          "flash_mode": "dout",
+          "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+          "platform": "espressif8266@4.2.1"
+        }
+      },
+      "0.1.17": {
+        "firmware_file": "sdr8266-rx-iqest-0.1.17.bin",
+        "image_sha256": "7C18F20DE5082F308685FABDDA316EFBE94AC83D6811B6DB0918B16A8D086962",
+        "receipt_lacks_source_commit_binding": true,
+        "receipt_path": "evidence/build/rx-iqest-0.1.17.json",
+        "settings": {
+          "board_profile": "esp12e",
+          "cpu_hz": "160000000L",
+          "flash_hz": "40000000L",
+          "flash_mode": "dout",
+          "framework": "framework-arduinoespressif8266 @ 3.30102.0",
+          "platform": "espressif8266@4.2.1"
+        }
+      }
+    },
+    "source_commit": "94aec64a77e2544a6ca48e2f0b786dfb70776060",
+    "source_tree": "5bb3b9c9b97ecd9722b469df082f6f412dc850a7",
+    "tracked_input_identities": {
+      "evidence/build/rx-iqest-0.1.16.json": {
+        "git_blob": "a799b7d86759f3dc084c1629b398b72cbaaec44a",
+        "sha256": "17e9d839704e46013bd0150dd3f767600160783a479fe56208949d41f2584396"
+      },
+      "evidence/build/rx-iqest-0.1.17.json": {
+        "git_blob": "ab3f7e082863bd7a1a3239f9a2717dffffd1eba7",
+        "sha256": "464bb4025099bf38dd955374fad07b731833c8bdb0cfa4489f8cb2734e9c5384"
+      },
+      "python/sdr8266/iqest_register_model.py": {
+        "git_blob": "89283c476501b416130db74b95e5fdc4052b70f5",
+        "sha256": "3113fbbc9c875e9ae49477e12e86cc5b6f39d04416fef56e5298a05755b98446"
+      },
+      "specimens/rx/platformio.ini": {
+        "git_blob": "69e7242da2e305ee09ce992bc3bd601afba3b9c4",
+        "sha256": "dabdbabb7a8aab0a728472a735b124aa0266eae5d44355decb611c76c87e520a"
+      },
+      "specimens/rx/src/main.cpp": {
+        "git_blob": "e8fcbda7eada0ca9b28fd36d64b9bc13140ed248",
+        "sha256": "b72e5b663e9f7cae8bf6fbb7c5e3cd89d7d7d52e0057695378a31b919cc79215"
+      },
+      "tests/test_iqest_register_model.py": {
+        "git_blob": "8a6a3130fd064454918fafa82fecf4f18b420d17",
+        "sha256": "fe898a613178352823500decf0f0d851dda08a5faf43169f159308ffd644d93c"
+      },
+      "tools/iqest_target_semantics_probe.cpp": {
+        "git_blob": "b9372b073ee97be91edfefe3e51e678a9b65be03",
+        "sha256": "2c4eb2e689385d5535a3fc15276fd75fbeb903c66d6f0863d6c2a57d46e22459"
+      },
+      "tools/qualify_iqest_compiler_semantics.py": {
+        "git_blob": "1a2c8c9214635bb48b16c777837e5d520e3e9f2d",
+        "sha256": "6cac85687bde6562b9583e51ec9f9bc8ebd276ea44dae3db159d5305e0fcb2f2"
+      },
+      "tools/qualify_iqest_register_model.py": {
+        "git_blob": "71b23131c5e3ac6b94154f7120e3824d2a24c358",
+        "sha256": "b82af39e158c30bf8e2737b9fa3c2959f07efc2d64277358fed98e1a11f156aa"
+      }
+    },
+    "working_tree_clean": true
+  },
+  "result": "PASS",
+  "schema": "sdr8266.iqest-register-model-conformance.v1",
+  "window_k_values": [
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
+}
