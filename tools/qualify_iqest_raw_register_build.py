@@ -13,8 +13,18 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
-    "rxrawreg": {"cpu_mhz": 80, "binary": ".pio/build/rxrawreg/firmware.bin"},
-    "rxrawreg160": {"cpu_mhz": 160, "binary": ".pio/build/rxrawreg160/firmware.bin"},
+    "rxrawreg": {
+        "cpu_mhz": 80, "binary": ".pio/build/rxrawreg/firmware.bin",
+        "firmware_version": "0.2.0-rawreg", "accept_ccount": False,
+    },
+    "rxrawreg160": {
+        "cpu_mhz": 160, "binary": ".pio/build/rxrawreg160/firmware.bin",
+        "firmware_version": "0.2.0-rawreg", "accept_ccount": False,
+    },
+    "rxrawreg160timing": {
+        "cpu_mhz": 160, "binary": ".pio/build/rxrawreg160timing/firmware.bin",
+        "firmware_version": "0.2.1-rawreg", "accept_ccount": True,
+    },
 }
 SOURCE_PATHS = (
     "specimens/rx/src/rawreg_main.cpp",
@@ -64,11 +74,13 @@ def qualify_build(environment: str, elf_path: Path, binary_path: Path,
     config = config_path.read_text(encoding="utf-8")
     section = _environment_section(config, environment)
     expected_f_cpu = f"board_build.f_cpu = {spec['cpu_mhz']}000000L"
-    required_flags = (
+    required_flags = [
         "-D SDR_RX_RAW_REGISTER_CAPTURE=1",
-        '-D SDR_FIRMWARE_VERSION=\\"0.2.0-rawreg\\"',
+        f'-D SDR_FIRMWARE_VERSION=\\"{spec["firmware_version"]}\\"',
         "-D SDR_SERIAL_BAUD=115200",
-    )
+    ]
+    if spec["accept_ccount"]:
+        required_flags.append("-D SDR_RX_RAWREG_ACCEPT_CCOUNT=1")
     missing = [flag for flag in required_flags if flag not in section]
     if expected_f_cpu not in section or missing:
         raise ValueError(
@@ -103,7 +115,7 @@ def qualify_build(environment: str, elf_path: Path, binary_path: Path,
         "environment": environment,
         "cpu_mhz": spec["cpu_mhz"],
         "serial_baud": 115200,
-        "firmware_version": "0.2.0-rawreg",
+        "firmware_version": spec["firmware_version"],
         "target_execution": "NOT_RUN",
         "image": {
             "path": binary_path.relative_to(ROOT).as_posix(),

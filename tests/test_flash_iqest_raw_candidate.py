@@ -31,7 +31,8 @@ def _status(firmware: str, version: str, cpu_mhz: int) -> dict[str, object]:
 
 
 class FlashIqestRawCandidateTests(unittest.TestCase):
-    def make_inputs(self, directory: Path) -> tuple[Path, Path, Path, Path, bytes]:
+    def make_inputs(self, directory: Path, *, environment: str = "rxrawreg160",
+                    firmware_version: str = "0.2.0-rawreg") -> tuple[Path, Path, Path, Path, bytes]:
         image = directory / "candidate.bin"
         raw_image = b"ESP8266 bounded candidate fixture"
         image.write_bytes(raw_image)
@@ -47,9 +48,9 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
             "schema": "sdr8266-iqest-raw-register-build-v1",
             "result": "PASS",
             "source_commit_at_build": commit,
-            "environment": "rxrawreg160",
+            "environment": environment,
             "cpu_mhz": 160,
-            "firmware_version": "0.2.0-rawreg",
+            "firmware_version": firmware_version,
             "image": {"bytes": len(raw_image), "sha256": image_sha},
             "source_sha256": {
                 "AGENTS.md": hashlib.sha256(agent_source).hexdigest().upper(),
@@ -115,6 +116,26 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
                                 runner=should_not_run, esptool_version="4.14.0")
             self.assertEqual(calls, [])
             self.assertFalse(output.exists())
+
+    def test_timing_profile_flash_binds_the_new_firmware_version(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, raw_image = self.make_inputs(
+                directory, environment="rxrawreg160timing",
+                firmware_version="0.2.1-rawreg",
+            )
+
+            def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                if "read_flash" in command:
+                    Path(command[-1]).write_bytes(raw_image)
+                return subprocess.CompletedProcess(command, 0, "ok", "")
+
+            receipt = flash_candidate(
+                "COM24", image, build, identity, output,
+                runner=fake_runner, esptool_version="4.14.0",
+            )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["firmware_version"], "0.2.1-rawreg")
 
     def test_readback_mismatch_is_persisted_as_fail(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:

@@ -12,7 +12,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.iqest_raw_replay import replay_raw_register_frames, replay_raw_register_wire
+from sdr8266.iqest_raw_replay import (
+    capture_cycle_span_from_wire, replay_raw_register_frames, replay_raw_register_wire,
+)
 from sdr8266.iqest_register_model import model_register_words
 from sdr8266.protocol import (Frame, KIND_IQ_CF32, KIND_IQ_E4_U32,
                               KIND_IQ_RAW_REGISTER_U32X3, encode_frame)
@@ -124,6 +126,20 @@ class RawRegisterReplayTests(unittest.TestCase):
             payload = raw_records[index * payload_bytes:(index + 1) * payload_bytes]
             frames.append(Frame(KIND_IQ_RAW_REGISTER_U32X3, index + 2, 1234, payload))
         return frames
+
+    def _timed_begin_line(self, accept_ccount: int, first_iq_ccount: int,
+                          reported_delta: int | None = None) -> bytes:
+        delta = ((first_iq_ccount - accept_ccount) & 0xFFFFFFFF
+                 if reported_delta is None else reported_delta)
+        legacy = b"rawreg_records_per_frame=42 rawreg_admission_heap=20000"
+        timed = (
+            f"rawreg_records_per_frame=42 rawreg_command_accept_ccount={accept_ccount} "
+            f"rawreg_first_iq_ccount={first_iq_ccount} "
+            f"rawreg_accept_to_first_iq_cycles={delta} rawreg_admission_heap=20000"
+        ).encode("ascii")
+        if legacy not in self.begin_line:
+            raise AssertionError("legacy raw-register header fixture changed")
+        return self.begin_line.replace(legacy, timed)
 
     def test_exact_application_transform_replays_across_raw_group_boundaries(self) -> None:
         result = replay_raw_register_frames(self.begin, self.frames)
@@ -242,6 +258,115 @@ class RawRegisterReplayTests(unittest.TestCase):
             capture_path.write_text(json.dumps(capture), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "radio-off before serial transfer"):
                 replay_capture(capture_path, output_path)
+
+    def test_cycle_span_is_recomputed_from_raw_wire_and_accepts_u32_wrap(self) -> None:
+        def wire_for_cycles(cycles: list[int]) -> bytes:
+            frames = list(self.frames)
+            iq = bytearray(frames[0].payload)
+            for index, cycle in enumerate(cycles):
+                _old_cycle, i_code, q_code = struct.unpack_from("<Ihh", iq, index * 8)
+                struct.pack_into("<Ihh", iq, index * 8, cycle, i_code, q_code)
+            frames[0] = Frame(frames[0].kind, frames[0].sequence,
+                              frames[0].device_us, bytes(iq))
+            return (b"".join(encode_frame(frame.kind, frame.sequence,
+                                           frame.device_us, frame.payload)
+                              for frame in frames)
+                    + b"RX_END radio=off\r\n")
+
+        cycles = [(0xFFFFFF00 + 100 * index) & 0xFFFFFFFF for index in range(64)]
+        wire = wire_for_cycles(cycles)
+        result = capture_cycle_span_from_wire(
+            wire, self.begin_line, hashlib.sha256(wire).hexdigest(),
+        )
+        self.assertEqual(result["cycle_counter_u32"], [cycles[0], cycles[-1]])
+        self.assertEqual(result["cycle_interval_count"], 63)
+        self.assertEqual(result["cycle_intervals_invalid"], 0)
+        self.assertAlmostEqual(result["capture_duration_s_from_cycles"], 6300 / 160_000_000)
+
+        duplicate = list(cycles)
+        duplicate[1] = duplicate[0]
+        bad_wire = wire_for_cycles(duplicate)
+        with self.assertRaisesRegex(ValueError, "zero or ambiguous"):
+            capture_cycle_span_from_wire(
+                bad_wire, self.begin_line, hashlib.sha256(bad_wire).hexdigest(),
+            )
+
+        backward = list(cycles)
+        backward[1] = (backward[0] - 1) & 0xFFFFFFFF
+        bad_wire = wire_for_cycles(backward)
+        with self.assertRaisesRegex(ValueError, "zero or ambiguous"):
+            capture_cycle_span_from_wire(
+                bad_wire, self.begin_line, hashlib.sha256(bad_wire).hexdigest(),
+            )
+
+    def test_cycle_span_binds_cpu_count_and_wire_hash(self) -> None:
+        wire = (b"".join(encode_frame(frame.kind, frame.sequence,
+                                      frame.device_us, frame.payload)
+                         for frame in self.frames)
+                + b"RX_END radio=off\r\n")
+        digest = hashlib.sha256(wire).hexdigest()
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            capture_cycle_span_from_wire(wire, self.begin_line, "0" * 64)
+        with self.assertRaisesRegex(ValueError, "CPU setting"):
+            capture_cycle_span_from_wire(
+                wire, self.begin_line, digest, expected_cpu_mhz=80,
+            )
+        with self.assertRaisesRegex(ValueError, "output count"):
+            capture_cycle_span_from_wire(
+                wire, self.begin_line, digest, expected_samples=32,
+            )
+
+    def test_timed_header_and_saved_wire_verify_wrapped_acceptance_ccount(self) -> None:
+        frames = list(self.frames)
+        cycles = [(0x100 + 100 * index) & 0xFFFFFFFF for index in range(64)]
+        iq = bytearray(frames[0].payload)
+        for index, cycle in enumerate(cycles):
+            _old_cycle, i_code, q_code = struct.unpack_from("<Ihh", iq, index * 8)
+            struct.pack_into("<Ihh", iq, index * 8, cycle, i_code, q_code)
+        frames[0] = Frame(frames[0].kind, frames[0].sequence,
+                          frames[0].device_us, bytes(iq))
+        wire = (b"".join(encode_frame(frame.kind, frame.sequence,
+                                      frame.device_us, frame.payload)
+                         for frame in frames)
+                + b"RX_END radio=off\r\n")
+        begin_line = self._timed_begin_line(0xFFFFFFF0, cycles[0])
+        parsed = parse_rx_begin(begin_line)
+        self.assertEqual(parsed["rawreg_command_accept_ccount"], 0xFFFFFFF0)
+        self.assertEqual(parsed["rawreg_first_iq_ccount"], cycles[0])
+        self.assertEqual(parsed["rawreg_accept_to_first_iq_cycles"], 272)
+        result = capture_cycle_span_from_wire(
+            wire, begin_line, hashlib.sha256(wire).hexdigest(),
+            require_accept_timing=True,
+        )
+        self.assertEqual(result["command_accept_to_first_iq_cycles"], 272)
+        self.assertAlmostEqual(result["command_accept_to_first_iq_s_from_cycles"],
+                               272 / 160_000_000)
+
+    def test_timed_header_rejects_zero_half_wrap_and_inconsistent_acceptance_fields(self) -> None:
+        invalid = (
+            (0, 0, 0),
+            (0x80000000, 0, 0x80000000),
+            (0xFFFFFF00, 0, 257),
+        )
+        for accept, first, delta in invalid:
+            with self.subTest(accept=accept, first=first, delta=delta):
+                with self.assertRaisesRegex(ValueError, "command-accept CCOUNT"):
+                    parse_rx_begin(self._timed_begin_line(accept, first, delta))
+
+        wire = (b"".join(encode_frame(frame.kind, frame.sequence,
+                                      frame.device_us, frame.payload)
+                         for frame in self.frames)
+                + b"RX_END radio=off\r\n")
+        digest = hashlib.sha256(wire).hexdigest()
+        with self.assertRaisesRegex(ValueError, "lacks command-accept"):
+            capture_cycle_span_from_wire(
+                wire, self.begin_line, digest, require_accept_timing=True,
+            )
+        forged_first = self._timed_begin_line(0xFFFFFF00, 1)
+        with self.assertRaisesRegex(ValueError, "do not match the saved IQ wire"):
+            capture_cycle_span_from_wire(
+                wire, forged_first, digest, require_accept_timing=True,
+            )
 
     def test_complete_mismatching_wire_writes_an_independent_fail_receipt(self) -> None:
         frames = list(self.frames)

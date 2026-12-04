@@ -33,7 +33,7 @@ and confirms the same locators; COM28 remains unmatched. The
 physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The active software batch and next action are tracked in
-`research/iqest-raw-register-replay-001/CONTINUATION.md`.
+[`research/iqest-source-association-001/CONTINUATION.md`](../research/iqest-source-association-001/CONTINUATION.md).
 
 ### IQ_EST register-to-output arithmetic — 2026-12-04
 
@@ -109,6 +109,46 @@ used; source association, ROM producer semantics, geometry effects, E4 physical
 meaning, ADC sample-clock interpretation, calibrated RF amplitude/frequency,
 and absolute PLL scale remain untested or blocked. The batch does not repeat
 the completed Board A/C matched RAW32 comparison.
+
+### IQ_EST bounded-source association — preregistered 2026-12-04
+
+The active method is a 24-block / 72-capture randomized comparison: 12 Board B
+source-on `off/on/off` triplets and 12 source-off center-slot shams, using
+Board C raw-register capture at 64 outputs, `k=11`, D=16 and fixed RF0/VGA0.
+Revision 5 plan SHA-256 is
+`D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD` in
+[`research/iqest-source-association-001/plan.json`](../research/iqest-source-association-001/plan.json);
+the method and pre-data revision history are in
+[`METHOD.md`](../research/iqest-source-association-001/METHOD.md). R4's
+impossible 1.0 s receiver-return gate was replaced before physical data after
+wire-rate calculation showed 12,864 payload bytes need 1.117 s at 115200 baud
+8N1. R5 bounds capture return at 2.0 s for transfer/operation only; it does
+not change the scientific score or source/acquisition overlap gates.
+
+The primary question is whether one bounded Board B ASK frame associates with
+a repeatable increase in mean squared signed IQ_EST output-code magnitude,
+above same-block off drift and center-slot sham variation. PASS requires at
+least 10/12 positive active contrasts and median active contrast at least 3×
+the maximum of median bracket drift, median absolute sham contrast and 1 code².
+There is no p-value. The active timing gates require ≥600 ms conservative
+source-frame remainder after stale-index, full query-RTT and 500 us allowances,
+≤100 ms gate-response-to-CAPTURE, ≤200 ms CAPTURE-write-to-RX_BEGIN, and
+≤10 ms command-accept-to-first-IQ by receiver CCOUNT. The finalizer derives all
+63 output intervals from hashed raw wire and requires a ≤100 ms span. These
+are firmware/application timing controls, not RF sample-clock calibration or
+aperture timestamps; natural-stop response read time is observational only.
+
+Current status: the target image compiles and its linked-memory map passes
+locally, while the clean source-bound build receipt and current local/hosted
+test gates remain to be completed. The latest 17:53Z baseline preflight
+verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off. The
+candidate-role preflight and physical 72-row session are **NOT-RUN**. The
+[result scaffold](../research/iqest-source-association-001/RESULTS.md) and
+[active continuation](../research/iqest-source-association-001/CONTINUATION.md)
+are the current operational records. Any result is limited to source
+association in uncalibrated estimator codes at this combined receiver/station
+fixture; it cannot distinguish conducted from radiated coupling or calibrate
+RF output, sample timing, PLL scale, E4 meaning or payload recovery.
 
 ### Latest offline result — E4 residual timing/aperture phase grid
 

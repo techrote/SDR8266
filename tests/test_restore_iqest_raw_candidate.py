@@ -46,7 +46,8 @@ def _restored_info() -> dict[str, object]:
 
 
 class RestoreIqestRawCandidateTests(unittest.TestCase):
-    def make_inputs(self, directory: Path) -> tuple[Path, Path, Path, Path, Path, Path, bytes, bytes]:
+    def make_inputs(self, directory: Path, *, candidate_environment: str = "rxrawreg160timing",
+                    candidate_version: str = "0.2.1-rawreg") -> tuple[Path, Path, Path, Path, Path, Path, bytes, bytes]:
         restore_bytes = b"R" * restore_tool.RESTORE_BYTES
         restore_image = directory / "rawburst.bin"
         restore_image.write_bytes(restore_bytes)
@@ -65,9 +66,9 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
         candidate_build.write_text(json.dumps({
             "schema": "sdr8266-iqest-raw-register-build-v1",
             "result": "PASS",
-            "environment": "rxrawreg160",
+            "environment": candidate_environment,
             "cpu_mhz": 160,
-            "firmware_version": "0.2.0-rawreg",
+            "firmware_version": candidate_version,
             "image": {"bytes": len(candidate_bytes), "sha256": candidate_sha},
         }), encoding="utf-8")
 
@@ -89,7 +90,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             "result": "PASS",
             "port": "COM24",
             "board": "Board C/right Wemos D1 mini",
-            "firmware_version": "0.2.0-rawreg",
+            "firmware_version": candidate_version,
             "cpu_mhz": 160,
             "flash_bytes": 4 * 1024 * 1024,
             "preflight_result": "PASS",
@@ -139,6 +140,23 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             self.assertEqual(saved["candidate_build_receipt_sha256"],
                              hashlib.sha256(args[2].read_bytes()).hexdigest().upper())
             self.assertNotIn("chip_id", json.dumps(saved))
+
+    def test_restore_input_validation_accepts_legacy_and_timing_rawreg_profiles(self) -> None:
+        for environment, version in (
+            ("rxrawreg160", "0.2.0-rawreg"),
+            ("rxrawreg160timing", "0.2.1-rawreg"),
+        ):
+            with self.subTest(environment=environment), tempfile.TemporaryDirectory(
+                    dir=restore_tool.EVIDENCE_DIR) as temp:
+                args = self.make_inputs(
+                    Path(temp), candidate_environment=environment,
+                    candidate_version=version,
+                )
+                restore_sha = hashlib.sha256(args[0].read_bytes()).hexdigest().upper()
+                with patch.object(restore_tool, "RESTORE_SHA256", restore_sha):
+                    restore_tool.validate_inputs(
+                        "COM24", args[0], args[1], args[2], args[3], args[4], args[5],
+                    )
 
     def test_inconclusive_flash_attempt_can_still_be_restored(self) -> None:
         with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:

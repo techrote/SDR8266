@@ -6,6 +6,7 @@ on:
     branches:
       - research/sdr-renaissance-synthesis-001
       - research/iqest-register-model-001
+      - research/rx-raw-register-replay-001
     paths:
       - 'research/receiver-inference-002/**'
       - '.github/workflows/receiver-inference.yml'
@@ -15,6 +16,7 @@ on:
       - 'specimens/rx/platformio.ini'
       - 'python/sdr8266/iqest_raw_replay.py'
       - 'tests/test_iqest_raw*.py'
+      - 'tests/test_iqest_source_association*.py'
       - 'tests/test_flash_iqest_raw_candidate.py'
       - 'tests/test_restore_iqest_raw_candidate.py'
       - 'tools/capture_iqest_raw_registers.py'
@@ -24,6 +26,7 @@ on:
       - 'tools/replay_iqest_raw_register_capture.py'
       - 'tools/restore_iqest_raw_candidate.py'
       - 'evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json'
+      - 'evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json'
       - 'tests/e4_prospective_*'
       - 'tests/test_e4_prospective_holdout.py'
       - 'tests/test_e4_holdout_controller.py'
@@ -61,6 +64,11 @@ on:
       - 'python/sdr8266/rawburst.py'
       - 'python/sdr8266/rawburst_capture.py'
       - 'python/sdr8266/rxwire.py'
+      - 'python/sdr8266/iqest_source_association*.py'
+      - 'research/iqest-source-association-001/**'
+      - 'tools/*iqest_source_association*.py'
+      - 'tools/preflight_iqest_source_association.py'
+      - 'tools/flash_iqest_source_association_tx.py'
       - 'python/sdr8266/serialbench.py'
       - 'python/sdr8266/ask.py'
       - 'python/sdr8266/artifacts.py'
@@ -181,6 +189,7 @@ jobs:
         working-directory: lab
         run: |
           python -m unittest discover -s tests -p 'test_iqest_raw*.py' -v
+          python -m unittest discover -s tests -p 'test_iqest_source_association*.py' -v
           python -m unittest discover -s tests -p 'test_flash_iqest_raw_candidate.py' -v
           python -m unittest discover -s tests -p 'test_restore_iqest_raw_candidate.py' -v
           python -m unittest discover -s tests -p 'test_rxwire.py' -v

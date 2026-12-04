@@ -1,5 +1,53 @@
 # Evidence and qualification contract
 
+## IQ_EST bounded-source association — 2026-12-04
+
+The next ESP8266 physical method is frozen at revision 5 in
+[`research/iqest-source-association-001/METHOD.md`](../research/iqest-source-association-001/METHOD.md)
+and [`plan.json`](../research/iqest-source-association-001/plan.json), SHA-256
+`D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD`. The
+pre-execution revision 4 is retained byte-for-byte as
+[`plan-revision-4-before-transfer-deadline.json`](../research/iqest-source-association-001/plan-revision-4-before-transfer-deadline.json)
+with SHA-256 `E5396611F5FDDB746D57428FE39053D8EFE382E8A4A9521966C15E4A225A8971`;
+revisions 1–3 and their hashes remain in the method. A wire-rate audit found
+R4's 1.0 s host-return limit impossible at 115200 baud because the 12,864-byte
+payload alone needs 1.117 s at 8N1. R5 uses a bounded 2.0 s transfer deadline.
+It leaves the source/acquisition overlap unchanged: ≥600 ms conservative
+source remainder, ≤100 ms gate-response-to-write, and ≤200 ms write-to-RX_BEGIN
+leave ≥300 ms under the firmware timing model. The R5 receiver is
+`rxrawreg160timing` 0.2.1-rawreg at 160 MHz / 115200 baud, with independently
+wire-verified command-accept/first-IQ CCOUNT and all 63 output intervals ≤100
+ms. These are CPU-local application timing checks, not RF aperture or shared
+sample-clock calibration.
+
+The initial pre-execution plan is retained byte-for-byte as
+[`plan-initial-v1.json`](../research/iqest-source-association-001/plan-initial-v1.json)
+with SHA-256 `B81D60AFCAAB901CCC04DF70F9155D049BBC3E6C370AC1B9847EBF91AF8FA590`;
+revision 2 is retained byte-for-byte at
+[`plan-revision-2-before-wire-timing-gates.json`](../research/iqest-source-association-001/plan-revision-2-before-wire-timing-gates.json)
+with SHA-256 `EBFAB2371D9B36FC664A71645687CA29E0574BD2DD78578D545BC2EBCF95A549`.
+The method compares 12 randomized Board B source-on off/on/off blocks with 12 source-off
+center-slot sham blocks, each measured by Board C raw-register IQ_EST capture
+and independent replay. Its code-power units are uncalibrated signed
+estimator-code². The fixed scientific gate is at least 10/12 positive active
+contrasts and median active contrast ≥3× max(median bracket drift, median
+absolute sham contrast, 1 code²); it computes no p-value.
+
+Current physical state is **NOT-RUN**. Passive PnP inventory lists CH340
+COM12/21/24 and unmatched COM28; ESP32-S3-class COM16/27 remain outside scope
+and unopened. The fresh 17:53Z baseline identity receipt
+[`device-state-refresh-20261204T1753Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1753Z.json)
+verifies Board A .13, Board B TX .18 and Board C rawburst .15, all ESP8266EX /
+4 MiB and radio-off. Candidate-role preflight and physical capture have not
+run. The `.2.1` target compile and linked-memory map pass locally; a clean
+source-bound build receipt, current focused/full test results, and exact-head
+hosted workflows remain outstanding. The
+[result record](../research/iqest-source-association-001/RESULTS.md)
+is the source of truth after execution. A positive outcome would establish only
+a source-associated code response at the combined receiver/station setup; it
+would not calibrate RF amplitude/frequency/sample timing, distinguish
+radiated from conducted coupling, establish E4 semantics, or recover a frame.
+
 ## IQ_EST register-to-output arithmetic — 2026-12-04
 
 The offline

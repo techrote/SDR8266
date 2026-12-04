@@ -195,3 +195,28 @@ DC, image response, frequency stability, source-specific detection, continuous
 acquisition or continuous host goodput. The reported upstream 40 MS/s internal
 ADC rate and approximate 35.7 k complex results/s at `k=10` remain EXTERNAL
 findings and must not be conflated with the measured IQ_EST output cadence.
+
+## Raw-register timing profile 0.2.1
+
+The `rxrawreg160timing` PlatformIO environment builds the bounded 160 MHz
+raw-register candidate at 115200 baud. It is version `0.2.1-rawreg` and adds
+`rawreg_accept_ccount_supported=true` to INFO. The opt-in host capture tool
+`tools/capture_iqest_raw_registers.py` requires both the clean source-bound
+build receipt and the exact Board C flash/readback receipt; persisted raw wire
+can be checked independently with `tools/replay_iqest_raw_register_capture.py`.
+
+For the 64-output profile, the firmware collects 1,024 IQ_EST calls at D=16
+and emits 64 signed IQ_EST codes, the E4 summary/series, and 1,024 uninterpreted
+raw-register triplets. The timed `RX_BEGIN_RAWREG` includes the ESP8266 CCOUNT
+at valid command acceptance, the first IQ output CCOUNT, and their modular
+uint32 difference. The host parser checks these fields, while saved-wire
+replay independently matches them against raw IQ record zero and derives all
+63 intervals across the returned IQ outputs. Interval bounds and the local
+160 MHz clock setting are execution-integrity evidence only; they do not
+timestamp the RF aperture or calibrate the IQ_EST output rate, ADC sampling,
+RF frequency, or PLL scale. A 115200-baud 64-output transfer contains at
+least 12,864 payload bytes, so serialized payload alone takes about 1.117 s
+at 8N1; use an explicitly bounded host transfer deadline consistent with this
+wire-rate floor. IQ_EST source-association revision 5 enforces a 2.0 s
+capture-return deadline from source start acknowledgment for this transfer;
+the deadline does not contribute to the RF acquisition-overlap claim.

@@ -30,11 +30,15 @@ class IqEstimatorRawRegisterBuildTests(unittest.TestCase):
                 section = build_qualifier._environment_section(config, environment)
                 self.assertIn("build_src_filter = -<*> +<main.cpp>", section)
                 self.assertNotIn("rawreg_main.cpp", section)
-        for environment in ("rxrawreg", "rxrawreg160"):
+        for environment in ("rxrawreg", "rxrawreg160", "rxrawreg160timing"):
             with self.subTest(environment=environment):
                 section = build_qualifier._environment_section(config, environment)
                 self.assertIn("build_src_filter = -<*> +<rawreg_main.cpp>", section)
                 self.assertNotIn("+<main.cpp>", section)
+                if environment == "rxrawreg160timing":
+                    self.assertIn('SDR_FIRMWARE_VERSION=\\"0.2.1-rawreg\\"', section)
+                    self.assertIn("-D SDR_RX_RAWREG_ACCEPT_CCOUNT=1", section)
+                    self.assertEqual(build_qualifier.EXPECTED[environment]["accept_ccount"], True)
 
 
 if __name__ == "__main__":

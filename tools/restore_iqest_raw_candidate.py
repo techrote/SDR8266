@@ -26,6 +26,10 @@ RESTORE_SCHEMA = "sdr8266-iqest-rawreg-restoration-v1"
 RESTORE_SHA256 = "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF"
 RESTORE_BYTES = 284_288
 EVIDENCE_DIR = ROOT / "evidence/physical/receiver-inference-002"
+_RAWREG_BUILDS = {
+    "rxrawreg160": "0.2.0-rawreg",
+    "rxrawreg160timing": "0.2.1-rawreg",
+}
 _PORT_RE = re.compile(r"COM([1-9][0-9]*)\Z", re.IGNORECASE)
 _SENSITIVE_LINE_RE = re.compile(
     r"(?im)^.*\b(?:mac(?: address)?|chip id|efuse id|serial number)\b.*$"
@@ -101,13 +105,14 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
 
     candidate_build = _read_json(candidate_build_receipt_path)
     candidate_image = candidate_build.get("image") or {}
+    candidate_version = _RAWREG_BUILDS.get(str(candidate_build.get("environment")))
     if (candidate_build.get("schema") != "sdr8266-iqest-raw-register-build-v1"
             or candidate_build.get("result") != "PASS"
-            or candidate_build.get("environment") != "rxrawreg160"
+            or candidate_version is None
             or candidate_build.get("cpu_mhz") != 160
-            or candidate_build.get("firmware_version") != "0.2.0-rawreg"
+            or candidate_build.get("firmware_version") != candidate_version
             or not candidate_image.get("sha256") or not candidate_image.get("bytes")):
-        raise ValueError("candidate build receipt is not a PASS for the pinned rxrawreg160 profile")
+        raise ValueError("candidate build receipt is not a PASS for a pinned 160 MHz raw-register profile")
 
     preflight = _read_json(identity_receipt_path)
     if preflight.get("schema") != PREFLIGHT_SCHEMA or preflight.get("result") != "PASS":
@@ -133,7 +138,7 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             or flashed.get("result") not in {"PASS", "FAIL", "INCONCLUSIVE"}
             or flashed.get("port") != normalized_port
             or flashed.get("board") != "Board C/right Wemos D1 mini"
-            or flashed.get("firmware_version") != "0.2.0-rawreg"
+            or flashed.get("firmware_version") != candidate_version
             or flashed.get("cpu_mhz") != 160
             or flashed.get("flash_bytes") != 4 * 1024 * 1024
             or flashed.get("preflight_result") != "PASS"
