@@ -32,6 +32,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _TOOLS_DIR = _ROOT / "tools"
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
+from freeze_iqest_source_association_host import verify_freeze as verify_host_source_freeze
 _PLAN_PATH = _ROOT / "research/iqest-source-association-001/plan.json"
 _RX_ALIAS = "Board C/right Wemos D1 mini"
 _SOURCE_ALIAS = "Board B/middle Wemos D1 mini"
@@ -405,7 +406,8 @@ def _verify_runtime_flash_receipts(
 def run_session(
     *, board_a_port: str, board_b_port: str, board_c_port: str,
     runtime_preflight_path: Path, source_flash_receipt_path: Path,
-    receiver_flash_receipt_path: Path, output_dir: Path,
+    receiver_flash_receipt_path: Path, source_freeze_path: Path,
+    qualified_head_sha: str, output_dir: Path,
 ) -> dict[str, Any]:
     """Run the exact frozen 72-capture schedule and retain an incomplete manifest on failure."""
     ports = {"Board A": board_a_port.upper(), "Board B": board_b_port.upper(),
@@ -418,6 +420,10 @@ def run_session(
         raise ValueError("session output directory must remain under the source-association evidence directory")
     if output_dir.exists():
         raise FileExistsError(f"refusing to overwrite existing source-association session {output_dir}")
+    # Source provenance is checked before any serial endpoint can be opened.
+    source_freeze_validation = verify_host_source_freeze(
+        _ROOT, source_freeze_path, qualified_head_sha
+    )
     plan, plan_sha256 = _load_plan()
     runtime_preflight, preflight_sha256 = _validate_preflight(runtime_preflight_path, ports)
     _require_fresh_preflight(runtime_preflight)
@@ -430,6 +436,8 @@ def run_session(
     output_dir.mkdir(parents=True, exist_ok=False)
     runtime_preflight_copy = output_dir / "runtime-preflight.json"
     _copy_once(runtime_preflight_path, runtime_preflight_copy)
+    source_freeze_copy = output_dir / "host-source-freeze.json"
+    source_freeze_sha256 = _copy_once(source_freeze_path, source_freeze_copy)
     source_flash, receiver_flash = _verify_runtime_flash_receipts(
         source_flash_receipt_path, receiver_flash_receipt_path, output_dir, ports,
     )
@@ -447,6 +455,9 @@ def run_session(
         "plan_sha256": plan_sha256,
         "runtime_preflight_file": runtime_preflight_copy.name,
         "runtime_preflight_sha256": preflight_sha256,
+        "host_source_freeze_file": source_freeze_copy.name,
+        "host_source_freeze_sha256": source_freeze_sha256,
+        "host_source_freeze_validation": source_freeze_validation,
         "ports_by_board": ports,
         "runtime_preflight": runtime_preflight,
         "source_flash_receipt": source_flash,

@@ -78,3 +78,6 @@ research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
 research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol
+# The R5 runtime and tests verify these receipts' exact raw-byte hashes.
+research/iqest-source-association-001/plan.json text eol=lf
+research/iqest-source-association-001/host-source-freeze.json text eol=lf

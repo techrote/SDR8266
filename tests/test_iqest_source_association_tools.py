@@ -142,6 +142,121 @@ class IqestSourceAssociationToolTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ROM identity"):
                 txflash._load_recovery_source(source_path)
 
+    def test_verified_tx_019_install_receipt_supports_later_rom_recovery(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            directory = Path(temp)
+            preflight_path = directory / "preflight.json"
+            preflight_bytes = json.dumps(_identity_preflight(), sort_keys=True).encode()
+            preflight_path.write_bytes(preflight_bytes)
+            target = txflash._TARGETS["install"]
+            source = {
+                "schema": "sdr8266-iqest-source-association-tx-flash-v1",
+                "action": "install", "board": "Board B/middle Wemos D1 mini",
+                "result": "PASS", "write_readback_result": "PASS",
+                "port": "COM12", "image_sha256": target["sha256"],
+                "firmware_version": target["version"],
+                "readback_sha256": target["sha256"],
+                "device_identity_sha256": "A" * 64,
+                "preflight_file": preflight_path.name,
+                "preflight_sha256": hashlib.sha256(preflight_bytes).hexdigest().upper(),
+                "preflash_info": {"version": "0.1.18"},
+                "postflash_info": {
+                    "chip": "ESP8266EX", "version": "0.1.19", "radio": "off",
+                    "tx_window_ms": 0, "shutdown_checks_passed": True,
+                },
+                "postflash_gate_response": "TG 0 0 0 0 63",
+                "failure": None,
+            }
+            source_path = directory / "verified-install.json"
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            loaded, _preflight, port = txflash._load_recovery_source(source_path)
+            self.assertEqual(loaded["readback_sha256"], target["sha256"])
+            self.assertEqual(port, "COM12")
+
+            source["result"] = "FAIL"
+            source["postflash_info"]["radio"] = "on"
+            source["failure"] = {"type": "RuntimeError", "message": "postflash status did not pass"}
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            loaded, _preflight, port = txflash._load_recovery_source(source_path)
+            self.assertEqual(loaded["write_readback_result"], "PASS")
+            self.assertEqual(port, "COM12")
+
+            source["result"] = "PASS"
+            source["postflash_info"]["radio"] = "off"
+            source["failure"] = None
+            source["readback_sha256"] = "0" * 64
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fully readback-verified"):
+                txflash._load_recovery_source(source_path)
+
+    def test_rom_identity_mismatch_leaves_a_blocked_recovery_receipt(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            directory = Path(temp)
+            preflight_path = directory / "preflight.json"
+            preflight_bytes = json.dumps(_identity_preflight(), sort_keys=True).encode()
+            preflight_path.write_bytes(preflight_bytes)
+            source = {
+                "schema": "sdr8266-iqest-source-association-tx-flash-v1",
+                "action": "install", "board": "Board B/middle Wemos D1 mini",
+                "result": "IN_PROGRESS", "write_readback_result": "IN_PROGRESS",
+                "port": "COM12", "image_sha256": txflash._TARGETS["install"]["sha256"],
+                "firmware_version": "0.1.19", "device_identity_sha256": "A" * 64,
+                "preflight_file": preflight_path.name,
+                "preflight_sha256": hashlib.sha256(preflight_bytes).hexdigest().upper(),
+                "preflash_info": {"version": "0.1.18"},
+            }
+            source_path = directory / "install-in-progress.json"
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            output_path = directory / "rom-mismatch-recovery.json"
+
+            with (patch.object(txflash, "validate_candidate") as validate,
+                  patch.object(txflash, "_probe_chip_identity", return_value=(
+                      "B" * 64, {"chip_family": "ESP8266EX", "returncode": 0}
+                  )),
+                  patch.object(txflash, "_run") as run_command):
+                receipt = txflash.run_recovery(source_path, output_path)
+
+            saved = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["result"], "BLOCKED")
+            self.assertEqual(receipt["rom_identity_probe_result"], "FAIL")
+            self.assertEqual(receipt["write_readback_result"], "NOT-RUN")
+            self.assertEqual(saved["result"], "BLOCKED")
+            self.assertEqual(saved["recovery_source_receipt_sha256"],
+                             hashlib.sha256(source_path.read_bytes()).hexdigest().upper())
+            validate.assert_called_once_with("COM12")
+            run_command.assert_not_called()
+
+    def test_future_dated_recovery_source_blocks_before_port_validation(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            directory = Path(temp)
+            preflight_path = directory / "preflight.json"
+            preflight_bytes = json.dumps(_identity_preflight(), sort_keys=True).encode()
+            preflight_path.write_bytes(preflight_bytes)
+            future = (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()
+            source = {
+                "schema": "sdr8266-iqest-source-association-tx-flash-v1",
+                "action": "install", "board": "Board B/middle Wemos D1 mini",
+                "result": "IN_PROGRESS", "write_readback_result": "IN_PROGRESS",
+                "created_utc": future,
+                "port": "COM12", "image_sha256": txflash._TARGETS["install"]["sha256"],
+                "firmware_version": "0.1.19", "device_identity_sha256": "A" * 64,
+                "preflight_file": preflight_path.name,
+                "preflight_sha256": hashlib.sha256(preflight_bytes).hexdigest().upper(),
+                "preflash_info": {"version": "0.1.18"},
+            }
+            source_path = directory / "future-install.json"
+            source_path.write_text(json.dumps(source), encoding="utf-8")
+            output_path = directory / "future-source-recovery.json"
+
+            with patch.object(txflash, "validate_candidate") as validate:
+                receipt = txflash.run_recovery(source_path, output_path)
+
+            saved = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["result"], "BLOCKED")
+            self.assertIn("created_utc is future-dated", receipt["failure"]["message"])
+            self.assertEqual(saved["port_validation_result"], "NOT-RUN")
+            validate.assert_not_called()
+
     def test_preflight_rejects_bad_output_path_before_enumerating_ports(self) -> None:
         with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
             existing = Path(temp) / "already-there.json"

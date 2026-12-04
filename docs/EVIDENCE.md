@@ -33,26 +33,61 @@ estimator-code². The fixed scientific gate is at least 10/12 positive active
 contrasts and median active contrast ≥3× max(median bracket drift, median
 absolute sham contrast, 1 code²); it computes no p-value.
 
-Current physical state is **NOT-RUN**. Passive PnP inventory lists CH340
-COM12/21/24 and unmatched COM28; ESP32-S3-class COM16/27 remain outside scope
-and unopened. The fresh 17:53Z baseline identity receipt
-[`device-state-refresh-20261204T1753Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1753Z.json)
-verifies Board A .13, Board B TX .18 and Board C rawburst .15, all ESP8266EX /
-4 MiB and radio-off. Candidate-role preflight and physical capture have not
-run. The clean `.2.1` source-bound build receipt is **PASS** at
+Current physical association data are **NOT-RUN**. The latest passive PySerial
+inventory at 19:33Z is
+[`host-port-inventory-20261204T1933Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T1933Z.json):
+CH340 COM12/21/24 plus unmatched COM28; ESP32-S3-class COM16/27 remain
+outside scope and unopened. The fresh 19:32:39Z INFO-only baseline receipt
+[`device-state-refresh-20261204T1933Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1933Z.json)
+verifies A/COM21 `.13`, B/COM12 TX `.18` and C/COM24 rawburst `.15`, all
+ESP8266EX / 4 MiB and radio-off. Board B TX-clock readback remains unavailable.
+Candidate-role preflight, ROM identity preparation and physical capture have
+not run. The clean `.2.1` source-bound build receipt is **PASS** at
 [`rx-iqest-raw-register-0.2.1-160mhz.json`](../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json),
 SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
 for source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Its linked-memory
 receipt is **PASS** with a 12 KiB raw-register BSS buffer and 34,424 bytes
-static headroom. The 83 focused tests pass. Full local discovery is **PASS**:
-945 tests in 918.846 s with 3 host/environment skips. Exact-head hosted
-workflows remain outstanding. No target execution or physical flash is
-established. The
+static headroom. The original implementation batch passed 83 focused tests.
+Full local discovery at pre-recovery head `8060787` passed 945 tests in
+918.846 s with 3 host/environment skips. Pre-recovery hosted head
+`8060787e` passed firmware builds and the Ubuntu/Windows offline lab, but both
+qualification Windows host jobs failed three orchestration tests because
+`plan.json` lacked a canonical LF checkout rule. The `.gitattributes` fix
+preserves the frozen SHA under a simulated Windows checkout, and those seven
+orchestration tests pass locally. Board B and Board C recovery helpers now add
+ROM-matched exact-image restoration paths. The current focused local run passes
+103 tests across source-association, orchestration, ROM recovery, raw-register
+build/map/replay, flash/restore and RX-wire modules; seven distinct
+source-freeze integration/edge tests also pass in targeted runs (110 unique
+targeted tests total; full discovery was not rerun). Coverage includes fresh
+Windows checkout line endings, stale bytecode and source changes after
+qualification. Exact-head hosted
+qualification of the corrected head is still **NOT-RUN**. No target execution
+or physical flash is established. The
 [result record](../research/iqest-source-association-001/RESULTS.md)
 is the source of truth after execution. A positive outcome would establish only
 a source-associated code response at the combined receiver/station setup; it
 would not calibrate RF amplitude/frequency/sample timing, distinguish
 radiated from conducted coupling, establish E4 semantics, or recover a frame.
+
+The R5 source-freeze implementation binds runner and finalizer code, dependent
+host tools/modules, method and fixed plan, firmware sources/configuration,
+candidate images with source-bound build receipts, selected tests, workflow and
+dependencies, plus exact .18/.15 restoration image and legacy receipt bytes.
+The old restoration receipts are explicitly not source-bound. Before any session
+serial access, the verifier checks source provenance, unchanged tracked bytes
+and freeze ancestry, then compares the operator-supplied full SHA with current
+local `HEAD`; required hosted CI results must be verified separately. Both
+operational CLIs then use a fresh isolated Python bytecode cache for project
+imports, preventing ignored stale `.pyc` files from replacing the verified
+source. A same-size/same-second stale-cache regression is covered. The freeze
+JSON has a fixed LF attribute and a fresh Windows `core.autocrlf=true` checkout
+is tested. Working-tree hashes remain specific to the checkout that generated
+the freeze. The verifier permits untracked outputs under the physical ESP8266
+evidence roots only. The runner stores the freeze and its pre-serial
+verification record for the finalizer. The legacy TX `.19` receipt still lacks source hashes, so the
+production freeze receipt is **NOT-CREATED** until a clean rebuild matches the
+pinned `D71C33AE...AAD101` image and the new source-bound receipt is committed.
 
 ## IQ_EST register-to-output arithmetic — 2026-12-04
 

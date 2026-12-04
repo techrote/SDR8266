@@ -164,6 +164,62 @@ Any failed/missing operational evidence yields **INCONCLUSIVE / NOT-RUN** for
 the scientific gate. A valid complete dataset that misses the fixed threshold
 is **FAIL**. Preserve all outputs and do not tune the rule after observing data.
 
+## Host source and qualification gate
+
+The session runner now requires the tracked
+[`host-source-freeze.json`](host-source-freeze.json). Create that receipt only
+after the TX 0.1.19 build receipt has source provenance and the exact pinned
+TX image hash still matches. The freezer requires a clean committed checkout,
+then records Git blob IDs and SHA-256/byte counts for the frozen R5 plan and
+method, all `tools/` and `python/sdr8266/` sources, RX/TX firmware/configuration,
+the pinned candidate images and source-bound build receipts, both exact
+restoration images and their legacy build receipts, selected qualification
+tests, workflow, dependencies and `.gitattributes`. The .18 TX and .15 RX
+restoration images are bound to exact hashes and historical clean-rebuild
+parity receipts; their legacy receipts do not record source inputs and remain
+explicitly **not source-bound**. The restore images are not substituted for
+the candidate-build source-provenance gate.
+
+```powershell
+python tools/freeze_iqest_source_association_host.py --create
+```
+
+Commit the resulting receipt, push the branch, and wait for every required
+workflow to pass on the resulting exact head. Confirm those hosted results
+separately and record the full passing head SHA. The source-freeze tool does not
+query GitHub: the operator supplies that SHA, and the R5 command checks that it
+equals the local current `HEAD`. Before opening a serial port, the command also
+checks the freeze, source ancestry, all frozen working-tree bytes, the plan,
+images and build receipts. It permits untracked paths only below the two ESP8266
+physical-evidence directories; any tracked modification or untracked path
+elsewhere blocks capture. The session copies and hashes the freeze, and the
+offline finalizer verifies that copy and its pre-serial PASS record.
+
+Both operational CLIs run the source-freeze verifier before importing the
+session coordinator or scorer. They then load a tiny cache helper directly from
+its source and use a fresh empty CPython bytecode-cache namespace for project
+imports. This prevents an ignored, stale `__pycache__` file from substituting
+for the source bytes just checked. The freeze receipt itself is pinned to LF in
+`.gitattributes`; the recorded working-tree hashes are specific to the checkout
+that generated the freeze, so recreate and requalify the freeze if moving the
+operation to a different checkout or OS.
+
+```powershell
+python tools/run_iqest_source_association.py --port-a <A> --port-b <B> --port-c <C> `
+  --preflight <fresh-candidate-preflight.json> `
+  --tx-flash-receipt <Board-B-TX-0.1.19-readback.json> `
+  --rx-flash-receipt <Board-C-rawreg-0.2.1-readback.json> `
+  --source-freeze research/iqest-source-association-001/host-source-freeze.json `
+  --qualified-head <operator-confirmed-passing-head-SHA> `
+  --output-dir evidence/physical/iqest-source-association-001/<new-session>
+```
+
+The 2026-12-04 TX 0.1.19 legacy build receipt is not source-bound yet. It must
+be regenerated from a clean source commit and confirmed byte-identical to the
+pinned `D71C33AE...AAD101` image before source-freeze generation. A hosted
+workflow pass is a commit qualification gate; it does not establish physical
+execution, safe RF output, or calibrated measurements.
+
 ## Abort, recovery and restoration
 
 - Stop after the first missing, malformed, identity-failed, integrity-failed,
@@ -176,6 +232,30 @@ is **FAIL**. Preserve all outputs and do not tune the rule after observing data.
   explicit Ctrl+C cleanup path while the source serial handle is still open.
 - On receiver error or interruption, send `RX DISARM` and verify fresh
   Board C INFO/off. End the source, receiver and idle-board states off.
+- Before installing the Board C candidate, create a ROM identity receipt from
+  the fresh A/B/C baseline. The preparation tool rechecks the selected CH340
+  and live Board C rawburst 0.1.5/off status before issuing `chip_id`, and
+  stores only the normalized chip-ID hash. If the candidate cannot boot or
+  pass its runtime preflight, use the matching ROM recovery tool to restore
+  the exact rawburst 0.1.5 image; it rechecks that ROM identity, verifies the
+  complete flash readback, and requires final Board C radio-off status. The
+  recovery command is:
+
+  ```powershell
+  python tools/recover_iqest_raw_candidate_rom.py --port <C> --identity-preflight <fresh .13/.18/.15 baseline.json> --rom-identity <Board C ROM identity.json> --output evidence/physical/receiver-inference-002/<new-rom-recovery>.json
+  ```
+
+  Prepare the ROM identity with:
+
+  ```powershell
+  python tools/prepare_iqest_raw_candidate_rom_identity.py --port <C> --identity-preflight <fresh .13/.18/.15 baseline.json> --output evidence/physical/receiver-inference-002/<new-rom-identity>.json
+  ```
+
+  The prepared identity may be older when recovery is needed; recovery checks
+  that the baseline was fresh when identity was prepared, rejects a future
+  identity timestamp, verifies the unchanged source receipt hashes, and
+  re-probes the selected port's ROM chip-ID hash before writing. Preparation
+  timestamps retain microsecond precision for strict baseline ordering.
 - Restore Board B TX 0.1.18 and Board C rawburst 0.1.5 with exact full-image
   readback. Restore Board B first; then save a fresh candidate-role A/B/C
   radio-off preflight (A=.13, B=.18 with gate off, C=.2.1) and pass it to
@@ -183,12 +263,15 @@ is **FAIL**. Preserve all outputs and do not tune the rule after observing data.
   restore write. Leave Board A rawburst 0.1.3 unchanged. Run a separate fresh
   final A/B/C preflight after both restoration readbacks and require radio-off
   on all three.
-- If a Board B write is interrupted before the app reports INFO, use the
-  pinned ROM recovery action in `tools/flash_iqest_source_association_tx.py`
-  with the incomplete flash receipt. Recovery probes the ESP8266 ROM chip ID,
-  matches its one-way SHA-256 to the pre-write identity, writes the exact .18
-  image and verifies full readback and safe-off status. Do not unplug/reassign
-ports during recovery; re-enumerate and positively identify if a cable or
-host connection changes.
+- If the Board B write is interrupted or fails before app status is verified,
+  use the pinned ROM recovery action in
+  `tools/flash_iqest_source_association_tx.py` with that flash receipt. If a
+  fully verified TX .19 install later stops answering, the same recovery path
+  also accepts its PASS receipt, but only with the exact .19 image readback,
+  postflash safe-off status and gate-off telemetry recorded. Recovery probes
+  the ESP8266 ROM chip ID, matches its one-way SHA-256 to the pre-write
+  identity, writes the exact .18 image and verifies full readback and safe-off
+  status. Do not unplug/reassign ports during recovery; re-enumerate and
+  positively identify if a cable or host connection changes.
 
 \n

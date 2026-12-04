@@ -17,6 +17,7 @@ from .iqest_source_association import (
 )
 from .iqest_raw_replay import capture_cycle_span_from_wire
 from .iqest_source_association_capture import _validate_preflight
+from freeze_iqest_source_association_host import FREEZE_PATH, verify_freeze as verify_host_source_freeze
 
 
 def _hash(data: bytes) -> str:
@@ -39,6 +40,51 @@ def _safe_name(value: Any, field: str) -> str:
             or "/" in value or "\\" in value):
         raise ValueError(f"{field} must be a safe adjacent filename")
     return value
+
+
+def _source_freeze_errors(session: dict[str, Any], session_dir: Path) -> list[dict[str, str]]:
+    """Check the source-freeze copy and the pre-serial verification record."""
+    errors: list[dict[str, str]] = []
+    try:
+        name = _safe_name(session.get("host_source_freeze_file"), "host source freeze")
+        path = session_dir / name
+        raw = path.read_bytes()
+        digest = _hash(raw)
+        if digest != session.get("host_source_freeze_sha256"):
+            raise ValueError("copied source-freeze hash differs from the session manifest")
+        freeze = json.loads(raw)
+        validation = session.get("host_source_freeze_validation")
+        if (not isinstance(freeze, dict)
+                or freeze.get("schema") != "sdr8266-iqest-source-association-host-freeze-v1"
+                or freeze.get("result") != "PASS"):
+            raise ValueError("session source-freeze receipt is not a passing R5 freeze")
+        if (not isinstance(validation, dict)
+                or validation.get("result") != "PASS"
+                or validation.get("schema") != freeze.get("schema")
+                or validation.get("freeze_sha256") != digest
+                or validation.get("source_commit") != freeze.get("source_commit")
+                or validation.get("plan_sha256") != PLAN_SHA256
+                or validation.get("source_worktree_clean") is not True
+                or not isinstance(validation.get("current_commit"), str)
+                or not isinstance(validation.get("current_tree"), str)
+                or validation.get("qualified_head_verified") is not True
+                or validation.get("qualified_head_sha") != validation.get("current_commit")):
+            raise ValueError("session lacks a successful source-clean qualified-head source-freeze verification")
+        repo_root = Path(__file__).resolve().parents[2]
+        current_validation = verify_host_source_freeze(
+            repo_root, repo_root / FREEZE_PATH, str(validation["qualified_head_sha"])
+        )
+        for field in ("freeze_sha256", "source_commit", "current_commit", "current_tree",
+                      "qualified_head_sha", "plan_sha256"):
+            expected = (digest if field == "freeze_sha256"
+                        else validation.get(field))
+            if current_validation.get(field) != expected:
+                raise ValueError(
+                    f"current checkout source-freeze verification differs from the captured record: {field}"
+                )
+    except Exception as exc:
+        errors.append({"error": f"host source freeze integrity failed: {type(exc).__name__}: {exc}"})
+    return errors
 
 
 def _plan_rows(plan: dict[str, Any]) -> list[dict[str, Any]]:
@@ -203,7 +249,7 @@ def finalize_session(session_path: Path, plan_path: Path) -> dict[str, Any]:
         raise ValueError("runtime preflight receipt hash differs from the capture-session manifest")
     expected_rows = _plan_rows(plan)
     recorded_rows = session.get("rows")
-    input_errors: list[dict[str, Any]] = []
+    input_errors: list[dict[str, Any]] = _source_freeze_errors(session, session_dir)
     if not isinstance(recorded_rows, list):
         recorded_rows = []
         input_errors.append({"error": "session rows field is missing"})
@@ -309,6 +355,11 @@ def finalize_session(session_path: Path, plan_path: Path) -> dict[str, Any]:
         "restoration_integrity": "NOT-RUN",
         "final_radio_off": "NOT-RUN",
         "plan_sha256": plan_sha256,
+        "host_source_freeze_file": session.get("host_source_freeze_file"),
+        "host_source_freeze_sha256": session.get("host_source_freeze_sha256"),
+        "host_source_freeze_validation": session.get("host_source_freeze_validation"),
+        "qualified_host_head": (session.get("host_source_freeze_validation") or {}).get(
+            "qualified_head_sha"),
         "session_file": session_path.name,
         "session_sha256": _hash(session_path.read_bytes()),
         "session_id": session.get("session_id"),

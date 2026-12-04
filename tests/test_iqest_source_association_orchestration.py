@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -123,6 +124,26 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
             temp_path = Path(temp)
             preflight_path = temp_path / "preflight.json"
             preflight_path.write_text(json.dumps(_runtime_preflight()), encoding="utf-8")
+            source_freeze_path = temp_path / "host-source-freeze.json"
+            source_freeze_path.write_text(json.dumps({
+                "schema": "sdr8266-iqest-source-association-host-freeze-v1",
+                "result": "PASS", "source_commit": "1" * 40,
+                "source_tree": "2" * 40,
+            }), encoding="utf-8")
+            source_freeze_sha256 = hashlib.sha256(source_freeze_path.read_bytes()).hexdigest().upper()
+            source_freeze_validation = {
+                "result": "PASS",
+                "schema": "sdr8266-iqest-source-association-host-freeze-v1",
+                "freeze_sha256": source_freeze_sha256,
+                "source_commit": "1" * 40,
+                "current_commit": "3" * 40,
+                "current_tree": "4" * 40,
+                "qualified_head_sha": "3" * 40,
+                "qualified_head_verified": True,
+                "plan_sha256": "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD",
+                "working_tree_clean": False,
+                "source_worktree_clean": True,
+            }
             source = _FakeSource()
             query_open_states: list[bool] = []
             source_states: list[str] = []
@@ -204,6 +225,8 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
                 stack.enter_context(patch.dict(sys.modules, {
                     "replay_iqest_raw_register_capture": replay_module,
                 }))
+                stack.enter_context(patch.object(runner, "verify_host_source_freeze",
+                                                 return_value=source_freeze_validation))
                 stack.enter_context(patch.object(runner, "validate_candidate"))
                 stack.enter_context(patch.object(runner, "_connect", return_value=source))
                 stack.enter_context(patch.object(runner, "_read_tx_info", side_effect=lambda _ser: _tx_info()))
@@ -227,11 +250,36 @@ class IqestSourceAssociationOrchestrationTests(unittest.TestCase):
                     runtime_preflight_path=preflight_path,
                     source_flash_receipt_path=temp_path / "tx-flash.json",
                     receiver_flash_receipt_path=temp_path / "rx-flash.json",
+                    source_freeze_path=source_freeze_path,
+                    qualified_head_sha="3" * 40,
                     output_dir=output_dir,
                 )
+            self.assertEqual(manifest["host_source_freeze_sha256"], source_freeze_sha256)
+            self.assertEqual((output_dir / "host-source-freeze.json").read_bytes(),
+                             source_freeze_path.read_bytes())
             if source.close_count:
                 source_states.append("closed")
             return manifest, source, query_open_states + idle_query_open_states, disarm_calls
+
+    def test_source_freeze_failure_blocks_before_any_selected_port_validation(self) -> None:
+        with tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+            temp_path = Path(temp)
+            output_dir = temp_path / "blocked-session"
+            with patch.object(runner, "verify_host_source_freeze",
+                              side_effect=ValueError("qualified head mismatch")), \
+                    patch.object(runner, "validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "qualified head mismatch"):
+                    runner.run_session(
+                        board_a_port="COM21", board_b_port="COM12", board_c_port="COM24",
+                        runtime_preflight_path=temp_path / "missing-preflight.json",
+                        source_flash_receipt_path=temp_path / "missing-tx.json",
+                        receiver_flash_receipt_path=temp_path / "missing-rx.json",
+                        source_freeze_path=temp_path / "missing-freeze.json",
+                        qualified_head_sha="f" * 40,
+                        output_dir=output_dir,
+                    )
+            validate.assert_not_called()
+            self.assertFalse(output_dir.exists())
 
     def test_full_schedule_starts_exactly_twelve_frames_and_keeps_source_open_through_postrun(self) -> None:
         manifest, source, open_states, disarm_calls = self._run_session()
@@ -407,7 +455,7 @@ class IqestSourceAssociationFlashSequenceTests(unittest.TestCase):
             self.assertEqual(receipt["write_readback_result"], "PASS")
             self.assertTrue(receipt["radio_off_verified"])
             self.assertEqual(events, [
-                "candidate", "rom_probe", "load_restore_image", "image_info",
+                "load_restore_image", "candidate", "rom_probe", "image_info",
                 "rom_probe", "write_flash", "read_flash", "final_off",
             ])
 
@@ -418,15 +466,51 @@ class IqestSourceAssociationFlashSequenceTests(unittest.TestCase):
             source_path = temp_path / "incomplete-install.json"
             source_path.write_text("{}", encoding="utf-8")
             with patch.object(txflash, "_load_recovery_source", return_value=(
-                    {"device_identity_sha256": "A" * 64}, {}, "COM12")), \
+                    {"device_identity_sha256": "A" * 64,
+                     "preflight_file": "preflight.json",
+                     "preflight_sha256": "C" * 64}, {}, "COM12")), \
                     patch.object(txflash, "validate_candidate"), \
                     patch.object(txflash, "_probe_chip_identity",
                                  return_value=("B" * 64, {"chip_family": "ESP8266EX"})), \
                     patch.object(txflash, "_run") as esptool:
-                with self.assertRaisesRegex(ValueError, "does not match"):
-                    txflash.run_recovery(source_path, output_path)
+                receipt = txflash.run_recovery(source_path, output_path)
             esptool.assert_not_called()
-            self.assertFalse(output_path.exists())
+            saved = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["result"], "BLOCKED")
+            self.assertEqual(receipt["rom_identity_probe_result"], "FAIL")
+            self.assertEqual(saved["write_readback_result"], "NOT-RUN")
+
+    def test_recovery_port_validation_failure_and_interrupt_are_receipted(self) -> None:
+        for label, failure, expected_result, expected_phase in (
+            ("failed", RuntimeError("wrong CH340 mapping"), "BLOCKED", "FAIL"),
+            ("interrupted", KeyboardInterrupt(), "INTERRUPTED", "INCONCLUSIVE"),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory(dir=EVIDENCE_ROOT) as temp:
+                directory = Path(temp)
+                source_path = directory / "source.json"
+                source_path.write_text("{}", encoding="utf-8")
+                output_path = directory / "recovery.json"
+                source = {
+                    "device_identity_sha256": "A" * 64,
+                    "preflight_file": "preflight.json",
+                    "preflight_sha256": "C" * 64,
+                }
+                with patch.object(txflash, "_load_recovery_source", return_value=(
+                        source, {}, "COM12")), \
+                        patch.object(txflash, "_load_target", return_value=(
+                            {}, b"pinned-image", "D" * 64
+                        )), \
+                        patch.object(txflash, "validate_candidate", side_effect=failure), \
+                        patch.object(txflash, "_probe_chip_identity") as probe, \
+                        patch.object(txflash, "_run") as run_command:
+                    receipt = txflash.run_recovery(source_path, output_path)
+
+                saved = json.loads(output_path.read_text(encoding="utf-8"))
+                self.assertEqual(receipt["result"], expected_result)
+                self.assertEqual(saved["port_validation_result"], expected_phase)
+                self.assertEqual(saved["write_readback_result"], "NOT-RUN")
+                probe.assert_not_called()
+                run_command.assert_not_called()
 
 
 if __name__ == "__main__":

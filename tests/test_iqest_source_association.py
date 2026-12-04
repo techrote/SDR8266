@@ -8,6 +8,7 @@ import tempfile
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
@@ -18,9 +19,11 @@ from sdr8266.iqest_source_association import (mean_code_power,
                                                score_off_on_off_blocks,
                                                validate_source_control_record)
 from sdr8266 import iqest_source_association as source_association
+from sdr8266 import iqest_source_association_finalizer as source_finalizer
 from sdr8266.iqest_source_association_capture import _send_estop_once
 from sdr8266.iqest_source_association_finalizer import (
     _capture_span_matches_control, _session_completion_errors,
+    _source_freeze_errors,
 )
 from tools.qualify_iqest_source_association import qualify
 
@@ -253,6 +256,49 @@ class IqestSourceAssociationTests(unittest.TestCase):
         failed = dict(session)
         failed["runtime_postrun"] = {**session["runtime_postrun"], "Board B_radio_off": False}
         self.assertTrue(_session_completion_errors(failed))
+
+    def test_finalizer_binds_the_pre_serial_host_source_freeze_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            session_dir = Path(temporary)
+            receipt = {
+                "schema": "sdr8266-iqest-source-association-host-freeze-v1",
+                "result": "PASS", "source_commit": "1" * 40,
+            }
+            raw = (json.dumps(receipt) + "\n").encode("utf-8")
+            (session_dir / "host-source-freeze.json").write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest().upper()
+            session = {
+                "host_source_freeze_file": "host-source-freeze.json",
+                "host_source_freeze_sha256": digest,
+                "host_source_freeze_validation": {
+                    "result": "PASS",
+                    "schema": receipt["schema"],
+                    "freeze_sha256": digest,
+                    "source_commit": receipt["source_commit"],
+                    "current_commit": "2" * 40,
+                    "current_tree": "3" * 40,
+                    "qualified_head_sha": "2" * 40,
+                    "qualified_head_verified": True,
+                    "plan_sha256": source_association.PLAN_SHA256,
+                    "working_tree_clean": False,
+                    "source_worktree_clean": True,
+                },
+            }
+            current_verification = {
+                "result": "PASS", "freeze_sha256": digest,
+                "source_commit": "1" * 40, "current_commit": "2" * 40,
+                "current_tree": "3" * 40, "qualified_head_sha": "2" * 40,
+                "plan_sha256": source_association.PLAN_SHA256,
+            }
+            with patch.object(source_finalizer, "verify_host_source_freeze",
+                              return_value=current_verification):
+                self.assertEqual(_source_freeze_errors(session, session_dir), [])
+            with patch.object(source_finalizer, "verify_host_source_freeze",
+                              side_effect=ValueError("current scorer source differs from freeze")):
+                failures = _source_freeze_errors(session, session_dir)
+            self.assertIn("current scorer source differs from freeze", failures[0]["error"])
+            (session_dir / "host-source-freeze.json").write_bytes(raw + b"tamper")
+            self.assertTrue(_source_freeze_errors(session, session_dir))
 
     def test_finalizer_binds_source_window_span_to_independent_wire_derivation(self) -> None:
         from sdr8266.protocol import (

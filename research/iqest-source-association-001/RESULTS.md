@@ -24,13 +24,19 @@ the superseded plan.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Passive port inventory | PASS | [`host-port-inventory-20261204T175203Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T175203Z.json): CH340 COM12/21/24 plus unmatched COM28; S3-class COM16/27 excluded and unopened |
-| Latest baseline A/B/C INFO and radio-off | PASS | [`device-state-refresh-20261204T1753Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1753Z.json): A=.13, B=.18, C=rawburst .15; all ESP8266EX/4 MiB and radio-off |
+| Latest passive port inventory | PASS | [`host-port-inventory-20261204T1949Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T1949Z.json): CH340 COM12/21/24 plus unmatched COM28; S3-class COM16/27 excluded and unopened; no serial endpoint opened |
+| Latest baseline A/B/C INFO and radio-off | PASS | [`device-state-refresh-20261204T1933Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1933Z.json): A=.13, B=.18, C=rawburst .15; all ESP8266EX/4 MiB and radio-off; Board B TX-clock readback remains unavailable |
 | Candidate-role preflight for A=.13, B=.18, C=rawreg .2.1 | NOT-RUN | The 17:52Z attempt was INCONCLUSIVE because C was still rawburst .15; no flash, capture, arm, or TX occurred |
+| Board C ROM identity preparation | NOT-RUN | Recovery tooling is implemented; create its receipt only from a newly refreshed .13/.18/.15 baseline immediately before flashing |
 | Source-bound `.2.1` build receipt | PASS | [`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json), SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`, source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`; target execution remains NOT-RUN |
-| Focused local implementation suites | PASS | 83/83 tests across raw-register build/replay, source-association orchestration, TX flash, and restoration gates |
-| Full local unittest discovery | PASS | 945 tests in 918.846 s; 3 skipped by host/environment conditions |
-| Exact-head hosted workflows | NOT-RUN | Branch has not yet been pushed for qualification |
+| Focused local implementation suites | PASS | 103 tests across source-association/scoring, orchestration, Board B/C ROM recovery, raw-register build/map/replay, flash/restore, and RX wire modules; 7 distinct source-freeze integration/edge tests also pass in targeted runs (110 unique targeted tests total). The full repository suite was not rerun. |
+| Full local unittest discovery at pre-recovery head `8060787` | PASS | 945 tests in 918.846 s; 3 skipped by host/environment conditions |
+| Exact-head hosted qualification at pre-recovery head `8060787` | FAIL | Firmware jobs passed; both Windows host suites had three plan-hash errors because the active `plan.json` lacked a canonical LF checkout rule |
+| Receiver-inference offline lab at pre-recovery head `8060787` | PASS | Ubuntu and Windows offline matrix jobs passed |
+| Windows plan checkout correction | PASS-LOCAL | `.gitattributes` now pins `research/iqest-source-association-001/plan.json` to LF; simulated `core.autocrlf=true` checkout preserved the frozen SHA and the seven orchestration tests pass |
+| R5 host source-freeze implementation | PASS-LOCAL | `tools/freeze_iqest_source_association_host.py` binds plan, method, host sources/dependencies/tests, firmware/configuration, candidate images/build receipts, and exact TX .18/RX .15 restoration images with legacy receipts. Restoration builds remain not source-bound. Build-source inventories reject omitted and post-build-added TX/RX inputs; tests cover a fresh Windows `core.autocrlf=true` checkout, stale same-size/same-second `.pyc`, pre-import runner/finalizer gates, real finalizer rejection after scorer edits, exact-head equality and physical-evidence outputs. Production freeze receipt awaits TX .19 source-bound build provenance. |
+| TX .19 source-bound build receipt | NOT-RUN | Existing legacy receipt has no source input hashes. Rebuild after the code commit and require the built image to match the pinned `D71C...AAD101` before refreshing provenance. |
+| Exact-head hosted workflows after recovery and LF fixes | NOT-RUN | They must pass on the new pushed PR #31 head before flashing |
 | Pinned Board B TX .19 install and exact readback | NOT-RUN | No install receipt |
 | 72-capture acquisition and independent replay | NOT-RUN | No association session |
 | Per-row source-state gate | NOT-RUN | No association session |
@@ -42,6 +48,49 @@ Board B's available shutdown predicates pass, but its TX-clock readback is not
 available and is not an independent RF-output measurement. The current
 baseline receipt is a read-only identity/status check; it is not the
 candidate-role preflight required to install or run the experiment.
+
+The pre-recovery hosted qualification at head `8060787e` found a Windows-only
+working-tree mismatch: the Git blob and local/Linux bytes of the frozen plan
+hash correctly, while the Windows checkout did not. The explicit LF rule now
+preserves the plan SHA under a simulated `core.autocrlf=true` checkout. The
+three failed Windows tests all exercised the frozen session plan; no firmware
+build or offline-lab gate failed. Requalification on the corrected recovery
+head is still required before any candidate flash.
+
+The new restoration fallbacks record only a one-way ROM identity hash. Board C
+preparation checks the selected CH340 and live .15/off firmware profile; its
+recovery path requires the unchanged baseline receipt and a live matching ROM
+identity before restoring .15 with full readback and final status verification.
+The recovery receipt is atomically replaced at each durable phase and distinguishes
+write failure, interruption, readback mismatch, unsafe final status, and
+blocked identity. Board B ROM recovery accepts an incomplete install receipt
+or a fully readback-verified TX .19 receipt if the app later stops answering;
+it now records pre-write rejection, rejects future-dated source receipts, and
+retains the interrupted port-validation phase. Both paths have fake-device
+coverage only; no recovery or flash command has run on physical hardware.
+
+On 2026-12-04 at 19:32:39Z, the authorized read-only INFO/off refresh again
+identified A/COM21 `.13`, B/COM12 `.18`, and C/COM24 rawburst `.15`; all were
+ESP8266EX/4 MiB/radio-off. The 19:49Z passive inventory found mapped CH340
+candidates COM12/21/24 and unmatched COM28, with COM16/27 still S3-class and
+unopened. The passive scan opened no endpoint and observed no radio state. No
+flash, capture, seed draw, arm, transmit, or RF measurement occurred.
+
+The R5 host runner now checks a committed source-freeze before serial access and
+requires the operator-supplied full commit SHA to equal current `HEAD`. It does
+not query GitHub or verify hosted workflow results; the operator must separately
+confirm all required workflows passed on that exact commit. The session copies
+the freeze, and the finalizer checks the copy and its pre-serial PASS receipt
+against the real checkout before scoring. The freeze records canonical Git
+blobs and Windows working-tree hashes for scoped operational code, the
+plan/method, firmware/configuration, candidate images with source-bound build
+receipts, dependencies, workflow and tests. It also pins exact TX .18 and RX
+.15 restoration images plus legacy receipts; those older receipts are not
+source-bound. Both CLIs gate imports on the freeze and use a fresh Python
+bytecode-cache namespace so ignored stale `.pyc` files cannot replace verified
+sources. Tests cover new/missing build inputs, a fresh Windows checkout, stale
+bytecode, and post-qualification scorer edits. The production freeze artifact
+has not yet been generated because the old TX .19 receipt lacks source hashes.
 
 ## Offline method and implementation gates
 

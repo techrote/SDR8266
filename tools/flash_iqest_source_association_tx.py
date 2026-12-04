@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -201,8 +202,22 @@ def _update_receipt(path: Path, receipt: dict[str, Any]) -> None:
     allowed_root = ROOT / "evidence" / "physical" / "iqest-source-association-001"
     if not path.is_relative_to(allowed_root) or not path.is_file():
         raise ValueError("flash receipt update target is invalid")
-    path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8", newline="\n")
+    payload = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_path, path)
+    finally:
+        try:
+            temporary_path.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str, Any]:
@@ -326,15 +341,69 @@ def _load_recovery_source(receipt_path: Path) -> tuple[dict[str, Any], dict[str,
     if not receipt_path.is_relative_to(allowed_root):
         raise ValueError("recovery source receipt must be inside the source-association evidence directory")
     source = json.loads(receipt_path.read_text(encoding="utf-8"))
+    if isinstance(source, dict):
+        parsed_times: dict[str, datetime] = {}
+        now = datetime.now(timezone.utc)
+        for field in ("created_utc", "completed_utc"):
+            value = source.get(field)
+            if value is None:
+                continue
+            if not isinstance(value, str):
+                raise ValueError(f"Board B recovery source {field} is invalid")
+            try:
+                timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError(f"Board B recovery source {field} is invalid") from exc
+            if timestamp.tzinfo is None:
+                raise ValueError(f"Board B recovery source {field} has no timezone")
+            timestamp = timestamp.astimezone(timezone.utc)
+            if timestamp > now + timedelta(seconds=5):
+                raise ValueError(f"Board B recovery source {field} is future-dated")
+            parsed_times[field] = timestamp
+        if ("created_utc" in parsed_times and "completed_utc" in parsed_times
+                and parsed_times["completed_utc"] < parsed_times["created_utc"]):
+            raise ValueError("Board B recovery source completed before it was created")
+    action = source.get("action") if isinstance(source, dict) else None
+    target = _TARGETS.get(str(action))
+    complete_install = bool(
+        action == "install"
+        and target is not None
+        and source.get("result") == "PASS"
+        and source.get("write_readback_result") == "PASS"
+        and str(source.get("readback_sha256", "")).upper() == target["sha256"]
+        and isinstance(source.get("postflash_info"), dict)
+        and source["postflash_info"].get("chip") == "ESP8266EX"
+        and source["postflash_info"].get("version") == target["version"]
+        and source["postflash_info"].get("radio") == "off"
+        and source["postflash_info"].get("tx_window_ms") == 0
+        and source["postflash_info"].get("shutdown_checks_passed") is True
+        and _gate_off(str(source.get("postflash_gate_response", "")),
+                      expected_version=target["version"])
+        and source.get("failure") is None
+    ) if isinstance(source, dict) else False
+    exact_readback = bool(
+        target is not None
+        and source.get("write_readback_result") == "PASS"
+        and str(source.get("readback_sha256", "")).upper() == target["sha256"]
+    ) if isinstance(source, dict) else False
+    incomplete = bool(
+        isinstance(source, dict)
+        and source.get("result") in {"IN_PROGRESS", "FAIL", "INTERRUPTED"}
+        and (source.get("write_readback_result") in {"IN_PROGRESS", "FAIL", "INCONCLUSIVE"}
+             or exact_readback)
+    )
     if (not isinstance(source, dict)
             or source.get("schema") != "sdr8266-iqest-source-association-tx-flash-v1"
-            or source.get("action") not in {"install", "restore"}
+            or action not in {"install", "restore"}
             or source.get("board") != "Board B/middle Wemos D1 mini"
-            or source.get("result") not in {"IN_PROGRESS", "FAIL", "INTERRUPTED"}
-            or source.get("write_readback_result") not in {"IN_PROGRESS", "FAIL", "INCONCLUSIVE"}
-            or source.get("device_identity_sha256") is None):
-        raise ValueError("recovery requires an incomplete pinned Board B install/restore receipt with ROM identity")
-    expected_target = _TARGETS[source["action"]]
+            or not (incomplete or complete_install)
+            or not isinstance(source.get("device_identity_sha256"), str)
+            or re.fullmatch(r"[A-Fa-f0-9]{64}", source["device_identity_sha256"]) is None):
+        raise ValueError(
+            "recovery requires a pinned Board B ROM identity from an incomplete flash, "
+            "or a fully readback-verified TX 0.1.19 install receipt"
+        )
+    expected_target = _TARGETS[action]
     if (source.get("image_sha256") != expected_target["sha256"]
             or source.get("firmware_version") != expected_target["version"]
             or source.get("port") is None):
@@ -364,43 +433,93 @@ def _load_recovery_source(receipt_path: Path) -> tuple[dict[str, Any], dict[str,
 def run_recovery(recovery_from_path: Path, output_path: Path) -> dict[str, Any]:
     """Restore the exact .18 image using ROM identity if the TX app no longer boots."""
     output_path = _validate_flash_receipt_path(output_path)
-    source, _preflight, port = _load_recovery_source(recovery_from_path)
-    validate_candidate(port)
-    observed_identity_sha256, probe = _probe_chip_identity(port)
-    expected_identity_sha256 = str(source["device_identity_sha256"]).upper()
-    if observed_identity_sha256 != expected_identity_sha256:
-        raise ValueError("selected ESP8266 ROM chip ID does not match the interrupted Board B flash receipt")
-    _build, image_bytes, build_sha256 = _load_target("restore")
+    source_path = Path(recovery_from_path).resolve()
+    allowed_root = ROOT / "evidence" / "physical" / "iqest-source-association-001"
+    source_sha256 = None
+    try:
+        if source_path.is_relative_to(allowed_root) and source_path.is_file():
+            source_sha256 = _hash(source_path.read_bytes())
+    except OSError:
+        pass
     target = _TARGETS["restore"]
     receipt: dict[str, Any] = {
         "schema": "sdr8266-iqest-source-association-tx-recovery-v1",
         "claim_class": "PHYSICAL-ESP8266-ROM-RECOVERY-FLASH-READBACK",
         "result": "IN_PROGRESS", "created_utc": _utc(), "completed_utc": None,
-        "board": "Board B/middle Wemos D1 mini", "port": port,
-        "recovery_source_receipt_file": Path(recovery_from_path).name,
-        "recovery_source_receipt_sha256": _hash(Path(recovery_from_path).resolve().read_bytes()),
-        "preflight_file": source["preflight_file"],
-        "preflight_sha256": source["preflight_sha256"],
-        "device_identity_sha256": expected_identity_sha256,
-        "chip_probe": probe, "chip_family": "ESP8266EX",
+        "board": "Board B/middle Wemos D1 mini", "port": None,
+        "recovery_source_receipt_file": source_path.name,
+        "recovery_source_receipt_sha256": source_sha256,
+        "preflight_file": None, "preflight_sha256": None,
+        "device_identity_sha256": None,
+        "chip_probe": None, "chip_family": "ESP8266EX",
+        "port_validation_result": "NOT-RUN",
+        "rom_identity_probe_result": "NOT-RUN",
+        "prewrite_identity_probe_result": "NOT-RUN",
         "restore_firmware": "sdr8266-tx-fixed-2412 0.1.18",
-        "image_file": target["image"].name, "image_bytes": len(image_bytes),
+        "image_file": target["image"].name, "image_bytes": target["bytes"],
         "image_sha256": target["sha256"], "build_receipt_file": target["build_receipt"].name,
-        "build_receipt_sha256": build_sha256,
+        "build_receipt_sha256": None,
         "write_readback_result": "NOT-RUN", "readback_sha256": None,
         "final_info": None, "final_gate_response": None,
         "radio_off_verified": False, "commands": [], "failure": None,
     }
     _write_receipt(output_path, receipt)
     try:
+        source, _preflight, port = _load_recovery_source(source_path)
+        expected_identity_sha256 = str(source["device_identity_sha256"]).upper()
+        receipt.update({
+            "port": port,
+            "recovery_source_receipt_sha256": _hash(source_path.read_bytes()),
+            "preflight_file": source["preflight_file"],
+            "preflight_sha256": source["preflight_sha256"],
+            "device_identity_sha256": expected_identity_sha256,
+        })
+        _build, image_bytes, build_sha256 = _load_target("restore")
+        receipt["image_bytes"] = len(image_bytes)
+        receipt["build_receipt_sha256"] = build_sha256
+        _update_receipt(output_path, receipt)
+
+        receipt["port_validation_result"] = "IN_PROGRESS"
+        _update_receipt(output_path, receipt)
+        try:
+            validate_candidate(port)
+        except KeyboardInterrupt:
+            receipt["port_validation_result"] = "INCONCLUSIVE"
+            _update_receipt(output_path, receipt)
+            raise
+        except Exception:
+            receipt["port_validation_result"] = "FAIL"
+            _update_receipt(output_path, receipt)
+            raise
+        receipt["port_validation_result"] = "PASS"
+        _update_receipt(output_path, receipt)
+
+        receipt["rom_identity_probe_result"] = "IN_PROGRESS"
+        _update_receipt(output_path, receipt)
+        observed_identity_sha256, probe = _probe_chip_identity(port)
+        receipt["chip_probe"] = probe
+        receipt["rom_identity_probe_result"] = (
+            "PASS" if observed_identity_sha256 == expected_identity_sha256 else "FAIL"
+        )
+        _update_receipt(output_path, receipt)
+        if observed_identity_sha256 != expected_identity_sha256:
+            raise ValueError("selected ESP8266 ROM chip ID does not match the Board B recovery source receipt")
+
         image_info = _run([sys.executable, "-m", "esptool", "--chip", "esp8266",
                            "image_info", str(target["image"])])
         receipt["commands"].append({"step": "image_info", **image_info})
+        _update_receipt(output_path, receipt)
         if image_info["returncode"] != 0:
             raise RuntimeError("pinned TX 0.1.18 image_info failed")
         # Reidentify the exact ROM device immediately before the recovery write.
+        receipt["prewrite_identity_probe_result"] = "IN_PROGRESS"
+        _update_receipt(output_path, receipt)
         fresh_identity_sha256, fresh_probe = _probe_chip_identity(port)
         receipt["prewrite_chip_probe"] = fresh_probe
+        receipt["prewrite_identity_probe_result"] = (
+            "PASS" if fresh_identity_sha256 == expected_identity_sha256 else "FAIL"
+        )
+        _update_receipt(output_path, receipt)
         if fresh_identity_sha256 != expected_identity_sha256:
             raise RuntimeError("Board B ROM identity changed before the recovery write")
         receipt["write_readback_result"] = "IN_PROGRESS"
@@ -446,8 +565,22 @@ def run_recovery(recovery_from_path: Path, output_path: Path) -> dict[str, Any]:
         }
         if receipt.get("write_readback_result") == "IN_PROGRESS":
             receipt["write_readback_result"] = "INCONCLUSIVE"
+        for field in ("rom_identity_probe_result", "prewrite_identity_probe_result"):
+            if receipt.get(field) == "IN_PROGRESS":
+                receipt[field] = "INCONCLUSIVE"
     except Exception as exc:
-        receipt["result"] = "FAIL"
+        if receipt.get("write_readback_result") == "IN_PROGRESS":
+            receipt["write_readback_result"] = "INCONCLUSIVE"
+            receipt["result"] = "INCONCLUSIVE"
+        elif receipt.get("write_readback_result") == "FAIL":
+            receipt["result"] = "FAIL"
+        elif receipt.get("write_readback_result") == "PASS":
+            receipt["result"] = "FAIL"
+        else:
+            receipt["result"] = "BLOCKED"
+        for field in ("rom_identity_probe_result", "prewrite_identity_probe_result"):
+            if receipt.get(field) == "IN_PROGRESS":
+                receipt[field] = "INCONCLUSIVE"
         receipt["failure"] = {"type": type(exc).__name__, "message": str(exc)}
     receipt["completed_utc"] = _utc()
     _update_receipt(output_path, receipt)
@@ -460,7 +593,7 @@ def main() -> int:
     parser.add_argument("--preflight", type=Path,
                         help="fresh passing three-board preflight for the current firmware state")
     parser.add_argument("--recovery-from", type=Path,
-                        help="incomplete TX flash receipt used for ROM-matched .18 recovery")
+                        help="pinned TX flash receipt used for ROM-matched .18 recovery; accepts incomplete writes or a verified .19 install")
     parser.add_argument("--output", type=Path, required=True,
                         help="new receipt path inside evidence/physical/iqest-source-association-001")
     args = parser.parse_args()

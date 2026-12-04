@@ -16,15 +16,15 @@ scope review and base-branch verification; no unrelated PR is authorized.
 
 The owner's left-to-right board names are A, B and C; COM locators are
 transient. The latest INFO-only identity receipt is
-`device-state-refresh-20261204T114424Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
-115200, B/COM12 TX fixed 0.1.18 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5
-/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This is a
-historical preflight, not an operation-time state check. The latest passive
-Ports-class snapshot is
-[`host-port-inventory-20261204T133126Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T133126Z.json):
-CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; the owner
+[`device-state-refresh-20261204T1933Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1933Z.json):
+at 19:32:39Z, A/COM21 rawburst 0.1.3 / 80 MHz / 115200, B/COM12 TX fixed 0.1.18
+/ 80 MHz / 115200, and C/COM24 rawburst 0.1.5 / 160 MHz / 460800; all reported
+ESP8266EX / 4 MiB and radio off. It is a historical preparation receipt, not an
+operation-time state check. The latest passive Ports-class snapshot is
+[`host-port-inventory-20261204T1933Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T1933Z.json):
+CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27. The owner
 reports all three Wemos data cables on this PC. No endpoint was opened and no
-radio state was observed. A fresh 13:54Z passive refresh is
+radio state was observed. Earlier passive receipts remain linked below. A fresh 13:54Z passive refresh is
 [`host-port-inventory-20261204T135416Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T135416Z.json)
 and confirms the same candidates without opening any endpoint. The fresh
 14:20Z passive refresh is
@@ -141,17 +141,45 @@ aperture timestamps; natural-stop response read time is observational only.
 Current status: the clean `.2.1` build and linked-memory receipts pass for
 source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`; the build receipt is
 SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`.
-The 83 focused tests pass, and full local discovery passed 945 tests in
-918.846 s with 3 host/environment skips. Exact-head hosted checks remain
-pending. The latest 17:53Z baseline preflight
-verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off. The
-candidate-role preflight and physical 72-row session are **NOT-RUN**. The
+The previous full local discovery passed 945 tests in 918.846 s with 3
+host/environment skips. The latest focused local run passes 103
+source-association, orchestration, ROM-recovery, raw-register build/map/replay,
+flash/restore and RX-wire tests; seven distinct source-freeze integration/edge
+tests also pass in targeted runs (110 unique targeted tests total; full
+discovery was not rerun).
+At pre-recovery head `8060787e`, both exact-head qualification workflows passed
+firmware builds but the Windows full host suite failed three plan-hash tests;
+the Windows/Ubuntu offline lab passed. Pinning the frozen plan to LF reproduces
+its exact hash under simulated `core.autocrlf=true` checkout. Corrected-head
+hosted requalification remains NOT-RUN. The latest 19:32:39Z INFO-only baseline
+verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off.
+Board B and Board C ROM-matched restore fallbacks are implemented and
+mock-tested; neither has been used on a board. The candidate-role preflight
+and physical 72-row session are **NOT-RUN**. The
 [result scaffold](../research/iqest-source-association-001/RESULTS.md) and
 [active continuation](../research/iqest-source-association-001/CONTINUATION.md)
 are the current operational records. Any result is limited to source
 association in uncalibrated estimator codes at this combined receiver/station
 fixture; it cannot distinguish conducted from radiated coupling or calibrate
 RF output, sample timing, PLL scale, E4 meaning or payload recovery.
+
+R5 has a host-source freeze tool for committed operational code, the fixed
+plan/method, dependencies, workflow, tests, firmware sources/configuration, and
+candidate images with source-bound build receipts. It also pins the exact TX
+.18 and rawburst .15 restoration images and legacy build receipts, whose sources
+are not recorded in those receipts. Before serial validation, the coordinator
+checks the freeze and compares the operator-supplied full SHA to local `HEAD`;
+it does not query GitHub or confirm CI results. Hosted checks must be confirmed
+separately for that same SHA. The runner copies the receipt into the session for
+the independent finalizer. Both operation CLIs load the coordinator/scorer using
+a fresh Python bytecode-cache namespace after the source gate, so ignored stale
+`__pycache__` files cannot replace verified source. The freeze JSON is pinned
+to LF and a fresh Windows checkout with `core.autocrlf=true` is covered. Its
+working-tree hashes describe the checkout used to create it; create and qualify
+a new freeze if switching OS/checkouts. This raises exact-source provenance but does not
+replace hosted CI or physical tests. The production freeze receipt is still
+pending a source-bound TX .19 build receipt; the current legacy receipt
+identifies the image/settings but not its source input hashes.
 
 ### Latest offline result — E4 residual timing/aperture phase grid
 
