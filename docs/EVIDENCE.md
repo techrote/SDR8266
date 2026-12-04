@@ -65,6 +65,18 @@ serial endpoint, and stores no full PnP instance IDs. COM28 remains unmatched.
 The inventory/docs follow-on changes after `25af3f5` require exact-head
 qualification before PR closeout.
 
+An independent review found that arbitrary customized PnP friendly names could
+carry unnecessary local text. The v3 CLI uses each friendly name only in
+memory to extract the COM locator, then discards it. The new
+[v3 receipt](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T121815Z.json)
+(SHA-256 `858fa64f86b21b2df692eb0f1e8f946951e2a2acd6242724b115e796f36d2430`)
+records the same six ports without those names. Its schema explicitly marks
+serial endpoints unopened, radio state unobserved, and no RF command sent. The
+earlier v2 snapshot remains unchanged. Focused inventory tests pass 9/9;
+full local unittest discovery was interrupted during the existing timing-
+aperture oracle without a suite summary, so the local full-suite result is
+**INCOMPLETE**. Exact-head hosted qualification remains pending.
+
 ## Board C replication and current device state — 2026-12-04
 
 The paired synthetic four-phase replay is recorded in [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head `da51a00dc3ff68b5121f7d1fa669edcd70a33927`, based on PR #21 checkpoint `091a2c5d335e352c4fa32676c0b267786b6e235e`. Push qualification [47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638), and receiver-inference offline lab [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635) all passed. Node and independent Python replay match 369,294 numeric fields and 46,656 holdout rows. The result is synthetic score/threshold behavior; it establishes no physical RF phase response. PR #27 remains open Draft/HOLD.

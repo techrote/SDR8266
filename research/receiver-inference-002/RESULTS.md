@@ -1001,3 +1001,19 @@ six present Ports-class devices, four CH340 candidates, and two excluded S3-clas
 ports. The scan opened no serial endpoint and persisted no full PnP instance
 identifier; COM28 remains unmatched. The inventory implementation, both new
 receipts, and documentation follow-on need exact-head checks before PR closeout.
+
+### Passive PnP inventory v3 privacy refinement — 2026-12-04 12:18Z
+
+An independent review noted that a customized PnP friendly name could contain
+unnecessary local text. The v3 parser now uses that field only to extract the
+COM locator, then discards it. V3 receipts store the locator, standard PnP
+status, VID/PID and broad classification; they distinguish unopened serial
+endpoints from radio state, which was not observed, and report that no RF
+command was sent. The new Windows snapshot
+`evidence/physical/receiver-inference-002/host-port-inventory-20261204T121815Z.json`
+has SHA-256 `858fa64f86b21b2df692eb0f1e8f946951e2a2acd6242724b115e796f36d2430`.
+It again finds COM12/21/24/28 as CH340 candidates and COM16/27 as excluded
+S3-class ports. The v2 receipt remains unchanged. Focused tests pass 9/9,
+including a custom-name redaction control. Full local unittest discovery was
+interrupted during the timing-aperture oracle and has no completion summary;
+hosted exact-head checks are required for the complete qualification result.

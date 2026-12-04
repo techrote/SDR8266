@@ -46,7 +46,8 @@ def main(argv: list[str] | None = None) -> int:
         "present_ports": len(receipt["ports"]),
         "ch340_candidates": len(receipt["ch340_candidate_ports"]),
         "excluded_s3_class": len(receipt["excluded_s3_ports"]),
-        "all_ports_opened": False,
+        "serial_endpoints_opened": False,
+        "rf_command_sent": False,
     }, sort_keys=True))
     return 0
 

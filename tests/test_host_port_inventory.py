@@ -72,20 +72,26 @@ class HostPortInventoryTests(unittest.TestCase):
         self.assertEqual(receipt["ch340_candidate_ports"], candidates)
         self.assertEqual(receipt["excluded_s3_ports"], excluded)
         self.assertEqual(receipt["observed_at_utc"], "2026-12-04T11:04:11.000Z")
-        self.assertTrue(all(row["opened"] is False for row in rows))
-        self.assertFalse(receipt["all_ports_opened"])
-        self.assertFalse(receipt["hardware_accessed"])
-        self.assertFalse(receipt["radio_emission"])
+        self.assertTrue(all(row["serial_endpoint_opened"] is False for row in rows))
+        self.assertFalse(receipt["serial_endpoints_opened"])
+        self.assertFalse(receipt["radio_state_observed"])
+        self.assertFalse(receipt["rf_command_sent"])
         self.assertNotIn("board", receipt)
         self.assertFalse(any("board" in row or "historical_alias" in row for row in rows))
 
-    def test_unique_instance_suffixes_are_redacted_from_receipt(self) -> None:
-        receipt = build_receipt(parse_pnp_json(powershell_payload()))
+    def test_unique_instance_suffixes_and_custom_friendly_names_are_not_persisted(self) -> None:
+        private_name = "MY PRIVATE DEVICE LABEL USB-SERIAL (COM12)"
+        rows = parse_pnp_json(powershell_payload([
+            device(private_name, "1A86:7523", "PRIVATE-USB-SUFFIX-12"),
+        ]))
+        receipt = build_receipt(rows)
         serialized = json.dumps(receipt)
 
         self.assertNotIn("InstanceId", serialized)
         self.assertNotIn("PRIVATE-USB-SUFFIX", serialized)
         self.assertNotIn("PRIVATE-S3-SUFFIX", serialized)
+        self.assertNotIn(private_name, serialized)
+        self.assertNotIn("friendlyname", serialized.casefold())
         self.assertIn('"vid_pid": "1A86:7523"', json.dumps(receipt["ports"][0]))
 
     def test_unknown_vid_pid_is_retained_without_guessing_device_family(self) -> None:

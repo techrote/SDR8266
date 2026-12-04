@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · Board C/right capture completed 36/36 with integrity PASS; restore/postrun PASS; receipt replay FAIL / finalization BLOCKED / inference NOT RUN · prospective journal and metadata fixes pass focused regressions · exact-head baseline checks at 25af3 pass; follow-on inventory/docs head requires fresh qualification · 11:44Z identity preflight PASS for A/B/C, all off · PR #28 and PR #21 remain Draft/HOLD**
+**Active as of 2026-12-04 · Board C/right capture completed 36/36 with integrity PASS; restore/postrun PASS; receipt replay FAIL / finalization BLOCKED / inference NOT RUN · prospective journal and metadata fixes pass focused regressions · baseline checks at 25af3 pass; current inventory/docs head requires fresh exact-head qualification · 11:44Z identity preflight PASS for A/B/C, all off · 12:18Z passive PnP v3 scan sees six ports without storing friendly names · PR #28 and PR #21 remain Draft/HOLD**
 
 ## Current checkpoint — Board C/right E4 session
 
@@ -39,6 +39,20 @@ pre-execution status is a source-freeze snapshot. The current physical outcome
 below supersedes that status text for session status. Do not edit old plan,
 seed, journals, or captures, and do not repeat the 36-row signal sweep solely
 to repair its software evidence gate.
+
+A privacy refinement changed the inventory schema to v3 and produced a new
+[present-only receipt](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T121815Z.json)
+(SHA-256 `858fa64f86b21b2df692eb0f1e8f946951e2a2acd6242724b115e796f36d2430`).
+It again observes six present Ports-class devices: CH340 candidates COM12/21/24/28
+and excluded S3-class COM16/27. It keeps only COM locator, standard status,
+VID/PID and broad classification; PnP friendly names are parsed transiently to
+extract COM and then discarded. The receipt explicitly says serial endpoints
+were not opened, radio state was not observed, and no RF command was sent.
+The earlier v2 receipt remains unchanged as historical evidence. Nine focused
+inventory tests pass, including a customized-name privacy control. The complete
+local unittest run was interrupted during the existing timing-aperture oracle
+after sustained CPU work and produced no suite summary; treat that local run as
+INCOMPLETE. Exact-head hosted workflows remain required.
 
 The frozen 36-row session ran once on 2026-12-04. All 36 rows were retained,
 all per-row artifact validations passed, and receiver disarm passed. The exact

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 
-SCHEMA = "sdr8266-present-port-inventory-v2"
+SCHEMA = "sdr8266-present-port-inventory-v3"
 METHOD = (
     "Read-only PowerShell Get-PnpDevice -Class Ports -PresentOnly enumeration; "
     "PnP identifiers reduced to VID/PID; no serial endpoint opened and no device command sent."
@@ -103,14 +103,13 @@ def parse_pnp_json(payload: str | bytes) -> list[dict[str, Any]]:
         vid_pid = _vid_pid_from_instance_id(instance_id)
         rows.append({
             "port": port,
-            "name": name.strip(),
             "status": status.strip(),
             "vid_pid": vid_pid,
             "classification": _classification(vid_pid),
-            "opened": False,
+            "serial_endpoint_opened": False,
         })
 
-    return sorted(rows, key=lambda row: (row["port"] is None, row["port"] or "", row["name"].casefold()))
+    return sorted(rows, key=lambda row: (row["port"] is None, row["port"] or "", row["status"].casefold()))
 
 
 def query_present_ports(
@@ -168,9 +167,9 @@ def build_receipt(
         "ports": ports,
         "ch340_candidate_ports": ch340,
         "excluded_s3_ports": excluded,
-        "all_ports_opened": False,
-        "hardware_accessed": False,
-        "radio_emission": False,
+        "serial_endpoints_opened": False,
+        "radio_state_observed": False,
+        "rf_command_sent": False,
     }
 
 

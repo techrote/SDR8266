@@ -37,13 +37,21 @@ but TX-clock readback remains unavailable. Only INFO/INFO? was sent to the
 three selected endpoints; no reset command, flash, capture, seed, TX, or RF
 measurement occurred. COM28, COM16 and COM27 were not opened.
 
-The actual [present-only PnP inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json)
+The initial v2 [present-only PnP inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json)
 (SHA-256 `0c1f5d15ed8d3c1f335eadb0a7bafca0b079ebb78a28ec92d38baa4411e60ebc`)
 records CH340 candidates COM12/21/24/28 and excluded S3-class ports COM16/27.
 Its new CLI invokes only `Get-PnpDevice -Class Ports -PresentOnly`, redacts
 full PnP instance IDs, and never opens a serial endpoint. COM28 remains
 unmatched; no Board A/B/C assignment is inferred from COM numbers. See
 [HOST-PORT-INVENTORY.md](HOST-PORT-INVENTORY.md).
+
+A v3 [privacy-refined PnP receipt](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T121815Z.json)
+(SHA-256 `858fa64f86b21b2df692eb0f1e8f946951e2a2acd6242724b115e796f36d2430`)
+repeated the passive snapshot at 12:18Z. It again lists six ports, with four
+CH340 candidates and two excluded S3-class devices. V3 discards friendly names
+after extracting COM locators and distinguishes unopened serial endpoints from
+radio state, which the inventory does not observe. Nine focused tests pass;
+the current combined branch still needs fresh exact-head hosted checks.
 
 ### Current physical outcome — Board C/right E4 session
 
