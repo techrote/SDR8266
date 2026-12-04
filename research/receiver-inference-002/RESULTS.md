@@ -956,5 +956,6 @@ Node/Python replay and targeted count/median comparator controls. The inherited
 D=16/stride-four and timing/aperture source regression passed all four tests in
 573.555 seconds. The Node self-test, `node --check`, Python bytecode compilation
 and `git diff --check` passed on the corrected source. Full repository discovery
-has not been run. Exact-head hosted qualification will run after pushing this
-Draft/HOLD child branch.
+has not been run. The offline-lab workflow now explicitly runs this paired
+suite on both Windows and Ubuntu; push and PR exact-head checks for that workflow
+correction remain pending.

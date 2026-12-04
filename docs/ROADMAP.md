@@ -38,8 +38,9 @@ interaction, not evidence of an RF response. All paired off scores are
 invariant. Result class is **SYNTHETIC_ONLY**; no hardware or serial port was
 used. The post-review paired focused unittest passed 3/3 cases in 333.550 s,
 including the corrected integer comparator and full independent replay. The
-inherited D=16 and timing/aperture regressions passed 4/4 tests in 573.555 s;
-exact-head hosted qualification is still pending. See the [frozen method](../research/receiver-inference-002/E4-PAIRED-PHASE-METHOD.md),
+inherited D=16 and timing/aperture regressions passed 4/4 tests in 573.555 s.
+The offline-lab workflow now runs the paired suite on Windows and Ubuntu; the
+workflow correction's exact-head qualification is pending. See the [frozen method](../research/receiver-inference-002/E4-PAIRED-PHASE-METHOD.md),
 [machine result](../research/receiver-inference-002/e4-paired-phase-result.json),
 and [full analysis](../research/receiver-inference-002/RESULTS.md#e4-paired-raw-window-phase-replay--2026-12-04).
 
