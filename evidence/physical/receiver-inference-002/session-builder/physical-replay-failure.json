@@ -1,0 +1,92 @@
+{
+  "acquisition": {
+    "artifact_validation_pass_rows": 36,
+    "capture_complete": true,
+    "capture_result": "CAPTURE_COMPLETE_RESTORATION_PENDING",
+    "completed_rows": 36,
+    "failure": null,
+    "planned_rows": 36,
+    "receiver_disarm_result": "PASS",
+    "result": "PASS_INTEGRITY",
+    "retained_rows": 36
+  },
+  "amended_utc": "2026-12-04T11:19:22.363Z",
+  "capture_artifact_audit": {
+    "direct_manifest_file_refs_pass": 252,
+    "disposition": "No raw capture sidecar changed; producer and validators corrected prospectively.",
+    "nested_s26wire_files_pass": 36,
+    "path": "evidence/physical/receiver-inference-002/session-builder/capture-artifact-audit.json",
+    "result": "PASS_WITH_METADATA_ALIAS_CAVEAT",
+    "rows_with_stale_generic_cf32_metadata_hash_alias": 36,
+    "sha256": "408413d98d20eeceb6db689d5ee887c9a68274ac46fa668363ccf33db7ddaf74"
+  },
+  "claim_class": "OFFLINE_PHYSICAL_GATE_DIAGNOSTIC",
+  "closeout": {
+    "all_radios_off_verified": true,
+    "board_b_tx_clock_readback_available": false,
+    "postrun_board_results": {
+      "Board A": "PASS",
+      "Board B": "PASS",
+      "Board C": "PASS"
+    },
+    "postrun_result": "PASS",
+    "restore_board_results": {
+      "Board A": "PASS",
+      "Board B": "PASS",
+      "Board C": "PASS"
+    },
+    "restore_result": "RESTORED"
+  },
+  "evidence_sha256": {
+    "capture_manifest": "0cbd2d2aebc7618ca011c3afd02150b9ff672c147fea44fbbb5996c9b6e621ce",
+    "plan": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333",
+    "postrun": "f391bb686ce974d291ae251397eca2a00be1f057365c2b8ff66a63d6cc4a8db4",
+    "preflight": "6550300932e4d8f9e65c5395bd0c78fa2f2a937698e49075988f93054fd75f88",
+    "prepare_journal": "8a430aca5977a254c81f7982810bd374ff6354c9c7ca7f318c08f1ce4a7a7443",
+    "prepare_terminal": "5d779455b546d269191a708e41f53b48da69fb98433f8cde5836301fabf58125",
+    "restore_journal": "a48f87e20970d8fb00512838a7caf29b882d104b1bb58ac2269f12cadce83eeb",
+    "restore_terminal": "043274c6f03ec5d29412df4afe7d24e7bb407a539639081fa886bfd4b4f8cdec",
+    "runtime_preflight": "f3faf516b0e1e2ddb7fb0efd308fd2593100baac745530a32638284ab0da12c4"
+  },
+  "limitations": [
+    "This record does not interpret E4 as a calibrated RF observation.",
+    "The 31 cm antenna-centre spacing, 29 cm PCB edge gap, steel rail, and nearby current-carrying cable remain fixed or unmeasured covariates.",
+    "The successful postrun state does not retroactively fill fields omitted from classification-time journal events."
+  ],
+  "physical_receipt_replay": {
+    "code": "radio_off_not_verified",
+    "disposition": "Preserve all original receipts unchanged; do not synthesize missing fields or recompute the original journal hash chain.",
+    "message": "journal does not verify Board A radio off",
+    "required_fields": [
+      "radio_state",
+      "radio_off_verified"
+    ],
+    "restore_classification_events_missing_off_fields": [
+      {
+        "board": "Board A",
+        "sequence": 2
+      },
+      {
+        "board": "Board B",
+        "sequence": 4
+      },
+      {
+        "board": "Board C",
+        "sequence": 5
+      }
+    ],
+    "result": "FAIL",
+    "source_observation": "The exact capture-time classifier calls identify() and transaction._check_runtime() before returning, but its caller records only profile/image/port and discards the verified INFO fields."
+  },
+  "plan_sha256": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333",
+  "recorded_utc": "2026-12-04T10:56:44Z",
+  "schema": "sdr8266-e4-board-c-v2-physical-replay-diagnostic-v1",
+  "session_finalization": {
+    "archive_created": false,
+    "attempted_builder_result": "FAIL",
+    "builder_error": "capture finalizer rejected the session: prepare/restore evidence replay failed: radio_off_not_verified",
+    "inference_result": "NOT_RUN",
+    "result": "BLOCKED"
+  },
+  "source_head_at_capture_and_replay": "dd70bc8788541c4e63d778cced07409e6445a85e"
+}

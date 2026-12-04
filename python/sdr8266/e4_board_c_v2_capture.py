@@ -479,6 +479,8 @@ def _write_row_files(
             "transmitter_state_verified_off": source_state["result"] == "PASS",
             "transmission_control": source_state.get("transmission_control"),
             "complex_file": cf32_path.name, "complex_sha256": cf32_digest,
+            "metadata_file": cf32_metadata_path.name,
+            "metadata_sha256": cf32_metadata_digest,
             "complex_metadata_file": cf32_metadata_path.name,
             "complex_metadata_sha256": cf32_metadata_digest,
             "e4_holdout": {key: planned[key] for key in (

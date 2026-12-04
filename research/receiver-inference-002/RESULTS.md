@@ -925,3 +925,57 @@ source image and IQ_EST 0.1.10 receiver image only if the frozen executable
 plan admits them, then restore Board B to TX 0.1.18 and Board C to rawburst
 0.1.5. Do not probe unmatched or excluded endpoints, and do not operate any
 S3 endpoint.
+
+## Board C/right E4 replication — acquisition complete, receipt replay blocked — 2026-12-04
+
+The frozen Board C/right receiver, Board B/middle source, Board A/left idle
+session completed once. The [capture manifest](../../evidence/physical/receiver-inference-002/board-c-v2-capture-20261204T1015Z/capture-manifest.incomplete.json)
+records 36/36 retained rows, all 36 row artifact validations passing, no
+capture failure, and receiver disarm `PASS`. The plan's active/off matched
+profile schedule and bounded 2412 MHz frame/STOP protocol were used without
+retries. This is an acquisition-integrity outcome only.
+
+Preparation was `READY`; the exact original Board B/C images were restored
+with terminal `RESTORED`; the fresh postrun snapshot passed for A/B/C and all
+three radios were off. Board B's TX-clock readback remains unavailable. The
+[machine diagnostic](../../evidence/physical/receiver-inference-002/session-builder/physical-replay-failure.json)
+cross-links the plan, capture, prepare/restore journals and state receipts.
+
+The independent physical receipt replay returned **FAIL** with
+`radio_off_not_verified`, first at Board A's `restore_classify/verified` event
+(restore-journal sequence 2). The same classification event for B and C also
+omits `radio_state` and `radio_off_verified`. At the exact capture-time source,
+the live image classifier did call INFO and check the runtime/off predicates,
+but the restore caller recorded only image/profile/port. The successful later
+restore preflight, final readbacks and postrun snapshot do not retroactively
+complete those classification-time journal records.
+
+Accordingly, capture integrity is **PASS**, physical receipt replay is
+**FAIL**, session archive finalization is **BLOCKED**, and the preregistered
+profile-shape inference is **NOT RUN**. No E4/RF interpretation or causal claim
+about board identity, station, ceiling, rail, or the nearby current-carrying
+cable is made. Preserve the original hash-chained journals and all raw rows
+unchanged; do not synthesize missing fields or treat the later off snapshot as
+a substitute.
+
+The prospective source correction records the classifier's successful INFO/off
+evidence on future restore classification events. Focused modules pass: live
+adapter 24, capture 7, finalizer 24 and replay oracle 11. Coverage includes
+all-board classification, complete fake restore journals through the pinned
+validator, and Board B's ESTOP/recheck path. The full repository suite passed
+895 tests with 3 skipped before these new regressions. Exact-head hosted checks
+for the fix are pending. Because the correction changes the registered source
+inventory, this session remains tied to the exact reviewed pre-fix checkout
+and cannot be finalized with the modified source. A future physical question
+requires a newly reviewed and qualified freeze; repeating this sweep would not
+repair the current evidence gate.
+
+The independent [capture-artifact audit](../../evidence/physical/receiver-inference-002/session-builder/capture-artifact-audit.json)
+recomputed all 252 direct manifest references and 36 unique nested `.s26wire`
+file hashes; all are valid, and all 36 row artifact validations pass. All
+sidecars bind the same CF32 metadata file through `metadata_file` and
+`complex_metadata_file`, but only the complex alias and manifest hash match its
+final bytes; the generic metadata hash is stale in all 36 rows. No capture
+sidecar was edited. The prospective writer now refreshes both aliases after
+metadata enrichment; the finalizer and independent replay oracle both reject
+stale alias hashes.

@@ -19,6 +19,38 @@ offline-laboratory workflows all pass at that exact head. The paired synthetic
 phase result remains a score/threshold interaction and establishes no physical
 RF phase response.
 
+### Current physical outcome — Board C/right E4 session
+
+The frozen session ran once on 2026-12-04. Capture integrity is **PASS**:
+36/36 rows were retained and individually validated, with no retry and receiver
+disarm `PASS`. Preparation was `READY`; the original images were restored and
+the postrun state receipt passed with A/B/C radio off. Board B's TX-clock
+readback remains unavailable.
+
+Physical receipt replay is **FAIL** (`radio_off_not_verified`): the live
+restore classifier checked INFO/off, but its `restore_classify/verified`
+journal entries omitted the radio-state proof fields required by the pinned
+replay. The first rejection is Board A; B and C have the same omission. Session
+finalization is **BLOCKED** and the preregistered profile-shape inference is
+**NOT RUN**. Preserve the original journal and raw captures unchanged. The
+[failure diagnostic](../evidence/physical/receiver-inference-002/session-builder/physical-replay-failure.json)
+records the exact evidence hashes and reason. The prospective logger correction
+in this branch has regression tests; because it changes registered source
+bytes, it cannot be used to finalize this already-captured plan. No causal
+claim is made about board/station, ceiling, steel rail or nearby current-carrying
+cable effects. The focused live module passes 24 tests, including complete
+fake restore replay through the pinned validator with and without Board B's
+ESTOP/recheck path. The independent [capture-artifact audit](../evidence/physical/receiver-inference-002/session-builder/capture-artifact-audit.json)
+passes all 252 direct manifest file hashes, 36 unique nested wire hashes and
+36 row artifact checks. It found a separate stale `metadata_sha256` alias in
+all 36 sidecars: the path matches the CF32 metadata file, but the generic hash
+does not match its final enriched bytes. The prospective capture writer,
+finalizer and independent replay oracle now agree on both aliases and have
+focused regression tests. Focused module results are live 24, capture 7,
+finalizer 24 and replay oracle 11. The full repository suite passed 895 tests
+with 3 skipped before these new regressions; exact-head hosted checks are
+pending.
+
 The owner's left-to-right board names are A, B and C; COM locators are
 transient. The 08:54Z sanitized INFO-only [identity receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T0854Z.json)
 (SHA-256 `49abd33a2fdd693855dc19638cb9a44f20e535f39296e8a1e96fa776d85436e4`)
@@ -33,10 +65,18 @@ excluded S3-class endpoints and were not opened. An earlier `Win32_SerialPort`
 query missed the CH340 devices, so use the present-only Ports-class inventory
 and the selected-device INFO preflight rather than that earlier result. The
 physical layout is **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**,
-with antenna traces aligned. Repeat the identity/off-state preflight
-immediately before the physical session.
+with antenna traces aligned. The operation-time identity/off-state preflight
+is archived with the session; repeat it immediately before any future physical
+batch.
 
-### Active physical candidate — Board C/right E4 replication
+A new 11:04Z passive [Ports-class inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T110411Z.json)
+found historical CH340 locators COM21/COM12/COM24 plus unmatched COM28; S3
+class COM16/COM27 were excluded. No port was opened. After the fix passes
+hosted CI, run an INFO-only identity and radio-off preflight against only the
+three selected ESP8266 boards; this inventory alone does not establish their
+current identity or state.
+
+### Completed physical question — Board C/right E4 replication
 
 The preregistered question is whether the E4 profile-shape result repeats with
 Board C as the right-side receiver, Board B as the fixed source, and Board A

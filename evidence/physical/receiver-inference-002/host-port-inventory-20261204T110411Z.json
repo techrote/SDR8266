@@ -1,0 +1,77 @@
+{
+  "schema": "sdr8266-present-port-inventory-v1",
+  "observed_at_utc": "2026-12-04T11:04:11.066Z",
+  "method": "Read-only Get-PnpDevice -Class Ports -PresentOnly enumeration; InstanceId reduced to VID/PID; no serial endpoint opened and no device command sent.",
+  "inventory_scope": "Present Windows Ports-class devices",
+  "ports": [
+    {
+      "port": "COM12",
+      "name": "USB-SERIAL CH340 (COM12)",
+      "status": "OK",
+      "vid_pid": "1A86:7523",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "historical_alias": "HISTORICAL_BOARD_B_MIDDLE_LOCATOR_PENDING_INFO",
+      "opened": false
+    },
+    {
+      "port": "COM16",
+      "name": "USB Serial Device (COM16)",
+      "status": "OK",
+      "vid_pid": "303A:1001",
+      "classification": "EXCLUDED_ESP32_S3_CLASS",
+      "historical_alias": "EXCLUDED",
+      "opened": false
+    },
+    {
+      "port": "COM21",
+      "name": "USB-SERIAL CH340 (COM21)",
+      "status": "OK",
+      "vid_pid": "1A86:7523",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "historical_alias": "HISTORICAL_BOARD_A_LEFT_LOCATOR_PENDING_INFO",
+      "opened": false
+    },
+    {
+      "port": "COM24",
+      "name": "USB-SERIAL CH340 (COM24)",
+      "status": "OK",
+      "vid_pid": "1A86:7523",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "historical_alias": "HISTORICAL_BOARD_C_RIGHT_LOCATOR_PENDING_INFO",
+      "opened": false
+    },
+    {
+      "port": "COM27",
+      "name": "USB Serial Device (COM27)",
+      "status": "OK",
+      "vid_pid": "303A:1001",
+      "classification": "EXCLUDED_ESP32_S3_CLASS",
+      "historical_alias": "EXCLUDED",
+      "opened": false
+    },
+    {
+      "port": "COM28",
+      "name": "USB-SERIAL CH340 (COM28)",
+      "status": "OK",
+      "vid_pid": "1A86:7523",
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "historical_alias": "UNMATCHED_CH340",
+      "opened": false
+    }
+  ],
+  "matched_esp8266_locators_present": [
+    "COM12",
+    "COM21",
+    "COM24"
+  ],
+  "unmatched_ch340_ports": [
+    "COM28"
+  ],
+  "excluded_s3_ports": [
+    "COM16",
+    "COM27"
+  ],
+  "all_ports_opened": false,
+  "hardware_accessed": false,
+  "radio_emission": false
+}

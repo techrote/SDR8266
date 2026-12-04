@@ -286,6 +286,8 @@ def _make_fixture() -> dict[str, Any]:
             },
             "complex_file": Path(cf32_ref["path"]).name,
             "complex_sha256": cf32_ref["sha256"],
+            "metadata_file": Path(cf32_metadata_ref["path"]).name,
+            "metadata_sha256": cf32_metadata_ref["sha256"],
             "complex_metadata_file": Path(cf32_metadata_ref["path"]).name,
             "complex_metadata_sha256": cf32_metadata_ref["sha256"],
         }
@@ -447,6 +449,38 @@ class BoardCV2ReplayOracleTests(unittest.TestCase):
         evidence[binding_ref["path"]] = binding_bytes
         capture_bytes = _capture_bytes_bound_to_session(data, data["manifest"])
         with self.assertRaisesRegex(oracle.E4BoardCV2ReplayOracleError, "non-finite float32"):
+            oracle.replay_e4_board_c_v2(
+                data["plan_bytes"], capture_bytes, data["session_bytes"],
+                evidence, data["templates_bytes"],
+            )
+
+    def test_stale_generic_cf32_metadata_alias_is_rejected(self) -> None:
+        data = _make_fixture()
+        row = data["manifest"]["records"][0]
+        evidence = data["evidence"]
+        sidecar_ref = row["sidecar"]
+        sidecar = json.loads(evidence[sidecar_ref["path"]])
+        cf32_metadata_ref = row["cf32_metadata"]
+
+        self.assertEqual(sidecar["complex_metadata_file"], Path(cf32_metadata_ref["path"]).name)
+        self.assertEqual(sidecar["complex_metadata_sha256"], cf32_metadata_ref["sha256"])
+        sidecar["metadata_sha256"] = "0" * 64
+        sidecar_bytes = _json_bytes(sidecar)
+        sidecar_ref["sha256"] = _sha(sidecar_bytes)
+        evidence[sidecar_ref["path"]] = sidecar_bytes
+
+        binding_ref = row["binding"]
+        binding = json.loads(evidence[binding_ref["path"]])
+        binding["sidecar"] = sidecar_ref
+        binding_bytes = _json_bytes(binding)
+        binding_ref["sha256"] = _sha(binding_bytes)
+        evidence[binding_ref["path"]] = binding_bytes
+
+        capture_bytes = _capture_bytes_bound_to_session(data, data["manifest"])
+        with self.assertRaisesRegex(
+            oracle.E4BoardCV2ReplayOracleError,
+            r"row 1\.sidecar\.metadata_sha256 differs from the frozen contract",
+        ):
             oracle.replay_e4_board_c_v2(
                 data["plan_bytes"], capture_bytes, data["session_bytes"],
                 evidence, data["templates_bytes"],

@@ -1,0 +1,17 @@
+{
+  "schema": "sdr8266-e4-board-c-v2-session-input-v1",
+  "plan": "board-c-v2-session-20261204T093122Z/executable-plan.json",
+  "capture_manifest": "board-c-v2-capture-20261204T1015Z/capture-manifest.incomplete.json",
+  "templates": "session-builder/templates.json",
+  "seed_receipt": "board-c-v2-session-20261204T093122Z/seed-draw-receipt.json",
+  "prepare_terminal": "board-c-v2-prepare-20261204T1005Z/prepare-terminal.json",
+  "restore_terminal": "board-c-v2-restore-20261204T1023Z/restore-terminal.json",
+  "preflight": "device-state-preflight-20261204T1002Z.json",
+  "runtime_preflight": "runtime-preflight-20261204T1012Z.json",
+  "postrun": "device-state-postrun-20261204T1029Z.json",
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  }
+}

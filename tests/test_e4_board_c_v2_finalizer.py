@@ -422,6 +422,8 @@ def _make_inputs() -> dict[str, Any]:
             },
             "complex_file": cf32_path.split("/")[-1],
             "complex_sha256": cf32_ref["sha256"],
+            "metadata_file": cf32_metadata_path.split("/")[-1],
+            "metadata_sha256": cf32_metadata_ref["sha256"],
             "complex_metadata_file": cf32_metadata_path.split("/")[-1],
             "complex_metadata_sha256": cf32_metadata_ref["sha256"],
         }
@@ -913,6 +915,14 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         result = _finalize(data)
         self.assertFalse(result["replay_ready"])
 
+        data = _make_inputs()
+        _replace_json_artifact(
+            data, 0, "sidecar", lambda sidecar: sidecar.update({"metadata_sha256": "0" * 64}),
+        )
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertIn("sidecar", result["failure"]["message"])
+
     def test_cf32_is_row_bound_finite_and_cadence_checked(self) -> None:
         self.assertTrue(_finalize(_make_inputs())["replay_ready"])
 
@@ -943,6 +953,7 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         _replace_json_artifact(
             data, 0, "sidecar",
             lambda sidecar: sidecar.update({
+                "metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
                 "complex_metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
             }),
         )
@@ -957,6 +968,7 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         _replace_json_artifact(
             data, 0, "sidecar",
             lambda sidecar: sidecar.update({
+                "metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
                 "complex_metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
             }),
         )

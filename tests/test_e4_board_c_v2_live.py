@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from sdr8266 import e4_board_c_v2_freeze as freeze  # noqa: E402
 from sdr8266 import e4_board_c_v2_identity as identity  # noqa: E402
 from sdr8266 import e4_board_c_v2_live as live  # noqa: E402
+from sdr8266 import e4_board_c_v2_physical_replay as physical_replay  # noqa: E402
 from sdr8266 import e4_board_c_v2_transaction as transaction  # noqa: E402
 
 
@@ -363,6 +364,181 @@ class E4BoardCV2LiveTests(unittest.TestCase):
         self.assertEqual(ops.reads, [("Board A", len(board_a.original.image))])
         self.assertEqual(ops.writes, [])
         self.assertEqual(ops.identities, [("Board A", "0.1.3")])
+
+    def test_restore_classifications_journal_the_verified_radio_off_state(self) -> None:
+        journal = self._journal()
+        ops = FakeOps(self.contract, journal)
+
+        for alias in transaction.BOARD_ORDER:
+            live._classify_current_profile(
+                self.contract, ops, journal, self.contract.boards[alias],
+                phase="restore_classify", allow_tx_estop=(alias == "Board B"),
+            )
+
+        verified = [event for event in journal.events
+                    if event.get("phase") == "restore_classify" and event.get("event") == "verified"]
+        self.assertEqual([event["board"] for event in verified], list(transaction.BOARD_ORDER))
+        for event in verified:
+            with self.subTest(board=event["board"]):
+                self.assertEqual(event["radio_state"], "off")
+                self.assertIs(event["radio_off_verified"], True)
+                self.assertEqual(event["tx_start_commands_sent"], 0)
+
+    def test_restore_classification_records_fresh_off_readback_after_estop(self) -> None:
+        journal = self._journal()
+        ops = FakeOps(self.contract, journal)
+        ops.board_b_radio_on = True
+
+        classified = live._classify_current_profile(
+            self.contract, ops, journal, self.contract.boards["Board B"],
+            phase="restore_classify", allow_tx_estop=True,
+        )
+
+        self.assertEqual(classified, "original")
+        self.assertEqual(ops.estop_calls, [("Board B", PORTS["Board B"])])
+        event = journal.events[-1]
+        self.assertEqual(event["event"], "verified")
+        self.assertEqual(event["radio_state"], "off")
+        self.assertIs(event["radio_off_verified"], True)
+        self.assertEqual(event["tx_start_commands_sent"], 0)
+
+    def test_live_restore_journal_passes_pinned_restore_replay(self) -> None:
+        prepared = self.root / "prepared"
+        prepared.mkdir()
+        prepare_journal_bytes = b'{"fixture":"prepared"}\n'
+        (prepared / "events.jsonl").write_bytes(prepare_journal_bytes)
+        prepare_receipt_bytes = b'{"fixture":"ready"}\n'
+        prepare_receipt = {"journal_event_count": 1}
+
+        class ImageAwareFakeOps(FakeOps):
+            def identify(self, alias: str, port: str,
+                         profile: transaction.FirmwareImage) -> Mapping[str, Any]:
+                board = self.contract.boards[alias]
+                current = self.current_images[alias]
+                actual_profile = (board.original if current == board.original.image
+                                  else board.session)
+                return super().identify(alias, port, actual_profile)
+
+        ops = ImageAwareFakeOps(self.contract)
+        ops.current_images["Board B"] = self.contract.boards["Board B"].session.image
+        ops.current_images["Board C"] = self.contract.boards["Board C"].session.image
+
+        with (patch.object(live, "_validate_frozen_inputs", return_value=SimpleNamespace()),
+              patch.object(live, "_build_live_plan", return_value=self.contract),
+              patch.object(live, "_load_prepare_receipt",
+                           return_value=(prepare_receipt, prepare_receipt_bytes, {}))):
+            result = live.restore_physical_session(
+                inputs=SimpleNamespace(), ports_by_board=PORTS,
+                prepared_dir="prepared", transaction_dir="restore",
+                evidence_root=self.root, operator_confirmed_physical_restore=True,
+                device_ops=ops,
+            )
+
+        self.assertEqual(result["result"], "RESTORED")
+        terminal = json.loads(Path(result["terminal_receipt"]).read_text(encoding="utf-8"))
+        bindings = self.contract.journal_bindings(
+            preparation_journal_sha256=hashlib.sha256(prepare_journal_bytes).hexdigest(),
+            preparation_receipt_sha256=hashlib.sha256(prepare_receipt_bytes).hexdigest(),
+        )
+        journal_replay = live.verify_journal(
+            self.root, "restore", expected_bindings=bindings,
+            expected_event_count=terminal["journal_event_count"],
+            expected_last_event_sha256=terminal["journal_last_event_sha256"],
+        )
+        events = physical_replay._event_records(journal_replay)
+        replay_plan = {
+            "role_profiles": {
+                alias: {
+                    "original": {"app_image_sha256": board.original.sha256},
+                    "session": {"app_image_sha256": board.session.sha256},
+                }
+                for alias, board in self.contract.boards.items()
+            },
+        }
+        physical_replay._verify_restore_journal(
+            events, replay_plan, PORTS, terminal,
+            hashlib.sha256(prepare_receipt_bytes).hexdigest(),
+            hashlib.sha256(prepare_journal_bytes).hexdigest(),
+            prepare_receipt["journal_event_count"],
+        )
+
+    def test_live_restore_estop_journal_passes_pinned_restore_replay(self) -> None:
+        prepared = self.root / "prepared-estop"
+        prepared.mkdir()
+        prepare_journal_bytes = b'{"fixture":"prepared"}\n'
+        (prepared / "events.jsonl").write_bytes(prepare_journal_bytes)
+        prepare_receipt_bytes = b'{"fixture":"ready"}\n'
+        prepare_receipt = {"journal_event_count": 1}
+
+        class ImageAwareFakeOps(FakeOps):
+            def identify(self, alias: str, port: str,
+                         profile: transaction.FirmwareImage) -> Mapping[str, Any]:
+                board = self.contract.boards[alias]
+                current = self.current_images[alias]
+                actual_profile = (board.original if current == board.original.image
+                                  else board.session)
+                return super().identify(alias, port, actual_profile)
+
+        ops = ImageAwareFakeOps(self.contract)
+        ops.current_images["Board B"] = self.contract.boards["Board B"].session.image
+        ops.current_images["Board C"] = self.contract.boards["Board C"].session.image
+        ops.board_b_radio_on = True
+
+        with (patch.object(live, "_validate_frozen_inputs", return_value=SimpleNamespace()),
+              patch.object(live, "_build_live_plan", return_value=self.contract),
+              patch.object(live, "_load_prepare_receipt",
+                           return_value=(prepare_receipt, prepare_receipt_bytes, {}))):
+            result = live.restore_physical_session(
+                inputs=SimpleNamespace(), ports_by_board=PORTS,
+                prepared_dir="prepared-estop", transaction_dir="restore-estop",
+                evidence_root=self.root, operator_confirmed_physical_restore=True,
+                device_ops=ops,
+            )
+
+        self.assertEqual(result["result"], "RESTORED")
+        self.assertEqual(ops.estop_calls, [("Board B", PORTS["Board B"])])
+        terminal = json.loads(Path(result["terminal_receipt"]).read_text(encoding="utf-8"))
+        bindings = self.contract.journal_bindings(
+            preparation_journal_sha256=hashlib.sha256(prepare_journal_bytes).hexdigest(),
+            preparation_receipt_sha256=hashlib.sha256(prepare_receipt_bytes).hexdigest(),
+        )
+        journal_replay = live.verify_journal(
+            self.root, "restore-estop", expected_bindings=bindings,
+            expected_event_count=terminal["journal_event_count"],
+            expected_last_event_sha256=terminal["journal_last_event_sha256"],
+        )
+        events = physical_replay._event_records(journal_replay)
+        estop_verified = next(
+            event for event in events
+            if event.get("phase") == "restore_classify"
+            and event.get("event") == "estop_verified"
+        )
+        b_classification = next(
+            event for event in events
+            if event.get("phase") == "restore_classify"
+            and event.get("event") == "verified"
+            and event.get("board") == "Board B"
+        )
+        self.assertEqual(estop_verified["radio_state"], "off")
+        self.assertEqual(b_classification["radio_state"], "off")
+        self.assertIs(b_classification["radio_off_verified"], True)
+        self.assertEqual(b_classification["tx_start_commands_sent"], 0)
+
+        replay_plan = {
+            "role_profiles": {
+                alias: {
+                    "original": {"app_image_sha256": board.original.sha256},
+                    "session": {"app_image_sha256": board.session.sha256},
+                }
+                for alias, board in self.contract.boards.items()
+            },
+        }
+        physical_replay._verify_restore_journal(
+            events, replay_plan, PORTS, terminal,
+            hashlib.sha256(prepare_receipt_bytes).hexdigest(),
+            hashlib.sha256(prepare_journal_bytes).hexdigest(),
+            prepare_receipt["journal_event_count"],
+        )
 
     def test_failed_board_c_write_after_complete_image_rolls_back_c_then_b(self) -> None:
         journal = self._journal()

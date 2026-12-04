@@ -1,10 +1,57 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · PR #27 synthetic phase batch is complete and qualified · PR #28 freeze correction passed exact-head qualification at `29debfc` · replacement 36-row plan and seed package is frozen and passed separate byte validation; physical work is NOT-RUN pending package commit, exact-head requalification, and fresh operation-time gates · 08:53 present-only inventory found CH340 endpoints at the three selected board locators plus unmatched COM28; 08:54 INFO reidentified A/B/C radio-off · PR #21 remains Draft/HOLD**
+**Active as of 2026-12-04 · Board C/right capture completed 36/36 with integrity PASS; restore/postrun PASS; receipt replay/finalization BLOCKED by missing classification-time radio-off fields · independent audit found a stale CF32 metadata alias in all 36 sidecars · journal and metadata fixes are implemented with focused regressions; exact-head hosted checks pending · PR #28 and PR #21 remain Draft/HOLD**
 
-## Active batch — Board C/right E4 replication
+## Current checkpoint — Board C/right E4 session
 
-The scientific question is whether the frozen E4 profile-shape result repeats
+The frozen 36-row session ran once on 2026-12-04. All 36 rows were retained,
+all per-row artifact validations passed, and receiver disarm passed. The exact
+original Board A/B/C images were restored and the independent postrun snapshot
+passed with every radio off. Board B's TX-clock readback remains unavailable;
+its other shutdown predicates passed.
+
+The raw prepare, capture, restore, preflight and postrun receipts are under
+[`evidence/physical/receiver-inference-002`](../../evidence/physical/receiver-inference-002/).
+The [physical replay diagnostic](../../evidence/physical/receiver-inference-002/session-builder/physical-replay-failure.json)
+records acquisition integrity `PASS`, physical receipt replay `FAIL`, session
+finalization `BLOCKED`, and scientific inference `NOT-RUN`. The pinned
+validator rejects the restore journal's `restore_classify/verified` records:
+the live classifier checked INFO/off, but those journal events omitted
+`radio_state` and `radio_off_verified`. The first rejection is Board A at
+journal sequence 2; B and C classification records omit the same fields.
+Do not add inferred fields to the raw journal or recompute its hash chain.
+
+An independent [capture-artifact audit](../../evidence/physical/receiver-inference-002/session-builder/capture-artifact-audit.json)
+recomputed all 252 direct manifest file hashes and 36 unique nested wire-file
+hashes; all pass, as do the 36 row artifact validations. It also found that all
+36 capture sidecars point `metadata_file` and `complex_metadata_file` at the
+same current CF32 metadata file, while only `complex_metadata_sha256` and the
+manifest hash match its final bytes. The generic `metadata_sha256` alias is
+stale in all 36 rows. Preserve these sidecars unchanged. The prospective
+producer now updates both aliases after enrichment, and both the finalizer and
+independent replay oracle enforce the equality.
+
+The prospective fix records the already-validated INFO/off readback on each
+restore-classification event. Live-adapter tests cover normal classification,
+Board B's ESTOP/recheck path, and complete fake-device restore journals through
+the pinned semantic validator, including an ESTOP-enabled restore. Focused
+modules pass: live adapter 24, capture 7, finalizer 24, replay oracle 11. The
+full repository suite passed 895 tests with 3 skipped before these added
+regressions. The changed sources
+invalidate the current package's exact source freeze, so that package remains
+bound to its original checkout and cannot be finalized with the modified
+source. A new passive [Ports-class inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T110411Z.json)
+at 11:04Z found the three historical CH340 locators and unmatched COM28;
+COM16/COM27 remain excluded. It opened no ports and proves neither current
+device identity nor radio state. After exact-head hosted checks pass, the next
+physical action is a fresh INFO identity/radio-off preflight on only A/B/C.
+Then update PR #28's evidence and select a new freeze only for a future
+scientific question. Do not repeat this 36-row signal sweep to repair or
+reinterpret the current session.
+
+## Frozen experimental question — Board C/right E4 replication
+
+The preregistered scientific question was whether the frozen E4 profile-shape result repeats
 with Board C/right as receiver, Board B/middle as the fixed source, and Board
 A/left idle. This changes receiver and station together; it cannot isolate a
 board-only or path-only effect. Preserve the registered 60% aperture primary,
@@ -89,7 +136,11 @@ This plan supersedes the rejected 080036Z attempt; that earlier package remains
 byte-for-byte preserved and must never be used. No hardware, capture, flash,
 transmission, or RF measurement was performed during the replacement freeze.
 
-## Device state and next executable gates
+## Historical pre-capture device state — 08:54Z (superseded)
+
+The following identity and inventory notes describe the pre-capture baseline;
+they are not the current hardware state. Current restoration/postrun results
+are in the checkpoint above.
 
 The latest INFO-only identity receipt is
 [`device-state-refresh-20261204T0854Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T0854Z.json),
@@ -124,7 +175,7 @@ reported only the S3-class devices because its Win32 serial class omitted the
 CH340 candidates; the later present-only Ports-class inventory supersedes that
 endpoint-presence result. All S3 ports remained unopened.
 
-Next sequence:
+Pre-capture sequence (completed or superseded; retained for history only):
 
 1. Commit the replacement preregistration package and this active-record update,
    push PR #28, then require exact-head qualification and offline replay on that

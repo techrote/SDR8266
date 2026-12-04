@@ -1002,6 +1002,8 @@ def replay_e4_board_c_v2(
             _fail(f"row {index} CF32 cadence does not match the fixed E4 stride")
         for field, wanted in {
             "complex_file": cf32_name, "complex_sha256": refs["cf32"]["sha256"],
+            "metadata_file": cf32_metadata_name,
+            "metadata_sha256": refs["cf32_metadata"]["sha256"],
             "complex_metadata_file": cf32_metadata_name,
             "complex_metadata_sha256": refs["cf32_metadata"]["sha256"],
         }.items():
