@@ -271,12 +271,13 @@ with input and output hashes only after both validations pass. This is an
 offline evidence-processing guarantee, not proof that the captured physical
 events occurred.
 
-The implementation and method remain frozen only as a **draft**. Exact-head
-Windows/Linux qualification for the current builder source, independent review
-of the completed source inventory, a production seed/executable plan, fresh
-operation-time device preflight, and the physical run are still pending. No
-production seed was drawn, no Board C v2 physical operation has occurred, and
-the current plan must remain `DRAFT_NOT_EXECUTABLE`.
+The implementation and method remain frozen only as a **draft**. The focused
+Board C v2 regression family passes 231 tests with two skipped, and the
+independent review of the complete 75-path source inventory found no
+source-level blocker. Exact-head hosted qualification remains a required gate
+before creating a production seed/executable plan. No production seed was
+drawn, no Board C v2 physical operation has occurred, and the current plan
+must remain `DRAFT_NOT_EXECUTABLE`.
 
 Before physical execution: (1) finish focused local and exact-head hosted
 qualification without claiming an incomplete full-suite run; (2) independently

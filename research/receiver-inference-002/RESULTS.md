@@ -896,7 +896,7 @@ enumeration and positive identity. Its canonical hash is
 by both independent plan oracles.
 
 The final local Board C v2 regression family passed **231 tests, 2 skipped, in
-25.758 s**. Python compilation passed for 32 implementation/test files; plan
+25.126 s**. Python compilation passed for 32 implementation/test files; plan
 JSON parsing and `git diff --check` passed. The required source inventory now
 includes the receiver-inference workflow that invokes this test module on
 Windows and Ubuntu. The independent source re-review of the current inventory
