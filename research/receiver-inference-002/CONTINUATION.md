@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · PR #27 synthetic phase batch is complete and qualified · PR #28 session builder is qualified at 5706c92 · production seed attempt at that head is NOT ADMITTED because its frozen enforcement prose is stale · corrective freeze-gate code passes local Board C tests; exact-head qualification and a replacement seed are pending · 08:53 present-only inventory found the three CH340 candidates and 08:54 INFO reidentified A/B/C radio-off · PR #21 remains Draft/HOLD**
+**Active as of 2026-12-04 · PR #27 synthetic phase batch is complete and qualified · PR #28 session builder is qualified at 5706c92 · production seed attempt at that head is NOT ADMITTED because its frozen enforcement prose is stale · corrective freeze-gate code passes local Board C tests; exact-head qualification and a replacement seed are pending · 08:53 present-only inventory found CH340 endpoints at the three selected board locators plus unmatched COM28; 08:54 INFO reidentified A/B/C radio-off · PR #21 remains Draft/HOLD**
 
 ## Active batch — Board C/right E4 replication
 
