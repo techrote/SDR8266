@@ -1,0 +1,42 @@
+{
+  "created_at_utc": "2026-12-04T09:36:39Z",
+  "implementation_independence_claimed": false,
+  "implementation_note": "This is a separate byte-validation path. It verifies the frozen plan, detached receipt, hashes and regenerated schedule, but shares the registered finalizer and schedule-generator implementation; it is not an independent schedule algorithm or OS-CSPRNG provenance proof.",
+  "inputs": {
+    "plan": {
+      "path": "executable-plan.json",
+      "sha256": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333"
+    },
+    "seed_receipt": {
+      "path": "seed-draw-receipt.json",
+      "sha256": "c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1"
+    },
+    "toolchain_review": {
+      "path": "toolchain-review.json",
+      "sha256": "c89df9be9c966dd30970c93afc5121c99b09099fb0a40b7f31188e5eccde1a28"
+    }
+  },
+  "plan": {
+    "draft_sha256": "463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f",
+    "method_sha256": "1dad7e62ce7938b7bf7c88a109863aefe43baeaf89c452145b524bf82a236fc0",
+    "required_source_identities_sha256": "564cba3af68e04ea1cfd8c80879efc825941e0dae3a044aea4ce6e09054bc3da",
+    "row_count": 36,
+    "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-e4-board-c-v2-plan-byte-replay-v1",
+  "scope": {
+    "hardware_accessed": false,
+    "os_csprng_origin_proven_by_replay": false,
+    "physical_operations": "NOT_RUN",
+    "radio_emission": false
+  },
+  "seed_receipt": {
+    "accepted_draw_index": 0,
+    "qualification_receipt_sha256": "851f1f500bddc6f4f005e8ee2baf8573c8e0ef5217d6bcd69dcdff831b132054",
+    "raw_draw_count": 1,
+    "rejected_zero_draw_indexes": []
+  },
+  "validation_class": "SEPARATE_BYTE_ONLY_PLAN_AND_SEED_VALIDATION",
+  "validator": "python/sdr8266/e4_board_c_v2_physical_replay.py::_validate_plan_and_seed"
+}

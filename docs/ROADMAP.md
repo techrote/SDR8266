@@ -53,11 +53,15 @@ finalization, and independent replay. Its output archives exact evidence input
 bytes and output hashes; replay requires a separately obtained checkout whose
 registered source hashes match the archived seed manifest. Text-source hashes
 normalize CRLF to LF while firmware `.bin` hashes remain byte-exact, and the
-builder rejects source drift before and after validation. PR #28's last
-qualified head, `5706c926adbb8afcdb4aa9d5c9472335acd526e4`, passed push
-qualification [47291283131](https://github.com/techrote/SDR8266/actions/runs/47291283131),
-PR qualification [47291291531](https://github.com/techrote/SDR8266/actions/runs/47291291531),
-and Windows/Ubuntu offline lab [47291291610](https://github.com/techrote/SDR8266/actions/runs/47291291610).
+builder rejects source drift before and after validation. The freeze correction
+passed exact-head push qualification
+[`47303048543`](https://github.com/techrote/SDR8266/actions/runs/47303048543),
+PR qualification
+[`47303056531`](https://github.com/techrote/SDR8266/actions/runs/47303056531),
+and Windows/Ubuntu offline lab
+[`47303056450`](https://github.com/techrote/SDR8266/actions/runs/47303056450)
+at head `29debfc7e8b5a9dda6e148f209baded57b8d8f43`, based on
+`091a2c5d335e352c4fa32676c0b267786b6e235e`.
 
 A freeze attempt at that head generated a plan whose state said
 `FROZEN_EXECUTABLE` while copied reason/open-gate text still said source review,
@@ -66,25 +70,35 @@ review marked that package **NOT ADMITTED FOR PHYSICAL EXECUTION**; preserve its
 five files unchanged and never use its seed. The corrective freezer derives
 separate completed-freeze and operation-time gate lists, rejects stale text,
 and requires hash-linked source-review plus exact-head workflow attestations
-before drawing any seed. The active continuation records the old package and
-audit hashes. Current local Board C v2 discovery passes 234 tests with two
-skipped, including 21/21 freeze-specific tests. These are local results for an
-committed correction; its final-tree hosted qualification and fresh independent source
-review remain pending. Qualification/reviewer fields are caller attestations,
-not authenticated GitHub queries.
+before drawing any seed. The rejected package and audit remain unchanged. The
+replacement freeze package is recorded at
+[`board-c-v2-session-20261204T093122Z`](../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T093122Z/).
+Its 36-row executable plan SHA is
+`761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333`, schedule
+SHA `bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933`, and
+detached seed-receipt SHA
+`c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1`.
+Its separate byte-only plan/seed replay passed. This path verifies hash links
+and regenerated schedule consistency but shares the registered finalizer and
+schedule generator; it is not an independent schedule algorithm. Exact-head
+reviewer/qualification fields are caller attestations; this code checks their
+schema and hash links but cannot query GitHub or authenticate reviewer
+identity. Replay cannot prove host CSPRNG origin.
 
-After the owner reported all three boards connected, the 08:46Z passive WMI
-snapshot still saw only excluded COM16/COM27 S3-class endpoints; both remained
-unopened and no CH340 candidate was enumerated. This records host visibility,
-not physical connection. Re-enumerate, positively identify A/B/C and verify
-exact original images, roles, baud and radio-off state immediately before any
-physical work. After the correction is
-committed and passes exact-head CI and independent source review, draw a
-replacement OS-CSPRNG seed, create and qualify its preregistration artifact,
-then run the single frozen 36-row session. The checked-in plan remains
-`DRAFT_NOT_EXECUTABLE`; physical execution must still pass original-state,
-READY prepare, runtime-preflight, one-pass capture, restoration/off-state,
-archive finalization and independent replay gates.
+The 08:46Z passive WMI snapshot omitted CH340 endpoints, but the 08:53Z
+present-only Ports-class inventory found the selected CH340 locators and one
+unmatched CH340 candidate; the owner confirmed all three data cables were
+connected to this PC. The 08:54Z INFO receipt reidentified A/B/C and reported
+radio off. These are baseline observations, not operation-time evidence. The
+checked-in plan remains `DRAFT_NOT_EXECUTABLE`; its separate per-session
+executable plan is frozen, while physical work remains **NOT-RUN** pending
+package commit and exact-head requalification. Then re-enumerate and positively
+identify A/B/C, verify exact original images, roles, baud and radio-off state,
+record the plan/port-bound original-state receipt, prepare B/C only, require
+READY terminal+journal evidence, and collect the fresh runtime preflight.
+Physical execution must still pass the single 36-row no-retry capture,
+restoration/readback/off-state, postrun receipt, archive finalization and
+independent replay gates.
 
 The D=16 residual phase/aperture grid and paired synthetic follow-up are
 completed offline results. The paired replay uses phases `[0,16,32,48]`, a

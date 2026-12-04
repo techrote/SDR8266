@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · PR #27 synthetic phase batch is complete and qualified · PR #28 session builder is qualified at 5706c92 · production seed attempt at that head is NOT ADMITTED because its frozen enforcement prose is stale · corrective freeze-gate code passes local Board C tests; exact-head qualification and a replacement seed are pending · 08:53 present-only inventory found CH340 endpoints at the three selected board locators plus unmatched COM28; 08:54 INFO reidentified A/B/C radio-off · PR #21 remains Draft/HOLD**
+**Active as of 2026-12-04 · PR #27 synthetic phase batch is complete and qualified · PR #28 freeze correction passed exact-head qualification at `29debfc` · replacement 36-row plan and seed package is frozen and passed separate byte validation; physical work is NOT-RUN pending package commit, exact-head requalification, and fresh operation-time gates · 08:53 present-only inventory found CH340 endpoints at the three selected board locators plus unmatched COM28; 08:54 INFO reidentified A/B/C radio-off · PR #21 remains Draft/HOLD**
 
 ## Active batch — Board C/right E4 replication
 
@@ -59,10 +59,35 @@ current registered manifest is `564cba3af68e04ea1cfd8c80879efc825941e0dae3a044ae
 the draft SHA is `463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f`.
 Local Board C v2 discovery passes 234 tests with two skipped; the final freeze
 module passes 21/21 after its last negative-case expansion. Compilation,
-draft JSON validation, and `git diff --check` pass. The correction is committed;
-exact-head hosted qualification for the final tree is still pending. Review and qualification fields remain
-caller attestations: code checks their schema and hash links but cannot query
-GitHub or authenticate a reviewer.
+draft JSON validation, and `git diff --check` passed. Review and qualification
+fields remain caller attestations: code checks their schema and hash links but
+cannot query GitHub or authenticate a reviewer.
+
+At PR #28 head `29debfc7e8b5a9dda6e148f209baded57b8d8f43`, based on
+`091a2c5d335e352c4fa32676c0b267786b6e235e`, the exact-head push qualification
+[`47303048543`](https://github.com/techrote/SDR8266/actions/runs/47303048543),
+PR qualification
+[`47303056531`](https://github.com/techrote/SDR8266/actions/runs/47303056531),
+and Windows/Ubuntu offline lab
+[`47303056450`](https://github.com/techrote/SDR8266/actions/runs/47303056450)
+all passed. Independent source review confirmed the registered 75-path set
+and method/draft hashes remained unchanged. The replacement package at
+[`board-c-v2-session-20261204T093122Z`](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T093122Z/)
+contains the exact-head review, executable 36-row plan, detached OS-CSPRNG
+seed receipt, freeze summary, plan/seed replay record, and package manifest.
+The frozen plan SHA is
+`761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333`, schedule
+SHA `bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933`, and
+seed-receipt SHA
+`c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1`.
+Separate byte-only plan/seed validation passed through the physical replay
+validator. It checks hash links and regenerated schedule consistency but shares
+the registered finalizer and schedule generator; it is not an independent
+schedule algorithm and cannot prove the recorded bytes originated from the host
+OS CSPRNG. The source review is also a structured caller attestation.
+This plan supersedes the rejected 080036Z attempt; that earlier package remains
+byte-for-byte preserved and must never be used. No hardware, capture, flash,
+transmission, or RF measurement was performed during the replacement freeze.
 
 ## Device state and next executable gates
 
@@ -101,19 +126,19 @@ endpoint-presence result. All S3 ports remained unopened.
 
 Next sequence:
 
-1. Confirm all required PR #28 workflows pass on the final pushed head, keep
-   the source review bound to the unchanged #21 base and current 75-path
-   manifest, then build a new qualification-bound toolchain receipt.
-2. Draw a replacement production CSPRNG seed and create a fresh executable
-   plan. Preserve but never use the superseded seed. Commit the preregistration
-   package and requalify that exact PR head before physical preparation.
-3. Re-enumerate and positively identify A/B/C; verify exact originals, baud,
-   role and radio-off state. Prepare B/C only, require a READY terminal+journal,
-   then collect the fresh plan/port-bound runtime preflight before capture.
-4. Execute the 36 rows once with no retries and the pinned bounded TX/stop
-   behavior. Restore exact originals, verify readback and all boards off, then
-   finalize the archive and run independent replay. Keep integrity, source
-   association, information recovery and calibrated interpretation separate.
+1. Commit the replacement preregistration package and this active-record update,
+   push PR #28, then require exact-head qualification and offline replay on that
+   artifact-bearing head. Do not change any of the 75 registered source files.
+2. Re-enumerate and positively identify A/B/C for operation-time preflight;
+   verify exact original images, baud, role and radio-off state. The 08:54 INFO
+   receipt is only a baseline. Bind the original-state receipt to the frozen
+   plan and selected ports. Prepare B/C only, require READY terminals+journals,
+   then collect fresh plan/port-bound runtime preflight before capture.
+3. Execute the 36 rows once with no retries and the pinned bounded TX/stop
+   behavior. Restore exact originals, verify image readback and all boards off,
+   then record postrun state, finalize the archive, and run independent replay.
+   Keep integrity, source association, information recovery and calibrated
+   interpretation as separate gates.
 
 PR #21 stays open Draft/HOLD; no merge is authorized. The Pico/ESP8285 hybrid
 is optional, and COM16/COM27 plus all other S3 endpoints remain excluded.
