@@ -235,3 +235,21 @@ The authorized child merge completes only PR #22 into PR #21's branch. PR #21
 must remain open and Draft/HOLD afterward; its own diff, qualification,
 authorization, and any later mergedown are separate gates. Do not mark #21 ready
 or merge it as part of this closeout.
+
+## IQ_EST raw-register stack snapshot — 2026-12-04 18:31Z
+
+Fresh GitHub refs show the current experimental chain as PR #31 → #30 → #29 →
+#21. All four are open Draft/HOLD; this snapshot records lineage and does not
+authorize a merge or a change in draft state.
+
+| PR | Head branch and SHA | Base branch and SHA | State |
+|---:|---|---|---|
+| #31 | `research/rawreg-source-association-001` — `8060787e350b4474b0743748ac2ffb3802620941` | `research/rx-raw-register-replay-001` — `aa710f5ffd1bb2c737ef90ecc59f0b0c6b97198e` | Open, Draft/HOLD |
+| #30 | `research/rx-raw-register-replay-001` — `aa710f5ffd1bb2c737ef90ecc59f0b0c6b97198e` | `research/iqest-register-model-001` — `36177c43196d0a21457512048abd310090e00d0b` | Open, Draft/HOLD |
+| #29 | `research/iqest-register-model-001` — `36177c43196d0a21457512048abd310090e00d0b` | `research/sdr-renaissance-synthesis-001` — `091a2c5d335e352c4fa32676c0b267786b6e235e` | Open, Draft/HOLD |
+| #21 | `research/sdr-renaissance-synthesis-001` — `091a2c5d335e352c4fa32676c0b267786b6e235e` | `campaign/s3-spool-preparation` — `c3bc9bcd3965abac5e473c1eeee44645ece54b03` | Open, Draft/HOLD |
+
+No parent, ancestor, sibling, or mainline PR was merged during this snapshot.
+PR #31 remains a child of PR #30; any later child merge requires a separate
+exact-head review, passing required workflows, complete physical restoration
+and radio-off evidence, and explicit owner permission for that specific merge.

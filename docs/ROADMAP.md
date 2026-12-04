@@ -13,27 +13,56 @@ recorded in [PR completion and mergedown](PR-COMPLETION-AND-MERGEDOWN.md) and
 tracked by [epic #26](https://github.com/techrote/SDR8266/issues/26). Its
 conditional owner authorization applies to PR #22 only after exact-head tests,
 scope review and base-branch verification; no unrelated PR is authorized.
+The current ESP8266 R5 continuation is on
+`research/rawreg-source-association-001` in PR #31, which remains Draft/HOLD
+and based on PR #30. The #22 authorization does not apply to #31.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The latest INFO-only identity receipt is
-`device-state-refresh-20261204T114424Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
-115200, B/COM12 TX fixed 0.1.18 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5
-/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This is a
-historical preflight, not an operation-time state check. The latest passive
-Ports-class snapshot is
-[`host-port-inventory-20261204T133126Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T133126Z.json):
-CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; the owner
-reports all three Wemos data cables on this PC. No endpoint was opened and no
-radio state was observed. A fresh 13:54Z passive refresh is
-[`host-port-inventory-20261204T135416Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T135416Z.json)
-and confirms the same candidates without opening any endpoint. The fresh
-14:20Z passive refresh is
-[`host-port-inventory-20261204T142013Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T142013Z.json)
-and confirms the same locators; COM28 remains unmatched. The
+transient. The candidate-role all-board INFO/off preflight before the R5 run was
+[`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
+at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;
+all identify ESP8266EX/4 MiB and report radio-off. B's TX-clock readback is
+unavailable. Both candidate flash receipts report exact full-image readback.
+The preflight is historical preparation evidence, not a fresh state check for
+a later operation. The 22:16Z passive inventory lists mapped CH340 candidates
+COM12/21/24 plus unmatched COM28; no S3 endpoint or COM28 was opened. The owner
+reports all three Wemos data cables connected. Neither a COM number nor bridge
+VID/PID alone establishes MCU identity or board role. Reidentify the selected
+ESP8266s immediately before any further physical action. Earlier dated
+inventories remain historical. The
 physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The active software batch and next action are tracked in
-`research/iqest-raw-register-replay-001/CONTINUATION.md`.
+[`research/iqest-source-association-001/CONTINUATION.md`](../research/iqest-source-association-001/CONTINUATION.md).
+
+### R5 physical session and closeout — 2026-12-04 23:32Z
+
+R5 exact-head qualification passed before execution at
+`6765908d74fb8fb4a9ad4c14d566c899ae9651d3`; the exact-head push, PR, Windows
+host, and Windows/Ubuntu offline workflows are recorded in
+[`research/iqest-source-association-001/RESULTS.md`](../research/iqest-source-association-001/RESULTS.md).
+The frozen 24-block/72-capture physical session stopped at its first failed
+operational gate after 5/72 captures. All five captures passed integrity and
+independent replay, but `a10-on` exceeded the fixed 200 ms CAPTURE-write to
+complete-`RX_BEGIN_RAWREG` interval by 18.787 ms (measured 218.787 ms). No retry,
+finalizer or scientific scoring occurred; association result is **NOT RUN**.
+
+The audit found that this endpoint is timestamped after the receiver finishes
+acquisition and radio shutdown, so it combines command, acquisition, shutdown,
+and complete-line host/serial delivery. It cannot identify a single cause.
+Keep R5's threshold frozen and unchanged. The bounded source frame completed
+naturally and all source/idle/radio-off checks passed. Boards A/B/C have since
+been restored to rawburst .13 / TX fixed .18 / rawburst .15 with exact image
+readbacks and separate INFO-only A/B/C off-state PASS. Board B TX-clock
+readback remains unavailable; firmware off-state is not independent RF-output
+evidence. The current board state and recovery receipts are in the R5 results
+and continuation records.
+
+Next implement an early receiver `RX_ACCEPT` event before acquisition and keep
+post-acquisition completion metadata separate; build a source-off timing
+qualification with a frozen bounded acceptance rule before another source
+association study. Add a versioned Board C restore utility and tests against
+the actual R5 preflight schema without editing the old source-bound utility.
 
 ### IQ_EST register-to-output arithmetic — 2026-12-04
 
@@ -109,6 +138,113 @@ used; source association, ROM producer semantics, geometry effects, E4 physical
 meaning, ADC sample-clock interpretation, calibrated RF amplitude/frequency,
 and absolute PLL scale remain untested or blocked. The batch does not repeat
 the completed Board A/C matched RAW32 comparison.
+
+### IQ_EST bounded-source association — preregistered 2026-12-04
+
+The active method is a 24-block / 72-capture randomized comparison: 12 Board B
+source-on `off/on/off` triplets and 12 source-off center-slot shams, using
+Board C raw-register capture at 64 outputs, `k=11`, D=16 and fixed RF0/VGA0.
+Revision 5 plan SHA-256 is
+`D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD` in
+[`research/iqest-source-association-001/plan.json`](../research/iqest-source-association-001/plan.json);
+the method and pre-data revision history are in
+[`METHOD.md`](../research/iqest-source-association-001/METHOD.md). R4's
+impossible 1.0 s receiver-return gate was replaced before physical data after
+wire-rate calculation showed 12,864 payload bytes need 1.117 s at 115200 baud
+8N1. R5 bounds capture return at 2.0 s for transfer/operation only; it does
+not change the scientific score or source/acquisition overlap gates.
+
+The primary question is whether one bounded Board B ASK frame associates with
+a repeatable increase in mean squared signed IQ_EST output-code magnitude,
+above same-block off drift and center-slot sham variation. PASS requires at
+least 10/12 positive active contrasts and median active contrast at least 3×
+the maximum of median bracket drift, median absolute sham contrast and 1 code².
+There is no p-value. The active timing gates require ≥600 ms conservative
+source-frame remainder after stale-index, full query-RTT and 500 us allowances,
+≤100 ms gate-response-to-CAPTURE, ≤200 ms CAPTURE-write-to-RX_BEGIN, and
+≤10 ms command-accept-to-first-IQ by receiver CCOUNT. The finalizer derives all
+63 output intervals from hashed raw wire and requires a ≤100 ms span. These
+are firmware/application timing controls, not RF sample-clock calibration or
+aperture timestamps; natural-stop response read time is observational only.
+
+The source-bound `.2.1` image and linked-memory receipts pass for source commit
+`a78eb85588fbcb0e783fcce5bf88004ecba6a337`; the RX image is 294,128 bytes,
+SHA-256 `6939276B2466E31ACACAF06B1B1B15183E0774437AA468ABD7B4FAE7D8ACC624`,
+with 34,424 bytes of linked static headroom. The source-bound TX .19 image is
+289,824 bytes, SHA-256
+`D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101`.
+
+Exact-head hosted qualification passed at
+`f1662c33e39fc3fff3494c5a2cc0ee8dd3fb1338`: push qualification `47432773116`,
+PR qualification `47432786344`, and the Windows/Ubuntu receiver-inference
+offline lab `47432781507`. The prior `3fbcff8` timing failure is historical;
+the runner and `rxwire` now use `perf_counter_ns()` for serialized endpoints,
+and the scorer/capture loader bind the refreshed RX build receipt.
+
+At the 22:36Z candidate-provisioning checkpoint, the ROM identity query for C
+had passed without flash write and Board C .2.1 / Board B TX .19 had passed
+exact full-image readback. The first runner attempt then stopped before serial
+access because the Board C flash receipt lacked its pinned build path. Offline
+inspection also found its preflash identity sidecar in a separate evidence
+folder. The sidecar was retained byte-for-byte, the runner was fixed to accept
+only the pinned path/hash for that legacy receipt, and a new freeze was
+qualified. That checkpoint preceded the 23:14Z physical session and is
+superseded by the 23:32Z incomplete-session and restoration record above.
+
+The [result record](../research/iqest-source-association-001/RESULTS.md) and
+[active continuation](../research/iqest-source-association-001/CONTINUATION.md)
+are the operational records. Any eventual positive result is limited to
+source association in uncalibrated estimator codes at this combined
+receiver/station fixture; it cannot distinguish conducted from radiated
+coupling or calibrate RF output, sample rate, PLL scale, E4 meaning or payload
+recovery.
+
+R5 has a host-source freeze tool for committed operational code, the fixed
+plan/method, dependencies, workflow, tests, firmware sources/configuration, and
+candidate images with source-bound build receipts. It also pins the exact TX
+.18 and rawburst .15 restoration images and legacy build receipts, whose sources
+are not recorded in those receipts. Before serial validation, the coordinator
+checks the freeze and compares the operator-supplied full SHA to local `HEAD`;
+it does not query GitHub or confirm CI results. Hosted checks must be confirmed
+separately for that same SHA. The runner copies the receipt into the session for
+the independent finalizer. Both operation CLIs load the coordinator/scorer using
+a fresh Python bytecode-cache namespace after the source gate, so ignored stale
+`__pycache__` files cannot replace verified source. The freeze JSON is pinned
+to LF and a fresh Windows checkout with `core.autocrlf=true` is covered. Its
+working-tree hashes describe the checkout used to create it; create and qualify
+a new freeze if switching OS/checkouts. TX .19 has a clean source-bound receipt
+and exact pinned-image parity, while the older TX .18 and rawburst .15
+restoration receipts remain explicitly not source-bound. The freeze committed
+at `3fbcff8` was superseded after the host-clock correction; its successor at
+`b19452c` became stale when two runtime pins were corrected. The `f1662c3`
+freeze passed exact-head qualification and was used for candidate provisioning,
+but the new receipt-contract code changes frozen host sources. Generate and
+commit a new freeze after the current source/documentation commit before
+resuming physical work.
+
+At exact head `3fbcff8`, both qualification firmware jobs passed, but the push
+and PR Windows full-host jobs failed the two frozen-session orchestration tests
+after 5/72 captures; the Windows and Ubuntu offline laboratory passed. The
+failure occurred at the first active row. Windows Python 3.12.10 reports
+`time.monotonic_ns()` backed by `GetTickCount64()` at 15.625 ms resolution, so
+several serialized timing endpoints could be identical. The same failure was
+reproduced locally; its `time.perf_counter()` reports
+`QueryPerformanceCounter()` at 100 ns resolution in the
+[clock-info receipt](../evidence/host/python312-clock-info-20261204T211700Z.json).
+The coordinator and `rxwire` now use `time.perf_counter_ns()` consistently for
+source/request/RX_BEGIN/return timestamps, while `time.monotonic()` remains for
+wait deadlines. No 600/100/200 ms, 2 s, or CCOUNT gate changed. A subsequent
+build-receipt refresh exposed two stale host-side pins; the capture loader and
+scorer now bind the refreshed receipt SHA above. The exact regression passes
+1/1 and the freeze/orchestration/scorer/RX-wire Windows Python 3.12.10 set
+passes 56/56. The earlier 48/48 clock-focused runs predated that build-receipt
+refresh. These are local checks; exact-head hosted qualification after the pin
+correction is pending. See
+[`RESULTS.md`](../research/iqest-source-association-001/RESULTS.md) for workflow
+IDs, machine receipts, and limits. CPython's clock definitions are in the
+[Python 3.12 time documentation](https://docs.python.org/3.12/library/time.html#time.perf_counter)
+and the [pinned CPython 3.12.10 implementation](https://github.com/python/cpython/blob/v3.12.10/Python/pytime.c)
+support this clock choice.
 
 ### Latest offline result — E4 residual timing/aperture phase grid
 

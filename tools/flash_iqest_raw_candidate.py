@@ -19,10 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_BUILD_SCHEMA = "sdr8266-iqest-raw-register-build-v1"
 EXPECTED_PREFLIGHT_SCHEMA = "sdr8266-e4-board-c-v2-identity-preflight-v1"
 RECEIPT_SCHEMA = "sdr8266-iqest-rawreg-flash-v1"
-EXPECTED_BUILD = {
-    "environment": "rxrawreg160",
-    "cpu_mhz": 160,
-    "firmware_version": "0.2.0-rawreg",
+EXPECTED_BUILDS = {
+    "rxrawreg160": {"cpu_mhz": 160, "firmware_version": "0.2.0-rawreg"},
+    "rxrawreg160timing": {"cpu_mhz": 160, "firmware_version": "0.2.1-rawreg"},
 }
 _PORT_RE = re.compile(r"COM([1-9][0-9]*)\Z", re.IGNORECASE)
 
@@ -73,12 +72,13 @@ def validate_inputs(port: str, image_path: Path, build_receipt_path: Path,
 
     build = _read_json(build_receipt_path)
     image = build.get("image")
+    build_profile = EXPECTED_BUILDS.get(str(build.get("environment")))
     if (build.get("schema") != EXPECTED_BUILD_SCHEMA or build.get("result") != "PASS"
-            or build.get("environment") != EXPECTED_BUILD["environment"]
-            or build.get("cpu_mhz") != EXPECTED_BUILD["cpu_mhz"]
-            or build.get("firmware_version") != EXPECTED_BUILD["firmware_version"]
+            or build_profile is None
+            or build.get("cpu_mhz") != build_profile["cpu_mhz"]
+            or build.get("firmware_version") != build_profile["firmware_version"]
             or not isinstance(image, dict)):
-        raise ValueError("build receipt is not a PASS for the pinned rxrawreg160 profile")
+        raise ValueError("build receipt is not a PASS for a pinned 160 MHz raw-register profile")
     expected_commit = build.get("source_commit_at_build")
     current_commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
@@ -157,7 +157,7 @@ def flash_candidate(port: str, image_path: Path, build_receipt_path: Path,
         "board": "Board C/right Wemos D1 mini",
         "port": normalized_port,
         "chip": "ESP8266EX",
-        "firmware_version": "0.2.0-rawreg",
+        "firmware_version": build["firmware_version"],
         "cpu_mhz": 160,
         "flash_bytes": 4 * 1024 * 1024,
         "image_file": image_path.name,
@@ -235,7 +235,8 @@ def flash_candidate(port: str, image_path: Path, build_receipt_path: Path,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, help="freshly mapped Board C ESP8266 CH340 port")
-    parser.add_argument("--image", type=Path, required=True, help="exact rxrawreg160 firmware.bin")
+    parser.add_argument("--image", type=Path, required=True,
+                        help="exact raw-register 160 MHz candidate firmware.bin")
     parser.add_argument("--build-receipt", type=Path, required=True)
     parser.add_argument("--identity-preflight", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new physical flash receipt path")

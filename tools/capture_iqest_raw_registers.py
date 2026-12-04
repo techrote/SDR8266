@@ -14,9 +14,14 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.rxwire import RX_GAIN_PROFILE_FIXED, capture_rx
 
+_RAWREG_PROFILES = {
+    "rxrawreg160": ("0.2.0-rawreg", False),
+    "rxrawreg160timing": ("0.2.1-rawreg", True),
+}
+
 
 def _load_flash_provenance(port: str, build_receipt_path: Path,
-                           flash_receipt_path: Path) -> tuple[str, dict[str, object]]:
+                           flash_receipt_path: Path) -> tuple[str, dict[str, object], str]:
     build_receipt_path = build_receipt_path.resolve()
     flash_receipt_path = flash_receipt_path.resolve()
     if not build_receipt_path.is_relative_to(ROOT) or not flash_receipt_path.is_relative_to(ROOT):
@@ -26,11 +31,12 @@ def _load_flash_provenance(port: str, build_receipt_path: Path,
     if not isinstance(build, dict) or not isinstance(flash, dict):
         raise ValueError("build and flash receipts must contain JSON objects")
     image = build.get("image")
+    profile = _RAWREG_PROFILES.get(str(build.get("environment")))
     if (build.get("schema") != "sdr8266-iqest-raw-register-build-v1"
             or build.get("result") != "PASS"
-            or build.get("environment") != "rxrawreg160"
+            or profile is None
             or build.get("cpu_mhz") != 160
-            or build.get("firmware_version") != "0.2.0-rawreg"
+            or build.get("firmware_version") != profile[0]
             or not isinstance(image, dict)):
         raise ValueError("build receipt is not a PASS for the pinned 160 MHz candidate")
     if (flash.get("schema") != "sdr8266-iqest-rawreg-flash-v1"
@@ -38,7 +44,7 @@ def _load_flash_provenance(port: str, build_receipt_path: Path,
             or flash.get("port") != port.upper()
             or flash.get("chip") != "ESP8266EX"
             or flash.get("board") != "Board C/right Wemos D1 mini"
-            or flash.get("firmware_version") != "0.2.0-rawreg"
+            or flash.get("firmware_version") != profile[0]
             or flash.get("cpu_mhz") != 160
             or flash.get("flash_bytes") != 4 * 1024 * 1024
             or flash.get("preflight_result") != "PASS"
@@ -56,7 +62,7 @@ def _load_flash_provenance(port: str, build_receipt_path: Path,
         flash_receipt_path.read_bytes()).hexdigest().upper()
     provenance["build_receipt_file"] = build_receipt_path.name
     provenance["build_receipt_path"] = build_receipt_path.relative_to(ROOT).as_posix()
-    return str(image["sha256"]), provenance
+    return str(image["sha256"]), provenance, profile[0]
 
 
 def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
@@ -64,7 +70,7 @@ def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
     """Capture the predeclared Board C profile with explicit gain preparation."""
     if flash_receipt_path.resolve().parent != output_prefix.resolve().parent:
         raise ValueError("flash receipt and capture artifacts must share one evidence directory")
-    expected_image_sha256, flash_provenance = _load_flash_provenance(
+    expected_image_sha256, flash_provenance, expected_firmware_version = _load_flash_provenance(
         port, build_receipt_path, flash_receipt_path
     )
     return capture_rx(
@@ -84,7 +90,7 @@ def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
         timeout_s=60.0,
         prepare_receiver=True,
         capture_raw_registers=True,
-        expected_firmware_version="0.2.0-rawreg",
+        expected_firmware_version=expected_firmware_version,
         expected_cpu_mhz=160,
         expected_flash_bytes=4 * 1024 * 1024,
         expected_firmware_sha256=expected_image_sha256,
@@ -99,7 +105,7 @@ def main() -> int:
     parser.add_argument("--output-prefix", type=Path, required=True,
                         help="new output prefix; existing capture files are preserved")
     parser.add_argument("--build-receipt", type=Path, required=True,
-                        help="clean source-bound rxrawreg160 build receipt")
+                        help="clean source-bound 160 MHz raw-register build receipt")
     parser.add_argument("--flash-receipt", type=Path, required=True,
                         help="Board C exact-image readback receipt for the same build")
     args = parser.parse_args()

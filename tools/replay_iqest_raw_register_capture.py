@@ -13,7 +13,14 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.iqest_raw_replay import replay_raw_register_wire
+from sdr8266.iqest_raw_replay import (
+    capture_cycle_span_from_wire, replay_raw_register_wire,
+)
+
+_RAWREG_PROFILES = {
+    "0.2.0-rawreg": "rxrawreg160",
+    "0.2.1-rawreg": "rxrawreg160timing",
+}
 
 
 def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
@@ -28,13 +35,16 @@ def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
     readback = capture.get("firmware_readback_provenance")
     if not isinstance(expected_identity, dict) or not isinstance(readback, dict):
         raise ValueError("capture receipt lacks pinned candidate identity and flash readback provenance")
-    if (expected_identity.get("version") != "0.2.0-rawreg"
+    expected_version = expected_identity.get("version")
+    expected_environment = _RAWREG_PROFILES.get(expected_version)
+    if (expected_environment is None
             or expected_identity.get("cpu_mhz") != 160
             or expected_identity.get("flash_bytes") != 4 * 1024 * 1024
             or expected_identity.get("chip") != "ESP8266EX"
             or readback.get("schema") != "sdr8266-iqest-rawreg-flash-v1"
             or readback.get("result") != "PASS"
             or readback.get("readback_result") != "PASS"
+            or readback.get("firmware_version") != expected_version
             or readback.get("image_sha256") != expected_identity.get("image_sha256")
             or readback.get("readback_sha256") != expected_identity.get("image_sha256")
             or readback.get("port") != capture.get("port")):
@@ -68,7 +78,8 @@ def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
         raise ValueError("source-bound build receipt is missing or its SHA-256 differs")
     build_file_receipt = json.loads(build_path.read_text(encoding="utf-8"))
     if (build_file_receipt.get("result") != "PASS"
-            or build_file_receipt.get("environment") != "rxrawreg160"
+            or build_file_receipt.get("environment") != expected_environment
+            or build_file_receipt.get("firmware_version") != expected_version
             or build_file_receipt.get("image", {}).get("sha256")
             != expected_identity.get("image_sha256")):
         raise ValueError("saved build receipt does not identify the candidate image")
@@ -92,6 +103,11 @@ def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
     result = replay_raw_register_wire(
         wire, begin_line.encode("ascii"), capture.get("raw_wire_sha256")
     )
+    if expected_version == "0.2.1-rawreg":
+        result["cycle_timing"] = capture_cycle_span_from_wire(
+            wire, begin_line.encode("ascii"), capture.get("raw_wire_sha256"),
+            expected_samples=64, expected_cpu_mhz=160, require_accept_timing=True,
+        )
     offline_result = result["result"]
     result["result"] = (
         offline_result if offline_result == capture_time_result else "INCONCLUSIVE"

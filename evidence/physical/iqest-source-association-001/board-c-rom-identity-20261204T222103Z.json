@@ -1,0 +1,39 @@
+{
+  "board": "Board C/right Wemos D1 mini",
+  "chip_family": "ESP8266EX",
+  "claim_class": "PHYSICAL-READ-ONLY-ROM-IDENTITY",
+  "commands": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "--port",
+        "COM24",
+        "chip_id"
+      ],
+      "returncode": 0,
+      "state": "COMPLETE",
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 225,
+      "stdout_sha256": "CE3AAE1AA6F6498BC8A75ED26D13CE500758C7D14C3C514D63D075FDA47CCEED",
+      "step": "chip_id"
+    }
+  ],
+  "completed_utc": "2026-12-04T22:20:43.189511Z",
+  "created_utc": "2026-12-04T22:20:38.365784Z",
+  "esptool_version": "4.14.0",
+  "failure": null,
+  "identity_preflight_completed_utc": "2026-12-04T22:18:28.945Z",
+  "identity_preflight_file": "device-state-refresh-20261204T221812Z.json",
+  "identity_preflight_sha256": "C9A5DDC7EA3F82E3EC6D06DBA4F0C390876642DA353927453DE0B7007BFBD3AB",
+  "live_board_c_status_result": "PASS",
+  "port": "COM24",
+  "result": "PASS",
+  "rom_chip_id_sha256": "9957CC59375027E6A790297D03A2985A3041E8D31FF3D3EC6132C179D5B925E8",
+  "schema": "sdr8266-iqest-raw-candidate-rom-identity-v1",
+  "scope": "The selected Board C CH340 is revalidated and its rawburst 0.1.5/off status is read immediately before one esptool 4.14.0 chip_id query. Only the normalized ROM chip-ID hash and sanitized command metadata are retained; no flash, capture, reset command, TX, or RF measurement is performed."
+}

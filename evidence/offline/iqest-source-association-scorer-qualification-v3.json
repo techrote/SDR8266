@@ -1,0 +1,61 @@
+{
+  "cases": {
+    "common_middle_slot_transient": {
+      "expected": "FAIL",
+      "median_absolute_sham_center_delta_code2": 100.0,
+      "median_active_minus_bracketed_off_code2": 100.0,
+      "median_active_off_off_absolute_delta_code2": 0.0,
+      "median_effect_control_ratio": 1.0,
+      "observed": "FAIL",
+      "positive_delta_blocks": 12,
+      "result_matches_expected": true
+    },
+    "linear_code_power_drift": {
+      "expected": "FAIL",
+      "median_absolute_sham_center_delta_code2": 0.0,
+      "median_active_minus_bracketed_off_code2": 0.0,
+      "median_active_off_off_absolute_delta_code2": 20.0,
+      "median_effect_control_ratio": 0.0,
+      "observed": "FAIL",
+      "positive_delta_blocks": 0,
+      "result_matches_expected": true
+    },
+    "null": {
+      "expected": "FAIL",
+      "median_absolute_sham_center_delta_code2": 1716.96484375,
+      "median_active_minus_bracketed_off_code2": -789.87109375,
+      "median_active_off_off_absolute_delta_code2": 2668.703125,
+      "median_effect_control_ratio": -0.29597563189048987,
+      "observed": "FAIL",
+      "positive_delta_blocks": 4,
+      "result_matches_expected": true
+    },
+    "positive": {
+      "expected": "PASS",
+      "median_absolute_sham_center_delta_code2": 1716.96484375,
+      "median_active_minus_bracketed_off_code2": 176158.28515625,
+      "median_active_off_off_absolute_delta_code2": 3185.1953125,
+      "median_effect_control_ratio": 55.305332286825035,
+      "observed": "PASS",
+      "positive_delta_blocks": 12,
+      "result_matches_expected": true
+    },
+    "source_state_assignment_swap": {
+      "expected": "FAIL",
+      "median_absolute_sham_center_delta_code2": 1716.96484375,
+      "median_active_minus_bracketed_off_code2": -88970.0234375,
+      "median_active_off_off_absolute_delta_code2": 174989.46875,
+      "median_effect_control_ratio": -0.5084307305636071,
+      "observed": "FAIL",
+      "positive_delta_blocks": 0,
+      "result_matches_expected": true
+    }
+  },
+  "claim_class": "DETERMINISTIC-SYNTHETIC-SCORER-QUALIFICATION",
+  "fixture_blocks_per_case": 12,
+  "iq_codes_per_capture": 64,
+  "result": "PASS",
+  "schema": "sdr8266-iqest-source-association-scorer-qualification-v1",
+  "scope": "Deterministic code-domain fixtures exercise the scorer only. They do not estimate false-positive rates, validate a physical source, establish RF calibration, or provide evidence from the three retained source-off captures.",
+  "seed": 8545793
+}

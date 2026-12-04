@@ -78,3 +78,25 @@ research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
 research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol
+# The R5 runtime and tests verify these receipts' exact raw-byte hashes.
+research/iqest-source-association-001/plan.json text eol=lf
+research/iqest-source-association-001/host-source-freeze.json text eol=lf
+# Keep every R5 source-freeze input byte-stable across Windows and Unix checkouts.
+.gitattributes text eol=lf
+AGENTS.md text eol=lf
+.github/workflows/receiver-inference.yml text eol=lf
+requirements.txt text eol=lf
+requirements-build.txt text eol=lf
+python/sdr8266/** text eol=lf
+tools/** text eol=lf
+specimens/rx/** text eol=lf
+specimens/tx/** text eol=lf
+tests/test_iqest_source_association*.py text eol=lf
+tests/test_rxwire.py text eol=lf
+tests/test_iqest_raw_candidate_rom_recovery.py text eol=lf
+tests/test_flash_iqest_raw_candidate.py text eol=lf
+tests/test_restore_iqest_raw_candidate.py text eol=lf
+tests/test_capture_iqest_raw_registers.py text eol=lf
+tests/test_replay_iqest_raw_register_capture.py text eol=lf
+research/iqest-source-association-001/METHOD.md text eol=lf
+*.bin -text

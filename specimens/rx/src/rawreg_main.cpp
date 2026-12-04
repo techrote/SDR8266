@@ -19,6 +19,9 @@ extern "C" uint8_t chip6_phy_init_ctrl[];
 #ifndef SDR_RX_RAW_REGISTER_CAPTURE
 #define SDR_RX_RAW_REGISTER_CAPTURE 0
 #endif
+#ifndef SDR_RX_RAWREG_ACCEPT_CCOUNT
+#define SDR_RX_RAWREG_ACCEPT_CCOUNT 0
+#endif
 
 constexpr uint16_t kRawRegisterOutputLimit = 64;
 constexpr uint8_t kRawRegisterMaxDecimation = 16;
@@ -240,6 +243,7 @@ void printInfo(const char *type) {
                 "\"rx_iq_moment_registers\":[\"0x60000580\",\"0x60000584\",\"0x60000588\",\"0x6000058C\"],"
                 "\"e4_register\":\"0x600005E4\","
                 "\"raw_register_capture_supported\":%s,"
+                "\"rawreg_accept_ccount_supported\":%s,"
                 "\"raw_register_output_limit\":%u,\"raw_register_record_bytes\":%u,"
                 "\"raw_register_min_free_heap\":%u,"
                 "\"sdk_opmode\":%u,\"sdk_mode_off_readback\":%s,"
@@ -257,6 +261,7 @@ void printInfo(const char *type) {
                 rxGainRestoreOk ? "true" : "false",
                 kIqEstimatorMode,
                 SDR_RX_RAW_REGISTER_CAPTURE ? "true" : "false",
+                SDR_RX_RAWREG_ACCEPT_CCOUNT ? "true" : "false",
                 SDR_RX_RAW_REGISTER_CAPTURE ? kRawRegisterOutputLimit : 0u,
                 SDR_RX_RAW_REGISTER_CAPTURE ? sizeof(RawRegisterRecord) : 0u,
                 SDR_RX_RAW_REGISTER_CAPTURE ? kRawRegisterMinFreeHeap : 0u,
@@ -612,7 +617,8 @@ void transmitLowIfCapture(uint8_t channel, uint16_t sampleCount,
 
 void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
              uint8_t decimation, const char *gainProfile, bool includeMoments,
-             int32_t pllOffsetUnits, bool includeRawRegisters = false) {
+             int32_t pllOffsetUnits, bool includeRawRegisters = false,
+             uint32_t commandAcceptCcount = 0) {
   rxArmed = false;
   if (!acquire(channel, sampleCount, windowK, decimation, gainProfile,
                includeMoments, pllOffsetUnits, includeRawRegisters)) return;
@@ -632,6 +638,35 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
   const uint16_t e4SeriesCount =
       (sampleCount + kE4SampleStride - 1U) / kE4SampleStride;
   if (includeRawRegisters) {
+#if SDR_RX_RAWREG_ACCEPT_CCOUNT
+    Serial.printf("RX_BEGIN_RAWREG frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
+                  "decimation=%u raw_sample_count=%u "
+                  "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
+                  "e4_series_count=%u e4_series_stride=%u iq_frames=%u e4_frames=%u "
+                  "rawreg_count=%u rawreg_frames=%u rawreg_record_bytes=%u "
+                  "rawreg_records_per_frame=%u rawreg_command_accept_ccount=%lu "
+                  "rawreg_first_iq_ccount=%lu rawreg_accept_to_first_iq_cycles=%lu "
+                  "rawreg_admission_heap=%lu pll_offset_units=%ld\n",
+                  static_cast<unsigned>(totalFrameCount), sampleCount, channel,
+                  windowK, ESP.getCpuFreqMHz(), decimation,
+                  static_cast<unsigned>(rawRegisterCount),
+                  static_cast<unsigned long>(energyCount),
+                  static_cast<unsigned long>(energyMean),
+                  static_cast<unsigned long>(energyMin),
+                  static_cast<unsigned long>(energyMax),
+                  static_cast<unsigned>(e4SeriesCount), kE4SampleStride,
+                  static_cast<unsigned>(frameCount), static_cast<unsigned>(frameCount),
+                  static_cast<unsigned>(rawRegisterCount),
+                  static_cast<unsigned>(rawRegisterFrameCount),
+                  static_cast<unsigned>(sizeof(RawRegisterRecord)),
+                  static_cast<unsigned>(kRawRegistersPerFrame),
+                  static_cast<unsigned long>(commandAcceptCcount),
+                  static_cast<unsigned long>(captureBuffer[0].cycle_count),
+                  static_cast<unsigned long>(static_cast<uint32_t>(
+                      captureBuffer[0].cycle_count - commandAcceptCcount)),
+                  static_cast<unsigned long>(rawRegisterAdmissionHeap),
+                  static_cast<long>(pllOffsetUnits));
+#else
     Serial.printf("RX_BEGIN_RAWREG frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
                   "decimation=%u raw_sample_count=%u "
                   "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
@@ -654,6 +689,7 @@ void capture(uint8_t channel, uint16_t sampleCount, uint8_t windowK,
                   static_cast<unsigned>(kRawRegistersPerFrame),
                   static_cast<unsigned long>(rawRegisterAdmissionHeap),
                   static_cast<long>(pllOffsetUnits));
+#endif
   } else if (includeMoments && decimation == 1) {
     Serial.printf("RX_BEGIN frames=%u sample_count=%u channel=%u k=%u cpu_mhz=%u scale=x64 "
                   "e4_count=%lu e4_mean_u32=%lu e4_min_u32=%lu e4_max_u32=%lu "
@@ -1011,9 +1047,15 @@ void handleCommand(String command) {
       Serial.println("ERR RX_RAWREG_RANGE channel=1..13 outputs=2..64 k=8..12 decimation=1|4|16 pll_offset_units=-12..12");
       return;
     }
+#if SDR_RX_RAWREG_ACCEPT_CCOUNT
+    const uint32_t commandAcceptCcount = ESP.getCycleCount();
+#else
+    constexpr uint32_t commandAcceptCcount = 0;
+#endif
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
             static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation),
-            rxCaptureGainProfile, false, pllOffsetUnits, true);
+            rxCaptureGainProfile, false, pllOffsetUnits, true,
+            commandAcceptCcount);
     return;
   }
 #endif

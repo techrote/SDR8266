@@ -1,7 +1,13 @@
 {
+  "build_command": [
+    "pio",
+    "run",
+    "-e",
+    "fixed2412"
+  ],
   "bytes": 289824,
   "claim_class": "TARGET-BUILD",
-  "created_utc": "2026-11-29T20:21:34.247454+00:00",
+  "created_utc": "2026-12-04T20:28:49.568422+00:00",
   "firmware_file": "sdr8266-tx-fixed-2412-0.1.19.bin",
   "image_header_and_checksum": "PASS",
   "platformio_core": "6.2.0",
@@ -15,7 +21,17 @@
     "platform": "espressif8266@4.2.1"
   },
   "sha256": "D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101",
+  "source_commit": "c83ad9f3615c6e784ecdec52fa5f1a1eeddaa340",
+  "source_input_sha256": {
+    "requirements-build.txt": "cf76f007b884bacd5960f07c6713e8ff486134893daa418b7f8c8922b499158d",
+    "requirements.txt": "f199d585d9506cb61bde54dbbc832e2f8b48ab889d61beeb473903c7e9c0c562",
+    "specimens/tx/README.md": "8f368883b0dee9781ca8d09d8ee830a32c0ac3b9dff6cb6bcb737d815931c020",
+    "specimens/tx/platformio.ini": "de67e5ccf60cd33bc8851f9c880c49a2a55d5b61f867022bd0ad544f6b433b0f",
+    "specimens/tx/src/main.cpp": "91f4c71aa1d81c51c4fd0b0ce90045377fb645505db49b7bc248f0aa34c4d392"
+  },
+  "source_tree": "1724063bde4f5fea30efe257e4ba4a6099b96dd6",
   "specimen": "tx-fixed-2412-0.1.19",
   "standalone_esptool": "4.14.0",
+  "working_tree_clean": true,
   "xtensa_toolchain_pin": "toolchain-xtensa@2.100300.220621"
 }

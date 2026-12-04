@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import struct
 from typing import Any, Mapping, Sequence
 
@@ -183,3 +184,101 @@ def replay_raw_register_wire(wire: bytes, rx_begin_line: bytes,
     result["crc_errors"] = parser.stats.crc_errors
     result["sequence_gaps"] = parser.stats.sequence_gaps
     return result
+
+
+def capture_cycle_span_from_wire(
+    wire: bytes,
+    rx_begin_line: bytes,
+    expected_wire_sha256: str,
+    *,
+    expected_samples: int = 64,
+    expected_cpu_mhz: int = 160,
+    require_accept_timing: bool = False,
+) -> dict[str, Any]:
+    """Independently derive the IQ_EST CCOUNT span from a retained raw wire.
+
+    This intentionally rejects every invalid interval instead of summing only
+    the intervals that happen to look plausible.  The result is CPU-local
+    application timing, not RF sample-clock calibration.
+    """
+    if (not isinstance(expected_wire_sha256, str)
+            or len(expected_wire_sha256) != 64
+            or any(ch not in "0123456789abcdefABCDEF" for ch in expected_wire_sha256)):
+        raise ValueError("expected wire SHA-256 must contain 64 hexadecimal characters")
+    actual_sha256 = hashlib.sha256(wire).hexdigest()
+    if actual_sha256.casefold() != expected_wire_sha256.casefold():
+        raise ValueError("wire SHA-256 differs from capture receipt")
+    from .rxwire import parse_rx_begin
+
+    begin = parse_rx_begin(
+        rx_begin_line if rx_begin_line.endswith(b"\n") else rx_begin_line + b"\n"
+    )
+    if begin.get("raw_register_capture") is not True:
+        raise ValueError("capture header does not declare raw-register mode")
+    if begin.get("sample_count") != expected_samples:
+        raise ValueError("capture header output count differs from the fixed timing gate")
+    cpu_mhz = begin.get("cpu_mhz")
+    if cpu_mhz != expected_cpu_mhz:
+        raise ValueError("capture header CPU setting differs from the fixed timing gate")
+
+    terminal_markers = (b"RX_END radio=off\r\n", b"RX_END radio=off\n")
+    terminal = next((marker for marker in terminal_markers if wire.endswith(marker)), None)
+    if terminal is None:
+        raise ValueError("persisted wire does not end with the verified radio-off acknowledgment")
+    frame_wire = wire[:-len(terminal)]
+    parser = FrameParser(max_buffer=max(1 << 20, len(frame_wire) + 1))
+    frames = parser.feed(frame_wire)
+    if (parser.buffer or parser.stats.frames_ok != begin["frames"]
+            or parser.stats.crc_errors or parser.stats.malformed
+            or parser.stats.resync_bytes or parser.stats.sequence_gaps
+            or parser.stats.duplicate_or_reordered):
+        raise ValueError("persisted wire integrity or frame-count gate failed")
+
+    iq_frames = [frame for frame in frames if frame.kind == KIND_IQ_CF32]
+    if len(iq_frames) != 1 or iq_frames[0].sequence != 0:
+        raise ValueError("persisted wire must contain one sequence-zero IQ_EST frame")
+    payload = iq_frames[0].payload
+    if len(payload) != expected_samples * _IQ_RECORD.size:
+        raise ValueError("persisted IQ_EST frame does not contain exactly the fixed output count")
+    cycles = [record[0] for record in _IQ_RECORD.iter_unpack(payload)]
+    deltas = [((right - left) & 0xFFFFFFFF)
+              for left, right in zip(cycles[:-1], cycles[1:], strict=True)]
+    invalid = [delta for delta in deltas if delta == 0 or delta >= (1 << 31)]
+    if invalid:
+        raise ValueError("persisted IQ_EST wire contains zero or ambiguous/backward CCOUNT intervals")
+    if len(deltas) != expected_samples - 1:
+        raise ValueError("persisted IQ_EST CCOUNT interval count differs from the fixed output count")
+    span_s = sum(deltas) / (cpu_mhz * 1_000_000)
+    if not math.isfinite(span_s) or span_s <= 0:
+        raise ValueError("persisted IQ_EST CCOUNT span is not positive and finite")
+    accept_ccount = begin.get("rawreg_command_accept_ccount")
+    first_iq_ccount = begin.get("rawreg_first_iq_ccount")
+    reported_accept_delta = begin.get("rawreg_accept_to_first_iq_cycles")
+    accept_delta: int | None = None
+    accept_elapsed_s: float | None = None
+    if accept_ccount is not None or first_iq_ccount is not None or reported_accept_delta is not None:
+        if any(isinstance(value, bool) or not isinstance(value, int)
+               or not 0 <= value <= 0xFFFFFFFF
+               for value in (accept_ccount, first_iq_ccount, reported_accept_delta)):
+            raise ValueError("raw-register command-accept CCOUNT fields are incomplete or invalid")
+        accept_delta = (cycles[0] - accept_ccount) & 0xFFFFFFFF
+        if (first_iq_ccount != cycles[0] or reported_accept_delta != accept_delta
+                or accept_delta == 0 or accept_delta >= (1 << 31)):
+            raise ValueError("raw-register command-accept CCOUNT fields do not match the saved IQ wire")
+        accept_elapsed_s = accept_delta / (cpu_mhz * 1_000_000)
+        if not math.isfinite(accept_elapsed_s) or accept_elapsed_s <= 0:
+            raise ValueError("raw-register command-accept-to-first-IQ timing is not finite and positive")
+    elif require_accept_timing:
+        raise ValueError("persisted raw-register header lacks command-accept CCOUNT timing")
+    return {
+        "cycle_counter_cpu_mhz": cpu_mhz,
+        "cycle_counter_u32": [cycles[0], cycles[-1]],
+        "cycle_interval_count": len(deltas),
+        "cycle_intervals_invalid": 0,
+        "capture_duration_s_from_cycles": span_s,
+        "command_accept_cycle_counter_u32": accept_ccount,
+        "first_iq_cycle_counter_u32": first_iq_ccount,
+        "command_accept_to_first_iq_cycles": accept_delta,
+        "command_accept_to_first_iq_s_from_cycles": accept_elapsed_s,
+        "wire_sha256": actual_sha256,
+    }

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,7 +47,10 @@ def _restored_info() -> dict[str, object]:
 
 
 class RestoreIqestRawCandidateTests(unittest.TestCase):
-    def make_inputs(self, directory: Path) -> tuple[Path, Path, Path, Path, Path, Path, bytes, bytes]:
+    def make_inputs(self, directory: Path, *, candidate_environment: str = "rxrawreg160timing",
+                    candidate_version: str = "0.2.1-rawreg") -> tuple[
+                        Path, Path, Path, Path, Path, Path, Path, bytes, bytes
+                    ]:
         restore_bytes = b"R" * restore_tool.RESTORE_BYTES
         restore_image = directory / "rawburst.bin"
         restore_image.write_bytes(restore_bytes)
@@ -65,9 +69,9 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
         candidate_build.write_text(json.dumps({
             "schema": "sdr8266-iqest-raw-register-build-v1",
             "result": "PASS",
-            "environment": "rxrawreg160",
+            "environment": candidate_environment,
             "cpu_mhz": 160,
-            "firmware_version": "0.2.0-rawreg",
+            "firmware_version": candidate_version,
             "image": {"bytes": len(candidate_bytes), "sha256": candidate_sha},
         }), encoding="utf-8")
 
@@ -83,13 +87,37 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             },
         }), encoding="utf-8")
 
+        status_by_board = {
+            "Board A": _device("sdr8266-rawburst", "0.1.3", 80, 115200)["firmware_status"],
+            "Board B": _device("sdr8266-tx-fixed-2412", "0.1.18", 80, 115200)["firmware_status"],
+            "Board C": _device("sdr8266-rx-iqest", candidate_version, 160, 115200)["firmware_status"],
+        }
+        status_by_board["Board B"]["tx_window_ms"] = 0
+        candidate_preflight = directory / "candidate-role-preflight.json"
+        candidate_preflight.write_text(json.dumps({
+            "schema": restore_tool.ROLE_PREFLIGHT_SCHEMA,
+            "result": "PASS",
+            "completed_utc": datetime.now(timezone.utc).isoformat(),
+            "ports_by_board": {"Board A": "COM21", "Board B": "COM12", "Board C": "COM24"},
+            "serial_ports_opened": ["COM21", "COM12", "COM24"],
+            "s3_endpoints_opened": False,
+            "devices_by_board": {
+                board: {
+                    "radio_off_verified": True,
+                    "firmware_status": status,
+                    **({"gate_response": "TG 0 0 0 0 0"} if board == "Board B" else {}),
+                }
+                for board, status in status_by_board.items()
+            },
+        }), encoding="utf-8")
+
         flash = directory / "candidate-flash.json"
         flash.write_text(json.dumps({
             "schema": restore_tool.FLASH_SCHEMA,
             "result": "PASS",
             "port": "COM24",
             "board": "Board C/right Wemos D1 mini",
-            "firmware_version": "0.2.0-rawreg",
+            "firmware_version": candidate_version,
             "cpu_mhz": 160,
             "flash_bytes": 4 * 1024 * 1024,
             "preflight_result": "PASS",
@@ -102,14 +130,15 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             "build_receipt_sha256": hashlib.sha256(candidate_build.read_bytes()).hexdigest().upper(),
         }), encoding="utf-8")
         return (restore_image, restore_build, candidate_build, identity, flash,
-                directory / "restore.json", restore_bytes, candidate_bytes)
+                candidate_preflight, directory / "restore.json", restore_bytes, candidate_bytes)
 
-    def restore(self, args: tuple[Path, Path, Path, Path, Path, Path, bytes, bytes],
+    def restore(self, args: tuple[Path, Path, Path, Path, Path, Path, Path, bytes, bytes],
                 *, runner: object, status_reader: object, esptool_version: str = "4.14.0") -> dict[str, object]:
-        image, restore_build, candidate_build, identity, flash, output, _restore_bytes, _candidate_bytes = args
+        image, restore_build, candidate_build, identity, flash, candidate_preflight, output, _restore_bytes, _candidate_bytes = args
         with patch.object(restore_tool, "RESTORE_SHA256", hashlib.sha256(image.read_bytes()).hexdigest().upper()):
             return restore_tool.restore_candidate(
-                "COM24", image, restore_build, candidate_build, identity, flash, output,
+                "COM24", image, restore_build, candidate_build, identity, flash,
+                candidate_preflight, output,
                 runner=runner, status_reader=status_reader, esptool_version=esptool_version,
             )
 
@@ -122,7 +151,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
                 commands.append(command)
                 if "read_flash" in command:
-                    Path(command[-1]).write_bytes(args[6])
+                    Path(command[-1]).write_bytes(args[7])
                 return subprocess.CompletedProcess(command, 0, "ok", "")
 
             def fake_status(port: str, baud: int) -> dict[str, object]:
@@ -135,10 +164,63 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             self.assertTrue(receipt["radio_off_verified"])
             self.assertEqual(status_calls, [("COM24", 460800)])
             self.assertEqual(len(commands), 3)
-            saved = json.loads(args[5].read_text(encoding="utf-8"))
+            saved = json.loads(args[6].read_text(encoding="utf-8"))
             self.assertEqual(saved["candidate_build_receipt_sha256"],
                              hashlib.sha256(args[2].read_bytes()).hexdigest().upper())
+            self.assertEqual(saved["candidate_role_preflight_sha256"],
+                             hashlib.sha256(args[5].read_bytes()).hexdigest().upper())
             self.assertNotIn("chip_id", json.dumps(saved))
+
+    def test_restore_requires_fresh_all_off_candidate_role_preflight(self) -> None:
+        with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
+            args = self.make_inputs(Path(temp))
+            current = json.loads(args[5].read_text(encoding="utf-8"))
+            current["devices_by_board"]["Board B"]["radio_off_verified"] = False
+            args[5].write_text(json.dumps(current), encoding="utf-8")
+            calls: list[list[str]] = []
+
+            def should_not_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, "", "")
+
+            with patch.object(restore_tool, "RESTORE_SHA256", hashlib.sha256(args[0].read_bytes()).hexdigest().upper()):
+                with self.assertRaisesRegex(ValueError, "Board B lacks"):
+                    restore_tool.restore_candidate(
+                        "COM24", args[0], args[1], args[2], args[3], args[4], args[5], args[6],
+                        runner=should_not_run, esptool_version="4.14.0",
+                    )
+            self.assertEqual(calls, [])
+            self.assertFalse(args[6].exists())
+
+    def test_restore_rejects_stale_candidate_role_preflight(self) -> None:
+        with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
+            args = self.make_inputs(Path(temp))
+            current = json.loads(args[5].read_text(encoding="utf-8"))
+            current["completed_utc"] = "2020-01-01T00:00:00+00:00"
+            args[5].write_text(json.dumps(current), encoding="utf-8")
+            restore_sha = hashlib.sha256(args[0].read_bytes()).hexdigest().upper()
+            with patch.object(restore_tool, "RESTORE_SHA256", restore_sha):
+                with self.assertRaisesRegex(ValueError, "older than ten minutes"):
+                    restore_tool.validate_inputs(
+                        "COM24", args[0], args[1], args[2], args[3], args[4], args[6], args[5],
+                    )
+
+    def test_restore_input_validation_accepts_legacy_and_timing_rawreg_profiles(self) -> None:
+        for environment, version in (
+            ("rxrawreg160", "0.2.0-rawreg"),
+            ("rxrawreg160timing", "0.2.1-rawreg"),
+        ):
+            with self.subTest(environment=environment), tempfile.TemporaryDirectory(
+                    dir=restore_tool.EVIDENCE_DIR) as temp:
+                args = self.make_inputs(
+                    Path(temp), candidate_environment=environment,
+                    candidate_version=version,
+                )
+                restore_sha = hashlib.sha256(args[0].read_bytes()).hexdigest().upper()
+                with patch.object(restore_tool, "RESTORE_SHA256", restore_sha):
+                    restore_tool.validate_inputs(
+                        "COM24", args[0], args[1], args[2], args[3], args[4], args[6], args[5],
+                    )
 
     def test_inconclusive_flash_attempt_can_still_be_restored(self) -> None:
         with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
@@ -151,7 +233,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
 
             def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
                 if "read_flash" in command:
-                    Path(command[-1]).write_bytes(args[6])
+                    Path(command[-1]).write_bytes(args[7])
                 return subprocess.CompletedProcess(command, 0, "ok", "")
 
             receipt = self.restore(args, runner=fake_runner,
@@ -170,7 +252,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
 
             def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
                 if "read_flash" in command:
-                    Path(command[-1]).write_bytes(args[6])
+                    Path(command[-1]).write_bytes(args[7])
                 return subprocess.CompletedProcess(command, 0, "ok", "")
 
             receipt = self.restore(args, runner=fake_runner,
@@ -190,11 +272,11 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             with patch.object(restore_tool, "RESTORE_SHA256", hashlib.sha256(args[0].read_bytes()).hexdigest().upper()):
                 with self.assertRaisesRegex(ValueError, "does not match Board C"):
                     restore_tool.restore_candidate(
-                        "COM21", args[0], args[1], args[2], args[3], args[4], args[5],
+                        "COM21", args[0], args[1], args[2], args[3], args[4], args[5], args[6],
                         runner=should_not_run, esptool_version="4.14.0",
                     )
             self.assertEqual(calls, [])
-            self.assertFalse(args[5].exists())
+            self.assertFalse(args[6].exists())
 
     def test_pass_flash_receipt_must_have_matching_readback(self) -> None:
         with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
@@ -211,7 +293,7 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             with patch.object(restore_tool, "RESTORE_SHA256", hashlib.sha256(args[0].read_bytes()).hexdigest().upper()):
                 with self.assertRaisesRegex(ValueError, "lacks matching exact readback"):
                     restore_tool.restore_candidate(
-                        "COM24", args[0], args[1], args[2], args[3], args[4], args[5],
+                        "COM24", args[0], args[1], args[2], args[3], args[4], args[5], args[6],
                         runner=should_not_run, esptool_version="4.14.0",
                     )
             self.assertEqual(calls, [])

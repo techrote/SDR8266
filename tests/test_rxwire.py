@@ -98,15 +98,18 @@ class RxWireTests(unittest.TestCase):
             f"e4_max_u32={modeled.e4_raw_max_u32} e4_series_count=16 e4_series_stride=4 "
             "iq_frames=1 e4_frames=1 rawreg_count=64 rawreg_frames=2 "
             "rawreg_record_bytes=12 rawreg_records_per_frame=42 "
+            "rawreg_command_accept_ccount=4294967040 rawreg_first_iq_ccount=0 "
+            "rawreg_accept_to_first_iq_cycles=256 "
             "rawreg_admission_heap=20000 pll_offset_units=0\r\n"
         ).encode("ascii")
         info = {
-            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.2.0-rawreg",
+            "type": "hello", "firmware": "sdr8266-rx-iqest", "version": "0.2.1-rawreg",
             "cpu_mhz": 160, "flash_bytes": 4 * 1024 * 1024,
             "iq_estimator_mode": 1, "protocol": 1, "radio": "off", "channel": 0,
             "max_samples": 64, "max_decimation": 16, "heap_free": 20000,
             "raw_register_capture_supported": True, "raw_register_output_limit": 64,
             "raw_register_record_bytes": 12, "raw_register_min_free_heap": 12288,
+            "rawreg_accept_ccount_supported": True,
             "rx_gain_capture_profile": "sp8esa-rf0-vga0",
             "rx_gain_supported_profiles": ["sp8esa-rf0-vga0", "agc"],
             "rx_gain_capture_rf": 0, "rx_gain_capture_vga": 0,
@@ -172,8 +175,8 @@ class RxWireTests(unittest.TestCase):
         build_receipt_path = Path(build_temp.name) / "build.json"
         build_receipt = {
             "schema": "sdr8266-iqest-raw-register-build-v1",
-            "result": "PASS", "environment": "rxrawreg160", "cpu_mhz": 160,
-            "firmware_version": "0.2.0-rawreg",
+            "result": "PASS", "environment": "rxrawreg160timing", "cpu_mhz": 160,
+            "firmware_version": "0.2.1-rawreg",
             "image": {"sha256": "A" * 64, "bytes": 284288},
         }
         build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
@@ -182,6 +185,7 @@ class RxWireTests(unittest.TestCase):
             flash_path = Path(temp) / "candidate.flash.json"
             flash_receipt = {
                 **FLASH_PROVENANCE,
+                "firmware_version": "0.2.1-rawreg",
                 "image_bytes": 284288,
                 "build_receipt_sha256": hashlib.sha256(
                     build_receipt_path.read_bytes()).hexdigest().upper(),
@@ -197,13 +201,13 @@ class RxWireTests(unittest.TestCase):
             prefix = Path(temp) / "rx-raw-registers"
             with patch("sdr8266.rxwire.validate_candidate"), patch(
                 "sdr8266.rxwire._connect", side_effect=fake_connect
-            ):
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", return_value=123456789):
                 receipt = capture_rx(
                     "COM24", "Board C", channel=1, sample_count=64, window_k=11,
                     owned_source_label="no controlled TX source; raw transform validation",
                     output_prefix=prefix, prepare_receiver=True,
                     capture_raw_registers=True,
-                    expected_firmware_version="0.2.0-rawreg",
+                    expected_firmware_version="0.2.1-rawreg",
                     expected_cpu_mhz=160,
                     expected_flash_bytes=4 * 1024 * 1024,
                     expected_firmware_sha256="A" * 64,
@@ -213,6 +217,10 @@ class RxWireTests(unittest.TestCase):
             self.assertIn("RX PREPARE 1", fake.commands)
             self.assertEqual(receipt["result"], "PASS")
             self.assertEqual(receipt["raw_register_replay"]["result"], "PASS")
+            self.assertEqual(
+                receipt["measurements"]["capture_begin_received_monotonic_ns"],
+                123456789,
+            )
             self.assertTrue(receipt["receiver_preparation"]["readback_verified"])
             self.assertEqual(receipt["frame_stats"]["raw_register_bytes_received"], 768)
             replay_path = Path(temp) / "rx-raw-registers.replay.json"
@@ -241,7 +249,7 @@ class RxWireTests(unittest.TestCase):
                     owned_source_label="no controlled TX; transform mismatch fixture",
                     output_prefix=bad_prefix, prepare_receiver=True,
                     capture_raw_registers=True,
-                    expected_firmware_version="0.2.0-rawreg",
+                    expected_firmware_version="0.2.1-rawreg",
                     expected_cpu_mhz=160,
                     expected_flash_bytes=4 * 1024 * 1024,
                     expected_firmware_sha256="A" * 64,
@@ -268,7 +276,7 @@ class RxWireTests(unittest.TestCase):
                         owned_source_label="no controlled TX; incomplete transport fixture",
                         output_prefix=incomplete_prefix, timeout_s=0.01,
                         prepare_receiver=True, capture_raw_registers=True,
-                        expected_firmware_version="0.2.0-rawreg",
+                        expected_firmware_version="0.2.1-rawreg",
                         expected_cpu_mhz=160,
                         expected_flash_bytes=4 * 1024 * 1024,
                         expected_firmware_sha256="A" * 64,
@@ -277,7 +285,7 @@ class RxWireTests(unittest.TestCase):
             attempt = json.loads(Path(str(incomplete_prefix) + ".attempt.json").read_text())
             self.assertEqual(attempt["result"], "INCONCLUSIVE")
             self.assertEqual(attempt["rx_begin_line"], begin.decode("ascii").strip())
-            self.assertEqual(attempt["device_info"]["version"], "0.2.0-rawreg")
+            self.assertEqual(attempt["device_info"]["version"], "0.2.1-rawreg")
             self.assertTrue(attempt["receiver_preparation"]["readback_verified"])
             self.assertFalse(attempt["terminal_acknowledgment_received"])
 
