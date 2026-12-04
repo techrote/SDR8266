@@ -75,5 +75,15 @@ research/receiver-inference-002/e4-repeat-shape-receipt.json text eol=lf
 # Independent validators pin these plan files by their raw bytes.
 research/receiver-inference-002/e4-prospective-holdout-plan.json text eol=lf
 research/receiver-inference-002/e4-board-c-replication-draft-plan.json text eol=lf
+# Freeze exact bytes for the matched raw-window phase replay.
+research/receiver-inference-002/E4-PAIRED-PHASE-METHOD.md text eol=lf
+research/receiver-inference-002/e4-paired-phase-freeze.json text eol=lf
+research/receiver-inference-002/e4-paired-phase-result.json text eol=lf
+research/receiver-inference-002/e4-paired-phase-result.holdout.jsonl text eol=lf
+research/receiver-inference-002/e4-paired-phase-result.python-oracle.json text eol=lf
+evidence/physical/receiver-inference-002/host-port-inventory-20261204T051228Z.json text eol=lf
+research/receiver-inference-002/e4_paired_phase.mjs text eol=lf
+research/receiver-inference-002/e4_paired_phase_oracle.py text eol=lf
+tests/test_e4_paired_phase.py text eol=lf
 # This is a unified-diff artifact; blank hunk lines are data, not source edits.
 specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol

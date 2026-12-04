@@ -31,6 +31,7 @@ on:
       - 'tests/test_e4_iq_innovation_specificity.py'
       - 'tests/test_e4_order_specificity.py'
       - 'tests/test_e4_register_decimation.py'
+      - 'tests/test_e4_paired_phase.py'
       - 'tests/e4_symbol_history_oracle.py'
       - 'tests/test_e4_symbol_history_model.py'
       - 'tests/test_txcontrol.py'
@@ -212,6 +213,9 @@ jobs:
       - name: Verify fixed aperture/phase regression assertions
         working-directory: lab
         run: python -m unittest tests.test_e4_register_decimation.E4RegisterDecimationTests.test_timing_aperture_phase_controls -v
+      - name: Run paired E4 raw-window phase replay and independent Python oracle
+        working-directory: lab
+        run: python -m unittest tests.test_e4_paired_phase -v
       - name: Independently verify repeated-shape receipt in Python
         working-directory: lab
         run: python tests/e4_repeat_shape_oracle.py ../synthesis . research/receiver-inference-002/e4-repeat-shape-receipt.json

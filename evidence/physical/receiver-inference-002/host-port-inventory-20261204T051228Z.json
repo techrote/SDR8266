@@ -1,0 +1,19 @@
+{
+  "observed_at_utc": "2026-12-04T05:12:28Z",
+  "method": "Windows Win32_SerialPort read-only enumeration",
+  "ports": [
+    {
+      "device_id": "COM16",
+      "name": "USB Serial Device"
+    },
+    {
+      "device_id": "COM27",
+      "name": "USB Serial Device"
+    }
+  ],
+  "esp8266_endpoint_count": 0,
+  "serial_ports_opened": false,
+  "physical_operations": "NONE",
+  "classification": "NO_ESP8266_ENDPOINT_AVAILABLE_FOR_PREFLIGHT",
+  "scope_note": "COM16 and COM27 are excluded S3 endpoints in the current owner-confirmed scope and were left unopened. An older unassigned COM28 candidate was not present in this inventory. No PnP hardware identifiers were recorded."
+}

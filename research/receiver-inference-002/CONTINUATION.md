@@ -1,8 +1,72 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-04 · fixed D=16/stride-four residual phase/aperture grid complete; independent Node/Python replay matches 436,833 numeric fields · focused tests, Node self-tests, Python compilation and diff checks PASS · first exact-head run exposed a Linux source-identity failure, now corrected locally; corrected-head hosted workflows pending · PR #22 remains Draft/HOLD · no physical operation**
+**As of 2026-12-04 · paired four-phase synthetic replay regenerated with corrected method/oracle; independent replay PASS (369,294 numeric fields), focused paired tests PASS (3/3, 333.550 s), inherited D=16/timing/aperture regression PASS (4/4, 573.555 s) · latest OS serial inventory shows only excluded COM16/COM27; neither opened · PR #21 remains OPEN Draft/HOLD**
 
-## Latest completed batch — residual timing, aperture and raw-window phase grid
+## Latest completed batch — paired E4 raw-window phase replay
+
+The frozen [method](E4-PAIRED-PHASE-METHOD.md),
+[source/configuration freeze](e4-paired-phase-freeze.json), Node generator,
+independent Python oracle, [result](e4-paired-phase-result.json), and
+hash-bound [holdout rows](e4-paired-phase-result.holdout.jsonl) compare generated
+signal phases `0,16,32,48` within the same calibration/holdout seed, profile,
+timing-jitter and standardized-noise identities. D=16 integer averaging and
+stride-four E4 storage remain fixed; apertures are 40%, 60% (primary), and 80%.
+Thresholds are separately derived from 72 calibration seeds per null model;
+the distinct 108 holdout seeds are paired across phase. There are 10,368
+calibration scores, 24 thresholds, 46,656 hash-bound holdout rows, 144 summaries
+and 108 phase-pair diagnostics. Independent replay agrees on **369,294 numeric
+fields**; counts, identities, hashes and exact off controls agree exactly.
+
+For 60% direct ASK at phase 0→48, threshold exceedance moves from 117/324
+(36.11%) to 140/324 (43.21%) in E4 and 117/324 (36.11%) to 147/324 (45.37%)
+in CF32-like log-power. The paired exceedance differences are +7.10 and +9.26
+percentage points. Yet paired raw exact-order-score means move slightly down
+(`-0.0005261` E4; `-0.0005429` CF32-like). The E4 phase-specific null threshold
+also drops from about `0.0018533` to `0.0011777`; this exposes why exceedance
+rates cannot be read as signal strength or an RF phase response. All 324
+paired off-score differences per domain are exactly zero. Sign summaries count
+absolute score differences at or below `1e-8` as ties; threshold decisions
+remain the exact frozen `score > threshold` comparison.
+
+This is **SYNTHETIC_ONLY** descriptive model evidence. E4 and CF32 are derived
+from the same modeled IQ_EST loop; this does not establish physical E4 meaning,
+RF response, acquisition timing, calibrated sensitivity, frame recovery, or a
+physical error rate. No board, serial port, firmware, capture, physical
+recording, seed draw, or RF was used. Fixture geometry is already fixed at
+31 cm antenna-centre spacing and 29 cm PCB edge gap. The last identity receipt
+remains 2026-12-03T182410Z; an earlier host inventory contained an unmatched
+CH340 COM28 candidate. A fresh Windows `Win32_SerialPort` inventory at
+2026-12-04 05:12:28 UTC returned only COM16 and COM27 as USB Serial Device
+endpoints. Both are outside this campaign and were left unopened; no ESP8266
+endpoint was enumerated, so a fresh A/B/C preflight could not be performed.
+The sanitized [host-port receipt](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T051228Z.json)
+records exactly this OS inventory without unique PnP IDs. Do not operate S3s or
+the hybrid.
+
+Independent replay found implementation-level cross-runtime differences. The
+first score tolerances were too narrow; the larger E4 drift mismatch then
+revealed that Python's default centered LCG conversion `(state+0.5)/2^32`
+differed from Node's frozen `state/2^32`. The paired oracle now locally pins the
+Node mapping; the previously failing row agrees within `3.5e-16`. A fixed
+`±1e-8` sign-summary tie band contains remaining near-zero arithmetic noise;
+it does not change any exact threshold classification. These fixes changed no
+holdout threshold or analysis choice. Preserve the failed attempts as validation
+history, not as scientific runs.
+
+Next physical candidate remains Board C/right replication against fixed Board
+B/middle source, with Board A idle, but the current plan is still
+`DRAFT_NOT_EXECUTABLE`. Exact TX 0.1.16 source/image/toolchain provenance and
+local clean-rebuild parity already exist; exact-head hosted qualification still
+needs a fresh pass. The missing implementation is a fail-closed session builder
+that cross-binds the frozen candidate, seed-bound prepare terminal/journal,
+capture manifest/records and post-capture restore terminal/journal, then is
+independently replayed. Only after that session path and hosted gates pass should
+an OS-CSPRNG production seed be drawn and the executable plan regenerated and
+reviewed. Freshly identify A/B/C and verify radio-off only after those ESP8266
+endpoints are present. Do not substitute Board B's TX 0.1.18 restore image for
+the session's TX 0.1.16 image; do not use stale COM locators to begin work.
+
+## Previous completed batch — residual timing, aperture and raw-window phase grid
 
 The frozen [method](E4-TIMING-APERTURE-PHASE-METHOD.md),
 [freeze](e4-timing-aperture-phase-freeze.json), executable Node grid,
@@ -58,10 +122,8 @@ holdout payload hashes are unchanged. The full local unittest discovery was
 started but interrupted during its long integration tests, so no full-suite
 PASS is claimed. The corrected commit still needs all exact-head hosted checks.
 
-Next offline action: preregister a paired four-phase synthetic replay with
-fresh seed ranges and identical noise streams across phases. Keep 60% as the
-primary aperture and 40%/80% as fixed diagnostics; never reuse or tune on this
-completed holdout.
+That follow-on now appears above. Neither batch is physical evidence, and the
+prior holdout was not reused or tuned for the paired replay.
 
 ## Previous completed batch — source-bound D=16 and stride-four observation replay
 
