@@ -1,5 +1,15 @@
 # Evidence and qualification contract
 
+## PR completion and mergedown — 2026-12-04
+
+The repository's current stacked-PR topology, exact-head qualification gates,
+manual merge procedure and conditional PR #22 authorization are recorded in
+[PR-COMPLETION-AND-MERGEDOWN.md](PR-COMPLETION-AND-MERGEDOWN.md) and tracked by
+[epic #26](https://github.com/techrote/SDR8266/issues/26). PR #22 remains
+Draft/HOLD until its exact head passes the applicable workflows and its full
+diff, base, evidence class and merge target have been reviewed. This procedure
+does not authorize unrelated PRs or operations on excluded hardware.
+
 ## Cross-branch synthesis, 2026-12-01
 
 [SDR-RENAISSANCE-SYNTHESIS-001](../research/SDR-RENAISSANCE-SYNTHESIS-001.md) freezes the complete six-branch intake, separates inventory from targeted independent replay, and records derived RF, DSP, queue, memory and clock findings. Its [source snapshot](../evidence/derived/sdr-renaissance-001/source-snapshot.json), [execution record](../evidence/derived/sdr-renaissance-001/execution-validation.json) and [future protocols](../research/sdr-renaissance-next-experiments.json) preserve provenance and uncertainty. Original evidence and historical gates are unchanged. OBSERVED/DERIVED/MODEL/HYPOTHESIS/SPECULATION/REFUTED/INCONCLUSIVE are interpretation labels and do not elevate PHYSICAL, NATIVE-EXECUTED or TARGET-BUILD scope.

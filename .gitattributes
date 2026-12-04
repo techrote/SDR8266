@@ -1,5 +1,5 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
-evidence/** -text
+evidence/** -text whitespace=cr-at-eol
 # This manifest's bytes are named by the source-to-image qualification receipt.
 tools/pinned_firmware_provenance_candidates.json text eol=lf
 # These source files are byte-pinned by the cross-language coupling receipt.
@@ -28,6 +28,7 @@ research/receiver-inference-002/e4-observation-identifiability-freeze.json text 
 research/receiver-inference-002/e4-observation-identifiability-result.json text eol=lf
 tests/test_e4_observation_identifiability.py text eol=lf
 # Preserve exact bytes for the source-bound D=16/stride-four replay freeze.
+specimens/rx/src/main.cpp text eol=lf
 research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md text eol=lf
 research/receiver-inference-002/e4_register_decimation.mjs text eol=lf
 research/receiver-inference-002/e4_register_decimation_oracle.py text eol=lf

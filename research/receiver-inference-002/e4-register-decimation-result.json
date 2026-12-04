@@ -6,7 +6,7 @@
   "hardware_accessed": false,
   "serial_ports_opened": false,
   "radio_emission": false,
-  "freeze_sha256": "544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233",
+  "freeze_sha256": "d1b210faf9a124b4aeb5158608a76c5e7b4f2455496f89888c21ffccaac9cc40",
   "source_identities": [
     {
       "path": "research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md",
@@ -26,7 +26,7 @@
     },
     {
       "path": "specimens/rx/src/main.cpp",
-      "sha256": "9e029078ea02dec67d70e69087396a81ab604e98c0a5b5e149a4d4abe6c236af"
+      "sha256": "b72e5b663e9f7cae8bf6fbb7c5e3cd89d7d7d52e0057695378a31b919cc79215"
     },
     {
       "path": "research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md",

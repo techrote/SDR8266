@@ -95,7 +95,7 @@
     },
     {
       "path": "specimens/rx/src/main.cpp",
-      "sha256": "9e029078ea02dec67d70e69087396a81ab604e98c0a5b5e149a4d4abe6c236af"
+      "sha256": "b72e5b663e9f7cae8bf6fbb7c5e3cd89d7d7d52e0057695378a31b919cc79215"
     },
     {
       "path": "research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md",
@@ -103,11 +103,11 @@
     },
     {
       "path": "research/receiver-inference-002/e4-register-decimation-freeze.json",
-      "sha256": "544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233"
+      "sha256": "d1b210faf9a124b4aeb5158608a76c5e7b4f2455496f89888c21ffccaac9cc40"
     },
     {
       "path": "research/receiver-inference-002/e4-register-decimation-result.json",
-      "sha256": "2a76e1fb839207ae7503200b59bb0c5c5dec4a53d1eae8f2bd6a3656fd8f03c7"
+      "sha256": "1ae1e4d9210d1a1bf21cee97772a1445d8b7a6befca5918438bd2188f44f3123"
     },
     {
       "path": "research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md",

@@ -811,9 +811,29 @@ No board, serial port, firmware, capture, physical recording, seed draw or RF
 was used. The receiver geometry remains **31 cm antenna-centre-to-centre and
 29 cm PCB edge gap**.
 
-Local validation for this increment: both focused unittest controls pass;
-both Node self-tests pass; Python compilation and `git diff --check` pass.
+Local validation for this increment: all four focused unittest regressions
+pass in 800.262 seconds, including the Node replay and independent Python
+oracle for both frozen data sets; both standalone Node self-tests pass; Python
+compilation and full-base `git diff --check` pass. The holdout provisioner also
+passes its 11-test focused suite after its whitespace-only EOF cleanup.
 Exact-head hosted qualification and offline-laboratory workflows are pending.
+
+### Cross-platform frozen-source correction — 2026-12-04
+
+The first exact-head checks on `880be7c` passed Windows replay and both
+firmware jobs, but the two Ubuntu offline jobs failed before replay with
+`hash-bound source identities changed`. The freeze had hashed
+`specimens/rx/src/main.cpp` from a Windows CRLF worktree, while the Linux
+checkout supplied LF bytes. The source path is now explicitly pinned to LF in
+`.gitattributes`; the canonical file SHA-256 is
+`b72e5b663e9f7cae8bf6fbb7c5e3cd89d7d7d52e0057695378a31b919cc79215`.
+Regenerated base/grid freezes and results pass their independent Python
+oracles locally, with 39,377 and 436,833 numeric fields verified. The
+11-test holdout-provisioning suite passes after the EOF cleanup. Both
+holdout JSONL hashes are unchanged, and no model, threshold, or analysis
+method changed. The full local unittest discovery was started but interrupted
+during its long integration tests; a complete local-suite PASS is not claimed.
+All corrected-head hosted checks remain pending.
 
 Artifacts: [method](E4-TIMING-APERTURE-PHASE-METHOD.md),
 [freeze](e4-timing-aperture-phase-freeze.json), [result](e4-timing-aperture-phase-result.json),
@@ -822,11 +842,13 @@ Artifacts: [method](E4-TIMING-APERTURE-PHASE-METHOD.md),
 [independent oracle](e4_register_decimation_oracle.py), and
 [tests](../../tests/test_e4_register_decimation.py). The previous base replay
 is also re-frozen for the updated generator/oracle/test identities: freeze
-SHA-256 `544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233`,
-result SHA-256 `2a76e1fb839207ae7503200b59bb0c5c5dec4a53d1eae8f2bd6a3656fd8f03c7`.
+SHA-256 `d1b210faf9a124b4aeb5158608a76c5e7b4f2455496f89888c21ffccaac9cc40`,
+result SHA-256 `1ae1e4d9210d1a1bf21cee97772a1445d8b7a6befca5918438bd2188f44f3123`,
+and holdout JSONL SHA-256
+`588fd4fbc4b8e2347ee65eaae2bc4eafbec66835b828198949be53ef7284d603`.
 The aperture-phase freeze SHA-256 is
-`d17e8164ce077bc179fddeeca608252e42cba8de37e249b8d1155d55c8144822`, result
-SHA-256 `e0b89f26a5612a7b8eea4dfe9cdff8932ec017fc1c7c46407f30e833779a957c`,
+`e2b741dbe233fee25d5825e7ad43e7013f96df2bc3bd61373232a2406d48b349`, result
+SHA-256 `1a670d5a8c1831d3b8beed175cfb9496d7fcf39814b66df6202c73c1c166e2f4`,
 and holdout JSONL SHA-256
 `83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b`.
 

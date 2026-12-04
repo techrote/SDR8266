@@ -1020,4 +1020,3 @@ def restore_e4_holdout(
     _validate_holdout_preflight_session(completed_session, root, plan_hash)
     completed_document["session_file"] = _file_ref(root, path)
     return completed_document
-

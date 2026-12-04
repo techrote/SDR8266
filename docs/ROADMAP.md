@@ -8,6 +8,12 @@ read-only context; do not open, reset, flash, or operate any S3 endpoint. The
 Pico W / ESP8285 hybrid is optional and is not part of the current batch; its
 separate narrow authorization remains in `AGENTS.md`.
 
+The repository's stacked-PR readiness and deliberate-mergedown procedure is
+recorded in [PR completion and mergedown](PR-COMPLETION-AND-MERGEDOWN.md) and
+tracked by [epic #26](https://github.com/techrote/SDR8266/issues/26). Its
+conditional owner authorization applies to PR #22 only after exact-head tests,
+scope review and base-branch verification; no unrelated PR is authorized.
+
 The owner's left-to-right board names are A, B and C; COM locators are
 transient. The latest sanitized endpoint receipt remains
 `device-state-refresh-20261203T182410Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /

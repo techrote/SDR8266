@@ -1,6 +1,6 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-04 · fixed D=16/stride-four residual phase/aperture grid complete; independent Node/Python replay matches 436,833 numeric fields · focused tests, Node self-tests, Python compilation and diff checks PASS · exact-head hosted workflows pending · PR #22 remains Draft/HOLD · no physical operation**
+**As of 2026-12-04 · fixed D=16/stride-four residual phase/aperture grid complete; independent Node/Python replay matches 436,833 numeric fields · focused tests, Node self-tests, Python compilation and diff checks PASS · first exact-head run exposed a Linux source-identity failure, now corrected locally; corrected-head hosted workflows pending · PR #22 remains Draft/HOLD · no physical operation**
 
 ## Latest completed batch — residual timing, aperture and raw-window phase grid
 
@@ -31,17 +31,32 @@ register meaning or sample clock. No hardware or physical recording was used.
 
 Fixture geometry remains **31 cm antenna-centre-to-centre and 29 cm PCB edge
 gap**. The latest device receipt remains the sanitized 2026-12-03T182410Z
-receipt; this offline batch did not refresh hardware state. The branch is
-offline-only while Luna owns physical acquisition and active firmware.
+receipt; this offline batch did not refresh hardware state. This grid batch is
+offline-only; physical acquisition and active firmware operations remain under
+Luna's separate ownership and are not part of this increment.
 
 The base D=16 assay is re-frozen for the updated source identities: freeze
-SHA-256 `544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233`,
-result SHA-256 `2a76e1fb839207ae7503200b59bb0c5c5dec4a53d1eae8f2bd6a3656fd8f03c7`.
+SHA-256 `d1b210faf9a124b4aeb5158608a76c5e7b4f2455496f89888c21ffccaac9cc40`,
+result SHA-256 `1ae1e4d9210d1a1bf21cee97772a1445d8b7a6befca5918438bd2188f44f3123`,
+and holdout JSONL SHA-256
+`588fd4fbc4b8e2347ee65eaae2bc4eafbec66835b828198949be53ef7284d603`.
 Grid freeze SHA-256
-`d17e8164ce077bc179fddeeca608252e42cba8de37e249b8d1155d55c8144822`, result
-SHA-256 `e0b89f26a5612a7b8eea4dfe9cdff8932ec017fc1c7c46407f30e833779a957c`,
+`e2b741dbe233fee25d5825e7ad43e7013f96df2bc3bd61373232a2406d48b349`, result
+SHA-256 `1a670d5a8c1831d3b8beed175cfb9496d7fcf39814b66df6202c73c1c166e2f4`,
 and holdout JSONL SHA-256
 `83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b`.
+
+The first exact-head workflow run on `880be7c` passed the Windows replay and
+firmware jobs but both Ubuntu offline jobs stopped at the frozen-source
+identity check. The freeze had hashed `specimens/rx/src/main.cpp` as Windows
+CRLF worktree bytes, while Ubuntu checks out LF bytes. The file now has an
+explicit `eol=lf` attribute; its canonical source SHA-256 is
+`b72e5b663e9f7cae8bf6fbb7c5e3cd89d7d7d52e0057695378a31b919cc79215`.
+The base and grid freezes/results were regenerated and the independent Python
+oracles pass locally (39,377 and 436,833 numeric fields, respectively). The
+holdout payload hashes are unchanged. The full local unittest discovery was
+started but interrupted during its long integration tests, so no full-suite
+PASS is claimed. The corrected commit still needs all exact-head hosted checks.
 
 Next offline action: preregister a paired four-phase synthetic replay with
 fresh seed ranges and identical noise streams across phases. Keep 60% as the
@@ -90,9 +105,9 @@ No physical recording was read and no board, serial port, firmware, seed draw,
 capture, or RF was used. The source pins establish the digital aggregation
 path, not the physical quantity represented by `0x600005E4`; E4 and CF32 are
 still outputs of one IQ_EST loop. Geometry remains **31 cm antenna-centre to
-antenna-centre** and **29 cm PCB edge gap**. The attached continuation assigns
-physical acquisition and active firmware exclusively to Luna; this branch
-remains offline.
+antenna-centre** and **29 cm PCB edge gap**. Physical acquisition and active
+firmware operations remain under Luna's separate ownership; this research
+increment remains offline.
 
 The planned residual timing/aperture grid was completed in the section above.
 Its results remain synthetic and do not identify E4 semantics.
