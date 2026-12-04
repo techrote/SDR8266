@@ -73,8 +73,49 @@ export const CONFIG = {
   blocks: 'six reporting blocks of 16 consecutive holdout seeds; no holdout values tune the threshold',
 };
 
+const GRID_METHOD_REL = 'research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md';
+const GRID_FREEZE_REL = 'research/receiver-inference-002/e4-timing-aperture-phase-freeze.json';
+const GRID_CONFIG = {
+  schema: 'sdr8266-e4-timing-aperture-phase-grid-config-v1',
+  claim_class: 'SYNTHETIC_ONLY',
+  receiver_source_commit: CONFIG.receiver_source_commit,
+  source_cadence: 'D=16 integer register mean; stride=4; retained phase=0; 64 raw-read ticks per E4 point',
+  raw_window_phase_offsets: [0, 16, 32, 48],
+  phase_assignment: 'phase index = (seed - partition_seed_start) modulo 4; balanced within each partition',
+  analysis_apertures: [0.4, 0.6, 0.8],
+  primary_cell: { aperture_fraction: 0.6, raw_window_phase_offset: 0 },
+  analysis_timing: 'fixed nominal start=128 and period=16 retained samples; no timing fit or holdout selection',
+  residual_timing_generator: {
+    start_jitter_retained_samples: CONFIG.timing_start_jitter_retained_samples,
+    period_fractional_jitter: CONFIG.timing_period_fractional_jitter,
+  },
+  sigma_over_mark_space: CONFIG.sigma_over_mark_space,
+  calibration_seed_start: 20000,
+  calibration_seed_count: 144,
+  calibration_seeds_per_phase: 36,
+  holdout_seed_start: 30000,
+  holdout_seed_count: 288,
+  holdout_seeds_per_phase: 72,
+  holdout_block_count: 6,
+  holdout_seeds_per_block: 48,
+  null_models: CONFIG.null_models,
+  scored_models: CONFIG.scored_models,
+  symbol_profiles: CONFIG.symbol_profiles,
+  domains: ['e4', 'cf32_log_power'],
+  calibration_null_quantile: CONFIG.calibration_null_quantile,
+  threshold_rule: 'per domain, aperture and raw-window-phase cell, nearest-rank 95th percentile of both null models across all profiles and calibration seeds',
+  random_generator: CONFIG.random_generator,
+  sample_interval_convention: 'integer-averaged raw register reads cover [64n,64n+16); digital averaging centroid is n+7.5/64 retained samples; analysis treats each stored point as a zero-order-hold bin [n,n+1)',
+  blocks: 'six reporting blocks of 32 consecutive holdout seeds; phase-balanced; no holdout values tune thresholds or settings',
+};
+
 const HASH_BOUND_SOURCES = [
   METHOD_REL, SCRIPT_REL, ORACLE_REL, TEST_REL, RX_SOURCE_REL,
+  BASE_METHOD_REL, BASE_SCRIPT_REL, BASE_ORACLE_REL, BASE_FREEZE_REL, BASE_RESULT_REL,
+];
+const GRID_HASH_BOUND_SOURCES = [
+  GRID_METHOD_REL, SCRIPT_REL, ORACLE_REL, TEST_REL, RX_SOURCE_REL,
+  METHOD_REL, FREEZE_REL, 'research/receiver-inference-002/e4-register-decimation-result.json',
   BASE_METHOD_REL, BASE_SCRIPT_REL, BASE_ORACLE_REL, BASE_FREEZE_REL, BASE_RESULT_REL,
 ];
 const MODEL_SET = new Set(CONFIG.scored_models);
@@ -92,6 +133,9 @@ function readBytes(relative) {
 function sourceIdentities() {
   return HASH_BOUND_SOURCES.map((relative) => ({ path: relative, sha256: sha256(readBytes(relative)) }));
 }
+function sourceIdentitiesFor(sources) {
+  return sources.map((relative) => ({ path: relative, sha256: sha256(readBytes(relative)) }));
+}
 function makeFreeze() {
   return {
     schema: 'sdr8266-e4-register-decimation-freeze-v1',
@@ -105,6 +149,19 @@ function makeFreeze() {
     source_identities: sourceIdentities(),
   };
 }
+function makeGridFreeze() {
+  return {
+    schema: 'sdr8266-e4-timing-aperture-phase-freeze-v1',
+    claim_class: 'SYNTHETIC_ONLY',
+    physical_operations: 'NOT_RUN',
+    hardware_accessed: false,
+    serial_ports_opened: false,
+    seed_draw: 'NONE; fixed synthetic PRNG seeds and phase assignment only',
+    radio_emission: false,
+    config: GRID_CONFIG,
+    source_identities: sourceIdentitiesFor(GRID_HASH_BOUND_SOURCES),
+  };
+}
 function readAndVerifyFreeze() {
   const bytes = readBytes(FREEZE_REL);
   let freeze;
@@ -113,6 +170,24 @@ function readAndVerifyFreeze() {
       || freeze.claim_class !== 'SYNTHETIC_ONLY'
       || JSON.stringify(freeze.config) !== JSON.stringify(CONFIG)) fail('freeze schema or registered configuration changed');
   if (JSON.stringify(freeze.source_identities) !== JSON.stringify(sourceIdentities())) fail('hash-bound source identities changed');
+  const sourceText = readBytes(RX_SOURCE_REL).toString('utf8');
+  if (!sourceText.includes('if ((index % kE4SampleStride) == 0)')
+      || !sourceText.includes('energyGroup / decimation')
+      || !sourceText.includes('constexpr uint8_t kE4SampleStride = 4;')) {
+    fail('pinned receiver source no longer contains the registered D=16/stride-four acquisition operations');
+  }
+  return { freeze, bytes };
+}
+function readAndVerifyGridFreeze() {
+  const bytes = readBytes(GRID_FREEZE_REL);
+  let freeze;
+  try { freeze = JSON.parse(bytes.toString('utf8')); } catch (error) { fail(`invalid aperture-phase freeze JSON: ${String(error)}`); }
+  if (freeze.schema !== 'sdr8266-e4-timing-aperture-phase-freeze-v1'
+      || freeze.claim_class !== 'SYNTHETIC_ONLY'
+      || JSON.stringify(freeze.config) !== JSON.stringify(GRID_CONFIG)) fail('aperture-phase freeze schema or registered configuration changed');
+  if (JSON.stringify(freeze.source_identities) !== JSON.stringify(sourceIdentitiesFor(GRID_HASH_BOUND_SOURCES))) {
+    fail('aperture-phase freeze-bound source identities changed');
+  }
   const sourceText = readBytes(RX_SOURCE_REL).toString('utf8');
   if (!sourceText.includes('if ((index % kE4SampleStride) == 0)')
       || !sourceText.includes('energyGroup / decimation')
@@ -196,14 +271,15 @@ function driftAtRetainedCoordinate(coordinate, phases) {
   return sum / Math.sqrt(CONFIG.drift_component_period_samples.length / 2);
 }
 
-function makeLatentAverages(model, profile, seed) {
+function makeLatentAverages(model, profile, seed, rawWindowPhaseOffset = 0) {
   const bits = frameBits(CONFIG.symbol_profiles[profile]);
   const shuffled = shuffledTail(bits, profile);
   const startJitter = CONFIG.timing_start_jitter_retained_samples[seed % CONFIG.timing_start_jitter_retained_samples.length];
   const periodJitter = CONFIG.timing_period_fractional_jitter[
     Math.floor(seed / CONFIG.timing_start_jitter_retained_samples.length) % CONFIG.timing_period_fractional_jitter.length
   ];
-  const actualStartRaw = (CONFIG.nominal_start_retained_samples + startJitter) * CONFIG.raw_reads_per_retained_e4;
+  const actualStartRaw = (CONFIG.nominal_start_retained_samples + startJitter) * CONFIG.raw_reads_per_retained_e4
+    + rawWindowPhaseOffset;
   const actualPeriodRaw = CONFIG.nominal_period_retained_samples * (1 + periodJitter) * CONFIG.raw_reads_per_retained_e4;
   const filtered = model === 'ask_filtered' || model === 'mixed';
   const tauRaw = CONFIG.filtered_tau_symbols * actualPeriodRaw;
@@ -252,7 +328,7 @@ function makeLatentAverages(model, profile, seed) {
     iqActiveMeanCodes[retained] = clampI16(truncTowardZero(iqCodeSum / CONFIG.register_reads_averaged));
     iqActiveAmplitudeMean[retained] = iqAmplitudeSum / CONFIG.register_reads_averaged;
   }
-  return { bits, startJitter, periodJitter, responseAverages, e4ActiveAverages, iqActiveMeanCodes, iqActiveAmplitudeMean };
+  return { bits, startJitter, periodJitter, rawWindowPhaseOffset, responseAverages, e4ActiveAverages, iqActiveMeanCodes, iqActiveAmplitudeMean };
 }
 
 function channelSamples({ domain, active, latent, model, sigma, seed, profile }) {
@@ -281,7 +357,7 @@ function channelSamples({ domain, active, latent, model, sigma, seed, profile })
   });
 }
 
-function apertureMeans(samples) {
+function apertureMeans(samples, apertureFraction = CONFIG.aperture_fraction) {
   const prefix = new Float64Array(samples.length + 1);
   for (let index = 0; index < samples.length; index++) prefix[index + 1] = prefix[index] + samples[index];
   const integral = (position) => {
@@ -292,7 +368,7 @@ function apertureMeans(samples) {
   };
   const start = CONFIG.nominal_start_retained_samples;
   const period = CONFIG.nominal_period_retained_samples;
-  const aperture = CONFIG.aperture_fraction;
+  const aperture = apertureFraction;
   return Array.from({ length: CONFIG.symbol_count }, (_, symbol) => {
     const low = start + (symbol + (1 - aperture) / 2) * period;
     const high = low + aperture * period;
@@ -335,23 +411,25 @@ function scoreOrder(levels, bits) {
 }
 
 const latentCache = new Map();
-function getLatent(model, profile, seed) {
-  const key = `${model}|${profile}|${seed}`;
-  if (!latentCache.has(key)) latentCache.set(key, makeLatentAverages(model, profile, seed));
+function getLatent(model, profile, seed, rawWindowPhaseOffset = 0) {
+  const key = `${model}|${profile}|${seed}|phase=${rawWindowPhaseOffset}`;
+  if (!latentCache.has(key)) latentCache.set(key, makeLatentAverages(model, profile, seed, rawWindowPhaseOffset));
   return latentCache.get(key);
 }
-function analyzeTrial({ profile, model, sigma, seed, domain }) {
+function analyzeTrial({ profile, model, sigma, seed, domain, apertureFraction = CONFIG.aperture_fraction,
+  rawWindowPhaseOffset = 0 }) {
   if (!MODEL_SET.has(model)) fail(`unknown model ${model}`);
-  const latent = getLatent(model, profile, seed);
+  const latent = getLatent(model, profile, seed, rawWindowPhaseOffset);
   const active = channelSamples({ domain, active: true, latent, model, sigma, seed, profile });
   const off = channelSamples({ domain, active: false, latent, model, sigma, seed, profile });
-  const score = scoreOrder(apertureMeans(active), latent.bits);
+  const score = scoreOrder(apertureMeans(active, apertureFraction), latent.bits);
   return {
     ...score,
     source_level_rms_ratio: rms(active) / rms(off),
     block: Math.floor((seed - CONFIG.holdout_seed_start) / (CONFIG.holdout_seed_count / CONFIG.holdout_block_count)) + 1,
     start_jitter_retained_samples: latent.startJitter,
     period_fractional_jitter: latent.periodJitter,
+    raw_window_phase_offset: latent.rawWindowPhaseOffset,
   };
 }
 
@@ -463,6 +541,197 @@ function computeAnalysis() {
   return { calibration_scores: calibration, calibration_thresholds: thresholds, holdout_trials: holdoutTrials, holdout_summaries: summaries };
 }
 
+function phaseIndex(seed, partitionStart) {
+  return (seed - partitionStart) % GRID_CONFIG.raw_window_phase_offsets.length;
+}
+function phaseOffsetFor(seed, partitionStart) {
+  return GRID_CONFIG.raw_window_phase_offsets[phaseIndex(seed, partitionStart)];
+}
+function gridThresholdId(domain, apertureFraction, rawWindowPhaseOffset) {
+  return `${domain}|aperture=${apertureFraction.toFixed(1)}|raw_window_phase_ticks=${rawWindowPhaseOffset}`;
+}
+function residualTimingBalance(seedStart, seedCount) {
+  const counts = {};
+  for (const phase of GRID_CONFIG.raw_window_phase_offsets) {
+    counts[phase] = {};
+    for (const startJitter of CONFIG.timing_start_jitter_retained_samples) {
+      counts[phase][startJitter] = Object.fromEntries(CONFIG.timing_period_fractional_jitter.map((period) => [period, 0]));
+    }
+  }
+  for (let offset = 0; offset < seedCount; offset++) {
+    const seed = seedStart + offset;
+    const phase = phaseOffsetFor(seed, seedStart);
+    const startJitter = CONFIG.timing_start_jitter_retained_samples[seed % 3];
+    const periodJitter = CONFIG.timing_period_fractional_jitter[Math.floor(seed / 3) % 3];
+    counts[phase][startJitter][periodJitter]++;
+  }
+  return counts;
+}
+function registerDecimationReference() {
+  const freezeBytes = readBytes(FREEZE_REL);
+  const resultBytes = readBytes('research/receiver-inference-002/e4-register-decimation-result.json');
+  const report = JSON.parse(resultBytes.toString('utf8'));
+  if (report.schema !== 'sdr8266-e4-register-decimation-result-v1'
+      || report.holdout_summaries.length !== DOMAINS.length * CONFIG.scored_models.length) {
+    fail('base D=16/stride-four result is missing or invalid');
+  }
+  return {
+    assay: 'source-bound D=16/stride-four assay; one 60% aperture and legacy timing labels',
+    freeze_sha256: sha256(freezeBytes),
+    result_sha256: sha256(resultBytes),
+    summaries: report.holdout_summaries,
+  };
+}
+function computeTimingApertureGrid() {
+  const calibrationScores = [];
+  const thresholds = {};
+  const residualTimingBalanceByPartition = {
+    calibration: residualTimingBalance(GRID_CONFIG.calibration_seed_start, GRID_CONFIG.calibration_seed_count),
+    holdout: residualTimingBalance(GRID_CONFIG.holdout_seed_start, GRID_CONFIG.holdout_seed_count),
+  };
+  const seedsPerPhase = { calibration: {}, holdout: {} };
+  for (const phase of GRID_CONFIG.raw_window_phase_offsets) {
+    seedsPerPhase.calibration[phase] = Array.from({ length: GRID_CONFIG.calibration_seed_count }, (_, offset) => offset)
+      .filter((offset) => GRID_CONFIG.raw_window_phase_offsets[offset % GRID_CONFIG.raw_window_phase_offsets.length] === phase).length;
+    seedsPerPhase.holdout[phase] = Array.from({ length: GRID_CONFIG.holdout_seed_count }, (_, offset) => offset)
+      .filter((offset) => GRID_CONFIG.raw_window_phase_offsets[offset % GRID_CONFIG.raw_window_phase_offsets.length] === phase).length;
+  }
+  for (const domain of DOMAINS) for (const apertureFraction of GRID_CONFIG.analysis_apertures) {
+    for (const rawWindowPhaseOffset of GRID_CONFIG.raw_window_phase_offsets) {
+      const values = [];
+      const thresholdId = gridThresholdId(domain, apertureFraction, rawWindowPhaseOffset);
+      for (const model of CONFIG.null_models) for (const profile of Object.keys(CONFIG.symbol_profiles)) {
+        for (let offset = 0; offset < GRID_CONFIG.calibration_seed_count; offset++) {
+          const seed = GRID_CONFIG.calibration_seed_start + offset;
+          if (phaseOffsetFor(seed, GRID_CONFIG.calibration_seed_start) !== rawWindowPhaseOffset) continue;
+          const trial = analyzeTrial({
+            profile, model, sigma: GRID_CONFIG.sigma_over_mark_space, seed, domain,
+            apertureFraction, rawWindowPhaseOffset,
+          });
+          if (!Number.isFinite(trial.exact_order_score)) fail(`undefined grid calibration score: ${thresholdId}/${model}/${profile}/${seed}`);
+          calibrationScores.push({
+            threshold_id: thresholdId, domain, aperture_fraction: apertureFraction,
+            raw_window_phase_offset_ticks: rawWindowPhaseOffset, model,
+            profile: Number(profile), seed, exact_order_score: trial.exact_order_score,
+          });
+          values.push(trial.exact_order_score);
+        }
+      }
+      const perNullModel = Object.fromEntries(CONFIG.null_models.map((model) => [model,
+        calibrationScores.filter((row) => row.threshold_id === thresholdId && row.model === model).length]));
+      thresholds[thresholdId] = {
+        threshold_id: thresholdId, domain, aperture_fraction: apertureFraction,
+        raw_window_phase_offset_ticks: rawWindowPhaseOffset,
+        rule: GRID_CONFIG.threshold_rule,
+        null_models: CONFIG.null_models,
+        null_model_records: perNullModel,
+        records: values.length,
+        threshold: nearestQuantile(values, GRID_CONFIG.calibration_null_quantile),
+      };
+      if (values.length !== 216 || Object.values(perNullModel).some((count) => count !== 108)) {
+        fail(`grid calibration allocation mismatch: ${thresholdId}`);
+      }
+    }
+  }
+
+  const holdoutTrials = [];
+  const groups = new Map();
+  for (const domain of DOMAINS) for (const model of CONFIG.scored_models) {
+    for (const apertureFraction of GRID_CONFIG.analysis_apertures) {
+      for (const rawWindowPhaseOffset of GRID_CONFIG.raw_window_phase_offsets) {
+        const thresholdId = gridThresholdId(domain, apertureFraction, rawWindowPhaseOffset);
+        const key = `${thresholdId}|${model}`;
+        groups.set(key, { scores: [], structureScores: [], rmsRatios: [], bestZeroCount: 0, blocks: new Map() });
+      }
+    }
+    for (const profile of Object.keys(CONFIG.symbol_profiles)) for (let offset = 0; offset < GRID_CONFIG.holdout_seed_count; offset++) {
+      const seed = GRID_CONFIG.holdout_seed_start + offset;
+      const rawWindowPhaseOffset = phaseOffsetFor(seed, GRID_CONFIG.holdout_seed_start);
+      const block = Math.floor(offset / GRID_CONFIG.holdout_seeds_per_block) + 1;
+      for (const apertureFraction of GRID_CONFIG.analysis_apertures) {
+        const thresholdId = gridThresholdId(domain, apertureFraction, rawWindowPhaseOffset);
+        const trial = analyzeTrial({
+          profile, model, sigma: GRID_CONFIG.sigma_over_mark_space, seed, domain,
+          apertureFraction, rawWindowPhaseOffset,
+        });
+        const row = {
+          threshold_id: thresholdId, domain, model, profile: Number(profile), seed,
+          sigma_over_mark_space: GRID_CONFIG.sigma_over_mark_space,
+          aperture_fraction: apertureFraction,
+          raw_window_phase_offset_ticks: rawWindowPhaseOffset,
+          exact_order_score: trial.exact_order_score,
+          structure_score: trial.structure_score,
+          best_rotation: trial.best_rotation,
+          zero_rotation_rank: trial.zero_rotation_rank,
+          source_level_rms_ratio: trial.source_level_rms_ratio,
+          block,
+          start_jitter_retained_samples: trial.start_jitter_retained_samples,
+          period_fractional_jitter: trial.period_fractional_jitter,
+        };
+        holdoutTrials.push(row);
+        const group = groups.get(`${thresholdId}|${model}`);
+        group.scores.push(row.exact_order_score);
+        group.structureScores.push(row.structure_score);
+        group.rmsRatios.push(row.source_level_rms_ratio);
+        if (row.best_rotation === 0) group.bestZeroCount++;
+        if (!group.blocks.has(block)) group.blocks.set(block, []);
+        group.blocks.get(block).push(row.exact_order_score);
+      }
+    }
+  }
+
+  const holdoutSummaries = [];
+  for (const domain of DOMAINS) for (const apertureFraction of GRID_CONFIG.analysis_apertures) {
+    for (const rawWindowPhaseOffset of GRID_CONFIG.raw_window_phase_offsets) {
+      const thresholdId = gridThresholdId(domain, apertureFraction, rawWindowPhaseOffset);
+      const threshold = thresholds[thresholdId].threshold;
+      for (const model of CONFIG.scored_models) {
+        const group = groups.get(`${thresholdId}|${model}`);
+        holdoutSummaries.push({
+          threshold_id: thresholdId, domain, aperture_fraction: apertureFraction,
+          raw_window_phase_offset_ticks: rawWindowPhaseOffset,
+          sigma_over_mark_space: GRID_CONFIG.sigma_over_mark_space,
+          model,
+          calibration_records: thresholds[thresholdId].records,
+          order_score: summarize(group.scores, threshold),
+          structure_vs_typical_rotation: describe(group.structureScores),
+          zero_rotation_best_count: group.bestZeroCount,
+          source_level_rms_ratio_median: median(group.rmsRatios),
+          reporting_blocks: [...group.blocks.entries()].map(([block, scores]) => ({
+            block, records: scores.length,
+            above_null_threshold_count: scores.filter((value) => value > threshold).length,
+            above_null_threshold_fraction: scores.filter((value) => value > threshold).length / scores.length,
+          })),
+        });
+        if (group.scores.length !== GRID_CONFIG.holdout_seeds_per_phase * Object.keys(CONFIG.symbol_profiles).length
+            || group.blocks.size !== GRID_CONFIG.holdout_block_count
+            || [...group.blocks.values()].some((scores) => scores.length !== 36)) {
+          fail(`grid holdout allocation mismatch: ${thresholdId}/${model}`);
+        }
+      }
+    }
+  }
+  if (calibrationScores.length !== 5184 || holdoutTrials.length !== 31104 || holdoutSummaries.length !== 144) {
+    fail('grid report totals do not match the preregistered design');
+  }
+  const expectedBalance = { calibration: 4, holdout: 8 };
+  for (const [partition, count] of Object.entries(expectedBalance)) {
+    for (const phases of Object.values(residualTimingBalanceByPartition[partition])) {
+      for (const starts of Object.values(phases)) {
+        if (Object.values(starts).some((value) => value !== count)) fail(`residual timing cross-balance mismatch: ${partition}`);
+      }
+    }
+  }
+  return {
+    calibration_scores: calibrationScores,
+    calibration_thresholds: thresholds,
+    phase_seed_counts: seedsPerPhase,
+    residual_timing_balance: residualTimingBalanceByPartition,
+    holdout_trials: holdoutTrials,
+    holdout_summaries: holdoutSummaries,
+  };
+}
+
 function cadenceAverage(raw, decimation = CONFIG.register_reads_averaged, stride = CONFIG.e4_iq_est_stride, phase = CONFIG.e4_retained_phase) {
   const result = [];
   for (let index = phase; index < Math.ceil(raw.length / decimation); index += stride) {
@@ -510,6 +779,58 @@ function selfTest() {
     },
   };
 }
+function timingApertureSelfTest() {
+  const ramp = Array.from({ length: 64 }, (_, index) => index);
+  const rampMeans = [0, 1, 2, 3].map((phase) => cadenceAverage(ramp, 16, 4, phase)[0]);
+  if (JSON.stringify(rampMeans) !== JSON.stringify([7, 23, 39, 55])) {
+    fail('integer cadence phase ramp control must yield floors [7,23,39,55]');
+  }
+  if (JSON.stringify(GRID_CONFIG.analysis_apertures) !== JSON.stringify([0.4, 0.6, 0.8])
+      || GRID_CONFIG.analysis_apertures.some((aperture) => !(aperture > 0 && aperture < 1))) {
+    fail('fixed aperture grid is invalid');
+  }
+  if (JSON.stringify(GRID_CONFIG.raw_window_phase_offsets) !== JSON.stringify([0, 16, 32, 48])) {
+    fail('raw-window phase grid changed');
+  }
+  const calibrationCounts = GRID_CONFIG.raw_window_phase_offsets.map((_, phaseIndexValue) =>
+    Array.from({ length: GRID_CONFIG.calibration_seed_count }, (_, offset) => offset)
+      .filter((offset) => offset % GRID_CONFIG.raw_window_phase_offsets.length === phaseIndexValue).length);
+  const holdoutCounts = GRID_CONFIG.raw_window_phase_offsets.map((_, phaseIndexValue) =>
+    Array.from({ length: GRID_CONFIG.holdout_seed_count }, (_, offset) => offset)
+      .filter((offset) => offset % GRID_CONFIG.raw_window_phase_offsets.length === phaseIndexValue).length);
+  if (JSON.stringify(calibrationCounts) !== JSON.stringify([36, 36, 36, 36])
+      || JSON.stringify(holdoutCounts) !== JSON.stringify([72, 72, 72, 72])) {
+    fail('calibration or holdout phase assignment is unbalanced');
+  }
+  const calibrationBalance = residualTimingBalance(GRID_CONFIG.calibration_seed_start, GRID_CONFIG.calibration_seed_count);
+  const holdoutBalance = residualTimingBalance(GRID_CONFIG.holdout_seed_start, GRID_CONFIG.holdout_seed_count);
+  for (const [balance, expected] of [[calibrationBalance, 4], [holdoutBalance, 8]]) {
+    for (const phases of Object.values(balance)) for (const starts of Object.values(phases)) {
+      if (Object.values(starts).some((count) => count !== expected)) fail('residual timing cross is not balanced within raw-window phase');
+    }
+  }
+  const seed = GRID_CONFIG.holdout_seed_start + 1;
+  const phaseZero = makeLatentAverages('ask_direct', '0', seed, 0).e4ActiveAverages;
+  const phaseSixteen = makeLatentAverages('ask_direct', '0', seed, 16).e4ActiveAverages;
+  if (phaseZero.length !== phaseSixteen.length || phaseZero.every((value, index) => value === phaseSixteen[index])) {
+    fail('raw-window phase offset did not alter the synthetic transition alignment');
+  }
+  return {
+    status: 'PASS',
+    operations: 'NONE; source-bound synthetic arithmetic only',
+    controls: {
+      cadence_ramp_phase_floors: rampMeans,
+      analysis_apertures: GRID_CONFIG.analysis_apertures,
+      raw_window_phase_offsets: GRID_CONFIG.raw_window_phase_offsets,
+      calibration_seeds_per_phase: calibrationCounts,
+      holdout_seeds_per_phase: holdoutCounts,
+      calibration_repetitions_per_phase_start_period_cell: 4,
+      holdout_repetitions_per_phase_start_period_cell: 8,
+      phase_changes_synthetic_transition_alignment: true,
+      analysis_timing_frozen: 'start=128, period=16 retained samples; no fit',
+    },
+  };
+}
 function run() {
   const { freeze, bytes } = readAndVerifyFreeze();
   const analysis = computeAnalysis();
@@ -535,15 +856,47 @@ function run() {
     ],
   };
 }
+function runTimingApertureGrid() {
+  const { freeze, bytes } = readAndVerifyGridFreeze();
+  const analysis = computeTimingApertureGrid();
+  return {
+    schema: 'sdr8266-e4-timing-aperture-phase-grid-result-v1',
+    claim_class: 'SYNTHETIC_ONLY',
+    status: 'COMPLETED_SYNTHETIC_ONLY',
+    physical_operations: 'NONE; no hardware, ports, captures, seed draw, flash, or RF used',
+    hardware_accessed: false,
+    serial_ports_opened: false,
+    radio_emission: false,
+    freeze_sha256: sha256(bytes),
+    source_identities: freeze.source_identities,
+    config: GRID_CONFIG,
+    baseline_reference: registerDecimationReference(),
+    ...analysis,
+    limits: [
+      'The four raw-window phase conditions are generated start offsets relative to the fixed source-bound D=16/stride-four sampling windows; they do not represent measured hardware timing.',
+      'The analysis start and period stay fixed at nominal retained-sample coordinates; generated start and period jitter remain in the preexisting registered ranges.',
+      'Thresholds are calibrated independently for every domain, aperture and raw-window-phase cell; all cells are reported without selecting a holdout winner.',
+      'The sample interval and averaging centroid are digital model conventions only; no RF sample clock, register meaning, physical CF32/IQ semantics, noise level, or sensitivity is calibrated.',
+      'Detection fractions are synthetic generated-case frequencies, not physical error rates, p-values, or calibrated confidence.',
+    ],
+  };
+}
 function writeFreeze() {
   const freeze = makeFreeze();
   fs.writeFileSync(path.join(ROOT, FREEZE_REL), canonicalJson(freeze));
   return { status: 'FROZEN', path: FREEZE_REL, sha256: sha256(readBytes(FREEZE_REL)), source_count: freeze.source_identities.length };
 }
+function writeTimingApertureFreeze() {
+  const freeze = makeGridFreeze();
+  fs.writeFileSync(path.join(ROOT, GRID_FREEZE_REL), canonicalJson(freeze));
+  return { status: 'FROZEN', path: GRID_FREEZE_REL, sha256: sha256(readBytes(GRID_FREEZE_REL)), source_count: freeze.source_identities.length };
+}
 function main() {
   const [command, destination] = process.argv.slice(2);
   if (command === 'self-test') { process.stdout.write(canonicalJson(selfTest())); return; }
+  if (command === 'timing-aperture-self-test') { process.stdout.write(canonicalJson(timingApertureSelfTest())); return; }
   if (command === 'freeze') { process.stdout.write(canonicalJson(writeFreeze())); return; }
+  if (command === 'timing-aperture-freeze') { process.stdout.write(canonicalJson(writeTimingApertureFreeze())); return; }
   if (command === 'run') {
     const output = destination ? path.resolve(destination) : path.join(ROOT, 'dist/e4-register-decimation.json');
     fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -564,6 +917,21 @@ function main() {
     process.stdout.write(canonicalJson({ status: report.status, path: output, holdout_path: holdoutPath, holdout_rows: holdoutTrials.length, freeze_sha256: report.freeze_sha256 }));
     return;
   }
-  fail('usage: e4_register_decimation.mjs self-test | freeze | run [output.json]');
+  if (command === 'timing-aperture-run') {
+    const output = destination ? path.resolve(destination) : path.join(ROOT, 'dist/e4-timing-aperture-phase.json');
+    fs.mkdirSync(path.dirname(output), { recursive: true });
+    const report = runTimingApertureGrid();
+    const holdoutTrials = report.holdout_trials;
+    delete report.holdout_trials;
+    const holdoutFilename = `${path.parse(output).name}.holdout.jsonl`;
+    const holdoutPath = path.join(path.dirname(output), holdoutFilename);
+    const holdoutBytes = Buffer.from(`${holdoutTrials.map((row) => JSON.stringify(row)).join('\n')}\n`, 'utf8');
+    report.holdout_trial_artifact = { format: 'jsonl', filename: holdoutFilename, rows: holdoutTrials.length, sha256: sha256(holdoutBytes) };
+    fs.writeFileSync(holdoutPath, holdoutBytes);
+    fs.writeFileSync(output, canonicalJson(report));
+    process.stdout.write(canonicalJson({ status: report.status, path: output, holdout_path: holdoutPath, holdout_rows: holdoutTrials.length, freeze_sha256: report.freeze_sha256 }));
+    return;
+  }
+  fail('usage: e4_register_decimation.mjs self-test | freeze | run [output.json] | timing-aperture-self-test | timing-aperture-freeze | timing-aperture-run [output.json]');
 }
 if (process.argv[1] && path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1])) main();

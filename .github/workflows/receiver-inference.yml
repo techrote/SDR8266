@@ -30,6 +30,7 @@ on:
       - 'tests/test_e4_iq_energy_fixed_lag_diagnostic.py'
       - 'tests/test_e4_iq_innovation_specificity.py'
       - 'tests/test_e4_order_specificity.py'
+      - 'tests/test_e4_register_decimation.py'
       - 'tests/e4_symbol_history_oracle.py'
       - 'tests/test_e4_symbol_history_model.py'
       - 'tests/test_txcontrol.py'
@@ -81,7 +82,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -190,6 +191,27 @@ jobs:
       - name: Verify frozen order-specificity controls and parity
         working-directory: lab
         run: python -m unittest tests.test_e4_order_specificity -v
+      - name: Check source-bound D=16/stride-four arithmetic
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs self-test
+      - name: Replay frozen source-bound D=16/stride-four model
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs run dist/receiver-inference/e4-register-decimation.json
+      - name: Independently verify source-bound D=16/stride-four model
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_register_decimation_oracle.py --node-report dist/receiver-inference/e4-register-decimation.json
+      - name: Check fixed aperture and raw-window phase controls
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs timing-aperture-self-test
+      - name: Replay frozen residual timing, aperture and phase grid
+        working-directory: lab
+        run: node research/receiver-inference-002/e4_register_decimation.mjs timing-aperture-run dist/receiver-inference/e4-timing-aperture-phase.json
+      - name: Independently verify residual timing, aperture and phase grid
+        working-directory: lab
+        run: python research/receiver-inference-002/e4_register_decimation_oracle.py --timing-aperture-grid --node-report dist/receiver-inference/e4-timing-aperture-phase.json
+      - name: Verify fixed aperture/phase regression assertions
+        working-directory: lab
+        run: python -m unittest tests.test_e4_register_decimation.E4RegisterDecimationTests.test_timing_aperture_phase_controls -v
       - name: Independently verify repeated-shape receipt in Python
         working-directory: lab
         run: python tests/e4_repeat_shape_oracle.py ../synthesis . research/receiver-inference-002/e4-repeat-shape-receipt.json
@@ -257,6 +279,10 @@ jobs:
             lab/dist/receiver-inference/e4-symbol-history.json
             lab/dist/receiver-inference/e4-holdout-symbol-history.json
             lab/dist/receiver-inference/e4-order-specificity.json
+            lab/dist/receiver-inference/e4-register-decimation.json
+            lab/dist/receiver-inference/e4-register-decimation.holdout.jsonl
+            lab/dist/receiver-inference/e4-timing-aperture-phase.json
+            lab/dist/receiver-inference/e4-timing-aperture-phase.holdout.jsonl
             lab/dist/receiver-inference/e4-prospective-plan.json
             lab/dist/receiver-inference/e4-prospective-templates.json
             lab/dist/receiver-inference/e4-holdout-descriptive-decomposition.json

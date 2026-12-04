@@ -35,6 +35,11 @@ research/receiver-inference-002/e4-register-decimation-freeze.json text eol=lf
 research/receiver-inference-002/e4-register-decimation-result.json text eol=lf
 research/receiver-inference-002/e4-register-decimation-result.holdout.jsonl text eol=lf
 tests/test_e4_register_decimation.py text eol=lf
+# Freeze exact source bytes and keep the raw-window phase assay cross-platform.
+research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md text eol=lf
+research/receiver-inference-002/e4-timing-aperture-phase-freeze.json text eol=lf
+research/receiver-inference-002/e4-timing-aperture-phase-result.json text eol=lf
+research/receiver-inference-002/e4-timing-aperture-phase-result.holdout.jsonl text eol=lf
 # Keep the active continuation and result catalogue stable across Windows and Linux.
 docs/ROADMAP.md text eol=lf
 research/receiver-inference-002/CONTINUATION.md text eol=lf

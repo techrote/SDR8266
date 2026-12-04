@@ -102,15 +102,15 @@
     },
     {
       "path": "research/receiver-inference-002/e4_register_decimation.mjs",
-      "sha256": "00aa718395c9e0f9c45975b0d071aa63bc2270801730679dfeb63ec0f564221c"
+      "sha256": "7087ccce9956ef7f672495e4dafabdd644ed29c8c88dbc80b87422b452ab9123"
     },
     {
       "path": "research/receiver-inference-002/e4_register_decimation_oracle.py",
-      "sha256": "be86d84e7b0a9023b2606b2936acbc9e138ae75cbb1067753c080176b24207e3"
+      "sha256": "185f6d772829e87407c3c408e59934e6f933cfba3c05ffb9b2023028e9149d0d"
     },
     {
       "path": "tests/test_e4_register_decimation.py",
-      "sha256": "6b4c6aae8cdb1e5194f702f2f2193a4374c48fae4c23d19d4818ddd0cebdb875"
+      "sha256": "6946b9d0aeb39806eb96d4401d238467b7ed5a2b13aa5454f36bdc507fc33813"
     },
     {
       "path": "specimens/rx/src/main.cpp",

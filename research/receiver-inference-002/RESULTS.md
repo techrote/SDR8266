@@ -771,7 +771,67 @@ generator](e4_register_decimation.mjs), [Python oracle](e4_register_decimation_o
 SHA-256 is
 `92db20409679170eb51409fa7a013db33082cef12052ed0d0eada81a45d06da6`; the
 holdout JSONL SHA-256 is
-`588fd4fbc4b8e2347ee65eaae2bc4eafbec66835b828198949be53ef7284d603`. The next offline action
-is a preregistered residual timing/aperture grid with fixed 40%, 60%, and 80%
-apertures and separately calibrated null thresholds. Do not select the best
-aperture using holdout scores.
+`588fd4fbc4b8e2347ee65eaae2bc4eafbec66835b828198949be53ef7284d603`. That
+planned grid is completed in the following dated result; no aperture is
+selected using holdout scores.
+
+## E4 residual timing, aperture and raw-window phase grid — 2026-12-04
+
+The frozen [method](E4-TIMING-APERTURE-PHASE-METHOD.md) fixes source acquisition
+at D=16, stride four and retained phase zero. It offsets the generated signal
+start by 0, 16, 32 or 48 raw ticks within each 64-tick E4 stride, while keeping
+the selected read window fixed. The existing generated start jitter of ±1
+retained sample and period mismatch of ±2% remain, balanced across every phase
+and jitter combination. The fixed analysis start/period are 128/16 retained
+samples; there is no timing fit. Central 40%, 60% and 80% apertures are all
+reported; 60% at phase 0 is the prespecified primary cell.
+
+Each of the 24 domain × aperture × phase cells has a separate nearest-rank
+95th-percentile threshold from 216 calibration scores (108 per null model).
+The holdout contains 31,104 rows, 144 summaries and 216 scores per summary,
+split into six fixed blocks of 36. Every start-jitter × period-jitter cell is
+represented four times per phase in calibration and eight times per phase in
+holdout. Node and independent Python replay agree on all **436,833 numeric
+fields**.
+
+At the fixed 60% aperture, generated direct-ASK threshold exceedance increases
+across the four signal phases from 34.7% to 45.4% in E4 and 35.6% to 44.4% in
+CF32 log-power. Filtered ASK remains between 63.9% and 66.7% in those cells.
+The state-only control's holdout exceedance reaches 11.6% in one E4 cell and
+10.6% in one CF32 cell; the maximum across all state-only cells is 11.6%.
+Because phase is assigned to balanced seed strata rather than paired within
+each seed, these are descriptive generated-case rates. The null variation
+also means the threshold is not a calibrated physical false-positive rate.
+This result supports only a synthetic observation-model sensitivity to the
+chosen phase/aperture assumptions. It establishes no RF phase response,
+physical error rate, sensitivity, register meaning, or calibrated time.
+
+The report and hash-bound sidecar retain all calibration and holdout rows.
+No board, serial port, firmware, capture, physical recording, seed draw or RF
+was used. The receiver geometry remains **31 cm antenna-centre-to-centre and
+29 cm PCB edge gap**.
+
+Local validation for this increment: both focused unittest controls pass;
+both Node self-tests pass; Python compilation and `git diff --check` pass.
+Exact-head hosted qualification and offline-laboratory workflows are pending.
+
+Artifacts: [method](E4-TIMING-APERTURE-PHASE-METHOD.md),
+[freeze](e4-timing-aperture-phase-freeze.json), [result](e4-timing-aperture-phase-result.json),
+[holdout rows](e4-timing-aperture-phase-result.holdout.jsonl),
+[generator](e4_register_decimation.mjs),
+[independent oracle](e4_register_decimation_oracle.py), and
+[tests](../../tests/test_e4_register_decimation.py). The previous base replay
+is also re-frozen for the updated generator/oracle/test identities: freeze
+SHA-256 `544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233`,
+result SHA-256 `2a76e1fb839207ae7503200b59bb0c5c5dec4a53d1eae8f2bd6a3656fd8f03c7`.
+The aperture-phase freeze SHA-256 is
+`d17e8164ce077bc179fddeeca608252e42cba8de37e249b8d1155d55c8144822`, result
+SHA-256 `e0b89f26a5612a7b8eea4dfe9cdff8932ec017fc1c7c46407f30e833779a957c`,
+and holdout JSONL SHA-256
+`83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b`.
+
+The next offline experiment should pair all four phase conditions within the
+same fresh synthetic seeds and noise streams, using new calibration and
+holdout ranges. This will separate phase changes from between-seed variation
+without reusing or tuning on this holdout. It should keep the 60% aperture as
+the registered primary and report 40%/80% as fixed diagnostics.

@@ -1,0 +1,133 @@
+{
+  "schema": "sdr8266-e4-timing-aperture-phase-freeze-v1",
+  "claim_class": "SYNTHETIC_ONLY",
+  "physical_operations": "NOT_RUN",
+  "hardware_accessed": false,
+  "serial_ports_opened": false,
+  "seed_draw": "NONE; fixed synthetic PRNG seeds and phase assignment only",
+  "radio_emission": false,
+  "config": {
+    "schema": "sdr8266-e4-timing-aperture-phase-grid-config-v1",
+    "claim_class": "SYNTHETIC_ONLY",
+    "receiver_source_commit": "32cffdfc6fc8f6b584fb8d4da0b845b380837404",
+    "source_cadence": "D=16 integer register mean; stride=4; retained phase=0; 64 raw-read ticks per E4 point",
+    "raw_window_phase_offsets": [
+      0,
+      16,
+      32,
+      48
+    ],
+    "phase_assignment": "phase index = (seed - partition_seed_start) modulo 4; balanced within each partition",
+    "analysis_apertures": [
+      0.4,
+      0.6,
+      0.8
+    ],
+    "primary_cell": {
+      "aperture_fraction": 0.6,
+      "raw_window_phase_offset": 0
+    },
+    "analysis_timing": "fixed nominal start=128 and period=16 retained samples; no timing fit or holdout selection",
+    "residual_timing_generator": {
+      "start_jitter_retained_samples": [
+        -1,
+        0,
+        1
+      ],
+      "period_fractional_jitter": [
+        -0.02,
+        0,
+        0.02
+      ]
+    },
+    "sigma_over_mark_space": 0.25,
+    "calibration_seed_start": 20000,
+    "calibration_seed_count": 144,
+    "calibration_seeds_per_phase": 36,
+    "holdout_seed_start": 30000,
+    "holdout_seed_count": 288,
+    "holdout_seeds_per_phase": 72,
+    "holdout_block_count": 6,
+    "holdout_seeds_per_block": 48,
+    "null_models": [
+      "state_only",
+      "state_drift"
+    ],
+    "scored_models": [
+      "state_only",
+      "state_drift",
+      "ask_direct",
+      "ask_filtered",
+      "mixed",
+      "permuted"
+    ],
+    "symbol_profiles": {
+      "0": "55d301a5f5",
+      "1": "55d3023c0c",
+      "2": "55d3039646"
+    },
+    "domains": [
+      "e4",
+      "cf32_log_power"
+    ],
+    "calibration_null_quantile": 0.95,
+    "threshold_rule": "per domain, aperture and raw-window-phase cell, nearest-rank 95th percentile of both null models across all profiles and calibration seeds",
+    "random_generator": "fixed 32-bit LCG plus 12-uniform normal approximation; synthetic seeds only",
+    "sample_interval_convention": "integer-averaged raw register reads cover [64n,64n+16); digital averaging centroid is n+7.5/64 retained samples; analysis treats each stored point as a zero-order-hold bin [n,n+1)",
+    "blocks": "six reporting blocks of 32 consecutive holdout seeds; phase-balanced; no holdout values tune thresholds or settings"
+  },
+  "source_identities": [
+    {
+      "path": "research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md",
+      "sha256": "97514c8d398d0d8f48c3f491a3147636e48d379791dbc9c2a95b23ea78338e32"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_register_decimation.mjs",
+      "sha256": "7087ccce9956ef7f672495e4dafabdd644ed29c8c88dbc80b87422b452ab9123"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_register_decimation_oracle.py",
+      "sha256": "185f6d772829e87407c3c408e59934e6f933cfba3c05ffb9b2023028e9149d0d"
+    },
+    {
+      "path": "tests/test_e4_register_decimation.py",
+      "sha256": "6946b9d0aeb39806eb96d4401d238467b7ed5a2b13aa5454f36bdc507fc33813"
+    },
+    {
+      "path": "specimens/rx/src/main.cpp",
+      "sha256": "9e029078ea02dec67d70e69087396a81ab604e98c0a5b5e149a4d4abe6c236af"
+    },
+    {
+      "path": "research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md",
+      "sha256": "fcb10c4e583ec16f332227681afd45c195785326378f26e41f3c77c9bd27cf96"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-register-decimation-freeze.json",
+      "sha256": "544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-register-decimation-result.json",
+      "sha256": "2a76e1fb839207ae7503200b59bb0c5c5dec4a53d1eae8f2bd6a3656fd8f03c7"
+    },
+    {
+      "path": "research/receiver-inference-002/E4-OBSERVATION-IDENTIFIABILITY-METHOD.md",
+      "sha256": "a0c611bcab5617e0c3e4d9fe0f6729f19f1ba41300100292f787eb021a20597d"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_observation_identifiability.mjs",
+      "sha256": "32f1fd11a134fb28eb04b9ea7638bfdfff8bb083b2de9cacf2fd0d9ada76681d"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_observation_identifiability_oracle.py",
+      "sha256": "9413c2152ebc3720eca2a7427e148996238b3ad7660a7391662d20acd06bc923"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-observation-identifiability-freeze.json",
+      "sha256": "e3b2c7fa849358a80c79d2666c59a820d5262b5089d755bf833f51a6db59db72"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-observation-identifiability-result.json",
+      "sha256": "8d9f66351f3c1b2a9f4ed20eeb4f02a484cd0f0512a0f8f53f986c4c607a247e"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # SDR8266 implementation roadmap
 
-## Active continuation scope — 2026-12-03
+## Active continuation scope — 2026-12-04
 
 The current campaign operates only the three positively identified ESP8266
 boards. The ESP32-S3 specimens and their dated work below remain historical,
@@ -8,34 +8,41 @@ read-only context; do not open, reset, flash, or operate any S3 endpoint. The
 Pico W / ESP8285 hybrid is optional and is not part of the current batch; its
 separate narrow authorization remains in `AGENTS.md`.
 
-The owner's current left-to-right locators are A/COM21, B/COM12, and C/COM24.
-These names are transient: the latest selected-endpoint preflight
-re-enumerated all three CH340s and verified A as rawburst 0.1.3 / 80 MHz /
-115200, B as TX fixed 0.1.18 / 80 MHz / 115200, and C as rawburst 0.1.5 /
-160 MHz / 460800. Each reported ESP8266EX / 4 MiB and radio off. The physical
-layout remains **31 cm antenna-centre-to-centre and 29 cm PCB edge gap**, with
-all antenna traces aligned. The detailed receipt and continuation are linked
-from `research/receiver-inference-002/CONTINUATION.md`.
+The owner's left-to-right board names are A, B and C; COM locators are
+transient. The latest sanitized endpoint receipt remains
+`device-state-refresh-20261203T182410Z.json`: A/COM21 rawburst 0.1.3 / 80 MHz /
+115200, B/COM12 TX fixed 0.1.18 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5
+/ 160 MHz / 460800; all reported ESP8266EX / 4 MiB and radio off. This offline
+batch did not refresh device identity. The physical layout remains **31 cm
+antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
+aligned. The detailed receipt and continuation are linked from
+`research/receiver-inference-002/CONTINUATION.md`.
 
-### Latest offline result — source-bound E4 cadence identifiability replay
+### Latest offline result — E4 residual timing/aperture phase grid
 
-The frozen follow-up assay now applies the pinned D=16 register mean and
-phase-zero stride-four E4 storage to the six synthetic observation families.
-At retained noise 0.25, the E4 / CF32-log-power threshold exceedance is 4.5% /
-6.9% for state-only, 36.1% / 40.3% for direct ASK, 63.5% / 63.5% for filtered
-ASK, and 50.0% / 50.3% for mixed ASK plus drift. The result closely preserves
-the earlier scalar-grid assay's qualitative pattern. These are generated-case
-fractions only; they do not identify register semantics, receiver sensitivity,
-or physical sample rate. Independent Python replay matches 39,377 numeric
-fields over 3,456 holdout rows, and two focused tests pass. No hardware or
-physical recording was used. See the [method](../research/receiver-inference-002/E4-REGISTER-DECIMATION-METHOD.md),
-[machine result](../research/receiver-inference-002/e4-register-decimation-result.json),
-and [analysis](../research/receiver-inference-002/RESULTS.md#e4-d16-register-averaging-and-stride-four-observation-replay--2026-12-03).
+The fixed D=16/stride-four source model now has four generated signal-start
+phases `[0,16,32,48]` raw ticks and 40%/60%/80% analysis apertures, with a
+separate null threshold for every domain/aperture/phase cell. At 60%, direct
+ASK exceedance rises from 34.7% to 45.4% in E4 and 35.6% to 44.4% in CF32
+log-power across raw phases 0→48; filtered ASK stays around 64–67%. The
+state-only holdout reaches 11.6% in one cell, and phase strata are not paired
+by seed, so report this as a synthetic sensitivity pattern only. It does not
+establish RF response, physical false-positive rate, E4 meaning, or calibrated
+sample timing. The independent Python replay matches 436,833 numeric fields
+over 31,104 holdout rows and 5,184 calibration scores. See the [frozen
+method](../research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md),
+[result](../research/receiver-inference-002/e4-timing-aperture-phase-result.json),
+and [full analysis](../research/receiver-inference-002/RESULTS.md#e4-residual-timing-aperture-and-raw-window-phase-grid--2026-12-04).
+Both focused unittest controls and both Node self-tests pass; Python
+compilation and `git diff --check` pass. Exact-head hosted qualification is
+pending.
 
-Next offline action: preregister a fixed residual timing/aperture grid with
-40%, 60%, and 80% windows, source-phase controls, and separate null thresholds
-per aperture. The calibrated interpretation remains **NOT AVAILABLE**; this
-continuation uses the stored-sample coordinate only.
+Next offline action: preregister a paired phase replay with new synthetic seed
+ranges and identical noise streams across all four phases. Keep 60% as the
+primary aperture and report 40%/80% as fixed diagnostics; do not reuse or tune
+on the completed holdout. Physical acquisition and active firmware remain
+assigned to the separate owner. Calibrated interpretation remains **NOT
+AVAILABLE**; the model uses stored-sample coordinates only.
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 

@@ -99,12 +99,11 @@ bit-following models. These results measure the registered synthetic models
 only; they do not estimate physical reception error, sensitivity, or E4
 semantics.
 
-The full E4 output path is not simulated here: the generator creates samples
-at the scalar analysis index, not 16 raw reads per IQ_EST output followed by
-the physical 1:4 E4 storage cadence. The next offline increment is to emulate
-that pinned aggregation and cadence before testing aperture sensitivity. The
-source review of `specimens/rx/src/main.cpp` establishes the operations, not
-the physical quantity represented by `0x600005E4`.
+The initial index-level assay did not simulate the complete digital E4
+aggregation path. The source-bound follow-up below now models the pinned D=16
+integer average and phase-zero stride-four storage. Both remain synthetic;
+source review establishes the operations, not the physical quantity
+represented by `0x600005E4`.
 
 The final Node run and independent Python oracle match 1,488 numeric fields.
 The focused assay and previous order-specificity regression pass six tests.
@@ -144,5 +143,33 @@ recording, seed draw, flash, or RF was used.
 node research/receiver-inference-002/e4_register_decimation.mjs self-test
 node research/receiver-inference-002/e4_register_decimation.mjs run dist/e4-register-decimation.json
 python research/receiver-inference-002/e4_register_decimation_oracle.py --node-report dist/e4-register-decimation.json
+python -m unittest tests.test_e4_register_decimation -v
+```
+
+## Residual timing, aperture and raw-window phase grid
+
+The frozen [grid method](E4-TIMING-APERTURE-PHASE-METHOD.md) keeps the D=16,
+stride-four, phase-zero acquisition windows fixed. It balances generated
+symbol starts across four positions `[0,16,32,48]` raw ticks within a 64-tick
+stride, retains the existing ±1-retained-sample start and ±2% period jitter,
+and scores fixed 40%, 60% and 80% apertures. Each of the 24 domain/aperture/
+phase cells has its own threshold from 216 calibration scores; 31,104 distinct
+held-out rows are retained. The 60%/zero-offset cell is the declared primary.
+
+At 60%, generated direct-ASK threshold exceedance rises from 34.7%/35.6%
+(E4/CF32-log-power) at raw phase 0 to 45.4%/44.4% at phase 48. Filtered ASK
+stays between 63.9% and 66.7% in the same cells. State-only controls range up
+to 11.6% across all held-out grid cells, so these rates do not establish a
+calibrated false-positive rate, physical sensitivity, or phase response. The
+phase groups are balanced across start/period jitter but not paired by seed;
+comparisons are descriptive synthetic results only.
+
+The independent standard-library Python implementation matched **436,833
+numeric fields**. Reproduce the self-check, grid, oracle and focused suite with:
+
+```powershell
+node research/receiver-inference-002/e4_register_decimation.mjs timing-aperture-self-test
+node research/receiver-inference-002/e4_register_decimation.mjs timing-aperture-run dist/e4-timing-aperture-phase.json
+python research/receiver-inference-002/e4_register_decimation_oracle.py --timing-aperture-grid --node-report dist/e4-timing-aperture-phase.json
 python -m unittest tests.test_e4_register_decimation -v
 ```

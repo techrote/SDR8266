@@ -1,8 +1,54 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-03 · D=16/stride-four synthetic observation replay complete; independent Node/Python replay matches 39,377 numeric fields and two focused tests pass · hosted qualification pending for this commit · PR #22 remains Draft/HOLD · no physical operation**
+**As of 2026-12-04 · fixed D=16/stride-four residual phase/aperture grid complete; independent Node/Python replay matches 436,833 numeric fields · focused tests, Node self-tests, Python compilation and diff checks PASS · exact-head hosted workflows pending · PR #22 remains Draft/HOLD · no physical operation**
 
-## Latest completed batch — source-bound D=16 and stride-four observation replay
+## Latest completed batch — residual timing, aperture and raw-window phase grid
+
+The frozen [method](E4-TIMING-APERTURE-PHASE-METHOD.md),
+[freeze](e4-timing-aperture-phase-freeze.json), executable Node grid,
+independent Python oracle and
+[result](e4-timing-aperture-phase-result.json) preserve the source-bound
+D=16/stride-four path while crossing four generated signal-start positions
+within a fixed 64-tick stride (`0,16,32,48`) with central analysis apertures
+`40%,60%,80%`. The acquisition windows stay phase-zero; existing ±1-retained-
+sample start and ±2% period jitter remain. Analysis timing is fixed at
+128/16; no timing fit or holdout selection is used.
+
+All 24 domain/aperture/phase cells use separate 95th-percentile thresholds
+from 216 calibration scores. The hash-bound sidecar contains 31,104 holdout
+rows, producing 144 summaries with 216 scores apiece across six 36-row blocks.
+The seed schedule balances each raw-window phase with all nine start/period
+jitter combinations (four calibration and eight holdout repetitions per
+combination). The independent Python replay matches **436,833 numeric fields**.
+
+At 60%, generated direct-ASK threshold exceedance rises from 34.7% to 45.4%
+for E4 and 35.6% to 44.4% for CF32 log-power from raw phase 0 to phase 48;
+filtered ASK remains around 64–67%. State-only exceedance reaches 11.6% in
+one cell. Phase is balanced between seed strata but not paired within each
+seed. These are descriptive synthetic case fractions only; they establish no
+physical phase response, calibrated false-positive rate, RF sensitivity,
+register meaning or sample clock. No hardware or physical recording was used.
+
+Fixture geometry remains **31 cm antenna-centre-to-centre and 29 cm PCB edge
+gap**. The latest device receipt remains the sanitized 2026-12-03T182410Z
+receipt; this offline batch did not refresh hardware state. The branch is
+offline-only while Luna owns physical acquisition and active firmware.
+
+The base D=16 assay is re-frozen for the updated source identities: freeze
+SHA-256 `544fdf9f5c2804528e8d7dac1fd1a5395b055b8643ce26abd9df6e68145d1233`,
+result SHA-256 `2a76e1fb839207ae7503200b59bb0c5c5dec4a53d1eae8f2bd6a3656fd8f03c7`.
+Grid freeze SHA-256
+`d17e8164ce077bc179fddeeca608252e42cba8de37e249b8d1155d55c8144822`, result
+SHA-256 `e0b89f26a5612a7b8eea4dfe9cdff8932ec017fc1c7c46407f30e833779a957c`,
+and holdout JSONL SHA-256
+`83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b`.
+
+Next offline action: preregister a paired four-phase synthetic replay with
+fresh seed ranges and identical noise streams across phases. Keep 60% as the
+primary aperture and 40%/80% as fixed diagnostics; never reuse or tune on this
+completed holdout.
+
+## Previous completed batch — source-bound D=16 and stride-four observation replay
 
 The [frozen method](E4-REGISTER-DECIMATION-METHOD.md),
 [source freeze](e4-register-decimation-freeze.json), Node generator,
@@ -48,11 +94,8 @@ antenna-centre** and **29 cm PCB edge gap**. The attached continuation assigns
 physical acquisition and active firmware exclusively to Luna; this branch
 remains offline.
 
-Next offline action: freeze a small residual timing/aperture grid around the
-source-bound observation chain, including exact window-phase controls and
-fixed 40%/60%/80% analysis apertures with null thresholds calibrated separately
-for each aperture. Do not select an aperture on holdout values or interpret
-this software stress as an E4 semantics result.
+The planned residual timing/aperture grid was completed in the section above.
+Its results remain synthetic and do not identify E4 semantics.
 
 ## Current scope and fresh device identity — 2026-12-03
 
