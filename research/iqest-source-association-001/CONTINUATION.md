@@ -97,13 +97,12 @@ The earlier plan revisions are preserved byte-for-byte:
   The source-bound receipt hash and commit are given above.
 - Focused implementation suites pass 83/83, including build-image parity,
   raw-wire replay, timing boundaries, full schedule orchestration and fresh
-  restore-preflight gates. Full local discovery and exact-head hosted
-  qualification remain.
+  restore-preflight gates. Full discovery passes **945 tests**, 3 skipped, in
+  918.846 s. Exact-head hosted qualification remains.
 
 ## Next executable actions
 
-1. Commit the source-bound build receipt and its hash pins, then rerun the
-   focused suite and full local test discovery.
+1. Commit this completed local verification record and push the child branch.
 2. Run exact-head hosted qualification. Keep PR #30 unchanged and create a
    separate Draft/HOLD child PR under #30 after CI passes.
 3. Re-enumerate and freshly INFO-check A=.13 / B=.18 / C=.15. Flash the

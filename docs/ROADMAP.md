@@ -141,8 +141,9 @@ aperture timestamps; natural-stop response read time is observational only.
 Current status: the clean `.2.1` build and linked-memory receipts pass for
 source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`; the build receipt is
 SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`.
-The 83 focused local tests pass; full local discovery and exact-head hosted
-checks remain pending. The latest 17:53Z baseline preflight
+The 83 focused tests pass, and full local discovery passed 945 tests in
+918.846 s with 3 host/environment skips. Exact-head hosted checks remain
+pending. The latest 17:53Z baseline preflight
 verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off. The
 candidate-role preflight and physical 72-row session are **NOT-RUN**. The
 [result scaffold](../research/iqest-source-association-001/RESULTS.md) and

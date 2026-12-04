@@ -44,8 +44,9 @@ run. The clean `.2.1` source-bound build receipt is **PASS** at
 SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`,
 for source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`. Its linked-memory
 receipt is **PASS** with a 12 KiB raw-register BSS buffer and 34,424 bytes
-static headroom. The 83 focused tests pass; full local discovery and exact-head
-hosted workflows remain outstanding. No target execution or physical flash is
+static headroom. The 83 focused tests pass. Full local discovery is **PASS**:
+945 tests in 918.846 s with 3 host/environment skips. Exact-head hosted
+workflows remain outstanding. No target execution or physical flash is
 established. The
 [result record](../research/iqest-source-association-001/RESULTS.md)
 is the source of truth after execution. A positive outcome would establish only

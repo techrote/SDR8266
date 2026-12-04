@@ -28,6 +28,9 @@ the superseded plan.
 | Latest baseline A/B/C INFO and radio-off | PASS | [`device-state-refresh-20261204T1753Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T1753Z.json): A=.13, B=.18, C=rawburst .15; all ESP8266EX/4 MiB and radio-off |
 | Candidate-role preflight for A=.13, B=.18, C=rawreg .2.1 | NOT-RUN | The 17:52Z attempt was INCONCLUSIVE because C was still rawburst .15; no flash, capture, arm, or TX occurred |
 | Source-bound `.2.1` build receipt | PASS | [`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json), SHA-256 `8E9BAC2F1B99C4D6927F94C99A09A834B1F2F11A2C9F81073E20557A753F9DFA`, source commit `0ad3f4e0cb25e7de1465d818804857468f434d0b`; target execution remains NOT-RUN |
+| Focused local implementation suites | PASS | 83/83 tests across raw-register build/replay, source-association orchestration, TX flash, and restoration gates |
+| Full local unittest discovery | PASS | 945 tests in 918.846 s; 3 skipped by host/environment conditions |
+| Exact-head hosted workflows | NOT-RUN | Branch has not yet been pushed for qualification |
 | Pinned Board B TX .19 install and exact readback | NOT-RUN | No install receipt |
 | 72-capture acquisition and independent replay | NOT-RUN | No association session |
 | Per-row source-state gate | NOT-RUN | No association session |
