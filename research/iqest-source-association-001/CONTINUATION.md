@@ -1,13 +1,14 @@
 # Active continuation — IQ_EST source association 001
 
-**As of 2026-12-04 21:28Z.** Objective: test whether one bounded Board B ASK frame is
+**As of 2026-12-04 21:46Z.** Objective: test whether one bounded Board B ASK frame is
 associated with a repeatable increase in Board C raw IQ_EST signed-code power,
 using randomized bracketed-off controls and source-off shams. The current
 pre-data method is revision 5 in [`METHOD.md`](METHOD.md); the exact frozen
 plan is [`plan.json`](plan.json), SHA-256
 `D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD`.
 Physical association data remain **NOT-RUN** and execution is held until the
-host-clock correction is committed, re-frozen, and passes exact-head CI.
+host-clock and build-receipt pin corrections are committed, re-frozen, and pass
+exact-head CI.
 
 ## Hardware map and last verified state
 
@@ -27,12 +28,13 @@ execution. Positively reidentify and verify off state immediately before any
 flash, capture, or transmission.
 
 Latest passive enumeration:
-[`host-port-inventory-20261204T205148Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T205148Z.json).
-It saw CH340 candidates COM12/21/24/28, with MCU identity and role not inferred;
-COM28 remains unmatched. S3-class candidates COM16/27 were outside scope and
-unopened. The inventory opened no endpoint and observed no radio state. The
-earlier 19:32Z identity and 19:49Z inventory receipts remain historical
-evidence, superseded for current status by the two receipts above.
+[`host-port-inventory-20261204T214134Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json),
+at 21:41:34Z. It saw CH340 bridge candidates COM12/21/24/28; COM28 remains
+unmatched. The owner reports all three Wemos data cables connected to this PC.
+No serial endpoint was opened, no MCU identity or board role was inferred, and
+no radio state was observed. The 20:51Z inventory remains historical. The
+20:33Z identity/off receipt above is still the latest positive firmware state
+and is too old for the operation-time preflight.
 
 The source-association candidate preflight attempt at 17:52Z is preserved at
 [`preflight-baseline-20261204T1753Z.json`](../../evidence/physical/iqest-source-association-001/preflight-baseline-20261204T1753Z.json)
@@ -149,11 +151,15 @@ The earlier plan revisions are preserved byte-for-byte:
   the real checkout before scoring. New physical evidence under the two ESP8266
   evidence roots is permitted during the session; tracked source edits and
   untracked files elsewhere block it. TX .19 now has a source-bound build
-  receipt and the committed freeze at head `3fbcff8` records that provenance.
-  That `3fbcff8` freeze became stale after the host-clock correction. Its
-  replacement is generated in the immediately following commit from this
-  clean source/documentation update; verify the new receipt locally before
-  hosted qualification.
+  receipt. The clock-fix build refresh changed the RX receipt hash from the
+  previously pinned `8E9BAC...53F9DFA` to
+  `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770` while
+  preserving the candidate image. A selected local run exposed stale pins in
+  the scorer and capture loader; both constants now match the refreshed
+  receipt. The exact regression passes 1/1, and the final four-module focused
+  run passes 56/56 on Python 3.12.10. The committed `b19452c` source freeze
+  predates these two pin edits and is stale; regenerate it from the next clean
+  source/documentation commit, then commit and verify that freeze before push.
 - Exact-head hosted status at `3fbcff8acc4bb38b11dffdc9ebcdeaf62fedb457`:
   push run `47419458202` and PR run `47419467140` firmware jobs **PASS**;
   receiver-inference offline Windows and Ubuntu jobs **PASS** in run
@@ -171,21 +177,25 @@ The earlier plan revisions are preserved byte-for-byte:
   shows the Windows implementation.
 - The runner and `rxwire` now use `perf_counter_ns()` consistently for the
   serialized host timing endpoints. The frozen plan, method, thresholds and
-  scientific decision rule are unchanged. Focused suites pass 48/48 on Python
-  3.12.10 and 48/48 on Python 3.13 with one intended platform skip. These are
-  local results only. The code and test changes are not yet exact-head hosted
-  qualified, so physical execution remains held.
-- Latest passive port inventory at 20:51:48Z lists CH340 candidates COM12,
-  COM21, COM24 and unmatched COM28; it did not infer MCU identity or role.
-  S3-class COM16/27 were unopened. The latest positive identity/off receipt is
-  20:33:20.796Z and identifies A/COM21 `.13`, B/COM12 `.18`, C/COM24 `.15`,
-  all radio-off. No flash, capture, TX arm/start, or RF measurement has occurred.
+  scientific decision rule are unchanged. The initial 48/48 runs predated the
+  refreshed build receipt and did not catch its stale runtime pin. After both
+  pins were corrected, the focused freeze/orchestration/scorer/RX-wire set
+  passed 56/56 on Python 3.12.10 in 280.109 s; Python 3.13 clock-focused
+  results remain historical. These are local results only. Exact-head hosted
+  qualification is pending.
+- The 21:41:34Z passive enumeration lists CH340 bridge candidates COM12/21/24/28;
+  COM28 is unmatched and the owner reports all three Wemos cables connected.
+  No endpoint was opened and no identity or radio state was observed. The
+  latest positive identity/off receipt is 20:33:20.796Z and identifies A/COM21
+  `.13`, B/COM12 `.18`, C/COM24 `.15`, all radio-off; it must be refreshed
+  immediately before any physical operation. No flash, capture, TX arm/start,
+  or RF measurement has occurred.
 
 ## Next executable actions
 
-1. Verify the replacement source freeze committed directly after this
-   correction and these operational records. It must bind the updated runner,
-   RX wire code, selected regression tests, and LF checkout rules.
+1. Commit the two corrected RX build-receipt pins and these operational
+   records. Regenerate and commit the source freeze after that clean source
+   commit; verify that it binds both updated host sources and selected tests.
 2. Push the final frozen head to PR #31 and require exact-head PASS for both
    qualification firmware jobs, the Windows full host suite, and the
    receiver-inference offline Windows/Ubuntu matrix. The `3fbcff8` checks and

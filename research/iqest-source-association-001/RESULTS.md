@@ -4,9 +4,10 @@
 capture has been collected for this method. This record must be updated only
 from a preserved session and independent finalizer output.
 
-**Operational status as of 2026-12-04 21:28Z:** physical work is held pending
-commit, regeneration of the source freeze, and exact-head hosted qualification
-of the high-resolution host-clock correction described below.
+**Operational status as of 2026-12-04 21:46Z:** physical work is held pending
+the final host receipt-pin commit, regeneration of the source freeze, and
+exact-head hosted qualification. The frozen experiment plan and scientific
+threshold remain unchanged.
 
 The active frozen method is revision 5: [`METHOD.md`](METHOD.md), plan
 [`plan.json`](plan.json), SHA-256
@@ -28,21 +29,22 @@ the superseded plan.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Latest passive port inventory | PASS | [`host-port-inventory-20261204T205148Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T205148Z.json): CH340 candidates COM12/21/24/28; COM28 unmatched; no MCU identity or role inferred; S3-class COM16/27 unopened; no serial endpoint opened |
+| Latest passive port inventory | PASS | [`host-port-inventory-20261204T214134Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json): CH340 bridge candidates COM12/21/24/28; COM28 unmatched; owner reports all three Wemos cables connected; no endpoint opened and no MCU identity, role, or radio state inferred |
 | Latest positive baseline A/B/C INFO and radio-off | PASS | [`device-state-refresh-20261204T203301Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json): A left/COM21 rawburst .13, B middle/COM12 TX .18, C right/COM24 rawburst .15; all ESP8266EX/4 MiB and radio-off. Board B TX-clock readback is unavailable. This receipt is older than the 15-minute runtime-preflight limit as of this record; refresh before any physical step. |
 | Candidate-role preflight for A=.13, B=.18, C=rawreg .2.1 | NOT-RUN | The 17:52Z attempt was INCONCLUSIVE because C was still rawburst .15; no flash, capture, arm, or TX occurred |
 | Board C ROM identity preparation | NOT-RUN | Recovery tooling is implemented; create its receipt only from a newly refreshed .13/.18/.15 baseline immediately before flashing |
 | Source-bound candidate build receipts | PASS | RX [`rx-iqest-raw-register-0.2.1-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json), SHA-256 `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`, source commit `a78eb85588fbcb0e783fcce5bf88004ecba6a337`; TX .19 source-bound receipt [`tx-fixed-2412-0.1.19.json`](../../evidence/build/tx-fixed-2412-0.1.19.json) binds the pinned `D71C...AD101` image. Target execution remains NOT-RUN. |
 | RX .2.1 build requalification after host-clock correction | PASS | The first `--create` rejected the old source-bound receipt because `python/sdr8266/rxwire.py` no longer matched. `pio run -e rxrawreg160timing`, linked-memory map inspection and receipt generation then passed at `a78eb855`; the new receipt hashes the changed `rxwire.py`. Image SHA `6939276B...8DACC624` (294,128 bytes) and ELF SHA `2E29DE1E...2DE32B` match the prior candidate exactly. Build-only; no flash or target execution. |
-| Focused host-clock and orchestration suites after correction | PASS-LOCAL | Python 3.12.10: 48/48 passed. Python 3.13: 48/48 passed with one intended platform skip. These are focused checks, not full repository discovery or hosted qualification. |
+| RX build-receipt runtime pins | PASS-LOCAL | Receipt rebuild changed the canonical RX receipt SHA from the old pin `8E9BAC...53F9DFA` to `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770` without changing the firmware image. An initial selected run caught stale pins in the capture loader and scorer; both host constants now bind the refreshed receipt. |
+| Focused host-clock/source-association regression set | PASS-LOCAL | Exact failing regression passed 1/1 after the pin correction. The freeze, orchestration, scorer, and RX-wire modules then passed 56/56 on Python 3.12.10 in 280.109 s. This is a focused local result, not full repository discovery or hosted qualification. Earlier 48/48 clock-focused runs predated the build-receipt refresh and did not exercise the new receipt hash. |
 | Full local Windows discovery after clock correction | INCONCLUSIVE | `py -3.12 -m unittest discover -s tests` was interrupted before its summary while a CPU-heavy offline test continued; output had shown one error marker, but no traceback or completed result was retained. Do not count this attempt as a full-suite PASS or attribute the error without reproduction. Exact-head hosted qualification remains required. |
 | Full local unittest discovery at pre-recovery head `8060787` | PASS | 945 tests in 918.846 s; 3 skipped by host/environment conditions |
 | Exact-head hosted qualification at pre-recovery head `8060787` | FAIL | Firmware jobs passed; both Windows host suites had three plan-hash errors because the active `plan.json` lacked a canonical LF checkout rule |
 | Receiver-inference offline lab at pre-recovery head `8060787` | PASS | Ubuntu and Windows offline matrix jobs passed |
 | Windows plan checkout correction | PASS-LOCAL | `.gitattributes` now pins `research/iqest-source-association-001/plan.json` to LF; simulated `core.autocrlf=true` checkout preserved the frozen SHA and the seven orchestration tests pass |
-| R5 host source-freeze implementation | PASS-LOCAL | `tools/freeze_iqest_source_association_host.py` binds plan, method, host sources/dependencies/tests, firmware/configuration, candidate images/build receipts, and exact TX .18/RX .15 restoration images with legacy receipts. Restoration builds remain not source-bound. Build-source inventories reject omitted and post-build-added TX/RX inputs; tests cover Windows line endings, stale `.pyc`, pre-import gates, post-qualification edits, and evidence outputs. The `3fbcff8` freeze was superseded after the clock fix; the replacement is generated in the immediately following commit from the clean updated source and documentation. |
+| R5 host source-freeze implementation | PASS-LOCAL | `tools/freeze_iqest_source_association_host.py` binds plan, method, host sources/dependencies/tests, firmware/configuration, candidate images/build receipts, and exact TX .18/RX .15 restoration images with legacy receipts. Restoration builds remain not source-bound. Build-source inventories reject omitted and post-build-added TX/RX inputs; tests cover Windows line endings, stale `.pyc`, pre-import gates, post-qualification edits, and evidence outputs. Freeze `b19452c` is stale because it predates the final runtime receipt-pin edits; regenerate and commit a successor freeze after the clean source/documentation commit. |
 | Exact-head hosted qualification at `3fbcff8acc4bb38b11dffdc9ebcdeaf62fedb457` | PARTIAL / FAIL | Push run `47419458202` and PR run `47419467140` firmware jobs passed. Receiver-inference offline Windows and Ubuntu passed in run `47419467240`. Both Windows full qualification host jobs failed in the two schedule-orchestration tests after five captures, at first active row `a10-on`; cause and local reproduction are recorded below. This head is not qualified for physical work. |
-| Host timing correction after `3fbcff8` | PASS-LOCAL | Runner and `rxwire` now use `perf_counter_ns()` consistently for serialized host timing endpoints. The frozen R5 method, thresholds, and scientific decision rule are unchanged. The code, regression tests and records are committed; their replacement freeze is committed immediately after this update. Focused tests pass as listed above; exact-head hosted qualification remains pending. |
+| Host timing and receipt-pin correction after `3fbcff8` | PASS-LOCAL | Runner and `rxwire` use `perf_counter_ns()` consistently for serialized host timing endpoints; the scorer and capture loader now pin the refreshed RX build-receipt SHA. The frozen R5 method, thresholds, and scientific decision rule are unchanged. The source edits and this record still need a clean commit, followed by a successor freeze commit; exact-head hosted qualification remains pending. |
 | Pinned Board B TX .19 install and exact readback | NOT-RUN | No install receipt |
 | 72-capture acquisition and independent replay | NOT-RUN | No association session |
 | Per-row source-state gate | NOT-RUN | No association session |
@@ -95,11 +97,12 @@ it now records pre-write rejection, rejects future-dated source receipts, and
 retains the interrupted port-validation phase. Both paths have fake-device
 coverage only; no recovery or flash command has run on physical hardware.
 
-The 19:32:39Z INFO/off and 19:49Z passive inventory receipts remain historical.
-The latest passive inventory is the 20:51:48Z
-[`host-port-inventory-20261204T205148Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T205148Z.json):
-CH340 candidates COM12/21/24/28, no MCU identity inferred, COM28 unmatched,
-and S3-class COM16/27 unopened. The 20:33:20.796Z
+The 19:32:39Z INFO/off, 19:49Z, and 20:51Z passive inventory receipts remain
+historical. The latest passive inventory is the 21:41:34Z
+[`host-port-inventory-20261204T214134Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json):
+CH340 bridge candidates COM12/21/24/28; COM28 is unmatched; the owner reports
+all three Wemos cables connected. No endpoint was opened and no MCU identity,
+role, or radio state was inferred. The 20:33:20.796Z
 [`device-state-refresh-20261204T203301Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json)
 positively identified A/COM21 `.13`, B/COM12 `.18`, and C/COM24 rawburst
 `.15`; all were ESP8266EX/4 MiB/radio-off. No flash, capture, seed draw, arm,
@@ -120,11 +123,12 @@ source-bound. Both CLIs gate imports on the freeze and use a fresh Python
 bytecode-cache namespace so ignored stale `.pyc` files cannot replace verified
 sources. Tests cover new/missing build inputs, a fresh Windows checkout, stale
 bytecode, and post-qualification scorer edits. The TX .19 source-bound receipt
-now exists and the committed freeze at `3fbcff8` was generated from it. That
-freeze was superseded after the host-clock fix changed frozen Python and test
-inputs; its replacement is the immediately following commit after this source
-and documentation update. Exact-head hosted qualification remains separate
-from freeze verification.
+now exists. Freeze `3fbcff8` was superseded after the host-clock fix changed
+frozen Python and test inputs. The successor freeze at `b19452c` bound the
+refreshed RX build receipt but froze stale scorer/capture-loader receipt pins;
+after those pins were corrected, it also became stale. Generate and commit a
+new freeze after the current source/documentation commit. Exact-head hosted
+qualification remains separate from freeze verification.
 
 ## Offline method and implementation gates
 

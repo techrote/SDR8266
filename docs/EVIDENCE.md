@@ -34,11 +34,12 @@ contrasts and median active contrast ≥3× max(median bracket drift, median
 absolute sham contrast, 1 code²); it computes no p-value.
 
 Current physical association data are **NOT-RUN**. The latest passive
-PnP/PySerial inventory at 20:51:48Z is
-[`host-port-inventory-20261204T205148Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T205148Z.json):
-CH340 candidates COM12/21/24 and unmatched COM28; S3-class COM16/27 remain
-outside scope and were not opened. It records endpoint enumeration only and
-does not infer MCU identity from COM numbers or bridge VID/PID. The fresh
+PnP/PySerial inventory at 21:41:34Z is
+[`host-port-inventory-20261204T214134Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json):
+CH340 bridge candidates COM12/21/24 and unmatched COM28. The owner reports all
+three Wemos data cables connected to this PC. It records endpoint enumeration
+only, opened no endpoint, and does not infer MCU identity, board role, or radio
+state. The fresh
 20:33:20Z INFO-only baseline receipt
 [`device-state-refresh-20261204T203301Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T203301Z.json)
 verifies A/COM21 `.13`, B/COM12 TX `.18` and C/COM24 rawburst `.15`, all
@@ -74,9 +75,12 @@ and `GetTickCount64()` at 15.625 ms for `monotonic`. Python describes
 [pinned CPython 3.12.10 source](https://github.com/python/cpython/blob/v3.12.10/Python/pytime.c)
 shows its Windows QueryPerformanceCounter implementation. Wait and timeout
 deadlines still use `time.monotonic()` seconds. Scientific and
-operational thresholds did not change. Focused orchestration,
-source-association, and RX-wire tests pass 48/48 on Windows Python 3.12.10;
-the same 48 pass on Python 3.13 with one platform-specific clock check skipped.
+operational thresholds did not change. The RX build-receipt refresh exposed two
+host-side constants still pinned to the prior receipt hash; the capture loader
+and scorer now bind the refreshed SHA `660231995F6348AA1AAFF7793091CE9E7F0FBEB9C3781F527B26FD87FBB3C770`.
+The exact regression passes 1/1, and the focused freeze/orchestration/scorer/
+RX-wire set passes 56/56 on Windows Python 3.12.10 in 280.109 s. Earlier 48/48
+clock-focused runs predated the receipt rebuild and did not cover that mismatch.
 An optional broader local Windows discovery attempt was interrupted before its
 summary while a CPU-heavy offline test continued; it had emitted one error
 marker without a retained traceback. That attempt is inconclusive, not a full
@@ -87,8 +91,9 @@ updated runner stores `perf_counter_ns()` values in them. Only compare
 endpoints from the same run; their absolute epochs are not comparable with
 older receipts or another process.
 The source-freeze receipt committed at `3fbcff8` was superseded after these
-source changes; its replacement was generated in the immediately following
-commit from this clean source and documentation update. No target execution or
+source changes. Its successor at `b19452c` then became stale after the two
+runtime pins were corrected, so a new freeze must be generated after the
+current source/documentation commit. No target execution or
 physical flash is established. See the
 [Python 3.12 time documentation](https://docs.python.org/3.12/library/time.html#time.perf_counter)
 for the runtime clock contract. The
@@ -119,9 +124,11 @@ build receipt at
 with output image SHA-256
 `D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101`.
 The source-freeze receipt was committed at `3fbcff8` and binds that artifact;
-it was superseded by the replacement generated in the immediately following
-commit after the high-resolution host-timing correction. Exact-head hosted
-qualification is required on the final commit containing the replacement.
+it was superseded by `b19452c` after the host-timing correction. A later audit
+updated two runtime constants to the refreshed RX receipt SHA, making `b19452c`
+stale as well. Generate and commit a new freeze after the current
+source/documentation update, then require exact-head hosted qualification on
+the final frozen commit.
 TX `.18` and rawburst `.15`
 restoration images remain pinned by their legacy receipts, which are explicitly
 not source-bound.

@@ -24,13 +24,13 @@ at 20:33:20Z, A/COM21 rawburst 0.1.3 / 80 MHz / 115200, B/COM12 TX fixed 0.1.18
 / 80 MHz / 115200, and C/COM24 rawburst 0.1.5 / 160 MHz / 460800; all reported
 ESP8266EX / 4 MiB and radio off. It is a preparation receipt, not an
 operation-time state check. The latest passive PnP/PySerial snapshot is
-[`host-port-inventory-20261204T205148Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T205148Z.json):
-CH340 candidates COM12/21/24 and unmatched COM28, plus excluded S3-class
-COM16/27. The owner reports all three Wemos data cables are connected to this
-PC. Enumeration opened no endpoint and observed no radio state; neither a COM
-number nor a CH340 VID/PID establishes MCU identity or board role. Reidentify
-the selected ESP8266 boards immediately before any physical action. Earlier
-dated passive receipts remain historical. A fresh 13:54Z passive refresh is
+[`host-port-inventory-20261204T214134Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T214134Z.json):
+CH340 bridge candidates COM12/21/24/28, with COM28 unmatched. The owner reports
+all three Wemos data cables connected to this PC. The enumeration opened no
+endpoint and observed no radio state; neither a COM number nor bridge VID/PID
+establishes MCU identity or board role. Reidentify the selected ESP8266 boards
+immediately before any physical action. Earlier dated passive receipts remain
+historical. A fresh 13:54Z passive refresh is
 [`host-port-inventory-20261204T135416Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T135416Z.json)
 and confirms the same candidates without opening any endpoint. The fresh
 14:20Z passive refresh is
@@ -155,11 +155,14 @@ host/environment skips. A pre-clock-correction focused run passed 103
 source-association, orchestration, ROM-recovery, raw-register build/map/replay,
 flash/restore and RX-wire tests; seven distinct source-freeze integration/edge
 tests also passed in targeted runs (110 unique tests). After the host-clock
-correction, the focused source-association, orchestration, and RX-wire tests
-pass 48/48 on Python 3.12.10 and 48/48 on Python 3.13 with one intended
-platform skip. A broader current Windows discovery attempt was interrupted
-before its summary after an error marker and has no retained traceback, so its
-result is INCONCLUSIVE.
+correction, the two runtime constants in the capture loader and scorer were
+found to retain the previous receipt hash `8E9BAC...53F9DFA`. Both now match
+the rebuilt receipt above, while the candidate image remains unchanged. The
+exact regression passed 1/1 and the freeze/orchestration/scorer/RX-wire set
+passed 56/56 on Windows Python 3.12.10 in 280.109 s. Earlier 48/48 runs
+predated the receipt rebuild and did not catch this mismatch. A broader current
+Windows discovery attempt was interrupted before its summary after an error
+marker and has no retained traceback, so its result is INCONCLUSIVE.
 At pre-recovery head `8060787e`, both exact-head qualification workflows passed
 firmware builds but the Windows full host suite failed three plan-hash tests;
 the Windows/Ubuntu offline lab passed. Pinning the frozen plan to LF reproduces
@@ -167,9 +170,10 @@ its exact hash under simulated `core.autocrlf=true` checkout. Corrected-head
 hosted requalification remains pending; the later `3fbcff8` hosted Windows
 full-host jobs failed two timing-orchestration tests, whose local root cause is
 corrected but not yet hosted-qualified. The 20:33:20Z INFO-only baseline
-verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off; the
-20:51:48Z passive inventory lists CH340 candidates COM12/21/24 and unmatched
-COM28, with S3-class COM16/27 unopened. Refresh identity and off-state before
+verified A=.13, B=.18, C=rawburst .15, all ESP8266EX/4 MiB and radio-off. The
+21:41:34Z passive inventory lists CH340 bridge candidates COM12/21/24 and
+unmatched COM28; all three Wemos cables are reported connected, but no MCU
+identity or radio state was observed. Refresh identity and off-state before
 physical work.
 Board B and Board C ROM-matched restore fallbacks are implemented and
 mock-tested; neither has been used on a board. The candidate-role preflight
@@ -197,9 +201,11 @@ working-tree hashes describe the checkout used to create it; create and qualify
 a new freeze if switching OS/checkouts. TX .19 now has a clean source-bound
 receipt and exact pinned-image parity, while the older TX .18 and rawburst .15
 restoration receipts remain explicitly not source-bound. The freeze committed
-at exact head `3fbcff8` was superseded after the host-clock correction below;
-its replacement was generated in the immediately following commit from this
-clean source and documentation update.
+at exact head `3fbcff8` was superseded after the host-clock correction below.
+Its successor at `b19452c` then became stale when a receipt-pin audit found two
+host constants still bound to the previous RX receipt hash. Generate and
+commit a new freeze after the current source/documentation commit; do not use
+`b19452c` for physical operation.
 
 At exact head `3fbcff8`, both qualification firmware jobs passed, but the push
 and PR Windows full-host jobs failed the two frozen-session orchestration tests
@@ -210,13 +216,15 @@ several serialized timing endpoints could be identical. The same failure was
 reproduced locally; its `time.perf_counter()` reports
 `QueryPerformanceCounter()` at 100 ns resolution in the
 [clock-info receipt](../evidence/host/python312-clock-info-20261204T211700Z.json).
-The coordinator and `rxwire`
-now use `time.perf_counter_ns()` consistently for source/request/RX_BEGIN/return
-timestamps, while `time.monotonic()` remains for wait deadlines. No 600/100/200
-ms, 2 s, or CCOUNT gate changed. The focused orchestration, source-association,
-and RX-wire suites pass 48/48 under Python 3.12.10; the same 48 pass under
-Python 3.13 with its Windows-only clock test skipped. These are local checks;
-exact-head hosted qualification after the clock fix is pending. See
+The coordinator and `rxwire` now use `time.perf_counter_ns()` consistently for
+source/request/RX_BEGIN/return timestamps, while `time.monotonic()` remains for
+wait deadlines. No 600/100/200 ms, 2 s, or CCOUNT gate changed. A subsequent
+build-receipt refresh exposed two stale host-side pins; the capture loader and
+scorer now bind the refreshed receipt SHA above. The exact regression passes
+1/1 and the freeze/orchestration/scorer/RX-wire Windows Python 3.12.10 set
+passes 56/56. The earlier 48/48 clock-focused runs predated that build-receipt
+refresh. These are local checks; exact-head hosted qualification after the pin
+correction is pending. See
 [`RESULTS.md`](../research/iqest-source-association-001/RESULTS.md) for workflow
 IDs, machine receipts, and limits. CPython's clock definitions are in the
 [Python 3.12 time documentation](https://docs.python.org/3.12/library/time.html#time.perf_counter)
