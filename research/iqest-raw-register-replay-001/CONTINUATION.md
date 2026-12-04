@@ -102,15 +102,16 @@ rawburst 0.1.5 / 160 MHz / 460800 baud, 284,288 bytes, SHA-256
   are Windows symlink-permission cases (WinError 1314). `compileall` and
   `git diff --check` pass. The clean 160 MHz source-bound candidate receipt is
   recorded at `evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json`;
-  exact-head hosted qualification remains pending.
+  exact-head hosted qualification remains pending. The receiver-inference
+  offline-lab workflow now accepts this stacked PR base and explicitly runs
+  the raw replay, flash, restore and RX-wire suites on Windows and Ubuntu.
 - Physical conformance result: **NOT-RUN**.
 
 ## Next executable actions
 
-1. Push this branch and open a Draft/HOLD PR against PR #29's
-   `research/iqest-register-model-001` head at
-   `36177c43196d0a21457512048abd310090e00d0b`. Require exact-head push, PR and
-   offline-lab workflows to pass before opening an ESP8266 serial endpoint.
+1. Push the offline-lab trigger/test commit to Draft/HOLD PR #30. Require
+   exact-head push qualification, PR qualification, and Windows/Ubuntu
+   offline-lab results to pass before opening an ESP8266 serial endpoint.
 2. Re-enumerate and INFO-check only the known COM21/12/24 Wemos ports; leave
    COM28/16/27 unopened. Verify all three identities, their expected roles
    and radio-off states, with Board B serving only as the off-state control.
