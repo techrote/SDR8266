@@ -191,6 +191,14 @@ synthetic-only and used no board, serial port, seed draw, capture, or RF. The
 changed evidence JSON/JSONL contains no chip-ID, MAC, serial-number, USB-serial,
 or hardware-ID fields.
 
+A fresh review of the corrected candidate found 460 changed paths: the same
+312 evidence, 77 research, 38 tests, 17 Python, 8 tools, and 2 workflow paths,
+now with 3 documentation paths plus root metadata. The delta from the earlier
+review is documentation, canonical-line-ending/frozen-result correction, and
+whitespace-check handling; it does not change firmware or the guarded physical
+operation paths. The exact candidate head, base, and per-job CI disposition are
+tracked in epic #26 and must be refreshed there whenever either ref changes.
+
 The physical tool paths require explicit operator commands, exact role/plan
 inputs, and selected endpoint/profile checks; their capture and restoration
 commands are separate. However, a wrongly mapped compatible CH340 endpoint can
@@ -216,3 +224,8 @@ preserving every evidence byte while making the full-diff check meaningful;
 it also removes one extra blank line at EOF in the changed holdout provisioner.
 The base-to-working-tree `git diff --check` then passes without normalizing
 physical evidence.
+
+The authorized child merge completes only PR #22 into PR #21's branch. PR #21
+must remain open and Draft/HOLD afterward; its own diff, qualification,
+authorization, and any later mergedown are separate gates. Do not mark #21 ready
+or merge it as part of this closeout.
