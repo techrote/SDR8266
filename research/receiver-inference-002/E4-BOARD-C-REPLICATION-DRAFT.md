@@ -8,8 +8,9 @@ inputs before finalization. The builder does not access devices, draw a seed,
 or transmit. It cannot authenticate physical actions or independently prove
 the host CSPRNG origin. At the last qualified PR #28 head the Board C v2
 regression family passed 231 tests with two skipped, including archive
-extraction and independent replay. The current uncommitted freeze correction
-passes 234 Board C tests with two skipped, including 21/21 freeze tests; its
+extraction and independent replay. The freeze-admission correction committed
+at `c42c959e9e20637f0fb1da3a38d6348b5035d9e5` passes 234 Board C tests with
+two skipped, including 21/21 freeze tests; its
 exact-head hosted qualification remains pending. Python compilation, draft-plan
 JSON parsing, and `git diff --check` pass. Commit
 `5706c926adbb8afcdb4aa9d5c9472335acd526e4` records the qualified offline

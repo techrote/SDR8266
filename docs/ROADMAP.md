@@ -66,14 +66,16 @@ and requires hash-linked source-review plus exact-head workflow attestations
 before drawing any seed. The active continuation records the old package and
 audit hashes. Current local Board C v2 discovery passes 234 tests with two
 skipped, including 21/21 freeze-specific tests. These are local results for an
-uncommitted correction; its hosted qualification and fresh independent source
+committed correction; its final-tree hosted qualification and fresh independent source
 review remain pending. Qualification/reviewer fields are caller attestations,
 not authenticated GitHub queries.
 
-The last passive WMI snapshot saw only excluded COM16/COM27 S3-class endpoints;
-both were left unopened and no ESP8266 CH340 port was present. Re-enumerate,
-positively identify A/B/C and verify exact original images, roles, baud and
-radio-off state immediately before any physical work. After the correction is
+After the owner reported all three boards connected, the 08:46Z passive WMI
+snapshot still saw only excluded COM16/COM27 S3-class endpoints; both remained
+unopened and no CH340 candidate was enumerated. This records host visibility,
+not physical connection. Re-enumerate, positively identify A/B/C and verify
+exact original images, roles, baud and radio-off state immediately before any
+physical work. After the correction is
 committed and passes exact-head CI and independent source review, draw a
 replacement OS-CSPRNG seed, create and qualify its preregistration artifact,
 then run the single frozen 36-row session. The checked-in plan remains

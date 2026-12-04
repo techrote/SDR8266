@@ -50,17 +50,17 @@ unchanged; do not edit or use that plan or seed. The separate
 [admission audit](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z-admission-audit.json)
 records the contradiction and no-operation status.
 
-The current uncommitted correction derives a truthful frozen-plan gate summary,
+The committed correction at `c42c959e9e20637f0fb1da3a38d6348b5035d9e5` derives a truthful frozen-plan gate summary,
 rejects stale enforcement text, requires a hash-matched 75-path source-review
 attestation plus explicit successful PR #28 push/PR/offline-lab run attestations
 with exact head/base SHAs before any seed draw, and records the required READY
 prepare journal plus plan/port-bound runtime preflight before capture. The
-current registered manifest is `4d70694ba68f072a46e8c17a12cc820fc02ebfcfeded28ae78134e760ca88b8a`;
+current registered manifest is `564cba3af68e04ea1cfd8c80879efc825941e0dae3a044aea4ce6e09054bc3da`;
 the draft SHA is `463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f`.
 Local Board C v2 discovery passes 234 tests with two skipped; the final freeze
 module passes 21/21 after its last negative-case expansion. Compilation,
-draft JSON validation, and `git diff --check` pass. This correction has not
-yet been committed or hosted-qualified. Review and qualification fields remain
+draft JSON validation, and `git diff --check` pass. The correction is committed;
+exact-head hosted qualification for the final tree is still pending. Review and qualification fields remain
 caller attestations: code checks their schema and hash links but cannot query
 GitHub or authenticate a reviewer.
 
@@ -71,14 +71,19 @@ The latest INFO-only identity receipt is
 SHA-256 `8ecbd9e41482022aa1c0aa8b1790562fb32e073a0df9621c2e6d70e542642de0`.
 At that time A/COM21 was rawburst 0.1.3, B/COM12 TX 0.1.18, and C/COM24
 rawburst 0.1.5; all reported ESP8266EX, 4 MiB and radio off. Board B's TX
-clock readback is unavailable. A later passive WMI snapshot
+clock readback is unavailable. A passive WMI snapshot
 [`host-port-inventory-20261204T081321Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T081321Z.json),
 SHA-256 `edb0a1ffafba596a63b61c675470cc73a6ebb7cbab24405d65caefabd695104f`,
 saw only excluded COM16/COM27 `303A:1001`; both stayed unopened and no ESP8266
-CH340 endpoint was present. No board was operated in this batch. The owner
-subsequently reported all three ESP8266 boards connected and asked for a later
-recheck; the fresh passive scan and INFO identity preflight remain pending.
-Until that scan establishes selected endpoints, no serial port is opened.
+CH340 endpoint was present. After the owner reported all boards connected, a
+new passive WMI snapshot
+[`host-port-inventory-20261204T084608Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T084608Z.json),
+SHA-256 `f30fe79e04f9cfc455d4d5200eef883910c9fe9ac3c77b76d9012f2b08e93db8`,
+again saw only excluded COM16/COM27; no supported CH340 candidate was
+enumerated. This is host visibility, not proof of physical disconnection. Both
+S3-class ports remained unopened. No ESP8266 port was opened and no board was
+operated. Repeat passive enumeration later; selected INFO identity and radio-
+off preflight remain pending.
 
 Next sequence:
 
