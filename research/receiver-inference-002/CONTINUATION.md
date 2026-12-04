@@ -1,8 +1,44 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**Active as of 2026-12-04 · Board C/right capture completed 36/36 with integrity PASS; restore/postrun PASS; receipt replay/finalization BLOCKED by missing classification-time radio-off fields · independent audit found a stale CF32 metadata alias in all 36 sidecars · journal and metadata fixes are implemented with focused regressions; exact-head hosted checks pending · PR #28 and PR #21 remain Draft/HOLD**
+**Active as of 2026-12-04 · Board C/right capture completed 36/36 with integrity PASS; restore/postrun PASS; receipt replay FAIL / finalization BLOCKED / inference NOT RUN · prospective journal and metadata fixes pass focused regressions · exact-head baseline checks at 25af3 pass; follow-on inventory/docs head requires fresh qualification · 11:44Z identity preflight PASS for A/B/C, all off · PR #28 and PR #21 remain Draft/HOLD**
 
 ## Current checkpoint — Board C/right E4 session
+
+### Latest qualification and device checkpoint — 2026-12-04 11:44Z
+
+At PR #28 head `25af3f5bf7282a01483cef31e705c62e9a2346aa`, push qualification
+[47324913722](https://github.com/techrote/SDR8266/actions/runs/47324913722), PR
+qualification [47324921735](https://github.com/techrote/SDR8266/actions/runs/47324921735),
+and Windows/Ubuntu offline lab
+[47324921732](https://github.com/techrote/SDR8266/actions/runs/47324921732)
+all passed. This is the exact-head baseline for the prospective journal and
+metadata fixes. The separate passive Windows inventory implementation,
+receipts, and closeout documentation are a follow-on commit; the combined
+head must receive its own exact-head checks before PR/issue closeout.
+
+The fresh INFO-only [identity receipt](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T114424Z.json)
+(SHA-256 `aa08d4acb651ef95a516c7872795e5d60e9dfa7095681deacd5649478e393a89`)
+passed on selected A/COM21, B/COM12, C/COM24. They report ESP8266EX / 4 MiB;
+A is rawburst 0.1.3 at 80 MHz / 115200, B is TX fixed 0.1.18 at 80 MHz /
+115200, and C is rawburst 0.1.5 at 160 MHz / 460800. All report radio off.
+Board B's shutdown predicates pass except TX-clock readback remains
+unavailable. The script sent only INFO/INFO? to the three selected ports; it
+sent no reset, flash, capture, seed, TX, or RF command. Opening CH340 may
+induce an unobserved reset.
+
+The actual present-only inventory receipt
+[`host-port-inventory-20261204T114442Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json)
+(SHA-256 `0c1f5d15ed8d3c1f335eadb0a7bafca0b079ebb78a28ec92d38baa4411e60ebc`)
+records six Ports-class devices: four CH340 candidates (COM12/21/24/28) and
+two excluded S3-class ports (COM16/27). The new CLI ran only
+`Get-PnpDevice -Class Ports -PresentOnly`; it opened no serial endpoint and
+stored no full PnP instance IDs. COM28 remains unmatched; A/B/C are determined
+by explicit INFO identity, never by COM number. The frozen method file remains
+unchanged because its canonical method hash is part of the 09:31 plan; its
+pre-execution status is a source-freeze snapshot. The current physical outcome
+below supersedes that status text for session status. Do not edit old plan,
+seed, journals, or captures, and do not repeat the 36-row signal sweep solely
+to repair its software evidence gate.
 
 The frozen 36-row session ran once on 2026-12-04. All 36 rows were retained,
 all per-row artifact validations passed, and receiver disarm passed. The exact
@@ -31,23 +67,19 @@ stale in all 36 rows. Preserve these sidecars unchanged. The prospective
 producer now updates both aliases after enrichment, and both the finalizer and
 independent replay oracle enforce the equality.
 
-The prospective fix records the already-validated INFO/off readback on each
-restore-classification event. Live-adapter tests cover normal classification,
-Board B's ESTOP/recheck path, and complete fake-device restore journals through
-the pinned semantic validator, including an ESTOP-enabled restore. Focused
-modules pass: live adapter 24, capture 7, finalizer 24, replay oracle 11. The
-full repository suite passed 895 tests with 3 skipped before these added
-regressions. The changed sources
-invalidate the current package's exact source freeze, so that package remains
-bound to its original checkout and cannot be finalized with the modified
-source. A new passive [Ports-class inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T110411Z.json)
-at 11:04Z found the three historical CH340 locators and unmatched COM28;
-COM16/COM27 remain excluded. It opened no ports and proves neither current
-device identity nor radio state. After exact-head hosted checks pass, the next
-physical action is a fresh INFO identity/radio-off preflight on only A/B/C.
-Then update PR #28's evidence and select a new freeze only for a future
-scientific question. Do not repeat this 36-row signal sweep to repair or
-reinterpret the current session.
+The prospective restore-journal fix records the checked INFO/off readback on
+future classification events; the metadata producer, finalizer, and replay
+oracle now require both aliases to match enriched CF32 metadata bytes. Focused
+local regression modules pass: live adapter 24, capture 7, finalizer 24, and
+replay oracle 11. The full repository suite passed 895 tests with 3 skips before
+these regressions.
+
+Exact-head baseline checks at `25af3f5` passed all three workflows. The
+follow-on passive inventory/docs commit requires its own exact-head runs. The
+executed physical plan remains bound to its pre-fix source and is not eligible
+for finalization with modified source. No new physical run is planned to repair
+the software evidence gate; a future run needs a distinct scientific purpose,
+new method review, and new freeze.
 
 ## Frozen experimental question — Board C/right E4 replication
 

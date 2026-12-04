@@ -19,6 +19,32 @@ offline-laboratory workflows all pass at that exact head. The paired synthetic
 phase result remains a score/threshold interaction and establishes no physical
 RF phase response.
 
+### Latest qualification and device refresh - 2026-12-04 11:44Z
+
+At exact PR #28 baseline head `25af3f5bf7282a01483cef31e705c62e9a2346aa`,
+push qualification 47324913722, PR qualification 47324921735, and the
+Windows/Ubuntu offline-laboratory run 47324921732 all passed. The subsequent
+passive PnP inventory implementation, real inventory receipt, identity receipt,
+and closeout documentation are a follow-on change and need fresh exact-head
+qualification before PR closeout.
+
+The INFO-only [identity receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T114424Z.json)
+(SHA-256 `aa08d4acb651ef95a516c7872795e5d60e9dfa7095681deacd5649478e393a89`)
+reidentified A/COM21 as rawburst 0.1.3 at 80 MHz/115200, B/COM12 as TX fixed
+0.1.18 at 80 MHz/115200, and C/COM24 as rawburst 0.1.5 at 160 MHz/460800.
+All report ESP8266EX / 4 MiB / radio off. Board B's shutdown predicates pass,
+but TX-clock readback remains unavailable. Only INFO/INFO? was sent to the
+three selected endpoints; no reset command, flash, capture, seed, TX, or RF
+measurement occurred. COM28, COM16 and COM27 were not opened.
+
+The actual [present-only PnP inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json)
+(SHA-256 `0c1f5d15ed8d3c1f335eadb0a7bafca0b079ebb78a28ec92d38baa4411e60ebc`)
+records CH340 candidates COM12/21/24/28 and excluded S3-class ports COM16/27.
+Its new CLI invokes only `Get-PnpDevice -Class Ports -PresentOnly`, redacts
+full PnP instance IDs, and never opens a serial endpoint. COM28 remains
+unmatched; no Board A/B/C assignment is inferred from COM numbers. See
+[HOST-PORT-INVENTORY.md](HOST-PORT-INVENTORY.md).
+
 ### Current physical outcome — Board C/right E4 session
 
 The frozen session ran once on 2026-12-04. Capture integrity is **PASS**:
@@ -48,8 +74,8 @@ does not match its final enriched bytes. The prospective capture writer,
 finalizer and independent replay oracle now agree on both aliases and have
 focused regression tests. Focused module results are live 24, capture 7,
 finalizer 24 and replay oracle 11. The full repository suite passed 895 tests
-with 3 skipped before these new regressions; exact-head hosted checks are
-pending.
+with 3 skipped before these new regressions. Baseline exact-head checks at
+`25af3f5` pass; the inventory/docs follow-on still needs its own checks.
 
 The owner's left-to-right board names are A, B and C; COM locators are
 transient. The 08:54Z sanitized INFO-only [identity receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T0854Z.json)
@@ -69,12 +95,10 @@ with antenna traces aligned. The operation-time identity/off-state preflight
 is archived with the session; repeat it immediately before any future physical
 batch.
 
-A new 11:04Z passive [Ports-class inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T110411Z.json)
-found historical CH340 locators COM21/COM12/COM24 plus unmatched COM28; S3
-class COM16/COM27 were excluded. No port was opened. After the fix passes
-hosted CI, run an INFO-only identity and radio-off preflight against only the
-three selected ESP8266 boards; this inventory alone does not establish their
-current identity or state.
+The 11:04Z passive inventory is superseded for endpoint presence by the
+11:44Z PnP receipt above. The post-qualification INFO-only identity and
+radio-off preflight is complete on A/B/C; no COM28, COM16 or COM27 endpoint
+was opened.
 
 ### Completed physical question — Board C/right E4 replication
 

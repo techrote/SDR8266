@@ -854,7 +854,9 @@ and holdout JSONL SHA-256
 
 The planned paired-phase follow-up is now complete in [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head `da51a00dc3ff68b5121f7d1fa669edcd70a33927`. It uses shared synthetic seeds/noise across phases, retaining the 60% primary aperture and 40%/80% diagnostics. The independent replay matches 369,294 numeric fields and all 46,656 holdout rows. At 60%, phase 0→48 threshold exceedance rises 7.10 percentage points for E4 and 9.26 for CF32-like log-power, while raw-score means slightly decrease; this is a threshold/score interaction, not a physical RF phase response. Off scores are exactly invariant. Exact-head push qualification [47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638), and offline-lab replay [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635) pass. PR #27 remains open Draft/HOLD and is not merged.
 
-## Board C/right session-builder orchestration — local qualification and source review pass; hosted gates running
+## Historical pre-capture implementation checkpoint - superseded by physical outcome
+
+This is a historical pre-capture snapshot. Its run/pending statements below describe the state at that checkpoint and are superseded by the physical result and 11:44Z integration update later in this file.
 
 The bounded physical candidate tests whether the E4 profile-shape result
 repeats with Board C/right as receiver, Board B/middle as source, and Board
@@ -963,8 +965,10 @@ evidence on future restore classification events. Focused modules pass: live
 adapter 24, capture 7, finalizer 24 and replay oracle 11. Coverage includes
 all-board classification, complete fake restore journals through the pinned
 validator, and Board B's ESTOP/recheck path. The full repository suite passed
-895 tests with 3 skipped before these new regressions. Exact-head hosted checks
-for the fix are pending. Because the correction changes the registered source
+895 tests with 3 skipped before these new regressions. The exact-head
+baseline at `25af3f5` passed push qualification, PR qualification, and the
+Windows/Ubuntu offline lab. The subsequent inventory/docs commit requires its
+own exact-head checks. Because the correction changes the registered source
 inventory, this session remains tied to the exact reviewed pre-fix checkout
 and cannot be finalized with the modified source. A future physical question
 requires a newly reviewed and qualified freeze; repeating this sweep would not
@@ -979,3 +983,21 @@ final bytes; the generic metadata hash is stale in all 36 rows. No capture
 sidecar was edited. The prospective writer now refreshes both aliases after
 metadata enrichment; the finalizer and independent replay oracle both reject
 stale alias hashes.
+
+
+## Fresh device and passive PnP checkpoint - 2026-12-04 11:44Z
+
+After exact-head baseline workflows passed at `25af3f5`, the INFO-only receipt
+`evidence/physical/receiver-inference-002/device-state-refresh-20261204T114424Z.json`
+reidentified A/COM21 as rawburst 0.1.3, B/COM12 as TX fixed 0.1.18, and C/COM24
+as rawburst 0.1.5. All reported ESP8266EX / 4 MiB and radio off. Board B TX-clock
+readback remains unavailable. The script sent only INFO/INFO? to the selected
+three CH340s; no reset command, flash, capture, seed, TX, or RF measurement was
+performed.
+
+The new passive PnP CLI ran on Windows and recorded
+`evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json`:
+six present Ports-class devices, four CH340 candidates, and two excluded S3-class
+ports. The scan opened no serial endpoint and persisted no full PnP instance
+identifier; COM28 remains unmatched. The inventory implementation, both new
+receipts, and documentation follow-on need exact-head checks before PR closeout.

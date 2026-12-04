@@ -49,12 +49,21 @@ steel rail approximately 20 cm below, and nearby parallel cable supplying a
 couple of amps remain unisolated covariates. No claim is made about their
 causal effects or calibrated RF output.
 
-At 11:04Z, a fresh passive [Ports-class inventory](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T110411Z.json)
-again found CH340 candidates at the historical A/B/C locators COM21/COM12/COM24,
-plus unmatched COM28; excluded S3-class COM16/COM27 were not opened. This scan
-opened no serial endpoint and does not establish current firmware identity or
-radio state. After hosted source qualification, repeat selected-device INFO
-and radio-off checks on A/B/C before any future physical operation.
+At 11:44Z, after the exact-head baseline workflows passed at `25af3f5`, a fresh INFO-only [identity receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261204T114424Z.json)
+(SHA-256 `aa08d4acb651ef95a516c7872795e5d60e9dfa7095681deacd5649478e393a89`)
+reidentified A/COM21 as rawburst 0.1.3, B/COM12 as TX fixed 0.1.18, and
+C/COM24 as rawburst 0.1.5; all report radio off. Board B's TX-clock readback
+remains unavailable. Only INFO/INFO? was sent to the three selected CH340
+endpoints; no reset command, flash, capture, seed, TX or RF measurement occurred.
+
+The new [passive PnP inventory CLI](HOST-PORT-INVENTORY.md) was exercised on
+Windows and wrote
+[host-port-inventory-20261204T114442Z.json](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json)
+(SHA-256 `0c1f5d15ed8d3c1f335eadb0a7bafca0b079ebb78a28ec92d38baa4411e60ebc`).
+It records four CH340 candidates and two excluded S3-class ports, opens no
+serial endpoint, and stores no full PnP instance IDs. COM28 remains unmatched.
+The inventory/docs follow-on changes after `25af3f5` require exact-head
+qualification before PR closeout.
 
 ## Board C replication and current device state — 2026-12-04
 
