@@ -1,0 +1,708 @@
+{
+  "schema": "sdr8266-e4-board-c-replication-plan-v2-executable",
+  "claim_class": "FROZEN_EXECUTABLE_PLAN",
+  "physical_operations": "NOT_RUN",
+  "hardware_accessed": false,
+  "radio_emission": false,
+  "seed": 895698826,
+  "reference_template_sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778",
+  "randomization": {
+    "generator": "xorshift32 with rejection-sampled Fisher-Yates",
+    "seed_provenance": {
+      "status": "FIXED_DETERMINISTIC_DRAFT_FIXTURE_NOT_RANDOM_DRAW",
+      "purpose": "reproduce only this DRAFT_NOT_EXECUTABLE offline schedule",
+      "seed_domain": "uniform nonzero uint32 in 1..2^32-1; xorshift32 seed zero is invalid",
+      "physical_execution_requirement": "After method and analysis freeze and before provisioning or capture, draw exactly four bytes from the host OS CSPRNG and interpret them as an unsigned big-endian uint32; reject and record each zero draw, accept the first nonzero value, and do not use modulo reduction. Record all raw draws, the accepted seed, tool, UTC timestamp, host/runtime, frozen method and generator hashes, and the resulting schedule and full-plan hashes in a pre-capture receipt; regenerate and review a new executable plan.",
+      "without_recorded_draw": "report assignment enumeration as a conditional/model-based fraction, not an exact design-based p-value"
+    },
+    "profile_order": "uniformly shuffle all six permutations of profiles 0, 1, 2 across blocks 1..6",
+    "within_pair_order": "independently select three active-first blocks among six for each profile",
+    "constrained_active_first_counts_by_profile": {
+      "0": 3,
+      "1": 3,
+      "2": 3
+    },
+    "within_pair_order_assignment_count": 8000,
+    "within_pair_order_test": "secondary one-sided sharp-null enumeration over the 20 choose(6,3) active-first allocations per profile; exact design-based inference requires recorded pre-capture randomized seed provenance",
+    "profile_order_assignment_count": 720,
+    "primary_profile_test": "two one-sided sharp-null enumerations over the same 6! assignments of six distinct profile permutations to blocks: active mean correct-minus-best-wrong margin and active-minus-off mean margin; exact design-based inference requires recorded pre-capture randomized seed provenance; ties count and both gates must pass"
+  },
+  "design": {
+    "blocks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "profiles": [
+      0,
+      1,
+      2
+    ],
+    "matched_pairs": 18,
+    "captures": 36,
+    "profile_order_by_block": [
+      {
+        "block": 1,
+        "profile_order": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "block": 2,
+        "profile_order": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "block": 3,
+        "profile_order": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "block": 4,
+        "profile_order": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "block": 5,
+        "profile_order": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "block": 6,
+        "profile_order": [
+          0,
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  "fixed_protocol": {
+    "source": "Board B, firmware sdr8266-tx-fixed-2412 0.1.16, one explicit 2.4 GHz ISM fixed ASK frame per active capture; 2412 MHz; 33.3333 bit/s; mark/space 32/63 with tone code 0; 1.2 s frame; 1400 ms hard gate; APWR code 32; explicit STOP and final source-off readback",
+    "receiver": "Board C, firmware sdr8266-rx-iqest 0.1.10; channel 1; 4096 IQ_EST samples; decimation 16; window k=11; fixed sp8esa-rf0-vga0 with RF/VGA readback 0/0; PLL offset 0; E4 values 1024, stride 4",
+    "idle_board": "Board A, original rawburst 0.1.3 retained; radio off throughout",
+    "frames": {
+      "0": "55d301a5f5",
+      "1": "55d3023c0c",
+      "2": "55d3039646"
+    },
+    "analysis_receiver_options": {
+      "aperture": 0.6,
+      "minimumScore": 0.65,
+      "clockRange": 0.03,
+      "clockSteps": 61
+    },
+    "geometry": {
+      "station_aliases": {
+        "left": "Board A",
+        "middle": "Board B",
+        "right": "Board C"
+      },
+      "receiver_position": "right of middle source by one antenna-centre interval",
+      "antenna_center_spacing_cm": 31,
+      "pcb_edge_gap_cm": 29,
+      "antenna_traces_same_direction": true,
+      "boards_face": "down",
+      "surface": "artexed gypsum board ceiling",
+      "steel_rail_below_cm_approximately": 20,
+      "nearby_power_cable": "operator reports close and parallel to the antenna line, supplying a couple of amps; clearance and parallel length not measured",
+      "cable_route": "as found and unchanged; record in the physical session receipt",
+      "power_load_covariate": "record the observable load state at session start and any observed load switching during each block; do not alter the load; if state is not observable, record unknown"
+    },
+    "duration_limit": "one 1.2 s frame per active row; no retries or replacement captures"
+  },
+  "schedule": [
+    {
+      "sequence": 1,
+      "capture_id": "e4c-b01-p2-on",
+      "block": 1,
+      "pair_index_in_block": 1,
+      "pair_id": "b01-p2",
+      "profile": 2,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d3039646"
+    },
+    {
+      "sequence": 2,
+      "capture_id": "e4c-b01-p2-off",
+      "block": 1,
+      "pair_index_in_block": 1,
+      "pair_id": "b01-p2",
+      "profile": 2,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 3,
+      "capture_id": "e4c-b01-p0-off",
+      "block": 1,
+      "pair_index_in_block": 2,
+      "pair_id": "b01-p0",
+      "profile": 0,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 4,
+      "capture_id": "e4c-b01-p0-on",
+      "block": 1,
+      "pair_index_in_block": 2,
+      "pair_id": "b01-p0",
+      "profile": 0,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d301a5f5"
+    },
+    {
+      "sequence": 5,
+      "capture_id": "e4c-b01-p1-off",
+      "block": 1,
+      "pair_index_in_block": 3,
+      "pair_id": "b01-p1",
+      "profile": 1,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 6,
+      "capture_id": "e4c-b01-p1-on",
+      "block": 1,
+      "pair_index_in_block": 3,
+      "pair_id": "b01-p1",
+      "profile": 1,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d3023c0c"
+    },
+    {
+      "sequence": 7,
+      "capture_id": "e4c-b02-p2-off",
+      "block": 2,
+      "pair_index_in_block": 1,
+      "pair_id": "b02-p2",
+      "profile": 2,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 8,
+      "capture_id": "e4c-b02-p2-on",
+      "block": 2,
+      "pair_index_in_block": 1,
+      "pair_id": "b02-p2",
+      "profile": 2,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d3039646"
+    },
+    {
+      "sequence": 9,
+      "capture_id": "e4c-b02-p1-on",
+      "block": 2,
+      "pair_index_in_block": 2,
+      "pair_id": "b02-p1",
+      "profile": 1,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d3023c0c"
+    },
+    {
+      "sequence": 10,
+      "capture_id": "e4c-b02-p1-off",
+      "block": 2,
+      "pair_index_in_block": 2,
+      "pair_id": "b02-p1",
+      "profile": 1,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 11,
+      "capture_id": "e4c-b02-p0-on",
+      "block": 2,
+      "pair_index_in_block": 3,
+      "pair_id": "b02-p0",
+      "profile": 0,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d301a5f5"
+    },
+    {
+      "sequence": 12,
+      "capture_id": "e4c-b02-p0-off",
+      "block": 2,
+      "pair_index_in_block": 3,
+      "pair_id": "b02-p0",
+      "profile": 0,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 13,
+      "capture_id": "e4c-b03-p1-off",
+      "block": 3,
+      "pair_index_in_block": 1,
+      "pair_id": "b03-p1",
+      "profile": 1,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 14,
+      "capture_id": "e4c-b03-p1-on",
+      "block": 3,
+      "pair_index_in_block": 1,
+      "pair_id": "b03-p1",
+      "profile": 1,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d3023c0c"
+    },
+    {
+      "sequence": 15,
+      "capture_id": "e4c-b03-p0-on",
+      "block": 3,
+      "pair_index_in_block": 2,
+      "pair_id": "b03-p0",
+      "profile": 0,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d301a5f5"
+    },
+    {
+      "sequence": 16,
+      "capture_id": "e4c-b03-p0-off",
+      "block": 3,
+      "pair_index_in_block": 2,
+      "pair_id": "b03-p0",
+      "profile": 0,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 17,
+      "capture_id": "e4c-b03-p2-off",
+      "block": 3,
+      "pair_index_in_block": 3,
+      "pair_id": "b03-p2",
+      "profile": 2,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 18,
+      "capture_id": "e4c-b03-p2-on",
+      "block": 3,
+      "pair_index_in_block": 3,
+      "pair_id": "b03-p2",
+      "profile": 2,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d3039646"
+    },
+    {
+      "sequence": 19,
+      "capture_id": "e4c-b04-p0-off",
+      "block": 4,
+      "pair_index_in_block": 1,
+      "pair_id": "b04-p0",
+      "profile": 0,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 20,
+      "capture_id": "e4c-b04-p0-on",
+      "block": 4,
+      "pair_index_in_block": 1,
+      "pair_id": "b04-p0",
+      "profile": 0,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d301a5f5"
+    },
+    {
+      "sequence": 21,
+      "capture_id": "e4c-b04-p1-on",
+      "block": 4,
+      "pair_index_in_block": 2,
+      "pair_id": "b04-p1",
+      "profile": 1,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d3023c0c"
+    },
+    {
+      "sequence": 22,
+      "capture_id": "e4c-b04-p1-off",
+      "block": 4,
+      "pair_index_in_block": 2,
+      "pair_id": "b04-p1",
+      "profile": 1,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 23,
+      "capture_id": "e4c-b04-p2-on",
+      "block": 4,
+      "pair_index_in_block": 3,
+      "pair_id": "b04-p2",
+      "profile": 2,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d3039646"
+    },
+    {
+      "sequence": 24,
+      "capture_id": "e4c-b04-p2-off",
+      "block": 4,
+      "pair_index_in_block": 3,
+      "pair_id": "b04-p2",
+      "profile": 2,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 25,
+      "capture_id": "e4c-b05-p1-on",
+      "block": 5,
+      "pair_index_in_block": 1,
+      "pair_id": "b05-p1",
+      "profile": 1,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d3023c0c"
+    },
+    {
+      "sequence": 26,
+      "capture_id": "e4c-b05-p1-off",
+      "block": 5,
+      "pair_index_in_block": 1,
+      "pair_id": "b05-p1",
+      "profile": 1,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 27,
+      "capture_id": "e4c-b05-p2-off",
+      "block": 5,
+      "pair_index_in_block": 2,
+      "pair_id": "b05-p2",
+      "profile": 2,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 28,
+      "capture_id": "e4c-b05-p2-on",
+      "block": 5,
+      "pair_index_in_block": 2,
+      "pair_id": "b05-p2",
+      "profile": 2,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d3039646"
+    },
+    {
+      "sequence": 29,
+      "capture_id": "e4c-b05-p0-on",
+      "block": 5,
+      "pair_index_in_block": 3,
+      "pair_id": "b05-p0",
+      "profile": 0,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d301a5f5"
+    },
+    {
+      "sequence": 30,
+      "capture_id": "e4c-b05-p0-off",
+      "block": 5,
+      "pair_index_in_block": 3,
+      "pair_id": "b05-p0",
+      "profile": 0,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 31,
+      "capture_id": "e4c-b06-p0-off",
+      "block": 6,
+      "pair_index_in_block": 1,
+      "pair_id": "b06-p0",
+      "profile": 0,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 32,
+      "capture_id": "e4c-b06-p0-on",
+      "block": 6,
+      "pair_index_in_block": 1,
+      "pair_id": "b06-p0",
+      "profile": 0,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d301a5f5"
+    },
+    {
+      "sequence": 33,
+      "capture_id": "e4c-b06-p2-on",
+      "block": 6,
+      "pair_index_in_block": 2,
+      "pair_id": "b06-p2",
+      "profile": 2,
+      "role": "active",
+      "active_first": true,
+      "expected_frame_hex": "55d3039646"
+    },
+    {
+      "sequence": 34,
+      "capture_id": "e4c-b06-p2-off",
+      "block": 6,
+      "pair_index_in_block": 2,
+      "pair_id": "b06-p2",
+      "profile": 2,
+      "role": "off",
+      "active_first": true,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 35,
+      "capture_id": "e4c-b06-p1-off",
+      "block": 6,
+      "pair_index_in_block": 3,
+      "pair_id": "b06-p1",
+      "profile": 1,
+      "role": "off",
+      "active_first": false,
+      "expected_frame_hex": null
+    },
+    {
+      "sequence": 36,
+      "capture_id": "e4c-b06-p1-on",
+      "block": 6,
+      "pair_index_in_block": 3,
+      "pair_id": "b06-p1",
+      "profile": 1,
+      "role": "active",
+      "active_first": false,
+      "expected_frame_hex": "55d3023c0c"
+    }
+  ],
+  "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933",
+  "draft_status": "FROZEN_EXECUTABLE",
+  "experiment_id": "E4-BOARD-C-REPLICATION-001",
+  "roles": {
+    "receiver_board": "Board C",
+    "source_board": "Board B",
+    "idle_board": "Board A",
+    "station_by_board": {
+      "Board A": "left",
+      "Board B": "middle",
+      "Board C": "right"
+    }
+  },
+  "role_profiles": {
+    "Board A": {
+      "role": "idle",
+      "original": {
+        "firmware": "sdr8266-rawburst",
+        "version": "0.1.3",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
+        "app_image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde"
+      },
+      "session": {
+        "firmware": "sdr8266-rawburst",
+        "version": "0.1.3",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
+        "app_image_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
+        "flash_write_allowed": false,
+        "radio_state": "off throughout"
+      }
+    },
+    "Board B": {
+      "role": "source",
+      "original": {
+        "firmware": "sdr8266-tx-fixed-2412",
+        "version": "0.1.18",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
+        "app_image_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c"
+      },
+      "session": {
+        "firmware": "sdr8266-tx-fixed-2412",
+        "version": "0.1.16",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
+        "app_image_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34"
+      }
+    },
+    "Board C": {
+      "role": "receiver",
+      "original": {
+        "firmware": "sdr8266-rawburst",
+        "version": "0.1.5",
+        "cpu_mhz": 160,
+        "serial_baud": 460800,
+        "app_image_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf"
+      },
+      "session": {
+        "firmware": "sdr8266-rx-iqest",
+        "version": "0.1.10",
+        "cpu_mhz": 80,
+        "serial_baud": 115200,
+        "app_image_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359"
+      }
+    }
+  },
+  "draft_enforcement": {
+    "physical_execution_permitted_from_this_artifact": true,
+    "state": "FROZEN_EXECUTABLE",
+    "reason": "The bound source-review and exact-PR qualification attestations, complete reviewed-source inventory, and production host-OS CSPRNG seed are recorded in this frozen artifact. This plan is eligible only for the bounded operation described here after fresh operation-time A/B/C identity and radio-off checks. Physical execution remains NOT-RUN; capture integrity, source association, information recovery, and calibrated RF interpretation remain separate gates. The plan makes no calibrated RF claim.",
+    "required_before_physical_execution": [
+      "Immediately before preparation, re-enumerate endpoints and positively identify only Boards A/B/C; verify current locators, exact original image identities, role-specific baud profiles, and radio-off state. Record the original-state receipt bound to the plan and selected ports. Do not open unmatched or excluded endpoints.",
+      "Prepare only the pinned Board B/Board C session images and require an anchored READY prepare terminal and journal. Before capture, require the plan/port-bound original-state receipt and a fresh plan/port-bound runtime_preflight receipt with all boards identified and radio-off.",
+      "Only after those receipts pass, execute the single frozen 36-row schedule without retries or replacements, enforcing the plan's bounded TX and stop behavior.",
+      "Restore all original images, verify exact image readback and all source/receiver radio-off states, record the plan/port-bound postrun state receipt, then finalize the archived bytes and run independent replay."
+    ],
+    "completed_before_physical_execution": [
+      "The qualification attestation records successful required host, firmware, and Windows/Linux offline-lab jobs for one exact PR head/base before this seed was drawn.",
+      "An independent review recorded exact hashes for the complete registered 75-path source, test, firmware, and build inventory.",
+      "The host OS CSPRNG seed, canonical 36-row plan, schedule digest, and detached receipt were generated and accepted by the frozen-plan validator, capture-finalizer admission, and independent replay admission."
+    ]
+  },
+  "secondary_reporting": {
+    "profile_by_block": {
+      "fields": [
+        "active exact expected-frame plus CRC as 0/1",
+        "active correct-template correlation minus best-wrong-template correlation"
+      ],
+      "aggregate": "show per-profile recovery totals and per-profile margin direction",
+      "interpretation": "descriptive stability report only; does not alter or replace the primary 720-assignment gate"
+    },
+    "leave_one_block_out": {
+      "statistic": "mean active correct-minus-best-wrong-template margin over the 15 active rows in the five retained blocks",
+      "omissions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "report": "all six values and signs",
+      "interpretation": "descriptive sensitivity only; does not change the primary gate or justify dropping any block"
+    },
+    "historical_motivation_not_gate": {
+      "first_board_a_session_active_exact_recovery_by_profile": {
+        "0": "3/6",
+        "1": "1/6",
+        "2": "5/6"
+      },
+      "profile_1_active_margin_direction": "negative in all six pairs",
+      "late_block_recoveries": "blocks 5 and 6 account for five of nine active exact recoveries",
+      "leave_one_out_observation": "dropping either block 5 or block 6 made the prior-session aggregate active-specificity mean negative",
+      "use": "motivates descriptive reporting only; no threshold, schedule, row, or primary-gate changes"
+    },
+    "aligned_e4_cf32_energy_coupling": {
+      "status": "secondary outcome; Board A discovery is EXPLORATORY_POSTHOC",
+      "observable_pairing": "E4[n] with CF32[4n] from the hash-bound E4 metadata stride of 4; no lag, timing, or feature search",
+      "per_capture_statistic": "Pearson r(log1p(E4[n]), log1p(|CF32[4n]|^2)) over exactly 1024 paired values",
+      "pair_statistic": "Fisher-z(active correlation) minus Fisher-z(matched-off correlation)",
+      "aggregate": "report all 36 records and 18 matched pairs; show overall, profile, and block summaries",
+      "randomization": "all 8000 balanced within-profile assignments; choose 3 active-first pairs of 6 for each of 3 profiles; one-sided upper tail; count ties within 1e-12; design-based inference requires recorded pre-capture randomized seed provenance",
+      "interpretation": "Board A values are post-hoc discovery only; a future Board C result is a separate predeclared secondary sample-domain estimator-output association, not E4 register semantics, calibrated RF power, coherence, message recovery, or a replacement for any primary gate"
+    },
+    "fixed_lag_specificity": {
+      "status": "RETROSPECTIVE_DESCRIPTIVE_ONLY for Board A; fixed non-gating diagnostic for a future Board C session",
+      "iq_output_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        16,
+        64,
+        256
+      ],
+      "pairing": "E4[n] with CF32[4n+delta] only where the fixed index is in range; discard overflow pairs; no wrap, lag maximization, timing fit, or feature search",
+      "per_capture_statistic": "Pearson r(log1p(E4[n]), log1p(|CF32[4n+delta]|^2)) over every valid pair for each fixed delta",
+      "summary": "report valid pair counts, per-capture correlations, paired Fisher-z(active minus matched-off) differences, and descriptive profile/block summaries at every delta; compute no p-values",
+      "interpretation": "lag persistence is temporal-specificity evidence only; adjacent offsets are dependent and may reflect a shared slow envelope or changing acquisition state; this diagnostic cannot establish direct estimator coupling, E4 physical meaning, calibrated RF output, or modify any primary gate"
+    }
+  },
+  "execution_seed_provenance": {
+    "status": "HOST_CSPRNG_SEED_RECORDED",
+    "seed_encoding": "unsigned big-endian uint32",
+    "seed_domain": "unsigned big-endian uint32 in 1..2^32-1; zero draws are rejected",
+    "accepted_seed": 895698826,
+    "raw_seed_draws_hex": [
+      "3563478a"
+    ],
+    "rejected_zero_draw_indexes": [],
+    "accepted_draw_index": 0,
+    "draw_tool": "Python explicit production call: sdr8266.e4_board_c_v2_freeze.freeze_board_c_v2_plan; default os.urandom(4)",
+    "timestamp_utc": "2026-12-04T09:31:22Z",
+    "host_runtime": {
+      "implementation": "CPython",
+      "os": "Windows",
+      "python": "3.13.16",
+      "release": "11"
+    },
+    "draw_api": "os.urandom(4)",
+    "test_fixture_only": false,
+    "qualification_receipt_sha256": "851f1f500bddc6f4f005e8ee2baf8573c8e0ef5217d6bcd69dcdff831b132054",
+    "required_source_identities_sha256": "564cba3af68e04ea1cfd8c80879efc825941e0dae3a044aea4ce6e09054bc3da",
+    "analysis_source_manifest_sha256": "4e77db8ba55d1fb4c874e8cf76ad90ae50c19465bfb9385b80f2aeded61d58cf",
+    "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933"
+  },
+  "frozen_inputs": {
+    "draft_sha256": "463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f",
+    "method_sha256": "1dad7e62ce7938b7bf7c88a109863aefe43baeaf89c452145b524bf82a236fc0",
+    "generator_sha256": "8bac404ca42095c3b8904c77533573ac09e5baed059faf07ccb41555464791f6",
+    "template_sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778",
+    "analysis_source_manifest_sha256": "4e77db8ba55d1fb4c874e8cf76ad90ae50c19465bfb9385b80f2aeded61d58cf",
+    "required_source_identities_sha256": "564cba3af68e04ea1cfd8c80879efc825941e0dae3a044aea4ce6e09054bc3da",
+    "qualification_receipt_sha256": "851f1f500bddc6f4f005e8ee2baf8573c8e0ef5217d6bcd69dcdff831b132054",
+    "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933"
+  }
+}

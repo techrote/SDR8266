@@ -51,19 +51,14 @@ def _fixture_plan() -> tuple[dict[str, Any], bytes, bytes, dict[str, str]]:
     plan["draft_enforcement"]["state"] = "FROZEN_EXECUTABLE"
     schedule_hash = _compact_json_sha256(plan["schedule"])
     plan["schedule_sha256"] = schedule_hash
-    source_bytes = {
-        path: ("synthetic test source:" + path).encode("utf-8")
-        for path in freezer.BYTE_VALIDATED_SOURCE_PATHS
-    }
+    required_source_map = freezer._current_required_source_identity_map()
     required_rows = [
-        {"path": path,
-         "sha256": _sha(source_bytes[path]) if path in source_bytes
-         else _sha(("synthetic reviewed source:" + path).encode("utf-8"))}
+        {"path": path, "sha256": required_source_map[path]}
         for path in freezer.REQUIRED_REVIEW_SOURCE_PATHS
     ]
     required_source_digest = freezer._compact_json_sha256(required_rows)
     analysis_rows = [
-        {"path": path, "sha256": _sha(("synthetic canonical analysis:" + path).encode("utf-8"))}
+        {"path": path, "sha256": required_source_map[path]}
         for path in sorted(freezer.ANALYSIS_SOURCE_PATHS)
     ]
     analysis_digest = freezer._compact_json_sha256(analysis_rows)
@@ -83,10 +78,10 @@ def _fixture_plan() -> tuple[dict[str, Any], bytes, bytes, dict[str, str]]:
         "host_runtime": {"os": "offline fixture", "python": "unittest"},
     }
     frozen_inputs = {
-        "draft_sha256": _sha(b"synthetic canonical draft"),
-        "method_sha256": _sha(b"synthetic canonical method"),
-        "generator_sha256": _sha(b"synthetic canonical generator"),
-        "template_sha256": _sha(b"synthetic canonical template"),
+        "draft_sha256": required_source_map[freezer.DRAFT_PATH],
+        "method_sha256": required_source_map[freezer.METHOD_PATH],
+        "generator_sha256": required_source_map[freezer.GENERATOR_PATH],
+        "template_sha256": required_source_map[freezer.TEMPLATE_PATH],
         "analysis_source_manifest_sha256": analysis_digest,
         "required_source_identities_sha256": required_source_digest,
         "qualification_receipt_sha256": qualification_digest,
@@ -129,7 +124,7 @@ def _fixture_plan() -> tuple[dict[str, Any], bytes, bytes, dict[str, str]]:
         "required_source_identities": required_rows,
         "required_source_identities_sha256": required_source_digest,
         "input_source_identities": [
-            {"path": path, "sha256": _sha(source_bytes[path])}
+            {"path": path, "sha256": required_source_map[path]}
             for path in freezer.BYTE_VALIDATED_SOURCE_PATHS
         ],
         "analysis_source_identities": analysis_rows,
@@ -159,6 +154,19 @@ def _fixture_plan() -> tuple[dict[str, Any], bytes, bytes, dict[str, str]]:
         "template_sha256": frozen["template_sha256"],
     }
     return plan, plan_bytes, seed_bytes, bindings
+
+
+def _relink_candidate_plan(plan: dict[str, Any], seed_receipt: dict[str, Any]) -> tuple[bytes, bytes]:
+    plan_bytes = _freeze_json_bytes(plan)
+    plan_sha256 = _sha(plan_bytes)
+    seed_receipt["candidate_plan"] = {
+        "path": freezer.DEFAULT_PLAN_OUTPUT_PATH,
+        "schema": freezer.FROZEN_PLAN_SCHEMA,
+        "sha256": plan_sha256,
+        "byte_length": len(plan_bytes),
+    }
+    seed_receipt["candidate_plan_sha256"] = plan_sha256
+    return plan_bytes, _freeze_json_bytes(seed_receipt)
 
 
 def _profiles(plan: dict[str, Any]) -> dict[str, dict[str, str]]:
@@ -402,9 +410,10 @@ class PhysicalReplayTests(unittest.TestCase):
 
     def _admit_prepare(self, prepare_path: str, *,
                        seed_receipt_bytes: bytes | None = None,
+                       plan_bytes: bytes | None = None,
                        ports: dict[str, str] | None = None) -> dict[str, Any]:
         return admit_e4_board_c_v2_prepare_receipt(
-            plan_bytes=self.plan_bytes,
+            plan_bytes=self.plan_bytes if plan_bytes is None else plan_bytes,
             seed_receipt_bytes=seed_receipt_bytes or self.seed_bytes,
             ports_by_board=ports or self.ports,
             evidence_root=self.root,
@@ -477,6 +486,53 @@ class PhysicalReplayTests(unittest.TestCase):
                 self.assertEqual(report["result"], "FAIL")
                 self.assertEqual(report["failure"]["code"], "seed_receipt_mismatch")
                 self.assertIs(report["seed_origin_proof_available"], False)
+
+    def test_frozen_source_hashes_must_link_to_required_source_inventory(self) -> None:
+        paths = self._build_bundle()
+        source_fields = {
+            "draft_sha256": freezer.DRAFT_PATH,
+            "method_sha256": freezer.METHOD_PATH,
+            "generator_sha256": freezer.GENERATOR_PATH,
+            "template_sha256": freezer.TEMPLATE_PATH,
+        }
+        for field, source_path in source_fields.items():
+            with self.subTest(field=field):
+                plan = copy.deepcopy(self.plan)
+                receipt = json.loads(self.seed_bytes)
+                plan["frozen_inputs"][field] = "0" * 64
+                receipt["frozen_inputs"][field] = "0" * 64
+                plan_bytes, receipt_bytes = _relink_candidate_plan(plan, receipt)
+                report = self._admit_prepare(
+                    paths[0], plan_bytes=plan_bytes, seed_receipt_bytes=receipt_bytes,
+                )
+                self.assertEqual(report["failure"]["code"], "seed_receipt_mismatch")
+                self.assertIn(
+                    f"frozen_inputs.{field} does not match required source identity {source_path}",
+                    report["failure"]["message"],
+                )
+
+    def test_each_analysis_source_identity_must_link_to_required_inventory(self) -> None:
+        paths = self._build_bundle()
+        for index, row in enumerate(json.loads(self.seed_bytes)["analysis_source_identities"]):
+            with self.subTest(path=row["path"]):
+                plan = copy.deepcopy(self.plan)
+                receipt = json.loads(self.seed_bytes)
+                receipt["analysis_source_identities"][index]["sha256"] = "0" * 64
+                analysis_rows = sorted(receipt["analysis_source_identities"], key=lambda item: item["path"])
+                digest = freezer._compact_json_sha256(analysis_rows)
+                receipt["analysis_source_manifest_sha256"] = digest
+                receipt["frozen_inputs"]["analysis_source_manifest_sha256"] = digest
+                plan["frozen_inputs"]["analysis_source_manifest_sha256"] = digest
+                plan["execution_seed_provenance"]["analysis_source_manifest_sha256"] = digest
+                plan_bytes, receipt_bytes = _relink_candidate_plan(plan, receipt)
+                report = self._admit_prepare(
+                    paths[0], plan_bytes=plan_bytes, seed_receipt_bytes=receipt_bytes,
+                )
+                self.assertEqual(report["failure"]["code"], "seed_receipt_mismatch")
+                self.assertIn(
+                    "analysis source identities differ from the registered required source inventory",
+                    report["failure"]["message"],
+                )
 
     def test_prepare_only_admission_rejects_non_ready_terminal_with_stable_code(self) -> None:
         paths = self._build_bundle(prepare_terminal_mutator=lambda value: value.update(result="ROLLED_BACK"))

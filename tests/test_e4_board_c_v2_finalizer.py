@@ -207,6 +207,10 @@ def _make_inputs() -> dict[str, Any]:
         transaction_evidence_files=physical["transaction_evidence_files"],
         prepare_terminal_path=physical["prepare_terminal_path"],
         restore_terminal_path=physical["restore_terminal_path"],
+        capture_manifest_bytes=_json_bytes({
+            "plan_sha256": plan_hash, "schedule_sha256": schedule_hash,
+            "records": [{} for _ in range(36)],
+        }),
         preflight_receipt_bytes=preflight_bytes,
         runtime_preflight_receipt_bytes=runtime_preflight_bytes,
         postrun_receipt_bytes=postrun_bytes,
@@ -418,6 +422,8 @@ def _make_inputs() -> dict[str, Any]:
             },
             "complex_file": cf32_path.split("/")[-1],
             "complex_sha256": cf32_ref["sha256"],
+            "metadata_file": cf32_metadata_path.split("/")[-1],
+            "metadata_sha256": cf32_metadata_ref["sha256"],
             "complex_metadata_file": cf32_metadata_path.split("/")[-1],
             "complex_metadata_sha256": cf32_metadata_ref["sha256"],
         }
@@ -496,9 +502,23 @@ def _make_inputs() -> dict[str, Any]:
         "failure": None,
         "records": records,
     }
+    capture_manifest_bytes = _json_bytes(manifest)
+    session["physical_evidence"] = bundle.build_session_physical_evidence_binding(
+        plan_bytes=plan_bytes,
+        seed_receipt_bytes=seed_receipt_bytes,
+        ports_by_board=physical["ports_by_board"],
+        transaction_evidence_files=physical["transaction_evidence_files"],
+        prepare_terminal_path=physical["prepare_terminal_path"],
+        restore_terminal_path=physical["restore_terminal_path"],
+        capture_manifest_bytes=capture_manifest_bytes,
+        preflight_receipt_bytes=preflight_bytes,
+        runtime_preflight_receipt_bytes=runtime_preflight_bytes,
+        postrun_receipt_bytes=postrun_bytes,
+    )
+    session_bytes = _json_bytes(session)
     return {
         "plan_bytes": plan_bytes,
-        "capture_manifest_bytes": _json_bytes(manifest),
+        "capture_manifest_bytes": capture_manifest_bytes,
         "session_bytes": session_bytes,
         "evidence_files": evidence_files,
         "plan": plan,
@@ -517,6 +537,22 @@ def _finalize(data: dict[str, Any]) -> dict[str, Any]:
 
 def _refresh_manifest(data: dict[str, Any]) -> None:
     data["capture_manifest_bytes"] = _json_bytes(data["manifest"])
+    if len(data["manifest"].get("records", [])) != 36:
+        return
+    physical = data["physical_evidence_bundle"]
+    data["session"]["physical_evidence"] = bundle.build_session_physical_evidence_binding(
+        plan_bytes=data["plan_bytes"],
+        seed_receipt_bytes=physical["seed_receipt_bytes"],
+        ports_by_board=physical["ports_by_board"],
+        transaction_evidence_files=physical["transaction_evidence_files"],
+        prepare_terminal_path=physical["prepare_terminal_path"],
+        restore_terminal_path=physical["restore_terminal_path"],
+        capture_manifest_bytes=data["capture_manifest_bytes"],
+        preflight_receipt_bytes=physical["preflight_receipt_bytes"],
+        runtime_preflight_receipt_bytes=physical["runtime_preflight_receipt_bytes"],
+        postrun_receipt_bytes=physical["postrun_receipt_bytes"],
+    )
+    data["session_bytes"] = _json_bytes(data["session"])
 
 
 def _replace_json_artifact(data: dict[str, Any], record_index: int, field: str,
@@ -657,6 +693,7 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
             transaction_evidence_files=bundle_inputs["transaction_evidence_files"],
             prepare_terminal_path=bundle_inputs["prepare_terminal_path"],
             restore_terminal_path=bundle_inputs["restore_terminal_path"],
+            capture_manifest_bytes=early["capture_manifest_bytes"],
             preflight_receipt_bytes=bundle_inputs["preflight_receipt_bytes"],
             runtime_preflight_receipt_bytes=bundle_inputs["runtime_preflight_receipt_bytes"],
             postrun_receipt_bytes=bundle_inputs["postrun_receipt_bytes"],
@@ -878,6 +915,14 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         result = _finalize(data)
         self.assertFalse(result["replay_ready"])
 
+        data = _make_inputs()
+        _replace_json_artifact(
+            data, 0, "sidecar", lambda sidecar: sidecar.update({"metadata_sha256": "0" * 64}),
+        )
+        result = _finalize(data)
+        self.assertFalse(result["replay_ready"])
+        self.assertIn("sidecar", result["failure"]["message"])
+
     def test_cf32_is_row_bound_finite_and_cadence_checked(self) -> None:
         self.assertTrue(_finalize(_make_inputs())["replay_ready"])
 
@@ -908,6 +953,7 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         _replace_json_artifact(
             data, 0, "sidecar",
             lambda sidecar: sidecar.update({
+                "metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
                 "complex_metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
             }),
         )
@@ -922,6 +968,7 @@ class E4BoardCV2FinalizerTests(unittest.TestCase):
         _replace_json_artifact(
             data, 0, "sidecar",
             lambda sidecar: sidecar.update({
+                "metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
                 "complex_metadata_sha256": data["manifest"]["records"][0]["cf32_metadata"]["sha256"],
             }),
         )

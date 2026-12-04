@@ -1,20 +1,32 @@
 # E4 Board-C/right-side replication — DRAFT method
 
-**Status: DRAFT, NOT EXECUTABLE; physical execution NOT-RUN.** The offline
-seed/freeze path, plan-bound prepare/restore adapter, durable journals, capture
-controller, CF32-aware finalizer, independent sample replay, and end-to-end
-session binding are implemented and pass local synthetic qualification. The
-finalizer now requires the raw seed, explicit ports, prepare/restore terminal
-and journal bytes, and all three raw device-state receipts; it replays and
-cross-binds them to the capture before returning `replay_ready`. Its PASS is
-still a structural receipt check: it cannot authenticate physical actions or
-prove OS CSPRNG origin. No production seed, physical prepare/capture/restore,
-or TX has been run for this Board C v2 plan. Exact-head Windows/Linux hosted
-workflows passed for implementation commit
-`162acb43a025e5cb3cff79861325ff4a21935d05`; the companion
+**Status: DRAFT, NOT EXECUTABLE; physical execution NOT-RUN.** The offline v2
+path now includes the plan-bound prepare/restore adapter and journals, finite
+capture controller, physical-receipt replay, CF32-aware finalizer, independent
+sample replay, and a session builder that snapshots and hashes its exact
+inputs before finalization. The builder does not access devices, draw a seed,
+or transmit. It cannot authenticate physical actions or independently prove
+the host CSPRNG origin. At the last qualified PR #28 head the Board C v2
+regression family passed 231 tests with two skipped, including archive
+extraction and independent replay. The freeze-admission correction committed
+at `c42c959e9e20637f0fb1da3a38d6348b5035d9e5` passes 234 Board C tests with
+two skipped, including 21/21 freeze tests; its
+exact-head hosted qualification remains pending. Python compilation, draft-plan
+JSON parsing, and `git diff --check` pass. Commit
+`5706c926adbb8afcdb4aa9d5c9472335acd526e4` records the qualified offline
+session builder in Draft/HOLD [PR #28](https://github.com/techrote/SDR8266/pull/28),
+based on the PR #21 checkpoint. A production freeze attempt was generated at
+that exact head, but the resulting executable plan copied draft-only prose
+that still said source review and seed generation were pending. Independent
+review therefore marked it **NOT ADMITTED FOR PHYSICAL EXECUTION**. Preserve
+its hashes and seed receipt as a superseded attempt; do not edit or use that
+plan. The freeze implementation now derives completed freeze gates and open
+operation-time gates separately when it creates an executable plan. This
+source correction requires new exact-head hosted qualification and a new
+independent source review before a replacement production seed may be drawn.
+No physical prepare/capture/restore or TX has been run. The companion
 [draft plan](e4-board-c-replication-draft-plan.json) remains explicitly
-`DRAFT_NOT_EXECUTABLE`. Do not use it for hardware work until a new reviewed
-source receipt and executable plan are generated after hosted qualification.
+`DRAFT_NOT_EXECUTABLE` and must never be passed to hardware tooling.
 
 ## Question and scope
 
@@ -99,8 +111,10 @@ application-image SHA so a port alias alone cannot authorize a write.
   verify the receipt's hash links and deterministic schedule but cannot prove
   that the recorded bytes actually came from an OS CSPRNG. If provenance is
   absent, report assignment enumeration only as a conditional/model-based
-  fraction, not an exact design-based p-value. No physical seed has been drawn
-  for this draft. The draft contains 18 matched pairs and 36 rows: six active
+  fraction, not an exact design-based p-value. The deterministic seed in this
+  checked-in draft is a fixture only. A separate production seed was drawn for
+  the superseded executable-plan attempt described above; that plan is not
+  admitted for physical execution. The draft contains 18 matched pairs and 36 rows: six active
   and six off rows per profile. Make one attempt
   per row; no retries, replacements, or result-dependent schedule changes.
 - Keep receiver settings fixed: channel 1, 4096 IQ_EST samples, decimation 16,
@@ -251,39 +265,45 @@ mean negative. These are exploratory observations. They do not justify a new
 profile-specific threshold, removal of rows, a changed primary gate, or pooling
 the sessions.
 
-## Required v2 implementation before a physical run
+## Readiness gates before a physical run
 
-**Status update — 2026-12-03:** the offline v2 path now includes role-pinned
-identity/state receipts, OS-CSPRNG seed freeze, journaled prepare/restore,
-one-pass finite capture, physical receipt replay, finalization and an
-independent replay oracle. Its reviewed source inventory covers capture/state
-code, runtime dependencies, focused tests, exact board firmware images and
-build receipts. No seed was drawn and no physical operation was run.
+**Status update — 2026-12-04:** the v2 implementation includes role-pinned
+identity/state receipts, OS-CSPRNG seed-freeze machinery, journaled
+prepare/restore, one-pass finite capture, physical-receipt replay, a
+CF32-aware finalizer, an independent replay oracle, and a session builder. The
+builder snapshots the plan, manifest, templates, seed/state receipts,
+terminals, journals, and capture-file bytes; the finalizer and independent
+replay consume those same snapshots. It writes an overwrite-protected archive
+with input and output hashes only after both validations pass. This is an
+offline evidence-processing guarantee, not proof that the captured physical
+events occurred.
 
-The original checklist below is superseded on those implementation items. One
-production gate remains: no session builder yet binds the capture manifest and
-state receipts to the seed-bound prepare terminal and the post-capture restore
-terminal/journal replay. The current finalizer accepts a schema-shaped session
-document without that end-to-end linkage. Keep this plan Draft/HOLD and do not
-run physical capture until the session-builder/finalizer seam consumes and
-cross-checks those receipts and journals.
+The implementation and method remain frozen only as a **draft**. A production
+seed was drawn for the superseded executable-plan attempt described at the
+top of this document; its plan is not admitted because it copied stale
+draft-only enforcement prose. No Board C v2 physical operation has occurred.
+The corrected freezer and draft identities require new exact-head hosted
+qualification and independent source review before drawing a replacement
+production seed. The checked-in plan must remain `DRAFT_NOT_EXECUTABLE`.
 
-The existing v1 controller and readers hardcode A as receiver and C as idle.
-Keep the frozen v1 method, plan, source, receipts, and reports unchanged.
-Before any physical work, a separate v2 path must validate the explicit
-A-idle/B-source/C-receiver map through fresh identity and baud checks,
-provisioning, row captures, bindings, restoration, finalization, Node replay,
-and independent Python replay. The offline plan loader and provision/restore
-decision CLI reject malformed roles, ports, image/CPU/baud profiles, geometry,
-schedule order, changed plan hashes, unsafe paths, stale previews, and runtime
-states outside exact pinned profiles; focused tests and the separate standard-
-library oracle pass. Still required are fresh device identity binding, a
-physical prepare/restore controller, capture, finalization, physical-receipt
-replay and tests for swapped, duplicated, missing, and mismatched roles,
-images, source states, and sidecars. Verify both exact randomization
-enumerations independently. Freeze the final v2 method and plan hashes only
-after all local and hosted checks pass.
+Before physical execution: (1) finish focused local and exact-head hosted
+qualification without claiming an incomplete full-suite run; (2) independently
+review and record the exact source inventory, firmware images and build
+receipts; (3) after that method/source freeze, draw a replacement host
+OS-CSPRNG seed, preserve every raw draw and regenerate the executable plan;
+(4) independently re-enumerate and identify A/B/C, confirm exact original
+images, roles, baud and radio-off state; and (5) run the single frozen 36-row
+protocol with no retries, restore A/B/C to their exact original images, verify
+source and receiver off states, and finish the archive finalizer and independent
+replay. Stop on any identity, image, capture, schedule, stop or restoration
+mismatch. The source is Board B with TX 0.1.16 and its restoration image is TX
+0.1.18; Board C uses RX IQ_EST 0.1.10 and restores rawburst 0.1.5; Board A
+remains idle on rawburst 0.1.3.
 
-This draft is not evidence that a physical-capable v2 controller exists or
-that any physical action has occurred. The campaign's existing ESP8266
-authorization does not make this draft plan executable by itself.
+The existing v1 controller and readers hardcode A as receiver and C as idle;
+the v2 path is separate and leaves those historical records unchanged. Fixed
+scientific thresholds, the 60% primary aperture, 40%/80% diagnostics, 61
+header-only timing candidates, 720 profile assignments, and the 36-row
+schedule are unchanged. The comparison remains a combined receiver-and-station
+replication. The campaign's ESP8266 authorization does not make this draft plan
+executable by itself.

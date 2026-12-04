@@ -235,3 +235,49 @@ The authorized child merge completes only PR #22 into PR #21's branch. PR #21
 must remain open and Draft/HOLD afterward; its own diff, qualification,
 authorization, and any later mergedown are separate gates. Do not mark #21 ready
 or merge it as part of this closeout.
+
+
+## PR #28 - Board C evidence builder and conditional mergedown - 2026-12-04
+
+PR #28 (`research/e4-board-c-session-builder-001`) targets PR #21's
+`research/sdr-renaissance-synthesis-001` branch at checkpoint
+`091a2c5d335e352c4fa32676c0b267786b6e235e`. At baseline head
+`25af3f5bf7282a01483cef31e705c62e9a2346aa`, push qualification
+[47324913722](https://github.com/techrote/SDR8266/actions/runs/47324913722), PR
+qualification [47324921735](https://github.com/techrote/SDR8266/actions/runs/47324921735),
+and Windows/Ubuntu offline lab
+[47324921732](https://github.com/techrote/SDR8266/actions/runs/47324921732)
+all passed. The next commit adds passive PnP inventory, current sanitized
+identity/inventory receipts, and this documentation update; that combined head
+must pass its own exact-head checks before PR closeout.
+
+The physical Board C/right session completed 36/36 rows with acquisition
+integrity PASS; prepare/restore/postrun checks passed and all original images
+were restored with radios off. The pinned physical receipt replay fails at
+Board A `restore_classify/verified` because all three classification events
+omit required radio-off fields. Session finalization is BLOCKED and scientific
+inference is NOT RUN. A separate audit found stale generic CF32 metadata hashes
+in all 36 sidecars. Prospective code fixes both defects, but it cannot alter the
+frozen historical receipts or authorize a repeat solely to repair the evidence
+path. The active continuation and `docs/EVIDENCE.md` link the raw records and
+diagnostics.
+
+The new Windows inventory path runs only present-only PnP enumeration and
+does not open serial ports or infer board aliases. The 11:44Z v2 receipt records
+COM21/12/24/28 as CH340 candidates and COM16/27 as excluded S3-class devices.
+An independent review prompted a privacy refinement: v3 parses friendly names
+only long enough to extract COM locators and then discards them. Its 12:18Z
+receipt records the same six ports without customized names and distinguishes
+unopened endpoints from unobserved radio state. The fresh INFO-only receipt
+confirms A/B/C and radio-off state. Board B TX-clock readback remains
+unavailable. Ceiling/rail/cable geometry remains an unisolated covariate.
+Nine focused inventory tests pass. A local full-suite attempt was interrupted
+in the existing timing-aperture oracle with no completion summary; exact-head
+hosted qualification remains required.
+
+PR #28 and parent PR #21 remain open Draft/HOLD. Existing conditional merge
+authorization for PR #22 is specific to #22 and does not authorize #28. After
+the final head's exact checks and complete diff review pass, request explicit
+owner authorization for a manual child-to-parent merge of PR #28 into PR #21's
+current base only. Do not mark it ready, enable auto-merge, or merge any parent
+or sibling PR as part of this child closeout.

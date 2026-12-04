@@ -1,0 +1,26 @@
+{
+  "schema": "sdr8266-e4-board-c-v2-source-freeze-summary-v1",
+  "status": "PASS",
+  "repository_head": "5706c926adbb8afcdb4aa9d5c9472335acd526e4",
+  "pr_number": 28,
+  "pr_base_head": "091a2c5d335e352c4fa32676c0b267786b6e235e",
+  "review_id": "e4-board-c-v2-review-20261204-5706c92",
+  "review_receipt_sha256": "c4d84ffd52aaf0928879abd79848852ecbc56ef02c7c7261dede105efd518bbc",
+  "required_source_identities_sha256": "dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214",
+  "method_sha256": "70480010a9516bdb8b201e200b30738d1701bc863560689dc51eeba06f9856ea",
+  "draft_sha256": "de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01",
+  "plan_sha256": "140953d1d6c2a824cf5db3f38b257bd3a1a40fbaa222fca579e12fe06cd87f22",
+  "seed_receipt_sha256": "1734a44d0cbed7c0e075c98c510a171cb78258512efe5f2681bbf1154856f4e2",
+  "schedule_sha256": "b39716e547ec4edf77bc7501aab2cce6b4221f91543e35d78476c42f5561ed15",
+  "seed_receipt_raw_draw_count": 1,
+  "seed_receipt_rejected_zero_draw_indexes": [],
+  "physical_operations": "NOT_RUN",
+  "hardware_accessed": false,
+  "radio_emission": false,
+  "created_at_utc": "2026-12-04T08:01:27Z",
+  "artifacts": {
+    "toolchain_review": "toolchain-review.json",
+    "executable_plan": "executable-plan.json",
+    "seed_receipt": "seed-draw-receipt.json"
+  }
+}

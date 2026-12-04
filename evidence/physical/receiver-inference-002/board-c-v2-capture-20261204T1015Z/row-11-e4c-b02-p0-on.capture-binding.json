@@ -1,0 +1,45 @@
+{
+  "active_first": true,
+  "block": 2,
+  "capture_id": "e4c-b02-p0-on",
+  "cf32": {
+    "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.cf32",
+    "sha256": "2de4c648e25e50c684cd2a774be20743910bf8b6e7ba406b8a5bb9524f16ef40"
+  },
+  "cf32_metadata": {
+    "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.cf32.json",
+    "sha256": "b25369d1d36c03049c4107250513a45370dc1bfe8c45857180c25eb85b122b52"
+  },
+  "claim_class": "PHYSICAL",
+  "completed_utc": "2026-12-04T10:16:37.612Z",
+  "expected_frame_hex": "55d301a5f5",
+  "idle_alias": "Board A",
+  "metadata": {
+    "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.e4u32.json",
+    "sha256": "286e1891705219c580d6ef255bd931e140af7dba1cc0e581ecc186a525f3c10e"
+  },
+  "pair_id": "b02-p0",
+  "pair_index_in_block": 3,
+  "plan_sha256": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333",
+  "profile": 0,
+  "raw": {
+    "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.e4u32",
+    "sha256": "27ad3486ce0d7f63f67d971b1fe4e68055f5234203d91e5b2b876d7ea18579c7"
+  },
+  "receiver_alias": "Board C",
+  "result": "PASS",
+  "role": "active",
+  "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933",
+  "schema": "sdr8266-e4-board-c-v2-capture-binding-v1",
+  "sequence": 11,
+  "sidecar": {
+    "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.capture.json",
+    "sha256": "cd5235a8049354725bcd600a6f959e3873f441d37b23f8e5b9cb756673f5d0ef"
+  },
+  "source_alias": "Board B",
+  "source_state": {
+    "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.source-state.json",
+    "sha256": "70f49cd295cdeeb80dbaf6e3d82467bc6dfaa3b63d37805d10601314d41435ba"
+  },
+  "started_utc": "2026-12-04T10:16:23.377Z"
+}

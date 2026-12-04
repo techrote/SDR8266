@@ -248,6 +248,9 @@ jobs:
       - name: Validate Board C v2 freeze, capture and restoration gates offline
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_freeze tests.test_e4_board_c_v2_live tests.test_e4_board_c_v2_journal tests.test_e4_board_c_v2_physical_replay tests.test_e4_board_c_v2_capture tests.test_e4_board_c_v2_state tests.test_e4_board_c_v2_finalizer -v
+      - name: Build and replay a complete Board C v2 session snapshot
+        working-directory: lab
+        run: python -m unittest tests.test_e4_board_c_v2_session -v
       - name: Independently replay Board C v2 evidence bytes and registered gates
         working-directory: lab
         run: python -m unittest tests.test_e4_board_c_v2_replay_oracle -v

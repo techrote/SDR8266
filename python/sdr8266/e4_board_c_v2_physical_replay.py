@@ -399,6 +399,10 @@ def _validate_plan_and_seed(plan_bytes: bytes, seed_receipt_bytes: bytes) -> tup
         seed_receipt.get("analysis_source_identities"),
         "analysis source identities", tuple(freezer.ANALYSIS_SOURCE_PATHS),
     )
+    mismatch(
+        all(required_by_path[row["path"]] == row["sha256"] for row in analysis_rows),
+        "analysis source identities differ from the registered required source inventory",
+    )
     analysis_digest = freezer._compact_json_sha256(analysis_rows)
     mismatch(seed_receipt.get("analysis_source_manifest_sha256") == analysis_digest,
              "analysis source manifest digest is invalid")
@@ -438,6 +442,17 @@ def _validate_plan_and_seed(plan_bytes: bytes, seed_receipt_bytes: bytes) -> tup
         if not isinstance(value, str) or _SHA_RE.fullmatch(value) is None:
             _reject("seed_receipt_mismatch", f"frozen_inputs.{field} is not a SHA-256")
         frozen_expected[field] = value
+    frozen_source_paths = {
+        "draft_sha256": freezer.DRAFT_PATH,
+        "method_sha256": freezer.METHOD_PATH,
+        "generator_sha256": freezer.GENERATOR_PATH,
+        "template_sha256": freezer.TEMPLATE_PATH,
+    }
+    for field, path in frozen_source_paths.items():
+        mismatch(
+            frozen_expected[field] == required_by_path[path],
+            f"frozen_inputs.{field} does not match required source identity {path}",
+        )
     mismatch(dict(receipt_frozen) == frozen_expected and dict(plan_frozen) == frozen_expected,
              "plan and seed receipt frozen input provenance differs")
     mismatch(

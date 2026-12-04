@@ -1,0 +1,3239 @@
+{
+  "capture_complete": true,
+  "capture_completed_utc": "2026-12-04T10:22:34.829Z",
+  "capture_started_utc": "2026-12-04T10:14:00.546Z",
+  "claim_class": "PHYSICAL",
+  "completed_rows": 36,
+  "created_utc": "2026-12-04T10:14:00.536Z",
+  "environment": {
+    "antenna_center_spacing_cm_adjacent_stations": 31,
+    "antenna_trace_direction": "same direction on all three boards",
+    "board_edge_gap_cm": 29,
+    "board_orientation": "facing down",
+    "load_state_at_session_start": "unknown",
+    "load_state_by_block": {
+      "1": "unknown",
+      "2": "unknown",
+      "3": "unknown",
+      "4": "unknown",
+      "5": "unknown",
+      "6": "unknown"
+    },
+    "method": "operator observation; unknown when state cannot be observed",
+    "mounting_surface": "artexed gypsum board ceiling",
+    "nearby_power_cable": {
+      "causal_interpretation": "none",
+      "clearance_cm": "not measured",
+      "current_spectrum": "not measured",
+      "operator_report": "close and parallel to the boards; supplies a couple of amps",
+      "parallel_length_cm": "not measured"
+    },
+    "noted_switching_by_block": {
+      "1": "unknown",
+      "2": "unknown",
+      "3": "unknown",
+      "4": "unknown",
+      "5": "unknown",
+      "6": "unknown"
+    },
+    "steel_curtain_rail": "approximately 20 cm below the boards"
+  },
+  "failure": null,
+  "physical_io_started": true,
+  "plan_sha256": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333",
+  "planned_rows": 36,
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "preflight_sha256": "6550300932e4d8f9e65c5395bd0c78fa2f2a937698e49075988f93054fd75f88",
+  "prepare_journal_sha256": "8a430aca5977a254c81f7982810bd374ff6354c9c7ca7f318c08f1ce4a7a7443",
+  "prepare_terminal_path": "board-c-v2-prepare-20261204T1005Z/prepare-terminal.json",
+  "prepare_terminal_sha256": "5d779455b546d269191a708e41f53b48da69fb98433f8cde5836301fabf58125",
+  "receiver_disarm_result": "PASS",
+  "records": [
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.capture-binding.json",
+        "sha256": "654adcf3ef89b032fe7b6ac52868146f540b12da0e4ead8708c154f504cb5fbc"
+      },
+      "block": 1,
+      "capture_id": "e4c-b01-p2-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.cf32",
+        "sha256": "2711883e7196d6aee25f51a1b887a4957a8616e7b9e9115b9b15e2a0aed7a43a"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.cf32.json",
+        "sha256": "67f928b34f6584f6af907e5dfa4edec66f5641542b29c09cd4ef54ea75522f87"
+      },
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:15.014Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:02.706Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.e4u32.json",
+        "sha256": "42a612c5a8b2e5e9f48e26ee2ff7b341b534de46d37fcfddc2cc5913f3ff63f1"
+      },
+      "pair_id": "b01-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.e4u32",
+        "sha256": "95ffefdf1d6cd47281627944b59313fea8dc8ad54651e61ad88daaf76cb3603c"
+      },
+      "role": "active",
+      "sequence": 1,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.capture.json",
+        "sha256": "e288c7df1e24fd203dffdec6bd0da43eb9334793ff99115055d9e90c6c216e8c"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-01-e4c-b01-p2-on.source-state.json",
+        "sha256": "5556bcd45ba0d54b057efe494e2a3eb59951cdc281c1812c78cdd5eefb0e2f4a"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.capture-binding.json",
+        "sha256": "c321a5cf0466bea9f12d0bf7c8cb851d8268bf270f24347cbfbf43631e21ae4d"
+      },
+      "block": 1,
+      "capture_id": "e4c-b01-p2-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.cf32",
+        "sha256": "81c8c13fffdcf565cedbf6d15fe52ed0cc8777442b98130f14e45982e7d6006d"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.cf32.json",
+        "sha256": "9f0bd838815ee2afb97c49674aa7fbce14474ce237281f79c3fdad7b1c2b8043"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:29.231Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:17.222Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.e4u32.json",
+        "sha256": "4597e20be31fbc5a3fc72bc557cbf8e67d9b3b85967948773fbd89ebd73768f5"
+      },
+      "pair_id": "b01-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.e4u32",
+        "sha256": "248dad451dabca7a7f540929beb0fc68c487b25a09c6fbf57e184e618c240cb4"
+      },
+      "role": "off",
+      "sequence": 2,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.capture.json",
+        "sha256": "b327f3fcbc808d4bc5775093ef9046984af47ad50344f086d08c63691aeb74c4"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-02-e4c-b01-p2-off.source-state.json",
+        "sha256": "a202e9cb0f1643453e28a2a271875c543e43eabd63bdb905cf33105058a3c597"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.capture-binding.json",
+        "sha256": "2a564338f610a96fbcb1df4f48bc917254217feff792467279fbfed094a5ae59"
+      },
+      "block": 1,
+      "capture_id": "e4c-b01-p0-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.cf32",
+        "sha256": "93b4169606dbd3da2bf529f5d8579f2a9be4b3fb6f615b2123240375b4cb4550"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.cf32.json",
+        "sha256": "31fafebbf8b645a4e7ccd4f22a1c489da02cfbd4025d8970b62e95fd19c47cee"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:43.706Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:31.396Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.e4u32.json",
+        "sha256": "5318e9b7998ddec07c1199c60e6aa69dafb2f5871d1517becec6a140566881f8"
+      },
+      "pair_id": "b01-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.e4u32",
+        "sha256": "2e594e191ae9826a1e9a9ec00c28c532136946d1fd777ef185b2c8993ef7a463"
+      },
+      "role": "off",
+      "sequence": 3,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.capture.json",
+        "sha256": "86b4d9e3a38ec18984ad331c9d78b2ac236883e0676ef51a0010598f8af67a01"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-03-e4c-b01-p0-off.source-state.json",
+        "sha256": "ea0250bd7bdef1eb0a217a2585f9e7f8b1e6c397d67c4168b7d0a8331455057d"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.capture-binding.json",
+        "sha256": "dfc589795733aa3bdbb6655fb49deb46ec20866a8192978603d33367417952fc"
+      },
+      "block": 1,
+      "capture_id": "e4c-b01-p0-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.cf32",
+        "sha256": "1ece9d2ba1cfe49fdf59a51723af065de66ad391c67b5252b77b7b03b43bdf8a"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.cf32.json",
+        "sha256": "051153438335b65a373321e4d1ae443a65e165a335b926db047dad4058f7cbbf"
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:57.935Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:14:45.893Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.e4u32.json",
+        "sha256": "3f3aaa80fd2e78a384d427ee059b17949902ee82811822182e2e659c75df3eb5"
+      },
+      "pair_id": "b01-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.e4u32",
+        "sha256": "87f0bb8dbb01742b727cdd437fb3d9b6c0ecfb3f95e3b3aa0da028e2fb35d8d4"
+      },
+      "role": "active",
+      "sequence": 4,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.capture.json",
+        "sha256": "2071fec5207028a16881f6b22f0e63950d61d465964c6e33a3c2edfdefe60299"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-04-e4c-b01-p0-on.source-state.json",
+        "sha256": "7d895d1308dfcc7fdaa072758f24a4f4adfe96686538a0a75cba8ed078e88342"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.capture-binding.json",
+        "sha256": "ab3a23173b176dcb907d0670c8fca8cfcfb877d32f1d0be88636c3cedf7a123f"
+      },
+      "block": 1,
+      "capture_id": "e4c-b01-p1-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.cf32",
+        "sha256": "46439535c3e42592f229ce51927db11afcea46b35124dffc05b47a21a6e9fcbc"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.cf32.json",
+        "sha256": "25b31f9c3bb8c6dffee75816436c7575f71c9d557ea956a95bebce0b85e1c7a8"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:12.159Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:00.120Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.e4u32.json",
+        "sha256": "1f4682c97830f7648cf8315a84b201d5acef31cde0d75e28fa0317fae2330fb2"
+      },
+      "pair_id": "b01-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.e4u32",
+        "sha256": "ecb7a54f52f2cec64547a0fcc1ee758cc8eb393761c8f73216f5e786bf8664fe"
+      },
+      "role": "off",
+      "sequence": 5,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.capture.json",
+        "sha256": "0ef87eab3d9e543806ef459e0ab46ea0398755a4744a80ab035493c21451b367"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-05-e4c-b01-p1-off.source-state.json",
+        "sha256": "00fd5711b50831a522540597000076d2bbe6e305de06524081d8d91ad3535ad5"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.capture-binding.json",
+        "sha256": "228c162346f9a7d6237c89cc2b17c75e6c3b4b2b4ac7fa3f1aceb666a35adde4"
+      },
+      "block": 1,
+      "capture_id": "e4c-b01-p1-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.cf32",
+        "sha256": "a8a5e505072554603c50d9a815917a3a2c9cb486590d8abb4c773b23f0e2c18e"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.cf32.json",
+        "sha256": "434c06e7ef5e73ff315bfeceff04b8939a70e4a2c42a77bbd3eaed6d4d8e9e1f"
+      },
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:26.405Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:14.331Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.e4u32.json",
+        "sha256": "78f2f0de82bc4093bc5d8d304948c811ccb1b84eabd65817d670e22f43bc15c1"
+      },
+      "pair_id": "b01-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.e4u32",
+        "sha256": "337d1f38a665f60270beb13380ecd50ee23f4ebb6250f2110eb6e3664d147d5f"
+      },
+      "role": "active",
+      "sequence": 6,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.capture.json",
+        "sha256": "6b6354a6e0432c9ca5b4823ec427bdeb08fff871eb59961bbcf2d1750d4454bc"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-06-e4c-b01-p1-on.source-state.json",
+        "sha256": "587f2e205abf390755fd7cce9ddca713feee0d2a1a1843cd141021fcc8d3557e"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.capture-binding.json",
+        "sha256": "a04fb4bdf926ed7583bf95be3b2dc2c21c72f2aff18704b6766232430758d03d"
+      },
+      "block": 2,
+      "capture_id": "e4c-b02-p2-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.cf32",
+        "sha256": "bceaca4b8be99afc1e9a88860d1ee73f926b0134752507cf63742391773bb52e"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.cf32.json",
+        "sha256": "b0fe7ff8caebfb6e7f222cf181d433db00fd6a12a5f78b58dd0e1fac449893c3"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:40.636Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:28.607Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.e4u32.json",
+        "sha256": "9a321522767726e57664b2b91362d42702c8a1b96f4c4a9c6372b54a2bf63245"
+      },
+      "pair_id": "b02-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.e4u32",
+        "sha256": "fa0f0abf5cdc29975601ef1184b55ab2d05b42cebdbd3d8aa30d695a5adb3acc"
+      },
+      "role": "off",
+      "sequence": 7,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.capture.json",
+        "sha256": "91362255e5b8a5ceb87672c925f0a4165f998921a297aa1f780ea9d4c581debe"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-07-e4c-b02-p2-off.source-state.json",
+        "sha256": "53975c136f1c0f65fac6d9c4d8de4417d56f3c746c45dcd3c5506b2a3b673cb9"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.capture-binding.json",
+        "sha256": "78cfdcba76a747ddc3df531d40cc2cb9e2bf03350cdbf6b19c81ebe12dea2f46"
+      },
+      "block": 2,
+      "capture_id": "e4c-b02-p2-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.cf32",
+        "sha256": "ee8f76b20b26b89b3a7c8962bfabd64dc80dfda49929f802bf4931f90df3abc4"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.cf32.json",
+        "sha256": "caf05c2198c227bbf4e84389946110c55b4cccf40d5f6ae8b61ae57c8345e862"
+      },
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:54.880Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:42.819Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.e4u32.json",
+        "sha256": "ed0e9e5845ab3282f556c09bba8113167dfb4a70a1084fae3a54342c3c4f606e"
+      },
+      "pair_id": "b02-p2",
+      "pair_index_in_block": 1,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.e4u32",
+        "sha256": "9eae31cb5214e380ffee8c1310abffd9d337bdfeefa84a4f7896136229ef9771"
+      },
+      "role": "active",
+      "sequence": 8,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.capture.json",
+        "sha256": "87806fe3f317903615c44c0c482222219d4b591b11f73503c78481d54a8ec270"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-08-e4c-b02-p2-on.source-state.json",
+        "sha256": "5f03359cdb37f0eefe8bc848d0208eb6081b570c00a8d3024b406ec99ddab585"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.capture-binding.json",
+        "sha256": "5b65102607d0e3fc5c473f3c1070ede4c59b403c0eddcbc32105ebcdf8212788"
+      },
+      "block": 2,
+      "capture_id": "e4c-b02-p1-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.cf32",
+        "sha256": "8c1546de4e7e5e4cbd363b02f0929fbcebb604ca687653d0d65f54614fd16b7f"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.cf32.json",
+        "sha256": "989e80d8d6c156864085ec9e70fd88a02926df2dc8913043cba8ae0fa14f3265"
+      },
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:09.105Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:15:57.056Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.e4u32.json",
+        "sha256": "b9470e5fc82b2d6f0a25a9da774a7e3deb888b47fcac8c1fd1ede1ffbbcdee5d"
+      },
+      "pair_id": "b02-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.e4u32",
+        "sha256": "4ac9fc2981ea75b2e064b27ca9df92687e911be9b435b554dc1f99e3784eb16f"
+      },
+      "role": "active",
+      "sequence": 9,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.capture.json",
+        "sha256": "0b725f1b7d873c05818366ee6b191b4c1c0eaf3247c34d32e06e48596697ddcd"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-09-e4c-b02-p1-on.source-state.json",
+        "sha256": "f932ad4f9620b1bbf287f25aa8eac2102ea9e3f9bd994ddb7b51c72df92fcbae"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.capture-binding.json",
+        "sha256": "ad350b0c3e53e424f3c082edd67eda3d6832b3e9ef09e2234863c59f85f7546a"
+      },
+      "block": 2,
+      "capture_id": "e4c-b02-p1-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.cf32",
+        "sha256": "d0cb327e01d2fb8e16c453f136e1d61d8060b8a5c7a6430923b7f008809ffbb3"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.cf32.json",
+        "sha256": "454e5436bc6b71ddd366a7dcb074ac3a768b812875ea1f4db5404097f4bc0af7"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:23.334Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:11.292Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.e4u32.json",
+        "sha256": "fa79ea53dba750266f7921d4f1eed5e1de64f1eacaea103f67d82a0c1dcca849"
+      },
+      "pair_id": "b02-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.e4u32",
+        "sha256": "8d885f05926aadc89b9a89a17e93b471d944cd030beb58f3333595b512e421f3"
+      },
+      "role": "off",
+      "sequence": 10,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.capture.json",
+        "sha256": "dec5b895a6fc4e2d46d3f512e37b7968598a812f416afeaad267313d3b82aea0"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-10-e4c-b02-p1-off.source-state.json",
+        "sha256": "6b594d440c9cacebefcc1e1a343cc4d64e2a212775dc2da994bb5aab2e5d3e4f"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.capture-binding.json",
+        "sha256": "d063d70993c4dfd86f5308e07ddd5a149ca958ab0ba23010079e341a570fee80"
+      },
+      "block": 2,
+      "capture_id": "e4c-b02-p0-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.cf32",
+        "sha256": "2de4c648e25e50c684cd2a774be20743910bf8b6e7ba406b8a5bb9524f16ef40"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.cf32.json",
+        "sha256": "b25369d1d36c03049c4107250513a45370dc1bfe8c45857180c25eb85b122b52"
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:37.578Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:25.532Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.e4u32.json",
+        "sha256": "286e1891705219c580d6ef255bd931e140af7dba1cc0e581ecc186a525f3c10e"
+      },
+      "pair_id": "b02-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.e4u32",
+        "sha256": "27ad3486ce0d7f63f67d971b1fe4e68055f5234203d91e5b2b876d7ea18579c7"
+      },
+      "role": "active",
+      "sequence": 11,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.capture.json",
+        "sha256": "cd5235a8049354725bcd600a6f959e3873f441d37b23f8e5b9cb756673f5d0ef"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-11-e4c-b02-p0-on.source-state.json",
+        "sha256": "70f49cd295cdeeb80dbaf6e3d82467bc6dfaa3b63d37805d10601314d41435ba"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.capture-binding.json",
+        "sha256": "9633b00a7ac06dda52717627ffb6b0608b9549b49d5101b1e88833409a58759f"
+      },
+      "block": 2,
+      "capture_id": "e4c-b02-p0-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.cf32",
+        "sha256": "7caee22a91c20120e9261f0fcd6a418afa8fd9ce7f83be1f801618afa26e25bb"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.cf32.json",
+        "sha256": "28bf8af93d35f4876f93680e35f4c5386a61a6600f968b7af09d3b6edafb362d"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:51.790Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:39.763Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.e4u32.json",
+        "sha256": "1573049f3cecda955e10d5e6692c1e4a1b39da17cf008d28e97e6b15cdbd4a57"
+      },
+      "pair_id": "b02-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.e4u32",
+        "sha256": "51ce7b4a1874a84f60e475be027180695aa69723174d50a8d79833042e0d1222"
+      },
+      "role": "off",
+      "sequence": 12,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.capture.json",
+        "sha256": "f840d3dba4ca273cdca7e80586f00429c84770ebfa7aaa4c3f8f88935f344368"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-12-e4c-b02-p0-off.source-state.json",
+        "sha256": "ccd7c4e747969e31e6a56cda375ed2cbe1ddc7599a0f9523257712c8bbd9f851"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.capture-binding.json",
+        "sha256": "ba4c3aaea674a0c4f7b4814a98b0156e9c137debff2d29417887c8b2de870ee2"
+      },
+      "block": 3,
+      "capture_id": "e4c-b03-p1-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.cf32",
+        "sha256": "d51d2a83cfafe33e0ee77a3d13d0490f26f6a5eca439dbcf0abe7b995e86e22f"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.cf32.json",
+        "sha256": "d200888b20235fa02c037d82f3a7261aaf3d7dd8d9e0d55c180085ebb13e7984"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:06.267Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:16:53.973Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.e4u32.json",
+        "sha256": "17e72876604a0a2bdb57945a58a0019beabc5fd80d4cb514e60eb82782ef7d74"
+      },
+      "pair_id": "b03-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.e4u32",
+        "sha256": "668a7cef4a6fa2688c9dd56d4cb7c808fd9808a8f6484fb16517b1f53799cc15"
+      },
+      "role": "off",
+      "sequence": 13,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.capture.json",
+        "sha256": "42956a831f39c365b49a91b8b1ac4ebb0685b443dd81d203088f10546d378a13"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-13-e4c-b03-p1-off.source-state.json",
+        "sha256": "9248d9612f4e26f264bdd774cc024c201ecf63c127478cd5b76b32cc656e8319"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.capture-binding.json",
+        "sha256": "4a0d54f72cb0a95278447245e75d76c37b24766956284dd63886d585f1a3e09e"
+      },
+      "block": 3,
+      "capture_id": "e4c-b03-p1-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.cf32",
+        "sha256": "92f68af709ae111adcf237546f9028a0e43accc8de839ba076843c868681aac4"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.cf32.json",
+        "sha256": "b430df4feccaf5889189db1e32b7a23327f266df1ee38cfa34c5efc602320fe9"
+      },
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:20.541Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:08.452Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.e4u32.json",
+        "sha256": "30c43424c06827449ab5d53d5c6f0d682403cb9aede8fee33748385f57444ddd"
+      },
+      "pair_id": "b03-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.e4u32",
+        "sha256": "90c5b1b81f2a1654c7a3013529c5972e4fe9a8a72f32d7d5caa59d48ca6f2097"
+      },
+      "role": "active",
+      "sequence": 14,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.capture.json",
+        "sha256": "abbd7cc5a3b012e6b084d858ead4dc126e853dbe3b6b6247c2c6a806f20ffa33"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-14-e4c-b03-p1-on.source-state.json",
+        "sha256": "c4b489b4cc0ec54dc7d54917569943277d5608246f8908b509873f141cfdb355"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.capture-binding.json",
+        "sha256": "aed74ad2d3e6ec3ffdd6505fb99aec3bb618f777ea6255892290a67cf2691014"
+      },
+      "block": 3,
+      "capture_id": "e4c-b03-p0-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.cf32",
+        "sha256": "c09e21ad1ed022ec84ae6ae85e23505c64ff41395b5ef785fa0829d54c78a545"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.cf32.json",
+        "sha256": "59c173ffbc44da0bdf6891e29239df345666aec46cd553351cba7d4dbb9b147a"
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:34.754Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:22.729Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.e4u32.json",
+        "sha256": "2754fd85e9305a77ca89ccef814b30d67b7e174555572968de672b798980ca65"
+      },
+      "pair_id": "b03-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.e4u32",
+        "sha256": "5e71168259636543fed1aef3263f7333baabec1913cc63d01b2b179b84acf1a9"
+      },
+      "role": "active",
+      "sequence": 15,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.capture.json",
+        "sha256": "a68b7808295e943d46acc714f4c99b2a94fb4d03241b292beacae771529be744"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-15-e4c-b03-p0-on.source-state.json",
+        "sha256": "557e0242b04d68449ceb0154d928e8ac3c8d40424d23608326a75909a55e211e"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.capture-binding.json",
+        "sha256": "4130f8b2787e474d9b21770e40fd7f88032edd7cdec7a91e59d9feec99983a80"
+      },
+      "block": 3,
+      "capture_id": "e4c-b03-p0-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.cf32",
+        "sha256": "8fc29904de8264150fc058057ce19c147945550fa262b58e20ee6549aa9e99be"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.cf32.json",
+        "sha256": "3fc22ab497d1ef1641a69bc78292797e143e19a33f8555a2228164b4609df12f"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:48.982Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:36.940Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.e4u32.json",
+        "sha256": "a7e27c38babc2b0d75cc4d1ca943d560fdfbb018666ff0025b8f0d7a049e6430"
+      },
+      "pair_id": "b03-p0",
+      "pair_index_in_block": 2,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.e4u32",
+        "sha256": "357d9203303ce316853a328bf0d97d79c40f0c15cb19b1f27b3483bc1fdb6b71"
+      },
+      "role": "off",
+      "sequence": 16,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.capture.json",
+        "sha256": "dc9f7956f75b5842000b30a5678672317c70afbedec726074fb2aaf9c006a1aa"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-16-e4c-b03-p0-off.source-state.json",
+        "sha256": "8a49404c12dc26d4de53d96e49fc9cc190079d9b520cc0ecc318a175f3a497aa"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.capture-binding.json",
+        "sha256": "510c8a473b9adff92bfbbd457f36a138868b2232eaf646330a41c6b76f65dbfc"
+      },
+      "block": 3,
+      "capture_id": "e4c-b03-p2-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.cf32",
+        "sha256": "591f7e9cfd17dd9657e1596df4d9c081e1972ac6885023eef0536414a5b749dc"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.cf32.json",
+        "sha256": "5a91bb53d3fb1ac812a75b96fb37be31de6ee398c28f850a804c38e1b41036e6"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:03.195Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:17:51.167Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.e4u32.json",
+        "sha256": "c7fab792a3d8eac670e75b6fc40e131a00c2001f27bb9ab1788e47ab293c1f2b"
+      },
+      "pair_id": "b03-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.e4u32",
+        "sha256": "495dbec8a592c0620d699c4b66cab090bfb2395605151c3f634f58eb0ea729ed"
+      },
+      "role": "off",
+      "sequence": 17,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.capture.json",
+        "sha256": "7524fa8077bce22f1fa664b3601e3ae86f061255267985e4b55ccebbcb992cd6"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-17-e4c-b03-p2-off.source-state.json",
+        "sha256": "69f12e9c897aa314d33e479d2d3e6e4e352ac4fb37f66a05f2d929294b5d09d6"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.capture-binding.json",
+        "sha256": "909b87efb0dbec11b8bdafaba5dd6eb2eee2dda9eaa24a7d922c9bf489dd8e77"
+      },
+      "block": 3,
+      "capture_id": "e4c-b03-p2-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.cf32",
+        "sha256": "89bccc2285e31d28a1491940b93e960faff9e60b41548b1b3469ba10148a0500"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.cf32.json",
+        "sha256": "362b17eef19fb76087b5b5621b65c7224e811a87482b681cd95c340fea6cab4d"
+      },
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:17.423Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:05.381Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.e4u32.json",
+        "sha256": "d59acb0b92929c8024dd941e201311d19eeb921f746293784db179fee001388c"
+      },
+      "pair_id": "b03-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.e4u32",
+        "sha256": "b5487022e6ac39c1a8730aca0ee2f300749e69d3d16668306ab53bc8c68b197e"
+      },
+      "role": "active",
+      "sequence": 18,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.capture.json",
+        "sha256": "43e51b42274818a502816c6c341b40a980f053339cdfb086b986b87d865ebecf"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-18-e4c-b03-p2-on.source-state.json",
+        "sha256": "158458462e07a73f563f60832f3f60cefeb39f1480b652534b08f3a1416b5a04"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.capture-binding.json",
+        "sha256": "c5ccaf1375d8df753e8ba165a9f0e8c01ca3b573ec55ccd88ba6df4418568ae1"
+      },
+      "block": 4,
+      "capture_id": "e4c-b04-p0-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.cf32",
+        "sha256": "693669219d8cd517a7aa295a177955c529b755600fec385980ded3270854300b"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.cf32.json",
+        "sha256": "afd5f859eb32599ca34234cdc1fb7ffcd101f52e347c8ec073b181dccfffedc5"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:31.631Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:19.606Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.e4u32.json",
+        "sha256": "a2d4f2f2604d09ab69173e3b7cb9863d41ba96da4767648b7b431020d5ca51fb"
+      },
+      "pair_id": "b04-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.e4u32",
+        "sha256": "ebd55aeed9aa9e32ce5172b04cd8f6e1b8ea69e87c77dffa6fb865f7a406994e"
+      },
+      "role": "off",
+      "sequence": 19,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.capture.json",
+        "sha256": "8c356470a9473c6383420a77635af6eb12d43ee1032c434753b2bf6ed9be43a9"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-19-e4c-b04-p0-off.source-state.json",
+        "sha256": "deccabfe0413b8fb90150fed5b81b708db7ca1bffc113ddac167a5257ef56205"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.capture-binding.json",
+        "sha256": "2870c88982b37752cd8103af9b16ab60bcdc42ed41c02380132aeb5cd3315178"
+      },
+      "block": 4,
+      "capture_id": "e4c-b04-p0-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.cf32",
+        "sha256": "5641004ab73c0f8e895504238ae068fa1c20503102f2505087be9f60e1ce630f"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.cf32.json",
+        "sha256": "2b579baad71a22218b758cdda7211773393d9cf21b72d272e64a0526563ba4a4"
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:45.860Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:33.801Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.e4u32.json",
+        "sha256": "3f2d294c6419bb91dfbdff05620ca19f1dad816a5b2728b34936d0b976247b1b"
+      },
+      "pair_id": "b04-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.e4u32",
+        "sha256": "10845a59745533b994e76d430e0e8be23e959e0b52238863f4e2b4ed13d0fc8e"
+      },
+      "role": "active",
+      "sequence": 20,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.capture.json",
+        "sha256": "3326a825f25e790b4a9f67180622a98793730e9acec3ca2d63a830b500938395"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-20-e4c-b04-p0-on.source-state.json",
+        "sha256": "2e0898f43bd05960d6b52b8ed54fa24f4aa0c0b76ae06a665646eb56cdb5a184"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.capture-binding.json",
+        "sha256": "4f1589ba761040dddb4640492c82d3dc0c014c64ae7ed48fde87dc60e200a0f1"
+      },
+      "block": 4,
+      "capture_id": "e4c-b04-p1-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.cf32",
+        "sha256": "5acb3339389e0b78fe73d52ba7074d56ad6fa910395a431ad9ab914dea010372"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.cf32.json",
+        "sha256": "da549a379a3e68ff8cf536053dcc8dc1736d3d714a0ad3049af55a49ae4e09ae"
+      },
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:00.137Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:18:48.063Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.e4u32.json",
+        "sha256": "51db04df97c1b51eaa0925fe40eb54b594c500f54319a4ede6f5e2a4c696cdf4"
+      },
+      "pair_id": "b04-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.e4u32",
+        "sha256": "4bb36504ee3a7a945c0acaf0a5f722bfb32ee20ede760b8554acb7e7e883ab85"
+      },
+      "role": "active",
+      "sequence": 21,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.capture.json",
+        "sha256": "275c07a9fa42fe1779835e6489e420bb4896dd3d10a153cb3c39fea46a0981f2"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-21-e4c-b04-p1-on.source-state.json",
+        "sha256": "829bd10648947160ed82b930fa7d0576b2ac23b2f04cd8c98b299ad242fc608f"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.capture-binding.json",
+        "sha256": "b0ec7266f6dfaeb02eb6f02d000eb69a81aaca137946b0d2efdb4b09a384414e"
+      },
+      "block": 4,
+      "capture_id": "e4c-b04-p1-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.cf32",
+        "sha256": "a58936894b1e33cffdc7a4628a6dd5160cbc2448e14793d6992d479a0239903a"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.cf32.json",
+        "sha256": "6ae35b574712809f652729b06c9d549cef9fd144d5d21353595aca52e0ce334e"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:14.581Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:02.306Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.e4u32.json",
+        "sha256": "2ebcab9e34f07b95268b91db8cf5dd2592d02c11f2cbf721933673f5f73a1cdb"
+      },
+      "pair_id": "b04-p1",
+      "pair_index_in_block": 2,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.e4u32",
+        "sha256": "de4feefba1e8423642e4317df90d9dbf6b74be83d0d9cb9e0d98b5e8732bc22b"
+      },
+      "role": "off",
+      "sequence": 22,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.capture.json",
+        "sha256": "4c7cc33a6ac5457c4d32b117788724456f900b247ef7f13dd32dff1b1de45eaa"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-22-e4c-b04-p1-off.source-state.json",
+        "sha256": "c142732a44808d91c23c794ff496dce9fd7046c72ee76808e0cae1feae64d240"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.capture-binding.json",
+        "sha256": "3a88238368b4afb55aa5b8b42f8df8a09c2802475fe5e6b7cba56644a9bc6d8e"
+      },
+      "block": 4,
+      "capture_id": "e4c-b04-p2-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.cf32",
+        "sha256": "f4d541ae53c573f0c486280ce76b8d1678586a5040790161de9c24c969695a8c"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.cf32.json",
+        "sha256": "17ede231e642f6d480642d638256cbfbf58b9198c9e2ebdabf003ec4565b8847"
+      },
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:28.845Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:16.765Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.e4u32.json",
+        "sha256": "8a2858dedfdd86adf2084e3a6b43e42c3d71c88778b0e7b3ab49959dce825d97"
+      },
+      "pair_id": "b04-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.e4u32",
+        "sha256": "1944ffd2ed50185778491d7fd0b0f67795a3e8439c7c6238f464737c17a01d1d"
+      },
+      "role": "active",
+      "sequence": 23,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.capture.json",
+        "sha256": "3ecdd676d1d027edb611b2c7fe1b1f1f101fa0a276955ded122539ed137ba0e3"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-23-e4c-b04-p2-on.source-state.json",
+        "sha256": "6cb99b38ae8940db3091da7a467030911374daa5c96520ca46a0a421759c6992"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.capture-binding.json",
+        "sha256": "c67e4c5be304251c5239fede0021031d2eaa5ac07c008b4fc023743bf10a89e5"
+      },
+      "block": 4,
+      "capture_id": "e4c-b04-p2-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.cf32",
+        "sha256": "fd1e1141ea8e2b7208aeef78711a57edea7ee82bab3e6a7b8a80445478f96e75"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.cf32.json",
+        "sha256": "a280710d9457fbc7b339e25cdfb9fab39f75107d1910caaae314ae5a522b872e"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:43.056Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:31.029Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.e4u32.json",
+        "sha256": "d7f97a65f92b0842b0e21b1d88bad2c794844e1a7128ed82f5e603b989d00f79"
+      },
+      "pair_id": "b04-p2",
+      "pair_index_in_block": 3,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.e4u32",
+        "sha256": "5f78bc12d1797fe29aad524ab8af1d99ad0df2c0eb4420671e378d6d7e335f1f"
+      },
+      "role": "off",
+      "sequence": 24,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.capture.json",
+        "sha256": "2a2c2b77502222b9bc387a9d182b09920554c21d47b581ab9383c4c966e699bc"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-24-e4c-b04-p2-off.source-state.json",
+        "sha256": "ff5ca927190dc2729ea4baa1763dd9179c0f305e5643ca039ae95e8cb10002d3"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.capture-binding.json",
+        "sha256": "a6a07568c3b82075f83b558bce4462ce98bd52f3eab55c7a52f31fa22b698eaa"
+      },
+      "block": 5,
+      "capture_id": "e4c-b05-p1-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.cf32",
+        "sha256": "58bad4458778bff6d5b995482cc369b9d8a822b62bd7da90079cd1eddc846978"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.cf32.json",
+        "sha256": "9a2f37d12843ac6db4ea604d97c5125f3efc358501610fc5e89d867be4034503"
+      },
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:57.249Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:45.224Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.e4u32.json",
+        "sha256": "2be8a6b13d3568c268a605101f03e017e666b8420f9457fe2057b39ca61b8a0c"
+      },
+      "pair_id": "b05-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.e4u32",
+        "sha256": "f8d359ce97a5012d6e8cd84fb584e6b437240af92142ce8ece273b7bbf9ee055"
+      },
+      "role": "active",
+      "sequence": 25,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.capture.json",
+        "sha256": "b81e2b938e9665f5831969ecd4a3bed3993b516f085c86038f2bce37fcce548b"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-25-e4c-b05-p1-on.source-state.json",
+        "sha256": "2ee102f6d21e3f5825496171a23634902c5ad1f862abfced3698e8cc02bc42c9"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.capture-binding.json",
+        "sha256": "43fcc1a5d513e3fd77b187ba8a894f9e81e507a1e6911a67ff1c12c5593cee5a"
+      },
+      "block": 5,
+      "capture_id": "e4c-b05-p1-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.cf32",
+        "sha256": "4633504eb573acde95473e92fa2fad07f3de1905cecdc0480a9c4c4d3877018d"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.cf32.json",
+        "sha256": "8b0d42d16e6a527c93461c121f7d21a4274d16165ed2d8d0dabee8dd5547e8c4"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:11.478Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:19:59.435Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.e4u32.json",
+        "sha256": "d8eb70f16e72cf9245fa41ed90c47957110ec7ff275f8c3ad9f6833099286000"
+      },
+      "pair_id": "b05-p1",
+      "pair_index_in_block": 1,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.e4u32",
+        "sha256": "331c1322824b60cfe9f387220c787c3a154288772dee271e8f60f69ce82f8a6e"
+      },
+      "role": "off",
+      "sequence": 26,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.capture.json",
+        "sha256": "8a23f901f5bd646280a0f6a19248622f6e4fb866d5445a1886e9907f9e3f3013"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-26-e4c-b05-p1-off.source-state.json",
+        "sha256": "859eedd060989b0b134b6ccd98cf18a37528459377dccf0968d3b03ed494a2ef"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.capture-binding.json",
+        "sha256": "15a9f0cbf510ee7202d32d6cb9c6fe9f847ff5284eb38365852ab297728d201c"
+      },
+      "block": 5,
+      "capture_id": "e4c-b05-p2-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.cf32",
+        "sha256": "2c04ba3d899508de8e64e79b8fcc8c5763a2be7007fb06b8fd02cfc4f0e0e04f"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.cf32.json",
+        "sha256": "314126b74a9014dcaeed29fa12f8b4ee35822170439b88ff71c9ce40d167fbf5"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:25.940Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:13.678Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.e4u32.json",
+        "sha256": "5ce2dc659ef00955b8f52aa8ae5cfd5df249921714a050e380ac7fe721617831"
+      },
+      "pair_id": "b05-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.e4u32",
+        "sha256": "bff68a632917fbd4b820e6934fa9631fa13b56b77673c03536657370625cd213"
+      },
+      "role": "off",
+      "sequence": 27,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.capture.json",
+        "sha256": "f07ea02104f755ce6efed34a699a151167cc5016043ddc5d6848a005bf614d3c"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-27-e4c-b05-p2-off.source-state.json",
+        "sha256": "4fd01a7892f53aff8b76c3c1ade4d05de3fefcae67923c944fa68b416b20c617"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.capture-binding.json",
+        "sha256": "49e8137f92995cdce5e69a120c19429f65cd4f0c7fc507b4fe434943e5a8dd48"
+      },
+      "block": 5,
+      "capture_id": "e4c-b05-p2-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.cf32",
+        "sha256": "4897f2b014f61dbb6da99a9045e2d640d467d908db535e96e291a3133cb86487"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.cf32.json",
+        "sha256": "1e961b8a55ba11114288a71fa06436d235637ed703386bec52f71cdd02bbe3c1"
+      },
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:40.490Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:28.139Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.e4u32.json",
+        "sha256": "655b6004ba50b4db3375d840f422fbf942e1df9ddc189cc9884ff295f3abca5d"
+      },
+      "pair_id": "b05-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.e4u32",
+        "sha256": "20da33c7fa0a35906137eaad6f1db0945410bc74901399fafdd6f7cc9a51fe43"
+      },
+      "role": "active",
+      "sequence": 28,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.capture.json",
+        "sha256": "bff3fb9cb9f22f3f0fa3fcd74990ba9ca7fed4548fcee0d1dd50731e8fc7b8dd"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-28-e4c-b05-p2-on.source-state.json",
+        "sha256": "c59e5e66adf2d6c432e528c88206e03dc8f2af8e63739b7615166d37ece39b3a"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.capture-binding.json",
+        "sha256": "19419e696e49e01808800e44f31806c18f5efbca407229be9af9f80362ae33e9"
+      },
+      "block": 5,
+      "capture_id": "e4c-b05-p0-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.cf32",
+        "sha256": "bbec14644140b9026567dc6636d015dbfd9229cd1e864e5b405699c2277b0474"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.cf32.json",
+        "sha256": "1af13820b83cfe04e779b790bae4ac7c8d0c4eadf89817b2c3eee9eb1d5b449a"
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:54.745Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:42.687Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.e4u32.json",
+        "sha256": "e46479663cac16edd20f6e0c43046b17d042c2660bff6b5ff45c206972bf4d7c"
+      },
+      "pair_id": "b05-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.e4u32",
+        "sha256": "8b91716bcd3d0d8109ef7cf7f7f974586e768b8b7f3642b56d9bb0f223408bcf"
+      },
+      "role": "active",
+      "sequence": 29,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.capture.json",
+        "sha256": "9f8416d69ecf1494ef77c49896c7c8d75fca7a0cfad6d6a89625275413d0153f"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-29-e4c-b05-p0-on.source-state.json",
+        "sha256": "013d8a3688de7406b1b6a0a3f72a1f7345721bb3181aedd24f1677af9895b739"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.capture-binding.json",
+        "sha256": "2c27624578154269621200aec81b1fea4e86d89a4b8d410b960f888cf0d58616"
+      },
+      "block": 5,
+      "capture_id": "e4c-b05-p0-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.cf32",
+        "sha256": "7fa3769f523f16727ad6e223a675305f00004125b97a12ca6bf19435d3bd73b7"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.cf32.json",
+        "sha256": "00e59995742ae2ddacd09c093592ab7aa140476899b14937a8d36708703597af"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:09.023Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:20:56.963Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.e4u32.json",
+        "sha256": "b77be8f5f1c2dee657a9ae57a123df5484851bd4ba554bad618ee44603959348"
+      },
+      "pair_id": "b05-p0",
+      "pair_index_in_block": 3,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.e4u32",
+        "sha256": "831fd770fe8c357572092e838520664901c141a9bfae6ed9a800b92289d0a280"
+      },
+      "role": "off",
+      "sequence": 30,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.capture.json",
+        "sha256": "ff691c394aa1e9057beecba9eedf864a2e0592f5d8bc89ce953812ae9657be89"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-30-e4c-b05-p0-off.source-state.json",
+        "sha256": "dfc84af071570c5292c77351f25c37962f965c44d81bc56e0ec91eac70e8b5cc"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.capture-binding.json",
+        "sha256": "666e2817ffe0f1569048735495b90acadf3ad6d5e66475d875bf01b8baf46d08"
+      },
+      "block": 6,
+      "capture_id": "e4c-b06-p0-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.cf32",
+        "sha256": "288f66bf6f18924c6e4bc761a8fc77479cea40ba630a80ba2834be4eef744b44"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.cf32.json",
+        "sha256": "a00bc44ddc77839dd366d29be1a33c0fdf072b047c9da09c9d11d8d45f784c88"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:23.581Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:11.257Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.e4u32.json",
+        "sha256": "265e06753c8df9602937dd8fad673440eccc0c8e52258b126879a5ad85e9a60f"
+      },
+      "pair_id": "b06-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.e4u32",
+        "sha256": "2b920a5dcc7d3bddd9d01d9d60a3e6a011bfc673c0e5f76ef864c55d16b783fc"
+      },
+      "role": "off",
+      "sequence": 31,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.capture.json",
+        "sha256": "878eed3e44eccb9ea00a2a383c22a76248665cb14032c22ce6115f8718204a69"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-31-e4c-b06-p0-off.source-state.json",
+        "sha256": "ba43a7c631acd8f73ddd46225abfe8676ac51ba38cf0219779eb206fa28b1214"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.capture-binding.json",
+        "sha256": "3eed58f3a1d17bb59a76babe48e2670312e55789f325d8354e3c8cc1643e2837"
+      },
+      "block": 6,
+      "capture_id": "e4c-b06-p0-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.cf32",
+        "sha256": "b6b6eebb808d298a87eb32172d20bec04c2d20c4a5ada51049289f16fa4c2cc3"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.cf32.json",
+        "sha256": "d92e354065876c19d95bfa99a5ca194a22291b77344e67c29e9cbc4b48466cca"
+      },
+      "expected_frame_hex": "55d301a5f5",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:37.823Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:25.782Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.e4u32.json",
+        "sha256": "1c420d95f10dfd0742725dead53127d8a6da8ed4d1404c7d09b50294dec789dd"
+      },
+      "pair_id": "b06-p0",
+      "pair_index_in_block": 1,
+      "profile": 0,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.e4u32",
+        "sha256": "3c1d0e502e0ade9e5930248d1882c9539f0d4fb5399fb4c5bacae9c644c4d448"
+      },
+      "role": "active",
+      "sequence": 32,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.capture.json",
+        "sha256": "798ab4764aa9b6f51a72801f9c762badb46ee1485954218d9813e45e92a4664a"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-32-e4c-b06-p0-on.source-state.json",
+        "sha256": "01c83abc306acd48e01acf3e9ebc9d194c042e713079d711d5bed27cb27de079"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.capture-binding.json",
+        "sha256": "e4a4142201a25df4153cf93ed79379dd71a18afbce8071bfb1d4088cb2d8d284"
+      },
+      "block": 6,
+      "capture_id": "e4c-b06-p2-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.cf32",
+        "sha256": "99e669c89bc867d598086ca3c348fd4f4647e188d5042d00dbf3deb1368f79b6"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.cf32.json",
+        "sha256": "748bd34b46b505ed5a6189d6f94ed193f854b803dfb426b10c06be441b043e4f"
+      },
+      "expected_frame_hex": "55d3039646",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:52.038Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:39.995Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.e4u32.json",
+        "sha256": "8fc7faeb7566c227392d96a6ce74c10ed292e5488c7f7322037407423b565c9d"
+      },
+      "pair_id": "b06-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.e4u32",
+        "sha256": "2d2cac3ea0466a0f4a4301dd986ecdad4e8e175364b17bfd17d62967e004d1cd"
+      },
+      "role": "active",
+      "sequence": 33,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.capture.json",
+        "sha256": "a575e28056149c23811ad6e461f504515af743288178b066d148443e5bf107c6"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-33-e4c-b06-p2-on.source-state.json",
+        "sha256": "b3ea8bfe5cb4143575a89384be36b3a96ff7c5c96f3b3ea7e1dd358e03a40cfa"
+      }
+    },
+    {
+      "active_first": true,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.capture-binding.json",
+        "sha256": "96b03d74007dfcece46d2a9742c00abe6f86da6ac983bc5c89d02fc01f7e99b3"
+      },
+      "block": 6,
+      "capture_id": "e4c-b06-p2-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.cf32",
+        "sha256": "7cf04b6f7cb967a1cb49f0f754d187fb7b8ca32b03ea0918110ba818340fa6ff"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.cf32.json",
+        "sha256": "470c10ec133283a2e2e3ddd0f15ba94701586810a21261f1210d56cc6971e502"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:22:06.282Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:21:54.256Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.e4u32.json",
+        "sha256": "f171c2dc2659bb1dce396da9f4a2771c5065a09d4ba7af2b97c042d33570c61d"
+      },
+      "pair_id": "b06-p2",
+      "pair_index_in_block": 2,
+      "profile": 2,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.e4u32",
+        "sha256": "31e9e6f2b950027ef8313a9bfd440dba788a031372c22d6d0d321d2749a94447"
+      },
+      "role": "off",
+      "sequence": 34,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.capture.json",
+        "sha256": "0f3a82ba9c8d677053453e04fc311f72e5a69ae07c557fa054fe73d97130ac15"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-34-e4c-b06-p2-off.source-state.json",
+        "sha256": "2a064eaaca025cdb8a42e95a9dfd7ca1201945214fedf63313cf1cf83b1d335c"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.capture-binding.json",
+        "sha256": "94900a9a307bb5619bf232752fb8330dbeb3935164a81b219bb77df3931a678f"
+      },
+      "block": 6,
+      "capture_id": "e4c-b06-p1-off",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.cf32",
+        "sha256": "7376ae0a4a2002145375089269c0921051929257f13964f59a84ee3df5ab6884"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.cf32.json",
+        "sha256": "a1f884323442cbb6a3d1de863a16bc99617878d1aacba73b3e21a898d5b1f541"
+      },
+      "expected_frame_hex": null,
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:22:20.526Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:22:08.483Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.e4u32.json",
+        "sha256": "03133f8aa3635dffe047fa4a280e852973085fc4ebb47b99e33798b8911fe749"
+      },
+      "pair_id": "b06-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.e4u32",
+        "sha256": "e73abdd724687a751a7835401fd2eec85fa321a6548e67682e06f2e1c7380130"
+      },
+      "role": "off",
+      "sequence": 35,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.capture.json",
+        "sha256": "feeeca99f3f0d3a8606d0305e43cb76e970834d51f789f3d126cb395e2a5fe0d"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-35-e4c-b06-p1-off.source-state.json",
+        "sha256": "44f0764c89cced3df8ec0d222c9e7890bd5dec26c52176d95f65b37b4efa9c9a"
+      }
+    },
+    {
+      "active_first": false,
+      "artifact_validation": {
+        "result": "PASS"
+      },
+      "binding": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.capture-binding.json",
+        "sha256": "9e41844d3330a000ad44057802c33fc6616a90c649e68801ebb20aa7041f9f70"
+      },
+      "block": 6,
+      "capture_id": "e4c-b06-p1-on",
+      "cf32": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.cf32",
+        "sha256": "c70d7edc2eb0cd7b60412fed864df9f7ceac87e30acce547479dcad010e359bd"
+      },
+      "cf32_metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.cf32.json",
+        "sha256": "33d051a77171900ac049312a6896be1c3ad910a20086724d1587232bfffa9de0"
+      },
+      "expected_frame_hex": "55d3023c0c",
+      "idle_board_post_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:22:34.785Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "idle_board_pre_info": {
+        "action": "status",
+        "claim_class": "PHYSICAL",
+        "created_utc": "2026-12-04T10:22:22.709Z",
+        "device_alias": "Board A",
+        "firmware": {
+          "channel": 0,
+          "chip": "ESP8266EX",
+          "cpu_mhz": 80,
+          "encoding": "CAP20-LSB20-S10",
+          "firmware": "sdr8266-rawburst",
+          "flash_bytes": 4194304,
+          "map_safe": true,
+          "max_samples": 2048,
+          "radio": "off",
+          "rx_pll_offset_readback_available": false,
+          "rx_pll_offset_units": 0,
+          "version": "0.1.3"
+        },
+        "query_baud": 115200,
+        "radio_off_verified": true,
+        "result": "PASS"
+      },
+      "metadata": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.e4u32.json",
+        "sha256": "bcb68df5bcb635355d3fa1409ca8ab9ac30dd24a90c71a12e0d3fddc2a601582"
+      },
+      "pair_id": "b06-p1",
+      "pair_index_in_block": 3,
+      "profile": 1,
+      "raw": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.e4u32",
+        "sha256": "99843b413701af42ba50150ab78e7535e107ead599c882b5a8497b384279628f"
+      },
+      "role": "active",
+      "sequence": 36,
+      "sidecar": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.capture.json",
+        "sha256": "e4ffa35e7103be1bc9f1e41b768e33e12b7f0d7e5ba522fcb8a6f9a2d642d65f"
+      },
+      "source_state": {
+        "path": "board-c-v2-capture-20261204T1015Z/row-36-e4c-b06-p1-on.source-state.json",
+        "sha256": "754590108fd5dce32f574c7fde2bcd698eaaaa2abeea505369bf8ac80613652f"
+      }
+    }
+  ],
+  "replay_ready": false,
+  "required_source_manifest_sha256": "564cba3af68e04ea1cfd8c80879efc825941e0dae3a044aea4ce6e09054bc3da",
+  "restoration_status": "PENDING_EXTERNAL_RESTORE_AND_READBACK",
+  "result": "CAPTURE_COMPLETE_RESTORATION_PENDING",
+  "retained_rows": 36,
+  "roles": {
+    "idle_board": "Board A",
+    "receiver_board": "Board C",
+    "source_board": "Board B"
+  },
+  "runtime_preflight_sha256": "a8563728af4d42ff6d7c25fb70a162595bb26810deddafb118251a75203aaac2",
+  "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933",
+  "schema": "sdr8266-e4-board-c-v2-capture-incomplete-v1",
+  "seed_receipt_sha256": "c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1"
+}

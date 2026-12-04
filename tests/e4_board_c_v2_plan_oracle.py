@@ -17,7 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PLAN = ROOT / "research/receiver-inference-002/e4-board-c-replication-draft-plan.json"
-PINNED_PLAN_FILE_SHA256 = "5886caa461296d3733226c5f5cc5262fc722a6683aea902bb03b7ab180a4912e"
+PINNED_PLAN_FILE_SHA256 = "463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f"
 SCHEMA = "sdr8266-e4-board-c-replication-plan-v2-draft"
 EXPECTED_ROLES = {
     "receiver_board": "Board C",

@@ -188,7 +188,7 @@ def _verify_reviewed_source_bytes(identities: Mapping[str, str], repo_root: Path
         except ValueError as exc:
             raise E4BoardCV2LiveError("reviewed source path escapes the current repository") from exc
         try:
-            actual = _sha256(path.read_bytes())
+            actual = freeze._source_sha256(relative, path.read_bytes())
         except OSError as exc:
             raise E4BoardCV2LiveError("reviewed source file is unavailable") from exc
         if actual != expected:
@@ -683,10 +683,25 @@ def _classify_current_profile(
             raise _StageFailure(phase, "classified_profile_runtime_or_radio_off_mismatch", board.alias) from exc
         # _board_state performs the only allowed STOP/ESTOP recovery and then
         # repeats readback plus status. It never exposes ARM or START.
-        _board_state(
+        info = _board_state(
             ops, board, profile, check_flash_capacity=False,
             allow_tx_estop=True, journal=journal, phase=phase,
         )
+    if phase == "restore_classify":
+        # _check_runtime above accepted this exact INFO/off readback; persist
+        # it on the classification event because independent replay requires
+        # each board's image classification to carry its own radio-off proof.
+        journal.record({
+            "phase": phase,
+            "event": "verified",
+            "board": board.alias,
+            "profile": profile_name,
+            "image_sha256": profile.sha256,
+            "port_locator": board.port,
+            "radio_state": _radio_state(info),
+            "radio_off_verified": info.get("radio") == "off",
+            "tx_start_commands_sent": 0,
+        })
     return profile_name
 
 
@@ -1149,11 +1164,6 @@ def restore_physical_session(
                 )
                 if alias == "Board A" and classifications[alias] != "original":
                     raise _StageFailure("restore_classify", "verify_only_board_not_original", alias)
-                journal.record({"phase": "restore_classify", "event": "verified", "board": alias,
-                                "profile": classifications[alias],
-                                "image_sha256": (board.original if classifications[alias] == "original"
-                                                 else board.session).sha256,
-                                "port_locator": board.port, "tx_start_commands_sent": 0})
             except Exception as exc:
                 journal.record({"phase": "restore_classify", "event": "failed", "board": alias,
                                 "failure_type": type(exc).__name__,

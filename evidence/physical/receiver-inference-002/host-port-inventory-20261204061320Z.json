@@ -1,0 +1,58 @@
+{
+  "observed_at_utc": "2026-12-04T06:13:20Z",
+  "method": "Windows Get-PnpDevice -Class Ports -PresentOnly read-only enumeration",
+  "ports": [
+    {
+      "device_id": "COM16",
+      "name": "USB Serial Device",
+      "usb_vid_pid": "303A:1001",
+      "status": "OK",
+      "selected_alias": null,
+      "classification": "EXCLUDED_ENDPOINT"
+    },
+    {
+      "device_id": "COM27",
+      "name": "USB Serial Device",
+      "usb_vid_pid": "303A:1001",
+      "status": "OK",
+      "selected_alias": null,
+      "classification": "EXCLUDED_ENDPOINT"
+    },
+    {
+      "device_id": "COM12",
+      "name": "USB-SERIAL CH340",
+      "usb_vid_pid": "1A86:7523",
+      "status": "OK",
+      "selected_alias": "Board B",
+      "classification": "SELECTED_ALIAS_ENDPOINT"
+    },
+    {
+      "device_id": "COM24",
+      "name": "USB-SERIAL CH340",
+      "usb_vid_pid": "1A86:7523",
+      "status": "OK",
+      "selected_alias": "Board C",
+      "classification": "SELECTED_ALIAS_ENDPOINT"
+    },
+    {
+      "device_id": "COM28",
+      "name": "USB-SERIAL CH340",
+      "usb_vid_pid": "1A86:7523",
+      "status": "OK",
+      "selected_alias": null,
+      "classification": "UNMATCHED_ENDPOINT"
+    },
+    {
+      "device_id": "COM21",
+      "name": "USB-SERIAL CH340",
+      "usb_vid_pid": "1A86:7523",
+      "status": "OK",
+      "selected_alias": "Board A",
+      "classification": "SELECTED_ALIAS_ENDPOINT"
+    }
+  ],
+  "serial_ports_opened": false,
+  "physical_operations": "NONE",
+  "classification": "CURRENT_PORT_INVENTORY_WITH_ONE_UNMATCHED_CH340",
+  "scope_note": "COM21/COM12/COM24 were independently selected and positively identified as Boards A/B/C in the separate INFO-only refresh. COM28 is an unmatched CH340 endpoint and remains unopened. COM16/COM27 are excluded S3 endpoints and remain unopened. This inventory records port locators and VID/PID only; it omits unique PnP/device IDs."
+}

@@ -1,0 +1,33 @@
+{
+  "capture_manifest": {
+    "artifact_validation_pass_rows": 36,
+    "path": "evidence/physical/receiver-inference-002/board-c-v2-capture-20261204T1015Z/capture-manifest.incomplete.json",
+    "rows": 36,
+    "sha256": "0cbd2d2aebc7618ca011c3afd02150b9ff672c147fea44fbbb5996c9b6e621ce"
+  },
+  "cf32_metadata_alias_audit": {
+    "complex_metadata_sha256_matches_current_file": 36,
+    "disposition": "Preserve all captured sidecars unchanged; correct the producer and validators prospectively.",
+    "generic_metadata_sha256_matches_current_file": 0,
+    "manifest_cf32_metadata_sha256_matches_current_file": 36,
+    "metadata_file_equals_complex_metadata_file": 36,
+    "result": "STALE_GENERIC_ALIAS_IN_ALL_ROWS",
+    "rows_checked": 36
+  },
+  "claim_class": "OFFLINE_CAPTURE_ARTIFACT_AUDIT",
+  "integrity_checks": {
+    "direct_manifest_file_refs_checked": 252,
+    "direct_manifest_file_refs_pass": 252,
+    "nested_s26wire_refs_checked": 72,
+    "nested_s26wire_refs_pass": 72,
+    "unique_s26wire_files": 36
+  },
+  "interpretation_limit": "This offline artifact audit makes no E4/RF interpretation and does not admit the physical session.",
+  "overall_capture_artifact_result": "PASS_WITH_METADATA_ALIAS_CAVEAT",
+  "physical_receipt_replay_result": "FAIL_radio_off_not_verified",
+  "recorded_utc": "2026-12-04T11:18:56.538Z",
+  "schema": "sdr8266-e4-board-c-v2-capture-artifact-audit-v1",
+  "scientific_inference_result": "NOT_RUN",
+  "session_finalization_result": "BLOCKED",
+  "source_head_at_capture": "dd70bc8788541c4e63d778cced07409e6445a85e"
+}

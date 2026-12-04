@@ -1,0 +1,341 @@
+{
+  "schema": "sdr8266-e4-board-c-v2-toolchain-review-v1",
+  "status": "PASS",
+  "toolchain_qualified": true,
+  "session_ready": true,
+  "review_id": "e4-board-c-v2-review-20261204-5706c92",
+  "reviewer": "Primary source review with independent read-only Board C and Windows portability audits",
+  "reviewed_at_utc": "2026-12-04T08:01:27Z",
+  "required_source_identities": [
+    {
+      "path": ".gitattributes",
+      "sha256": "0ecd9cdef970f934be06bf0906ea36461162bd2a5855ad7b18c59823638fc280"
+    },
+    {
+      "path": ".github/workflows/qualification.yml",
+      "sha256": "53d6f13b74960fd43af28e5bd972a62ca93776ff8c01aa5c605a92a5917f55b9"
+    },
+    {
+      "path": ".github/workflows/receiver-inference.yml",
+      "sha256": "f2abd551e5db4104d41fc7c392d0b691470e514f4c74c8f3261ca14f2c8a1cd7"
+    },
+    {
+      "path": "dist/rawburst-0.1.3/sdr8266-rx-rawburst-0.1.3.bin",
+      "sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde"
+    },
+    {
+      "path": "dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin",
+      "sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf"
+    },
+    {
+      "path": "dist/rx-0.1.10/sdr8266-rx-iqest-0.1.10.bin",
+      "sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359"
+    },
+    {
+      "path": "dist/tx-0.1.16/sdr8266-tx-fixed-2412-0.1.16.bin",
+      "sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34"
+    },
+    {
+      "path": "dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin",
+      "sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c"
+    },
+    {
+      "path": "evidence/build/pinned-firmware-provenance.json",
+      "sha256": "53e5dd2a98c4b9874afa977d05a770771e3cbb09295ea4ed4d45d9c36f08cc17"
+    },
+    {
+      "path": "evidence/build/rx-iqest-0.1.10.json",
+      "sha256": "fa00cd00a9f065c8aacc7faa003477e425de2dc924fbef68037152acb63200b2"
+    },
+    {
+      "path": "evidence/build/rx-rawburst-0.1.3.json",
+      "sha256": "56cccd258d2abbc46b7f40ce4e2794106e0291991f7b41485fbba891d16e6f62"
+    },
+    {
+      "path": "evidence/build/rx-rawburst-460800-0.1.5.json",
+      "sha256": "2ffeac0e323fcbf1115b799daf853cfc264245f0827f2a09061ed0bd8d6492d4"
+    },
+    {
+      "path": "evidence/build/tx-fixed-2412-0.1.16.json",
+      "sha256": "0eaa10dc95607a4ef57b05e8494fd7b9d1c741ae86ea0cebeeec046138ece75f"
+    },
+    {
+      "path": "evidence/build/tx-fixed-2412-0.1.18.json",
+      "sha256": "0bb27a138082dc381950167b8d4e6a4e800f238f7c17b79056f38fc13497aad0"
+    },
+    {
+      "path": "python/sdr8266/artifacts.py",
+      "sha256": "498189598e456a3e33251b9fa1d0ceaabea7a02c75f7e2a1b14fead453877d9b"
+    },
+    {
+      "path": "python/sdr8266/ask.py",
+      "sha256": "84bf3d8a8718fc0ea33065d4bcbfdfa1477813adbbbbc495fc6dc0f22a658b71"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_bundle.py",
+      "sha256": "8cab0fa4c4768e8aeca8ab9de28aab59978853e2764e28d32bf3eb2b8184f4c3"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_capture.py",
+      "sha256": "c2648bcad948d7e413dabf74b9d12fd939a77ebee5716093cc5a3012aca32128"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_executable_plan.py",
+      "sha256": "8bac404ca42095c3b8904c77533573ac09e5baed059faf07ccb41555464791f6"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_finalizer.py",
+      "sha256": "3272fa17d259ff4969b78d8a23ad0b16b4aadf7d0b5e63d4848f529d25bb24de"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_freeze.py",
+      "sha256": "5c2020225b95ecf0293bb7c70a4e966fd00f40af1425096994bdd64283a658f1"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_identity.py",
+      "sha256": "e1d12c803888f6d000566e8bbe4e46231c51f7edb1f54b5b3b65d6279b5d40aa"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_journal.py",
+      "sha256": "e54f7e4824ffaf0ab62fd40db638a2b58aa3af250eecc4b30681a02de0cd7750"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_live.py",
+      "sha256": "b0b80708bcb1e98654bdef67506d09dda4617730099bae391505a6a8057533f7"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_physical_replay.py",
+      "sha256": "b8e2bd198946bd769cc9c996eb6aa3227836acc0fcaa5fecbe036633b6f60913"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_plan.py",
+      "sha256": "88a65ab7f020ea0de68fca1e07132a908783b7e3e9aebd8ff2ee12bed713058f"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_provision.py",
+      "sha256": "c796ef6dda786ed4fca2c19f2bf2ccf60da18ef420ff44f8a9657e4edb6282f1"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_replay_oracle.py",
+      "sha256": "7713d7b96a239d2146498d0be60cf5cbe6107720a106a467c7233eef00b2c14b"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_session.py",
+      "sha256": "07901aaf030f9d33c7730e327dd978695e05a5e4ba78d1237e683486adee780e"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_state.py",
+      "sha256": "18dea2210400ff8aa9717ffa478146343ff58dc1a1ab2a6a26b8d82b46a511e4"
+    },
+    {
+      "path": "python/sdr8266/e4_board_c_v2_transaction.py",
+      "sha256": "eeda781fb83c96d015900cadf11d6ad957e84d3be3a414fb13af98277692bfd5"
+    },
+    {
+      "path": "python/sdr8266/formats.py",
+      "sha256": "25fd8deecaa73931d5a805e5e42d927fc8780e18475c83b4ca756400122cdd31"
+    },
+    {
+      "path": "python/sdr8266/pilot.py",
+      "sha256": "b02daba12338bcd34fa92e5ad60aee10eb1697ca2823c128d38512e8e9686ef4"
+    },
+    {
+      "path": "python/sdr8266/protocol.py",
+      "sha256": "1f82064b3c08d22728717d40cd73ca6a971f4bdfff97f2a524cd09b8a03dcd23"
+    },
+    {
+      "path": "python/sdr8266/rawburst.py",
+      "sha256": "b05b1bf4fd29b6aef4293dc391c5d9f9f70eae97a781287d66ca54f9816f11b0"
+    },
+    {
+      "path": "python/sdr8266/rawburst_capture.py",
+      "sha256": "367d2852fdc9fc1642449861ce327fb1455affc2c453f06bdad15704a2021a54"
+    },
+    {
+      "path": "python/sdr8266/receipt_redaction.py",
+      "sha256": "86e7daedceddac929103f5db1f01beab0f023da21c7ca2cbc03ef676cd8c5101"
+    },
+    {
+      "path": "python/sdr8266/rxwire.py",
+      "sha256": "a22dbbc81afec7efba44b594b84f2e71e870c9048660d8d49463c1801954da1d"
+    },
+    {
+      "path": "python/sdr8266/serialbench.py",
+      "sha256": "dcf78e6c1dc0f21c325b6ba438068a1736bbb2b722dcc0913ed56ed9144ba80b"
+    },
+    {
+      "path": "python/sdr8266/txcontrol.py",
+      "sha256": "0d6c92a893a7fbb2442f4e42fecb89b8ace470c6814b52b3a2c0135fe4dbe99d"
+    },
+    {
+      "path": "requirements-build.txt",
+      "sha256": "cf76f007b884bacd5960f07c6713e8ff486134893daa418b7f8c8922b499158d"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "f199d585d9506cb61bde54dbbc832e2f8b48ab889d61beeb473903c7e9c0c562"
+    },
+    {
+      "path": "research/receiver-inference-002/E4-BOARD-C-REPLICATION-DRAFT.md",
+      "sha256": "70480010a9516bdb8b201e200b30738d1701bc863560689dc51eeba06f9856ea"
+    },
+    {
+      "path": "research/receiver-inference-002/PINNED-FIRMWARE-PROVENANCE.md",
+      "sha256": "3ae001fce58e77c654520a941e2a0914ab0da5a96dfd80c15fe02f1f5ddbd908"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-board-c-replication-draft-plan.json",
+      "sha256": "de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01"
+    },
+    {
+      "path": "research/receiver-inference-002/e4-prospective-templates.json",
+      "sha256": "2597bb1f289163775b7d74c0269cf5c5114dab250b73e0b1f9561e13d6165778"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_iq_energy_coupling_oracle.py",
+      "sha256": "4ab6927a486e9bd7e33a304d6a69a076f3234ea633f9a266e5837cd065294afd"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_iq_energy_coupling_replay.mjs",
+      "sha256": "b92028f8d397485622a0832b40b66553504d7ce8fca6158445851e9b3ff4577f"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_iq_energy_fixed_lag_diagnostic.mjs",
+      "sha256": "efadb041ab8996c8a8a976f4eee44c013403eb6eef45c2173cc5be6cf547b8e6"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_iq_energy_fixed_lag_oracle.py",
+      "sha256": "dfcd389b0619593d39cefca43674ce86980b57b3128c6d949be7e8f3e78c6e8b"
+    },
+    {
+      "path": "research/receiver-inference-002/e4_prospective_holdout.mjs",
+      "sha256": "834a2615f750dec4046ad23adb3e06a4d87c573e2558a70b78efe11a06f96913"
+    },
+    {
+      "path": "tests/e4_board_c_v2_executable_plan_oracle.py",
+      "sha256": "d09e4b9a200a5257ab6abea768187eb83a73a95b7339e8e0ec8d0e227ec45d50"
+    },
+    {
+      "path": "tests/e4_board_c_v2_plan_oracle.py",
+      "sha256": "4d43a7f6f284d828bae6860b4659f6746615f4dbdf2f9d281bd9e96a0a223b22"
+    },
+    {
+      "path": "tests/e4_prospective_holdout_oracle.py",
+      "sha256": "7dfb63c20279acce7e92b24fa064fb6759c3f2ee0f61e0b580449d40ef4a8812"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_capture.py",
+      "sha256": "56eb01b02a5c208dffaef63bd285b39b873ab68cf257410b8bb5a0e3d7923f98"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_executable_plan.py",
+      "sha256": "2415c26b773b44be01ffc3bbaae4bcc76b496a594adc630a04557b549bb13a14"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_finalizer.py",
+      "sha256": "3d2801d9ceb10ba4cf33c31a5467d7a87c518ba890651148f0151cb4252fa15d"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_freeze.py",
+      "sha256": "f912c6cb0ebb3de643f4c7c58576fef1460b010cbe855678a9afa9f7c58e97e5"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_identity.py",
+      "sha256": "c47b9bc666e09f01e8c9f24dca3137520d807b94ed7a6464d436e71bdf58fd33"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_journal.py",
+      "sha256": "7ea0fb6268b88d790e671e43ac16dcfbc7583e27505df84d0a6380d73b528760"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_live.py",
+      "sha256": "a70efc8f1f63547c9b11a13e23318580b3dfd360273de44895e8dfc829d0c1ff"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_physical_replay.py",
+      "sha256": "6c823546b7f52599e8a10489752636d9fda6d3142c19b3cd0725f36c92699973"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_plan.py",
+      "sha256": "4dbd6ab3a8cf489088343b57ecf3e934d50f1c7cdcc844e03f88ae0ce8eb1879"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_provision.py",
+      "sha256": "c7190e62ee8919df7d007f78c59fd02d1bb0805fb877c1eff79a25009f04283a"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_replay_oracle.py",
+      "sha256": "4e54b360992c3bdcb8110a397190142361f7be7f13e0e295aab33c7def4e22d1"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_session.py",
+      "sha256": "668acd9285c67d3fb6f78ae00f4739feb6baa80394df2b8f2b5cfbf9e674f48f"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_state.py",
+      "sha256": "bd6a78cfd1b8daace46ba471b1e4a3f2f10d5c747674bd4b697bf420c2694bf6"
+    },
+    {
+      "path": "tests/test_e4_board_c_v2_transaction.py",
+      "sha256": "1992bcaf994e62c7c1d51b22dcbabd26ca8562ef2f9d1291df21db2a6d9ee8c2"
+    },
+    {
+      "path": "tests/test_firmware_receipts.py",
+      "sha256": "91334c06f505d24b0d3d0d02b09cae48c7e7493f7a1accbb9ed015e50e6a91bb"
+    },
+    {
+      "path": "tests/test_pinned_firmware_provenance.py",
+      "sha256": "91d63ecb99c49bad129855cc0c5a7b87aeb27557071a390fdd8989934298f724"
+    },
+    {
+      "path": "tests/test_txcontrol.py",
+      "sha256": "24cc3aeaf6d044722b93432e36ebb74e5152545586b477d5b83a602bc8b8a5de"
+    },
+    {
+      "path": "tools/e4_board_c_v2_identity.py",
+      "sha256": "2706a2d89f40dedf1407ffbbfb607075a2bf4a2d5aaf1239590fba619cf08979"
+    },
+    {
+      "path": "tools/firmware_receipts.py",
+      "sha256": "4e5c5c952aec4155ec5d0792a141d33e3636fe2ad70beb143fde8dc8c3eef56b"
+    },
+    {
+      "path": "tools/pinned_firmware_provenance_candidates.json",
+      "sha256": "d49dc23c0782f3604963ee5876b138e33aca5bf276727535f9e02d8f3cf16e5d"
+    },
+    {
+      "path": "tools/qualify_pinned_firmware_provenance.py",
+      "sha256": "33486b4a40e6d68b0ddbbdd28ef0194afcd4f141801cf6de20782c44fa53882d"
+    }
+  ],
+  "source_review": {
+    "decision": "PASS",
+    "reviewed_paths": 75,
+    "manifest_sha256": "dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214",
+    "method_sha256": "70480010a9516bdb8b201e200b30738d1701bc863560689dc51eeba06f9856ea",
+    "draft_sha256": "de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01",
+    "independent_reviewers": [
+      "board_c_experiment_audit",
+      "e4_model_independent_path"
+    ],
+    "decision_summary": "The source inventory and Windows filesystem-identity regression were independently reviewed; no product-code blocker was found."
+  },
+  "qualification_checks": {
+    "repository": "techrote/SDR8266",
+    "pr_number": 28,
+    "pr_head": "5706c926adbb8afcdb4aa9d5c9472335acd526e4",
+    "pr_base_head": "091a2c5d335e352c4fa32676c0b267786b6e235e",
+    "push_qualification": {
+      "run_id": 47291283131,
+      "conclusion": "success"
+    },
+    "pr_qualification": {
+      "run_id": 47291291531,
+      "conclusion": "success"
+    },
+    "receiver_inference_offline_lab": {
+      "run_id": 47291291610,
+      "conclusion": "success"
+    }
+  }
+}

@@ -332,6 +332,12 @@ class BoardCV2CaptureTests(unittest.TestCase):
             self.assertEqual(sidecar["schema"], capture._SIDECAR_SCHEMA)
             self.assertEqual(sidecar["device_alias"], "Board C")
             self.assertIsNone(sidecar["transmission_control"])
+            cf32_metadata_path = evidence_root / record["cf32_metadata"]["path"]
+            final_cf32_metadata_digest = hashlib.sha256(cf32_metadata_path.read_bytes()).hexdigest()
+            self.assertEqual(sidecar["metadata_file"], cf32_metadata_path.name)
+            self.assertEqual(sidecar["metadata_sha256"], final_cf32_metadata_digest)
+            self.assertEqual(sidecar["complex_metadata_file"], sidecar["metadata_file"])
+            self.assertEqual(sidecar["complex_metadata_sha256"], sidecar["metadata_sha256"])
             self.assertEqual(source_state["schema"], capture._SOURCE_STATE_SCHEMA)
             self.assertEqual(source_state["command_trace"], ["INFO", "INFO"])
             self.assertEqual(source_state["tx_start_count"], 0)

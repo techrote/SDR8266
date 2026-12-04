@@ -1,0 +1,33 @@
+{
+  "created_at_utc": "2026-12-04T09:36:39Z",
+  "file_count": 5,
+  "files": [
+    {
+      "byte_length": 14406,
+      "path": "toolchain-review.json",
+      "sha256": "c89df9be9c966dd30970c93afc5121c99b09099fb0a40b7f31188e5eccde1a28"
+    },
+    {
+      "byte_length": 24369,
+      "path": "executable-plan.json",
+      "sha256": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333"
+    },
+    {
+      "byte_length": 42303,
+      "path": "seed-draw-receipt.json",
+      "sha256": "c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1"
+    },
+    {
+      "byte_length": 3267,
+      "path": "freeze-summary.json",
+      "sha256": "b9515dd04bd97be9a4df02db7144e5bae732646f3eb5c9e233221eedabbc6cb7"
+    },
+    {
+      "byte_length": 1897,
+      "path": "plan-byte-replay.json",
+      "sha256": "70f5f0327289feec5049c0ad7a8bdab03dd8d0cca916cb99bd8423e894f66a64"
+    }
+  ],
+  "result": "PASS",
+  "schema": "sdr8266-e4-board-c-v2-session-package-manifest-v1"
+}

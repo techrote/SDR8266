@@ -286,6 +286,8 @@ def _make_fixture() -> dict[str, Any]:
             },
             "complex_file": Path(cf32_ref["path"]).name,
             "complex_sha256": cf32_ref["sha256"],
+            "metadata_file": Path(cf32_metadata_ref["path"]).name,
+            "metadata_sha256": cf32_metadata_ref["sha256"],
             "complex_metadata_file": Path(cf32_metadata_ref["path"]).name,
             "complex_metadata_sha256": cf32_metadata_ref["sha256"],
         }
@@ -322,14 +324,43 @@ def _make_fixture() -> dict[str, Any]:
         "planned_rows": 36, "completed_rows": 36, "records": manifest_rows,
         "failure": None,
     }
+    capture_bytes = _json_bytes(manifest)
+    session["physical_evidence"] = {
+        "plan_sha256": plan_hash,
+        "schedule_sha256": schedule_hash,
+        "capture_manifest": {
+            "sha256": _sha(capture_bytes),
+            "records_sha256": _compact_sha(manifest_rows),
+            "record_count": len(manifest_rows),
+        },
+    }
+    session_bytes = _json_bytes(session)
     return {
-        "plan_bytes": plan_bytes, "capture_bytes": _json_bytes(manifest),
+        "plan_bytes": plan_bytes, "capture_bytes": capture_bytes,
         "session_bytes": session_bytes, "evidence": evidence, "templates_bytes": templates_bytes,
-        "plan": plan, "manifest": manifest,
+        "plan": plan, "manifest": manifest, "session": session,
     }
 
 
+def _capture_bytes_bound_to_session(data: dict[str, Any], manifest: dict[str, Any]) -> bytes:
+    capture_bytes = _json_bytes(manifest)
+    data["session"]["physical_evidence"]["capture_manifest"] = {
+        "sha256": _sha(capture_bytes),
+        "records_sha256": _compact_sha(manifest["records"]),
+        "record_count": len(manifest["records"]),
+    }
+    data["session_bytes"] = _json_bytes(data["session"])
+    return capture_bytes
+
+
 class BoardCV2ReplayOracleTests(unittest.TestCase):
+    def test_canonical_text_hash_normalizes_crlf_to_lf(self) -> None:
+        lf = b"alpha\nbeta\n"
+        crlf = b"alpha\r\nbeta\r\n"
+        expected = hashlib.sha256(lf).hexdigest()
+        self.assertEqual(oracle._canonical_text_sha256(lf), expected)
+        self.assertEqual(oracle._canonical_text_sha256(crlf), expected)
+
     def test_utc_parser_matches_canonical_finalizer_form(self) -> None:
         self.assertEqual(
             oracle._utc("2026-12-03T10:00:00Z", "fixture timestamp"),
@@ -376,8 +407,9 @@ class BoardCV2ReplayOracleTests(unittest.TestCase):
         first = oracle.replay_e4_board_c_v2(
             data["plan_bytes"], data["capture_bytes"], data["session_bytes"], data["evidence"], data["templates_bytes"],
         )
+        changed_capture_bytes = _capture_bytes_bound_to_session(data, manifest)
         second = oracle.replay_e4_board_c_v2(
-            data["plan_bytes"], _json_bytes(manifest), data["session_bytes"], data["evidence"], data["templates_bytes"],
+            data["plan_bytes"], changed_capture_bytes, data["session_bytes"], data["evidence"], data["templates_bytes"],
         )
         self.assertEqual(first["result"], "PASS")
         self.assertEqual(second["result"], "PASS")
@@ -415,9 +447,42 @@ class BoardCV2ReplayOracleTests(unittest.TestCase):
         binding_bytes = _json_bytes(binding)
         binding_ref["sha256"] = _sha(binding_bytes)
         evidence[binding_ref["path"]] = binding_bytes
+        capture_bytes = _capture_bytes_bound_to_session(data, data["manifest"])
         with self.assertRaisesRegex(oracle.E4BoardCV2ReplayOracleError, "non-finite float32"):
             oracle.replay_e4_board_c_v2(
-                data["plan_bytes"], _json_bytes(data["manifest"]), data["session_bytes"],
+                data["plan_bytes"], capture_bytes, data["session_bytes"],
+                evidence, data["templates_bytes"],
+            )
+
+    def test_stale_generic_cf32_metadata_alias_is_rejected(self) -> None:
+        data = _make_fixture()
+        row = data["manifest"]["records"][0]
+        evidence = data["evidence"]
+        sidecar_ref = row["sidecar"]
+        sidecar = json.loads(evidence[sidecar_ref["path"]])
+        cf32_metadata_ref = row["cf32_metadata"]
+
+        self.assertEqual(sidecar["complex_metadata_file"], Path(cf32_metadata_ref["path"]).name)
+        self.assertEqual(sidecar["complex_metadata_sha256"], cf32_metadata_ref["sha256"])
+        sidecar["metadata_sha256"] = "0" * 64
+        sidecar_bytes = _json_bytes(sidecar)
+        sidecar_ref["sha256"] = _sha(sidecar_bytes)
+        evidence[sidecar_ref["path"]] = sidecar_bytes
+
+        binding_ref = row["binding"]
+        binding = json.loads(evidence[binding_ref["path"]])
+        binding["sidecar"] = sidecar_ref
+        binding_bytes = _json_bytes(binding)
+        binding_ref["sha256"] = _sha(binding_bytes)
+        evidence[binding_ref["path"]] = binding_bytes
+
+        capture_bytes = _capture_bytes_bound_to_session(data, data["manifest"])
+        with self.assertRaisesRegex(
+            oracle.E4BoardCV2ReplayOracleError,
+            r"row 1\.sidecar\.metadata_sha256 differs from the frozen contract",
+        ):
+            oracle.replay_e4_board_c_v2(
+                data["plan_bytes"], capture_bytes, data["session_bytes"],
                 evidence, data["templates_bytes"],
             )
 
@@ -476,7 +541,7 @@ class BoardCV2ReplayOracleTests(unittest.TestCase):
         binding_ref["sha256"] = _sha(binding_bytes)
         evidence[binding_ref["path"]] = binding_bytes
 
-        capture_bytes = _json_bytes(data["manifest"])
+        capture_bytes = _capture_bytes_bound_to_session(data, data["manifest"])
         with self.assertRaisesRegex(oracle.E4BoardCV2ReplayOracleError, "metadata and sidecar sample rates differ"):
             oracle.replay_e4_board_c_v2(
                 data["plan_bytes"], capture_bytes, data["session_bytes"], evidence, data["templates_bytes"],
@@ -501,10 +566,11 @@ class BoardCV2ReplayOracleTests(unittest.TestCase):
         binding_bytes = _json_bytes(binding)
         binding_ref["sha256"] = _sha(binding_bytes)
         evidence[binding_ref["path"]] = binding_bytes
+        capture_bytes = _capture_bytes_bound_to_session(data, manifest)
 
         with self.assertRaisesRegex(oracle.E4BoardCV2ReplayOracleError, "source-off row contains TX activity"):
             oracle.replay_e4_board_c_v2(
-                data["plan_bytes"], _json_bytes(manifest), data["session_bytes"], evidence, data["templates_bytes"],
+                data["plan_bytes"], capture_bytes, data["session_bytes"], evidence, data["templates_bytes"],
             )
 
 

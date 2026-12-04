@@ -1,0 +1,45 @@
+{
+  "accepted_seed": 895698826,
+  "board_results": {
+    "Board A": "PASS",
+    "Board B": "PASS",
+    "Board C": "PASS"
+  },
+  "claim_class": "PHYSICAL_FLASH_PREPARE_RESTORE_RECEIPT",
+  "journal_event_count": 13,
+  "journal_last_event_sha256": "af8c42384575b1382b4ddd6dca23ceafd2741780b37ca8af430e97eea59a17f1",
+  "journal_relative_dir": "board-c-v2-prepare-20261204T1005Z",
+  "phase": "prepare",
+  "physical_execution_permitted_by_plan": true,
+  "plan_sha256": "761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333",
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "profiles_by_board": {
+    "Board A": {
+      "original_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde",
+      "role": "idle",
+      "session_sha256": "9c34a60dd57009aaa8c948d1094d5523ec91188379c26b9f72530b59f8816fde"
+    },
+    "Board B": {
+      "original_sha256": "b09cf8ea83371d79746ee87e174fbe67f44f33d3c161a09ebb7f877424f93a2c",
+      "role": "source",
+      "session_sha256": "5ec14e3c03b3745c8fff81f26b3efcbf390b3797caa23899c06c82df83c69b34"
+    },
+    "Board C": {
+      "original_sha256": "85c2ce0f63ef987f166d15f0ad54d064a0338f2d3078bea87aeb579a9af59cbf",
+      "role": "receiver",
+      "session_sha256": "981086e380bd114d418414f664a13cd4823f0eb6e4da7291969aff467bfa7359"
+    }
+  },
+  "radio_measurement": "NOT_RUN",
+  "result": "READY",
+  "rf_output_calibration": "NOT_RUN",
+  "schedule_sha256": "bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933",
+  "schema": "sdr8266-e4-board-c-v2-transaction-terminal-v1",
+  "seed_receipt_sha256": "c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1",
+  "tx_arm_commands_sent": 0,
+  "tx_start_commands_sent": 0
+}

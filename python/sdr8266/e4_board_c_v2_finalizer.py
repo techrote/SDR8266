@@ -712,6 +712,8 @@ def _validate_sidecar_and_metadata(
         raise E4BoardCV2FinalizerError(f"{label} metadata does not match raw E4 and fixed acquisition settings")
 
     cf32_sidecar_fields = {
+        "metadata_file": cf32_meta_path.name,
+        "metadata_sha256": cf32_metadata_ref["sha256"],
         "complex_file": cf32_path.name,
         "complex_sha256": cf32_ref["sha256"],
         "complex_metadata_file": cf32_meta_path.name,
@@ -898,7 +900,7 @@ def finalize_e4_board_c_v2(
         try:
             physical_replay = bundle.validate_completed_session_bundle(
                 plan_bytes=plan_bytes,
-                capture_manifest=capture_doc,
+                capture_manifest_bytes=capture_manifest_bytes,
                 session=session_doc_for_bundle,
                 **dict(physical_evidence_bundle),
             )

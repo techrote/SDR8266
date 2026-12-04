@@ -1,8 +1,246 @@
 # Active continuation — RECEIVER-INFERENCE-002
 
-**As of 2026-12-04 · fixed D=16/stride-four residual phase/aperture grid complete; independent Node/Python replay matches 436,833 numeric fields · focused tests, Node self-tests, Python compilation and diff checks PASS · first exact-head run exposed a Linux source-identity failure, now corrected locally; corrected-head hosted workflows pending · PR #22 remains Draft/HOLD · no physical operation**
+**Active as of 2026-12-04 · Board C/right capture completed 36/36 with integrity PASS; restore/postrun PASS; receipt replay FAIL / finalization BLOCKED / inference NOT RUN · prospective journal and metadata fixes pass focused regressions · baseline checks at 25af3 pass; current inventory/docs head requires fresh exact-head qualification · 11:44Z identity preflight PASS for A/B/C, all off · 12:18Z passive PnP v3 scan sees six ports without storing friendly names · PR #28 and PR #21 remain Draft/HOLD**
 
-## Latest completed batch — residual timing, aperture and raw-window phase grid
+## Current checkpoint — Board C/right E4 session
+
+### Latest qualification and device checkpoint — 2026-12-04 11:44Z
+
+At PR #28 head `25af3f5bf7282a01483cef31e705c62e9a2346aa`, push qualification
+[47324913722](https://github.com/techrote/SDR8266/actions/runs/47324913722), PR
+qualification [47324921735](https://github.com/techrote/SDR8266/actions/runs/47324921735),
+and Windows/Ubuntu offline lab
+[47324921732](https://github.com/techrote/SDR8266/actions/runs/47324921732)
+all passed. This is the exact-head baseline for the prospective journal and
+metadata fixes. The separate passive Windows inventory implementation,
+receipts, and closeout documentation are a follow-on commit; the combined
+head must receive its own exact-head checks before PR/issue closeout.
+
+The fresh INFO-only [identity receipt](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T114424Z.json)
+(SHA-256 `aa08d4acb651ef95a516c7872795e5d60e9dfa7095681deacd5649478e393a89`)
+passed on selected A/COM21, B/COM12, C/COM24. They report ESP8266EX / 4 MiB;
+A is rawburst 0.1.3 at 80 MHz / 115200, B is TX fixed 0.1.18 at 80 MHz /
+115200, and C is rawburst 0.1.5 at 160 MHz / 460800. All report radio off.
+Board B's shutdown predicates pass except TX-clock readback remains
+unavailable. The script sent only INFO/INFO? to the three selected ports; it
+sent no reset, flash, capture, seed, TX, or RF command. Opening CH340 may
+induce an unobserved reset.
+
+The actual present-only inventory receipt
+[`host-port-inventory-20261204T114442Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json)
+(SHA-256 `0c1f5d15ed8d3c1f335eadb0a7bafca0b079ebb78a28ec92d38baa4411e60ebc`)
+records six Ports-class devices: four CH340 candidates (COM12/21/24/28) and
+two excluded S3-class ports (COM16/27). The new CLI ran only
+`Get-PnpDevice -Class Ports -PresentOnly`; it opened no serial endpoint and
+stored no full PnP instance IDs. COM28 remains unmatched; A/B/C are determined
+by explicit INFO identity, never by COM number. The frozen method file remains
+unchanged because its canonical method hash is part of the 09:31 plan; its
+pre-execution status is a source-freeze snapshot. The current physical outcome
+below supersedes that status text for session status. Do not edit old plan,
+seed, journals, or captures, and do not repeat the 36-row signal sweep solely
+to repair its software evidence gate.
+
+A privacy refinement changed the inventory schema to v3 and produced a new
+[present-only receipt](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T121815Z.json)
+(SHA-256 `858fa64f86b21b2df692eb0f1e8f946951e2a2acd6242724b115e796f36d2430`).
+It again observes six present Ports-class devices: CH340 candidates COM12/21/24/28
+and excluded S3-class COM16/27. It keeps only COM locator, standard status,
+VID/PID and broad classification; PnP friendly names are parsed transiently to
+extract COM and then discarded. The receipt explicitly says serial endpoints
+were not opened, radio state was not observed, and no RF command was sent.
+The earlier v2 receipt remains unchanged as historical evidence. Nine focused
+inventory tests pass, including a customized-name privacy control. The complete
+local unittest run was interrupted during the existing timing-aperture oracle
+after sustained CPU work and produced no suite summary; treat that local run as
+INCOMPLETE. Exact-head hosted workflows remain required.
+
+The frozen 36-row session ran once on 2026-12-04. All 36 rows were retained,
+all per-row artifact validations passed, and receiver disarm passed. The exact
+original Board A/B/C images were restored and the independent postrun snapshot
+passed with every radio off. Board B's TX-clock readback remains unavailable;
+its other shutdown predicates passed.
+
+The raw prepare, capture, restore, preflight and postrun receipts are under
+[`evidence/physical/receiver-inference-002`](../../evidence/physical/receiver-inference-002/).
+The [physical replay diagnostic](../../evidence/physical/receiver-inference-002/session-builder/physical-replay-failure.json)
+records acquisition integrity `PASS`, physical receipt replay `FAIL`, session
+finalization `BLOCKED`, and scientific inference `NOT-RUN`. The pinned
+validator rejects the restore journal's `restore_classify/verified` records:
+the live classifier checked INFO/off, but those journal events omitted
+`radio_state` and `radio_off_verified`. The first rejection is Board A at
+journal sequence 2; B and C classification records omit the same fields.
+Do not add inferred fields to the raw journal or recompute its hash chain.
+
+An independent [capture-artifact audit](../../evidence/physical/receiver-inference-002/session-builder/capture-artifact-audit.json)
+recomputed all 252 direct manifest file hashes and 36 unique nested wire-file
+hashes; all pass, as do the 36 row artifact validations. It also found that all
+36 capture sidecars point `metadata_file` and `complex_metadata_file` at the
+same current CF32 metadata file, while only `complex_metadata_sha256` and the
+manifest hash match its final bytes. The generic `metadata_sha256` alias is
+stale in all 36 rows. Preserve these sidecars unchanged. The prospective
+producer now updates both aliases after enrichment, and both the finalizer and
+independent replay oracle enforce the equality.
+
+The prospective restore-journal fix records the checked INFO/off readback on
+future classification events; the metadata producer, finalizer, and replay
+oracle now require both aliases to match enriched CF32 metadata bytes. Focused
+local regression modules pass: live adapter 24, capture 7, finalizer 24, and
+replay oracle 11. The full repository suite passed 895 tests with 3 skips before
+these regressions.
+
+Exact-head baseline checks at `25af3f5` passed all three workflows. The
+follow-on passive inventory/docs commit requires its own exact-head runs. The
+executed physical plan remains bound to its pre-fix source and is not eligible
+for finalization with modified source. No new physical run is planned to repair
+the software evidence gate; a future run needs a distinct scientific purpose,
+new method review, and new freeze.
+
+## Frozen experimental question — Board C/right E4 replication
+
+The preregistered scientific question was whether the frozen E4 profile-shape result repeats
+with Board C/right as receiver, Board B/middle as the fixed source, and Board
+A/left idle. This changes receiver and station together; it cannot isolate a
+board-only or path-only effect. Preserve the registered 60% aperture primary,
+fixed 40%/80% diagnostics, 61 header-only timing candidates, 720 profile-order
+assignments, thresholds, 36-row schedule, stop conditions, TX 0.1.16 session
+image, TX 0.1.18 restoration image, and the confirmed 31 cm antenna-centre
+spacing / 29 cm PCB edge gap. The steel rail and nearby parallel high-current
+cable remain unisolated covariates.
+
+The paired four-phase synthetic replay is complete on [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head
+`da51a00dc3ff68b5121f7d1fa669edcd70a33927`, based on PR #21 checkpoint
+`091a2c5d335e352c4fa32676c0b267786b6e235e`. Push qualification
+[47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR
+qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638),
+and offline lab [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635)
+passed. Node and independent Python replay match 369,294 numeric fields across
+46,656 holdout rows. This remains synthetic score/threshold behavior, not a
+physical phase result. PR #27 remains open Draft/HOLD.
+
+## PR #28 session-builder and freeze correction
+
+The last fully qualified PR #28 head is `5706c926adbb8afcdb4aa9d5c9472335acd526e4`,
+based on PR #21 at `091a2c5d335e352c4fa32676c0b267786b6e235e`. Its push
+qualification [47291283131](https://github.com/techrote/SDR8266/actions/runs/47291283131),
+PR qualification [47291291531](https://github.com/techrote/SDR8266/actions/runs/47291291531),
+and Windows/Ubuntu offline lab [47291291610](https://github.com/techrote/SDR8266/actions/runs/47291291610)
+passed. Windows host tests ran 889 tests and passed; firmware and offline-lab
+jobs passed. The Board C v2 focused suite previously passed 231 tests with two
+skipped. PR #28 remains open Draft/HOLD.
+
+After those checks passed, a production freeze package was recorded at
+[`board-c-v2-session-20261204T080036Z`](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z/).
+Its plan SHA is `140953d1d6c2a824cf5db3f38b257bd3a1a40fbaa222fca579e12fe06cd87f22`,
+seed-receipt SHA `1734a44d0cbed7c0e075c98c510a171cb78258512efe5f2681bbf1154856f4e2`,
+schedule SHA `b39716e547ec4edf77bc7501aab2cce6b4221f91543e35d78476c42f5561ed15`,
+and reviewed-source manifest `dc24bd686029f3ff698d3e85a9702dee730b3505e68b5b627b42495ed8c6d214`.
+The source, plan, seed, and independent replay hashes link, and the 36-row
+schedule revalidates. However, the plan's state says `FROZEN_EXECUTABLE` while
+its copied reason and required-gate list still say exact-head checks, review,
+seed, and plan generation are pending. Independent audit therefore classified
+it **NOT_ADMITTED_FOR_PHYSICAL_EXECUTION**. Preserve the five freeze files
+unchanged; do not edit or use that plan or seed. The separate
+[admission audit](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T080036Z-admission-audit.json)
+records the contradiction and no-operation status.
+
+The committed correction at `c42c959e9e20637f0fb1da3a38d6348b5035d9e5` derives a truthful frozen-plan gate summary,
+rejects stale enforcement text, requires a hash-matched 75-path source-review
+attestation plus explicit successful PR #28 push/PR/offline-lab run attestations
+with exact head/base SHAs before any seed draw, and records the required READY
+prepare journal plus plan/port-bound runtime preflight before capture. The
+current registered manifest is `564cba3af68e04ea1cfd8c80879efc825941e0dae3a044aea4ce6e09054bc3da`;
+the draft SHA is `463c51b835a6994bab11b4741fa09a7a45be4050fe296244c19348269c8e675f`.
+Local Board C v2 discovery passes 234 tests with two skipped; the final freeze
+module passes 21/21 after its last negative-case expansion. Compilation,
+draft JSON validation, and `git diff --check` passed. Review and qualification
+fields remain caller attestations: code checks their schema and hash links but
+cannot query GitHub or authenticate a reviewer.
+
+At PR #28 head `29debfc7e8b5a9dda6e148f209baded57b8d8f43`, based on
+`091a2c5d335e352c4fa32676c0b267786b6e235e`, the exact-head push qualification
+[`47303048543`](https://github.com/techrote/SDR8266/actions/runs/47303048543),
+PR qualification
+[`47303056531`](https://github.com/techrote/SDR8266/actions/runs/47303056531),
+and Windows/Ubuntu offline lab
+[`47303056450`](https://github.com/techrote/SDR8266/actions/runs/47303056450)
+all passed. Independent source review confirmed the registered 75-path set
+and method/draft hashes remained unchanged. The replacement package at
+[`board-c-v2-session-20261204T093122Z`](../../evidence/physical/receiver-inference-002/board-c-v2-session-20261204T093122Z/)
+contains the exact-head review, executable 36-row plan, detached OS-CSPRNG
+seed receipt, freeze summary, plan/seed replay record, and package manifest.
+The frozen plan SHA is
+`761dbf4197a5757313cf25f560cd958e022d9bceb30e4dd92684d382efc79333`, schedule
+SHA `bc33f87d856826f3d76d2a9bcc3200d2d0e99ffb5b0a1f68e54e026fd5adf933`, and
+seed-receipt SHA
+`c3465b093dc132fb702d7af0b0dc80f25a5e4103d8e10d302557cdc48bad9ef1`.
+Separate byte-only plan/seed validation passed through the physical replay
+validator. It checks hash links and regenerated schedule consistency but shares
+the registered finalizer and schedule generator; it is not an independent
+schedule algorithm and cannot prove the recorded bytes originated from the host
+OS CSPRNG. The source review is also a structured caller attestation.
+This plan supersedes the rejected 080036Z attempt; that earlier package remains
+byte-for-byte preserved and must never be used. No hardware, capture, flash,
+transmission, or RF measurement was performed during the replacement freeze.
+
+## Historical pre-capture device state — 08:54Z (superseded)
+
+The following identity and inventory notes describe the pre-capture baseline;
+they are not the current hardware state. Current restoration/postrun results
+are in the checkpoint above.
+
+The latest INFO-only identity receipt is
+[`device-state-refresh-20261204T0854Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T0854Z.json),
+SHA-256 `49abd33a2fdd693855dc19638cb9a44f20e535f39296e8a1e96fa776d85436e4`.
+It reidentified A/COM21 as rawburst 0.1.3 at 80 MHz/115200, B/COM12 as TX
+0.1.18 at 80 MHz/115200, and C/COM24 as rawburst 0.1.5 at 160 MHz/460800.
+All reported ESP8266EX, 4 MiB and radio off. Board B's shutdown predicates
+passed but TX-clock readback remains unavailable. Only the three selected
+CH340 endpoints were opened for INFO/INFO?; no reset command, flash, capture,
+seed draw, TX or RF measurement occurred. An open-induced reset was not
+independently observed. This is a baseline, not the final operation-time
+preflight.
+
+An earlier passive `Win32_SerialPort` inventory
+[`host-port-inventory-20261204T081321Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T081321Z.json),
+SHA-256 `edb0a1ffafba596a63b61c675470cc73a6ebb7cbab24405d65caefabd695104f`,
+saw only excluded COM16/COM27 `303A:1001`; both stayed unopened and omitted the
+CH340 endpoints. The owner confirmed the three USB data cables were connected
+to this PC. A present-only `Get-PnpDevice -Class Ports` snapshot
+[`host-port-inventory-20261204T085309Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T085309Z.json),
+SHA-256 `7cf66ac3c557ba01e9b865c2c642fa4a9388b8ac8ad688c2ec9e8670df8369f8`,
+found CH340 candidates COM21/COM12/COM24/COM28 and excluded COM16/COM27. A/B/C
+passed the selected-endpoint INFO preflight; COM28 remains unmatched and
+unopened. Earlier 05:55 identity details remain in its
+[`historical receipt`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json).
+No port-map inference is made from a COM number alone.
+
+The 08:46 passive WMI snapshot
+[`host-port-inventory-20261204T084608Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204T084608Z.json),
+SHA-256 `f30fe79e04f9cfc455d4d5200eef883910c9fe9ac3c77b76d9012f2b08e93db8`,
+reported only the S3-class devices because its Win32 serial class omitted the
+CH340 candidates; the later present-only Ports-class inventory supersedes that
+endpoint-presence result. All S3 ports remained unopened.
+
+Pre-capture sequence (completed or superseded; retained for history only):
+
+1. Commit the replacement preregistration package and this active-record update,
+   push PR #28, then require exact-head qualification and offline replay on that
+   artifact-bearing head. Do not change any of the 75 registered source files.
+2. Re-enumerate and positively identify A/B/C for operation-time preflight;
+   verify exact original images, baud, role and radio-off state. The 08:54 INFO
+   receipt is only a baseline. Bind the original-state receipt to the frozen
+   plan and selected ports. Prepare B/C only, require READY terminals+journals,
+   then collect fresh plan/port-bound runtime preflight before capture.
+3. Execute the 36 rows once with no retries and the pinned bounded TX/stop
+   behavior. Restore exact originals, verify image readback and all boards off,
+   then record postrun state, finalize the archive, and run independent replay.
+   Keep integrity, source association, information recovery and calibrated
+   interpretation as separate gates.
+
+PR #21 stays open Draft/HOLD; no merge is authorized. The Pico/ESP8285 hybrid
+is optional, and COM16/COM27 plus all other S3 endpoints remain excluded.
+
+## Previous completed offline batch — residual timing, aperture and raw-window phase grid
 
 The frozen [method](E4-TIMING-APERTURE-PHASE-METHOD.md),
 [freeze](e4-timing-aperture-phase-freeze.json), executable Node grid,
@@ -30,10 +268,10 @@ physical phase response, calibrated false-positive rate, RF sensitivity,
 register meaning or sample clock. No hardware or physical recording was used.
 
 Fixture geometry remains **31 cm antenna-centre-to-centre and 29 cm PCB edge
-gap**. The latest device receipt remains the sanitized 2026-12-03T182410Z
-receipt; this offline batch did not refresh hardware state. This grid batch is
-offline-only; physical acquisition and active firmware operations remain under
-Luna's separate ownership and are not part of this increment.
+gap**. At the time of this offline grid batch, the latest device receipt was
+the sanitized 2026-12-03T182410Z receipt. A later INFO-only refresh is recorded
+in the active entry above. This grid batch itself used no physical acquisition
+or active firmware operation.
 
 The base D=16 assay is re-frozen for the updated source identities: freeze
 SHA-256 `d1b210faf9a124b4aeb5158608a76c5e7b4f2455496f89888c21ffccaac9cc40`,
@@ -56,12 +294,13 @@ The base and grid freezes/results were regenerated and the independent Python
 oracles pass locally (39,377 and 436,833 numeric fields, respectively). The
 holdout payload hashes are unchanged. The full local unittest discovery was
 started but interrupted during its long integration tests, so no full-suite
-PASS is claimed. The corrected commit still needs all exact-head hosted checks.
+PASS is claimed for that grid batch. The later paired-phase commit at PR #27's
+`da51a00` head passed its exact-head push qualification, PR qualification and
+Windows/Linux offline-laboratory workflows; see the active entry above.
 
-Next offline action: preregister a paired four-phase synthetic replay with
-fresh seed ranges and identical noise streams across phases. Keep 60% as the
-primary aperture and 40%/80% as fixed diagnostics; never reuse or tune on this
-completed holdout.
+The subsequent paired four-phase synthetic replay is recorded in the active
+entry above and in PR #27. It used fresh seed ranges and shared noise streams;
+its holdout was not used to retune the completed grid.
 
 ## Previous completed batch — source-bound D=16 and stride-four observation replay
 
@@ -110,9 +349,11 @@ firmware operations remain under Luna's separate ownership; this research
 increment remains offline.
 
 The planned residual timing/aperture grid was completed in the section above.
-Its results remain synthetic and do not identify E4 semantics.
+Its results remain synthetic and do not identify E4 semantics. The later
+paired-phase follow-up and its exact-head CI are recorded in the active entry
+at the top of this file.
 
-## Current scope and fresh device identity — 2026-12-03
+## Historical scope and device identity — 2026-12-03 (superseded)
 
 The owner has removed the ESP32-S3 boards from this campaign. Preserve their
 dated records as read-only historical evidence; do not open, reset, flash, or
@@ -237,9 +478,9 @@ preparation/restoration receipts. A pure byte-only evidence finalizer has since
 been added (see the current implementation entry below); it validates supplied
 receipts but does not create them. A physical capture producer, physical
 receipt writer, and independent replay were still unimplemented at that dated
-stage. This status is superseded by the final active entry below; the remaining
-production gap is the missing end-to-end session builder and prepare/capture/
-restore binding.
+stage. The end-to-end session builder was identified in a later 2026-12-03
+checkpoint; its implementation and current qualification state are recorded
+in the active entry at the top of this file.
 
 The E4/CF32 aligned-energy reanalysis uses the metadata-fixed `E4[n]` to
 `CF32[4n]` pairing, with no timing search. Its receipt reports active median
@@ -1009,22 +1250,23 @@ carry paired CF32 bytes/metadata through row-local references, exact schedule
 binding, finite-value, metadata and four-to-one cadence checks. A failed row
 retains its source-state receipt but is not counted complete.
 
-An independent audit found one remaining physical gate: no production session
-builder or finalizer linkage consumes the seed-bound prepare terminal,
-capture, restore terminal and both journals as one chain. The current
-finalizer accepts a schema-shaped session document with state snapshots but
-does not itself replay/cross-bind prepare and restore. Keep the draft
-Draft/HOLD until that seam exists. No production seed was drawn and no board,
-serial port, flash or RF was accessed in this offline batch. Last device state
-is still the 18:24Z sanitized refresh above. Geometry is fixed at **31 cm
+At the end of this 2026-12-03 checkpoint, an independent audit found one
+remaining physical gate: no production session builder or finalizer linkage
+consumed the seed-bound prepare terminal, capture, restore terminal and both
+journals as one chain. At that time the finalizer did not itself
+replay/cross-bind prepare and restore. The new session-builder work is tracked
+in the active entry at the top and is not yet physically qualified. No
+production seed was drawn and no board, serial port, flash or RF was accessed
+in this offline batch. The device state at that checkpoint was the 18:24Z
+sanitized refresh. Geometry is fixed at **31 cm
 antenna-centre-to-centre, 29 cm PCB gap, same antenna direction and boards
 facing down**. The nearby power cable is reported close/parallel and supplying
 a couple of amps; its clearance, parallel length and spectrum are unmeasured,
 with no causal interpretation.
 
-At this checkpoint, the next action was to implement finalization around a
-replayed session bundle. That gate is completed and locally qualified in the
-dated entry below; exact-head hosted checks remain pending.
+The 2026-12-03 next action was to implement finalization around a replayed
+session bundle; that finalizer work is recorded below. The current
+session-builder orchestration is a separate, still-unqualified gate.
 
 ## RECEIVER-INFERENCE-002 end-to-end session binding — locally qualified — 2026-12-03
 

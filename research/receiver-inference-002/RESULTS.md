@@ -852,8 +852,168 @@ SHA-256 `1a670d5a8c1831d3b8beed175cfb9496d7fcf39814b66df6202c73c1c166e2f4`,
 and holdout JSONL SHA-256
 `83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b`.
 
-The next offline experiment should pair all four phase conditions within the
-same fresh synthetic seeds and noise streams, using new calibration and
-holdout ranges. This will separate phase changes from between-seed variation
-without reusing or tuning on this holdout. It should keep the 60% aperture as
-the registered primary and report 40%/80% as fixed diagnostics.
+The planned paired-phase follow-up is now complete in [Draft/HOLD PR #27](https://github.com/techrote/SDR8266/pull/27), exact head `da51a00dc3ff68b5121f7d1fa669edcd70a33927`. It uses shared synthetic seeds/noise across phases, retaining the 60% primary aperture and 40%/80% diagnostics. The independent replay matches 369,294 numeric fields and all 46,656 holdout rows. At 60%, phase 0→48 threshold exceedance rises 7.10 percentage points for E4 and 9.26 for CF32-like log-power, while raw-score means slightly decrease; this is a threshold/score interaction, not a physical RF phase response. Off scores are exactly invariant. Exact-head push qualification [47276180343](https://github.com/techrote/SDR8266/actions/runs/47276180343), PR qualification [47276187638](https://github.com/techrote/SDR8266/actions/runs/47276187638), and offline-lab replay [47276187635](https://github.com/techrote/SDR8266/actions/runs/47276187635) pass. PR #27 remains open Draft/HOLD and is not merged.
+
+## Historical pre-capture implementation checkpoint - superseded by physical outcome
+
+This is a historical pre-capture snapshot. Its run/pending statements below describe the state at that checkpoint and are superseded by the physical result and 11:44Z integration update later in this file.
+
+The bounded physical candidate tests whether the E4 profile-shape result
+repeats with Board C/right as receiver, Board B/middle as source, and Board
+A/left idle. It changes board and station together and cannot isolate either
+effect. The primary method, 60% aperture, fixed 40%/80% diagnostics, timing
+candidate set, 720-assignment test, 36-row schedule, thresholds, frame, stop
+limit, and exact session/restoration images are unchanged.
+
+Commit `9a95de098c9a6413c1842bb690428f90c988f8ee` is published as Draft/HOLD
+[PR #28](https://github.com/techrote/SDR8266/pull/28), targeting PR #21's
+`091a2c5` checkpoint. The offline `e4_board_c_v2_session.py` builder snapshots the plan, capture
+manifest, templates, seed and device-state receipts, prepare/restore terminals
+and journals, and capture evidence files. It invokes finalization and the
+independent replay against the same byte snapshot, then publishes an
+overwrite-protected ZIP with input/output hashes only after both validations
+pass. Independent review of the first 87-test prototype found a no-op CRLF
+normalization, incomplete cross-platform coverage for reviewed source files,
+and no check that current validator sources still matched the frozen seed
+receipt. The implementation now normalizes CRLF to LF for registered text
+sources, hashes firmware `.bin` inputs byte-for-byte, rejects any source
+inventory drift before and after both validators and before ZIP publication,
+and records the exact input snapshot, source manifest, and replay commands in
+the archive. Replay requires a separately obtained matching checkout; the ZIP
+is not a standalone executable validator bundle.
+
+At the prior draft-plan hash `f7507c1649ff63490208ad624562e67d435f5253307d8218440f7db828183f05`,
+the first full Board C v2 regression-family run exposed four stale
+expected-plan-hash failures across two independent test oracles. Updating both
+pins produced a 225-test pass. Final independent review then found source-link
+checks missing from physical receipt replay, unchecked mutable archive
+publication claims, and no ZIP extraction/replay test. Those gaps are now
+closed: receipt and session replay cross-link the frozen draft/method/generator/
+template and analysis hashes to the registered inventory; publishing replays
+the evidence and verifies every receipt digest against exact archive-member
+bytes; and the test suite extracts a ZIP and runs its documented replay
+command. The plan's stale COM checklist was generalized to current endpoint
+enumeration and positive identity. Its canonical hash is
+`de18d57aea21a74fd33b07aac17b618c2032155552cb7b3f22ad0abb1cb0af01`, pinned
+by both independent plan oracles.
+
+The final local Board C v2 regression family passed **231 tests, 2 skipped, in
+25.126 s**. Python compilation passed for 32 implementation/test files; plan
+JSON parsing and `git diff --check` passed. The required source inventory now
+includes the receiver-inference workflow that invokes this test module on
+Windows and Ubuntu. The independent source re-review of the current inventory
+and session method found no remaining source-level blocker. Exact-head push/PR
+qualification and offline-laboratory workflows are running. No whole-
+repository test-suite result is claimed.
+
+The checked-in plan remains `DRAFT_NOT_EXECUTABLE`. No production CSPRNG seed,
+executable plan, Board C v2 capture, flash, TX, or RF measurement was produced.
+The latest read-only physical identity state is recorded in
+[`device-state-refresh-20261204T055501Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261204T055501Z.json)
+and the 06:13 Windows locator snapshot in
+[`host-port-inventory-20261204061320Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261204061320Z.json).
+These are not operation-time preflight receipts; repeat WMI and identity/off-
+excluded endpoints; port names are transient locators, and no S3 endpoint is
+within scope.
+
+Next action: await exact-head push/PR qualification and Windows/Ubuntu offline
+laboratory results. Only after hosted qualification
+and reviewed-source freeze may a production CSPRNG seed produce a new
+executable plan. Repeat WMI discovery and positive ESP8266 identity/radio-off
+checks immediately before any physical operation; the saved 05:55 identity and
+06:13 port-locator receipts are historical and are not operation-time
+preflight. Preserve Board A/left on rawburst 0.1.3, use the pinned TX 0.1.16
+source image and IQ_EST 0.1.10 receiver image only if the frozen executable
+plan admits them, then restore Board B to TX 0.1.18 and Board C to rawburst
+0.1.5. Do not probe unmatched or excluded endpoints, and do not operate any
+S3 endpoint.
+
+## Board C/right E4 replication — acquisition complete, receipt replay blocked — 2026-12-04
+
+The frozen Board C/right receiver, Board B/middle source, Board A/left idle
+session completed once. The [capture manifest](../../evidence/physical/receiver-inference-002/board-c-v2-capture-20261204T1015Z/capture-manifest.incomplete.json)
+records 36/36 retained rows, all 36 row artifact validations passing, no
+capture failure, and receiver disarm `PASS`. The plan's active/off matched
+profile schedule and bounded 2412 MHz frame/STOP protocol were used without
+retries. This is an acquisition-integrity outcome only.
+
+Preparation was `READY`; the exact original Board B/C images were restored
+with terminal `RESTORED`; the fresh postrun snapshot passed for A/B/C and all
+three radios were off. Board B's TX-clock readback remains unavailable. The
+[machine diagnostic](../../evidence/physical/receiver-inference-002/session-builder/physical-replay-failure.json)
+cross-links the plan, capture, prepare/restore journals and state receipts.
+
+The independent physical receipt replay returned **FAIL** with
+`radio_off_not_verified`, first at Board A's `restore_classify/verified` event
+(restore-journal sequence 2). The same classification event for B and C also
+omits `radio_state` and `radio_off_verified`. At the exact capture-time source,
+the live image classifier did call INFO and check the runtime/off predicates,
+but the restore caller recorded only image/profile/port. The successful later
+restore preflight, final readbacks and postrun snapshot do not retroactively
+complete those classification-time journal records.
+
+Accordingly, capture integrity is **PASS**, physical receipt replay is
+**FAIL**, session archive finalization is **BLOCKED**, and the preregistered
+profile-shape inference is **NOT RUN**. No E4/RF interpretation or causal claim
+about board identity, station, ceiling, rail, or the nearby current-carrying
+cable is made. Preserve the original hash-chained journals and all raw rows
+unchanged; do not synthesize missing fields or treat the later off snapshot as
+a substitute.
+
+The prospective source correction records the classifier's successful INFO/off
+evidence on future restore classification events. Focused modules pass: live
+adapter 24, capture 7, finalizer 24 and replay oracle 11. Coverage includes
+all-board classification, complete fake restore journals through the pinned
+validator, and Board B's ESTOP/recheck path. The full repository suite passed
+895 tests with 3 skipped before these new regressions. The exact-head
+baseline at `25af3f5` passed push qualification, PR qualification, and the
+Windows/Ubuntu offline lab. The subsequent inventory/docs commit requires its
+own exact-head checks. Because the correction changes the registered source
+inventory, this session remains tied to the exact reviewed pre-fix checkout
+and cannot be finalized with the modified source. A future physical question
+requires a newly reviewed and qualified freeze; repeating this sweep would not
+repair the current evidence gate.
+
+The independent [capture-artifact audit](../../evidence/physical/receiver-inference-002/session-builder/capture-artifact-audit.json)
+recomputed all 252 direct manifest references and 36 unique nested `.s26wire`
+file hashes; all are valid, and all 36 row artifact validations pass. All
+sidecars bind the same CF32 metadata file through `metadata_file` and
+`complex_metadata_file`, but only the complex alias and manifest hash match its
+final bytes; the generic metadata hash is stale in all 36 rows. No capture
+sidecar was edited. The prospective writer now refreshes both aliases after
+metadata enrichment; the finalizer and independent replay oracle both reject
+stale alias hashes.
+
+
+## Fresh device and passive PnP checkpoint - 2026-12-04 11:44Z
+
+After exact-head baseline workflows passed at `25af3f5`, the INFO-only receipt
+`evidence/physical/receiver-inference-002/device-state-refresh-20261204T114424Z.json`
+reidentified A/COM21 as rawburst 0.1.3, B/COM12 as TX fixed 0.1.18, and C/COM24
+as rawburst 0.1.5. All reported ESP8266EX / 4 MiB and radio off. Board B TX-clock
+readback remains unavailable. The script sent only INFO/INFO? to the selected
+three CH340s; no reset command, flash, capture, seed, TX, or RF measurement was
+performed.
+
+The new passive PnP CLI ran on Windows and recorded
+`evidence/physical/receiver-inference-002/host-port-inventory-20261204T114442Z.json`:
+six present Ports-class devices, four CH340 candidates, and two excluded S3-class
+ports. The scan opened no serial endpoint and persisted no full PnP instance
+identifier; COM28 remains unmatched. The inventory implementation, both new
+receipts, and documentation follow-on need exact-head checks before PR closeout.
+
+### Passive PnP inventory v3 privacy refinement — 2026-12-04 12:18Z
+
+An independent review noted that a customized PnP friendly name could contain
+unnecessary local text. The v3 parser now uses that field only to extract the
+COM locator, then discards it. V3 receipts store the locator, standard PnP
+status, VID/PID and broad classification; they distinguish unopened serial
+endpoints from radio state, which was not observed, and report that no RF
+command was sent. The new Windows snapshot
+`evidence/physical/receiver-inference-002/host-port-inventory-20261204T121815Z.json`
+has SHA-256 `858fa64f86b21b2df692eb0f1e8f946951e2a2acd6242724b115e796f36d2430`.
+It again finds COM12/21/24/28 as CH340 candidates and COM16/27 as excluded
+S3-class ports. The v2 receipt remains unchanged. Focused tests pass 9/9,
+including a custom-name redaction control. Full local unittest discovery was
+interrupted during the timing-aperture oracle and has no completion summary;
+hosted exact-head checks are required for the complete qualification result.
