@@ -1,0 +1,127 @@
+{
+  "schema": "sdr8266-e4-paired-phase-freeze-v1",
+  "claim_class": "SYNTHETIC_ONLY",
+  "status": "FROZEN_SYNTHETIC_METHOD",
+  "config": {
+    "schema": "sdr8266-e4-paired-phase-config-v1",
+    "claim_class": "SYNTHETIC_ONLY",
+    "receiver_source_commit": "32cffdfc6fc8f6b584fb8d4da0b845b380837404",
+    "source_cadence": "D=16 integer register mean; stride=4; retained phase=0; fixed windows [64n,64n+16)",
+    "raw_window_phase_offsets": [
+      0,
+      16,
+      32,
+      48
+    ],
+    "phase_assignment": "every calibration and holdout seed is evaluated at all four phase offsets",
+    "analysis_apertures": [
+      0.4,
+      0.6,
+      0.8
+    ],
+    "primary": {
+      "domain": "e4_and_cf32_log_power_separately",
+      "model": "ask_direct",
+      "aperture_fraction": 0.6,
+      "statistic": "holdout mean of per-seed (phase-48 active threshold exceedance minus phase-0 exceedance)",
+      "paired_units": "same 108 seeds x 3 profiles within each domain",
+      "decision": "descriptive only; no p-value or physical pass/fail gate"
+    },
+    "analysis_timing": "fixed nominal start=128 and period=16 retained samples; no timing fit or holdout selection",
+    "residual_timing_generator": {
+      "start_jitter_retained_samples": [
+        -1,
+        0,
+        1
+      ],
+      "period_fractional_jitter": [
+        -0.02,
+        0,
+        0.02
+      ]
+    },
+    "sigma_over_mark_space": 0.25,
+    "calibration_seed_start": 50000,
+    "calibration_seed_count": 72,
+    "holdout_seed_start": 60000,
+    "holdout_seed_count": 108,
+    "holdout_block_count": 6,
+    "holdout_seeds_per_block": 18,
+    "calibration_null_quantile": 0.95,
+    "sign_zero_tolerance": 1e-8,
+    "null_models": [
+      "state_only",
+      "state_drift"
+    ],
+    "scored_models": [
+      "state_only",
+      "state_drift",
+      "ask_direct",
+      "ask_filtered",
+      "mixed",
+      "permuted"
+    ],
+    "symbol_profiles": {
+      "0": "55d301a5f5",
+      "1": "55d3023c0c",
+      "2": "55d3039646"
+    },
+    "domains": [
+      "e4",
+      "cf32_log_power"
+    ],
+    "threshold_rule": "per domain, aperture and phase, nearest-rank 95th percentile from both null models, all profiles and 72 calibration seeds",
+    "common_random_numbers": "same LCG state sequence for each domain/profile/seed/active-state across all phases; hash all 32-bit draws",
+    "random_generator": "fixed 32-bit LCG plus 12-uniform normal approximation; synthetic seeds only",
+    "sample_interval_convention": "digital raw-read tick model only; no RF time scale",
+    "blocks": "six consecutive blocks of 18 holdout seeds; every block has two complete nine-seed jitter cycles",
+    "source_identities": "raw SHA-256 over LF-pinned worktree bytes listed in the freeze receipt"
+  },
+  "source_identities": [
+    {
+      "relative_path": "research/receiver-inference-002/E4-PAIRED-PHASE-METHOD.md",
+      "sha256": "9adf7cdef79d6a1636e894234101ece91552cc02683fce2e7d7c1ce46878ae46"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4_paired_phase.mjs",
+      "sha256": "4ee029c3f3bda1887963a9f6daab4243315cd70075e4d7c17540b6d7ce47579c"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4_paired_phase_oracle.py",
+      "sha256": "8d1f5dd31b22b1f19f870e98621e9e8bd4706031dd5acb7445951c53e597ab8b"
+    },
+    {
+      "relative_path": "tests/test_e4_paired_phase.py",
+      "sha256": "43b86de4f92f0a822c6f4556005f0e6617f912eebcb81cbe478b6bd1a7652fc9"
+    },
+    {
+      "relative_path": "specimens/rx/src/main.cpp",
+      "sha256": "b72e5b663e9f7cae8bf6fbb7c5e3cd89d7d7d52e0057695378a31b919cc79215"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4_register_decimation.mjs",
+      "sha256": "7087ccce9956ef7f672495e4dafabdd644ed29c8c88dbc80b87422b452ab9123"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4_register_decimation_oracle.py",
+      "sha256": "185f6d772829e87407c3c408e59934e6f933cfba3c05ffb9b2023028e9149d0d"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/E4-TIMING-APERTURE-PHASE-METHOD.md",
+      "sha256": "97514c8d398d0d8f48c3f491a3147636e48d379791dbc9c2a95b23ea78338e32"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4-timing-aperture-phase-freeze.json",
+      "sha256": "e2b741dbe233fee25d5825e7ad43e7013f96df2bc3bd61373232a2406d48b349"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4-timing-aperture-phase-result.json",
+      "sha256": "1a670d5a8c1831d3b8beed175cfb9496d7fcf39814b66df6202c73c1c166e2f4"
+    },
+    {
+      "relative_path": "research/receiver-inference-002/e4-timing-aperture-phase-result.holdout.jsonl",
+      "sha256": "83dee356900356b1f385c090af6844e1886474d62e1fe824d77456445693f01b"
+    }
+  ],
+  "physical_operations": "NONE; no hardware, serial, capture, seed draw, flash, or RF used"
+}

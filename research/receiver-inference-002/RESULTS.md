@@ -857,3 +857,104 @@ same fresh synthetic seeds and noise streams, using new calibration and
 holdout ranges. This will separate phase changes from between-seed variation
 without reusing or tuning on this holdout. It should keep the 60% aperture as
 the registered primary and report 40%/80% as fixed diagnostics.
+
+## E4 paired raw-window phase replay — 2026-12-04
+
+The prospective [method](E4-PAIRED-PHASE-METHOD.md) pairs phase offsets
+`0,16,32,48` within each generated calibration and holdout seed, profile,
+timing-jitter condition and standardized-noise stream. It preserves the
+D=16/stride-four source model, fixed analysis timing 128/16 and three central
+apertures, with 60% registered as primary and 40%/80% as fixed diagnostics.
+New seed ranges were used: calibration 50,000–50,071 and holdout
+60,000–60,107. No holdout data selected thresholds or settings. Each of the 24
+domain × aperture × phase thresholds is the nearest-rank 95th percentile of
+432 generated null scores. The result has 10,368 calibration scores, 46,656
+holdout rows, 144 summaries, 108 phase-pair diagnostics and 648 shared-noise
+identity records. It is a deterministic generated-case comparison, not an
+inferential or physical pass/fail assay.
+
+At the 60% direct-ASK primary, phase-0 and phase-48 active threshold
+exceedances are 117/324 and 140/324 for E4 (36.11% and 43.21%), and 117/324 and
+147/324 for CF32-like log power (36.11% and 45.37%). The paired difference in
+exceedance fraction is +7.10 and +9.26 percentage points, respectively. The
+paired raw exact-order-score mean differences are slightly negative instead:
+`-0.00052610` (E4) and `-0.00054294` (CF32-like). In E4, the phase-specific
+calibration threshold falls from `0.00185327` to `0.00117772`; therefore the
+higher threshold-exceedance fraction is materially tied to a lower synthetic
+null threshold rather than an increase in paired raw score. The CF32-like
+thresholds are approximately `-0.00537633` at both phases. Every one of the 324
+paired off scores in each domain is exactly invariant across the primary phase
+pair. This is an interaction between the generated score distributions and
+their separately calibrated thresholds, not evidence of an RF phase response.
+
+The paired active-score sign summaries count differences within `±1e-8` as
+ties (108 positive / 108 tied / 108 negative in each primary domain). This
+fixed reporting convention contains cross-runtime near-zero arithmetic noise;
+the threshold decisions themselves remain exact `score > threshold`. It
+changed no exceedance classification.
+
+The independent standard-library Python replay reports PASS and agrees with
+Node on **369,294 numeric fields**, all 46,656 hash-bound JSONL rows, all exact
+counts, classifications, hashes, shared-noise identities and off-score
+equalities. During validation, initial absolute tolerances of `2e-9` and then
+`3e-9` exposed successive cross-runtime score differences. A larger E4 drift
+mismatch led to the actual mechanism: the existing Python base generator maps
+the LCG state to centered uniforms `(state+0.5)/2^32`, while the frozen Node
+source uses `state/2^32`. The paired oracle locally overrides only that mapping
+to reproduce the frozen generator; the previously failing record then agreed
+within `3.5e-16`. The method now accurately states that Node `Math.cos` and
+Python `math.cos` are used natively for drifted controls; no Taylor polynomial
+or drift-function substitution is present. Exact integer-valued comparisons
+are enforced separately from the fixed floating score tolerance, with a
+negative test for accepting a fractional perturbation to a count. Remaining
+sign-summary differences from near-zero values are handled by the fixed
+reporting tie band above. No scientific threshold, seed, score, or holdout
+selection was changed in response to results.
+
+An independent validator review caught a missing exactness condition: the first
+recursive comparator routed all numeric values, including counts, through the
+floating tolerance. The revised comparator applies exact numeric equality to
+integer-valued count and timing-balance fields while retaining tolerance for
+floating score summaries. A too-broad first correction rejected a near-zero
+Python median (`-2.69e-17`) against Node's serialized `0`; making the rule
+field-aware fixed that false failure. A targeted test now rejects fractional
+count changes and preserves that near-zero median parity.
+
+The class is **SYNTHETIC_ONLY**. E4 and CF32-like log power derive from the same
+modeled IQ_EST path, so they are not independent observations. The model does
+not establish the physical interpretation of E4, RF/sample-clock calibration,
+acquisition response, sensitivity, frame recovery, or physical error rates.
+No physical capture, board, serial port, firmware change, physical seed draw,
+or RF emission was involved. This reanalysis addresses only whether the
+previous unpaired synthetic phase pattern persists when generated nuisance
+inputs are matched within seed.
+
+Artifacts: [frozen method](E4-PAIRED-PHASE-METHOD.md),
+[source/configuration freeze](e4-paired-phase-freeze.json), [Node generator](e4_paired_phase.mjs),
+[independent Python oracle](e4_paired_phase_oracle.py),
+[machine result](e4-paired-phase-result.json),
+[hash-bound holdout rows](e4-paired-phase-result.holdout.jsonl),
+[captured oracle result](e4-paired-phase-result.python-oracle.json), and
+[focused test](../../tests/test_e4_paired_phase.py). Reproduction commands and
+limits are in the frozen method. SHA-256 identities: method
+`9adf7cdef79d6a1636e894234101ece91552cc02683fce2e7d7c1ce46878ae46`, freeze
+`e1b94ee725f5079c1555813ffc1fc53d5f83d6d3ff6579cfdcafb5f6f948ace8`, Node
+generator `4ee029c3f3bda1887963a9f6daab4243315cd70075e4d7c17540b6d7ce47579c`,
+Python oracle `8d1f5dd31b22b1f19f870e98621e9e8bd4706031dd5acb7445951c53e597ab8b`,
+test `43b86de4f92f0a822c6f4556005f0e6617f912eebcb81cbe478b6bd1a7652fc9`,
+Node result `8d908a8c0cfdb4e196b92d8706bf2fc556075e4b375edb73384258146dbf7251`,
+holdout JSONL `ae4eed9e3aff3fe8d54726220bba751e981f2d1c03d0f6e06ee562aed40e066c`,
+and independent Python result
+`5a8cc0830b4b605c0c43f375eea3a32fa767acb092fe28092c051723112d0945`.
+
+The initial two-case paired unittest passed in 339.832 seconds before
+independent review. That review found the stale Taylor-cosine description and
+strengthened the oracle's exact integer comparison; the method, oracle and test
+were corrected and the source freeze/result regenerated. The final paired
+unittest passed all three cases in 333.550 seconds, including the full frozen
+Node/Python replay and targeted count/median comparator controls. The inherited
+D=16/stride-four and timing/aperture source regression passed all four tests in
+573.555 seconds. The Node self-test, `node --check`, Python bytecode compilation
+and `git diff --check` passed on the corrected source. Full repository discovery
+has not been run. Exact-head hosted qualification will run after pushing this
+Draft/HOLD child branch.

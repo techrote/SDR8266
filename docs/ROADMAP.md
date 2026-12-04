@@ -24,7 +24,42 @@ antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
 aligned. The detailed receipt and continuation are linked from
 `research/receiver-inference-002/CONTINUATION.md`.
 
-### Latest offline result — E4 residual timing/aperture phase grid
+### Latest offline result — paired E4 raw-window phase replay
+
+The paired follow-on reuses each synthetic seed, profile, timing-jitter choice
+and standardized-noise stream across raw phase offsets `[0,16,32,48]`, with
+60% central aperture as primary and 40%/80% fixed diagnostics. Node and the
+independent Python replay agree on 369,294 numeric fields and all 46,656
+holdout rows. At the 60% direct-ASK primary, phase-48 threshold exceedance
+rises by 7.10 percentage points for E4 and 9.26 for CF32-like log power, while
+paired raw-score means move slightly down. E4's separately calibrated phase-48
+null threshold is also lower, so this is a synthetic score/threshold
+interaction, not evidence of an RF response. All paired off scores are
+invariant. Result class is **SYNTHETIC_ONLY**; no hardware or serial port was
+used. The post-review paired focused unittest passed 3/3 cases in 333.550 s,
+including the corrected integer comparator and full independent replay. The
+inherited D=16 and timing/aperture regressions passed 4/4 tests in 573.555 s;
+exact-head hosted qualification is still pending. See the [frozen method](../research/receiver-inference-002/E4-PAIRED-PHASE-METHOD.md),
+[machine result](../research/receiver-inference-002/e4-paired-phase-result.json),
+and [full analysis](../research/receiver-inference-002/RESULTS.md#e4-paired-raw-window-phase-replay--2026-12-04).
+
+The next physical candidate is the frozen Board C/right replication against
+Board B/middle source with Board A idle. It remains `DRAFT_NOT_EXECUTABLE` until
+the end-to-end session builder cross-binds frozen candidate, seed-bound prepare
+terminal/journal, capture manifest/records and post-capture restore
+terminal/journal, with independent replay and fresh exact-head hosted
+qualification. TX 0.1.16 source/image/toolchain provenance and local clean-build
+parity are already recorded. Only after the session path passes should an
+OS-CSPRNG production seed be drawn, the executable plan regenerated/reviewed,
+and A/B/C freshly mapped and radio-off checked. The last identity receipt is
+dated 2026-12-03; an earlier host inventory included an unassigned COM28
+candidate. A fresh Windows serial inventory at 2026-12-04 05:12 UTC showed only
+COM16 and COM27; both were left unopened as excluded S3 endpoints, and no
+ESP8266 endpoint was enumerated. The [sanitized current receipt](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T051228Z.json)
+contains the two device names and no unique PnP IDs. Do not open unverified
+ports or operate S3/Pico endpoints.
+
+### Previous offline result — E4 residual timing/aperture phase grid
 
 The fixed D=16/stride-four source model now has four generated signal-start
 phases `[0,16,32,48]` raw ticks and 40%/60%/80% analysis apertures, with a
@@ -43,12 +78,8 @@ Both focused unittest controls and both Node self-tests pass; Python
 compilation and `git diff --check` pass. Exact-head hosted qualification is
 pending.
 
-Next offline action: preregister a paired phase replay with new synthetic seed
-ranges and identical noise streams across all four phases. Keep 60% as the
-primary aperture and report 40%/80% as fixed diagnostics; do not reuse or tune
-on the completed holdout. Physical acquisition and active firmware remain
-assigned to the separate owner. Calibrated interpretation remains **NOT
-AVAILABLE**; the model uses stored-sample coordinates only.
+That paired replay is completed above. Calibrated interpretation remains
+**NOT AVAILABLE**; the model uses stored-sample coordinates only.
 
 The original two-board plan is an investigation, not an assertion that all reported ESP8266 PHY modes will operate on these particular boards; auxiliary specimens are recorded separately.
 

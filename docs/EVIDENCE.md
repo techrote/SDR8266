@@ -34,6 +34,23 @@ the exact-head hosted qualification and replay workflows passed.
 
 The offline [RECEIVER-INFERENCE-002 result](../research/receiver-inference-002/RESULTS.md#e4-affine-clock-sensitivity--2026-12-02) compares the frozen PR #21 header-only fixed-clock decoder with one bounded affine within-frame drift model on 18 source-pinned E4 records. The 9 active captures produced 0/9 exact expected tails under both methods; the 9 matched off controls produced 0/9 CRC-valid candidates under the affine search. The [method](../research/receiver-inference-002/E4-AFFINE-METHOD.md) and [hash/count-linked receipt](../research/receiver-inference-002/e4-affine-receipt.json) are retained. The result weakens this timing-rescue model only; E4 remains an uncalibrated scalar statistic and the three firmware/configuration strata remain separate. No physical operation occurred.
 
+## E4 paired raw-window phase replay — 2026-12-04
+
+The [frozen method](../research/receiver-inference-002/E4-PAIRED-PHASE-METHOD.md),
+[source/configuration receipt](../research/receiver-inference-002/e4-paired-phase-freeze.json),
+[Node result](../research/receiver-inference-002/e4-paired-phase-result.json),
+[hash-bound holdout rows](../research/receiver-inference-002/e4-paired-phase-result.holdout.jsonl),
+[independent Python replay source](../research/receiver-inference-002/e4_paired_phase_oracle.py),
+[captured oracle result](../research/receiver-inference-002/e4-paired-phase-result.python-oracle.json),
+[Node generator](../research/receiver-inference-002/e4_paired_phase.mjs),
+[focused test](../tests/test_e4_paired_phase.py), and
+[dated interpretation](../research/receiver-inference-002/RESULTS.md#e4-paired-raw-window-phase-replay--2026-12-04)
+preserve a synthetic four-phase within-seed replay. The independent runs agree
+on 369,294 numeric fields and 46,656 holdout rows. Results are descriptive
+synthetic-only, not a physical phase or RF claim; no device or serial port was
+used. See the result section for the threshold/paired-score interpretation,
+cross-runtime LCG correction and exact artifact digests.
+
 ## E4/CF32 observation-domain follow-up — 2026-12-03
 
 The retrospective [innovation-specificity receipt](../research/receiver-inference-002/e4-iq-innovation-specificity-receipt.json) replays all 36 E4/CF32 captures with first differences and fixed E4 lags `{0,1,4,16,64}`. Active zero-lag r mean/median is `-0.024/+0.005`; active specificity score mean/median is `-0.033/+0.004`, compared with `-0.245/-0.188` off. Mean paired active-minus-off specificity is `+0.212`, primarily because off scores are more negative. It shows no positive exact-lag fast component in active captures; it does not identify the remaining slow level association as RF envelope or receiver state. The Node [analysis](../research/receiver-inference-002/e4_iq_innovation_specificity.mjs), [independent Python replay](../research/receiver-inference-002/e4_iq_innovation_specificity_oracle.py), and [tests](../tests/test_e4_iq_innovation_specificity.py) are retrospective and compute no p-values. Receipt SHA-256: `7989f56633c799d64c09168c164304825ee3864a577bf5b07f468ed81ce67e93`.
@@ -45,6 +62,17 @@ The complete offline batch is committed at [`3fd59ff`](https://github.com/techro
 ## ESP8266 identity and radio-off refresh — 2026-12-03 12:57 UTC
 
 Sequential read-only INFO/status checks reidentified Board A/left on COM21 as rawburst 0.1.3 at 80 MHz, Board B/middle on COM12 as TX fixed 0.1.18 at 80 MHz, and Board C/right on COM24 as rawburst 0.1.5 at 160 MHz. All three reported ESP8266EX, 4 MiB flash and radio off; Board B passed its firmware shutdown checks, while TX-clock readback remains unavailable. The unmatched CH340 candidate COM28 and the excluded S3 VID/PID endpoints COM16/COM27 were left unopened. Opening INFO ports may auto-reset a board. No firmware write, capture, or TX start occurred. The user-confirmed antenna-centre spacing remains 31 cm, PCB edge gap 29 cm, with antenna traces in the same direction. See the [sanitized refresh receipt](../evidence/physical/receiver-inference-002/device-state-refresh-20261203T125744Z.json) (SHA-256 `66f1ad49b3c46e144cbab750dfb4ac7c9ed9ad1320cbec0f2973290d39ee32b3`). Firmware radio-off fields are readback, not independent RF measurement.
+
+## Current OS serial inventory — 2026-12-04 05:12 UTC
+
+Read-only Windows `Win32_SerialPort` enumeration returned only COM16 and
+COM27, both shown by the operating system as `USB Serial Device`. They are
+excluded S3 endpoints under the current owner-confirmed scope and were not
+opened. No ESP8266 endpoint is presently available for a fresh identity/off
+preflight. The [sanitized inventory receipt](../evidence/physical/receiver-inference-002/host-port-inventory-20261204T051228Z.json)
+contains no unique PnP IDs (SHA-256
+`4e9d34b180a0b1672ae0334e28ee2676f058def1f53ab251ce3d1fc30db0b72c`).
+Physical work remains **NOT-RUN**.
 
 ## Claim classes
 
