@@ -55,6 +55,29 @@ class IqEstimatorRawRegisterBuildTests(unittest.TestCase):
         )
         self.assertEqual(digest, hashlib.sha256(source_blob).hexdigest().upper())
 
+    def test_map_receipt_requires_layout_checks_not_only_pass_label(self) -> None:
+        valid = {
+            "schema": build_qualifier.MAP_SCHEMA,
+            "result": "PASS", "elf_sha256": "A" * 64,
+            "raw_register_capacity": 1024,
+            "raw_register_record_bytes": 12,
+            "raw_register_buffer_bytes": 12_288,
+            "minimum_runtime_free_heap_bytes": 12_288,
+            "minimum_static_dram_headroom_bytes": 16_384,
+            "linked_static_headroom_bytes": 34_360,
+            "issues": [],
+            "checks": {name: True for name in build_qualifier.REQUIRED_MAP_CHECKS},
+        }
+        build_qualifier._validate_map_receipt(valid, "A" * 64)
+
+        weak = dict(valid, checks=dict(valid["checks"], buffer_in_bss=False))
+        with self.assertRaisesRegex(ValueError, "required raw-register layout"):
+            build_qualifier._validate_map_receipt(weak, "A" * 64)
+
+        low_headroom = dict(valid, linked_static_headroom_bytes=0)
+        with self.assertRaisesRegex(ValueError, "required raw-register layout"):
+            build_qualifier._validate_map_receipt(low_headroom, "A" * 64)
+
     def test_raw_and_historical_profiles_compile_isolated_sources(self) -> None:
         config = (ROOT / "specimens/rx/platformio.ini").read_text(encoding="utf-8")
         for environment in ("rx", "rx160"):

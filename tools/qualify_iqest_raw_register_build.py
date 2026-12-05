@@ -31,6 +31,11 @@ EXPECTED = {
         "accept_ack": True,
     },
 }
+MAP_SCHEMA = "sdr8266-iqest-raw-register-memory-map-v1"
+REQUIRED_MAP_CHECKS = (
+    "buffer_size_exact", "buffer_in_bss", "buffer_zero_initialized",
+    "buffer_aligned", "heap_follows_bss", "static_headroom_at_least_16k",
+)
 SOURCE_PATHS = (
     "specimens/rx/src/rawreg_main.cpp",
     "specimens/rx/platformio.ini",
@@ -85,6 +90,25 @@ def _environment_section(config: str, environment: str) -> str:
     return config[start:] if end < 0 else config[start:end]
 
 
+def _validate_map_receipt(map_receipt: dict[str, Any], elf_sha256: str) -> None:
+    checks = map_receipt.get("checks")
+    headroom = map_receipt.get("linked_static_headroom_bytes")
+    if (map_receipt.get("schema") != MAP_SCHEMA
+            or map_receipt.get("result") != "PASS"
+            or map_receipt.get("elf_sha256") != elf_sha256
+            or map_receipt.get("raw_register_capacity") != 1024
+            or map_receipt.get("raw_register_record_bytes") != 12
+            or map_receipt.get("raw_register_buffer_bytes") != 12_288
+            or map_receipt.get("minimum_runtime_free_heap_bytes") != 12_288
+            or map_receipt.get("minimum_static_dram_headroom_bytes") != 16_384
+            or isinstance(headroom, bool) or not isinstance(headroom, int)
+            or headroom < 16_384
+            or map_receipt.get("issues") != []
+            or not isinstance(checks, dict)
+            or any(checks.get(name) is not True for name in REQUIRED_MAP_CHECKS)):
+        raise ValueError("linked-memory receipt does not prove the required raw-register layout and headroom")
+
+
 def qualify_build(environment: str, elf_path: Path, binary_path: Path,
                   map_receipt_path: Path) -> dict[str, Any]:
     if environment not in EXPECTED:
@@ -121,8 +145,9 @@ def qualify_build(environment: str, elf_path: Path, binary_path: Path,
     _validate_binary_matches_build(environment, binary_path)
     map_receipt = json.loads(map_receipt_path.read_text(encoding="utf-8"))
     elf_sha = _sha256(elf_path)
-    if map_receipt.get("result") != "PASS" or map_receipt.get("elf_sha256") != elf_sha:
-        raise ValueError("linked-memory receipt is not PASS for this exact ELF")
+    if not isinstance(map_receipt, dict):
+        raise ValueError("linked-memory receipt must contain a JSON object")
+    _validate_map_receipt(map_receipt, elf_sha)
     status = subprocess.check_output(
         ["git", "status", "--porcelain"], cwd=ROOT, text=True
     )
