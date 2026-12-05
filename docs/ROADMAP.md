@@ -17,7 +17,26 @@ current child experiment is PR #32, branch
 `research/rawreg-source-association-001` branch. PR #32 remains Draft/HOLD; no
 merge or auto-merge is authorized by that prior child merge.
 
-### IQEST source-association-002 smoke blocked before capture; restored — 2026-12-05 06:50Z
+### `.2.2` buffered-reader smoke — RX_BEGIN gate failed; restored — 2026-12-05 07:24Z
+
+Exact-head push and PR CI both passed at `c88e388e`. A fresh identity/off
+preflight, read-only ROM identity and exact `.2.2` flash/readback passed for
+the selected ESP8266 boards. The one source-off capture had valid acquisition
+integrity and exact independent replay, but the frozen CAPTURE-write-return to
+complete `RX_BEGIN_RAWREG` host-observation gate failed at 221.7916 ms versus
+200 ms. Early `RX_ACCEPT_RAWREG` passed at 10.0744 ms. No TX or retry occurred.
+Board C was restored to `.15` with full readback and final A/B/C identity/off
+passed. See the [analysis receipt](../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json)
+and [detailed results](../research/iqest-command-accept-timing-001/RESULTS.md).
+Keep PR #32 Draft/HOLD. The 487-byte header's observed completion segment
+(42.2682 ms) matches its 42.2743 ms serialization time at 115200 8N1; the
+time to first byte remains unexplained. The next bounded test is a new `.2.3`
+receiver image at 460800 with device-local `radioOff()` timing telemetry
+reported after RX_BEGIN under a new frozen one-shot source-off method. Keep
+the 200 ms gate and RX_BEGIN line unchanged. The full 72-row source-association
+study remains NOT-READY pending the active executor/finalizer and its gates.
+
+### IQEST source-association-002 smoke blocked before capture; restored — 2026-12-05 06:50Z (historical)
 
 The initial `.2.2` buffered-reader smoke reached candidate flash/readback, then
 stopped in host validation before serial open and before creating a capture

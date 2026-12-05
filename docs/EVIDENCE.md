@@ -1,5 +1,29 @@
 # Evidence and qualification contract
 
+## `.2.2` buffered-reader smoke — timing gate failed; restored — 2026-12-05 07:24Z
+
+The exact-head workflows passed at `c88e388e`. A fresh all-board baseline and
+Board C ROM identity passed before the pinned `.2.2` image was flashed and
+fully read back. One source-off capture then passed integrity and independent
+wire replay (1,024 raw-register records, 64 exact IQ outputs, no CRC or
+sequence errors), while the frozen CAPTURE-write-return-to-`RX_BEGIN` host
+gate failed at 221.7916 ms against 200 ms. `RX_ACCEPT` passed at 10.0744 ms.
+No retry or controlled TX occurred. The receiver was disarmed, Board C was
+restored to exact `.15` readback, and the final A/B/C off check passed. The
+[machine analysis](../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json)
+links the capture, replay, flash, restoration and final-state receipts. Overall
+smoke disposition is **INCONCLUSIVE** for receiver qualification; the specific
+timing gate is **FAIL**. This is not source-association or calibrated RF
+evidence. Keep PR #32 Draft/HOLD and preserve the frozen 200 ms gate for any
+new versioned smoke. The 485-byte `RX_BEGIN_RAWREG` line plus CRLF took
+42.2682 ms from first-byte to line-complete observation, closely matching its
+42.2743 ms 115200-baud 8N1 serialization estimate. The 179.5234 ms to first
+byte remains unexplained. Pinned firmware turns Wi-Fi off before the header;
+the local Arduino ESP8266 SDK source has an asynchronous mode-change poll and
+force-sleep delays, making shutdown a hypothesis rather than a measured cause.
+A new `.2.3`/460800 source-off one-shot with CCOUNT timing reported after
+RX_BEGIN is planned; the existing gate and header format stay fixed.
+
 ## `.002` buffered-reader pre-capture block and restoration — 2026-12-05 06:50Z
 
 The first one-capture runner invocation was **BLOCKED before capture**. Board C

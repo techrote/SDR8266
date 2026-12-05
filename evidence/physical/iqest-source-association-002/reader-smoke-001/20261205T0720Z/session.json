@@ -1,0 +1,165 @@
+{
+  "active_tx_start_to_capture_return_gate": "NOT-TESTED; no TX START was issued",
+  "build_receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
+  "candidate_build_receipt_file": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json",
+  "candidate_build_receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
+  "candidate_build_source_commit": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
+  "candidate_flash_receipt_file": "candidate-flash.json",
+  "candidate_flash_receipt_sha256": "0FA34F1FA6CCA36F9F7BEFC146A9EE23B58B2BE0F17D2B6627F9E742D944815D",
+  "candidate_image_bytes": 294304,
+  "candidate_image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+  "capture_attempt_count": 1,
+  "capture_gate_result": "FAIL",
+  "capture_return_utc": "2026-12-05T07:22:19.008Z",
+  "capture_started_utc": "2026-12-05T07:22:15.152Z",
+  "captures": [
+    {
+      "capture_artifact": {
+        "file": "capture-01.capture.json",
+        "sha256": "18CBADC834F076CA99CAD71EACE4613F030BA07CE9E5D8CD03C601FE253C5D6F"
+      },
+      "capture_id": "capture-01",
+      "problems": [
+        "R5-CAPTURE-write-complete-to-RX_BEGIN-complete elapsed 221791600 ns exceeds or reverses its 200000000 ns gate"
+      ],
+      "raw_wire_file": "capture-01.s26wire",
+      "raw_wire_sha256": "f32b7cc8c563ab6d190b3d505bb2f95040f9996c56c4ad13b5c553407d56df92",
+      "replay_artifact": {
+        "file": "capture-01.replay.json",
+        "sha256": "CA1A934EA4619CC21D242961FFEC42966722905CC8B9B8EF206C67D26F7D6405"
+      },
+      "result": "FAIL",
+      "timing_gates": {
+        "active_tx_start_to_capture_return": "NOT-TESTED; no TX START was issued",
+        "clock_domain": "host time.perf_counter_ns; serial API and host-read observations",
+        "r5_rx_begin_endpoint": {
+          "elapsed_ns": 221791600,
+          "end_field": "rx_begin_line_complete_perf_counter_ns",
+          "end_ns": 990237504483900,
+          "limit_ns": 200000000,
+          "result": "FAIL",
+          "start_field": "capture_request_write_api_return_perf_counter_ns",
+          "start_ns": 990237282692300
+        },
+        "rx_accept_endpoint": {
+          "elapsed_ns": 10074400,
+          "end_field": "rx_accept_line_complete_perf_counter_ns",
+          "end_ns": 990237292662000,
+          "limit_ns": 200000000,
+          "result": "PASS",
+          "start_field": "capture_request_write_api_start_perf_counter_ns",
+          "start_ns": 990237282587600
+        },
+        "rx_begin_first_byte_read_perf_counter_ns": 990237462215700,
+        "timestamps_are_wire_times": false
+      }
+    }
+  ],
+  "claim_class": "SOURCE-OFF-BUFFERED-READER-AND-FINITE-CAPTURE-QUALIFICATION",
+  "completed_utc": "2026-12-05T07:22:24.088Z",
+  "controlled_tx_command_count": 0,
+  "controlled_tx_commanded": false,
+  "created_utc": "2026-12-05T07:22:10.483Z",
+  "experiment": "IQEST-SOURCE-ASSOCIATION-002-READER-SMOKE-001",
+  "method_file": "research/iqest-source-association-002/reader-smoke-001/METHOD.md",
+  "plan_file": "research/iqest-source-association-002/reader-smoke-001/plan.json",
+  "plan_sha256": "401AAEC9927E769425CBBEF2A10E6DC1620BD59A449F4FDC0F552CFA3E1881E8",
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "post_capture_preflight": {
+    "completed_utc": "2026-12-05T07:22:24.080014+00:00",
+    "file": "post-capture-preflight.json",
+    "problems": [],
+    "result": "PASS",
+    "sha256": "1BAB537C6A9433AE21A53FE1CA9D41166BFEA544C0AEEB35501682B953CCC991"
+  },
+  "pre_capture_preflight": {
+    "completed_utc": "2026-12-05T07:22:15.144099+00:00",
+    "file": "pre-capture-preflight.json",
+    "problems": [],
+    "result": "PASS",
+    "sha256": "B5F517B27F673FA1016644C81F2764B686877F813942FB80988601A81ED62C8A"
+  },
+  "pre_capture_source_off_verified": true,
+  "preflash_baseline_file": "preflash-baseline.json",
+  "preflash_baseline_sha256": "29CF6401E241AF269BBEB39A474DC03563BB2252FD969DDBCB9093D724246485",
+  "preflash_rom_identity_file": "rom-identity.json",
+  "preflash_rom_identity_sha256": "9B42D28BD78A3C7AE86362CE1D12EBB012B41E12E4FB045AA8A7BC9DEF6BB92E",
+  "problems": [
+    "R5-CAPTURE-write-complete-to-RX_BEGIN-complete elapsed 221791600 ns exceeds or reverses its 200000000 ns gate"
+  ],
+  "receiver_disarm": {
+    "firmware": {
+      "channel": 0,
+      "chip": "ESP8266EX",
+      "cpu_mhz": 160,
+      "e4_register": "0x600005E4",
+      "firmware": "sdr8266-rx-iqest",
+      "flash_bytes": 4194304,
+      "heap_free": 32968,
+      "iq_estimator_mode": 1,
+      "low_if_capture_supported": true,
+      "low_if_decimation_range": [
+        4,
+        512
+      ],
+      "low_if_estimator_mode": 0,
+      "low_if_offset_max_units": 410,
+      "low_if_window_k": 5,
+      "max_decimation": 16,
+      "max_rx_iq_moment_samples": 64,
+      "max_samples": 64,
+      "protocol": 1,
+      "radio": "off",
+      "raw_register_capture_supported": true,
+      "raw_register_min_free_heap": 12288,
+      "raw_register_output_limit": 64,
+      "raw_register_record_bytes": 12,
+      "rawreg_accept_ack_supported": true,
+      "rawreg_accept_ccount_supported": true,
+      "record_format": "iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1",
+      "rx_gain_capture_profile": "sp8esa-rf0-vga0",
+      "rx_gain_capture_rf": 0,
+      "rx_gain_capture_vga": 0,
+      "rx_gain_restore_ok": true,
+      "rx_gain_state": "agc",
+      "rx_gain_supported_profiles": [
+        "agc",
+        "sp8esa-rf0-vga0"
+      ],
+      "rx_iq_moment_register_semantics_verified": false,
+      "rx_iq_moment_registers": [
+        "0x60000580",
+        "0x60000584",
+        "0x60000588",
+        "0x6000058C"
+      ],
+      "rx_iq_moment_registers_supported": true,
+      "rx_pll_offset_max_units": 12,
+      "rx_pll_offset_supported": true,
+      "rx_pll_offset_unit_hz": 976.5625,
+      "rx_pll_offset_units": 0,
+      "sdk_mode_off_readback": true,
+      "sdk_opmode": 0,
+      "type": "info",
+      "version": "0.2.2-rawreg",
+      "wifi_force_sleep_call_ok": false,
+      "wifi_mode_call_ok": true
+    },
+    "responses": [
+      "rl\u0000l��|\u0000�l�|\u0002\f\u0004\u0004�\fl�\u0004c|��\u0002�\u0013�{�b�\fb��og�dno���\fc\u001cp��l{d;lx�g�\u0010\u0003\u0004\f�\fd\u0004��\f\f\u0004b\u0004o�|\u0003�\u0004�\u001c�\f#��og�\u0000d��l`\u0003�\u001b\u0012g'\u0004d`\u0003\u0007\u0002gs���o\f\fcd�\u0007lx�g�\u0010\u0003\u0004\f;����\u001c��\u0003\fc\fn�|\u0003\f�\fc��oo�\u0000\f\u0004d`\u0003�\u0012\u0013gn\u0004l`\u0002\u0007\u0003's���o\f\fc��`\u0003\u0007r��n\u0004\fb��`\u0003�\u0003\f\f\f�����l`\u0003��o�\u000ed��\u0003�\u001b�o��{��g|�\fl\f�\fl`\u0003\u001cc�\u0013\u0003\u0004�|\u0003{�\u0003d�o�\f�o�\u0000\fl`\u0002��r�l�l\u001b�\u0004\u0004\u0004�{\"type\":\"hello\",\"firmware\":\"sdr8266-rx-iqest\",\"version\":\"0.2.2-rawreg\",\"protocol\":1,\"radio\":\"off\",\"channel\":0,\"max_samples\":64,\"max_decimation\":16,\"max_rx_iq_moment_samples\":64,\"rx_gain_capture_profile\":\"sp8esa-rf0-vga0\",\"rx_gain_supported_profiles\":[\"agc\",\"sp8esa-rf0-vga0\"],\"rx_gain_capture_rf\":0,\"rx_gain_capture_vga\":0,\"rx_pll_offset_supported\":true,\"rx_pll_offset_max_units\":12,\"rx_pll_offset_unit_hz\":976.5625,\"rx_pll_offset_units\":0,\"low_if_capture_supported\":true,\"low_if_window_k\":5,\"low_if_offset_max_units\":410,\"low_if_decimation_range\":[4,512],\"rx_gain_state\":\"agc\",\"rx_gain_restore_ok\":true,\"iq_estimator_mode\":1,\"low_if_estimator_mode\":0,\"record_format\":\"iq-est-i16-iq-v1+e4-u32-stride4-paired-frame-v1\",\"rx_iq_moment_registers_supported\":true,\"rx_iq_moment_register_semantics_verified\":false,\"rx_iq_moment_registers\":[\"0x60000580\",\"0x60000584\",\"0x60000588\",\"0x6000058C\"],\"e4_register\":\"0x600005E4\",\"raw_register_capture_supported\":true,\"rawreg_accept_ccount_supported\":true,\"rawreg_accept_ack_supported\":true,\"raw_register_output_limit\":64,\"raw_register_record_bytes\":12,\"raw_register_min_free_heap\":12288,\"sdk_opmode\":0,\"sdk_mode_off_readback\":true,\"wifi_mode_call_ok\":true,\"wifi_force_sleep_call_ok\":false,\"chip\":\"ESP8266EX\",\"chip_id\":\"153722\",\"cpu_mhz\":160,\"flash_bytes\":4194304,\"heap_free\":32968}",
+      "RX_DISARMED radio=off"
+    ],
+    "result": "PASS",
+    "sdk_opmode_readback": "off"
+  },
+  "receiver_disarm_completed_utc": "2026-12-05T07:22:19.438Z",
+  "restoration_result": "REQUIRED",
+  "result": "INCONCLUSIVE",
+  "schema": "sdr8266-iqest-buffered-reader-smoke-session-v1",
+  "scope": "One finite Board C capture with Board B source-off; no source TX command and no retry.",
+  "updated_utc": "2026-12-05T07:22:24.088Z"
+}

@@ -1,23 +1,36 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 06:50Z.** The `.2.2` buffered-reader smoke reached the
-physical flash stage, then was **BLOCKED before capture** by two validation
-contract defects. Board C was restored to the pinned `.15` image with exact
-full-image readback; a fresh all-board identity/off receipt passes. No capture
-or controlled TX occurred. The host validator and preflash identity producer
-are corrected, including an exact Board B receipt command sequence of
-`["INFO", "TX GATE?"]`. The `.002` freeze binds the baseline wrapper,
-producer, tests, imported `rawburst_capture.py` / `txcontrol.py` helpers and
-their regression tests. Frozen text inputs have canonical LF checkout rules.
-The unchanged scientific plan hash remains
-`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`.
-Focused local checks pass **84/84** and freeze verification passes. These
-changes are not yet committed or exact-head hosted-qualified; no new physical
-smoke may run until both push and PR workflows pass. The 12/12 source-off
-timing session remains PASS and the first session remains INCONCLUSIVE and
-immutable. Full detail and receipts are in [RESULTS.md](RESULTS.md).
+**Updated 2026-12-05 07:24Z.** Exact-head push and PR workflows
+`47491479056` and `47491483850` both PASS at
+`c88e388ed7468ea92bc0ad0272cdf4c9ca6cef40`. The corrected `.2.2` reader
+smoke ran exactly one source-off capture. Capture integrity and independent
+replay passed, but the unchanged R5 write-return-to-`RX_BEGIN` host gate failed
+at **221.7916 ms / 200 ms**. The early `RX_ACCEPT` observation passed at
+10.0744 ms. No source TX or retry occurred. Board C was restored to the exact
+`.15` image and a fresh all-board identity/radio-off check passed. Overall
+smoke disposition is **INCONCLUSIVE** for receiver qualification; source
+association was **NOT-TESTED**. See the
+[analysis receipt](../../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json)
+and [physical results](RESULTS.md).
 
-## Latest `.002` smoke recovery checkpoint — 2026-12-05 06:50Z
+Latest device state: Board A/left COM21 rawburst .13/off; Board B/middle COM12
+TX fixed .18 with exact `TG 0 0 0 0` and shutdown checks/off; Board C/right
+COM24 rawburst .15/off. Board B TX-clock readback remains unavailable. The
+passive inventory lists COM12/21/24 CH340 candidates, unmatched COM28, and
+excluded S3-class COM16/27. COM28 and the S3 endpoints were not opened.
+
+Do not retry the frozen `.2.2` smoke or change its 200 ms limit. The 487-byte
+`RX_BEGIN` line accounts for 42.2682 ms at host observation, matching its
+42.2743 ms 115200-baud 8N1 serialization model; first-byte latency remains
+unlocalized. The next batch is a new `.2.3` receiver image at 460800 baud with
+device-local `radioOff()` CCOUNT telemetry after RX_BEGIN, and a separate
+frozen one-shot source-off method. This tests the predicted 190.1 ms completion
+without changing the gate or RX_BEGIN line. The full 72-row source-association protocol remains
+NOT-READY until its active executor/finalizer is frozen and the timing and
+physical gates pass. PR #32 remains Draft/HOLD. The 06:50Z checkpoint below is
+historical and superseded. Full detail and receipts are in [RESULTS.md](RESULTS.md).
+
+## Prior `.002` smoke recovery checkpoint — 2026-12-05 06:50Z (superseded)
 
 The first pinned smoke invocation used the correct preflash identity receipt,
 ROM receipt and exact `.2.2` flash/readback, but exited before opening serial or

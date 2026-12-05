@@ -1,6 +1,96 @@
 # IQEST command-accept timing — physical qualification
 
-## `.002` buffered-reader runner integration — 2026-12-05 05:59Z
+## `.002` buffered-reader source-off smoke — timing gate failed; restored — 2026-12-05 07:24Z
+
+### Qualification and controlled execution
+
+Exact-head hosted checks passed before device access. Push workflow
+`47491479056` and PR workflow `47491483850` both passed at
+`c88e388ed7468ea92bc0ad0272cdf4c9ca6cef40`; firmware and Windows host jobs
+passed. The fresh passive [PnP inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T071959Z.json)
+listed mapped ESP8266 CH340 candidates COM12/21/24, unmatched CH340 COM28,
+and excluded S3-class COM16/27. It opened no endpoint. The fresh
+[identity/off baseline](../../evidence/physical/receiver-inference-002/device-state-before-iqest-reader-smoke-20261205T071959Z.json)
+passed for Board A/left COM21 rawburst .13 at 80 MHz, Board B/middle COM12 TX
+fixed .18 at 80 MHz with `TG 0 0 0 0` and the available shutdown predicates,
+and Board C/right COM24 rawburst .15 at 160 MHz. All identified ESP8266EX / 4
+MiB and reported radio-off. Board B TX-clock readback remains unavailable.
+COM28 and both S3 endpoints stayed unopened.
+
+A read-only [Board C ROM identity](../../evidence/physical/receiver-inference-002/rom-identity-before-iqest-reader-smoke-20261205T0720Z.json)
+passed. The pinned `.2.2` image was flashed to Board C and the full
+294,304-byte readback passed at SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+The [one-shot session](../../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/session.json)
+issued exactly one source-off capture, no TX command, and no retry.
+
+### Gate results
+
+The receiver returned a complete raw capture with `acquisition_integrity=PASS`
+and radio-off before serial transfer. The host observed `RX_ACCEPT_RAWREG`
+10,074,400 ns after command-write start, passing its frozen 200 ms gate. The
+unchanged R5 endpoint from CAPTURE write API return through complete
+`RX_BEGIN_RAWREG` line observation measured **221,791,600 ns**, exceeding its
+frozen 200,000,000 ns limit by 21,791,600 ns. These are host API and line-read
+timestamps, not wire timestamps. No threshold was changed after observing the
+result.
+
+The measured `RX_BEGIN_RAWREG` header was first observed 179,523,400 ns after
+the write API returned, then completed 42,268,200 ns later. The header is 485
+ASCII bytes plus CRLF (487 UART bytes). At 115200 baud, 8N1 serialization
+predicts 42,274,306 ns, within about 6 microseconds of the host-observed
+interval. This closely explains the final line-completion segment; it does
+not explain the time until the first byte. If the first-byte observation
+remained unchanged, 460800 baud predicts a 10,568,576 ns header and about
+190,091,976 ns total, around 9.9 ms inside the same gate. This is a transport
+model prediction, not a physical result; a new receiver image and frozen
+one-shot experiment are required to test it.
+
+The device-local CCOUNT data report 4.0299 ms from command acceptance to first
+IQ, then 54.5925 ms from first to last IQ at the firmware-reported 160 MHz.
+These cycle-derived values cannot be subtracted from host `perf_counter_ns`
+timestamps as though they shared a clock. Pinned source order in
+[`rawreg_main.cpp`](../../specimens/rx/src/rawreg_main.cpp#L287) shows
+`acquire()` turns the radio off and checks the predicate before
+`capture()` emits `RX_BEGIN_RAWREG`. The pinned local PlatformIO package
+`framework-arduinoespressif8266@3.30102.0` implements the Wi-Fi mode change as
+an asynchronous transition with an `esp_delay(..., 100)` polling interval;
+`forceSleepBegin()` also enters/validates off mode and delays 10 ms, followed
+by the receiver's 3 ms delay. That path is a plausible source of the delay to
+the first header byte, but its duration was not bracketed in this capture.
+This remains a hypothesis, not a measured cause.
+
+Independent replay passed: 1,024 raw-register records / 12,288 bytes, 64 exact
+IQ outputs, 16 exact E4 stride outputs, 27 valid S26B frames, zero CRC errors,
+and zero sequence gaps. The capture receipt itself passed; its row failed
+solely because of the frozen R5 host timing gate. The raw capture and
+[independent replay receipt](../../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/capture-01.replay.json)
+are retained unchanged. The [machine analysis](../../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json)
+binds them to the input, restoration and final-state receipt hashes.
+
+The runner explicitly disarmed Board C and its post-capture A/B/C preflight
+passed. The pinned `.15` restoration passed ROM continuity and full 284,288-byte
+readback at SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`. A fresh
+[final identity/off check](../../evidence/physical/receiver-inference-002/device-state-after-iqest-reader-smoke-restore-20261205T0724Z.json)
+passed: A/.13/off, B/TX .18/gate-off/off, and C/.15/off. No custom TX or
+independent RF-output measurement occurred.
+
+**Overall smoke: INCONCLUSIVE for receiver qualification; RX_BEGIN timing
+gate: FAIL; acquisition integrity: PASS; independent replay: PASS; restoration
+and final off: PASS. Source association: NOT-TESTED.** The CCOUNT-derived
+capture-duration value remains an internal nominal diagnostic; it does not
+calibrate the RF sample clock or identify an RF observation model. The full
+72-row source-association protocol remains NOT-READY. Do not retry this frozen
+one-shot `.2.2` smoke or alter its timing threshold. The next bounded test is
+a new `.2.3` image at 460800 baud, with CCOUNT timing around `radioOff()` and
+header setup reported after the existing RX_BEGIN gate, under a separately
+frozen source-off one-shot method. This tests the transport prediction and
+measures the shutdown path without changing the 200 ms gate or the RX_BEGIN
+line. The earlier 06:50Z pre-capture block is preserved below and was not an
+acquisition or RF failure.
+
+## Prior `.002` buffered-reader runner integration checkpoint — 2026-12-05 05:59Z (historical; superseded)
 
 **Source integration and focused verification: PASS; physical smoke: NOT-RUN.**
 The one-capture `.2.2` source-off runner and finalizer are integrated with the

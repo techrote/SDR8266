@@ -1,0 +1,123 @@
+{
+  "acquisition": {
+    "capture_receipt_result": "PASS",
+    "crc_errors": 0,
+    "device_cycle_derived_capture_duration_s": 0.054592475,
+    "e4_stride_outputs_exact": 16,
+    "independent_replay_result": "PASS",
+    "iq_outputs_exact": 64,
+    "raw_register_bytes": 12288,
+    "raw_register_count": 1024,
+    "raw_wire_bytes": 13421,
+    "raw_wire_sha256": "F32B7CC8C563AB6D190B3D505BB2F95040F9996C56C4AD13B5C553407D56DF92",
+    "sample_rate_interpretation": "nominal CPU-cycle-derived diagnostic only; RF sample-rate scale remains uncalibrated",
+    "sequence_gaps": 0,
+    "valid_frames": 27
+  },
+  "capture_attempt_count": 1,
+  "classification": "one-shot source-off reader smoke; acquisition/replay integrity passed, frozen RX_BEGIN host-timing gate failed, then exact restoration and final all-board off passed",
+  "controlled_tx_command_count": 0,
+  "controlled_tx_commanded": false,
+  "evidence": {
+    "candidate_flash": {
+      "file": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/candidate-flash.json",
+      "sha256": "0FA34F1FA6CCA36F9F7BEFC146A9EE23B58B2BE0F17D2B6627F9E742D944815D"
+    },
+    "capture_receipt": {
+      "file": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/capture-01.capture.json",
+      "sha256": "18CBADC834F076CA99CAD71EACE4613F030BA07CE9E5D8CD03C601FE253C5D6F"
+    },
+    "final_state": {
+      "file": "evidence/physical/receiver-inference-002/device-state-after-iqest-reader-smoke-restore-20261205T0724Z.json",
+      "sha256": "F2BC8DEAAABC6A5E888E6CEFA48C687BFCF49A0270DD4211355B466F8DC2BC83"
+    },
+    "independent_replay": {
+      "file": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/capture-01.replay.json",
+      "sha256": "CA1A934EA4619CC21D242961FFEC42966722905CC8B9B8EF206C67D26F7D6405"
+    },
+    "passive_port_inventory": {
+      "file": "evidence/physical/receiver-inference-002/host-port-inventory-20261205T071959Z.json",
+      "sha256": "364F3B515071911664CAA8472EE8FEBCB5CC48106F9710DE651C3150CDDB3039"
+    },
+    "preflash_baseline": {
+      "file": "evidence/physical/receiver-inference-002/device-state-before-iqest-reader-smoke-20261205T071959Z.json",
+      "sha256": "29CF6401E241AF269BBEB39A474DC03563BB2252FD969DDBCB9093D724246485"
+    },
+    "raw_wire": {
+      "file": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/capture-01.s26wire",
+      "sha256": "F32B7CC8C563AB6D190B3D505BB2F95040F9996C56C4AD13B5C553407D56DF92"
+    },
+    "restoration": {
+      "file": "evidence/physical/receiver-inference-002/restore-iqest-reader-smoke-20261205T0722Z.json",
+      "sha256": "CF277388F4BCB9F2FF8F03D3201F574DC6A0809DC1225A29900D7F852DF60463"
+    },
+    "rom_identity": {
+      "file": "evidence/physical/receiver-inference-002/rom-identity-before-iqest-reader-smoke-20261205T0720Z.json",
+      "sha256": "9B42D28BD78A3C7AE86362CE1D12EBB012B41E12E4FB045AA8A7BC9DEF6BB92E"
+    },
+    "session": {
+      "file": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/session.json",
+      "sha256": "6A7E750A292E7EF8F12D7EB021B60F9955D3708B968702511C6894AF6507A19B"
+    }
+  },
+  "experiment": "IQEST-SOURCE-ASSOCIATION-002-READER-SMOKE-001",
+  "gates": {
+    "active_tx_start_to_capture_return": "NOT-TESTED; no TX START was issued",
+    "capture_acquisition_integrity": "PASS",
+    "host_timestamps_are_wire_times": false,
+    "radio_off_before_serial_transfer": true,
+    "rx_accept_gate": "PASS",
+    "rx_accept_host_elapsed_ns": 10074400,
+    "rx_accept_limit_ns": 200000000,
+    "rx_begin_end": "rx_begin_line_complete_perf_counter_ns",
+    "rx_begin_gate": "FAIL",
+    "rx_begin_host_elapsed_ns": 221791600,
+    "rx_begin_limit_ns": 200000000,
+    "rx_begin_start": "capture_request_write_api_return_perf_counter_ns"
+  },
+  "limitations": [
+    "The 200 ms RX_BEGIN endpoint is a host API/write and host line-read observation, not a wire timestamp.",
+    "The capture is source-off and cannot answer controlled-source attribution.",
+    "No absolute RF sample-rate, estimator-to-voltage/power calibration, or independent RF-output measurement is established.",
+    "No retry or threshold change followed the failed gate."
+  ],
+  "plan_file": "research/iqest-source-association-002/reader-smoke-001/plan.json",
+  "plan_sha256": "401AAEC9927E769425CBBEF2A10E6DC1620BD59A449F4FDC0F552CFA3E1881E8",
+  "restoration": {
+    "board_b_tx_clock_readback_available": false,
+    "boards": {
+      "Board A": {
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-rawburst",
+        "gate_response": null,
+        "radio": "off",
+        "radio_off_verified": true,
+        "version": "0.1.3"
+      },
+      "Board B": {
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "gate_response": "TG 0 0 0 0",
+        "radio": "off",
+        "radio_off_verified": true,
+        "version": "0.1.18"
+      },
+      "Board C": {
+        "cpu_mhz": 160,
+        "firmware": "sdr8266-rawburst",
+        "gate_response": null,
+        "radio": "off",
+        "radio_off_verified": true,
+        "version": "0.1.5"
+      }
+    },
+    "exact_restore_image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+    "final_state_result": "PASS",
+    "full_image_readback_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+    "radio_off_verified": true,
+    "result": "PASS"
+  },
+  "result": "INCONCLUSIVE",
+  "schema": "sdr8266-iqest-buffered-reader-smoke-analysis-v1",
+  "source_association": "NOT-TESTED; no TX START was issued"
+}
