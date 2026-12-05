@@ -1,6 +1,6 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 11:21Z.** The RXRAWREG-023 one-shot still has four
+**Updated 2026-12-05 11:24Z.** The RXRAWREG-023 one-shot still has four
 pre-execution safeguards: serial acquisition accepts only repository receipts
 and verifies the committed freeze, exact-head CI, pinned build, flash/readback,
 baseline, ROM identity and source-off evidence; capture/finalization enforce
@@ -34,16 +34,19 @@ the finalizer to this receipt pin passes **24/24** finalizer, freeze and
 toolchain-name tests. These are offline checks; no serial endpoint was opened
 and no board was reset or flashed.
 
-Next: commit the receipt and pin update, refresh/verify the RXRAWREG source
-freeze from a clean commit, commit that freeze, then push and require all six
-jobs across push qualification, PR qualification and the two-platform offline
-workflow to pass on the exact head. The one-shot remains **NOT-RUN**. The owner
-reports all three Wemos cables are connected to this PC. Refresh board identity
-and radio-off state after CI; the last mapped ports are historical A/left
-COM21, B/middle COM12, C/right COM24. Keep unmatched COM28 and S3-class COM16/27
-unopened. If the gate passes, make the fixed single Board C capture with Board
-B source-off and Board A idle, replay it independently, restore `.15`, and
-verify all three radio-off states. Leave PR #32 Draft/HOLD; do not merge.
+The updated RXRAWREG freeze has been generated from clean source commit
+`46f7bdcdecc0af4998d10ef25544bc1f608f9fe7`; it pins 52 source/test files and
+retains the same fixed plan hash. The freeze and this continuation update are
+ready for commit. Next: commit them, verify the committed freeze, push the exact
+head, and require all six jobs across push qualification, PR qualification and
+the two-platform offline workflow to pass. The one-shot remains **NOT-RUN**.
+The owner reports all three Wemos cables are connected to this PC. Refresh
+board identity and radio-off state after CI; the last mapped ports are
+historical A/left COM21, B/middle COM12, C/right COM24. Keep unmatched COM28 and
+S3-class COM16/27 unopened. If the gate passes, make the fixed single Board C
+capture with Board B source-off and Board A idle, replay it independently,
+restore `.15`, and verify all three radio-off states. Leave PR #32 Draft/HOLD;
+do not merge.
 
 **Updated 2026-12-05 09:48Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and

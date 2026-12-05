@@ -1,6 +1,6 @@
 # IQEST command-accept timing — physical qualification
 
-## RX 0.2.3 exact-source build receipt refresh — 2026-12-05 11:21Z
+## RX 0.2.3 exact-source build receipt refresh — 2026-12-05 11:24Z
 
 After the Linux tool-name fix was committed at `9b196b2e`, the exact isolated
 `.2.3` PlatformIO environment built successfully on Windows with the pinned
@@ -17,8 +17,12 @@ The prior receipt and source freeze are preserved at
 and [`rawreg-023-one-shot-freeze-before-linux-toolchain-repair-20261205.json`](rawreg-023-one-shot-freeze-before-linux-toolchain-repair-20261205.json).
 The finalizer now pins the refreshed receipt. Its focused finalizer, freeze and
 toolchain-name tests pass **24/24** with compilation and whitespace checks. The
-source freeze still needs refreshing from the next clean committed tree. No
-device was accessed; target execution remains **NOT-RUN**.
+one-shot source freeze has now been generated from clean commit
+`46f7bdcdecc0af4998d10ef25544bc1f608f9fe7`; all 52 pins pass generation and the
+frozen plan SHA is unchanged. The freeze and current continuation are ready to
+commit. The next hosted gate requires all six push, PR and two-platform offline
+jobs on the same exact head. No device was accessed; target execution remains
+**NOT-RUN**.
 
 ## Exact-head CI repair — local verification complete, hosted gate pending — 2026-12-05 11:12Z
 
