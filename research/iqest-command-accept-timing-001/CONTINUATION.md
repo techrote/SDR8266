@@ -1,6 +1,6 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 10:28Z.** The current batch closes four pre-execution
+**Updated 2026-12-05 10:40Z.** The current batch closes four pre-execution
 gaps in the RXRAWREG-023 one-shot path. The serial-capable receiver API now
 requires repository receipt paths and verifies the committed freeze, current
 exact-head CI, pinned build, candidate flash/readback, baseline, ROM identity,
@@ -13,19 +13,25 @@ query and be within 15 seconds of write start. The frozen plan is revision 3,
 SHA-256
 `3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`.
 
-The focused regression set passes **110/110** across receiver capture,
-analysis, finalizer, CI/freeze validation, candidate flash, ROM recovery and
-restoration. This is local software verification only. The source freeze must
-be regenerated from a clean committed checkout; exact-head hosted CI has not
-run on this batch; the physical one-shot is **NOT-RUN**. No serial endpoint was
-opened in this batch. The owner confirms all three Wemos data cables are
-connected to this PC, but current port mapping and radio-off states have not
-been rechecked. Next: commit this coherent guard batch, refresh and verify the
-source freeze, push PR #32, and require all three exact-head workflows to pass.
-Only then passively refresh the ESP8266 port map and positively identify/off
-check A/B/C, flash Board C using the prepared post-CI baseline and ROM receipt,
-make the one fixed-path capture, replay, restore `.15`, and verify final off
-state. Leave PR #32 Draft/HOLD and do not merge.
+The first push to `c4d0cd1b` triggered all three required workflows. The
+Ubuntu job in offline run `47510193811` failed because two source-isolation
+tests read historical commit `c88e388` with `git show`, while the Actions
+checkout had the default depth of one. That commit is an ancestor of this
+branch. The receiver-inference workflow now requests full history for its
+`lab` checkout. This changes test checkout depth only; firmware and scientific
+gates are unchanged. After the fix, the focused regression set passes
+**110/110**, `compileall` passes, and `git diff --check` passes locally.
+
+These are local software checks; the original exact-head CI set is not a
+qualification pass and the fixed workflow has not yet been pushed. Refresh the
+source freeze from the committed fix, push the new exact head, and require all
+three workflows to pass. The physical one-shot remains **NOT-RUN**; no serial
+endpoint was opened. Passive inventory sees CH340 COM21/12/24/28 and S3-class
+COM16/27. The historical authorized map is A/left COM21, B/middle COM12,
+C/right COM24; keep unmatched COM28 and COM16/27 unopened. After new-head CI,
+collect a fresh A/B/C identity/off receipt, prepare Board C ROM identity, make
+the single fixed-path capture, independently replay it, restore `.15`, and
+verify final off state. Leave PR #32 Draft/HOLD and do not merge.
 
 **Updated 2026-12-05 09:48Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and
