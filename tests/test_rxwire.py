@@ -1,6 +1,7 @@
 import hashlib
 import json
 import struct
+import time
 import unittest
 import sys
 import tempfile
@@ -21,7 +22,7 @@ from sdr8266.iqest_register_model import model_register_words
 from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             IQ_MOMENT_RECORD_DTYPE,
-                            _read_rx_end, capture_rx, parse_rx_begin,
+                            _BufferedSerialReader, _read_rx_end, capture_rx, parse_rx_begin,
                             parse_rx_accept,
                             parse_rx_lowif_begin,
                             parse_rx_prepared,
@@ -48,6 +49,166 @@ FLASH_PROVENANCE = {
 
 
 class RxWireTests(unittest.TestCase):
+    def test_buffered_serial_reader_bulk_chunks_keep_host_observation_times_and_suffix(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+                self.read_sizes: list[int] = []
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        observed = iter((101, 202, 303))
+        fake = FakeSerial(b"BEGIN-XYZ\nTAIL-frame")
+        reader = _BufferedSerialReader(
+            fake, max_read_bytes=7, host_clock_ns=lambda: next(observed)
+        )
+        line, first_ns, complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 1.0
+        )
+
+        self.assertEqual(line, b"BEGIN-XYZ\n")
+        self.assertEqual((first_ns, complete_ns), (101, 202))
+        self.assertEqual(fake.read_sizes, [7, 7])
+        # The second serial read included both the LF and following bytes. They
+        # remain queued for binary/next-line parsing in their original order.
+        self.assertEqual(reader.read(64), b"TAIL-frame")
+        self.assertEqual(fake.read_sizes, [7, 7, 6])
+
+    def test_buffered_serial_reader_keeps_two_lines_and_binary_from_one_chunk(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.read_sizes: list[int] = []
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        accept = b"RX_ACCEPT_RAWREG ccount=123\r\n"
+        begin = b"RX_BEGIN_RAWREG synthetic\r\n"
+        binary = b"\xA5\n\x00\xFFframe\x00"
+        fake = FakeSerial(accept + begin + binary)
+        reader = _BufferedSerialReader(
+            fake, max_read_bytes=len(accept) + len(begin) + len(binary),
+            host_clock_ns=lambda: 987654321,
+        )
+
+        accept_line, accept_first, accept_complete = (
+            reader.readline_with_host_timestamps(time.monotonic() + 1.0)
+        )
+        begin_line, begin_first, begin_complete = (
+            reader.readline_with_host_timestamps(time.monotonic() + 1.0)
+        )
+
+        self.assertEqual(accept_line, accept)
+        self.assertEqual(begin_line, begin)
+        self.assertEqual(
+            (accept_first, accept_complete, begin_first, begin_complete),
+            (987654321, 987654321, 987654321, 987654321),
+        )
+        self.assertEqual(reader.read(len(binary)), binary)
+        self.assertEqual(fake.read_sizes, [len(accept) + len(begin) + len(binary)])
+        self.assertEqual(fake.data, bytearray())
+
+    def test_buffered_serial_reader_shortens_first_byte_wait_and_restores_timeout(self) -> None:
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.data = bytearray(b"A\nTAIL")
+                self._timeout = 0.25
+                self.timeout_set_count = 0
+                self.first_read = True
+                self.timeout_seen: list[float | None] = []
+                self.read_sizes: list[int] = []
+
+            @property
+            def timeout(self) -> float:
+                return self._timeout
+
+            @timeout.setter
+            def timeout(self, value: float) -> None:
+                self.timeout_set_count += 1
+                self._timeout = value
+
+            @property
+            def in_waiting(self) -> int:
+                return 0 if self.first_read else len(self.data)
+
+            def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
+                self.timeout_seen.append(self.timeout)
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                self.first_read = False
+                return result
+
+        fake = FakeSerial()
+        reader = _BufferedSerialReader(fake, host_clock_ns=lambda: 444)
+        line, first_ns, complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 0.05
+        )
+
+        self.assertEqual(line, b"A\n")
+        self.assertEqual((first_ns, complete_ns), (444, 444))
+        self.assertEqual(fake.read_sizes, [1, 5])
+        self.assertGreater(fake.timeout_seen[0], 0)
+        self.assertLess(fake.timeout_seen[0], 0.25)
+        self.assertEqual(fake.timeout_seen[1], 0.25)
+        self.assertEqual(fake.timeout, 0.25)
+        self.assertEqual(fake.timeout_set_count, 2)
+        self.assertEqual(reader.read(64), b"TAIL")
+
+    def test_buffered_serial_reader_does_not_reconfigure_sufficient_timeout(self) -> None:
+        class FakeSerial:
+            def __init__(self) -> None:
+                self.data = bytearray(b"X\n")
+                self._timeout = 0.25
+                self.timeout_set_count = 0
+                self.first_read = True
+
+            @property
+            def timeout(self) -> float:
+                return self._timeout
+
+            @timeout.setter
+            def timeout(self, value: float) -> None:
+                self.timeout_set_count += 1
+                self._timeout = value
+
+            @property
+            def in_waiting(self) -> int:
+                return 0 if self.first_read else len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                self.first_read = False
+                return result
+
+        fake = FakeSerial()
+        reader = _BufferedSerialReader(fake, host_clock_ns=lambda: 555)
+        line, _first_ns, _complete_ns = reader.readline_with_host_timestamps(
+            time.monotonic() + 1.0
+        )
+
+        self.assertEqual(line, b"X\n")
+        self.assertEqual(fake.timeout_set_count, 0)
+
     def test_parse_rx_accept_requires_bounded_uint32_and_line_terminator(self) -> None:
         self.assertEqual(parse_rx_accept(b"RX_ACCEPT_RAWREG ccount=4294967295\r\n"),
                          {"ccount": 0xFFFFFFFF})
@@ -132,6 +293,7 @@ class RxWireTests(unittest.TestCase):
                 self.lines: list[bytes] = []
                 self.binary = bytearray()
                 self.commands: list[str] = []
+                self.read_sizes: list[int] = []
                 self.begin_line = begin
                 self.early_ack = False
                 self.capture_wire = b"".join(frames) + b"RX_END radio=off\r\n"
@@ -171,6 +333,7 @@ class RxWireTests(unittest.TestCase):
                 return len(self.binary)
 
             def read(self, size: int) -> bytes:
+                self.read_sizes.append(size)
                 count = min(size, len(self.binary))
                 result = bytes(self.binary[:count])
                 del self.binary[:count]
@@ -274,6 +437,7 @@ class RxWireTests(unittest.TestCase):
             callback_order: list[bool] = []
             ns_counter = iter(range(1_000_000, 1_000_100))
             v2_prefix = Path(temp) / "rx-raw-registers-v2"
+            v2_read_start = len(fake.read_sizes)
             with patch("sdr8266.rxwire.validate_candidate"), patch(
                 "sdr8266.rxwire._connect", side_effect=fake_connect
             ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)):
@@ -292,6 +456,9 @@ class RxWireTests(unittest.TestCase):
                     firmware_readback_provenance=flash_provenance_v2,
                 )
             self.assertEqual(callback_order, [True])
+            v2_read_sizes = fake.read_sizes[v2_read_start:]
+            self.assertLess(len(v2_read_sizes), len(begin))
+            self.assertTrue(any(size > 1 for size in v2_read_sizes))
             self.assertEqual(v2_receipt["result"], "PASS")
             self.assertEqual(v2_receipt["measurements"]["rx_accept_ccount"], 4294967040)
             self.assertEqual(v2_receipt["measurements"]["rx_accept_line"],
@@ -301,7 +468,9 @@ class RxWireTests(unittest.TestCase):
             self.assertGreater(
                 host_timing["capture_request_write_start_to_accept_line_complete_ns"], 0
             )
-            self.assertGreater(
+            # Both lines may be returned by one bulk host read, in which case
+            # their host observation timestamps are equal.
+            self.assertGreaterEqual(
                 host_timing["accept_line_complete_to_begin_line_complete_ns"], 0
             )
             self.assertEqual(

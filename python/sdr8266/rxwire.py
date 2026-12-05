@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import time
+from collections import deque
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -462,33 +463,146 @@ def parse_rx_accept(line: bytes) -> dict[str, int]:
     return {"ccount": ccount}
 
 
-def _readline_with_host_timestamps(ser: serial.Serial, deadline: float,
+class _BufferedSerialReader:
+    """Buffer bulk serial reads while retaining their host observation times."""
+
+    def __init__(self, ser: serial.Serial, max_read_bytes: int = 1024,
+                 poll_interval_s: float = 0.0005,
+                 host_clock_ns: Callable[[], int] | None = None) -> None:
+        if max_read_bytes < 1 or poll_interval_s <= 0:
+            raise ValueError("serial read size and poll interval must be positive")
+        self._ser = ser
+        self._max_read_bytes = max_read_bytes
+        self._poll_interval_s = poll_interval_s
+        self._host_clock_ns = host_clock_ns or time.perf_counter_ns
+        self._segments: deque[tuple[bytearray, int]] = deque()
+        self._buffered_bytes = 0
+
+    @property
+    def timeout(self) -> float | None:
+        return self._ser.timeout
+
+    @timeout.setter
+    def timeout(self, value: float | None) -> None:
+        self._ser.timeout = value
+
+    @property
+    def in_waiting(self) -> int:
+        return self._buffered_bytes + int(self._ser.in_waiting)
+
+    def _append_received(self, chunk: bytes) -> None:
+        if chunk:
+            self._segments.append((bytearray(chunk), self._host_clock_ns()))
+            self._buffered_bytes += len(chunk)
+
+    def _consume(self, size: int) -> bytes:
+        output = bytearray()
+        while size > 0 and self._segments:
+            chunk, _observed_ns = self._segments[0]
+            count = min(size, len(chunk))
+            output.extend(chunk[:count])
+            del chunk[:count]
+            self._buffered_bytes -= count
+            size -= count
+            if not chunk:
+                self._segments.popleft()
+        return bytes(output)
+
+    def _read_more(self, deadline: float, wait_for_first_byte: bool) -> bool:
+        while time.monotonic() < deadline:
+            available = int(self._ser.in_waiting)
+            if available > 0:
+                chunk = self._ser.read(min(available, self._max_read_bytes))
+                if chunk:
+                    self._append_received(chunk)
+                    return True
+                continue
+
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            if not wait_for_first_byte:
+                time.sleep(min(self._poll_interval_s, remaining))
+                continue
+
+            previous_timeout = self._ser.timeout
+            if previous_timeout is not None and float(previous_timeout) <= 0:
+                time.sleep(min(self._poll_interval_s, remaining))
+                continue
+            effective_timeout = (
+                remaining if previous_timeout is None
+                else min(float(previous_timeout), remaining)
+            )
+            timeout_changed = effective_timeout != previous_timeout
+            if timeout_changed:
+                self._ser.timeout = effective_timeout
+            try:
+                chunk = self._ser.read(1)
+            finally:
+                if timeout_changed:
+                    self._ser.timeout = previous_timeout
+            if chunk:
+                self._append_received(chunk)
+                return True
+        return False
+
+    def readline_with_host_timestamps(
+            self, deadline: float, max_bytes: int = 512
+    ) -> tuple[bytes, int | None, int | None]:
+        """Return a line and host read-observation times for its first and LF bytes."""
+        if max_bytes < 1:
+            raise ValueError("serial response line bound must be positive")
+        raw = bytearray()
+        first_byte_read_ns: int | None = None
+        while time.monotonic() < deadline:
+            while self._segments:
+                chunk, observed_ns = self._segments[0]
+                newline = chunk.find(b"\n")
+                count = newline + 1 if newline >= 0 else len(chunk)
+                if len(raw) + count > max_bytes:
+                    raise ValueError(
+                        f"serial response line exceeded the {max_bytes}-byte bound"
+                    )
+                if first_byte_read_ns is None and count:
+                    first_byte_read_ns = observed_ns
+                raw.extend(self._consume(count))
+                if newline >= 0:
+                    return bytes(raw), first_byte_read_ns, observed_ns
+            if not self._read_more(deadline, wait_for_first_byte=first_byte_read_ns is None):
+                break
+        return bytes(raw), first_byte_read_ns, None
+
+    def read(self, size: int) -> bytes:
+        """Read ordered bytes, draining any line-reader over-read first."""
+        if size <= 0:
+            return b""
+        output = bytearray()
+        while len(output) < size:
+            if self._buffered_bytes:
+                output.extend(self._consume(size - len(output)))
+                continue
+            remaining = size - len(output)
+            available = int(self._ser.in_waiting)
+            if available > 0:
+                chunk = self._ser.read(min(remaining, available, self._max_read_bytes))
+                if not chunk:
+                    break
+                self._append_received(chunk)
+                continue
+            if output:
+                break
+            chunk = self._ser.read(size)
+            if not chunk:
+                break
+            self._append_received(chunk)
+        return bytes(output)
+
+
+def _readline_with_host_timestamps(reader: _BufferedSerialReader, deadline: float,
                                    max_bytes: int = 512
                                    ) -> tuple[bytes, int | None, int | None]:
-    """Read one line while recording host-side first-byte and completion times."""
-    raw = bytearray()
-    first_byte_read_ns: int | None = None
-    previous_timeout = getattr(ser, "timeout", None)
-    try:
-        while time.monotonic() < deadline:
-            remaining = max(0.001, deadline - time.monotonic())
-            if previous_timeout is None:
-                ser.timeout = remaining
-            else:
-                ser.timeout = min(float(previous_timeout), remaining)
-            chunk = ser.read(1)
-            if not chunk:
-                continue
-            if first_byte_read_ns is None:
-                first_byte_read_ns = time.perf_counter_ns()
-            raw.extend(chunk)
-            if len(raw) > max_bytes:
-                raise ValueError(f"serial response line exceeded the {max_bytes}-byte bound")
-            if chunk.endswith(b"\n"):
-                return bytes(raw), first_byte_read_ns, time.perf_counter_ns()
-    finally:
-        ser.timeout = previous_timeout
-    return bytes(raw), first_byte_read_ns, None
+    """Read a line while retaining host-side bulk-read observation times."""
+    return reader.readline_with_host_timestamps(deadline, max_bytes)
 
 
 def parse_rx_lowif_begin(line: bytes) -> dict[str, Any]:
@@ -624,7 +738,7 @@ def _rx_info(ser: serial.Serial, timeout_s: float = 2.0) -> dict[str, Any]:
     raise TimeoutError("RX specimen identity was not verified; no capture started")
 
 
-def _read_rx_end(ser: serial.Serial, wire: bytearray,
+def _read_rx_end(ser: serial.Serial | _BufferedSerialReader, wire: bytearray,
                  timeout_s: float = 1.5) -> tuple[bool, str]:
     """Accept the final line whether it arrived in the last binary read or after it."""
     marker = b"RX_END radio=off"
@@ -635,7 +749,10 @@ def _read_rx_end(ser: serial.Serial, wire: bytearray,
     deadline = time.monotonic() + timeout_s
     last = b""
     while time.monotonic() < deadline:
-        last = ser.readline()
+        if isinstance(ser, _BufferedSerialReader):
+            last, _first_ns, _complete_ns = ser.readline_with_host_timestamps(deadline)
+        else:
+            last = ser.readline()
         if not last:
             continue
         wire.extend(last)
@@ -1177,6 +1294,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 host_capture_timing["after_capture_request_callback_return_perf_counter_ns"] = (
                     time.perf_counter_ns()
                 )
+            capture_reader: serial.Serial | _BufferedSerialReader = (
+                _BufferedSerialReader(ser) if early_accept_ack else ser
+            )
             deadline = request_write_started_monotonic + 10.0
             accept_deadline = request_write_started_monotonic + (
                 RAWREG_ACCEPT_HOST_DEADLINE_NS / 1_000_000_000
@@ -1187,7 +1307,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             line = b""
             if early_accept_ack:
                 line, first_byte_ns, line_complete_ns = _readline_with_host_timestamps(
-                    ser, min(deadline, accept_deadline)
+                    capture_reader, min(deadline, accept_deadline)
                 )
                 host_capture_timing["rx_accept_first_byte_read_perf_counter_ns"] = first_byte_ns
                 host_capture_timing["rx_accept_line_complete_perf_counter_ns"] = line_complete_ns
@@ -1218,7 +1338,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                             "RX_ACCEPT_RAWREG line exceeded the frozen 200 ms host receipt gate"
                         )
                     line, first_byte_ns, line_complete_ns = _readline_with_host_timestamps(
-                        ser, deadline
+                        capture_reader, deadline
                     )
                     host_capture_timing["rx_begin_first_byte_read_perf_counter_ns"] = first_byte_ns
                     host_capture_timing["rx_begin_line_complete_perf_counter_ns"] = line_complete_ns
@@ -1354,7 +1474,9 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             got_raw_register_bytes = 0
             deadline = time.monotonic() + timeout_s
             while parser.stats.frames_ok < expected_frames and time.monotonic() < deadline:
-                chunk = ser.read(max(1, min(4096, ser.in_waiting or 1)))
+                chunk = capture_reader.read(
+                    max(1, min(4096, capture_reader.in_waiting or 1))
+                )
                 if not chunk:
                     continue
                 if frame_delivery_start is None:
@@ -1388,7 +1510,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 frame_transfer_end_ns - frame_transfer_start_ns
             ) / 1_000_000_000
             stage = "safe-stop-acknowledgment"
-            end_acknowledged, end_line = _read_rx_end(ser, wire)
+            end_acknowledged, end_line = _read_rx_end(capture_reader, wire)
             capture_host_elapsed_s = time.perf_counter() - capture_host_start
     except RxCaptureAttemptError as exc:
         if (early_accept_ack and capture_request_write_attempted
