@@ -154,7 +154,9 @@ class _FakeSerial:
             elif self.capture_behavior == "partial-frames":
                 self._stream.extend(accept_line + begin + frames[:20])
             else:
-                self._stream.extend(accept_line + begin + frames + end)
+                frame_wire = bytes([0]) + frames if self.capture_behavior == "resync" else frames
+                trailer = b"TRAILING" if self.capture_behavior == "trailing" else b""
+                self._stream.extend(accept_line + begin + frame_wire + end + trailer)
         return len(data)
 
     def read(self, size: int = 1) -> bytes:
@@ -234,6 +236,27 @@ class RxRawreg023Tests(unittest.TestCase):
                 accept_complete_ns=4, begin_first_byte_ns=5,
                 begin_complete_ns=6, max_gate_ns=1,
             )
+
+    def test_control_line_timestamps_do_not_inherit_coalesced_chunk_time(self) -> None:
+        serial = _FakeSerial()
+        serial._stream.extend(
+            b"RX_ACCEPT_RAWREG ccount=1\r\nRX_BEGIN_RAWREG frames=27\r\n"
+        )
+        reader = _TimedSerialReader(serial)
+        deadline = time.monotonic() + 1.0
+        accept, _accept_first, accept_complete, accept_done, _accept_truncated = (
+            reader.readline_observation(deadline)
+        )
+        begin, begin_first, _begin_complete, begin_done, _begin_truncated = (
+            reader.readline_observation(deadline)
+        )
+        self.assertTrue(accept_done)
+        self.assertTrue(begin_done)
+        self.assertTrue(accept.startswith(b"RX_ACCEPT_RAWREG"))
+        self.assertTrue(begin.startswith(b"RX_BEGIN_RAWREG"))
+        self.assertIsNotNone(accept_complete)
+        self.assertIsNotNone(begin_first)
+        self.assertGreater(begin_first, accept_complete)
 
     def test_device_info_requires_023_profile_and_strips_unique_chip_ids(self) -> None:
         safe = validate_device_info_023(_info())
@@ -391,6 +414,91 @@ class RxRawreg023Tests(unittest.TestCase):
         with self.assertRaises(RxRawreg023Error):
             _terminal_line_from_stream(
                 _TimedSerialReader(split_error_reader), split_error_wire, 1
+            )
+
+    def test_terminal_rejects_and_retains_reader_buffer_bytes_after_rx_end(self) -> None:
+        frame = encode_frame(KIND_IQ_CF32, 0, 1, b"binary")
+        terminal = _timed_end_line(100, 200, 300, 400)
+        reader = _TimedSerialReader(_FakeSerial())
+        reader._buffer.extend(b"already-buffered-trailer")
+        wire = bytearray(frame + terminal)
+        with self.assertRaisesRegex(ValueError, "already buffered after"):
+            _terminal_line_from_stream(reader, wire, 1)
+        self.assertEqual(reader._buffer, b"already-buffered-trailer")
+
+    def test_live_capture_rejects_resynchronized_frames_even_if_terminal_is_valid(self) -> None:
+        fake = _FakeSerial(capture_behavior="resync")
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        terminal = _capture_fixture()[3]
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "resynchronized-capture"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxrawreg023._terminal_line_from_stream", return_value=terminal):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertGreater(receipt["frame_stats"]["resync_bytes"], 0)
+            self.assertIn("failed CRC", receipt["failure"]["message"])
+
+    def test_live_capture_rejects_trailing_bytes_after_terminal_line(self) -> None:
+        fake = _FakeSerial(capture_behavior="trailing")
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "trailing-capture"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertIn(b"RX_END radio=off", Path(str(prefix) + ".s26wire").read_bytes())
+            self.assertTrue(Path(str(prefix) + ".s26wire").read_bytes().endswith(b"TRAILING"))
+
+    def test_live_capture_persists_buffered_bytes_after_terminal_and_fails(self) -> None:
+        fake = _FakeSerial()
+        terminal_reader = _terminal_line_from_stream
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        def terminal_with_buffered_trailer(reader, wire, expected_frames):
+            reader._buffer.extend(b"ALREADY-BUFFERED")
+            return terminal_reader(reader, wire, expected_frames)
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "buffered-trailing-capture"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ), patch(
+                "sdr8266.rxrawreg023._terminal_line_from_stream",
+                side_effect=terminal_with_buffered_trailer,
+            ):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertIn("already buffered after", receipt["failure"]["message"])
+            self.assertEqual(
+                base64.b64decode(receipt["partial_observation_tail_b64"]),
+                b"ALREADY-BUFFERED",
             )
 
     def test_023_rx_begin_source_block_is_identical_to_frozen_022(self) -> None:

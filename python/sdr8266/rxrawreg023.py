@@ -257,10 +257,13 @@ class _TimedSerialReader:
         self._buffer = bytearray()
         self._buffer_first_ns: int | None = None
 
-    def _fill(self, deadline: float) -> bool:
+    def _fill(self, deadline: float, *, max_read_bytes: int | None = None) -> bool:
+        read_limit = self._max_read_bytes
+        if max_read_bytes is not None:
+            read_limit = min(read_limit, max_read_bytes)
         while time.monotonic() < deadline:
             waiting = int(getattr(self._ser, "in_waiting", 0) or 0)
-            size = min(self._max_read_bytes, waiting) if waiting else 1
+            size = min(read_limit, waiting) if waiting else 1
             chunk = self._ser.read(size)
             if chunk:
                 observed_ns = time.perf_counter_ns()
@@ -281,7 +284,7 @@ class _TimedSerialReader:
     def readline_observation(self, deadline: float, *,
                              max_line_bytes: int = MAX_CONTROL_LINE_BYTES
                              ) -> tuple[bytes, int | None, int | None, bool, bool]:
-        """Observe a complete or bounded partial control line before a hard deadline."""
+        """Observe a bounded line; first-byte time is host read observation, not wire time."""
         while True:
             newline = self._buffer.find(b"\n")
             if newline >= 0:
@@ -302,7 +305,9 @@ class _TimedSerialReader:
                 partial = bytes(self._buffer[:max_line_bytes])
                 del self._buffer[:max_line_bytes]
                 return partial, first_ns, None, False, True
-            if not self._fill(deadline):
+            # Read control lines byte-by-byte so a coalesced RX_ACCEPT/RX_BEGIN
+            # chunk cannot give the second line the first line's host observation time.
+            if not self._fill(deadline, max_read_bytes=1):
                 first_ns = self._buffer_first_ns
                 partial = bytes(self._buffer)
                 self._buffer.clear()
@@ -378,6 +383,10 @@ def _terminal_line_from_stream(reader: _TimedSerialReader, wire: bytearray,
                 if newline >= 0:
                     if newline != len(tail) - 1:
                         raise ValueError("bytes follow the terminal .2.3 RX_END line")
+                    if reader._buffer:
+                        raise ValueError(
+                            "bytes were already buffered after the terminal .2.3 RX_END line"
+                        )
                     line = tail[:newline + 1]
                     parse_rx_end_023(line, require_timing=True)
                     return line
@@ -622,7 +631,22 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                                     }
                                     break
                                 wire.extend(chunk[:remaining])
-                                frames.extend(parser.feed(chunk[:remaining]))
+                                bounded_chunk = chunk[:remaining]
+                                try:
+                                    frame_prefix_end = _frame_prefix_length(
+                                        bytes(wire), begin["frames"]
+                                    )
+                                except ValueError:
+                                    # Until a complete clean prefix is available, feed
+                                    # every new byte so corruption/resynchronization is
+                                    # recorded by the live parser.
+                                    parser_input = bounded_chunk
+                                else:
+                                    prior_wire_bytes = len(wire) - len(bounded_chunk)
+                                    parser_input = bounded_chunk[
+                                        :max(0, frame_prefix_end - prior_wire_bytes)
+                                    ]
+                                frames.extend(parser.feed(parser_input))
                                 if len(chunk) > remaining:
                                     failure = {
                                         "stage": stage,
@@ -657,6 +681,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                                 if (parser.stats.crc_errors or parser.stats.sequence_gaps
                                         or parser.stats.duplicate_or_reordered
                                         or parser.stats.malformed
+                                        or parser.stats.resync_bytes
                                         or [frame.sequence for frame in frames]
                                         != list(range(begin["frames"]))):
                                     raise ValueError(
