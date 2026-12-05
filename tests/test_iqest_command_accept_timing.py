@@ -93,7 +93,7 @@ class CommandAcceptTimingRunnerTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.evidence_root = self.root / "evidence/physical/iqest-command-accept-timing-001"
         self.evidence_root.mkdir(parents=True)
         self.plan_path = self.root / "research/iqest-command-accept-timing-001/PLAN.json"

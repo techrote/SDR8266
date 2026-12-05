@@ -81,6 +81,8 @@ specimens/s3-rabbit-hole/patches/*.patch text eol=lf whitespace=-blank-at-eol
 # The R5 runtime and tests verify these receipts' exact raw-byte hashes.
 research/iqest-source-association-001/plan.json text eol=lf
 research/iqest-source-association-001/host-source-freeze.json text eol=lf
+# The command-accept qualification hashes these frozen plan bytes at runtime.
+research/iqest-command-accept-timing-001/PLAN.json text eol=lf
 # Keep every R5 source-freeze input byte-stable across Windows and Unix checkouts.
 .gitattributes text eol=lf
 AGENTS.md text eol=lf
