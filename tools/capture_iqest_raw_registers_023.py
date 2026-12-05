@@ -6,12 +6,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
+PYTHON_SOURCE = ROOT / "python"
+if str(PYTHON_SOURCE) not in sys.path:
+    sys.path.insert(0, str(PYTHON_SOURCE))
+
 from sdr8266.rxrawreg023 import capture_rawreg_023
 
-ROOT = Path(__file__).resolve().parents[1]
 BUILD_SCHEMA = "sdr8266-iqest-raw-register-build-v1"
 FLASH_SCHEMA = "sdr8266-iqest-rawreg-flash-v1"
 ENVIRONMENT = "rxrawreg160diag460800"

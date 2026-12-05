@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -11,7 +12,8 @@ from typing import Any, Mapping
 
 from .artifacts import append_suffix
 from .iqest_raw_replay import replay_raw_register_frames
-from .protocol import (Frame, FrameParser, KIND_IQ_CF32, KIND_IQ_E4_U32,
+from .protocol import (HEADER, MAGIC, TRAILER, VERSION, Frame, FrameParser,
+                       KIND_IQ_CF32, KIND_IQ_E4_U32,
                        KIND_IQ_RAW_REGISTER_U32X3)
 from .rxwire import (_rx_info, parse_rx_accept, parse_rx_begin,
                      parse_rx_prepared, RX_GAIN_PROFILE_FIXED)
@@ -26,7 +28,10 @@ SAMPLE_COUNT = 64
 WINDOW_K = 11
 DECIMATION = 16
 HOST_GATE_NS = 200_000_000
+HEADER_OBSERVATION_TIMEOUT_S = 5.0
 TRANSFER_TIMEOUT_S = 5.0
+MAX_CONTROL_LINE_BYTES = 4096
+MAX_CAPTURE_WIRE_BYTES = 64 * 1024
 _U32_MASK = 0xFFFFFFFF
 _HALF_U32 = 0x80000000
 _RX_END_LEGACY = re.compile(rb"RX_END radio=off\r?\n\Z")
@@ -128,6 +133,25 @@ def validate_host_timing(*, write_start_ns: int, write_complete_ns: int,
                          accept_first_byte_ns: int, accept_complete_ns: int,
                          begin_first_byte_ns: int, begin_complete_ns: int) -> dict[str, int]:
     """Apply the fixed host-observation gates without substituting clocks."""
+    timing = _measure_host_timing(
+        write_start_ns=write_start_ns,
+        write_complete_ns=write_complete_ns,
+        accept_first_byte_ns=accept_first_byte_ns,
+        accept_complete_ns=accept_complete_ns,
+        begin_first_byte_ns=begin_first_byte_ns,
+        begin_complete_ns=begin_complete_ns,
+    )
+    if timing["capture_write_start_to_accept_line_complete_ns"] > HOST_GATE_NS:
+        raise ValueError("RX_ACCEPT line exceeded the frozen 200 ms host gate")
+    if timing["capture_write_complete_to_begin_line_complete_ns"] > HOST_GATE_NS:
+        raise ValueError("RX_BEGIN line exceeded the frozen 200 ms post-acquisition host gate")
+    return timing
+
+
+def _measure_host_timing(*, write_start_ns: int, write_complete_ns: int,
+                         accept_first_byte_ns: int, accept_complete_ns: int,
+                         begin_first_byte_ns: int, begin_complete_ns: int) -> dict[str, int]:
+    """Measure complete line observations without deciding the frozen gate."""
     endpoints = (write_start_ns, write_complete_ns, accept_first_byte_ns,
                  accept_complete_ns, begin_first_byte_ns, begin_complete_ns)
     if any(isinstance(value, bool) or not isinstance(value, int) or value <= 0
@@ -140,10 +164,6 @@ def validate_host_timing(*, write_start_ns: int, write_complete_ns: int,
         raise ValueError("host timing endpoints are not monotonic")
     accept_elapsed = accept_complete_ns - write_start_ns
     begin_elapsed = begin_complete_ns - write_complete_ns
-    if accept_elapsed > HOST_GATE_NS:
-        raise ValueError("RX_ACCEPT line exceeded the frozen 200 ms host gate")
-    if begin_elapsed > HOST_GATE_NS:
-        raise ValueError("RX_BEGIN line exceeded the frozen 200 ms post-acquisition host gate")
     return {
         "capture_write_start_to_accept_line_complete_ns": accept_elapsed,
         "capture_write_complete_to_begin_line_complete_ns": begin_elapsed,
@@ -253,18 +273,50 @@ class _TimedSerialReader:
         return False
 
     def readline(self, deadline: float) -> tuple[bytes, int, int]:
+        line, first_ns, complete_ns, complete, _truncated = self.readline_observation(deadline)
+        if not complete or first_ns is None or complete_ns is None:
+            raise TimeoutError("timed out waiting for a complete receiver line")
+        return line, first_ns, complete_ns
+
+    def readline_observation(self, deadline: float, *,
+                             max_line_bytes: int = MAX_CONTROL_LINE_BYTES
+                             ) -> tuple[bytes, int | None, int | None, bool, bool]:
+        """Observe a complete or bounded partial control line before a hard deadline."""
         while True:
             newline = self._buffer.find(b"\n")
             if newline >= 0:
+                if newline + 1 > max_line_bytes:
+                    first_ns = self._buffer_first_ns
+                    partial = bytes(self._buffer[:max_line_bytes])
+                    del self._buffer[:max_line_bytes]
+                    return partial, first_ns, None, False, True
                 line = bytes(self._buffer[:newline + 1])
                 del self._buffer[:newline + 1]
-                first_ns = self._buffer_first_ns or time.perf_counter_ns()
+                first_ns = self._buffer_first_ns
                 complete_ns = time.perf_counter_ns()
                 if not self._buffer:
                     self._buffer_first_ns = None
-                return line, first_ns, complete_ns
+                return line, first_ns, complete_ns, True, False
+            if len(self._buffer) > max_line_bytes:
+                first_ns = self._buffer_first_ns
+                partial = bytes(self._buffer[:max_line_bytes])
+                del self._buffer[:max_line_bytes]
+                return partial, first_ns, None, False, True
             if not self._fill(deadline):
-                raise TimeoutError("timed out waiting for a complete receiver line")
+                first_ns = self._buffer_first_ns
+                partial = bytes(self._buffer)
+                self._buffer.clear()
+                self._buffer_first_ns = None
+                return partial, first_ns, None, False, False
+
+    def take_buffer(self, limit: int) -> tuple[bytes, int]:
+        """Take at most `limit` already-buffered bytes and report discarded count."""
+        count = min(max(0, limit), len(self._buffer))
+        result = bytes(self._buffer[:count])
+        remaining = len(self._buffer) - count
+        del self._buffer[:]
+        self._buffer_first_ns = None
+        return result, remaining
 
     def read_chunk(self, deadline: float) -> bytes:
         if not self._buffer and not self._fill(deadline):
@@ -277,23 +329,68 @@ class _TimedSerialReader:
         return chunk
 
 
+def _frame_prefix_length(wire: bytes, expected_frames: int) -> int:
+    """Return the exact clean S26B prefix length or reject misplaced bytes."""
+    offset = 0
+    for sequence in range(expected_frames):
+        if len(wire) - offset < HEADER.size:
+            raise ValueError("wire ends before the complete expected S26B frame prefix")
+        magic, version, _kind, frame_sequence, _device_us, payload_len = HEADER.unpack_from(
+            wire, offset
+        )
+        if (magic != MAGIC or version != VERSION or frame_sequence != sequence
+                or payload_len > 512):
+            raise ValueError("wire contains non-frame bytes or ordering loss before RX_END")
+        frame_bytes = HEADER.size + payload_len + TRAILER.size
+        if len(wire) - offset < frame_bytes:
+            raise ValueError("wire ends inside the expected S26B frame prefix")
+        offset += frame_bytes
+    strict = FrameParser(max_buffer=max(1 << 20, offset + 1))
+    strict.feed(wire[:offset])
+    if (strict.stats.frames_ok != expected_frames or strict.buffer
+            or strict.stats.crc_errors or strict.stats.malformed
+            or strict.stats.resync_bytes or strict.stats.sequence_gaps
+            or strict.stats.duplicate_or_reordered):
+        raise ValueError("S26B frame prefix contains corruption or non-frame bytes")
+    return offset
+
+
 def _terminal_line_from_stream(reader: _TimedSerialReader, wire: bytearray,
+                               expected_frames: int,
                                timeout_s: float = 1.5) -> bytes:
+    """Read only a framed post-payload status line; never scan binary payload bytes."""
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
-        start = wire.rfind(b"RX_END radio=")
-        if start >= 0:
-            end = wire.find(b"\n", start)
-            if end >= 0:
-                if end != len(wire) - 1:
-                    raise ValueError("bytes follow the terminal .2.3 RX_END line")
-                line = bytes(wire[start:end + 1])
-                parse_rx_end_023(line, require_timing=True)
-                return line
-        if b"ERR " in wire[-256:]:
-            raise RxRawreg023Error("receiver emitted an error after the finite payload")
+        payload_end = _frame_prefix_length(wire, expected_frames)
+        tail = bytes(wire[payload_end:])
+        if tail:
+            if tail.startswith(b"ERR "):
+                newline = tail.find(b"\n")
+                if newline >= 0:
+                    raise RxRawreg023Error(
+                        "receiver emitted a framed post-payload error line: "
+                        + tail[:newline].decode("ascii", errors="replace")
+                    )
+                if len(tail) > MAX_CONTROL_LINE_BYTES:
+                    raise ValueError("post-payload error line exceeded its bounded size")
+            elif tail.startswith(b"RX_END radio="):
+                newline = tail.find(b"\n")
+                if newline >= 0:
+                    if newline != len(tail) - 1:
+                        raise ValueError("bytes follow the terminal .2.3 RX_END line")
+                    line = tail[:newline + 1]
+                    parse_rx_end_023(line, require_timing=True)
+                    return line
+                if len(tail) > MAX_CONTROL_LINE_BYTES:
+                    raise ValueError("post-payload RX_END line exceeded its bounded size")
+            elif (not b"RX_END radio=".startswith(tail)
+                  and not b"ERR ".startswith(tail)):
+                raise ValueError("post-payload bytes do not begin a known RX_END or ERR line")
         chunk = reader.read_chunk(deadline)
         if chunk:
+            if len(wire) + len(chunk) > MAX_CAPTURE_WIRE_BYTES:
+                wire.extend(chunk[:MAX_CAPTURE_WIRE_BYTES - len(wire)])
+                raise ValueError("post-payload wire exceeded the bounded capture size")
             wire.extend(chunk)
     raise TimeoutError("timed out waiting for the terminal .2.3 RX_END line")
 
@@ -311,6 +408,30 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
     temp.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n",
                     encoding="utf-8", newline="\n")
     temp.replace(path)
+
+
+def _observation_record(raw: bytes, first_ns: int | None, complete_ns: int | None,
+                       complete: bool, truncated: bool) -> dict[str, Any]:
+    """Retain exact bounded control-line bytes and their host observation times."""
+    return {
+        "complete": complete,
+        "truncated": truncated,
+        "raw_bytes_b64": base64.b64encode(raw).decode("ascii"),
+        "observed_bytes": len(raw),
+        "first_byte_perf_counter_ns": first_ns,
+        "line_complete_perf_counter_ns": complete_ns,
+        "line_ascii": raw.decode("ascii", errors="replace").rstrip("\r\n")
+        if complete else None,
+    }
+
+
+def _exception_record(stage: str, exc: Exception) -> dict[str, str]:
+    return {
+        "stage": stage,
+        "type": type(exc).__name__,
+        "message": str(exc)[:512],
+        "timed_out": isinstance(exc, TimeoutError),
+    }
 
 
 def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
@@ -333,89 +454,268 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
     wire = bytearray()
     parser = FrameParser(max_buffer=1 << 20)
     frames: list[Frame] = []
-    with _connect(port, SERIAL_BAUD, timeout=0.005) as ser:
-        info = validate_device_info_023(_rx_info(ser))
-        ser.reset_input_buffer()
-        reader = _TimedSerialReader(ser)
-        ser.write(f"RX PREPARE {CHANNEL}\n".encode("ascii"))
-        prepare_line, _prepare_first_ns, _prepare_complete_ns = reader.readline(
-            time.monotonic() + 2.0
-        )
-        preparation = parse_rx_prepared(
-            prepare_line.decode("ascii", errors="strict").strip(),
-            CHANNEL, info, requested_profile=RX_GAIN_PROFILE_FIXED,
-        )
+    info: dict[str, Any] | None = None
+    preparation: dict[str, Any] | None = None
+    reader: _TimedSerialReader | None = None
+    command_attempted = False
+    command_write_returned = False
+    stage = "connect"
+    failure: dict[str, Any] | None = None
+    accept_line: bytes | None = None
+    begin_line: bytes | None = None
+    terminal_line: bytes | None = None
+    accept_observation: dict[str, Any] | None = None
+    begin_observation: dict[str, Any] | None = None
+    accept: dict[str, Any] | None = None
+    begin: dict[str, Any] | None = None
+    diagnostic: dict[str, Any] | None = None
+    sample_timing: dict[str, Any] | None = None
+    raw_replay: dict[str, Any] | None = None
+    host_timing: dict[str, Any] | None = None
+    write_start_ns: int | None = None
+    write_complete_ns: int | None = None
+    write_start_monotonic: float | None = None
+    write_complete_monotonic: float | None = None
+    accept_gate = "NOT-OBSERVED"
+    begin_gate = "NOT-OBSERVED"
+    accept_elapsed_ns: int | None = None
+    begin_elapsed_ns: int | None = None
+    extra_partial = b""
+    extra_partial_discarded = 0
+    capture_data_status = "NOT-STARTED"
 
-        command = (f"RX CAPTURE_RAWREG {CHANNEL} {SAMPLE_COUNT} "
-                   f"{WINDOW_K} {DECIMATION}\n").encode("ascii")
-        write_start_ns = time.perf_counter_ns()
-        write_start_monotonic = time.monotonic()
-        ser.write(command)
-        write_complete_ns = time.perf_counter_ns()
-        write_complete_monotonic = time.monotonic()
-
-        accept_line, accept_first_ns, accept_complete_ns = reader.readline(
-            write_start_monotonic + HOST_GATE_NS / 1_000_000_000
-        )
-        accept = parse_rx_accept(accept_line)
-        if accept_line.startswith(b"RX_ACCEPT_RAWREG") is False:
-            raise ValueError(".2.3 response did not begin with RX_ACCEPT_RAWREG")
-        if accept_complete_ns - write_start_ns > HOST_GATE_NS:
-            raise ValueError("RX_ACCEPT line exceeded the frozen 200 ms host gate")
-
-        begin_line, begin_first_ns, begin_complete_ns = reader.readline(
-            write_complete_monotonic + HOST_GATE_NS / 1_000_000_000
-        )
-        if begin_complete_ns - write_complete_ns > HOST_GATE_NS:
-            raise ValueError("RX_BEGIN line exceeded the frozen 200 ms post-acquisition host gate")
-        if not begin_line.startswith(b"RX_BEGIN_RAWREG "):
-            raise ValueError(f".2.3 response did not contain RX_BEGIN_RAWREG: {begin_line!r}")
-        begin = parse_rx_begin(begin_line)
-        if (begin["channel"] != CHANNEL or begin["sample_count"] != SAMPLE_COUNT
-                or begin["window_k"] != WINDOW_K or begin["decimation"] != DECIMATION
-                or begin["cpu_mhz"] != CPU_MHZ or begin["pll_offset_units"] != 0
-                or begin.get("rawreg_command_accept_ccount") != accept["ccount"]):
-            raise ValueError(".2.3 RX_BEGIN fields differ from the fixed capture profile or ACK")
-        host_timing = validate_host_timing(
-            write_start_ns=write_start_ns,
-            write_complete_ns=write_complete_ns,
-            accept_first_byte_ns=accept_first_ns,
-            accept_complete_ns=accept_complete_ns,
-            begin_first_byte_ns=begin_first_ns,
-            begin_complete_ns=begin_complete_ns,
-        )
-
-        transfer_deadline = time.monotonic() + TRANSFER_TIMEOUT_S
-        while parser.stats.frames_ok < begin["frames"] and time.monotonic() < transfer_deadline:
-            chunk = reader.read_chunk(transfer_deadline)
-            if not chunk:
-                continue
-            wire.extend(chunk)
-            frames.extend(parser.feed(chunk))
-        if parser.stats.frames_ok != begin["frames"]:
-            raise TimeoutError(
-                f".2.3 transfer ended at {parser.stats.frames_ok}/{begin['frames']} frames"
+    try:
+        with _connect(port, SERIAL_BAUD, timeout=0.005) as ser:
+            stage = "INFO"
+            info = validate_device_info_023(_rx_info(ser))
+            ser.reset_input_buffer()
+            reader = _TimedSerialReader(ser)
+            stage = "RX_PREPARE"
+            ser.write(f"RX PREPARE {CHANNEL}\n".encode("ascii"))
+            prepare_line, _prepare_first_ns, _prepare_complete_ns = reader.readline(
+                time.monotonic() + 2.0
             )
-        terminal_line = _terminal_line_from_stream(reader, wire)
-        diagnostic = parse_rx_end_023(terminal_line, require_timing=True)
-    if diagnostic["reported_cpu_mhz"] != CPU_MHZ:
-        raise ValueError("RX_END reported CPU MHz differs from live INFO and the pinned 160 MHz build")
+            preparation = parse_rx_prepared(
+                prepare_line.decode("ascii", errors="strict").strip(),
+                CHANNEL, info, requested_profile=RX_GAIN_PROFILE_FIXED,
+            )
 
-    if (parser.stats.crc_errors or parser.stats.sequence_gaps
-            or parser.stats.duplicate_or_reordered or parser.stats.malformed
-            or [frame.sequence for frame in frames] != list(range(begin["frames"]))):
-        raise ValueError(".2.3 S26B frames failed CRC, ordering, or completeness checks")
-    sample_timing = validate_sample_ccount(begin, frames, accept["ccount"])
-    if diagnostic["ccount_u32"]["last_iq"] != sample_timing["last_iq_ccount_u32"]:
-        raise ValueError("RX_END last-IQ CCOUNT differs from the final saved IQ record")
-    raw_replay = _replay_frames(begin, frames)
-    wire_sha256 = hashlib.sha256(wire).hexdigest()
+            command = (f"RX CAPTURE_RAWREG {CHANNEL} {SAMPLE_COUNT} "
+                       f"{WINDOW_K} {DECIMATION}\n").encode("ascii")
+            stage = "RX_CAPTURE_RAWREG write"
+            command_attempted = True
+            write_start_ns = time.perf_counter_ns()
+            write_start_monotonic = time.monotonic()
+            ser.write(command)
+            command_write_returned = True
+            write_complete_ns = time.perf_counter_ns()
+            write_complete_monotonic = time.monotonic()
+
+            observation_deadline = write_complete_monotonic + HEADER_OBSERVATION_TIMEOUT_S
+            stage = "RX_ACCEPT observation"
+            (accept_line, accept_first_ns, accept_complete_ns,
+             accept_complete, accept_truncated) = reader.readline_observation(
+                observation_deadline
+            )
+            accept_observation = _observation_record(
+                accept_line, accept_first_ns, accept_complete_ns,
+                accept_complete, accept_truncated,
+            )
+            if not accept_complete:
+                elapsed = max(0, time.perf_counter_ns() - write_start_ns)
+                accept_elapsed_ns = elapsed
+                accept_gate = "FAIL" if elapsed > HOST_GATE_NS else "NOT-OBSERVED"
+                begin_gate = "FAIL" if elapsed > HOST_GATE_NS else "NOT-OBSERVED"
+                failure = {
+                    "stage": "RX_ACCEPT observation",
+                    "type": "TimeoutError",
+                    "message": "no complete RX_ACCEPT line arrived before the bounded observation deadline",
+                    "timed_out": True,
+                }
+                extra_partial, extra_partial_discarded = reader.take_buffer(
+                    MAX_CAPTURE_WIRE_BYTES
+                )
+            else:
+                accept_elapsed_ns = accept_complete_ns - write_start_ns
+                accept_gate = "PASS" if accept_elapsed_ns <= HOST_GATE_NS else "FAIL"
+                try:
+                    accept = parse_rx_accept(accept_line)
+                    if not accept_line.startswith(b"RX_ACCEPT_RAWREG"):
+                        raise ValueError(".2.3 response did not begin with RX_ACCEPT_RAWREG")
+                except Exception as exc:
+                    failure = _exception_record("RX_ACCEPT validation", exc)
+                    begin_gate = "FAIL" if accept_elapsed_ns > HOST_GATE_NS else "NOT-OBSERVED"
+                else:
+                    stage = "RX_BEGIN observation"
+                    (begin_line, begin_first_ns, begin_complete_ns,
+                     begin_complete, begin_truncated) = reader.readline_observation(
+                        observation_deadline
+                    )
+                    begin_observation = _observation_record(
+                        begin_line, begin_first_ns, begin_complete_ns,
+                        begin_complete, begin_truncated,
+                    )
+                    if not begin_complete:
+                        elapsed = max(0, time.perf_counter_ns() - write_complete_ns)
+                        begin_elapsed_ns = elapsed
+                        begin_gate = "FAIL" if elapsed > HOST_GATE_NS else "NOT-OBSERVED"
+                        failure = {
+                            "stage": "RX_BEGIN observation",
+                            "type": "TimeoutError",
+                            "message": "no complete RX_BEGIN line arrived before the bounded observation deadline",
+                            "timed_out": True,
+                        }
+                        extra_partial, extra_partial_discarded = reader.take_buffer(
+                            MAX_CAPTURE_WIRE_BYTES
+                        )
+                    else:
+                        begin_elapsed_ns = begin_complete_ns - write_complete_ns
+                        begin_gate = "PASS" if begin_elapsed_ns <= HOST_GATE_NS else "FAIL"
+                        try:
+                            if not begin_line.startswith(b"RX_BEGIN_RAWREG "):
+                                raise ValueError(
+                                    f".2.3 response did not contain RX_BEGIN_RAWREG: {begin_line!r}"
+                                )
+                            begin = parse_rx_begin(begin_line)
+                            if (begin["channel"] != CHANNEL
+                                    or begin["sample_count"] != SAMPLE_COUNT
+                                    or begin["window_k"] != WINDOW_K
+                                    or begin["decimation"] != DECIMATION
+                                    or begin["cpu_mhz"] != CPU_MHZ
+                                    or begin["pll_offset_units"] != 0
+                                    or begin.get("rawreg_command_accept_ccount")
+                                    != accept["ccount"]
+                                    or begin["frames"] != 27):
+                                raise ValueError(
+                                    ".2.3 RX_BEGIN fields differ from the fixed profile or ACK"
+                                )
+                            assert accept_first_ns is not None
+                            assert accept_complete_ns is not None
+                            assert begin_first_ns is not None
+                            assert begin_complete_ns is not None
+                            host_timing = _measure_host_timing(
+                                write_start_ns=write_start_ns,
+                                write_complete_ns=write_complete_ns,
+                                accept_first_byte_ns=accept_first_ns,
+                                accept_complete_ns=accept_complete_ns,
+                                begin_first_byte_ns=begin_first_ns,
+                                begin_complete_ns=begin_complete_ns,
+                            )
+                        except Exception as exc:
+                            failure = _exception_record("RX_BEGIN validation", exc)
+                        else:
+                            stage = "S26B frame transfer"
+                            capture_data_status = "INCOMPLETE"
+                            transfer_deadline = time.monotonic() + TRANSFER_TIMEOUT_S
+                            while (parser.stats.frames_ok < begin["frames"]
+                                   and time.monotonic() < transfer_deadline):
+                                chunk = reader.read_chunk(transfer_deadline)
+                                if not chunk:
+                                    continue
+                                remaining = MAX_CAPTURE_WIRE_BYTES - len(wire)
+                                if remaining <= 0:
+                                    failure = {
+                                        "stage": stage,
+                                        "type": "ValueError",
+                                        "message": "capture wire exceeded its bounded size",
+                                        "timed_out": False,
+                                    }
+                                    break
+                                wire.extend(chunk[:remaining])
+                                frames.extend(parser.feed(chunk[:remaining]))
+                                if len(chunk) > remaining:
+                                    failure = {
+                                        "stage": stage,
+                                        "type": "ValueError",
+                                        "message": "capture wire exceeded its bounded size",
+                                        "timed_out": False,
+                                    }
+                                    break
+                            if failure is None and parser.stats.frames_ok != begin["frames"]:
+                                failure = {
+                                    "stage": stage,
+                                    "type": "TimeoutError",
+                                    "message": (
+                                        f"frame transfer timed out at "
+                                        f"{parser.stats.frames_ok}/{begin['frames']} frames"
+                                    ),
+                                    "timed_out": True,
+                                }
+                            if failure is None:
+                                stage = "RX_END observation"
+                                terminal_line = _terminal_line_from_stream(
+                                    reader, wire, begin["frames"]
+                                )
+                                diagnostic = parse_rx_end_023(
+                                    terminal_line, require_timing=True
+                                )
+                                capture_data_status = "COMPLETE"
+                                if diagnostic["reported_cpu_mhz"] != CPU_MHZ:
+                                    raise ValueError(
+                                        "RX_END CPU MHz differs from live INFO and the pinned build"
+                                    )
+                                if (parser.stats.crc_errors or parser.stats.sequence_gaps
+                                        or parser.stats.duplicate_or_reordered
+                                        or parser.stats.malformed
+                                        or [frame.sequence for frame in frames]
+                                        != list(range(begin["frames"]))):
+                                    raise ValueError(
+                                        ".2.3 S26B frames failed CRC, ordering, or completeness"
+                                    )
+                                sample_timing = validate_sample_ccount(
+                                    begin, frames, accept["ccount"]
+                                )
+                                if (diagnostic["ccount_u32"]["last_iq"]
+                                        != sample_timing["last_iq_ccount_u32"]):
+                                    raise ValueError(
+                                        "RX_END last-IQ CCOUNT differs from the final IQ record"
+                                    )
+                                raw_replay = _replay_frames(begin, frames)
+    except Exception as exc:
+        if command_attempted and failure is None:
+            failure = _exception_record(stage, exc)
+        elif not command_attempted:
+            raise
+
+    if not command_attempted:
+        raise RuntimeError("capture command was not attempted")
+    if reader is not None:
+        pending, discarded = reader.take_buffer(MAX_CAPTURE_WIRE_BYTES - len(extra_partial))
+        extra_partial += pending
+        extra_partial_discarded += discarded
+
+    if accept_gate == "NOT-OBSERVED" and write_start_ns is not None:
+        elapsed = max(0, time.perf_counter_ns() - write_start_ns)
+        if elapsed > HOST_GATE_NS:
+            accept_gate = "FAIL"
+    if begin_gate == "NOT-OBSERVED" and write_complete_ns is not None:
+        elapsed = max(0, time.perf_counter_ns() - write_complete_ns)
+        if elapsed > HOST_GATE_NS:
+            begin_gate = "FAIL"
+            if begin_elapsed_ns is None:
+                begin_elapsed_ns = elapsed
+    gate_result = (
+        "FAIL" if "FAIL" in (accept_gate, begin_gate)
+        else "PASS" if accept_gate == begin_gate == "PASS"
+        else "INCONCLUSIVE"
+    )
+    if failure is None and capture_data_status == "COMPLETE" and gate_result == "PASS":
+        result = "PASS"
+    elif gate_result == "FAIL" or (failure is not None and not failure.get("timed_out")):
+        result = "FAIL"
+    else:
+        result = "INCONCLUSIVE"
+
+    wire_bytes = bytes(wire)
+    wire_sha256 = hashlib.sha256(wire_bytes).hexdigest()
     wire_path.parent.mkdir(parents=True, exist_ok=True)
-    wire_path.write_bytes(bytes(wire))
+    wire_path.write_bytes(wire_bytes)
     receipt: dict[str, Any] = {
         "schema": "sdr8266-iqest-raw-register-023-capture-v1",
-        "result": "PASS",
+        "result": result,
         "claim_class": "PHYSICAL-CAPTURE",
+        "capture_data_status": capture_data_status,
+        "failure": failure,
         "device_alias": device_alias,
         "port": port.upper(),
         "firmware": info,
@@ -437,15 +737,31 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
         },
         "owned_source_label": owned_source_label,
         "receiver_preparation": preparation,
-        "rx_accept_line": accept_line.decode("ascii").strip(),
-        "rx_begin_line": begin_line.decode("ascii").strip(),
-        "rx_end_line": terminal_line.decode("ascii").strip(),
+        "capture_command_attempted": command_attempted,
+        "capture_command_write_returned": command_write_returned,
+        "rx_accept_observation": accept_observation,
+        "rx_begin_observation": begin_observation,
+        "rx_accept_line": accept_line.decode("ascii", errors="replace").strip()
+        if accept_observation and accept_observation["complete"] else None,
+        "rx_begin_line": begin_line.decode("ascii", errors="replace").strip()
+        if begin_observation and begin_observation["complete"] else None,
+        "rx_end_line": terminal_line.decode("ascii", errors="replace").strip()
+        if terminal_line else None,
+        "host_gate": {
+            "limit_ns": HOST_GATE_NS,
+            "rx_accept": accept_gate,
+            "rx_accept_elapsed_ns": accept_elapsed_ns,
+            "rx_begin": begin_gate,
+            "rx_begin_elapsed_ns": begin_elapsed_ns,
+            "result": gate_result,
+            "observation_timeout_s": HEADER_OBSERVATION_TIMEOUT_S,
+        },
         "host_timing": host_timing,
         "receiver_sample_timing": sample_timing,
         "raw_register_timing_diagnostic": diagnostic,
         "raw_register_replay": raw_replay,
         "frame_stats": {
-            "expected": begin["frames"],
+            "expected": begin.get("frames") if begin else None,
             "valid": parser.stats.frames_ok,
             "crc_errors": parser.stats.crc_errors,
             "sequence_gaps": parser.stats.sequence_gaps,
@@ -455,14 +771,19 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
         },
         "raw_wire_file": wire_path.name,
         "raw_wire_sha256": wire_sha256,
-        "raw_wire_bytes": len(wire),
-        "terminal_acknowledgment_received": True,
-        "radio_off_before_serial_transfer": True,
+        "raw_wire_bytes": len(wire_bytes),
+        "partial_observation_tail_b64": base64.b64encode(extra_partial).decode("ascii"),
+        "partial_observation_tail_bytes": len(extra_partial),
+        "partial_observation_tail_discarded_bytes": extra_partial_discarded,
+        "terminal_acknowledgment_received": terminal_line is not None,
+        "radio_off_before_serial_transfer": bool(begin_observation
+                                                   and begin_observation["complete"]),
         "scope": (
             "Finite receiver capture with exact application-transform replay. "
-            "RX_END CCOUNT intervals are receiver-local diagnostics; they do not "
-            "calibrate RF sample time or absolute RF output. RX_BEGIN remains the "
-            "post-acquisition host endpoint and is independently gated at 200 ms."
+            "The 200 ms host gate remains fixed; a late observation fails that gate "
+            "but the bounded radio-off payload is still preserved and drained when "
+            "RX_BEGIN supplies a valid frame count. RX_END CCOUNT values remain "
+            "receiver-local diagnostics, not calibrated RF or sample time."
         ),
     }
     _atomic_json(receipt_path, receipt)

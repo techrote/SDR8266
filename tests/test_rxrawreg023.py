@@ -1,18 +1,19 @@
 from __future__ import annotations
 
 import contextlib
+import base64
 import hashlib
 import json
 import struct
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-import sys
 sys.path.insert(0, str(ROOT / "python"))
 sys.path.insert(0, str(ROOT))
 
@@ -23,6 +24,9 @@ from sdr8266.rxrawreg023 import (
     FIRMWARE_VERSION,
     HOST_GATE_NS,
     SERIAL_BAUD,
+    RxRawreg023Error,
+    _TimedSerialReader,
+    _terminal_line_from_stream,
     capture_rawreg_023,
     extract_rx_end_line,
     parse_rx_end_023,
@@ -117,10 +121,12 @@ def _info() -> dict[str, object]:
 
 
 class _FakeSerial:
-    def __init__(self) -> None:
+    def __init__(self, capture_behavior: str = "normal") -> None:
         self._stream = bytearray()
         self.commands: list[bytes] = []
         self.timeout = 0.005
+        self.capture_behavior = capture_behavior
+        self.capture_write_ns: int | None = None
 
     @property
     def in_waiting(self) -> int:
@@ -140,11 +146,15 @@ class _FakeSerial:
                 b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 pll_offset_units=0\r\n"
             )
         elif command == b"RX CAPTURE_RAWREG 1 64 11 16":
+            self.capture_write_ns = time.perf_counter_ns()
             accept, begin, frames, end = _capture_fixture()
-            self._stream.extend(
-                f"RX_ACCEPT_RAWREG ccount={accept['ccount']}\r\n".encode("ascii")
-                + begin + frames + end
-            )
+            accept_line = f"RX_ACCEPT_RAWREG ccount={accept['ccount']}\r\n".encode("ascii")
+            if self.capture_behavior == "partial-header":
+                self._stream.extend(accept_line + b"RX_BEGIN_RAWREG frames=27 sample_count=64")
+            elif self.capture_behavior == "partial-frames":
+                self._stream.extend(accept_line + begin + frames[:20])
+            else:
+                self._stream.extend(accept_line + begin + frames + end)
         return len(data)
 
     def read(self, size: int = 1) -> bytes:
@@ -275,6 +285,114 @@ class RxRawreg023Tests(unittest.TestCase):
             self.assertEqual(parsed_receipt["raw_register_timing_diagnostic"],
                              receipt["raw_register_timing_diagnostic"])
 
+    def test_late_rx_begin_fails_gate_but_drains_frames_and_terminal_diagnostic(self) -> None:
+        fake = _FakeSerial()
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        def late_line(reader: _TimedSerialReader, deadline: float, *,
+                      max_line_bytes: int = 4096):
+            line = reader._ser.readline()
+            now = time.perf_counter_ns()
+            if line.startswith(b"RX_ACCEPT_RAWREG"):
+                return line, now, now + 1000, True, False
+            if line.startswith(b"RX_BEGIN_RAWREG"):
+                assert fake.capture_write_ns is not None
+                complete = fake.capture_write_ns + HOST_GATE_NS + 50_000_000
+                return line, complete - 1000, complete, True, False
+            return line, now, now + 1000, True, False
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "late-rx-begin"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ), patch.object(_TimedSerialReader, "readline_observation", late_line):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertEqual(receipt["host_gate"]["rx_begin"], "FAIL")
+            self.assertEqual(receipt["capture_data_status"], "COMPLETE")
+            self.assertIsNotNone(receipt["rx_begin_line"])
+            self.assertTrue(receipt["terminal_acknowledgment_received"])
+            self.assertEqual(receipt["raw_register_timing_diagnostic"]["timing_schema"],
+                             "ccount-v1")
+            self.assertEqual(replay_capture_023(Path(str(prefix) + ".capture.json"))["result"],
+                             "PASS")
+
+    def test_partial_rx_begin_timeout_persists_bounded_observation_and_gate_failure(self) -> None:
+        fake = _FakeSerial(capture_behavior="partial-header")
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "partial-rx-begin"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxrawreg023.HEADER_OBSERVATION_TIMEOUT_S", 0.23):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertEqual(receipt["host_gate"]["rx_begin"], "FAIL")
+            self.assertEqual(receipt["capture_data_status"], "NOT-STARTED")
+            self.assertFalse(receipt["rx_begin_observation"]["complete"])
+            partial = base64.b64decode(receipt["rx_begin_observation"]["raw_bytes_b64"])
+            self.assertTrue(partial.startswith(b"RX_BEGIN_RAWREG"))
+            self.assertTrue(receipt["failure"]["timed_out"])
+            self.assertTrue(Path(str(prefix) + ".s26wire").exists())
+
+    def test_partial_frame_timeout_persists_wire_and_timeout_receipt(self) -> None:
+        fake = _FakeSerial(capture_behavior="partial-frames")
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "partial-frames"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxrawreg023.TRANSFER_TIMEOUT_S", 0.01):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, "Board B source-off",
+                )
+            self.assertEqual(receipt["result"], "INCONCLUSIVE")
+            self.assertEqual(receipt["capture_data_status"], "INCOMPLETE")
+            self.assertEqual(receipt["failure"]["stage"], "S26B frame transfer")
+            self.assertTrue(receipt["failure"]["timed_out"])
+            self.assertEqual(receipt["raw_wire_bytes"], 20)
+            self.assertEqual(len(Path(str(prefix) + ".s26wire").read_bytes()), 20)
+
+    def test_terminal_err_detection_ignores_binary_payload_and_reads_framed_status(self) -> None:
+        frame = encode_frame(KIND_IQ_CF32, 0, 1, b"binary ERR payload")
+        terminal = _timed_end_line(100, 200, 300, 400)
+        wire = bytearray(frame + terminal)
+        reader = _TimedSerialReader(_FakeSerial())
+        self.assertEqual(_terminal_line_from_stream(reader, wire, 1), terminal)
+
+        err_wire = bytearray(frame + b"ERR RX_SHUTDOWN radio=unknown\r\n")
+        with self.assertRaises(RxRawreg023Error):
+            _terminal_line_from_stream(_TimedSerialReader(_FakeSerial()), err_wire, 1)
+
+        split_error_reader = _FakeSerial()
+        split_error_reader._stream.extend(b"RR RX_SHUTDOWN radio=unknown\r\n")
+        split_error_wire = bytearray(frame + b"E")
+        with self.assertRaises(RxRawreg023Error):
+            _terminal_line_from_stream(
+                _TimedSerialReader(split_error_reader), split_error_wire, 1
+            )
+
     def test_023_rx_begin_source_block_is_identical_to_frozen_022(self) -> None:
         baseline = subprocess.check_output(
             ["git", "show", "c88e388ed7468ea92bc0ad0272cdf4c9ca6cef40:specimens/rx/src/rawreg_main.cpp"],
@@ -329,12 +447,28 @@ class RxRawreg023Tests(unittest.TestCase):
             "serial_baud": 460800,
         })
 
+    def test_both_023_cli_entrypoints_support_direct_help_invocation(self) -> None:
+        for relative in (
+                "tools/capture_iqest_raw_registers_023.py",
+                "tools/replay_iqest_raw_register_capture_023.py"):
+            with self.subTest(script=relative):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / relative), "--help"],
+                    cwd=ROOT, text=True, capture_output=True, check=False, timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("usage:", result.stdout.lower())
+
     def test_023_build_qualifier_binds_isolated_project_and_160_mhz_settings(self) -> None:
         self.assertEqual(build_023.ENVIRONMENT, "rxrawreg160diag460800")
         self.assertEqual(build_023.SERIAL_BAUD, 460800)
         self.assertEqual(build_023.CPU_MHZ, 160)
         self.assertIn("specimens/rx023/platformio.ini", build_023.SOURCE_PATHS)
         self.assertIn("specimens/rx/platformio.ini", build_023.SOURCE_PATHS)
+
+    def test_build_qualifier_rejects_an_elf_outside_the_isolated_target_output(self) -> None:
+        with self.assertRaisesRegex(ValueError, "not the isolated .2.3 PlatformIO ELF"):
+            build_023._validate_target_elf(Path(__file__))
 
     def test_build_toolchain_identity_pins_compiler_and_linker_hashes(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -357,6 +491,7 @@ class RxRawreg023Tests(unittest.TestCase):
                 "toolchain-xtensa@2.100300.220621",
             )
             self.assertIn("xtensa-lx106-elf-g++.exe", identity["executable_sha256"])
+            self.assertIn("xtensa-lx106-elf-gcc.exe", identity["executable_sha256"])
             self.assertIn("xtensa-lx106-elf-ld.exe", identity["executable_sha256"])
             self.assertNotIn(str(package), json.dumps(identity))
 

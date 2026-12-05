@@ -23,6 +23,7 @@ TOOLCHAIN_PACKAGE = "toolchain-xtensa"
 TOOLCHAIN_VERSION = "2.100300.220621"
 TOOLCHAIN_BINARIES = (
     "xtensa-lx106-elf-g++.exe",
+    "xtensa-lx106-elf-gcc.exe",
     "xtensa-lx106-elf-as.exe",
     "xtensa-lx106-elf-ld.exe",
     "xtensa-lx106-elf-ar.exe",
@@ -135,10 +136,25 @@ def _validate_profile() -> dict[str, Any]:
     }
 
 
+def _validate_target_elf(elf_path: Path) -> tuple[Path, str]:
+    """Require the map-input ELF to be the exact isolated PlatformIO output."""
+    expected = (ROOT / ELF_RELATIVE).resolve()
+    candidate = elf_path.resolve()
+    if candidate != expected:
+        raise ValueError("supplied ELF path is not the isolated .2.3 PlatformIO ELF output")
+    if not expected.is_file():
+        raise ValueError("isolated .2.3 PlatformIO ELF output is missing")
+    candidate_hash = _sha256(candidate)
+    expected_hash = _sha256(expected)
+    if candidate_hash != expected_hash:
+        raise ValueError("supplied ELF hash differs from the isolated .2.3 build output")
+    return expected, expected_hash
+
+
 def qualify_build(elf_path: Path, binary_path: Path,
                   map_receipt_path: Path) -> dict[str, Any]:
     profile = _validate_profile()
-    elf_path = elf_path.resolve()
+    elf_path, elf_sha = _validate_target_elf(elf_path)
     binary_path = binary_path.resolve()
     map_receipt_path = map_receipt_path.resolve()
     built_binary = (ROOT / BINARY_RELATIVE).resolve()
@@ -150,7 +166,6 @@ def qualify_build(elf_path: Path, binary_path: Path,
     map_receipt = json.loads(map_receipt_path.read_text(encoding="utf-8"))
     from tools.qualify_iqest_raw_register_build import _validate_map_receipt
 
-    elf_sha = _sha256(elf_path)
     _validate_map_receipt(map_receipt, elf_sha)
     status = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
     if status.strip():
