@@ -58,8 +58,9 @@ At 05:24:14Z, a new passive PnP scan is retained at
 It sees the mapped CH340 candidates COM12/21/24 and unmatched COM28, plus
 excluded S3-class COM16/27. No port was opened, and no firmware or radio state
 was observed. The owner confirms all three Wemos data cables are on this PC.
-Three synthetic interruption cases now cover read-to-buffer, acceptance-line
-drain and RX_END cleanup; the focused RX host suite passes 36/36. The physical
+Three interruption cases now cover read-to-buffer, acceptance-line drain and
+RX_END cleanup. The RX_END integration fixture dispatches actual SIGINT with
+`signal.raise_signal`; the focused RX host suite passes 36/36. The physical
 smoke remains NOT-RUN pending `.002` integration, exact-head hosted CI and
 fresh selected A/B/C INFO/off preflight.
 

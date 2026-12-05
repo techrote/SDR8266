@@ -19,10 +19,11 @@ attempt receipt, including when the capture request was never sent. The
 complete binary wire is staged to `.partial.s26wire` before offline decoding;
 a successful decode promotes it to `.s26wire`. Focused `tests.test_rxwire`
 passes 36/36, Python compilation passes, and `git diff --check` passes. New
-synthetic tests cover Ctrl+C between serial-read return and buffer publication,
-interrupted acceptance-line draining, and interruption during the separate
-RX_END read with exactly-once wire recovery and verified cleanup. The tested
-guarantee is scoped to the `.2.2` early-ACK buffered path; older non-early-ACK
+tests cover Ctrl+C between serial-read return and buffer publication,
+interrupted acceptance-line draining, and real `signal.raise_signal(SIGINT)`
+during the separate RX_END read with exactly-once wire recovery and verified
+cleanup. The tested guarantee is scoped to the `.2.2` early-ACK buffered path;
+older non-early-ACK
 captures still use raw pyserial. A second Ctrl+C during DISARM records cleanup
 FAIL and leaves radio state unknown.
 

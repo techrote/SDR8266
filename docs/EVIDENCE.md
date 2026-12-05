@@ -10,8 +10,9 @@ ARM/PREPARE without verified RX_END triggers a bounded verified DISARM and an
 attempt receipt. A complete RX wire is staged as `.partial.s26wire` before
 offline decode and atomically promoted after success. Focused `tests.test_rxwire`
 passes 36 tests, including synthetic read-to-buffer and acceptance-line
-interruption recovery plus RX_END interruption with exactly-once wire recovery
-and cleanup. Python compilation and `git diff --check` pass. This guarantee is
+interruption recovery plus RX_END interruption dispatched with
+`signal.raise_signal(SIGINT)`, exactly-once wire recovery and cleanup. Python
+compilation and `git diff --check` pass. This guarantee is
 scoped to the `.2.2` early-ACK buffered path; older non-early-ACK paths still
 use raw pyserial. The second
 Ctrl+C cleanup path records FAIL and does not claim the receiver is off.

@@ -723,19 +723,9 @@ class RxWireTests(unittest.TestCase):
             rx_end_prefix = Path(temp) / "rx-raw-registers-interrupted-rx-end"
             expected_rx_end_wire = fake.capture_wire
             fake.hold_rx_end = True
-            signal_handlers = []
-
-            def install_handler(_signum, handler):
-                if callable(handler) and handler is not signal.default_int_handler:
-                    signal_handlers.append(handler)
-                return signal.default_int_handler
-
-            fake.interrupt_rx_end = lambda: signal_handlers[-1](signal.SIGINT, None)
+            fake.interrupt_rx_end = lambda: signal.raise_signal(signal.SIGINT)
             with patch("sdr8266.rxwire.validate_candidate"), patch(
                 "sdr8266.rxwire._connect", side_effect=fake_connect
-            ), patch("sdr8266.rxwire.signal.getsignal",
-                     return_value=signal.default_int_handler), patch(
-                "sdr8266.rxwire.signal.signal", side_effect=install_handler,
             ), patch(
                 "sdr8266.rxwire.disarm_rx",
                 return_value={"result": "PASS", "sdk_opmode_readback": "off"},

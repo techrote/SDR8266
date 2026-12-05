@@ -28,11 +28,12 @@ The active `.2.2` continuation and next executable action are recorded in
 `research/iqest-command-accept-timing-001/CONTINUATION.md`. The 12-row frozen
 source-off session remains PASS (12/12); its earlier session remains
 INCONCLUSIVE and immutable. The host interruption-retention change remains
-focused-tested; the RX host suite passes 36/36. New synthetic coverage includes
+focused-tested; the RX host suite passes 36/36. New coverage includes synthetic
 Ctrl+C between serial-read return and queue publication, interrupted acceptance
-line draining, and RX_END interruption with exactly-once partial-wire
-recovery and verified cleanup. The guarantee is scoped to the selected `.2.2`
-buffered path; older non-early-ACK paths still use raw pyserial. Python
+line draining, and an RX_END integration case that dispatches real SIGINT with
+exactly-once partial-wire recovery and verified cleanup. The guarantee is
+scoped to the selected `.2.2` buffered path; older non-early-ACK paths still
+use raw pyserial. Python
 compilation and `git diff --check` pass.
 
 The fresh 05:24:14Z passive inventory is

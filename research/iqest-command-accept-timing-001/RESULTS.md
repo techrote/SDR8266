@@ -336,13 +336,14 @@ radio state unknown.
 
 ### Read-to-buffer, interrupted-line and RX_END regressions — 2026-12-05 05:24Z
 
-Three synthetic interruption cases now cover Ctrl+C after `serial.read()` has
-consumed and returned bytes but before segment publication; Ctrl+C during an
+The interruption tests cover Ctrl+C after `serial.read()` has consumed and
+returned bytes but before segment publication; Ctrl+C during an
 `RX_ACCEPT_RAWREG` line read followed by draining acceptance/header bytes into
-partial wire; and Ctrl+C during the separate RX_END read. The RX_END integration
-fixture asserts the partial wire contains the frame stream and exactly one
-`RX_END radio=off` line, the drain receipt reports PASS, and verified cleanup
-runs. The focused RX host suite passes **36/36**. This guarantee applies to the
+partial wire; and a real `signal.raise_signal(SIGINT)` during the separate
+RX_END read. The RX_END integration fixture asserts the partial wire contains
+the frame stream and exactly one `RX_END radio=off` line, the drain receipt
+reports PASS, and verified cleanup runs. The focused RX host suite passes
+**36/36**. This guarantee applies to the
 `.2.2` early-ACK buffered reader; older capture firmware paths use raw pyserial
 and do not inherit this guarantee. No hardware was used.
 
