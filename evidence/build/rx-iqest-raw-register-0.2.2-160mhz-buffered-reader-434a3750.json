@@ -1,0 +1,48 @@
+{
+  "claim_class": "TARGET-BUILD",
+  "cpu_mhz": 160,
+  "created_utc": "2026-12-05T03:58:14.608166+00:00",
+  "elf": {
+    "path": "specimens/rx/.pio/build/rxrawreg160accept/firmware.elf",
+    "sha256": "0131AC5FDF7AD63CBA2C038E99BA7F61B16CD59E828BCB0B9D1814EE5F352E36"
+  },
+  "environment": "rxrawreg160accept",
+  "firmware_version": "0.2.2-rawreg",
+  "image": {
+    "bytes": 294304,
+    "path": "specimens/rx/.pio/build/rxrawreg160accept/firmware.bin",
+    "sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55"
+  },
+  "memory_map_receipt": {
+    "linked_static_headroom_bytes": 34360,
+    "path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
+    "result": "PASS",
+    "sha256": "0872B5BDB4A04B247D87D5EBE0FF60E07CDAC63EEA0C676252E5660E8C93EE45"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-iqest-raw-register-build-v1",
+  "scope": "Pinned candidate image build and linked layout only. No flash, target execution, physical capture, or RF output is established.",
+  "serial_baud": 115200,
+  "source_commit_at_build": "434a37500be342c07b4bea4a8a3aa25db2b7a163",
+  "source_hash_method": "SHA-256 of committed Git blob bytes at source_commit_at_build",
+  "source_sha256": {
+    "python/sdr8266/iqest_raw_replay.py": "BAE6B73E17FEBE33E0C57E771C95504BB595A3C3D4F54CB811725440BC2B3959",
+    "python/sdr8266/iqest_register_model.py": "3113FBBC9C875E9AE49477E12E86CC5B6F39D04416FEF56E5298A05755B98446",
+    "python/sdr8266/rxwire.py": "012E1E32EE3B0C2BD04B9382D3C79D969542F7A6AF57B0BE0326B4A8B90012FF",
+    "research/iqest-command-accept-timing-001/PLAN.json": "8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97",
+    "specimens/rx/platformio.ini": "800F84DEFF253EF31CF715C2CE6965A09B48A9AF3CD0BFF26FF2652A90258EFE",
+    "specimens/rx/src/rawreg_main.cpp": "119EB5FE038C70B5C6F74A42A326793E12A0FF49B04C5EEAAB5F91092C641454",
+    "tools/capture_iqest_raw_registers.py": "85AB78CF587575A71EAAF77854EECCC74DA6F51C7CAA08BA31F8530D32803355",
+    "tools/closeout_iqest_command_accept_timing.py": "CDF413309A49F3A3053AA1BB1A17C4CACA4C25D5A125FFA7FAAD4769CD9F3A1F",
+    "tools/finalize_iqest_command_accept_timing.py": "754E952FD85E4AC367AC8FE79BA8ED200906D68C45FB0151814330443FCBBE9F",
+    "tools/flash_iqest_raw_candidate.py": "C37A67C3050296AA034A7F1FCC962B58FB30BBDBD54468F443B1C336FDF31488",
+    "tools/preflight_iqest_source_association.py": "7B327CB1E7697FC58936F8E3DD388FA1AD13953FFDC1727115D07823F0EDBB2B",
+    "tools/qualify_iqest_command_accept_timing.py": "9B608FF152E7A0B5C7EA176E89C3DD3A473814C818F01DB911A0FA7C0FA82921",
+    "tools/qualify_iqest_raw_register_build.py": "B84D6C54BC8F5F41AECAD364AB77007E1B9B12FD1074CDD98F16BF5BA92794F7",
+    "tools/qualify_iqest_raw_register_map.py": "7D1CA89BBEB11B90680C793D97F8FB5B2EF41D21F595F55B32D835FA86943E21",
+    "tools/replay_iqest_raw_register_capture.py": "0BA8ABDB8669221518329C0858FB47945CB8CFDDD5D4D011035B16BA89313369",
+    "tools/restore_iqest_raw_candidate.py": "17EB6C5D80FAD66B82719BA89FA09AC818BDB64B227ED2CD4562B1AF1C1DB5B9",
+    "tools/restore_iqest_raw_candidate_v2.py": "9E690F5AC4CED67FB638038C0E7996D24B4CE47F182A1FA472DD0E2CC2DC3B0B"
+  },
+  "target_execution": "NOT_RUN"
+}
