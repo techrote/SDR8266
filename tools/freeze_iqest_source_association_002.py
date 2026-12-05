@@ -34,8 +34,48 @@ READER_SMOKE_BASELINE_HELPER_TEST_PATHS = (
     Path("tests/test_rawburst_capture.py"),
     Path("tests/test_txcontrol.py"),
 )
+FINALIZER_PATH = Path("python/sdr8266/iqest_source_association_002_finalizer.py")
+GATE_HOOK_PATH = Path("python/sdr8266/iqest_source_association_002_gate.py")
+FINALIZER_WRAPPER_PATH = Path("tools/finalize_iqest_source_association_002.py")
+GATE_RECEIPT_TOOL_PATH = Path("tools/record_iqest_source_association_002_gate.py")
+FINALIZER_TEST_PATH = Path("tests/test_iqest_source_association_002_finalizer.py")
+FINALIZER_DEPENDENCIES = (
+    Path("python/sdr8266/iqest_source_association.py"),
+    Path("python/sdr8266/iqest_raw_replay.py"),
+    Path("python/sdr8266/iqest_register_model.py"),
+    Path("python/sdr8266/protocol.py"),
+    Path("python/sdr8266/rxwire.py"),
+    Path("python/sdr8266/txcontrol.py"),
+    Path("python/sdr8266/rawburst_capture.py"),
+    GATE_HOOK_PATH,
+    Path("python/sdr8266/e4_board_c_v2_identity.py"),
+    Path("tools/finalize_iqest_command_accept_timing.py"),
+    Path("tools/restore_iqest_raw_candidate_v2.py"),
+    Path("tools/qualify_iqest_reader_smoke_002.py"),
+    Path("tools/flash_iqest_source_association_tx.py"),
+    GATE_RECEIPT_TOOL_PATH,
+    Path("evidence/build/tx-fixed-2412-0.1.19.json"),
+    Path("dist/tx-0.1.19/sdr8266-tx-fixed-2412-0.1.19.bin"),
+    Path("evidence/build/tx-fixed-2412-0.1.18.json"),
+    Path("dist/tx-0.1.18/sdr8266-tx-fixed-2412-0.1.18.bin"),
+    Path("evidence/build/rx-rawburst-460800-0.1.5.json"),
+    Path("dist/rawburst-0.1.5/sdr8266-rx-rawburst-460800-0.1.5.bin"),
+    Path("specimens/tx/platformio.ini"),
+    Path("specimens/tx/src/main.cpp"),
+    Path("tests/test_iqest_source_association.py"),
+    Path("tests/test_iqest_raw_replay.py"),
+    Path("tests/test_rxwire.py"),
+    Path("tests/test_protocol.py"),
+    Path("tests/test_txcontrol.py"),
+    Path("tests/test_rawburst_capture.py"),
+    Path("tests/test_iqest_source_association_002_gate.py"),
+    Path("tests/test_finalize_iqest_command_accept_timing.py"),
+    Path("tests/test_restore_iqest_raw_candidate_v2.py"),
+    Path("tests/test_iqest_source_association_orchestration.py"),
+)
 PARENT_PLAN_PATH = Path("research/iqest-source-association-001/plan.json")
 PARENT_PLAN_SHA256 = "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD"
+PLAN_SHA256 = "8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA"
 BASE_COMMIT = "6618d588e293380a944c63b802f091c2cbad3718"
 BUILD_RECEIPT_PATH = Path(
     "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json"
@@ -691,6 +731,18 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
     reader_smoke = validate_reader_smoke_artifacts(repo)
     plan_bytes = (repo / PLAN_PATH).read_bytes()
     method_bytes = (repo / METHOD_PATH).read_bytes()
+    finalizer_files = {
+        "finalizer": {"path": FINALIZER_PATH.as_posix(),
+                      "sha256": _sha256((repo / FINALIZER_PATH).read_bytes())},
+        "wrapper": {"path": FINALIZER_WRAPPER_PATH.as_posix(),
+                    "sha256": _sha256((repo / FINALIZER_WRAPPER_PATH).read_bytes())},
+        "tests": {"path": FINALIZER_TEST_PATH.as_posix(),
+                  "sha256": _sha256((repo / FINALIZER_TEST_PATH).read_bytes())},
+        "dependencies": [
+            {"path": path.as_posix(), "sha256": _sha256((repo / path).read_bytes())}
+            for path in FINALIZER_DEPENDENCIES
+        ],
+    }
     return {
         "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
         "result": "PASS",
@@ -720,6 +772,22 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
         },
         "host_execution_source_status_at_freeze": frozen_host_execution_source_status(repo),
         "reader_smoke": reader_smoke,
+        "offline_finalizer": {
+            "schema": "sdr8266-iqest-source-association-002-finalizer-freeze-v1",
+            **finalizer_files,
+            "session_contract": {
+                "session_schema": "sdr8266-iqest-source-association-002-session-v1",
+                "requires_exact_plan_sha256": True,
+                "requires_source_freeze_sha256_matching_current_plan_freeze": True,
+                "requires_exactly_72_ordered_rows": True,
+                "score_requires_all_acquisition_source_restoration_and_final_off_gates": True,
+                "partial_or_first_failure_sessions_are_preserved_without_scoring": True,
+                "requires_fresh_session_bound_tx_gate_query_evidence_in_runtime_and_role_receipts": True,
+                "requires_unique_phase_bound_tx_gate_query_evidence_in_candidate_and_restore_flash_receipts": True,
+            },
+            "scientific_gate": "10/12 positive active deltas and median active delta >= 3x max(median bracket drift, median absolute sham delta, 1 code^2)",
+            "interpretation": "uncalibrated IQ_EST application-code power; no RF calibration or shared clock claim",
+        },
         "receiver_candidate": {
             "firmware_version": "0.2.2-rawreg",
             "image_sha256": IMAGE_SHA256,
@@ -736,6 +804,53 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
             "off/sham/active control structure",
         ],
         "physical_execution": "NOT-READY; see plan.execution_readiness",
+        "execution_readiness_update": {
+            "schema": "sdr8266-iqest-source-association-002-execution-readiness-note-v1",
+            "status": "NOT-READY",
+            "evidence_status": "PROVISIONAL-PARENT-REPORTED; RECEIPTS PENDING INTEGRATION",
+            "observed_utc": "2026-12-05T07:22:00Z",
+            "reader_smoke_session": (
+                "evidence/physical/iqest-source-association-002/reader-smoke-001/"
+                "20261205T0720Z/session.json"
+            ),
+            "reader_smoke_analysis": (
+                "evidence/physical/iqest-source-association-002/reader-smoke-001/"
+                "20261205T0720Z/analysis.json"
+            ),
+            "reported_result": {
+                "scope": "one source-off capture; no custom TX or retry",
+                "acquisition_integrity": "PASS",
+                "independent_replay": "PASS",
+                "rx_accept_host_ms": 10.0744,
+                "rx_accept_limit_ms": 200.0,
+                "rx_accept_gate": "PASS",
+                "rx_begin_host_ms": 221.7916,
+                "rx_begin_limit_ms": 200.0,
+                "rx_begin_gate": "FAIL",
+                "restoration": "PASS",
+                "final_all_board_radio_off": "PASS",
+                "iqest_source_association_002_72_row_study": "NOT-RUN",
+            },
+            "scientific_plan_sha256": PLAN_SHA256,
+            "scientific_schedule_metrics_and_gates_changed": False,
+            "explicit_tx_gate_query_evidence_required_for_new_runs": [
+                "tools/record_iqest_source_association_002_gate.py issues the actual Board B TX GATE? write and creates a session/phase-bound runtime or role receipt",
+                "Board B .19 install receipt binds distinct preflash, prewrite, and postflash query evidence to the session ID",
+                "Board B .18 restore receipt binds distinct preflash, prewrite, and postflash query evidence to the session ID",
+                "offline finalization rejects missing evidence and evidence replayed from a different session or phase",
+            ],
+            "older_receipts_are_historical_and_do_not_qualify_new_runs": True,
+            "future_runner_contract": {
+                "runtime_or_role_receipt_command": (
+                    "python tools/record_iqest_source_association_002_gate.py "
+                    "--preflight <passing-receipt> --output <new-receipt> "
+                    "--session-id <session-id> --phase runtime|candidate-role"
+                ),
+                "tx_flash_command_requires_same_session_id": True,
+                "query_timestamps_are_host_observations_not_wire_or_rf_time": True,
+            },
+            "note": "Provisional informational execution readiness only; receipt files are expected from the parent integration batch.",
+        },
     }
 
 
@@ -752,6 +867,8 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write-plan", action="store_true", help="create the .002 plan from exact R5")
     group.add_argument("--write-freeze", action="store_true", help="create the content-hash plan freeze")
+    group.add_argument("--refresh-freeze", action="store_true",
+                       help="refresh code/evidence pins while requiring the exact frozen .002 plan")
     group.add_argument("--verify", action="store_true", help="validate plan and committed freeze")
     args = parser.parse_args()
     if args.write_plan:
@@ -775,6 +892,16 @@ def main() -> int:
         destination.write_bytes(_json_bytes(freeze))
         result = {"result": "PASS", "created": FREEZE_PATH.as_posix(),
                   "plan_sha256": freeze["plan"]["sha256"]}
+    elif args.refresh_freeze:
+        destination = ROOT / FREEZE_PATH
+        existing = read_json(destination)
+        if existing.get("plan", {}).get("sha256") != PLAN_SHA256:
+            parser.error("refusing to refresh a freeze receipt for a different plan SHA")
+        freeze = make_freeze(ROOT)
+        destination.write_bytes(_json_bytes(freeze))
+        result = {"result": "PASS", "refreshed": FREEZE_PATH.as_posix(),
+                  "plan_sha256": freeze["plan"]["sha256"],
+                  "finalizer_sha256": freeze["offline_finalizer"]["finalizer"]["sha256"]}
     else:
         result = verify_freeze(ROOT)
     print(json.dumps(result, indent=2, sort_keys=True))

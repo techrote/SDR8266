@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
 from sdr8266.serialbench import _connect, validate_candidate  # noqa: E402
+from sdr8266.iqest_source_association_002_gate import query_gate  # noqa: E402
 from sdr8266.txcontrol import _public_info, _read_tx_info, _safe_shutdown  # noqa: E402
 from sdr8266.iqest_source_association_capture import (  # noqa: E402
     _gate_off, _validate_preflight,
@@ -122,18 +124,15 @@ def _run(args: list[str]) -> dict[str, Any]:
     }
 
 
-def _query_board_b(port: str) -> tuple[dict[str, Any], str]:
+def _query_board_b(port: str, *, receipt_context: str,
+                   phase: str) -> tuple[dict[str, Any], str, dict[str, Any]]:
     with _connect(port, 115200, timeout=0.25) as ser:
         info = _read_tx_info(ser)
-        ser.reset_input_buffer()
-        ser.write(b"TX GATE?\n")
-        import time
-        deadline = time.monotonic() + 2.0
-        line = ""
-        while time.monotonic() < deadline:
-            line = ser.readline().decode("ascii", errors="replace").strip()
-            if line.startswith("TG ") or line.startswith("ERR "):
-                break
+        gate_evidence = query_gate(
+            ser, port=port, firmware_version=str(info.get("version", "")),
+            receipt_context=receipt_context, phase=phase,
+        )
+        line = gate_evidence["response_line"]
         if not _gate_off(line, expected_version=str(info.get("version"))):
             raise RuntimeError(f"Board B gate state is not positively inactive: {line!r}")
         if (info.get("chip") != "ESP8266EX"
@@ -142,7 +141,7 @@ def _query_board_b(port: str) -> tuple[dict[str, Any], str]:
                 or info.get("tx_window_ms") != 0
                 or not _safe_shutdown(info)):
             raise RuntimeError("Board B INFO does not pass the firmware shutdown predicates")
-        return _public_info(info), line
+        return _public_info(info), line, gate_evidence
 
 
 def _normalize_chip_id(value: str) -> str:
@@ -177,8 +176,11 @@ def _probe_chip_identity(port: str) -> tuple[str, dict[str, Any]]:
 
 def _validate_flash_receipt_path(output_path: Path) -> Path:
     path = output_path.resolve()
-    allowed_root = ROOT / "evidence" / "physical" / "iqest-source-association-001"
-    if not path.is_relative_to(allowed_root):
+    allowed_roots = (
+        ROOT / "evidence" / "physical" / "iqest-source-association-001",
+        ROOT / "evidence" / "physical" / "iqest-source-association-002",
+    )
+    if not any(path.is_relative_to(root) for root in allowed_roots):
         raise ValueError("flash receipt output must remain inside the source-association evidence directory")
     if path.exists():
         raise FileExistsError(f"refusing to overwrite existing flash receipt {path}")
@@ -187,8 +189,11 @@ def _validate_flash_receipt_path(output_path: Path) -> Path:
 
 def _write_receipt(path: Path, receipt: dict[str, Any]) -> None:
     path = path.resolve()
-    allowed_root = ROOT / "evidence" / "physical" / "iqest-source-association-001"
-    if not path.is_relative_to(allowed_root):
+    allowed_roots = (
+        ROOT / "evidence" / "physical" / "iqest-source-association-001",
+        ROOT / "evidence" / "physical" / "iqest-source-association-002",
+    )
+    if not any(path.is_relative_to(root) for root in allowed_roots):
         raise ValueError("flash receipt output must remain inside the source-association evidence directory")
     if path.exists():
         raise FileExistsError(f"refusing to overwrite existing flash receipt {path}")
@@ -199,8 +204,11 @@ def _write_receipt(path: Path, receipt: dict[str, Any]) -> None:
 
 def _update_receipt(path: Path, receipt: dict[str, Any]) -> None:
     path = path.resolve()
-    allowed_root = ROOT / "evidence" / "physical" / "iqest-source-association-001"
-    if not path.is_relative_to(allowed_root) or not path.is_file():
+    allowed_roots = (
+        ROOT / "evidence" / "physical" / "iqest-source-association-001",
+        ROOT / "evidence" / "physical" / "iqest-source-association-002",
+    )
+    if not any(path.is_relative_to(root) for root in allowed_roots) or not path.is_file():
         raise ValueError("flash receipt update target is invalid")
     payload = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
     fd, temporary_name = tempfile.mkstemp(
@@ -220,14 +228,19 @@ def _update_receipt(path: Path, receipt: dict[str, Any]) -> None:
             pass
 
 
-def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str, Any]:
+def run_flash(action: str, preflight_path: Path, output_path: Path,
+              session_id: str | None = None) -> dict[str, Any]:
     if action not in _TARGETS:
         raise ValueError("action must be install or restore")
     output_path = _validate_flash_receipt_path(output_path)
     preflight_path = preflight_path.resolve()
     preflight, preflight_sha256, port = _load_preflight(preflight_path, action)
     validate_candidate(port)
-    current_info, current_gate = _query_board_b(port)
+    gate_session_id = session_id or uuid.uuid4().hex
+    current_info, current_gate, current_gate_evidence = _query_board_b(
+        port, receipt_context=f"{gate_session_id}:source-{action}-preflash",
+        phase=f"source-{action}-preflash",
+    )
     if current_info.get("version") != _TARGETS[action]["before"]:
         raise ValueError(f"Board B must be TX {_TARGETS[action]['before']} before {action}")
     build, image_bytes, build_sha256 = _load_target(action)
@@ -239,6 +252,7 @@ def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str,
         "schema": "sdr8266-iqest-source-association-tx-flash-v1",
         "claim_class": "PHYSICAL-FLASH-READBACK",
         "action": action,
+        "gate_query_session_id": gate_session_id,
         "result": "IN_PROGRESS",
         "board": "Board B/middle Wemos D1 mini",
         "port": port,
@@ -247,8 +261,12 @@ def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str,
         "preflight_sha256": preflight_sha256,
         "preflight_result": preflight["result"],
         "preflash_info": current_info,
+        "preflash_gate_query_command": "TX GATE?",
+        "preflash_gate_query_evidence": current_gate_evidence,
         "preflash_gate_response": current_gate,
         "prewrite_info": None,
+        "prewrite_gate_query_command": None,
+        "prewrite_gate_query_evidence": None,
         "prewrite_gate_response": None,
         "prewrite_rom_identity": None,
         "firmware_version": target["version"],
@@ -260,6 +278,8 @@ def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str,
         "write_readback_result": "NOT-RUN",
         "readback_sha256": None,
         "postflash_info": None,
+        "postflash_gate_query_command": None,
+        "postflash_gate_query_evidence": None,
         "postflash_gate_response": None,
         "commands": commands,
         "failure": None,
@@ -271,7 +291,10 @@ def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str,
         commands.append({"step": "image_info", **image_info})
         if image_info["returncode"] != 0:
             raise RuntimeError("pinned source image_info failed")
-        prewrite_info, prewrite_gate = _query_board_b(port)
+        prewrite_info, prewrite_gate, prewrite_gate_evidence = _query_board_b(
+            port, receipt_context=f"{gate_session_id}:source-{action}-prewrite",
+            phase=f"source-{action}-prewrite",
+        )
         if (prewrite_info.get("version") != _TARGETS[action]["before"]
                 or prewrite_info.get("chip") != "ESP8266EX"
                 or prewrite_info.get("radio") != "off"
@@ -280,6 +303,8 @@ def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str,
             raise RuntimeError("fresh Board B INFO immediately before write did not prove the expected safe-off firmware")
         rom_identity_sha256, rom_identity = _probe_chip_identity(port)
         receipt["prewrite_info"] = prewrite_info
+        receipt["prewrite_gate_query_command"] = "TX GATE?"
+        receipt["prewrite_gate_query_evidence"] = prewrite_gate_evidence
         receipt["prewrite_gate_response"] = prewrite_gate
         receipt["prewrite_rom_identity"] = rom_identity
         receipt["device_identity_sha256"] = rom_identity_sha256
@@ -307,12 +332,17 @@ def run_flash(action: str, preflight_path: Path, output_path: Path) -> dict[str,
         )
         if actual_sha256 != target["sha256"]:
             raise RuntimeError("full TX flash readback differs from the pinned image")
-        post_info, post_gate = _query_board_b(port)
+        post_info, post_gate, post_gate_evidence = _query_board_b(
+            port, receipt_context=f"{gate_session_id}:source-{action}-postflash",
+            phase=f"source-{action}-postflash",
+        )
         if (post_info.get("version") != target["version"]
                 or post_info.get("chip") != "ESP8266EX"
                 or post_info.get("radio") != "off"):
             raise RuntimeError("postflash INFO does not match the pinned image and radio-off state")
         receipt["postflash_info"] = post_info
+        receipt["postflash_gate_query_command"] = "TX GATE?"
+        receipt["postflash_gate_query_evidence"] = post_gate_evidence
         receipt["postflash_gate_response"] = post_gate
         receipt["write_readback_result"] = "PASS"
         receipt["result"] = "PASS"
@@ -546,7 +576,11 @@ def run_recovery(recovery_from_path: Path, output_path: Path) -> dict[str, Any]:
             receipt["write_readback_result"] = "FAIL"
             raise RuntimeError("TX 0.1.18 recovery readback differs from the pinned image")
         receipt["write_readback_result"] = "PASS"
-        final_info, final_gate = _query_board_b(port)
+        final_info, final_gate, final_gate_evidence = _query_board_b(
+            port, receipt_context=f"recovery:{source_path.name}:postflash",
+            phase="recovery-postflash",
+        )
+        receipt["final_gate_query_evidence"] = final_gate_evidence
         if (final_info.get("version") != "0.1.18"
                 or final_info.get("radio") != "off"
                 or final_info.get("tx_window_ms") != 0
@@ -595,7 +629,9 @@ def main() -> int:
     parser.add_argument("--recovery-from", type=Path,
                         help="pinned TX flash receipt used for ROM-matched .18 recovery; accepts incomplete writes or a verified .19 install")
     parser.add_argument("--output", type=Path, required=True,
-                        help="new receipt path inside evidence/physical/iqest-source-association-001")
+                        help="new receipt path inside a source-association evidence directory")
+    parser.add_argument("--session-id",
+                        help=".002 session ID; binds each actual gate query to its execution phase")
     args = parser.parse_args()
     try:
         if args.action == "recover":
@@ -605,7 +641,7 @@ def main() -> int:
         else:
             if args.preflight is None or args.recovery_from is not None:
                 parser.error("install/restore requires --preflight and does not accept --recovery-from")
-            receipt = run_flash(args.action, args.preflight, args.output)
+            receipt = run_flash(args.action, args.preflight, args.output, args.session_id)
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

@@ -459,12 +459,12 @@ class IqestSourceAssociationFlashSequenceTests(unittest.TestCase):
             board_calls = 0
             esptool_calls: list[list[str]] = []
 
-            def board_state(_port: str):
+            def board_state(_port: str, **_query_context: str):
                 nonlocal board_calls
                 board_calls += 1
                 if board_calls == 2:
                     raise RuntimeError("simulated prewrite safe-off failure")
-                return _tx_info("0.1.18"), "TG 0 0 0 0 63"
+                return _tx_info("0.1.18"), "TG 0 0 0 0 63", {}
 
             with patch.object(txflash, "validate_candidate"), \
                     patch.object(txflash, "_query_board_b", side_effect=board_state), \
@@ -490,11 +490,12 @@ class IqestSourceAssociationFlashSequenceTests(unittest.TestCase):
             events: list[str] = []
             query_count = 0
 
-            def board_state(_port: str):
+            def board_state(_port: str, **_query_context: str):
                 nonlocal query_count
                 query_count += 1
                 events.append(f"query-{query_count}")
-                return _tx_info("0.1.19" if query_count == 3 else "0.1.18"), "TG 0 0 0 0 63"
+                return (_tx_info("0.1.19" if query_count == 3 else "0.1.18"),
+                        "TG 0 0 0 0 63", {})
 
             def esptool(args: list[str]) -> dict:
                 if "image_info" in args:
@@ -554,9 +555,9 @@ class IqestSourceAssociationFlashSequenceTests(unittest.TestCase):
                     Path(args[-1]).write_bytes(image_bytes)
                 return {"returncode": 0}
 
-            def board_state(_port: str):
+            def board_state(_port: str, **_query_context: str):
                 events.append("final_off")
-                return _tx_info("0.1.18"), "TG 0 0 0 0 63"
+                return _tx_info("0.1.18"), "TG 0 0 0 0 63", {}
 
             original_load = txflash._load_target
 
