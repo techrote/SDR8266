@@ -22,7 +22,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "python"))
 
-from sdr8266.rxwire import disarm_rx  # noqa: E402
+from sdr8266.rxwire import (RAW_REGISTER_RECORD_DTYPE, RAW_REGISTER_RECORDS_PER_FRAME,
+                            disarm_rx)  # noqa: E402
 from tools import capture_iqest_raw_registers, preflight_iqest_source_association  # noqa: E402
 from tools.replay_iqest_raw_register_capture import replay_capture  # noqa: E402
 
@@ -35,6 +36,8 @@ CAPTURE_COUNT = 12
 ACK_DEADLINE_NS = 200_000_000
 HEADER_DEADLINE_NS = 10_000_000_000
 TRANSFER_TIMEOUT_S = 5.0
+IQ_OUTPUT_COUNT = 64
+RAW_REGISTER_DECIMATION = 16
 
 
 def _sha256(path: Path) -> str:
@@ -141,18 +144,28 @@ def _capture_gate_problems(capture: dict[str, Any], replay: dict[str, Any]) -> l
             or expected_identity.get("chip") != "ESP8266EX"):
         problems.append("capture identity differs from the pinned 0.2.2 candidate")
     frames = capture.get("frame_stats", {})
+    raw_register_count = IQ_OUTPUT_COUNT * RAW_REGISTER_DECIMATION
+    raw_register_frames = (
+        raw_register_count + RAW_REGISTER_RECORDS_PER_FRAME - 1
+    ) // RAW_REGISTER_RECORDS_PER_FRAME
+    expected_frames = 2 + raw_register_frames
+    raw_register_bytes = raw_register_count * RAW_REGISTER_RECORD_DTYPE.itemsize
     if (not isinstance(frames, dict)
-            or frames.get("valid") != 4 or frames.get("expected") != 4
+            or frames.get("valid") != expected_frames or frames.get("expected") != expected_frames
             or frames.get("iq_valid") != 1 or frames.get("iq_expected") != 1
             or frames.get("e4_valid") != 1 or frames.get("e4_expected") != 1
-            or frames.get("raw_register_valid") != 2
-            or frames.get("raw_register_expected") != 2
-            or frames.get("raw_register_bytes_received") != 1024 * 12
-            or frames.get("raw_register_bytes_expected") != 1024 * 12
+            or frames.get("raw_register_valid") != raw_register_frames
+            or frames.get("raw_register_expected") != raw_register_frames
+            or frames.get("raw_register_bytes_received") != raw_register_bytes
+            or frames.get("raw_register_bytes_expected") != raw_register_bytes
             or frames.get("crc_errors") != 0 or frames.get("sequence_gaps") != 0
-            or frames.get("dropped_samples_estimate") != 0):
+            or frames.get("dropped_samples_estimate") != 0
+            or capture.get("raw_acquisition_sample_count") != raw_register_count
+            or replay.get("frames_valid") != expected_frames
+            or replay.get("raw_register_count") != raw_register_count):
         problems.append("frame, payload, CRC, sequence, or drop counts differ from the fixed profile")
-    if capture.get("received_samples") != 64 or capture.get("sample_decimation") != 16:
+    if (capture.get("received_samples") != IQ_OUTPUT_COUNT
+            or capture.get("sample_decimation") != RAW_REGISTER_DECIMATION):
         problems.append("IQ output or decimation count differs from the frozen profile")
     if capture.get("raw_register_replay", {}).get("result") != "PASS":
         problems.append("capture-time raw-register transform replay did not PASS")

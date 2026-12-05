@@ -87,7 +87,15 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             "Board C": _device("sdr8266-rawburst", "0.1.5", 160, 460800),
         }
         baseline_devices["Board B"]["firmware_status"]["tx_window_ms"] = 0
-        baseline_devices["Board B"]["gate_response"] = "TG 0 0 0 0"
+        baseline_devices["Board B"]["firmware_status"].update({
+            "shutdown_checks_passed": True,
+            "tone_gate_off_readback": True,
+            "pbus_teardown_ok": True,
+            "manual_mode_off_readback": True,
+            "wifi_off_readback": True,
+            "tx_clock_disable_issued": True,
+            "tx_clock_readback": False,
+        })
         identity.write_text(json.dumps({
             "schema": restore_tool.PREFLIGHT_SCHEMA,
             "result": "PASS",
@@ -296,6 +304,24 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
                 with patch.object(restore_tool, "RESTORE_SHA256", restore_sha):
                     restore_tool.validate_inputs(
                         "COM24", args[0], args[1], args[2], args[3], args[4], args[6], args[5], args[9],
+                    )
+
+    def test_restore_baseline_uses_identity_shutdown_fields_not_gate_echo(self) -> None:
+        with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
+            args = self.make_inputs(Path(temp))
+            baseline = json.loads(args[3].read_text(encoding="utf-8"))
+            board_b = baseline["devices_by_board"]["Board B"]
+            self.assertNotIn("gate_response", board_b)
+            self.assertTrue(restore_tool._safe_shutdown(board_b["firmware_status"]))
+
+            board_b["firmware_status"]["tone_gate_off_readback"] = False
+            args[3].write_text(json.dumps(baseline), encoding="utf-8")
+            restore_sha = hashlib.sha256(args[0].read_bytes()).hexdigest().upper()
+            with patch.object(restore_tool, "RESTORE_SHA256", restore_sha):
+                with self.assertRaisesRegex(ValueError, "pinned TX 0.1.18/gate-off profile"):
+                    restore_tool.validate_inputs(
+                        "COM24", args[0], args[1], args[2], args[3], args[4],
+                        args[6], args[5], args[9],
                     )
 
     def test_restore_validator_accepts_actual_r5_preflight_v1_schema(self) -> None:

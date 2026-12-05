@@ -111,7 +111,13 @@ def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
             expected_samples=64, expected_cpu_mhz=160, require_accept_timing=True,
         )
     if expected_version == "0.2.2-rawreg":
-        accept_line = capture.get("rx_accept_line")
+        measurements = capture.get("measurements")
+        if not isinstance(measurements, dict):
+            raise ValueError("v0.2.2 capture lacks host and receiver timing measurements")
+        accept_line = measurements.get("rx_accept_line")
+        top_level_accept_line = capture.get("rx_accept_line")
+        if top_level_accept_line is not None and top_level_accept_line != accept_line:
+            raise ValueError("top-level and measured RX_ACCEPT_RAWREG lines disagree")
         match = (re.fullmatch(r"RX_ACCEPT_RAWREG ccount=(\d+)", accept_line)
                  if isinstance(accept_line, str) else None)
         if match is None:
@@ -119,9 +125,6 @@ def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
         ack_ccount = int(match.group(1))
         if ack_ccount > 0xFFFFFFFF:
             raise ValueError("RX_ACCEPT_RAWREG CCOUNT is outside the uint32 range")
-        measurements = capture.get("measurements")
-        if not isinstance(measurements, dict):
-            raise ValueError("v0.2.2 capture lacks host and receiver timing measurements")
         host_timing = measurements.get("host_capture_timing")
         if (not isinstance(host_timing, dict)
                 or host_timing.get("clock_domain") != (

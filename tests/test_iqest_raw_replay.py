@@ -143,12 +143,12 @@ class RawRegisterReplayTests(unittest.TestCase):
             "raw_wire_file": wire_path.name,
             "raw_wire_sha256": hashlib.sha256(wire).hexdigest(),
             "rx_begin_line": begin_line.decode("ascii").strip(),
-            "rx_accept_line": f"RX_ACCEPT_RAWREG ccount={ack_ccount}",
             "terminal_acknowledgment_received": True,
             "radio_off_before_serial_transfer": True,
             "measurements": {
                 "capture_acceptance_state": "accepted",
                 "rx_begin_received": True,
+                "rx_accept_line": f"RX_ACCEPT_RAWREG ccount={ack_ccount}",
                 "rx_accept_ccount": ack_ccount,
                 "host_capture_timing": {
                     "clock_domain": "host time.perf_counter_ns; serial API and host-read observations",
@@ -177,7 +177,7 @@ class RawRegisterReplayTests(unittest.TestCase):
             self.assertTrue(result["acceptance_timing"]["header_ccount_matches_ack"])
 
             capture = json.loads(capture_path.read_text(encoding="utf-8"))
-            capture["rx_accept_line"] = "RX_ACCEPT_RAWREG ccount=4294967039"
+            capture["measurements"]["rx_accept_line"] = "RX_ACCEPT_RAWREG ccount=4294967039"
             capture["measurements"]["rx_accept_ccount"] = 0xFFFFFF00
             capture_path.write_text(json.dumps(capture), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "does not match the saved capture header/wire"):
@@ -191,10 +191,20 @@ class RawRegisterReplayTests(unittest.TestCase):
                 replay_capture(capture_path, directory / "late.replay.json")
             capture_path = self._write_accept_capture(directory, host_ack_ns=1_000_000)
             capture = json.loads(capture_path.read_text(encoding="utf-8"))
-            capture["rx_accept_line"] = None
+            capture["measurements"]["rx_accept_line"] = None
             capture_path.write_text(json.dumps(capture), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "lacks a complete RX_ACCEPT_RAWREG"):
                 replay_capture(capture_path, directory / "missing.replay.json")
+
+    def test_v022_replay_rejects_conflicting_ack_locations(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            capture_path = self._write_accept_capture(directory)
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            capture["rx_accept_line"] = "RX_ACCEPT_RAWREG ccount=1"
+            capture_path.write_text(json.dumps(capture), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "top-level and measured"):
+                replay_capture(capture_path, directory / "conflict.replay.json")
 
     def _make_frames(self) -> list[Frame]:
         iq_payload = b"".join(

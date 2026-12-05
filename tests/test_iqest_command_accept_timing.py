@@ -62,14 +62,15 @@ def _capture_receipt() -> dict:
         "firmware_identity_expected": {"version": "0.2.2-rawreg", "cpu_mhz": 160,
                                        "flash_bytes": 4 * 1024 * 1024,
                                        "chip": "ESP8266EX"},
-        "frame_stats": {"valid": 4, "expected": 4, "iq_valid": 1, "iq_expected": 1,
-                        "e4_valid": 1, "e4_expected": 1, "raw_register_valid": 2,
-                        "raw_register_expected": 2,
+        "frame_stats": {"valid": 27, "expected": 27, "iq_valid": 1, "iq_expected": 1,
+                        "e4_valid": 1, "e4_expected": 1, "raw_register_valid": 25,
+                        "raw_register_expected": 25,
                         "raw_register_bytes_received": 12288,
                         "raw_register_bytes_expected": 12288,
                         "crc_errors": 0, "sequence_gaps": 0,
                         "dropped_samples_estimate": 0},
         "received_samples": 64, "sample_decimation": 16,
+        "raw_acquisition_sample_count": 1024,
         "raw_register_replay": {"result": "PASS"},
         "measurements": {
             "host_capture_timing": host_timing,
@@ -86,6 +87,7 @@ def _capture_receipt() -> dict:
 
 def _replay_receipt() -> dict:
     return {"result": "PASS", "capture_time_offline_agreement": True,
+            "frames_valid": 27, "raw_register_count": 1024,
             "cycle_timing": {"command_accept_cycle_counter_u32": 0xFFFFFF00}}
 
 
@@ -166,6 +168,25 @@ class CommandAcceptTimingRunnerTests(unittest.TestCase):
         self.assertEqual(len(receipt["captures"]), 12)
         self.assertTrue(all(row["result"] == "PASS" for row in receipt["captures"]))
         self.assertTrue((self.output / "session.json").is_file())
+
+    def test_capture_gate_uses_all_25_raw_register_frames(self) -> None:
+        capture = _capture_receipt()
+        replay = _replay_receipt()
+        self.assertEqual(timing_tool._capture_gate_problems(capture, replay), [])
+
+        for field, invalid_count in (
+            ("valid", 4), ("expected", 4),
+            ("raw_register_valid", 2), ("raw_register_expected", 2),
+        ):
+            with self.subTest(field=field):
+                capture["frame_stats"][field] = invalid_count
+                self.assertIn(
+                    "frame, payload, CRC, sequence, or drop counts differ from the fixed profile",
+                    timing_tool._capture_gate_problems(capture, replay),
+                )
+                capture["frame_stats"][field] = (
+                    27 if field in {"valid", "expected"} else 25
+                )
 
     def test_first_late_ack_is_preserved_and_stops_without_retry(self) -> None:
         calls = 0

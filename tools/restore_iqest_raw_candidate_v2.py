@@ -325,7 +325,7 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             or b_status.get("version") != "0.1.18"
             or b_status.get("cpu_mhz") != 80
             or b_status.get("tx_window_ms") != 0
-            or b_device.get("gate_response") != "TG 0 0 0 0"):
+            or not _safe_shutdown(b_status)):
         raise ValueError("Board B did not start the session on the pinned TX 0.1.18/gate-off profile")
     c_status = preflight["devices_by_board"]["Board C"]["firmware_status"]
     if (c_status.get("firmware") != "sdr8266-rawburst"
