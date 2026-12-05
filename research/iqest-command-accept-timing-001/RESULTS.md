@@ -1,5 +1,39 @@
 # IQEST command-accept timing — physical qualification
 
+## Buffered host-reader implementation checkpoint — 2026-12-05 04:02Z
+
+The previous `.2.2` source-off capture showed a large host-side gap after the
+receiver-local finite capture: `RX_BEGIN_RAWREG` began 10.0439 ms after the
+complete `RX_ACCEPT_RAWREG` line was read, but its full line took 3.1969891 s
+to complete at the host. The receiver CCOUNT capture span was 54.605525 ms.
+These observations use different clocks. The host values are serial API/read
+observations and do not measure wire time; the CCOUNT span is CPU-local and is
+not RF sample timing.
+
+The capture-scoped buffered serial reader was committed as `7942c751`. It uses
+bulk reads and retains bytes read ahead across textual header and binary-frame
+boundaries, while recording host observation times. It changes no firmware and
+does not alter the `.2.2` image. A fresh `.2.2` build receipt from clean source
+commit `434a3750` is
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json),
+SHA-256 `CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A`.
+The exact candidate remains 294,304 bytes, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`. The
+refreshed memory-map receipt passes and records 34,360 bytes static headroom.
+Focused local tests pass 52/52; `git diff --check` passes. Hosted CI for the
+updated PR head and physical buffered-reader qualification have not run yet.
+
+A separate one-capture source-off qualification is being prepared. It will
+preserve the existing 200 ms accept deadline, separately evaluate the early
+accept and post-acquisition header endpoints, check finite acquisition and
+independent replay, and require exact `.15` restoration and final all-board
+radio-off observations. It will not command TX. The frozen 2 s source-on
+transfer gate remains NOT-TESTED. The passive [PnP inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T035930Z.json)
+at 03:59:31Z shows CH340 candidates COM12/21/24/28 and excluded S3-class
+COM16/27; it opened no serial endpoint and provides no firmware identity or
+radio state. The owner confirms all three ESP8266 USB data cables are attached
+to this PC. Reidentify A/B/C immediately before any device operation.
+
 ## Completed source-off qualification — second session, 2026-12-05 03:01Z
 
 **Completed result: PASS (12/12 rows).** This is a new session after the first

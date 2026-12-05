@@ -32,6 +32,16 @@ COM16/27. It opened no endpoints. The fresh identity receipts opened only
 COM21/12/24; COM28 and COM16/27 remained unopened. Reidentify the selected
 ESP8266 boards immediately before any later physical action.
 
+A 03:59:31Z read-only Windows PnP inventory is now retained at
+[`host-port-inventory-20261205T035930Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T035930Z.json).
+It lists CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27,
+opened no endpoints, and does not refresh firmware or radio state. The owner
+confirms all three ESP8266 data cables are connected to this PC. The
+capture-scoped buffered reader is implemented on PR #32 and locally passes its
+focused checks; its one-capture physical qualification is NOT-RUN pending
+updated exact-head CI and fresh A/B/C INFO/off preflight. See the active
+[continuation](../research/iqest-command-accept-timing-001/CONTINUATION.md).
+
 The candidate-role all-board INFO/off preflight before the R5 run was
 [`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
 at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;

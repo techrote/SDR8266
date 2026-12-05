@@ -1,8 +1,10 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 03:02Z.** The distinct second source-off session completed
+**Updated 2026-12-05 04:02Z.** The distinct second source-off session completed
 PASS (12/12) under the unchanged frozen method. The first session remains
-INCONCLUSIVE and immutable. Full details and links are in [RESULTS.md](RESULTS.md).
+INCONCLUSIVE and immutable. A host buffered-reader change is now implemented and
+locally verified; a new one-capture source-off physical qualification is still
+NOT-RUN. Full details and links are in [RESULTS.md](RESULTS.md).
 
 ## Frozen method and completed result
 
@@ -47,8 +49,36 @@ Board C restore exact readback SHA-256 is
 These are the last observed states, not a guarantee against later changes.
 The 02:56Z [passive inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T025633Z.json)
 listed CH340 COM12/21/24 and unmatched COM28, plus excluded COM16/27; only
-COM21/12/24 were opened for selected ESP8266 INFO/off checks. COM28, COM16,
-and COM27 remain unopened.
+COM21/12/24 were opened for selected ESP8266 INFO/off checks. The later
+03:59:31Z [PnP inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T035930Z.json)
+again listed CH340 candidates COM12/21/24/28 and excluded COM16/27, opened no
+endpoint, and observed no firmware or radio state. The owner confirms all three
+ESP8266 USB data cables are connected to this PC. COM28, COM16 and COM27 remain
+unopened. Obtain a fresh selected-board INFO/off receipt immediately before
+any physical action.
+
+## Buffered host-reader implementation checkpoint
+
+The capture-scoped bulk reader was added at `7942c751`; the `.2.2` memory-map
+receipt was refreshed at `434a3750`, and the new clean-source build receipt is
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json),
+SHA-256 `CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A`.
+The candidate remains 294,304 bytes with image SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+Local focused qualification passes 52/52 tests and the checked-in build and
+memory-map receipts pass. The reader preserves read-ahead across line and binary
+boundaries and records host read observations; it does not change firmware or
+turn host observations into wire timestamps.
+
+No physical capture has used the buffered reader. The prior `.2.2` capture
+recorded 10.0439 ms from complete `RX_ACCEPT_RAWREG` line read to first byte of
+`RX_BEGIN_RAWREG`, then 3.1969891 s to complete that line, while receiver-local
+CCOUNT capture span was 54.605525 ms. These are distinct host and receiver
+clock domains and do not show an acquisition-duration defect. A single
+source-off qualification is being prepared with the frozen timing gates; it
+must also pass acquisition integrity, independent replay, exact `.15`
+restoration and final all-board radio-off checks. The source-on 2 s transfer
+gate remains NOT-TESTED. No device was opened during the 03:59Z inventory.
 
 ## Repository and delivery status
 
@@ -65,13 +95,17 @@ PR #32 remains OPEN Draft/HOLD on branch
 
 ## Next executable action
 
-Implement a separately named .2.2 source-association plan and freeze that keeps
-R5's source, schedule, statistical gate, thresholds and controls unchanged while
-using the newly qualified early accept/header endpoints. Do not mutate or score
-R5: it remains INCOMPLETE at 5/72 and the scientific score is NOT RUN. Run the
-new freeze's synthetic/replay gates and exact-head CI before another physical
-source-on session. The `.2.2` source-off PASS is protocol qualification, not
-source-attribution evidence.
+Complete and review the one-capture buffered-reader source-off runner and its
+finalizer. Run focused tests, push the exact PR #32 head, and wait for both
+push and PR workflows to pass before fresh identity/off checks on A/B/C. Then
+run exactly one source-off capture with the `.2.2` image and buffered host
+reader, independent replay, restoration to `.15`, and final A/B/C off checks.
+Stop on the first failed gate; the source-on 2 s transfer bound stays
+NOT-TESTED. After recording that outcome, prepare a separately named `.2.2`
+source-association freeze that keeps R5's source, schedule, statistical gate,
+thresholds and controls unchanged. Do not mutate or score R5: it remains
+INCOMPLETE at 5/72 and the scientific score is NOT RUN. The existing `.2.2`
+12/12 source-off PASS is protocol qualification, not source-attribution evidence.
 
 A separate rawreg C++/Python differential-conformance implementation is being
 completed in worktree `C:\cyd-diviner\SDR8266-iqest-rawreg-differential-001`

@@ -41,6 +41,17 @@ Exact-head hosted push and PR workflows passed on session head
 requires new exact-head checks before further physical operation. PR #32 remains
 Draft/HOLD; no merge is authorized.
 
+The capture-scoped buffered reader is implemented and its refreshed `.2.2`
+build and memory-map receipts pass; focused local checks pass 52/52. The
+03:59:31Z passive PnP inventory
+`evidence/physical/receiver-inference-002/host-port-inventory-20261205T035930Z.json`
+lists CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27. No
+endpoint was opened and no firmware/radio state was observed; the owner confirms
+all three ESP8266 data cables are connected to this PC. A one-capture
+source-off buffered-reader qualification is NOT-RUN pending its frozen runner,
+exact-head CI, and fresh selected-board identity/off checks. The source-on 2 s
+gate remains NOT-TESTED. Preserve PR #32 Draft/HOLD and do not merge it.
+
 ## RF boundaries
 Default to radio-disabled diagnostic firmware, synthetic fixtures, recorded replay, and offline DSP. RX experiments use authorized owned test sources and do not intercept or decode third-party communications. Check SDK initialization/calibration for unintended emission. The owner has explicitly authorized receiver capture and bounded custom transmission research under issue #5's low-power, 2.4 GHz ISM-only scope. Reidentify each target and use only firmware paths already admitted for that specimen; Board B/middle/COM12 has prior bounded ASK source use documented and currently serves as a receive specimen. Custom-PHY experiments must start disabled, require explicit operator action, use a short hard duration limit, tested emergency stop, and safe-off behavior on timeout, reset, communication failure or disconnect. Do not run automatic startup TX, uncontrolled sweeps, continuous unverified radiation, interference or transmissions outside that band/scope. A peer board may provide functional relative detection and comparative observations as accepted in issue #5; it does not establish calibrated EIRP, spectral mask or regulatory compliance. Require independent calibrated RF measurement before making compliance or absolute-output claims. A successful two-board decode is not proof of lawful emissions.
 

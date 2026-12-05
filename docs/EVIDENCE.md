@@ -1,5 +1,21 @@
 # Evidence and qualification contract
 
+## Buffered host-reader implementation — 2026-12-05
+
+The new capture-scoped bulk reader is committed in PR #32 at `7942c751`; it
+preserves serial read-ahead across response and binary boundaries and reports
+host observation timestamps. Focused local tests pass 52/52. The exact `.2.2`
+firmware image is unchanged and is bound by the refreshed
+[`build receipt`](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json)
+and [memory-map receipt](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json).
+No physical capture has yet used the buffered reader; that qualification is
+NOT-RUN. A passive 03:59:31Z PnP inventory
+[`host-port-inventory-20261205T035930Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T035930Z.json)
+lists COM12/21/24/28 CH340 candidates and excludes COM16/27 as S3-class; it
+opened no endpoints and carries no identity/off state. The user confirms the
+three ESP8266 USB data cables are connected to this PC. The source-on 2 s
+transfer gate remains NOT-TESTED.
+
 ## IQ_EST command-accept source-off qualification — 2026-12-05
 
 ### Latest session — PASS, 12/12 source-off captures
