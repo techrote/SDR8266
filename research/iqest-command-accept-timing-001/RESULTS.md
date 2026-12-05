@@ -135,8 +135,9 @@ Focused regression set: 54 tests passed across stopped-session closeout,
 restore-v2, raw replay, command-accept finalization and qualification. The
 offline closeout command passed on the retained session/restore/status
 receipts. Python compilation and `git diff --check` passed. The broader local
-suite remains INCONCLUSIVE from the earlier interrupted discovery run. Hosted
-exact-head workflows have not yet been run on this local follow-up.
+suite remains INCONCLUSIVE from the earlier interrupted discovery run.
+Exact-head push and PR qualification are required for the final pushed head;
+the current pending run must be refreshed after this continuation correction.
 
 The session's original `.2.2` build receipt remains immutable because the
 session, candidate-flash receipt and restoration receipt pin its hash. A new
@@ -147,20 +148,24 @@ The PlatformIO build and linked-memory gate PASS. The image remains 294,304
 bytes with SHA-256
 `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; require
 that exact identity or stop. The build receipt's target execution remains
-NOT-RUN; hosted exact-head CI and the next live preflight remain pending.
+NOT-RUN; final exact-head hosted CI and the next live preflight remain pending.
 
 ## Next execution gate
 
-Keep this first session immutable and INCONCLUSIVE. Commit the capture bundle
-and fix, regenerate the clean-source build receipt, push the exact result head,
-and require all appropriate exact-head firmware and Windows/Ubuntu host
-workflows to pass. Then re-enumerate and positively identify only A/B/C, obtain
-a fresh A/B/C INFO/off preflight, and run a new separately identified 12-row
-source-off qualification with the same frozen plan, profile and thresholds.
-The second run is a new session after correcting a host gate defect; it does
-not replace or retry a row in this stopped session. Stop at the first failed
-gate. Regardless of capture outcome, disarm, restore Board C to the pinned
-rawburst 0.1.5 image, read it back exactly and verify all three radios off.
+Keep this first session immutable and INCONCLUSIVE. The capture bundle, closeout
+implementation and clean-source build receipt are committed. Push the final
+result head and require both push and PR qualification workflows to pass at that
+exact SHA, including the Windows host suite and firmware matrix. Then
+re-enumerate and positively identify only A/B/C, obtain a fresh A/B/C INFO/off
+preflight, and run a new separately identified 12-row source-off qualification
+with the same frozen plan, profile and thresholds. The second run is a new
+session after correcting a host gate defect; it does not replace or retry a row
+in this stopped session. Stop at the first failed gate. Regardless of outcome,
+disarm Board C, use a fresh candidate-role pre-restore preflight to bind the
+pinned rawburst 0.1.5 restoration, read it back exactly and verify all three
+radios off. Run the all-pass finalizer only for 12/12 passing rows; for a
+stopped session use the closeout tool so experiment outcome and restoration
+status remain separate.
 
 Only if all 12 records and the restoration finalizer pass should the next
 physical batch be a separately frozen `.2.2` source-association method. Preserve

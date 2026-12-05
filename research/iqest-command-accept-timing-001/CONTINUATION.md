@@ -60,9 +60,9 @@ target execution remains NOT-RUN.
 
 1. Commit the new build receipt and its result reference; preserve the original
    receipt pinned by the first session.
-2. Push the branch and require every appropriate exact-head firmware and
-   Windows/Ubuntu host workflow to pass. Resolve failures before opening a
-   board.
+2. Push the branch and require both exact-head push and PR qualification
+   workflows to pass, including their Windows host suite and firmware matrix.
+   Resolve failures before opening a board.
 3. Re-enumerate Windows serial endpoints passively. Positively identify A/B/C
    on the live port map using INFO and shutdown predicates; do not open S3 or
    unmatched endpoints.
@@ -71,9 +71,15 @@ target execution remains NOT-RUN.
    host gate defect, not a continuation or relabel of the stopped session.
    Flash only the exact source-bound `.2.2` candidate to Board C with full
    readback, keep A/B off, and stop at the first failed or incomplete gate.
-5. In every outcome, disarm Board C, restore its pinned rawburst `.15` image,
-   verify exact readback, collect a fresh all-board INFO/off receipt and run
-   the session finalizer. End with source-off and receiver-off verified.
+5. In every outcome, disarm Board C, obtain the fresh candidate-role
+   pre-restore A/B/C off receipt, restore the pinned rawburst `.15` image with
+   that separate preflight and exact candidate flash receipt, verify readback,
+   and collect a fresh all-board INFO/off receipt. For 12/12 passing rows run
+   `finalize_iqest_command_accept_timing.py` with the candidate-role preflight;
+   for a stopped FAIL/INCONCLUSIVE batch run
+   `closeout_iqest_command_accept_timing.py` with the same preflight. The latter
+   preserves the session result while binding successful restoration. End
+   with source-off and receiver-off verified.
 6. If and only if all 12 rows and restoration finalization pass, freeze a new
    `.2.2` source-association protocol that preserves R5's scientific gate,
    thresholds and controls. R5 remains INCOMPLETE (5/72), with its score
