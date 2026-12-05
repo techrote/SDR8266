@@ -104,4 +104,7 @@ research/iqest-source-association-001/METHOD.md text eol=lf
 # Keep every source-association-002 freeze input byte-stable across Windows and Unix checkouts.
 research/iqest-source-association-002/** text eol=lf
 tests/test_iqest_reader_smoke_002.py text eol=lf
+tests/test_e4_board_c_v2_identity.py text eol=lf
+tests/test_rawburst_capture.py text eol=lf
+tests/test_txcontrol.py text eol=lf
 *.bin -text

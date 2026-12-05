@@ -64,8 +64,9 @@ identity, flash/readback, one-capture, replay, restoration and final off gates
 pass.
 
 Before flashing, require a fresh all-board baseline: Board A rawburst 0.1.3/off,
-Board B TX fixed 0.1.18/off with zero TX window, exact `TG 0 0 0 0` and shutdown
-predicates, and Board C rawburst 0.1.5/off. Obtain a positive Board C ROM
+Board B TX fixed 0.1.18/off with zero TX window, exact `TG 0 0 0 0` from a
+read-only `TX GATE?` query, and shutdown predicates; Board C rawburst 0.1.5/off
+is also required. Obtain a positive Board C ROM
 identity receipt bound to that baseline, then flash the pinned `.2.2` image and
 verify complete readback. The runner validates those receipts and their order,
 then performs a new candidate-role A/B/C identity/off preflight before the

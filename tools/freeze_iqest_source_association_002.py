@@ -23,6 +23,17 @@ READER_SMOKE_PLAN_PATH = READER_SMOKE_DIR / "plan.json"
 READER_SMOKE_RUNNER_PATH = Path("tools/qualify_iqest_reader_smoke_002.py")
 READER_SMOKE_FINALIZER_PATH = Path("tools/finalize_iqest_reader_smoke_002.py")
 READER_SMOKE_TEST_PATH = Path("tests/test_iqest_reader_smoke_002.py")
+READER_SMOKE_BASELINE_WRAPPER_PATH = Path("tools/e4_board_c_v2_identity.py")
+READER_SMOKE_BASELINE_SOURCE_PATH = Path("python/sdr8266/e4_board_c_v2_identity.py")
+READER_SMOKE_BASELINE_TEST_PATH = Path("tests/test_e4_board_c_v2_identity.py")
+READER_SMOKE_BASELINE_HELPER_SOURCE_PATHS = (
+    Path("python/sdr8266/rawburst_capture.py"),
+    Path("python/sdr8266/txcontrol.py"),
+)
+READER_SMOKE_BASELINE_HELPER_TEST_PATHS = (
+    Path("tests/test_rawburst_capture.py"),
+    Path("tests/test_txcontrol.py"),
+)
 PARENT_PLAN_PATH = Path("research/iqest-source-association-001/plan.json")
 PARENT_PLAN_SHA256 = "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD"
 BASE_COMMIT = "6618d588e293380a944c63b802f091c2cbad3718"
@@ -433,7 +444,14 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
     runner_path = repo / READER_SMOKE_RUNNER_PATH
     finalizer_path = repo / READER_SMOKE_FINALIZER_PATH
     tests_path = repo / READER_SMOKE_TEST_PATH
-    for path in (plan_path, method_path, runner_path, finalizer_path, tests_path):
+    baseline_wrapper_path = repo / READER_SMOKE_BASELINE_WRAPPER_PATH
+    baseline_source_path = repo / READER_SMOKE_BASELINE_SOURCE_PATH
+    baseline_test_path = repo / READER_SMOKE_BASELINE_TEST_PATH
+    baseline_helper_source_paths = [repo / path for path in READER_SMOKE_BASELINE_HELPER_SOURCE_PATHS]
+    baseline_helper_test_paths = [repo / path for path in READER_SMOKE_BASELINE_HELPER_TEST_PATHS]
+    for path in (plan_path, method_path, runner_path, finalizer_path, tests_path,
+                 baseline_wrapper_path, baseline_source_path, baseline_test_path,
+                 *baseline_helper_source_paths, *baseline_helper_test_paths):
         if not path.is_file():
             raise ValueError(f"buffered-reader smoke artifact is missing: {path.relative_to(repo)}")
     plan = json.loads(plan_path.read_bytes())
@@ -459,7 +477,7 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
         raise ValueError("buffered-reader smoke plan changed its exact image, one-shot profile, gates, or readiness")
     method = method_path.read_text(encoding="utf-8")
     required_method_claims = (
-        "exact `TG 0 0 0 0`", "Board C rawburst 0.1.5/off",
+        "exact `TG 0 0 0 0`", "read-only `TX GATE?` query", "Board C rawburst 0.1.5/off",
         "positive Board C ROM", "COM16, COM27", "ef84a744",
         "INTEGRATED", ".partial.s26wire",
         "NOT-TESTED", "five minutes",
@@ -469,6 +487,18 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
     tests = tests_path.read_text(encoding="utf-8")
     if any(token not in tests for token in ("COM16", "COM27", "COM28", "0.1.19", "KeyboardInterrupt")):
         raise ValueError("buffered-reader smoke tests omit required exclusion/profile/failure-path coverage")
+    baseline_source = baseline_source_path.read_text(encoding="utf-8")
+    baseline_tests = baseline_test_path.read_text(encoding="utf-8")
+    if ("def _read_tx_gate(" not in baseline_source
+            or 'ser.write(b"TX GATE?' not in baseline_source
+            or "tx_gate_off_not_verified" not in baseline_tests):
+        raise ValueError("preflash identity source or tests omit the bounded Board B gate-off query")
+    helper_source_text = [path.read_text(encoding="utf-8") for path in baseline_helper_source_paths]
+    if ("def _parse_info(" not in helper_source_text[0]
+            or "def _validate_rawburst_info(" not in helper_source_text[0]
+            or "def _safe_shutdown(" not in helper_source_text[1]
+            or "def _holdout_tx_is_off(" not in helper_source_text[1]):
+        raise ValueError("preflash identity helper sources omit their pinned parsing or TX-off predicates")
     return {
         "method": {"path": READER_SMOKE_METHOD_PATH.as_posix(),
                    "sha256": _sha256(method_path.read_bytes())},
@@ -480,6 +510,32 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
                       "sha256": _sha256(finalizer_path.read_bytes())},
         "tests": {"path": READER_SMOKE_TEST_PATH.as_posix(),
                   "sha256": _sha256(tests_path.read_bytes())},
+        "preflash_baseline_identity": {
+            "wrapper": {
+                "path": READER_SMOKE_BASELINE_WRAPPER_PATH.as_posix(),
+                "sha256": _sha256(baseline_wrapper_path.read_bytes()),
+            },
+            "implementation": {
+                "path": READER_SMOKE_BASELINE_SOURCE_PATH.as_posix(),
+                "sha256": _sha256(baseline_source_path.read_bytes()),
+            },
+            "tests": {
+                "path": READER_SMOKE_BASELINE_TEST_PATH.as_posix(),
+                "sha256": _sha256(baseline_test_path.read_bytes()),
+            },
+            "helper_sources": [
+                {"path": relative.as_posix(), "sha256": _sha256(path.read_bytes())}
+                for relative, path in zip(
+                    READER_SMOKE_BASELINE_HELPER_SOURCE_PATHS, baseline_helper_source_paths, strict=True
+                )
+            ],
+            "helper_tests": [
+                {"path": relative.as_posix(), "sha256": _sha256(path.read_bytes())}
+                for relative, path in zip(
+                    READER_SMOKE_BASELINE_HELPER_TEST_PATHS, baseline_helper_test_paths, strict=True
+                )
+            ],
+        },
         "physical_result": "NOT-RUN",
         "active_tx_start_to_capture_return": "NOT-TESTED; no TX START is issued",
     }

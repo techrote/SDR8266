@@ -17,7 +17,44 @@ current child experiment is PR #32, branch
 `research/rawreg-source-association-001` branch. PR #32 remains Draft/HOLD; no
 merge or auto-merge is authorized by that prior child merge.
 
-### IQEST source-association-002 buffered-reader smoke integration — 2026-12-05 05:59Z
+### IQEST source-association-002 smoke blocked before capture; restored — 2026-12-05 06:50Z
+
+The initial `.2.2` buffered-reader smoke reached candidate flash/readback, then
+stopped in host validation before serial open and before creating a capture
+directory. A/B firmware INFO omits `serial_baud` (the baseline receipt carries
+`host_baud`), and the existing INFO-only preflash producer omitted the frozen
+method's exact Board B `TG 0 0 0 0` response. The original exception and
+post-hoc root-cause analysis are retained in the
+[blocked attempt](../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/attempt.json)
+and [analysis receipt](../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/analysis.json).
+
+The validator now checks receipt-level `host_baud` for A/B/C and firmware
+`serial_baud` only according to each pinned INFO profile. The selected-board
+preflash tool now records Board B's bounded read-only `TX GATE?` response; the
+runner also requires the exact receipt command order `["INFO", "TX GATE?"]`.
+The `.002` plan freeze binds the baseline wrapper, producer and tests, the
+imported `rawburst_capture.py` / `txcontrol.py` helpers and their focused tests.
+Hash-bound test inputs use canonical LF checkout rules. The 72-row plan hash
+and scientific gates are unchanged. A fresh candidate-role preflight passed;
+Board C was restored to rawburst `.15` with exact 284,288-byte readback and ROM
+continuity, then the final A/B/C identity/off receipt passed. No capture or
+custom TX occurred.
+
+Local checks pass: **84/84** baseline identity, smoke-runner, source-freeze and
+RX-wire tests plus **70/70** rawburst-capture and TX-control helper tests;
+freeze verification, Python compilation and `git diff --check` pass. A fresh
+read-only identity/off refresh at 06:41:49Z
+passed for A/.13, B/TX .18 with gate-off and shutdown checks, and C/.15; the
+06:42:21Z passive inventory lists CH340 COM12/21/24, unmatched COM28 and
+excluded S3-class COM16/27. Hosted exact-head CI has not yet run on these
+changes. Push the corrected PR #32 branch and wait for exact-head push and PR workflows, then
+take a new `.15` baseline/ROM/`.2.2` flash chain and make one source-off capture
+attempt with independent replay, restoration and final-off verification. The
+completed 12/12 source-off timing result remains protocol qualification, not
+source-attribution evidence; the full `.002` 72-row executor and finalizer
+remain the next software milestone after the smoke.
+
+### Previous IQEST source-association-002 buffered-reader smoke integration — 2026-12-05 05:59Z (superseded)
 
 The one-capture `.2.2` source-off smoke now has an integrated source-pinned
 runner/finalizer, stable plan freeze, interruption retention and independent

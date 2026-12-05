@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Read current identity/status from the explicit Board A/B/C COM ports.
+"""Read identity/status from explicit Board A/B/C COM ports.
 
 Opening a selected CH340 can reset its ESP8266 automatically. This command
-sends INFO/INFO? only; it never reads or writes flash, captures samples, or
-arms/transmits RF. Use only after positively identifying the authorized
-ESP8266 endpoints and rechecking the current port map.
+sends INFO/INFO? and a read-only Board B TX GATE? query; it never reads or
+writes flash, captures samples, or arms/transmits RF. Use only after positively
+identifying the authorized ESP8266 endpoints and rechecking the current port map.
 """
 
 from __future__ import annotations

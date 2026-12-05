@@ -304,16 +304,25 @@ def _check_baseline_preflight(receipt: dict[str, Any], ports: dict[str, str]) ->
                 or status.get("firmware") != firmware
                 or status.get("version") != version
                 or status.get("cpu_mhz") != cpu_mhz
-                or status.get("serial_baud") != baud
+                # A/B expose the host transport baud only in this identity
+                # receipt; their pinned INFO payloads omit serial_baud. C's
+                # rawburst INFO reports the firmware serial baud directly.
+                or (("serial_baud" in status) if board in {"Board A", "Board B"}
+                    else status.get("serial_baud") != baud)
                 or status.get("radio") != "off"):
-            problems.append(f"{board} does not match the exact preflash .15/off restoration profile")
+            problems.append(
+                f"{board} does not match its exact pinned preflash identity, host-baud, and radio-off profile"
+            )
     board_b = devices.get("Board B", {})
     b_status = board_b.get("firmware_status", {}) if isinstance(board_b, dict) else {}
     if (not isinstance(b_status, dict) or type(b_status.get("tx_window_ms")) is not int
             or b_status.get("tx_window_ms") != 0
             or board_b.get("gate_response") != "TG 0 0 0 0"
+            or board_b.get("commands_attempted") != ["INFO", "TX GATE?"]
             or not _safe_shutdown(b_status)):
-        problems.append("Board B is not TX 0.1.18 with the exact gate-off and safe-shutdown predicates")
+        problems.append(
+            "Board B lacks the exact INFO, TX GATE?, gate-off, or safe-shutdown receipt contract"
+        )
     if receipt.get("physical_operations", {}).get("flash_write") is not False:
         problems.append("preflash baseline does not prove it preceded candidate flash write")
     return problems

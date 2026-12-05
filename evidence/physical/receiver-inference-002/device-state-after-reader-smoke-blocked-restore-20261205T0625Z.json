@@ -1,0 +1,158 @@
+{
+  "claim_class": "PHYSICAL_READ_ONLY_IDENTITY_AND_STATUS",
+  "completed_utc": "2026-12-05T06:24:48.832Z",
+  "created_utc": "2026-12-05T06:24:48.612Z",
+  "devices_by_board": {
+    "Board A": {
+      "commands_attempted": [
+        "INFO?"
+      ],
+      "enumeration_result": "PASS",
+      "firmware_status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_units": 0,
+        "version": "0.1.3"
+      },
+      "host_baud": 115200,
+      "info_query_attempted": true,
+      "port_locator": "COM21",
+      "radio_off_verified": true,
+      "serial_open_attempted": true,
+      "serial_opened": true,
+      "status_result": "PASS",
+      "transport": "rawburst"
+    },
+    "Board B": {
+      "commands_attempted": [
+        "INFO"
+      ],
+      "enumeration_result": "PASS",
+      "firmware_status": {
+        "apwr_code": 32,
+        "ask": 63,
+        "capabilities": "fixed-toneburst,rawburst-window,fixed-ook-frame,fixed-ask-frame,fixed-ask-frame-profiles-0-1-2,fixed-envelope-pilot,fixed-envelope-pilot-10101010,fixed-envelope-pilot-11001100,fixed-long-code-pilot",
+        "center_mhz": 0,
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 80,
+        "firmware": "sdr8266-tx-fixed-2412",
+        "flash_bytes": 4194304,
+        "manual_mode_off_readback": true,
+        "pbus_teardown_ok": true,
+        "protocol": 1,
+        "radio": "off",
+        "shutdown_checks_passed": true,
+        "tone_gate_off_readback": true,
+        "tx_clock_disable_issued": true,
+        "tx_clock_readback": false,
+        "tx_window_ms": 0,
+        "type": "info",
+        "version": "0.1.18",
+        "wifi_off_readback": true
+      },
+      "host_baud": 115200,
+      "info_query_attempted": true,
+      "port_locator": "COM12",
+      "radio_off_verified": true,
+      "serial_open_attempted": true,
+      "serial_opened": true,
+      "status_result": "PASS",
+      "transport": "tx"
+    },
+    "Board C": {
+      "commands_attempted": [
+        "INFO?"
+      ],
+      "enumeration_result": "PASS",
+      "firmware_status": {
+        "channel": 0,
+        "chip": "ESP8266EX",
+        "cpu_mhz": 160,
+        "encoding": "CAP20-LSB20-S10",
+        "firmware": "sdr8266-rawburst",
+        "flash_bytes": 4194304,
+        "map_safe": true,
+        "max_samples": 2048,
+        "radio": "off",
+        "rx_pll_offset_readback_available": false,
+        "rx_pll_offset_units": 0,
+        "serial_baud": 460800,
+        "serial_format": "8N1",
+        "version": "0.1.5"
+      },
+      "host_baud": 460800,
+      "info_query_attempted": true,
+      "port_locator": "COM24",
+      "radio_off_verified": true,
+      "serial_open_attempted": true,
+      "serial_opened": true,
+      "status_result": "PASS",
+      "transport": "rawburst"
+    }
+  },
+  "enumeration": {
+    "application_access": "Application code reads device locators to match the three explicit selections, then reads VID/PID only from matching selected descriptors. It does not access USB serial-number or full hardware-ID fields.",
+    "application_read_full_hardware_id_fields": false,
+    "application_read_unselected_vid_pid_fields": false,
+    "application_read_usb_serial_number_fields": false,
+    "backend_scope": "PySerial/OS enumerates available endpoint descriptors. Backend inspection of OS device-instance or serial metadata is implementation-dependent and may include unselected endpoints.",
+    "method": "serial.tools.list_ports.comports",
+    "selected_endpoints": {
+      "Board A": {
+        "ch340_verified": true,
+        "enumeration_result": "PASS",
+        "port_locator": "COM21",
+        "usb_vid_pid": "1A86:7523"
+      },
+      "Board B": {
+        "ch340_verified": true,
+        "enumeration_result": "PASS",
+        "port_locator": "COM12",
+        "usb_vid_pid": "1A86:7523"
+      },
+      "Board C": {
+        "ch340_verified": true,
+        "enumeration_result": "PASS",
+        "port_locator": "COM24",
+        "usb_vid_pid": "1A86:7523"
+      }
+    },
+    "unique_values_persisted": false,
+    "unselected_port_locators_read_for_selection": true
+  },
+  "failure": null,
+  "interrupted": false,
+  "physical_operations": {
+    "capture": false,
+    "flash_read": false,
+    "flash_write": false,
+    "info_status_only": true,
+    "reset_command": false,
+    "rf_measurement": false,
+    "seed_draw": false,
+    "tx_arm": false,
+    "tx_start": false,
+    "tx_stop": false
+  },
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-e4-board-c-v2-identity-preflight-v1",
+  "scope": "PySerial/OS enumeration of available endpoint descriptors, with application-level selection of the three explicit endpoints; only selected, verified CH340 endpoints are opened for read-only INFO/INFO? identity and status requests. No unselected endpoint was opened or queried by this application. No flash read/write, capture, TX command, seed draw, or RF measurement.",
+  "serial_accessed": true,
+  "serial_open_attempt_count": 3,
+  "serial_open_attempted": true,
+  "serial_open_note": "Opening a selected CH340 can automatically reset an ESP8266. No reset command was sent; any open-induced reset was not independently observed."
+}

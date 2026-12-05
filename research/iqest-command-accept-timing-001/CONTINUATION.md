@@ -1,14 +1,85 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 05:59Z.** The distinct second source-off session remains
-PASS (12/12) under the unchanged frozen method; the first session remains
-INCONCLUSIVE and immutable. The `.002` one-capture buffered-reader
-runner/finalizer and source freeze are integrated. Independent read-only review
-found no remaining readiness blocker; the regenerated freeze verifies and the
-focused source-freeze, smoke-runner and reader suite passes 68/68 after
-correcting a stale static plan-hash pin. The physical smoke remains NOT-RUN
-pending exact-head hosted CI and a fresh selected-board identity/off check.
-Full details are in [RESULTS.md](RESULTS.md).
+**Updated 2026-12-05 06:50Z.** The `.2.2` buffered-reader smoke reached the
+physical flash stage, then was **BLOCKED before capture** by two validation
+contract defects. Board C was restored to the pinned `.15` image with exact
+full-image readback; a fresh all-board identity/off receipt passes. No capture
+or controlled TX occurred. The host validator and preflash identity producer
+are corrected, including an exact Board B receipt command sequence of
+`["INFO", "TX GATE?"]`. The `.002` freeze binds the baseline wrapper,
+producer, tests, imported `rawburst_capture.py` / `txcontrol.py` helpers and
+their regression tests. Frozen text inputs have canonical LF checkout rules.
+The unchanged scientific plan hash remains
+`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`.
+Focused local checks pass **84/84** and freeze verification passes. These
+changes are not yet committed or exact-head hosted-qualified; no new physical
+smoke may run until both push and PR workflows pass. The 12/12 source-off
+timing session remains PASS and the first session remains INCONCLUSIVE and
+immutable. Full detail and receipts are in [RESULTS.md](RESULTS.md).
+
+## Latest `.002` smoke recovery checkpoint — 2026-12-05 06:50Z
+
+The first pinned smoke invocation used the correct preflash identity receipt,
+ROM receipt and exact `.2.2` flash/readback, but exited before opening serial or
+creating its output directory. It rejected A/B because their INFO payloads omit
+`serial_baud` (their receipt-level `host_baud` is 115200); it also required an
+exact Board B `TG 0 0 0 0` field that the prior INFO-only baseline producer did
+not collect. The exact initial exception and post-hoc root cause are retained
+in [attempt.json](../../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/attempt.json)
+and [analysis.json](../../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/analysis.json).
+
+The runner now validates receipt-level host baud for every board, requires the
+pinned A/B INFO fields to omit `serial_baud`, and requires Board C INFO to
+report 460800. The selected Board B identity preflight now adds a bounded,
+read-only `TX GATE?` query and records only the exact `TG 0 0 0 0` success;
+it stops before opening Board C if that gate is wrong. The method's scientific
+plan, thresholds, one-capture count and image are unchanged. The plan-freeze
+hashes this wrapper, implementation and regression tests, the imported
+`rawburst_capture.py` / `txcontrol.py` helpers and their focused tests. Its
+receipt contract requires the exact Board B `INFO`, `TX GATE?` command order;
+missing or reordered query evidence is rejected. All hash-bound text inputs
+have canonical LF checkout rules. Earlier freezes are retained as
+`research/iqest-source-association-002/plan-freeze-before-baseline-baud-fix-20261205.json`
+and `research/iqest-source-association-002/plan-freeze-before-identity-helper-pin-20261205.json`.
+
+The fresh candidate-role A/B/C preflight passed with A/.13/off, B/TX .18,
+`TG 0 0 0 0`/off, and C/.2.2/off. Restoration receipt
+[`restore-iqest-reader-smoke-blocked-20261205T0623Z.json`](../../evidence/physical/receiver-inference-002/restore-iqest-reader-smoke-blocked-20261205T0623Z.json)
+reports ROM continuity PASS and exact 284,288-byte `.15` readback SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
+Final identity/off receipt
+[`device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json`](../../evidence/physical/receiver-inference-002/device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json)
+passes for A/COM21, B/COM12 and C/COM24. Board B TX-clock readback remains
+unavailable; these are firmware readbacks, not independent RF-output
+measurements. COM28 remains unmatched and unopened; COM16/27 remain unopened.
+
+Fresh read-only state check at 06:41:49Z is retained in
+[`device-state-refresh-20261205T064148Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261205T064148Z.json):
+A/left COM21 is rawburst .13/off, B/middle COM12 is TX fixed .18 with exact
+gate-off response and shutdown checks/off, and C/right COM24 is rawburst
+.15/off. All report ESP8266EX/4 MiB. TX-clock readback remains unavailable.
+The 06:42:21Z passive inventory
+[`host-port-inventory-20261205T064221Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T064221Z.json)
+lists CH340 candidates COM12/21/24, unmatched COM28 and excluded S3-class
+COM16/27. It opened no endpoint and observed no radio state. These fresh
+receipts are before the next hosted qualification; the physical smoke still
+requires a new post-CI baseline and one-shot execution chain.
+
+Local checks: **84/84** baseline identity, smoke runner, source-freeze and RX
+reader tests PASS, followed by **70/70** rawburst-capture and TX-control helper
+tests PASS; `freeze_iqest_source_association_002.py --verify`, Python
+compilation and `git diff --check` PASS. At this checkpoint the source/evidence
+batch is locally verified but exact-head hosted qualification is pending. Keep
+PR #32 Draft/HOLD. Push the corrected branch, require exact-head push and PR
+workflows to pass, then start a new run with a fresh `.15` baseline from the
+gate-query-enabled identity tool, fresh ROM receipt and exact `.2.2`
+flash/readback. Capture remains a single no-retry attempt with no source TX;
+complete independent replay, restoration and final all-board off checks before
+finalizing. The 06:50Z checkpoint was based on
+`4037482b67365992fe03804d82d99104db5912c8`; record the actual pushed head in
+the next run receipt.
+
+## Previous `.002` runner integration checkpoint — 2026-12-05 05:59Z (superseded)
 
 ## Latest `.002` runner integration checkpoint — 2026-12-05 05:59Z
 

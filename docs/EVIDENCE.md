@@ -1,5 +1,48 @@
 # Evidence and qualification contract
 
+## `.002` buffered-reader pre-capture block and restoration — 2026-12-05 06:50Z
+
+The first one-capture runner invocation was **BLOCKED before capture**. Board C
+had passed the exact `.2.2` flash/readback gate, but host validation rejected
+the real preflash receipt before opening a serial port or creating a smoke
+output directory. The initial exception and post-hoc source/receipt analysis
+are preserved in
+[`attempt.json`](../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/attempt.json)
+and
+[`analysis.json`](../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/analysis.json).
+No capture or TX command occurred.
+
+The root causes were that A/B firmware INFO omits `serial_baud` while their
+identity receipt records `host_baud`, and the frozen method requires an exact
+Board B gate response that the prior INFO-only preflash producer did not save.
+The test fixture had fabricated both fields. The runner contract and fixture
+now match the real status schema; the selected-board baseline identity tool
+adds a bounded read-only `TX GATE?` query and the runner requires the exact
+receipt command order `["INFO", "TX GATE?"]`. An independent review found the
+baseline's imported parsing and TX-off helpers were not yet pinned. The source
+freeze now hashes the wrapper, implementation, tests, `rawburst_capture.py`,
+`txcontrol.py`, and their focused tests; their checkout line endings are pinned
+to LF. The 72-row scientific plan and thresholds are unchanged.
+
+After the block, a fresh candidate-role A/B/C preflight passed. Board C was
+restored with ROM continuity and full-image readback PASS at
+[`restore-iqest-reader-smoke-blocked-20261205T0623Z.json`](../evidence/physical/receiver-inference-002/restore-iqest-reader-smoke-blocked-20261205T0623Z.json).
+The final A/B/C identity/off receipt passes at
+[`device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json`](../evidence/physical/receiver-inference-002/device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json).
+Current source changes pass **84/84** baseline identity, reader-smoke, source
+freeze and RX-wire tests and **70/70** rawburst-capture and TX-control helper
+tests, source-freeze verification, Python compilation and `git diff --check`;
+hosted exact-head checks are pending. A 06:41:49Z read-only identity refresh passes for A/COM21 rawburst
+.13/off, B/COM12 TX .18 with exact gate-off/shutdown predicates, and C/COM24
+rawburst .15/off. The receipt is
+[`device-state-refresh-20261205T064148Z.json`](../evidence/physical/receiver-inference-002/device-state-refresh-20261205T064148Z.json).
+The 06:42:21Z passive port inventory is
+[`host-port-inventory-20261205T064221Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T064221Z.json);
+it records CH340 candidates COM12/21/24, unmatched COM28 and excluded
+S3-class COM16/27, with no endpoint opened. No new candidate flash or capture
+may occur before both push and PR workflows pass at the corrected head, and a
+new post-CI baseline must be collected.
+
 ## `.002` buffered-reader runner integration — 2026-12-05 05:59Z
 
 The integrated one-capture `.2.2` runner/finalizer passes independent

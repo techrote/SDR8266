@@ -1,0 +1,92 @@
+{
+  "board": "Board C/right Wemos D1 mini",
+  "build_receipt_file": "rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json",
+  "build_receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
+  "chip": "ESP8266EX",
+  "claim_class": "PHYSICAL-FLASH-READBACK",
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "image_info",
+        "C:\\cyd-diviner\\SDR8266-rawreg-source-association-001\\specimens\\rx\\.pio\\build\\rxrawreg160accept\\firmware.bin"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 247,
+      "stdout_sha256": "CE55908810E46AB8A0E64A54E74E5C40B784138773617E6BB0FD142AF1DBFB41",
+      "step": "image_info"
+    },
+    {
+      "command": [
+        "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "--port",
+        "COM24",
+        "--baud",
+        "115200",
+        "write_flash",
+        "--verify",
+        "0x0",
+        "C:\\cyd-diviner\\SDR8266-rawreg-source-association-001\\specimens\\rx\\.pio\\build\\rxrawreg160accept\\firmware.bin"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 902,
+      "stdout_sha256": "2B7C60529442DE492475FCBB374CAE26679E165BDAD89F1DD65B85324E0597D2",
+      "step": "write_flash_verify"
+    },
+    {
+      "command": [
+        "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-m",
+        "esptool",
+        "--chip",
+        "esp8266",
+        "--port",
+        "COM24",
+        "--baud",
+        "115200",
+        "read_flash",
+        "0x0",
+        "294304",
+        "C:\\Users\\_\\AppData\\Local\\Temp\\sdr8266-rawreg-readback-_x5tbvrg\\readback.bin"
+      ],
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "stdout_bytes": 2106,
+      "stdout_sha256": "AECAFD3FA48E3A3F8AB85FF798F9DD2D2535E30D5AD2C04FF17A3F8DE986FDA3",
+      "step": "read_flash"
+    }
+  ],
+  "completed_utc": "2026-12-05T06:19:38.382Z",
+  "cpu_mhz": 160,
+  "created_utc": "2026-12-05T06:18:46.549Z",
+  "esptool_version": "4.14.0",
+  "failure": null,
+  "firmware_version": "0.2.2-rawreg",
+  "flash_bytes": 4194304,
+  "identity_preflight_file": "preflash-baseline-20261205T061813Z.json",
+  "identity_preflight_sha256": "085F814D1CC90B63EA9A1EDCD8C537561B5A9348D991165625FB7D14EA7B3FCD",
+  "image_bytes": 294304,
+  "image_file": "firmware.bin",
+  "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+  "port": "COM24",
+  "preflight_radio_off": true,
+  "preflight_result": "PASS",
+  "readback_result": "PASS",
+  "readback_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+  "result": "PASS",
+  "schema": "sdr8266-iqest-rawreg-flash-v1",
+  "source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f"
+}

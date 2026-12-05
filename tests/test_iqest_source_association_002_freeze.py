@@ -263,6 +263,18 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
                          "research/iqest-source-association-002/reader-smoke-001/plan.json")
         self.assertEqual(record["runner"]["path"], "tools/qualify_iqest_reader_smoke_002.py")
         self.assertEqual(record["finalizer"]["path"], "tools/finalize_iqest_reader_smoke_002.py")
+        identity = record["preflash_baseline_identity"]
+        self.assertEqual([item["path"] for item in identity["helper_sources"]], [
+            "python/sdr8266/rawburst_capture.py", "python/sdr8266/txcontrol.py",
+        ])
+        self.assertEqual([item["sha256"] for item in identity["helper_sources"]], [
+            freeze._sha256((ROOT / path).read_bytes()) for path in (
+                "python/sdr8266/rawburst_capture.py", "python/sdr8266/txcontrol.py",
+            )
+        ])
+        self.assertEqual([item["path"] for item in identity["helper_tests"]], [
+            "tests/test_rawburst_capture.py", "tests/test_txcontrol.py",
+        ])
 
 
 if __name__ == "__main__":

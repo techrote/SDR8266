@@ -137,6 +137,10 @@ class FakeSerial:
             self.pending.append(b"INFO " + json.dumps(info).encode("utf-8") + b"\r\n")
         elif command == b"INFO\n" and info["firmware"] == "sdr8266-tx-fixed-2412":
             self.pending.append(json.dumps(info).encode("utf-8") + b"\r\n")
+        elif command == b"TX GATE?\n" and info["firmware"] == "sdr8266-tx-fixed-2412":
+            response = self.factory.gates.get(self.port)
+            if response is not None:
+                self.pending.append(response)
         return len(command)
 
     def flush(self) -> None:
@@ -154,6 +158,7 @@ class FakeSerialFactory:
         self.opened: list[tuple[str, int, bool, bool]] = []
         self.closed: list[str | None] = []
         self.writes: list[tuple[str, bytes]] = []
+        self.gates: dict[str, bytes | None] = {"COM12": b"TG 0 0 0 0\r\n"}
         self.fail_open: set[str] = set()
         self.fail_writes: set[str] = set()
 
@@ -221,6 +226,7 @@ class BoardCV2IdentityPreflightTests(unittest.TestCase):
         self.assertEqual(self.factory.writes, [
             ("COM21", b"INFO?\n"),
             ("COM12", b"INFO\n"),
+            ("COM12", b"TX GATE?\n"),
             ("COM24", b"INFO?\n"),
         ])
         self.assertEqual(self.enumerations, 1)
@@ -233,6 +239,8 @@ class BoardCV2IdentityPreflightTests(unittest.TestCase):
         self.assertFalse(receipt["enumeration"]["application_read_full_hardware_id_fields"])
         self.assertFalse(receipt["enumeration"]["unique_values_persisted"])
         self.assertEqual(receipt["devices_by_board"]["Board C"]["host_baud"], 460800)
+        self.assertEqual(receipt["devices_by_board"]["Board B"]["gate_response"], "TG 0 0 0 0")
+        self.assertEqual(receipt["devices_by_board"]["Board B"]["commands_attempted"], ["INFO", "TX GATE?"])
         self.assertNotIn("type", receipt["devices_by_board"]["Board A"]["firmware_status"])
         self.assertNotIn("state", receipt["devices_by_board"]["Board B"]["firmware_status"])
         self.assertEqual(receipt["devices_by_board"]["Board C"]["firmware_status"]["version"], "0.1.5")
@@ -245,6 +253,17 @@ class BoardCV2IdentityPreflightTests(unittest.TestCase):
             "tx_start", "tx_stop", "seed_draw", "rf_measurement",
         ):
             self.assertFalse(receipt["physical_operations"][field])
+
+    def test_nonzero_board_b_gate_response_fails_before_later_board_access(self) -> None:
+        self.factory.gates["COM12"] = b"TG 0 0 0 0 0\r\n"
+        receipt = self.run_preflight()
+        self.assertEqual(receipt["result"], "FAIL")
+        self.assertEqual(receipt["failure"], {
+            "board": "Board B", "stage": "status", "code": "tx_gate_off_not_verified",
+        })
+        self.assertFalse(receipt["devices_by_board"]["Board C"]["serial_opened"])
+        self.assertNotIn("gate_response", receipt["devices_by_board"]["Board B"])
+        self.assertNotIn("TG 0 0 0 0 0", json.dumps(receipt))
 
     def test_duplicate_ports_fail_before_enumeration_or_serial_open(self) -> None:
         with self.assertRaisesRegex(E4BoardCV2IdentityError, "distinct"):

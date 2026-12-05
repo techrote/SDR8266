@@ -2,8 +2,9 @@
 
 Only the three explicitly supplied ESP8266 CH340 ports are opened. USB
 enumeration is completed and checked for all three selected endpoints before
-the first serial open. The preflight sends firmware INFO/status requests only;
-opening a CH340 may still reset an ESP8266 without a reset command.
+the first serial open. The preflight sends firmware INFO/status requests and
+one read-only TX GATE? query to Board B; it never starts RF transmission.
+Opening a CH340 may still reset an ESP8266 without a reset command.
 """
 
 from __future__ import annotations
@@ -97,7 +98,8 @@ def _base_receipt(ports_by_board: dict[str, str]) -> dict[str, Any]:
             "selection of the three explicit endpoints; only selected, verified CH340 endpoints "
             "are opened for read-only INFO/INFO? identity and status requests. No unselected "
             "endpoint was opened or queried by this application. No flash read/write, capture, "
-            "TX command, seed draw, or RF measurement."
+            "TX ARM/START/STOP/ESTOP, seed draw, or RF measurement. Board B receives a "
+            "read-only TX GATE? query."
         ),
         "ports_by_board": ports_by_board,
         "enumeration": {
@@ -284,6 +286,40 @@ def _read_one_status(
     raise _StageFailure(board, "status", "info_status_timeout")
 
 
+def _read_tx_gate(
+    ser: Any,
+    board: str,
+    command_record: dict[str, Any],
+    *,
+    timeout_s: float = 2.0,
+    monotonic: Callable[[], float] = time.monotonic,
+) -> str:
+    """Read Board B's exact gate state without arming or starting transmission."""
+    try:
+        ser.reset_input_buffer()
+    except Exception as exc:
+        raise _StageFailure(board, "status", "tx_gate_input_reset_failed") from exc
+    try:
+        command_record["commands_attempted"].append("TX GATE?")
+        ser.write(b"TX GATE?\n")
+        ser.flush()
+    except Exception as exc:
+        raise _StageFailure(board, "status", "tx_gate_query_io_failed") from exc
+
+    deadline = monotonic() + timeout_s
+    while monotonic() < deadline:
+        try:
+            line = ser.readline()
+        except Exception as exc:
+            raise _StageFailure(board, "status", "tx_gate_response_io_failed") from exc
+        if not line:
+            continue
+        text = line.decode("ascii", errors="replace").strip()
+        if text.startswith(("TG ", "ERR ")):
+            return text
+    raise _StageFailure(board, "status", "tx_gate_response_timeout")
+
+
 def _public_info(info: Mapping[str, Any]) -> dict[str, Any]:
     # An allowlist prevents chip IDs, MAC addresses, USB serials, and future
     # unique identifiers from entering a durable receipt.
@@ -438,6 +474,11 @@ def run_current_state_preflight(
                     state["firmware_status"] = _public_info(info)
                     state["radio_off_verified"] = info.get("radio") == "off"
                     _validate_status(board, info)
+                    if board == "Board B":
+                        gate_response = _read_tx_gate(ser, board, state)
+                        if gate_response != "TG 0 0 0 0":
+                            raise _StageFailure(board, "status", "tx_gate_off_not_verified")
+                        state["gate_response"] = gate_response
                     state["status_result"] = "PASS"
                     state["radio_off_verified"] = True
                 except _StageFailure as exc:

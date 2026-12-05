@@ -22,7 +22,37 @@ This is an experimental narrowband SDR research repository, not a production rad
 - The hybrid's narrower scope begins with positive identity and read-only discovery using established recovery and RAM-only tooling. Request approval before persistent firmware changes or new physical RF transmission experiments on that specimen. ESP8266 authorization does not extend to the hybrid.
 - No OTP/security changes, new drivers, soldering, additional wiring, unrelated device operations, third-party communication decoding or adjacent-repository edits. Keep private backups, credentials and unnecessary unique identifiers out of Git. Do not confuse ESP8266 and ESP8285 flash layouts. No spending without approval.
 
-## Current continuation checkpoint — 2026-12-05 05:59Z
+## Current continuation checkpoint — 2026-12-05 06:50Z
+
+The initial `.002` buffered-reader physical smoke was blocked before capture
+by baseline receipt-contract mismatches. The attempted runner opened no serial
+port and no capture output directory; Board C had already been flashed with
+the pinned `.2.2` candidate, then was restored to `.15` with exact full-image
+readback. Fresh all-board identity/off verification passes. No capture or
+controlled TX occurred. The active correction, root-cause receipts and next
+execution gate are in
+[`research/iqest-command-accept-timing-001/CONTINUATION.md`](research/iqest-command-accept-timing-001/CONTINUATION.md).
+
+The host validator now matches actual A/B/C baud receipt fields and requires
+Board B's bounded read-only `TX GATE?` response plus exact `INFO`, `TX GATE?`
+command order. The `.002` freeze binds the baseline wrapper, implementation,
+tests, imported `rawburst_capture.py` / `txcontrol.py` helpers and their tests;
+hash-bound text inputs have canonical LF checkout rules. The 72-row scientific
+plan hash is unchanged. Focused baseline-identity, smoke-runner, source-freeze
+and RX-reader checks pass 84/84; rawburst-capture and TX-control helper suites
+pass 70/70. Freeze verification, Python compilation and `git diff --check`
+pass. The source/evidence batch is locally verified but exact-head hosted
+qualification remains pending. Keep PR #32 Draft/HOLD. Before another
+candidate flash/capture, push the corrected branch, wait for exact-head push
+and PR workflows, then take a fresh baseline/ROM/flash/readback chain. A fresh
+read-only identity/off check at 06:41:49Z passed for A/left
+COM21 rawburst .13, B/middle COM12 TX .18 with exact gate-off/shutdown checks,
+and C/right COM24 rawburst .15; all report ESP8266EX/4 MiB. Passive inventory
+at 06:42:21Z lists CH340 COM12/21/24, unmatched COM28 and excluded S3-class
+COM16/27. Board B TX-clock readback remains unavailable. COM28 remains
+unmatched; COM16/27 remain excluded and unopened.
+
+## Previous continuation checkpoint — 2026-12-05 05:59Z (superseded by 06:50Z)
 
 The active `.2.2` continuation is in
 `research/iqest-command-accept-timing-001/CONTINUATION.md`. The completed

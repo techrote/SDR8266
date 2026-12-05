@@ -33,7 +33,7 @@ def _safe_tx_status() -> dict:
     return {
         "chip": "ESP8266EX", "flash_bytes": 4 * 1024 * 1024,
         "firmware": "sdr8266-tx-fixed-2412", "version": "0.1.18",
-        "cpu_mhz": 80, "serial_baud": 115200, "radio": "off",
+        "cpu_mhz": 80, "radio": "off",
         "tx_window_ms": 0, "shutdown_checks_passed": True,
         "tone_gate_off_readback": True, "pbus_teardown_ok": True,
         "manual_mode_off_readback": True, "wifi_off_readback": True,
@@ -44,7 +44,7 @@ def _safe_tx_status() -> dict:
 def _baseline(ports: dict[str, str]) -> dict:
     a = {"chip": "ESP8266EX", "flash_bytes": 4 * 1024 * 1024,
          "firmware": "sdr8266-rawburst", "version": "0.1.3", "cpu_mhz": 80,
-         "serial_baud": 115200, "radio": "off"}
+         "radio": "off"}
     c = {"chip": "ESP8266EX", "flash_bytes": 4 * 1024 * 1024,
          "firmware": "sdr8266-rawburst", "version": "0.1.5", "cpu_mhz": 160,
          "serial_baud": 460800, "radio": "off", "map_safe": True}
@@ -52,7 +52,7 @@ def _baseline(ports: dict[str, str]) -> dict:
     ba = {
         "chip": "ESP8266EX", "flash_bytes": 4 * 1024 * 1024,
         "firmware": a["firmware"], "version": a["version"], "cpu_mhz": 80,
-        "serial_baud": 115200, "radio": "off",
+        "radio": "off",
     }
     bb = _safe_tx_status()
     bc = c
@@ -67,7 +67,8 @@ def _baseline(ports: dict[str, str]) -> dict:
                 "port_locator": ports[board], "status_result": "PASS",
                 "radio_off_verified": True,
                 "host_baud": {"Board A": 115200, "Board B": 115200, "Board C": 460800}[board],
-                "gate_response": "TG 0 0 0 0" if board == "Board B" else None,
+                "commands_attempted": (["INFO", "TX GATE?"] if board == "Board B" else ["INFO?"]),
+                **({"gate_response": "TG 0 0 0 0"} if board == "Board B" else {}),
                 "firmware_status": {"Board A": ba, "Board B": bb, "Board C": bc}[board],
             }
             for board in ("Board A", "Board B", "Board C")
@@ -185,12 +186,31 @@ class IQestReaderSmoke002Tests(unittest.TestCase):
     def test_preflash_baseline_requires_exact_a_b_c_restoration_profiles(self) -> None:
         ports = {"Board A": "COM21", "Board B": "COM12", "Board C": "COM24"}
         baseline = _baseline(ports)
+        self.assertNotIn("serial_baud", baseline["devices_by_board"]["Board A"]["firmware_status"])
+        self.assertNotIn("serial_baud", baseline["devices_by_board"]["Board B"]["firmware_status"])
+        self.assertEqual(baseline["devices_by_board"]["Board C"]["firmware_status"]["serial_baud"], 460800)
         self.assertEqual(smoke._check_baseline_preflight(baseline, ports), [])
         mutations = (
+            ("Board A host baud", lambda value: value["devices_by_board"]["Board A"].__setitem__(
+                "host_baud", 460800)),
+            ("Board B host baud", lambda value: value["devices_by_board"]["Board B"].__setitem__(
+                "host_baud", 460800)),
+            ("Board C host baud", lambda value: value["devices_by_board"]["Board C"].__setitem__(
+                "host_baud", 115200)),
+            ("Board A unexpected INFO baud", lambda value: value["devices_by_board"]["Board A"][
+                "firmware_status"].__setitem__("serial_baud", 115200)),
+            ("Board B unexpected INFO baud", lambda value: value["devices_by_board"]["Board B"][
+                "firmware_status"].__setitem__("serial_baud", 115200)),
+            ("Board C INFO baud", lambda value: value["devices_by_board"]["Board C"][
+                "firmware_status"].__setitem__("serial_baud", 115200)),
             ("Board B version", lambda value: value["devices_by_board"]["Board B"][
                 "firmware_status"].__setitem__("version", "0.1.19")),
             ("Board B gate", lambda value: value["devices_by_board"]["Board B"].__setitem__(
                 "gate_response", "TG 0 0 0 0 0")),
+            ("Board B gate query missing", lambda value: value["devices_by_board"]["Board B"][
+                "commands_attempted"].remove("TX GATE?")),
+            ("Board B gate query out of order", lambda value: value["devices_by_board"]["Board B"].__setitem__(
+                "commands_attempted", ["TX GATE?", "INFO"])),
             ("Board B window", lambda value: value["devices_by_board"]["Board B"][
                 "firmware_status"].__setitem__("tx_window_ms", 100)),
             ("Board C image role", lambda value: value["devices_by_board"]["Board C"][

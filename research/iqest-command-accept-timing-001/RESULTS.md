@@ -384,3 +384,96 @@ observed. The owner confirms all three Wemos data cables are connected to this
 PC. Physical buffered-reader qualification remains **NOT-RUN** pending frozen
 `.002` runner integration, exact-head hosted CI, and fresh A/B/C INFO/off
 preflight.
+
+## `.002` buffered-reader smoke blocked before capture and restored — 2026-12-05
+
+### Physical execution — BLOCKED before capture; capture result — NOT-RUN
+
+After the exact-head CI checkpoint at `4037482b67365992fe03804d82d99104db5912c8`,
+fresh selected-board identity/off preflight passed for A/COM21 rawburst 0.1.3,
+B/COM12 TX fixed 0.1.18, and C/COM24 rawburst 0.1.5; all reported ESP8266EX /
+4 MiB and radio-off. Board B INFO reported the gate-off readback and shutdown
+predicates, but this INFO-only baseline did not query `TX GATE?`. A read-only
+Board C ROM identity receipt was bound to that baseline. The pinned 294,304-byte
+`.2.2` candidate was written to C and passed esptool verification and complete
+flash readback, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+
+The one-capture runner stopped **before capture** with the exact exception
+preserved in
+[`attempt.json`](../../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/attempt.json).
+It created no smoke output directory, opened no serial port, issued no capture
+command and commanded no TX. This is a BLOCKED pre-capture execution, not an
+INCONCLUSIVE or failed scientific observation: capture-attempt count was zero.
+
+Post-hoc inspection identified two receipt-contract defects. First, A/B INFO
+does not include `serial_baud`; the baseline identity receipt records their
+115200 host baud as `host_baud`. C INFO reports `serial_baud=460800`. Second,
+the frozen method requires an exact Board B `TG 0 0 0 0` response, but the
+preflash identity producer queried INFO only and did not save that field. Its
+INFO response did show `tone_gate_off_readback=true`, zero TX window and the
+available safe-shutdown predicates. The test fixture had invented the missing
+A/B baud and gate-response fields, masking both mismatches. The
+[post-hoc analysis receipt](../../evidence/physical/iqest-source-association-002/reader-smoke-001/blocked-20261205T061938Z/analysis.json)
+records both causes and a replay of the corrected profile validator on the
+retained real baseline.
+
+### Recovery — PASS
+
+A fresh candidate-role preflight at 06:23:32Z passed for A/.13/off, B/TX .18
+with exact `TG 0 0 0 0`/off, and C/.2.2/off. The restore tool verified Board C
+ROM continuity, wrote the pinned rawburst `.15` image and read back all
+284,288 bytes. Restore SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
+The [restoration receipt](../../evidence/physical/receiver-inference-002/restore-iqest-reader-smoke-blocked-20261205T0623Z.json)
+and [final all-board identity/off receipt](../../evidence/physical/receiver-inference-002/device-state-after-reader-smoke-blocked-restore-20261205T0625Z.json)
+both pass. At 06:24:48Z, A/COM21 was rawburst .13/off, B/COM12 was TX .18
+with gate off and radio off, and C/COM24 was rawburst .15/off. Board B's
+TX-clock readback remains unavailable. These are firmware and flash readbacks,
+not independent RF-output measurements. COM28 remained unmatched and
+unopened; COM16/27 remained unopened.
+
+### Implementation correction — PASS locally; hosted qualification pending
+
+The smoke validator now requires the recorded host baud on every selected
+board, rejects unexpected firmware baud fields on the pinned A/B INFO profiles,
+and requires C INFO's exact 460800 baud. The selected-board preflash identity
+utility now performs a bounded read-only `TX GATE?` query on Board B and records
+the exact `TG 0 0 0 0` success; a wrong response fails before it opens C. The
+runner requires the exact recorded command order `["INFO", "TX GATE?"]`, so a
+literal gate value without evidence of the query is rejected. Tests use the
+actual INFO shape and cover wrong host baud, unexpected A/B INFO baud fields,
+gate response, missing/reordered query, and stop-before-later-board behavior.
+An independent freeze audit found that the baseline's imported parser and TX
+shutdown predicates were not yet byte-pinned. The `.002` freeze now hashes the
+baseline wrapper, producer and tests, the `rawburst_capture.py` and `txcontrol.py`
+helper modules, and their focused tests. Hash-bound test files have canonical
+LF checkout rules. The scientific plan hash remains
+`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`; no
+schedule, threshold, capture count or firmware image changed. The earlier freeze
+is preserved at
+[`plan-freeze-before-baseline-baud-fix-20261205.json`](../../research/iqest-source-association-002/plan-freeze-before-baseline-baud-fix-20261205.json)
+and the immediately preceding freeze at
+[`plan-freeze-before-identity-helper-pin-20261205.json`](../../research/iqest-source-association-002/plan-freeze-before-identity-helper-pin-20261205.json).
+
+Local verification passes: **84/84** baseline identity, reader-smoke, `.002`
+freeze and RX wire tests, plus **70/70** rawburst-capture and TX-control helper
+tests; freeze `--verify`, Python compilation and `git diff --check` pass. The
+source/evidence batch is locally verified but exact-head hosted qualification
+is pending. Keep PR #32 Draft/HOLD. After the corrected branch's push and PR
+workflows pass, start a new experiment
+directory with a fresh `.15` preflash baseline from the gate-query-enabled
+identity tool, fresh ROM receipt and exact `.2.2` flash/readback. Then make one
+source-off capture attempt, independently replay it, restore C, and verify the
+final all-board off state. No retries, TX or source-on timing gate are part of
+this smoke. A fresh read-only state refresh at 06:41:49Z passed for A/COM21
+rawburst .13/off, B/COM12 TX .18 with exact gate-off and shutdown predicates,
+and C/COM24 rawburst .15/off; all three identified as ESP8266EX/4 MiB. See
+[`device-state-refresh-20261205T064148Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261205T064148Z.json).
+The 06:42:21Z passive inventory
+[`host-port-inventory-20261205T064221Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T064221Z.json)
+records CH340 candidates COM12/21/24, unmatched COM28 and excluded S3-class
+COM16/27 without opening endpoints. The next physical run still requires a new
+post-CI baseline and full one-shot chain. The separate 72-row `.002`
+source-association experiment remains the next research batch only after this
+smoke and restoration finalization.

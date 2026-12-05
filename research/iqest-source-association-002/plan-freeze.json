@@ -51,20 +51,54 @@
     },
     "method": {
       "path": "research/iqest-source-association-002/reader-smoke-001/METHOD.md",
-      "sha256": "BEA7131B5528F668FC24666DBB2516CA4D7F86538F4AB649C88082C5DDF48123"
+      "sha256": "512AA94CF16F65F0ECB9A2E298BE42B3B6F2F253CADF32AD81AE6211B2F2F572"
     },
     "physical_result": "NOT-RUN",
     "plan": {
       "path": "research/iqest-source-association-002/reader-smoke-001/plan.json",
       "sha256": "401AAEC9927E769425CBBEF2A10E6DC1620BD59A449F4FDC0F552CFA3E1881E8"
     },
+    "preflash_baseline_identity": {
+      "helper_sources": [
+        {
+          "path": "python/sdr8266/rawburst_capture.py",
+          "sha256": "367D2852FDC9FC1642449861CE327FB1455AFFC2C453F06BDAD15704A2021A54"
+        },
+        {
+          "path": "python/sdr8266/txcontrol.py",
+          "sha256": "0D6C92A893A7FBB2442F4E42FECB89B8ACE470C6814B52B3A2C0135FE4DBE99D"
+        }
+      ],
+      "helper_tests": [
+        {
+          "path": "tests/test_rawburst_capture.py",
+          "sha256": "BA8D41F5D4D1CEFCDC2C870196046CB8389A2F3D55D39E2EDBE80D93F1F7BC52"
+        },
+        {
+          "path": "tests/test_txcontrol.py",
+          "sha256": "24CC3AEAF6D044722B93432E36EBB74E5152545586B477D5B83A602BC8B8A5DE"
+        }
+      ],
+      "implementation": {
+        "path": "python/sdr8266/e4_board_c_v2_identity.py",
+        "sha256": "F3C9C860A5B66CA3018A403A7F55304E75940630C845FA5B8DDCAAE9771D525C"
+      },
+      "tests": {
+        "path": "tests/test_e4_board_c_v2_identity.py",
+        "sha256": "F0268924C91F8F14EA495C3AD88B3C0005134D8E9705B7A2A6D9DB2A923B0EAD"
+      },
+      "wrapper": {
+        "path": "tools/e4_board_c_v2_identity.py",
+        "sha256": "9F3449C2090AB457BABA2324FB05DBF5B11F94035FC0D39A742DFF66BE509C05"
+      }
+    },
     "runner": {
       "path": "tools/qualify_iqest_reader_smoke_002.py",
-      "sha256": "EDEE6A498E2529A3F7E54B386D9A1B0B101611F1416966DFD8449AF3C7454AD6"
+      "sha256": "811A55BA8E247943DF2B24F27BD0C5B74B881C1A50F072703E45C889362D28F4"
     },
     "tests": {
       "path": "tests/test_iqest_reader_smoke_002.py",
-      "sha256": "764F53E6038AA22C2B32CBBA01DADDCE3B9E91B964BC799897D665B6A797787D"
+      "sha256": "316B85CEB1F4D352DCCF6268B954EB3A653DC0D02E2AAFAA73AFCC047C8524F1"
     }
   },
   "receiver_candidate": {
@@ -95,10 +129,10 @@
   "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
   "tests": {
     "path": "tests/test_iqest_source_association_002_freeze.py",
-    "sha256": "3BCDEA8B0BBAA04F04BE738CD26AC23CD792E4D283D7D9FA87C3404C291E1239"
+    "sha256": "5B87F249975AAE1F27424416AD967D24C2B554DA538E6644E8583317EA261483"
   },
   "validator": {
     "path": "tools/freeze_iqest_source_association_002.py",
-    "sha256": "6E53E3C3E4EF385F2E7612A62F1C43A53F3AAF313AF6B4E6F87C3854D153924F"
+    "sha256": "2D25CA249104DB3AD99DCAF4EFF8DDCE3721EC504BE6367AA542F76504A4CD48"
   }
 }
