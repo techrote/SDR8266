@@ -1,5 +1,6 @@
 # Preserve exact capture and receipt bytes for evidence hashes.
 evidence/** -text whitespace=cr-at-eol
+research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json text eol=lf
 # This manifest's bytes are named by the source-to-image qualification receipt.
 tools/pinned_firmware_provenance_candidates.json text eol=lf
 # These source files are byte-pinned by the cross-language coupling receipt.

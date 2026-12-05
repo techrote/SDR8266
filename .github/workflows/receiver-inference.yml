@@ -208,6 +208,10 @@ jobs:
       - name: Install pinned host test dependencies
         working-directory: lab
         run: python -m pip install -r requirements.txt
+      - name: Build the pinned RX 0.2.3 image for offline finalizer tests
+        run: |
+          python -m pip install platformio==6.2.0
+          pio run -d lab/specimens/rx023 -e rxrawreg160diag460800
       - name: Test raw-register capture, replay, candidate flash and restoration
         working-directory: lab
         run: |

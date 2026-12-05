@@ -31,14 +31,22 @@ plausible, but they do not predict the timing of this specimen or identify the
 time spent in each nested call.
 
 The one-shot plan measures the complete `radioOff()` interval against the
-receiver-local `last IQ → pre-header` CCOUNT span. It cannot isolate nested
-software calls, prove that this path caused the earlier 0.2.2 host-gate
-failure, synchronize with host time, or calibrate RF/sample timing.
+receiver-local CCOUNT span from the timestamped final IQ sample through
+firmware cleanup to the pre-header marker. The final IQ timestamp is copied
+from the last decimation sample before estimator disable and averaging;
+`pre_header` follows `radioOff()` and frame-count calculations, immediately
+before `RX_BEGIN_RAWREG`. The ratio is therefore a share of post-final-sample
+firmware cleanup, not the fraction of host command-to-`RX_BEGIN` latency.
+It cannot isolate nested software calls, prove that this path caused the
+earlier 0.2.2 host-gate failure, synchronize with host time, or calibrate
+RF/sample timing. Because the source already contains explicit local delays,
+the majority category may have low discriminatory value; report the three
+subintervals and keep the result descriptive for this one receiver/session.
 
 ## Sources
 
 - Local firmware: [`specimens/rx023/src/rawreg023_main.cpp`](../../specimens/rx023/src/rawreg023_main.cpp).
-- Local pinned build: [`rx-iqest-raw-register-0.2.3 build receipt`](../../evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic-51e1ed98.json).
+- Local clean-source build: [`rx-iqest-raw-register-0.2.3 build receipt`](../../evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json).
 - Upstream 3.1.2 asynchronous mode change: [ESP8266WiFiGeneric.cpp, `mode()`](https://github.com/esp8266/Arduino/blob/3.1.2/libraries/ESP8266WiFi/src/ESP8266WiFiGeneric.cpp#L2611-L2684).
 - Upstream 3.1.2 forced modem sleep: [ESP8266WiFiGeneric.cpp, `forceSleepBegin()`](https://github.com/esp8266/Arduino/blob/3.1.2/libraries/ESP8266WiFi/src/ESP8266WiFiGeneric.cpp#L2784-L2828).
 - Upstream 3.1.2 example: [LowPowerDemo, forced modem sleep](https://github.com/esp8266/Arduino/blob/3.1.2/libraries/esp8266/examples/LowPowerDemo/README.md#L258-L272).

@@ -91,7 +91,7 @@
       "The same intervals converted with the nominal 160 MHz setting and explicitly labeled uncalibrated.",
       "Host accept and begin gate outcomes, reported independently from acquisition integrity and CCOUNT validity."
     ],
-    "replication_limit": "A single capture is descriptive for this board/session only. No population, session-reproducibility, RF-output, propagation or causal claim is made."
+    "replication_limit": "A single capture is descriptive for this board/session only. The denominator is the receiver-local post-final-sample firmware cleanup span through the pre-header marker, not host command-to-RX_BEGIN latency. No population, session-reproducibility, RF-output, propagation or causal claim is made."
   },
   "stop_rules": [
     "Stop before candidate flashing on any board identity, source-off, fixed-gate, build-receipt, image-hash, source-freeze, exact-head CI or restoration-provenance mismatch.",

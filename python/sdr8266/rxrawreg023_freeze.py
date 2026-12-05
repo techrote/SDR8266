@@ -73,6 +73,7 @@ PINNED_SOURCE_PATHS = tuple(sorted({
     "python/sdr8266/rawburst_capture.py",
     "python/sdr8266/txcontrol.py",
     "requirements.txt",
+    ".gitattributes",
     "tools/freeze_rxrawreg023_one_shot.py",
     "python/sdr8266/rxrawreg023_freeze.py",
     "tests/test_rxrawreg023.py",

@@ -1,21 +1,24 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 09:40Z.** The `.2.2` source-off smoke remains
+**Updated 2026-12-05 09:42Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and
 final all-board off passed, but its unchanged 200 ms `RX_BEGIN` host gate
 failed at 221.7916 ms. It was not repeated.
 
 The next bounded experiment is now frozen as
 [`rawreg-023-one-shot-plan.json`](rawreg-023-one-shot-plan.json), SHA-256
-`2335CECF468DEB6DCA60B186D7CA7D456724DB16A28735672CEE687036553AC3`.
+`5691589B94A678AFDFE0ACFB568024E3B172AB933840F2AEF8A075FFBA6FFA3D`.
 It asks whether the receiver-local CCOUNT span from the last IQ record to the
 pre-header marker is majority-consumed by the aggregate synchronous
 `radioOff()` call in **one** Board C source-off capture. Board B remains
 source-off, Board A idle, and custom TX/retries are forbidden. The `>0.5`
 classification is fixed in advance. The source/disassembly audit identifies a
 plausible shutdown-delay path, but the capture can measure only the aggregate
-call; it cannot assign nested SDK delays or explain the earlier `.2.2` host
-gate as a causal result. Source association and calibrated RF interpretation
+call's share of post-final-sample cleanup through the pre-header marker. This
+is not the share of host command-to-`RX_BEGIN` latency; it cannot assign nested
+SDK delays or explain the earlier `.2.2` host gate as a causal result. The
+majority class may have low discriminatory value because source already
+contains fixed delays. Source association and calibrated RF interpretation
 remain **NOT-TESTED**.
 
 The receiver host path now records required hosted-CI provenance before it can

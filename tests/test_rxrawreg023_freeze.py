@@ -48,6 +48,7 @@ class RxRawreg023FreezeTests(unittest.TestCase):
         self.assertIn(".github/workflows/qualification.yml", PINNED_SOURCE_PATHS)
         self.assertIn(".github/workflows/receiver-inference.yml", PINNED_SOURCE_PATHS)
         self.assertIn("tools/qualify_iqest_raw_register_023_build.py", PINNED_SOURCE_PATHS)
+        self.assertIn(".gitattributes", PINNED_SOURCE_PATHS)
         self.assertIn("tests/test_restore_iqest_raw_candidate_v2.py", PINNED_SOURCE_PATHS)
         for path in (
             "tools/qualify_rxrawreg023_ci.py",
