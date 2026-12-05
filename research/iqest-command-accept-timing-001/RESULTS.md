@@ -139,12 +139,15 @@ suite remains INCONCLUSIVE from the earlier interrupted discovery run. Hosted
 exact-head workflows have not yet been run on this local follow-up.
 
 The session's original `.2.2` build receipt remains immutable because the
-session, candidate-flash receipt and restoration receipt pin its hash. Generate
-a new source-bound receipt under a new filename from a clean committed checkout
-before further flashing. The expected binary
-identity remains 294,304 bytes with SHA-256
+session, candidate-flash receipt and restoration receipt pin its hash. A new
+receipt was generated from clean source commit `241c1c5981e11c319f1b54b01a83e5ef27b48e56`:
+[`rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json),
+SHA-256 `A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6`.
+The PlatformIO build and linked-memory gate PASS. The image remains 294,304
+bytes with SHA-256
 `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; require
-that exact identity or stop.
+that exact identity or stop. The build receipt's target execution remains
+NOT-RUN; hosted exact-head CI and the next live preflight remain pending.
 
 ## Next execution gate
 

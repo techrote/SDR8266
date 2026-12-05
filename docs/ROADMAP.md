@@ -71,10 +71,13 @@ the offline closeout receipt also passed. See the full
 
 Board C was restored to rawburst .15 with exact full readback; the fresh
 post-restore A/B/C INFO/off receipt passed. No controlled TX was commanded.
-Regenerate the clean-source `.2.2` build receipt, pass exact-head hosted CI, and
-then run a new timestamped 12-row source-off session with fresh identity/off
-checks. Keep the first session INCONCLUSIVE and immutable. PR #32 remains
-Draft/HOLD.
+A clean-source `.2.2` build receipt for source commit
+`241c1c5981e11c319f1b54b01a83e5ef27b48e56` now passes with the expected
+294,304-byte image SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; target
+execution is NOT-RUN. Pass exact-head hosted CI, then run a new timestamped
+12-row source-off session with fresh identity/off checks. Keep the first session
+INCONCLUSIVE and immutable. PR #32 remains Draft/HOLD.
 
 ### R5 physical session and closeout — 2026-12-04 23:32Z
 

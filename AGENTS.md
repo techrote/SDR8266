@@ -33,9 +33,9 @@ fixed locally; focused regression tests pass. Board C was restored to rawburst
 0.1.5 and the 01:49Z all-board INFO/off receipt passed. A separate PASS
 closeout receipt binds that historical restoration while keeping the session
 INCONCLUSIVE; it does not claim a current device state. Fifty-four focused
-tests pass. Regenerate the source-bound build receipt and pass exact-head hosted
-workflows before any further board operation. Preserve the stopped session and
-do not relabel it.
+tests pass. The clean-source `.2.2` build receipt now passes with the expected
+image hash; exact-head hosted workflows remain pending before any further board
+operation. Preserve the stopped session and do not relabel it.
 Passive PySerial inventory at 02:07:47Z lists CH340 COM12/21/24 and unmatched
 COM28, plus excluded S3 COM16/27; the Win32 serial-port query omitted CH340s.
 Neither inventory opened a port. Use PySerial and a fresh positive identity/off

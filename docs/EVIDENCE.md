@@ -12,9 +12,10 @@ first failed gate; no retroactive PASS applies. The full
 preserve the error and post-hoc replay. The follow-up adds fail-closed closeout
 for stopped sessions and corrects hash-case, restoration-preflight binding and
 `host_baud` receipt validation. Fifty-four focused regression tests and the
-offline closeout pass. Exact-head hosted checks and a new clean-source firmware
-receipt are pending before further board operation; preserve the original build
-receipt hash pinned by the physical session.
+offline closeout pass. The clean-source `.2.2` firmware receipt is now PASS and
+preserves the expected image identity. Exact-head hosted checks remain pending
+before further board operation; preserve the original build receipt hash pinned
+by the physical session.
 
 Board C was restored to rawburst .15 with exact full-image readback. The
 [post-restore identity/off receipt](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json)

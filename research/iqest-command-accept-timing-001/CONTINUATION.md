@@ -39,26 +39,27 @@ The WMI `Win32_SerialPort` query seconds earlier listed only the S3s, so use
 PySerial for the fresh passive port map. Neither inventory opened ports or
 updates the 01:49Z firmware/radio observation.
 
-The parser, wire-count and restore-validator fixes are in local commit
-`4b8202ca066470aab42ab331edf2b5a59034ddd4`. This follow-up adds a stopped
-session closeout tool and corrects saved-receipt hash-case, pre-restore
-candidate-preflight binding and final-state host-baud validation. Its 54 focused
-tests pass; offline closeout of the retained session/restoration receipts also
-passes while preserving the session as INCONCLUSIVE. These changes are not yet
-committed. PR #32 is open Draft/HOLD, based on PR #31's branch. Do not merge or
-enable auto-merge.
+The parser, wire-count and restore-validator fixes are in commit
+`4b8202ca066470aab42ab331edf2b5a59034ddd4`. Commit
+`aae875e115c057e21e35d3c0b5c104da8de357f9` adds the stopped-session closeout
+tool and fixes saved-receipt hash-case, pre-restore candidate-preflight binding
+and final-state host-baud validation; commit `241c1c5981e11c319f1b54b01a83e5ef27b48e56`
+records the hash-linked closeout. Fifty-four focused tests pass, and the
+offline closeout preserves INCONCLUSIVE session status. PR #32 is open
+Draft/HOLD, based on PR #31's branch. Do not merge or enable auto-merge.
 
-The original `.2.2` source-bound build receipt must remain unchanged because
-the physical session pins its hash. After committing the source follow-up,
-generate a second `.2.2` receipt under a new filename from a clean checkout.
-Preserve the expected 294,304-byte firmware image SHA-256
-`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+The original `.2.2` source-bound build receipt remains unchanged because the
+physical session pins its hash. A fresh receipt for the corrected source is
+[`evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json),
+SHA-256 `A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6`.
+PlatformIO build and linked-memory gate PASS. The image remains 294,304 bytes,
+SHA-256 `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`;
+target execution remains NOT-RUN.
 
 ## Next executable steps
 
-1. Finish and review the source, evidence and result documentation commit. Run
-   the clean-source `.2.2` build and memory-map qualifier; regenerate the build
-   receipt and verify the exact expected image identity.
+1. Commit the new build receipt and its result reference; preserve the original
+   receipt pinned by the first session.
 2. Push the branch and require every appropriate exact-head firmware and
    Windows/Ubuntu host workflow to pass. Resolve failures before opening a
    board.
