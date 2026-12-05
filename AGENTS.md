@@ -22,6 +22,25 @@ This is an experimental narrowband SDR research repository, not a production rad
 - The hybrid's narrower scope begins with positive identity and read-only discovery using established recovery and RAM-only tooling. Request approval before persistent firmware changes or new physical RF transmission experiments on that specimen. ESP8266 authorization does not extend to the hybrid.
 - No OTP/security changes, new drivers, soldering, additional wiring, unrelated device operations, third-party communication decoding or adjacent-repository edits. Keep private backups, credentials and unnecessary unique identifiers out of Git. Do not confuse ESP8266 and ESP8285 flash layouts. No spending without approval.
 
+## Current continuation checkpoint — 2026-12-05
+
+The active `.2.2` source-off qualification is tracked in
+`research/iqest-command-accept-timing-001/CONTINUATION.md` and `RESULTS.md`.
+Its first physical session is INCONCLUSIVE: one integrity-passing capture was
+saved, then a host ACK-receipt schema mismatch stopped the frozen 12-row
+protocol. The parser and related frame-count/restore-validation defects are
+fixed locally; focused regression tests pass. Board C was restored to rawburst
+0.1.5 and the 01:49Z all-board INFO/off receipt passed. A separate PASS
+closeout receipt binds that historical restoration while keeping the session
+INCONCLUSIVE; it does not claim a current device state. Fifty-four focused
+tests pass. Regenerate the source-bound build receipt and pass exact-head hosted
+workflows before any further board operation. Preserve the stopped session and
+do not relabel it.
+Passive PySerial inventory at 02:07:47Z lists CH340 COM12/21/24 and unmatched
+COM28, plus excluded S3 COM16/27; the Win32 serial-port query omitted CH340s.
+Neither inventory opened a port. Use PySerial and a fresh positive identity/off
+preflight for the next session. PR #32 remains Draft/HOLD; no merge is authorized.
+
 ## RF boundaries
 Default to radio-disabled diagnostic firmware, synthetic fixtures, recorded replay, and offline DSP. RX experiments use authorized owned test sources and do not intercept or decode third-party communications. Check SDK initialization/calibration for unintended emission. The owner has explicitly authorized receiver capture and bounded custom transmission research under issue #5's low-power, 2.4 GHz ISM-only scope. Reidentify each target and use only firmware paths already admitted for that specimen; Board B/middle/COM12 has prior bounded ASK source use documented and currently serves as a receive specimen. Custom-PHY experiments must start disabled, require explicit operator action, use a short hard duration limit, tested emergency stop, and safe-off behavior on timeout, reset, communication failure or disconnect. Do not run automatic startup TX, uncontrolled sweeps, continuous unverified radiation, interference or transmissions outside that band/scope. A peer board may provide functional relative detection and comparative observations as accepted in issue #5; it does not establish calibrated EIRP, spectral mask or regulatory compliance. Require independent calibrated RF measurement before making compliance or absolute-output claims. A successful two-board decode is not proof of lawful emissions.
 

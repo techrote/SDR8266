@@ -1,99 +1,88 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05.** The `.2.2` source-off qualification is implemented and
-locally qualified; physical execution is **NOT-RUN**. Do not start it until the
-clean-source build receipt is generated and all exact-head hosted workflows
-pass.
+**Updated 2026-12-05.** The first `.2.2` source-off session is recorded as
+**INCONCLUSIVE** in [RESULTS.md](RESULTS.md). A physical capture passed its
+integrity and post-hoc replay gates, but the host ACK parser stopped the
+12-capture method at row 01 because it expected the ACK at the wrong JSON
+level. The bug is fixed in local commit `4b8202ca`; the first session remains
+immutable and is not relabeled.
 
-## Experiment
+## Frozen method and scope
 
-Frozen method: [PLAN.json](PLAN.json), SHA-256
+The unchanged method is [PLAN.json](PLAN.json), SHA-256
 `8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97`.
-Question: with no controlled TX commanded, does receiver `.2.2` produce the
-early command-accept receipt, internally consistent receiver-local CCOUNT
-timing, and integrity-passing finite capture across 12 sequential records?
-The 12 records are repeated protocol qualification; there is no distributional
-repeatability threshold. Stop on the first failed or incomplete gate and do
-not retry. This is not a source-association, RF-calibration, sample-clock, or
-geometry experiment.
+It asks whether the `.2.2` early command-accept event, receiver-local CCOUNT
+timing and finite capture gates operate across 12 sequential source-off rows.
+It is not an RF calibration, source-association, sample-clock or geometry
+experiment. Board B remains on its pinned TX fixed `.18` image with the gate
+off; the procedure issues no TX commands. Stop at the first gate failure and
+do not retry a row.
 
-Board A/left is idle on rawburst `.13` / 80 MHz / 115200. Board B/middle is
-TX-fixed `.18` / 80 MHz / 115200 with `TG 0 0 0 0`; the runner sends no Board B
-command. Board C/right is the receiver on raw-register `.2.2` / 160 MHz /
-115200. Capture profile is channel 1, 64 IQ outputs, window 11, decimation 16,
-fixed gain, centered PLL, 5 s frame-transfer limit, and 10 s post-acquisition
-header limit. The host ACK timer is explicitly a `perf_counter_ns` API/read
-observation, not wire time. CCOUNT conversion uses only the firmware's nominal
-CPU setting and is not RF timing calibration.
+## Current device and repository state
 
-## Implementation and local checks
+The last positive all-board state is
+[`device-state-after-command-accept-restore-20261205T014952Z.json`](../../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json),
+completed at 01:49:53Z: Board A/left COM21 rawburst `.13`/off, Board B/middle
+COM12 TX fixed `.18`/off, Board C/right COM24 rawburst `.15`/off. Board B's
+TX-clock readback remains unavailable. Board C restore passed exact full image
+readback SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`.
+These are historical observations for the next session; repeat passive
+enumeration and positive identity/off checks immediately before hardware use.
+Only the three known ESP8266 boards are in scope; leave COM16/COM27 S3s and all
+unmatched endpoints unopened.
 
-- Firmware `rxrawreg160accept` built successfully from source commit
-  `a80124081f66739362d99dc511bb5b92d2663040`; PlatformIO reports 290,147
-  bytes of flash usage and the binary is 294,304 bytes, SHA-256
-  `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
-  The clean-source build receipt is
-  [`evidence/build/rx-iqest-raw-register-0.2.2-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz.json),
-  SHA-256 `B7BB34DFE476A2CC20FACCA2B993E8608E7C6C48B080830E54E5FA42A5F8D171`.
-  It records target execution as **NOT-RUN**.
-- Memory-map gate PASS: exact 12,288-byte zero-initialized BSS buffer, aligned,
-  inside BSS, with static headroom above 16 KiB.
-- Focused changed-path tests: 104 passed across the runner, finalizer, raw-wire
-  replay, RX wire, build, restore-v2, flash, source-association preflight, ROM
-  recovery and memory-map modules.
-- Relevant Python `py_compile` and `git diff --check` passed.
-- Full local `unittest discover` did not yield a usable completion summary and
-  was interrupted after its test workers exited. Treat the broad local suite
-  as **INCONCLUSIVE**; exact-head hosted workflows remain required.
+At 02:07:47Z, passive PySerial enumeration listed mapped CH340 candidates
+COM12/21/24, unmatched CH340 COM28 and excluded S3-class COM16/27 in
+[`host-port-inventory-20261205T020747Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T020747Z.json).
+The WMI `Win32_SerialPort` query seconds earlier listed only the S3s, so use
+PySerial for the fresh passive port map. Neither inventory opened ports or
+updates the 01:49Z firmware/radio observation.
 
-## Device scope and latest observed state
+The parser, wire-count and restore-validator fixes are in local commit
+`4b8202ca066470aab42ab331edf2b5a59034ddd4`. This follow-up adds a stopped
+session closeout tool and corrects saved-receipt hash-case, pre-restore
+candidate-preflight binding and final-state host-baud validation. Its 54 focused
+tests pass; offline closeout of the retained session/restoration receipts also
+passes while preserving the session as INCONCLUSIVE. These changes are not yet
+committed. PR #32 is open Draft/HOLD, based on PR #31's branch. Do not merge or
+enable auto-merge.
 
-Only the three owner-mapped ESP8266 boards may be operated. A passive Windows
-PnP check on 2026-12-05 saw the expected CH340 locators COM21, COM12 and COM24,
-plus unmatched CH340 locators COM18, COM26 and COM28. COM16/COM27 remain
-ESP32-S3-class and outside scope. This enumeration opened no serial endpoint
-and says nothing about firmware or radio state. COM28 and all S3 endpoints
-must remain unopened. Reidentify the selected A/B/C ports immediately before
-operation; do not use a locator by itself as identity.
+The original `.2.2` source-bound build receipt must remain unchanged because
+the physical session pins its hash. After committing the source follow-up,
+generate a second `.2.2` receipt under a new filename from a clean checkout.
+Preserve the expected 294,304-byte firmware image SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
 
-Last positive A/B/C firmware and radio-off receipt remains historical:
-`evidence/physical/receiver-inference-002/device-state-refresh-20261204T1933Z.json`.
-It reported A `.13`/off, B TX `.18`/off, C rawburst `.15`/off; Board B
-TX-clock readback was unavailable. Recheck all three live before flashing.
+## Next executable steps
 
-## Next executable actions
+1. Finish and review the source, evidence and result documentation commit. Run
+   the clean-source `.2.2` build and memory-map qualifier; regenerate the build
+   receipt and verify the exact expected image identity.
+2. Push the branch and require every appropriate exact-head firmware and
+   Windows/Ubuntu host workflow to pass. Resolve failures before opening a
+   board.
+3. Re-enumerate Windows serial endpoints passively. Positively identify A/B/C
+   on the live port map using INFO and shutdown predicates; do not open S3 or
+   unmatched endpoints.
+4. Create a new, timestamped source-off session directory. Use the same frozen
+   profile and thresholds in `PLAN.json`; this is a new session after fixing a
+   host gate defect, not a continuation or relabel of the stopped session.
+   Flash only the exact source-bound `.2.2` candidate to Board C with full
+   readback, keep A/B off, and stop at the first failed or incomplete gate.
+5. In every outcome, disarm Board C, restore its pinned rawburst `.15` image,
+   verify exact readback, collect a fresh all-board INFO/off receipt and run
+   the session finalizer. End with source-off and receiver-off verified.
+6. If and only if all 12 rows and restoration finalization pass, freeze a new
+   `.2.2` source-association protocol that preserves R5's scientific gate,
+   thresholds and controls. R5 remains INCOMPLETE (5/72), with its score
+   NOT-RUN; do not change it or substitute its `.2.1` receiver pin.
 
-1. Commit this implementation and its frozen plan/map receipt; push a child
-   branch and open a Draft/HOLD PR based on PR #31's current branch. Do not
-   merge or enable auto-merge.
-2. From the clean committed checkout, build and qualify
-   `rxrawreg160accept`. Preserve the source-bound build receipt and exact image.
-3. Wait for all required exact-head hosted qualification and Windows/Ubuntu
-   offline workflows to pass. Resolve failures before touching a board.
-4. Create a fresh sanitized INFO-only A/B/C preflight at
-   `evidence/physical/receiver-inference-002/`. It must positively identify
-   each ESP8266EX/4 MiB profile and radio-off state on the explicit current
-   port map. Do not open COM18/26/28 or COM16/27.
-5. Prepare a fresh Board C ROM identity receipt from that baseline, flash only
-   the source-bound `.2.2` image to Board C, and require exact full-image
-   readback. Keep all Board A/B source controls off.
-6. Run `tools/qualify_iqest_command_accept_timing.py` once with the explicit
-   A/B/C port map, build receipt, flash receipt, and a new session directory
-   under `evidence/physical/iqest-command-accept-timing-001/`.
-7. Regardless of capture result, DISARM/read back Board C, obtain the current
-   candidate-role preflight, and restore Board C with
-   `tools/restore_iqest_raw_candidate_v2.py` using the pinned rawburst `.15`
-   image, build receipt, original baseline, fresh ROM identity receipt and
-   exact candidate flash receipt. Use recovery mode only if the candidate
-   flash result is FAIL/INCONCLUSIVE and Board C cannot pass application INFO.
-8. Run a fresh INFO-only all-board post-restore receipt, then invoke
-   `tools/finalize_iqest_command_accept_timing.py`. Preserve all raw wire,
-   capture, replay, flash, restore and status receipts. Any unresolved gate
-   keeps the result BLOCKED/INCONCLUSIVE rather than PASS.
+## Limits
 
-The prior R5 source-association session remains **INCOMPLETE (5/72)** and its
-scientific score remains **NOT-RUN**. Do not retry or relabel it. If this source-
-off batch passes and restores cleanly, design a new separately frozen source-
-association run using the early ACK endpoint while retaining R5's scientific
-gate unchanged. First recheck the exact R5 source and transmitter image pins;
-do not infer or substitute a `.18`, `.19` or `.16` source profile.
+Host ACK timing is `perf_counter_ns` serial API/read timing, not wire timing.
+CCOUNT intervals are CPU-local under the nominal CPU setting, not calibrated RF
+sample timing. Raw-register application replay reproduces the saved arithmetic
+but does not establish the ROM producer's semantics, ADC interpretation,
+absolute RF level or sample-rate scale. Firmware radio-off reporting is not an
+independent RF-output measurement.

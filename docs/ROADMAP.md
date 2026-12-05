@@ -1,6 +1,6 @@
 # SDR8266 implementation roadmap
 
-## Active continuation scope — 2026-12-04
+## Active continuation scope — 2026-12-05
 
 The current campaign operates only the three positively identified ESP8266
 boards. The ESP32-S3 specimens and their dated work below remain historical,
@@ -9,16 +9,31 @@ Pico W / ESP8285 hybrid is optional and is not part of the current batch; its
 separate narrow authorization remains in `AGENTS.md`.
 
 The repository's stacked-PR readiness and deliberate-mergedown procedure is
-recorded in [PR completion and mergedown](PR-COMPLETION-AND-MERGEDOWN.md) and
-tracked by [epic #26](https://github.com/techrote/SDR8266/issues/26). Its
-conditional owner authorization applies to PR #22 only after exact-head tests,
-scope review and base-branch verification; no unrelated PR is authorized.
-The current ESP8266 R5 continuation is on
-`research/rawreg-source-association-001` in PR #31, which remains Draft/HOLD
-and based on PR #30. The #22 authorization does not apply to #31.
+recorded in [PR completion and mergedown](PR-COMPLETION-AND-MERGEDOWN.md).
+Closeout epic #26 is complete; PR #22 was merged into PR #21's branch only.
+PR #21 remains open Draft/HOLD, and no other PR is authorized to merge. The
+current child experiment is PR #32, branch
+`research/iqest-command-accept-timing-001`, based on PR #31's
+`research/rawreg-source-association-001` branch. PR #32 remains Draft/HOLD; no
+merge or auto-merge is authorized by that prior child merge.
 
 The owner's left-to-right board names are A, B and C; COM locators are
-transient. The candidate-role all-board INFO/off preflight before the R5 run was
+transient. The latest all-board INFO/off receipt is
+[`device-state-after-command-accept-restore-20261205T014952Z.json`](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json),
+completed 2026-12-05 01:49:53Z. It passed for A/COM21 rawburst .13,
+B/COM12 TX fixed .18, and C/COM24 rawburst .15; all reported ESP8266EX / 4 MiB
+and radio off. Board B TX-clock readback remains unavailable. This is a prior
+observation; positively identify selected boards again before later physical
+work. The active software batch and next action are tracked in
+[`research/iqest-command-accept-timing-001/CONTINUATION.md`](../research/iqest-command-accept-timing-001/CONTINUATION.md).
+Passive PySerial enumeration at 02:07:47Z lists CH340 candidates COM12/21/24,
+unmatched CH340 COM28 and excluded S3-class COM16/27; see
+[`host-port-inventory-20261205T020747Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T020747Z.json).
+No endpoint was opened. A Win32 serial-port query seconds earlier omitted the
+CH340 ports; its sanitized receipt is retained separately. Reconfirm all three
+ESP8266 identities and off-state immediately before another operation.
+
+The candidate-role all-board INFO/off preflight before the R5 run was
 [`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
 at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;
 all identify ESP8266EX/4 MiB and report radio-off. B's TX-clock readback is
@@ -32,8 +47,34 @@ ESP8266s immediately before any further physical action. Earlier dated
 inventories remain historical. The
 physical layout remains **31 cm
 antenna-centre-to-centre and 29 cm PCB edge gap**, with all antenna traces
-aligned. The active software batch and next action are tracked in
-[`research/iqest-source-association-001/CONTINUATION.md`](../research/iqest-source-association-001/CONTINUATION.md).
+aligned. The R5 continuation remains historical and its source-association
+score remains NOT RUN; the active next action is linked above.
+
+### IQ_EST command-accept source-off qualification — 2026-12-05
+
+The `.2.2` candidate was flashed to Board C after fresh identity/off preflight.
+One source-off capture was acquired before the runner stopped **INCONCLUSIVE**
+at the first gate: its receipt stored `RX_ACCEPT_RAWREG` under
+`measurements.rx_accept_line`, while the host replay gate expected a top-level
+field. The saved capture itself passed integrity and its post-hoc independent
+raw-wire replay passed; the 12-row method is incomplete and is not retroactively
+PASS. The fix reads the actual receipt schema, derives the wire-correct
+27-frame / 25-raw-frame count, and validates the actual identity/off restore
+receipt. The stopped-session closeout tool binds the INCONCLUSIVE session to
+the verified Board C restoration and final all-board off receipt without
+changing its experiment result. Applying it to the retained artifacts exposed
+and fixed lowercase raw-wire hash handling, candidate-role preflight binding,
+and `host_baud` identity-receipt validation. Fifty-four focused tests passed;
+the offline closeout receipt also passed. See the full
+[result](../research/iqest-command-accept-timing-001/RESULTS.md) and the
+[captured session](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/).
+
+Board C was restored to rawburst .15 with exact full readback; the fresh
+post-restore A/B/C INFO/off receipt passed. No controlled TX was commanded.
+Regenerate the clean-source `.2.2` build receipt, pass exact-head hosted CI, and
+then run a new timestamped 12-row source-off session with fresh identity/off
+checks. Keep the first session INCONCLUSIVE and immutable. PR #32 remains
+Draft/HOLD.
 
 ### R5 physical session and closeout — 2026-12-04 23:32Z
 

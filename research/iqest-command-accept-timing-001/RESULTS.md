@@ -1,0 +1,165 @@
+# IQEST command-accept timing — physical qualification
+
+## Session outcome — 2026-12-05 01:43Z
+
+**Result: INCONCLUSIVE.** The first session stopped at capture 01 because the
+host replay gate looked for `rx_accept_line` at the top level of the capture
+receipt, while the actual receipt schema stores it at
+`measurements.rx_accept_line`. The physical operation, receiver response, and
+saved capture were not lost; the qualification program correctly stopped
+because it could not complete its predeclared independent gate. Captures 02–12
+were not attempted. Do not relabel this session PASS or treat the later replay
+as a retroactive completion.
+
+The frozen method is [`PLAN.json`](PLAN.json), SHA-256
+`8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97`.
+It required 12 sequential source-off captures and specified stop-at-first-gate
+failure with no row retries. This is an acquisition/host-protocol qualification,
+not a source-association, RF-calibration, sample-clock, geometry, or statistical
+repeatability study.
+
+## Configuration and controls
+
+The session receipt is
+[`session.json`](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/session.json),
+SHA-256 `73D3203CDB94788124D10E50D4663751CFC22F36966D8140E610D32E23C40A68`.
+It records `controlled_tx_commanded=false` and pins Board A/left as an idle
+rawburst 0.1.3 control at 80 MHz / 115200 baud, Board B/middle as TX fixed
+0.1.18 at 80 MHz / 115200 baud with gate-off response `TG 0 0 0 0`, and
+Board C/right as the 0.2.2 raw-register receiver at 160 MHz / 115200 baud.
+Only Board C received capture commands. The frozen capture profile was channel
+1, 64 IQ outputs, window 11, decimation 16, fixed gain, centered PLL, a 5 s
+frame-transfer limit and a 10 s post-acquisition-header deadline.
+
+Fresh A/B/C identity/off evidence is in
+[`device-state-refresh-20261205T014022Z.json`](../../evidence/physical/receiver-inference-002/device-state-refresh-20261205T014022Z.json),
+the Board C ROM identity in
+[`rom-identity-20261205T014034Z.json`](../../evidence/physical/iqest-command-accept-timing-001/rom-identity-20261205T014034Z.json),
+and candidate flash/readback in
+[`candidate-flash-20261205T014110Z.json`](../../evidence/physical/iqest-command-accept-timing-001/candidate-flash-20261205T014110Z.json).
+The candidate image was 294,304 bytes, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+The capture-time candidate preflight passed before the failed gate; no source
+transmission was commanded.
+
+## Capture 01 and post-hoc replay
+
+The original capture receipt is
+[`capture-01.capture.json`](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/capture-01.capture.json),
+SHA-256 `AD7A771BA95944EF927ADDDC1B7B1EFF133648693F9ED15BAF99D5F3E99ED567`.
+The raw finite wire is
+[`capture-01.s26wire`](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/capture-01.s26wire),
+13,421 bytes, SHA-256
+`FDE7736B4D6D9A5C1CE2D5F778ADAB39FF8294686F48A65D4F0FF485BC018C09`.
+The capture reports 64 IQ outputs, 1,024 raw IQ_EST register words (12,288
+bytes), 16 E4 stride outputs, 27 valid frames total (25 raw-register plus one
+IQ and one E4 frame), zero CRC errors, zero sequence gaps/drops, and exact
+capture-time application-transform replay.
+
+After correcting only the host parser, independent saved-wire replay passed in
+[`capture-01.rawreg-replay-posthoc.json`](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/capture-01.rawreg-replay-posthoc.json),
+SHA-256 `D40EB031D928F8D9D726E3A1A6030A0CAC34B1927EBB1463768847CF1A8C7B24`.
+The replay reports a matching transform and wire hash. The observed host
+write-start to complete ACK-read interval was 170,235,600 ns using
+`perf_counter_ns`; it is a host serial API/read observation, not wire time.
+The receiver-local ACK-to-first-IQ delta was 644,626 CCOUNT cycles (4.0289 ms
+at the configured nominal 160 MHz), with 63 valid positive modular output
+intervals and a 54.617 ms CCOUNT-derived capture span. These CPU-local values
+do not calibrate RF sample timing or the nominal sample-rate/PLL scale.
+
+## Restoration and final state
+
+Board C was disarmed and restored to the pinned rawburst 0.1.5 image. The
+restore receipt
+[`command-accept-restore-20261205T0148Z.json`](../../evidence/physical/receiver-inference-002/command-accept-restore-20261205T0148Z.json)
+passed ROM identity matching, write verification and exact 284,288-byte full
+readback, SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`. The
+final all-board INFO/off receipt
+[`device-state-after-command-accept-restore-20261205T014952Z.json`](../../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json)
+passed at 01:49:53Z: A/COM21 rawburst 0.1.3/off, B/COM12 TX fixed 0.1.18/off,
+and C/COM24 rawburst 0.1.5/off. Board B's TX-clock readback remains
+unavailable; firmware shutdown predicates do not independently measure RF
+output. No custom TX was commanded.
+
+## Host port inventory after restoration
+
+Passive PySerial inventory at 02:07:47Z is
+[`host-port-inventory-20261205T020747Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T020747Z.json).
+It listed CH340 candidates COM12/21/24, unmatched CH340 COM28, and excluded
+ESP32-S3-class COM16/27. It opened no serial endpoints, so it does not refresh
+firmware or radio state. A Win32 `Win32_SerialPort` enumeration seconds
+earlier, preserved in
+[`host-port-inventory-20261205T020726Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T020726Z.json),
+listed only COM16/27 and omitted the CH340 devices that PySerial found. This
+host-enumeration discrepancy is why the next preflight must use the repository's
+validated PySerial path and positively query only the mapped ESP8266 boards;
+COM28 remains unmatched and must remain unopened.
+
+## Implementation fixes and verification
+
+Commit `4b8202ca066470aab42ab331edf2b5a59034ddd4` fixes three independently
+reproduced host-side defects:
+
+1. Replay now reads the ACK from `measurements.rx_accept_line` and rejects a
+   conflicting duplicate rather than requiring a nonexistent top-level field.
+2. Qualification derives the finite-frame count from the shared 42-record
+   wire limit (1,024 records = 25 raw frames plus two application frames),
+   instead of requiring inconsistent hard-coded 4/2 counts alongside 12,288
+   raw bytes.
+3. Restore validation checks the actual identity receipt's shutdown predicates
+   instead of requiring a `gate_response` field that INFO-only receipts do not
+   contain. Candidate preflight still checks the exact gate-off response.
+
+The closeout follow-up adds an explicit stopped-session receipt and fixes three
+more source/receipt mismatches found when applying it to the saved evidence:
+
+4. SHA-256 comparisons accept upper- or lowercase hexadecimal while still
+   requiring exactly 64 valid hex digits; the captured raw-wire field is
+   lowercase.
+5. Restoration validation now binds the separate candidate-role pre-restore
+   preflight by its own path/hash and time bracket. The runner's post-capture
+   candidate preflight is a different receipt and cannot stand in for it.
+6. Final all-board baud validation reads `host_baud` from the identity receipt;
+   firmware status does not report `serial_baud` for every restored profile.
+
+The new
+[`closeout.json`](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/closeout.json),
+SHA-256 `6E9E1ECFC81D0AA9154235847F80F2A759970984B61AA02CEA56B930D6E18386`,
+has `closeout_result=PASS`, `session_result=INCONCLUSIVE`,
+`restoration_result=PASS`, and binds the final all-board off observation at
+01:49:53Z. It explicitly says current hardware state was not rechecked after
+that receipt; passive enumeration does not refresh device state.
+
+Focused regression set: 54 tests passed across stopped-session closeout,
+restore-v2, raw replay, command-accept finalization and qualification. The
+offline closeout command passed on the retained session/restore/status
+receipts. Python compilation and `git diff --check` passed. The broader local
+suite remains INCONCLUSIVE from the earlier interrupted discovery run. Hosted
+exact-head workflows have not yet been run on this local follow-up.
+
+The session's original `.2.2` build receipt remains immutable because the
+session, candidate-flash receipt and restoration receipt pin its hash. Generate
+a new source-bound receipt under a new filename from a clean committed checkout
+before further flashing. The expected binary
+identity remains 294,304 bytes with SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; require
+that exact identity or stop.
+
+## Next execution gate
+
+Keep this first session immutable and INCONCLUSIVE. Commit the capture bundle
+and fix, regenerate the clean-source build receipt, push the exact result head,
+and require all appropriate exact-head firmware and Windows/Ubuntu host
+workflows to pass. Then re-enumerate and positively identify only A/B/C, obtain
+a fresh A/B/C INFO/off preflight, and run a new separately identified 12-row
+source-off qualification with the same frozen plan, profile and thresholds.
+The second run is a new session after correcting a host gate defect; it does
+not replace or retry a row in this stopped session. Stop at the first failed
+gate. Regardless of capture outcome, disarm, restore Board C to the pinned
+rawburst 0.1.5 image, read it back exactly and verify all three radios off.
+
+Only if all 12 records and the restoration finalizer pass should the next
+physical batch be a separately frozen `.2.2` source-association method. Preserve
+the R5 gate, source, control schedule and thresholds unchanged; `.2.1` R5
+remains INCOMPLETE at 5/72 and its scientific score remains NOT RUN.

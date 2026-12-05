@@ -52,6 +52,7 @@ SOURCE_PATHS = (
     "tools/replay_iqest_raw_register_capture.py",
     "tools/qualify_iqest_command_accept_timing.py",
     "tools/finalize_iqest_command_accept_timing.py",
+    "tools/closeout_iqest_command_accept_timing.py",
     "research/iqest-command-accept-timing-001/PLAN.json",
 )
 

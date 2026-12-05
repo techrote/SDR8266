@@ -31,6 +31,12 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
+def _sha256_matches(path: Path, expected: Any) -> bool:
+    return (isinstance(expected, str)
+            and re.fullmatch(r"[0-9a-fA-F]{64}", expected) is not None
+            and _sha256(path).casefold() == expected.casefold())
+
+
 def _load_object(path: Path, label: str) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
@@ -104,7 +110,8 @@ def _check_restored_state(state: dict[str, Any], ports: dict[str, str],
                 or status.get("firmware") != firmware
                 or status.get("version") != version
                 or status.get("cpu_mhz") != cpu_mhz
-                or status.get("serial_baud") != baud
+                or device.get("host_baud") != baud
+                or status.get("serial_baud") not in (None, baud)
                 or status.get("radio") != "off"):
             problems.append(f"{board} lacks its exact restored identity/profile/radio-off status")
     board_b = devices.get("Board B", {})
@@ -150,7 +157,7 @@ def _check_restore_source_off(restore: dict[str, Any], ports: dict[str, str]) ->
 
 def _check_restoration_identity(restore: dict[str, Any], session: dict[str, Any],
                                 ports: dict[str, str], flash: dict[str, Any],
-                                finalization: dict[str, Any]) -> list[str]:
+                                restoration_context: dict[str, Any]) -> list[str]:
     if (restore.get("schema") != RESTORE_SCHEMA or restore.get("result") != "PASS"
             or restore.get("radio_off_verified") is not True
             or restore.get("restore_firmware") != "sdr8266-rawburst 0.1.5"
@@ -172,14 +179,38 @@ def _check_restoration_identity(restore: dict[str, Any], session: dict[str, Any]
             or restore.get("candidate_build_receipt_sha256")
             != session.get("build_receipt_sha256")
             or restore.get("candidate_role_preflight_sha256")
-            != finalization.get("candidate_preflight_sha256")
+            != restoration_context.get("candidate_role_preflight_sha256")
             or restore.get("preflight_sha256")
             != flash.get("identity_preflight_sha256")):
         return ["restoration receipt is not bound to this build, session and candidate preflight"]
     return []
 
 
+def _validate_candidate_role_preflight(path: Path, restore: dict[str, Any],
+                                       session: dict[str, Any],
+                                       ports: dict[str, str]) -> tuple[dict[str, Any], str]:
+    path = _repo_file(path, "candidate-role pre-restore preflight")
+    digest = _sha256(path)
+    if (path.name != restore.get("candidate_role_preflight_file")
+            or not _sha256_matches(path, restore.get("candidate_role_preflight_sha256"))):
+        raise ValueError("candidate-role pre-restore preflight is not bound to the restoration receipt")
+    preflight = _load_object(path, "candidate-role pre-restore preflight")
+    if (preflight.get("result") != "PASS"
+            or preflight.get("ports_by_board") != ports
+            or preflight.get("problems")
+            or qualification._check_preflight(preflight, ports)):
+        raise ValueError("candidate-role pre-restore identity/off preflight did not PASS")
+    checked_at = _parse_timestamp(preflight.get("completed_utc"), "candidate-role pre-restore preflight")
+    session_at = _parse_timestamp(session.get("updated_utc"), "capture session")
+    restore_at = _parse_timestamp(restore.get("completed_utc"), "restoration receipt")
+    if (checked_at < session_at or checked_at > restore_at
+            or restore_at - checked_at > RESTORED_STATE_MAX_AGE):
+        raise ValueError("candidate-role pre-restore preflight does not bracket session and restoration")
+    return preflight, digest
+
+
 def finalize(session_path: Path, restoration_path: Path, restored_state_path: Path,
+             candidate_role_preflight_path: Path,
              output_path: Path) -> dict[str, Any]:
     session_path = _repo_file(session_path, "capture session receipt")
     restoration_path = _repo_file(restoration_path, "Board C restoration receipt")
@@ -287,7 +318,7 @@ def finalize(session_path: Path, restoration_path: Path, restored_state_path: Pa
             raise ValueError(f"capture {index} replayed fixed gates fail: {problems}")
         wire_name = capture.get("raw_wire_file")
         wire_path = _safe_child(session_path.parent, wire_name, f"capture {index} raw wire")
-        if _sha256(wire_path) != capture.get("raw_wire_sha256"):
+        if not _sha256_matches(wire_path, capture.get("raw_wire_sha256")):
             raise ValueError(f"capture {index} raw wire hash differs from its capture receipt")
         checked_rows.append({
             "capture_id": row["capture_id"],
@@ -298,7 +329,13 @@ def finalize(session_path: Path, restoration_path: Path, restored_state_path: Pa
         })
 
     restore = _load_object(restoration_path, "Board C restoration receipt")
-    restore_problems = _check_restoration_identity(restore, session, ports, flash, finalization)
+    _, candidate_role_preflight_hash = _validate_candidate_role_preflight(
+        candidate_role_preflight_path, restore, session, ports)
+    restoration_context = {
+        "candidate_role_preflight_sha256": candidate_role_preflight_hash,
+    }
+    restore_problems = _check_restoration_identity(
+        restore, session, ports, flash, restoration_context)
     if restore_problems:
         raise ValueError(f"Board C restoration gate failed: {restore_problems}")
     restore_off_problems = _check_restore_source_off(restore, ports)
@@ -329,6 +366,8 @@ def finalize(session_path: Path, restoration_path: Path, restored_state_path: Pa
         "controlled_tx_commanded": False,
         "restoration_receipt_file": restoration_path.relative_to(ROOT).as_posix(),
         "restoration_receipt_sha256": _sha256(restoration_path),
+        "candidate_role_preflight_file": candidate_role_preflight_path.resolve().relative_to(ROOT).as_posix(),
+        "candidate_role_preflight_sha256": candidate_role_preflight_hash,
         "final_all_board_state_file": restored_state_path.relative_to(ROOT).as_posix(),
         "final_all_board_state_sha256": _sha256(restored_state_path),
         "final_state": "Board A .13/off; Board B TX .18/gate-off/radio-off; Board C rawburst .15/off",
@@ -351,10 +390,12 @@ def main() -> int:
     parser.add_argument("--session", type=Path, required=True)
     parser.add_argument("--restoration", type=Path, required=True)
     parser.add_argument("--final-state", type=Path, required=True)
+    parser.add_argument("--candidate-role-preflight", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        result = finalize(args.session, args.restoration, args.final_state, args.output)
+        result = finalize(args.session, args.restoration, args.final_state,
+                          args.candidate_role_preflight, args.output)
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=True))

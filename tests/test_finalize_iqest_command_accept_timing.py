@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -35,6 +36,16 @@ def _safe_status(firmware: str, version: str, cpu_mhz: int, baud: int) -> dict:
 
 
 class FinalizeIqestCommandAcceptTimingTests(unittest.TestCase):
+    def test_sha256_matching_accepts_hex_case_but_rejects_malformed_values(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "wire.bin"
+            path.write_bytes(b"wire")
+            digest = hashlib.sha256(b"wire").hexdigest()
+            self.assertTrue(finalizer._sha256_matches(path, digest.lower()))
+            self.assertTrue(finalizer._sha256_matches(path, digest.upper()))
+            self.assertFalse(finalizer._sha256_matches(path, "z" * 64))
+            self.assertFalse(finalizer._sha256_matches(path, None))
+
     def test_plan_hash_is_pinned_and_mutations_are_rejected(self) -> None:
         plan, digest = qualification._validate_plan()
         self.assertEqual(plan["experiment"], "IQEST-COMMAND-ACCEPT-TIMING-001")
@@ -47,16 +58,20 @@ class FinalizeIqestCommandAcceptTimingTests(unittest.TestCase):
         restored = datetime(2026, 12, 5, 10, 0, tzinfo=timezone.utc)
         now = restored + timedelta(minutes=1)
         restoration = {"completed_utc": restored.isoformat().replace("+00:00", "Z")}
+        board_a = _safe_status("sdr8266-rawburst", "0.1.3", 80, 115200)
+        board_a.pop("serial_baud")
+        board_b = _safe_status("sdr8266-tx-fixed-2412", "0.1.18", 80, 115200)
+        board_b.pop("serial_baud")
         devices = {
             "Board A": {"port_locator": "COM21", "status_result": "PASS",
-                        "radio_off_verified": True, "firmware_status": _safe_status(
-                            "sdr8266-rawburst", "0.1.3", 80, 115200)},
+                        "host_baud": 115200, "radio_off_verified": True,
+                        "firmware_status": board_a},
             "Board B": {"port_locator": "COM12", "status_result": "PASS",
-                        "radio_off_verified": True, "firmware_status": _safe_status(
-                            "sdr8266-tx-fixed-2412", "0.1.18", 80, 115200)},
+                        "host_baud": 115200, "radio_off_verified": True,
+                        "firmware_status": board_b},
             "Board C": {"port_locator": "COM24", "status_result": "PASS",
-                        "radio_off_verified": True, "firmware_status": _safe_status(
-                            "sdr8266-rawburst", "0.1.5", 160, 460800)},
+                        "host_baud": 460800, "radio_off_verified": True,
+                        "firmware_status": _safe_status("sdr8266-rawburst", "0.1.5", 160, 460800)},
         }
         state = {
             "schema": finalizer.RESTORED_STATE_SCHEMA, "result": "PASS",
@@ -65,6 +80,10 @@ class FinalizeIqestCommandAcceptTimingTests(unittest.TestCase):
             "devices_by_board": devices,
         }
         self.assertEqual(finalizer._check_restored_state(state, PORTS, restoration, now), [])
+
+        wrong_baud = json.loads(json.dumps(state))
+        wrong_baud["devices_by_board"]["Board A"]["host_baud"] = 460800
+        self.assertTrue(finalizer._check_restored_state(wrong_baud, PORTS, restoration, now))
 
         prior = dict(state, completed_utc=(restored - timedelta(seconds=1)).isoformat().replace("+00:00", "Z"))
         self.assertTrue(finalizer._check_restored_state(prior, PORTS, restoration, now))
@@ -98,7 +117,7 @@ class FinalizeIqestCommandAcceptTimingTests(unittest.TestCase):
             "build_receipt_sha256": "B" * 64,
         }
         flash = {"identity_preflight_sha256": "I" * 64}
-        finalization = {"candidate_preflight_sha256": "P" * 64}
+        finalization = {"candidate_role_preflight_sha256": "P" * 64}
         restore = {
             "schema": finalizer.RESTORE_SCHEMA, "result": "PASS",
             "radio_off_verified": True,

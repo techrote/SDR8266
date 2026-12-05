@@ -1,5 +1,27 @@
 # Evidence and qualification contract
 
+## IQ_EST command-accept source-off qualification — 2026-12-05
+
+The first `.2.2` source-off session is **INCONCLUSIVE**. It acquired one
+integrity-passing finite capture and stopped because the host replay gate
+expected the ACK at the wrong JSON level. The saved raw-wire replay later
+passed, but the frozen method requires 12 records and explicitly stops at the
+first failed gate; no retroactive PASS applies. The full
+[result record](../research/iqest-command-accept-timing-001/RESULTS.md) and
+[raw capture bundle](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/)
+preserve the error and post-hoc replay. The follow-up adds fail-closed closeout
+for stopped sessions and corrects hash-case, restoration-preflight binding and
+`host_baud` receipt validation. Fifty-four focused regression tests and the
+offline closeout pass. Exact-head hosted checks and a new clean-source firmware
+receipt are pending before further board operation; preserve the original build
+receipt hash pinned by the physical session.
+
+Board C was restored to rawburst .15 with exact full-image readback. The
+[post-restore identity/off receipt](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json)
+passed for all three ESP8266 boards. Board B TX-clock readback remains
+unavailable. No controlled TX was commanded and no independent RF output or
+absolute sample timing was measured.
+
 ## IQ_EST bounded-source association — 2026-12-04
 
 ### Latest physical outcome — 2026-12-04 23:32Z

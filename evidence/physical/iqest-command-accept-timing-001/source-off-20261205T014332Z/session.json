@@ -1,0 +1,62 @@
+{
+  "build_receipt_file": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz.json",
+  "build_receipt_sha256": "B7BB34DFE476A2CC20FACCA2B993E8608E7C6C48B080830E54E5FA42A5F8D171",
+  "candidate_flash_receipt_copy": {
+    "file": "candidate-flash-receipt.json",
+    "sha256": "1232EF13BB8E9EE69B4E9830F869B3E8AFD59F033CE20945B64479F1FC7C06B9"
+  },
+  "candidate_flash_receipt_input_file": "evidence/physical/iqest-command-accept-timing-001/candidate-flash-20261205T014110Z.json",
+  "candidate_flash_receipt_sha256": "1232EF13BB8E9EE69B4E9830F869B3E8AFD59F033CE20945B64479F1FC7C06B9",
+  "candidate_image_bytes": 294304,
+  "candidate_image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+  "capture_gate_result": "INCONCLUSIVE",
+  "captures": [
+    {
+      "capture_artifact": {
+        "file": "capture-01.capture.json",
+        "sha256": "AD7A771BA95944EF927ADDDC1B7B1EFF133648693F9ED15BAF99D5F3E99ED567"
+      },
+      "capture_id": "capture-01",
+      "error": "ValueError: v0.2.2 capture lacks a complete RX_ACCEPT_RAWREG line",
+      "problems": [
+        "independent replay or gate evaluation did not complete"
+      ],
+      "result": "INCONCLUSIVE"
+    }
+  ],
+  "claim_class": "PHYSICAL-SOURCE-OFF-COMMAND-ACCEPT-AND-CAPTURE-QUALIFICATION",
+  "controlled_tx_commanded": false,
+  "created_utc": "2026-12-05T01:43:47.460Z",
+  "experiment": "IQEST-COMMAND-ACCEPT-TIMING-001",
+  "finalization": {
+    "candidate_preflight": "PASS",
+    "candidate_preflight_file": "post-capture-preflight.json",
+    "candidate_preflight_problems": [],
+    "candidate_preflight_sha256": "E26E5153214A5F0EA40E7BE2153DBC7A9BFB3153D5EF293124F6C7F62C2AF55F",
+    "receiver_disarm": "PASS",
+    "receiver_disarm_radio_off": true
+  },
+  "plan_file": "research/iqest-command-accept-timing-001/PLAN.json",
+  "plan_sha256": "8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97",
+  "ports_by_board": {
+    "Board A": "COM21",
+    "Board B": "COM12",
+    "Board C": "COM24"
+  },
+  "pre_capture_preflight": {
+    "file": "pre-capture-preflight.json",
+    "problems": [],
+    "result": "PASS",
+    "sha256": "142888E8A85B41CDBD5659301246242C8C27333F8267B505832ED7271FA52010"
+  },
+  "profiles": {
+    "Board A": "left idle control, rawburst 0.1.3 at 80 MHz / 115200 baud, radio off",
+    "Board B": "middle source held on TX fixed 0.1.18 at 80 MHz / 115200 baud, exact gate-off response TG 0 0 0 0, radio off; the runner issues no Board B command",
+    "Board C": "right receiver, rxrawreg160accept 0.2.2-rawreg at 160 MHz / 115200 baud"
+  },
+  "restoration_result": "REQUIRED",
+  "result": "INCONCLUSIVE",
+  "schema": "sdr8266-iqest-command-accept-timing-session-v1",
+  "source_commit": "c5060e03819bbefd10fc4b5e4cb749b84f09c923",
+  "updated_utc": "2026-12-05T01:44:02.410Z"
+}

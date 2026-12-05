@@ -1,0 +1,43 @@
+{
+  "schema": "sdr8266-passive-host-port-inventory-v1",
+  "created_utc": "2026-12-05T02:07:47.303Z",
+  "method": "PySerial list_ports passive enumeration; no serial endpoints opened",
+  "ports": [
+    {
+      "port": "COM16",
+      "description": "USB Serial Device (COM16)",
+      "manufacturer": "Microsoft",
+      "vid_pid": "303A:1001"
+    },
+    {
+      "port": "COM12",
+      "description": "USB-SERIAL CH340 (COM12)",
+      "manufacturer": "wch.cn",
+      "vid_pid": "1A86:7523"
+    },
+    {
+      "port": "COM21",
+      "description": "USB-SERIAL CH340 (COM21)",
+      "manufacturer": "wch.cn",
+      "vid_pid": "1A86:7523"
+    },
+    {
+      "port": "COM24",
+      "description": "USB-SERIAL CH340 (COM24)",
+      "manufacturer": "wch.cn",
+      "vid_pid": "1A86:7523"
+    },
+    {
+      "port": "COM27",
+      "description": "USB Serial Device (COM27)",
+      "manufacturer": "Microsoft",
+      "vid_pid": "303A:1001"
+    },
+    {
+      "port": "COM28",
+      "description": "USB-SERIAL CH340 (COM28)",
+      "manufacturer": "wch.cn",
+      "vid_pid": "1A86:7523"
+    }
+  ]
+}
