@@ -84,6 +84,9 @@ research/iqest-source-association-001/plan.json text eol=lf
 research/iqest-source-association-001/host-source-freeze.json text eol=lf
 # The command-accept qualification hashes these frozen plan bytes at runtime.
 research/iqest-command-accept-timing-001/PLAN.json text eol=lf
+research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json text eol=lf
+research/iqest-command-accept-timing-001/CONTINUATION.md text eol=lf
+research/iqest-command-accept-timing-001/RESULTS.md text eol=lf
 # Keep every R5 source-freeze input byte-stable across Windows and Unix checkouts.
 .gitattributes text eol=lf
 AGENTS.md text eol=lf
@@ -100,6 +103,7 @@ tests/test_iqest_raw_candidate_rom_recovery.py text eol=lf
 tests/test_flash_iqest_raw_candidate.py text eol=lf
 tests/test_restore_iqest_raw_candidate.py text eol=lf
 tests/test_capture_iqest_raw_registers.py text eol=lf
+tests/test_rxrawreg023*.py text eol=lf
 tests/test_replay_iqest_raw_register_capture.py text eol=lf
 research/iqest-source-association-001/METHOD.md text eol=lf
 # Keep every source-association-002 freeze input byte-stable across Windows and Unix checkouts.

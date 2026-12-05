@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
@@ -29,7 +30,9 @@ from sdr8266.rxrawreg023_finalizer import (
     ROM_IDENTITY_SCHEMA,
     finalize_one_shot,
 )
-from sdr8266.rxrawreg023 import parse_rx_end_023, replay_capture_023
+from sdr8266.rxrawreg023 import (
+    ATTEMPT_LOCK_SCHEMA, parse_rx_end_023, replay_capture_023,
+)
 from tests.test_rxrawreg023 import _capture_fixture
 
 
@@ -91,6 +94,18 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
         root = Path(temporary.name)
         run = root / "one-shot"
         run.mkdir()
+        fixed_prefix_patch = patch(
+            "sdr8266.rxrawreg023_finalizer.FIXED_CAPTURE_PREFIX",
+            run / "capture-001",
+        )
+        fixed_prefix_patch.start()
+        self.addCleanup(fixed_prefix_patch.stop)
+        fixed_lock_patch = patch(
+            "sdr8266.rxrawreg023_finalizer.ATTEMPT_LOCK_PATH",
+            run / "attempt-lock.json",
+        )
+        fixed_lock_patch.start()
+        self.addCleanup(fixed_lock_patch.stop)
         now = datetime.now(timezone.utc).replace(microsecond=0)
         completed = lambda delta: (now - delta).isoformat().replace("+00:00", "Z")
         ports = {"Board A": "COM21", "Board B": "COM12", "Board C": "COM24"}
@@ -108,6 +123,8 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
             "schema": "sdr8266-iqest-rawreg-flash-v1", "result": "PASS",
             "created_utc": completed(timedelta(seconds=170)),
             "completed_utc": completed(timedelta(seconds=150)),
+            "write_flash_started_utc": completed(timedelta(seconds=168)),
+            "pre_write_checks_completed_utc": completed(timedelta(seconds=169)),
             "readback_result": "PASS", "board": "Board C/right Wemos D1 mini",
             "port": ports["Board C"], "chip": "ESP8266EX",
             "firmware_version": "0.2.3-rawreg", "cpu_mhz": 160,
@@ -118,6 +135,74 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
             "readback_sha256": BUILD_IMAGE_SHA256,
             "build_receipt_sha256": BUILD_RECEIPT_SHA256,
             "identity_preflight_sha256": baseline_sha,
+            "identity_preflight_completed_utc": completed(timedelta(minutes=3)),
+            "rom_identity_receipt_file": "rom-identity.json",
+            "rom_identity_receipt_sha256": "0" * 64,
+            "rom_chip_id_sha256_expected": "a" * 64,
+            "rom_chip_id_sha256_observed": "a" * 64,
+            "rom_chip_id_query_completed_utc": completed(timedelta(seconds=172)),
+            "rom_identity_match": "PASS",
+            "selected_port_validation": "PASS",
+            "pre_write_source_off_check": {
+                "schema": RESTORE_SOURCE_OFF_SCHEMA,
+                "result": "PASS",
+                "completed_utc": completed(timedelta(seconds=171)),
+                "ports_by_board": ports,
+                "board_b_gate_response": "TG 0 0 0 0",
+                "devices_by_board": {
+                    "Board A": {
+                        "firmware": "sdr8266-rawburst", "version": "0.1.3",
+                        "cpu_mhz": 80, "chip": "ESP8266EX",
+                        "flash_bytes": 4 * 1024 * 1024, "radio": "off",
+                    },
+                    "Board B": _tx_status() | {
+                        "firmware": "sdr8266-tx-fixed-2412", "version": "0.1.18",
+                    },
+                },
+            },
+            "host_execution_provenance": {
+                "git_head": "d" * 40,
+                "hosted_ci_head_sha": "d" * 40,
+                "hosted_ci_run_ids": {
+                    "SDR8266 qualification:push": 101,
+                    "SDR8266 qualification:pull_request": 102,
+                    "Receiver inference offline laboratory:pull_request": 103,
+                },
+                "hosted_ci_completed_at_utc_by_run": {
+                    "101": completed(timedelta(minutes=4)),
+                    "102": completed(timedelta(minutes=4, seconds=10)),
+                    "103": completed(timedelta(minutes=4, seconds=20)),
+                },
+                "hosted_ci": {
+                    "result": "PASS", "head_sha": "d" * 40,
+                    "head_branch": "research/iqest-command-accept-timing-001",
+                    "pull_request": 32,
+                    "runs": [
+                        {
+                            "workflow": "SDR8266 qualification", "event": "push",
+                            "pull_request": None, "run_id": 101, "conclusion": "success",
+                            "head_sha": "d" * 40,
+                            "head_branch": "research/iqest-command-accept-timing-001",
+                            "completed_at_utc": completed(timedelta(minutes=4)),
+                        },
+                        {
+                            "workflow": "SDR8266 qualification", "event": "pull_request",
+                            "pull_request": 32, "run_id": 102, "conclusion": "success",
+                            "head_sha": "d" * 40,
+                            "head_branch": "research/iqest-command-accept-timing-001",
+                            "completed_at_utc": completed(timedelta(minutes=4, seconds=10)),
+                        },
+                        {
+                            "workflow": "Receiver inference offline laboratory",
+                            "event": "pull_request", "pull_request": 32,
+                            "run_id": 103, "conclusion": "success",
+                            "head_sha": "d" * 40,
+                            "head_branch": "research/iqest-command-accept-timing-001",
+                            "completed_at_utc": completed(timedelta(minutes=4, seconds=20)),
+                        },
+                    ],
+                },
+            },
         }
         _write_json(flash_path, flash)
         flash_sha = _sha(flash_path)
@@ -142,17 +227,21 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
             "chip_family": "ESP8266EX", "live_board_c_status_result": "PASS",
             "identity_preflight_sha256": baseline_sha,
             "rom_chip_id_sha256": rom_id_sha,
-            "completed_utc": completed(timedelta(seconds=100)),
+            "completed_utc": completed(timedelta(seconds=175)),
         }
         _write_json(rom_path, rom)
         rom_sha = _sha(rom_path)
+        flash["rom_identity_receipt_sha256"] = rom_sha
+        flash["rom_identity_completed_utc"] = rom["completed_utc"]
+        _write_json(flash_path, flash)
+        flash_sha = _sha(flash_path)
 
         accept, begin_wire, frame_wire, end_wire = _capture_fixture()
         terminal = end_wire.decode("ascii").strip()
         last_iq = int(terminal.split("last_iq_ccount=")[1].split()[0])
         end_wire = end_wire.replace(b"\r\n", b"\n")
         diagnostic = parse_rx_end_023(end_wire, require_timing=True)
-        wire_path = run / "capture.s26wire"
+        wire_path = run / "capture-001.s26wire"
         wire = frame_wire + end_wire
         wire_path.write_bytes(wire)
         # The capture/replay protocol records the wire digest in lowercase hex.
@@ -170,6 +259,7 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
         capture = {
             "schema": "sdr8266-iqest-raw-register-023-capture-v1",
             "result": "PASS" if begin_result == "PASS" else "FAIL",
+            "failure": None,
             "capture_data_status": "COMPLETE",
             "device_alias": "Board C/right Wemos D1 mini", "port": ports["Board C"],
             "firmware_identity_expected": {
@@ -205,6 +295,16 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
                 "experiment_id": EXPERIMENT_ID, "verification_result": "PASS",
                 "git_head": "d" * 40, "source_freeze_sha256": "b" * 64,
                 "plan_sha256": PLAN_SHA256,
+                "hosted_ci_run_ids": {
+                    "SDR8266 qualification:push": 101,
+                    "SDR8266 qualification:pull_request": 102,
+                    "Receiver inference offline laboratory:pull_request": 103,
+                },
+                "hosted_ci_completed_at_utc_by_run": {
+                    "101": completed(timedelta(minutes=4)),
+                    "102": completed(timedelta(minutes=4, seconds=10)),
+                    "103": completed(timedelta(minutes=4, seconds=20)),
+                },
                 "execution_counts": {"capture_attempts": 1, "retries": 0, "tx_commands": 0},
             },
             "host_gate": {
@@ -228,12 +328,39 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
             "raw_wire_file": wire_path.name, "raw_wire_sha256": wire_sha,
             "raw_wire_bytes": len(wire),
         }
-        capture_path = _write_json(run / "capture.capture.json", capture)
+        attempt_lock_path = run / "attempt-lock.json"
+        attempt_id = "fixture-attempt-001"
+        lock = {
+            "schema": ATTEMPT_LOCK_SCHEMA,
+            "experiment_id": EXPERIMENT_ID,
+            "attempt_id": attempt_id,
+            "source_commit": "d" * 40,
+            "hosted_ci_run_ids": capture["host_execution_provenance"]["hosted_ci_run_ids"],
+            "hosted_ci_completed_at_utc_by_run": capture["host_execution_provenance"]["hosted_ci_completed_at_utc_by_run"],
+            "candidate_image_sha256": BUILD_IMAGE_SHA256,
+            "build_receipt_sha256": BUILD_RECEIPT_SHA256,
+            "flash_receipt_sha256": flash_sha,
+            "baseline_preflight_sha256": baseline_sha,
+            "rom_identity_receipt_sha256": rom_sha,
+            "plan_sha256": PLAN_SHA256,
+            "source_freeze_sha256": "b" * 64,
+            "device_alias": "Board C/right Wemos D1 mini",
+            "port": ports["Board C"],
+            "capture_prefix_basename": "capture-001",
+            "capture_receipt_name": "capture-001.capture.json",
+            "raw_wire_name": wire_path.name,
+        }
+        _write_json(attempt_lock_path, lock)
+        capture["attempt_lock"] = {
+            "schema": ATTEMPT_LOCK_SCHEMA, "path": attempt_lock_path.name,
+            "sha256": _sha(attempt_lock_path), "attempt_id": attempt_id,
+        }
+        capture_path = _write_json(run / "capture-001.capture.json", capture)
         capture_sha = _sha(capture_path)
         replay = replay_capture_023(capture_path)
-        replay_path = _write_json(run / "capture.replay.json", replay)
+        replay_path = _write_json(run / "capture-001.replay.json", replay)
         analysis = analyze_one_shot(capture_path, replay_path)
-        analysis_path = _write_json(run / "capture.analysis.json", analysis)
+        analysis_path = _write_json(run / "capture-001.analysis.json", analysis)
 
         restore_path = run / "restoration.json"
         restore = {
@@ -303,6 +430,7 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
             "rom_identity_path": rom_path,
             "final_state_path": final_state,
             "output_path": run / "finalization.json",
+            "attempt_lock_path": attempt_lock_path,
             "now": now,
         }
         return args, run
@@ -324,13 +452,45 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
                          BUILD_RECEIPT_SHA256)
         self.assertEqual(result["artifacts"]["restoration"]["image_sha256"],
                          RESTORE_IMAGE_SHA256)
+        self.assertEqual(result["artifacts"]["attempt_lock"]["file"], "attempt-lock.json")
+
+    def test_finalizer_rejects_missing_experiment_attempt_lock(self) -> None:
+        args, _run = self._bundle()
+        Path(args["attempt_lock_path"]).unlink()
+        with self.assertRaisesRegex(FileNotFoundError, "attempt lock"):
+            finalize_one_shot(**args)
+
+    def test_finalizer_rejects_tampered_experiment_attempt_lock(self) -> None:
+        args, _run = self._bundle()
+        lock_path = Path(args["attempt_lock_path"])
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["attempt_id"] = "different-attempt"
+        _write_json(lock_path, lock)
+        with self.assertRaisesRegex(ValueError, "attempt lock"):
+            finalize_one_shot(**args)
+
+    def test_finalizer_rejects_capture_outside_fixed_one_shot_path(self) -> None:
+        args, run = self._bundle()
+        alternate = run / "alternate.capture.json"
+        alternate.write_bytes(Path(args["capture_path"]).read_bytes())
+        args["capture_path"] = alternate
+        with self.assertRaisesRegex(ValueError, "fixed one-shot capture receipt"):
+            finalize_one_shot(**args)
+
+    def test_finalizer_rejects_alternate_attempt_lock_path(self) -> None:
+        args, run = self._bundle()
+        alternate = run / "alternate-lock.json"
+        alternate.write_bytes(Path(args["attempt_lock_path"]).read_bytes())
+        args["attempt_lock_path"] = alternate
+        with self.assertRaisesRegex(ValueError, "fixed experiment-wide attempt lock"):
+            finalize_one_shot(**args)
 
     def test_tampered_capture_wire_replay_or_analysis_hash_is_rejected(self) -> None:
         for artifact_key in ("wire", "replay", "analysis"):
             with self.subTest(artifact=artifact_key):
                 args, _run = self._bundle()
                 target = {
-                    "wire": args["capture_path"].parent / "capture.s26wire",
+                    "wire": args["capture_path"].parent / "capture-001.s26wire",
                     "replay": args["replay_path"],
                     "analysis": args["analysis_path"],
                 }[artifact_key]
@@ -347,6 +507,26 @@ class RxRawreg023FinalizerTests(unittest.TestCase):
         self.assertEqual(result["receiver_local_timing"], "PASS")
         self.assertEqual(result["restoration_integrity"], "PASS")
         self.assertEqual(result["final_radio_off"], "PASS")
+
+    def test_post_terminal_close_failure_cannot_finalize_as_pass(self) -> None:
+        args, _run = self._bundle()
+        capture = json.loads(args["capture_path"].read_text(encoding="utf-8"))
+        capture["result"] = "FAIL"
+        capture["failure"] = {
+            "stage": "serial connection close", "type": "OSError",
+            "message": "connection close failed after RX_END", "timed_out": False,
+        }
+        _write_json(args["capture_path"], capture)
+        _write_json(args["replay_path"], replay_capture_023(args["capture_path"]))
+        _write_json(args["analysis_path"], analyze_one_shot(
+            args["capture_path"], args["replay_path"]))
+
+        result = finalize_one_shot(**args)
+
+        self.assertEqual(result["result"], "FAIL")
+        self.assertEqual(result["acquisition_integrity"], "FAIL")
+        self.assertEqual(result["host_gates"]["rx_begin"], "PASS")
+        self.assertEqual(result["restoration_integrity"], "PASS")
 
     def test_invalid_restoration_is_recorded_as_fail_without_erasing_rx_gates(self) -> None:
         args, _run = self._bundle()

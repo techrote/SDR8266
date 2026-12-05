@@ -1,5 +1,34 @@
 # IQEST command-accept timing — physical qualification
 
+## RXRAWREG-023 execution-guard hardening — 2026-12-05 10:28Z
+
+The source-off receiver-local `radioOff()` diagnostic remains the selected
+one-shot experiment. Before physical execution, the following guard defects
+were closed:
+
+- The serial-capable capture API now derives authority from the committed
+  source-freeze, live exact-head CI, pinned build receipt, passing candidate
+  flash/readback receipt, and its linked baseline/ROM/source-off receipts.
+  It does not accept caller-constructed provenance mappings.
+- The receiver entry point and offline finalizer require the canonical
+  `capture-001` receipt path and experiment-wide attempt-lock path. The lock is
+  still created exclusively before receiver-port validation or serial access.
+- GitHub `completed_at` values retain microsecond precision through both CI
+  receipt creation and freeze validation. A fractional same-second chronology
+  test rejects a baseline that predates CI completion.
+- Candidate flashing limits the immediate ROM query to 10 seconds, then repeats
+  the live A/B source-off check. The later check must postdate ROM identity and
+  be no more than 15 seconds old at write start; a stale check blocks the write.
+
+The fixed scientific gates and result interpretation are unchanged. The plan
+is revision 3, SHA-256
+`3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`. Focused
+local verification passes **110/110** tests across capture, analysis,
+finalization, CI/freeze, candidate flash, ROM recovery and restoration. No
+physical endpoint was opened for this batch. The source freeze and exact-head
+hosted workflows are pending; physical execution is **NOT-RUN**. See the active
+[continuation record](CONTINUATION.md) for the single next execution sequence.
+
 ## `.002` buffered-reader source-off smoke — timing gate failed; restored — 2026-12-05 07:24Z
 
 ### Qualification and controlled execution

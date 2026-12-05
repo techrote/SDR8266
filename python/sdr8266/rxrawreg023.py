@@ -5,8 +5,12 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
+import sys
 import time
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -46,10 +50,161 @@ _RX_END_TIMED = re.compile(
     rb"off_return_ccount=(\d+) pre_header_ccount=(\d+)\r?\n\Z"
 )
 _SHA256_RE = re.compile(r"[0-9A-Fa-f]{64}\Z")
+ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENT_ID = "RXRAWREG-023-RADIOOFF-LOCAL-001"
+ATTEMPT_LOCK_SCHEMA = "sdr8266-rxrawreg-023-attempt-lock-v1"
+FIXED_OUTPUT_DIRECTORY = ROOT / "evidence/physical/iqest-command-accept-timing-001/rawreg-023-one-shot-001"
+FIXED_CAPTURE_PREFIX = FIXED_OUTPUT_DIRECTORY / "capture-001"
+ATTEMPT_LOCK_PATH = FIXED_OUTPUT_DIRECTORY / "attempt-lock.json"
+BUILD_RECEIPT_PATH = ROOT / "evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json"
+ONE_SHOT_FREEZE_PATH = ROOT / "research/iqest-command-accept-timing-001/rawreg-023-one-shot-freeze.json"
 
 
 class RxRawreg023Error(RuntimeError):
     """A pinned .2.3 capture or receipt validation failed."""
+
+
+def _reserve_one_shot_attempt(*, port: str, device_alias: str,
+                              output_prefix: Path, image_sha256: str,
+                              firmware_provenance: Mapping[str, Any],
+                              host_provenance: Mapping[str, Any]) -> dict[str, Any]:
+    """Create the persistent experiment-wide lock before touching the receiver."""
+    required_hashes = {
+        "build_receipt_sha256": firmware_provenance.get("build_receipt_sha256"),
+        "flash_receipt_sha256": firmware_provenance.get("flash_receipt_sha256"),
+        "baseline_preflight_sha256": firmware_provenance.get("identity_preflight_sha256"),
+        "rom_identity_receipt_sha256": firmware_provenance.get("rom_identity_receipt_sha256"),
+        "plan_sha256": host_provenance.get("plan_sha256"),
+        "source_freeze_sha256": host_provenance.get("source_freeze_sha256"),
+    }
+    if any(not isinstance(value, str) or not _SHA256_RE.fullmatch(value)
+           for value in required_hashes.values()):
+        raise ValueError("attempt lock provenance lacks a required build/flash/baseline/ROM/plan/freeze hash")
+    git_head = host_provenance.get("git_head")
+    ci_run_ids = host_provenance.get("hosted_ci_run_ids")
+    ci_completed = host_provenance.get("hosted_ci_completed_at_utc_by_run")
+    if (not isinstance(git_head, str) or not re.fullmatch(r"[0-9a-f]{40}", git_head)
+            or not isinstance(ci_run_ids, dict) or len(ci_run_ids) != 3
+            or not isinstance(ci_completed, dict) or len(ci_completed) != 3):
+        raise ValueError("attempt lock provenance lacks the exact source head or three hosted-CI run IDs")
+    lock_path = ATTEMPT_LOCK_PATH
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    attempt_id = str(uuid.uuid4())
+    lock = {
+        "schema": ATTEMPT_LOCK_SCHEMA,
+        "experiment_id": EXPERIMENT_ID,
+        "attempt_id": attempt_id,
+        "created_utc": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "source_commit": git_head,
+        "hosted_ci_run_ids": dict(ci_run_ids),
+        "hosted_ci_completed_at_utc_by_run": dict(ci_completed),
+        "candidate_image_sha256": image_sha256.upper(),
+        **{key: value.upper() for key, value in required_hashes.items()},
+        "device_alias": device_alias,
+        "port": port.upper(),
+        "capture_prefix_basename": output_prefix.name,
+        "capture_receipt_name": output_prefix.name + ".capture.json",
+        "raw_wire_name": output_prefix.name + ".s26wire",
+    }
+    raw = (json.dumps(lock, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    descriptor = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    # Never remove or replace this file. Even an interrupted/partial reservation
+    # consumes the single physical capture attempt and requires restoration.
+    with os.fdopen(descriptor, "wb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    return {
+        "schema": ATTEMPT_LOCK_SCHEMA,
+        "path": lock_path.name,
+        "sha256": hashlib.sha256(raw).hexdigest().upper(),
+        "attempt_id": attempt_id,
+    }
+
+
+def _verify_capture_provenance(*, port: str, build_receipt_path: str | Path,
+                               flash_receipt_path: str | Path,
+                               one_shot_freeze_path: str | Path,
+                               ci_qualification_path: str | Path
+                               ) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    """Read and verify execution authority at the serial-capable API boundary."""
+    build_path = Path(build_receipt_path).resolve()
+    flash_path = Path(flash_receipt_path).resolve()
+    freeze_path = Path(one_shot_freeze_path).resolve()
+    ci_path = Path(ci_qualification_path).resolve()
+    if build_path != BUILD_RECEIPT_PATH.resolve():
+        raise ValueError("capture requires the pinned RX 0.2.3 build receipt")
+    if freeze_path != ONE_SHOT_FREEZE_PATH.resolve():
+        raise ValueError("capture requires the committed RXRAWREG-023 source freeze")
+    if (flash_path.parent != FIXED_OUTPUT_DIRECTORY.resolve()
+            or not flash_path.is_file()):
+        raise ValueError("candidate flash receipt must be in the fixed one-shot evidence directory")
+    if not ci_path.is_relative_to(ROOT):
+        raise ValueError("hosted-CI receipt must be inside this repository")
+
+    from .rxrawreg023_freeze import verify_execution_prerequisites
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.qualify_rxrawreg023_ci import verify_receipt as verify_live_ci_receipt
+    from . import rxrawreg023_finalizer as finalizer
+
+    execution = verify_execution_prerequisites(
+        ONE_SHOT_FREEZE_PATH.relative_to(ROOT), ci_path
+    )
+    live_ci = verify_live_ci_receipt(ci_path, head_sha=execution["git_head"])
+    if live_ci != execution.get("hosted_ci"):
+        raise ValueError("saved hosted-CI receipt differs from the current exact-head workflow state")
+
+    build, build_sha = finalizer._validate_candidate_build(build_path)
+    raw_flash, _raw = finalizer._object(flash_path, "candidate flash/readback receipt")
+    baseline_path = finalizer._safe_sibling(
+        flash_path.parent, raw_flash.get("identity_preflight_file"),
+        "Board A/B/C identity/off preflight",
+    )
+    rom_path = finalizer._safe_sibling(
+        flash_path.parent, raw_flash.get("rom_identity_receipt_file"),
+        "Board C ROM identity receipt",
+    )
+    baseline, ports, baseline_sha = finalizer._validate_baseline(baseline_path)
+    flash, flash_sha = finalizer._validate_flash(
+        flash_path, build_sha, baseline_sha, baseline, ports, rom_path,
+    )
+    if ports["Board C"] != port.strip().upper():
+        raise ValueError("capture port does not match Board C in the verified flash preflight")
+    flash_execution = flash.get("host_execution_provenance")
+    if not isinstance(flash_execution, dict):
+        raise ValueError("candidate flash receipt lacks exact-head hosted-CI provenance")
+    for key in (
+        "git_head", "source_freeze_sha256", "plan_sha256", "hosted_ci_head_sha",
+        "hosted_ci_run_ids", "hosted_ci_completed_at_utc_by_run",
+        "hosted_ci_receipt_sha256",
+    ):
+        if flash_execution.get(key) != execution.get(key):
+            raise ValueError(f"candidate flash receipt is not bound to current execution provenance: {key}")
+
+    firmware_provenance = dict(flash)
+    firmware_provenance.update({
+        "image_sha256": build["image"]["sha256"],
+        "image_bytes": build["image"]["bytes"],
+        "flash_receipt_file": flash_path.name,
+        "flash_receipt_sha256": flash_sha,
+        "build_receipt_file": build_path.name,
+        "build_receipt_path": build_path.relative_to(ROOT).as_posix(),
+        "identity_preflight_file": baseline_path.name,
+        "identity_preflight_sha256": baseline_sha,
+        "rom_identity_receipt_file": rom_path.name,
+        "rom_identity_receipt_sha256": _sha256_path(rom_path),
+    })
+    host_provenance = {
+        **execution,
+        "verification_result": "PASS",
+        "experiment_id": EXPERIMENT_ID,
+    }
+    return str(build["image"]["sha256"]), firmware_provenance, host_provenance
+
+
+def _sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
 def _line_bytes(line: bytes | str) -> bytes:
@@ -578,36 +733,37 @@ def _receiver_cleanup_023(port: str) -> dict[str, Any]:
 
 
 def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
-                       expected_image_sha256: str,
-                       firmware_readback_provenance: Mapping[str, Any],
-                       host_execution_provenance: Mapping[str, Any],
-                       owned_source_label: str) -> dict[str, Any]:
+                       owned_source_label: str, *,
+                       build_receipt_path: str | Path,
+                       flash_receipt_path: str | Path,
+                       one_shot_freeze_path: str | Path,
+                       ci_qualification_path: str | Path) -> dict[str, Any]:
     """Run one fixed .2.3 capture with a 25 ms post-RX_END quiet check."""
-    if not _SHA256_RE.fullmatch(expected_image_sha256):
-        raise ValueError("expected .2.3 image SHA-256 must contain 64 hexadecimal digits")
-    provenance = dict(firmware_readback_provenance)
-    if provenance.get("image_sha256", "").upper() != expected_image_sha256.upper():
-        raise ValueError("firmware readback provenance does not bind the expected .2.3 image")
-    host_provenance = dict(host_execution_provenance)
-    git_head = host_provenance.get("git_head")
-    ci_run_ids = host_provenance.get("hosted_ci_run_ids")
-    if (host_provenance.get("verification_result") != "PASS"
-            or host_provenance.get("experiment_id") != "RXRAWREG-023-RADIOOFF-LOCAL-001"
-            or not isinstance(git_head, str) or not re.fullmatch(r"[0-9a-f]{40}", git_head)
-            or host_provenance.get("hosted_ci_head_sha") != git_head
-            or not _SHA256_RE.fullmatch(str(host_provenance.get("source_freeze_sha256", "")))
-            or not _SHA256_RE.fullmatch(str(host_provenance.get("plan_sha256", "")))
-            or not isinstance(ci_run_ids, dict) or len(ci_run_ids) != 3
-            or any(isinstance(value, bool) or not isinstance(value, int) or value <= 0
-                   for value in ci_run_ids.values())
-            or len(set(ci_run_ids.values())) != 3):
-        raise ValueError("host execution provenance is not a PASS for the frozen exact-head method")
     prefix = Path(output_prefix)
+    if prefix.resolve() != FIXED_CAPTURE_PREFIX.resolve():
+        raise ValueError(f".2.3 capture output prefix is fixed at {FIXED_CAPTURE_PREFIX}")
+    if device_alias != "Board C/right Wemos D1 mini":
+        raise ValueError(".2.3 capture receiver identity is fixed to Board C/right Wemos D1 mini")
+    expected_image_sha256, provenance, host_provenance = _verify_capture_provenance(
+        port=port, build_receipt_path=build_receipt_path,
+        flash_receipt_path=flash_receipt_path,
+        one_shot_freeze_path=one_shot_freeze_path,
+        ci_qualification_path=ci_qualification_path,
+    )
+    if not _SHA256_RE.fullmatch(expected_image_sha256):
+        raise ValueError("verified candidate build lacks a valid image SHA-256")
+    ci_run_ids = host_provenance.get("hosted_ci_run_ids")
     wire_path = append_suffix(prefix, ".s26wire")
     receipt_path = append_suffix(prefix, ".capture.json")
     if wire_path.exists() or receipt_path.exists():
         raise FileExistsError(".2.3 capture output already exists; choose a new prefix")
 
+    attempt_lock = _reserve_one_shot_attempt(
+        port=port, device_alias=device_alias, output_prefix=prefix,
+        image_sha256=expected_image_sha256,
+        firmware_provenance=provenance,
+        host_provenance=host_provenance,
+    )
     validate_candidate(port)
     wire = bytearray()
     parser = FrameParser(max_buffer=1 << 20)
@@ -940,6 +1096,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
             "image_sha256": expected_image_sha256.upper(),
         },
         "firmware_readback_provenance": provenance,
+        "attempt_lock": attempt_lock,
         "host_execution_provenance": {
             **host_provenance,
             "execution_counts": {

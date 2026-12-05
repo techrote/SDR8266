@@ -35,6 +35,8 @@ from sdr8266.rxrawreg023 import (
     validate_device_info_023,
     validate_host_timing,
 )
+from sdr8266 import rxrawreg023 as rxrawreg_module
+from tools import capture_iqest_raw_registers_023 as capture_tool
 from tools import flash_iqest_raw_candidate as flash_tool
 from tools import qualify_iqest_raw_register_023_build as build_023
 
@@ -50,7 +52,39 @@ _TEST_HOST_EXECUTION_PROVENANCE = {
         "qualification:pull_request": 102,
         "receiver-inference:pull_request": 103,
     },
+    "hosted_ci_completed_at_utc_by_run": {
+        "101": "2026-12-05T08:00:30Z",
+        "102": "2026-12-05T08:01:30Z",
+        "103": "2026-12-05T08:02:30Z",
+    },
 }
+_TEST_FLASH_PROVENANCE = {
+    "image_sha256": "A" * 64,
+    "image_bytes": 300_000,
+    "readback_result": "PASS",
+    "build_receipt_sha256": "D" * 64,
+    "flash_receipt_sha256": "E" * 64,
+    "identity_preflight_sha256": "F" * 64,
+    "rom_identity_receipt_sha256": "1" * 64,
+}
+
+
+def _capture_with_test_authority(port: str, alias: str, prefix: Path,
+                                image_sha256: str, firmware_provenance: dict,
+                                host_provenance: dict, source_label: str) -> dict:
+    """Exercise capture I/O with the repository-bound authority verifier stubbed."""
+    alias = "Board C/right Wemos D1 mini" if alias == "Board C/right" else alias
+    with patch("sdr8266.rxrawreg023.FIXED_CAPTURE_PREFIX", prefix.resolve()), patch(
+        "sdr8266.rxrawreg023._verify_capture_provenance",
+        return_value=(image_sha256, dict(firmware_provenance), dict(host_provenance)),
+    ):
+        return capture_rawreg_023(
+            port, alias, prefix, source_label,
+            build_receipt_path=ROOT / "fixture-build.json",
+            flash_receipt_path=ROOT / "fixture-flash.json",
+            one_shot_freeze_path=ROOT / "fixture-freeze.json",
+            ci_qualification_path=ROOT / "fixture-ci.json",
+        )
 
 
 def _timed_end_line(last_iq: int, off_entry: int, off_return: int,
@@ -209,6 +243,14 @@ class _FakeSerial:
 
 
 class RxRawreg023Tests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._attempt_lock_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._attempt_lock_dir.cleanup)
+        lock_path = Path(self._attempt_lock_dir.name) / "attempt-lock.json"
+        lock_patch = patch("sdr8266.rxrawreg023.ATTEMPT_LOCK_PATH", lock_path)
+        lock_patch.start()
+        self.addCleanup(lock_patch.stop)
+
     def test_rx_end_parser_accepts_wrap_and_keeps_raw_counts_and_nominal_cpu(self) -> None:
         line = _timed_end_line(0xFFFFFF00, 0x00000100, 0x00F42500, 0x00F73240)
         parsed = parse_rx_end_023(line, require_timing=True)
@@ -314,17 +356,13 @@ class RxRawreg023Tests(unittest.TestCase):
             self.assertEqual(baud, SERIAL_BAUD)
             yield fake
 
-        provenance = {
-            "image_sha256": "A" * 64,
-            "image_bytes": 300_000,
-            "readback_result": "PASS",
-        }
+        provenance = dict(_TEST_FLASH_PROVENANCE)
         with tempfile.TemporaryDirectory() as temp:
             prefix = Path(temp) / "rawreg023"
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64, provenance,
                     _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off; no controlled TX",
@@ -373,9 +411,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
 
@@ -411,9 +449,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
 
@@ -455,9 +493,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ), patch.object(_TimedSerialReader, "readline_observation", late_line):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
@@ -483,9 +521,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ), patch("sdr8266.rxrawreg023.HEADER_OBSERVATION_TIMEOUT_S", 0.23):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
@@ -510,9 +548,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ), patch("sdr8266.rxrawreg023.TRANSFER_TIMEOUT_S", 0.01):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "INCONCLUSIVE")
@@ -579,9 +617,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ), patch("sdr8266.rxrawreg023._terminal_line_from_stream", return_value=terminal):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
@@ -601,9 +639,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
@@ -623,9 +661,9 @@ class RxRawreg023Tests(unittest.TestCase):
             with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
                 "sdr8266.rxrawreg023._connect", side_effect=fake_connect
             ):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             wire = Path(str(prefix) + ".s26wire").read_bytes()
@@ -659,9 +697,9 @@ class RxRawreg023Tests(unittest.TestCase):
                 "sdr8266.rxrawreg023._terminal_line_from_stream",
                 side_effect=terminal_with_buffered_trailer,
             ):
-                receipt = capture_rawreg_023(
+                receipt = _capture_with_test_authority(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    _TEST_FLASH_PROVENANCE, _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
@@ -753,15 +791,91 @@ class RxRawreg023Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from the prospectively pinned build"):
             build_023._validate_pinned_image_sha256("0" * 64)
 
-    def test_capture_rejects_missing_execution_provenance_before_serial(self) -> None:
+    def test_capture_api_rejects_forged_provenance_mappings_before_serial(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "capture-001"
             with patch("sdr8266.rxrawreg023.validate_candidate") as validate:
-                with self.assertRaisesRegex(ValueError, "host execution provenance"):
+                with patch("sdr8266.rxrawreg023._verify_capture_provenance") as authority:
+                    with patch("sdr8266.rxrawreg023.FIXED_CAPTURE_PREFIX", prefix):
+                        with self.assertRaises(TypeError):
+                            capture_rawreg_023(
+                                "COM24", "Board C/right Wemos D1 mini", prefix,
+                                "Board B source-off", expected_image_sha256="A" * 64,
+                                firmware_readback_provenance=_TEST_FLASH_PROVENANCE,
+                                host_execution_provenance=_TEST_HOST_EXECUTION_PROVENANCE,
+                            )
+                    authority.assert_not_called()
+            validate.assert_not_called()
+            self.assertFalse((Path(self._attempt_lock_dir.name) / "attempt-lock.json").exists())
+
+    def test_capture_api_rejects_unpinned_receipt_paths_before_serial(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "capture-001"
+            with patch("sdr8266.rxrawreg023.FIXED_CAPTURE_PREFIX", prefix), \
+                    patch("sdr8266.rxrawreg023.validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "pinned RX 0.2.3 build receipt"):
                     capture_rawreg_023(
-                        "COM24", "Board C/right", Path(temp) / "capture", "A" * 64,
-                        {"image_sha256": "A" * 64}, {}, "Board B source-off",
+                        "COM24", "Board C/right Wemos D1 mini", prefix,
+                        "Board B source-off", build_receipt_path=ROOT / "forged-build.json",
+                        flash_receipt_path=ROOT / "forged-flash.json",
+                        one_shot_freeze_path=ROOT / "research/iqest-command-accept-timing-001/rawreg-023-one-shot-freeze.json",
+                        ci_qualification_path=ROOT / "forged-ci.json",
                     )
             validate.assert_not_called()
+            self.assertFalse((Path(self._attempt_lock_dir.name) / "attempt-lock.json").exists())
+
+    def test_direct_capture_rejects_alternate_prefix_before_lock_or_serial(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixed_prefix = root / "capture-001"
+            alternate_prefix = root / "alternate"
+            with patch("sdr8266.rxrawreg023.FIXED_CAPTURE_PREFIX", fixed_prefix), \
+                    patch("sdr8266.rxrawreg023._verify_capture_provenance") as authority, \
+                    patch("sdr8266.rxrawreg023.validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "output prefix is fixed"):
+                    capture_rawreg_023(
+                        "COM24", "Board C/right Wemos D1 mini", alternate_prefix,
+                        "Board B source off", build_receipt_path=ROOT / "build.json",
+                        flash_receipt_path=ROOT / "flash.json",
+                        one_shot_freeze_path=ROOT / "freeze.json",
+                        ci_qualification_path=ROOT / "ci.json",
+                    )
+            authority.assert_not_called()
+            validate.assert_not_called()
+            self.assertFalse((Path(self._attempt_lock_dir.name) / "attempt-lock.json").exists())
+
+    def test_experiment_lock_precedes_receiver_validation_and_is_one_shot(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            fixed_prefix = Path(temp) / "capture-001"
+            with patch("sdr8266.rxrawreg023.validate_candidate",
+                       side_effect=RuntimeError("test stop before serial access")) as validate:
+                with self.assertRaisesRegex(RuntimeError, "test stop before serial access"):
+                    _capture_with_test_authority(
+                        "COM24", "Board C/right Wemos D1 mini", fixed_prefix,
+                        "A" * 64, _TEST_FLASH_PROVENANCE,
+                        _TEST_HOST_EXECUTION_PROVENANCE,
+                        "Board B source off; no TX commanded",
+                    )
+                self.assertTrue(
+                    (Path(self._attempt_lock_dir.name) / "attempt-lock.json").is_file()
+                )
+                validate.reset_mock(side_effect=True)
+                with self.assertRaises(FileExistsError):
+                    _capture_with_test_authority(
+                        "COM24", "Board C/right Wemos D1 mini", fixed_prefix,
+                        "A" * 64, _TEST_FLASH_PROVENANCE,
+                        _TEST_HOST_EXECUTION_PROVENANCE,
+                        "Board B source off; no TX commanded",
+                    )
+                validate.assert_not_called()
+
+    def test_physical_capture_cli_rejects_nonfixed_output_prefix_before_ci_or_serial(self) -> None:
+        with self.assertRaisesRegex(ValueError, "output prefix is fixed"):
+            capture_tool.run_capture(
+                "COM24", ROOT / "arbitrary-capture-prefix", Path("build.json"),
+                Path("flash.json"), "Board B source off", Path("freeze.json"),
+                Path("ci.json"),
+            )
 
     def test_build_qualifier_rejects_an_elf_outside_the_isolated_target_output(self) -> None:
         with self.assertRaisesRegex(ValueError, "not the isolated .2.3 PlatformIO ELF"):

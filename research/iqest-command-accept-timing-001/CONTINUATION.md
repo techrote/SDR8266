@@ -1,5 +1,32 @@
 # IQEST command-accept timing — active continuation
 
+**Updated 2026-12-05 10:28Z.** The current batch closes four pre-execution
+gaps in the RXRAWREG-023 one-shot path. The serial-capable receiver API now
+requires repository receipt paths and verifies the committed freeze, current
+exact-head CI, pinned build, candidate flash/readback, baseline, ROM identity,
+and source-off receipt itself; caller-provided provenance dictionaries are no
+longer accepted. Capture and finalization require the canonical capture and
+attempt-lock paths. CI completion timestamps retain microseconds. Candidate
+flashing now bounds the ROM query to 10 seconds and performs a fresh A/B
+source-off check after the ROM query, requiring that receipt to postdate the
+query and be within 15 seconds of write start. The frozen plan is revision 3,
+SHA-256
+`3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`.
+
+The focused regression set passes **110/110** across receiver capture,
+analysis, finalizer, CI/freeze validation, candidate flash, ROM recovery and
+restoration. This is local software verification only. The source freeze must
+be regenerated from a clean committed checkout; exact-head hosted CI has not
+run on this batch; the physical one-shot is **NOT-RUN**. No serial endpoint was
+opened in this batch. The owner confirms all three Wemos data cables are
+connected to this PC, but current port mapping and radio-off states have not
+been rechecked. Next: commit this coherent guard batch, refresh and verify the
+source freeze, push PR #32, and require all three exact-head workflows to pass.
+Only then passively refresh the ESP8266 port map and positively identify/off
+check A/B/C, flash Board C using the prepared post-CI baseline and ROM receipt,
+make the one fixed-path capture, replay, restore `.15`, and verify final off
+state. Leave PR #32 Draft/HOLD and do not merge.
+
 **Updated 2026-12-05 09:48Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and
 final all-board off passed, but its unchanged 200 ms `RX_BEGIN` host gate

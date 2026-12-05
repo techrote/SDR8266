@@ -142,10 +142,13 @@ def analyze_one_shot(capture_path: str | Path,
         "rx_accept": _host_gate(capture, "rx_accept"),
         "rx_begin": _host_gate(capture, "rx_begin"),
     }
+    capture_result = capture.get("result")
+    capture_failure = capture.get("failure")
     quiet = capture.get("post_terminal_quiet_check")
     stats = capture.get("frame_stats")
     acquisition_integrity = bool(
         capture.get("capture_data_status") == "COMPLETE"
+        and "failure" in capture and capture_failure is None
         and capture.get("terminal_acknowledgment_received") is True
         and isinstance(quiet, dict) and quiet.get("result") == "PASS"
         and quiet.get("window_ns") == 25_000_000
@@ -166,7 +169,22 @@ def analyze_one_shot(capture_path: str | Path,
     local_timing_status = "PASS" if replay.get("result") == "PASS" else "FAIL"
     gate_failure = "FAIL" in gate_status.values()
     gate_inconclusive = "INCONCLUSIVE" in gate_status.values()
-    if not acquisition_integrity or local_timing_status == "FAIL" or gate_failure:
+    capture_receipt_state = "FAIL"
+    if (capture_result in {"PASS", "FAIL", "INCONCLUSIVE"}
+            and "failure" in capture
+            and (capture_failure is None or isinstance(capture_failure, dict))):
+        if capture_result == "PASS":
+            consistent = (capture_failure is None and acquisition_integrity
+                          and all(value == "PASS" for value in gate_status.values()))
+        elif capture_result == "FAIL":
+            consistent = gate_failure or capture_failure is not None or not acquisition_integrity
+        else:
+            consistent = (gate_inconclusive or capture_failure is not None
+                          or not acquisition_integrity)
+        if consistent:
+            capture_receipt_state = "PASS"
+    if (not acquisition_integrity or local_timing_status == "FAIL" or gate_failure
+            or capture_receipt_state == "FAIL"):
         overall = "FAIL"
     elif gate_inconclusive:
         overall = "INCONCLUSIVE"
@@ -178,6 +196,7 @@ def analyze_one_shot(capture_path: str | Path,
         "experiment_id": PLAN_ID,
         "result": overall,
         "acquisition_integrity": "PASS" if acquisition_integrity else "FAIL",
+        "capture_receipt_state": capture_receipt_state,
         "host_gates": gate_status,
         "receiver_local_timing": local_timing_status,
         "primary_metric": {

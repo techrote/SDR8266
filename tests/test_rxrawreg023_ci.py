@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 from unittest.mock import patch
@@ -21,6 +22,7 @@ BRANCH = ci.BRANCH
 
 def _run(run_id: int, workflow: str, event: str, *, created: str,
          conclusion: str = "success", linked_pr: int | None = None) -> dict:
+    completed = datetime.fromisoformat(created.replace("Z", "+00:00")) + timedelta(seconds=30)
     return {
         "id": run_id,
         "name": workflow,
@@ -31,6 +33,7 @@ def _run(run_id: int, workflow: str, event: str, *, created: str,
         "head_branch": BRANCH,
         "run_attempt": 1,
         "created_at": created,
+        "completed_at": completed.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "pull_requests": ([{"number": linked_pr}] if linked_pr else []),
     }
 
@@ -72,6 +75,12 @@ class RxRawreg023CiTests(unittest.TestCase):
         self.assertEqual([item["run_id"] for item in receipt["runs"]], [101, 102, 103])
         self.assertEqual([item["event"] for item in receipt["runs"]],
                          ["push", "pull_request", "pull_request"])
+
+    def test_ci_receipt_preserves_fractional_completion_timestamp(self) -> None:
+        self.runs[0]["completed_at"] = "2026-12-05T08:00:30.900Z"
+        receipt = ci.inspect_live_ci(HEAD, opener=self._opener(_api_payload(self.runs)))
+        self.assertEqual(receipt["runs"][0]["completed_at_utc"],
+                         "2026-12-05T08:00:30.900000Z")
 
     def test_missing_offline_lab_run_fails_closed(self) -> None:
         with self.assertRaisesRegex(ValueError, "no exact-head run"):

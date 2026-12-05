@@ -1,5 +1,21 @@
 # Evidence and qualification contract
 
+## RXRAWREG-023 execution-guard hardening — 2026-12-05 10:28Z
+
+Local focused verification passed **110/110** tests for the one-shot capture,
+independent analysis, finalizer, hosted-CI timestamp validation, source freeze,
+diagnostic flashing, ROM identity/recovery and restoration paths. Coverage now
+includes forged-provenance rejection at the capture API boundary, alternate
+capture/lock path rejection, subsecond CI chronology, and a stale post-ROM
+source-off receipt or timed-out ROM query blocking flash write. Plan revision 3 is SHA-256
+`3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`.
+
+These results are local software tests, not target execution. No endpoint was
+opened. The source freeze and exact-head hosted workflows remain pending; the
+physical one-shot is **NOT-RUN**. Current port ownership and radio-off state
+must be refreshed only after exact-head CI passes. Keep the prior `.2.2`
+timing-gate failure below immutable.
+
 ## `.2.2` buffered-reader smoke — timing gate failed; restored — 2026-12-05 07:24Z
 
 The exact-head workflows passed at `c88e388e`. A fresh all-board baseline and

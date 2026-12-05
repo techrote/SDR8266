@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -73,6 +73,29 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
             },
         }), encoding="utf-8")
         return image, build, identity, directory / "flash.json", raw_image
+
+    def make_rom_identity(self, directory: Path, identity: Path) -> Path:
+        path = directory / "rom-identity.json"
+        path.write_text(json.dumps({
+            "schema": "sdr8266-iqest-raw-candidate-rom-identity-v1",
+            "result": "PASS",
+            "board": "Board C/right Wemos D1 mini",
+            "port": "COM24",
+            "chip_family": "ESP8266EX",
+            "live_board_c_status_result": "PASS",
+            "identity_preflight_sha256": hashlib.sha256(identity.read_bytes()).hexdigest().upper(),
+            "rom_chip_id_sha256": hashlib.sha256(b"123456").hexdigest().upper(),
+            "completed_utc": datetime.now(timezone.utc).isoformat(),
+        }), encoding="utf-8")
+        return path
+
+    @staticmethod
+    def live_ci_state() -> dict[str, object]:
+        completed = (datetime.now(timezone.utc) - timedelta(seconds=10)).isoformat()
+        return {
+            "result": "PASS",
+            "runs": [{"completed_at_utc": completed} for _ in range(3)],
+        }
 
     def test_flash_readback_receipt_binds_exact_candidate_and_three_board_preflight(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:
@@ -148,27 +171,190 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
                 directory, environment="rxrawreg160diag460800",
                 firmware_version="0.2.3-rawreg",
             )
+            commands: list[list[str]] = []
+            rom_timeouts: list[object] = []
 
             def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                commands.append(command)
+                if "chip_id" in command:
+                    rom_timeouts.append(kwargs.get("timeout"))
                 if "read_flash" in command:
                     Path(command[-1]).write_bytes(raw_image)
-                return subprocess.CompletedProcess(command, 0, "ok", "")
+                output = "Chip ID: 0x123456" if "chip_id" in command else "ok"
+                return subprocess.CompletedProcess(command, 0, output, "")
+
+            rom_identity = self.make_rom_identity(directory, identity)
+            source_checks: list[dict[str, object]] = []
+
+            def fresh_source_check(_preflight: dict[str, object]) -> dict[str, object]:
+                receipt: dict[str, object] = {
+                    "result": "PASS",
+                    "completed_utc": datetime.now(timezone.utc).isoformat(),
+                    "board_b_gate_response": "TG 0 0 0 0",
+                }
+                source_checks.append(receipt)
+                return receipt
 
             with patch.object(
                     flash_tool, "verify_execution_prerequisites",
                     return_value={"verification_result": "PASS", "git_head": "a" * 40}), \
                     patch.object(flash_tool, "verify_live_ci_receipt",
-                                 return_value={"result": "PASS"}) as live_ci:
+                                 return_value=self.live_ci_state()) as live_ci, \
+                    patch.object(flash_tool, "validate_candidate"), \
+                    patch.object(flash_tool, "_live_board_a_b_off",
+                                 side_effect=fresh_source_check):
                 receipt = flash_candidate(
                     "COM24", image, build, identity, output,
                     runner=fake_runner, esptool_version="4.14.0",
                     one_shot_freeze_path=ROOT / "freeze.json",
                     ci_qualification_path=ROOT / "ci.json",
+                    rom_identity_receipt_path=rom_identity,
                 )
-            self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(receipt["result"], "PASS", receipt.get("failure"))
             self.assertEqual(receipt["firmware_version"], "0.2.3-rawreg")
             self.assertEqual(receipt["serial_baud"], 460800)
+            self.assertEqual(receipt["rom_identity_match"], "PASS")
+            self.assertEqual(receipt["pre_write_source_off_check"]["result"], "PASS")
+            self.assertEqual(receipt["pre_write_source_off_check_freshness"], "PASS")
+            self.assertEqual(len(source_checks), 2)
+            self.assertEqual(rom_timeouts, [flash_tool.DIAGNOSTIC_ROM_QUERY_TIMEOUT_S])
+            self.assertGreater(
+                datetime.fromisoformat(
+                    receipt["pre_write_source_off_check"]["completed_utc"].replace("Z", "+00:00")
+                ),
+                datetime.fromisoformat(
+                    receipt["rom_chip_id_query_completed_utc"].replace("Z", "+00:00")
+                ),
+            )
+            self.assertTrue(any("write_flash" in command for command in commands))
             live_ci.assert_called_once_with(ROOT / "ci.json", head_sha="a" * 40)
+
+    def test_diagnostic_flash_timeout_on_rom_query_never_starts_write(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, _raw_image = self.make_inputs(
+                directory, environment="rxrawreg160diag460800",
+                firmware_version="0.2.3-rawreg",
+            )
+            rom_identity = self.make_rom_identity(directory, identity)
+            commands: list[list[str]] = []
+
+            def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                commands.append(command)
+                if "chip_id" in command:
+                    self.assertEqual(kwargs.get("timeout"), flash_tool.DIAGNOSTIC_ROM_QUERY_TIMEOUT_S)
+                    raise subprocess.TimeoutExpired(command, kwargs.get("timeout"))
+                return subprocess.CompletedProcess(command, 0, "ok", "")
+
+            fresh_check = {
+                "result": "PASS",
+                "completed_utc": datetime.now(timezone.utc).isoformat(),
+                "board_b_gate_response": "TG 0 0 0 0",
+            }
+            with patch.object(
+                    flash_tool, "verify_execution_prerequisites",
+                    return_value={"verification_result": "PASS", "git_head": "a" * 40}), \
+                    patch.object(flash_tool, "verify_live_ci_receipt",
+                                 return_value=self.live_ci_state()), \
+                    patch.object(flash_tool, "validate_candidate"), \
+                    patch.object(flash_tool, "_live_board_a_b_off", return_value=fresh_check):
+                receipt = flash_candidate(
+                    "COM24", image, build, identity, output,
+                    runner=fake_runner, esptool_version="4.14.0",
+                    one_shot_freeze_path=ROOT / "freeze.json",
+                    ci_qualification_path=ROOT / "ci.json",
+                    rom_identity_receipt_path=rom_identity,
+                )
+
+            self.assertEqual(receipt["result"], "INCONCLUSIVE")
+            self.assertTrue(receipt["commands"][-1]["timed_out"])
+            self.assertFalse(any("write_flash" in command for command in commands))
+
+    def test_diagnostic_flash_refuses_write_when_post_rom_source_off_check_is_stale(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, raw_image = self.make_inputs(
+                directory, environment="rxrawreg160diag460800",
+                firmware_version="0.2.3-rawreg",
+            )
+            rom_identity = self.make_rom_identity(directory, identity)
+            commands: list[list[str]] = []
+            def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                commands.append(command)
+                if "read_flash" in command:
+                    Path(command[-1]).write_bytes(raw_image)
+                stdout = "Chip ID: 0x123456" if "chip_id" in command else "ok"
+                return subprocess.CompletedProcess(command, 0, stdout, "")
+
+            call_count = 0
+            def source_check(_preflight: dict[str, object]) -> dict[str, object]:
+                nonlocal call_count
+                call_count += 1
+                completed = datetime.now(timezone.utc)
+                if call_count == 2:
+                    completed -= timedelta(seconds=20)
+                return {
+                    "result": "PASS",
+                    "completed_utc": completed.isoformat(),
+                    "board_b_gate_response": "TG 0 0 0 0",
+                }
+
+            with patch.object(
+                    flash_tool, "verify_execution_prerequisites",
+                    return_value={"verification_result": "PASS", "git_head": "a" * 40}), \
+                    patch.object(flash_tool, "verify_live_ci_receipt",
+                                 return_value=self.live_ci_state()), \
+                    patch.object(flash_tool, "validate_candidate"), \
+                    patch.object(flash_tool, "_live_board_a_b_off", side_effect=source_check):
+                receipt = flash_candidate(
+                    "COM24", image, build, identity, output,
+                    runner=fake_runner, esptool_version="4.14.0",
+                    one_shot_freeze_path=ROOT / "freeze.json",
+                    ci_qualification_path=ROOT / "ci.json",
+                    rom_identity_receipt_path=rom_identity,
+                )
+
+            self.assertEqual(receipt["result"], "INCONCLUSIVE")
+            self.assertEqual(receipt["pre_write_source_off_check_freshness"], "FAIL")
+            self.assertFalse(any("write_flash" in command for command in commands))
+            self.assertTrue(any("chip_id" in command for command in commands))
+            self.assertEqual(call_count, 2)
+
+    def test_diagnostic_baseline_must_postdate_exact_head_ci(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, _raw_image = self.make_inputs(
+                directory, environment="rxrawreg160diag460800",
+                firmware_version="0.2.3-rawreg",
+            )
+            second = (datetime.now(timezone.utc) - timedelta(seconds=30)).replace(microsecond=0)
+            ci_completed = second.replace(microsecond=900_000).isoformat()
+            ci_state = {"result": "PASS", "runs": [
+                {"completed_at_utc": ci_completed} for _ in range(3)
+            ]}
+            identity_receipt = json.loads(identity.read_text(encoding="utf-8"))
+            identity_receipt["completed_utc"] = second.replace(microsecond=500_000).isoformat()
+            identity.write_text(json.dumps(identity_receipt), encoding="utf-8")
+            rom_identity = self.make_rom_identity(directory, identity)
+            calls: list[list[str]] = []
+
+            def should_not_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, "", "")
+
+            with patch.object(
+                    flash_tool, "verify_execution_prerequisites",
+                    return_value={"verification_result": "PASS", "git_head": "a" * 40}), \
+                    patch.object(flash_tool, "verify_live_ci_receipt", return_value=ci_state):
+                with self.assertRaisesRegex(ValueError, "must be captured after all exact-head CI runs"):
+                    flash_candidate(
+                        "COM24", image, build, identity, output,
+                        runner=should_not_run, esptool_version="4.14.0",
+                        one_shot_freeze_path=ROOT / "freeze.json",
+                        ci_qualification_path=ROOT / "ci.json",
+                        rom_identity_receipt_path=rom_identity,
+                    )
+            self.assertEqual(calls, [])
 
     def test_diagnostic_flash_requires_freeze_and_ci_before_esptool(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:

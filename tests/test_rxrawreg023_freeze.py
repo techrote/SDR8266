@@ -29,7 +29,8 @@ def _ci(head: str = "a" * 40) -> dict[str, object]:
         "head_branch": "research/iqest-command-accept-timing-001",
         "runs": [
             {**item, "run_id": index + 100, "conclusion": "success",
-             "head_sha": head, "head_branch": "research/iqest-command-accept-timing-001"}
+             "head_sha": head, "head_branch": "research/iqest-command-accept-timing-001",
+             "completed_at_utc": f"2026-12-05T08:0{index}:30Z"}
             for index, item in enumerate(REQUIRED_RUNS)
         ],
     }
@@ -69,11 +70,15 @@ class RxRawreg023FreezeTests(unittest.TestCase):
                 self.assertIn(path, PINNED_SOURCE_PATHS)
 
     def test_ci_requires_exact_head_and_every_pinned_workflow(self) -> None:
+        receipt = _ci()
+        receipt["runs"][0]["completed_at_utc"] = "2026-12-05T08:00:30.900Z"
         checked = validate_ci_qualification(
-            {"required_runs": list(REQUIRED_RUNS)}, _ci(), "a" * 40
+            {"required_runs": list(REQUIRED_RUNS)}, receipt, "a" * 40
         )
         self.assertEqual(checked["result"], "PASS")
         self.assertEqual(len(checked["runs"]), 3)
+        self.assertEqual(checked["runs"][0]["completed_at_utc"],
+                         "2026-12-05T08:00:30.900000Z")
 
     def test_ci_rejects_wrong_head(self) -> None:
         receipt = _ci()
@@ -136,6 +141,15 @@ class RxRawreg023FreezeTests(unittest.TestCase):
         plan["receiver_profile"]["retry_count"] = 0
         plan["receiver_profile"]["custom_tx"] = True
         with self.assertRaisesRegex(ValueError, "receiver profile"):
+            _validate_plan(ROOT, json.dumps(plan).encode("utf-8"))
+
+    def test_plan_gate_requires_post_rom_source_off_recheck_and_capture_guards(self) -> None:
+        plan_path = ROOT / "research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json"
+        plan = json.loads(plan_path.read_bytes())
+        plan["execution_prerequisites"][-1] = (
+            "Use the fixed output prefix and retain one-shot behavior."
+        )
+        with self.assertRaisesRegex(ValueError, "omits a required source-off"):
             _validate_plan(ROOT, json.dumps(plan).encode("utf-8"))
 
 

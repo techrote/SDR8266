@@ -7,6 +7,7 @@ import argparse
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
@@ -90,9 +91,15 @@ def _latest_run(runs: list[dict[str, Any]], head_sha: str, branch: str,
     ))
     latest = candidates[-1]
     run_id = latest.get("id")
+    completed_at = latest.get("completed_at")
+    try:
+        completed = datetime.fromisoformat(str(completed_at).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"completed exact-head run lacks a valid completion timestamp for {workflow!r}") from exc
     if (isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0
             or latest.get("status") != "completed"
-            or latest.get("conclusion") != "success"):
+            or latest.get("conclusion") != "success"
+            or completed.tzinfo is None):
         raise ValueError(
             f"latest exact-head run failed or is incomplete for {workflow!r} event={event}"
         )
@@ -104,6 +111,9 @@ def _latest_run(runs: list[dict[str, Any]], head_sha: str, branch: str,
         "head_sha": head_sha,
         "head_branch": branch,
         "pull_request": pull_request,
+        "completed_at_utc": completed.astimezone(timezone.utc).isoformat(
+            timespec="microseconds"
+        ).replace("+00:00", "Z"),
     }
 
 

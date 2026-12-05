@@ -29,7 +29,8 @@ class RxRawreg023OneShotAnalysisTests(unittest.TestCase):
         wire_path.write_bytes(wire)
         capture = {
             "schema": "sdr8266-iqest-raw-register-023-capture-v1",
-            "result": "PASS",
+            "result": "PASS" if begin_elapsed_ns <= 200_000_000 else "FAIL",
+            "failure": None,
             "capture_data_status": "COMPLETE",
             "firmware_identity_expected": {
                 "version": "0.2.3-rawreg",
@@ -151,6 +152,28 @@ class RxRawreg023OneShotAnalysisTests(unittest.TestCase):
         capture_path.write_text(json.dumps(capture), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "exactly one attempt, no retry, no TX"):
             analyze_one_shot(capture_path, replay_path)
+
+    def test_close_failure_after_verified_terminal_cannot_pass_acquisition(self) -> None:
+        temporary, capture_path, replay_path = self._pair()
+        self.addCleanup(temporary.cleanup)
+        capture = json.loads(capture_path.read_text(encoding="utf-8"))
+        capture["result"] = "FAIL"
+        capture["failure"] = {
+            "stage": "serial connection close", "type": "OSError",
+            "message": "connection close failed after RX_END", "timed_out": False,
+        }
+        capture_path.write_text(json.dumps(capture, sort_keys=True, indent=2) + "\n",
+                                encoding="utf-8")
+        replay = json.loads(replay_path.read_text(encoding="utf-8"))
+        replay["capture_receipt_sha256"] = hashlib.sha256(capture_path.read_bytes()).hexdigest()
+        replay_path.write_text(json.dumps(replay, sort_keys=True, indent=2) + "\n",
+                               encoding="utf-8")
+
+        result = analyze_one_shot(capture_path, replay_path)
+
+        self.assertEqual(result["capture_receipt_state"], "PASS")
+        self.assertEqual(result["acquisition_integrity"], "FAIL")
+        self.assertEqual(result["result"], "FAIL")
 
 
 if __name__ == "__main__":

@@ -16,13 +16,18 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
+from .rxrawreg023 import (
+    ATTEMPT_LOCK_PATH, ATTEMPT_LOCK_SCHEMA, FIXED_CAPTURE_PREFIX,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 PLAN_PATH = Path("research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json")
-PLAN_SHA256 = "5691589B94A678AFDFE0ACFB568024E3B172AB933840F2AEF8A075FFBA6FFA3D"
+PLAN_SHA256 = "3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0"
 EXPERIMENT_ID = "RXRAWREG-023-RADIOOFF-LOCAL-001"
+HOSTED_CI_BRANCH = "research/iqest-command-accept-timing-001"
 CAPTURE_SCHEMA = "sdr8266-iqest-raw-register-023-capture-v1"
 REPLAY_SCHEMA = "sdr8266-iqest-raw-register-023-replay-v1"
 ANALYSIS_SCHEMA = "sdr8266-rxrawreg-023-one-shot-analysis-v1"
@@ -231,7 +236,8 @@ def _validate_restore_build() -> tuple[dict[str, Any], str]:
 
 def _validate_flash(path: Path, build_sha: str, baseline_sha: str,
                     baseline: Mapping[str, Any],
-                    ports: Mapping[str, str]) -> tuple[dict[str, Any], str]:
+                    ports: Mapping[str, str], rom_identity_path: Path
+                    ) -> tuple[dict[str, Any], str]:
     flash, raw = _object(path, "candidate flash/readback receipt")
     digest = _sha256_bytes(raw)
     if (flash.get("schema") != FLASH_SCHEMA or flash.get("result") != "PASS"
@@ -255,16 +261,128 @@ def _validate_flash(path: Path, build_sha: str, baseline_sha: str,
     baseline_at = _timestamp(baseline.get("completed_utc"), "initial identity/off preflight")
     flash_created = _timestamp(flash.get("created_utc"), "candidate flash receipt")
     flash_completed = _timestamp(flash.get("completed_utc"), "candidate flash receipt")
-    if (flash_created < baseline_at or flash_completed < flash_created
-            or flash_created - baseline_at > timedelta(hours=1)):
-        raise ValueError("candidate flash receipt does not follow a fresh initial identity/off preflight")
+    write_started = _timestamp(flash.get("write_flash_started_utc"), "candidate flash write")
+    prewrite_completed = _timestamp(
+        flash.get("pre_write_checks_completed_utc"), "candidate flash pre-write checks"
+    )
+    if (flash_created < baseline_at or flash_completed < write_started
+            or write_started < baseline_at or write_started - baseline_at > timedelta(minutes=2)
+            or flash_completed < flash_created or prewrite_completed > write_started
+            or write_started - prewrite_completed > timedelta(seconds=5)
+            or flash.get("identity_preflight_completed_utc") != baseline.get("completed_utc")):
+        raise ValueError("candidate flash write is not bound to the fresh post-CI identity/off preflight")
+
+    host = flash.get("host_execution_provenance")
+    hosted_ci = host.get("hosted_ci") if isinstance(host, dict) else None
+    runs = hosted_ci.get("runs") if isinstance(hosted_ci, dict) else None
+    expected_ci = {
+        ("SDR8266 qualification", "push", None),
+        ("SDR8266 qualification", "pull_request", 32),
+        ("Receiver inference offline laboratory", "pull_request", 32),
+    }
+    ci_keys: set[tuple[Any, Any, Any]] = set()
+    ci_ids: set[int] = set()
+    ci_id_map: dict[str, int] = {}
+    ci_completed_map: dict[str, str] = {}
+    ci_completed: list[datetime] = []
+    if isinstance(runs, list):
+        for item in runs:
+            if not isinstance(item, dict):
+                continue
+            workflow = item.get("workflow")
+            event = item.get("event")
+            pull_request = item.get("pull_request")
+            if (not isinstance(workflow, str) or not isinstance(event, str)
+                    or (pull_request is not None and type(pull_request) is not int)):
+                raise ValueError("candidate flash receipt has malformed exact-head hosted CI run identity")
+            key = (workflow, event, pull_request)
+            run_id = item.get("run_id")
+            if (key not in expected_ci or key in ci_keys
+                    or isinstance(run_id, bool) or not isinstance(run_id, int)
+                    or run_id <= 0 or run_id in ci_ids
+                    or item.get("conclusion") != "success"
+                    or item.get("head_sha") != host.get("git_head")
+                    or item.get("head_branch") != HOSTED_CI_BRANCH):
+                raise ValueError("candidate flash receipt has invalid or duplicate exact-head hosted CI runs")
+            completed_text = item.get("completed_at_utc")
+            completed_at = _timestamp(completed_text, "hosted CI run")
+            ci_keys.add(key)
+            ci_ids.add(run_id)
+            ci_id_map[f"{workflow}:{event}"] = run_id
+            ci_completed_map[str(run_id)] = str(completed_text)
+            ci_completed.append(completed_at)
+    if (not isinstance(hosted_ci, dict) or hosted_ci.get("result") != "PASS"
+            or hosted_ci.get("head_sha") != host.get("git_head")
+            or hosted_ci.get("head_branch") != HOSTED_CI_BRANCH
+            or hosted_ci.get("pull_request") != 32
+            or not isinstance(runs, list) or len(runs) != 3
+            or ci_keys != expected_ci or len(ci_completed) != 3
+            or host.get("hosted_ci_head_sha") != host.get("git_head")
+            or host.get("hosted_ci_run_ids") != ci_id_map
+            or host.get("hosted_ci_completed_at_utc_by_run") != ci_completed_map):
+        raise ValueError("candidate flash receipt lacks exact-head hosted CI completion provenance")
+    if baseline_at <= max(ci_completed):
+        raise ValueError("candidate flash baseline does not postdate all required exact-head CI runs")
+
+    source_off = flash.get("pre_write_source_off_check")
+    source_devices = source_off.get("devices_by_board") if isinstance(source_off, dict) else None
+    source_ports = source_off.get("ports_by_board") if isinstance(source_off, dict) else None
+    source_completed = (_timestamp(source_off.get("completed_utc"), "pre-write Board A/B source-off check")
+                        if isinstance(source_off, dict) else None)
+    rom_query_completed = _timestamp(
+        flash.get("rom_chip_id_query_completed_utc"),
+        "immediate pre-write Board C ROM chip_id query",
+    )
+    board_a = source_devices.get("Board A") if isinstance(source_devices, dict) else None
+    board_b = source_devices.get("Board B") if isinstance(source_devices, dict) else None
+    if (flash.get("selected_port_validation") != "PASS"
+            or flash.get("rom_identity_match") != "PASS"
+            or not isinstance(source_off, dict) or source_off.get("schema") != RESTORE_SOURCE_OFF_SCHEMA
+            or source_off.get("result") != "PASS"
+            or source_off.get("board_b_gate_response") != "TG 0 0 0 0"
+            or source_ports != dict(ports)
+            or not isinstance(board_a, dict) or board_a.get("radio") != "off"
+            or board_a.get("firmware") != "sdr8266-rawburst" or board_a.get("version") != "0.1.3"
+            or board_a.get("chip") != "ESP8266EX" or board_a.get("cpu_mhz") != 80
+            or board_a.get("flash_bytes") != 4 * 1024 * 1024
+            or not isinstance(board_b, dict) or board_b.get("radio") != "off"
+            or board_b.get("firmware") != "sdr8266-tx-fixed-2412" or board_b.get("version") != "0.1.18"
+            or board_b.get("chip") != "ESP8266EX" or board_b.get("cpu_mhz") != 80
+            or board_b.get("flash_bytes") != 4 * 1024 * 1024
+            or type(board_b.get("tx_window_ms")) is not int or board_b.get("tx_window_ms") != 0
+            or not _safe_shutdown(board_b)
+            or source_completed is None or source_completed < baseline_at
+            or source_completed < rom_query_completed
+            or source_completed > write_started
+            or source_completed > prewrite_completed
+            or write_started - source_completed > timedelta(seconds=15)):
+        raise ValueError("candidate flash lacks an immediate live Board A/B source-off and Board C identity gate")
+
+    rom, rom_raw = _object(rom_identity_path, "candidate flash ROM identity receipt")
+    rom_sha = _sha256_bytes(rom_raw)
+    rom_at = _timestamp(rom.get("completed_utc"), "candidate flash ROM identity receipt")
+    if (rom.get("schema") != ROM_IDENTITY_SCHEMA or rom.get("result") != "PASS"
+            or rom.get("board") != "Board C/right Wemos D1 mini"
+            or rom.get("port") != ports["Board C"]
+            or rom.get("chip_family") != "ESP8266EX"
+            or rom.get("live_board_c_status_result") != "PASS"
+            or rom.get("identity_preflight_sha256") != baseline_sha
+            or flash.get("rom_identity_receipt_file") != rom_identity_path.name
+            or flash.get("rom_identity_receipt_sha256") != rom_sha
+            or flash.get("rom_identity_completed_utc") != rom.get("completed_utc")
+            or flash.get("rom_chip_id_sha256_expected") != rom.get("rom_chip_id_sha256")
+            or flash.get("rom_chip_id_sha256_observed") != rom.get("rom_chip_id_sha256")
+            or rom_at <= baseline_at or rom_at <= max(ci_completed)
+            or rom_at > write_started or write_started - rom_at > timedelta(minutes=1)):
+        raise ValueError("candidate flash does not bind a fresh matching Board C ROM identity")
     return flash, digest
 
 
 def _validate_capture_bundle(capture_path: Path, replay_path: Path,
                              analysis_path: Path, flash_path: Path,
                              flash: Mapping[str, Any], flash_sha: str,
-                             build_sha: str, baseline_sha: str) -> dict[str, Any]:
+                             build_sha: str, baseline_sha: str,
+                             attempt_lock_path: Path) -> dict[str, Any]:
     parent = capture_path.parent.resolve()
     if any(path.parent.resolve() != parent for path in (replay_path, analysis_path, flash_path)):
         raise ValueError("capture, replay, analysis and flash receipt must share one run directory")
@@ -275,6 +393,11 @@ def _validate_capture_bundle(capture_path: Path, replay_path: Path,
     capture, capture_raw = _object(capture_path, "capture receipt")
     replay, replay_raw = _object(replay_path, "independent replay receipt")
     analysis, analysis_raw = _object(analysis_path, "one-shot analysis receipt")
+    if (capture.get("result") not in {"PASS", "FAIL", "INCONCLUSIVE"}
+            or "failure" not in capture
+            or (capture.get("failure") is not None
+                and not isinstance(capture.get("failure"), dict))):
+        raise ValueError("capture receipt result or failure field is missing or malformed")
     capture_sha = _sha256_bytes(capture_raw)
     replay_sha = _sha256_bytes(replay_raw)
     analysis_sha = _sha256_bytes(analysis_raw)
@@ -330,6 +453,43 @@ def _validate_capture_bundle(capture_path: Path, replay_path: Path,
             or not isinstance(provenance.get("source_freeze_sha256"), str)
             or SHA256_RE.fullmatch(provenance["source_freeze_sha256"]) is None):
         raise ValueError("capture lacks passing one-shot source/plan freeze provenance")
+    lock, lock_raw = _object(attempt_lock_path, "experiment-wide one-shot attempt lock")
+    lock_sha = _sha256_bytes(lock_raw)
+    lock_ref = capture.get("attempt_lock")
+    firmware_provenance = capture.get("firmware_readback_provenance")
+    expected_lock_fields = {
+        "schema": ATTEMPT_LOCK_SCHEMA,
+        "experiment_id": EXPERIMENT_ID,
+        "source_commit": provenance.get("git_head"),
+        "hosted_ci_run_ids": provenance.get("hosted_ci_run_ids"),
+        "hosted_ci_completed_at_utc_by_run": provenance.get("hosted_ci_completed_at_utc_by_run"),
+        "candidate_image_sha256": BUILD_IMAGE_SHA256,
+        "build_receipt_sha256": build_sha,
+        "flash_receipt_sha256": flash_sha,
+        "baseline_preflight_sha256": baseline_sha,
+        "rom_identity_receipt_sha256": flash.get("rom_identity_receipt_sha256"),
+        "plan_sha256": PLAN_SHA256,
+        "source_freeze_sha256": provenance.get("source_freeze_sha256"),
+        "device_alias": "Board C/right Wemos D1 mini",
+        "port": capture.get("port"),
+        "capture_prefix_basename": capture_path.name.removesuffix(".capture.json"),
+        "capture_receipt_name": capture_path.name,
+        "raw_wire_name": capture.get("raw_wire_file"),
+    }
+    if (not isinstance(lock_ref, dict)
+            or lock_ref.get("schema") != ATTEMPT_LOCK_SCHEMA
+            or lock_ref.get("path") != attempt_lock_path.name
+            or str(lock_ref.get("sha256", "")).upper() != lock_sha
+            or not isinstance(lock_ref.get("attempt_id"), str)
+            or not lock_ref.get("attempt_id")
+            or not isinstance(firmware_provenance, dict)
+            or lock.get("attempt_id") != lock_ref.get("attempt_id")
+            or any(lock.get(key) != value for key, value in expected_lock_fields.items())
+            or str(firmware_provenance.get("flash_receipt_sha256", "")).upper() != flash_sha
+            or str(firmware_provenance.get("identity_preflight_sha256", "")).upper() != baseline_sha
+            or str(firmware_provenance.get("rom_identity_receipt_sha256", "")).upper()
+            != str(flash.get("rom_identity_receipt_sha256", "")).upper()):
+        raise ValueError("capture is not bound to the fixed experiment-wide attempt lock")
     counts = provenance.get("execution_counts")
     if (not isinstance(counts, dict)
             or any(type(counts.get(key)) is not int for key in
@@ -394,6 +554,8 @@ def _validate_capture_bundle(capture_path: Path, replay_path: Path,
         "capture_sha256": capture_sha,
         "replay_sha256": replay_sha,
         "analysis_sha256": analysis_sha,
+        "attempt_lock": lock,
+        "attempt_lock_sha256": lock_sha,
         "raw_wire_file": wire_path.name,
         "raw_wire_sha256": wire_sha,
         "raw_wire_bytes": wire_path.stat().st_size,
@@ -621,6 +783,7 @@ def finalize_one_shot(*, capture_path: str | Path, replay_path: str | Path,
                       rom_identity_path: str | Path,
                       final_state_path: str | Path,
                       output_path: str | Path,
+                      attempt_lock_path: str | Path = ATTEMPT_LOCK_PATH,
                       now: datetime | None = None) -> dict[str, Any]:
     """Validate and close one immutable capture/evidence chain offline.
 
@@ -638,6 +801,12 @@ def finalize_one_shot(*, capture_path: str | Path, replay_path: str | Path,
     role_file: Path | None = None
     rom_file = _path(rom_identity_path, "ROM identity receipt")
     final_state_file = _path(final_state_path, "final all-board off receipt")
+    attempt_lock_file = _path(attempt_lock_path, "experiment-wide one-shot attempt lock")
+    expected_capture_file = Path(str(FIXED_CAPTURE_PREFIX) + ".capture.json").resolve()
+    if capture_file != expected_capture_file:
+        raise ValueError(f"finalizer only accepts the fixed one-shot capture receipt: {expected_capture_file}")
+    if attempt_lock_file != ATTEMPT_LOCK_PATH.resolve():
+        raise ValueError(f"finalizer only accepts the fixed experiment-wide attempt lock: {ATTEMPT_LOCK_PATH}")
     output_file = Path(output_path).resolve()
     if output_file.exists():
         raise FileExistsError(f"refusing to overwrite finalization receipt: {output_file}")
@@ -658,10 +827,12 @@ def finalize_one_shot(*, capture_path: str | Path, replay_path: str | Path,
     _restore_build, restore_build_sha = _validate_restore_build()
     baseline, ports, baseline_sha = _validate_baseline(baseline_file)
     observed_now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    flash, flash_sha = _validate_flash(flash_file, build_sha, baseline_sha, baseline, ports)
+    flash, flash_sha = _validate_flash(
+        flash_file, build_sha, baseline_sha, baseline, ports, rom_file,
+    )
     bundle = _validate_capture_bundle(
         capture_file, replay_file, analysis_file, flash_file,
-        flash, flash_sha, build_sha, baseline_sha,
+        flash, flash_sha, build_sha, baseline_sha, attempt_lock_file,
     )
     if bundle["capture"].get("port", "").upper() != ports["Board C"]:
         raise ValueError("capture does not use Board C from the initial identity preflight")
@@ -746,6 +917,11 @@ def finalize_one_shot(*, capture_path: str | Path, replay_path: str | Path,
         "final_radio_off": "PASS" if restoration_gate == "PASS" else "FAIL",
         "restoration_errors": restoration_errors,
         "artifacts": {
+            "attempt_lock": {
+                "file": attempt_lock_file.name,
+                "sha256": bundle["attempt_lock_sha256"],
+                "attempt_id": bundle["attempt_lock"]["attempt_id"],
+            },
             "candidate_build_receipt": {
                 "path": BUILD_RECEIPT_PATH.as_posix(), "sha256": build_sha,
                 "image_path": BUILD_IMAGE_PATH.as_posix(),

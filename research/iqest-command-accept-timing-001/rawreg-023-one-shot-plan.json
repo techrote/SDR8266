@@ -1,7 +1,7 @@
 {
   "schema": "sdr8266-rxrawreg-023-one-shot-plan-v1",
   "experiment_id": "RXRAWREG-023-RADIOOFF-LOCAL-001",
-  "plan_revision": 1,
+  "plan_revision": 3,
   "status": "FROZEN-PLAN",
   "question": "In one source-off 0.2.3 capture on Board C, what fraction of the receiver-local CCOUNT interval from the final IQ record to the pre-header marker is consumed by the synchronous radioOff() call, and does that call exceed one half of that measured local interval?",
   "claim_class": "ONE-SHOT RECEIVER-LOCAL MECHANISM DIAGNOSTIC",
@@ -108,6 +108,9 @@
   "execution_prerequisites": [
     "The one-shot source freeze verifies against a clean, committed checkout.",
     "The exact commit pushed to PR #32 has all required hosted qualification and offline-laboratory workflows passing.",
-    "A fresh post-CI all-board identity/radio-off receipt is captured immediately before Board C candidate flashing."
+    "After exact-head CI completes, capture a fresh all-board identity/radio-off receipt; it must postdate all three required CI runs and be no more than two minutes old when the flash write starts.",
+    "Prepare Board C ROM identity from that exact baseline; its receipt must postdate the baseline and be no more than one minute old when the flash write starts.",
+    "Immediately before the candidate flash write, revalidate the selected CH340 locator, live-check Board A and Board B source-off state including exact Board B TG 0 0 0 0 and all available shutdown predicates, then query Board C ROM chip_id and compare its hash with the prepared receipt. After the ROM query, repeat the live A/B source-off check; require its receipt to postdate the ROM query and be no more than 15 seconds old when writing starts. The ROM query is bounded to 10 seconds. Do not disconnect or re-enumerate between these checks and the write.",
+    "Use the fixed output prefix evidence/physical/iqest-command-accept-timing-001/rawreg-023-one-shot-001/capture-001. The serial-capable capture API itself verifies the committed source freeze, live hosted CI, pinned candidate build, flash readback, baseline, ROM identity and source-off receipts from repository paths; caller-supplied provenance mappings are not accepted. It creates an exclusive persistent attempt-lock.json before receiver-port validation or serial access. The finalizer accepts only the canonical capture and lock paths. A failed, interrupted, or incomplete attempt consumes the one-shot reservation and is restored without retry."
   ]
 }

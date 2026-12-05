@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -174,7 +175,7 @@ def _validate_plan(repo: Path, plan_bytes: bytes) -> dict[str, Any]:
         raise ValueError("one-shot plan must be a JSON object")
     if (plan.get("schema") != "sdr8266-rxrawreg-023-one-shot-plan-v1"
             or plan.get("experiment_id") != EXPERIMENT_ID
-            or plan.get("plan_revision") != 1
+            or plan.get("plan_revision") != 3
             or plan.get("status") != "FROZEN-PLAN"):
         raise ValueError("one-shot plan schema, identity, revision, or frozen status is unexpected")
     profile = plan.get("receiver_profile")
@@ -230,6 +231,18 @@ def _validate_plan(repo: Path, plan_bytes: bytes) -> dict[str, Any]:
     if not isinstance(prerequisites, list) or not any(
             "source freeze" in item.lower() for item in prerequisites if isinstance(item, str)):
         raise ValueError("one-shot plan does not require source-freeze verification")
+    prerequisite_text = " ".join(
+        item.lower() for item in prerequisites if isinstance(item, str)
+    )
+    for required_phrase in (
+        "after the rom query, repeat the live a/b source-off check",
+        "no more than 15 seconds old",
+        "rom query is bounded to 10 seconds",
+        "serial-capable capture api itself verifies",
+        "finalizer accepts only the canonical capture and lock paths",
+    ):
+        if required_phrase not in prerequisite_text:
+            raise ValueError("one-shot plan omits a required source-off, provenance, or fixed-path guard")
     if plan.get("restoration", {}).get("image_sha256") != (
             "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF"):
         raise ValueError("one-shot plan restoration image identity is not the pinned rawburst .15 image")
@@ -478,12 +491,24 @@ def validate_ci_qualification(freeze: dict[str, Any], ci: dict[str, Any],
                 "required hosted workflow run did not pass on exact HEAD/branch: "
                 f"{expected['workflow']} ({expected['event']})"
             )
+        completed_text = item.get("completed_at_utc")
+        try:
+            completed_at = datetime.fromisoformat(
+                str(completed_text).replace("Z", "+00:00")
+            )
+        except ValueError as exc:
+            raise ValueError("hosted CI run lacks a valid completion timestamp") from exc
+        if completed_at.tzinfo is None:
+            raise ValueError("hosted CI completion timestamp lacks a timezone")
         ids.add(run_id)
         results.append({
             "workflow": expected["workflow"], "event": expected["event"],
             "pull_request": expected["pull_request"], "run_id": run_id,
             "conclusion": "success", "head_sha": exact_head,
             "head_branch": BRANCH,
+            "completed_at_utc": completed_at.astimezone(timezone.utc).isoformat(
+                timespec="microseconds"
+            ).replace("+00:00", "Z"),
         })
     return {"result": "PASS", "head_sha": exact_head,
             "head_branch": BRANCH, "pull_request": PULL_REQUEST,
@@ -519,6 +544,10 @@ def verify_execution_prerequisites(freeze_path: str | Path,
         "hosted_ci_head_sha": qualification["head_sha"],
         "hosted_ci_run_ids": {
             f"{item['workflow']}:{item['event']}": item["run_id"]
+            for item in qualification["runs"]
+        },
+        "hosted_ci_completed_at_utc_by_run": {
+            str(item["run_id"]): item["completed_at_utc"]
             for item in qualification["runs"]
         },
         "hosted_ci_receipt_path": ci_file.name,

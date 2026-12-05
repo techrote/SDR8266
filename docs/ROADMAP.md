@@ -17,6 +17,26 @@ current child experiment is PR #32, branch
 `research/rawreg-source-association-001` branch. PR #32 remains Draft/HOLD; no
 merge or auto-merge is authorized by that prior child merge.
 
+### RXRAWREG-023 one-shot execution guards — implementation PASS; CI pending — 2026-12-05 10:28Z
+
+Before the planned Board C source-off diagnostic, the physical capture API was
+made responsible for checking its own frozen source, current exact-head CI,
+candidate build/readback and linked baseline/ROM/source-off receipts. Canonical
+capture and attempt-lock paths are now enforced by both capture and finalizer.
+CI timestamps retain subsecond precision. The candidate flasher queries the
+Board C ROM with a 10-second bound, then repeats the A/B source-off check and
+rejects stale evidence before writing. Focused regression tests pass **110/110**.
+
+The experiment question, `radioOff()` fraction threshold and separate host,
+integrity and interpretation gates remain unchanged. Plan revision 3 is pinned
+to SHA-256
+`3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`. Source
+freeze refresh, exact-head hosted CI and physical execution remain pending.
+The three Wemos are reported connected, but their current identity/radio state
+is not yet observed. After exact-head CI, identify only the three ESP8266
+boards, complete the frozen single capture and restoration sequence, and keep
+PR #32 Draft/HOLD.
+
 ### `.2.2` buffered-reader smoke — RX_BEGIN gate failed; restored — 2026-12-05 07:24Z
 
 Exact-head push and PR CI both passed at `c88e388e`. A fresh identity/off
