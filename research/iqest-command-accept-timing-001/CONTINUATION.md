@@ -41,7 +41,7 @@ updates the 01:49Z firmware/radio observation.
 
 The parser, wire-count and restore-validator fixes are in commit
 `4b8202ca066470aab42ab331edf2b5a59034ddd4`. Commit
-`aae875e115c057e21e35d3c0b5c104da8de357f9` adds the stopped-session closeout
+`aae875e10328a110e564c931b2bb1892871334a0` adds the stopped-session closeout
 tool and fixes saved-receipt hash-case, pre-restore candidate-preflight binding
 and final-state host-baud validation; commit `241c1c5981e11c319f1b54b01a83e5ef27b48e56`
 records the hash-linked closeout. Fifty-four focused tests pass, and the
