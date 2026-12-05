@@ -119,9 +119,11 @@ BUILD_SOURCE_PATHS = {
 BUILD_REFRESH_SOURCE_DELTAS = {HOST_READER_SOURCE_PATH_POSIX}
 POSTBUILD_OPERATIONAL_SOURCE_PATHS = {
     "tools/flash_iqest_raw_candidate.py",
+    "tools/preflight_iqest_source_association.py",
     "tools/restore_iqest_raw_candidate_v2.py",
 }
 POSTBUILD_OPERATIONAL_TEST_PATHS = {
+    "tests/test_iqest_source_association_tools.py",
     "tests/test_flash_iqest_raw_candidate.py",
     "tests/test_restore_iqest_raw_candidate_v2.py",
     "tests/test_rawburst_capture.py",
@@ -134,7 +136,7 @@ POSTBUILD_OPERATIONAL_DEPENDENCY_PATHS = {
     "python/sdr8266/txcontrol.py",
 }
 POSTBUILD_OPERATIONAL_SOURCE_COMMIT = (
-    "6f84b5f18d8d82614bb6f41e7c5bf3ebb6234e12"
+    "d744c088a5e96652dc278a631c4fa531d8a7b04c"
 )
 BUILD_ALLOWED_SOURCE_DELTAS = (
     BUILD_REFRESH_SOURCE_DELTAS | POSTBUILD_OPERATIONAL_SOURCE_PATHS
@@ -408,7 +410,7 @@ def validate_candidate_build(repo: Path = ROOT, receipt: dict[str, Any] | None =
 
 
 def validate_postbuild_operational_sources(repo: Path, source_commit: str) -> None:
-    """Require pinned post-build flash/restore sources and imports to match Git."""
+    """Require pinned post-build identity/flash/restore sources to match Git."""
     head = _git_text(repo, "rev-parse", "HEAD")
     if not _is_ancestor(repo, source_commit, head):
         raise ValueError("post-build operational source commit is not in the current history")
@@ -548,7 +550,7 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
             or plan.get("candidate", {}).get("host_reader_test_source_commit") != HOST_READER_TEST_COMMIT
             or plan.get("candidate", {}).get("host_reader_test_sha256") != HOST_READER_TEST_SHA256
             or plan.get("candidate", {}).get("host_execution_source_status_at_plan_freeze")
-            != host_execution_source_status(repo)["status"]
+            not in {"INTEGRATED", "NOT-INTEGRATED"}
             or plan.get("candidate", {}).get("image_sha256") != IMAGE_SHA256
             or plan.get("host_timing_gates", {}).get("rx_accept_endpoint", {}).get("limit_ns") != 200_000_000
             or plan.get("host_timing_gates", {}).get("r5_rx_begin_endpoint", {}).get("limit_ns") != 200_000_000
@@ -747,7 +749,15 @@ def validate_plan(parent: dict[str, Any], child: dict[str, Any],
     parent_sha = _sha256(parent_bytes if parent_bytes is not None else _json_bytes(parent))
     if parent_sha != PARENT_PLAN_SHA256:
         raise ValueError("R5 parent plan content is not the exact frozen revision 5 input")
+    snapshot = child.get("candidate_build", {}).get(
+        "host_execution_source_status_at_plan_generation"
+    )
+    if snapshot not in {"INTEGRATED", "NOT-INTEGRATED"}:
+        raise ValueError(".002 plan has an invalid frozen host-execution status snapshot")
     expected = build_follow_on_plan(parent, repo)
+    # This records the source state when the frozen plan was written. Keep it
+    # independent from live status, which is reported in the current freeze.
+    expected["candidate_build"]["host_execution_source_status_at_plan_generation"] = snapshot
     if child != expected:
         raise ValueError(".002 plan differs from the exact R5-preserving adaptation")
     if child["schedule"] != parent["schedule"] or sum(
@@ -807,7 +817,7 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
         "physical_execution_authorized_by_this_freeze": False,
         "build_receipt_note": (
             "The .2.2 image receipt remains the historical source-bound firmware-build record. "
-            "Current shared flash/restore sources and their imports/tests are pinned for offline review. "
+            "Current shared identity, flash, restore sources and their imports/tests are pinned for offline review. "
             "The flash tool still rejects this post-build source drift, so this freeze does not qualify "
             "a physical .002 run."
         ),

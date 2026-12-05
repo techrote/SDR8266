@@ -24,6 +24,21 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         self.assertEqual(freeze._sha256(self.parent_bytes), freeze.PARENT_PLAN_SHA256)
         self.assertEqual(self.child["r5_parent"]["implementation_base_commit"], freeze.BASE_COMMIT)
 
+    def test_frozen_source_status_is_not_recomputed_from_live_head(self) -> None:
+        live_status = {"status": "NOT-INTEGRATED"}
+        with patch.object(freeze, "host_execution_source_status", return_value=live_status):
+            freeze.validate_plan(self.parent, self.child, self.parent_bytes)
+            smoke = freeze.validate_reader_smoke_artifacts(ROOT)
+        self.assertEqual(
+            self.child["candidate_build"]["host_execution_source_status_at_plan_generation"],
+            "INTEGRATED",
+        )
+        self.assertEqual(smoke["physical_result"], "NOT-RUN")
+        changed = copy.deepcopy(self.child)
+        changed["candidate_build"]["host_execution_source_status_at_plan_generation"] = "UNKNOWN"
+        with self.assertRaisesRegex(ValueError, "invalid frozen host-execution status snapshot"):
+            freeze.validate_plan(self.parent, changed, self.parent_bytes)
+
     def test_question_source_schedule_metric_threshold_and_controls_are_unchanged(self) -> None:
         for field in ("question", "source_profile", "schedule", "schedule_seed", "metric"):
             with self.subTest(field=field):
@@ -165,7 +180,12 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
             self.assertEqual(status["source_sha256_at_head"], freeze.HOST_READER_SOURCE_SHA256)
             self.assertEqual(status["test_sha256_at_head"], freeze.HOST_READER_TEST_SHA256)
         else:
-            self.assertFalse(status["source_commit_is_ancestor"])
+            self.assertTrue(
+                not status["source_commit_is_ancestor"]
+                or not status["test_commit_is_ancestor"]
+                or status["source_sha256_at_head"] != freeze.HOST_READER_SOURCE_SHA256
+                or status["test_sha256_at_head"] != freeze.HOST_READER_TEST_SHA256
+            )
 
     def test_postbuild_flash_restore_source_pins_are_offline_only_and_clean(self) -> None:
         receipt = freeze.make_freeze(ROOT)["receiver_flash_restore_sources"]
@@ -179,6 +199,10 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
                 freeze._sha256(freeze._git_blob(ROOT, receipt["source_commit"], path)),
                 item["sha256"], path,
             )
+        self.assertIn("tools/preflight_iqest_source_association.py",
+                      [item["path"] for item in receipt["sources"]])
+        self.assertIn("tests/test_iqest_source_association_tools.py",
+                      [item["path"] for item in receipt["tests"]])
 
         head = freeze._git_text(ROOT, "rev-parse", "HEAD")
         def different_git_hash(_repo: Path, *args: str) -> str:
@@ -196,7 +220,11 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
                     ROOT, freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT
                 )
         self.assertEqual(freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT,
-                         "6f84b5f18d8d82614bb6f41e7c5bf3ebb6234e12")
+                         "d744c088a5e96652dc278a631c4fa531d8a7b04c")
+        self.assertIn("tools/preflight_iqest_source_association.py",
+                      freeze.BUILD_ALLOWED_SOURCE_DELTAS)
+        self.assertNotIn("tools/preflight_iqest_source_association.py",
+                         freeze.FIRMWARE_BUILD_INPUTS)
 
     def test_incomplete_or_mismatched_build_provenance_is_rejected(self) -> None:
         receipt = freeze.read_json(ROOT / freeze.BUILD_RECEIPT_PATH)

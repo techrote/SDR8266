@@ -22,13 +22,13 @@ SERIAL_BAUD = 460800
 EXPECTED_IMAGE_SHA256 = "E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88"
 TOOLCHAIN_PACKAGE = "toolchain-xtensa"
 TOOLCHAIN_VERSION = "2.100300.220621"
-TOOLCHAIN_BINARIES = (
-    "xtensa-lx106-elf-g++.exe",
-    "xtensa-lx106-elf-gcc.exe",
-    "xtensa-lx106-elf-as.exe",
-    "xtensa-lx106-elf-ld.exe",
-    "xtensa-lx106-elf-ar.exe",
-    "xtensa-lx106-elf-objcopy.exe",
+TOOLCHAIN_BINARY_STEMS = (
+    "xtensa-lx106-elf-g++",
+    "xtensa-lx106-elf-gcc",
+    "xtensa-lx106-elf-as",
+    "xtensa-lx106-elf-ld",
+    "xtensa-lx106-elf-ar",
+    "xtensa-lx106-elf-objcopy",
 )
 PROJECT = Path("specimens/rx023")
 PLATFORMIO_CONFIG = PROJECT / "platformio.ini"
@@ -62,6 +62,13 @@ def _git_blob_sha256(relative: str) -> str:
     return hashlib.sha256(blob).hexdigest().upper()
 
 
+def _toolchain_binary_names(platform: str | None = None) -> tuple[str, ...]:
+    """Return PlatformIO Xtensa executable names for the current host OS."""
+    platform = platform or sys.platform
+    suffix = ".exe" if platform in {"win32", "cygwin"} else ""
+    return tuple(f"{stem}{suffix}" for stem in TOOLCHAIN_BINARY_STEMS)
+
+
 def _toolchain_identity(package_root: Path | None = None) -> dict[str, Any]:
     """Pin the installed compiler/linker executables used for the target build."""
     package_root = package_root or (
@@ -74,12 +81,13 @@ def _toolchain_identity(package_root: Path | None = None) -> dict[str, Any]:
         raise ValueError("installed ESP8266 Xtensa toolchain package is not the pinned version")
     bin_dir = package_root / "bin"
     hashes: dict[str, str] = {}
-    for name in TOOLCHAIN_BINARIES:
+    binary_names = _toolchain_binary_names()
+    for name in binary_names:
         path = bin_dir / name
         if not path.is_file():
             raise ValueError(f"pinned Xtensa toolchain executable is missing: {name}")
         hashes[name] = _sha256(path)
-    compiler = bin_dir / TOOLCHAIN_BINARIES[0]
+    compiler = bin_dir / binary_names[0]
     version_output = subprocess.check_output(
         [str(compiler), "--version"], text=True
     ).splitlines()

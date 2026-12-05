@@ -1,5 +1,29 @@
 # IQEST command-accept timing — physical qualification
 
+## Exact-head CI repair — local verification complete, hosted gate pending — 2026-12-05 11:12Z
+
+The first guarded push exposed two software-qualification issues. Push and PR
+workflow runs `47510646176` and `47510650403` failed because the `.2.3` build
+qualifier required Windows `.exe` filenames on Linux; the build itself and its
+linked-memory qualification had passed. Offline run `47510650449` failed in
+the historical `.002` checks: one test assumed a `NOT-INTEGRATED` reader status
+required its source commit to be absent from history, and the saved protocol
+freeze was stale after the current identity preflight and regression test were
+added to the post-build operational source pin.
+
+The qualifier now selects platform-specific Xtensa executable names, with
+Windows and Linux regression coverage. The `.002` check now treats ancestry
+and source/test hash matches as separate integration conditions. The
+post-build pin includes the current identity preflight and its test at
+`d744c088a5e96652dc278a631c4fa531d8a7b04c`; its scientific plan SHA-256 remains
+`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`.
+The refreshed `.002` freeze verifies. The affected local suites pass **73/73**,
+Python compilation passes, and `git diff --check` passes. Hosted qualification
+for the repaired source has not run yet. No board was opened, reset or flashed
+for this repair. Next: refresh the RXRAWREG source freeze from the clean
+committed code, push it, and require all push, PR and two-platform offline jobs
+on that exact head before the single fixed capture.
+
 ## RXRAWREG-023 execution-guard hardening — 2026-12-05 10:28Z
 
 The source-off receiver-local `radioOff()` diagnostic remains the selected

@@ -1,37 +1,38 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 10:40Z.** The current batch closes four pre-execution
-gaps in the RXRAWREG-023 one-shot path. The serial-capable receiver API now
-requires repository receipt paths and verifies the committed freeze, current
-exact-head CI, pinned build, candidate flash/readback, baseline, ROM identity,
-and source-off receipt itself; caller-provided provenance dictionaries are no
-longer accepted. Capture and finalization require the canonical capture and
-attempt-lock paths. CI completion timestamps retain microseconds. Candidate
-flashing now bounds the ROM query to 10 seconds and performs a fresh A/B
-source-off check after the ROM query, requiring that receipt to postdate the
-query and be within 15 seconds of write start. The frozen plan is revision 3,
-SHA-256
+**Updated 2026-12-05 11:12Z.** The RXRAWREG-023 one-shot still has four
+pre-execution safeguards: serial acquisition accepts only repository receipts
+and verifies the committed freeze, exact-head CI, pinned build, flash/readback,
+baseline, ROM identity and source-off evidence; capture/finalization enforce
+canonical output and attempt-lock paths; CI timestamps retain microseconds;
+candidate flashing bounds the ROM query and rechecks A/B source-off within 15
+seconds before writing. The scientific plan is unchanged at revision 3, SHA-256
 `3D29154290C8B91E36C9ED84698858333BE2F2988C43AFC17CF8403193AD27C0`.
 
-The first push to `c4d0cd1b` triggered all three required workflows. The
-Ubuntu job in offline run `47510193811` failed because two source-isolation
-tests read historical commit `c88e388` with `git show`, while the Actions
-checkout had the default depth of one. That commit is an ancestor of this
-branch. The receiver-inference workflow now requests full history for its
-`lab` checkout. This changes test checkout depth only; firmware and scientific
-gates are unchanged. After the fix, the focused regression set passes
-**110/110**, `compileall` passes, and `git diff --check` passes locally.
+The latest pushed head, `21856d22`, failed all three workflows. The full-history
+checkout fix removed the shallow-history failure. The remaining failures were
+the Ubuntu build qualifier requiring Windows `.exe` names, a historical `.002`
+reader-status test that assumed `NOT-INTEGRATED` meant a missing ancestor, and
+a stale `.002` freeze after its operational identity preflight/test pin was
+expanded. The qualifier now selects host tool names, the `.002` status check
+tests ancestry and source/test hashes independently, and the operational pin
+includes the already-integrated preflight at `d744c088`. Its scientific plan
+hash remains `8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`.
+The refreshed `.002` freeze verifies. All **73/73** affected offline tests
+pass; Python compilation and `git diff --check` pass. These fixes are local and
+not yet on a hosted CI head.
 
-These are local software checks; the original exact-head CI set is not a
-qualification pass and the fixed workflow has not yet been pushed. Refresh the
-source freeze from the committed fix, push the new exact head, and require all
-three workflows to pass. The physical one-shot remains **NOT-RUN**; no serial
-endpoint was opened. Passive inventory sees CH340 COM21/12/24/28 and S3-class
-COM16/27. The historical authorized map is A/left COM21, B/middle COM12,
-C/right COM24; keep unmatched COM28 and COM16/27 unopened. After new-head CI,
-collect a fresh A/B/C identity/off receipt, prepare Board C ROM identity, make
-the single fixed-path capture, independently replay it, restore `.15`, and
-verify final off state. Leave PR #32 Draft/HOLD and do not merge.
+Next: commit the tested repair, refresh and verify the RXRAWREG source freeze
+from that clean commit, then push and require all six jobs across push
+qualification, PR qualification and the two-platform offline workflow to pass
+on the exact new head. The one-shot remains **NOT-RUN**; no serial endpoint was
+opened and no board was reset or flashed in this batch. The owner reports all
+three Wemos cables are connected to this PC. Refresh the board map and
+radio-off state after CI; the last mapped ports are historical A/left COM21,
+B/middle COM12, C/right COM24. Keep unmatched COM28 and S3-class COM16/27
+unopened. If the gate passes, run the fixed single Board C capture with Board B
+source-off and Board A idle, replay it independently, restore `.15`, and verify
+all three radio-off states. Leave PR #32 Draft/HOLD; do not merge.
 
 **Updated 2026-12-05 09:48Z.** The `.2.2` source-off smoke remains
 **INCONCLUSIVE**: acquisition integrity, independent replay, restoration and

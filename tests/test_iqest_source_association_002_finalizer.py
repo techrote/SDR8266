@@ -809,6 +809,7 @@ class IQestSourceAssociation002FinalizerTests(unittest.TestCase):
         self.assertEqual(
             {item["path"] for item in physical_ops["sources"]},
             {"tools/flash_iqest_raw_candidate.py",
+             "tools/preflight_iqest_source_association.py",
              "tools/restore_iqest_raw_candidate_v2.py"},
         )
         self.assertEqual(
@@ -820,6 +821,7 @@ class IQestSourceAssociation002FinalizerTests(unittest.TestCase):
         self.assertEqual(
             {item["path"] for item in physical_ops["tests"]},
             {"tests/test_flash_iqest_raw_candidate.py",
+             "tests/test_iqest_source_association_tools.py",
              "tests/test_restore_iqest_raw_candidate_v2.py",
              "tests/test_rawburst_capture.py",
              "tests/test_serialbench.py",

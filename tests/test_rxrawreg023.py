@@ -882,29 +882,31 @@ class RxRawreg023Tests(unittest.TestCase):
             build_023._validate_target_elf(Path(__file__))
 
     def test_build_toolchain_identity_pins_compiler_and_linker_hashes(self) -> None:
-        with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp)
-            (package / "bin").mkdir()
-            metadata = {
-                "name": build_023.TOOLCHAIN_PACKAGE,
-                "version": build_023.TOOLCHAIN_VERSION,
-            }
-            (package / "package.json").write_text(json.dumps(metadata), encoding="utf-8")
-            for name in build_023.TOOLCHAIN_BINARIES:
-                (package / "bin" / name).write_bytes(name.encode("ascii"))
-            with patch.object(
-                    build_023.subprocess, "check_output",
-                    return_value="xtensa-lx106-elf-g++.exe (GCC) 10.3.0\n",
-            ):
-                identity = build_023._toolchain_identity(package)
-            self.assertEqual(
-                identity["package"],
-                "toolchain-xtensa@2.100300.220621",
-            )
-            self.assertIn("xtensa-lx106-elf-g++.exe", identity["executable_sha256"])
-            self.assertIn("xtensa-lx106-elf-gcc.exe", identity["executable_sha256"])
-            self.assertIn("xtensa-lx106-elf-ld.exe", identity["executable_sha256"])
-            self.assertNotIn(str(package), json.dumps(identity))
+        for platform, suffix in (("win32", ".exe"), ("linux", "")):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as temp:
+                package = Path(temp)
+                (package / "bin").mkdir()
+                metadata = {
+                    "name": build_023.TOOLCHAIN_PACKAGE,
+                    "version": build_023.TOOLCHAIN_VERSION,
+                }
+                (package / "package.json").write_text(json.dumps(metadata), encoding="utf-8")
+                binary_names = build_023._toolchain_binary_names(platform)
+                for name in binary_names:
+                    (package / "bin" / name).write_bytes(name.encode("ascii"))
+                with patch.object(build_023.sys, "platform", platform), patch.object(
+                        build_023.subprocess, "check_output",
+                        return_value=f"{binary_names[0]} (GCC) 10.3.0\n",
+                ):
+                    identity = build_023._toolchain_identity(package)
+                self.assertEqual(
+                    identity["package"],
+                    "toolchain-xtensa@2.100300.220621",
+                )
+                self.assertIn(f"xtensa-lx106-elf-g++{suffix}", identity["executable_sha256"])
+                self.assertIn(f"xtensa-lx106-elf-gcc{suffix}", identity["executable_sha256"])
+                self.assertIn(f"xtensa-lx106-elf-ld{suffix}", identity["executable_sha256"])
+                self.assertNotIn(str(package), json.dumps(identity))
 
 
 if __name__ == "__main__":
