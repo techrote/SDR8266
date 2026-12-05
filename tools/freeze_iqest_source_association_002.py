@@ -243,6 +243,19 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest().upper()
 
 
+def _workspace_input_sha256(repo: Path, relative: Path) -> str:
+    """Hash a checkout input using Git's text/binary attribute for EOL stability."""
+    raw = (repo / relative).read_bytes()
+    attribute = _git_text(repo, "check-attr", "--cached", "text", "--", relative.as_posix())
+    prefix = f"{relative.as_posix()}: text: "
+    if not attribute.startswith(prefix):
+        raise ValueError(f"could not determine Git text attribute for {relative.as_posix()}")
+    text_mode = attribute[len(prefix):]
+    if text_mode not in {"unset", "unspecified"}:
+        raw = raw.replace(b"\r\n", b"\n")
+    return _sha256(raw)
+
+
 def _json_bytes(value: Any) -> bytes:
     return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
@@ -785,13 +798,13 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
     method_bytes = (repo / METHOD_PATH).read_bytes()
     finalizer_files = {
         "finalizer": {"path": FINALIZER_PATH.as_posix(),
-                      "sha256": _sha256((repo / FINALIZER_PATH).read_bytes())},
+                      "sha256": _workspace_input_sha256(repo, FINALIZER_PATH)},
         "wrapper": {"path": FINALIZER_WRAPPER_PATH.as_posix(),
-                    "sha256": _sha256((repo / FINALIZER_WRAPPER_PATH).read_bytes())},
+                    "sha256": _workspace_input_sha256(repo, FINALIZER_WRAPPER_PATH)},
         "tests": {"path": FINALIZER_TEST_PATH.as_posix(),
-                  "sha256": _sha256((repo / FINALIZER_TEST_PATH).read_bytes())},
+                  "sha256": _workspace_input_sha256(repo, FINALIZER_TEST_PATH)},
         "dependencies": [
-            {"path": path.as_posix(), "sha256": _sha256((repo / path).read_bytes())}
+            {"path": path.as_posix(), "sha256": _workspace_input_sha256(repo, path)}
             for path in FINALIZER_DEPENDENCIES
         ],
     }

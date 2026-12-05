@@ -245,8 +245,15 @@ class IQestReaderSmoke002Tests(unittest.TestCase):
                          smoke.protocol_freeze.HOST_READER_TEST_COMMIT)
         self.assertEqual(plan["candidate"]["host_reader_test_sha256"],
                          smoke.protocol_freeze.HOST_READER_TEST_SHA256)
-        self.assertEqual(plan["candidate"]["host_execution_source_status_at_plan_freeze"],
-                         smoke.protocol_freeze.host_execution_source_status()["status"])
+        frozen_status = plan["candidate"]["host_execution_source_status_at_plan_freeze"]
+        self.assertIn(frozen_status, {"INTEGRATED", "NOT-INTEGRATED"})
+        live_status = "NOT-INTEGRATED" if frozen_status == "INTEGRATED" else "INTEGRATED"
+        with patch.object(smoke.protocol_freeze, "host_execution_source_status",
+                          return_value={"status": live_status}):
+            plan_with_different_live_status, digest_with_different_live_status = smoke._validate_plan()
+        self.assertEqual(plan_with_different_live_status["candidate"][
+            "host_execution_source_status_at_plan_freeze"], frozen_status)
+        self.assertEqual(digest_with_different_live_status, digest)
         self.assertEqual(plan["capture"]["count"], 1)
         self.assertEqual(plan["host_timing_gates"]["rx_accept_endpoint"]["limit_ns"], 200_000_000)
         self.assertEqual(plan["host_timing_gates"]["r5_rx_begin_endpoint"]["limit_ns"], 200_000_000)

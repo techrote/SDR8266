@@ -124,7 +124,7 @@ def _validate_plan(repo: Path = ROOT) -> tuple[dict[str, Any], str]:
             or candidate.get("host_reader_test_source_commit") != protocol_freeze.HOST_READER_TEST_COMMIT
             or candidate.get("host_reader_test_sha256") != protocol_freeze.HOST_READER_TEST_SHA256
             or candidate.get("host_execution_source_status_at_plan_freeze")
-            != protocol_freeze.host_execution_source_status(repo)["status"]
+            not in {"INTEGRATED", "NOT-INTEGRATED"}
             or candidate.get("image_sha256") != IMAGE_SHA256
             or candidate.get("image_bytes") != 294304
             or candidate.get("map_receipt_path") != protocol_freeze.MAP_RECEIPT_PATH.as_posix()

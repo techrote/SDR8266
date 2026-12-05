@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import copy
 import json
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -23,6 +25,28 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         freeze.validate_plan(self.parent, self.child, self.parent_bytes)
         self.assertEqual(freeze._sha256(self.parent_bytes), freeze.PARENT_PLAN_SHA256)
         self.assertEqual(self.child["r5_parent"]["implementation_base_commit"], freeze.BASE_COMMIT)
+
+    def test_freeze_input_hash_normalizes_attributed_text_and_preserves_binary_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
+            (repo / ".gitattributes").write_text("*.py text eol=lf\n*.bin -text\n", encoding="ascii")
+            text_path = repo / "source.py"
+            binary_path = repo / "capture.bin"
+            text_path.write_bytes(b"alpha\r\nbeta\r\n")
+            binary_path.write_bytes(b"\x00alpha\r\nbeta")
+            subprocess.run(["git", "add", ".gitattributes", "source.py", "capture.bin"],
+                           cwd=repo, check=True)
+
+            text_crlf_digest = freeze._workspace_input_sha256(repo, Path("source.py"))
+            text_path.write_bytes(b"alpha\nbeta\n")
+            text_lf_digest = freeze._workspace_input_sha256(repo, Path("source.py"))
+            self.assertEqual(text_crlf_digest, text_lf_digest)
+
+            binary_crlf_digest = freeze._workspace_input_sha256(repo, Path("capture.bin"))
+            binary_path.write_bytes(b"\x00alpha\nbeta")
+            binary_lf_digest = freeze._workspace_input_sha256(repo, Path("capture.bin"))
+            self.assertNotEqual(binary_crlf_digest, binary_lf_digest)
 
     def test_frozen_source_status_is_not_recomputed_from_live_head(self) -> None:
         live_status = {"status": "NOT-INTEGRATED"}
