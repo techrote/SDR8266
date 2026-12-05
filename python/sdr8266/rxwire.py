@@ -1255,10 +1255,12 @@ def _write_rx_iq_moment_series(
     }
 
 
-def identify_rx(port: str) -> dict[str, Any]:
+def identify_rx(port: str, baud: int = 115200) -> dict[str, Any]:
     """Perform one-shot RX firmware identity and disabled-startup check."""
+    if baud not in {115200, 460800}:
+        raise ValueError("RX identity baud must be a pinned 115200 or 460800 profile")
     validate_candidate(port)
-    with _connect(port, 115200, timeout=0.25) as ser:
+    with _connect(port, baud, timeout=0.25) as ser:
         return _rx_info(ser)
 
 

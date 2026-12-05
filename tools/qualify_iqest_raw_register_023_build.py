@@ -19,6 +19,7 @@ ENVIRONMENT = "rxrawreg160diag460800"
 FIRMWARE_VERSION = "0.2.3-rawreg"
 CPU_MHZ = 160
 SERIAL_BAUD = 460800
+EXPECTED_IMAGE_SHA256 = "E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88"
 TOOLCHAIN_PACKAGE = "toolchain-xtensa"
 TOOLCHAIN_VERSION = "2.100300.220621"
 TOOLCHAIN_BINARIES = (
@@ -47,6 +48,13 @@ SOURCE_PATHS = (
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def _validate_pinned_image_sha256(image_sha256: str) -> None:
+    if image_sha256.upper() != EXPECTED_IMAGE_SHA256:
+        raise ValueError(
+            "RX 0.2.3 candidate image differs from the prospectively pinned build"
+        )
 
 
 def _git_blob_sha256(relative: str) -> str:
@@ -162,6 +170,7 @@ def qualify_build(elf_path: Path, binary_path: Path,
         raise ValueError(".2.3 ELF or candidate image is missing")
     if _sha256(binary_path) != _sha256(built_binary):
         raise ValueError("candidate image differs from the isolated PlatformIO output")
+    _validate_pinned_image_sha256(_sha256(binary_path))
 
     map_receipt = json.loads(map_receipt_path.read_text(encoding="utf-8"))
     from tools.qualify_iqest_raw_register_build import _validate_map_receipt

@@ -7,26 +7,49 @@ on:
       - research/sdr-renaissance-synthesis-001
       - research/iqest-register-model-001
       - research/rx-raw-register-replay-001
+      - research/rawreg-source-association-001
     paths:
       - 'research/receiver-inference-002/**'
       - '.github/workflows/receiver-inference.yml'
       - '.gitattributes'
       - 'research/iqest-raw-register-replay-001/**'
+      - 'research/iqest-command-accept-timing-001/**'
       - 'specimens/rx/src/rawreg_main.cpp'
       - 'specimens/rx/platformio.ini'
+      - 'specimens/rx023/**'
       - 'python/sdr8266/iqest_raw_replay.py'
+      - 'python/sdr8266/rxrawreg023*.py'
       - 'tests/test_iqest_raw*.py'
+      - 'tests/test_rxwire.py'
+      - 'tests/test_rxrawreg023*.py'
+      - 'tests/test_rxrawreg023_freeze.py'
       - 'tests/test_iqest_source_association*.py'
       - 'tests/test_flash_iqest_raw_candidate.py'
       - 'tests/test_restore_iqest_raw_candidate.py'
       - 'tools/capture_iqest_raw_registers.py'
+      - 'tools/capture_iqest_raw_registers_023.py'
       - 'tools/flash_iqest_raw_candidate.py'
+      - 'tools/freeze_rxrawreg023_one_shot.py'
+      - 'tools/analyze_iqest_raw_register_023_one_shot.py'
+      - 'tools/finalize_rxrawreg023_one_shot.py'
+      - 'tools/qualify_rxrawreg023_ci.py'
+      - 'tools/e4_board_c_v2_identity.py'
+      - 'tools/prepare_iqest_raw_candidate_rom_identity.py'
+      - 'tools/preflight_iqest_source_association.py'
+      - 'python/sdr8266/e4_board_c_v2_identity.py'
+      - 'python/sdr8266/rxwire.py'
       - 'tools/qualify_iqest_raw_register_build.py'
       - 'tools/qualify_iqest_raw_register_map.py'
+      - 'tools/qualify_iqest_raw_register_023_build.py'
       - 'tools/replay_iqest_raw_register_capture.py'
+      - 'tools/replay_iqest_raw_register_capture_023.py'
       - 'tools/restore_iqest_raw_candidate.py'
+      - 'tools/restore_iqest_raw_candidate_v2.py'
+      - 'research/iqest-command-accept-timing-001/rawreg-023-one-shot-plan.json'
+      - 'research/iqest-command-accept-timing-001/RADIOOFF-SOURCE-AUDIT.md'
       - 'evidence/build/rx-iqest-raw-register-0.2.0-160mhz.json'
       - 'evidence/build/rx-iqest-raw-register-0.2.1-160mhz.json'
+      - 'evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json'
       - 'tests/e4_prospective_*'
       - 'tests/test_e4_prospective_holdout.py'
       - 'tests/test_e4_holdout_controller.py'
@@ -188,6 +211,7 @@ jobs:
       - name: Test raw-register capture, replay, candidate flash and restoration
         working-directory: lab
         run: |
+          python -m unittest discover -s tests -p 'test_rxrawreg023*.py' -v
           python -m unittest discover -s tests -p 'test_iqest_raw*.py' -v
           python -m unittest discover -s tests -p 'test_iqest_source_association*.py' -v
           python -m unittest discover -s tests -p 'test_flash_iqest_raw_candidate.py' -v

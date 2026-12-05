@@ -30,6 +30,7 @@ from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             parse_rx_prepared,
                             decode_e4_energy_frames, decode_iq_estimator_frames,
                             decode_rx_iq_moment_frames)
+from sdr8266.rxwire import identify_rx
 from sdr8266.rxwire import RAW_REGISTER_RECORD_DTYPE
 from tools.replay_iqest_raw_register_capture import replay_capture
 
@@ -51,6 +52,22 @@ FLASH_PROVENANCE = {
 
 
 class RxWireTests(unittest.TestCase):
+    def test_identify_rx_uses_only_pinned_baud_profiles(self) -> None:
+        class FakeSerial:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args) -> None:
+                pass
+
+        with patch("sdr8266.rxwire.validate_candidate"), patch(
+            "sdr8266.rxwire._connect", return_value=FakeSerial()
+        ) as connect, patch("sdr8266.rxwire._rx_info", return_value={"radio": "off"}):
+            self.assertEqual(identify_rx("COM24", baud=460800), {"radio": "off"})
+            self.assertEqual(connect.call_args.args[:2], ("COM24", 460800))
+        with self.assertRaisesRegex(ValueError, "pinned 115200 or 460800"):
+            identify_rx("COM24", baud=230400)
+
     def test_buffered_serial_reader_bulk_chunks_keep_host_observation_times_and_suffix(self) -> None:
         class FakeSerial:
             def __init__(self, data: bytes) -> None:

@@ -14,8 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PYTHON_SOURCE = ROOT / "python"
 if str(PYTHON_SOURCE) not in sys.path:
     sys.path.insert(0, str(PYTHON_SOURCE))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from sdr8266.rxrawreg023 import capture_rawreg_023
+from sdr8266.rxrawreg023_freeze import verify_execution_prerequisites
+from tools.qualify_rxrawreg023_ci import verify_receipt as verify_live_ci_receipt
 
 BUILD_SCHEMA = "sdr8266-iqest-raw-register-build-v1"
 FLASH_SCHEMA = "sdr8266-iqest-rawreg-flash-v1"
@@ -69,7 +73,13 @@ def _load_flash_provenance(port: str, build_receipt_path: Path,
 
 
 def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
-                flash_receipt_path: Path, owned_source_label: str) -> dict[str, Any]:
+                flash_receipt_path: Path, owned_source_label: str,
+                one_shot_freeze_path: Path,
+                ci_qualification_path: Path) -> dict[str, Any]:
+    execution = verify_execution_prerequisites(
+        one_shot_freeze_path, ci_qualification_path
+    )
+    verify_live_ci_receipt(ci_qualification_path, head_sha=execution["git_head"])
     if flash_receipt_path.resolve().parent != output_prefix.resolve().parent:
         raise ValueError("flash receipt and capture artifacts must share one evidence directory")
     image_sha256, provenance = _load_flash_provenance(
@@ -81,6 +91,7 @@ def run_capture(port: str, output_prefix: Path, build_receipt_path: Path,
         output_prefix=output_prefix,
         expected_image_sha256=image_sha256,
         firmware_readback_provenance=provenance,
+        host_execution_provenance=execution,
         owned_source_label=owned_source_label,
     )
 
@@ -95,12 +106,17 @@ def main() -> int:
                         help="committed-source-bound isolated .2.3 build receipt")
     parser.add_argument("--flash-receipt", type=Path, required=True,
                         help="Board C exact-image readback receipt for that build")
+    parser.add_argument("--one-shot-freeze", type=Path, required=True,
+                        help="committed source freeze for the exact one-shot method")
+    parser.add_argument("--ci-qualification", type=Path, required=True,
+                        help="exact-head three-run hosted qualification receipt")
     parser.add_argument("--owned-source-label", required=True,
                         help="declared source/control label for this capture")
     args = parser.parse_args()
     try:
         receipt = run_capture(args.port, args.output_prefix, args.build_receipt,
-                              args.flash_receipt, args.owned_source_label)
+                              args.flash_receipt, args.owned_source_label,
+                              args.one_shot_freeze, args.ci_qualification)
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

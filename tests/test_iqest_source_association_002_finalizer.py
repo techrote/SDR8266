@@ -801,6 +801,39 @@ class IQestSourceAssociation002FinalizerTests(unittest.TestCase):
         self.assertFalse(readiness["scientific_schedule_metrics_and_gates_changed"])
         self.assertTrue(readiness["older_receipts_are_historical_and_do_not_qualify_new_runs"])
 
+        physical_ops = freeze_receipt["receiver_flash_restore_sources"]
+        self.assertEqual(
+            physical_ops["schema"],
+            "sdr8266-iqest-source-association-002-current-flash-restore-source-freeze-v1",
+        )
+        self.assertEqual(
+            {item["path"] for item in physical_ops["sources"]},
+            {"tools/flash_iqest_raw_candidate.py",
+             "tools/restore_iqest_raw_candidate_v2.py"},
+        )
+        self.assertEqual(
+            {item["path"] for item in physical_ops["dependencies"]},
+            {"python/sdr8266/rawburst_capture.py",
+             "python/sdr8266/serialbench.py",
+             "python/sdr8266/txcontrol.py"},
+        )
+        self.assertEqual(
+            {item["path"] for item in physical_ops["tests"]},
+            {"tests/test_flash_iqest_raw_candidate.py",
+             "tests/test_restore_iqest_raw_candidate_v2.py",
+             "tests/test_rawburst_capture.py",
+             "tests/test_serialbench.py",
+             "tests/test_txcontrol.py"},
+        )
+        self.assertEqual(physical_ops["source_commit"],
+                         freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT)
+        self.assertEqual(physical_ops["status"], "NOT-READY")
+        self.assertFalse(physical_ops["physical_execution_authorized_by_this_freeze"])
+        self.assertIn("historical source-bound firmware-build record",
+                      physical_ops["build_receipt_note"])
+        self.assertIn("does not qualify a physical .002 run",
+                      physical_ops["build_receipt_note"])
+
 
 if __name__ == "__main__":
     unittest.main()

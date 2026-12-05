@@ -116,7 +116,29 @@ BUILD_SOURCE_PATHS = {
     "tools/restore_iqest_raw_candidate.py",
     "tools/restore_iqest_raw_candidate_v2.py",
 }
-BUILD_ALLOWED_SOURCE_DELTAS = {HOST_READER_SOURCE_PATH_POSIX}
+BUILD_REFRESH_SOURCE_DELTAS = {HOST_READER_SOURCE_PATH_POSIX}
+POSTBUILD_OPERATIONAL_SOURCE_PATHS = {
+    "tools/flash_iqest_raw_candidate.py",
+    "tools/restore_iqest_raw_candidate_v2.py",
+}
+POSTBUILD_OPERATIONAL_TEST_PATHS = {
+    "tests/test_flash_iqest_raw_candidate.py",
+    "tests/test_restore_iqest_raw_candidate_v2.py",
+    "tests/test_rawburst_capture.py",
+    "tests/test_serialbench.py",
+    "tests/test_txcontrol.py",
+}
+POSTBUILD_OPERATIONAL_DEPENDENCY_PATHS = {
+    "python/sdr8266/rawburst_capture.py",
+    "python/sdr8266/serialbench.py",
+    "python/sdr8266/txcontrol.py",
+}
+POSTBUILD_OPERATIONAL_SOURCE_COMMIT = (
+    "6f84b5f18d8d82614bb6f41e7c5bf3ebb6234e12"
+)
+BUILD_ALLOWED_SOURCE_DELTAS = (
+    BUILD_REFRESH_SOURCE_DELTAS | POSTBUILD_OPERATIONAL_SOURCE_PATHS
+)
 FIRMWARE_BUILD_INPUTS = {
     "specimens/rx/platformio.ini",
     "specimens/rx/src/rawreg_main.cpp",
@@ -262,7 +284,7 @@ def _validate_source_hash_refresh_delta(original: dict[str, Any],
         raise ValueError("original/refreshed build source inventory differs from the pinned set")
     changed = sorted(path for path in BUILD_SOURCE_PATHS
                      if old_hashes[path] != new_hashes[path])
-    if changed != sorted(BUILD_ALLOWED_SOURCE_DELTAS):
+    if changed != sorted(BUILD_REFRESH_SOURCE_DELTAS):
         raise ValueError(
             "reader-enabled build refresh must change only the declared host-reader source hash"
         )
@@ -323,7 +345,7 @@ def _validate_build_receipt(repo: Path, receipt: dict[str, Any], head: str) -> d
 
     if not FIRMWARE_BUILD_INPUTS.issubset(source_hashes):
         raise ValueError(".2.2 build receipt omits a firmware source/configuration input")
-    if not BUILD_ALLOWED_SOURCE_DELTAS.issubset(source_hashes):
+    if not BUILD_REFRESH_SOURCE_DELTAS.issubset(source_hashes):
         raise ValueError(".2.2 build receipt omits the declared host-reader input")
     for path in source_hashes:
         build_bytes = _git_blob(repo, source_commit, path)
@@ -383,6 +405,26 @@ def validate_candidate_build(repo: Path = ROOT, receipt: dict[str, Any] | None =
     actual = json.loads(raw) if receipt is None else receipt
     head = _git_text(repo, "rev-parse", "HEAD")
     return _validate_build_receipt(repo, actual, head)
+
+
+def validate_postbuild_operational_sources(repo: Path, source_commit: str) -> None:
+    """Require pinned post-build flash/restore sources and imports to match Git."""
+    head = _git_text(repo, "rev-parse", "HEAD")
+    if not _is_ancestor(repo, source_commit, head):
+        raise ValueError("post-build operational source commit is not in the current history")
+    paths = (POSTBUILD_OPERATIONAL_SOURCE_PATHS
+             | POSTBUILD_OPERATIONAL_DEPENDENCY_PATHS
+             | POSTBUILD_OPERATIONAL_TEST_PATHS)
+    for path in sorted(paths):
+        working = repo / path
+        if not working.is_file():
+            raise ValueError(f"post-build operational source is missing: {path}")
+        working_oid = _git_text(repo, "hash-object", f"--path={path}", path)
+        committed_oid = _git_text(repo, "rev-parse", f"{source_commit}:{path}")
+        if working_oid != committed_oid:
+            raise ValueError(
+                f"post-build operational source is dirty against {source_commit}: {path}"
+            )
 
 
 def validate_timing_source(repo: Path = ROOT) -> str:
@@ -743,6 +785,34 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
             for path in FINALIZER_DEPENDENCIES
         ],
     }
+    receiver_flash_restore_sources = {
+        "schema": "sdr8266-iqest-source-association-002-current-flash-restore-source-freeze-v1",
+        "source_commit": POSTBUILD_OPERATIONAL_SOURCE_COMMIT,
+        "sources": [
+            {"path": path, "sha256": _sha256(_git_blob(
+                repo, POSTBUILD_OPERATIONAL_SOURCE_COMMIT, path))}
+            for path in sorted(POSTBUILD_OPERATIONAL_SOURCE_PATHS)
+        ],
+        "dependencies": [
+            {"path": path, "sha256": _sha256(_git_blob(
+                repo, POSTBUILD_OPERATIONAL_SOURCE_COMMIT, path))}
+            for path in sorted(POSTBUILD_OPERATIONAL_DEPENDENCY_PATHS)
+        ],
+        "tests": [
+            {"path": path, "sha256": _sha256(_git_blob(
+                repo, POSTBUILD_OPERATIONAL_SOURCE_COMMIT, path))}
+            for path in sorted(POSTBUILD_OPERATIONAL_TEST_PATHS)
+        ],
+        "status": "NOT-READY",
+        "physical_execution_authorized_by_this_freeze": False,
+        "build_receipt_note": (
+            "The .2.2 image receipt remains the historical source-bound firmware-build record. "
+            "Current shared flash/restore sources and their imports/tests are pinned for offline review. "
+            "The flash tool still rejects this post-build source drift, so this freeze does not qualify "
+            "a physical .002 run."
+        ),
+    }
+    validate_postbuild_operational_sources(repo, POSTBUILD_OPERATIONAL_SOURCE_COMMIT)
     return {
         "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
         "result": "PASS",
@@ -795,6 +865,7 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
             "timing_source_path": "specimens/rx/src/rawreg_main.cpp",
             "timing_source_sha256": timing_source_sha256,
         },
+        "receiver_flash_restore_sources": receiver_flash_restore_sources,
         "preserved_r5_fields": [
             "source_profile",
             "schedule_seed",

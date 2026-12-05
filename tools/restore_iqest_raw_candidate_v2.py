@@ -362,8 +362,6 @@ def validate_inputs(port: str, image_path: Path, restore_build_receipt_path: Pat
             or flashed.get("image_sha256") != flashed.get("readback_sha256")):
         raise ValueError("PASS candidate flash receipt lacks matching exact readback")
     if recovery_mode:
-        if flashed.get("result") == "PASS":
-            raise ValueError("ROM recovery mode is reserved for failed or inconclusive candidate flashes")
         if candidate_role_preflight_path is not None:
             raise ValueError("ROM recovery mode must not rely on a candidate application preflight")
         current_preflight = None
@@ -622,7 +620,9 @@ def main() -> int:
     parser.add_argument("--candidate-role-preflight", type=Path,
                         help="fresh candidate app A/B/C preflight (required outside ROM recovery mode)")
     parser.add_argument("--recovery-mode", action="store_true",
-                        help="restore a failed/inconclusive candidate without requiring Board C app INFO")
+                        help=("restore Board C when candidate application INFO is unavailable; "
+                              "the tool still checks ROM identity and live Board A/B source-off "
+                              "before writing the pinned .15 image"))
     parser.add_argument("--rom-identity-receipt", type=Path, required=True,
                         help="fresh hashed Board C ROM identity receipt made before candidate flashing")
     parser.add_argument("--output", type=Path, required=True,

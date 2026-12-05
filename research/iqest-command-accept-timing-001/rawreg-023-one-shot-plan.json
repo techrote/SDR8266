@@ -1,0 +1,113 @@
+{
+  "schema": "sdr8266-rxrawreg-023-one-shot-plan-v1",
+  "experiment_id": "RXRAWREG-023-RADIOOFF-LOCAL-001",
+  "plan_revision": 1,
+  "status": "FROZEN-PLAN",
+  "question": "In one source-off 0.2.3 capture on Board C, what fraction of the receiver-local CCOUNT interval from the final IQ record to the pre-header marker is consumed by the synchronous radioOff() call, and does that call exceed one half of that measured local interval?",
+  "claim_class": "ONE-SHOT RECEIVER-LOCAL MECHANISM DIAGNOSTIC",
+  "historical_context": {
+    "comparison_receipt": "evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json",
+    "historical_rx_begin_gate_ms": 221.7916,
+    "historical_gate_limit_ms": 200.0,
+    "comparison_limit": "Magnitude context only. The earlier capture used firmware 0.2.2 at 115200 baud; this capture uses 0.2.3 at 460800 baud. The runs are not a matched timing comparison and this experiment cannot establish the cause of the earlier host-gate failure."
+  },
+  "source_mechanism_priors": {
+    "local_source_audit": "research/iqest-command-accept-timing-001/RADIOOFF-SOURCE-AUDIT.md",
+    "zero_pll_offset": "The fixed zero-offset profile should skip radioOff()'s conditional set_rf_freq_offset() and 20 ms delay branch.",
+    "expected_call_components": [
+      "restoreRxAgc()",
+      "WiFi.mode(WIFI_OFF)",
+      "WiFi.forceSleepBegin()",
+      "3 ms local delay and SDK opmode readback"
+    ],
+    "upstream_3_1_2_mechanisms": [
+      "WiFi.mode() may wait asynchronously for the opmode change, polling at 100 ms intervals with a 1 s timeout when yielding is allowed.",
+      "forceSleepBegin() configures forced modem sleep and has an explicit 10 ms delay after the FPM sleep call."
+    ],
+    "inference_limit": "Source and disassembly establish the call path and plausible delay mechanisms only. The physical CCOUNT interval measures the aggregate call and cannot assign time to nested calls."
+  },
+  "hardware": {
+    "board_a": {"alias": "Board A", "position": "left", "role": "idle, radio off"},
+    "board_b": {"alias": "Board B", "position": "middle", "role": "fixed TX firmware, source off, gate off"},
+    "board_c": {
+      "alias": "Board C",
+      "position": "right",
+      "role": "sole receiver",
+      "starting_firmware": "sdr8266-rawburst 0.1.5, 160 MHz, 460800 baud, radio off",
+      "candidate_image_sha256": "E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88"
+    },
+    "fixture": {
+      "board_edge_gap_cm": 29,
+      "adjacent_antenna_center_spacing_cm": 31,
+      "orientation": "Boards face down; all PCB antenna traces point the same direction.",
+      "ceiling": "Artexed gypsum board.",
+      "nearby_conductor": "Steel curtain rail approximately 20 cm below the boards.",
+      "cable_covariate": "A nearby parallel current-carrying cable has not been measured or isolated.",
+      "inference_limit": "Fixture, rail, ceiling and cable effects are not tested or attributed. Do not change geometry during this run."
+    },
+    "ports_are_locators_only": true,
+    "identity_must_be_refreshed_after_ci": true
+  },
+  "receiver_profile": {
+    "firmware": "sdr8266-rx-iqest 0.2.3-rawreg",
+    "cpu_mhz_setting": 160,
+    "serial_baud": 460800,
+    "channel": 1,
+    "sample_count": 64,
+    "window_k": 11,
+    "decimation": 16,
+    "pll_offset_units": 0,
+    "gain_profile": "fixed-gain; verify exact RX_PREPARED and INFO receipt values",
+    "capture_count": 1,
+    "retry_count": 0,
+    "custom_tx": false
+  },
+  "controls": [
+    "Board B must pass fresh INFO/status and exact TX GATE? response TG 0 0 0 0 before Board C is opened.",
+    "Board A must pass fresh identity and radio-off checks and remain idle.",
+    "Board C must pass fresh identity and radio-off checks before its candidate image is flashed.",
+    "No Board B TX command is permitted during this experiment.",
+    "Keep board positions, orientation, antenna spacing, rail and nearby cable unchanged."
+  ],
+  "separate_gates": {
+    "host_accept_gate": "PASS only when capture-write start to complete RX_ACCEPT line observation is at most 200,000,000 ns.",
+    "host_begin_gate": "PASS only when capture-write completion to complete RX_BEGIN line observation is at most 200,000,000 ns.",
+    "acquisition_integrity": "PASS only with all 27 correctly ordered and CRC-valid S26B frames, no parser resynchronization or malformed data, exact replay, a valid RX_END telemetry line, and zero trailing bytes observed during the fixed 25 ms post-terminal quiet window.",
+    "receiver_local_timing": "PASS only when all three adjacent RX_END CCOUNT intervals are positive and less than 2^31 cycles, and the CCOUNT values are consistent with the final IQ record and RX_BEGIN telemetry.",
+    "source_association": "NOT-TESTED. Board B is commanded source-off; this experiment does not test causal source attribution.",
+    "calibrated_interpretation": "NOT-TESTED. CCOUNT is receiver-local CPU timing. The 160 MHz setting is a nominal conversion scale, not a calibrated CPU clock, RF sample rate, frequency scale or shared clock."
+  },
+  "fixed_analysis": {
+    "primary_numerator": "Unsigned modulo-32 cycles from off_entry_ccount to off_return_ccount.",
+    "primary_denominator": "Unsigned modulo-32 cycles from last_iq_ccount to pre_header_ccount, formed as (last_iq_to_off_entry + radio_off_call + off_return_to_pre_header).",
+    "primary_ratio": "radio_off_call_cycles / last_iq_to_pre_header_cycles.",
+    "classification": {
+      "radio_off_majority": "PASS when the primary ratio is strictly greater than 0.5.",
+      "radio_off_not_majority": "PASS when the primary ratio is at most 0.5.",
+      "threshold_basis": "A majority is defined prospectively as more than half of the measured interval; the threshold is not fitted to capture data."
+    },
+    "secondary_outputs": [
+      "All three cleanup subintervals in cycles.",
+      "The same intervals converted with the nominal 160 MHz setting and explicitly labeled uncalibrated.",
+      "Host accept and begin gate outcomes, reported independently from acquisition integrity and CCOUNT validity."
+    ],
+    "replication_limit": "A single capture is descriptive for this board/session only. No population, session-reproducibility, RF-output, propagation or causal claim is made."
+  },
+  "stop_rules": [
+    "Stop before candidate flashing on any board identity, source-off, fixed-gate, build-receipt, image-hash, source-freeze, exact-head CI or restoration-provenance mismatch.",
+    "After the one capture command is attempted, do not retry. Preserve the bounded wire and receipt even if a host gate or integrity check fails.",
+    "On incomplete frames, CCOUNT inconsistency, host timeout, unexpected terminal bytes, or missing telemetry, mark the affected gate FAIL or INCONCLUSIVE as appropriate and proceed directly to restoration.",
+    "Do not change thresholds, plan, firmware, board geometry, or analysis after viewing the capture."
+  ],
+  "restoration": {
+    "board_c_image": "sdr8266-rx-rawburst-460800-0.1.5",
+    "image_sha256": "85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF",
+    "procedure": "Preferred path: collect a fresh candidate-role A/B/C off-state preflight at Board C 460800 baud, then use tools/restore_iqest_raw_candidate_v2.py in normal mode with the pinned restore and candidate build receipts, fresh ROM identity receipt, candidate flash receipt, baseline, and role preflight. If Board C application INFO is unavailable after the one capture attempt, use the same v2 tool with --recovery-mode and omit the candidate-role receipt. Recovery mode must still match the preflash ROM identity and pass a live Board A/B source-off check immediately before write (A .13/off; B TX .18/off, tx_window_ms=0, all shutdown predicates and exact TG 0 0 0 0). The recovery path is permitted after a PASS candidate readback when the capture attempt has ended and Board C's application preflight is unavailable. Both paths require exact full-image .15 readback and final application INFO/status.",
+    "closeout": "Freshly identify A, B and C and verify each radio off. Board B must again report TX gate off and available shutdown predicates. Firmware readback is not independent RF-output evidence."
+  },
+  "execution_prerequisites": [
+    "The one-shot source freeze verifies against a clean, committed checkout.",
+    "The exact commit pushed to PR #32 has all required hosted qualification and offline-laboratory workflows passing.",
+    "A fresh post-CI all-board identity/radio-off receipt is captured immediately before Board C candidate flashing."
+  ]
+}

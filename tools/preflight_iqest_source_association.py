@@ -46,29 +46,46 @@ def _gate_off(line: str, expected_version: str | None = None) -> bool:
                 and all(value.isdecimal() for value in fields[3:])))
 
 
-def _raw_register_receiver_profile(info: dict | None) -> bool:
+def _raw_register_receiver_profile(info: dict | None,
+                                   receiver_baud: int = 115200) -> bool:
     if (not isinstance(info, dict)
             or info.get("chip") != "ESP8266EX"
             or info.get("firmware") != "sdr8266-rx-iqest"
-            or info.get("version") not in {"0.2.0-rawreg", "0.2.1-rawreg", "0.2.2-rawreg"}
+            or info.get("version") not in {
+                "0.2.0-rawreg", "0.2.1-rawreg", "0.2.2-rawreg", "0.2.3-rawreg"
+            }
             or info.get("cpu_mhz") != 160
             or info.get("flash_bytes") != 4 * 1024 * 1024
             or info.get("radio") != "off"
             or info.get("raw_register_capture_supported") is not True
             or info.get("raw_register_output_limit") != 64
-            or info.get("raw_register_record_bytes") != 12):
+            or info.get("raw_register_record_bytes") != 12
+            or ("serial_baud" in info and info.get("serial_baud") != receiver_baud)):
         return False
     version = info.get("version")
-    if version in {"0.2.1-rawreg", "0.2.2-rawreg"}:
+    if version in {"0.2.1-rawreg", "0.2.2-rawreg", "0.2.3-rawreg"}:
         if info.get("rawreg_accept_ccount_supported") is not True:
             return False
     elif (info.get("rawreg_accept_ccount_supported") is not None
           and info.get("rawreg_accept_ccount_supported") is not False):
         return False
-    if version == "0.2.2-rawreg":
-        return info.get("rawreg_accept_ack_supported") is True
-    ack_supported = info.get("rawreg_accept_ack_supported")
-    return ack_supported is None or ack_supported is False
+    if version in {"0.2.2-rawreg", "0.2.3-rawreg"}:
+        if info.get("rawreg_accept_ack_supported") is not True:
+            return False
+    else:
+        ack_supported = info.get("rawreg_accept_ack_supported")
+        if ack_supported is not None and ack_supported is not False:
+            return False
+    if version == "0.2.3-rawreg":
+        return (receiver_baud == 460800
+                and info.get("serial_baud") == 460800
+                and info.get("rawreg_latency_diagnostics_supported") is True)
+    if receiver_baud != 115200:
+        return False
+    latency_supported = info.get("rawreg_latency_diagnostics_supported")
+    if latency_supported is not None and latency_supported is not False:
+        return False
+    return True
 
 
 def _validate_output_path(path: Path) -> Path:
@@ -95,7 +112,10 @@ def _update_receipt(path: Path, receipt: dict) -> None:
                     encoding="utf-8", newline="\n")
 
 
-def run_preflight(port_a: str, port_b: str, port_c: str, output: Path) -> dict:
+def run_preflight(port_a: str, port_b: str, port_c: str, output: Path,
+                  receiver_baud: int = 115200) -> dict:
+    if receiver_baud not in {115200, 460800}:
+        raise ValueError("receiver baud must be 115200 or 460800")
     selected = {"Board A": port_a.upper(), "Board B": port_b.upper(),
                 "Board C": port_c.upper()}
     if len(set(selected.values())) != 3:
@@ -117,6 +137,7 @@ def run_preflight(port_a: str, port_b: str, port_c: str, output: Path) -> dict:
         "created_utc": _timestamp(), "result": "IN_PROGRESS",
         "serial_ports_opened": [port_a.upper(), port_b.upper(), port_c.upper()],
         "ports_by_board": selected,
+        "receiver_baud": receiver_baud,
         "enumerated_ch340_candidates": enumerated,
         "not_opened_ch340_candidates": sorted(set(available) - set(selected.values())),
         "s3_endpoints_opened": False,
@@ -141,7 +162,7 @@ def run_preflight(port_a: str, port_b: str, port_c: str, output: Path) -> dict:
             query_errors.append(f"Board A rawburst identity/status failed on {port_a}: {type(exc).__name__}: {exc}")
 
         try:
-            rx_info = identify_rx(port_c)
+            rx_info = identify_rx(port_c, baud=receiver_baud)
         except Exception as exc:
             query_errors.append(f"Board C RX identity/status failed on {port_c}: {type(exc).__name__}: {exc}")
     except KeyboardInterrupt:
@@ -172,7 +193,7 @@ def run_preflight(port_a: str, port_b: str, port_c: str, output: Path) -> dict:
             or not _safe_shutdown(tx_info)
             or not _gate_off(tx_gate or "", str(tx_info.get("version")))):
         failures.append("Board B must be TX fixed 0.1.18/0.1.19 / 80 MHz / safe radio off and gate off")
-    if not _raw_register_receiver_profile(rx_info):
+    if not _raw_register_receiver_profile(rx_info, receiver_baud):
         failures.append("Board C must be a pinned rxrawreg 0.2.x profile / 160 MHz / 4 MiB / radio off with matching timing capabilities")
 
     receipt.update({
@@ -211,11 +232,15 @@ def main() -> int:
     parser.add_argument("--port-a", required=True, help="freshly mapped Board A CH340 locator")
     parser.add_argument("--port-b", required=True, help="freshly mapped Board B CH340 locator")
     parser.add_argument("--port-c", required=True, help="freshly mapped Board C CH340 locator")
+    parser.add_argument("--receiver-baud", type=int, choices=(115200, 460800),
+                        default=115200,
+                        help="explicit Board C baud (use 460800 for RX 0.2.3)")
     parser.add_argument("--output", type=Path, required=True,
                         help="new receipt path under evidence/physical")
     args = parser.parse_args()
     try:
-        receipt = run_preflight(args.port_a, args.port_b, args.port_c, args.output)
+        receipt = run_preflight(args.port_a, args.port_b, args.port_c, args.output,
+                                receiver_baud=args.receiver_baud)
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

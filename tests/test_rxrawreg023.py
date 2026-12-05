@@ -38,6 +38,20 @@ from sdr8266.rxrawreg023 import (
 from tools import flash_iqest_raw_candidate as flash_tool
 from tools import qualify_iqest_raw_register_023_build as build_023
 
+_TEST_HOST_EXECUTION_PROVENANCE = {
+    "verification_result": "PASS",
+    "experiment_id": "RXRAWREG-023-RADIOOFF-LOCAL-001",
+    "git_head": "a" * 40,
+    "source_freeze_sha256": "b" * 64,
+    "plan_sha256": "c" * 64,
+    "hosted_ci_head_sha": "a" * 40,
+    "hosted_ci_run_ids": {
+        "qualification:push": 101,
+        "qualification:pull_request": 102,
+        "receiver-inference:pull_request": 103,
+    },
+}
+
 
 def _timed_end_line(last_iq: int, off_entry: int, off_return: int,
                     pre_header: int, cpu_mhz: int = CPU_MHZ) -> bytes:
@@ -122,11 +136,15 @@ def _info() -> dict[str, object]:
 
 
 class _FakeSerial:
-    def __init__(self, capture_behavior: str = "normal") -> None:
+    def __init__(self, capture_behavior: str = "normal", *,
+                 prepare_behavior: str = "normal",
+                 cleanup_behavior: str = "normal") -> None:
         self._stream = bytearray()
         self.commands: list[bytes] = []
         self.timeout = 0.005
         self.capture_behavior = capture_behavior
+        self.prepare_behavior = prepare_behavior
+        self.cleanup_behavior = cleanup_behavior
         self.capture_write_ns: int | None = None
         self._tail_release_time: float | None = None
 
@@ -147,10 +165,19 @@ class _FakeSerial:
         if command == b"INFO":
             self._stream.extend(json.dumps(_info()).encode("utf-8") + b"\r\n")
         elif command == b"RX PREPARE 1":
+            if self.prepare_behavior == "write-error":
+                raise OSError("fixture prepare write failure")
             self._stream.extend(
                 b"RX_PREPARED channel=1 window_ms=15000 radio=rx-idle "
                 b"gain_profile=sp8esa-rf0-vga0 rf=0 vga=0 readback=1 pll_offset_units=0\r\n"
             )
+        elif command == b"RX DISARM":
+            if self.cleanup_behavior == "write-error":
+                raise OSError("fixture cleanup write failure")
+            response = (b"RX_DISARMED radio=unknown\r\n"
+                        if self.cleanup_behavior == "bad-ack"
+                        else b"RX_DISARMED radio=off\r\n")
+            self._stream.extend(response)
         elif command == b"RX CAPTURE_RAWREG 1 64 11 16":
             self.capture_write_ns = time.perf_counter_ns()
             accept, begin, frames, end = _capture_fixture()
@@ -278,9 +305,12 @@ class RxRawreg023Tests(unittest.TestCase):
 
     def test_capture_and_offline_replay_retain_terminal_telemetry(self) -> None:
         fake = _FakeSerial()
+        open_count = 0
 
         @contextlib.contextmanager
         def fake_connect(_port: str, baud: int, **_kwargs):
+            nonlocal open_count
+            open_count += 1
             self.assertEqual(baud, SERIAL_BAUD)
             yield fake
 
@@ -296,10 +326,17 @@ class RxRawreg023Tests(unittest.TestCase):
             ):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64, provenance,
+                    _TEST_HOST_EXECUTION_PROVENANCE,
                     "Board B source-off; no controlled TX",
                 )
             self.assertEqual(receipt["result"], "PASS")
+            self.assertEqual(open_count, 1)
+            self.assertEqual(receipt["receiver_cleanup"]["result"], "NOT-REQUIRED")
+            self.assertNotIn(b"RX DISARM\n", fake.commands)
             self.assertEqual(receipt["post_terminal_quiet_check"]["result"], "PASS")
+            self.assertEqual(receipt["host_execution_provenance"]["execution_counts"], {
+                "capture_attempts": 1, "retries": 0, "tx_commands": 0,
+            })
             self.assertEqual(
                 receipt["post_terminal_quiet_check"]["window_ns"],
                 int(POST_TERMINAL_QUIET_WINDOW_S * 1_000_000_000),
@@ -321,6 +358,77 @@ class RxRawreg023Tests(unittest.TestCase):
             parsed_receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
             self.assertEqual(parsed_receipt["raw_register_timing_diagnostic"],
                              receipt["raw_register_timing_diagnostic"])
+
+    def test_prepare_failure_disarms_once_and_records_fresh_off_info(self) -> None:
+        fake = _FakeSerial(prepare_behavior="write-error")
+        open_bauds: list[int] = []
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            open_bauds.append(baud)
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "prepare-failure"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
+                )
+
+            cleanup = receipt["receiver_cleanup"]
+            self.assertEqual(receipt["result"], "FAIL")
+            self.assertEqual(receipt["failure"]["stage"], "RX_PREPARE")
+            self.assertFalse(receipt["capture_command_attempted"])
+            self.assertEqual(receipt["host_execution_provenance"]["execution_counts"], {
+                "capture_attempts": 0, "retries": 0, "tx_commands": 0,
+            })
+            self.assertEqual(cleanup["result"], "PASS")
+            self.assertTrue(cleanup["disarm_command_attempted"])
+            self.assertEqual(cleanup["disarm_response"], "RX_DISARMED radio=off")
+            self.assertEqual(cleanup["info_readback_result"], "PASS")
+            self.assertEqual(cleanup["info_status"]["radio"], "off")
+            self.assertEqual(open_bauds, [SERIAL_BAUD, SERIAL_BAUD])
+            self.assertEqual(fake.commands.count(b"RX DISARM\n"), 1)
+            self.assertNotIn(b"RX CAPTURE_RAWREG 1 64 11 16\n", fake.commands)
+            self.assertEqual(Path(str(prefix) + ".s26wire").read_bytes(), b"")
+            saved = json.loads(Path(str(prefix) + ".capture.json").read_text())
+            self.assertEqual(saved["receiver_cleanup"], cleanup)
+
+    def test_cleanup_failure_is_sanitized_and_does_not_retry_capture(self) -> None:
+        fake = _FakeSerial(prepare_behavior="write-error", cleanup_behavior="bad-ack")
+
+        @contextlib.contextmanager
+        def fake_connect(_port: str, baud: int, **_kwargs):
+            self.assertEqual(baud, SERIAL_BAUD)
+            yield fake
+
+        with tempfile.TemporaryDirectory() as temp:
+            prefix = Path(temp) / "cleanup-failure"
+            with patch("sdr8266.rxrawreg023.validate_candidate"), patch(
+                "sdr8266.rxrawreg023._connect", side_effect=fake_connect
+            ):
+                receipt = capture_rawreg_023(
+                    "COM24", "Board C/right", prefix, "A" * 64,
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
+                )
+
+            cleanup = receipt["receiver_cleanup"]
+            self.assertEqual(cleanup["result"], "FAIL")
+            self.assertEqual(cleanup["disarm_response_result"], "FAIL")
+            self.assertIsNone(cleanup["disarm_response"])
+            self.assertEqual(cleanup["info_readback_result"], "PASS")
+            self.assertEqual(cleanup["failure"]["stage"], "RX DISARM response")
+            self.assertEqual(fake.commands.count(b"RX DISARM\n"), 1)
+            self.assertEqual(
+                fake.commands.count(b"RX CAPTURE_RAWREG 1 64 11 16\n"), 0
+            )
+            self.assertNotIn("private-id-must-not-be-retained", json.dumps(cleanup))
+            self.assertNotIn("private-flash-id-must-not-be-retained", json.dumps(cleanup))
 
     def test_late_rx_begin_fails_gate_but_drains_frames_and_terminal_diagnostic(self) -> None:
         fake = _FakeSerial()
@@ -349,7 +457,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ), patch.object(_TimedSerialReader, "readline_observation", late_line):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
             self.assertEqual(receipt["host_gate"]["rx_begin"], "FAIL")
@@ -376,7 +485,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ), patch("sdr8266.rxrawreg023.HEADER_OBSERVATION_TIMEOUT_S", 0.23):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
             self.assertEqual(receipt["host_gate"]["rx_begin"], "FAIL")
@@ -402,7 +512,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ), patch("sdr8266.rxrawreg023.TRANSFER_TIMEOUT_S", 0.01):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "INCONCLUSIVE")
             self.assertEqual(receipt["capture_data_status"], "INCOMPLETE")
@@ -470,7 +581,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ), patch("sdr8266.rxrawreg023._terminal_line_from_stream", return_value=terminal):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
             self.assertGreater(receipt["frame_stats"]["resync_bytes"], 0)
@@ -491,7 +603,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
             self.assertIn(b"RX_END radio=off", Path(str(prefix) + ".s26wire").read_bytes())
@@ -512,7 +625,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             wire = Path(str(prefix) + ".s26wire").read_bytes()
             self.assertEqual(receipt["result"], "FAIL")
@@ -529,9 +643,13 @@ class RxRawreg023Tests(unittest.TestCase):
             self.assertEqual(baud, SERIAL_BAUD)
             yield fake
 
-        def terminal_with_buffered_trailer(reader, wire, expected_frames):
+        def terminal_with_buffered_trailer(reader, wire, expected_frames, *,
+                                           on_valid_terminal=None):
             reader._buffer.extend(b"ALREADY-BUFFERED")
-            return terminal_reader(reader, wire, expected_frames)
+            return terminal_reader(
+                reader, wire, expected_frames,
+                on_valid_terminal=on_valid_terminal,
+            )
 
         with tempfile.TemporaryDirectory() as temp:
             prefix = Path(temp) / "buffered-trailing-capture"
@@ -543,7 +661,8 @@ class RxRawreg023Tests(unittest.TestCase):
             ):
                 receipt = capture_rawreg_023(
                     "COM24", "Board C/right", prefix, "A" * 64,
-                    {"image_sha256": "A" * 64}, "Board B source-off",
+                    {"image_sha256": "A" * 64}, _TEST_HOST_EXECUTION_PROVENANCE,
+                    "Board B source-off",
                 )
             self.assertEqual(receipt["result"], "FAIL")
             self.assertIn("bytes arrived after the terminal", receipt["failure"]["message"])
@@ -622,8 +741,27 @@ class RxRawreg023Tests(unittest.TestCase):
         self.assertEqual(build_023.ENVIRONMENT, "rxrawreg160diag460800")
         self.assertEqual(build_023.SERIAL_BAUD, 460800)
         self.assertEqual(build_023.CPU_MHZ, 160)
+        self.assertEqual(
+            build_023.EXPECTED_IMAGE_SHA256,
+            "E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88",
+        )
         self.assertIn("specimens/rx023/platformio.ini", build_023.SOURCE_PATHS)
         self.assertIn("specimens/rx/platformio.ini", build_023.SOURCE_PATHS)
+
+    def test_023_build_qualifier_rejects_image_hash_drift(self) -> None:
+        build_023._validate_pinned_image_sha256(build_023.EXPECTED_IMAGE_SHA256)
+        with self.assertRaisesRegex(ValueError, "differs from the prospectively pinned build"):
+            build_023._validate_pinned_image_sha256("0" * 64)
+
+    def test_capture_rejects_missing_execution_provenance_before_serial(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("sdr8266.rxrawreg023.validate_candidate") as validate:
+                with self.assertRaisesRegex(ValueError, "host execution provenance"):
+                    capture_rawreg_023(
+                        "COM24", "Board C/right", Path(temp) / "capture", "A" * 64,
+                        {"image_sha256": "A" * 64}, {}, "Board B source-off",
+                    )
+            validate.assert_not_called()
 
     def test_build_qualifier_rejects_an_elf_outside_the_isolated_target_output(self) -> None:
         with self.assertRaisesRegex(ValueError, "not the isolated .2.3 PlatformIO ELF"):

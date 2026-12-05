@@ -433,6 +433,25 @@ class RestoreIqestRawCandidateTests(unittest.TestCase):
             self.assertIsNone(receipt["candidate_role_preflight_file"])
             self.assertEqual(receipt["prewrite_source_off_check"]["result"], "PASS")
 
+    def test_recovery_mode_restores_pass_flash_when_candidate_app_preflight_is_unavailable(self) -> None:
+        with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
+            args = self.make_inputs(Path(temp))
+
+            def fake_runner(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                if "read_flash" in command:
+                    Path(command[-1]).write_bytes(args[7])
+                return subprocess.CompletedProcess(command, 0, "ok", "")
+
+            receipt = self.restore_recovery(
+                args, runner=fake_runner,
+                status_reader=lambda _port, _baud: _restored_info(),
+            )
+            self.assertEqual(receipt["result"], "PASS")
+            self.assertTrue(receipt["recovery_mode"])
+            self.assertIsNone(receipt["candidate_role_preflight_file"])
+            self.assertIsNone(receipt["candidate_role_preflight_sha256"])
+            self.assertEqual(receipt["prewrite_source_off_check"]["result"], "PASS")
+
     def test_failed_flash_recovery_blocks_before_write_when_source_is_not_off(self) -> None:
         with tempfile.TemporaryDirectory(dir=restore_tool.EVIDENCE_DIR) as temp:
             args = self.make_inputs(Path(temp))

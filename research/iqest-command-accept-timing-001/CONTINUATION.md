@@ -1,35 +1,54 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 07:24Z.** Exact-head push and PR workflows
-`47491479056` and `47491483850` both PASS at
-`c88e388ed7468ea92bc0ad0272cdf4c9ca6cef40`. The corrected `.2.2` reader
-smoke ran exactly one source-off capture. Capture integrity and independent
-replay passed, but the unchanged R5 write-return-to-`RX_BEGIN` host gate failed
-at **221.7916 ms / 200 ms**. The early `RX_ACCEPT` observation passed at
-10.0744 ms. No source TX or retry occurred. Board C was restored to the exact
-`.15` image and a fresh all-board identity/radio-off check passed. Overall
-smoke disposition is **INCONCLUSIVE** for receiver qualification; source
-association was **NOT-TESTED**. See the
-[analysis receipt](../../evidence/physical/iqest-source-association-002/reader-smoke-001/20261205T0720Z/analysis.json)
-and [physical results](RESULTS.md).
+**Updated 2026-12-05 09:40Z.** The `.2.2` source-off smoke remains
+**INCONCLUSIVE**: acquisition integrity, independent replay, restoration and
+final all-board off passed, but its unchanged 200 ms `RX_BEGIN` host gate
+failed at 221.7916 ms. It was not repeated.
 
-Latest device state: Board A/left COM21 rawburst .13/off; Board B/middle COM12
-TX fixed .18 with exact `TG 0 0 0 0` and shutdown checks/off; Board C/right
-COM24 rawburst .15/off. Board B TX-clock readback remains unavailable. The
-passive inventory lists COM12/21/24 CH340 candidates, unmatched COM28, and
-excluded S3-class COM16/27. COM28 and the S3 endpoints were not opened.
+The next bounded experiment is now frozen as
+[`rawreg-023-one-shot-plan.json`](rawreg-023-one-shot-plan.json), SHA-256
+`2335CECF468DEB6DCA60B186D7CA7D456724DB16A28735672CEE687036553AC3`.
+It asks whether the receiver-local CCOUNT span from the last IQ record to the
+pre-header marker is majority-consumed by the aggregate synchronous
+`radioOff()` call in **one** Board C source-off capture. Board B remains
+source-off, Board A idle, and custom TX/retries are forbidden. The `>0.5`
+classification is fixed in advance. The source/disassembly audit identifies a
+plausible shutdown-delay path, but the capture can measure only the aggregate
+call; it cannot assign nested SDK delays or explain the earlier `.2.2` host
+gate as a causal result. Source association and calibrated RF interpretation
+remain **NOT-TESTED**.
 
-Do not retry the frozen `.2.2` smoke or change its 200 ms limit. The 487-byte
-`RX_BEGIN` line accounts for 42.2682 ms at host observation, matching its
-42.2743 ms 115200-baud 8N1 serialization model; first-byte latency remains
-unlocalized. The next batch is a new `.2.3` receiver image at 460800 baud with
-device-local `radioOff()` CCOUNT telemetry after RX_BEGIN, and a separate
-frozen one-shot source-off method. This tests the predicted 190.1 ms completion
-without changing the gate or RX_BEGIN line. The full 72-row source-association protocol remains
-NOT-READY until its active executor/finalizer is frozen and the timing and
-physical gates pass. PR #32 remains Draft/HOLD. The 06:50Z checkpoint below is
-historical and superseded. Full detail and receipts are in [RESULTS.md](RESULTS.md).
+The receiver host path now records required hosted-CI provenance before it can
+open serial. If it has issued `RX PREPARE` and has not verified a valid
+`RX_END radio=off`, it makes one `RX DISARM` attempt and requires the exact
+radio-off acknowledgment plus fresh `.2.3 INFO/off`; it never retries the
+capture. Focused affected-path verification passes **57/57** one-shot,
+analysis, freeze, CI-receipt and finalizer tests and **76/76** source
+association, flash/restore and RX-wire tests; Python compilation and
+`git diff --check` pass. A whole-repository run was started but stopped in the
+computational historical E4 timing/aperture-grid replay after about ten
+minutes, with no failure reported before interruption.
 
+The pinned candidate image remains 294,720 bytes, SHA-256
+`E6B5AA74F455CA9056CB10F7FA791D1764F308C01B623780255752094C487E88`.
+A fresh clean-source `.2.3` build receipt, finalizer receipt binding, committed
+source freeze and three exact-head hosted workflow passes are still pending;
+physical execution is **NOT-RUN**. The stable build receipt will be recorded at
+[`rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json`](../../evidence/build/rx-iqest-raw-register-0.2.3-160mhz-diagnostic.json).
+
+The last live identity/off check is historical at 08:15Z: A/left COM21 rawburst
+.13/off; B/middle COM12 TX .18 with `TG 0 0 0 0`, available shutdown
+predicates and radio off; C/right COM24 rawburst .15/off. Board B TX-clock
+readback remains unavailable. The 08:18Z passive inventory saw mapped CH340
+COM12/21/24, unmatched COM28 and excluded S3-class COM16/27; COM28 and COM16/27
+were not opened. The owner has reconfirmed all three Wemos cables connect to
+this PC. See the dated [identity receipt](../../evidence/physical/receiver-inference-002/device-state-refresh-20261205T0815Z.json)
+and [passive inventory](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T0816Z.json).
+After exact-head CI, refresh selected A/B/C identity and off state before any
+flash. The full 72-row source-association protocol remains **NOT-READY**.
+PR #32 remains Draft/HOLD; no merge or auto-merge is authorized. Historical
+checkpoints below remain dated records. Full detail is in
+[RESULTS.md](RESULTS.md).
 ## Prior `.002` smoke recovery checkpoint — 2026-12-05 06:50Z (superseded)
 
 The first pinned smoke invocation used the correct preflash identity receipt,

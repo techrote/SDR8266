@@ -16,6 +16,14 @@ from pathlib import Path
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if str(ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(ROOT / "python"))
+
+from sdr8266.rxrawreg023_freeze import verify_execution_prerequisites  # noqa: E402
+from tools.qualify_rxrawreg023_ci import verify_receipt as verify_live_ci_receipt  # noqa: E402
+
 EXPECTED_BUILD_SCHEMA = "sdr8266-iqest-raw-register-build-v1"
 EXPECTED_PREFLIGHT_SCHEMA = "sdr8266-e4-board-c-v2-identity-preflight-v1"
 RECEIPT_SCHEMA = "sdr8266-iqest-rawreg-flash-v1"
@@ -143,10 +151,23 @@ def validate_inputs(port: str, image_path: Path, build_receipt_path: Path,
 def flash_candidate(port: str, image_path: Path, build_receipt_path: Path,
                     identity_receipt_path: Path, output_path: Path,
                     runner: Callable[..., Any] = subprocess.run,
-                    esptool_version: str | None = None) -> dict[str, Any]:
+                    esptool_version: str | None = None,
+                    one_shot_freeze_path: Path | None = None,
+                    ci_qualification_path: Path | None = None) -> dict[str, Any]:
     build, preflight = validate_inputs(
         port, image_path, build_receipt_path, identity_receipt_path, output_path
     )
+    execution_provenance: dict[str, Any] | None = None
+    if build.get("environment") == "rxrawreg160diag460800":
+        if one_shot_freeze_path is None or ci_qualification_path is None:
+            raise ValueError(
+                "RX 0.2.3 flashing requires its committed source freeze and exact-head CI receipt"
+            )
+        execution_provenance = verify_execution_prerequisites(
+            one_shot_freeze_path, ci_qualification_path
+        )
+        verify_live_ci_receipt(ci_qualification_path,
+                               head_sha=execution_provenance["git_head"])
     normalized_port = port.strip().upper()
     image_path = image_path.resolve()
     build_receipt_path = build_receipt_path.resolve()
@@ -182,6 +203,7 @@ def flash_candidate(port: str, image_path: Path, build_receipt_path: Path,
         "build_receipt_file": build_receipt_path.name,
         "build_receipt_sha256": _sha256(build_receipt_path),
         "source_commit_at_build": build["source_commit_at_build"],
+        "host_execution_provenance": execution_provenance,
         "esptool_version": actual_esptool_version,
         "commands": [],
         "failure": None,
@@ -247,10 +269,16 @@ def main() -> int:
     parser.add_argument("--build-receipt", type=Path, required=True)
     parser.add_argument("--identity-preflight", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new physical flash receipt path")
+    parser.add_argument("--one-shot-freeze", type=Path,
+                        help="required for the RX 0.2.3 one-shot candidate")
+    parser.add_argument("--ci-qualification", type=Path,
+                        help="required for the RX 0.2.3 one-shot candidate")
     args = parser.parse_args()
     try:
         receipt = flash_candidate(args.port, args.image, args.build_receipt,
-                                  args.identity_preflight, args.output)
+                                  args.identity_preflight, args.output,
+                                  one_shot_freeze_path=args.one_shot_freeze,
+                                  ci_qualification_path=args.ci_qualification)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(json.dumps(receipt, indent=2, sort_keys=True))

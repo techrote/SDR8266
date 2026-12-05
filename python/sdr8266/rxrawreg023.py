@@ -8,7 +8,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from .artifacts import append_suffix
 from .iqest_raw_replay import replay_raw_register_frames
@@ -380,7 +380,9 @@ def _frame_prefix_length(wire: bytes, expected_frames: int) -> int:
 
 def _terminal_line_from_stream(reader: _TimedSerialReader, wire: bytearray,
                                expected_frames: int,
-                               timeout_s: float = 1.5) -> bytes:
+                               timeout_s: float = 1.5,
+                               on_valid_terminal: Callable[[bytes], None] | None = None
+                               ) -> bytes:
     """Read only a framed post-payload status line; never scan binary payload bytes."""
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
@@ -399,10 +401,12 @@ def _terminal_line_from_stream(reader: _TimedSerialReader, wire: bytearray,
             elif tail.startswith(b"RX_END radio="):
                 newline = tail.find(b"\n")
                 if newline >= 0:
-                    if newline != len(tail) - 1:
-                        raise ValueError("bytes follow the terminal .2.3 RX_END line")
                     line = tail[:newline + 1]
                     parse_rx_end_023(line, require_timing=True)
+                    if on_valid_terminal is not None:
+                        on_valid_terminal(line)
+                    if newline != len(tail) - 1:
+                        raise ValueError("bytes follow the terminal .2.3 RX_END line")
                     _require_post_terminal_quiet(reader, wire)
                     return line
                 if len(tail) > MAX_CONTROL_LINE_BYTES:
@@ -475,9 +479,108 @@ def _exception_record(stage: str, exc: Exception) -> dict[str, str]:
     }
 
 
+def _cleanup_failure(stage: str, exc: Exception, message: str) -> dict[str, str]:
+    """Keep cleanup diagnostics useful without retaining serial/device details."""
+    return {"stage": stage, "type": type(exc).__name__, "message": message}
+
+
+def _receiver_cleanup_023(port: str) -> dict[str, Any]:
+    """Issue one bounded DISARM and require its exact ACK plus fresh INFO/off."""
+    receipt: dict[str, Any] = {
+        "schema": "sdr8266-rxrawreg-023-receiver-cleanup-v1",
+        "result": "IN_PROGRESS",
+        "required": True,
+        "baud": SERIAL_BAUD,
+        "disarm_command": "RX DISARM",
+        "disarm_command_attempted": False,
+        "disarm_response_result": "NOT-OBSERVED",
+        "disarm_response": None,
+        "input_buffer_reset_result": "NOT-RUN",
+        "info_readback_result": "NOT-RUN",
+        "info_status": None,
+        "failure": None,
+    }
+    info_ok = False
+    ack_ok = False
+    try:
+        with _connect(port, SERIAL_BAUD, timeout=0.25) as ser:
+            try:
+                ser.reset_input_buffer()
+            except Exception as exc:
+                receipt["input_buffer_reset_result"] = "FAIL"
+                receipt["input_buffer_reset_failure"] = _cleanup_failure(
+                    "input-buffer reset", exc,
+                    "cleanup input buffer could not be reset",
+                )
+            else:
+                receipt["input_buffer_reset_result"] = "PASS"
+
+            receipt["disarm_command_attempted"] = True
+            try:
+                command = b"RX DISARM\n"
+                written = ser.write(command)
+                if written != len(command):
+                    raise OSError("short serial write")
+            except Exception as exc:
+                receipt["disarm_response_result"] = "FAIL"
+                receipt["failure"] = _cleanup_failure(
+                    "RX DISARM write", exc,
+                    "the single RX DISARM command did not complete",
+                )
+            else:
+                try:
+                    response = ser.readline().decode("ascii", errors="strict").strip()
+                    if response == "RX_DISARMED radio=off":
+                        receipt["disarm_response"] = response
+                        receipt["disarm_response_result"] = "PASS"
+                        ack_ok = True
+                    else:
+                        receipt["disarm_response_result"] = "FAIL"
+                        receipt["failure"] = {
+                            "stage": "RX DISARM response",
+                            "type": "ValueError",
+                            "message": "receiver did not return the exact radio-off acknowledgment",
+                        }
+                except Exception as exc:
+                    receipt["disarm_response_result"] = "FAIL"
+                    receipt["failure"] = _cleanup_failure(
+                        "RX DISARM response", exc,
+                        "the exact radio-off acknowledgment was not observed",
+                    )
+
+            try:
+                info = validate_device_info_023(_rx_info(ser, timeout_s=1.0))
+                safe_fields = (
+                    "firmware", "version", "chip", "cpu_mhz", "flash_bytes",
+                    "serial_baud", "radio", "sdk_mode_off_readback",
+                )
+                receipt["info_status"] = {key: info.get(key) for key in safe_fields}
+                receipt["info_readback_result"] = "PASS"
+                info_ok = True
+            except Exception as exc:
+                receipt["info_readback_result"] = "FAIL"
+                if receipt["failure"] is None:
+                    receipt["failure"] = _cleanup_failure(
+                        "INFO readback", exc,
+                        "fresh .2.3 INFO did not verify the receiver radio off",
+                    )
+    except Exception as exc:
+        if receipt["failure"] is None:
+            receipt["failure"] = _cleanup_failure(
+                "serial connection", exc,
+                "receiver cleanup could not open or use the selected serial endpoint",
+            )
+        if receipt["info_readback_result"] == "NOT-RUN":
+            receipt["info_readback_result"] = "FAIL"
+
+    receipt["result"] = "PASS" if ack_ok and info_ok else "FAIL"
+    return receipt
+
+
 def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                        expected_image_sha256: str,
                        firmware_readback_provenance: Mapping[str, Any],
+                       host_execution_provenance: Mapping[str, Any],
                        owned_source_label: str) -> dict[str, Any]:
     """Run one fixed .2.3 capture with a 25 ms post-RX_END quiet check."""
     if not _SHA256_RE.fullmatch(expected_image_sha256):
@@ -485,6 +588,20 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
     provenance = dict(firmware_readback_provenance)
     if provenance.get("image_sha256", "").upper() != expected_image_sha256.upper():
         raise ValueError("firmware readback provenance does not bind the expected .2.3 image")
+    host_provenance = dict(host_execution_provenance)
+    git_head = host_provenance.get("git_head")
+    ci_run_ids = host_provenance.get("hosted_ci_run_ids")
+    if (host_provenance.get("verification_result") != "PASS"
+            or host_provenance.get("experiment_id") != "RXRAWREG-023-RADIOOFF-LOCAL-001"
+            or not isinstance(git_head, str) or not re.fullmatch(r"[0-9a-f]{40}", git_head)
+            or host_provenance.get("hosted_ci_head_sha") != git_head
+            or not _SHA256_RE.fullmatch(str(host_provenance.get("source_freeze_sha256", "")))
+            or not _SHA256_RE.fullmatch(str(host_provenance.get("plan_sha256", "")))
+            or not isinstance(ci_run_ids, dict) or len(ci_run_ids) != 3
+            or any(isinstance(value, bool) or not isinstance(value, int) or value <= 0
+                   for value in ci_run_ids.values())
+            or len(set(ci_run_ids.values())) != 3):
+        raise ValueError("host execution provenance is not a PASS for the frozen exact-head method")
     prefix = Path(output_prefix)
     wire_path = append_suffix(prefix, ".s26wire")
     receipt_path = append_suffix(prefix, ".capture.json")
@@ -498,8 +615,10 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
     info: dict[str, Any] | None = None
     preparation: dict[str, Any] | None = None
     reader: _TimedSerialReader | None = None
+    prepare_attempted = False
     command_attempted = False
     command_write_returned = False
+    receiver_off_confirmed = False
     stage = "connect"
     failure: dict[str, Any] | None = None
     accept_line: bytes | None = None
@@ -526,6 +645,11 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
     extra_partial_discarded = 0
     capture_data_status = "NOT-STARTED"
 
+    def confirm_receiver_off(line: bytes) -> None:
+        nonlocal receiver_off_confirmed
+        diagnostic = parse_rx_end_023(line, require_timing=True)
+        receiver_off_confirmed = diagnostic.get("radio") == "off"
+
     try:
         with _connect(port, SERIAL_BAUD, timeout=SERIAL_READ_TIMEOUT_S) as ser:
             stage = "INFO"
@@ -533,6 +657,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
             ser.reset_input_buffer()
             reader = _TimedSerialReader(ser)
             stage = "RX_PREPARE"
+            prepare_attempted = True
             ser.write(f"RX PREPARE {CHANNEL}\n".encode("ascii"))
             prepare_line, _prepare_first_ns, _prepare_complete_ns = reader.readline(
                 time.monotonic() + 2.0
@@ -701,12 +826,14 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                             if failure is None:
                                 stage = "RX_END observation"
                                 terminal_line = _terminal_line_from_stream(
-                                    reader, wire, begin["frames"]
+                                    reader, wire, begin["frames"],
+                                    on_valid_terminal=confirm_receiver_off,
                                 )
                                 post_terminal_quiet_result = "PASS"
                                 diagnostic = parse_rx_end_023(
                                     terminal_line, require_timing=True
                                 )
+                                receiver_off_confirmed = diagnostic.get("radio") == "off"
                                 capture_data_status = "COMPLETE"
                                 if diagnostic["reported_cpu_mhz"] != CPU_MHZ:
                                     raise ValueError(
@@ -735,17 +862,39 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
                 and ("bytes follow the terminal .2.3 RX_END line" in str(exc)
                      or "bytes arrived after the terminal .2.3 RX_END line" in str(exc))):
             post_terminal_quiet_result = "FAIL"
-        if command_attempted and failure is None:
+        if (command_attempted or prepare_attempted) and failure is None:
             failure = _exception_record(stage, exc)
-        elif not command_attempted:
+        elif not command_attempted and not prepare_attempted:
             raise
 
-    if not command_attempted:
+    if not command_attempted and not prepare_attempted:
         raise RuntimeError("capture command was not attempted")
     if reader is not None:
         pending, discarded = reader.take_buffer(MAX_CAPTURE_WIRE_BYTES - len(extra_partial))
         extra_partial += pending
         extra_partial_discarded += discarded
+
+    if prepare_attempted and not receiver_off_confirmed:
+        receiver_cleanup = _receiver_cleanup_023(port)
+    else:
+        receiver_cleanup = {
+            "schema": "sdr8266-rxrawreg-023-receiver-cleanup-v1",
+            "result": "NOT-REQUIRED",
+            "required": False,
+            "baud": SERIAL_BAUD,
+            "disarm_command": "RX DISARM",
+            "disarm_command_attempted": False,
+            "disarm_response_result": "NOT-REQUIRED",
+            "disarm_response": None,
+            "input_buffer_reset_result": "NOT-REQUIRED",
+            "info_readback_result": "NOT-REQUIRED",
+            "info_status": None,
+            "failure": None,
+            "reason": (
+                "valid RX_END radio=off was confirmed"
+                if receiver_off_confirmed else "RX_PREPARE was not attempted"
+            ),
+        }
 
     if accept_gate == "NOT-OBSERVED" and write_start_ns is not None:
         elapsed = max(0, time.perf_counter_ns() - write_start_ns)
@@ -791,6 +940,14 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
             "image_sha256": expected_image_sha256.upper(),
         },
         "firmware_readback_provenance": provenance,
+        "host_execution_provenance": {
+            **host_provenance,
+            "execution_counts": {
+                "capture_attempts": int(command_attempted),
+                "retries": 0,
+                "tx_commands": 0,
+            },
+        },
         "capture_profile": {
             "channel": CHANNEL,
             "sample_count": SAMPLE_COUNT,
@@ -800,6 +957,7 @@ def capture_rawreg_023(port: str, device_alias: str, output_prefix: str | Path,
         },
         "owned_source_label": owned_source_label,
         "receiver_preparation": preparation,
+        "receiver_cleanup": receiver_cleanup,
         "capture_command_attempted": command_attempted,
         "capture_command_write_returned": command_write_returned,
         "rx_accept_observation": accept_observation,

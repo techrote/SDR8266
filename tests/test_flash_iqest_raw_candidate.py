@@ -8,11 +8,14 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.flash_iqest_raw_candidate import flash_candidate
+from tools import flash_iqest_raw_candidate as flash_tool
+
+flash_candidate = flash_tool.flash_candidate
 
 
 def _status(firmware: str, version: str, cpu_mhz: int) -> dict[str, object]:
@@ -151,13 +154,40 @@ class FlashIqestRawCandidateTests(unittest.TestCase):
                     Path(command[-1]).write_bytes(raw_image)
                 return subprocess.CompletedProcess(command, 0, "ok", "")
 
-            receipt = flash_candidate(
-                "COM24", image, build, identity, output,
-                runner=fake_runner, esptool_version="4.14.0",
-            )
+            with patch.object(
+                    flash_tool, "verify_execution_prerequisites",
+                    return_value={"verification_result": "PASS", "git_head": "a" * 40}), \
+                    patch.object(flash_tool, "verify_live_ci_receipt",
+                                 return_value={"result": "PASS"}) as live_ci:
+                receipt = flash_candidate(
+                    "COM24", image, build, identity, output,
+                    runner=fake_runner, esptool_version="4.14.0",
+                    one_shot_freeze_path=ROOT / "freeze.json",
+                    ci_qualification_path=ROOT / "ci.json",
+                )
             self.assertEqual(receipt["result"], "PASS")
             self.assertEqual(receipt["firmware_version"], "0.2.3-rawreg")
             self.assertEqual(receipt["serial_baud"], 460800)
+            live_ci.assert_called_once_with(ROOT / "ci.json", head_sha="a" * 40)
+
+    def test_diagnostic_flash_requires_freeze_and_ci_before_esptool(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            image, build, identity, output, _raw_image = self.make_inputs(
+                directory, environment="rxrawreg160diag460800",
+                firmware_version="0.2.3-rawreg",
+            )
+            calls: list[list[str]] = []
+
+            def should_not_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, "", "")
+
+            with self.assertRaisesRegex(ValueError, "requires its committed source freeze"):
+                flash_candidate("COM24", image, build, identity, output,
+                                runner=should_not_run, esptool_version="4.14.0")
+            self.assertEqual(calls, [])
+            self.assertFalse(output.exists())
 
     def test_readback_mismatch_is_persisted_as_fail(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:

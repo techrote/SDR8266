@@ -167,6 +167,37 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         else:
             self.assertFalse(status["source_commit_is_ancestor"])
 
+    def test_postbuild_flash_restore_source_pins_are_offline_only_and_clean(self) -> None:
+        receipt = freeze.make_freeze(ROOT)["receiver_flash_restore_sources"]
+        self.assertEqual(receipt["status"], "NOT-READY")
+        self.assertFalse(receipt["physical_execution_authorized_by_this_freeze"])
+        paths = [item for section in ("sources", "dependencies", "tests")
+                 for item in receipt[section]]
+        for item in paths:
+            path = item["path"]
+            self.assertEqual(
+                freeze._sha256(freeze._git_blob(ROOT, receipt["source_commit"], path)),
+                item["sha256"], path,
+            )
+
+        head = freeze._git_text(ROOT, "rev-parse", "HEAD")
+        def different_git_hash(_repo: Path, *args: str) -> str:
+            if args[0] == "hash-object":
+                return "0" * 40
+            if args[0] == "rev-parse" and args[1] == "HEAD":
+                return head
+            if args[0] == "rev-parse":
+                return "1" * 40
+            self.fail(f"unexpected Git query: {args}")
+
+        with patch.object(freeze, "_git_text", side_effect=different_git_hash):
+            with self.assertRaisesRegex(ValueError, "dirty against"):
+                freeze.validate_postbuild_operational_sources(
+                    ROOT, freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT
+                )
+        self.assertEqual(freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT,
+                         "6f84b5f18d8d82614bb6f41e7c5bf3ebb6234e12")
+
     def test_incomplete_or_mismatched_build_provenance_is_rejected(self) -> None:
         receipt = freeze.read_json(ROOT / freeze.BUILD_RECEIPT_PATH)
         mutations = (

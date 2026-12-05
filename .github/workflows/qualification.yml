@@ -99,6 +99,13 @@ jobs:
         run: pio run -e rxrawreg160timing
       - name: Qualify 160 MHz command-timing SRAM layout
         run: python tools/qualify_iqest_raw_register_map.py --elf specimens/rx/.pio/build/rxrawreg160timing/firmware.elf --output dist/rxrawreg-memory-map-160mhz-timing.json
+      - name: Build isolated 160 MHz RX raw-register latency diagnostic
+        working-directory: specimens/rx023
+        run: pio run -e rxrawreg160diag460800
+      - name: Qualify RX 0.2.3 linked raw-register layout
+        run: python tools/qualify_iqest_raw_register_map.py --elf specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.elf --output dist/rxrawreg023/memory-map.json
+      - name: Bind RX 0.2.3 image, map and source receipt
+        run: python tools/qualify_iqest_raw_register_023_build.py --elf specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.elf --binary specimens/rx023/.pio/build/rxrawreg160diag460800/firmware.bin --map-receipt dist/rxrawreg023/memory-map.json --output dist/rxrawreg023/build-receipt.json
       - name: Package bounded raw-register images and build receipts
         run: |
           mkdir -p dist/rxrawreg
@@ -144,6 +151,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: sdr8266-firmware-${{ github.sha }}
-          path: dist/*
+          path: |
+            dist/*
+            dist/rxrawreg023/**
           if-no-files-found: error
           retention-days: 30
