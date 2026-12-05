@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "buffer_aligned": true,
+    "buffer_in_bss": true,
+    "buffer_size_exact": true,
+    "buffer_zero_initialized": true,
+    "heap_follows_bss": true,
+    "static_headroom_at_least_16k": true
+  },
+  "claim_class": "TARGET-LAYOUT",
+  "created_utc": "2026-12-05T00:49:40.258315+00:00",
+  "dram_base": "0x3FFE8000",
+  "dram_end_exclusive": "0x3FFFC000",
+  "elf_sha256": "0131AC5FDF7AD63CBA2C038E99BA7F61B16CD59E828BCB0B9D1814EE5F352E36",
+  "issues": [],
+  "linked_static_headroom_bytes": 34360,
+  "minimum_runtime_free_heap_bytes": 12288,
+  "minimum_static_dram_headroom_bytes": 16384,
+  "raw_register_buffer_bytes": 12288,
+  "raw_register_capacity": 1024,
+  "raw_register_end_exclusive": "0x3FFF3084",
+  "raw_register_record_bytes": 12,
+  "result": "PASS",
+  "schema": "sdr8266-iqest-raw-register-memory-map-v1",
+  "scope": "Linked ELF placement and conservative static headroom only. Runtime free heap is separately admitted before RX preparation.",
+  "symbols": {
+    "_bss_end": "0x3FFF39C8",
+    "_bss_start": "0x3FFEA060",
+    "_data_start": "0x3FFE8000",
+    "_heap_start": "0x3FFF39C8",
+    "sdr8266_rx_raw_register_capture": "0x3FFF0084"
+  }
+}

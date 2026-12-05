@@ -50,7 +50,7 @@ def _raw_register_receiver_profile(info: dict | None) -> bool:
     if (not isinstance(info, dict)
             or info.get("chip") != "ESP8266EX"
             or info.get("firmware") != "sdr8266-rx-iqest"
-            or info.get("version") not in {"0.2.0-rawreg", "0.2.1-rawreg"}
+            or info.get("version") not in {"0.2.0-rawreg", "0.2.1-rawreg", "0.2.2-rawreg"}
             or info.get("cpu_mhz") != 160
             or info.get("flash_bytes") != 4 * 1024 * 1024
             or info.get("radio") != "off"
@@ -58,10 +58,17 @@ def _raw_register_receiver_profile(info: dict | None) -> bool:
             or info.get("raw_register_output_limit") != 64
             or info.get("raw_register_record_bytes") != 12):
         return False
-    return (info.get("rawreg_accept_ccount_supported") is True
-            if info.get("version") == "0.2.1-rawreg"
-            else (info.get("rawreg_accept_ccount_supported") is None
-                  or info.get("rawreg_accept_ccount_supported") is False))
+    version = info.get("version")
+    if version in {"0.2.1-rawreg", "0.2.2-rawreg"}:
+        if info.get("rawreg_accept_ccount_supported") is not True:
+            return False
+    elif (info.get("rawreg_accept_ccount_supported") is not None
+          and info.get("rawreg_accept_ccount_supported") is not False):
+        return False
+    if version == "0.2.2-rawreg":
+        return info.get("rawreg_accept_ack_supported") is True
+    ack_supported = info.get("rawreg_accept_ack_supported")
+    return ack_supported is None or ack_supported is False
 
 
 def _validate_output_path(path: Path) -> Path:
@@ -166,7 +173,7 @@ def run_preflight(port_a: str, port_b: str, port_c: str, output: Path) -> dict:
             or not _gate_off(tx_gate or "", str(tx_info.get("version")))):
         failures.append("Board B must be TX fixed 0.1.18/0.1.19 / 80 MHz / safe radio off and gate off")
     if not _raw_register_receiver_profile(rx_info):
-        failures.append("Board C must be rxrawreg 0.2.0 or timing 0.2.1 / 160 MHz / 4 MiB / radio off")
+        failures.append("Board C must be a pinned rxrawreg 0.2.x profile / 160 MHz / 4 MiB / radio off with matching timing capabilities")
 
     receipt.update({
         "result": "INCONCLUSIVE" if query_errors else "PASS" if not failures else "FAIL",

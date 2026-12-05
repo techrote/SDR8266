@@ -31,7 +31,11 @@ Pin exact upstream commits, toolchains, board build settings and dependencies; v
 ## Delivery
 One coherent mission branch and Draft/HOLD PR per milestone or clearly related implementation. Do not auto-merge or modify other repos. Use the evidence contract. Keep exact source, configuration and artifact identity and distinguish external reports, synthetic calculations, native execution, target compilation and measured physical results. Record FAIL/INCONCLUSIVE/BLOCKED/NOT-RUN honestly. Update the parent issue and catalogue with exact links and remaining gates. Preserve negative experiments and successful intermediate configurations.
 
-## Active continuation — 2026-12-04 23:32Z
+## Superseded continuation — 2026-12-04 23:32Z (superseded 2026-12-05)
+
+The current active experiment and executable next steps are recorded at
+[`research/iqest-command-accept-timing-001/CONTINUATION.md`](research/iqest-command-accept-timing-001/CONTINUATION.md).
+The dated R5 record below remains intact as historical evidence.
 
 R5 source-association session ended **INCOMPLETE (5/72)** at its first failed
 operational gate. Five captures passed acquisition integrity and independent

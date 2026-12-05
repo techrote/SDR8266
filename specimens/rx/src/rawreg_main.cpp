@@ -22,6 +22,17 @@ extern "C" uint8_t chip6_phy_init_ctrl[];
 #ifndef SDR_RX_RAWREG_ACCEPT_CCOUNT
 #define SDR_RX_RAWREG_ACCEPT_CCOUNT 0
 #endif
+#ifndef SDR_RX_RAWREG_ACCEPT_ACK
+#define SDR_RX_RAWREG_ACCEPT_ACK 0
+#endif
+#if SDR_RX_RAWREG_ACCEPT_ACK && !SDR_RX_RAWREG_ACCEPT_CCOUNT
+#error "raw-register early acknowledgment requires command-accept CCOUNT support"
+#endif
+#if SDR_RX_RAWREG_ACCEPT_ACK
+#define RAWREG_EARLY_ACCEPT_INFO_FIELD "\"rawreg_accept_ack_supported\":true,"
+#else
+#define RAWREG_EARLY_ACCEPT_INFO_FIELD ""
+#endif
 
 constexpr uint16_t kRawRegisterOutputLimit = 64;
 constexpr uint8_t kRawRegisterMaxDecimation = 16;
@@ -244,6 +255,7 @@ void printInfo(const char *type) {
                 "\"e4_register\":\"0x600005E4\","
                 "\"raw_register_capture_supported\":%s,"
                 "\"rawreg_accept_ccount_supported\":%s,"
+                RAWREG_EARLY_ACCEPT_INFO_FIELD
                 "\"raw_register_output_limit\":%u,\"raw_register_record_bytes\":%u,"
                 "\"raw_register_min_free_heap\":%u,"
                 "\"sdk_opmode\":%u,\"sdk_mode_off_readback\":%s,"
@@ -1051,6 +1063,11 @@ void handleCommand(String command) {
     const uint32_t commandAcceptCcount = ESP.getCycleCount();
 #else
     constexpr uint32_t commandAcceptCcount = 0;
+#endif
+#if SDR_RX_RAWREG_ACCEPT_ACK
+    Serial.printf("RX_ACCEPT_RAWREG ccount=%lu\n",
+                  static_cast<unsigned long>(commandAcceptCcount));
+    Serial.flush();
 #endif
     capture(static_cast<uint8_t>(channel), static_cast<uint16_t>(samples),
             static_cast<uint8_t>(windowK), static_cast<uint8_t>(decimation),

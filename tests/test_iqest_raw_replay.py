@@ -86,11 +86,13 @@ class RawRegisterReplayTests(unittest.TestCase):
         self.begin = parse_rx_begin(self.begin_line)
         self.frames = self._make_frames()
 
-    def _write_flash_provenance(self, directory: Path) -> dict[str, object]:
+    def _write_flash_provenance(self, directory: Path,
+                                firmware_version: str = "0.2.0-rawreg") -> dict[str, object]:
         receipt_path = directory / "sample.flash.json"
         receipt = {
             **FLASH_PROVENANCE,
             "image_bytes": 284288,
+            "firmware_version": firmware_version,
             "build_receipt_file": self.build_receipt_path.name,
             "build_receipt_sha256": hashlib.sha256(
                 self.build_receipt_path.read_bytes()).hexdigest().upper(),
@@ -103,6 +105,96 @@ class RawRegisterReplayTests(unittest.TestCase):
             "flash_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest().upper(),
             "build_receipt_path": self.build_receipt_path.relative_to(ROOT).as_posix(),
         }
+
+    def _write_accept_capture(self, directory: Path, *, ack_ccount: int = 0xFFFFFF00,
+                              host_ack_ns: int = 1_000_000) -> Path:
+        self.build_receipt_path.write_text(json.dumps({
+            "schema": "sdr8266-iqest-raw-register-build-v1",
+            "result": "PASS", "environment": "rxrawreg160accept", "cpu_mhz": 160,
+            "firmware_version": "0.2.2-rawreg",
+            "image": {"sha256": "A" * 64, "bytes": 284288},
+        }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        flash = self._write_flash_provenance(
+            directory, firmware_version="0.2.2-rawreg"
+        )
+        begin_line = self._timed_begin_line(ack_ccount, 0)
+        wire = (b"".join(encode_frame(frame.kind, frame.sequence,
+                                      frame.device_us, frame.payload)
+                          for frame in self.frames)
+                + b"RX_END radio=off\r\n")
+        wire_path = directory / "sample.s26wire"
+        wire_path.write_bytes(wire)
+        capture_path = directory / "sample.capture.json"
+        write_start = 10_000_000
+        accept_end = write_start + host_ack_ns
+        begin_end = accept_end + 1_000_000
+        capture_path.write_text(json.dumps({
+            "result": "PASS",
+            "acquisition_integrity": "PASS",
+            "raw_register_replay": {"result": "PASS"},
+            "firmware_identity_expected": {
+                "version": "0.2.2-rawreg", "cpu_mhz": 160,
+                "flash_bytes": 4 * 1024 * 1024, "chip": "ESP8266EX",
+                "image_sha256": "A" * 64,
+            },
+            "firmware_readback_provenance": flash,
+            "port": "COM24",
+            "firmware": {},
+            "raw_wire_file": wire_path.name,
+            "raw_wire_sha256": hashlib.sha256(wire).hexdigest(),
+            "rx_begin_line": begin_line.decode("ascii").strip(),
+            "rx_accept_line": f"RX_ACCEPT_RAWREG ccount={ack_ccount}",
+            "terminal_acknowledgment_received": True,
+            "radio_off_before_serial_transfer": True,
+            "measurements": {
+                "capture_acceptance_state": "accepted",
+                "rx_begin_received": True,
+                "rx_accept_ccount": ack_ccount,
+                "host_capture_timing": {
+                    "clock_domain": "host time.perf_counter_ns; serial API and host-read observations",
+                    "timestamps_are_wire_times": False,
+                    "capture_request_write_api_start_perf_counter_ns": write_start,
+                    "rx_accept_line_complete_perf_counter_ns": accept_end,
+                    "capture_request_write_start_to_accept_line_complete_ns": host_ack_ns,
+                    "acceptance_deadline_passed": host_ack_ns <= 200_000_000,
+                    "rx_begin_line_complete_perf_counter_ns": begin_end,
+                    "accept_line_complete_to_begin_line_complete_ns": 1_000_000,
+                },
+            },
+        }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        return capture_path
+
+    def test_v022_independent_replay_checks_early_ack_and_wire_ccount(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            capture_path = self._write_accept_capture(directory)
+            result = replay_capture(capture_path, directory / "pass.replay.json")
+            self.assertEqual(result["result"], "PASS")
+            self.assertEqual(result["cycle_timing"]["command_accept_cycle_counter_u32"],
+                             0xFFFFFF00)
+            self.assertEqual(result["acceptance_timing"]["host_write_start_to_ack_line_complete_ns"],
+                             1_000_000)
+            self.assertTrue(result["acceptance_timing"]["header_ccount_matches_ack"])
+
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            capture["rx_accept_line"] = "RX_ACCEPT_RAWREG ccount=4294967039"
+            capture["measurements"]["rx_accept_ccount"] = 0xFFFFFF00
+            capture_path.write_text(json.dumps(capture), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not match the saved capture header/wire"):
+                replay_capture(capture_path, directory / "mismatch.replay.json")
+
+    def test_v022_replay_rejects_late_host_ack_and_missing_ack(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            directory = Path(temp)
+            capture_path = self._write_accept_capture(directory, host_ack_ns=200_000_001)
+            with self.assertRaisesRegex(ValueError, "200 ms gate"):
+                replay_capture(capture_path, directory / "late.replay.json")
+            capture_path = self._write_accept_capture(directory, host_ack_ns=1_000_000)
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            capture["rx_accept_line"] = None
+            capture_path.write_text(json.dumps(capture), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "lacks a complete RX_ACCEPT_RAWREG"):
+                replay_capture(capture_path, directory / "missing.replay.json")
 
     def _make_frames(self) -> list[Frame]:
         iq_payload = b"".join(
@@ -426,7 +518,7 @@ class RawRegisterReplayTests(unittest.TestCase):
             with patch("tools.capture_iqest_raw_registers.capture_rx",
                        return_value={"result": "PASS"}) as capture:
                 result = run_capture("COM24", root / "bounded-test-prefix",
-                                     self.build_receipt_path, flash_path)
+                                     self.build_receipt_path, flash_path, timeout_s=5.0)
             self.assertEqual(result["result"], "PASS")
             options = capture.call_args.kwargs
             self.assertEqual(options["channel"], 1)
@@ -440,6 +532,22 @@ class RawRegisterReplayTests(unittest.TestCase):
             self.assertEqual(options["expected_flash_bytes"], 4 * 1024 * 1024)
             self.assertEqual(options["expected_firmware_sha256"], "A" * 64)
             self.assertEqual(options["port"], "COM24")
+            self.assertEqual(options["timeout_s"], 5.0)
+
+    def test_capture_timeout_is_finite_and_bounded(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+            root = Path(temp)
+            _provenance = self._write_flash_provenance(root)
+            flash_path = root / "sample.flash.json"
+            flash_data = json.loads(flash_path.read_text(encoding="utf-8"))
+            flash_data.pop("flash_receipt_file", None)
+            flash_data.pop("flash_receipt_sha256", None)
+            flash_data.pop("build_receipt_path", None)
+            flash_path.write_text(json.dumps(flash_data), encoding="utf-8")
+            for value in (0.0, float("nan"), float("inf"), 60.1, True):
+                with self.subTest(timeout_s=value), self.assertRaisesRegex(ValueError, "timeout"):
+                    run_capture("COM24", root / f"prefix-{str(value)}",
+                                self.build_receipt_path, flash_path, timeout_s=value)
 
 
 if __name__ == "__main__":

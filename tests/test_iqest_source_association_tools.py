@@ -108,6 +108,15 @@ class IqestSourceAssociationToolTests(unittest.TestCase):
         timing = {**base, "version": "0.2.1-rawreg",
                   "rawreg_accept_ccount_supported": True}
         self.assertTrue(preflight_tool._raw_register_receiver_profile(timing))
+        early_accept = {**timing, "version": "0.2.2-rawreg",
+                        "rawreg_accept_ack_supported": True}
+        self.assertTrue(preflight_tool._raw_register_receiver_profile(early_accept))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**early_accept, "rawreg_accept_ack_supported": False}
+        ))
+        self.assertFalse(preflight_tool._raw_register_receiver_profile(
+            {**timing, "rawreg_accept_ack_supported": True}
+        ))
         self.assertFalse(preflight_tool._raw_register_receiver_profile(
             {**base, "version": "0.2.1-rawreg"}
         ))

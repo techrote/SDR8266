@@ -22,6 +22,7 @@ RECEIPT_SCHEMA = "sdr8266-iqest-rawreg-flash-v1"
 EXPECTED_BUILDS = {
     "rxrawreg160": {"cpu_mhz": 160, "firmware_version": "0.2.0-rawreg"},
     "rxrawreg160timing": {"cpu_mhz": 160, "firmware_version": "0.2.1-rawreg"},
+    "rxrawreg160accept": {"cpu_mhz": 160, "firmware_version": "0.2.2-rawreg"},
 }
 _PORT_RE = re.compile(r"COM([1-9][0-9]*)\Z", re.IGNORECASE)
 

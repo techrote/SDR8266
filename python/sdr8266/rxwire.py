@@ -32,6 +32,7 @@ MAX_RX_SAMPLES = 4096
 MAX_RAW_REGISTER_OUTPUTS = 64
 RAW_REGISTER_RECORDS_PER_FRAME = 42
 RAW_REGISTER_MIN_FREE_HEAP = 12 * 1024
+RAWREG_ACCEPT_HOST_DEADLINE_NS = 200_000_000
 RX_IQ_MOMENT_SAMPLE_STRIDE = 8
 MAX_RX_PLL_OFFSET_UNITS = 12
 RX_PLL_OFFSET_UNIT_HZ = 1_000_000 / 1024
@@ -94,6 +95,7 @@ _RX_BEGIN_RAWREG_TIMED = re.compile(
     rb"rawreg_first_iq_ccount=(\d+) rawreg_accept_to_first_iq_cycles=(\d+) "
     rb"rawreg_admission_heap=(\d+)\r?\n"
 )
+_RX_ACCEPT_RAWREG = re.compile(rb"RX_ACCEPT_RAWREG ccount=(\d+)\r?\n")
 
 
 class RxCaptureAttemptError(RuntimeError):
@@ -449,6 +451,46 @@ def parse_rx_begin(line: bytes) -> dict[str, Any]:
     return result
 
 
+def parse_rx_accept(line: bytes) -> dict[str, int]:
+    """Parse the early raw-register command acceptance receipt from v0.2.2."""
+    match = _RX_ACCEPT_RAWREG.fullmatch(line)
+    if match is None:
+        raise ValueError(f"unrecognized RX_ACCEPT_RAWREG line: {line!r}")
+    ccount = int(match.group(1))
+    if ccount > 0xFFFFFFFF:
+        raise ValueError("RX_ACCEPT_RAWREG CCOUNT is outside the uint32 range")
+    return {"ccount": ccount}
+
+
+def _readline_with_host_timestamps(ser: serial.Serial, deadline: float,
+                                   max_bytes: int = 512
+                                   ) -> tuple[bytes, int | None, int | None]:
+    """Read one line while recording host-side first-byte and completion times."""
+    raw = bytearray()
+    first_byte_read_ns: int | None = None
+    previous_timeout = getattr(ser, "timeout", None)
+    try:
+        while time.monotonic() < deadline:
+            remaining = max(0.001, deadline - time.monotonic())
+            if previous_timeout is None:
+                ser.timeout = remaining
+            else:
+                ser.timeout = min(float(previous_timeout), remaining)
+            chunk = ser.read(1)
+            if not chunk:
+                continue
+            if first_byte_read_ns is None:
+                first_byte_read_ns = time.perf_counter_ns()
+            raw.extend(chunk)
+            if len(raw) > max_bytes:
+                raise ValueError(f"serial response line exceeded the {max_bytes}-byte bound")
+            if chunk.endswith(b"\n"):
+                return bytes(raw), first_byte_read_ns, time.perf_counter_ns()
+    finally:
+        ser.timeout = previous_timeout
+    return bytes(raw), first_byte_read_ns, None
+
+
 def parse_rx_lowif_begin(line: bytes) -> dict[str, Any]:
     """Parse the finite direct-IQ_EST low-IF capture header."""
     match = _RX_BEGIN_LOWIF.fullmatch(line)
@@ -637,8 +679,14 @@ def _record_attempt_failure(prefix: str | Path, wire: bytearray,
                             device_alias: str, channel: int,
                             sample_count: int, window_k: int,
                             decimation: int,
-                            firmware_readback_provenance: Mapping[str, Any] | None = None) -> None:
-    """Persist a durable diagnostic for any failed attempt after RX_BEGIN."""
+                            firmware_readback_provenance: Mapping[str, Any] | None = None,
+                            host_capture_timing: Mapping[str, Any] | None = None,
+                            rx_accept_line: str | None = None,
+                            receiver_cleanup: Mapping[str, Any] | None = None,
+                            capture_request_write_attempted: bool = False,
+                            capture_acceptance_state: str = "unknown",
+                            rx_begin_received: bool = False) -> None:
+    """Persist a diagnostic for failed captures and ambiguous raw-register attempts."""
     _retain_partial_wire(prefix, wire, parser, error)
     wire_path = append_suffix(prefix, ".partial.s26wire")
     wire_bytes = bytes(wire)
@@ -662,6 +710,14 @@ def _record_attempt_failure(prefix: str | Path, wire: bytearray,
         if isinstance(firmware_readback_provenance, Mapping) else None,
         "receiver_preparation": dict(receiver_preparation)
         if isinstance(receiver_preparation, Mapping) else None,
+        "host_capture_timing": dict(host_capture_timing)
+        if isinstance(host_capture_timing, Mapping) else None,
+        "rx_accept_line": rx_accept_line,
+        "capture_request_write_attempted": bool(capture_request_write_attempted),
+        "capture_acceptance_state": capture_acceptance_state,
+        "rx_begin_received": bool(rx_begin_received),
+        "receiver_cleanup": dict(receiver_cleanup)
+        if isinstance(receiver_cleanup, Mapping) else None,
         "rx_begin_line": rx_begin_line,
         "terminal_acknowledgment_received": bool(terminal_acknowledged),
         "partial_wire_file": wire_path.name if wire_bytes else None,
@@ -829,6 +885,15 @@ def disarm_rx(port: str, attempts: int = 3) -> dict[str, Any]:
         raise RuntimeError(f"RX radio-off was not verified after DISARM attempts: {responses!r}")
 
 
+def _post_accept_disarm(port: str) -> dict[str, Any]:
+    """Run the existing explicit DISARM/readback path after a v0.2.2 ACK failure."""
+    result = disarm_rx(port)
+    if (not isinstance(result, Mapping) or result.get("result") != "PASS"
+            or result.get("sdk_opmode_readback") != "off"):
+        raise RuntimeError("RX DISARM did not positively verify radio-off state")
+    return dict(result)
+
+
 def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                window_k: int, owned_source_label: str, output_prefix: str | Path,
                timeout_s: float = 60.0, prepare_receiver: bool = False,
@@ -850,6 +915,12 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     stage = "host-validation"
     capture_started: bool | None = False
     capture_begin_received_monotonic_ns: int | None = None
+    early_accept_ack = (
+        capture_raw_registers and expected_firmware_version == "0.2.2-rawreg"
+    )
+    capture_request_write_attempted = False
+    capture_acceptance_state = "not-attempted"
+    rx_begin_received = False
     try:
         if not isinstance(capture_raw_registers, bool):
             raise ValueError("capture_raw_registers must be a boolean")
@@ -879,7 +950,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 gain_profile != RX_GAIN_PROFILE_FIXED or pll_offset_units != 0):
             raise ValueError("raw-register replay requires fixed gain and centered RX PLL")
         if capture_raw_registers:
-            if (expected_firmware_version not in {"0.2.0-rawreg", "0.2.1-rawreg"}
+            if (expected_firmware_version not in {
+                    "0.2.0-rawreg", "0.2.1-rawreg", "0.2.2-rawreg"}
                     or expected_cpu_mhz != 160
                     or expected_flash_bytes != 4 * 1024 * 1024
                     or not isinstance(expected_firmware_sha256, str)
@@ -940,6 +1012,15 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
     receiver_preparation: dict[str, Any] | None = None
     info: dict[str, Any] = {}
     rx_begin_line: str | None = None
+    rx_accept_line: str | None = None
+    rx_accept_ccount: int | None = None
+    rawreg_accept_ack_received = False
+    host_capture_timing: dict[str, Any] = {
+        "clock_domain": "host time.perf_counter_ns; serial API and host-read observations",
+        "timestamps_are_wire_times": False,
+        "frame_transfer_timeout_s": float(timeout_s),
+    }
+    receiver_cleanup: dict[str, Any] | None = None
     end_acknowledged = False
     receiver_prepared = (
         prepare_receiver or gain_profile == RX_GAIN_PROFILE_AGC or pll_offset_units != 0 or low_if
@@ -954,6 +1035,21 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                     or info.get("flash_bytes") != expected_flash_bytes
                     or info.get("chip") != "ESP8266EX"):
                 raise ValueError("live INFO does not match the pinned raw-register candidate identity")
+            if capture_raw_registers:
+                ccount_supported = info.get("rawreg_accept_ccount_supported") is True
+                ack_supported = info.get("rawreg_accept_ack_supported") is True
+                if expected_firmware_version in {"0.2.1-rawreg", "0.2.2-rawreg"}:
+                    if not ccount_supported:
+                        raise ValueError("pinned raw-register firmware lacks command-accept CCOUNT support")
+                elif (info.get("rawreg_accept_ccount_supported") is not None
+                      and info.get("rawreg_accept_ccount_supported") is not False):
+                    raise ValueError("raw-register INFO advertises an unpinned command-accept timing capability")
+                if expected_firmware_version == "0.2.2-rawreg":
+                    if not ack_supported:
+                        raise ValueError("raw-register INFO lacks the pinned early-ACK capability")
+                elif (info.get("rawreg_accept_ack_supported") is not None
+                      and info.get("rawreg_accept_ack_supported") is not False):
+                    raise ValueError("raw-register early-ACK capability does not match the pinned firmware profile")
             supported_profiles = info.get("rx_gain_supported_profiles")
             if supported_profiles is None:
                 if gain_profile != info.get("rx_gain_capture_profile", RX_GAIN_PROFILE_FIXED):
@@ -1060,33 +1156,150 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 if pll_offset_units != 0:
                     suffix += f" {pll_offset_units}"
                 command = f"{command_name} {channel} {sample_count} {window_k}{suffix}\n"
+            host_capture_timing["capture_request_write_api_start_perf_counter_ns"] = (
+                time.perf_counter_ns()
+            )
+            request_write_started_monotonic = time.monotonic()
+            capture_request_write_attempted = True
+            capture_acceptance_state = "unknown"
             ser.write(command.encode("ascii"))
+            host_capture_timing["capture_request_write_api_return_perf_counter_ns"] = (
+                time.perf_counter_ns()
+            )
             if after_capture_request is not None:
                 stage = "post-capture-request-control"
+                # This callback is part of the request-side control path and
+                # intentionally remains immediately after the serial write.
+                host_capture_timing["after_capture_request_callback_start_perf_counter_ns"] = (
+                    time.perf_counter_ns()
+                )
                 after_capture_request()
-            deadline = time.monotonic() + 10.0
+                host_capture_timing["after_capture_request_callback_return_perf_counter_ns"] = (
+                    time.perf_counter_ns()
+                )
+            deadline = request_write_started_monotonic + 10.0
+            accept_deadline = request_write_started_monotonic + (
+                RAWREG_ACCEPT_HOST_DEADLINE_NS / 1_000_000_000
+            )
+            if early_accept_ack:
+                host_capture_timing["acceptance_deadline_ns"] = RAWREG_ACCEPT_HOST_DEADLINE_NS
+                host_capture_timing["acceptance_deadline_passed"] = None
             line = b""
-            while time.monotonic() < deadline:
-                line = ser.readline()
-                if (line.startswith(b"RX_BEGIN ") or line.startswith(b"RX_BEGIN_RAWREG ")
-                        or line.startswith(b"RX_BEGIN_LOWIF ")
-                        or line.startswith(b"ERR ")):
+            if early_accept_ack:
+                line, first_byte_ns, line_complete_ns = _readline_with_host_timestamps(
+                    ser, min(deadline, accept_deadline)
+                )
+                host_capture_timing["rx_accept_first_byte_read_perf_counter_ns"] = first_byte_ns
+                host_capture_timing["rx_accept_line_complete_perf_counter_ns"] = line_complete_ns
+                if line_complete_ns is None:
+                    host_capture_timing["acceptance_deadline_passed"] = False
+                if line.startswith(b"RX_ACCEPT_RAWREG"):
+                    rawreg_accept_ack_received = True
+                    capture_started = True
+                    rx_accept_line = line.decode("ascii", errors="replace").strip()
+                if line.startswith(b"RX_ACCEPT_RAWREG ") and line_complete_ns is not None:
+                    try:
+                        rx_accept_ccount = parse_rx_accept(line)["ccount"]
+                    except ValueError as exc:
+                        raise RuntimeError(f"invalid RX_ACCEPT_RAWREG response: {line!r}") from exc
+                    capture_acceptance_state = "accepted"
+                    acceptance_latency_ns = (
+                        line_complete_ns
+                        - host_capture_timing["capture_request_write_api_start_perf_counter_ns"]
+                    )
+                    host_capture_timing["capture_request_write_start_to_accept_line_complete_ns"] = (
+                        acceptance_latency_ns
+                    )
+                    host_capture_timing["acceptance_deadline_passed"] = (
+                        acceptance_latency_ns <= RAWREG_ACCEPT_HOST_DEADLINE_NS
+                    )
+                    if acceptance_latency_ns > RAWREG_ACCEPT_HOST_DEADLINE_NS:
+                        raise RuntimeError(
+                            "RX_ACCEPT_RAWREG line exceeded the frozen 200 ms host receipt gate"
+                        )
+                    line, first_byte_ns, line_complete_ns = _readline_with_host_timestamps(
+                        ser, deadline
+                    )
+                    host_capture_timing["rx_begin_first_byte_read_perf_counter_ns"] = first_byte_ns
+                    host_capture_timing["rx_begin_line_complete_perf_counter_ns"] = line_complete_ns
                     if line.startswith((b"RX_BEGIN ", b"RX_BEGIN_RAWREG ", b"RX_BEGIN_LOWIF ")):
-                        # Keep this in the same high-resolution host clock domain
-                        # as source-association request and return timestamps.
-                        capture_begin_received_monotonic_ns = time.perf_counter_ns()
-                    break
+                        capture_begin_received_monotonic_ns = line_complete_ns
+                        rx_begin_received = True
+                elif line.startswith(b"RX_BEGIN_RAWREG "):
+                    # A completed capture header without the advertised early
+                    # acceptance event is a protocol violation, but acquisition
+                    # has completed and the radio should already be off.
+                    capture_started = True
+                    capture_acceptance_state = "accepted"
+                    rx_begin_received = True
+                    raise RuntimeError("raw-register firmware began capture without RX_ACCEPT_RAWREG")
+                elif line.startswith(b"RX_ACCEPT_RAWREG"):
+                    raise RuntimeError(f"incomplete RX_ACCEPT_RAWREG response: {line!r}")
+            else:
+                while time.monotonic() < deadline:
+                    line = ser.readline()
+                    if (line.startswith(b"RX_BEGIN ") or line.startswith(b"RX_BEGIN_RAWREG ")
+                            or line.startswith(b"RX_BEGIN_LOWIF ")
+                            or line.startswith(b"ERR ")):
+                        if line.startswith((b"RX_BEGIN ", b"RX_BEGIN_RAWREG ", b"RX_BEGIN_LOWIF ")):
+                            rx_begin_received = True
+                            capture_acceptance_state = "accepted"
+                            # Keep this in the same high-resolution host clock domain
+                            # as source-association request and return timestamps.
+                            capture_begin_received_monotonic_ns = time.perf_counter_ns()
+                        break
             if line.startswith(b"ERR "):
-                capture_started = False
+                if not rawreg_accept_ack_received:
+                    capture_started = False
+                    if capture_acceptance_state != "accepted":
+                        capture_acceptance_state = "rejected"
                 raise RuntimeError(f"RX capture rejected by device: {line!r}")
             if line.startswith((b"RX_BEGIN ", b"RX_BEGIN_RAWREG ")):
                 capture_started = True
                 stage = "capture-transfer"
             rx_begin_line = line.decode("ascii", errors="replace").strip()
+            if early_accept_ack and line.startswith(b"RX_BEGIN_RAWREG "):
+                write_start = host_capture_timing.get("capture_request_write_api_start_perf_counter_ns")
+                write_return = host_capture_timing.get("capture_request_write_api_return_perf_counter_ns")
+                accept_first = host_capture_timing.get("rx_accept_first_byte_read_perf_counter_ns")
+                accept_complete = host_capture_timing.get("rx_accept_line_complete_perf_counter_ns")
+                begin_first = host_capture_timing.get("rx_begin_first_byte_read_perf_counter_ns")
+                begin_complete = host_capture_timing.get("rx_begin_line_complete_perf_counter_ns")
+                host_capture_timing.update({
+                    "capture_request_write_start_to_accept_first_byte_read_ns": (
+                        accept_first - write_start
+                        if isinstance(accept_first, int) and isinstance(write_start, int)
+                        else None
+                    ),
+                    "capture_request_write_return_to_accept_first_byte_read_ns": (
+                        accept_first - write_return
+                        if isinstance(accept_first, int) and isinstance(write_return, int)
+                        else None
+                    ),
+                    "capture_request_write_start_to_accept_line_complete_ns": (
+                        accept_complete - write_start
+                        if isinstance(accept_complete, int) and isinstance(write_start, int)
+                        else None
+                    ),
+                    "accept_line_complete_to_begin_first_byte_read_ns": (
+                        begin_first - accept_complete
+                        if isinstance(begin_first, int) and isinstance(accept_complete, int)
+                        else None
+                    ),
+                    "accept_line_complete_to_begin_line_complete_ns": (
+                        begin_complete - accept_complete
+                        if isinstance(begin_complete, int) and isinstance(accept_complete, int)
+                        else None
+                    ),
+                })
             try:
                 begin = parse_rx_lowif_begin(line) if low_if else parse_rx_begin(line)
             except ValueError as exc:
                 raise RuntimeError(f"RX capture did not begin: {line!r}") from exc
+            if early_accept_ack and begin.get("rawreg_command_accept_ccount") != rx_accept_ccount:
+                raise RuntimeError(
+                    "RX_BEGIN_RAWREG command-accept CCOUNT does not match RX_ACCEPT_RAWREG"
+                )
             expected_frames = begin["frames"]
             announced_samples = begin["sample_count"]
             ch = begin["channel"]
@@ -1133,6 +1346,8 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 begin["raw_register_count"] * RAW_REGISTER_RECORD_DTYPE.itemsize
                 if capture_raw_registers else 0
             )
+            frame_transfer_start_ns = time.perf_counter_ns()
+            host_capture_timing["frame_transfer_start_perf_counter_ns"] = frame_transfer_start_ns
             got_iq_bytes = 0
             got_e4_bytes = 0
             got_moment_bytes = 0
@@ -1167,24 +1382,47 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                             got_raw_register_bytes += len(frame.payload)
                 if parser.stats.frames_ok >= expected_frames:
                     frame_delivery_end = time.perf_counter()
+            frame_transfer_end_ns = time.perf_counter_ns()
+            host_capture_timing["frame_transfer_end_perf_counter_ns"] = frame_transfer_end_ns
+            frame_transfer_elapsed_s = (
+                frame_transfer_end_ns - frame_transfer_start_ns
+            ) / 1_000_000_000
             stage = "safe-stop-acknowledgment"
             end_acknowledged, end_line = _read_rx_end(ser, wire)
             capture_host_elapsed_s = time.perf_counter() - capture_host_start
     except RxCaptureAttemptError as exc:
-        if capture_started:
+        if (early_accept_ack and capture_request_write_attempted
+                and capture_acceptance_state != "rejected" and not end_acknowledged):
+            try:
+                receiver_cleanup = _post_accept_disarm(port)
+            except Exception as cleanup_error:
+                receiver_cleanup = {"result": "FAIL", "error": str(cleanup_error)}
+        if capture_started or (early_accept_ack and capture_request_write_attempted):
             _record_attempt_failure(
                 output_prefix, wire, parser, exc, info, receiver_preparation,
                 rx_begin_line, end_acknowledged, device_alias, channel,
                 sample_count, window_k, decimation, firmware_readback_provenance,
+                host_capture_timing, rx_accept_line, receiver_cleanup,
+                capture_request_write_attempted, capture_acceptance_state,
+                rx_begin_received,
             )
         raise
     except Exception as exc:
         failure = RxCaptureAttemptError(str(exc), stage, capture_started)
-        if capture_started:
+        if (early_accept_ack and capture_request_write_attempted
+                and capture_acceptance_state != "rejected" and not end_acknowledged):
+            try:
+                receiver_cleanup = _post_accept_disarm(port)
+            except Exception as cleanup_error:
+                receiver_cleanup = {"result": "FAIL", "error": str(cleanup_error)}
+        if capture_started or (early_accept_ack and capture_request_write_attempted):
             _record_attempt_failure(
                 output_prefix, wire, parser, failure, info, receiver_preparation,
                 rx_begin_line, end_acknowledged, device_alias, channel,
                 sample_count, window_k, decimation, firmware_readback_provenance,
+                host_capture_timing, rx_accept_line, receiver_cleanup,
+                capture_request_write_attempted, capture_acceptance_state,
+                rx_begin_received,
             )
         raise failure from exc
     iq_frames = [frame for frame in frames if frame.kind == KIND_IQ_CF32]
@@ -1210,10 +1448,19 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
             f"{len(raw_register_frames)}/{expected_raw_register_frames} frames",
             "capture-validation", True)
         setattr(failure, "partial_sample_count", got_iq_bytes // RX_RECORD_DTYPE.itemsize)
+        if (early_accept_ack and capture_request_write_attempted
+                and capture_acceptance_state != "rejected" and not end_acknowledged):
+            try:
+                receiver_cleanup = _post_accept_disarm(port)
+            except Exception as cleanup_error:
+                receiver_cleanup = {"result": "FAIL", "error": str(cleanup_error)}
         _record_attempt_failure(
             output_prefix, wire, parser, failure, info, receiver_preparation,
             rx_begin_line, end_acknowledged, device_alias, channel,
             sample_count, window_k, decimation, firmware_readback_provenance,
+            host_capture_timing, rx_accept_line, receiver_cleanup,
+            capture_request_write_attempted, capture_acceptance_state,
+            rx_begin_received,
         )
         raise failure
     try:
@@ -1244,16 +1491,35 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
                 bytes(wire), line, hashlib.sha256(wire).hexdigest(),
                 expected_samples=sample_count,
                 expected_cpu_mhz=expected_cpu_mhz or cpu_mhz,
-                require_accept_timing=expected_firmware_version == "0.2.1-rawreg",
+                require_accept_timing=expected_firmware_version in {
+                    "0.2.1-rawreg", "0.2.2-rawreg"},
             ))
         metrics["capture_begin_received_monotonic_ns"] = capture_begin_received_monotonic_ns
+        metrics["capture_accept_received_monotonic_ns"] = (
+            host_capture_timing.get("rx_accept_line_complete_perf_counter_ns")
+        )
+        metrics["rx_accept_ccount"] = rx_accept_ccount
+        metrics["rx_accept_line"] = rx_accept_line
+        metrics["capture_acceptance_state"] = capture_acceptance_state
+        metrics["rx_begin_received"] = rx_begin_received
+        metrics["host_capture_timing"] = dict(host_capture_timing)
+        metrics["frame_transfer_elapsed_s"] = frame_transfer_elapsed_s
     except Exception as exc:
         failure = RxCaptureAttemptError(str(exc), "capture-validation", True)
         setattr(failure, "partial_sample_count", got_iq_bytes // RX_RECORD_DTYPE.itemsize)
+        if (early_accept_ack and capture_request_write_attempted
+                and capture_acceptance_state != "rejected" and not end_acknowledged):
+            try:
+                receiver_cleanup = _post_accept_disarm(port)
+            except Exception as cleanup_error:
+                receiver_cleanup = {"result": "FAIL", "error": str(cleanup_error)}
         _record_attempt_failure(
             output_prefix, wire, parser, failure, info, receiver_preparation,
             rx_begin_line, end_acknowledged, device_alias, channel,
             sample_count, window_k, decimation, firmware_readback_provenance,
+            host_capture_timing, rx_accept_line, receiver_cleanup,
+            capture_request_write_attempted, capture_acceptance_state,
+            rx_begin_received,
         )
         raise failure from exc
     gaps = parser.stats.sequence_gaps
@@ -1402,6 +1668,7 @@ def capture_rx(port: str, device_alias: str, channel: int, sample_count: int,
         "capture_command_elapsed_s": capture_host_elapsed_s,
         "expected_framed_stream_bytes": frame_bytes_expected,
         "frame_delivery_elapsed_s": frame_delivery_elapsed_s,
+        "frame_transfer_elapsed_s": frame_transfer_elapsed_s,
         "frame_delivery_goodput_bps": (
             frame_bytes_expected * 8.0 / frame_delivery_elapsed_s
             if frame_delivery_elapsed_s is not None and frame_delivery_elapsed_s > 0 else None

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from sdr8266.iqest_raw_replay import (
 _RAWREG_PROFILES = {
     "0.2.0-rawreg": "rxrawreg160",
     "0.2.1-rawreg": "rxrawreg160timing",
+    "0.2.2-rawreg": "rxrawreg160accept",
 }
 
 
@@ -103,11 +105,65 @@ def replay_capture(capture_path: Path, output_path: Path) -> dict[str, Any]:
     result = replay_raw_register_wire(
         wire, begin_line.encode("ascii"), capture.get("raw_wire_sha256")
     )
-    if expected_version == "0.2.1-rawreg":
+    if expected_version in {"0.2.1-rawreg", "0.2.2-rawreg"}:
         result["cycle_timing"] = capture_cycle_span_from_wire(
             wire, begin_line.encode("ascii"), capture.get("raw_wire_sha256"),
             expected_samples=64, expected_cpu_mhz=160, require_accept_timing=True,
         )
+    if expected_version == "0.2.2-rawreg":
+        accept_line = capture.get("rx_accept_line")
+        match = (re.fullmatch(r"RX_ACCEPT_RAWREG ccount=(\d+)", accept_line)
+                 if isinstance(accept_line, str) else None)
+        if match is None:
+            raise ValueError("v0.2.2 capture lacks a complete RX_ACCEPT_RAWREG line")
+        ack_ccount = int(match.group(1))
+        if ack_ccount > 0xFFFFFFFF:
+            raise ValueError("RX_ACCEPT_RAWREG CCOUNT is outside the uint32 range")
+        measurements = capture.get("measurements")
+        if not isinstance(measurements, dict):
+            raise ValueError("v0.2.2 capture lacks host and receiver timing measurements")
+        host_timing = measurements.get("host_capture_timing")
+        if (not isinstance(host_timing, dict)
+                or host_timing.get("clock_domain") != (
+                    "host time.perf_counter_ns; serial API and host-read observations"
+                )
+                or host_timing.get("timestamps_are_wire_times") is not False):
+            raise ValueError("v0.2.2 capture lacks the declared host timestamp clock domain")
+        write_start = host_timing.get("capture_request_write_api_start_perf_counter_ns")
+        accept_complete = host_timing.get("rx_accept_line_complete_perf_counter_ns")
+        stored_accept_elapsed = host_timing.get(
+            "capture_request_write_start_to_accept_line_complete_ns"
+        )
+        if any(isinstance(value, bool) or not isinstance(value, int)
+               for value in (write_start, accept_complete, stored_accept_elapsed)):
+            raise ValueError("v0.2.2 capture lacks complete host acceptance timestamps")
+        accept_elapsed = accept_complete - write_start
+        if (accept_elapsed < 0 or accept_elapsed != stored_accept_elapsed
+                or accept_elapsed > 200_000_000
+                or host_timing.get("acceptance_deadline_passed") is not True):
+            raise ValueError("v0.2.2 host acceptance receipt fails the frozen 200 ms gate")
+        begin_complete = host_timing.get("rx_begin_line_complete_perf_counter_ns")
+        stored_accept_to_begin = host_timing.get(
+            "accept_line_complete_to_begin_line_complete_ns"
+        )
+        if any(isinstance(value, bool) or not isinstance(value, int)
+               for value in (begin_complete, stored_accept_to_begin)):
+            raise ValueError("v0.2.2 capture lacks the post-acquisition header receipt time")
+        if (begin_complete < accept_complete
+                or begin_complete - accept_complete != stored_accept_to_begin):
+            raise ValueError("v0.2.2 host header timing endpoints are inconsistent")
+        if (measurements.get("capture_acceptance_state") != "accepted"
+                or measurements.get("rx_begin_received") is not True
+                or measurements.get("rx_accept_ccount") != ack_ccount
+                or result["cycle_timing"].get("command_accept_cycle_counter_u32") != ack_ccount):
+            raise ValueError("RX_ACCEPT_RAWREG CCOUNT does not match the saved capture header/wire")
+        result["acceptance_timing"] = {
+            "host_write_start_to_ack_line_complete_ns": accept_elapsed,
+            "clock_domain": host_timing["clock_domain"],
+            "timestamps_are_wire_times": False,
+            "command_accept_ccount": ack_ccount,
+            "header_ccount_matches_ack": True,
+        }
     offline_result = result["result"]
     result["result"] = (
         offline_result if offline_result == capture_time_result else "INCONCLUSIVE"

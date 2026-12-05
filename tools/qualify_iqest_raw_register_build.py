@@ -25,6 +25,11 @@ EXPECTED = {
         "cpu_mhz": 160, "binary": ".pio/build/rxrawreg160timing/firmware.bin",
         "firmware_version": "0.2.1-rawreg", "accept_ccount": True,
     },
+    "rxrawreg160accept": {
+        "cpu_mhz": 160, "binary": ".pio/build/rxrawreg160accept/firmware.bin",
+        "firmware_version": "0.2.2-rawreg", "accept_ccount": True,
+        "accept_ack": True,
+    },
 }
 SOURCE_PATHS = (
     "specimens/rx/src/rawreg_main.cpp",
@@ -36,8 +41,13 @@ SOURCE_PATHS = (
     "tools/qualify_iqest_raw_register_build.py",
     "tools/flash_iqest_raw_candidate.py",
     "tools/restore_iqest_raw_candidate.py",
+    "tools/restore_iqest_raw_candidate_v2.py",
+    "tools/preflight_iqest_source_association.py",
     "tools/capture_iqest_raw_registers.py",
     "tools/replay_iqest_raw_register_capture.py",
+    "tools/qualify_iqest_command_accept_timing.py",
+    "tools/finalize_iqest_command_accept_timing.py",
+    "research/iqest-command-accept-timing-001/PLAN.json",
 )
 
 
@@ -94,6 +104,8 @@ def qualify_build(environment: str, elf_path: Path, binary_path: Path,
     ]
     if spec["accept_ccount"]:
         required_flags.append("-D SDR_RX_RAWREG_ACCEPT_CCOUNT=1")
+    if spec.get("accept_ack"):
+        required_flags.append("-D SDR_RX_RAWREG_ACCEPT_ACK=1")
     missing = [flag for flag in required_flags if flag not in section]
     if expected_f_cpu not in section or missing:
         raise ValueError(

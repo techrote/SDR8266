@@ -22,6 +22,7 @@ from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             IQ_MOMENT_RECORD_DTYPE,
                             _read_rx_end, capture_rx, parse_rx_begin,
+                            parse_rx_accept,
                             parse_rx_lowif_begin,
                             parse_rx_prepared,
                             decode_e4_energy_frames, decode_iq_estimator_frames,
@@ -47,6 +48,15 @@ FLASH_PROVENANCE = {
 
 
 class RxWireTests(unittest.TestCase):
+    def test_parse_rx_accept_requires_bounded_uint32_and_line_terminator(self) -> None:
+        self.assertEqual(parse_rx_accept(b"RX_ACCEPT_RAWREG ccount=4294967295\r\n"),
+                         {"ccount": 0xFFFFFFFF})
+        for line in (b"RX_ACCEPT_RAWREG ccount=-1\n",
+                     b"RX_ACCEPT_RAWREG ccount=4294967296\n",
+                     b"RX_ACCEPT_RAWREG ccount=1", b"RX_ACCEPT_RAWREG ccount=x\n"):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                parse_rx_accept(line)
+
     def test_raw_register_capture_rejects_one_output_before_device_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp, patch(
             "sdr8266.rxwire.validate_candidate"
@@ -122,6 +132,8 @@ class RxWireTests(unittest.TestCase):
                 self.lines: list[bytes] = []
                 self.binary = bytearray()
                 self.commands: list[str] = []
+                self.begin_line = begin
+                self.early_ack = False
                 self.capture_wire = b"".join(frames) + b"RX_END radio=off\r\n"
 
             def reset_input_buffer(self) -> None:
@@ -141,8 +153,14 @@ class RxWireTests(unittest.TestCase):
                 elif command == "RX ARM OWNED_FIXTURE":
                     self.lines.append(b"RX_ARMED window_ms=15000 fixture_ack=required\r\n")
                 elif command == "RX CAPTURE_RAWREG 1 64 11 1":
-                    self.lines.append(begin)
-                    self.binary.extend(self.capture_wire)
+                    if self.early_ack:
+                        self.binary.extend(
+                            b"RX_ACCEPT_RAWREG ccount=4294967040\r\n"
+                            + self.begin_line + self.capture_wire
+                        )
+                    else:
+                        self.lines.append(self.begin_line)
+                        self.binary.extend(self.capture_wire)
                 return len(data)
 
             def readline(self) -> bytes:
@@ -226,6 +244,186 @@ class RxWireTests(unittest.TestCase):
             replay_path = Path(temp) / "rx-raw-registers.replay.json"
             replay = replay_capture(Path(str(prefix) + ".capture.json"), replay_path)
             self.assertEqual(replay["result"], "PASS")
+
+            # v0.2.2 acknowledges syntax/command acceptance before acquisition;
+            # the host callback must run after that line and before RX_BEGIN.
+            info.update({"version": "0.2.2-rawreg", "rawreg_accept_ack_supported": True})
+            fake.early_ack = True
+            fake.begin_line = begin
+            build_receipt.update({
+                "environment": "rxrawreg160accept",
+                "firmware_version": "0.2.2-rawreg",
+            })
+            build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
+            flash_receipt_v2 = {
+                **FLASH_PROVENANCE,
+                "firmware_version": "0.2.2-rawreg",
+                "image_bytes": 284288,
+                "build_receipt_sha256": hashlib.sha256(
+                    build_receipt_path.read_bytes()).hexdigest().upper(),
+            }
+            flash_bytes_v2 = (json.dumps(flash_receipt_v2, sort_keys=True, indent=2)
+                              + "\n").encode()
+            flash_path.write_bytes(flash_bytes_v2)
+            flash_provenance_v2 = {
+                **flash_receipt_v2,
+                "flash_receipt_file": flash_path.name,
+                "flash_receipt_sha256": hashlib.sha256(flash_bytes_v2).hexdigest().upper(),
+                "build_receipt_path": build_receipt_path.relative_to(ROOT).as_posix(),
+            }
+            callback_order: list[bool] = []
+            ns_counter = iter(range(1_000_000, 1_000_100))
+            v2_prefix = Path(temp) / "rx-raw-registers-v2"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)):
+                v2_receipt = capture_rx(
+                    "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                    owned_source_label="no controlled TX source; early-ACK protocol fixture",
+                    output_prefix=v2_prefix, prepare_receiver=True,
+                    after_capture_request=lambda: callback_order.append(
+                        fake.binary.startswith(b"RX_ACCEPT_RAWREG ccount=")
+                    ),
+                    capture_raw_registers=True,
+                    expected_firmware_version="0.2.2-rawreg",
+                    expected_cpu_mhz=160,
+                    expected_flash_bytes=4 * 1024 * 1024,
+                    expected_firmware_sha256="A" * 64,
+                    firmware_readback_provenance=flash_provenance_v2,
+                )
+            self.assertEqual(callback_order, [True])
+            self.assertEqual(v2_receipt["result"], "PASS")
+            self.assertEqual(v2_receipt["measurements"]["rx_accept_ccount"], 4294967040)
+            self.assertEqual(v2_receipt["measurements"]["rx_accept_line"],
+                             "RX_ACCEPT_RAWREG ccount=4294967040")
+            host_timing = v2_receipt["measurements"]["host_capture_timing"]
+            self.assertIsNotNone(host_timing["capture_request_write_api_start_perf_counter_ns"])
+            self.assertGreater(
+                host_timing["capture_request_write_start_to_accept_line_complete_ns"], 0
+            )
+            self.assertGreater(
+                host_timing["accept_line_complete_to_begin_line_complete_ns"], 0
+            )
+            self.assertEqual(
+                v2_receipt["measurements"]["capture_begin_received_monotonic_ns"],
+                host_timing["rx_begin_line_complete_perf_counter_ns"],
+            )
+
+            # An unobserved ACK leaves acceptance unknown. Preserve the attempted
+            # request and verify the explicit receiver DISARM recovery path.
+            unknown_prefix = Path(temp) / "rx-raw-registers-ack-unknown"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire._readline_with_host_timestamps",
+                     return_value=(b"", None, None)), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as disarm:
+                with self.assertRaisesRegex(RxCaptureAttemptError, "did not begin"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX source; missing ACK fixture",
+                        output_prefix=unknown_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            disarm.assert_called_once_with("COM24")
+            unknown_attempt = json.loads(
+                Path(str(unknown_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertTrue(unknown_attempt["capture_request_write_attempted"])
+            self.assertEqual(unknown_attempt["capture_acceptance_state"], "unknown")
+            self.assertFalse(unknown_attempt["rx_begin_received"])
+            self.assertEqual(unknown_attempt["receiver_cleanup"]["result"], "PASS")
+            fake.binary.clear()
+
+            late_prefix = Path(temp) / "rx-raw-registers-ack-late"
+            ns_counter = iter((10_000_000, 10_000_001))
+            late_ack = b"RX_ACCEPT_RAWREG ccount=4294967040\r\n"
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)), patch(
+                "sdr8266.rxwire._readline_with_host_timestamps",
+                return_value=(late_ack, 250_000_000, 250_000_001),
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as disarm:
+                with self.assertRaisesRegex(RxCaptureAttemptError, "200 ms host receipt gate"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX source; late ACK fixture",
+                        output_prefix=late_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            disarm.assert_called_once_with("COM24")
+            late_attempt = json.loads(
+                Path(str(late_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertFalse(late_attempt["host_capture_timing"]["acceptance_deadline_passed"])
+            self.assertEqual(late_attempt["capture_acceptance_state"], "accepted")
+            self.assertFalse(late_attempt["rx_begin_received"])
+            fake.binary.clear()
+
+            # A disagreement between the early and post-acquisition CCOUNTs is
+            # a protocol failure and invokes the existing DISARM/off verifier.
+            fake.begin_line = begin.replace(
+                b"rawreg_command_accept_ccount=4294967040",
+                b"rawreg_command_accept_ccount=4294967041",
+            ).replace(
+                b"rawreg_accept_to_first_iq_cycles=256",
+                b"rawreg_accept_to_first_iq_cycles=255",
+            )
+            mismatch_prefix = Path(temp) / "rx-raw-registers-ack-mismatch"
+            ns_counter = iter(range(2_000_000, 2_000_100))
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.time.perf_counter_ns", side_effect=lambda: next(ns_counter)), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as disarm:
+                with self.assertRaisesRegex(RxCaptureAttemptError, "does not match"):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX source; mismatched ACK fixture",
+                        output_prefix=mismatch_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            disarm.assert_called_once_with("COM24")
+            mismatch_attempt = json.loads(
+                Path(str(mismatch_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(mismatch_attempt["receiver_cleanup"]["result"], "PASS")
+            self.assertEqual(mismatch_attempt["rx_accept_line"],
+                             "RX_ACCEPT_RAWREG ccount=4294967040")
+
+            # The remaining mismatch/incomplete fixtures intentionally cover
+            # the older 0.2.1 protocol without an early ACK.
+            info.update({"version": "0.2.1-rawreg"})
+            info.pop("rawreg_accept_ack_supported", None)
+            fake.early_ack = False
+            fake.begin_line = begin
+            fake.binary.clear()
+            build_receipt.update({
+                "environment": "rxrawreg160timing",
+                "firmware_version": "0.2.1-rawreg",
+            })
+            build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
+            flash_path.write_bytes(flash_bytes)
 
             decoded = FrameParser()
             decoded_frames = decoded.feed(b"".join(frames))
