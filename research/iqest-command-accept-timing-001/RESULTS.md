@@ -1,5 +1,90 @@
 # IQEST command-accept timing — physical qualification
 
+## Completed source-off qualification — second session, 2026-12-05 03:01Z
+
+**Completed result: PASS (12/12 rows).** This is a new session after the first
+session stopped INCONCLUSIVE at row 1 on a host receipt-parser mismatch. The
+first session and its post-hoc replay remain immutable and INCONCLUSIVE; this
+run neither replaces nor retries its row.
+
+### Method, roles and pinned inputs
+
+The unchanged preregistered method is [PLAN.json](PLAN.json), SHA-256
+`8C28C09DD16ACCE2502FAB57C7E15347743088C334B79FACBC66EEBF645A6B97`. The
+question was whether the 0.2.2 early accept event, receiver-local CCOUNT timing,
+finite capture, independent replay, and stop/restore path pass across 12
+sequential captures with no commanded source. No TX command was issued. Board A
+(left, COM21) remained rawburst 0.1.3/off; Board B (middle, COM12) remained TX
+fixed 0.1.18 with gate/window stopped and radio off; Board C (right, COM24) ran
+the 160 MHz raw-register 0.2.2 receiver at 115200 baud during acquisition.
+The frozen fixture was 31 cm antenna-centre spacing and 29 cm board-edge gap,
+with aligned antenna traces and boards facing down; the nearby steel rail and
+parallel high-current cable remain unmeasured covariates.
+
+The clean-source build receipt is
+[evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json),
+SHA-256 `A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6`.
+The flashed image was 294,304 bytes, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; the
+full-image flash readback passed. Fresh baseline INFO/off, ROM identity, flash,
+pre-capture preflight, and candidate-role pre-restore preflight receipts are
+linked in the [second session bundle](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/).
+
+### Fixed-gate results
+
+All 12 captures passed the host ACK deadline, CCOUNT checks, finite acquisition
+integrity, frame counts/CRCs, capture-time transform, independent saved-wire
+replay, and transfer deadline. Each delivered 64 IQ outputs, 1,024 raw-register
+records (12,288 bytes), and 16 E4 outputs in 27 valid frames (25 raw-register
+frames plus IQ and E4); there were zero CRC errors, sequence gaps, or estimated
+drops. The per-capture wire files are 13,421 bytes each and are retained with
+the decoded streams, sidecars, capture receipts, and replay reports.
+
+| Measure | Minimum | Median | Maximum |
+|---|---:|---:|---:|
+| Host write-start to complete ACK line | 169.4971 ms | 169.8322 ms | 170.5458 ms |
+| Receiver CCOUNT accept-to-first-IQ | 643,092 cycles | 643,885 cycles | 644,714 cycles |
+| Same CCOUNT interval at nominal 160 MHz | 4.0193 ms | 4.0243 ms | 4.0295 ms |
+| Receiver CCOUNT capture span | 54.6046 ms | 54.6135 ms | 54.6314 ms |
+| Finite frame transfer elapsed | 0.2189 ms | 0.5687 ms | 5.5128 ms |
+
+Host timings are serial API/read observations, not wire timing. CCOUNT values
+are receiver CPU-local application intervals divided by the nominal CPU setting;
+they are not calibrated RF sample times or a shared clock.
+
+The runner kept `session.json` in IN_PROGRESS after capture completion while
+restoration was still required. The separate [finalization.json](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/finalization.json)
+reports PASS, validates all 12 rows, and binds the plan, candidate build/flash,
+restore, and final all-board state. The [candidate-role pre-restore preflight](../../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/candidate-role-pre-restore-20261205T0300Z.json)
+passed before restoration.
+
+### Restoration, verification and interpretation
+
+Board C was restored to rawburst 0.1.5 at 160 MHz / 460800 baud. Its exact
+284,288-byte full readback passed at SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`; the
+restore tool's separate live Board A/B source-off check also passed. The fresh
+[final A/B/C INFO/off receipt](../../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T0302Z.json)
+passed at 03:01:46Z: A/.13, B TX/.18 gate-off, and C/.15 all reported
+ESP8266EX / 4 MiB and radio off. Board B TX-clock readback remains unavailable.
+No controlled TX was commanded.
+
+Exact-head push and PR workflows passed on the experiment head
+`7d72ffb9fa8b54357389335a50e2e42041354f31`: [push workflow 47468156466](https://github.com/techrote/SDR8266/actions/runs/47468156466)
+and [PR workflow 47468160796](https://github.com/techrote/SDR8266/actions/runs/47468160796),
+including Windows host discovery and ESP8266 firmware builds. The subsequent
+evidence/documentation commit must be requalified at its own exact head before
+another physical operation. A separate local full-discovery run was stopped
+after hosted qualification passed to remove host load before timing; it is not
+claimed as a local suite pass.
+
+This establishes command/capture protocol conformance for this setup only. It
+does not test controlled-source association, physical IQ_EST meaning beyond the
+implemented application transform, RF output, absolute signal level, sensitivity,
+bandwidth, spectrum, RF sample rate, PLL calibration, or causal geometry/cable
+or rail effects. Preserve R5 as INCOMPLETE at 5/72 with its scientific score
+NOT-RUN and frozen thresholds unchanged.
+
 ## Session outcome — 2026-12-05 01:43Z
 
 **Result: INCONCLUSIVE.** The first session stopped at capture 01 because the

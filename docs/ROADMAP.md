@@ -19,19 +19,18 @@ merge or auto-merge is authorized by that prior child merge.
 
 The owner's left-to-right board names are A, B and C; COM locators are
 transient. The latest all-board INFO/off receipt is
-[`device-state-after-command-accept-restore-20261205T014952Z.json`](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json),
-completed 2026-12-05 01:49:53Z. It passed for A/COM21 rawburst .13,
+[`device-state-after-command-accept-restore-20261205T0302Z.json`](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T0302Z.json),
+completed 2026-12-05 03:01:46Z. It passed for A/COM21 rawburst .13,
 B/COM12 TX fixed .18, and C/COM24 rawburst .15; all reported ESP8266EX / 4 MiB
-and radio off. Board B TX-clock readback remains unavailable. This is a prior
-observation; positively identify selected boards again before later physical
-work. The active software batch and next action are tracked in
+and radio off. Board B TX-clock readback remains unavailable. The completed
+12-row source-off qualification and next action are tracked in
 [`research/iqest-command-accept-timing-001/CONTINUATION.md`](../research/iqest-command-accept-timing-001/CONTINUATION.md).
-Passive PySerial enumeration at 02:07:47Z lists CH340 candidates COM12/21/24,
-unmatched CH340 COM28 and excluded S3-class COM16/27; see
-[`host-port-inventory-20261205T020747Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T020747Z.json).
-No endpoint was opened. A Win32 serial-port query seconds earlier omitted the
-CH340 ports; its sanitized receipt is retained separately. Reconfirm all three
-ESP8266 identities and off-state immediately before another operation.
+The 02:56:33Z passive PySerial inventory is
+[`host-port-inventory-20261205T025633Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T025633Z.json):
+CH340 candidates COM12/21/24, unmatched CH340 COM28, and excluded S3-class
+COM16/27. It opened no endpoints. The fresh identity receipts opened only
+COM21/12/24; COM28 and COM16/27 remained unopened. Reidentify the selected
+ESP8266 boards immediately before any later physical action.
 
 The candidate-role all-board INFO/off preflight before the R5 run was
 [`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
@@ -51,6 +50,8 @@ aligned. The R5 continuation remains historical and its source-association
 score remains NOT RUN; the active next action is linked above.
 
 ### IQ_EST command-accept source-off qualification — 2026-12-05
+
+#### First source-off session — INCONCLUSIVE
 
 The `.2.2` candidate was flashed to Board C after fresh identity/off preflight.
 One source-off capture was acquired before the runner stopped **INCONCLUSIVE**
@@ -75,9 +76,31 @@ A clean-source `.2.2` build receipt for source commit
 `241c1c5981e11c319f1b54b01a83e5ef27b48e56` now passes with the expected
 294,304-byte image SHA-256
 `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; target
-execution is NOT-RUN. Pass exact-head hosted CI, then run a new timestamped
-12-row source-off session with fresh identity/off checks. Keep the first session
-INCONCLUSIVE and immutable. PR #32 remains Draft/HOLD.
+execution was NOT-RUN at that build checkpoint.
+
+#### Second source-off session — PASS, 2026-12-05 03:01Z
+
+After the exact-head workflows passed at 7d72ffb9, a distinct 12-row session
+ran the same unchanged plan. All twelve host ACK, CCOUNT, finite-capture,
+integrity, application-transform, independent wire-replay and transfer gates
+passed. Host write-start to complete ACK median was 169.8322 ms (range
+169.4971–170.5458 ms), below the fixed 200 ms threshold. CCOUNT remains
+receiver-local CPU timing, not RF sample time. Board B received no command and
+no controlled TX was commanded. The finalizer PASS binds the 12 rows to the
+exact `.2.2` image, restoration and final INFO/off receipt. Board C restored to
+rawburst .15 with 284,288-byte readback SHA-256
+`85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF`; A/B/C
+all passed final INFO/off at 03:01:46Z. See the complete
+[result](../research/iqest-command-accept-timing-001/RESULTS.md) and
+[second session bundle](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/).
+
+Exact-head push and PR workflows passed on 7d72ffb9 ([push 47468156466](https://github.com/techrote/SDR8266/actions/runs/47468156466),
+[PR 47468160796](https://github.com/techrote/SDR8266/actions/runs/47468160796)).
+The subsequent evidence/documentation head must pass its own exact-head checks
+before any next physical operation. PR #32 remains Draft/HOLD. The next
+experimental path is a separate `.2.2` source-association freeze that preserves
+R5's original gate, thresholds, source and controls; R5 remains INCOMPLETE at
+5/72 with scientific score NOT RUN.
 
 ### R5 physical session and closeout — 2026-12-04 23:32Z
 

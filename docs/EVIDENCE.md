@@ -2,6 +2,28 @@
 
 ## IQ_EST command-accept source-off qualification — 2026-12-05
 
+### Latest session — PASS, 12/12 source-off captures
+
+The second, separately identified session completed under the unchanged
+[preregistered plan](../research/iqest-command-accept-timing-001/PLAN.json).
+All 12 acquisition-integrity, host ACK, CCOUNT, transform, independent replay
+and finite-transfer gates passed. Host write-start to ACK median was
+169.8322 ms (169.4971–170.5458 ms). The
+[finalizer receipt](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/finalization.json)
+reports PASS and binds the row results, 0.2.2 candidate flash/readback,
+restoration and final all-board off receipt. The full raw wire and replay bundle
+is retained at
+[evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z](../evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/).
+Board C was restored to rawburst .15 with exact readback; final INFO/off passed
+for all three boards at 03:01:46Z. No controlled TX was commanded.
+
+Exact-head push and PR workflows passed on experiment head 7d72ffb9
+([push 47468156466](https://github.com/techrote/SDR8266/actions/runs/47468156466),
+[PR 47468160796](https://github.com/techrote/SDR8266/actions/runs/47468160796)).
+The subsequent evidence/documentation head needs its own exact-head checks before
+further physical work. The first source-off session below remains INCONCLUSIVE
+and immutable; it is not replaced by the passing second session.
+
 The first `.2.2` source-off session is **INCONCLUSIVE**. It acquired one
 integrity-passing finite capture and stopped because the host replay gate
 expected the ACK at the wrong JSON level. The saved raw-wire replay later
@@ -13,9 +35,10 @@ preserve the error and post-hoc replay. The follow-up adds fail-closed closeout
 for stopped sessions and corrects hash-case, restoration-preflight binding and
 `host_baud` receipt validation. Fifty-four focused regression tests and the
 offline closeout pass. The clean-source `.2.2` firmware receipt is now PASS and
-preserves the expected image identity. Exact-head hosted checks remain pending
-before further board operation; preserve the original build receipt hash pinned
-by the physical session.
+preserves the expected image identity. Exact-head hosted checks passed on experiment head 7d72ffb9; preserve the
+original build receipt hash pinned by that first session. The evidence/docs
+commit that follows requires its own exact-head check before further board
+operation.
 
 Board C was restored to rawburst .15 with exact full-image readback. The
 [post-restore identity/off receipt](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T014952Z.json)

@@ -1,0 +1,48 @@
+{
+  "acceptance_timing": {
+    "clock_domain": "host time.perf_counter_ns; serial API and host-read observations",
+    "command_accept_ccount": 369891802,
+    "header_ccount_matches_ack": true,
+    "host_write_start_to_ack_line_complete_ns": 170098600,
+    "timestamps_are_wire_times": false
+  },
+  "capture_receipt_file": "capture-07.capture.json",
+  "capture_receipt_sha256": "72835514030caabe068443bcb17d9947569b1f58ccde883148ec33d65fe65118",
+  "capture_time_offline_agreement": true,
+  "capture_time_transform_result": "PASS",
+  "claim_class": "OFFLINE-REPLAY-OF-PHYSICAL-REGISTER-WORDS",
+  "crc_errors": 0,
+  "cycle_timing": {
+    "capture_duration_s_from_cycles": 0.054631425,
+    "command_accept_cycle_counter_u32": 369891802,
+    "command_accept_to_first_iq_cycles": 644656,
+    "command_accept_to_first_iq_s_from_cycles": 0.0040291,
+    "cycle_counter_cpu_mhz": 160,
+    "cycle_counter_u32": [
+      370536458,
+      379277486
+    ],
+    "cycle_interval_count": 63,
+    "cycle_intervals_invalid": 0,
+    "first_iq_cycle_counter_u32": 370536458,
+    "wire_sha256": "82d8a60b5ab9aa962f4cbf17f1594bb0c370865ca6fc76f7e6c06ae826287113"
+  },
+  "e4_stride_outputs_exact": 16,
+  "e4_stride_transform_exact": true,
+  "e4_summary_exact": true,
+  "frames_valid": 27,
+  "input_capture_receipt_result": "PASS",
+  "iq_outputs_exact": 64,
+  "iq_transform_exact": true,
+  "mismatches": [],
+  "offline_transform_result": "PASS",
+  "output_count": 64,
+  "raw_register_bytes": 12288,
+  "raw_register_count": 1024,
+  "raw_register_payload_sha256": "2453a0ea9e10452e78b3619c9d653ed01b8cac841790ff415bfdf296c26370c7",
+  "raw_wire_file": "capture-07.s26wire",
+  "result": "PASS",
+  "scope": "Exact replay of application arithmetic from recorded register words. Does not establish ROM producer semantics, ADC sample interpretation, RF calibration, or absolute sample timing.",
+  "sequence_gaps": 0,
+  "wire_sha256": "82d8a60b5ab9aa962f4cbf17f1594bb0c370865ca6fc76f7e6c06ae826287113"
+}
