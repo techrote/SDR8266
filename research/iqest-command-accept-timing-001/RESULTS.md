@@ -1,5 +1,23 @@
 # IQEST command-accept timing — physical qualification
 
+## Exact-head CI receipt timestamp correction — 2026-12-05
+
+All six hosted jobs passed on exact head `e104f5bbc36471a306d3ac4997a61c6ab8243343`:
+push qualification run `47524105179`, PR qualification run `47524108952`, and
+offline laboratory run `47524109067` on Ubuntu and Windows. The receipt writer
+then exposed a real API/test-fixture mismatch: GitHub's workflow-run list
+objects contain `updated_at` but no `completed_at`, while the job objects
+contain actual `completed_at` timestamps. The revised receipt writer queries
+each exact workflow run's jobs, requires the expected job names and successful
+terminal state, and records each job ID and completion timestamp. The run
+completion bound is the latest completion among its required jobs; fractional
+seconds remain preserved. Regression coverage now rejects a missing job, a
+failed job, and a missing completion timestamp. The focused CI receipt, freeze,
+candidate-flash, capture and finalizer suites pass **75/75**. This software
+correction still requires a refreshed one-shot source freeze and new exact-head
+hosted qualification. No physical operation was performed and no one-shot
+attempt lock was created.
+
 ## RX 0.2.3 exact-source build receipt refresh — 2026-12-05 11:24Z
 
 After the Linux tool-name fix was committed at `9b196b2e`, the exact isolated

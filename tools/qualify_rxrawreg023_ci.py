@@ -26,6 +26,12 @@ REQUIRED = (
     ("SDR8266 qualification", "pull_request", PULL_REQUEST),
     ("Receiver inference offline laboratory", "pull_request", PULL_REQUEST),
 )
+REQUIRED_JOBS = {
+    "SDR8266 qualification": ("firmware", "host-windows"),
+    "Receiver inference offline laboratory": (
+        "offline (ubuntu-24.04)", "offline (windows-latest)"
+    ),
+}
 API = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 
 
@@ -66,7 +72,8 @@ def _pr_metadata(head_sha: str, opener: Callable[..., Any]) -> None:
 
 
 def _latest_run(runs: list[dict[str, Any]], head_sha: str, branch: str,
-                workflow: str, event: str, pull_request: int | None
+                workflow: str, event: str, pull_request: int | None,
+                opener: Callable[..., Any]
                 ) -> dict[str, Any]:
     candidates = []
     for run in runs:
@@ -91,18 +98,67 @@ def _latest_run(runs: list[dict[str, Any]], head_sha: str, branch: str,
     ))
     latest = candidates[-1]
     run_id = latest.get("id")
-    completed_at = latest.get("completed_at")
-    try:
-        completed = datetime.fromisoformat(str(completed_at).replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ValueError(f"completed exact-head run lacks a valid completion timestamp for {workflow!r}") from exc
     if (isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0
             or latest.get("status") != "completed"
-            or latest.get("conclusion") != "success"
-            or completed.tzinfo is None):
+            or latest.get("conclusion") != "success"):
         raise ValueError(
             f"latest exact-head run failed or is incomplete for {workflow!r} event={event}"
         )
+    expected_jobs = REQUIRED_JOBS.get(workflow)
+    if expected_jobs is None:
+        raise ValueError(f"no required job set is defined for {workflow!r}")
+    jobs_query = urlencode({"per_page": 100, "filter": "latest"})
+    jobs_response = _github_json(
+        f"{API}/actions/runs/{run_id}/jobs?{jobs_query}", opener
+    )
+    jobs = jobs_response.get("jobs")
+    if not isinstance(jobs, list):
+        raise ValueError(f"GitHub Actions response omitted jobs for {workflow!r}")
+    jobs_by_name: dict[str, list[dict[str, Any]]] = {}
+    for job in jobs:
+        if isinstance(job, dict) and isinstance(job.get("name"), str):
+            jobs_by_name.setdefault(job["name"], []).append(job)
+    if set(jobs_by_name) != set(expected_jobs):
+        raise ValueError(
+            f"required job set differs for {workflow!r}: "
+            f"expected {sorted(expected_jobs)}, found {sorted(jobs_by_name)}"
+        )
+    job_receipts: list[dict[str, Any]] = []
+    job_completion_times: list[datetime] = []
+    for job_name in expected_jobs:
+        matches = jobs_by_name[job_name]
+        if len(matches) != 1:
+            raise ValueError(f"required workflow job {job_name!r} is duplicated")
+        job = matches[0]
+        job_id = job.get("id")
+        if (isinstance(job_id, bool) or not isinstance(job_id, int) or job_id <= 0
+                or job.get("status") != "completed"
+                or job.get("conclusion") != "success"):
+            raise ValueError(f"required workflow job {job_name!r} failed or is incomplete")
+        completed_at = job.get("completed_at")
+        try:
+            if not isinstance(completed_at, str):
+                raise ValueError("timestamp is not a string")
+            completed = datetime.fromisoformat(completed_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError(
+                f"required workflow job {job_name!r} lacks a valid completion timestamp"
+            ) from exc
+        if completed.tzinfo is None:
+            raise ValueError(
+                f"required workflow job {job_name!r} completion timestamp lacks a timezone"
+            )
+        completed_utc = completed.astimezone(timezone.utc).isoformat(
+            timespec="microseconds"
+        ).replace("+00:00", "Z")
+        job_completion_times.append(completed.astimezone(timezone.utc))
+        job_receipts.append({
+            "job_id": job_id,
+            "name": job_name,
+            "conclusion": "success",
+            "completed_at_utc": completed_utc,
+        })
+    latest_required_job_completion = max(job_completion_times)
     return {
         "workflow": workflow,
         "event": event,
@@ -111,7 +167,9 @@ def _latest_run(runs: list[dict[str, Any]], head_sha: str, branch: str,
         "head_sha": head_sha,
         "head_branch": branch,
         "pull_request": pull_request,
-        "completed_at_utc": completed.astimezone(timezone.utc).isoformat(
+        "required_jobs": job_receipts,
+        "completion_basis": "latest_required_job_completed_at",
+        "completed_at_utc": latest_required_job_completion.isoformat(
             timespec="microseconds"
         ).replace("+00:00", "Z"),
     }
@@ -129,7 +187,7 @@ def inspect_live_ci(head_sha: str, *, opener: Callable[..., Any] = urlopen
     if not isinstance(runs, list):
         raise ValueError("GitHub Actions response omitted workflow_runs")
     selected = [
-        _latest_run(runs, head_sha, BRANCH, workflow, event, pull_request)
+        _latest_run(runs, head_sha, BRANCH, workflow, event, pull_request, opener)
         for workflow, event, pull_request in REQUIRED
     ]
     return {

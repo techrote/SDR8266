@@ -33,13 +33,14 @@ def _run(run_id: int, workflow: str, event: str, *, created: str,
         "head_branch": BRANCH,
         "run_attempt": 1,
         "created_at": created,
-        "completed_at": completed.isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "updated_at": completed.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "pull_requests": ([{"number": linked_pr}] if linked_pr else []),
     }
 
 
-def _api_payload(runs: list[dict], *, pr_sha: str = HEAD) -> dict[str, dict]:
-    return {
+def _api_payload(runs: list[dict], *, pr_sha: str = HEAD,
+                 jobs_by_run: dict[int, list[dict]] | None = None) -> dict[str, dict]:
+    payload = {
         f"/pulls/{ci.PULL_REQUEST}": {
             "state": "open",
             "draft": True,
@@ -48,6 +49,22 @@ def _api_payload(runs: list[dict], *, pr_sha: str = HEAD) -> dict[str, dict]:
         },
         "/actions/runs?": {"workflow_runs": runs},
     }
+    for run in runs:
+        run_id = run["id"]
+        jobs = (jobs_by_run or {}).get(run_id)
+        if jobs is None:
+            jobs = [
+                {
+                    "id": run_id * 10 + index,
+                    "name": name,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "completed_at": run["updated_at"],
+                }
+                for index, name in enumerate(ci.REQUIRED_JOBS[run["name"]], start=1)
+            ]
+        payload[f"/actions/runs/{run_id}/jobs"] = {"jobs": jobs}
+    return payload
 
 
 class RxRawreg023CiTests(unittest.TestCase):
@@ -75,12 +92,39 @@ class RxRawreg023CiTests(unittest.TestCase):
         self.assertEqual([item["run_id"] for item in receipt["runs"]], [101, 102, 103])
         self.assertEqual([item["event"] for item in receipt["runs"]],
                          ["push", "pull_request", "pull_request"])
+        self.assertEqual(
+            [[job["name"] for job in item["required_jobs"]] for item in receipt["runs"]],
+            [list(ci.REQUIRED_JOBS[item["workflow"]]) for item in receipt["runs"]],
+        )
 
-    def test_ci_receipt_preserves_fractional_completion_timestamp(self) -> None:
-        self.runs[0]["completed_at"] = "2026-12-05T08:00:30.900Z"
-        receipt = ci.inspect_live_ci(HEAD, opener=self._opener(_api_payload(self.runs)))
+    def test_ci_receipt_uses_fractional_required_job_completion_timestamp(self) -> None:
+        payload = _api_payload(self.runs)
+        payload["/actions/runs/101/jobs"]["jobs"][0]["completed_at"] = (
+            "2026-12-05T08:00:30.900Z"
+        )
+        receipt = ci.inspect_live_ci(HEAD, opener=self._opener(payload))
         self.assertEqual(receipt["runs"][0]["completed_at_utc"],
                          "2026-12-05T08:00:30.900000Z")
+        self.assertEqual(receipt["runs"][0]["completion_basis"],
+                         "latest_required_job_completed_at")
+
+    def test_missing_required_job_fails_closed(self) -> None:
+        payload = _api_payload(self.runs)
+        payload["/actions/runs/101/jobs"]["jobs"].pop()
+        with self.assertRaisesRegex(ValueError, "required job set differs"):
+            ci.inspect_live_ci(HEAD, opener=self._opener(payload))
+
+    def test_failed_required_job_fails_closed(self) -> None:
+        payload = _api_payload(self.runs)
+        payload["/actions/runs/101/jobs"]["jobs"][0]["conclusion"] = "failure"
+        with self.assertRaisesRegex(ValueError, "required workflow job.*failed or is incomplete"):
+            ci.inspect_live_ci(HEAD, opener=self._opener(payload))
+
+    def test_required_job_without_completion_timestamp_fails_closed(self) -> None:
+        payload = _api_payload(self.runs)
+        payload["/actions/runs/101/jobs"]["jobs"][0]["completed_at"] = None
+        with self.assertRaisesRegex(ValueError, "lacks a valid completion timestamp"):
+            ci.inspect_live_ci(HEAD, opener=self._opener(payload))
 
     def test_missing_offline_lab_run_fails_closed(self) -> None:
         with self.assertRaisesRegex(ValueError, "no exact-head run"):

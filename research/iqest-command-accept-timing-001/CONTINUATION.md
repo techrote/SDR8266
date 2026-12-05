@@ -1,5 +1,19 @@
 # IQEST command-accept timing — active continuation
 
+**Current handoff, 2026-12-05.** Exact-head CI for `e104f5bb` passed all six
+jobs: push qualification `47524105179`, PR qualification `47524108952`, and
+offline laboratory `47524109067` on Ubuntu and Windows. The first attempt to
+write the required one-shot CI receipt then failed because the workflow-run
+list API has no `completed_at` field; the previous mock incorrectly supplied
+one. The live jobs endpoint does provide job-level completion timestamps. The
+receipt writer now fetches each run's jobs, requires the exact expected job set
+and successful completion, and uses the latest required-job completion for
+each run. The focused CI, freeze, flash, capture and finalizer tests pass 75/75.
+The correction still needs its one-shot source freeze refresh, commit, push and
+exact-head hosted qualification. No physical operation was performed and the
+canonical attempt-lock path remains unused. After the corrected head passes,
+write a fresh CI receipt and execute the frozen revision-3 one-capture chain.
+
 **Updated 2026-12-05 12:56Z.** The first repair head, `1281fffd`, passed both
 firmware matrices and the Windows offline raw-register step, but Ubuntu
 offline run `47520187023` failed inside the `.002` finalizer tests. Exact
