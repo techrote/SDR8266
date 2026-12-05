@@ -22,7 +22,31 @@ This is an experimental narrowband SDR research repository, not a production rad
 - The hybrid's narrower scope begins with positive identity and read-only discovery using established recovery and RAM-only tooling. Request approval before persistent firmware changes or new physical RF transmission experiments on that specimen. ESP8266 authorization does not extend to the hybrid.
 - No OTP/security changes, new drivers, soldering, additional wiring, unrelated device operations, third-party communication decoding or adjacent-repository edits. Keep private backups, credentials and unnecessary unique identifiers out of Git. Do not confuse ESP8266 and ESP8285 flash layouts. No spending without approval.
 
-## Current continuation checkpoint — 2026-12-05 05:15Z
+## Current continuation checkpoint — 2026-12-05 05:24Z
+
+The active `.2.2` continuation and next executable action are recorded in
+`research/iqest-command-accept-timing-001/CONTINUATION.md`. The 12-row frozen
+source-off session remains PASS (12/12); its earlier session remains
+INCONCLUSIVE and immutable. The host interruption-retention change remains
+focused-tested; the RX host suite passes 36/36. New synthetic coverage includes
+Ctrl+C between serial-read return and queue publication, interrupted acceptance
+line draining, and RX_END interruption with exactly-once partial-wire
+recovery and verified cleanup. The guarantee is scoped to the selected `.2.2`
+buffered path; older non-early-ACK paths still use raw pyserial. Python
+compilation and `git diff --check` pass.
+
+The fresh 05:24:14Z passive inventory is
+`evidence/physical/receiver-inference-002/host-port-inventory-20261205T052414Z.json`.
+It lists mapped CH340 candidates COM12/21/24, unmatched CH340 COM28, and
+excluded S3-class COM16/27. All serial endpoints remained unopened; firmware
+and radio state were not observed. The owner confirms all three Wemos data
+cables are connected to this PC. Historical reconnect records map A/COM21,
+B/COM12, C/COM24; re-identify only those selected boards before any operation
+and leave COM28, COM16 and COM27 unopened. The buffered-reader physical smoke
+remains NOT-RUN pending `.002` runner integration, exact-head hosted CI, and a
+fresh identity/off preflight. PR #32 remains Draft/HOLD; no merge is authorized.
+
+## Previous continuation checkpoint — 2026-12-05 05:15Z (superseded by 05:24Z)
 
 The active `.2.2` continuation is in
 `research/iqest-command-accept-timing-001/CONTINUATION.md`. The 12-row frozen
@@ -51,7 +75,7 @@ immediately before any operation. The buffered-reader physical smoke is
 NOT-RUN pending `.002` runner integration, exact-head CI, and that fresh
 preflight. PR #32 remains Draft/HOLD; no merge is authorized.
 
-## Previous continuation checkpoint — 2026-12-05 (superseded by 05:15Z)
+## Earlier continuation checkpoint — 2026-12-05 (superseded by 05:15Z)
 
 The `.2.2` source-off qualification is tracked in
 `research/iqest-command-accept-timing-001/CONTINUATION.md` and `RESULTS.md`.

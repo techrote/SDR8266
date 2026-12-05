@@ -1,6 +1,6 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 05:15Z.** The distinct second source-off session remains
+**Updated 2026-12-05 05:24Z.** The distinct second source-off session remains
 PASS (12/12) under the unchanged frozen method; the first session remains
 INCONCLUSIVE and immutable. Host interruption recovery is implemented and
 focused-tested, and the unchanged `.2.2` firmware image now has a refreshed
@@ -18,8 +18,13 @@ an RX_END/off acknowledgment, the host runs verified DISARM and writes an
 attempt receipt, including when the capture request was never sent. The
 complete binary wire is staged to `.partial.s26wire` before offline decoding;
 a successful decode promotes it to `.s26wire`. Focused `tests.test_rxwire`
-passes 34/34, Python compilation passes, and `git diff --check` passes. A
-second Ctrl+C during DISARM records cleanup FAIL and leaves radio state unknown.
+passes 36/36, Python compilation passes, and `git diff --check` passes. New
+synthetic tests cover Ctrl+C between serial-read return and buffer publication,
+interrupted acceptance-line draining, and interruption during the separate
+RX_END read with exactly-once wire recovery and verified cleanup. The tested
+guarantee is scoped to the `.2.2` early-ACK buffered path; older non-early-ACK
+captures still use raw pyserial. A second Ctrl+C during DISARM records cleanup
+FAIL and leaves radio state unknown.
 
 The refreshed candidate build receipt is
 [`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json),
@@ -30,12 +35,13 @@ linked-memory receipt. Image SHA-256 remains
 294,304 bytes; linked static DRAM headroom remains 34,360 bytes. Target
 execution remains NOT-RUN.
 
-The fresh 05:10:41Z passive inventory is
-[`host-port-inventory-20261205T051041Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json).
-It found CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27. It
-opened no endpoints and observed no radio state. The owner confirms all three
-Wemos USB data cables are connected to this PC. The documented left-to-right
-aliases remain A/COM21, B/COM12, C/COM24; COM28 remains unmatched and unopened.
+The fresh 05:24:14Z passive inventory is
+[`host-port-inventory-20261205T052414Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T052414Z.json).
+It found mapped CH340 candidates COM12/21/24, unmatched CH340 COM28 and excluded
+S3-class COM16/27. It opened no endpoints and observed no radio state. The
+owner confirms all three Wemos USB data cables are connected to this PC. The
+documented left-to-right aliases remain A/COM21, B/COM12, C/COM24; COM28 remains
+unmatched and unopened.
 
 ## Frozen method and completed result
 

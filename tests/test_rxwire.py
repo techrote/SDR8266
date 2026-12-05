@@ -23,7 +23,8 @@ from sdr8266.iqest_register_model import model_register_words
 from sdr8266.artifacts import append_suffix
 from sdr8266.rxwire import (RX_RECORD_DTYPE, RxCaptureAttemptError,
                             IQ_MOMENT_RECORD_DTYPE,
-                            _BufferedSerialReader, _read_rx_end, capture_rx, parse_rx_begin,
+                            _BufferedSerialReader, _capture_interruption_guard,
+                            _read_rx_end, capture_rx, parse_rx_begin,
                             parse_rx_accept,
                             parse_rx_lowif_begin,
                             parse_rx_prepared,
@@ -224,6 +225,94 @@ class RxWireTests(unittest.TestCase):
         self.assertEqual(reader.in_waiting, len(payload))
         self.assertEqual(reader.read_capture(len(payload)), payload)
         reader.acknowledge_capture_read(len(payload))
+
+    def test_serial_ctrl_c_between_read_return_and_buffer_publication_is_deferred(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                return result
+
+        payload = b"bytes returned before segment publication"
+        reader = _BufferedSerialReader(FakeSerial(payload))
+        installed_handlers = []
+
+        def install_handler(_signum, handler):
+            if callable(handler) and handler is not signal.default_int_handler:
+                installed_handlers.append(handler)
+            return signal.default_int_handler
+
+        append_received = reader._append_received
+
+        def interrupt_before_publication(chunk: bytes) -> None:
+            # Model Ctrl+C at the bytecode boundary after serial.read() returns
+            # and before the reader publishes its consumed bytes.
+            installed_handlers[-1](signal.SIGINT, None)
+            append_received(chunk)
+
+        with patch("sdr8266.rxwire.signal.getsignal",
+                   return_value=signal.default_int_handler), patch(
+            "sdr8266.rxwire.signal.signal", side_effect=install_handler,
+        ), patch.object(reader, "_append_received",
+                        side_effect=interrupt_before_publication):
+            with self.assertRaises(KeyboardInterrupt):
+                reader.read_capture(len(payload))
+
+        self.assertEqual(reader.in_waiting, len(payload))
+        self.assertEqual(reader.read_capture(len(payload)), payload)
+        reader.acknowledge_capture_read(len(payload))
+
+    def test_interrupted_accept_read_is_drained_into_partial_wire(self) -> None:
+        class FakeSerial:
+            def __init__(self, data: bytes) -> None:
+                self.data = bytearray(data)
+                self.timeout = 0.25
+                self.raise_signal = None
+
+            @property
+            def in_waiting(self) -> int:
+                return len(self.data)
+
+            def read(self, size: int) -> bytes:
+                result = bytes(self.data[:size])
+                del self.data[:size]
+                if self.raise_signal is not None:
+                    self.raise_signal(signal.SIGINT, None)
+                return result
+
+        line = b"RX_ACCEPT_RAWREG ccount=654321\r\n"
+        suffix = b"RX_BEGIN_RAWREG fixture\r\n"
+        fake = FakeSerial(line + suffix)
+        reader = _BufferedSerialReader(fake, max_read_bytes=len(line + suffix))
+        installed_handlers = []
+
+        def install_handler(_signum, handler):
+            if callable(handler) and handler is not signal.default_int_handler:
+                installed_handlers.append(handler)
+            return signal.default_int_handler
+
+        fake.raise_signal = lambda *_args: installed_handlers[-1](*_args)
+        partial_wire = bytearray()
+        with patch("sdr8266.rxwire.signal.getsignal",
+                   return_value=signal.default_int_handler), patch(
+            "sdr8266.rxwire.signal.signal", side_effect=install_handler,
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                with _capture_interruption_guard(lambda: reader, partial_wire):
+                    reader.readline_with_host_timestamps(
+                        time.monotonic() + 1.0, retain_until_ack=True,
+                    )
+
+        self.assertEqual(bytes(partial_wire), line + suffix)
+        self.assertEqual(reader.in_waiting, 0)
 
     def test_buffered_line_remains_queued_until_caller_acknowledges_it(self) -> None:
         class FakeSerial:
@@ -426,6 +515,9 @@ class RxWireTests(unittest.TestCase):
                 self.begin_line = begin
                 self.early_ack = False
                 self.capture_wire = b"".join(frames) + b"RX_END radio=off\r\n"
+                self.hold_rx_end = False
+                self.rx_end_pending = bytearray()
+                self.interrupt_rx_end = None
 
             def reset_input_buffer(self) -> None:
                 pass
@@ -445,9 +537,14 @@ class RxWireTests(unittest.TestCase):
                     self.lines.append(b"RX_ARMED window_ms=15000 fixture_ack=required\r\n")
                 elif command == "RX CAPTURE_RAWREG 1 64 11 1":
                     if self.early_ack:
+                        capture_wire = self.capture_wire
+                        rx_end = b"RX_END radio=off\r\n"
+                        if self.hold_rx_end and capture_wire.endswith(rx_end):
+                            self.rx_end_pending.extend(rx_end)
+                            capture_wire = capture_wire[:-len(rx_end)]
                         self.binary.extend(
                             b"RX_ACCEPT_RAWREG ccount=4294967040\r\n"
-                            + self.begin_line + self.capture_wire
+                            + self.begin_line + capture_wire
                         )
                     else:
                         self.lines.append(self.begin_line)
@@ -459,13 +556,24 @@ class RxWireTests(unittest.TestCase):
 
             @property
             def in_waiting(self) -> int:
-                return len(self.binary)
+                return len(self.binary) + (
+                    len(self.rx_end_pending) if not self.binary else 0
+                )
 
             def read(self, size: int) -> bytes:
                 self.read_sizes.append(size)
                 count = min(size, len(self.binary))
-                result = bytes(self.binary[:count])
-                del self.binary[:count]
+                if count:
+                    result = bytes(self.binary[:count])
+                    del self.binary[:count]
+                else:
+                    count = min(size, len(self.rx_end_pending))
+                    result = bytes(self.rx_end_pending[:count])
+                    del self.rx_end_pending[:count]
+                    if result and self.interrupt_rx_end is not None:
+                        interrupt = self.interrupt_rx_end
+                        self.interrupt_rx_end = None
+                        interrupt()
                 return result
 
             def __enter__(self):
@@ -608,6 +716,57 @@ class RxWireTests(unittest.TestCase):
                 v2_receipt["measurements"]["capture_begin_received_monotonic_ns"],
                 host_timing["rx_begin_line_complete_perf_counter_ns"],
             )
+
+            # Ctrl+C during the separately received RX_END line must preserve
+            # the terminating acknowledgment exactly once and still run RX
+            # cleanup before the interrupted capture receipt is written.
+            rx_end_prefix = Path(temp) / "rx-raw-registers-interrupted-rx-end"
+            expected_rx_end_wire = fake.capture_wire
+            fake.hold_rx_end = True
+            signal_handlers = []
+
+            def install_handler(_signum, handler):
+                if callable(handler) and handler is not signal.default_int_handler:
+                    signal_handlers.append(handler)
+                return signal.default_int_handler
+
+            fake.interrupt_rx_end = lambda: signal_handlers[-1](signal.SIGINT, None)
+            with patch("sdr8266.rxwire.validate_candidate"), patch(
+                "sdr8266.rxwire._connect", side_effect=fake_connect
+            ), patch("sdr8266.rxwire.signal.getsignal",
+                     return_value=signal.default_int_handler), patch(
+                "sdr8266.rxwire.signal.signal", side_effect=install_handler,
+            ), patch(
+                "sdr8266.rxwire.disarm_rx",
+                return_value={"result": "PASS", "sdk_opmode_readback": "off"},
+            ) as rx_end_disarm:
+                with self.assertRaises(KeyboardInterrupt):
+                    capture_rx(
+                        "COM24", "Board C", channel=1, sample_count=64, window_k=11,
+                        owned_source_label="no controlled TX; RX_END interrupt fixture",
+                        output_prefix=rx_end_prefix, prepare_receiver=True,
+                        capture_raw_registers=True,
+                        expected_firmware_version="0.2.2-rawreg",
+                        expected_cpu_mhz=160,
+                        expected_flash_bytes=4 * 1024 * 1024,
+                        expected_firmware_sha256="A" * 64,
+                        firmware_readback_provenance=flash_provenance_v2,
+                    )
+            rx_end_disarm.assert_called_once_with("COM24")
+            rx_end_partial = Path(str(rx_end_prefix) + ".partial.s26wire").read_bytes()
+            self.assertEqual(rx_end_partial, expected_rx_end_wire)
+            rx_end_attempt = json.loads(
+                Path(str(rx_end_prefix) + ".attempt.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(rx_end_attempt["partial_wire_bytes"], len(expected_rx_end_wire))
+            self.assertEqual(rx_end_attempt["receiver_cleanup"]["result"], "PASS")
+            self.assertEqual(rx_end_attempt["interrupted_read_drain"]["result"], "PASS")
+            self.assertEqual(
+                rx_end_attempt["interrupted_read_drain"]["bytes_drained"],
+                len(b"RX_END radio=off\r\n"),
+            )
+            self.assertEqual(fake.rx_end_pending, bytearray())
+            fake.hold_rx_end = False
 
             # A complete wire is durable before the serial session closes and
             # remains replayable if offline decode is interrupted afterward.

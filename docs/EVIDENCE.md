@@ -9,7 +9,11 @@ until pyserial-returned bytes reach that retained queue. An attempted RX
 ARM/PREPARE without verified RX_END triggers a bounded verified DISARM and an
 attempt receipt. A complete RX wire is staged as `.partial.s26wire` before
 offline decode and atomically promoted after success. Focused `tests.test_rxwire`
-passes 34 tests; Python compilation and `git diff --check` pass. The second
+passes 36 tests, including synthetic read-to-buffer and acceptance-line
+interruption recovery plus RX_END interruption with exactly-once wire recovery
+and cleanup. Python compilation and `git diff --check` pass. This guarantee is
+scoped to the `.2.2` early-ACK buffered path; older non-early-ACK paths still
+use raw pyserial. The second
 Ctrl+C cleanup path records FAIL and does not claim the receiver is off.
 
 The `.2.2` firmware image is unchanged: 294,304 bytes, SHA-256
@@ -19,13 +23,14 @@ source-bound build receipt
 passes the existing linked-memory gate with 34,360 B static headroom; target
 execution remains NOT-RUN. No physical capture has used the buffered reader.
 
-The 05:10:41Z passive inventory
-[`host-port-inventory-20261205T051041Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json)
-lists COM12/21/24/28 CH340 candidates and excluded S3-class COM16/27. It opened
-no endpoints and did not observe firmware or radio state. COM28 remains
-unmatched; the three ESP8266 ports still require immediate pre-operation INFO
-and radio-off verification. The owner reports all three Wemos cables connect
-to this PC. The source-on 2 s transfer gate remains NOT-TESTED.
+The 05:24:14Z passive inventory
+[`host-port-inventory-20261205T052414Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T052414Z.json)
+lists mapped COM12/21/24 CH340 candidates, unmatched COM28 and excluded
+S3-class COM16/27. It opened no endpoints and did not observe firmware or radio
+state. COM28 remains unmatched; the three ESP8266 ports still require immediate
+pre-operation INFO and radio-off verification. The owner confirms all three
+Wemos data cables are connected to this PC. The source-on 2 s transfer gate
+remains NOT-TESTED.
 
 ## Initial buffered host-reader checkpoint — 2026-12-05 (superseded)
 

@@ -333,3 +333,24 @@ the injected interruption cases; it does not prove recovery of bytes still in
 flight outside host buffers, calibrated RF acquisition, or output from the
 receiver. A second interrupt during DISARM is retained as cleanup FAIL, with
 radio state unknown.
+
+### Read-to-buffer, interrupted-line and RX_END regressions — 2026-12-05 05:24Z
+
+Three synthetic interruption cases now cover Ctrl+C after `serial.read()` has
+consumed and returned bytes but before segment publication; Ctrl+C during an
+`RX_ACCEPT_RAWREG` line read followed by draining acceptance/header bytes into
+partial wire; and Ctrl+C during the separate RX_END read. The RX_END integration
+fixture asserts the partial wire contains the frame stream and exactly one
+`RX_END radio=off` line, the drain receipt reports PASS, and verified cleanup
+runs. The focused RX host suite passes **36/36**. This guarantee applies to the
+`.2.2` early-ACK buffered reader; older capture firmware paths use raw pyserial
+and do not inherit this guarantee. No hardware was used.
+
+A fresh passive Windows PnP inventory at 05:24:14Z is retained at
+[`host-port-inventory-20261205T052414Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T052414Z.json).
+It lists mapped CH340 candidates COM12/21/24, unmatched COM28 and excluded
+S3-class COM16/27; no endpoint was opened and firmware/radio state was not
+observed. The owner confirms all three Wemos data cables are connected to this
+PC. Physical buffered-reader qualification remains **NOT-RUN** pending frozen
+`.002` runner integration, exact-head hosted CI, and fresh A/B/C INFO/off
+preflight.

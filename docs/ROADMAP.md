@@ -53,6 +53,16 @@ binds the change to the unchanged image. The one-capture source-off smoke
 remains NOT-RUN until the `.002` runner pins are integrated, exact-head hosted
 CI passes, and fresh selected-board identity/off checks pass.
 
+At 05:24:14Z, a new passive PnP scan is retained at
+[`host-port-inventory-20261205T052414Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T052414Z.json).
+It sees the mapped CH340 candidates COM12/21/24 and unmatched COM28, plus
+excluded S3-class COM16/27. No port was opened, and no firmware or radio state
+was observed. The owner confirms all three Wemos data cables are on this PC.
+Three synthetic interruption cases now cover read-to-buffer, acceptance-line
+drain and RX_END cleanup; the focused RX host suite passes 36/36. The physical
+smoke remains NOT-RUN pending `.002` integration, exact-head hosted CI and
+fresh selected A/B/C INFO/off preflight.
+
 The candidate-role all-board INFO/off preflight before the R5 run was
 [`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
 at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;
