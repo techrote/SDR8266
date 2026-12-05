@@ -1,5 +1,26 @@
 # IQEST command-accept timing — active continuation
 
+**Updated 2026-12-05 12:56Z.** The first repair head, `1281fffd`, passed both
+firmware matrices and the Windows offline raw-register step, but Ubuntu
+offline run `47520187023` failed inside the `.002` finalizer tests. Exact
+comparison found three hashed Python inputs without Git text attributes:
+`tests/test_iqest_raw_replay.py`, `tests/test_protocol.py`, and
+`tests/test_restore_iqest_raw_candidate_v2.py`. Their Windows CRLF checkout
+hashes differed from Ubuntu's LF bytes. The same test group also retained the
+old `d744c088` operational-source assertion after the required source pin had
+moved to `2d54015f`.
+
+The follow-up makes all `.002` workspace text hashes obey Git attributes,
+keeps `-text` evidence byte-exact, adds LF rules for those three tests, records
+the attribute file in the freeze, and updates the source-commit assertion. The
+refresh returns **PASS** with the unchanged plan SHA
+`8FCB1175776E7B1D3589A6BA5E92D3094D925490C53ABF8E520914378122BAAA`; targeted
+EOL, metadata-hash and operational-pin tests pass. The other five required CI
+jobs on `1281fffd` have completed: both firmware jobs and offline Windows
+passed; both Windows host-qualification jobs and offline Ubuntu failed on the
+same `.002` freeze mismatch and stale source-commit assertion. This follow-up
+has not yet been hosted-qualified. No physical operation was performed.
+
 **Updated 2026-12-05 12:27Z.** Exact-head workflows for `5554f1e7` exposed
 three host-gate problems. Windows ran receipt tests before building the pinned
 `.2.3` candidate, so several finalizer checks stopped on the missing image;

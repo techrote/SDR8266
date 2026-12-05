@@ -48,6 +48,25 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
             binary_lf_digest = freeze._workspace_input_sha256(repo, Path("capture.bin"))
             self.assertNotEqual(binary_crlf_digest, binary_lf_digest)
 
+    def test_freeze_metadata_hashes_use_git_text_normalization(self) -> None:
+        saved = freeze.read_json(ROOT / freeze.FREEZE_PATH)
+        entries = [
+            saved["validator"], saved["tests"], saved["plan"], saved["method"],
+            saved["git_attributes"],
+        ]
+        smoke = saved["reader_smoke"]
+        entries.extend(smoke[key] for key in ("method", "plan", "runner", "finalizer", "tests"))
+        baseline = smoke["preflash_baseline_identity"]
+        entries.extend(baseline[key] for key in ("wrapper", "implementation", "tests"))
+        entries.extend(baseline["helper_sources"])
+        entries.extend(baseline["helper_tests"])
+        for item in entries:
+            with self.subTest(path=item["path"]):
+                self.assertEqual(
+                    item["sha256"],
+                    freeze._workspace_input_sha256(ROOT, Path(item["path"])),
+                )
+
     def test_frozen_source_status_is_not_recomputed_from_live_head(self) -> None:
         live_status = {"status": "NOT-INTEGRATED"}
         with patch.object(freeze, "host_execution_source_status", return_value=live_status):
@@ -244,7 +263,7 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
                     ROOT, freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT
                 )
         self.assertEqual(freeze.POSTBUILD_OPERATIONAL_SOURCE_COMMIT,
-                         "d744c088a5e96652dc278a631c4fa531d8a7b04c")
+                         "2d54015fc6ccc850e33901b13e6462931e4efece")
         self.assertIn("tools/preflight_iqest_source_association.py",
                       freeze.BUILD_ALLOWED_SOURCE_DELTAS)
         self.assertNotIn("tools/preflight_iqest_source_association.py",

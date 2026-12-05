@@ -46,6 +46,10 @@
   },
   "experiment": "IQEST-SOURCE-ASSOCIATION-002",
   "freeze_class": "PROTOCOL-AND-SCIENTIFIC-INVARIANT-FREEZE",
+  "git_attributes": {
+    "path": ".gitattributes",
+    "sha256": "6AE1446426E7D5170E3C469ACD30DC04CF05A66A4FC4E87E659E16E8FBCE93CC"
+  },
   "host_execution_source_status_at_freeze": {
     "required_source_commit": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
     "required_source_sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
@@ -159,7 +163,7 @@
       },
       {
         "path": "tests/test_iqest_raw_replay.py",
-        "sha256": "02D643C9ACD9ADDBF4C6325F5FEA60EB8FB478C48786EC1462CCBC11AEFAEF2D"
+        "sha256": "4201EA211363D3767E9CAF8CF20331A776BE631228A2B28A1D1357AE1ED07712"
       },
       {
         "path": "tests/test_rxwire.py",
@@ -167,7 +171,7 @@
       },
       {
         "path": "tests/test_protocol.py",
-        "sha256": "4855FF1613FC54C7B02E19F19B3325E77A76920D2C81A59E27471DF80FB3F56D"
+        "sha256": "BBF53BFC9865D09185228975E2CCA33AA39DAE7B204546BFD086EB98E6D4AAE0"
       },
       {
         "path": "tests/test_txcontrol.py",
@@ -187,7 +191,7 @@
       },
       {
         "path": "tests/test_restore_iqest_raw_candidate_v2.py",
-        "sha256": "B097EA863FE299FC40F6EAAC6CD4C86C1181F9269806BD0FB3E740F998213A88"
+        "sha256": "2278124C63A97A51B7D1C8AAA14D656077978047D5C4568372955B6826E637B4"
       },
       {
         "path": "tests/test_iqest_source_association_orchestration.py",
@@ -384,10 +388,10 @@
   "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
   "tests": {
     "path": "tests/test_iqest_source_association_002_freeze.py",
-    "sha256": "5738BD54314565C3AFAB929F996E80B280476EF5C4B82B53FA7BA5FCA2DD2523"
+    "sha256": "24536E3F3BE669A86C2A1908E31744421555A318AAA6EBEAA4CB6622D473B486"
   },
   "validator": {
     "path": "tools/freeze_iqest_source_association_002.py",
-    "sha256": "AD1EB9689997E8EAD139B787E5A8F1C26DD536662227FBB15693FA5E414A3C36"
+    "sha256": "AD7E9466E517234D4F4C9DB592F29A475CBEB3227A82C49A2E2599F01DC65549"
   }
 }

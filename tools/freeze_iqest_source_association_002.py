@@ -17,6 +17,7 @@ METHOD_PATH = Path("research/iqest-source-association-002/METHOD.md")
 FREEZE_PATH = Path("research/iqest-source-association-002/plan-freeze.json")
 VALIDATOR_PATH = Path("tools/freeze_iqest_source_association_002.py")
 TEST_PATH = Path("tests/test_iqest_source_association_002_freeze.py")
+GITATTRIBUTES_PATH = Path(".gitattributes")
 HOST_READER_TEST_PATH = Path("tests/test_rxwire.py")
 READER_SMOKE_DIR = Path("research/iqest-source-association-002/reader-smoke-001")
 READER_SMOKE_METHOD_PATH = READER_SMOKE_DIR / "METHOD.md"
@@ -256,13 +257,18 @@ def _git_text_attribute(repo_root: str, relative_name: str) -> str:
     return attribute[len(prefix):]
 
 
-def _workspace_input_sha256(repo: Path, relative: Path) -> str:
-    """Hash a checkout input using Git's text/binary attribute for EOL stability."""
+def _workspace_input_bytes(repo: Path, relative: Path) -> bytes:
+    """Read a checkout input with Git's text/binary EOL policy applied."""
     raw = (repo / relative).read_bytes()
     text_mode = _git_text_attribute(str(repo.resolve()), relative.as_posix())
     if text_mode not in {"unset", "unspecified"}:
         raw = raw.replace(b"\r\n", b"\n")
-    return _sha256(raw)
+    return raw
+
+
+def _workspace_input_sha256(repo: Path, relative: Path) -> str:
+    """Hash a checkout input using its Git text/binary attribute for EOL stability."""
+    return _sha256(_workspace_input_bytes(repo, relative))
 
 
 def _json_bytes(value: Any) -> bytes:
@@ -607,36 +613,38 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
         raise ValueError("preflash identity helper sources omit their pinned parsing or TX-off predicates")
     return {
         "method": {"path": READER_SMOKE_METHOD_PATH.as_posix(),
-                   "sha256": _sha256(method_path.read_bytes())},
+                   "sha256": _workspace_input_sha256(repo, READER_SMOKE_METHOD_PATH)},
         "plan": {"path": READER_SMOKE_PLAN_PATH.as_posix(),
-                 "sha256": _sha256(plan_path.read_bytes())},
+                 "sha256": _workspace_input_sha256(repo, READER_SMOKE_PLAN_PATH)},
         "runner": {"path": READER_SMOKE_RUNNER_PATH.as_posix(),
-                   "sha256": _sha256(runner_path.read_bytes())},
+                   "sha256": _workspace_input_sha256(repo, READER_SMOKE_RUNNER_PATH)},
         "finalizer": {"path": READER_SMOKE_FINALIZER_PATH.as_posix(),
-                      "sha256": _sha256(finalizer_path.read_bytes())},
+                      "sha256": _workspace_input_sha256(repo, READER_SMOKE_FINALIZER_PATH)},
         "tests": {"path": READER_SMOKE_TEST_PATH.as_posix(),
-                  "sha256": _sha256(tests_path.read_bytes())},
+                  "sha256": _workspace_input_sha256(repo, READER_SMOKE_TEST_PATH)},
         "preflash_baseline_identity": {
             "wrapper": {
                 "path": READER_SMOKE_BASELINE_WRAPPER_PATH.as_posix(),
-                "sha256": _sha256(baseline_wrapper_path.read_bytes()),
+                "sha256": _workspace_input_sha256(repo, READER_SMOKE_BASELINE_WRAPPER_PATH),
             },
             "implementation": {
                 "path": READER_SMOKE_BASELINE_SOURCE_PATH.as_posix(),
-                "sha256": _sha256(baseline_source_path.read_bytes()),
+                "sha256": _workspace_input_sha256(repo, READER_SMOKE_BASELINE_SOURCE_PATH),
             },
             "tests": {
                 "path": READER_SMOKE_BASELINE_TEST_PATH.as_posix(),
-                "sha256": _sha256(baseline_test_path.read_bytes()),
+                "sha256": _workspace_input_sha256(repo, READER_SMOKE_BASELINE_TEST_PATH),
             },
             "helper_sources": [
-                {"path": relative.as_posix(), "sha256": _sha256(path.read_bytes())}
+                {"path": relative.as_posix(),
+                 "sha256": _workspace_input_sha256(repo, relative)}
                 for relative, path in zip(
                     READER_SMOKE_BASELINE_HELPER_SOURCE_PATHS, baseline_helper_source_paths, strict=True
                 )
             ],
             "helper_tests": [
-                {"path": relative.as_posix(), "sha256": _sha256(path.read_bytes())}
+                {"path": relative.as_posix(),
+                 "sha256": _workspace_input_sha256(repo, relative)}
                 for relative, path in zip(
                     READER_SMOKE_BASELINE_HELPER_TEST_PATHS, baseline_helper_test_paths, strict=True
                 )
@@ -795,7 +803,7 @@ def validate_plan(parent: dict[str, Any], child: dict[str, Any],
 
 
 def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
-    parent_bytes = (repo / PARENT_PLAN_PATH).read_bytes()
+    parent_bytes = _workspace_input_bytes(repo, PARENT_PLAN_PATH)
     parent = json.loads(parent_bytes)
     child = read_json(repo / PLAN_PATH)
     validate_plan(parent, child, parent_bytes, repo)
@@ -803,8 +811,8 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
     timing_source_sha256 = validate_timing_source(repo)
     buffered_reader_sha256 = validate_host_line_reader(repo)
     reader_smoke = validate_reader_smoke_artifacts(repo)
-    plan_bytes = (repo / PLAN_PATH).read_bytes()
-    method_bytes = (repo / METHOD_PATH).read_bytes()
+    plan_bytes = _workspace_input_bytes(repo, PLAN_PATH)
+    method_bytes = _workspace_input_bytes(repo, METHOD_PATH)
     finalizer_files = {
         "finalizer": {"path": FINALIZER_PATH.as_posix(),
                       "sha256": _workspace_input_sha256(repo, FINALIZER_PATH)},
@@ -858,11 +866,15 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
         "method": {"path": METHOD_PATH.as_posix(), "sha256": _sha256(method_bytes)},
         "validator": {
             "path": VALIDATOR_PATH.as_posix(),
-            "sha256": _sha256((repo / VALIDATOR_PATH).read_bytes()),
+            "sha256": _workspace_input_sha256(repo, VALIDATOR_PATH),
         },
         "tests": {
             "path": TEST_PATH.as_posix(),
-            "sha256": _sha256((repo / TEST_PATH).read_bytes()),
+            "sha256": _workspace_input_sha256(repo, TEST_PATH),
+        },
+        "git_attributes": {
+            "path": GITATTRIBUTES_PATH.as_posix(),
+            "sha256": _workspace_input_sha256(repo, GITATTRIBUTES_PATH),
         },
         "buffered_line_reader": {
             "path": HOST_READER_SOURCE_PATH.as_posix(),
@@ -978,7 +990,7 @@ def main() -> int:
         destination = ROOT / PLAN_PATH
         if destination.exists():
             parser.error(f"refusing to overwrite {PLAN_PATH}")
-        parent_bytes = (ROOT / PARENT_PLAN_PATH).read_bytes()
+        parent_bytes = _workspace_input_bytes(ROOT, PARENT_PLAN_PATH)
         parent = json.loads(parent_bytes)
         plan = build_follow_on_plan(parent, ROOT)
         validate_plan(parent, plan, parent_bytes)
