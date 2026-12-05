@@ -17,6 +17,23 @@ current child experiment is PR #32, branch
 `research/rawreg-source-association-001` branch. PR #32 remains Draft/HOLD; no
 merge or auto-merge is authorized by that prior child merge.
 
+### IQEST source-association-002 buffered-reader smoke integration — 2026-12-05 05:59Z
+
+The one-capture `.2.2` source-off smoke now has an integrated source-pinned
+runner/finalizer, stable plan freeze, interruption retention and independent
+replay gates. Read-only runner review found no remaining readiness blocker;
+the freeze verifier and focused host suite pass (**68/68**). A stale static
+plan digest was caught by the first rerun after a readiness wording change,
+corrected, and then passed. This qualifies source integration and offline host
+logic only. Exact-head hosted CI is pending; no buffered-reader physical
+capture has run. After exact-head push and PR workflows pass, refresh identities
+and radio-off states and follow the one-shot baseline, ROM, exact flash/readback,
+capture/replay, restoration and final-off sequence. The 05:53Z passive
+inventory lists COM12/21/24 CH340 candidates, unmatched COM28 and excluded
+S3-class COM16/27; the CH340 bridge does not identify COM28's attached board,
+and no port was opened. The complete 72-row active-source `.002`
+executor and its 2 s TX START-to-return gate remain separate unimplemented work.
+
 The owner's left-to-right board names are A, B and C; COM locators are
 transient. The latest all-board INFO/off receipt is
 [`device-state-after-command-accept-restore-20261205T0302Z.json`](../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T0302Z.json),

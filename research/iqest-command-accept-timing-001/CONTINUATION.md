@@ -1,12 +1,48 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 05:24Z.** The distinct second source-off session remains
+**Updated 2026-12-05 05:59Z.** The distinct second source-off session remains
 PASS (12/12) under the unchanged frozen method; the first session remains
-INCONCLUSIVE and immutable. Host interruption recovery is implemented and
-focused-tested, and the unchanged `.2.2` firmware image now has a refreshed
-source-bound receipt. The buffered-reader physical smoke remains NOT-RUN pending
-frozen runner integration, exact-head hosted CI, and a fresh selected-board
-identity/off check. Full details are in [RESULTS.md](RESULTS.md).
+INCONCLUSIVE and immutable. The `.002` one-capture buffered-reader
+runner/finalizer and source freeze are integrated. Independent read-only review
+found no remaining readiness blocker; the regenerated freeze verifies and the
+focused source-freeze, smoke-runner and reader suite passes 68/68 after
+correcting a stale static plan-hash pin. The physical smoke remains NOT-RUN
+pending exact-head hosted CI and a fresh selected-board identity/off check.
+Full details are in [RESULTS.md](RESULTS.md).
+
+## Latest `.002` runner integration checkpoint — 2026-12-05 05:59Z
+
+The source-pinned one-capture runner
+[`qualify_iqest_reader_smoke_002.py`](../../tools/qualify_iqest_reader_smoke_002.py)
+and fail-closed finalizer are integrated with the buffered `.2.2` reader and
+its actual-SIGINT interruption tests. The stable freeze no longer stores a
+movable execution-head field; it rechecks exact blobs, ancestry, firmware/build
+identity, method and plan hashes. The independent read-only review verified
+the runner's plan digest, freeze, pinned file hashes and readiness wording.
+It found one stale interruption-receipt string, now corrected to describe the
+already-integrated persistence path. A first post-refresh focused-suite run
+found that the smoke runner's static plan digest had not been updated after a
+readiness-text edit; the pin is corrected and the full focused 68-test suite
+then passed.
+
+The 05:53:31Z passive inventory is
+[`host-port-inventory-20261205T055331Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T055331Z.json).
+It lists COM12/21/24 as mapped CH340 candidates, COM28 as unmatched CH340,
+and COM16/27 as excluded S3-class ports. No endpoint was opened and firmware
+or radio state was not observed. The owner confirms all three Wemos USB data
+cables are connected to this PC. The last INFO/off receipt remains the 03:01Z
+historical result; it must be refreshed immediately before a later operation.
+The preceding 05:49:20Z passive scan is also retained in
+[`host-port-inventory-20261205T054920Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T054920Z.json)
+and reported the same candidate map.
+
+Next: commit the integrated source freeze and dated records, push the exact
+branch head, and wait for both push and PR hosted
+workflows. Only if both pass, positively identify and verify radio-off on A/B/C
+using the selected mapped ESP8266 ports, then follow the frozen baseline, ROM
+identity, exact `.2.2` flash/readback, one-capture, independent replay, `.15`
+restoration and final all-board off checks. COM28 and COM16/27 stay unopened;
+no TX is part of this smoke.
 
 ## Latest host interruption-safety batch — 2026-12-05
 

@@ -1,5 +1,25 @@
 # Evidence and qualification contract
 
+## `.002` buffered-reader runner integration — 2026-12-05 05:59Z
+
+The integrated one-capture `.2.2` runner/finalizer passes independent
+read-only review, stable source-freeze verification and the focused suite
+(**68/68** across freeze, runner and RX reader tests). A stale hard-coded plan
+digest was caught by the first rerun after a readiness-text change; the plan
+pin and generated freeze were corrected before the passing run. This is source
+and host-test evidence only; physical smoke is NOT-RUN and exact-head hosted
+CI is pending.
+
+Fresh passive inventory
+[`host-port-inventory-20261205T055331Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T055331Z.json)
+records CH340 candidates COM12/21/24, unmatched COM28 and excluded S3-class
+COM16/27. The CH340 bridge does not identify COM28's attached board. The scan
+opened no endpoint and did not observe firmware or radio state.
+The owner confirms all three Wemos USB data cables are connected to this PC.
+After exact-head push and PR workflows pass, reidentify and verify off state
+on only the three selected ESP8266 boards before the pinned physical smoke.
+COM28 and both S3 ports remain unopened.
+
 ## Buffered-reader interruption recovery — 2026-12-05
 
 The host reliability fix is committed on the PR #32 branch at

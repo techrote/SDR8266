@@ -238,7 +238,7 @@ class IQestReaderSmoke002Tests(unittest.TestCase):
         self.assertTrue(any("ef84a744" in reason
                             for reason in plan["execution_readiness"]["reasons"]))
 
-    def test_committed_source_guard_fails_closed_before_reader_integration(self) -> None:
+    def test_committed_source_guard_fails_closed_when_required_blobs_are_missing(self) -> None:
         with self.assertRaisesRegex(ValueError, "not integrated into execution HEAD"):
             smoke._require_pinned_source_commits_in_head(
                 head=smoke.protocol_freeze.BASE_COMMIT,

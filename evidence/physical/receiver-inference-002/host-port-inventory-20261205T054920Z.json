@@ -1,0 +1,73 @@
+{
+  "schema": "sdr8266-present-port-inventory-v2",
+  "observed_at_utc": "2026-12-05T05:49:20Z",
+  "inventory_scope": "Present Windows Ports-class devices",
+  "method": "Read-only Get-PnpDevice -PresentOnly -Class Ports enumeration; PnP identifiers reduced to VID/PID and port labels; serial hardware IDs omitted; no serial endpoint opened and no command sent.",
+  "owner_report": "All three Wemos USB data cables are connected to this PC.",
+  "all_ports_opened": false,
+  "hardware_accessed": false,
+  "radio_state_observed": false,
+  "radio_emission": "NOT_OBSERVED",
+  "ch340_candidate_ports": [
+    "COM12",
+    "COM21",
+    "COM24"
+  ],
+  "unmatched_ch340_ports": [
+    "COM28"
+  ],
+  "excluded_s3_ports": [
+    "COM16",
+    "COM27"
+  ],
+  "ports": [
+    {
+      "classification": "EXCLUDED_ESP32_S3_CLASS",
+      "name": "USB Serial Device (COM16)",
+      "opened": false,
+      "port": "COM16",
+      "status": "OK",
+      "vid_pid": "303A:1001"
+    },
+    {
+      "classification": "EXCLUDED_ESP32_S3_CLASS",
+      "name": "USB Serial Device (COM27)",
+      "opened": false,
+      "port": "COM27",
+      "status": "OK",
+      "vid_pid": "303A:1001"
+    },
+    {
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "name": "USB-SERIAL CH340 (COM12)",
+      "opened": false,
+      "port": "COM12",
+      "status": "OK",
+      "vid_pid": "1A86:7523"
+    },
+    {
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "name": "USB-SERIAL CH340 (COM24)",
+      "opened": false,
+      "port": "COM24",
+      "status": "OK",
+      "vid_pid": "1A86:7523"
+    },
+    {
+      "classification": "UNMATCHED_CH340_PENDING_OWNER_IDENTIFICATION",
+      "name": "USB-SERIAL CH340 (COM28)",
+      "opened": false,
+      "port": "COM28",
+      "status": "OK",
+      "vid_pid": "1A86:7523"
+    },
+    {
+      "classification": "CH340_CANDIDATE_PENDING_INFO",
+      "name": "USB-SERIAL CH340 (COM21)",
+      "opened": false,
+      "port": "COM21",
+      "status": "OK",
+      "vid_pid": "1A86:7523"
+    }
+  ]
+}

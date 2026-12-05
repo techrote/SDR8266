@@ -1,5 +1,34 @@
 # IQEST command-accept timing — physical qualification
 
+## `.002` buffered-reader runner integration — 2026-12-05 05:59Z
+
+**Source integration and focused verification: PASS; physical smoke: NOT-RUN.**
+The one-capture `.2.2` source-off runner and finalizer are integrated with the
+buffered reader, interruption-retention tests and stable source freeze. An
+independent read-only review found no remaining readiness blocker and verified
+the runner plan digest, freeze and pinned source hashes. The freeze validator
+passes. Focused tests for the `.002` freeze, one-capture runner and RX reader
+pass **68/68**. The first post-edit run correctly caught a stale hard-coded
+smoke-plan digest after a readiness sentence changed; the digest was updated,
+the freeze regenerated, and the full focused run then passed.
+
+The latest passive Windows PnP inventory is
+[`host-port-inventory-20261205T055331Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T055331Z.json).
+It lists COM12/21/24 as mapped CH340 candidates, unmatched CH340 COM28 and
+excluded S3-class COM16/27. The CH340 bridge type does not identify COM28's
+attached board. No serial port was opened; the receipt does not
+observe firmware or radio state. The owner confirms that all three Wemos USB
+data cables are connected to this PC. The last live all-board INFO/off receipt
+is 03:01Z and remains historical until refreshed.
+
+Exact-head push and PR workflows remain pending. Physical execution is still
+NOT-READY until both workflows pass, followed by a fresh selected A/B/C
+identity/off check and the frozen baseline, Board C ROM identity,
+`.2.2` flash/readback, one-capture, independent replay, `.15` restoration and
+final all-board off sequence. No port was opened and no RF operation occurred
+in this checkpoint. This integration does not qualify the full 72-row
+active-source executor or the TX START-to-capture-return 2 s gate.
+
 ## Buffered host-reader implementation checkpoint — 2026-12-05 04:02Z
 
 The previous `.2.2` source-off capture showed a large host-side gap after the

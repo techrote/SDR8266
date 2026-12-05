@@ -1,6 +1,6 @@
 # Buffered-reader source-off qualification 001
 
-**Protocol: frozen; software runner: under qualification; physical execution: NOT-READY.**
+**Protocol: frozen; software runner: implemented and locally qualified; exact-head CI pending; physical execution: NOT-READY.**
 This is a one-capture, Board B source-off qualification for the `.2.2`
 buffered serial reader. It is separate from the 72-row source-association
 protocol and does not change R5 or its first-failure outcome.
@@ -53,13 +53,15 @@ receipt bound to the refreshed build receipt and exact same image.
 
 The required host execution source is `python/sdr8266/rxwire.py` SHA-256
 `66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06`; its
-focused test file is `tests/test_rxwire.py` SHA-256
 `8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797` at test
 commit `08d5d4d7791ee9e41183231bf294f49d46fcc78a`. That test commit descends
-from the reader source commit. This `.002` branch does not yet contain those
-exact blobs. The committed-source guard requires both commits and blob hashes
-to match execution HEAD, so this isolated branch remains NOT-INTEGRATED and
-cannot start the physical runner.
+from the reader source commit. **Source integration: INTEGRATED.** The current
+execution branch contains both commits and exact blobs; the committed-source
+guard rechecks that ancestry and the two hashes before any serial access. This
+source integration is PASS, while
+physical qualification remains NOT-RUN until exact-head CI and the fresh
+identity, flash/readback, one-capture, replay, restoration and final off gates
+pass.
 
 Before flashing, require a fresh all-board baseline: Board A rawburst 0.1.3/off,
 Board B TX fixed 0.1.18/off with zero TX window, exact `TG 0 0 0 0` and shutdown
@@ -67,9 +69,10 @@ predicates, and Board C rawburst 0.1.5/off. Obtain a positive Board C ROM
 identity receipt bound to that baseline, then flash the pinned `.2.2` image and
 verify complete readback. The runner validates those receipts and their order,
 then performs a new candidate-role A/B/C identity/off preflight before the
-single capture. COM16, COM27 and the unmatched ESP32-class COM28 are rejected
-before serial access; the live preflight also validates selected CH340
-endpoints before opening them.
+single capture. COM16, COM27 and unmatched COM28 are rejected before serial
+access. The current passive inventory classifies COM16/27 as S3-class and
+COM28 as an unowned CH340 candidate; the live preflight validates the selected
+CH340 endpoints before opening them.
 
 The finalizer checks the hash-bound UTC receipt order from baseline through
 ROM, flash/readback, candidate preflight, capture start/return, receiver DISARM,
@@ -114,9 +117,11 @@ offline decode, and re-raises the interrupt. Successful decode atomically
 promotes the staged wire. The runner hash-binds the partial wire, capture
 library attempt, and interruption receipt when present. Bytes still in flight
 outside host buffers cannot be guaranteed; an absent artifact is unknown and
-does not prove that the receiver returned no bytes. This checkout remains
-NOT-READY because the pinned source/test blobs are not yet integrated into its
-execution HEAD, and the source-off physical smoke has not run.
+does not prove that the receiver returned no bytes. The pinned reader and
+interruption-test blobs are integrated and source-verified. Physical execution
+remains NOT-READY until exact-head hosted CI passes and the fresh baseline,
+ROM identity, flash/readback, single capture, replay, restoration and final
+all-board off gates complete.
 
 ## Claim limit
 

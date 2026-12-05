@@ -37,7 +37,7 @@ METHOD_PATH = Path("research/iqest-source-association-002/reader-smoke-001/METHO
 RUNNER_PATH = Path("tools/qualify_iqest_reader_smoke_002.py")
 FINALIZER_PATH = Path("tools/finalize_iqest_reader_smoke_002.py")
 TEST_PATH = Path("tests/test_iqest_reader_smoke_002.py")
-PLAN_SHA256 = "B73391F6C3827DB9022FAC7855C879AA193A64B814B68737EA481BD4CA1B824A"
+PLAN_SHA256 = "401AAEC9927E769425CBBEF2A10E6DC1620BD59A449F4FDC0F552CFA3E1881E8"
 SESSION_SCHEMA = "sdr8266-iqest-buffered-reader-smoke-session-v1"
 RESULT_SCHEMA = "sdr8266-iqest-buffered-reader-smoke-result-v1"
 EXPERIMENT = "IQEST-SOURCE-ASSOCIATION-002-READER-SMOKE-001"
@@ -93,7 +93,7 @@ def _validate_ports(port_a: str, port_b: str, port_c: str) -> dict[str, str]:
         raise ValueError("Board A, Board B and Board C must use distinct ports")
     excluded = {"COM16", "COM27", "COM28"}
     if excluded.intersection(ports.values()):
-        raise ValueError("COM16, COM27 and unmatched ESP32-class COM28 are outside this ESP8266 smoke")
+        raise ValueError("COM16, COM27 and unmatched COM28 are outside this ESP8266 smoke")
     return ports
 
 
@@ -585,8 +585,8 @@ def run_smoke(port_a: str, port_b: str, port_c: str,
             "capture_command_may_have_reached_receiver": bool(capture_attempted),
             "capture_outcome": "UNKNOWN; capture may have started and was interrupted",
             "capture_buffer_persistence": (
-                "EXPECTED AFTER LOWER-LEVEL INTEGRATION: capture_rx persists reader-buffered "
-                "and currently available serial bytes; bytes still in flight outside host "
+                "INTEGRATED: capture_rx persists reader-buffered and currently available "
+                "serial bytes; bytes still in flight outside host "
                 "buffers cannot be guaranteed. The runner hash-binds files present on disk."
             ),
             "retry_or_replacement": "PROHIBITED",

@@ -1,23 +1,12 @@
 {
-  "schema": "sdr8266-iqest-buffered-reader-smoke-plan-v1",
-  "experiment": "IQEST-SOURCE-ASSOCIATION-002-READER-SMOKE-001",
-  "status": "FROZEN-NOT-READY",
-  "purpose": "One finite source-off capture to qualify the buffered RX_ACCEPT_RAWREG and RX_BEGIN_RAWREG host read path after the .2.2 build receipt refresh.",
-  "hardware_scope": {
-    "boards": [
-      "Board A",
-      "Board B",
-      "Board C"
-    ],
-    "source_state": "Board B identified as TX fixed 0.1.18, radio off, TX window zero, exact gate-off response before and after; no TX ARM, START, STOP, ESTOP, or custom source command is issued.",
-    "receiver": "Board C/right Wemos D1 mini; rxrawreg160accept 0.2.2-rawreg, 160 MHz, channel 1, 64 outputs, window k=11, fixed gain, decimation 16, PLL offset 0.",
-    "idle_control": "Board A identified as rawburst 0.1.3, 80 MHz, radio off before and after.",
-    "transmission": "NOT-RUN; this plan never commands RF transmission."
-  },
   "candidate": {
+    "board_c_flash_readback_receipt": "Must be freshly produced after the pinned ROM identity and bound to the exact refreshed build receipt and image SHA; a prior receipt bound to the 241c receipt is invalid.",
     "build_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json",
     "build_receipt_sha256": "A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209",
-    "source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f",
+    "host_execution_source_status_at_plan_freeze": "INTEGRATED",
+    "host_reader_source_sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
+    "host_reader_test_sha256": "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797",
+    "host_reader_test_source_commit": "08d5d4d7791ee9e41183231bf294f49d46fcc78a",
     "image_bytes": 294304,
     "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
     "map_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
@@ -25,69 +14,80 @@
     "original_241c_receipt_preserved": true,
     "preflash_baseline": "Require a fresh all-board identity/off receipt before flashing: A rawburst 0.1.3/off, B TX fixed 0.1.18/off/window zero/exact TG 0 0 0 0, C rawburst 0.1.5/off.",
     "rom_identity": "Require a positive, fresh ESP8266EX Board C ROM identity receipt bound to that exact baseline preflight before flashing.",
-    "board_c_flash_readback_receipt": "Must be freshly produced after the pinned ROM identity and bound to the exact refreshed build receipt and image SHA; a prior receipt bound to the 241c receipt is invalid.",
-    "host_reader_source_sha256": "66311D19C5D618176C3E5969AC646738AC74791ECC54FF19CE07A9FC75FA8D06",
-    "host_reader_test_source_commit": "08d5d4d7791ee9e41183231bf294f49d46fcc78a",
-    "host_reader_test_sha256": "8B2FC2B3D951D7239BDBF48C30B16B6EEB96331FE2D4F321992190DAAA2B6797",
-    "host_execution_source_status_at_plan_freeze": "NOT-INTEGRATED"
+    "source_commit_at_build": "ef84a74464d05ea9bed91eb7ca5c58a35484ef0f"
   },
   "capture": {
-    "count": 1,
-    "retry_or_replacement_policy": "None. Any missing, failed, or invalid capture stops the smoke; do not retry or replace the row.",
-    "finite_transfer_timeout_seconds": 5,
-    "early_ack_expected": "With Board B off, Board C accepts the explicit finite RX RAWREG command, emits a complete RX_ACCEPT_RAWREG line before acquisition, then acquires one fixed-profile capture, disables its radio, and emits the complete RX_BEGIN_RAWREG header before the framed payload.",
     "acquisition_integrity": "Require exact candidate/readback identity, fixed receiver preparation, complete 64-IQ/1024-raw-register profile, 27 expected frames, all CRC and sequence checks, no estimated drops, receiver radio-off acknowledgment before transfer, receiver-local CCOUNT integrity and capture-time transform replay.",
+    "count": 1,
+    "early_ack_expected": "With Board B off, Board C accepts the explicit finite RX RAWREG command, emits a complete RX_ACCEPT_RAWREG line before acquisition, then acquires one fixed-profile capture, disables its radio, and emits the complete RX_BEGIN_RAWREG header before the framed payload.",
+    "finite_transfer_timeout_seconds": 5,
     "independent_replay": "Independently replay the saved S26B raw wire and require agreement with the capture-time transform result, exact counts, hashes and CCOUNT endpoints.",
-    "keyboard_interrupt_partial_artifact": "The pinned capture_rx handler preserves reader-buffered and currently available serial bytes in .partial.s26wire and .attempt.json on KeyboardInterrupt; it also stages complete RX_END wire before offline decode and atomically promotes the wire on success. The smoke receipt hash-binds available partial wire and attempt artifacts, then the runner disarms and performs off-state postflight without retry. Bytes still in flight outside host buffers cannot be guaranteed."
+    "keyboard_interrupt_partial_artifact": "The pinned capture_rx handler preserves reader-buffered and currently available serial bytes in .partial.s26wire and .attempt.json on KeyboardInterrupt; it also stages complete RX_END wire before offline decode and atomically promotes the wire on success. The smoke receipt hash-binds available partial wire and attempt artifacts, then the runner disarms and performs off-state postflight without retry. Bytes still in flight outside host buffers cannot be guaranteed.",
+    "retry_or_replacement_policy": "None. Any missing, failed, or invalid capture stops the smoke; do not retry or replace the row."
+  },
+  "execution_readiness": {
+    "reasons": [
+      "Independent runner/finalizer review found no remaining readiness blocker, and the focused suite passes locally; exact-head hosted CI remains pending.",
+      "The final buffered reader and interrupt-preserving capture_rx fix are pinned to ef84a744 and the exact reader/test commits are integrated into execution HEAD; exact-head hosted CI and the fresh candidate flash/readback remain required before capture.",
+      "The required refreshed-receipt flash/readback and source-off physical smoke have not been performed on this plan.",
+      "The full active-source 2 s endpoint is not exercised by this smoke."
+    ],
+    "status": "NOT-READY"
+  },
+  "experiment": "IQEST-SOURCE-ASSOCIATION-002-READER-SMOKE-001",
+  "hardware_scope": {
+    "boards": [
+      "Board A",
+      "Board B",
+      "Board C"
+    ],
+    "idle_control": "Board A identified as rawburst 0.1.3, 80 MHz, radio off before and after.",
+    "receiver": "Board C/right Wemos D1 mini; rxrawreg160accept 0.2.2-rawreg, 160 MHz, channel 1, 64 outputs, window k=11, fixed gain, decimation 16, PLL offset 0.",
+    "source_state": "Board B identified as TX fixed 0.1.18, radio off, TX window zero, exact gate-off response before and after; no TX ARM, START, STOP, ESTOP, or custom source command is issued.",
+    "transmission": "NOT-RUN; this plan never commands RF transmission."
   },
   "host_timing_gates": {
-    "clock_domain": "time.perf_counter_ns host API/read observations; not UART wire timestamps or RF event timestamps.",
-    "rx_accept_endpoint": {
-      "start": "capture_request_write_api_start_perf_counter_ns",
-      "end": "rx_accept_line_complete_perf_counter_ns",
-      "meaning": "CAPTURE write start to complete pre-acquisition RX_ACCEPT_RAWREG line receipt",
-      "limit_ns": 200000000
-    },
-    "r5_rx_begin_endpoint": {
-      "start": "capture_request_write_api_return_perf_counter_ns (CAPTURE write API completion)",
-      "end": "rx_begin_line_complete_perf_counter_ns",
-      "meaning": "CAPTURE write completion to complete post-acquisition RX_BEGIN_RAWREG line receipt; preserved R5 endpoint",
-      "limit_ns": 200000000
-    },
-    "post_capture_off_receipt_order": "UTC receipt order must be baseline completion -> ROM completion -> flash creation/completion -> candidate preflight completion -> capture start/return -> receiver DISARM completion -> post-capture all-board preflight completion -> session completion.",
-    "post_capture_preflight_max_seconds_after_disarm": 300,
-    "begin_first_byte": "Record rx_begin_first_byte_read_perf_counter_ns as a diagnostic; do not use it as the R5 gate endpoint.",
     "active_source_transfer_gate": {
       "endpoint": "TX START acknowledgement to complete capture return",
       "limit_ns": 2000000000,
       "result_for_this_source_off_smoke": "NOT-TESTED; no TX START is issued"
+    },
+    "begin_first_byte": "Record rx_begin_first_byte_read_perf_counter_ns as a diagnostic; do not use it as the R5 gate endpoint.",
+    "clock_domain": "time.perf_counter_ns host API/read observations; not UART wire timestamps or RF event timestamps.",
+    "post_capture_off_receipt_order": "UTC receipt order must be baseline completion -> ROM completion -> flash creation/completion -> candidate preflight completion -> capture start/return -> receiver DISARM completion -> post-capture all-board preflight completion -> session completion.",
+    "post_capture_preflight_max_seconds_after_disarm": 300,
+    "r5_rx_begin_endpoint": {
+      "end": "rx_begin_line_complete_perf_counter_ns",
+      "limit_ns": 200000000,
+      "meaning": "CAPTURE write completion to complete post-acquisition RX_BEGIN_RAWREG line receipt; preserved R5 endpoint",
+      "start": "capture_request_write_api_return_perf_counter_ns (CAPTURE write API completion)"
+    },
+    "rx_accept_endpoint": {
+      "end": "rx_accept_line_complete_perf_counter_ns",
+      "limit_ns": 200000000,
+      "meaning": "CAPTURE write start to complete pre-acquisition RX_ACCEPT_RAWREG line receipt",
+      "start": "capture_request_write_api_start_perf_counter_ns"
     }
   },
-  "recovery_and_restoration": {
-    "receiver_after_capture": "Explicit RX DISARM and read back radio off.",
-    "candidate_failure": "If capture outcome is uncertain or any gate fails, write no further capture request; preserve baseline/ROM/flash/capture evidence, disarm/read back when possible, and require the established exact .15 restoration route.",
-    "restoration_required": true,
-    "restore_image": "Board C exact rawburst 0.1.5 image; verify complete flash readback SHA-256 85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF.",
-    "rom_continuity": "Restoration receipt must bind the same preflash ROM identity receipt SHA and expected/observed normalized chip-ID SHA-256.",
-    "final_state": "Fresh verified A/B/C identities: A rawburst 0.1.3/off; B TX fixed 0.1.18/radio-off/TX-window-zero/exact gate-off with shutdown predicates; C rawburst 0.1.5/off. No success finalization without all predicates."
-  },
   "interpretation": {
-    "success_claim": "One source-off capture demonstrates the pinned buffered host reader can receive both complete headers within the separate fixed 200 ms host gates and preserves the finite raw-wire capture/replay/restore path on this setup.",
     "does_not_establish": [
       "controlled-source association",
       "the active TX START-to-capture-return <=2 s gate",
       "a shared RF/sample clock",
       "calibrated sample rate or absolute RF interpretation",
       "causal effects of the ceiling, steel rail, nearby cable, distance, or geometry"
-    ]
+    ],
+    "success_claim": "One source-off capture demonstrates the pinned buffered host reader can receive both complete headers within the separate fixed 200 ms host gates and preserves the finite raw-wire capture/replay/restore path on this setup."
   },
-  "execution_readiness": {
-    "status": "NOT-READY",
-    "reasons": [
-      "The exact-head runner/finalizer and focused tests still require integration review and CI.",
-      "The final buffered reader and interrupt-preserving capture_rx fix are pinned to ef84a744, but this isolated branch lacks the exact rxwire.py and tests/test_rxwire.py blobs; the committed-source guard must fail closed until they are integrated into execution HEAD.",
-      "The required refreshed-receipt flash/readback and source-off physical smoke have not been performed on this plan.",
-      "The full active-source 2 s endpoint is not exercised by this smoke."
-    ]
-  }
+  "purpose": "One finite source-off capture to qualify the buffered RX_ACCEPT_RAWREG and RX_BEGIN_RAWREG host read path after the .2.2 build receipt refresh.",
+  "recovery_and_restoration": {
+    "candidate_failure": "If capture outcome is uncertain or any gate fails, write no further capture request; preserve baseline/ROM/flash/capture evidence, disarm/read back when possible, and require the established exact .15 restoration route.",
+    "final_state": "Fresh verified A/B/C identities: A rawburst 0.1.3/off; B TX fixed 0.1.18/radio-off/TX-window-zero/exact gate-off with shutdown predicates; C rawburst 0.1.5/off. No success finalization without all predicates.",
+    "receiver_after_capture": "Explicit RX DISARM and read back radio off.",
+    "restoration_required": true,
+    "restore_image": "Board C exact rawburst 0.1.5 image; verify complete flash readback SHA-256 85C2CE0F63EF987F166D15F0AD54D064A0338F2D3078BEA87AEB579A9AF59CBF.",
+    "rom_continuity": "Restoration receipt must bind the same preflash ROM identity receipt SHA and expected/observed normalized chip-ID SHA-256."
+  },
+  "schema": "sdr8266-iqest-buffered-reader-smoke-plan-v1",
+  "status": "FROZEN-NOT-READY"
 }

@@ -22,7 +22,32 @@ This is an experimental narrowband SDR research repository, not a production rad
 - The hybrid's narrower scope begins with positive identity and read-only discovery using established recovery and RAM-only tooling. Request approval before persistent firmware changes or new physical RF transmission experiments on that specimen. ESP8266 authorization does not extend to the hybrid.
 - No OTP/security changes, new drivers, soldering, additional wiring, unrelated device operations, third-party communication decoding or adjacent-repository edits. Keep private backups, credentials and unnecessary unique identifiers out of Git. Do not confuse ESP8266 and ESP8285 flash layouts. No spending without approval.
 
-## Current continuation checkpoint — 2026-12-05 05:24Z
+## Current continuation checkpoint — 2026-12-05 05:59Z
+
+The active `.2.2` continuation is in
+`research/iqest-command-accept-timing-001/CONTINUATION.md`. The completed
+source-off batch remains PASS (12/12); the first session remains INCONCLUSIVE
+and immutable. The `.002` one-capture buffered-reader runner/finalizer and
+its source freeze are integrated; an independent read-only review found no
+remaining readiness blocker. The regenerated freeze verifies and the focused
+source-freeze, smoke-runner and reader suite passes 68/68 after correcting a
+stale static plan-hash pin. The physical smoke remains NOT-RUN pending
+exact-head hosted CI and fresh selected ESP8266 identity/off checks.
+
+The latest passive scan is
+`evidence/physical/receiver-inference-002/host-port-inventory-20261205T055331Z.json`.
+It lists mapped CH340 candidates COM12/21/24, unmatched COM28 and excluded
+S3-class COM16/27. All serial endpoints remained unopened; firmware and radio
+state were not observed. The owner confirms all three Wemos data cables are
+connected to this PC. Historical left-to-right aliases remain A/COM21,
+B/COM12, C/COM24, but no current identity is inferred from the locators. Push
+the committed integration to PR #32 and wait for exact-head push and PR
+workflows before any physical operation. After both pass, refresh INFO/off on
+only positively identified A/B/C, then follow the frozen baseline, ROM,
+flash/readback, one-capture, replay, restoration and final-off sequence. Leave
+COM28, COM16 and COM27 unopened; do not transmit.
+
+## Previous continuation checkpoint — 2026-12-05 05:24Z (superseded by 05:59Z)
 
 The active `.2.2` continuation and next executable action are recorded in
 `research/iqest-command-accept-timing-001/CONTINUATION.md`. The 12-row frozen

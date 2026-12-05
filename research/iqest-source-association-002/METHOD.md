@@ -7,10 +7,11 @@ revision 5 plan at SHA-256
 The relationship and preserved fields are machine-checked by
 [`freeze_iqest_source_association_002.py`](../../tools/freeze_iqest_source_association_002.py)
 and the focused tests, and are content-bound in
-[`plan-freeze.json`](plan-freeze.json). The `.2.2` executor/finalizer, exact
-execution-head qualification, CI and a new source-off check after reader
-integration remain separate physical-readiness gates; they stay NOT-READY
-after this protocol freeze.
+[`plan-freeze.json`](plan-freeze.json). The dedicated one-capture `.2.2`
+buffered-reader runner and finalizer are now source-pinned and integrated. Its
+exact-head hosted CI and new source-off physical qualification remain pending.
+The full 72-row active-source `.2.2` executor/finalizer is a separate future
+implementation gate, so this protocol remains NOT-READY for execution.
 
 ## Relationship to R5
 

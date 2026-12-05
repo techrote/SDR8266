@@ -216,6 +216,7 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         self.assertEqual(record["reader_smoke"]["physical_result"], "NOT-RUN")
         self.assertEqual(record["reader_smoke"]["active_tx_start_to_capture_return"],
                          "NOT-TESTED; no TX START is issued")
+        self.assertNotIn("execution_head", record["host_execution_source_status_at_freeze"])
         readiness = self.child["execution_readiness"]
         self.assertEqual(readiness["status"], "NOT-READY")
         self.assertTrue(any("02:58Z source-off command-accept qualification passed 12/12" in reason
@@ -234,7 +235,7 @@ class IQestSourceAssociation002FreezeTests(unittest.TestCase):
         self.assertEqual(record["buffered_line_reader"]["test_source_commit"],
                          freeze.HOST_READER_TEST_COMMIT)
         self.assertEqual(record["host_execution_source_status_at_freeze"],
-                         freeze.host_execution_source_status(ROOT))
+                         freeze.frozen_host_execution_source_status(ROOT))
 
     def test_reader_interruption_tests_are_bound_to_pinned_reader_source(self) -> None:
         original_blob = freeze._git_blob

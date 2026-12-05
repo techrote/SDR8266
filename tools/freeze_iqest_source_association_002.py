@@ -420,6 +420,13 @@ def host_execution_source_status(repo: Path = ROOT) -> dict[str, Any]:
     }
 
 
+def frozen_host_execution_source_status(repo: Path = ROOT) -> dict[str, Any]:
+    """Return stable source integration facts, excluding the movable HEAD label."""
+    status = host_execution_source_status(repo)
+    status.pop("execution_head")
+    return status
+
+
 def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
     plan_path = repo / READER_SMOKE_PLAN_PATH
     method_path = repo / READER_SMOKE_METHOD_PATH
@@ -454,7 +461,7 @@ def validate_reader_smoke_artifacts(repo: Path = ROOT) -> dict[str, Any]:
     required_method_claims = (
         "exact `TG 0 0 0 0`", "Board C rawburst 0.1.5/off",
         "positive Board C ROM", "COM16, COM27", "ef84a744",
-        "NOT-INTEGRATED", ".partial.s26wire",
+        "INTEGRATED", ".partial.s26wire",
         "NOT-TESTED", "five minutes",
     )
     if any(text not in method for text in required_method_claims):
@@ -585,8 +592,8 @@ def build_follow_on_plan(parent: dict[str, Any], repo: Path = ROOT) -> dict[str,
         "reasons": [
             "The R5 executor/source-freeze is pinned to receiver 0.2.1 and cannot execute this 0.2.2 plan.",
             "The pinned 0.2.2 image has a source-bound build receipt with target_execution=NOT_RUN; a full R5-compatible active-source 0.2.2 executor/finalizer is still required before the 72-row protocol.",
-            "The 2026-12-05 02:58Z source-off command-accept qualification passed 12/12 and restored the boards, but used the per-byte reader; run a new small source-off qualification after buffered-reader integration.",
-            "The final buffered reader is pinned to source commit ef84a744 and its source-bound .2.2 receipt; this isolated branch does not yet contain the exact rxwire.py and tests/test_rxwire.py blobs, so runner source guards must fail closed until integration.",
+            "The 2026-12-05 02:58Z source-off command-accept qualification passed 12/12 and restored the boards, but used the per-byte reader; run the integrated one-capture source-off qualification with the buffered reader.",
+            "The final buffered reader and its interruption tests are source-pinned and integrated into this execution HEAD; exact-head hosted CI, refreshed candidate flash/readback, and the source-off physical smoke remain required.",
             "The dedicated one-capture buffered-reader runner/finalizer now defines that small qualification, but its exact-head tests/CI and physical capture/restoration remain NOT-RUN.",
             "Freeze and verify the executor, finalizer, exact firmware/source/image identities, and all capture/replay receipts against the exact execution head.",
             "The full START-ack-to-capture-return <=2 s gate requires a later active protocol row; source-off qualification does not exercise it.",
@@ -655,7 +662,7 @@ def make_freeze(repo: Path = ROOT) -> dict[str, Any]:
             "test_source_commit": HOST_READER_TEST_COMMIT,
             "source_commit": BUILD_SOURCE_COMMIT,
         },
-        "host_execution_source_status_at_freeze": host_execution_source_status(repo),
+        "host_execution_source_status_at_freeze": frozen_host_execution_source_status(repo),
         "reader_smoke": reader_smoke,
         "receiver_candidate": {
             "firmware_version": "0.2.2-rawreg",
