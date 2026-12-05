@@ -28,11 +28,17 @@ CPU setting and is not RF timing calibration.
 
 ## Implementation and local checks
 
-- Firmware `rxrawreg160accept` built successfully with PlatformIO; image is
-  290,147 bytes and linked SRAM headroom is 34,360 bytes.
+- Firmware `rxrawreg160accept` built successfully from source commit
+  `a80124081f66739362d99dc511bb5b92d2663040`; PlatformIO reports 290,147
+  bytes of flash usage and the binary is 294,304 bytes, SHA-256
+  `F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+  The clean-source build receipt is
+  [`evidence/build/rx-iqest-raw-register-0.2.2-160mhz.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz.json),
+  SHA-256 `B7BB34DFE476A2CC20FACCA2B993E8608E7C6C48B080830E54E5FA42A5F8D171`.
+  It records target execution as **NOT-RUN**.
 - Memory-map gate PASS: exact 12,288-byte zero-initialized BSS buffer, aligned,
   inside BSS, with static headroom above 16 KiB.
-- Focused changed-path tests: 103 passed across the runner, finalizer, raw-wire
+- Focused changed-path tests: 104 passed across the runner, finalizer, raw-wire
   replay, RX wire, build, restore-v2, flash, source-association preflight, ROM
   recovery and memory-map modules.
 - Relevant Python `py_compile` and `git diff --check` passed.
