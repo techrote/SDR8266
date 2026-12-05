@@ -1,0 +1,238 @@
+from __future__ import annotations
+
+import copy
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from tools import freeze_iqest_source_association_002 as freeze
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class IQestSourceAssociation002FreezeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.parent_bytes = (ROOT / freeze.PARENT_PLAN_PATH).read_bytes()
+        cls.parent = json.loads(cls.parent_bytes)
+        cls.child = json.loads((ROOT / freeze.PLAN_PATH).read_text(encoding="utf-8"))
+
+    def test_exact_parent_and_follow_on_plan_validate(self) -> None:
+        freeze.validate_plan(self.parent, self.child, self.parent_bytes)
+        self.assertEqual(freeze._sha256(self.parent_bytes), freeze.PARENT_PLAN_SHA256)
+        self.assertEqual(self.child["r5_parent"]["implementation_base_commit"], freeze.BASE_COMMIT)
+
+    def test_question_source_schedule_metric_threshold_and_controls_are_unchanged(self) -> None:
+        for field in ("question", "source_profile", "schedule", "schedule_seed", "metric"):
+            with self.subTest(field=field):
+                self.assertEqual(self.child[field], self.parent[field])
+        for field in ("scientific",):
+            self.assertEqual(self.child["gates"][field], self.parent["gates"][field])
+        for field in ("active_block", "active_blocks", "active_frames", "block_order",
+                      "off_gate", "sham_block", "sham_blocks", "total_captures"):
+            with self.subTest(capture_protocol_field=field):
+                self.assertEqual(self.child["capture_protocol"][field],
+                                 self.parent["capture_protocol"][field])
+        self.assertEqual(sum(len(block["captures"]) for block in self.child["schedule"]), 72)
+        self.assertEqual(len(self.child["schedule"]), 24)
+
+    def test_scientific_and_control_mutations_fail_closed(self) -> None:
+        mutations = (
+            ("metric", lambda plan: plan["metric"].__setitem__("pass", "threshold changed")),
+            ("source", lambda plan: plan["source_profile"].__setitem__("frame_hex", "0000000000")),
+            ("schedule", lambda plan: plan["schedule"][0]["captures"][0].__setitem__("slot", "on")),
+            ("scientific gate", lambda plan: plan["gates"].__setitem__("scientific", "changed")),
+            ("sham control", lambda plan: plan["capture_protocol"].__setitem__("sham_blocks", 0)),
+            ("receiver version", lambda plan: plan["receiver_profile"].__setitem__(
+                "candidate_firmware_version", "0.2.1-rawreg")),
+        )
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                changed = copy.deepcopy(self.child)
+                mutate(changed)
+                with self.assertRaises(ValueError):
+                    freeze.validate_plan(self.parent, changed, self.parent_bytes)
+
+    def test_each_r5_and_new_accept_endpoint_and_limit_is_frozen(self) -> None:
+        contract = self.child["timing_contract"]
+        self.assertEqual(contract["host_limits_ns"]["capture_write_start_to_accept_line_complete_max"],
+                         200_000_000)
+        self.assertEqual(contract["host_limits_ns"]["capture_write_complete_to_begin_header_complete_max"],
+                         200_000_000)
+        self.assertEqual(contract["host_limits_ns"]["tx_start_ack_to_capture_return_max"],
+                         2_000_000_000)
+        self.assertIn("BINDING GATE",
+                      contract["r5_endpoint_comparison"]["original_r5_gate_status_in_002"])
+        self.assertIn("BINDING GATE",
+                      contract["r5_capture_return_comparison"]["original_r5_gate_status_in_002"])
+
+        mutations = (
+            ("new accept endpoint", lambda plan: plan["timing_contract"][
+                "r5_endpoint_comparison"].__setitem__("additional_002_endpoint", "RX_BEGIN substituted")),
+            ("new accept limit", lambda plan: plan["timing_contract"][
+                "r5_endpoint_comparison"].__setitem__("additional_002_limit_ns", 10_000_000_000)),
+            ("original R5 header endpoint", lambda plan: plan["timing_contract"][
+                "r5_endpoint_comparison"].__setitem__("original_r5_endpoint", "early RX_ACCEPT")),
+            ("original R5 header limit", lambda plan: plan["timing_contract"][
+                "r5_endpoint_comparison"].__setitem__("original_r5_limit_ns", 10_000_000_000)),
+            ("R5 header host limit", lambda plan: plan["timing_contract"][
+                "host_limits_ns"].__setitem__("capture_write_complete_to_begin_header_complete_max",
+                                               10_000_000_000)),
+            ("original R5 return endpoint", lambda plan: plan["timing_contract"][
+                "r5_capture_return_comparison"].__setitem__("original_r5_endpoint", "RX_ACCEPT to header")),
+            ("original R5 return limit", lambda plan: plan["timing_contract"][
+                "r5_capture_return_comparison"].__setitem__("original_r5_limit_ns", 5_000_000_000)),
+            (".002 return limit", lambda plan: plan["timing_contract"][
+                "r5_capture_return_comparison"].__setitem__("new_002_limit_ns", 5_000_000_000)),
+            ("R5 return host limit", lambda plan: plan["timing_contract"][
+                "host_limits_ns"].__setitem__("tx_start_ack_to_capture_return_max", 5_000_000_000)),
+        )
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                changed = copy.deepcopy(self.child)
+                mutate(changed)
+                with self.assertRaises(ValueError):
+                    freeze.validate_plan(self.parent, changed, self.parent_bytes)
+
+    def test_r5_header_gate_is_not_renamed_as_the_early_ack_gate(self) -> None:
+        contract = self.child["timing_contract"]
+        r5 = contract["r5_endpoint_comparison"]
+        self.assertEqual(r5["original_r5_endpoint"],
+                         "CAPTURE write completion to complete RX_BEGIN_RAWREG receipt after acquisition")
+        self.assertEqual(r5["original_r5_limit_ns"], 200_000_000)
+        self.assertEqual(r5["additional_002_endpoint"],
+                         "CAPTURE write start to complete RX_ACCEPT_RAWREG line receipt before acquisition")
+        self.assertEqual(r5["additional_002_limit_ns"], 200_000_000)
+        self.assertFalse(r5["equivalence_claim_for_accept_endpoint"])
+        self.assertIn("BINDING GATE", r5["original_r5_gate_status_in_002"])
+        self.assertEqual(contract["host_limits_ns"]["capture_write_start_to_accept_line_complete_max"],
+                         200_000_000)
+        self.assertEqual(contract["host_limits_ns"]["capture_write_complete_to_begin_header_complete_max"],
+                         200_000_000)
+        self.assertEqual(contract["host_endpoints"]["rx_begin_first_byte_host_ns"],
+                         "host first observes buffered bytes for RX_BEGIN_RAWREG")
+        self.assertTrue(contract["interpretation"]["combined_claim"].startswith("Keep host"))
+        transfer = contract["r5_capture_return_comparison"]
+        self.assertEqual(transfer["original_r5_limit_ns"], 2_000_000_000)
+        self.assertEqual(transfer["new_002_limit_ns"], 2_000_000_000)
+        self.assertIn("BINDING GATE", transfer["original_r5_gate_status_in_002"])
+        self.assertEqual(transfer["observed_accept_line_complete_to_header_complete_ns"],
+                         3_196_989_100)
+        self.assertEqual(transfer["observed_accept_line_complete_to_header_first_byte_ns"],
+                         10_043_900)
+        self.assertEqual(transfer["payload_wire_floor_ns"], 1_116_666_667)
+        self.assertEqual(transfer["source_off_qualification_result"],
+                         "PASS; 12/12 captures plus restoration; no controlled TX commanded")
+        self.assertEqual(transfer["source_off_qualification_session_sha256"],
+                         "285EA572DA0007D8C939AC730FC979661C8699C1E2864238CC4B4C47CFAA4D27")
+        self.assertEqual(transfer["source_off_first_session_result"],
+                         "INCONCLUSIVE; row 1 lacked a complete RX_ACCEPT_RAWREG line; post-hoc replay does not upgrade the session")
+        self.assertEqual(transfer["source_off_first_session_sha256"],
+                         "73D3203CDB94788124D10E50D4663751CFC22F36966D8140E610D32E23C40A68")
+        self.assertEqual((transfer["source_off_write_to_accept_line_min_ns"],
+                          transfer["source_off_write_to_accept_line_median_ns"],
+                          transfer["source_off_write_to_accept_line_max_ns"]),
+                         (169_497_100, 169_832_200, 170_545_800))
+
+        coverage = self.child["capture_protocol"]["coverage_gate"]
+        self.assertIn("write-complete-to-RX_BEGIN-complete limit <=200 ms", coverage)
+        self.assertIn("START-ack-to-capture-return <=2 s", coverage)
+        source_gate = self.child["gates"]["source_state"]
+        self.assertIn("unchanged R5 <=200 ms RX-write-complete-to-complete", source_gate)
+        self.assertIn("capture return <=2 s after TX START", source_gate)
+
+    def test_firmware_source_confirms_ack_and_header_order(self) -> None:
+        digest = freeze.validate_timing_source(ROOT)
+        self.assertEqual(len(digest), 64)
+        self.assertEqual(self.child["timing_contract"]["source_basis"][0]["path"],
+                         "specimens/rx/src/rawreg_main.cpp")
+
+    def test_candidate_build_receipt_has_complete_ancestral_source_chain(self) -> None:
+        actual = freeze.validate_candidate_build(ROOT)
+        self.assertEqual(actual["source_commit_at_build"], freeze.BUILD_SOURCE_COMMIT)
+        self.assertEqual(actual["source_tree_at_build"],
+                         freeze._git_text(ROOT, "rev-parse", f"{freeze.BUILD_SOURCE_COMMIT}^{{tree}}"))
+        self.assertEqual(actual["image_sha256"], freeze.IMAGE_SHA256)
+        self.assertEqual(actual["target_execution"], "NOT_RUN")
+
+    def test_incomplete_or_mismatched_build_provenance_is_rejected(self) -> None:
+        receipt = freeze.read_json(ROOT / freeze.BUILD_RECEIPT_PATH)
+        mutations = (
+            ("source commit", lambda value: value.__setitem__("source_commit_at_build", freeze.BASE_COMMIT)),
+            ("image hash", lambda value: value["image"].__setitem__("sha256", "0" * 64)),
+            ("source inventory", lambda value: value["source_sha256"].pop("specimens/rx/src/rawreg_main.cpp")),
+            ("target execution claim", lambda value: value.__setitem__("target_execution", "PASS")),
+        )
+        head = freeze._git_text(ROOT, "rev-parse", "HEAD")
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                changed = copy.deepcopy(receipt)
+                mutate(changed)
+                with self.assertRaises(ValueError):
+                    freeze._validate_build_receipt(ROOT, changed, head)
+
+    def test_declared_host_reader_delta_is_allowed_but_firmware_drift_is_rejected(self) -> None:
+        original = freeze.read_json(ROOT / freeze.ORIGINAL_BUILD_RECEIPT_PATH)
+        receipt = freeze.read_json(ROOT / freeze.BUILD_RECEIPT_PATH)
+        head = freeze._git_text(ROOT, "rev-parse", "HEAD")
+        changed_paths = freeze._validate_source_hash_refresh_delta(original, receipt)
+        self.assertEqual(changed_paths, [freeze.HOST_READER_SOURCE_PATH_POSIX])
+
+        firmware_path = "specimens/rx/platformio.ini"
+        changed_receipt = copy.deepcopy(receipt)
+        changed_receipt["source_sha256"][firmware_path] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "must change only the declared host-reader"):
+            freeze._validate_source_hash_refresh_delta(original, changed_receipt)
+
+        original_blob = freeze._git_blob
+        def firmware_delta(repo: Path, revision: str, path: str) -> bytes:
+            value = original_blob(repo, revision, path)
+            if path == firmware_path and revision == freeze.BASE_COMMIT:
+                return value + b"\\n# forbidden firmware-input drift\\n"
+            return value
+        with patch.object(freeze, "_git_blob", side_effect=firmware_delta):
+            with self.assertRaisesRegex(ValueError, "firmware source differs across"):
+                freeze._validate_build_receipt(ROOT, receipt, head)
+
+    def test_freeze_binds_plan_reader_and_build_without_marking_execution_ready(self) -> None:
+        record = freeze.make_freeze(ROOT)
+        self.assertEqual(record["result"], "PASS")
+        self.assertEqual(record["freeze_class"], "PROTOCOL-AND-SCIENTIFIC-INVARIANT-FREEZE")
+        self.assertEqual(record["receiver_candidate"]["source_bound_build_receipt"]["image_sha256"],
+                         freeze.IMAGE_SHA256)
+        self.assertEqual(record["physical_execution"], "NOT-READY; see plan.execution_readiness")
+        self.assertEqual(record["reader_smoke"]["physical_result"], "NOT-RUN")
+        self.assertEqual(record["reader_smoke"]["active_tx_start_to_capture_return"],
+                         "NOT-TESTED; no TX START is issued")
+        readiness = self.child["execution_readiness"]
+        self.assertEqual(readiness["status"], "NOT-READY")
+        self.assertTrue(any("02:58Z source-off command-accept qualification passed 12/12" in reason
+                            for reason in readiness["reasons"]))
+        self.assertTrue(any("START-ack-to-capture-return <=2 s" in reason
+                            for reason in readiness["reasons"]))
+
+    def test_buffered_reader_is_bound_by_the_protocol_freeze(self) -> None:
+        digest = freeze.validate_host_line_reader(ROOT)
+        self.assertEqual(len(digest), 64)
+        record = freeze.make_freeze(ROOT)
+        self.assertEqual(record["buffered_line_reader"]["sha256"], digest)
+        self.assertEqual(record["buffered_line_reader"]["test_path"], "tests/test_rxwire.py")
+
+    def test_saved_protocol_freeze_matches_current_inputs(self) -> None:
+        self.assertTrue((ROOT / freeze.FREEZE_PATH).is_file())
+        record = freeze.verify_freeze(ROOT)
+        self.assertEqual(record["plan"]["sha256"], freeze._sha256((ROOT / freeze.PLAN_PATH).read_bytes()))
+
+    def test_reader_smoke_is_separately_frozen_and_not_execution_ready(self) -> None:
+        record = freeze.validate_reader_smoke_artifacts(ROOT)
+        self.assertEqual(record["physical_result"], "NOT-RUN")
+        self.assertEqual(record["plan"]["path"],
+                         "research/iqest-source-association-002/reader-smoke-001/plan.json")
+        self.assertEqual(record["runner"]["path"], "tools/qualify_iqest_reader_smoke_002.py")
+        self.assertEqual(record["finalizer"]["path"], "tools/finalize_iqest_reader_smoke_002.py")
+
+
+if __name__ == "__main__":
+    unittest.main()

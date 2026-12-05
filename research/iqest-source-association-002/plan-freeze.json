@@ -1,0 +1,88 @@
+{
+  "buffered_line_reader": {
+    "path": "python/sdr8266/rxwire.py",
+    "sha256": "012E1E32EE3B0C2BD04B9382D3C79D969542F7A6AF57B0BE0326B4A8B90012FF",
+    "test_path": "tests/test_rxwire.py",
+    "test_sha256": "50EFF780C392E3BA3D6C3AD9DEADEA3C516D69A198CD6C78C687E921A3179CD1"
+  },
+  "experiment": "IQEST-SOURCE-ASSOCIATION-002",
+  "freeze_class": "PROTOCOL-AND-SCIENTIFIC-INVARIANT-FREEZE",
+  "method": {
+    "path": "research/iqest-source-association-002/METHOD.md",
+    "sha256": "02657AF9289F2617020D688399B2C19A865B77CB0C2F00FA9B22942447EA22C3"
+  },
+  "parent_plan": {
+    "path": "research/iqest-source-association-001/plan.json",
+    "sha256": "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD"
+  },
+  "physical_execution": "NOT-READY; see plan.execution_readiness",
+  "plan": {
+    "path": "research/iqest-source-association-002/plan.json",
+    "sha256": "DA305FC0D81DA6232F9BB3F2BE4B4D6EAE4A822F1AF92C4DC18CEE5800975BA1"
+  },
+  "preserved_r5_fields": [
+    "source_profile",
+    "schedule_seed",
+    "schedule (72 rows / 24 blocks)",
+    "metric and pass threshold",
+    "scientific gate",
+    "off/sham/active control structure"
+  ],
+  "reader_smoke": {
+    "active_tx_start_to_capture_return": "NOT-TESTED; no TX START is issued",
+    "finalizer": {
+      "path": "tools/finalize_iqest_reader_smoke_002.py",
+      "sha256": "C71B5379AA8366867898344D660DAE54530935DBBD798AAF2268F1C39F0E6344"
+    },
+    "method": {
+      "path": "research/iqest-source-association-002/reader-smoke-001/METHOD.md",
+      "sha256": "703354A50E8B009EEB7F0A58DCC30E030A11F39363BB3DC06ED302BDA06DA669"
+    },
+    "physical_result": "NOT-RUN",
+    "plan": {
+      "path": "research/iqest-source-association-002/reader-smoke-001/plan.json",
+      "sha256": "E5357B81B937CC52EF614A72A39D7988877FB85910326B508D59C843D04D71B1"
+    },
+    "runner": {
+      "path": "tools/qualify_iqest_reader_smoke_002.py",
+      "sha256": "C8565C6F70ACCF10C4AA68F47EC76D6BF075118629A3EACBC78C31CC14B0E4E7"
+    },
+    "tests": {
+      "path": "tests/test_iqest_reader_smoke_002.py",
+      "sha256": "17A8407C9566165B929B572B58803EA2BDB8644976E088920493C5BF516287EF"
+    }
+  },
+  "receiver_candidate": {
+    "firmware_version": "0.2.2-rawreg",
+    "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+    "source_bound_build_receipt": {
+      "image_bytes": 294304,
+      "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+      "memory_map_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
+      "memory_map_receipt_sha256": "0872B5BDB4A04B247D87D5EBE0FF60E07CDAC63EEA0C676252E5660E8C93EE45",
+      "previous_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json",
+      "previous_receipt_sha256": "A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6",
+      "previous_source_commit_at_build": "241c1c5981e11c319f1b54b01a83e5ef27b48e56",
+      "receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json",
+      "receipt_sha256": "CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A",
+      "refreshed_source_hash_delta": [
+        "python/sdr8266/rxwire.py"
+      ],
+      "source_commit_at_build": "434a37500be342c07b4bea4a8a3aa25db2b7a163",
+      "source_tree_at_build": "b99759d43a5b8a9d7de54b7a158e52efcf7c3948",
+      "target_execution": "NOT_RUN"
+    },
+    "timing_source_path": "specimens/rx/src/rawreg_main.cpp",
+    "timing_source_sha256": "119EB5FE038C70B5C6F74A42A326793E12A0FF49B04C5EEAAB5F91092C641454"
+  },
+  "result": "PASS",
+  "schema": "sdr8266-iqest-source-association-002-plan-freeze-v1",
+  "tests": {
+    "path": "tests/test_iqest_source_association_002_freeze.py",
+    "sha256": "A6C97245C469FF9B3D6B6C88954D0166D0DCCA79E1BE2DC5D86C05767DBC0221"
+  },
+  "validator": {
+    "path": "tools/freeze_iqest_source_association_002.py",
+    "sha256": "13763BAF8C25EB9F5E86C7EB3BA38128B2FB9160A258D86A023D57A522130A7C"
+  }
+}

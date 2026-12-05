@@ -1,0 +1,704 @@
+{
+  "candidate_build": {
+    "image_bytes": 294304,
+    "image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+    "memory_map_receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-7942c75-map.json",
+    "memory_map_receipt_sha256": "0872B5BDB4A04B247D87D5EBE0FF60E07CDAC63EEA0C676252E5660E8C93EE45",
+    "receipt_path": "evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json",
+    "receipt_sha256": "CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A",
+    "source_commit_at_build": "434a37500be342c07b4bea4a8a3aa25db2b7a163",
+    "source_inputs_must_match_implementation_base": [
+      "specimens/rx/platformio.ini",
+      "specimens/rx/src/rawreg_main.cpp"
+    ],
+    "target_execution": "NOT_RUN"
+  },
+  "capture_protocol": {
+    "active_block": "off-before, on, off-after; source starts only after explicit ARM and START in the receiver before-capture hook",
+    "active_blocks": 12,
+    "active_capture_window": "Record host time.perf_counter_ns endpoints for TX GATE? response, RX RAWREG write start/completion, complete RX_ACCEPT_RAWREG line receipt, first-byte host observation and complete RX_BEGIN_RAWREG header receipt, and capture return. Retain the exact R5 gate: RX-write-complete to complete post-acquisition RX_BEGIN_RAWREG line receipt <=200 ms. Add the independent write-start-to-complete-RX_ACCEPT_RAWREG receipt <=200 ms. RX_ACCEPT is a pre-acquisition command-accept event and never substitutes for the RX_BEGIN completion gate. Independently match the accept CCOUNT in RX_ACCEPT to the RX_BEGIN field; recompute modulo-32 accept-to-first-IQ cycles and all 63 saved-wire IQ CCOUNT intervals. Require accept-to-first-IQ <=10 ms and local CPU-derived span <=100 ms at reported 160 MHz. These are separate host and receiver-local checks, not a shared RF clock.",
+    "active_frames": 12,
+    "active_gate_check": "After START acknowledgement and before RX CAPTURE, TX GATE? must report active=1, gate=1, symbol index 0..39, 1..30000 us remaining in that symbol, and the ASK code for that symbol. Record monotonic-nanosecond query start/response endpoints; derive and subtract the full query RTT. Bound a potentially stale one-symbol index by subtracting another 30000 us and the 500 us firmware symbol-update allowance from remaining_us + (39-symbol_index)*30000. Require the resulting conservative lower bound to be at least 600000 us. The measured gate-query RTT itself must be <=100000 us.",
+    "block_order": "24 blocks interleaved by fixed PRNG seed 20261204; each block is internally ordered as listed above.",
+    "coverage_gate": "For active rows, record monotonic host endpoints at TX START acknowledgement, GATE? query start/response, RX RAWREG write start/completion, RX_ACCEPT receipt, RX_BEGIN first-byte observation and complete-line receipt, capture return and natural-stop status read. Recompute query RTT <=100 ms, gate-response-to-write-start <=100 ms, write-start-to-accept receipt <=200 ms, the unchanged R5 write-complete-to-RX_BEGIN-complete limit <=200 ms, and START-ack-to-capture-return <=2 s. Preserve the existing >=600 ms conservative TX-frame remainder after the stale-symbol, query-RTT and 500 us update allowances. RX_BEGIN/capture-return are completion/transfer observations, not RF timing. Natural-stop read is observational only and is never compared with capture timing.",
+    "off_gate": "Each off/sham capture is bracketed by Board B safe-off INFO and TX GATE? inactive/gate-off readbacks.",
+    "sham_block": "off-before, sham-center, off-after; source stays off and no ARM or START command is issued",
+    "sham_blocks": 12,
+    "total_captures": 72
+  },
+  "claim_class": "PREREGISTERED-PHYSICAL-METHOD",
+  "execution_readiness": {
+    "reasons": [
+      "The R5 executor/source-freeze is pinned to receiver 0.2.1 and cannot execute this 0.2.2 plan.",
+      "The pinned 0.2.2 image has a source-bound build receipt with target_execution=NOT_RUN; a full R5-compatible active-source 0.2.2 executor/finalizer is still required before the 72-row protocol.",
+      "The 2026-12-05 02:58Z source-off command-accept qualification passed 12/12 and restored the boards, but used the per-byte reader; run a new small source-off qualification after buffered-reader integration.",
+      "Use the qualified buffered RX_ACCEPT/RX_BEGIN reader; the per-byte reader's line-completion timestamps are too slow to satisfy the retained R5 gates.",
+      "The dedicated one-capture buffered-reader runner/finalizer now defines that small qualification, but its exact-head tests/CI and physical capture/restoration remain NOT-RUN.",
+      "Freeze and verify the executor, finalizer, exact firmware/source/image identities, and all capture/replay receipts against the exact execution head.",
+      "The full START-ack-to-capture-return <=2 s gate requires a later active protocol row; source-off qualification does not exercise it.",
+      "The focused local tests and required CI workflows must pass on that exact execution head before target access.",
+      "This protocol freeze alone does not authorize, prepare, or perform a physical session."
+    ],
+    "status": "NOT-READY"
+  },
+  "experiment": "IQEST-SOURCE-ASSOCIATION-002",
+  "gates": {
+    "acquisition_integrity": "All 72 captures must pass firmware identity, receiver preparation, complete frame/count/CRC/sequence, raw-register transform replay, wire hash and shutdown checks; each must pass independent saved-wire replay bound to the final capture receipt. For the pinned 0.2.2 timing profile, independently parse the complete RX_ACCEPT_RAWREG line and RX_BEGIN_RAWREG header, require their accept CCOUNT values to match, and recompute the modulo-32 accept-to-first-IQ difference and all 63 adjacent IQ intervals from the hashed raw wire. Reject incomplete, inconsistent, zero or ambiguous/backward intervals; require the reported values, endpoints and 160 MHz CPU setting to match the capture and source-control receipts.",
+    "scientific": "Evaluate only if both operational gates pass. Operational failure yields INCONCLUSIVE / NOT-RUN; a valid dataset below the frozen threshold yields scientific FAIL.",
+    "source_state": "All off/sham rows must prove Board B TX 0.1.19 safe-off and inactive/gate-off before and after. Active rows must prove exact arm/start/profile-0 active gate telemetry, >=600 ms conservative whole-frame remaining after one-symbol, full gate-query RTT and 500 us update allowances, <=100 ms gate-query RTT, <=100 ms gate-response-to-RX-write-start, <=200 ms RX-write-start-to-complete RX_ACCEPT_RAWREG receipt, unchanged R5 <=200 ms RX-write-complete-to-complete RX_BEGIN_RAWREG header, <=10 ms receiver-local accept-to-first-IQ CCOUNT delta, <=100 ms receiver-local saved-wire CCOUNT span, capture return <=2 s after TX START acknowledgement, complete 40-symbol natural stop, shutdown predicates, final safe-off INFO and inactive/gate-off telemetry. Host timing and receiver CCOUNT are separate clocks; no shared RF timing claim follows. Natural-stop read time is not timing evidence. No ESTOP-recovered active row qualifies."
+  },
+  "geometry": {
+    "adjacent_antenna_centres_cm": 31,
+    "antenna_traces": "aligned in the same direction",
+    "board_edge_gap_cm": 29,
+    "board_orientation": "face down on ceiling",
+    "ceiling": "reported artexed gypsum board",
+    "geometry_changes_during_session": false,
+    "nearby_current_carrying_power_cable": "close and parallel; clearance, length and current unmeasured; environmental covariate",
+    "steel_curtain_rail": "approximately 20 cm underneath the boards"
+  },
+  "metric": {
+    "active_delta": "D_active = P_on - (P_off_before + P_off_after)/2.",
+    "bracket_control": "G = abs(P_off_after - P_off_before) for each active block.",
+    "no_p_value_claim": true,
+    "no_threshold_changes_after_data": true,
+    "pass": "At least 10 of 12 D_active values are positive AND median(D_active) >= 3 * max(median(G), median(abs(D_sham)), 1 code^2).",
+    "per_capture": "P = arithmetic mean of i16^2 + q16^2 across exactly 64 reconstructed signed IQ_EST output codes; units are uncalibrated estimator-code squared.",
+    "sham_delta": "D_sham = P_sham_center - (P_off_before + P_off_after)/2."
+  },
+  "plan_revision": 1,
+  "question": "Does one bounded Board B ASK-level frame produce a repeatable increase in Board C raw IQ_EST signed-code power beyond bracketed off drift and source-off center-slot shams at this fixed station?",
+  "r5_parent": {
+    "experiment": "IQEST-SOURCE-ASSOCIATION-001",
+    "implementation_base_commit": "6618d588e293380a944c63b802f091c2cbad3718",
+    "plan_path": "research/iqest-source-association-001/plan.json",
+    "plan_sha256": "D26516991C0DE3B00BAC24B56E708F18439A8333D4F9607AD474DD38ACB8EADD",
+    "result": "INCONCLUSIVE; 5/72 captures completed; scientific score NOT-RUN",
+    "supersedes_r5": false
+  },
+  "receiver_profile": {
+    "candidate_firmware_version": "0.2.2-rawreg",
+    "candidate_image_sha256": "F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55",
+    "center_frequency_requested_hz": 2412000000,
+    "channel": 1,
+    "decimation": 16,
+    "gain_profile": "sp8esa-rf0-vga0",
+    "independent_replay_required": true,
+    "pll_offset_units": 0,
+    "radio_off_before_transfer_required": true,
+    "raw_register_calls": 1024,
+    "rf_gain_code": 0,
+    "sample_count": 64,
+    "serial_baud": 115200,
+    "vga_gain_code": 0,
+    "window_k": 11
+  },
+  "roles": {
+    "Board A": "left idle control; rawburst 0.1.3, 80 MHz, 115200 baud; radio off",
+    "Board B": "middle bounded source; TX fixed 0.1.19, 80 MHz, 115200 baud",
+    "Board C": "right receiver; rxrawreg160accept 0.2.2-rawreg, 160 MHz, 115200 baud"
+  },
+  "schedule": [
+    {
+      "block_id": "s11",
+      "captures": [
+        {
+          "capture_id": "s11-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s11-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s11-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 11,
+      "sequence": 1
+    },
+    {
+      "block_id": "a10",
+      "captures": [
+        {
+          "capture_id": "a10-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a10-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a10-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 10,
+      "sequence": 2
+    },
+    {
+      "block_id": "s01",
+      "captures": [
+        {
+          "capture_id": "s01-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s01-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s01-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 1,
+      "sequence": 3
+    },
+    {
+      "block_id": "s05",
+      "captures": [
+        {
+          "capture_id": "s05-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s05-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s05-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 5,
+      "sequence": 4
+    },
+    {
+      "block_id": "a08",
+      "captures": [
+        {
+          "capture_id": "a08-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a08-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a08-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 8,
+      "sequence": 5
+    },
+    {
+      "block_id": "s02",
+      "captures": [
+        {
+          "capture_id": "s02-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s02-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s02-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 2,
+      "sequence": 6
+    },
+    {
+      "block_id": "a05",
+      "captures": [
+        {
+          "capture_id": "a05-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a05-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a05-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 5,
+      "sequence": 7
+    },
+    {
+      "block_id": "a02",
+      "captures": [
+        {
+          "capture_id": "a02-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a02-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a02-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 2,
+      "sequence": 8
+    },
+    {
+      "block_id": "s09",
+      "captures": [
+        {
+          "capture_id": "s09-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s09-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s09-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 9,
+      "sequence": 9
+    },
+    {
+      "block_id": "s10",
+      "captures": [
+        {
+          "capture_id": "s10-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s10-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s10-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 10,
+      "sequence": 10
+    },
+    {
+      "block_id": "s03",
+      "captures": [
+        {
+          "capture_id": "s03-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s03-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s03-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 3,
+      "sequence": 11
+    },
+    {
+      "block_id": "a11",
+      "captures": [
+        {
+          "capture_id": "a11-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a11-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a11-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 11,
+      "sequence": 12
+    },
+    {
+      "block_id": "a09",
+      "captures": [
+        {
+          "capture_id": "a09-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a09-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a09-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 9,
+      "sequence": 13
+    },
+    {
+      "block_id": "s08",
+      "captures": [
+        {
+          "capture_id": "s08-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s08-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s08-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 8,
+      "sequence": 14
+    },
+    {
+      "block_id": "s06",
+      "captures": [
+        {
+          "capture_id": "s06-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s06-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s06-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 6,
+      "sequence": 15
+    },
+    {
+      "block_id": "s07",
+      "captures": [
+        {
+          "capture_id": "s07-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s07-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s07-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 7,
+      "sequence": 16
+    },
+    {
+      "block_id": "a04",
+      "captures": [
+        {
+          "capture_id": "a04-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a04-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a04-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 4,
+      "sequence": 17
+    },
+    {
+      "block_id": "a06",
+      "captures": [
+        {
+          "capture_id": "a06-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a06-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a06-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 6,
+      "sequence": 18
+    },
+    {
+      "block_id": "a07",
+      "captures": [
+        {
+          "capture_id": "a07-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a07-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a07-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 7,
+      "sequence": 19
+    },
+    {
+      "block_id": "a03",
+      "captures": [
+        {
+          "capture_id": "a03-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a03-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a03-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 3,
+      "sequence": 20
+    },
+    {
+      "block_id": "a12",
+      "captures": [
+        {
+          "capture_id": "a12-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a12-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a12-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 12,
+      "sequence": 21
+    },
+    {
+      "block_id": "a01",
+      "captures": [
+        {
+          "capture_id": "a01-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "a01-on",
+          "slot": "on"
+        },
+        {
+          "capture_id": "a01-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "active",
+      "replicate": 1,
+      "sequence": 22
+    },
+    {
+      "block_id": "s04",
+      "captures": [
+        {
+          "capture_id": "s04-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s04-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s04-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 4,
+      "sequence": 23
+    },
+    {
+      "block_id": "s12",
+      "captures": [
+        {
+          "capture_id": "s12-off-before",
+          "slot": "off-before"
+        },
+        {
+          "capture_id": "s12-sham-center",
+          "slot": "sham-center"
+        },
+        {
+          "capture_id": "s12-off-after",
+          "slot": "off-after"
+        }
+      ],
+      "kind": "sham",
+      "replicate": 12,
+      "sequence": 24
+    }
+  ],
+  "schedule_seed": 20261204,
+  "schema": "sdr8266-iqest-source-association-plan-v2",
+  "scope": "Source-associated application-code response only. It does not establish radiative coupling, payload recovery, ROM producer semantics, ADC interpretation, calibrated RF output, sample rate, PLL scale, or regulatory compliance. This is a separately named follow-on; it does not replace or reinterpret R5's 5/72 INCONCLUSIVE result.",
+  "source_profile": {
+    "absolute_rf_output_measured": false,
+    "apwr_code": 32,
+    "ask_mark_code": 32,
+    "ask_space_code": 63,
+    "candidate_image_sha256": "D71C33AE23C87911C0C84B47AEC922581558D70259508557EF1AD00F26AAD101",
+    "center_frequency_requested_hz": 2412000000,
+    "channel": 1,
+    "firmware": "sdr8266-tx-fixed-2412 0.1.19",
+    "frame_bits": 40,
+    "frame_duration_ms": 1200,
+    "frame_hex": "55d301a5f5",
+    "hard_gate_deadline_ms": 1400,
+    "max_symbol_lateness_us": 500,
+    "mode": "fixed ASK-level frame profile 0",
+    "pll_offset_units": 0,
+    "restore_image_sha256": "B09CF8EA83371D79746EE87E174FBE67F44F33D3C161A09EBB7F877424F93A2C",
+    "symbol_duration_ms": 30,
+    "tone_gate": "held on during both symbol levels"
+  },
+  "stop_rules": [
+    "Abort the session on the first missing, malformed, integrity-failed, identity-failed, or source-state-failed row; preserve all completed and partial artifacts and do not replace rows.",
+    "If an active start or its acknowledgement is ambiguous, assume TX may be active; issue TX ESTOP once, then require TX_STOPPED shutdown telemetry and fresh Board B INFO/off.",
+    "On receiver errors, explicitly send RX DISARM and require fresh receiver INFO/off before continuing cleanup.",
+    "Do not continue to the next block unless Board B and Board C are positively radio-off.",
+    "Restore Board B to the exact TX 0.1.18 image and Board C to rawburst 0.1.5; verify full image readback and final A/B/C radio-off identities."
+  ],
+  "timing_contract": {
+    "host_clock": "time.perf_counter_ns; monotonic host API/read observations only",
+    "host_endpoints": {
+      "capture_return_ns": "capture command, framed data and terminator fully received",
+      "capture_write_complete_ns": "after the serial write API returns",
+      "capture_write_start_ns": "immediately before RX RAWREG write",
+      "gate_query_response_ns": "complete TX GATE? response received",
+      "gate_query_start_ns": "immediately before TX GATE? write",
+      "natural_stop_response_ns": "observational post-capture TX status read only",
+      "rx_accept_line_complete_ns": "complete RX_ACCEPT_RAWREG line received",
+      "rx_begin_first_byte_host_ns": "host first observes buffered bytes for RX_BEGIN_RAWREG",
+      "rx_begin_line_complete_ns": "complete post-acquisition RX_BEGIN_RAWREG line received",
+      "tx_start_ack_ns": "complete TX START acknowledgement received"
+    },
+    "host_limits_ns": {
+      "capture_write_complete_to_begin_header_complete_max": 200000000,
+      "capture_write_start_to_accept_line_complete_max": 200000000,
+      "gate_query_rtt_max": 100000000,
+      "gate_response_to_capture_write_start_max": 100000000,
+      "tx_start_ack_to_capture_return_max": 2000000000
+    },
+    "host_line_reader": {
+      "implementation_requirement": "Use the reusable bounded buffered line reader from the qualified follow-on source. Timestamp host observation of the first buffered byte and completion of the newline-containing read; preserve bytes read beyond newline for subsequent framed payload reads; avoid a serial.read(1) call for each line byte.",
+      "path": "python/sdr8266/rxwire.py",
+      "timing_basis": "Host buffer-observation timestamps, not UART wire times."
+    },
+    "interpretation": {
+      "accept_ack": "RX_ACCEPT_RAWREG is an early firmware command-accept receipt. Its host timestamp includes serial/API/read latency; it is not a wire timestamp, RF event, or shared source/receiver clock.",
+      "begin_header": "RX_BEGIN_RAWREG follows finite acquisition and receiver shutdown. Its host receipt is a completion/transfer observation, not a substitute for the early accept endpoint or an RF aperture timestamp.",
+      "ccount": "The accept and IQ CCOUNT values are receiver-local modulo-32 CPU-cycle measurements. They do not synchronize Board B to Board C or calibrate RF/sample timing.",
+      "combined_claim": "Keep host source-command/capture-command schedule checks and receiver-local CCOUNT checks as independent gates; do not add their converted durations to claim a shared clock."
+    },
+    "r5_capture_return_comparison": {
+      "diagnostic_capture_path": "evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/capture-01.capture.json",
+      "diagnostic_capture_sha256": "E61381D8AF54AF4FE6A5FF423DE96317BEEFA8E4EB18FC3F1C0C742B20D4A0A9",
+      "interpretation": "The 3.197 s host line-completion observation is consistent with per-byte read(1) overhead; first RX_BEGIN byte was observed 10.044 ms after complete RX_ACCEPT line and receiver CCOUNT span was 54.606 ms. Keep R5's 2 s return gate and use the qualified host buffered read path; do not infer a 3.197 s acquisition.",
+      "new_002_limit_ns": 2000000000,
+      "observed_accept_line_complete_to_header_complete_ns": 3196989100,
+      "observed_accept_line_complete_to_header_first_byte_ns": 10043900,
+      "observed_receiver_ccount_span_ns": 54605525,
+      "original_r5_endpoint": "TX START acknowledgement to complete capture return",
+      "original_r5_gate_status_in_002": "RETAINED AS A BINDING GATE WITH THE SAME ENDPOINT AND LIMIT",
+      "original_r5_limit_ns": 2000000000,
+      "payload_bytes": 12864,
+      "payload_wire_floor_ns": 1116666667,
+      "source_off_first_session_path": "evidence/physical/iqest-command-accept-timing-001/source-off-20261205T014332Z/session.json",
+      "source_off_first_session_result": "INCONCLUSIVE; row 1 lacked a complete RX_ACCEPT_RAWREG line; post-hoc replay does not upgrade the session",
+      "source_off_first_session_sha256": "73D3203CDB94788124D10E50D4663751CFC22F36966D8140E610D32E23C40A68",
+      "source_off_qualification_finalization_path": "evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/finalization.json",
+      "source_off_qualification_finalization_sha256": "A02E18893060B9D9FE4220168A41A291C4F605DF31FB177F0C0C03C7989E23B2",
+      "source_off_qualification_result": "PASS; 12/12 captures plus restoration; no controlled TX commanded",
+      "source_off_qualification_session_path": "evidence/physical/iqest-command-accept-timing-001/source-off-20261205T0258Z/session.json",
+      "source_off_qualification_session_sha256": "285EA572DA0007D8C939AC730FC979661C8699C1E2864238CC4B4C47CFAA4D27",
+      "source_off_write_to_accept_line_max_ns": 170545800,
+      "source_off_write_to_accept_line_median_ns": 169832200,
+      "source_off_write_to_accept_line_min_ns": 169497100,
+      "uart_8n1_bits_per_byte": 10,
+      "uart_minimum_baud": 115200
+    },
+    "r5_endpoint_comparison": {
+      "additional_002_endpoint": "CAPTURE write start to complete RX_ACCEPT_RAWREG line receipt before acquisition",
+      "additional_002_limit_ns": 200000000,
+      "equivalence_claim_for_accept_endpoint": false,
+      "original_r5_endpoint": "CAPTURE write completion to complete RX_BEGIN_RAWREG receipt after acquisition",
+      "original_r5_gate_status_in_002": "RETAINED AS A BINDING GATE WITH THE SAME ENDPOINT AND LIMIT",
+      "original_r5_limit_ns": 200000000
+    },
+    "receiver_ccount": {
+      "accept_to_first_iq_cycles_max_inclusive": 1600000,
+      "accept_to_first_iq_cycles_min_exclusive": 0,
+      "capture_span_cycles_max_inclusive": 16000000,
+      "counter_bits": 32,
+      "derived_seconds_are_cpu_local_application_timing": true,
+      "interval_cycles_max_exclusive": 2147483648,
+      "interval_cycles_min_exclusive": 0,
+      "nominal_cpu_mhz": 160,
+      "valid_adjacent_iq_intervals": 63
+    },
+    "source_basis": [
+      {
+        "consequence": "The ACK is a command-accept event before acquisition; it cannot stand in for the R5 post-acquisition RX_BEGIN endpoint.",
+        "path": "specimens/rx/src/rawreg_main.cpp",
+        "source_sequence": "RX RAWREG handler obtains ESP.getCycleCount(), prints RX_ACCEPT_RAWREG, calls Serial.flush(), then invokes capture()."
+      },
+      {
+        "consequence": "RX_BEGIN remains a distinct post-acquisition completion event and is separately bounded/reported in .002.",
+        "path": "specimens/rx/src/rawreg_main.cpp",
+        "source_sequence": "Raw-register capture emits RX_BEGIN_RAWREG after finite acquisition and radio shutdown, before framed payload transfer."
+      }
+    ]
+  }
+}

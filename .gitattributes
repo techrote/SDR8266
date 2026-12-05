@@ -101,4 +101,7 @@ tests/test_restore_iqest_raw_candidate.py text eol=lf
 tests/test_capture_iqest_raw_registers.py text eol=lf
 tests/test_replay_iqest_raw_register_capture.py text eol=lf
 research/iqest-source-association-001/METHOD.md text eol=lf
+# Keep every source-association-002 freeze input byte-stable across Windows and Unix checkouts.
+research/iqest-source-association-002/** text eol=lf
+tests/test_iqest_reader_smoke_002.py text eol=lf
 *.bin -text
