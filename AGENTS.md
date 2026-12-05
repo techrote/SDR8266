@@ -22,7 +22,36 @@ This is an experimental narrowband SDR research repository, not a production rad
 - The hybrid's narrower scope begins with positive identity and read-only discovery using established recovery and RAM-only tooling. Request approval before persistent firmware changes or new physical RF transmission experiments on that specimen. ESP8266 authorization does not extend to the hybrid.
 - No OTP/security changes, new drivers, soldering, additional wiring, unrelated device operations, third-party communication decoding or adjacent-repository edits. Keep private backups, credentials and unnecessary unique identifiers out of Git. Do not confuse ESP8266 and ESP8285 flash layouts. No spending without approval.
 
-## Current continuation checkpoint — 2026-12-05
+## Current continuation checkpoint — 2026-12-05 05:15Z
+
+The active `.2.2` continuation is in
+`research/iqest-command-accept-timing-001/CONTINUATION.md`. The 12-row frozen
+source-off session remains PASS (12/12); the earlier session remains
+INCONCLUSIVE and immutable. Host interruption recovery is committed in
+`08020f5b5d5d448fca0fbe78640a17eb9a5c358d`: retained line/capture transactions,
+SIGINT deferral around default-main-thread pyserial reads, verified DISARM for
+any attempted RX ARM/PREPARE without RX_END, attempt receipts, and pre-decode
+`.partial.s26wire` persistence. Focused `tests.test_rxwire` passes 34/34,
+Python compilation passes, and `git diff --check` passes. The unchanged `.2.2`
+image is 294,304 bytes, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`; its
+source-bound build receipt is
+`evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`
+(SHA-256 `A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209`);
+target execution remains NOT-RUN.
+
+The latest 05:10:41Z passive inventory is
+`evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json`.
+It lists CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; all
+endpoints stayed unopened and firmware/radio state was not observed. The owner
+confirms all three Wemos USB data cables are connected to this PC. Historical
+left-to-right identity records map A/COM21, B/COM12, C/COM24. COM28 remains
+unmatched and unopened. Fresh INFO/off preflight for only A/B/C is required
+immediately before any operation. The buffered-reader physical smoke is
+NOT-RUN pending `.002` runner integration, exact-head CI, and that fresh
+preflight. PR #32 remains Draft/HOLD; no merge is authorized.
+
+## Previous continuation checkpoint — 2026-12-05 (superseded by 05:15Z)
 
 The `.2.2` source-off qualification is tracked in
 `research/iqest-command-accept-timing-001/CONTINUATION.md` and `RESULTS.md`.

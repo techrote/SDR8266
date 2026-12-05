@@ -1,10 +1,41 @@
 # IQEST command-accept timing — active continuation
 
-**Updated 2026-12-05 04:02Z.** The distinct second source-off session completed
-PASS (12/12) under the unchanged frozen method. The first session remains
-INCONCLUSIVE and immutable. A host buffered-reader change is now implemented and
-locally verified; a new one-capture source-off physical qualification is still
-NOT-RUN. Full details and links are in [RESULTS.md](RESULTS.md).
+**Updated 2026-12-05 05:15Z.** The distinct second source-off session remains
+PASS (12/12) under the unchanged frozen method; the first session remains
+INCONCLUSIVE and immutable. Host interruption recovery is implemented and
+focused-tested, and the unchanged `.2.2` firmware image now has a refreshed
+source-bound receipt. The buffered-reader physical smoke remains NOT-RUN pending
+frozen runner integration, exact-head hosted CI, and a fresh selected-board
+identity/off check. Full details are in [RESULTS.md](RESULTS.md).
+
+## Latest host interruption-safety batch — 2026-12-05
+
+Commit `08020f5b5d5d448fca0fbe78640a17eb9a5c358d` makes ACK/BEGIN/RX_END lines
+and capture chunks transactional until the caller has persisted them. On the
+default Windows CLI path, Ctrl+C is deferred during a pyserial read until
+returned bytes are buffered. If an RX ARM/PREPARE write was attempted without
+an RX_END/off acknowledgment, the host runs verified DISARM and writes an
+attempt receipt, including when the capture request was never sent. The
+complete binary wire is staged to `.partial.s26wire` before offline decoding;
+a successful decode promotes it to `.s26wire`. Focused `tests.test_rxwire`
+passes 34/34, Python compilation passes, and `git diff --check` passes. A
+second Ctrl+C during DISARM records cleanup FAIL and leaves radio state unknown.
+
+The refreshed candidate build receipt is
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json),
+SHA-256 `A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209`.
+It binds the committed host source and reuses the unchanged ELF/image and
+linked-memory receipt. Image SHA-256 remains
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`, size
+294,304 bytes; linked static DRAM headroom remains 34,360 bytes. Target
+execution remains NOT-RUN.
+
+The fresh 05:10:41Z passive inventory is
+[`host-port-inventory-20261205T051041Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json).
+It found CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27. It
+opened no endpoints and observed no radio state. The owner confirms all three
+Wemos USB data cables are connected to this PC. The documented left-to-right
+aliases remain A/COM21, B/COM12, C/COM24; COM28 remains unmatched and unopened.
 
 ## Frozen method and completed result
 
@@ -32,12 +63,14 @@ replaced by the second session.
 
 ## Pinned firmware and last verified device state
 
-Candidate build receipt:
-[evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-source-241c1c5.json),
-source commit `241c1c5981e11c319f1b54b01a83e5ef27b48e56`, receipt SHA-256
-`A9CF56C63C0BF47DB9006D15FC8D4AF68D058F278804AECD0D9229498A2390C6`. Candidate
+Current candidate build receipt:
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json),
+source commit `ef84a74464d05ea9bed91eb7ca5c58a35484ef0f`, receipt SHA-256
+`A5D98C7DBB5B7F202F97FEAF2ED7412E58576E4F6839ECEF68EE74423F0DA209`. Candidate
 image is 294,304 bytes, SHA-256
-`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`. This
+build receipt binds current host sources; firmware ELF and linked-memory
+receipt are unchanged from the prior buffered-reader build.
 
 The final verified restore state is
 [device-state-after-command-accept-restore-20261205T0302Z.json](../../evidence/physical/receiver-inference-002/device-state-after-command-accept-restore-20261205T0302Z.json),
@@ -57,28 +90,16 @@ ESP8266 USB data cables are connected to this PC. COM28, COM16 and COM27 remain
 unopened. Obtain a fresh selected-board INFO/off receipt immediately before
 any physical action.
 
-## Buffered host-reader implementation checkpoint
+## Prior host timing observation
 
-The capture-scoped bulk reader was added at `7942c751`; the `.2.2` memory-map
-receipt was refreshed at `434a3750`, and the new clean-source build receipt is
-[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-434a3750.json),
-SHA-256 `CC748C3827517646B62E8581B4DAE7A216A450B3E8E6151711BAC1AF9D1C3A0A`.
-The candidate remains 294,304 bytes with image SHA-256
-`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`.
-Local focused qualification passes 52/52 tests and the checked-in build and
-memory-map receipts pass. The reader preserves read-ahead across line and binary
-boundaries and records host read observations; it does not change firmware or
-turn host observations into wire timestamps.
-
-No physical capture has used the buffered reader. The prior `.2.2` capture
+The prior `.2.2` capture
 recorded 10.0439 ms from complete `RX_ACCEPT_RAWREG` line read to first byte of
 `RX_BEGIN_RAWREG`, then 3.1969891 s to complete that line, while receiver-local
 CCOUNT capture span was 54.605525 ms. These are distinct host and receiver
-clock domains and do not show an acquisition-duration defect. A single
-source-off qualification is being prepared with the frozen timing gates; it
-must also pass acquisition integrity, independent replay, exact `.15`
-restoration and final all-board radio-off checks. The source-on 2 s transfer
-gate remains NOT-TESTED. No device was opened during the 03:59Z inventory.
+clock domains and do not show an acquisition-duration defect. The one-capture
+physical qualification must pass acquisition integrity, independent replay,
+exact `.15` restoration and final all-board radio-off checks. The source-on 2 s
+transfer gate remains NOT-TESTED.
 
 ## Repository and delivery status
 
@@ -95,17 +116,15 @@ PR #32 remains OPEN Draft/HOLD on branch
 
 ## Next executable action
 
-Complete and review the one-capture buffered-reader source-off runner and its
-finalizer. Run focused tests, push the exact PR #32 head, and wait for both
-push and PR workflows to pass before fresh identity/off checks on A/B/C. Then
-run exactly one source-off capture with the `.2.2` image and buffered host
-reader, independent replay, restoration to `.15`, and final A/B/C off checks.
-Stop on the first failed gate; the source-on 2 s transfer bound stays
-NOT-TESTED. After recording that outcome, prepare a separately named `.2.2`
-source-association freeze that keeps R5's source, schedule, statistical gate,
-thresholds and controls unchanged. Do not mutate or score R5: it remains
-INCOMPLETE at 5/72 and the scientific score is NOT RUN. The existing `.2.2`
-12/12 source-off PASS is protocol qualification, not source-attribution evidence.
+Integrate the `.002` runner's updated source/build pins. Commit evidence and docs,
+push the exact PR #32 head, and require push and PR workflows to pass before
+opening only A/B/C for fresh identity/off checks. Then run one source-off
+buffered-reader capture using the pinned `.2.2` image, independently replay it,
+restore C to `.15` with exact readback, and verify all A/B/C radios off. Stop at
+the first failed gate; no retry and no custom TX. The source-on 2 s transfer
+gate stays NOT-TESTED. R5 remains INCOMPLETE at 5/72 and its scientific score
+remains NOT RUN. The completed `.2.2` 12/12 source-off result is protocol
+qualification, not source-attribution evidence.
 
 A separate rawreg C++/Python differential-conformance implementation is being
 completed in worktree `C:\cyd-diviner\SDR8266-iqest-rawreg-differential-001`

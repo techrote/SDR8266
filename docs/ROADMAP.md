@@ -42,6 +42,17 @@ focused checks; its one-capture physical qualification is NOT-RUN pending
 updated exact-head CI and fresh A/B/C INFO/off preflight. See the active
 [continuation](../research/iqest-command-accept-timing-001/CONTINUATION.md).
 
+At 05:10:41Z, a fresh read-only PnP and PySerial inventory is retained at
+[`host-port-inventory-20261205T051041Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json).
+It lists CH340 candidates COM12/21/24/28 and excluded S3-class COM16/27; no
+endpoint was opened and radio state was not observed. COM28 remains unmatched.
+The owner-confirmed historical left-to-right alias mapping is A/COM21,
+B/COM12, C/COM24. Host interruption recovery is now focused-tested, and
+[`the source-bound .2.2 build receipt`](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json)
+binds the change to the unchanged image. The one-capture source-off smoke
+remains NOT-RUN until the `.002` runner pins are integrated, exact-head hosted
+CI passes, and fresh selected-board identity/off checks pass.
+
 The candidate-role all-board INFO/off preflight before the R5 run was
 [`preflight-execution-20261204T222315Z.json`](../evidence/physical/iqest-source-association-001/preflight-execution-20261204T222315Z.json):
 at 22:23:25Z, A/COM21 rawburst .13, B/COM12 TX .19 and C/COM24 rawreg .2.1;

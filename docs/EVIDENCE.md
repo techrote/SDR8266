@@ -1,6 +1,37 @@
 # Evidence and qualification contract
 
-## Buffered host-reader implementation — 2026-12-05
+## Buffered-reader interruption recovery — 2026-12-05
+
+The host reliability fix is committed on the PR #32 branch at
+`08020f5b5d5d448fca0fbe78640a17eb9a5c358d`. It retains raw ACK/BEGIN/RX_END
+lines and capture chunks until persisted; default Windows CLI Ctrl+C is deferred
+until pyserial-returned bytes reach that retained queue. An attempted RX
+ARM/PREPARE without verified RX_END triggers a bounded verified DISARM and an
+attempt receipt. A complete RX wire is staged as `.partial.s26wire` before
+offline decode and atomically promoted after success. Focused `tests.test_rxwire`
+passes 34 tests; Python compilation and `git diff --check` pass. The second
+Ctrl+C cleanup path records FAIL and does not claim the receiver is off.
+
+The `.2.2` firmware image is unchanged: 294,304 bytes, SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55`. The
+source-bound build receipt
+[`rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json`](../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json)
+passes the existing linked-memory gate with 34,360 B static headroom; target
+execution remains NOT-RUN. No physical capture has used the buffered reader.
+
+The 05:10:41Z passive inventory
+[`host-port-inventory-20261205T051041Z.json`](../evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json)
+lists COM12/21/24/28 CH340 candidates and excluded S3-class COM16/27. It opened
+no endpoints and did not observe firmware or radio state. COM28 remains
+unmatched; the three ESP8266 ports still require immediate pre-operation INFO
+and radio-off verification. The owner reports all three Wemos cables connect
+to this PC. The source-on 2 s transfer gate remains NOT-TESTED.
+
+## Initial buffered host-reader checkpoint — 2026-12-05 (superseded)
+
+The earlier 52-test checkpoint and its receipt remain historical. The latest
+interruption-retention implementation and current source-bound build receipt
+are recorded above.
 
 The new capture-scoped bulk reader is committed in PR #32 at `7942c751`; it
 preserves serial read-ahead across response and binary boundaries and reports

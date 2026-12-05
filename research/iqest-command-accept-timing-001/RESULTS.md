@@ -290,3 +290,46 @@ Only if all 12 records and the restoration finalizer pass should the next
 physical batch be a separately frozen `.2.2` source-association method. Preserve
 the R5 gate, source, control schedule and thresholds unchanged; `.2.1` R5
 remains INCOMPLETE at 5/72 and its scientific score remains NOT RUN.
+
+## Host interruption-retention qualification — 2026-12-05
+
+### Implementation result — PASS; physical execution — NOT-RUN
+
+The committed host reliability change is
+[`08020f5b5d5d448fca0fbe78640a17eb9a5c358d`](https://github.com/techrote/SDR8266/commit/08020f5b5d5d448fca0fbe78640a17eb9a5c358d).
+The buffered reader retains response lines and capture chunks until their
+callers persist them, defers default-main-thread Ctrl+C until bytes returned
+from pyserial have been published into the retained queue, and recovers pending
+bytes before the serial session closes. A receiver ARM/PREPARE attempt with no
+verified RX_END/off acknowledgment now invokes verified DISARM and records an
+attempt receipt even if no capture request was sent. After RX_END, the complete
+binary wire is staged as `.partial.s26wire` before offline decode; successful
+completion promotes that staged file to `.s26wire`. A decode-time
+KeyboardInterrupt writes an attempt receipt and preserves the staged wire.
+
+Focused `python -m unittest tests.test_rxwire` passes **34/34**. Python
+compilation and `git diff --check` pass. The `.2.2` PlatformIO environment
+builds successfully. The source-bound
+[`build receipt`](../../evidence/build/rx-iqest-raw-register-0.2.2-160mhz-buffered-reader-ef84a744.json)
+passes with the unchanged ELF/image and linked-memory receipt: 294,304-byte
+image SHA-256
+`F8F0BB6C12401EA978A5219665E989F98FD21E66C88942C35BBC94C24201DA55` and
+34,360 B linked static DRAM headroom. The build receipt is not target execution;
+firmware flashing/capture with this reader remains NOT-RUN.
+
+The latest passive inventory is
+[`host-port-inventory-20261205T051041Z.json`](../../evidence/physical/receiver-inference-002/host-port-inventory-20261205T051041Z.json).
+It lists COM12/21/24/28 as CH340 candidates and COM16/27 as excluded S3-class
+ports. No endpoint was opened, and this scan does not observe firmware or radio
+state. The owner confirms all three Wemos USB data cables are attached to this
+PC. Historical left-to-right reconnect records identify A/COM21, B/COM12,
+C/COM24; COM28 remains unmatched. Fresh INFO/off preflight is still required
+immediately before operation. Hosted exact-head CI and the integrated frozen
+runner remain pending before the one-capture source-off physical smoke. No
+source-on 2 s gate or controlled TX was run.
+
+This host test proves retention for the default Windows CLI SIGINT path and
+the injected interruption cases; it does not prove recovery of bytes still in
+flight outside host buffers, calibrated RF acquisition, or output from the
+receiver. A second interrupt during DISARM is retained as cleanup FAIL, with
+radio state unknown.
